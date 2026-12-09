@@ -473,3 +473,11 @@ cookie jar and the page's `Origin`/`Referer`). `TcsIbeginScraper._scrape_next` d
 EmployedBot UA (about 1,197 roles, 50 per page, 1-based `page`; 200 per page is a 400). A 403/429 stops the read
 with no browser fallback. Roles link to `/candidate/next/en-IN/jobs/<id>`; the listing has an apply-by date only,
 so `posted_at` stays empty. The legacy path stays as a fallback.
+
+### Vendor-directory pass (2026-12-09)
+
+`discover_ats_tenants.py` no longer writes targets.json: `--apply` is disabled (it used `json.dump`);
+`--emit FILE` writes the verified candidates, then `scripts/coverage/apply_resolved.py FILE
+--trust-verified-roles --apply` adds them as text. First pass after the 24 h cadence work: JazzHR 686 and
+HiringThing 630 newly verified boards (live roles, not lapsed), 1,316 verified (686 JazzHR already landed via another PR; 630 HiringThing net new) after dropping id collisions and
+boards two tenants share. Workable (India slice) and Wikidata-seeded startup discovery follow in later PRs.
