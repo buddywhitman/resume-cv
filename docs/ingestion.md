@@ -548,3 +548,6 @@ so `posted_at` stays empty. The legacy path stays as a fallback.
 --trust-verified-roles --apply` adds them as text. First pass after the 24 h cadence work: JazzHR 686 and
 HiringThing 630 newly verified boards (live roles, not lapsed), 1,316 verified (686 JazzHR already landed via another PR; 630 HiringThing net new) after dropping id collisions and
 boards two tenants share. Workable (India slice) and Wikidata-seeded startup discovery follow in later PRs.
+
+Workable (India slice, `--location India --pages 190`): 51 verified boards added. `scripts/coverage/append_targets.py FILE --apply`
+appends many already-verified entries in one text pass (skips existing ids and scrape_urls).
