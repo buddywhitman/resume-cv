@@ -1223,9 +1223,21 @@ body.detail-open{overflow:hidden}
 /* Pushed to the far right of the row, away from the count and the filters-collapse
    button - sorting is a separate decision from either of those and reads better as its
    own group at the opposite end, the way most feeds/marketplaces place it. */
-.sort{margin-left:auto;display:flex;gap:6px}
+.sort{margin-left:auto;display:inline-flex;gap:0;border:var(--bd);background:var(--surface)}
+.sort .opt{border:0;border-radius:0;box-shadow:none;margin:0;background:transparent}
+.sort .opt+.opt{border-left:var(--bd)}
+.sort .opt[aria-pressed="true"]{background:var(--ink);color:var(--bg,#fff);font-weight:700}
+/* Count and toggles stay put while the list scrolls. */
+.list-head{position:sticky;top:var(--top-h,0px);z-index:20;background:var(--bg,var(--surface));padding:8px 0;margin-bottom:8px}
+@media (max-width:900px){.list-head{flex-direction:column;align-items:stretch}.list-head .sort{margin-left:0;align-self:flex-start}
+  .list-head .count{order:-2}.list-head .sort{order:-1}.list-head .views-wrap{order:-1}.list-head .filters-collapse{order:0}}
+/* Filter pane scrollbar */
+.filters{scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.filters::-webkit-scrollbar{width:8px}
+.filters::-webkit-scrollbar-track{background:transparent}
+.filters::-webkit-scrollbar-thumb{background:var(--line);border-radius:8px;border:2px solid transparent;background-clip:content-box}
+.filters::-webkit-scrollbar-thumb:hover{background:var(--muted);background-clip:content-box}
 /* Feed views (table, cards, map, swipe). The switcher sits after the sort, same chip style. */
-.views-wrap .views{display:flex;gap:6px}
 /* Table: one role per line, in fixed columns. Rows keep the .card class (and its handlers),
    so everything the card look adds is reset here. */
 #list.as-table{border:var(--bd);background:var(--surface);box-shadow:var(--sh)}
@@ -1248,6 +1260,21 @@ body.detail-open{overflow:hidden}
 .jrow .jr-act .card-details{display:none}
 #list.as-table .feed-similar,#list.as-table .feed-band,#list.as-table .feed-more,#list.as-table .pager,
 #list.as-table .feed-upgrade{margin:12px}
+
+.jrow .jr-co{display:flex;align-items:center;gap:8px;min-width:0}
+.jrow .jr-co .co-tile{width:20px;height:20px;flex:none;font-size:10px;border-radius:4px}
+.jrow .jr-co .co-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* With the detail pane open the list column is narrow: use the compact two-line row, not the 7-column grid. */
+.shell.has-sel #list.as-table .jrow-head{display:none}
+.shell.has-sel #list.as-table .card.jrow{grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"role role act" "co co act" "loc age act";row-gap:2px;column-gap:8px}
+.shell.has-sel #list.as-table .jr-role{grid-area:role}.shell.has-sel #list.as-table .jr-co{grid-area:co}.shell.has-sel #list.as-table .jr-act{grid-area:act;flex-direction:column;align-items:stretch}
+.shell.has-sel #list.as-table .jr-loc{grid-area:loc;font-size:12.5px}.shell.has-sel #list.as-table .jr-age{grid-area:age;font-size:12.5px}
+.shell.has-sel #list.as-table .jr-match,.shell.has-sel #list.as-table .jr-pay{display:none}
+/* View switch: one joined toggle, no gaps; sticky with the live count. */
+.views-wrap .views{display:inline-flex;gap:0;border:var(--bd);background:var(--surface)}
+.views-wrap .views .opt{border:0;border-radius:0;box-shadow:none;margin:0;background:transparent}
+.views-wrap .views .opt+.opt{border-left:var(--bd)}
+.views-wrap .views .opt[aria-pressed="true"]{background:var(--ink);color:var(--bg,#fff)}
 @media (max-width:900px){
   .jrow-head{display:none}
   .card.jrow{grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"role role act" "co co act" "loc age act";
@@ -3632,7 +3659,7 @@ var state = {
   refreshedAt: new Date(),
   // Which filter groups start expanded. The three that answer "can I even take this job"
   // are open; the rest are one click away rather than a wall of chips on first paint.
-  open: { routes: true, place: true, kinds: true },
+  open: {},
   // Field-tree rows opened or closed by hand (path -> bool); unset rows use the default.
   catOpen: {},
   refLink: "",
@@ -4242,7 +4269,7 @@ var I18N = {
     count_jobs: "{n} jobs",
     retry: "Retry",
     view_label: "View", view_table: "Table", view_cards: "Cards", view_map: "Map", view_swipe: "Swipe", swipe_skip: "Skip",
-    col_role: "Role", col_company: "Company", col_place: "Location", col_posted: "Posted", col_match: "Match", col_pay: "Pay", map_world: "World", map_fit: "Zoom to roles", map_note: "On the map: {a} of {b} roles loaded. The rest are remote, in several places, or name no single city.", swipe_hint: "Swipe right to save, left to skip.", swipe_done: "You have seen every role loaded.",
+    col_role: "Role", col_company: "Company", col_place: "Location", col_posted: "Posted ago", col_match: "Match", col_pay: "Pay", map_world: "World", map_fit: "Zoom to roles", map_note: "On the map: {a} of {b} roles loaded. The rest are remote, in several places, or name no single city.", swipe_hint: "Swipe right to save, left to skip.", swipe_done: "You have seen every role loaded.",
     career_pages_word: "career pages",
     load_failed_sub: "Check your connection and try again.",
     load_failed: "Couldn't load jobs",
@@ -8064,9 +8091,9 @@ function rowHTML(j){
       (j.visa === true ? '<span class="b visa">SPONSORS VISA</span>'
         : (j.visa_odds >= 0.6 ? '<span class="b likely" title="' + esc(visaWhy(j)) + '">LIKELY SPONSORS</span>' : '')) +
     '</div>' +
-    '<div class="jr-co co">' + esc(j.co) + '</div>' +
+    '<div class="jr-co co">' + logoTile(j, 20) + '<span class="co-name">' + esc(j.co) + '</span></div>' +
     '<div class="jr-loc">' + place + '</div>' +
-    '<div class="jr-age' + (fresh ? ' fresh' : '') + '" title="' + esc(postedOn(j)) + '">' + esc(agoLabel(j)) + '</div>' +
+    '<div class="jr-age' + (fresh ? ' fresh' : '') + '" title="' + esc(agoLabel(j)) + '">' + esc(ago(j.mins)) + '</div>' +
     '<div class="jr-match">' + esc(String(j.match)) + '%</div>' +
     '<div class="jr-pay"' + (pay ? ' title="Stated in the posting"' : '') + '>' + esc(pay || "") + '</div>' +
     '<div class="jr-act">' + saveBtn(j) +

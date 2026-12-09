@@ -453,7 +453,7 @@ something nothing acts on.
 - **Eligibility excludes; preferences and chips rank.** Only a stated requirement the person
   fails removes a role; every preference orders the feed (`feed_rank_sql`), and the feed pages
   through the whole eligible set. See ARCHITECTURE.md §8.1.
-- **The free tier is enforced by not sending the rows** (`FREE_TIER_ROWS`, default 15). It
+- **The free tier is enforced by not sending the rows** (`FREE_TIER_ROWS`, default 10). It
   used to ship every row and hide the tail with `list.slice(0, 8)` in the browser, which
   put the paid product one devtools Network tab away. `tier_allows()` is the single gate;
   the referral finder is Ultimate-only and its endpoint previously checked nothing at all.
