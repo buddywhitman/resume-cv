@@ -800,6 +800,7 @@ GUIDES = {
              ("Index for an entity", "series", 'g.intel("series", entity="T:NVDA", days=60)'),
              ("Compare names", "compare", 'g.intel("compare", entity="T:NVDA,T:AMD", days=60, dim="function")'),
              ("Movers", "movers", 'g.intel("movers", group="ticker", days=30)'),
+             ("Hiring signals", "signals", 'g.intel("signals", entity="T:NVDA")'),
              ("Hiring before earnings", "earnings", 'g.intel("earnings")'),
              ("Stated sponsorship over time", "visa_series", 'g.intel("visa_series", country="us", days=60)'),
              ("Dated sponsorship breaks", "visa_breaks", 'g.intel("visa_breaks", country="us")'),

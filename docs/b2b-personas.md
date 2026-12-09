@@ -234,6 +234,7 @@ Every name below is `GET /api/intel/<name>` on the web and `GET /v1/intel/<name>
 | `earnings` | Hiring before each earnings report, next to the price reaction |
 | `lifecycle` | Days open, same-day closes, repost rate |
 | `movers` | Largest same-store changes |
+| `signals` | Hiring signals per ticker: momentum, z-score against its own history, dated events (hiring signals, not price predictions) |
 | `series` | Daily same-store index for an entity, a dimension or the market |
 | `tickers` | Every ticker we map, with open roles and same-store change |
 
