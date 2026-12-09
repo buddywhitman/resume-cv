@@ -67,6 +67,7 @@ import liveness
 import company_alerts
 import clerk_oauth
 import referral_payouts
+import referral_coins
 import ops_integrations
 import ops_progress
 import feed_relax
@@ -1599,6 +1600,19 @@ def init_db_schema():
                 );
                 CREATE INDEX IF NOT EXISTS idx_referral_rewards_referrer
                     ON referral_rewards (referrer_user_id);
+                -- Coins reserved at checkout and spent when the payment lands. 'pending' rows
+                -- hold coins for referral_coins.RESERVATION_MINUTES; the webhook flips one to
+                -- 'redeemed' exactly once (the WHERE status='pending' is the idempotency guard).
+                CREATE TABLE IF NOT EXISTS coin_redemptions (
+                    code TEXT PRIMARY KEY,
+                    user_id INT NOT NULL REFERENCES users(id),
+                    coins INT NOT NULL,
+                    bp INT NOT NULL,
+                    status TEXT NOT NULL DEFAULT 'pending',
+                    created_at TIMESTAMPTZ DEFAULT NOW(),
+                    redeemed_at TIMESTAMPTZ
+                );
+                CREATE INDEX IF NOT EXISTS idx_coin_redemptions_user ON coin_redemptions (user_id, status);
                 ALTER TABLE referral_rewards ADD COLUMN IF NOT EXISTS paid_at TIMESTAMPTZ;
                 ALTER TABLE referral_rewards ADD COLUMN IF NOT EXISTS paid_by TEXT;
                 CREATE TABLE IF NOT EXISTS referral_payout_details (
@@ -2467,8 +2481,8 @@ def grant_referral_reward(cur, referred_user_id: int) -> dict | None:
     _rc = cur.fetchone()
     if _rc and _rc[0]:
         company_alerts.add_notice(cur, _rc[0], "referral", "Referral received",
-                                  f"A friend you referred subscribed. We will pay you {referral_payouts.amount_text(reward['currency'], reward['amount_minor'])} "
-                                  "to your payout details. Add them on your profile if you have not.")
+                                  f"A friend you referred subscribed. {coins} coins were added to your balance and "
+                                  "will be taken off your next subscription payment, up to 25% off.")
     return {"referrer_user_id": referrer_id, "coins": coins,
             "currency": reward["currency"], "amount_minor": reward["amount_minor"]}
 
@@ -2674,6 +2688,15 @@ def apply_dodo_event(ident: dict):
             if (tier in ("pro", "ultimate")
                     and _TIER_RANK.get(tier, 0) > _TIER_RANK.get(old_tier, 0)):
                 reward = grant_referral_reward(cur, user_id)
+            # Spend the coins that paid for this checkout's discount, once.
+            _red = ident.get("coin_redemption") or ""
+            if _red and ident["type"] in dodo_payments.ACTIVATING_EVENTS:
+                cur.execute("UPDATE coin_redemptions SET status = 'redeemed', redeemed_at = NOW() "
+                            "WHERE code = %s AND status = 'pending' RETURNING user_id, coins;", (_red,))
+                _rr = cur.fetchone()
+                if _rr:
+                    cur.execute("UPDATE users SET coins = GREATEST(COALESCE(coins,0) - %s, 0) "
+                                "WHERE id = %s;", (_rr[1], _rr[0]))
         conn.commit()
         if reward:
             log.info(f"Referral reward: referrer {reward['referrer_user_id']} "
@@ -5331,6 +5354,50 @@ class DashboardHandler(BaseHTTPRequestHandler):
         """
         cc = (self.headers.get("CF-IPCountry") or "").strip().upper()
         return cc if len(cc) == 2 and cc != "XX" else ""
+
+    def _reserve_coin_discount(self, clerk_id: str, tier: str, interval: str):
+        """Turn the caller's referral coins into a single-use Dodo code for this checkout.
+
+        {"code", "bp", "coins"} or None (no coins, no DB, or Dodo refused): checkout then runs
+        at full price. Coins are only reserved here; the webhook spends them."""
+        if not db_pool or not clerk_id or clerk_id == "dev_admin":
+            return None
+        try:
+            band = self.price_band()
+            b = dodo_payments.PRICE_BANDS.get(band) or dodo_payments.PRICE_BANDS["high"]
+            price = dodo_payments.interval_amount(band if band in dodo_payments.PRICE_BANDS else "high",
+                                                  tier, interval)
+            pid = dodo_payments.product_id(tier, interval)
+            conn = db_pool.getconn()
+            try:
+                with conn.cursor() as cur:
+                    row = canonical_user(cur, clerk_id)
+                    if not row:
+                        return None
+                    cur.execute("UPDATE coin_redemptions SET status = 'expired' WHERE user_id = %s "
+                                "AND status = 'pending' AND created_at < NOW() - make_interval(mins => %s);",
+                                (row[0], referral_coins.RESERVATION_MINUTES))
+                    cur.execute("SELECT COALESCE(coins,0) - COALESCE((SELECT SUM(coins) FROM coin_redemptions "
+                                "WHERE user_id = %s AND status = 'pending'),0) FROM users WHERE id = %s;",
+                                (row[0], row[0]))
+                    free = int((cur.fetchone() or [0])[0] or 0)
+                    pl = referral_coins.plan(free, price, b["precision"])
+                    if not pl["bp"] or not pid:
+                        conn.commit()
+                        return None
+                    code = referral_coins.new_code()
+                    if not dodo_payments.create_discount_code(code, pl["bp"], pid):
+                        conn.commit()
+                        return None
+                    cur.execute("INSERT INTO coin_redemptions (code, user_id, coins, bp) VALUES (%s,%s,%s,%s);",
+                                (code, row[0], pl["coins"], pl["bp"]))
+                conn.commit()
+                return {"code": code, "bp": pl["bp"], "coins": pl["coins"]}
+            finally:
+                db_pool.putconn(conn)
+        except Exception as e:
+            log.warning("coin discount skipped: %s", e)
+            return None
 
     def price_band(self) -> str:
         """"low"/"high" for this request. Server-derived; the client has no say."""
@@ -11954,9 +12021,11 @@ class DashboardHandler(BaseHTTPRequestHandler):
                                          "billing to change or cancel it.",
                                 "code": "already_subscribed"}, 409)
                 return
+            coin_discount = self._reserve_coin_discount(clerk_id, tier, interval)
             result = dodo_payments.create_checkout(
                 tier, clerk_id,
                 email=email,
+                coin_discount=coin_discount,
                 name=str(body.get("name", ""))[:120],
                 # Fixed origin, not the request's Origin/Host header.
                 return_url=f"{PUBLIC_BASE_URL}/?upgraded=1",

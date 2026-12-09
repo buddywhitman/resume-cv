@@ -2739,22 +2739,22 @@ body.detail-open{overflow:hidden}
   <div class="screen" id="s-refer">
     <div class="pane wrapmid">
       <div class="coinbox">
-        <div class="coinnum" id="refRate">₹99</div>
-        <div class="coinlbl">per friend who subscribes</div>
-        <p id="refRateDesc" style="font-size:13px;margin-top:8px;opacity:.9">We pay ₹99 for each friend who subscribes. Add your payout details on your profile so we know where to send it.</p>
+        <div class="coinnum" id="refRate">0</div>
+        <div class="coinlbl">coins in your balance</div>
+        <p id="refRateDesc" style="font-size:13px;margin-top:8px;opacity:.9">Every friend who subscribes adds coins to your balance. Coins come straight off your next subscription payment, up to 25% off.</p>
         <div id="linkArea" style="margin-top:22px">
           <button class="btn primary" id="genLink">Generate my referral link</button>
         </div>
       </div>
       <div class="grid2" style="margin-top:20px">
         <div class="pf"><div><span class="k">Friends joined</span><div class="v" id="refJoined">0</div></div></div>
-        <div class="pf"><div><span class="k">Payout details</span><div class="v" id="refPayoutState">Not added yet</div></div></div>
+        <div class="pf"><div><span class="k">Next payment discount</span><div class="v" id="refDiscount">Up to 25% off</div></div></div>
       </div>
       <div class="sec-h" style="margin-top:26px;font-size:20px">How it works</div>
       <div class="step3">
         <div class="stepcard"><div class="k">01</div><h4 style="margin:8px 0 6px">Grab your link</h4><p>One tap. No forms, no approval, no waiting.</p></div>
         <div class="stepcard"><div class="k">02</div><h4 style="margin:8px 0 6px">Share it in your group chats</h4><p>Anyone who joins through it is tagged to you.</p></div>
-        <div class="stepcard"><div class="k">03</div><h4 style="margin:8px 0 6px">Get paid</h4><p id="refStep3">When a friend you referred becomes a paying subscriber, we pay you to the details on your profile.</p></div>
+        <div class="stepcard"><div class="k">03</div><h4 style="margin:8px 0 6px">Earn coins</h4><p id="refStep3">When a friend you referred becomes a paying subscriber, coins are added to your balance automatically.</p></div>
       </div>
     </div>
   </div>
@@ -3752,7 +3752,7 @@ var state = {
 // Where we send the ₹99 per referred friend. Loaded from GET /api/user/payout and saved with
 // POST /api/user/payout. Account numbers only come back masked, so the form never shows a
 // saved number in full.
-var REWARD_TEXT = "We pay ₹99 (INR) for each friend who subscribes if you are in India, and USD 1 if you are anywhere else.";
+var REWARD_TEXT = "Each friend who subscribes adds coins (99 in India, 1 elsewhere) that come off your next subscription payment, up to 25% off.";
 state.payout = null;
 state.payoutSet = false;
 function renderPayoutState(){
@@ -3869,8 +3869,8 @@ function renderPayoutCard(){
   var opt = function(v, l, sel){ return '<option value="' + v + '"' + (sel ? ' selected' : '') + '>' + l + '</option>'; };
   var method = pay.method === "bank" ? "bank" : "paypal";
   var rewardCopy = inIndia
-    ? "We pay ₹99 (INR) for each friend who subscribes. Add your UPI or bank payout details."
-    : "We pay USD 1 for each friend who subscribes. Add your PayPal or bank payout details.";
+    ? "Referrals now pay out as coins on your next payment. Add payout details only if you earned a cash reward before this change."
+    : "Referrals now pay out as coins on your next payment. Add payout details only if you earned a cash reward before this change.";
   box.innerHTML =
     '<p class="sub" style="margin:6px 0 10px"><span class="s">' + esc(rewardCopy) + '</span></p>' + summary +
     '<div class="po-form">' +
@@ -9164,18 +9164,15 @@ function isVisitorIndia(){
 
 function renderRefer(){
   $("refJoined").textContent = state.joined;
-  renderPayoutState();
   var inIndia = isVisitorIndia();
+  var coins = state.coins || 0;
   var rateEl = $("refRate");
-  if (rateEl) rateEl.textContent = inIndia ? "₹99" : "$1";
+  if (rateEl) rateEl.textContent = String(coins);
+  var per = inIndia ? "99 coins (worth ₹99)" : "1 coin (worth $1)";
   var rateDesc = $("refRateDesc");
-  if (rateDesc) rateDesc.textContent = inIndia
-    ? "We pay ₹99 for each friend who subscribes. Add your UPI or bank payout details on your profile."
-    : "We pay USD 1 for each friend who subscribes. Add your payout details on your profile.";
+  if (rateDesc) rateDesc.textContent = "Each friend who subscribes adds " + per + ". Coins are taken off your next subscription payment automatically, up to 25% off.";
   var step3 = $("refStep3");
-  if (step3) step3.textContent = inIndia
-    ? "When a friend you referred becomes a paying subscriber, we pay you ₹99 to the details on your profile."
-    : "When a friend you referred becomes a paying subscriber, we pay you USD 1 to the details on your profile.";
+  if (step3) step3.textContent = "When a friend you referred becomes a paying subscriber, " + per + " is added to your balance. No forms and no payout details.";
   $("linkArea").innerHTML = state.refLink
     ? '<div class="rlink">' + esc(state.refLink) + '</div><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px"><button class="btn primary" id="copyLink">Copy link</button><button class="btn" id="editCode">Edit code</button></div>'
     : state.user
