@@ -1168,7 +1168,34 @@ body.detail-open{overflow:hidden}
 .savebtn{flex:none;border:2px solid var(--line);background:var(--surface);color:var(--text);padding:6px 10px;font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;display:flex;align-items:center;gap:6px;box-shadow:2px 2px 0 var(--line)}
 .savebtn[aria-pressed="true"]{background:var(--lime);color:var(--ink);border-color:var(--ink);box-shadow:2px 2px 0 var(--ink)}
 /* Application-tracking cards (Saved tab) - status pipeline + remarks per update. */
-.app-card{cursor:default}
+.app-card{cursor:default;position:relative;border-left:6px solid var(--line);padding:16px 16px 14px;display:flex;flex-direction:column;gap:12px;margin-bottom:12px}
+.app-card .ac-top{display:flex;align-items:flex-start;gap:12px;min-width:0}
+.app-card .ac-t{flex:1 1 auto;min-width:0}
+.app-card .role{font-size:17px;font-weight:800;line-height:1.2}
+.app-card .ac-when{font-size:12px;color:var(--muted);margin-top:4px}
+.app-card .ac-badge{flex:none;border:2px solid var(--ink);background:var(--surface-2);color:var(--text);padding:5px 9px;
+  font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.ac-track{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:0;position:relative}
+.ac-step{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:10.5px;font-weight:700;
+  color:var(--muted);text-align:center;min-width:0}
+.ac-step i{width:12px;height:12px;border-radius:50%;border:2px solid var(--line);background:var(--surface);z-index:1}
+.ac-step::before{content:"";position:absolute;top:6px;left:-50%;width:100%;height:2px;background:var(--line)}
+.ac-step:first-child::before{display:none}
+.ac-step.done i{background:var(--ink);border-color:var(--ink)}
+.ac-step.done::before,.ac-step.now::before{background:var(--ink)}
+.ac-step.done,.ac-step.now{color:var(--text)}
+.ac-step.now i{background:var(--lime);border-color:var(--ink);box-shadow:0 0 0 4px color-mix(in srgb,var(--lime) 45%,transparent)}
+.app-card.st-applied{border-left-color:#2F7CF6}.app-card.st-applied .ac-badge{background:#2F7CF6;color:#fff;border-color:#14110F}
+.app-card.st-oa,.app-card.st-phone_screen{border-left-color:#E0A100}
+.app-card.st-oa .ac-badge,.app-card.st-phone_screen .ac-badge{background:#FFC247;color:#14110F}
+.app-card.st-technical_interview,.app-card.st-behavioral_interview,.app-card.st-onsite{border-left-color:var(--violet)}
+.app-card.st-technical_interview .ac-badge,.app-card.st-behavioral_interview .ac-badge,.app-card.st-onsite .ac-badge{background:var(--violet);color:#FFF9EC}
+.app-card.st-offer{border-left-color:#1FA75B}.app-card.st-offer .ac-badge{background:var(--lime);color:#14110F}
+.app-card.st-visited .ac-badge,.app-card.st-saved .ac-badge{background:var(--surface-2)}
+.app-card.is-dead{border-left-color:var(--muted);opacity:.92}
+.app-card.is-dead .ac-badge{background:var(--surface-2);color:var(--muted);border-color:var(--muted)}
+.app-card .app-status-update{margin:0}
+@media (max-width:520px){.ac-step span{font-size:9.5px}.app-card .ac-badge{font-size:9.5px;padding:4px 7px}}
 .app-status-badge{flex:none;border:2px solid var(--line);background:var(--surface-2);
   padding:5px 9px;font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;
   font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
@@ -1229,6 +1256,7 @@ body.detail-open{overflow:hidden}
   .list-head .count{order:-3;flex:1 0 100%}.list-head .sort{order:-2;margin-left:0}.list-head .views-wrap{order:-1}
   .list-head .sort .opt,.list-head .views-wrap .opt{padding-left:10px;padding-right:10px;white-space:nowrap}
   .list-head .filters-collapse{display:none}
+  .list-head .views-wrap{margin-left:auto}
   /* On a phone the count and toggles sit above the Filters button and stay put while the feed scrolls. */
   #s-feed>.list-head{position:sticky;top:var(--hdr-h,var(--top-h,0px));z-index:25;margin:0 0 6px;padding:6px 12px}}
 /* Filter pane scrollbar */
@@ -1243,8 +1271,34 @@ body.detail-open{overflow:hidden}
 .comm svg{width:24px;height:24px}.comm:hover{background:var(--surface-2)}
 /* Header: search takes the room; settings gear sits by the theme toggle (a tab inside the hamburger panel). */
 .searchwrap{flex:1 1 auto;min-width:0}.searchwrap .qwrap{flex:1 1 auto;min-width:0}.searchwrap #q{width:100%}
-.tab-settings{display:none}.tab-api{display:inline-flex;align-items:center;gap:7px}
-@media (max-width:900px){.tab-settings{display:flex}.gear-btn{display:none}}
+.tab-api{display:inline-flex;align-items:center;gap:7px}
+/* Theme toggle and settings gear travel as one joined pair at every width, so the gear sits
+   tight against the toggle (no gap) in the header and in the hamburger panel alike. */
+.ctl-pair{display:inline-flex;flex:none;gap:0}
+.ctl-pair .icon-btn+.icon-btn{margin-left:-2px}
+.ctl-pair .icon-btn:hover{position:relative;z-index:1}
+.tab .ti{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* API & MCP is the star product: the one loud control in the header. */
+.tab-api.flashy{position:relative;overflow:hidden;color:#FFF9EC;font-weight:800;border:2px solid #14110F;
+  background:linear-gradient(120deg,var(--violet) 0%,#D12B8F 55%,#FF8A3D 100%);box-shadow:3px 3px 0 #14110F;letter-spacing:.2px}
+.tab-api.flashy:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 #14110F}
+.tab-api.flashy[aria-current="true"]{outline:2px solid var(--lime);outline-offset:1px}
+.tab-api.flashy::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%);
+  transform:translateX(-130%);animation:apiShine 3.4s ease-in-out infinite}
+.tab-api .spark{display:inline-block;color:var(--lime);animation:apiTwinkle 1.8s ease-in-out infinite}
+@keyframes apiShine{0%,55%{transform:translateX(-130%)}100%{transform:translateX(130%)}}
+@keyframes apiTwinkle{0%,100%{transform:scale(1) rotate(0);opacity:1}50%{transform:scale(1.35) rotate(25deg);opacity:.7}}
+@media (prefers-reduced-motion:reduce){.tab-api.flashy::after,.tab-api .spark{animation:none}}
+/* Profile cards, in order of weight: invite (lime, the one we want pressed), notifications
+   (amber) and docs (violet band). Fixed brand colours, readable in both themes. */
+#s-profile .pf.pf-invite{background:linear-gradient(135deg,#CCFF33 0%,#E7FF8F 100%);color:#14110F;border:3px solid #14110F;box-shadow:5px 5px 0 #14110F}
+#s-profile .pf.pf-notif{background:linear-gradient(135deg,#FFC247 0%,#FF9A3D 100%);color:#14110F;border:2px solid #14110F;box-shadow:3px 3px 0 #14110F}
+#s-profile .pf.pf-docs{background:linear-gradient(135deg,var(--violet) 0%,#4A21C7 100%);color:#FFF9EC;border:2px solid #14110F;box-shadow:3px 3px 0 #14110F;grid-column:1/-1}
+#s-profile .pf.pf-invite .k,#s-profile .pf.pf-invite .v,#s-profile .pf.pf-notif .k,#s-profile .pf.pf-notif .v{color:#14110F}
+#s-profile .pf.pf-docs .k,#s-profile .pf.pf-docs .v{color:#FFF9EC}
+#s-profile .pf.pf-invite .btn,#s-profile .pf.pf-notif .btn{background:#14110F;color:#FFF9EC;border-color:#14110F}
+#s-profile .pf.pf-docs .btn{background:#CCFF33;color:#14110F;border-color:#14110F}
 .btn.premium.ult-on{animation:ultglow 2.4s ease-in-out infinite}
 @keyframes ultglow{0%,100%{box-shadow:2px 2px 0 var(--ink)}50%{box-shadow:2px 2px 0 var(--ink),0 0 18px 4px var(--violet)}}
 /* Table: one role per line, in fixed columns. Rows keep the .card class (and its handlers),
@@ -1305,6 +1359,27 @@ body.detail-open{overflow:hidden}
 .swipe-card .sw-head{display:flex;gap:13px;align-items:flex-start}
 .swipe-card .sw-head .role{font-size:22px;line-height:1.15}
 .swipe-card .sw-tag{position:sticky;top:0;float:right;font-weight:800;letter-spacing:.06em;padding:4px 10px;border:2px solid currentColor;opacity:0;pointer-events:none;transform:rotate(6deg);background:var(--surface);z-index:2}
+.swipe-card .sw-tag.like{color:#2F7CF6;float:none;position:absolute;left:50%;top:14px;transform:translateX(-50%) rotate(-3deg);z-index:2;background:var(--surface)}
+.swipe-card .sw-grip{width:44px;height:5px;border-radius:3px;background:var(--line);margin:-6px auto 12px;touch-action:none}
+.swipe-card .sw-head{touch-action:none}
+.swipe-card.enter{animation:swIn .34s cubic-bezier(.2,.9,.25,1.12)}
+@keyframes swIn{0%{transform:translateY(26px) scale(.94);opacity:0}100%{transform:none;opacity:1}}
+.swipe-card.gone-super{box-shadow:0 0 0 3px #2F7CF6,0 0 42px 8px rgba(47,124,246,.55)}
+.swipe-card.gone-save{box-shadow:0 0 0 3px #0a8f5b,0 0 36px 6px rgba(10,143,91,.45)}
+.swipe-card.snap.gone-super{transition:transform .23s cubic-bezier(.3,.7,.2,1),opacity .23s ease-in}
+.swipe-bar{grid-template-columns:1fr 1fr 1.25fr 1fr}
+.swipe-bar .btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;padding:6px 4px;transition:transform .12s}
+.swipe-bar .btn:active{transform:scale(.93)}
+.swipe-bar .sw-ic{font-size:18px;line-height:1}
+.swipe-bar .sw-b-skip .sw-ic{color:#c0392b}.swipe-bar .sw-b-save .sw-ic{color:#0a8f5b}
+.swipe-bar .sw-b-super{background:linear-gradient(135deg,#2F7CF6,#7A4DF5);color:#fff;border-color:#14110F}
+.swipe-bar .sw-b-super .sw-ic{color:#FFE066}
+.sw-burst{position:absolute;left:50%;top:44%;width:0;height:0;pointer-events:none;z-index:6}
+.sw-burst span{position:absolute;left:0;top:0;font-size:22px;animation:swPop .78s cubic-bezier(.15,.8,.3,1) forwards;opacity:0}
+.sw-burst.super span{color:#FFC93C;font-size:26px;text-shadow:0 0 10px rgba(255,201,60,.8)}
+.sw-burst.save span{color:#0a8f5b}.sw-burst.skip span{color:#c0392b;font-size:18px}
+@keyframes swPop{0%{transform:translate(0,0) scale(.3) rotate(0);opacity:1}70%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1.1) rotate(var(--r));opacity:0}}
+@media (prefers-reduced-motion:reduce){.swipe-card.enter{animation:none}.sw-burst{display:none}}
 .swipe-card .sw-tag.save{color:#0a8f5b}.swipe-card .sw-tag.skip{color:#c0392b;float:left;transform:rotate(-6deg)}
 .swipe-bar{flex:none;display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:8px;margin-top:10px}
 .swipe-bar .btn{min-height:50px}
@@ -2733,20 +2808,17 @@ body.detail-open{overflow:hidden}
            any link, and the plain click is intercepted below into an SPA screen swap. -->
       <a href="/feed" class="logo" data-go="feed" aria-label="Employed by Guaq AI"><span class="emp-box">E</span><span class="emp-text">mployed</span> <span class="logo-by">by Guaq AI</span></a>
       <nav class="tabs" id="tabs">
-        <button class="tab" data-go="feed" aria-current="true" data-i18n="feed">Feed</button>
-        <button class="tab" data-go="saved" aria-current="false"><span data-i18n="saved">Tracker</span><span class="n" id="savedN">0</span></button>
-        <button class="tab" data-go="feedback" aria-current="false" data-i18n="feedback">Community</button>
+        <button class="tab" data-go="feed" aria-current="true"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h10"/></svg><span data-i18n="feed">Feed</span></button>
+        <button class="tab" data-go="saved" aria-current="false"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span data-i18n="saved">Tracker</span><span class="n" id="savedN">0</span></button>
+        <button class="tab" data-go="feedback" aria-current="false"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span data-i18n="feedback">Community</span></button>
         <!-- Company alert notifications (company_alerts.py). Same shape as Tracker
              immediately above: a plain .tab with a live count badge, so it collapses
              into the hamburger panel exactly like every other tab here - no separate
              positioning rule needed, which is the whole "alignment issues under Profile"
              failure mode from the last two header regressions (docs/profile.png,
              docs/dashboard-hamburger.png). -->
-        <button class="tab tab-settings" data-go="settings" aria-current="false" data-i18n="settings">Settings</button>
-        <!-- A real page, not a screen swap - /docs is public and worth a real URL, and a
-             signed-in user reads the same reference. A plain <a>, not another data-go
-             tab, so it doesn't need an #s-docs screen no one else uses. -->
-        <a href="/docs" class="tab" data-i18n="docs_link">Docs</a>
+        <!-- Settings is the gear beside the theme toggle at every width, and Docs lives in the
+             Profile tab (a coloured card), so neither is a tab here any more. -->
         <!-- No separate "Profile" tab: it and the Clerk avatar were two controls for one
              idea sitting side by side in the same header, and on a phone they were two of
              the six things competing for the row. The avatar IS the profile button now -
@@ -2765,9 +2837,9 @@ body.detail-open{overflow:hidden}
              style it beat the media query outright - specificity, not cascade order -
              and width:100% does not subtract a margin, so the row sat 8px right of every
              other item in the stacked panel (docs/profile.png). -->
-        <button class="tab tab-api" id="apiBtn" data-go="api" aria-current="false" title="API, CLI and the Claude / ChatGPT connector">
+        <button class="tab tab-api flashy" id="apiBtn" data-go="api" aria-current="false" title="API, CLI and the Claude / ChatGPT connector">
           <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg>
-          <span>API &amp; MCP</span></button>
+          <span>API &amp; MCP</span><span class="spark" aria-hidden="true">✦</span></button>
         <button class="tab" id="profileBtn" data-go="profile" aria-current="false"
                 aria-label="Your profile" title="Your profile"
                 style="display:flex;align-items:center;gap:7px">
@@ -2812,16 +2884,14 @@ body.detail-open{overflow:hidden}
         <span class="qwrap"><input id="q" type="search" placeholder="Role, company or city" aria-label="Search jobs"
                data-i18n-ph="search_ph" data-i18n-aria="search_label" autocomplete="off">
           <span class="qsuggest" id="qSuggest" role="listbox" aria-label="Search suggestions" hidden></span></span>
+        <span class="ctl-pair" id="ctlPair">
         <button class="icon-btn" id="themeBtn" aria-label="Switch theme">
           <svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg>
         </button>
-        <!-- Right of the search bar (moved from before it, next to the logo, per
-             explicit request) - living inside .searchwrap means it collapses onto the
-             search row at every width, instead of pinning to the logo row via its own
-             margin-left:auto like it used to. -->
-        <button class="icon-btn gear-btn" id="settingsBtn" data-go="settings" aria-label="Settings" title="Settings">
+                <button class="icon-btn gear-btn" id="settingsBtn" data-go="settings" aria-label="Settings" title="Settings">
           <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>
         </button>
+        </span>
         <button class="icon-btn hamburger-btn" id="navHamburger" aria-label="Menu" aria-expanded="false" aria-controls="tabs">
           <svg viewBox="0 0 24 24" class="ico-burger"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
           <svg viewBox="0 0 24 24" class="ico-close"><path d="M6 6l12 12M18 6L6 18"/></svg>
@@ -2870,8 +2940,8 @@ body.detail-open{overflow:hidden}
   <!-- Screen: Saved -->
   <div class="screen" id="s-saved">
     <div class="pane wrapmid">
-      <div class="sec-h" style="font-size:22px">Saved jobs</div>
-      <p class="sub"><span class="s">Everything you hit save on.</span> <span class="s">We keep checking whether they are still open.</span></p>
+      <div class="sec-h" style="font-size:22px">Your tracker</div>
+      <p class="sub"><span class="s">Roles you saved and the applications you have in progress, from first look to offer.</span> <span class="s">We keep checking whether they are still open.</span></p>
       <div id="savedList"></div>
     </div>
   </div>
@@ -2942,6 +3012,8 @@ body.detail-open{overflow:hidden}
     <div class="pane wrapmid">
       <div class="sec-h" style="font-size:22px">Settings</div>
       <p class="sub"><span class="s">Alerts, notifications, support and your account.</span></p>
+      <div class="sec-h" style="font-size:18px;margin-top:20px">Feed layout</div>
+      <div class="grid2" id="setLayoutHost" style="margin-top:10px"></div>
       <div class="sec-h" style="font-size:18px;margin-top:20px">Notification preferences</div>
       <div class="pf" id="notifPrefsCard" style="display:block;margin-top:10px"></div>
       <!-- Telegram alert delivery, as "Manage alerts" rather than a bare chat-ID field.
@@ -3039,10 +3111,12 @@ body.detail-open{overflow:hidden}
 
       <div class="grid2" id="pfRows"></div>
       <div class="grid2" style="margin-top:16px">
-        <div class="pf"><div><span class="k">Invite friends</span><div class="v">Earn coins toward your subscription</div></div>
+        <div class="pf pf-invite"><div><span class="k">Invite friends</span><div class="v">Earn coins toward your subscription</div></div>
           <button class="btn primary" data-go="refer">Invite friends</button></div>
-        <div class="pf"><div><span class="k">Notifications</span><div class="v">Roles at companies you track</div></div>
+        <div class="pf pf-notif"><div><span class="k">Notifications</span><div class="v">Roles at companies you track</div></div>
           <button class="btn" data-go="notifications">Open <span class="n" id="notifN">0</span></button></div>
+        <div class="pf pf-docs"><div><span class="k">Docs</span><div class="v">API, CLI, the Claude and ChatGPT connector, and how to automate your search</div></div>
+          <a class="btn" href="/docs" data-i18n="docs_link">Docs</a></div>
       </div>
       <div class="grid2" style="margin-top:16px">
         <div class="pf"><div><span class="k">Plan</span><div class="v" id="planLabel">Free preview</div></div>
@@ -4440,7 +4514,7 @@ var I18N = {
     count_job: "{n} job",
     count_jobs: "{n} jobs",
     retry: "Retry",
-    view_label: "View", view_table: "Table", view_cards: "Cards", view_map: "Map", view_swipe: "Swipe", swipe_skip: "Skip",
+    view_label: "View", view_table: "Table", view_cards: "Cards", view_map: "Map", view_swipe: "Swipe", swipe_skip: "Skip", swipe_super: "Super like",
     col_role: "Role", col_company: "Company", col_place: "Location", col_posted: "Posted ago", col_match: "Match", col_pay: "Pay", map_world: "World", map_fit: "Zoom to roles", map_note: "On the map: {a} of {b} roles loaded. The rest are remote, in several places, or name no single city.", swipe_hint: "Swipe right to save, left to skip.", swipe_done: "You have seen every role loaded.",
     career_pages_word: "career pages",
     load_failed_sub: "Check your connection and try again.",
@@ -4591,7 +4665,7 @@ var I18N = {
     count_job: "{n} offre",
     count_jobs: "{n} offres",
     retry: "Réessayer",
-    view_label: "Affichage", view_table: "Tableau", view_cards: "Cartes", view_map: "Carte", view_swipe: "Glisser", swipe_skip: "Passer",
+    view_label: "Affichage", view_table: "Tableau", view_cards: "Cartes", view_map: "Carte", view_swipe: "Glisser", swipe_skip: "Passer", swipe_super: "Super like",
     col_role: "Poste", col_company: "Entreprise", col_place: "Lieu", col_posted: "Publié", col_match: "Correspondance", col_pay: "Salaire", map_world: "Monde", map_fit: "Zoomer sur les offres", map_note: "Sur la carte : {a} des {b} offres chargées. Les autres sont à distance, sur plusieurs sites ou sans ville précise.", swipe_hint: "Glissez à droite pour enregistrer, à gauche pour passer.", swipe_done: "Vous avez vu toutes les offres chargées.",
     career_pages_word: "pages carrières",
     load_failed_sub: "Vérifiez votre connexion et réessayez.",
@@ -4742,7 +4816,7 @@ var I18N = {
     count_job: "{n} Stelle",
     count_jobs: "{n} Stellen",
     retry: "Erneut versuchen",
-    view_label: "Ansicht", view_table: "Tabelle", view_cards: "Karten", view_map: "Karte", view_swipe: "Wischen", swipe_skip: "Überspringen",
+    view_label: "Ansicht", view_table: "Tabelle", view_cards: "Karten", view_map: "Karte", view_swipe: "Wischen", swipe_skip: "Überspringen", swipe_super: "Super-Like",
     col_role: "Stelle", col_company: "Unternehmen", col_place: "Ort", col_posted: "Veröffentlicht", col_match: "Passung", col_pay: "Gehalt", map_world: "Welt", map_fit: "Auf Stellen zoomen", map_note: "Auf der Karte: {a} von {b} geladenen Stellen. Die übrigen sind remote, an mehreren Orten oder ohne eindeutige Stadt.", swipe_hint: "Nach rechts wischen zum Speichern, nach links zum Überspringen.", swipe_done: "Sie haben alle geladenen Stellen gesehen.",
     career_pages_word: "Karriereseiten",
     load_failed_sub: "Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
@@ -4893,7 +4967,7 @@ var I18N = {
     count_job: "{n} empleo",
     count_jobs: "{n} empleos",
     retry: "Reintentar",
-    view_label: "Vista", view_table: "Tabla", view_cards: "Tarjetas", view_map: "Mapa", view_swipe: "Deslizar", swipe_skip: "Saltar",
+    view_label: "Vista", view_table: "Tabla", view_cards: "Tarjetas", view_map: "Mapa", view_swipe: "Deslizar", swipe_skip: "Saltar", swipe_super: "Súper me gusta",
     col_role: "Puesto", col_company: "Empresa", col_place: "Ubicación", col_posted: "Publicado", col_match: "Coincidencia", col_pay: "Salario", map_world: "Mundo", map_fit: "Acercar a las ofertas", map_note: "En el mapa: {a} de {b} ofertas cargadas. El resto son remotas, en varios lugares o sin una ciudad concreta.", swipe_hint: "Desliza a la derecha para guardar, a la izquierda para saltar.", swipe_done: "Has visto todas las ofertas cargadas.",
     career_pages_word: "páginas de empleo",
     load_failed_sub: "Revisa tu conexión e inténtalo de nuevo.",
@@ -5044,7 +5118,7 @@ var I18N = {
     count_job: "{n} vaga",
     count_jobs: "{n} vagas",
     retry: "Tentar novamente",
-    view_label: "Visualização", view_table: "Tabela", view_cards: "Cartões", view_map: "Mapa", view_swipe: "Deslizar", swipe_skip: "Pular",
+    view_label: "Visualização", view_table: "Tabela", view_cards: "Cartões", view_map: "Mapa", view_swipe: "Deslizar", swipe_skip: "Pular", swipe_super: "Super curtir",
     col_role: "Vaga", col_company: "Empresa", col_place: "Local", col_posted: "Publicada", col_match: "Compatibilidade", col_pay: "Salário", map_world: "Mundo", map_fit: "Aproximar das vagas", map_note: "No mapa: {a} de {b} vagas carregadas. As demais são remotas, em vários locais ou sem uma cidade definida.", swipe_hint: "Deslize para a direita para salvar e para a esquerda para pular.", swipe_done: "Você viu todas as vagas carregadas.",
     career_pages_word: "páginas de carreira",
     load_failed_sub: "Verifique sua conexão e tente novamente.",
@@ -5195,7 +5269,7 @@ var I18N = {
     count_job: "{n} offerta",
     count_jobs: "{n} offerte",
     retry: "Riprova",
-    view_label: "Vista", view_table: "Tabella", view_cards: "Schede", view_map: "Mappa", view_swipe: "Scorri", swipe_skip: "Salta",
+    view_label: "Vista", view_table: "Tabella", view_cards: "Schede", view_map: "Mappa", view_swipe: "Scorri", swipe_skip: "Salta", swipe_super: "Super like",
     col_role: "Ruolo", col_company: "Azienda", col_place: "Luogo", col_posted: "Pubblicato", col_match: "Corrispondenza", col_pay: "Retribuzione", map_world: "Mondo", map_fit: "Zoom sulle offerte", map_note: "Sulla mappa: {a} di {b} offerte caricate. Le altre sono da remoto, in più sedi o senza una città precisa.", swipe_hint: "Scorri a destra per salvare, a sinistra per saltare.", swipe_done: "Hai visto tutte le offerte caricate.",
     career_pages_word: "pagine carriere",
     load_failed_sub: "Controlla la connessione e riprova.",
@@ -5346,7 +5420,7 @@ var I18N = {
     count_job: "{n} vacature",
     count_jobs: "{n} vacatures",
     retry: "Opnieuw proberen",
-    view_label: "Weergave", view_table: "Tabel", view_cards: "Kaarten", view_map: "Kaart", view_swipe: "Swipen", swipe_skip: "Overslaan",
+    view_label: "Weergave", view_table: "Tabel", view_cards: "Kaarten", view_map: "Kaart", view_swipe: "Swipen", swipe_skip: "Overslaan", swipe_super: "Super like",
     col_role: "Functie", col_company: "Bedrijf", col_place: "Locatie", col_posted: "Geplaatst", col_match: "Match", col_pay: "Salaris", map_world: "Wereld", map_fit: "Inzoomen op vacatures", map_note: "Op de kaart: {a} van {b} geladen vacatures. De rest is remote, op meerdere plekken of noemt geen enkele stad.", swipe_hint: "Swipe naar rechts om op te slaan, naar links om over te slaan.", swipe_done: "Je hebt alle geladen vacatures gezien.",
     career_pages_word: "vacaturepagina's",
     load_failed_sub: "Controleer je verbinding en probeer het opnieuw.",
@@ -5497,7 +5571,7 @@ var I18N = {
     count_job: "{n}件の求人",
     count_jobs: "{n}件の求人",
     retry: "再試行",
-    view_label: "表示", view_table: "表", view_cards: "カード", view_map: "地図", view_swipe: "スワイプ", swipe_skip: "スキップ",
+    view_label: "表示", view_table: "表", view_cards: "カード", view_map: "地図", view_swipe: "スワイプ", swipe_skip: "スキップ", swipe_super: "スーパーライク",
     col_role: "職種", col_company: "企業", col_place: "勤務地", col_posted: "掲載", col_match: "一致度", col_pay: "給与", map_world: "世界", map_fit: "求人に拡大", map_note: "地図上: 読み込んだ{b}件中{a}件。残りはリモート、複数拠点、または都市が特定できない求人です。", swipe_hint: "右にスワイプで保存、左でスキップ。", swipe_done: "読み込んだ求人をすべて見ました。",
     career_pages_word: "件の採用ページ",
     load_failed_sub: "接続を確認して、もう一度お試しください。",
@@ -5648,7 +5722,7 @@ var I18N = {
     count_job: "{n}个职位",
     count_jobs: "{n}个职位",
     retry: "重试",
-    view_label: "视图", view_table: "表格", view_cards: "卡片", view_map: "地图", view_swipe: "滑动", swipe_skip: "跳过",
+    view_label: "视图", view_table: "表格", view_cards: "卡片", view_map: "地图", view_swipe: "滑动", swipe_skip: "跳过", swipe_super: "超级喜欢",
     col_role: "职位", col_company: "公司", col_place: "地点", col_posted: "发布", col_match: "匹配度", col_pay: "薪资", map_world: "全球", map_fit: "缩放到职位", map_note: "地图上：已加载 {b} 个职位中的 {a} 个。其余为远程、多地点或未注明具体城市。", swipe_hint: "向右滑动保存，向左滑动跳过。", swipe_done: "你已看完所有已加载的职位。",
     career_pages_word: "个招聘页面",
     load_failed_sub: "请检查网络连接后重试。",
@@ -5799,7 +5873,7 @@ var I18N = {
     count_job: "{n}개 채용",
     count_jobs: "{n}개 채용",
     retry: "다시 시도",
-    view_label: "보기", view_table: "표", view_cards: "카드", view_map: "지도", view_swipe: "스와이프", swipe_skip: "건너뛰기",
+    view_label: "보기", view_table: "표", view_cards: "카드", view_map: "지도", view_swipe: "스와이프", swipe_skip: "건너뛰기", swipe_super: "슈퍼 좋아요",
     col_role: "직무", col_company: "회사", col_place: "위치", col_posted: "게시", col_match: "일치도", col_pay: "급여", map_world: "세계", map_fit: "채용 위치로 확대", map_note: "지도 표시: 불러온 {b}개 중 {a}개. 나머지는 원격, 여러 지역 또는 특정 도시가 없는 공고입니다.", swipe_hint: "오른쪽으로 밀면 저장, 왼쪽으로 밀면 건너뜁니다.", swipe_done: "불러온 공고를 모두 보셨습니다.",
     career_pages_word: "개 채용 페이지",
     load_failed_sub: "연결을 확인한 뒤 다시 시도하세요.",
@@ -5950,7 +6024,7 @@ var I18N = {
     count_job: "Вакансий: {n}",
     count_jobs: "Вакансий: {n}",
     retry: "Повторить",
-    view_label: "Вид", view_table: "Таблица", view_cards: "Карточки", view_map: "Карта", view_swipe: "Свайп", swipe_skip: "Пропустить",
+    view_label: "Вид", view_table: "Таблица", view_cards: "Карточки", view_map: "Карта", view_swipe: "Свайп", swipe_skip: "Пропустить", swipe_super: "Суперлайк",
     col_role: "Должность", col_company: "Компания", col_place: "Место", col_posted: "Опубликовано", col_match: "Совпадение", col_pay: "Оплата", map_world: "Мир", map_fit: "Приблизить к вакансиям", map_note: "На карте: {a} из {b} загруженных вакансий. Остальные удалённые, в нескольких местах или без конкретного города.", swipe_hint: "Свайп вправо — сохранить, влево — пропустить.", swipe_done: "Вы просмотрели все загруженные вакансии.",
     career_pages_word: "карьерных страниц",
     load_failed_sub: "Проверьте подключение и попробуйте снова.",
@@ -6101,7 +6175,7 @@ var I18N = {
     count_job: "{n} وظيفة",
     count_jobs: "{n} وظيفة",
     retry: "إعادة المحاولة",
-    view_label: "العرض", view_table: "جدول", view_cards: "بطاقات", view_map: "خريطة", view_swipe: "سحب", swipe_skip: "تخطي",
+    view_label: "العرض", view_table: "جدول", view_cards: "بطاقات", view_map: "خريطة", view_swipe: "سحب", swipe_skip: "تخطي", swipe_super: "إعجاب مميز",
     col_role: "الوظيفة", col_company: "الشركة", col_place: "الموقع", col_posted: "تاريخ النشر", col_match: "التطابق", col_pay: "الأجر", map_world: "العالم", map_fit: "التكبير على الوظائف", map_note: "على الخريطة: {a} من {b} وظيفة محمّلة. الباقي عن بُعد أو في عدة أماكن أو بلا مدينة محددة.", swipe_hint: "اسحب يمينًا للحفظ ويسارًا للتخطي.", swipe_done: "لقد شاهدت كل الوظائف المحمّلة.",
     career_pages_word: "صفحة توظيف",
     load_failed_sub: "تحقق من اتصالك وحاول مرة أخرى.",
@@ -6252,7 +6326,7 @@ var I18N = {
     count_job: "{n} lowongan",
     count_jobs: "{n} lowongan",
     retry: "Coba lagi",
-    view_label: "Tampilan", view_table: "Tabel", view_cards: "Kartu", view_map: "Peta", view_swipe: "Geser", swipe_skip: "Lewati",
+    view_label: "Tampilan", view_table: "Tabel", view_cards: "Kartu", view_map: "Peta", view_swipe: "Geser", swipe_skip: "Lewati", swipe_super: "Super suka",
     col_role: "Posisi", col_company: "Perusahaan", col_place: "Lokasi", col_posted: "Diposting", col_match: "Kecocokan", col_pay: "Gaji", map_world: "Dunia", map_fit: "Perbesar ke lowongan", map_note: "Di peta: {a} dari {b} lowongan yang dimuat. Sisanya remote, di beberapa tempat, atau tanpa kota tertentu.", swipe_hint: "Geser ke kanan untuk menyimpan, ke kiri untuk melewati.", swipe_done: "Anda sudah melihat semua lowongan yang dimuat.",
     career_pages_word: "halaman karier",
     load_failed_sub: "Periksa koneksi Anda lalu coba lagi.",
@@ -6403,7 +6477,7 @@ var I18N = {
     count_job: "{n} việc làm",
     count_jobs: "{n} việc làm",
     retry: "Thử lại",
-    view_label: "Chế độ xem", view_table: "Bảng", view_cards: "Thẻ", view_map: "Bản đồ", view_swipe: "Vuốt", swipe_skip: "Bỏ qua",
+    view_label: "Chế độ xem", view_table: "Bảng", view_cards: "Thẻ", view_map: "Bản đồ", view_swipe: "Vuốt", swipe_skip: "Bỏ qua", swipe_super: "Siêu thích",
     col_role: "Vị trí", col_company: "Công ty", col_place: "Địa điểm", col_posted: "Đăng", col_match: "Mức phù hợp", col_pay: "Lương", map_world: "Thế giới", map_fit: "Phóng to vào việc làm", map_note: "Trên bản đồ: {a} trong {b} việc làm đã tải. Số còn lại là từ xa, ở nhiều nơi hoặc không nêu thành phố cụ thể.", swipe_hint: "Vuốt phải để lưu, vuốt trái để bỏ qua.", swipe_done: "Bạn đã xem hết các việc làm đã tải.",
     career_pages_word: "trang tuyển dụng",
     load_failed_sub: "Hãy kiểm tra kết nối và thử lại.",
@@ -6554,7 +6628,7 @@ var I18N = {
     count_job: "{n} ilan",
     count_jobs: "{n} ilan",
     retry: "Tekrar dene",
-    view_label: "Görünüm", view_table: "Tablo", view_cards: "Kartlar", view_map: "Harita", view_swipe: "Kaydır", swipe_skip: "Geç",
+    view_label: "Görünüm", view_table: "Tablo", view_cards: "Kartlar", view_map: "Harita", view_swipe: "Kaydır", swipe_skip: "Geç", swipe_super: "Süper beğen",
     col_role: "Pozisyon", col_company: "Şirket", col_place: "Konum", col_posted: "Yayın", col_match: "Uyum", col_pay: "Ücret", map_world: "Dünya", map_fit: "İlanlara yakınlaş", map_note: "Haritada: yüklenen {b} ilandan {a} tanesi. Diğerleri uzaktan, birden çok yerde veya belirli bir şehir belirtmiyor.", swipe_hint: "Kaydetmek için sağa, geçmek için sola kaydırın.", swipe_done: "Yüklenen tüm ilanları gördünüz.",
     career_pages_word: "kariyer sayfası",
     load_failed_sub: "Bağlantınızı kontrol edip tekrar deneyin.",
@@ -6705,7 +6779,7 @@ var I18N = {
     count_job: "{n} oferta",
     count_jobs: "Ofert: {n}",
     retry: "Spróbuj ponownie",
-    view_label: "Widok", view_table: "Tabela", view_cards: "Karty", view_map: "Mapa", view_swipe: "Przesuń", swipe_skip: "Pomiń",
+    view_label: "Widok", view_table: "Tabela", view_cards: "Karty", view_map: "Mapa", view_swipe: "Przesuń", swipe_skip: "Pomiń", swipe_super: "Super polubienie",
     col_role: "Stanowisko", col_company: "Firma", col_place: "Lokalizacja", col_posted: "Opublikowano", col_match: "Dopasowanie", col_pay: "Wynagrodzenie", map_world: "Świat", map_fit: "Przybliż do ofert", map_note: "Na mapie: {a} z {b} wczytanych ofert. Pozostałe są zdalne, w kilku miejscach lub bez konkretnego miasta.", swipe_hint: "Przesuń w prawo, aby zapisać, w lewo, aby pominąć.", swipe_done: "Obejrzano wszystkie wczytane oferty.",
     career_pages_word: "stron kariery",
     load_failed_sub: "Sprawdź połączenie i spróbuj ponownie.",
@@ -7109,7 +7183,7 @@ function mountLangPickers(){
 // while this thought it was already in "wide" mode.
 var LANG_PICK_APP_WIDE = window.matchMedia("(min-width:1101px)");
 function positionMenuBottom(){
-  var wrap = $("langPickAppWrap"), theme = $("themeBtn"), bottom = $("menuBottom"),
+  var wrap = $("langPickAppWrap"), theme = $("ctlPair") || $("themeBtn"), bottom = $("menuBottom"),
       search = document.querySelector("#view-app .searchwrap"), input = $("q");
   if (!wrap || !theme || !bottom || !search || !input) return;
   if (LANG_PICK_APP_WIDE.matches) {
@@ -8034,10 +8108,9 @@ function filterStateText(){
   return y.toLocaleString() + ' exact match' + (y === 1 ? '' : 'es') + was + ' · ' + x.toLocaleString() + ' you can apply to';
 }
 
-// The Feed layout card on the Profile tab: the last card in the grid, which puts it beside
-// Notifications and under Payout details.
+// The Feed layout card lives in Settings (a layout preference, not a profile answer).
 function renderLayoutCard(){
-  var rows = $("pfRows");
+  var rows = $("setLayoutHost");
   if (!rows) return;
   var el = $("pfLayout");
   if (!el) {
@@ -8354,6 +8427,7 @@ function swipeHTML(list){
       feedTotal(list).toLocaleString() + '</span><span class="s">' + esc(t("swipe_hint")) + '</span></div>' +
     '<div class="swipe-stage" id="swipeStage"><article class="swipe-card" data-job="' + j.id + '">' +
       '<span class="sw-tag skip">' + esc(t("swipe_skip")) + '</span><span class="sw-tag save">' + esc(t("save_btn")) + '</span>' +
+      '<span class="sw-tag like">\u2605 ' + esc(t("swipe_super")) + '</span><div class="sw-grip" aria-hidden="true"></div>' +
       '<div class="sw-head">' + logoTile(j, 54) + '<div style="flex:1;min-width:0"><div class="role">' + esc(j.role) + '</div><div class="co">' + coLine(j) + '</div></div>' + saveBtn(j) + '</div>' +
       '<div class="badges">' +
         (fresh ? '<span class="b fresh">' + esc(t("b_new")) + ' · ' + esc(agoLabel(j)) + '</span>' : '<span class="b">' + esc(agoLabel(j)) + '</span>') +
@@ -8361,67 +8435,128 @@ function swipeHTML(list){
         '<span class="fact">' + esc(primaryCategory(j)) + '</span><span class="fact">' + esc(kindLabel(j.kind)) + '</span></div>' +
       verifiedLine(j) + detailFacts(j) +
     '</article></div>' +
-    '<div class="swipe-bar"><button type="button" class="btn" data-swipe="skip">\u2190 ' + esc(t("swipe_skip")) + '</button>' +
-      '<button type="button" class="btn primary" data-apply="' + j.id + '">' + esc(t("apply")) + ' \u2197</button>' +
-      '<button type="button" class="btn" data-swipe="save">' + esc(t("save_btn")) + ' \u2192</button></div></div>';
+    '<div class="swipe-bar"><button type="button" class="btn sw-b-skip" data-swipe="skip"><span class="sw-ic">\u2715</span>' + esc(t("swipe_skip")) + '</button>' +
+      '<button type="button" class="btn sw-b-super" data-swipe="super" title="' + esc(t("swipe_super")) + '"><span class="sw-ic">\u2605</span>' + esc(t("swipe_super")) + '</button>' +
+      '<button type="button" class="btn primary sw-b-apply" data-apply="' + j.id + '">' + esc(t("apply")) + ' \u2197</button>' +
+      '<button type="button" class="btn sw-b-save" data-swipe="save"><span class="sw-ic">\u2665</span>' + esc(t("save_btn")) + '</button></div></div>';
 }
 function swipeStep(dir){
   var list = visible(), i = state.swipeIdx || 0, j = list[i];
   if (!j) return;
-  if (dir === "save" && !state.saved[j.id]) {
+  if ((dir === "save" || dir === "super") && !state.saved[j.id]) {
     var b = document.querySelector('#swipeStage [data-save="' + j.id + '"]');
     if (b) b.click();
   }
+  // Super like: the employer's own application page, straight into a background tab, so the
+  // swipe stack keeps going while the application waits in the next tab.
+  if (dir === "super") doApply(j.id, { background: true });
   state.swipeIdx = i + 1;
+  state.swipeEnter = true;
   if (state.hasMore && state.swipeIdx + 10 >= list.length) fetchNextPage();
   renderList();
 }
-// Fly the card off, then step: the next role is already rendered by the time the 160ms ends.
+// A short burst of particles where the card left: hearts for save, stars for super like, crosses
+// for skip. Pure decoration (aria-hidden), and skipped for people who ask for less motion.
+function swipeBurst(kind){
+  var stage = $("swipeStage");
+  if (!stage || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
+  var glyph = kind === "super" ? "\u2605" : kind === "save" ? "\u2665" : "\u2715";
+  var n = kind === "super" ? 16 : 9, box = document.createElement("div");
+  box.className = "sw-burst " + kind; box.setAttribute("aria-hidden", "true");
+  for (var i = 0; i < n; i++) {
+    var p = document.createElement("span"), a = (Math.PI * 2 * i) / n + Math.random() * 0.5,
+        d = (kind === "super" ? 90 : 60) + Math.random() * 70;
+    p.textContent = glyph;
+    p.style.setProperty("--dx", Math.round(Math.cos(a) * d) + "px");
+    p.style.setProperty("--dy", Math.round(Math.sin(a) * d - (kind === "super" ? 30 : 0)) + "px");
+    p.style.setProperty("--r", Math.round(Math.random() * 280 - 140) + "deg");
+    p.style.animationDelay = Math.round(Math.random() * 60) + "ms";
+    box.appendChild(p);
+  }
+  stage.appendChild(box);
+  setTimeout(function(){ if (box.parentNode) box.parentNode.removeChild(box); }, 900);
+}
+// Fly the card off in the direction of the verdict, then step: the next role is already
+// rendered by the time the 190ms ends. dir: save (right), skip (left), super (up), drop (down, = skip).
 function swipeFly(dir){
   var el = document.querySelector("#swipeStage .swipe-card");
-  if (!el || el._gone) return swipeStep(dir);
+  var verdict = dir === "drop" ? "skip" : dir;
+  if (!el || el._gone) return swipeStep(verdict);
   el._gone = true;
-  var w = (window.innerWidth || 400) * (dir === "save" ? 1.2 : -1.2);
-  el.classList.add("snap");
-  el.style.transform = "translateX(" + w + "px) rotate(" + (w / 25) + "deg)";
+  var W = window.innerWidth || 400, H = window.innerHeight || 700, tf;
+  if (dir === "save") tf = "translateX(" + (W * 1.2) + "px) rotate(" + (W / 25) + "deg)";
+  else if (dir === "skip") tf = "translateX(" + (-W * 1.2) + "px) rotate(" + (-W / 25) + "deg)";
+  else if (dir === "super") tf = "translateY(" + (-H * 1.1) + "px) scale(1.06)";
+  else tf = "translateY(" + (H * 1.1) + "px) rotate(-4deg) scale(.94)";
+  el.classList.add("snap", "gone-" + dir);
+  el.style.transform = tf;
   el.style.opacity = "0";
-  setTimeout(function(){ swipeStep(dir); }, 150);
+  swipeBurst(verdict);
+  setTimeout(function(){ swipeStep(verdict); }, dir === "super" ? 230 : 190);
 }
 function wireSwipe(){
   var stage = $("swipeStage");
   if (!stage) return;
-  var el = stage.firstElementChild, tagS = el.querySelector(".sw-tag.save"), tagK = el.querySelector(".sw-tag.skip");
-  var x0 = null, y0 = 0, dx = 0, t0 = 0, mode = "", id = null;
+  var el = stage.firstElementChild, tagS = el.querySelector(".sw-tag.save"), tagK = el.querySelector(".sw-tag.skip"),
+      tagL = el.querySelector(".sw-tag.like");
+  if (state.swipeEnter) {   // the next card springs in from slightly below and smaller
+    state.swipeEnter = false;
+    if (!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) el.classList.add("enter");
+  }
+  var x0 = null, y0 = 0, dx = 0, dy = 0, t0 = 0, mode = "", id = null, vert = false;
   stage.addEventListener("pointerdown", function(e){
     if (e.target.closest("button,a,input,select")) return;
-    x0 = e.clientX; y0 = e.clientY; dx = 0; mode = ""; id = e.pointerId; t0 = Date.now();
-    el.classList.remove("snap");
+    x0 = e.clientX; y0 = e.clientY; dx = 0; dy = 0; mode = ""; id = e.pointerId; t0 = Date.now();
+    // Up and down are claimed from the header and the grip only (they are touch-action:none);
+    // the rest of the card scrolls, so reading a long posting never skips it by accident.
+    vert = !!e.target.closest(".sw-head, .sw-grip");
+    el.classList.remove("snap", "enter");
   });
   stage.addEventListener("pointermove", function(e){
     if (x0 == null || e.pointerId !== id) return;
     var mx = e.clientX - x0, my = e.clientY - y0;
-    if (!mode) {   // decide once: a mostly-vertical drag is the card scrolling, not a swipe
+    if (!mode) {   // decide once
       if (Math.abs(mx) < 6 && Math.abs(my) < 6) return;
-      mode = Math.abs(mx) > Math.abs(my) * 1.1 ? "h" : "v";
-      if (mode === "h") { try { stage.setPointerCapture(id); } catch (_) {} }
+      if (Math.abs(mx) > Math.abs(my) * 1.1) mode = "h";
+      else mode = vert ? "v" : "scroll";
+      if (mode === "h" || mode === "v") { try { stage.setPointerCapture(id); } catch (_) {} }
     }
-    if (mode !== "h") return;
-    dx = mx;
-    el.style.transform = "translateX(" + dx + "px) rotate(" + (dx / 28) + "deg)";
-    var k = Math.min(Math.abs(dx) / 70, 1);
-    if (tagS) tagS.style.opacity = dx > 0 ? k : 0;
-    if (tagK) tagK.style.opacity = dx < 0 ? k : 0;
+    if (mode === "h") {
+      dx = mx;
+      el.style.transform = "translateX(" + dx + "px) rotate(" + (dx / 28) + "deg)";
+      var k = Math.min(Math.abs(dx) / 70, 1);
+      if (tagS) tagS.style.opacity = dx > 0 ? k : 0;
+      if (tagK) tagK.style.opacity = dx < 0 ? k : 0;
+      if (tagL) tagL.style.opacity = 0;
+    } else if (mode === "v") {
+      dy = my;
+      var kv = Math.min(Math.abs(dy) / 80, 1);
+      el.style.transform = "translateY(" + dy + "px) scale(" + (1 - kv * 0.04) + ")";
+      if (tagL) tagL.style.opacity = dy < 0 ? kv : 0;
+      if (tagK) tagK.style.opacity = dy > 0 ? kv : 0;
+      if (tagS) tagS.style.opacity = 0;
+    }
   });
   var dragged = false;
+  function reset(){
+    el.classList.add("snap"); el.style.transform = "";
+    if (tagS) tagS.style.opacity = 0; if (tagK) tagK.style.opacity = 0; if (tagL) tagL.style.opacity = 0;
+  }
   function end(e){
     if (x0 == null || (e && e.pointerId !== id)) return;
     x0 = null;
-    dragged = mode === "h" && Math.abs(dx) > 8;
-    if (mode !== "h") return;
-    var v = Math.abs(dx) / Math.max(Date.now() - t0, 1);   // px per ms: a quick flick counts at any distance
-    if (Math.abs(dx) > 55 || (v > 0.45 && Math.abs(dx) > 18)) { swipeFly(dx > 0 ? "save" : "skip"); return; }
-    el.classList.add("snap"); el.style.transform = "";
-    if (tagS) tagS.style.opacity = 0; if (tagK) tagK.style.opacity = 0;
+    var elapsed = Math.max(Date.now() - t0, 1);
+    if (mode === "h") {
+      dragged = Math.abs(dx) > 8;
+      var v = Math.abs(dx) / elapsed;   // px per ms: a quick flick counts at any distance
+      if (Math.abs(dx) > 55 || (v > 0.45 && Math.abs(dx) > 18)) { swipeFly(dx > 0 ? "save" : "skip"); return; }
+      reset();
+    } else if (mode === "v") {
+      dragged = Math.abs(dy) > 8;
+      var vv = Math.abs(dy) / elapsed;
+      if (Math.abs(dy) > 60 || (vv > 0.45 && Math.abs(dy) > 18)) { swipeFly(dy < 0 ? "super" : "drop"); return; }
+      reset();
+    }
   }
   stage.addEventListener("pointerup", end);
   stage.addEventListener("pointercancel", end);
@@ -8434,6 +8569,8 @@ document.addEventListener("keydown", function(e){
   if (/^(INPUT|TEXTAREA|SELECT)$/.test((e.target.tagName || ""))) return;
   if (e.key === "ArrowRight") { e.preventDefault(); swipeFly("save"); }
   if (e.key === "ArrowLeft") { e.preventDefault(); swipeFly("skip"); }
+  if (e.key === "ArrowUp") { e.preventDefault(); swipeFly("super"); }
+  if (e.key === "ArrowDown") { e.preventDefault(); swipeFly("drop"); }
 });
 
 function renderList(){
@@ -8468,7 +8605,7 @@ function renderList(){
   var shownDiffers = list.length < total && !state.hasMore && !pagedLayout();
   // With something picked to match exactly, the figure that matters is how many of the
   // total match it: "12 of 4,310 jobs". The rest sit below the similar-roles card.
-  var exactMode = state.exactTotal != null && (state.f.sort || "match") === "match" &&
+  var exactMode = state.exactTotal != null && ["match", "fresh"].indexOf(state.f.sort || "match") > -1 &&
                   !state.lucky && state.exactTotal < total;
   $("count").textContent = exactMode
     ? fmt(t("count_of_jobs"), { a: state.exactTotal.toLocaleString(), b: total.toLocaleString() })
@@ -8594,7 +8731,8 @@ function similarCardHTML(){
         : (state.exactTotal || 0).toLocaleString() + " " + ((state.exactTotal || 0) === 1 ? "job above matches" : "jobs above match") +
           " your profile and every filter you switched on. ") +
     (more ? more.toLocaleString() + " more below are looser matches you can still apply to. " : "") +
-    'Each one is tagged with what is different, and they run from closest to furthest.</span>' +
+    (state.f.sort === "fresh" ? 'Newest first within each group: the roles above are exact matches, the ones below are looser, so a newer posting can sit above an older one across this line. ' : '') +
+    'Each one is tagged with what is different' + (state.f.sort === "fresh" ? '.' : ', and they run from closest to furthest.') + '</span>' +
     '<div class="fs-steps" aria-hidden="true"><span>1 · Off by one filter, your other picks</span>' +
     '<span>2 · Related fields, nearby places</span><span>3 · Your skills in other fields</span>' +
     '<span>4 · Everything else you can apply to</span></div></div></div>';
@@ -8608,11 +8746,15 @@ function bandHTML(){
 // Cards for `rows`, with the similar-roles card before the first that is not an exact match.
 // `prev` is the row just above them; with none, `offset` is rows[0]'s place in the whole feed.
 function cardsHTML(rows, prev, offset){
-  var on = state.exactTotal != null && (state.f.sort || "match") === "match" && !state.lucky;
+  // Newest first keeps the same two groups - exact matches, then similar roles - each newest
+  // first, so a role posted earlier above a later one is the group boundary, not a bug. The
+  // card marks that boundary; the "further out" steps only exist in the match ordering.
+  var srt = state.f.sort || "match";
+  var on = state.exactTotal != null && (srt === "match" || srt === "fresh") && !state.lucky;
   return rows.map(function(j, i){
     var above = i ? rows[i - 1] : prev;
     var edge = on && j.exact === false && (above ? above.exact !== false : offset === state.exactTotal);
-    var step = on && !edge && j.exact === false && above && above.exact === false &&
+    var step = on && srt === "match" && !edge && j.exact === false && above && above.exact === false &&
                (j.band || 0) > (above.band || 0);
     return (edge ? similarCardHTML() : step ? bandHTML() : "") + (feedView() === "table" ? rowHTML(j) : card(j));
   }).join("");
@@ -9030,6 +9172,16 @@ function appStatusLabel(statusValue){
     .filter(function(s){ return s.value === statusValue; })[0];
   return found ? found.label : statusValue;
 }
+// Where a status sits on the five-step track (Saved, Applied, Screening, Interviews, Offer).
+var APP_STAGE = { saved: 0, visited: 0, applied: 1, oa: 2, phone_screen: 2, technical_interview: 3,
+                  behavioral_interview: 3, onsite: 3, offer: 4 };
+var APP_DEAD = ["rejected", "withdrawn", "ghosted", "not_applied"];
+// A stable colour for an employer with no brand colour on file, so its tile is not grey.
+function brandFromName(name){
+  var h = 0, str = String(name || "?");
+  for (var i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) >>> 0;
+  return "hsl(" + (h % 360) + ",55%,38%)";
+}
 function appCard(a){
   var statusOpts = (state.applicationStatuses || []).map(function(s){
     return '<option value="' + s.value + '"' + (s.value === a.status ? " selected" : "") + '>' + esc(s.label) + '</option>';
@@ -9071,13 +9223,25 @@ function appCard(a){
         '<button class="skip" data-app-remove="' + a.job_id + '" style="margin-left:auto">Remove</button>' +
       '</div>' +
     '</div>';
-  return '<article class="card app-card" data-app="' + a.job_id + '">' +
-    '<div class="head"><div class="t">' +
-      '<div class="role">' + esc(a.title || "Role no longer listed") + '</div>' +
-      '<div class="co">' + esc(a.company || "") + (a.location ? " · " + esc(a.location) : "") + '</div>' +
+  var known = RAW_JOBS.filter(function(d){ return d.id === a.job_id; })[0] || {};
+  var tileJob = { co: a.company || "?", brand: known.brand || brandFromName(a.company),
+                  logo_domain: known.logo_domain || a.logo_domain || "" };
+  var stage = APP_STAGE[a.status], dead = APP_DEAD.indexOf(a.status) > -1;
+  var track = ["Saved", "Applied", "Screening", "Interviews", "Offer"].map(function(l, i){
+    var cls = dead ? "" : (stage != null && i < stage ? " done" : stage === i ? " now" : "");
+    return '<li class="ac-step' + cls + '"><i></i><span>' + l + '</span></li>';
+  }).join("");
+  var when = a.updated_at ? "Updated " + ago(Math.round((Date.now() - new Date(a.updated_at)) / 60000)) : "";
+  return '<article class="card app-card st-' + esc(a.status) + (dead ? " is-dead" : "") + '" data-app="' + a.job_id + '">' +
+    '<div class="ac-top">' + logoTile(tileJob, 44) +
+      '<div class="ac-t">' +
+        '<div class="role">' + esc(a.title || "Role no longer listed") + '</div>' +
+        '<div class="co">' + esc(a.company || "") + (a.location ? " · " + esc(a.location) : "") + '</div>' +
+        (when ? '<div class="ac-when">' + esc(when) + '</div>' : '') +
       '</div>' +
-      '<span class="b plain app-status-badge">' + esc(appStatusLabel(a.status)) + '</span>' +
+      '<span class="ac-badge">' + esc(appStatusLabel(a.status)) + '</span>' +
     '</div>' +
+    (dead ? '' : '<ol class="ac-track" aria-label="Progress">' + track + '</ol>') +
     body +
     (history ? '<details class="more-opts"><summary>History (' + (a.history || []).length + ')</summary>' + history + '</details>' : '') +
     '</article>';
@@ -9098,7 +9262,7 @@ function renderSaved(){
   var bookmarksHtml = bookmarkOnly.map(card).join("");
 
   if (!appsHtml && !bookmarksHtml) {
-    $("savedList").innerHTML = '<div class="empty"><div class="big">Nothing saved yet.</div><p><span class="s">Hit save on any job, or apply to one, and it lands here.</span></p></div>';
+    $("savedList").innerHTML = '<div class="empty"><div class="big">Nothing tracked yet.</div><p><span class="s">Save a role, or apply to one, and it lands here with its progress.</span></p></div>';
     return;
   }
   $("savedList").innerHTML =
@@ -10415,8 +10579,7 @@ function renderProfile(){
     ["resume", "Résumé", p.skills && state.profile._resumeImport
         ? "Read from " + state.profile._resumeImport.filename
         : "Upload a CV to refresh the answers above", "Re-upload"],
-    ["payout", "Payout details", state.payoutSet ? payoutSummary(state.payout || {}) : "Not added yet"],
-    ["notifications", "Notifications", notifSummaryShort()]
+    ["payout", "Payout details", state.payoutSet ? payoutSummary(state.payout || {}) : "Not added yet"]
   );
 
   $("pfRows").innerHTML = rows.map(function(r){
@@ -10663,13 +10826,27 @@ document.addEventListener("click", function(e){
   track("apply_clicked", { surface: "tracker" });
 }, true);
 
-function doApply(id){
+// A link opened the way ctrl/cmd-click does, so it lands in a background tab and the page the
+// person is on keeps focus. Falls back to a normal new tab where the browser will not allow it.
+function openBackgroundTab(url){
+  try {
+    var a = document.createElement("a"), mac = /Mac|iPhone|iPad/.test(navigator.platform || "");
+    a.href = url; a.target = "_blank"; a.rel = "noopener"; a.style.display = "none";
+    document.body.appendChild(a);
+    a.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, view: window,
+                                              ctrlKey: !mac, metaKey: mac }));
+    document.body.removeChild(a);
+  } catch (e) { window.open(url, "_blank", "noopener"); }
+}
+function doApply(id, opts){
+  opts = opts || {};
   var j = RAW_JOBS.filter(function(d){ return d.id === id; })[0];
   if (!j) return;
   // Opened at once, exactly as before: the click never waits on a network call. Whether the role
   // is still up is verified in the background (docs/liveness.md); if the employer has taken it down,
   // the card goes and a message says why. noopener stays: the page we open is third-party content.
-  window.open("/go/" + id + "?s=feed", "_blank", "noopener");
+  if (opts.background) openBackgroundTab("/go/" + id + "?s=swipe");
+  else window.open("/go/" + id + "?s=feed", "_blank", "noopener");
   fetch("/api/job/" + encodeURIComponent(id) + "/live", {cache: "no-store"})
     .then(function(r){ return r.ok ? r.json() : {state: "unknown"}; })
     .then(function(res){
@@ -10679,7 +10856,8 @@ function doApply(id){
       if (card && card.parentNode) card.parentNode.removeChild(card);
     })
     .catch(function(){});
-  toast("Opened " + j.co + " career page in a new tab.");
+  toast(opts.background ? "Super liked " + j.co + ": the application page is open in another tab."
+                        : "Opened " + j.co + " career page in a new tab.");
   var ctx = applyContext(j);
   recordApply(id, ctx);
   // The event this whole product exists to produce. Company and role are the two
@@ -10698,7 +10876,7 @@ function doApply(id){
   // the career page tab that already opened.
   trackApplication(id, "visited", "", "apply_click");
   state.seen++;
-  if (!state.paid && state.seen >= 3) {
+  if (!state.paid && state.seen >= 3 && !opts.background) {
     setTimeout(function(){ renderPricing(); $("shPay").classList.add("on"); }, 600);
   }
 }
@@ -13167,7 +13345,7 @@ function go(s, opts){
   if (s === "feedback") { renderFeedback(); fetchFeedbackIdeas(); }
   if (s === "notifications") loadNotifications();
   if (s === "profile") renderProfile();
-  if (s === "settings") { renderProfile(); loadNotifications(); }
+  if (s === "settings") { renderProfile(); loadNotifications(); if (state.notifPrefs) renderNotifPrefsCard(); else loadNotificationPrefs(); }
   if (s === "api") renderProfile();
   window.scrollTo(0, 0);
 }

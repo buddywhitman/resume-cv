@@ -83,7 +83,7 @@ class TestDoApplyAutoTracks(unittest.TestCase):
         the app can observe. It used to record "applied", so the Saved tab filled up
         with applications nobody had sent - and there is no way back from a claim the
         user never made. The click records "visited" and the card asks about it."""
-        i = TPL.index("function doApply(id){")
+        i = TPL.index("function doApply(id, opts){")
         block = TPL[i:TPL.index("\nfunction ", i + 10)]
         self.assertIn('trackApplication(id, "visited", "", "apply_click")', block)
         self.assertNotIn('trackApplication(id, "applied")', block)
