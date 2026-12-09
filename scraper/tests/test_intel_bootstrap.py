@@ -157,3 +157,29 @@ function authFetch(url){
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Snapshots(unittest.TestCase):
+    def test_a_restart_serves_the_last_computed_answer_while_it_rebuilds(self):
+        d.RESPONSE_CACHE.clear(); d._intel_stale.clear()
+        key = d.intel_cache_key("series", {"days": ["30"]})
+        conn = mock.MagicMock()
+        cur = conn.cursor.return_value.__enter__.return_value
+        cur.fetchall.return_value = [(key, {"as_of": "2026-12-09"}, time.time() - 60)]
+        pool = mock.MagicMock(); pool.getconn.return_value = conn
+        with mock.patch.object(d, "db_pool", pool):
+            self.assertEqual(d.load_intel_snapshots(), 1)
+            started = threading.Event()
+            with mock.patch.object(d, "_intel_refresh", side_effect=lambda *a: started.set()):
+                self.assertEqual(d.intel_cached(None, "series", {"days": ["30"]}), (200, {"as_of": "2026-12-09"}))
+                self.assertTrue(started.wait(2))
+            d._snapshot_save(conn, key, {"x": 1})
+        self.assertTrue(any("INSERT INTO intel_snapshots" in str(c) for c in cur.execute.call_args_list))
+
+
+class Lazy(unittest.TestCase):
+    def test_below_the_fold_overview_cards_load_on_view(self):
+        i = TPL.index("function iaLegacyLoad(")
+        body = TPL[i:TPL.index("function iaBuildChrome", i)]
+        for fn in ('loadIntelFlow("")', "loadTech()", 'loadVendors("data_platform")'):
+            self.assertRegex(body, r"iaLazy\([^\n]*" + re.escape(fn))

@@ -805,9 +805,16 @@ Caveats: "after" was served from a warm cache (the warm loop does this on prod a
 script counts unique cards per tab, so its old per-tab figure is understated against the prod census. Not yet measured on prod
 after deploy: read `X-Intel-Cache` hit rates then.
 Cold compute is still the expensive part. Slowest default cards locally (cold): `series` 134 s, `lm_skills` 87 s, `technologies`
-82 s, `skill_trends` 66 s, `compare` 16 s, `lm_programme` 9 s, `movers` 8 s. They now run off the request path (warm loop,
-stale-while-revalidate). **Follow-up, not done:** precompute those aggregates into a table in the daily maintenance run, and
-lazy-load below-the-fold cards with `IntersectionObserver`.
+82 s, `skill_trends` 66 s, `compare` 16 s, `lm_programme` 9 s, `movers` 8 s. Where they run is what changed:
+- **Snapshots** (`intel_snapshots` table, created on first use): every warm-loop result is also written to Postgres; a fresh process
+  loads answers up to 36 h old into the stale store at start (`load_intel_snapshots`), so the first visit after a deploy is served
+  at once and rebuilt in the background. The heavy aggregates are therefore computed by the warm loop (every 15 min, only what is
+  missing or expired, one slot) and never on a visitor's request.
+- **Lazy cards**: the classic public-markets overview cards (flow, technologies, vendors) load when they near the viewport
+  (`iaLazy`, `IntersectionObserver`, 300 px margin); the tab-level cards of the four workspaces ride the one batch.
+- The SSRF finding on `coverage_worker.py` was already fixed on main (#490, `public_host` + `follow_redirects=False`). A
+  resolve-then-connect (DNS rebinding) window remains; pin the vetted IP in the reader's transport if that becomes a concern.
+Not measured on prod yet: read `X-Intel-Cache` hit rates after deploy.
 
 Regression test: `tests/test_intel_bootstrap.py` (client budget run under node: one tab open <= 2 requests, switching back 0,
 reload paints from `sessionStorage`; canonical keys; batch without a connection; seat cap; new-board memo; every default card in

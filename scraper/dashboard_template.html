@@ -15392,8 +15392,23 @@ function iaListToggle(key, item){
 function iaLegacyLoad(){
   if (IA._legacy || IA.persona !== "quant") return;
   IA._legacy = true;
-  loadIntelOverview(); loadIntelFlow(""); loadTech(); loadVendors("data_platform");
+  loadIntelOverview();
+  // Below the fold: asked for when the card is about to scroll into view, not on every page load.
+  iaLazy($("intelFlow"), function(){ loadIntelFlow(""); });
+  iaLazy($("intelTech"), function(){ loadTech(); });
+  iaLazy($("intelVendors"), function(){ loadVendors("data_platform"); });
 }
+// Run fn once, when el is within 300px of the viewport (at once where IntersectionObserver is missing
+// or el is absent). Cards that load on this path join whatever batch is in flight.
+function iaLazy(el, fn){
+  if (!el || !("IntersectionObserver" in window)) { fn(); return; }
+  var io = new IntersectionObserver(function(es){
+    if (!es.some(function(e){ return e.isIntersecting; })) return;
+    io.disconnect(); fn();
+  }, { rootMargin: "300px" });
+  io.observe(el);
+}
+window.iaLazy = iaLazy;
 function iaBuildChrome(){
   iaLegacyLoad();
   var pb = $("iaPersonas");

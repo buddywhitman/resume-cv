@@ -1117,6 +1117,54 @@ INTEL_WARM_INTERVAL = 900
 INTEL_WARM_MIN_TTL = 3 * 3600        # the panel moves once a scrape; a pass only fills what is missing or expired
 
 
+# Computed answers outlive a restart: the warm loop writes each one here, and a fresh process loads
+# them as "stale" so the first visit after a deploy is served at once (and rebuilt in the background)
+# instead of waiting on a 1-2 minute cold compute (series, lm_skills, technologies, skill_trends).
+INTEL_SNAPSHOT_MAX_AGE_H = 36
+_SNAPSHOT_DDL = """CREATE TABLE IF NOT EXISTS intel_snapshots (
+    cache_key TEXT PRIMARY KEY, payload JSONB NOT NULL, computed_at TIMESTAMPTZ NOT NULL DEFAULT now())"""
+
+
+def _snapshot_save(conn, key: str, payload):
+    try:
+        with conn.cursor() as cur:
+            cur.execute(_SNAPSHOT_DDL)
+            cur.execute("INSERT INTO intel_snapshots (cache_key, payload, computed_at) VALUES (%s, %s, now()) "
+                        "ON CONFLICT (cache_key) DO UPDATE SET payload = EXCLUDED.payload, computed_at = now()",
+                        (key, json.dumps(payload, default=str)))
+        conn.commit()
+    except Exception as e:
+        conn.rollback()
+        log.warning("intel snapshot save: %s", e)
+
+
+def load_intel_snapshots():
+    """Seed the stale store from the table; returns how many answers were loaded."""
+    if not db_pool:
+        return 0
+    conn = db_pool.getconn()
+    n = 0
+    try:
+        with conn.cursor() as cur:
+            cur.execute(_SNAPSHOT_DDL)
+            cur.execute("SELECT cache_key, payload, EXTRACT(EPOCH FROM computed_at) FROM intel_snapshots "
+                        "WHERE computed_at > now() - make_interval(hours => %s) ORDER BY computed_at LIMIT %s",
+                        (INTEL_SNAPSHOT_MAX_AGE_H, INTEL_STALE_MAX))
+            rows = cur.fetchall()
+        conn.commit()
+        with _intel_stale_lock:
+            for key, payload, ts in rows:
+                if key not in _intel_stale:
+                    _intel_stale[key] = (payload, float(ts))
+                    n += 1
+    except Exception as e:
+        conn.rollback()
+        log.warning("intel snapshot load: %s", e)
+    finally:
+        db_pool.putconn(conn)
+    return n
+
+
 def _warm_intel_once():
     if not db_pool:
         return
@@ -1132,6 +1180,7 @@ def _warm_intel_once():
                     payload = _intel_timed(conn, sub, q)
                     if payload is not None:
                         _intel_store(key, payload, max(INTEL_TTL[sub], INTEL_WARM_MIN_TTL))
+                        _snapshot_save(conn, key, payload)
                 conn.commit()
             except Exception as e:
                 try:
@@ -1144,6 +1193,10 @@ def _warm_intel_once():
 
 
 def _warm_intel_forever(interval=INTEL_WARM_INTERVAL, first_delay=60):
+    try:
+        log.info("intel snapshots loaded: %d", load_intel_snapshots())
+    except Exception as e:
+        log.warning("intel snapshots: %s", e)
     time.sleep(first_delay)
     while True:
         try:
