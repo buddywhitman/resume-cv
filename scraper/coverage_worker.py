@@ -55,8 +55,37 @@ def live_roles(conn, name: str, target: str = None) -> int:
     return n
 
 
+_BAD_SUFFIX = (".local", ".localhost", ".internal", ".intranet", ".corp", ".lan", ".home", ".arpa", ".test",
+               ".invalid", ".example")
+
+
+def public_host(domain: str) -> bool:
+    """True only for a name that resolves entirely to public internet addresses. The domain is
+    user supplied and this server then fetches it, so loopback, private, link-local (cloud
+    metadata) and other non-global addresses must never be reachable (SSRF). Redirects are not
+    followed by the reader (follow_redirects=False), so checking the first hop is enough."""
+    import ipaddress
+    import socket
+    d = (domain or "").strip().lower().rstrip(".")
+    if not d or len(d) > 253 or d == "localhost" or d.endswith(_BAD_SUFFIX) or "." not in d:
+        return False
+    try:
+        ipaddress.ip_address(d)
+        return False                    # a bare IP is never an employer domain
+    except ValueError:
+        pass
+    try:
+        infos = socket.getaddrinfo(d, 443, proto=socket.IPPROTO_TCP)
+    except OSError:
+        return False
+    addrs = {i[4][0] for i in infos}
+    return bool(addrs) and all(ipaddress.ip_address(a.split("%")[0]).is_global for a in addrs)
+
+
 def find_by_domain(name: str, domain: str, workers: int = 1):
     """Verified targets.json entry read off the employer's own website, or (None, why)."""
+    if not public_host(domain):
+        return None, "the domain does not resolve to a public website"
     import discover_site_boards as D
     seed = {"name": name.title() if name.islower() else name, "url": "https://" + domain}
     out, stats = asyncio.run(D.main_async([seed], workers))
