@@ -4763,7 +4763,77 @@ class TcsIbeginScraper:
             "regular": True, "walkin": True,
         }
 
-    async def scrape(self, target: dict) -> list[JobPosting]:
+    NEXT = "https://ibegin.tcsapps.com/candidate/next"
+    NEXT_PAGE = 50   # the API refuses a larger resultsPerPage (400)
+
+    async def _scrape_next(self, target: dict) -> Optional[list[JobPosting]]:
+        """iBegin's current app. Its search API takes the anti-CSRF token the server itself hands
+        every client (X-NEXT-XSRF-TOKEN header + XSRF-TOKEN cookie on any GET to /api) echoed back
+        in a NEXT-XSRF-TOKEN header, with the page's own Origin/Referer. Nothing is forged: an
+        honest EmployedBot UA, one request at a time, robots via the shared hook. None = unavailable."""
+        hdr = {"User-Agent": BOT_UA, "Accept": "application/json, text/plain, */*"}
+        async with httpx.AsyncClient(headers=hdr, timeout=REQUEST_TIMEOUT, follow_redirects=False,
+                                     event_hooks={"request": [crawl_policy.request_hook]}) as c:
+            try:
+                r = await c.get(f"{self.NEXT}/api/ready/config")
+                token = r.headers.get("x-next-xsrf-token")
+                if r.status_code != 200 or not token:
+                    log.warning(f"[tcs_ibegin] no xsrf token (HTTP {r.status_code})")
+                    return None
+                post_headers = {"Content-Type": "application/json", "NEXT-XSRF-TOKEN": token,
+                                "Origin": "https://ibegin.tcsapps.com",
+                                "Referer": f"{self.NEXT}/en-IN/jobs/search"}
+                jobs, seen, page, total = [], set(), 1, None
+                while True:
+                    body = {"includeRegularJob": True, "includeWalkIn": True, "searchTerms": [],
+                            "jobLocationFilters": [], "jobDomainFilters": [], "experienceLevelFilters": [],
+                            "skillFilters": [], "relevancySortOrder": "desc", "recentSortOrder": None,
+                            "lastDateToApplySortOrder": None, "page": page, "resultsPerPage": self.NEXT_PAGE}
+                    r = await c.post(f"{self.NEXT}/api/en-IN/search/jobs", json=body, headers=post_headers)
+                    if r.status_code in (403, 429):
+                        log.warning(f"[tcs_ibegin] HTTP {r.status_code} on page {page}; stopping")
+                        no_fallback_ctx.set(True)
+                        return None if page == 1 else jobs
+                    r.raise_for_status()
+                    payload = (r.json() or {}).get("payload") or {}
+                    if total is None:
+                        total = int(payload.get("totalElements") or 0)
+                        log.info(f"[tcs_ibegin] {total} roles advertised")
+                    rows = payload.get("content") or []
+                    new = 0
+                    for row in rows:
+                        job_id = str(row.get("id") or "").strip()
+                        title = (row.get("title") or "").strip()
+                        url = f"{self.NEXT}/en-IN/jobs/{job_id}"
+                        if not job_id or not title or url in seen:
+                            continue
+                        seen.add(url)
+                        new += 1
+                        location = (row.get("location") or "").strip()
+                        if not is_eligible(title, location):
+                            continue
+                        posting = JobPosting(
+                            target_id=target["id"], company=target["name"], title=title, url=url,
+                            location=location, job_id=job_id,
+                            posted_at=None,   # the listing states the apply-by date, not a posting date
+                            description=", ".join(row.get("skills") or []))
+                        posting.compute_fingerprint()
+                        jobs.append(posting)
+                    if not new or payload.get("last") or (total and len(seen) >= total) or len(seen) >= MAX_JOBS_PER_TARGET:
+                        break
+                    page += 1
+                    await asyncio.sleep(0.5)
+                log.info(f"[tcs_ibegin] {len(jobs)} eligible of {len(seen)} listed")
+                return jobs
+            except Exception as e:
+                log.warning(f"[tcs_ibegin] next API failed: {e}")
+                return None
+
+    async def scrape(self, target: dict) -> Optional[list[JobPosting]]:
+        jobs = await self._scrape_next(target)
+        return jobs if jobs is not None else await self._scrape_legacy(target)
+
+    async def _scrape_legacy(self, target: dict) -> list[JobPosting]:
         jobs: list[JobPosting] = []
         seen: set[str] = set()
         page = 1

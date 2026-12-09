@@ -462,3 +462,14 @@ Second YC pass (companies not flagged hiring, 2,921 seeds, 58 min): 108 boards v
 Interim: the new boards had their first reads only partly done and playwright targets were mid-cycle
 (24 h read share 84% -> 60%, median age 20.9 h, to watch after the next full cycle). Re-run
 `city_coverage.py` after two full cycles and replace this table.
+
+### TCS iBegin (2026-12-09): moved to /candidate/next, read through its CSRF handshake
+
+`ibegin.tcsapps.com/candidate/` now 302s to an Angular app at `/candidate/next/`; the old `searchJ` API is
+dead. The new search API (`POST /candidate/next/api/en-IN/search/jobs`) answered 403 until the request
+carried what the page itself sends every visitor: the anti-CSRF token the server hands out on any GET to
+`/api/...` (`X-NEXT-XSRF-TOKEN` response header, echoed back as a `NEXT-XSRF-TOKEN` request header, with the
+cookie jar and the page's `Origin`/`Referer`). `TcsIbeginScraper._scrape_next` does exactly that with the honest
+EmployedBot UA (about 1,197 roles, 50 per page, 1-based `page`; 200 per page is a 400). A 403/429 stops the read
+with no browser fallback. Roles link to `/candidate/next/en-IN/jobs/<id>`; the listing has an apply-by date only,
+so `posted_at` stays empty. The legacy path stays as a fallback.
