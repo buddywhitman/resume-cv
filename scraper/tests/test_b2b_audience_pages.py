@@ -63,10 +63,13 @@ class TestAudiencePages(unittest.TestCase):
             self.assertIn(f"{BASE}/hiring-intelligence/{s}", txt)
         self.assertIn("Allow: /hiring-intelligence", dashboard.ROBOTS_TXT)
 
-    def test_plan_matches_tier(self):
-        h = dashboard.render_b2b_page("universities")
-        self.assertIn("from US$6,000", h)
-        self.assertIn("from US$18,000", dashboard.render_b2b_page("investors"))
+    def test_b2b_prices_are_not_public(self):
+        """Owner decision 2026-12-09: no public B2B pricing or plans table."""
+        for a in ("universities", "investors"):
+            h = dashboard.render_b2b_page(a)
+            self.assertNotIn("US$", h)
+            self.assertNotIn('href="#plans"', h)
+        self.assertNotIn("US$", dashboard.llms_txt())
 
 
 if __name__ == "__main__":
