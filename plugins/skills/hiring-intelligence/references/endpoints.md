@@ -16,6 +16,7 @@ Parameters are exactly those accepted by the `hiring_intel` tool and `/v1/intel/
 | `movers` | PU | `kind`, `group=company|ticker|sector|industry|cap_band|employee_band|funding_stage|market`, `days`, `key`, `min_base`, `limit`, `entity`, `include_coverage` |
 | `earnings` | PU | hiring before each report, next to the price reaction |
 | `lifecycle` | PU | `entity` (required), `days`: days open, same-day closes, repost rate |
+| `signals` | PU | `entity` (required), `days` (default 180): momentum (7/28/90-day change, z-score vs the entity's own weekly history, net openings) and dated events (surge, freeze, mass_removal, new_geography, leadership_hiring) with magnitude, confidence, basis; blank across our own source changes; needs 60+ days of history, so trial tiers may be capped |
 | `sectors` | S | `level=sector|industry|cap_band|employee_band|funding_stage`, `days` |
 | `geography` | S | `entity`, `days`, `level=country|city` |
 | `visa` | S | `group`, `country`, `min_roles`, `limit`, `entity` (stated only) |

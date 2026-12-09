@@ -47,8 +47,8 @@ The 50 names in `dashboard.INTEL_API_DOCS` were checked against every surface th
 
 ## Pass 2 checklist (after the open PRs merge)
 
-- [ ] #441: add `hiring_signals` to `INTEL_API_DOCS` consumers: MCP enum and params, `audience_access` (public markets), openapi enum, `/docs`, `docs/b2b-personas.md` table, `hiring-intelligence` skill and `help_content` (public markets guide). The drift tests fail until each is done.
-- [ ] #422: refresh ticker counts (`b2b_pages.FACTS`, GTM) from a new ledger run (`scripts/audits/metrics_ledger.py`); check `docs/ingestion.md` and `docs/b2b-personas.md` mention NSE mapping.
+- [x] #441 (endpoint is named `signals`; done 2026-12-09, caught by the drift tests): add `signals` to `INTEL_API_DOCS` consumers: MCP enum and params, `audience_access` (public markets), openapi enum, `/docs`, `docs/b2b-personas.md` table, `hiring-intelligence` skill and `help_content` (public markets guide). The drift tests fail until each is done.
+- [ ] #422 (merged; ledger rerun deferred, see below): refresh ticker counts (`b2b_pages.FACTS`, GTM) from a new ledger run (`scripts/audits/metrics_ledger.py`); check `docs/ingestion.md` and `docs/b2b-personas.md` mention NSE mapping.
 - [x] #484 (merged 2026-12-09): web-only `coverage-status` and domain input added to `/docs`, `docs/b2b-personas.md`, `docs/mcp-connector.md`; `lm_peers` size-normalisation is described in `docs/b2b-personas.md` by that PR. Skill text checked below.
 - [ ] Perf PR: `docs/dashboard.md` cache and warm-loop notes.
 - [ ] Re-run the ledger and refresh the numbers table in `docs/gtm/` if more than a few days have passed.

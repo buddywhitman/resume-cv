@@ -240,7 +240,7 @@ TOOLS = [
                        "country, same-store, with a bootstrap p-value; at=YYYY-MM-DD tests a known "
                        "date); skills (share-of-mentions momentum); skill_trends (emerging, "
                        "declining and new skills, or vendor share within a category); lifecycle "
-                       "(days open, repost rate; needs entity); earnings (hiring before each "
+                       "(days open, repost rate; needs entity); signals (hiring momentum, z-score and dated events such as surge, freeze, mass_removal; needs entity); earnings (hiring before each "
                        "earnings report, next to the share move; descriptive only). Persona analytics "
                        "from the live index (filters: country, city, function, category, seniority, "
                        "education, yoe, career_level entry|mid|experienced, arrangement, skill, entity, "

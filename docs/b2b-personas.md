@@ -233,6 +233,7 @@ Every name below is `GET /api/intel/<name>` on the web and `GET /v1/intel/<name>
 | `compare` | Up to eight entities on one axis, with their function mix |
 | `earnings` | Hiring before each earnings report, next to the price reaction |
 | `lifecycle` | Days open, same-day closes, repost rate |
+| `signals` | Hiring momentum (7/28/90-day change, z-score against the entity's own weekly history, net openings) and dated events (surge, freeze, mass_removal, new_geography, leadership_hiring) with magnitude, confidence and basis; `entity` required. Changes across a source change on our side are blank |
 | `movers` | Largest same-store changes |
 | `series` | Daily same-store index for an entity, a dimension or the market |
 | `tickers` | Every ticker we map, with open roles and same-store change |
