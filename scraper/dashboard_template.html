@@ -1297,11 +1297,17 @@ body.detail-open{overflow:hidden}
 .feed-map{border:var(--bd);background:var(--surface);box-shadow:var(--sh);padding:12px}
 .jmapp{height:min(74vh,720px);min-height:420px;--jm-bg:#dfe8ec;--jm-land:#faf7ee;--jm-coast:#b9b19a;--jm-line:var(--ink);--jm-ink:var(--text);--jm-surface:var(--surface)}
 /* Swipe deck (phones). */
-.swipe-meta{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--muted);margin-bottom:8px}
-.swipe-stage{touch-action:pan-y;user-select:none}
-.swipe-stage .card{transition:transform .2s ease;will-change:transform}
-.swipe-btns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:4px}
-
+.swipe{display:flex;flex-direction:column;height:calc(100dvh - 190px);min-height:420px}
+.swipe-meta{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--muted);margin-bottom:8px;flex:none}
+.swipe-stage{position:relative;flex:1;min-height:0;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.swipe-card{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;background:var(--surface);border:var(--bd);box-shadow:var(--sh);padding:18px 16px 24px;will-change:transform;transform-origin:50% 90%}
+.swipe-card.snap{transition:transform .16s cubic-bezier(.2,.8,.2,1),opacity .16s}
+.swipe-card .sw-head{display:flex;gap:13px;align-items:flex-start}
+.swipe-card .sw-head .role{font-size:22px;line-height:1.15}
+.swipe-card .sw-tag{position:sticky;top:0;float:right;font-weight:800;letter-spacing:.06em;padding:4px 10px;border:2px solid currentColor;opacity:0;pointer-events:none;transform:rotate(6deg);background:var(--surface);z-index:2}
+.swipe-card .sw-tag.save{color:#0a8f5b}.swipe-card .sw-tag.skip{color:#c0392b;float:left;transform:rotate(-6deg)}
+.swipe-bar{flex:none;display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:8px;margin-top:10px}
+.swipe-bar .btn{min-height:50px}
 /* ── Detail Pane ─────────────────────────────────────── */
 .detail .pad{padding:20px;max-width:640px;margin:0 auto}
 .elig{border:var(--bd);background:var(--surface);padding:14px;margin:16px 0;box-shadow:var(--sh)}
@@ -8201,13 +8207,22 @@ function swipeHTML(list){
   if (i >= list.length) {
     return '<div class="empty swipe-done"><div class="big">' + esc(t("swipe_done")) + '</div></div>';
   }
-  var j = list[i];
+  var j = list[i], fresh = isFresh(j);
+  // The whole role, expanded: no Apply on the card itself, the bar underneath owns Skip / Save / Apply.
   return '<div class="swipe" id="swipe"><div class="swipe-meta"><span>' + (i + 1).toLocaleString() + ' / ' +
       feedTotal(list).toLocaleString() + '</span><span class="s">' + esc(t("swipe_hint")) + '</span></div>' +
-    '<div class="swipe-stage" id="swipeStage">' + card(j) + '</div>' +
-    '<div class="swipe-btns"><button type="button" class="btn" data-swipe="skip">← ' + esc(t("swipe_skip")) + '</button>' +
-      '<button type="button" class="btn primary" data-apply="' + j.id + '">' + esc(t("apply")) + ' ↗</button>' +
-      '<button type="button" class="btn" data-swipe="save">' + esc(t("save_btn")) + ' →</button></div></div>';
+    '<div class="swipe-stage" id="swipeStage"><article class="swipe-card" data-job="' + j.id + '">' +
+      '<span class="sw-tag skip">' + esc(t("swipe_skip")) + '</span><span class="sw-tag save">' + esc(t("save_btn")) + '</span>' +
+      '<div class="sw-head">' + logoTile(j, 54) + '<div style="flex:1;min-width:0"><div class="role">' + esc(j.role) + '</div><div class="co">' + coLine(j) + '</div></div>' + saveBtn(j) + '</div>' +
+      '<div class="badges">' +
+        (fresh ? '<span class="b fresh">' + esc(t("b_new")) + ' · ' + esc(agoLabel(j)) + '</span>' : '<span class="b">' + esc(agoLabel(j)) + '</span>') +
+        '<span class="b match">' + esc(fmt(t("b_match"), { n: j.match })) + '</span>' +
+        '<span class="fact">' + esc(primaryCategory(j)) + '</span><span class="fact">' + esc(kindLabel(j.kind)) + '</span></div>' +
+      verifiedLine(j) + detailFacts(j) +
+    '</article></div>' +
+    '<div class="swipe-bar"><button type="button" class="btn" data-swipe="skip">\u2190 ' + esc(t("swipe_skip")) + '</button>' +
+      '<button type="button" class="btn primary" data-apply="' + j.id + '">' + esc(t("apply")) + ' \u2197</button>' +
+      '<button type="button" class="btn" data-swipe="save">' + esc(t("save_btn")) + ' \u2192</button></div></div>';
 }
 function swipeStep(dir){
   var list = visible(), i = state.swipeIdx || 0, j = list[i];
@@ -8220,31 +8235,55 @@ function swipeStep(dir){
   if (state.hasMore && state.swipeIdx + 10 >= list.length) fetchNextPage();
   renderList();
 }
+// Fly the card off, then step: the next role is already rendered by the time the 160ms ends.
+function swipeFly(dir){
+  var el = document.querySelector("#swipeStage .swipe-card");
+  if (!el || el._gone) return swipeStep(dir);
+  el._gone = true;
+  var w = (window.innerWidth || 400) * (dir === "save" ? 1.2 : -1.2);
+  el.classList.add("snap");
+  el.style.transform = "translateX(" + w + "px) rotate(" + (w / 25) + "deg)";
+  el.style.opacity = "0";
+  setTimeout(function(){ swipeStep(dir); }, 150);
+}
 function wireSwipe(){
   var stage = $("swipeStage");
   if (!stage) return;
-  var el = stage.firstElementChild, x0 = null, dx = 0;
+  var el = stage.firstElementChild, tagS = el.querySelector(".sw-tag.save"), tagK = el.querySelector(".sw-tag.skip");
+  var x0 = null, y0 = 0, dx = 0, t0 = 0, mode = "", id = null;
   stage.addEventListener("pointerdown", function(e){
-    if (e.target.closest("button")) return;
-    x0 = e.clientX; dx = 0; el.style.transition = "none";
+    if (e.target.closest("button,a,input,select")) return;
+    x0 = e.clientX; y0 = e.clientY; dx = 0; mode = ""; id = e.pointerId; t0 = Date.now();
+    el.classList.remove("snap");
   });
   stage.addEventListener("pointermove", function(e){
-    if (x0 == null) return;
-    dx = e.clientX - x0;
-    el.style.transform = "translateX(" + dx + "px) rotate(" + (dx / 30) + "deg)";
+    if (x0 == null || e.pointerId !== id) return;
+    var mx = e.clientX - x0, my = e.clientY - y0;
+    if (!mode) {   // decide once: a mostly-vertical drag is the card scrolling, not a swipe
+      if (Math.abs(mx) < 6 && Math.abs(my) < 6) return;
+      mode = Math.abs(mx) > Math.abs(my) * 1.1 ? "h" : "v";
+      if (mode === "h") { try { stage.setPointerCapture(id); } catch (_) {} }
+    }
+    if (mode !== "h") return;
+    dx = mx;
+    el.style.transform = "translateX(" + dx + "px) rotate(" + (dx / 28) + "deg)";
+    var k = Math.min(Math.abs(dx) / 70, 1);
+    if (tagS) tagS.style.opacity = dx > 0 ? k : 0;
+    if (tagK) tagK.style.opacity = dx < 0 ? k : 0;
   });
   var dragged = false;
-  function end(){
-    if (x0 == null) return;
-    x0 = null; el.style.transition = "";
-    dragged = Math.abs(dx) > 8;
-    if (Math.abs(dx) > 90) { swipeStep(dx > 0 ? "save" : "skip"); return; }
-    el.style.transform = "";
+  function end(e){
+    if (x0 == null || (e && e.pointerId !== id)) return;
+    x0 = null;
+    dragged = mode === "h" && Math.abs(dx) > 8;
+    if (mode !== "h") return;
+    var v = Math.abs(dx) / Math.max(Date.now() - t0, 1);   // px per ms: a quick flick counts at any distance
+    if (Math.abs(dx) > 55 || (v > 0.45 && Math.abs(dx) > 18)) { swipeFly(dx > 0 ? "save" : "skip"); return; }
+    el.classList.add("snap"); el.style.transform = "";
+    if (tagS) tagS.style.opacity = 0; if (tagK) tagK.style.opacity = 0;
   }
   stage.addEventListener("pointerup", end);
   stage.addEventListener("pointercancel", end);
-  // A swipe that moved is not a tap: keep the click the browser fires after it from opening the
-  // role. Only that one real click - swipeStep's own click on the Save button must go through.
   stage.addEventListener("click", function(e){
     if (e.isTrusted && dragged) { dragged = false; e.stopPropagation(); e.preventDefault(); }
   }, true);
@@ -8252,8 +8291,8 @@ function wireSwipe(){
 document.addEventListener("keydown", function(e){
   if (state.screen !== "feed" || feedView() !== "swipe") return;
   if (/^(INPUT|TEXTAREA|SELECT)$/.test((e.target.tagName || ""))) return;
-  if (e.key === "ArrowRight") { e.preventDefault(); swipeStep("save"); }
-  if (e.key === "ArrowLeft") { e.preventDefault(); swipeStep("skip"); }
+  if (e.key === "ArrowRight") { e.preventDefault(); swipeFly("save"); }
+  if (e.key === "ArrowLeft") { e.preventDefault(); swipeFly("skip"); }
 });
 
 function renderList(){
@@ -16897,7 +16936,7 @@ document.addEventListener("click", function(e){
     applyRovingTabindex();
     return;
   }
-  if (b.dataset.swipe) return swipeStep(b.dataset.swipe);
+  if (b.dataset.swipe) return swipeFly(b.dataset.swipe);
   if (b.dataset.sort) {
     // The order comes from the server (the whole eligible set is ranked there), so a new
     // sort is a new first page, not a reshuffle of what happens to be loaded.

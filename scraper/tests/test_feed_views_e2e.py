@@ -121,14 +121,19 @@ async def phone(browser, base, ck):
     ck.check(width[0] <= width[1], f"phone: the table does not scroll sideways {width}")
 
     await page.click("[data-view='swipe']")
-    first = await page.locator("#swipeStage .card .role").inner_text()
+    first = await page.locator("#swipeStage .swipe-card .role").inner_text()
+    ck.check(await page.locator("#swipeStage [data-apply]").count() == 0, "phone: the swipe card has no Apply button of its own")
+    ck.check(await page.locator(".swipe-bar [data-apply]").count() == 1, "phone: Apply lives in the bar under the card")
+    ch = (await page.locator("#swipeStage .swipe-card").bounding_box())["height"]
+    ck.check(ch > 0.55 * 844, f"phone: the card fills the viewport ({ch:.0f}px)")
     await page.click("[data-swipe='skip']")
-    second = await page.locator("#swipeStage .card .role").inner_text()
+    await page.wait_for_timeout(350)
+    second = await page.locator("#swipeStage .swipe-card .role").inner_text()
     pos = await page.locator(".swipe-meta span").first.inner_text()
     ck.check(first != second and pos.startswith("2 /"), f"phone: Skip moves to the next role ({pos})")
 
-    jid = await page.locator("#swipeStage .card").get_attribute("data-job")
-    box = await page.locator("#swipeStage .card").bounding_box()
+    jid = await page.locator("#swipeStage .swipe-card").get_attribute("data-job")
+    box = await page.locator("#swipeStage .swipe-card").bounding_box()
     await page.mouse.move(box["x"] + 40, box["y"] + 60)
     await page.mouse.down()
     await page.mouse.move(box["x"] + 260, box["y"] + 60, steps=8)
