@@ -43,3 +43,20 @@ class TestBuild(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class LocalityPlacementTests(unittest.TestCase):
+    def test_named_district_gets_its_own_point(self):
+        import map_pins
+        r = map_pins.build([("Bosch", "Electronic City, Bengaluru, Karnataka", "india", 5, ""),
+                            ("Infosys", "Bengaluru, Karnataka", "india", 3, ""),
+                            ("Wipro", "Jigani, Bengaluru", "india", 2, "")])
+        pins = {p["co"]: p for c in r["by_city"].values() for p in c["pins"]}
+        self.assertEqual(pins["Bosch"]["area"], "electronic city")
+        self.assertEqual(pins["Wipro"]["area"], "jigani")
+        self.assertNotIn("area", pins["Infosys"])
+        self.assertNotEqual((pins["Bosch"]["lat"], pins["Bosch"]["lng"]), (pins["Infosys"]["lat"], pins["Infosys"]["lng"]))
+
+    def test_far_homonym_is_ignored(self):
+        import map_pins
+        self.assertIsNone(map_pins.locality_for("Whitefield, Manchester", (53.48, -2.24)))

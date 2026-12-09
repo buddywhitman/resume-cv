@@ -339,9 +339,10 @@ class FeedLayouts(unittest.TestCase):
         self.assertIn("data-pgsize", body)
         self.assertIn("var PAGE_SIZES = [25, 50, 100, 200];", self.tpl)
 
-    def test_layout_card_sits_last_in_the_profile_grid(self):
+    def test_layout_card_lives_in_settings(self):
         self.assertIn('el.className = "pf"; el.id = "pfLayout";', self.tpl)
         self.assertIn("renderLayoutCard();", self.tpl)
+        self.assertIn('id="setLayoutHost"', self.tpl)
 
     def test_server_honours_page_and_page_size(self):
         import inspect

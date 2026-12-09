@@ -1,0 +1,30 @@
+{
+  "note": "Named business districts and tech-park areas -> [lat, lng] (approximate area centres, hand-checked against OpenStreetMap place nodes). A posting whose location text names one is pinned there instead of at its city centre. Applied only within MAX_KM of the city the posting resolved to, so a homonym elsewhere cannot move a pin. Extend freely; every entry needs a city key it belongs to.",
+  "max_km": 45,
+  "areas": {
+    "electronic city": [12.8452, 77.6602],
+    "jigani": [12.7819, 77.6350],
+    "whitefield": [12.9698, 77.7500],
+    "manyata": [13.0489, 77.6211],
+    "hebbal": [13.0358, 77.5970],
+    "bellandur": [12.9260, 77.6762],
+    "marathahalli": [12.9569, 77.7011],
+    "koramangala": [12.9352, 77.6245],
+    "indiranagar": [12.9784, 77.6408],
+    "hsr layout": [12.9116, 77.6389],
+    "bannerghatta": [12.8000, 77.5770],
+    "yelahanka": [13.1007, 77.5963],
+    "devanahalli": [13.2470, 77.7130],
+    "hinjewadi": [18.5912, 73.7389],
+    "kharadi": [18.5515, 73.9400],
+    "hitec city": [17.4435, 78.3772],
+    "gachibowli": [17.4401, 78.3489],
+    "madhapur": [17.4483, 78.3915],
+    "powai": [19.1176, 72.9060],
+    "andheri": [19.1136, 72.8697],
+    "bkc": [19.0674, 72.8693],
+    "cyber city": [28.4950, 77.0890],
+    "sholinganallur": [12.9010, 80.2279],
+    "siruseri": [12.8271, 80.2194]
+  }
+}
