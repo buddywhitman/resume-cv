@@ -753,10 +753,64 @@ runs before any `/api/intel/*` read and in `intel_api` for `/v1/intel/*`, and `/
 
 - `INTEL_CONCURRENCY` (default 2) cold intel computes at a time; others queue 20 s, then get 503 `busy`.
   Each runs under a 150 s `statement_timeout`.
-- An expired answer up to 6 h old is served at once while one background thread rebuilds it.
+- An expired answer up to 24 h old is served at once while one background thread rebuilds it.
 - `/hiring-intelligence*` pages are rendered once per audience per day.
 - Staff test every audience from their own account at `/?view=intel` (switch with the audience pills).
   To see real seat behaviour (trial caps included), run `python .agent/e2e-open.py [edu gov vc quant]`.
+
+## Intel workspace caching and request budget (2026-12-09)
+
+Incident: Postgres at ~190% CPU while the B2B workspace was in use. Measured read-only on prod (`pg_stat_activity` sampling,
+`pg_stat_user_tables`; `pg_stat_statements` is not installed) and with a signed-in Playwright run of every tab of every audience
+(`.agent/e2e-open.py` sign-in, GETs only).
+
+**Findings**
+- Every page load fetched 7-13 `/api/intel/*` calls, including six public-markets-only ones (`tickers`, `sectors`, `overview`,
+  `flow`, `technologies`, `vendors`) for university, government and private-markets seats too (`tickers` came back 403, `sectors`
+  took 14 s). 278 requests across the 31 tabs; 47 more when switching back to a tab.
+- `_new_board_companies` (a `company_daily` self-join plus a scan of `jobs` by a company list, seconds each) ran inside nearly
+  every series/movers/sectors/tickers/compare/geography read and was never memoised: several copies of the same statement were in
+  flight together on prod. `company_daily` was seq-scanned 601 times (660 M tuples read), `jobs` 11 k times.
+- Cache keys carried `org`/`workspace`, so one answer was cached once per organisation; the shared response cache held 256 entries
+  (intel views x audiences x variants did not fit, so LRU eviction made warm views cold); stale answers lived 6 h and only 15 views
+  were warmed, every pass recomputing all of them.
+- The 5-minute client cache did not survive reloads, and `intelFetch` bypassed it entirely.
+
+**Changes**
+- Batching: `iaGet` collects cards asked for in the same tick into ONE `GET /api/intel/batch?r=<sub?qs>&r=...` (<= 24 cards; each
+  goes through `intel_seat_checks`). Cached cards are answered without a DB connection (`intel_peek`); cold ones run in parallel
+  under `INTEL_SLOTS`, at most `INTEL_SEAT_MAX` (6) per batch, and anything still running after 8 s returns `202 pending` and is
+  re-asked alone. Response: `{items: {<r>: {status, cache, data}}}`.
+- Client cache: 10 min in memory (survives tab switches), 30 min in `sessionStorage` (first paint on reload from the last answer,
+  quiet revalidation behind it), same-slot supersede, 429 retry. `intelFetch` routes through `iaGet`.
+- Boot loads only what the audience shows: ticker/sector pickers and the classic overview cards load for public-markets only.
+- Server: canonical keys (`org`, `workspace`, `api_key`, empty values dropped; one canonical query feeds key and compute),
+  `RESPONSE_CACHE_MAX` 1200, stale answers 24 h, lm_* TTL 30 min, `_new_board_companies` memoised 30 min (single-flight),
+  `ETag`/304 plus `Cache-Control: private, max-age=300, stale-while-revalidate=1800`, `X-Intel-Cache: hit|stale|miss|fast` on
+  every intel response, per-identity in-flight cap (`INTEL_SEAT_MAX`, 429 `busy`), warm loop covers every default card of the
+  four workspaces (`INTEL_BOOT_VIEWS`, 41 cards) every 15 min and skips keys that are still fresh.
+
+**Numbers** (prod census = before; local = same code on a copy of the beta database: 720 k active jobs, 2.6 M `company_daily`
+rows, one laptop CPU shared with Postgres)
+
+| | before | after |
+|---|---|---|
+| `/api/intel` requests per page load (prod census, 31 tabs) | 7-13 (278 total) | 1 batch (+ settings) |
+| requests when switching back to a tab | 0-7 (47 total) | 0 (client cache) |
+| 20 users x 2 passes over their audience's tabs, local | 410 requests, 425 s wall, request p95 59.8 s, 159 failures | 115 requests, 3.4 s wall, request p95 1.5 s, 0 failures |
+| Postgres work in that run (`pg_stat_database` delta) | 245 transactions, 71 M tuples returned, 6.9 M buffer ops | 2 transactions, 130 tuples, 259 buffer ops |
+
+Caveats: "after" was served from a warm cache (the warm loop does this on prod after a deploy), "before" started cold; the load
+script counts unique cards per tab, so its old per-tab figure is understated against the prod census. Not yet measured on prod
+after deploy: read `X-Intel-Cache` hit rates then.
+Cold compute is still the expensive part. Slowest default cards locally (cold): `series` 134 s, `lm_skills` 87 s, `technologies`
+82 s, `skill_trends` 66 s, `compare` 16 s, `lm_programme` 9 s, `movers` 8 s. They now run off the request path (warm loop,
+stale-while-revalidate). **Follow-up, not done:** precompute those aggregates into a table in the daily maintenance run, and
+lazy-load below-the-fold cards with `IntersectionObserver`.
+
+Regression test: `tests/test_intel_bootstrap.py` (client budget run under node: one tab open <= 2 requests, switching back 0,
+reload paints from `sessionStorage`; canonical keys; batch without a connection; seat cap; new-board memo; every default card in
+`tests/data/intel_boot_views.json` is warmed).
 
 ## Email budget (Resend free tier: 100 a day, 3,000 a month)
 
