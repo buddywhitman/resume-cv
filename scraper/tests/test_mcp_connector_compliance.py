@@ -331,6 +331,22 @@ def _s256(verifier):
     return base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).decode().rstrip("=")
 
 
+class _PlanConn:
+    """Just enough of a connection for api_keys.entitlements_for: one users row."""
+    def __init__(self, tier):
+        self.tier = tier
+
+    def cursor(self):
+        outer = self
+
+        class Cur:
+            def __enter__(self): return self
+            def __exit__(self, *a): return False
+            def execute(self, *a, **k): pass
+            def fetchone(self): return (outer.tier, False)
+        return Cur()
+
+
 class TestOAuthServer(unittest.TestCase):
     def test_pkce_round_trip_and_refresh(self):
         verifier = "v" * 50
@@ -453,7 +469,17 @@ class TestOAuthServer(unittest.TestCase):
         with self.assertRaises(api_keys.AuthError) as ctx:
             api_keys.identify(None, old)
         self.assertEqual(ctx.exception.status, 403)
-        self.assertEqual(api_keys.identify(None, new), "user_1")
+        self.assertEqual(api_keys.identify(_PlanConn("pro"), new), "user_1")
+
+    def test_free_accounts_are_refused_by_the_connector(self):
+        """The connector is a paid surface: a free account's /v1/me feed would be a second way
+        around the free tier's 10-role cap."""
+        import api_keys
+        tok, _ = oauth_flow._mint("a", "user_1", "cid", "read:jobs account", 600)
+        with self.assertRaises(api_keys.AuthError) as ctx:
+            api_keys.identify(_PlanConn("free"), tok)
+        self.assertEqual(ctx.exception.status, 403)
+        self.assertTrue(ctx.exception.extra.get("upgrade_required"))
 
     def test_confidential_registration_gets_a_secret_that_is_checked(self):
         reg = oauth_flow.register_client({"client_name": "ChatGPT", "token_endpoint_auth_method": "client_secret_post",

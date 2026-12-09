@@ -175,7 +175,7 @@ def available_intervals() -> list:
 # caller), and Free said "Every filter" while Pro sold "Full eligibility filtering", so a
 # student could not tell what paying changed.
 PLAN_FEATURES = {
-    "free": ["Your top 15 matches, ranked for you", "Eligibility filters",
+    "free": ["Your top 10 matches, ranked for you", "Eligibility filters",
              "Save and track applications"],
     "pro": ["Every role you're eligible for - no 15-match cap",
             "Alerts for any company, not just your list - notified the moment they post",

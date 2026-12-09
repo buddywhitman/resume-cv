@@ -1,4 +1,4 @@
-"""The feed's four views in a real browser: table (the default), cards, map, and swipe on phones.
+"""The feed's four views in a real browser: cards (the default), table, map, and swipe on phones.
 
 Checks that the table is what a first visit sees, that each view switch renders its own
 layout from the same rows, that a table row still opens, saves and applies through the card
@@ -63,12 +63,17 @@ async def open_feed(browser, base, **ctx):
 
 async def desktop(browser, base, ck):
     c, page, errors = await open_feed(browser, base, viewport={"width": 1400, "height": 900})
+    cards0 = await page.locator("#list .card:not(.jrow)").count()
+    ck.check(cards0 > 0 and await page.locator("#list .jrow-head").count() == 0,
+             f"desktop: a first visit sees cards ({cards0})")
+    pressed = await page.locator("[data-view][aria-pressed='true']").get_attribute("data-view")
+    ck.check(pressed == "cards", f"desktop: the Cards switch is the pressed one ({pressed})")
+    ck.check(await page.locator("[data-view='swipe']").count() == 0, "desktop: swipe is not offered")
+
+    await page.click("[data-view='table']")
     rows = await page.locator("#list .card.jrow").count()
     ck.check(rows > 0 and await page.locator("#list .jrow-head").count() == 1,
-             f"desktop: a first visit sees the table ({rows} rows, one header)")
-    pressed = await page.locator("[data-view][aria-pressed='true']").get_attribute("data-view")
-    ck.check(pressed == "table", f"desktop: the Table switch is the pressed one ({pressed})")
-    ck.check(await page.locator("[data-view='swipe']").count() == 0, "desktop: swipe is not offered")
+             f"desktop: Table shows rows under one header ({rows})")
 
     first = page.locator("#list .card.jrow").first
     await first.click()
@@ -110,8 +115,11 @@ async def desktop(browser, base, ck):
 async def phone(browser, base, ck):
     c, page, errors = await open_feed(browser, base, viewport={"width": 390, "height": 844},
                                       is_mobile=True, has_touch=True, device_scale_factor=1)
-    ck.check(await page.locator("#list .card.jrow").count() > 0, "phone: a first visit sees the table")
+    ck.check(await page.locator("#list .card:not(.jrow)").count() > 0, "phone: a first visit sees cards")
     ck.check(await page.locator("[data-view='swipe']").count() == 1, "phone: swipe is offered")
+    width = await page.evaluate("[document.documentElement.scrollWidth, window.innerWidth]")
+    ck.check(width[0] <= width[1], f"phone: the feed does not scroll sideways {width}")
+    await page.click("[data-view='table']")
     width = await page.evaluate("[document.documentElement.scrollWidth, window.innerWidth]")
     ck.check(width[0] <= width[1], f"phone: the table does not scroll sideways {width}")
 
