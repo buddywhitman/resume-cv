@@ -28,3 +28,6 @@
 
 `coverage_requests.SCHEMA_SQL`: `id, name_norm, name, clerk_id, org_key, persona, note, status (open|scheduled|added|declined), times, created_at, updated_at`,
 UNIQUE `(name_norm, clerk_id)`. Created by the schema init and included in the schema fingerprint.
+
+`coverage_requests` also carries (2026-12): `domain`, `stage` (queued|searching|found_board|reading|live|no_board),
+`stage_detail`, `target_id`, `roles`, `attempts`, `checked_at`, all `ADD COLUMN IF NOT EXISTS`.

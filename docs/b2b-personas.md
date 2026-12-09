@@ -198,6 +198,20 @@ A new tab or card needs an entry in `help_content.TABS`, `TAB_HELP` and `CARD_HE
 
 Audit of the shipped workspace (every tab, both viewports, axe-core) and the recommendations it led to: [b2b-intel-audit-2026-12-07.md](b2b-intel-audit-2026-12-07.md).
 
+## Coverage requests act, competitors of any size (2026-12)
+
+- A request is worked, not just listed. `scraper/coverage_worker.py` runs on the edge node's daily maintenance tick
+  and moves each request through `queued -> searching -> found_board -> live` (or `no_board`, retried weekly). The
+  requester sees the stage in the portfolio board ("Coverage requests": `POST /api/intel/coverage-status`).
+- Input can be a name, a website or a domain (`acme.io`, `https://www.acme.io/careers`, a CSV column named website).
+  A domain is read on the employer's own pages for a link to an ATS we read (`discover_site_boards.read_seed`: robots.txt,
+  2 s gaps, EmployedBot UA), the board must answer with live roles, then it is added to `targets.json` by text edit
+  (`scripts/coverage/apply_resolved.apply_items`, which re-verifies). A name alone only produces a candidate in the
+  status detail, never a write: a slug on a shared ATS host is not proof the board is theirs.
+- Competitors are size-normalised (`labour_market.similar_employers`): shared skill-city pairs divided by sqrt(candidate
+  roles), x1.5 for the same sector, peers within 10x of the company's own live roles first. A 30-role startup gets
+  3-300-role peers; `size_ratio` is on each peer.
+- Role explorer Employer, City and Skill are `lm_search` comboboxes; phone tables get a sort control.
 ## Universities workspace (2026-12-07)
 
 Product rule: nothing in the UI, code defaults, seeds or fixtures names an institution. A university uploads its brochures, course plans and syllabi (PDF, DOCX, TXT) or picks
