@@ -368,9 +368,24 @@ def _dedup_key(clerk_id: str, tier: str, interval: str) -> tuple:
     return (clerk_id, tier, interval)
 
 
+def create_discount_code(code: str, bp: int, product: str, name: str = "Referral coins") -> bool:
+    """A single-use percentage code (basis points) valid for the first payment of one product.
+
+    False when Dodo refuses: the caller then checks out at full price rather than failing."""
+    try:
+        _api("POST", "/discounts", {
+            "code": code, "type": "percentage", "amount": int(bp), "name": name,
+            "usage_limit": 1, "subscription_cycles": 1, "restricted_to": [product]})
+        return True
+    except Exception as e:
+        log.warning("Dodo discount %s not created: %s", code, e)
+        return False
+
+
 def create_checkout(tier: str, clerk_id: str, email: str = "", name: str = "",
                     return_url: str = "", cancel_url: str = "",
-                    interval: str = "monthly", country: str = "") -> dict:
+                    interval: str = "monthly", country: str = "",
+                    coin_discount: dict | None = None) -> dict:
     """Create a hosted checkout session for one plan. Returns {"checkout_url": ...}.
 
     The caller passes a *tier name* and an *interval name*, never a product id or an
@@ -392,7 +407,7 @@ def create_checkout(tier: str, clerk_id: str, email: str = "", name: str = "",
         return {"error": "That billing period is not available yet."}
 
     key = _dedup_key(clerk_id, tier, interval)
-    hit = _RECENT_CHECKOUTS.get(key)
+    hit = _RECENT_CHECKOUTS.get(key) if not coin_discount else None
     if hit and time.time() - hit[0] < _CHECKOUT_DEDUP_WINDOW_S:
         return {"checkout_url": hit[1], "session_id": hit[2], "deduped": True}
 
@@ -404,6 +419,11 @@ def create_checkout(tier: str, clerk_id: str, email: str = "", name: str = "",
         "return_url": return_url or "",
         "feature_flags": {"allow_discount_code": True},
     }
+    # Referral coins: the caller made the code and reserved the coins; the webhook reads
+    # these two keys to spend them once the payment succeeds.
+    if coin_discount and coin_discount.get("code"):
+        payload["discount_codes"] = [coin_discount["code"]]
+        payload["metadata"]["coin_redemption"] = coin_discount["code"]
     # India-only extras. Advisory, and deliberately unable to affect the amount: the
     # price still comes from Dodo's billing-country resolution, which a VPN cannot touch.
     # All this can do is offer UPI (which never renders unless the session asks for it)
@@ -587,6 +607,7 @@ def event_identity(event: dict) -> dict:
         "payment_id": str(data.get("payment_id") or "").strip(),
         "is_partial": bool(data.get("is_partial", False)),
         "tier": str(meta.get("tier") or "").strip().lower(),
+        "coin_redemption": str(meta.get("coin_redemption") or "").strip(),
     }
 
 

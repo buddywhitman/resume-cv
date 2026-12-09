@@ -94,6 +94,7 @@ $Files = @(
     "refresh_postings.py",
     "role_alerts.py",
     "referral_payouts.py",
+    "referral_coins.py",
     "user_notify.py",
     "account_deletion.py",
     "crawl_policy.py",
