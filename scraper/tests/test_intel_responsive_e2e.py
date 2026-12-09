@@ -213,6 +213,9 @@ async def main():
                         const rows = [...t.querySelectorAll('tbody tr')].filter(r => ![...r.children].some(c => c.getAttribute('colspan')));
                         return [rows.length, [...t.querySelectorAll('tbody td[data-label]')].length]; }""")
                     assert lab[0] == 0 or lab[1] > 0, "table cells are not labelled for the stacked layout"
+                    # Stacked tables hide their header, so a sort control stands in for it.
+                    if lab[0] > 1:
+                        assert await page.locator("#intelScreen section:not([hidden]) .ia-sortbar .ia-sortsel").first.is_visible(), "no sort control on the stacked table"
                     if width == 375:
                         await go(page, "vc_home", mobile=True)
                         await page.screenshot(path=str(SHOTS / f"mobile_375_{scheme}_vc_home.png"))

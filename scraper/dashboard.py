@@ -10091,6 +10091,20 @@ class DashboardHandler(BaseHTTPRequestHandler):
             finally:
                 db_pool.putconn(conn)
             return
+        if path == "/api/intel/coverage-status":
+            # Where each of this seat's coverage requests stands: queued / searching / found board /
+            # live with N roles / no public board (coverage_worker.py moves them along).
+            clerk_id = self.resolve_clerk_id(body.get("clerk_id", "dev_admin"))
+            conn = db_pool.getconn()
+            try:
+                role, seat_ent, _ended = self.intel_gate(conn, clerk_id)
+                if role is None:
+                    self.send_json(INTEL_FORBIDDEN, 403)
+                    return
+                self.send_json(coverage_requests.my_requests(conn, clerk_id, (body.get("names") or [])[:500]), 200)
+            finally:
+                db_pool.putconn(conn)
+            return
         if path == "/api/intel/coverage-request":
             # "Request coverage" for names portfolio mode could not find (coverage_requests.py).
             clerk_id = self.resolve_clerk_id(body.get("clerk_id", "dev_admin"))
