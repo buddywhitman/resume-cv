@@ -240,7 +240,7 @@ TOOLS = [
                        "country, same-store, with a bootstrap p-value; at=YYYY-MM-DD tests a known "
                        "date); skills (share-of-mentions momentum); skill_trends (emerging, "
                        "declining and new skills, or vendor share within a category); lifecycle "
-                       "(days open, repost rate; needs entity); earnings (hiring before each "
+                       "(days open, repost rate; needs entity); signals (hiring momentum, z-score and dated events such as surge, freeze, mass_removal; needs entity); earnings (hiring before each "
                        "earnings report, next to the share move; descriptive only). Persona analytics "
                        "from the live index (filters: country, city, function, category, seniority, "
                        "education, yoe, career_level entry|mid|experienced, arrangement, skill, entity, "
@@ -250,7 +250,21 @@ TOOLS = [
                        "labelled damped-trend forecast), lm_region, lm_regions, lm_fdi, lm_clusters, "
                        "lm_portfolio (companies=), lm_peers (company=), lm_screener, lm_market_map (kw=), "
                        "lm_radar, lm_search (typeahead: kind=company|location|skill|sector, q=), lm_resolve and "
-                       "lm_portfolio_skills (companies= or companies_nl=, up to 500). Employer growth is null with growth_flag (new_board, thin_base, unobserved) "
+                       "lm_portfolio_skills (companies= or companies_nl=, up to 500), lm_concept_check "
+                       "(one concept, c=Name:kw1|kw2: count, how matched, per-keyword counts, samples), "
+                       "lm_skill_tree (skills by area; q=, sort=roles|name|new_30d). news (entity=, topic=: "
+                       "workforce news for an entity). Universities: lm_programmes (tiered catalogue), lm_programme (demand for one programme's "
+                       "graduates), lm_programme_compare, lm_unit (market-side demand for a campus/school/department you define), "
+                       "lm_unit_compare, lm_match (how a custom skill is matched), lm_skill_groups (area=, per_group=, "
+                       "q=, sort=roles|growth|name|entry). Access follows the organisation's audience "
+                       "(university, government, private_markets, public_markets): an endpoint outside it "
+                       "returns 403 audience_forbidden, an organisation with no audience yet returns 403 "
+                       "workspace_pending; the shared blocks (sectors, geography, visa*, skills, skill_trends, "
+                       "lm_meta, lm_breakdown, lm_skills, lm_concepts, lm_employers, lm_flow, lm_match, "
+                       "lm_skill_groups, lm_search, lm_resolve, lm_skill_tree, lm_concept_check, news, entity) "
+                       "work in every workspace. Postings behind a view, facet counts, the company profile and "
+                       "the overview/technologies/vendors/flow signals are the search_jobs, count_jobs, "
+                       "company_profile and market_signal tools. Employer growth is null with growth_flag (new_board, thin_base, unobserved) "
                        "when it cannot be stated; say why. visa_breaks rows carry coverage: a break that "
                        "coincides with our own board or re-tag events is not evidence of policy. "
                        "Counts are live roles; new_30d is first seen by us, not posted-on; "
@@ -263,8 +277,8 @@ TOOLS = [
             "properties": {
                 "endpoint": {"type": "string", "description": "Which view to fetch.",
                              "enum": ["tickers", "series", "compare", "movers", "sectors", "geography",
-                                      "visa", "visa_series", "visa_breaks", "skills", "skill_trends", "lifecycle",
-                                      "earnings", "entity",
+                                      "visa", "visa_series", "visa_breaks", "skills", "skill_trends", "lifecycle", "signals",
+                                      "earnings", "entity", "news",
                                       "lm_meta",
                                       "lm_breakdown",
                                       "lm_skills",
@@ -281,6 +295,14 @@ TOOLS = [
                                       "lm_screener",
                                       "lm_market_map",
                                       "lm_radar",
+                                      "lm_programmes",
+                                      "lm_programme",
+                                      "lm_programme_compare",
+                                      "lm_unit",
+                                      "lm_unit_compare",
+                                      "lm_match",
+                                      "lm_skill_groups",
+
                                       "lm_search",
                                       "lm_resolve",
                                       "lm_portfolio_skills",
@@ -321,13 +343,21 @@ TOOLS = [
                 "weeks": {"type": "integer", "description": "lm_flow: history weeks (26 at most; trial orgs less)."},
                 "forecast": {"type": "integer", "description": "lm_flow: weeks to forecast (0-12; 0 = none)."},
                 "focus": {"type": "string", "description": "lm_skills: skill for co-occurrence."},
-                "c": {"type": "string", "description": "lm_concepts: Name:kw1|kw2;preset_id."},
+                "c": {"type": "string", "description": "lm_concepts: Name:kw1|kw2;preset_id. lm_concept_check: exactly one."},
+                "topic": {"type": "string", "description": "news: topic filter."},
+                "area": {"type": "string", "description": "lm_skill_groups: one skill area."},
+                "per_group": {"type": "integer", "description": "lm_skill_groups: skills per area (400 at most)."},
                 "taught": {"type": "string", "description": "lm_curriculum: comma-separated skills taught."},
-                "programme": {"type": "string", "description": "lm_curriculum: preset id from lm_meta."},
+                "programme": {"type": "string", "description": "lm_curriculum, lm_programme: preset id from lm_meta or catalogue id from lm_programmes."},
+                "programmes": {"type": "string", "description": "lm_programme_compare: comma-separated catalogue ids (2 to 6)."},
+                "unit": {"type": "string", "description": "lm_unit: Label~city1+city2~prog1+prog2."},
+                "units": {"type": "string", "description": "lm_unit_compare: unit specs separated by |."},
+                "terms": {"type": "string", "description": "lm_match: comma-separated skills or keywords."},
+                "plevel": {"type": "string", "enum": ["certificate", "diploma", "ug", "pg", "doctoral"], "description": "Programme level (not career_level)."},
                 "company": {"type": "string", "description": "lm_peers: employer or entity key."},
                 "companies": {"type": "string", "description": "lm_portfolio, lm_radar, lm_resolve, lm_portfolio_skills: comma-separated (up to 500)."},
                 "companies_nl": {"type": "string", "description": "Same, one name per line (names with commas)."},
-                "q": {"type": "string", "description": "lm_search: text to find."},
+                "q": {"type": "string", "description": "lm_search: text to find. lm_skill_tree, lm_skill_groups: name filter."},
                 "offset": {"type": "integer", "description": "lm_portfolio: first company of the page."},
                 "page_size": {"type": "integer", "description": "lm_portfolio: companies per page (<=100)."},
                 "peers": {"type": "string", "description": "lm_peers: employers; lm_fdi: regions "
@@ -336,7 +366,7 @@ TOOLS = [
                 "kw": {"type": "string", "description": "lm_market_map, lm_radar: skills, phrases or preset ids."},
                 "candidates": {"type": "string", "enum": ["country", "city"]},
                 "within": {"type": "string", "description": "lm_clusters: country for city candidates."},
-                "sort": {"type": "string"}, "min_roles": {"type": "integer"},
+                "sort": {"type": "string", "description": "lm_skill_tree: roles|name|new_30d. lm_skill_groups: roles|growth|name|entry."}, "min_roles": {"type": "integer"},
                 "industry": {"type": "string"}, "cap_band": {"type": "string"}, "employee_band": {"type": "string"},
                 "min_base": {"type": "integer", "description": "movers, lm_screener, lm_radar: smallest base "
                              "a change is stated on."},

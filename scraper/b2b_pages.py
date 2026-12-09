@@ -1,7 +1,7 @@
 """The public B2B page: /hiring-intelligence.
 
 Pure content, like connector_pages.py: dashboard.py wraps it in the site shell. Every number
-on the page comes from FACTS below, which mirrors docs/gtm/metrics-ledger-2026-11-15.md and
+on the page comes from FACTS below, which mirrors docs/gtm/metrics-ledger-2026-12-09.md and
 carries its own date, so a reader always sees how old a figure is. The live-countable figures
 (LIVE_KEYS) are replaced daily from the database by apply_live(); the rest stay dated by
 ledger_as_of. Refresh the ledger-only figures and the ledger together; tests/test_b2b_page.py
@@ -32,17 +32,17 @@ FACTS = {
     "as_of": public_numbers.SNAPSHOT["as_of"],
     # The figures below the live block were measured by hand on this day (metrics ledger) and
     # cannot be counted at request time; the page shows this date beside them, never as_of.
-    "ledger_as_of": "2026-12-02",
+    "ledger_as_of": "2026-12-09",
     "live_postings": public_numbers.SNAPSHOT["live_postings"],
     "boards": public_numbers.SNAPSHOT["boards"],
     "employers": public_numbers.SNAPSHOT["employers"],
-    "tickers": 652,
-    "ticker_share_pct": 53.1,
+    "tickers": 699,
+    "ticker_share_pct": 54.3,
     "location_scopes": 175,
     "panel_days": 79,
     "panel_start": "2026-09-06",
-    "export_rows": 20_946,
-    "export_symbols": 328,
+    "export_rows": 22_791,
+    "export_symbols": 330,
     "sized_entities": 979,
     "sectors": 13,
     "industries": 169,
@@ -618,6 +618,16 @@ def page(base: str) -> tuple[str, str, str, list]:
     return title, description, body, ld
 
 
+def _persona_endpoints() -> str:
+    """Endpoint names per audience, read from audience_access so llms.txt cannot drift from the gate."""
+    import audience_access as aa
+    labels = {"university": "universities", "government": "government", "private_markets": "private markets",
+              "public_markets": "public markets"}
+    parts = [f"{labels[k]}: " + ", ".join(sorted(v)) for k, v in aa.BY_AUDIENCE.items()]
+    parts.append("shared by every audience: " + ", ".join(sorted(n for n in aa.SHARED if n not in ("settings", "data"))))
+    return "; ".join(parts)
+
+
 def llms_section(base: str) -> str:
     """The block llms.txt carries about the B2B product. Same facts, same dates as the page."""
     f = FACTS
@@ -627,8 +637,8 @@ def llms_section(base: str) -> str:
             f"{_n(f['tickers'])} tickers as of {f['ledger_as_of']}, "
             f"{panel_days_today()} days of history as of {datetime.date.today().isoformat()}), by API (/v1/intel) and as six daily Parquet datasets (/v1/datasets)\n"
             f"{audience_llms_lines(base)}"
-            f"- Persona endpoints: /v1/intel/lm_* (breakdowns, skills, concepts, curriculum, regions, FDI, clusters, portfolio, peers, screener, market map, radar, weekly flow by city). "
-            f"Also in the hosted MCP tool hiring_intel and the guaq CLI (guaq intel <endpoint> --param key=value); GET /v1/intel lists them\n"
+            f"- Persona endpoints (GET /v1/intel/<name>, per audience): {_persona_endpoints()}. "
+            f"Also in the hosted MCP tool hiring_intel and the guaq CLI (guaq intel <endpoint> --param key=value); GET /v1/intel lists the ones your organisation may call\n"
             f"- Access: free 30-day trial and coverage report, then sold by invoice; contact {SALES_EMAIL}\n"
             "")
 
@@ -657,14 +667,17 @@ AUDIENCES = {
         "title": "Hiring intelligence for universities and colleges",
         "h1": "Teach what employers are asking for this term",
         "lede": ("For deans, curriculum committees and placement offices: live entry-level demand by city, field and skill, "
-                 "read from employer careers pages, set against what your programmes teach."),
+                 "read from employer careers pages, set against the programmes you upload."),
         "who": "Universities, colleges, bootcamps, placement and career offices, skilling missions.",
         "cases": [
-            ("Curriculum gap against entry-level demand", "List the skills a programme teaches and see the share of entry-level postings that ask for at least one, which demanded skills are missing and which taught skills see little demand.", "Curriculum coverage"),
+            ("Read your brochures and syllabi", "Upload a programme brochure, course plan or syllabus (PDF, DOCX or TXT). We read the programmes, courses and the skills they teach with fixed rules, no AI model, you confirm the result, and the file itself is never stored. No document yet? Pick from a taxonomy of degrees, levels and specialisations.", "Document upload and programme catalogue"),
+            ("Curriculum gap against entry-level demand", "See the share of entry-level postings that ask for at least one skill you teach, which demanded skills are missing, which are emerging, and which taught skills see little demand.", "Curriculum coverage and skills gap"),
+            ("Demand for each programme", "Live entry-level roles, employers, cities, internships, stated entry pay, named graduating years, trend and roles abroad that state visa sponsorship. Thin programmes widen in labelled steps, with the count shown.", "Programme insights"),
+            ("Programme, campus and peer comparison", "Set programmes, campuses or schools against each other, or against a peer you define, on market demand only.", "Compare"),
             ("Tool and concept tracking", "Follow a vendor tool such as vLLM next to a concept such as distributed training, with entry, mid and experienced splits, top employers and weekly flow.", "Concept tracker, skills with co-occurrence"),
             ("Placement outreach lists", "Employers hiring entry-level roles in your region and fields, ranked by open roles and recent openings, with CSV export for the placement team.", "Employers table"),
             ("Programme and branch planning by region", "Compare regions side by side: function mix, entry share, top employers and skills, so a seat-intake decision rests on current demand.", "Region scorecards"),
-            ("Evidence for accreditation and funding reviews", "Dated demand figures per field and city for self-study reports and skilling proposals.", "Breakdowns and exports"),
+            ("Evidence for accreditation and funding reviews", "A printable report and a CSV that lists every figure with its basis and date, for NAAC, NIRF and funding files. Your own placement outcomes are never guessed.", "Report and evidence export"),
         ],
         "faq": [
             ("Can this tell us which graduates get hired?", "No. It measures what employers are asking for in live postings. It does not track individuals or placement outcomes."),

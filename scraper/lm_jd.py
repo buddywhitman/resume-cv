@@ -34,8 +34,14 @@ import numpy as np
 
 TTL = 24 * 3600                 # descriptions are stored once; a day-old scan is fine
 MAX_TERMS_PER_SCAN = 120
-STATEMENT_TIMEOUT_MS = 90_000
-_LOCK = threading.RLock()
+# One request may trigger at most this many never-scanned terms; the rest stay matched on
+# skill tags and titles until a later request scans them. Bounds what a caller can make the
+# database do (custom concepts are free text).
+MAX_NEW_TERMS_PER_CALL = 24
+STATEMENT_TIMEOUT_MS = 45_000   # the whole scan of one call, not per chunk
+_LOCK = threading.RLock()       # guards _STORE/_COV/_INFLIGHT only; never held across SQL
+_SCAN_SLOT = threading.BoundedSemaphore(1)   # one description scan at a time, process-wide
+_INFLIGHT: set = set()
 # term -> (job ids ndarray, fetched_at). `terms_done` also holds terms with no hits.
 _STORE: dict = {}
 _COV = {"described_live": None, "live": None, "at": 0.0}
@@ -143,28 +149,39 @@ def ensure(conn, terms: Iterable[str]) -> dict:
     if not want or conn is None:
         return coverage()
     with _LOCK:
-        want = [t for t in want if not known(t)]
-        for i in range(0, len(want), MAX_TERMS_PER_SCAN):
-            chunk = want[i:i + MAX_TERMS_PER_SCAN]
+        want = [t for t in want if not known(t) and t not in _INFLIGHT][:MAX_NEW_TERMS_PER_CALL]
+        _INFLIGHT.update(want)
+    try:
+        # A second scan never queues behind the first: this request answers from skill tags
+        # and titles (the payload's coverage says so) and a later one fills the gap.
+        if want and _SCAN_SLOT.acquire(blocking=False):
             try:
-                got = _scan(conn, chunk)
-                conn.commit()
-            except Exception:
+                got = None
                 try:
-                    conn.rollback()
+                    got = _scan(conn, want)
+                    conn.commit()
                 except Exception:
-                    pass
-                return coverage()
-            now = time.time()
-            for t, ids in got.items():
-                _STORE[norm(t)] = (np.asarray(sorted(set(ids)), dtype=np.int64), now)
-        if _COV["described_live"] is None or time.time() - _COV["at"] > TTL:
+                    try:
+                        conn.rollback()
+                    except Exception:
+                        pass
+                if got is not None:
+                    now = time.time()
+                    with _LOCK:
+                        for t, ids in got.items():
+                            _STORE[norm(t)] = (np.asarray(sorted(set(ids)), dtype=np.int64), now)
+            finally:
+                _SCAN_SLOT.release()
+    finally:
+        with _LOCK:
+            _INFLIGHT.difference_update(want)
+    if _COV["described_live"] is None or time.time() - _COV["at"] > TTL:
+        try:
+            _cover(conn)
+            conn.commit()
+        except Exception:
             try:
-                _cover(conn)
-                conn.commit()
+                conn.rollback()
             except Exception:
-                try:
-                    conn.rollback()
-                except Exception:
-                    pass
+                pass
     return coverage()

@@ -98,7 +98,7 @@
 | [Project44](project44.md) |  | 1 | 0 |
 | [Publicis Sapient](publicis-sapient.md) |  | 1 | 0 |
 | [Pure Storage](pure-storage.md) | Public | 1 | 0 |
-| [Qualcomm](qualcomm.md) |  | 2 | 0 |
+| [Qualcomm](qualcomm.md) |  | 3 | 0 |
 | [Qualcomm India Private Limited](qualcomm-india-private-limited.md) |  | 1 | 0 |
 | [Quora](quora.md) |  | 2 | 0 |
 | [Ramp](ramp.md) |  | 2 | 0 |
@@ -126,7 +126,7 @@
 | [Stripe](stripe.md) |  | 2 | 0 |
 | [Supabase](supabase.md) | Series F | 2 | 0 |
 | [Tailscale](tailscale.md) |  | 3 | 0 |
-| [Tensordyne](tensordyne.md) |  | 1 | 0 |
+| [Tensordyne](tensordyne.md) |  | 2 | 0 |
 | [Tenstorrent](tenstorrent.md) |  | 1 | 0 |
 | [Thermo Fisher Scientific](thermo-fisher-scientific.md) | Established | 1 | 0 |
 | [Toast](toast.md) |  | 2 | 0 |
@@ -135,7 +135,7 @@
 | [Twilio](twilio.md) |  | 2 | 0 |
 | [Ultraviolette](ultraviolette.md) | Series E | 3 | 2 |
 | [Unilever](unilever.md) |  | 1 | 0 |
-| [Upstart](upstart.md) |  | 1 | 0 |
+| [Upstart](upstart.md) |  | 2 | 0 |
 | [Veeva Systems](veeva-systems.md) |  | 1 | 0 |
 | [Voleon](voleon.md) |  | 1 | 0 |
 | [Waabi](waabi.md) |  | 2 | 0 |

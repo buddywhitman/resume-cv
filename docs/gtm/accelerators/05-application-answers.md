@@ -32,7 +32,7 @@ company will do without it** (grow organically, apply to the seed fund scheme).
 Employed reads employers' own career pages and shows each job seeker only the roles they can actually get; the same data sells to funds.
 
 ### 50 words
-Employed by Guaq AI reads about 13,000 employer boards `[TO VERIFY: board count from the ledger; the deck says 21,000+]` and shows each Indian student only the roles they are eligible for, by degree, batch, location and work authorisation. We have 452 sign-ups and 12 organic paying students after five weeks. The same index, with daily history, is sold to funds as hiring signals.
+Employed by Guaq AI reads 14,129 careers boards with live postings (2026-12-09 ledger; the old deck figure of 21,000+ counted employer names, 22,169 on that date, not boards) and shows each Indian student only the roles they are eligible for, by degree, batch, location and work authorisation. We have 452 sign-ups and 12 organic paying students after five weeks. The same index, with daily history, is sold to funds as hiring signals.
 
 ### 100 words
 India's off-campus hiring is scattered across thousands of career pages, mostly noise, and 85% of engineering students have no job in hand (Unstop 2026). Employed by Guaq AI crawls employers' own pages, removes duplicates, confirms roles are live and works out who each role is open to, because only 0.2% of Indian postings name a graduating batch. Students see a ranked feed and apply on the employer's page. Since the 5 October 2026 launch we have 452 accounts and 12 organic paying students, with no spend. The same point-in-time index, rolled up to tickers, is the product for funds and research desks, where one seat renews for a year.

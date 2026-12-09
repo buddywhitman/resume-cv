@@ -86,7 +86,7 @@ The 101 bounces on 1,064 sends (9.5%) is a deliverability issue worth fixing bef
 - Clerk-side total users (no secret key in the CLI session), DAU/WAU/MAU, retention curves, traffic
   sources, and the "40% from AI answer engines" claim: PostHog is not installed on this laptop.
   Run the PostHog agent help and export the referrer and active-user reports for the data room.
-- Index size and board count: last measured 605,653 postings and 13,416 boards on 2026-10-15.
+- Index size and board count: 605,653 postings and 13,416 boards on 2026-10-15 (as of this pass); 753,788 postings and 14,129 boards on 2026-12-09 ([ledger](../metrics-ledger-2026-12-09.md)).
 - Infrastructure after the move to a cluster (see the open point in [00](00-claims-reconciliation.md)).
 
 ## Reproduce

@@ -1,4 +1,4 @@
-> Part of the GTM pack, issues #227 and #228. Parent index: [../README.md](../README.md). Leads: [../leads/README.md](../leads/README.md). Pitches: [../segment-pitches.md](../segment-pitches.md). Pricing: [../pricing-strategy.md](../pricing-strategy.md). Figures: [../metrics-ledger-2026-11-15.md](../metrics-ledger-2026-11-15.md). DDQ: [../ddq-answer-bank.md](../ddq-answer-bank.md).
+> Part of the GTM pack, issues #227 and #228. Parent index: [../README.md](../README.md). Leads: [../leads/README.md](../leads/README.md). Pitches: [../segment-pitches.md](../segment-pitches.md). Pricing: [../pricing-strategy.md](../pricing-strategy.md). Figures: [../metrics-ledger-2026-12-09.md](../metrics-ledger-2026-12-09.md) (counts) and [../metrics-ledger-2026-11-15.md](../metrics-ledger-2026-11-15.md) (skills, datasets, size bands). DDQ: [../ddq-answer-bank.md](../ddq-answer-bank.md).
 
 # Outreach packs
 
@@ -18,7 +18,7 @@ The leads README says 17 priority-A rows for hedge funds, quants and HFT; the CS
 ## How to use a pack
 
 1. **Pick the row, then re-verify it.** Re-open the source URL on the day of outreach: confirm the organisation, the team and the route still exist and the evidence still reads the same. Log the date. Rows were read on 2026-11-15, several sources are old, undated or aggregator copies, and the CSV flags them.
-2. **Refresh the numbers.** Open the newest metrics ledger and update every figure in the first touch (live postings, boards, tickers, days of history). The packs quote the 2026-11-15 ledger and the 2026-11-16 catalog read.
+2. **Refresh the numbers.** Open the newest metrics ledger and update every figure in the first touch (live postings, boards, tickers, days of history). The packs quote the 2026-12-09 ledger for counts; skills, datasets, sector and size figures are still from the 2026-11-15 ledger and the 2026-11-16 catalog read.
 3. **Build the coverage report first.** The free coverage report for the buyer's universe is the offer in every touch. You cannot send touch 2 without a plan for who builds it.
 4. **Send to one route per organisation.** Use a generic role mailbox, a published vendor-onboarding, procurement or partnership route, a marketplace questionnaire or a web form. Never address a named person, and never guess an email address. Where the CSV shows two routes at one firm (Point72, Millennium), choose one.
 5. **Run the sequence and stop on any reply.** Touches 1 to 4 on days 1, 5, 12 and 21 (below). Then switch to the discovery-call script in the pack.
@@ -38,13 +38,13 @@ Use these exactly; the packs do. Anything beyond them is `[TO VERIFY]`.
 | Billing | Manual invoice; no online checkout; hello@guaqai.me or +91 90030 37804; page https://jobs.guaqai.me/hiring-intelligence is being built |
 | Rights statements (the company's position, 2026-11-16, not independently verified) | robots.txt-disallowed paths are not scraped; honest browser user agent identifying the company with a way to contact it; no proxies and no CAPTCHA solvers; headless-browser sessions for JavaScript-rendered pages use a stealth library, disclosed in the DDQ; SmartRecruiters has approved data sharing; no litigation to date; security and incident reports to support@guaqai.me; 99.95% availability offered for Enterprise agreements as a contract target; standard exclusivity and redistribution terms; willing to covenant no MNPI |
 
-Data facts come only from [../metrics-ledger-2026-11-15.md](../metrics-ledger-2026-11-15.md): 676,980 live postings, 13,725 boards, 698 tickers, a 64-day panel since 2026-09-06; firm size and cap bands for listed issuers only; no startup funding stage; S3 delivery is rolling out (say so); the API and Parquet download are live today.
+Data facts come only from [../metrics-ledger-2026-12-09.md](../metrics-ledger-2026-12-09.md) (counts) and [../metrics-ledger-2026-11-15.md](../metrics-ledger-2026-11-15.md) (skills, datasets, size bands): 753,788 live postings, 14,129 boards, 699 tickers, an 86-day panel since 2026-09-06; firm size and cap bands for listed issuers only; no startup funding stage; S3 delivery is rolling out (say so); the API and Parquet download are live today.
 
 ## Sequencing and cadence
 
 | Touch | Day | Purpose | Rule |
 |---|---|---|---|
-| 1 | 1 | Observation about their universe and the coverage-report offer | Under 120 words including the signature; state 64 days of history |
+| 1 | 1 | Observation about their universe and the coverage-report offer | Under 120 words including the signature; state 86 days of history |
 | 2 | 5 | Coverage-report offer, with what it contains | Ask for the universe or the right intake route |
 | 3 | 12 | Method note and caveat disclosure | Say what is weak, what is not finished, how rights are reviewed |
 | 4 | 21 | Break-up | Ask for a forward; promise to stop; leave the offer open |
@@ -75,7 +75,7 @@ Data facts come only from [../metrics-ledger-2026-11-15.md](../metrics-ledger-20
 
 ## Rules for every message
 
-- **State the limits early.** 64 days of history, in the first touch or the second at the latest. Coverage differs by employer and source. Time open is a lower bound. Stated visa only, never inferred. Skills are share of mentions, not headcount or adoption. Size cuts exist for listed issuers only; funding stage does not exist.
+- **State the limits early.** 86 days of history, in the first touch or the second at the latest. Coverage differs by employer and source. Time open is a lower bound. Stated visa only, never inferred. Skills are share of mentions, not headcount or adoption. Size cuts exist for listed issuers only; funding stage does not exist.
 - **Rights and compliance wording.** Say: sources are public career-site endpoints read within robots.txt, and a source-by-source rights review is documented in the DDQ answers. Attribute the rights statements to the company, dated 2026-11-16.
 - **S3.** Say "S3-compatible delivery, rolling out". The API and Parquet download are live.
 - **Availability.** 99.95% is a target in an Enterprise agreement, never a past result.

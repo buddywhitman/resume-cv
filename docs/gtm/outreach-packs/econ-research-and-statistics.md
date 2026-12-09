@@ -1,4 +1,4 @@
-> Part of the outreach packs, issues #227 and #228. Index: [README](README.md). Leads: [../leads/econ-research-and-statistics.csv](../leads/econ-research-and-statistics.csv). Figures: [../metrics-ledger-2026-11-15.md](../metrics-ledger-2026-11-15.md). Pitch source: [../segment-pitches.md](../segment-pitches.md) section 1.
+> Part of the outreach packs, issues #227 and #228. Index: [README](README.md). Leads: [../leads/econ-research-and-statistics.csv](../leads/econ-research-and-statistics.csv). Figures: [../metrics-ledger-2026-12-09.md](../metrics-ledger-2026-12-09.md) (counts) and [../metrics-ledger-2026-11-15.md](../metrics-ledger-2026-11-15.md) (skills, datasets, size bands). Pitch source: [../segment-pitches.md](../segment-pitches.md) section 1.
 
 # Outreach pack: economic research and statistics
 
@@ -17,13 +17,13 @@ What the segment says about incumbents (leads/README.md): Lightcast is entrenche
 
 ## 2. Hook per sub-type, with proof point and sample call
 
-Every proof point below comes from the 2026-11-15 ledger. Run the ledger again before you send.
+Every proof point below comes from the 2026-12-09 ledger (counts) or the 2026-11-15 ledger (skills, datasets, size bands). Run the ledger again before you send.
 
 | Sub-type | One-sentence hook | Proof point | Sample call |
 |---|---|---|---|
-| Statistical offices (Eurostat, ONS) | A daily, employer-sourced vacancy series by sector, country and city, with our own coverage changes flagged and excluded, to cross-check your online-job-ad statistics. | 676,980 live postings from 13,725 careers boards; `market_breakdown` dataset of 2,874,200 rows carries raw and `roles_ex_coverage` totals. | `g.intel("series", entity="S:Health Care", days=60, dim="country", key="GB")` |
+| Statistical offices (Eurostat, ONS) | A daily, employer-sourced vacancy series by sector, country and city, with our own coverage changes flagged and excluded, to cross-check your online-job-ad statistics. | 753,788 live postings from 14,129 careers boards; `market_breakdown` dataset of 2,874,200 rows carries raw and `roles_ex_coverage` totals. | `g.intel("series", entity="S:Health Care", days=60, dim="country", key="GB")` |
 | International and skills bodies (Cedefop) | An employer-board cut of skills as share of all skill mentions, so a change in how we read postings cannot fake a trend. | In the last 30 days of the data-platform category (11,666 then, 12,598 mentions now) Databricks held 39.3% of mentions, Snowflake 33.2%, BigQuery 12.4%. That is demand named in postings, not adoption. | `g.intel("skill_trends", days=30, category="data_platform")` |
-| Research centres and dashboards (LMIC) | Employer-board skill and vendor trends by city to extend a regional dashboard, after we check coverage for your country. | 175 location scopes carry live postings; `g.intel("geography", level="city", days=30)` returns them. | `g.intel("geography", level="city", days=30)` |
+| Research centres and dashboards (LMIC) | Employer-board skill and vendor trends by city to extend a regional dashboard, after we check coverage for your country. | 176 location scopes carry live postings; `g.intel("geography", level="city", days=30)` returns them. | `g.intel("geography", level="city", days=30)` |
 
 ```python
 from guaq_client import Guaq
@@ -34,7 +34,7 @@ g.intel("geography", level="city", days=30)
 
 Note: the free trial exposes 30 days of history, so a `days=60` call needs the Research tier. In a trial, run the same call with `days=30`.
 
-Method line to include whenever the series is shown: use `roles_ex_coverage` or the chained index, not raw counts; 64 days cannot support seasonal adjustment.
+Method line to include whenever the series is shown: use `roles_ex_coverage` or the chained index, not raw counts; 86 days cannot support seasonal adjustment.
 
 ## 3. Four-touch email sequence
 
@@ -47,9 +47,9 @@ Subject: An employer-board vacancy series to set beside your online-job-ad stati
 ```text
 Hello,
 
-Employed by Guaq AI reads live postings (676,980 on 2026-11-15) directly from 13,725 employer careers boards and publishes a daily same-store series that leaves out our own coverage changes.
+Employed by Guaq AI reads live postings (753,788 on 2026-12-09) directly from 14,129 employer careers boards and publishes a daily same-store series that leaves out our own coverage changes.
 
-We would like to send your team a free coverage report for the sectors or regions you publish on, so you can judge whether an employer-sourced series is a useful cross-check. Our panel is 64 days old, so this is an evaluation, not a back-series.
+We would like to send your team a free coverage report for the sectors or regions you publish on, so you can judge whether an employer-sourced series is a useful cross-check. Our panel is 86 days old, so this is an evaluation, not a back-series.
 
 Could you point us to the right team or vendor-onboarding route?
 
@@ -119,7 +119,7 @@ Purpose: learn whether there is a real use, a budget route and a way to run a wr
 
 | Minutes | Step | What to do |
 |---|---|---|
-| 0 to 3 | Frame | Thank them; state the agenda; say up front that the panel is 64 days old (since 2026-09-06) and that you will cover limits before price. |
+| 0 to 3 | Frame | Thank them; state the agenda; say up front that the panel is 86 days old (since 2026-09-06) and that you will cover limits before price. |
 | 3 to 12 | Their situation | Ask the qualifying questions below; listen for the incumbent, the owner of the budget and the decision route. |
 | 12 to 20 | Show, do not tell | Run one sample call on their own universe, from the coverage report. Show the flags, not just the headline series. |
 | 20 to 26 | Rights and compliance | Invite their data-rights and compliance questions; answer from the table below; log anything you cannot answer as an action. |
@@ -150,7 +150,7 @@ Purpose: learn whether there is a real use, a budget route and a way to run a wr
 | Security and incident response? Uptime? | Inbound security reports go to support@guaqai.me. For Enterprise agreements the company offers a 99.95% availability commitment as a contract target; it is not a measured past figure. Ingestion runs on a single edge host `[FOUNDER: backups and disaster-recovery facts]`. |
 | Subprocessors? | Clerk (authentication), Dodo Payments (billing), Resend (email), PostHog (analytics), Sentry (errors), Axiom (logs), Cloudflare (edge). `[TO VERIFY: contracts and DPAs.]` |
 | Redistribution and exclusivity? | Standard exclusivity and redistribution terms apply and are stated in the order form `[TO VERIFY: send the current wording]`. |
-| How deep is history and is it point-in-time? | The panel starts on 2026-09-06 (64 days as of 2026-11-16). Rows carry `asof_ts` and `knowledge_ts`; backfilled rows are flagged; restatements go in a dated log and `knowledge_ts` is never back-dated. |
+| How deep is history and is it point-in-time? | The panel starts on 2026-09-06 (86 days as of 2026-12-09). Rows carry `asof_ts` and `knowledge_ts`; backfilled rows are flagged; restatements go in a dated log and `knowledge_ts` is never back-dated. |
 | Can we have S3 delivery? | S3-compatible delivery is rolling out and is not serving yet. The API and Parquet download are live today. |
 | Can we publish your numbers in our statistics? | Publication or redistribution needs a written agreement; the standard terms are for internal use `[TO VERIFY: wording]`. Citation of the source name in a methodological note is a conversation to have with the founder. |
 
@@ -158,7 +158,7 @@ Purpose: learn whether there is a real use, a budget route and a way to run a wr
 
 | Objection | Answer |
 |---|---|
-| Only 64 days of history. | True, and we say so in the first message. We cannot support seasonal adjustment or a long back-series. What a cross-check needs first is method and flags, and the series grows by a day each day. A 30-day trial or the 6-month paid pilot lets you test it on your own holdout without underwriting the future. |
+| Only 86 days of history. | True, and we say so in the first message. We cannot support seasonal adjustment or a long back-series. What a cross-check needs first is method and flags, and the series grows by a day each day. A 30-day trial or the 6-month paid pilot lets you test it on your own holdout without underwriting the future. |
 | We already use Lightcast, Textkernel or a similar vendor. | We do not ask you to replace it. Those vendors cover the broad advert universe. We are an employer-board complement: each posting is read from the employer's own careers page, with no aggregator duplicates, same-store indices and coverage flags printed. A complement is judged on whether it disagrees usefully, and the coverage report shows where. |
 | Official or free series (for example Indeed Hiring Lab or a national vacancy index) already exist. | Agreed, they are good and free. Ours adds employer-level, sector and city cuts with seniority and skill fields, and a method note you can audit. If a free series covers your question, you should not buy ours; the trial is how you find out. |
 | Procurement and DDQ: we cannot onboard a vendor quickly. | Understood. We can send DDQ answers (FISD-based, with state markers) before any trial, register on a procurement portal, and keep the first step at the free tier so no contract is needed to evaluate. For a formal tender we would rather wait for the right call than rush it. |
@@ -197,14 +197,14 @@ The opening sentences cite only what the CSV evidence column says. Replace with 
 ## 8. Compliance and tone checklist
 
 - [ ] Re-verify the row on the day you send: organisation, team name, route and source URL still current (every row was read 2026-11-15). Write the re-verification date in the CRM.
-- [ ] Read the ledger the same day (docs/gtm/metrics-ledger-2026-11-15.md or a newer one) and refresh every number you quote; keep 64 days of history in the first message or the second at the latest.
+- [ ] Read the ledger the same day (docs/gtm/metrics-ledger-2026-12-09.md or a newer one) and refresh every number you quote; keep 86 days of history in the first message or the second at the latest.
 - [ ] Send only to a generic role mailbox or a published vendor-onboarding, procurement or partnership route. No personal names, no personal emails, no LinkedIn messages to individuals. If the only route is a web form, use the form.
 - [ ] Do not send without the founder's explicit approval of the batch (leads/README.md rule).
-- [ ] Say the limits early: 64 days of history, coverage differs by employer and source, time open is a lower bound, stated visa only, skills are share of mentions not headcount or adoption.
+- [ ] Say the limits early: 86 days of history, coverage differs by employer and source, time open is a lower bound, stated visa only, skills are share of mentions not headcount or adoption.
 - [ ] Never use the never-say words or claims listed in README.md. No competitor prices. No performance claims.
 - [ ] Attribute the company's own statements on rights and compliance as the company's position dated 2026-11-16, and mark unconfirmed items `[TO VERIFY]`.
 - [ ] Stop on any reply, any unsubscribe request or any "not us". Log it and do not re-contact.
 - [ ] Statistical bodies are bound by procurement rules: send nothing that reads as an inducement, and keep the first ask to a coverage report.
-- [ ] Do not say the series predicts, leads or nowcasts official figures. Say it is a high-frequency covariate to cross-check, with 64 days of history.
+- [ ] Do not say the series predicts, leads or nowcasts official figures. Say it is a high-frequency covariate to cross-check, with 86 days of history.
 - [ ] Cedefop: the CSV notice covers 2020 to 2024; check for a newer call before referring to any tender. ONS: the Adzuna series was discontinued in October 2024 per the CSV; do not mention a competitor beyond what the source says.
 - [ ] LMIC (Canada): check our Canada coverage first and say plainly that Lightcast is the supplier its FAQ names.

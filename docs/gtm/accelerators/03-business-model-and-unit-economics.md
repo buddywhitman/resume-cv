@@ -80,7 +80,7 @@ Dodo as merchant of record changes who charges GST on Indian consumers.]
 ## Moat, in terms an evaluator can test
 1. **Eligibility signals nobody else publishes**: only 0.2% of Indian roles name a graduation batch; the system infers eligibility and keeps stated and inferred separate (docs/classification.md).
 2. **Point-in-time history**: every day since 15 Oct is stored as a snapshot; a competitor cannot recreate last month's postings. This is the asset that gets more valuable each week for the fund product.
-3. **Verified ingestion**: about 13,400 employer boards, each verified live; a wrong employer is treated as worse than a missing row (issue #195 fixed 36,772 rows).
+3. **Verified ingestion**: 14,129 careers boards with live postings (2026-12-09 ledger), each verified live; a wrong employer is treated as worse than a missing row (issue #195 fixed 36,772 rows).
 4. **Distribution through assistants**: connectors live in ChatGPT, Claude and Grok.
 
 ## Generated unit-economics table
