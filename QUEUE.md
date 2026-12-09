@@ -1,6 +1,6 @@
 # Apply queue
 
-Updated 2026-12-08 15:26 UTC. 185 ready · 6 applied · 8 held. Open the résumé, open the posting, apply. Then tell the Job Hunt session `applied <id>`.
+Updated 2026-12-09 02:19 UTC. 186 ready · 6 applied · 8 held. Open the résumé, open the posting, apply. Then tell the Job Hunt session `applied <id>`.
 
 ## Reach out first, then apply (research and messages written) (32)
 
@@ -48,7 +48,7 @@ Updated 2026-12-08 15:26 UTC. 185 ready · 6 applied · 8 held. Open the résum�
 | 73 | OpenAI | Software Engineer, Infrastructure Security | US - Remote | [apply](https://jobs.ashbyhq.com/openai/98ad9beb-4f91-496c-bd16-ac0b2a8d5bb2) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/194f48e76b/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/194f48e76b/answers.json) | `194f48e76b` |
 | 72 | Qualcomm | Voice AI Systems Engineer | Hyderabad, India | [apply](https://unstop.com/jobs/voice-ai-systems-engineer-qualcomm-1805102) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/b8bb57033e/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/b8bb57033e/answers.json) | `b8bb57033e` |
 
-## Mass tier (149)
+## Mass tier (150)
 
 | Score | Company | Role | Where | Links | Id |
 |---|---|---|---|---|---|
@@ -181,6 +181,7 @@ Updated 2026-12-08 15:26 UTC. 185 ready · 6 applied · 8 held. Open the résum�
 | 58 | Stripe | Software Engineer, Metronome Infrastructure | Toronto, Vancouver, Canada-Remote | [apply](https://stripe.com/jobs/search?gh_jid=8231439) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/a7366f86eb/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/a7366f86eb/answers.json) | `a7366f86eb` |
 | 58 | Mendix | Junior Software Developer | Rotterdam | [apply](https://jobs.lever.co/mendix/7cbae919-1705-4737-9b0e-a942dd1451b3) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/e1e8ddcb05/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/e1e8ddcb05/answers.json) | `e1e8ddcb05` |
 | 58 | Reddit | Front End Software Engineer, Consumer Engineering | Remote - United States | [apply](https://job-boards.greenhouse.io/reddit/jobs/8147559) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/fa7a7ce906/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/fa7a7ce906/answers.json) | `fa7a7ce906` |
+| 58 | Upstart | Software Engineer, Delivery | United States | Remote | [apply](https://careers.upstart.com/jobs?gh_jid=8159614) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/5c60bf9782/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/5c60bf9782/answers.json) | `5c60bf9782` |
 | 58 | Musixmatch | Software Engineer, Frontend | Bologna or Remote (contractor) | [apply](https://jobs.lever.co/musixmatch/c372f5da-da29-4ab8-9f4d-c4124734807e) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/e6310cd380/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/e6310cd380/answers.json) | `e6310cd380` |
 | 58 | Ramp | Software Engineer, Backend, Comms Platform | Remote (US) (contractor) | [apply](https://jobs.ashbyhq.com/ramp/939892e5-5273-4bfc-8c41-a6c51cabb228) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/9934d2fc2e/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/9934d2fc2e/answers.json) | `9934d2fc2e` |
 | 58 | Dremio | Software Engineer - Query Execution | Portugal - Remote (contractor) | [apply](https://www.dremio.com/careers/job-postings?gh_jid=8005826003) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/6f160d48cf/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/6f160d48cf/answers.json) | `6f160d48cf` |
@@ -206,14 +207,14 @@ Updated 2026-12-08 15:26 UTC. 185 ready · 6 applied · 8 held. Open the résum�
 
 ```
 {
- "skipped": 1424,
+ "skipped": 1423,
  "closed": 100,
- "overflow": 134,
- "tailored": 185,
- "needs_check": 67,
+ "overflow": 135,
+ "tailored": 186,
+ "needs_check": 68,
  "applied": 6,
  "held": 8,
- "scored": 6,
+ "scored": 4,
  "watch": 1
 }
 ```

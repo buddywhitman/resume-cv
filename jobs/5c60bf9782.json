@@ -1,0 +1,48 @@
+{
+ "ats": "generic",
+ "company": "Upstart",
+ "coverage": 1.0,
+ "dedupe_key": "upstartsoftwareengineerdelivery",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": false,
+  "needs": [],
+  "reasons": [
+   "ok: remote and open to contractors or hires outside its home region",
+   "ok: remote: available from 2026-12",
+   "ok: posting states pay of about 125.0 LPA ($142,000—$196,600 usd), at or above the 12 LPA floor"
+  ],
+  "remote": true,
+  "verdict": "ok"
+ },
+ "first_seen": "2026-12-09T02:17:31Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-12-09T02:18:48Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "5c60bf9782",
+ "jd_match": 0.8,
+ "location": "United States | Remote",
+ "location_scope": "remote",
+ "packet": "applications/5c60bf9782",
+ "posted_at": "2026-08-26",
+ "reasons": [
+  "role family: systems / backend / distributed (+20)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, listed for united states: open through the contractor route unless the description closes it (+14)"
+ ],
+ "score": 58,
+ "source": "board:greenhouse",
+ "status": "tailored",
+ "tier": "mass",
+ "title": "Software Engineer, Delivery",
+ "track": "backend",
+ "updated_at": "2026-12-09T02:18:48Z",
+ "url": "https://careers.upstart.com/jobs?gh_jid=8159614",
+ "work_mode": "remote"
+}
