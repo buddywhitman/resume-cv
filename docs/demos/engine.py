@@ -1,0 +1,318 @@
+"""Narration-driven screen recorder and video builder for the B2B demos.
+
+record: runs an audience's steps (scenes.py) in Playwright 1440x810 video. Each step may have a silent
+        `prep` (clicks, waits for data) and a narrated `show`. The wall-clock of both is saved to
+        marks.json, so the edit can speed the silent parts up and cut audio exactly under the narrated ones.
+build:  TTS (edge-tts, one voice) -> per-clip mux -> title/end cards -> burned captions -> mp4, srt, vtt, 30 s cut.
+
+    python docs/demos/demo.py record edu        # -> .agent/demo-videos/edu/raw/*.webm + marks.json
+    python docs/demos/demo.py build edu         # -> .agent/demo-videos/employed-edu-demo.mp4 (+ -30s, .srt, .vtt)
+"""
+import asyncio
+import hashlib
+import json
+import pathlib
+import re
+import subprocess
+import time
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+OUT = ROOT / ".agent" / "demo-videos"
+VOICE, RATE = "en-IN-NeerjaNeural", "-6%"
+W, H = 1440, 810
+FONT_B = r"C:\Windows\Fonts\arialbd.ttf"
+FONT_K = r"C:\Windows\Fonts\ariblk.ttf"
+SHOTS = None
+CREAM, INK, LIME = (255, 248, 231), (17, 17, 17), (212, 255, 58)
+
+
+class Step:
+    """One beat. say=narration (None = silent), cap=short burned caption, prep=silent action,
+    show=action during narration, focus=css/text locator to ring and zoom on, facts=strings that must be on screen,
+    cut=short narration for the 30 s cut (None = not in the cut)."""
+
+    def __init__(self, id, say=None, cap=None, prep=None, show=None, focus=None, zoom=0, facts=(), cut=None, cutcap=None, chapter=None):
+        self.__dict__.update(locals())
+
+
+# ---------- TTS ----------
+def tts(text):
+    OUT.mkdir(parents=True, exist_ok=True)
+    d = OUT / "tts"
+    d.mkdir(exist_ok=True)
+    f = d / (hashlib.sha1(f"{VOICE}{RATE}{text}".encode()).hexdigest()[:16] + ".mp3")
+    if not f.exists():
+        import edge_tts
+        asyncio.run(edge_tts.Communicate(text, VOICE, rate=RATE).save(str(f)))
+    return f
+
+
+def dur(f):
+    return float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(f)],
+                                capture_output=True, text=True, check=True).stdout)
+
+
+# ---------- record ----------
+def ring(pg, target):
+    """Draw a ring round the element, return its box as fractions of the viewport (for the zoom)."""
+    loc = pg.locator(target).first if isinstance(target, str) else target
+    loc.scroll_into_view_if_needed(timeout=4000)
+    pg.wait_for_timeout(350)
+    b = loc.bounding_box()
+    if not b:
+        return None
+    pg.evaluate("""b => { document.getElementById('__ring')?.remove(); const r = document.createElement('div'); r.id='__ring';
+        Object.assign(r.style,{position:'fixed',left:(b.x-8)+'px',top:(b.y-8)+'px',width:(b.width+16)+'px',height:(b.height+16)+'px',
+        border:'3px solid #111',borderRadius:'10px',boxShadow:'0 0 0 4px #d4ff3a, 0 0 0 9999px rgba(0,0,0,.08)',zIndex:2147483000,pointerEvents:'none'});
+        document.body.appendChild(r); }""", b)
+    return [(b["x"] + b["width"] / 2) / W, (b["y"] + b["height"] / 2) / H, min(b["width"] / W, 1)]
+
+
+def unring(pg):
+    pg.evaluate("document.getElementById('__ring')?.remove()")
+
+
+def ready(pg, extra=1200):
+    try:
+        pg.wait_for_load_state("networkidle", timeout=25000)
+    except Exception:
+        pass
+    try:
+        pg.wait_for_function("() => !/Loading/.test((document.querySelector('#view-org')||document.body).innerText.slice(0, 6000)) || false", timeout=20000)
+    except Exception:
+        pass
+    pg.wait_for_timeout(extra)
+
+
+def run_steps(pg, steps, t0, name, log):
+    """Execute steps; append timeline entries to log with times relative to video start (t0)."""
+    now = lambda: time.monotonic() - t0
+    for s in steps:
+        unring(pg)
+        a = now()
+        if s.prep:
+            try:
+                s.prep(pg)
+            except Exception as e:
+                print(f"  !! {s.id}: prep failed {str(e)[:100]}")
+        ready(pg, 600 if s.prep else 0)
+        if s.facts:
+            try:
+                pg.wait_for_function("fs => { const t = (document.querySelector('#view-org')||document.body).innerText; return fs.every(f => t.includes(f)); }",
+                                     arg=list(s.facts), timeout=12000)
+            except Exception:
+                pass
+        b = now()
+        if b - a > 0.3:
+            log.append(dict(kind="prep", id=s.id, t0=a, t1=b))
+        if not s.say and not s.show:
+            continue
+        text = pg.evaluate("() => (document.querySelector('#view-org')||document.body).innerText") if s.facts else ""
+        miss = [f for f in s.facts if f not in text]
+        if miss:
+            print(f"  !! {s.id}: not on screen: {miss}")
+        zoom = None
+        if s.focus:
+            try:
+                zoom = ring(pg, s.focus(pg) if callable(s.focus) else s.focus)
+            except Exception as e:
+                print(f"  !! {s.id}: focus failed {str(e)[:60]}")
+        c = now()
+        d = dur(tts(s.say)) if s.say else 1.5
+        if s.show:
+            try:
+                s.show(pg)
+            except Exception as e:
+                print(f"  !! {s.id}: show failed {str(e)[:80]}")
+        left = c + d + 0.9 - now()
+        if left > 0:
+            pg.wait_for_timeout(int(left * 1000))
+        if SHOTS:
+            pg.screenshot(path=str(SHOTS / f"{s.id}.png"))
+        log.append(dict(kind="say", id=s.id, t0=c, t1=now(), say=s.say, cap=s.cap, zoom=zoom if s.zoom else None,
+                        z=s.zoom, cut=s.cut, cutcap=s.cutcap, chapter=s.chapter))
+        print(f"  {s.id:<18} prep {b - a:5.1f}s  say {now() - c:5.1f}s")
+
+
+# ---------- build ----------
+def sh(*a):
+    subprocess.run(["ffmpeg", "-v", "error", "-y", *map(str, a)], check=True)
+
+
+def card(path, kind, title, lines, url="jobs.guaqai.me"):
+    from PIL import Image, ImageDraw, ImageFont
+    im = Image.new("RGB", (1920, 1080), CREAM)
+    d = ImageDraw.Draw(im)
+    f = lambda p, s: ImageFont.truetype(p, s)
+    d.rectangle([120 + 10, 110 + 10, 120 + 110, 110 + 110], fill=INK)
+    d.rectangle([120, 110, 220, 210], fill=LIME, outline=INK, width=5)
+    d.text((148, 112), "E", font=f(FONT_K, 96), fill=INK)
+    d.text((250, 122), "mployed", font=f(FONT_K, 72), fill=INK)
+    d.text((252, 200), "by Guaq AI", font=f(FONT_B, 30), fill=(90, 90, 90))
+    y = 380 if kind == "title" else 340
+    d.text((120, y), title, font=f(FONT_K, 84 if kind == "title" else 78), fill=INK)
+    y += 140
+    for ln in lines:
+        d.text((124, y), ln, font=f(FONT_B, 44), fill=(50, 50, 50))
+        y += 68
+    d.rectangle([120, 940, 120 + 14 + d.textlength(url, font=f(FONT_B, 40)) + 28, 1010], fill=LIME, outline=INK, width=4)
+    d.text((148, 948), url, font=f(FONT_B, 40), fill=INK)
+    im.save(path)
+
+
+def clip_from_still(png, audio, out, seconds):
+    sh("-loop", 1, "-framerate", 30, "-t", seconds, "-i", png, "-i", audio, "-t", seconds, "-vf", "format=yuv420p",
+       "-c:v", "libx264", "-crf", 20, "-c:a", "aac", "-ar", 48000, "-ac", 2, "-shortest", out)
+
+
+def pad_audio(mp3, seconds, out, lead=0.4):
+    if mp3 is None:
+        sh("-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo", "-t", seconds, out)
+    else:
+        sh("-i", mp3, "-af", f"adelay={int(lead * 1000)}:all=1,apad=whole_dur={seconds}", "-t", seconds, "-ar", 48000, "-ac", 2, out)
+
+
+def srt_time(t, vtt=False):
+    h, r = divmod(t, 3600)
+    m, s = divmod(r, 60)
+    return f"{int(h):02}:{int(m):02}:{s:06.3f}".replace(".", "." if vtt else ",")
+
+
+def video_clip(src, a, b, speed, zoom, z, out, audio_wav, portrait=False):
+    if portrait:
+        sc = "scale=-2:1000:flags=lanczos,pad=1920:1080:(ow-iw)/2:40:color=0xFFF8E7"
+    else:
+        sc = "scale=1920:1080:flags=lanczos"
+    vf = f"trim={a:.3f}:{b:.3f},setpts=(PTS-STARTPTS)/{speed},fps=30,{sc}"
+    n = max(1, int((b - a) / speed * 30))
+    if zoom and z:
+        cx, cy = zoom[0], zoom[1]
+        vf += (f",zoompan=z='1+({z}-1)*min(on/24,1)*min(({n}-on)/18,1)':x='max(0,min(iw*{cx:.3f}-iw/zoom/2,iw-iw/zoom))'"
+               f":y='max(0,min(ih*{cy:.3f}-ih/zoom/2,ih-ih/zoom))':d=1:s=1920x1080:fps=30")
+    sh("-i", src, "-i", audio_wav, "-filter_complex", f"[0:v]{vf},format=yuv420p[v]", "-map", "[v]", "-map", 1, "-t", f"{(b - a) / speed:.3f}",
+       "-c:v", "libx264", "-crf", 20, "-preset", "fast", "-c:a", "aac", "-b:a", "160k", out)
+
+
+def concat(parts, out):
+    lst = out.with_suffix(".txt")
+    lst.write_text("".join(f"file '{pathlib.Path(p).as_posix()}'\n" for p in parts))
+    sh("-f", "concat", "-safe", 0, "-i", lst, "-c", "copy", out)
+
+
+def build(aud, meta, extra_clips=()):
+    """meta: title, hook (say, cap), lines (card text), cta (say, lines). Reads marks.json."""
+    base = OUT / aud
+    marks = json.loads((base / "marks.json").read_text())
+    tmp = base / "tmp"
+    tmp.mkdir(exist_ok=True)
+    for f in tmp.glob("*"):
+        f.unlink()
+    raws = {"desktop": marks["desktop_file"], "mobile": marks.get("mobile_file")}
+    parts, caps = [], []                 # caps: (t0, t1, text) on the final timeline
+    clock = 0.0
+
+    def add_cards(kind, say, title, lines, name):
+        nonlocal clock
+        png = tmp / f"{name}.png"
+        card(png, kind, title, lines)
+        mp3 = tts(say)
+        secs = dur(mp3) + 1.2
+        wav = tmp / f"{name}.wav"
+        pad_audio(mp3, secs, wav, 0.5)
+        out = tmp / f"{name}.mp4"
+        clip_from_still(png, wav, out, secs)
+        parts.append(out)
+        clock += secs
+
+    add_cards("title", meta["hook"], meta["title"], meta["lines"], "00-title")
+    n = 0
+    chapters = []
+    cutpool = []                         # (src, a, text, cap, portrait) candidates for the 30 s teaser
+    for m in marks["desktop"] + [dict(x, mobile=True) for x in marks.get("mobile", [])]:
+        mob = m.get("mobile", False)
+        src = raws["mobile" if mob else "desktop"]
+        a, b = m["t0"] + marks["offset"], m["t1"] + marks["offset"]
+        if m.get("chapter"):
+            chapters.append((clock, m["chapter"]))
+        if m.get("cut") and m["kind"] == "say":
+            cutpool.append((src, a, m["cut"], m.get("cutcap") or m["cap"], mob, m.get("zoom"), m.get("z")))
+        out = tmp / f"{n + 1:02d}-{m['id']}.mp4"
+        if m["kind"] == "prep":
+            sp = max(1.0, min(10.0, (b - a) / 2.2))
+            wav = tmp / f"{n + 1:02d}.wav"
+            pad_audio(None, (b - a) / sp, wav)
+            video_clip(src, a, b, sp, None, 0, out, wav, mob)
+            clock += (b - a) / sp
+        else:
+            mp3 = tts(m["say"]) if m["say"] else None
+            wav = tmp / f"{n + 1:02d}.wav"
+            pad_audio(mp3, b - a, wav, 0.3)
+            video_clip(src, a, b, 1.0, m["zoom"], m["z"], out, wav, mob)
+            if m["cap"]:
+                caps.append((clock + 0.2, clock + (b - a) - 0.3, m["cap"]))
+            clock += b - a
+        parts.append(out)
+        n += 1
+    add_cards("end", meta["cta"], "Try it on your own data", meta["cta_lines"], "99-end")
+    caps.append((clock - dur(tts(meta["cta"])) - 0.6, clock - 0.2, meta["cta_cap"]))
+    body = tmp / "body.mp4"
+    concat(parts, body)
+    srt = "".join(f"{i}\n{srt_time(a)} --> {srt_time(b)}\n{t}\n\n" for i, (a, b, t) in enumerate(caps, 1))
+    vtt = "WEBVTT\n\n" + "".join(f"{srt_time(a, True)} --> {srt_time(b, True)}\n{t}\n\n" for a, b, t in caps)
+    (OUT / f"employed-{aud}-demo.srt").write_text(srt, encoding="utf-8")
+    (OUT / f"employed-{aud}-demo.vtt").write_text(vtt, encoding="utf-8")
+    burn(body, OUT / f"employed-{aud}-demo.mp4", srt, tmp)
+    idx = "".join(f"{int(t // 60)}:{int(t % 60):02d} {title}\n" for t, title in chapters)
+    (OUT / f"employed-{aud}-chapters.txt").write_text(f"0:00 Introduction\n{idx}{int(clock // 60)}:{int(clock % 60):02d} Try it\n", encoding="utf-8")
+    teaser(aud, meta, cutpool, tmp)
+    return caps
+
+
+def teaser(aud, meta, pool, tmp):
+    """30 s cut: short hook card, a few clips each under its own one-line narration, end card."""
+    t2 = tmp / "cut"
+    t2.mkdir(exist_ok=True)
+    parts, caps, clock = [], [], 0.0
+    png = t2 / "t.png"
+    card(png, "title", meta["title"], meta["lines"])
+    mp3 = tts(meta["cut_hook"])
+    secs = dur(mp3) + 0.8
+    wav = t2 / "t.wav"
+    pad_audio(mp3, secs, wav, 0.3)
+    clip_from_still(png, wav, t2 / "t.mp4", secs)
+    parts.append(t2 / "t.mp4")
+    clock = secs
+    budget = 30 - secs - 4.5
+    for i, (src, a, text, cap, mob, zoom, z) in enumerate(pool):
+        mp3 = tts(text)
+        L = dur(mp3) + 0.7
+        if L > budget:
+            continue
+        budget -= L
+        wav = t2 / f"{i}.wav"
+        pad_audio(mp3, L, wav, 0.2)
+        video_clip(src, a, a + L, 1.0, zoom, z, t2 / f"{i}.mp4", wav, mob)
+        parts.append(t2 / f"{i}.mp4")
+        caps.append((clock + 0.2, clock + L - 0.1, cap))
+        clock += L
+    mp3 = tts(meta["cut_cta"])
+    secs = dur(mp3) + 1.0
+    png2 = t2 / "e.png"
+    card(png2, "end", "Try it on your own data", meta["cta_lines"])
+    wav = t2 / "e.wav"
+    pad_audio(mp3, secs, wav, 0.3)
+    clip_from_still(png2, wav, t2 / "e.mp4", secs)
+    parts.append(t2 / "e.mp4")
+    body = t2 / "body.mp4"
+    concat(parts, body)
+    srt = "".join(f"{i}\n{srt_time(a)} --> {srt_time(b)}\n{t}\n\n" for i, (a, b, t) in enumerate(caps, 1))
+    burn(body, OUT / f"employed-{aud}-demo-30s.mp4", srt, t2)
+
+
+def burn(src, dst, srt, tmp):
+    (tmp / "c.srt").write_text(srt, encoding="utf-8")
+    style = ("Fontname=Arial,Fontsize=13,Bold=1,PrimaryColour=&HFFFFFF&,OutlineColour=&H111111&,BackColour=&HC0111111&,"
+             "BorderStyle=3,Outline=1,Shadow=0,MarginV=10,Alignment=2")
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(pathlib.Path(src).resolve()), "-vf", f"subtitles=c.srt:force_style='{style}'",
+                    "-c:v", "libx264", "-crf", "21", "-preset", "medium", "-c:a", "copy", "-movflags", "+faststart",
+                    str(pathlib.Path(dst).resolve())], check=True, cwd=tmp)
