@@ -1225,8 +1225,12 @@ body.detail-open{overflow:hidden}
 .sort .opt[aria-pressed="true"]{background:var(--ink);color:var(--bg,#fff);font-weight:700}
 /* Count and toggles stay put while the list scrolls. */
 .list-head{position:sticky;top:var(--top-h,0px);z-index:20;background:var(--bg,var(--surface));padding:8px 0;margin-bottom:8px}
-@media (max-width:900px){.list-head{flex-direction:column;align-items:stretch}.list-head .sort{margin-left:0;align-self:flex-start}
-  .list-head .count{order:-2}.list-head .sort{order:-1}.list-head .views-wrap{order:-1}.list-head .filters-collapse{order:0}}
+@media (max-width:900px){.list-head{flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px 10px}
+  .list-head .count{order:-3;flex:1 0 100%}.list-head .sort{order:-2;margin-left:0}.list-head .views-wrap{order:-1}
+  .list-head .sort .opt,.list-head .views-wrap .opt{padding-left:10px;padding-right:10px;white-space:nowrap}
+  .list-head .filters-collapse{display:none}
+  /* On a phone the count and toggles sit above the Filters button and stay put while the feed scrolls. */
+  #s-feed>.list-head{position:sticky;top:var(--hdr-h,var(--top-h,0px));z-index:25;margin:0 0 6px;padding:6px 12px}}
 /* Filter pane scrollbar */
 .filters{scrollbar-width:thin;scrollbar-color:var(--line) transparent}
 .filters::-webkit-scrollbar{width:8px}
@@ -8109,6 +8113,19 @@ function setFeedView(v){
     if (state.screen === "feed") renderList();
   });
 })();
+// Phones: the count + toggles row moves above the Filters button (one sticky strip), and back on wider screens.
+function placeListHead(){
+  var hd = document.querySelector("#view-app .site-header, #view-app header");
+  if (hd) document.documentElement.style.setProperty("--hdr-h", Math.round(hd.getBoundingClientRect().height) + "px");
+  var h = document.querySelector(".list-head"), feed = $("s-feed"), bar = document.querySelector(".filters-bar");
+  if (!h || !feed || !bar) return;
+  if (isPhone()) { if (h.parentNode !== feed) feed.insertBefore(h, bar); }
+  else if (h.parentNode === feed) { var sec = document.querySelector("#s-feed .shell > section.pane"); if (sec) sec.insertBefore(h, sec.firstChild); }
+}
+if (typeof PHONE_MQ !== "undefined" && PHONE_MQ && PHONE_MQ.addEventListener) PHONE_MQ.addEventListener("change", placeListHead);
+document.addEventListener("DOMContentLoaded", placeListHead);
+window.addEventListener("resize", placeListHead);
+setTimeout(placeListHead, 0);
 function viewSwitchHTML(){
   var cur = feedView();
   var opts = [["table", t("view_table")], ["cards", t("view_cards")], ["map", t("view_map")]];
