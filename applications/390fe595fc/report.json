@@ -24,7 +24,7 @@
   "ml-eng"
  ],
  "pages": 1,
- "fill": 0.985,
+ "fill": 0.986,
  "keywords": {
   "jd_keywords_evidenced": [
    "Python",
@@ -65,15 +65,21 @@
  },
  "bullets": [
   {
-   "id": "exp-guaq.01",
+   "id": "exp-guaq.44",
    "entry": "exp-guaq",
-   "grade": "V",
-   "status": "ship"
+   "grade": "A",
+   "status": "stretch"
   },
   {
    "id": "exp-guaq.27",
    "entry": "exp-guaq",
    "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.01",
+   "entry": "exp-guaq",
+   "grade": "V",
    "status": "ship"
   },
   {
@@ -119,19 +125,19 @@
    "status": "ship"
   },
   {
+   "id": "oss.07",
+   "entry": "oss",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
    "id": "oss.01",
    "entry": "oss",
    "grade": "R",
    "status": "ship"
   },
   {
-   "id": "oss.02",
-   "entry": "oss",
-   "grade": "R",
-   "status": "ship"
-  },
-  {
-   "id": "oss.04",
+   "id": "oss.06",
    "entry": "oss",
    "grade": "R",
    "status": "ship"
@@ -145,6 +151,7 @@
  "section_order": [
   "open_source",
   "experience",
+  "research",
   "projects",
   "skills",
   "education",
@@ -172,6 +179,7 @@
    "multimodal generative",
    "model quality",
    "llm quantization inference",
+   "latency throughput",
    "inference optimization",
    "coding tools"
   ]

@@ -1,6 +1,7 @@
 {
  "ats": "generic",
  "company": "Qualcomm",
+ "coverage": 1.0,
  "dedupe_key": "qualcommsocdesignimplementationengineer",
  "elig": {
   "checked_with_jd": true,
@@ -15,10 +16,20 @@
  },
  "employment_type": "full_time",
  "first_seen": "2026-11-14T11:11:13Z",
- "history": [],
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-12-09T02:19:43Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
  "id": "c1b8ece3e8",
+ "jd_match": 1.0,
  "location": "Hyderabad, India",
  "location_scope": "india",
+ "packet": "applications/c1b8ece3e8",
  "posted_at": "2026-11-12",
  "reasons": [
   "role family: embedded / firmware / silicon software (+26)",
@@ -29,13 +40,13 @@
  "role_type": "mid",
  "score": 78,
  "source": "employed",
- "status": "scored",
+ "status": "tailored",
  "tech_stack": [],
  "tier": "deep",
  "tier_before_gate": "deep",
  "title": "SOC Design Implementation Engineer",
  "track": "embedded",
- "updated_at": "2026-12-04T02:31:55Z",
+ "updated_at": "2026-12-09T02:20:57Z",
  "url": "https://unstop.com/jobs/soc-design-implementation-engineer-qualcomm-1805734",
  "visa_likelihood": 0.05,
  "work_mode": "unspecified",

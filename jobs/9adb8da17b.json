@@ -1,0 +1,37 @@
+{
+ "ats": "ashby",
+ "company": "Neuralconcept",
+ "dedupe_key": "neuralconceptplatformengineersecurityreliability",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "no: asks for 6+ years (- 6+ years in security engineering, SRE or platform engineering (8+ for Staff), with hands); the limit is 2",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
+   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
+ "first_seen": "2026-12-09T02:19:26Z",
+ "history": [],
+ "id": "9adb8da17b",
+ "location": "Pune",
+ "location_scope": "india",
+ "reasons": [
+  "role family: platform / infrastructure (+26)",
+  "seniority None, yoe_min None (+16)",
+  "location: India on-site, not Bengaluru (+13)"
+ ],
+ "score": 63,
+ "source": "web",
+ "status": "skipped",
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "Platform Engineer - Security & Reliability",
+ "track": "platform",
+ "updated_at": "2026-12-09T02:19:26Z",
+ "url": "https://jobs.ashbyhq.com/neuralconcept/c93995c1-84a7-4a73-a12c-e167090c36b2",
+ "work_mode": null
+}
