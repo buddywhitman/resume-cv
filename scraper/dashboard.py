@@ -958,6 +958,11 @@ def _warm_public_caches_once():
             set_cached_response("stats_live", payload, ttl_seconds=900)
     with _single_flight("taxonomy_payload"):
         set_cached_response("taxonomy_payload", _build_taxonomy_payload(), ttl_seconds=900)
+    # The public hub indexes (/jobs, /map): built here after a restart, so the first crawler
+    # or reel visitor never waits on a cold aggregation. Fresh ones return at once.
+    if db_pool:
+        job_hubs.get_index(db_pool)
+        map_hubs.get_index(db_pool)
 
 
 def _safe_warm():
@@ -13028,7 +13033,9 @@ def render_map_hub(path: str):
     cached = get_cached_response(key, ttl_seconds=job_hubs.PAGE_TTL_S)
     if cached is not None:
         return cached
-    page = map_hubs.render(spec, index, PUBLIC_BASE_URL, jobs_index=job_hubs.get_index(db_pool))
+    # The /jobs index only decides whether the "see as a list" link is drawn; never wait on
+    # its build (a cold start used to serialise both aggregations behind the first /map hit).
+    page = map_hubs.render(spec, index, PUBLIC_BASE_URL, jobs_index=job_hubs._INDEX["data"])
     page["map"] = True
     out = _hub_shell(page)
     set_cached_response(key, out, ttl_seconds=job_hubs.PAGE_TTL_S)
