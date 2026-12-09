@@ -2456,6 +2456,46 @@ def talent_overlap(ctx, codes: list, limit: int) -> list:
     return [(int(c), int(shared[c]), int(postings[c])) for c in order if shared[c] > 0]
 
 
+SIZE_BAND = 10.0
+
+
+def similar_employers(ctx, codes: list, limit: int) -> list:
+    """Competitors by what they hire for, normalised for size: [(code, shared pairs, postings, roles, size_ratio)].
+
+    talent_overlap alone ranks by raw shared skill-city pairs, which a 40,000-role employer wins against
+    anyone. Here the overlap is divided by sqrt(the candidate's roles) (so breadth is not rewarded), an
+    employer in the same sector gets a 1.5x lift, and only employers within SIZE_BAND (10x) of the company's
+    own live roles are kept, so a 30-person startup gets 3-300-role peers. When the band leaves fewer than
+    `limit`, the nearest in size outside it fill the rest, still ranked the same way."""
+    cr = co_roles(ctx)
+    mine = max(1, int(sum(cr[c] for c in codes)))
+    raw = talent_overlap(ctx, codes, max(limit * 40, 200))
+    if not raw:
+        return []
+    try:
+        t, _k = ctx.co_attr("sector")
+        c0 = codes[0]
+        my_sec = int(t[c0]) if len(t) > c0 else -1
+    except Exception:
+        t, my_sec = None, -1
+    scored = []
+    for c, shared, post in raw:
+        r = max(1, int(cr[c]))
+        ratio = r / mine
+        s = shared / math.sqrt(r)
+        if t is not None and my_sec >= 0 and int(t[c]) == my_sec:
+            s *= 1.5
+        scored.append((c, shared, post, r, ratio, s))
+    inband = [x for x in scored if 1 / SIZE_BAND <= x[4] <= SIZE_BAND]
+    inband.sort(key=lambda x: -x[5])
+    out = inband[:limit]
+    if len(out) < limit:
+        rest = [x for x in scored if x not in inband]
+        rest.sort(key=lambda x: (abs(math.log(x[4])), -x[5]))
+        out += rest[:limit - len(out)]
+    return [(c, sh, po, r, round(ra, 3)) for c, sh, po, r, ra, _s in out]
+
+
 def lm_peers(ctx, conn, query):
     q = _q1(query, "company")
     if not q:
@@ -2477,13 +2517,13 @@ def lm_peers(ctx, conn, query):
             peers.append(e)
             seen.update(entity_codes(ctx, conn, p))
     if not given:
-        for c, shared, post in talent_overlap(ctx, codes, limit * 2):
+        for c, shared, post, _r, ratio in similar_employers(ctx, codes, limit * 2):
             if len(peers) >= limit:
                 break
             name = ctx.ix.v_company.values[c]
             e = portfolio_entry(ctx, conn, query, name, sel, gs, rows_s, b)
             if e:
-                e.update(peer_source="talent_overlap", shared_skill_city_pairs=shared, overlapping_postings=post)
+                e.update(peer_source="talent_overlap", shared_skill_city_pairs=shared, overlapping_postings=post, size_ratio=ratio)
                 peers.append(e)
                 seen.add(c)
         t, keys = ctx.co_attr("sector")
@@ -2514,7 +2554,7 @@ def lm_peers(ctx, conn, query):
                       "rank": 1 + sum(1 for v in vals if v > mine_v), "of": len(vals) + 1})
     return sel.env(company=me, peers=peers, benchmarks=bench,
                    method=METHOD_ROLES + " peer_source: given, talent_overlap (same skills in the same cities, from the "
-                   "live index) or same_sector (same sector and stage/size band, roles within 0.25x-4x).")
+                   "live index, normalised for size: peers within 10x of the company's own live roles rank first) or same_sector (same sector and stage/size band, roles within 0.25x-4x).")
 
 
 def lm_screener(ctx, conn, query):
