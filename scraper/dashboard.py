@@ -2241,6 +2241,7 @@ PLAN_TIERS = ("free", "pro", "ultimate")
 # a path the client pushes that is missing here 404s on reload, which is worse.
 APP_SCREEN_PATHS = frozenset({
     "/feed", "/saved", "/referrals", "/feedback", "/notifications", "/profile", "/profile/edit",
+    "/settings", "/api-mcp",
 })
 
 # One per onboarding step key, so a reload (or a deep link) mid-wizard gets the app
@@ -6567,7 +6568,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                          "frame-ancestors 'none'; object-src 'none'; base-uri 'self'; "
                          "form-action 'self'")
         self.send_header("Referrer-Policy", "strict-origin-when-cross-origin")
-        self.send_header("Permissions-Policy", "camera=(), microphone=(), geolocation=(), "
+        self.send_header("Permissions-Policy", "camera=(), microphone=(), geolocation=(self), "
                                                "payment=(), usb=()")
         if IS_BETA:
             self.send_header("X-Robots-Tag", "noindex, nofollow, noarchive")
@@ -12884,7 +12885,7 @@ INDEXNOW_KEY = os.getenv("INDEXNOW_KEY", "employed-indexnow-4a8b792c68f1418e9508
 _ROBOTS_ALLOW = ("/", "/bot", "/blogs/", "/jobs/", "/connectors", "/support", "/docs", "/hiring-intelligence", "/help",
                  "/llms.txt", "/llms-full.txt", "/.well-known/", "/assets/")
 _ROBOTS_DISALLOW = ("/api/", "/v1/", "/admin", "/onboarding/", "/feed", "/saved",
-                    "/referrals", "/feedback", "/profile", "/webhook/", "/api/webhooks/",
+                    "/referrals", "/feedback", "/profile", "/settings", "/api-mcp", "/webhook/", "/api/webhooks/",
                     "/go/", "/mcp", "/oauth/")
 AI_CRAWLERS = ("GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-SearchBot",
                "Claude-User", "PerplexityBot", "Perplexity-User", "Google-Extended",

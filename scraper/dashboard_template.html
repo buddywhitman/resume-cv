@@ -1238,6 +1238,15 @@ body.detail-open{overflow:hidden}
 .filters::-webkit-scrollbar-thumb{background:var(--line);border-radius:8px;border:2px solid transparent;background-clip:content-box}
 .filters::-webkit-scrollbar-thumb:hover{background:var(--muted);background-clip:content-box}
 /* Feed views (table, cards, map, swipe). The switcher sits after the sort, same chip style. */
+.comm-links{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 4px}
+.comm{display:inline-flex;align-items:center;gap:9px;border:var(--bd);background:var(--surface);padding:9px 14px;font-weight:700;color:var(--text);text-decoration:none;box-shadow:var(--sh)}
+.comm svg{width:24px;height:24px}.comm:hover{background:var(--surface-2)}
+/* Header: search takes the room; settings gear sits by the theme toggle (a tab inside the hamburger panel). */
+.searchwrap{flex:1 1 auto;min-width:0}.searchwrap .qwrap{flex:1 1 auto;min-width:0}.searchwrap #q{width:100%}
+.tab-settings{display:none}.tab-api{display:inline-flex;align-items:center;gap:7px}
+@media (max-width:900px){.tab-settings{display:flex}.gear-btn{display:none}}
+.btn.premium.ult-on{animation:ultglow 2.4s ease-in-out infinite}
+@keyframes ultglow{0%,100%{box-shadow:2px 2px 0 var(--ink)}50%{box-shadow:2px 2px 0 var(--ink),0 0 18px 4px var(--violet)}}
 /* Table: one role per line, in fixed columns. Rows keep the .card class (and its handlers),
    so everything the card look adds is reset here. */
 #list.as-table{border:var(--bd);background:var(--surface);box-shadow:var(--sh)}
@@ -1286,7 +1295,7 @@ body.detail-open{overflow:hidden}
 }
 /* Map: drawn in-page from our own data (see mapHTML). */
 .feed-map{border:var(--bd);background:var(--surface);box-shadow:var(--sh);padding:12px}
-.jmapp{height:min(74vh,720px);min-height:420px;--jm-bg:var(--surface-2);--jm-line:var(--ink);--jm-ink:var(--text);--jm-surface:var(--surface)}
+.jmapp{height:min(74vh,720px);min-height:420px;--jm-bg:#dfe8ec;--jm-land:#faf7ee;--jm-coast:#b9b19a;--jm-line:var(--ink);--jm-ink:var(--text);--jm-surface:var(--surface)}
 /* Swipe deck (phones). */
 .swipe-meta{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--muted);margin-bottom:8px}
 .swipe-stage{touch-action:pan-y;user-select:none}
@@ -2585,16 +2594,14 @@ body.detail-open{overflow:hidden}
       <nav class="tabs" id="tabs">
         <button class="tab" data-go="feed" aria-current="true" data-i18n="feed">Feed</button>
         <button class="tab" data-go="saved" aria-current="false"><span data-i18n="saved">Tracker</span><span class="n" id="savedN">0</span></button>
-        <button class="tab" data-go="refer" aria-current="false" data-i18n="referrals">Invite friends</button>
-        <button class="tab" data-go="feedback" aria-current="false" data-i18n="feedback">Feedback</button>
+        <button class="tab" data-go="feedback" aria-current="false" data-i18n="feedback">Community</button>
         <!-- Company alert notifications (company_alerts.py). Same shape as Tracker
              immediately above: a plain .tab with a live count badge, so it collapses
              into the hamburger panel exactly like every other tab here - no separate
              positioning rule needed, which is the whole "alignment issues under Profile"
              failure mode from the last two header regressions (docs/profile.png,
              docs/dashboard-hamburger.png). -->
-        <button class="tab" data-go="notifications" aria-current="false">
-          Notifications<span class="n" id="notifN">0</span></button>
+        <button class="tab tab-settings" data-go="settings" aria-current="false">Settings<span class="n" id="notifN">0</span></button>
         <!-- A real page, not a screen swap - /docs is public and worth a real URL, and a
              signed-in user reads the same reference. A plain <a>, not another data-go
              tab, so it doesn't need an #s-docs screen no one else uses. -->
@@ -2617,6 +2624,9 @@ body.detail-open{overflow:hidden}
              style it beat the media query outright - specificity, not cascade order -
              and width:100% does not subtract a margin, so the row sat 8px right of every
              other item in the stacked panel (docs/profile.png). -->
+        <button class="tab tab-api" id="apiBtn" data-go="api" aria-current="false" title="API, CLI and the Claude / ChatGPT connector">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg>
+          <span>API &amp; MCP</span></button>
         <button class="tab" id="profileBtn" data-go="profile" aria-current="false"
                 aria-label="Your profile" title="Your profile"
                 style="display:flex;align-items:center;gap:7px">
@@ -2668,6 +2678,9 @@ body.detail-open{overflow:hidden}
              explicit request) - living inside .searchwrap means it collapses onto the
              search row at every width, instead of pinning to the logo row via its own
              margin-left:auto like it used to. -->
+        <button class="icon-btn gear-btn" id="settingsBtn" data-go="settings" aria-label="Settings" title="Settings">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>
+        </button>
         <button class="icon-btn hamburger-btn" id="navHamburger" aria-label="Menu" aria-expanded="false" aria-controls="tabs">
           <svg viewBox="0 0 24 24" class="ico-burger"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
           <svg viewBox="0 0 24 24" class="ico-close"><path d="M6 6l12 12M18 6L6 18"/></svg>
@@ -2749,7 +2762,14 @@ body.detail-open{overflow:hidden}
   <!-- Screen: Feedback -->
   <div class="screen" id="s-feedback">
     <div class="pane wrapmid">
-      <div class="sec-h" style="font-size:22px">Feedback and feature requests</div>
+      <div class="sec-h" style="font-size:22px">Community</div>
+      <div class="comm-links" role="list">
+        <a role="listitem" class="comm wa" href="https://chat.whatsapp.com/LlPFaa6sqvaGGF1y5a5KNj" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#25D366" d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2z"/><path fill="#fff" d="M8.6 7.2c.2-.4.4-.4.6-.4h.5c.2 0 .4 0 .6.5l.8 1.9c.1.2.1.4 0 .6l-.4.6c-.1.2-.3.3-.1.6.6 1 1.4 1.8 2.5 2.3.3.1.4.1.6-.1l.7-.8c.2-.2.4-.2.6-.1l1.8.9c.2.1.4.2.4.3 0 .2 0 .9-.5 1.4-.5.5-1.2.8-1.9.7-1.1-.1-2.6-.6-4.1-2-1.5-1.4-2.3-3-2.5-3.8-.2-.7 0-1.4.3-1.9z"/></svg><span>WhatsApp</span></a>
+        <a role="listitem" class="comm tg" href="https://t.me/+ytklNaOtIew5NjNl" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#27A7E7"/><path fill="#fff" d="M5.4 11.8l11.4-4.4c.5-.2 1 .1.8.9l-1.9 9c-.1.6-.5.8-1 .5l-2.9-2.1-1.4 1.4c-.2.2-.3.3-.6.3l.2-3 5.4-4.9c.2-.2 0-.3-.3-.1l-6.7 4.2-2.9-.9c-.6-.2-.6-.6.2-.9z"/></svg><span>Telegram</span></a>
+        <a role="listitem" class="comm dc" href="https://discord.gg/xWTYgtqp4q" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#5865F2"/><path fill="#fff" d="M17.6 7.2a12 12 0 00-3-.9l-.4.8a11 11 0 00-3.4 0l-.4-.8a12 12 0 00-3 .9C5.5 10 5 12.7 5.200 15.400a12 12 0 003.700 1.900l.8-1.300-1.200-.6.3-.2a8.600 8.600 0 007.400 0l.3.200-1.200.6.8 1.300a12 12 0 003.700-1.900c.3-3.100-.5-5.800-2.200-8.200zM9.700 13.800c-.7 0-1.300-.7-1.300-1.500s.6-1.500 1.300-1.500 1.300.7 1.300 1.500-.6 1.500-1.300 1.500zm4.600 0c-.7 0-1.300-.7-1.300-1.500s.6-1.500 1.300-1.500 1.300.7 1.300 1.500-.6 1.500-1.300 1.500z"/></svg><span>Discord</span></a>
+        <a role="listitem" class="comm rd" href="https://www.reddit.com/r/employedbyguaqai/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#FF4500"/><ellipse cx="12" cy="14" rx="6" ry="4.2" fill="#fff"/><circle cx="9.600" cy="13.400" r="1.100" fill="#FF4500"/><circle cx="14.400" cy="13.400" r="1.100" fill="#FF4500"/><circle cx="17.200" cy="9.800" r="1.200" fill="#fff"/><circle cx="6.800" cy="9.800" r="1.200" fill="#fff"/><path d="M9.800 15.800c.6.500 1.400.7 2.200.7s1.600-.2 2.200-.7M12 9.800l.9-3.400 2.600.6" stroke="#fff" stroke-width="1.100" fill="none" stroke-linecap="round"/></svg><span>Reddit</span></a>
+      </div>
+      <div class="sec-h" style="font-size:18px;margin-top:22px">Feedback and feature requests</div>
       <p class="sub"><span class="s">Tell us what is broken or what you wish existed.</span> <span class="s">Vote on what everyone else asked for.</span></p>
       <div class="fbform">
         <textarea id="fbText" placeholder="What would make this better for you?" aria-label="Your feedback"></textarea>
@@ -2774,39 +2794,17 @@ body.detail-open{overflow:hidden}
     </div>
   </div>
 
-  <!-- Screen: Profile -->
-  <div class="screen" id="s-profile">
+
+  <!-- Screen: Settings (Telegram alerts, notifications, support, account). Moved out of Profile;
+       the panels keep their ids, so every renderer that fills them works unchanged. -->
+  <div class="screen" id="s-settings">
     <div class="pane wrapmid">
-      <div class="sec-h" style="font-size:22px">Your profile</div>
-      <p class="sub"><span class="s">This is who you are, and it feeds your suitability match score.</span></p>
-
-      <div class="premiumband">
-        <div>
-          <span class="k">Go further</span>
-          <div class="sec-h" id="pfBandTitle" style="margin:6px 0 8px;font-size:20px">See every role that matches you</div>
-          <!-- The cap is written in by renderProfile from what the API reported, because
-               FREE_TIER_ROWS is an env var and this sentence said 8 while the server
-               served 15 and the pricing card beside it said 15. -->
-          <p class="sub" style="margin:0" id="pfBandCopy"><span class="s" id="pfBandFree">Free preview shows the first 10 matches.</span> <span class="s">Pro and Ultimate show every role that matches you.</span></p>
-        </div>
-        <!-- "Upgrade", not "Get Premium": there is no Premium. The plans are free, pro and
-             ultimate everywhere it matters - PLAN_TIERS, the checkout, the webhook that
-             writes plan_tier - and this button opens the sheet listing those two paid
-             ones, so naming a fourth tier here sold something nobody could buy. The
-             purple treatment stays; only the phantom name goes. -->
-        <button class="btn premium" id="pfUpgradeBanner">★ Upgrade</button>
+      <div class="sec-h" style="font-size:22px">Settings</div>
+      <p class="sub"><span class="s">Alerts, notifications, support and your account.</span></p>
+      <div class="pf" style="display:flex;margin-top:16px" id="settingsNotifLink">
+        <div><span class="k">Notifications</span><div class="v">New roles at companies you track, and your digests</div></div>
+        <button class="btn" data-go="notifications">Open notifications</button>
       </div>
-
-      <div class="grid2" id="pfRows"></div>
-      <div class="grid2" style="margin-top:16px">
-        <div class="pf"><div><span class="k">Plan</span><div class="v" id="planLabel">Free preview</div></div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">
-            <button class="btn premium" id="pfUpgrade">★ Upgrade</button>
-          </div></div>
-        <div class="pf"><div><span class="k">Setup</span><div class="v">Change your answers</div></div>
-          <button class="btn warning" id="pfReset">Redo onboarding</button></div>
-      </div>
-
       <!-- Telegram alert delivery, as "Manage alerts" rather than a bare chat-ID field.
            A raw input asks the same question every visit - what is your ID - with no way
            to see whether alerts are actually on, or to turn them off without erasing the
@@ -2814,17 +2812,6 @@ body.detail-open{overflow:hidden}
            disconnected state explicitly, and a disable toggle that keeps the chat ID on
            file. See renderTelegramPanel(). -->
       <div class="pf" style="display:block;margin-top:16px" id="tgPanel"></div>
-
-      <!-- API keys. The whole /v1 surface, the CLI and the MCP server are unreachable
-           without one, and there is no other way to get one: this panel is the only
-           issuer. A capability with no caller is the gap this codebase has already found
-           twice (the referral finder and Telegram alerts were both fully built server-
-           side with no UI at all while the upgrade sheet sold them). -->
-      <div class="pf" style="display:block;margin-top:16px" id="apiPanel"></div>
-
-      <!-- Company-wise alerts (company_alerts.py). Same "Pro/Ultimate, upgrade CTA
-           when locked" shape as the API panel right above it. See renderCompanyAlerts(). -->
-      <div class="pf" style="display:block;margin-top:16px" id="companyAlertsPanel"></div>
 
       <!-- Support tickets, self-service and status-tracked. Before this the only route
            to support was the enterprise mailto in the footer - fine for a sales enquiry,
@@ -2863,6 +2850,74 @@ body.detail-open{overflow:hidden}
 </div>
 
 <!-- PAYWALL SHEET & TOAST -->
+
+    </div>
+  </div>
+
+  <!-- Screen: API & MCP. The API access card moved here from Profile, with the connector help. -->
+  <div class="screen" id="s-api">
+    <div class="pane wrapmid">
+      <div class="sec-h" style="font-size:22px">API &amp; MCP</div>
+      <p class="sub"><span class="s">Use Employed from your own tools: the REST API, the command line, and the Claude and ChatGPT connector. Available on Pro and Ultimate.</span></p>
+      <div class="grid2" style="margin:16px 0">
+        <a class="pf" style="display:block;text-decoration:none;color:inherit" href="/docs"><span class="k">Reference</span><div class="v">API and CLI docs</div></a>
+        <a class="pf" style="display:block;text-decoration:none;color:inherit" href="/connectors"><span class="k">Connector</span><div class="v">Add it to Claude or ChatGPT</div></a>
+        <a class="pf" style="display:block;text-decoration:none;color:inherit" href="/support"><span class="k">Help</span><div class="v">Setup help and troubleshooting</div></a>
+      </div>
+      <!-- API keys. The whole /v1 surface, the CLI and the MCP server are unreachable
+           without one, and there is no other way to get one: this panel is the only
+           issuer. A capability with no caller is the gap this codebase has already found
+           twice (the referral finder and Telegram alerts were both fully built server-
+           side with no UI at all while the upgrade sheet sold them). -->
+      <div class="pf" style="display:block;margin-top:16px" id="apiPanel"></div>
+
+
+    </div>
+  </div>
+
+  <!-- Screen: Profile -->
+  <div class="screen" id="s-profile">
+    <div class="pane wrapmid">
+      <div class="sec-h" style="font-size:22px">Your profile</div>
+      <p class="sub"><span class="s">This is who you are, and it feeds your suitability match score.</span></p>
+
+      <div class="premiumband">
+        <div>
+          <span class="k">Go further</span>
+          <div class="sec-h" id="pfBandTitle" style="margin:6px 0 8px;font-size:20px">See every role that matches you</div>
+          <!-- The cap is written in by renderProfile from what the API reported, because
+               FREE_TIER_ROWS is an env var and this sentence said 8 while the server
+               served 15 and the pricing card beside it said 15. -->
+          <p class="sub" style="margin:0" id="pfBandCopy"><span class="s" id="pfBandFree">Free preview shows the first 10 matches.</span> <span class="s">Pro and Ultimate show every role that matches you.</span></p>
+        </div>
+        <!-- "Upgrade", not "Get Premium": there is no Premium. The plans are free, pro and
+             ultimate everywhere it matters - PLAN_TIERS, the checkout, the webhook that
+             writes plan_tier - and this button opens the sheet listing those two paid
+             ones, so naming a fourth tier here sold something nobody could buy. The
+             purple treatment stays; only the phantom name goes. -->
+        <button class="btn premium" id="pfUpgradeBanner">★ Upgrade</button>
+      </div>
+
+      <div class="grid2" id="pfRows"></div>
+      <div class="grid2" style="margin-top:16px">
+        <div class="pf"><div><span class="k">Invite friends</span><div class="v">Earn coins toward your subscription</div></div>
+          <button class="btn primary" data-go="refer">Invite friends</button></div>
+        <div class="pf"><div><span class="k">Notifications</span><div class="v">Roles at companies you track</div></div>
+          <button class="btn" data-go="notifications">Open</button></div>
+      </div>
+      <div class="grid2" style="margin-top:16px">
+        <div class="pf"><div><span class="k">Plan</span><div class="v" id="planLabel">Free preview</div></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">
+            <button class="btn premium" id="pfUpgrade">★ Upgrade</button>
+          </div></div>
+        <div class="pf"><div><span class="k">Setup</span><div class="v">Change your answers</div></div>
+          <button class="btn warning" id="pfReset">Redo onboarding</button></div>
+      </div>
+
+      <!-- Company-wise alerts (company_alerts.py). Same "Pro/Ultimate, upgrade CTA
+           when locked" shape as the API panel right above it. See renderCompanyAlerts(). -->
+      <div class="pf" style="display:block;margin-top:16px" id="companyAlertsPanel"></div>
+
 <div class="sheet" id="shPay" role="dialog" aria-modal="true" aria-labelledby="shPayH">
   <div class="panel wide">
     <div class="sec-h" id="shPayH" tabindex="-1" style="font-size:26px">Get the fresh ones first.</div>
@@ -4282,7 +4337,7 @@ var I18N = {
     b_seen: "Seen {ago}",
     b_posted: "Posted {ago}",
     feed: "Feed", saved: "Tracker", referrals: "Invite friends",
-    feedback: "Feedback", profile: "Profile", refresh: "Refresh",
+    feedback: "Community", profile: "Profile", refresh: "Refresh",
     search_ph: "Role, company or city", search_label: "Search jobs",
     filters: "Filters", clear_all: "Clear all", show_all: "Show all",
     hide_filters: "Hide filters",
@@ -8537,6 +8592,7 @@ function renderTierCta(){
   btn.setAttribute("aria-label", paid ? tierName(state.planTier) + " plan - manage in Profile"
                                        : "Upgrade - see plans in Profile");
   if (confetti) confetti.hidden = !paid;
+  btn.hidden = state.planTier === "ultimate";   // Ultimate celebrates on the profile plan card instead
   // The pricing sheet marks the current plan; it must follow every plan change, not just
   // whatever was true the last time it was opened.
   if (typeof PRICING !== "undefined" && PRICING) renderPricing();
@@ -10291,7 +10347,7 @@ function renderProfile(){
     if (!btn) return;
     if (state.planTier === "ultimate") {
       btn.textContent = "✓ Ultimate active";
-      btn.classList.add("premium"); btn.disabled = true;
+      btn.classList.add("premium", "ult-on"); btn.disabled = false;
     } else {
       btn.textContent = state.paid ? "★ Get Ultimate" : "★ Upgrade";
       btn.classList.add("premium"); btn.disabled = false;
@@ -12948,7 +13004,7 @@ function restoreFiltersPref(){
 var ORG_TYPE_LABEL = { mnc: "MNC", startup: "Startup", large_company: "Large company" };
 var SCREEN_PATHS = { feed: "/feed", saved: "/saved", refer: "/referrals",
                      feedback: "/feedback", notifications: "/notifications",
-                     profile: "/profile" };
+                     profile: "/profile", settings: "/settings", api: "/api-mcp" };
 function screenForPath(p){
   p = (p || "/").replace(/\/+$/, "") || "/";
   if (p === "/profile/edit") return "profile";
@@ -12967,7 +13023,7 @@ function go(s, opts){
     } catch (e) { /* file:// and other opaque origins reject this; navigation still works */ }
   }
   state.screen = s;
-  ["feed", "saved", "refer", "feedback", "notifications", "profile"].forEach(function(x){
+  ["feed", "saved", "refer", "feedback", "notifications", "profile", "settings", "api"].forEach(function(x){
     var el = $("s-" + x);
     if (el) el.classList.toggle("on", x === s);
   });
@@ -12982,6 +13038,8 @@ function go(s, opts){
   if (s === "feedback") { renderFeedback(); fetchFeedbackIdeas(); }
   if (s === "notifications") loadNotifications();
   if (s === "profile") renderProfile();
+  if (s === "settings") { renderProfile(); loadNotifications(); }
+  if (s === "api") renderProfile();
   window.scrollTo(0, 0);
 }
 
@@ -17281,6 +17339,8 @@ document.addEventListener("click", function(e){
       toggleTheme(); break;
     case "pfUpgrade":
     case "pfUpgradeBanner":
+      if (state.planTier === "ultimate") { confettiRain(); break; }
+      renderPricing(); $("shPay").classList.add("on"); break;
     case "fgateUpgrade-org":
     case "fgateUpgrade-sourcesExcl":
     case "fgateUpgrade-cats":

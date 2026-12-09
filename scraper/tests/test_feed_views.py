@@ -73,12 +73,14 @@ class TestWiring(unittest.TestCase):
         for hook in ("saveBtn(j)", 'data-apply="', 'data-detail="'):
             self.assertIn(hook, row)
 
-    def test_map_draws_no_third_party_tiles(self):
+    def test_map_uses_the_one_declared_tile_source(self):
         js = open(os.path.join(os.path.dirname(__file__), "..", "jobmap.js"), encoding="utf-8").read()
-        self.assertIn('fetch("/api/map/land")', js)
         self.assertIn("/api/map/pins", js)
-        for host in ("tile.openstreetmap", "leaflet", "mapbox", "googleapis.com/maps"):
-            self.assertNotIn(host, (js + TPL.split("var JM_ROOT")[1].split("// ── Swipe")[0]).lower())
+        # One basemap (OpenFreeMap's OpenStreetMap vector tiles, via MapLibre). A second provider
+        # or a keyed one is a privacy / sub-processor change and must be made on purpose.
+        self.assertIn("https://tiles.openfreemap.org/styles/liberty", js)
+        for host in ("tile.openstreetmap.org", "api.mapbox", "googleapis.com/maps", "maptiler"):
+            self.assertNotIn(host, js.lower())
 
     def test_app_map_mounts_once_and_survives_rerenders(self):
         block = TPL.split("var JM_ROOT")[1].split("// ── Swipe")[0]

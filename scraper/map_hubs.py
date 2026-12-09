@@ -428,7 +428,7 @@ def _live_focus(spec: dict, index: dict, dots: list):
     cities, or nothing for the world map (the browser then asks where the visitor is)."""
     if spec.get("city"):
         pt = index["cities"][(spec["scope"], spec["city"])]["pt"]
-        return (pt[0], pt[1], 9)
+        return (pt[0], pt[1], 9.6)
     if spec["kind"] != "root" and dots:
         tot = sum(d[2] for d in dots) or 1
         return (sum(d[0] * d[2] for d in dots) / tot, sum(d[1] * d[2] for d in dots) / tot, 4.5)
@@ -573,7 +573,7 @@ MAP_CSS = """
 .mh-labels text{fill:#14110F;font-family:inherit;font-weight:700;paint-order:stroke;stroke:#fff;stroke-width:.4px}
 .mh-fig figcaption{font-size:12px;opacity:.8;padding:6px 10px;border-top:1px solid var(--line-soft,#E0DACB)}
 .mh-share{font-size:14px}
-.mh-live{height:min(72vh,640px);min-height:420px;position:relative;--jm-bg:var(--surface,#fff);--jm-line:var(--line,#14110F);--jm-ink:var(--text,#14110F)}
+.mh-live{height:min(72vh,640px);min-height:420px;position:relative;--jm-bg:#dfe8ec;--jm-land:#faf7ee;--jm-coast:#b9b19a;--jm-line:var(--line,#14110F);--jm-ink:var(--text,#14110F)}
 .mh-live>svg{position:absolute;inset:0;width:100%;height:100%;max-height:none}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .mh-dots circle{fill:#CCFF33;stroke:#14110F}
  :root:not([data-theme=light]) .mh-labels text{fill:#F5F1E6;stroke:#14110F}}

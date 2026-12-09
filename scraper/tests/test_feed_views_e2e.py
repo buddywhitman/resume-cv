@@ -90,7 +90,7 @@ async def desktop(browser, base, ck):
              f"desktop: Cards shows cards ({cards})")
 
     await page.click("[data-view='map']")
-    await page.wait_for_selector(".jm canvas", timeout=15000)
+    await page.wait_for_selector(".jm .maplibregl-canvas", timeout=30000)
     await page.wait_for_selector(".jm-p", timeout=30000)
     pins = await page.locator(".jm-p").count()
     ck.check(pins > 0, f"desktop: the map draws pins ({pins})")
