@@ -2204,7 +2204,7 @@ NEW_GRAD_HORIZON_MONTHS = 18
 
 # Rows a free account sees. Enforced server-side in /api/jobs - see the comment there for
 # why sending the full list and hiding it in the browser is not a paywall.
-FREE_TIER_ROWS = int(os.getenv("FREE_TIER_ROWS", "15"))
+FREE_TIER_ROWS = int(os.getenv("FREE_TIER_ROWS", "10"))
 # Tiers, cheapest first. `ultimate` adds the referral-contact finder on top of pro's
 # unlimited feed; `plan_tier` is set from the payment webhook, never by the client.
 PLAN_TIERS = ("free", "pro", "ultimate")
@@ -12817,7 +12817,7 @@ entry-level, and how many show pay.
 - Local stdio server: `npx -y employed-mcp`; plugin packages at https://github.com/Guaq-AI/employed-plugins
 
 ## Plans
-- Free: the top 15 matches for the signed-in profile, eligibility filters, saved applications, a quarterly email digest
+- Free: the top 10 matches for the signed-in profile, eligibility filters, saved applications, a quarterly email digest
 - Pro: every role the profile is eligible for, alerts for any company, monthly email digests, API / CLI / connector access
 - Ultimate: everything in Pro, weekly email digests, referral contacts for individual roles, bulk export
 {{TRIAL_LINE}}

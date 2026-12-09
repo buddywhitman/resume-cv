@@ -2768,7 +2768,7 @@ body.detail-open{overflow:hidden}
           <!-- The cap is written in by renderProfile from what the API reported, because
                FREE_TIER_ROWS is an env var and this sentence said 8 while the server
                served 15 and the pricing card beside it said 15. -->
-          <p class="sub" style="margin:0" id="pfBandCopy"><span class="s" id="pfBandFree">Free preview shows the first 15 matches.</span> <span class="s">Pro and Ultimate show every role that matches you.</span></p>
+          <p class="sub" style="margin:0" id="pfBandCopy"><span class="s" id="pfBandFree">Free preview shows the first 10 matches.</span> <span class="s">Pro and Ultimate show every role that matches you.</span></p>
         </div>
         <!-- "Upgrade", not "Get Premium": there is no Premium. The plans are free, pro and
              ultimate everywhere it matters - PLAN_TIERS, the checkout, the webhook that
@@ -8021,17 +8021,17 @@ var PHONE_MQ = window.matchMedia ? window.matchMedia("(max-width: 760px)") : nul
 function isPhone(){ return !!(PHONE_MQ && PHONE_MQ.matches); }
 function feedView(){
   var v = state.view;
-  if (FEED_VIEWS.indexOf(v) < 0) v = "table";
-  // Swipe is a phone gesture; on a wide screen it falls back to the table.
-  if (v === "swipe" && !isPhone()) v = "table";
+  if (FEED_VIEWS.indexOf(v) < 0) v = "cards";
+  // Swipe is a phone gesture; on a wide screen it falls back to the cards.
+  if (v === "swipe" && !isPhone()) v = "cards";
   return v;
 }
 function setFeedView(v){
-  state.view = FEED_VIEWS.indexOf(v) > -1 ? v : "table";
+  state.view = FEED_VIEWS.indexOf(v) > -1 ? v : "cards";
   try { localStorage.setItem("guaq.feedView", state.view); } catch (e) {}
 }
 (function(){
-  try { state.view = localStorage.getItem("guaq.feedView") || "table"; } catch (e) { state.view = "table"; }
+  try { state.view = localStorage.getItem("guaq.feedView") || "cards"; } catch (e) { state.view = "cards"; }
   // A link can open a given view (/feed?view=map from the public /map pages); it is
   // remembered like a click on the view switch would be.
   try {
@@ -8318,7 +8318,7 @@ function renderList(){
     html += '<div class="feed-upgrade" role="region" aria-label="Upgrade for more roles">' +
       '<div class="big">' + hidden.toLocaleString() + ' more roles match you.</div>' +
       '<p style="margin-bottom:14px"><span class="s">Free shows the first ' +
-      (state.freeRows || 15) + ', ranked best-match first. Pro and Ultimate show every role ' +
+      (state.freeRows || 10) + ', ranked best-match first. Pro and Ultimate show every role ' +
       'you are eligible for.</span></p>' +
       '<button type="button" class="btn premium" data-pay="1">★ See all ' +
       (state.totalCount || list.length).toLocaleString() + ' roles</button></div>';
@@ -9557,16 +9557,18 @@ function renderApiKeys(d, justCreated){
   // truthiness check is what once locked the enterprise tier out of its own API.
   var allowed = ent.api_calls_per_day !== 0 && ent.api_calls_per_day !== undefined;
   var html = '<span class="k">API access</span>';
+  if (allowed) { box.onclick = null; box.style.cursor = ""; }
 
   if (!allowed) {
-    html += '<p class="sub" style="margin:6px 0 10px"><span class="s">The API, the CLI ' +
-      'and the MCP server are available on Pro and Ultimate, and on every organisation ' +
-      'seat.</span> <span class="s">They let you query the index from a script, a ' +
-      'notebook or an LLM instead of this page.</span></p>' +
-      '<button class="btn premium" id="apiUpgrade">★ Upgrade</button>';
+    html += '<p class="sub" style="margin:6px 0 10px"><span class="s">🔒 API keys, the CLI ' +
+      'and the Claude / ChatGPT connector are part of Pro and Ultimate.</span></p>' +
+      '<button class="btn premium" id="apiUpgrade">★ Upgrade to unlock</button>';
     box.innerHTML = html;
-    var up = $("apiUpgrade");
-    if (up) up.onclick = function(){ renderPricing(); $("shPay").classList.add("on"); };
+    // The whole card is the target: a free account has no key to manage here, so every
+    // click on it opens the upgrade modal.
+    var openUp = function(){ renderPricing(); $("shPay").classList.add("on"); };
+    box.style.cursor = "pointer";
+    box.onclick = openUp;
     return;
   }
 
@@ -10315,7 +10317,7 @@ function renderProfile(){
   }
   var freeLine = $("pfBandFree");
   if (freeLine) {
-    freeLine.textContent = "Free preview shows the first " + (state.freeRows || 15) + " matches.";
+    freeLine.textContent = "Free preview shows the first " + (state.freeRows || 10) + " matches.";
   }
   // Nothing left to sell someone on Ultimate, so the upsell band goes away for them. Pro
   // is not the top of the ladder, though - it used to get the same disabled "Premium
@@ -12877,7 +12879,7 @@ function applyFeedResponse(data, askedQ, t0, fromCache, fromSnapshot){
     toast("Few roles you can take where you said you can work, so we added others below them: " +
           (data.relaxed || []).slice(-3).join(", ") + ".");
   }
-  state.freeRows = data.free_tier_rows || 15;
+  state.freeRows = data.free_tier_rows || 10;
   state.loading = false;
   state.refreshedAt = new Date();
   if ($("list")) $("list").classList.remove("updating");

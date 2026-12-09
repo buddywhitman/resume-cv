@@ -72,7 +72,7 @@ ORG_EXTRAS = {"signals": True, "max_page_size": 5_000}
 # the account (`api_trial_usage`), so a new key or a refreshed OAuth token does not
 # reset it. The whole trial switches off at FREE_API_TRIAL_ENDS (UTC date, exclusive),
 # after which free is back to "no API access". FREE_API_TRIAL_CALLS=0 turns it off now.
-FREE_TRIAL_CALLS = int(os.environ.get("FREE_API_TRIAL_CALLS", "50") or 0)
+FREE_TRIAL_CALLS = int(os.environ.get("FREE_API_TRIAL_CALLS", "0") or 0)
 FREE_TRIAL_ENDS = os.environ.get("FREE_API_TRIAL_ENDS", "2026-11-12")
 FREE_TRIAL_PAGE_SIZE = 50
 
@@ -365,6 +365,7 @@ def identify(conn, raw_key: str) -> str:
             raise AuthError("This connection was approved before Employed could edit your "
                             "profile. Disconnect Employed in your assistant's settings and "
                             "connect it again to allow it.", 403, reconnect=True)
+        _require_paid(conn, tok["clerk_id"])
         return tok["clerk_id"]
     if not raw_key or not raw_key.startswith(KEY_PREFIX):
         raise AuthError("Missing or malformed API key. Send 'Authorization: Bearer "
@@ -380,7 +381,19 @@ def identify(conn, raw_key: str) -> str:
     if not row[0]:
         raise AuthError("This is an organisation key. Your profile and tracker need a "
                         "personal key or the Claude / ChatGPT sign-in.", 403)
+    _require_paid(conn, row[0])
     return row[0]
+
+
+def _require_paid(conn, clerk_id: str) -> None:
+    """The API, the CLI and the connector are paid surfaces (Pro, Ultimate, org seats).
+    A free account is refused here too: the /v1/me feed would otherwise be a second way
+    to read the feed outside the free tier's 10-role cap."""
+    ent = entitlements_for(conn, clerk_id=clerk_id)
+    if not ent or ent.get("api_calls_per_day") == 0:
+        raise AuthError("The API, the CLI and the Claude / ChatGPT connector are available on "
+                        "Pro and Ultimate. Upgrade at https://jobs.guaqai.me/pricing.", 403,
+                        upgrade_required=True, tier=(ent or {}).get("tier", "free"))
 
 
 def _charge(conn, key_hash: str, clerk_id: str, ent: dict) -> tuple[int, Optional[int]]:
