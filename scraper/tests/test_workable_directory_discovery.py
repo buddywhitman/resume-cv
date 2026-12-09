@@ -412,7 +412,8 @@ class TestApplyWritesATargetTheScraperCanActuallyRun(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             path = Path(d) / "targets.json"
             path.write_text("[]", encoding="utf-8")
-            argv = ["discover_ats_tenants.py", "--vendor", "workable", "--apply"]
+            out = Path(d) / "emit.json"
+            argv = ["discover_ats_tenants.py", "--vendor", "workable", "--emit", str(out)]
             # The generic pair is stubbed too, so a run that falls back to it writes a
             # target with the wrong name instead of hitting the network or raising -
             # "workable went through the sitemap path" has to fail an assertion.
@@ -426,7 +427,8 @@ class TestApplyWritesATargetTheScraperCanActuallyRun(unittest.TestCase):
                                       lambda spec, t: ("ok", (t, "Acme Robotics", 4))), \
                     mock.patch.object(sys, "argv", argv):
                 mod.main()
-            written = json.loads(path.read_text(encoding="utf-8"))
+            written = json.loads(out.read_text(encoding="utf-8"))
+            self.assertEqual(json.loads(path.read_text(encoding="utf-8")), [])   # targets.json untouched
 
         self.assertEqual(len(written), 1)
         t = written[0]

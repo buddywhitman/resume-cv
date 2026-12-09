@@ -68,6 +68,9 @@ class TestRegistryFile(unittest.TestCase):
         for r in self.DOC["issuers"]:
             self.assertTrue(r["canonical"] and r["ticker"] and r["source"], r)
             self.assertIn(r["exchange"], KNOWN_EXCHANGES, r)
+            if " [nse:" in r["canonical"]:   # exact-only row: reachable through r["exact"] only
+                self.assertTrue(r["exact"], r)
+                continue
             self.assertEqual(r["canonical"], E.normalize(r["canonical"]) or r["canonical"], r)
 
     def test_parents_and_aliases_point_at_known_issuers(self):
@@ -182,3 +185,43 @@ class TestBasketsUseStoredSymbols(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class GenericIndianNamesNeedEvidence(unittest.TestCase):
+    """A generic word must never put a foreign employer's hiring on an Indian ticker
+    (scripts/audits/ticker_registry/guard_generic.py, docs/india-listed-coverage.md)."""
+
+    def test_bare_generic_names_do_not_map(self):
+        for name in ("Avalon", "Titan", "Urban", "Birla", "Trent", "KSB", "ACC", "DLF"):
+            r = E.resolve(name)
+            self.assertNotEqual((r or {}).get("exchange"), "NSE", name)
+
+    def test_real_issuers_map_by_their_distinctive_full_name(self):
+        for name, sym in (("Avalon Technologies Limited", "AVALON"), ("Titan Company Limited", "TITAN"),
+                          ("Urban Company", "URBANCO"), ("Trent Limited", "TRENT"), ("ACC Limited", "ACC")):
+            r = E.resolve(name)
+            self.assertEqual(((r or {}).get("ticker"), (r or {}).get("exchange")), (sym, "NSE"), name)
+
+    def test_short_canonicals_are_exact_only(self):
+        doc = json.loads((Path(E.__file__).parent / "data" / "listed_issuers.json").read_text(encoding="utf-8"))
+        for r in doc["issuers"]:
+            if r.get("exchange") in ("NSE", "BSE") and "[nse:" not in r["canonical"]:
+                self.assertGreater(len(r["canonical"]), 3, r["canonical"])
+
+
+class QuarantinedIndianMappings(unittest.TestCase):
+    def test_quarantined_names_resolve_to_nothing(self):
+        for name in ("Indian Oil Corporation", "Nykaa", "Alembic Pharmaceuticals", "SAIL", "Bhel"):
+            self.assertIsNone(E.resolve(name).get("ticker"), name)
+
+    def test_full_names_of_alias_only_quarantines_still_map(self):
+        self.assertEqual(E.resolve("Steel Authority of India")["local_ticker"], "SAIL")
+        self.assertEqual(E.resolve("Bharat Heavy Electricals")["local_ticker"], "BHEL")
+
+    def test_verified_boards_keep_their_mapping(self):
+        for name, sym in (("Wipro", "WIPRO"), ("Tata Capital", "TATACAP"), ("LTIMindtree", "LTM")):
+            self.assertEqual(E.resolve(name)["local_ticker"], sym, name)
+
+    def test_quarantine_and_verified_never_overlap(self):
+        doc = json.loads((ROOT / "data" / "listed_issuers.json").read_text(encoding="utf-8"))
+        self.assertFalse(set(doc["quarantine"]) & set(doc["verified_boards"]))
