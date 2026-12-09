@@ -423,11 +423,23 @@ def _jobs_twin(spec: dict) -> str | None:
     return job_hubs.url_for({"kind": "cell", "scope": sc, "field": spec["field"]})
 
 
+def _live_focus(spec: dict, index: dict, dots: list):
+    """(lat, lng, zoom) the interactive map opens on: the city, the middle of a country's
+    cities, or nothing for the world map (the browser then asks where the visitor is)."""
+    if spec.get("city"):
+        pt = index["cities"][(spec["scope"], spec["city"])]["pt"]
+        return (pt[0], pt[1], 9.6)
+    if spec["kind"] != "root" and dots:
+        tot = sum(d[2] for d in dots) or 1
+        return (sum(d[0] * d[2] for d in dots) / tot, sum(d[1] * d[2] for d in dots) / tot, 4.5)
+    return ("", "", 1)
+
+
 def _feed_link(spec: dict) -> str:
     return "/feed?view=map"
 
 
-def render(spec: dict, index: dict, base: str, jobs_index: dict | None = None) -> dict:
+def render(spec: dict, index: dict, base: str, jobs_index: dict | None = None, script_url: str = "") -> dict:
     what, where = subject(spec, index)
     b = _bucket_for(spec, index)
     k = spec["kind"]
@@ -493,13 +505,19 @@ def render(spec: dict, index: dict, base: str, jobs_index: dict | None = None) -
             "place unambiguously are not drawn on the map")
     note += f" ({unplaced:,} in {PLACES[spec['scope']][1]})." if unplaced else "."
 
+    live = _live_focus(spec, index, dots)
+    live_js = (f'<script src="{_e(script_url)}" defer></script><script>'
+               "addEventListener('DOMContentLoaded',function(){var h=document.getElementById('jmhost');"
+               "if(!h||!window.JobMap)return;var la=h.dataset.lat,ln=h.dataset.lng;"
+               "JobMap.mount(h,{focus:la?{lat:+la,lng:+ln,z:+h.dataset.z}:null,geolocate:!la,auth:{state:'anon'}});});"
+               "</script>") if script_url else ""
     body = f"""
 <nav class="hub-crumbs">{' › '.join(f'<a href="{_e(u)}">{_e(lbl)}</a>' for u, lbl in _crumbs(spec, index))}</nav>
 <h1>{_e(h1)}</h1>
 <p class="hub-lede">{_e(lede)}</p>
-<figure class="mh-fig">{svg}<figcaption>{_e(note)}</figcaption></figure>
+<figure class="mh-fig"><div id="jmhost" class="mh-live" data-lat="{live[0]}" data-lng="{live[1]}" data-z="{live[2]}">{svg}</div><figcaption>{_e(note)}</figcaption></figure>{live_js}
 <div class="hub-stats">{stat_html}</div>
-<p class="hub-cta"><a href="{_e(_feed_link(spec))}">Open the live map, filtered to what you can apply for →</a> {twin_html}</p>
+<p class="hub-cta"><a href="{_e(_feed_link(spec))}">Find roles for you →</a> {twin_html}</p>
 <p class="mh-share">Share this map: <a href="{_e(url)}">{_e(url.split('://', 1)[-1])}</a></p>
 <h2>{list_h2}</h2>
 <ul class="hub-links">{places_html}</ul>
@@ -555,6 +573,8 @@ MAP_CSS = """
 .mh-labels text{fill:#14110F;font-family:inherit;font-weight:700;paint-order:stroke;stroke:#fff;stroke-width:.4px}
 .mh-fig figcaption{font-size:12px;opacity:.8;padding:6px 10px;border-top:1px solid var(--line-soft,#E0DACB)}
 .mh-share{font-size:14px}
+.mh-live{height:min(72vh,640px);min-height:420px;position:relative;--jm-bg:#dfe8ec;--jm-land:#faf7ee;--jm-coast:#b9b19a;--jm-line:var(--line,#14110F);--jm-ink:var(--text,#14110F)}
+.mh-live>svg{position:absolute;inset:0;width:100%;height:100%;max-height:none}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .mh-dots circle{fill:#CCFF33;stroke:#14110F}
  :root:not([data-theme=light]) .mh-labels text{fill:#F5F1E6;stroke:#14110F}}
 :root[data-theme=dark] .mh-dots circle{fill:#CCFF33;stroke:#14110F}

@@ -40,7 +40,8 @@ class TestOneCategory(unittest.TestCase):
 
 class TestTwoReferralProducts(unittest.TestCase):
     def test_friend_invites_are_not_called_referrals(self):
-        self.assertIn('data-i18n="referrals">Invite friends</button>', TPL)
+        # Invite friends lives on Profile now (not in the header), and says so there.
+        self.assertIn('data-go="refer">Invite friends</button>', TPL)
         self.assertNotRegex(TPL, r'referrals: "Referrals"')
 
     def test_paid_contact_finder_says_so_before_the_click(self):

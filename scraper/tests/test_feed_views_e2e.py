@@ -90,19 +90,16 @@ async def desktop(browser, base, ck):
              f"desktop: Cards shows cards ({cards})")
 
     await page.click("[data-view='map']")
-    await page.wait_for_selector(".map-land", timeout=15000)
-    dots = await page.locator(".map-dot").count()
-    note = await page.locator(".map-note").inner_text()
-    ck.check("On the map:" in note, f"desktop: the map says how many roles it places ({note[:60]}...)")
-    if dots:
-        await page.locator(".map-dot").first.click(force=True)
-        ck.check(await page.locator(".map-city .card.jrow").count() > 0,
-                 f"desktop: a city on the map lists its roles ({dots} cities)")
-    else:
-        print("  SKIP  desktop: no seeded row names a single city, so no dots to click")
-    await page.click("[data-mapworld]")
-    ck.check(await page.locator(".map-svg").get_attribute("viewBox") == "0 6 360 142",
-             "desktop: World shows the whole map")
+    await page.wait_for_selector(".jm .maplibregl-canvas", timeout=30000)
+    await page.wait_for_selector(".jm-p", timeout=30000)
+    pins = await page.locator(".jm-p").count()
+    ck.check(pins > 0, f"desktop: the map draws pins ({pins})")
+    await page.mouse.move(500, 500)
+    await page.mouse.wheel(0, -1500)
+    await page.wait_for_timeout(600)
+    ck.check(await page.locator(".jm-p").count() > 0, "desktop: zooming keeps pins drawn")
+    await page.locator(".jm-p").first.click(force=True)
+    await page.wait_for_timeout(1200)
 
     # Opening a role rewrites the URL without e2e_bypass, so come back the way a visitor would.
     await page.goto(base + "/feed?e2e_bypass=1", wait_until="domcontentloaded")

@@ -963,6 +963,7 @@ def _warm_public_caches_once():
     if db_pool:
         job_hubs.get_index(db_pool)
         map_hubs.get_index(db_pool)
+        map_pins.get_index(db_pool, lambda c: guess_logo_domain(c, ""))
 
 
 def _safe_warm():
@@ -1010,6 +1011,31 @@ def _externalize_app_script(html: str) -> str:
     _APP_JS["current"] = name
     return html[:big.start()] + f'<script src="/static/{name}"></script>' + html[big.end():]
 
+
+
+# The interactive map's script, content-hashed like the app script so the edge keeps it forever.
+_JOBMAP_JS: dict = {}
+MAP_ANON_ROWS = int(os.getenv("MAP_ANON_ROWS", "3"))
+
+
+def _jobmap_asset() -> dict:
+    """{"jobmap.<hash>.js": (raw, gzip), "current": name} - built on first use."""
+    try:
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "jobmap.js"), "rb") as f:
+            body = f.read()
+    except OSError:
+        return {}
+    name = f"jobmap.{hashlib.sha1(body).hexdigest()[:16]}.js"
+    if name not in _JOBMAP_JS:
+        _JOBMAP_JS.clear()
+        _JOBMAP_JS[name] = (body, gzip.compress(body, compresslevel=9))
+    _JOBMAP_JS["current"] = name
+    return _JOBMAP_JS
+
+
+def jobmap_script_url() -> str:
+    d = _jobmap_asset()
+    return "/assets/" + d["current"] if d else ""
 
 # --- feed build admission ------------------------------------------------------------------
 # A client aborting a fetch does not stop the server. Onboarding asks for a fresh match
@@ -2215,6 +2241,7 @@ PLAN_TIERS = ("free", "pro", "ultimate")
 # a path the client pushes that is missing here 404s on reload, which is worse.
 APP_SCREEN_PATHS = frozenset({
     "/feed", "/saved", "/referrals", "/feedback", "/notifications", "/profile", "/profile/edit",
+    "/settings", "/api-mcp",
 })
 
 # One per onboarding step key, so a reload (or a deep link) mid-wizard gets the app
@@ -5779,6 +5806,102 @@ class DashboardHandler(BaseHTTPRequestHandler):
             return False
         return True
 
+    # --- the interactive map (map_pins.py, jobmap.js) ----------------------------------------
+    def _map_index(self):
+        return map_pins.get_index(db_pool, lambda c: guess_logo_domain(c, "")) if db_pool else None
+
+    def _map_tier(self) -> str:
+        """anon | free | paid, from the verified identity only (never a claimed id)."""
+        cid = self.resolve_clerk_id(self.headers.get("X-Clerk-Id", "") or "dev_admin")
+        if not cid or cid == "dev_admin":
+            return "paid" if ENABLE_DEV_BYPASS else "anon"
+        conn = db_pool.getconn() if db_pool else None
+        if not conn:
+            return "anon"
+        try:
+            with conn.cursor() as cur:
+                cur.execute("SELECT COALESCE(plan_tier,'free') FROM users WHERE id = COALESCE("
+                            "(SELECT merged_into FROM users WHERE clerk_id = %s),"
+                            "(SELECT id FROM users WHERE clerk_id = %s))", (cid, cid))
+                row = cur.fetchone()
+            conn.rollback()
+        finally:
+            db_pool.putconn(conn)
+        if not row:
+            return "anon"
+        return "paid" if row[0] in ("pro", "ultimate") else "free"
+
+    def _handle_map_api(self, path, query):
+        idx = self._map_index()
+        if idx is None:
+            self.send_json({"error": "index_not_ready"}, 503)
+            return
+        if path == "/api/map/pins":
+            # The same bytes for everyone, so the edge and the browser keep them: a viral link
+            # sends thousands of visitors here and none of them reaches Postgres.
+            body = idx["pins_gz"] if self.supports_gzip() else idx["pins"]
+            etag = '"%x"' % int(idx["built"])
+            if self.headers.get("If-None-Match") == etag:
+                self.send_response(304); self.send_header("ETag", etag); self.end_headers(); return
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Cache-Control", "public, max-age=900, s-maxage=3600, stale-while-revalidate=86400")
+            self.send_header("ETag", etag)
+            self.send_header("Vary", "Accept-Encoding")
+            if self.supports_gzip():
+                self.send_header("Content-Encoding", "gzip")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
+        key = query.get("k", [""])[0]
+        co = query.get("co", [""])[0]
+        p = map_pins.place(idx, key)
+        if not p:
+            self.send_json({"error": "unknown place"}, 404)
+            return
+        if path == "/api/map/place":
+            self.send_json({k: v for k, v in p.items() if k != "locs"},
+                           cache_control="public, max-age=900, s-maxage=3600")
+            return
+        # /api/map/jobs: the roles behind a pin. Per-visitor (the free limit), so never cached.
+        tier = self._map_tier()
+        try:
+            offset = max(0, int(query.get("offset", ["0"])[0] or 0))
+        except ValueError:
+            offset = 0
+        cap = {"anon": MAP_ANON_ROWS, "free": FREE_TIER_ROWS}.get(tier)
+        limit = 20 if cap is None else max(0, min(20, cap - offset))
+        rows = map_pins.jobs(db_pool, idx, key, co, limit, offset) if limit else []
+        total = next((x["n"] for x in p["pins"] if x["co"] == co), p["n"]) if co else p["n"]
+        gate = None
+        if cap is not None and offset + len(rows) >= cap and total > cap:
+            gate = "signin" if tier == "anon" else "upgrade"
+        self.send_json({"jobs": rows or [], "total": total, "gate": gate,
+                        "more": cap is None and offset + len(rows or []) < total},
+                       cache_control="private, no-store")
+
+    def _serve_jobmap_js(self, path):
+        d = _jobmap_asset()
+        name = path[len("/assets/"):]
+        short = name == "jobmap.js"          # the app asks for the unhashed name: revalidate often
+        entry = d.get(d.get("current") if short else name)
+        if not entry:
+            self.send_error(404)
+            return
+        raw, gz = entry
+        gzip_ok = self.supports_gzip()
+        self.send_response(200)
+        self.send_header("Content-Type", "application/javascript; charset=utf-8")
+        self.send_header("Cache-Control", "public, max-age=300" if short else "public, max-age=31536000, immutable")
+        self.send_header("Vary", "Accept-Encoding")
+        body = gz if gzip_ok else raw
+        if gzip_ok:
+            self.send_header("Content-Encoding", "gzip")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
     def resolve_clerk_id(self, claimed_id: str) -> str:
         """Returns the clerk_id this request is actually allowed to act as.
 
@@ -6445,7 +6568,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                          "frame-ancestors 'none'; object-src 'none'; base-uri 'self'; "
                          "form-action 'self'")
         self.send_header("Referrer-Policy", "strict-origin-when-cross-origin")
-        self.send_header("Permissions-Policy", "camera=(), microphone=(), geolocation=(), "
+        self.send_header("Permissions-Policy", "camera=(), microphone=(), geolocation=(self), "
                                                "payment=(), usb=()")
         if IS_BETA:
             self.send_header("X-Robots-Tag", "noindex, nofollow, noarchive")
@@ -7076,6 +7199,9 @@ class DashboardHandler(BaseHTTPRequestHandler):
         # 2c. Static product media the landing page embeds (real screenshots/demo
         # clips). See send_asset() for why this can't be tricked into serving anything
         # outside scraper/assets/.
+        elif path.startswith("/assets/jobmap") and path.endswith(".js"):
+            self._serve_jobmap_js(path)
+            return
         elif path.startswith("/assets/"):
             self.send_asset(path[len("/assets/"):])
             return
@@ -7090,6 +7216,9 @@ class DashboardHandler(BaseHTTPRequestHandler):
         # The feed's map background (geo.land): static data, cached for a day.
         elif path == "/api/map/land":
             self.send_json(geo.land(), cache_control="public, max-age=86400")
+        elif path in ("/api/map/pins", "/api/map/place", "/api/map/jobs"):
+            self._handle_map_api(path, query)
+            return
         elif path == "/healthz":
             ok, detail = False, "no database pool"
             if db_pool:
@@ -12756,7 +12885,7 @@ INDEXNOW_KEY = os.getenv("INDEXNOW_KEY", "employed-indexnow-4a8b792c68f1418e9508
 _ROBOTS_ALLOW = ("/", "/bot", "/blogs/", "/jobs/", "/connectors", "/support", "/docs", "/hiring-intelligence", "/help",
                  "/llms.txt", "/llms-full.txt", "/.well-known/", "/assets/")
 _ROBOTS_DISALLOW = ("/api/", "/v1/", "/admin", "/onboarding/", "/feed", "/saved",
-                    "/referrals", "/feedback", "/profile", "/webhook/", "/api/webhooks/",
+                    "/referrals", "/feedback", "/profile", "/settings", "/api-mcp", "/webhook/", "/api/webhooks/",
                     "/go/", "/mcp", "/oauth/")
 AI_CRAWLERS = ("GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-SearchBot",
                "Claude-User", "PerplexityBot", "Perplexity-User", "Google-Extended",
@@ -12924,6 +13053,7 @@ SITEMAP_XML = generate_sitemap_xml()
 # --- public job-market hubs (job_hubs.py) -------------------------------------------------
 import job_hubs  # noqa: E402
 import map_hubs  # noqa: E402
+import map_pins  # noqa: E402
 job_hubs.INDEXNOW_TARGET.update(base=PUBLIC_BASE_URL, key=INDEXNOW_KEY)
 map_hubs.INDEXNOW_TARGET.update(base=PUBLIC_BASE_URL, key=INDEXNOW_KEY)
 
@@ -13035,7 +13165,8 @@ def render_map_hub(path: str):
         return cached
     # The /jobs index only decides whether the "see as a list" link is drawn; never wait on
     # its build (a cold start used to serialise both aggregations behind the first /map hit).
-    page = map_hubs.render(spec, index, PUBLIC_BASE_URL, jobs_index=job_hubs._INDEX["data"])
+    page = map_hubs.render(spec, index, PUBLIC_BASE_URL, jobs_index=job_hubs._INDEX["data"],
+                           script_url=jobmap_script_url())
     page["map"] = True
     out = _hub_shell(page)
     set_cached_response(key, out, ttl_seconds=job_hubs.PAGE_TTL_S)

@@ -423,6 +423,15 @@ twin (the listing layer, so the two sets never duplicate each other's content) a
   attribution rides on UTM parameters on the shared link (`utm_source=instagram&utm_campaign=<reel>&utm_content=<creator>`),
   which PostHog and GTM already read; the canonical tag strips them for search.
 
+### The interactive map (`/map` pages and the feed's Map view)
+
+`scraper/jobmap.js` is one map used by both: MapLibre GL (cdnjs, pinned 4.7.1) drawing OpenStreetMap vector tiles from OpenFreeMap (`tiles.openfreemap.org`, free, no key), so countries, states, counties, cities and areas are named at every zoom. Our pins sit on top as DOM markers: MapLibre's built-in clustering merges overlapping pins into count bubbles that split recursively as you zoom. The viewer's browser fetches tiles directly, so OpenFreeMap sees their IP (a sub-processor entry in docs/compliance). Attribution is shown by the style. Employers sharing a city point are spread on a small spiral so they separate at high zoom; named offices use their real points. Geolocation needs `Permissions-Policy: geolocation=(self)`.
+
+- `map_pins.py` builds, off the request path every 6 hours (warmed at startup), one pin per city and, per city, one pin per employer. `/api/map/pins` is identical for everyone (gzip, ETag, `s-maxage=3600`, stale-while-revalidate a day), so a viral link costs the database nothing. `/api/map/place?k=` is one city's employer pins, fetched only when the viewer zooms in (z >= 6.5) and cached the same way. `/api/map/jobs` lists the roles behind a pin and is the only per-visitor call.
+- Limits: logged-out visitors see 3 roles per pin then "Find roles for you"; free accounts see 10 then the upgrade modal (the same `FREE_TIER_ROWS` as the feed); Pro and Ultimate page through everything. The limits are applied in `/api/map/jobs`, never in the pins.
+- A role naming several places (`;` or `|` separated) is pinned in each. Named offices (`company_offices`, bulk-loaded with `scripts/maintenance/import_offices.py`) split one employer's campuses into separate pins when a posting's location text contains the office label.
+- `/map/<country>/<city>` pages open the interactive map centred on the city; the root page asks the browser for the visitor's location (remembered if declined). The CTA goes to `/feed?view=map`, which stores the Map view, so someone who signs up from the map lands on it after onboarding.
+
 ## Identity and write rules (pre-v1 security pass)
 - **A request-supplied email is never identity.** `platform_role`, account merges and org-seat binding all
   read `users.verified_email` (from Clerk webhooks, else the Clerk Backend API via `verified_email_for`).
