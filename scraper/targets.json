@@ -2316,6 +2316,7 @@
   },
   {
     "id": "astrazeneca",
+"timeout_seconds": 900,
     "name": "AstraZeneca",
     "tier": 1,
     "track": [
@@ -3735,6 +3736,7 @@
   },
   {
     "id": "blue-origin",
+"timeout_seconds": 900,
     "name": "Blue Origin",
     "tier": 2,
     "track": [
@@ -3837,6 +3839,7 @@
   },
   {
     "id": "bny-mellon",
+"timeout_seconds": 900,
     "name": "Bny Mellon",
     "tier": 2,
     "track": [
@@ -4432,6 +4435,7 @@
   },
   {
     "id": "caci",
+"timeout_seconds": 900,
     "name": "Caci",
     "tier": 2,
     "track": [
@@ -7115,6 +7119,7 @@
   },
   {
     "id": "dbs",
+"timeout_seconds": 900,
     "name": "DBS",
     "tier": 2,
     "track": [
@@ -7346,6 +7351,7 @@
   },
   {
     "id": "demant",
+"timeout_seconds": 900,
     "name": "Demant",
     "tier": 2,
     "track": [
@@ -7751,6 +7757,7 @@
   },
   {
     "id": "dollar-general",
+"timeout_seconds": 900,
     "name": "Dollar General",
     "tier": 1,
     "track": [
@@ -7791,6 +7798,7 @@
   },
   {
     "id": "doosan",
+"timeout_seconds": 900,
     "name": "Doosan",
     "tier": 2,
     "track": [
@@ -10039,6 +10047,7 @@
   },
   {
     "id": "gdit-external-career-site",
+"timeout_seconds": 900,
     "name": "GDIT",
     "scrape_method": "workday_api",
     "scrape_url": "https://gdit.wd5.myworkdayjobs.com/wday/cxs/gdit/external_career_site/jobs",
@@ -10104,6 +10113,7 @@
   },
   {
     "id": "gehc-gehc-externalsite",
+"timeout_seconds": 900,
     "name": "GE HealthCare",
     "scrape_method": "workday_api",
     "scrape_url": "https://gehc.wd5.myworkdayjobs.com/wday/cxs/gehc/gehc_externalsite/jobs",
@@ -10287,6 +10297,7 @@
   },
   {
     "id": "gevernova-only-confidential-executive-recruiting",
+"timeout_seconds": 900,
     "name": "GE Vernova",
     "scrape_method": "workday_api",
     "scrape_url": "https://gevernova.wd5.myworkdayjobs.com/wday/cxs/gevernova/only_confidential_executive_recruiting/jobs",
@@ -10864,6 +10875,7 @@
   },
   {
     "id": "gxo",
+"timeout_seconds": 900,
     "name": "GXO",
     "tier": 2,
     "track": [
@@ -14445,6 +14457,7 @@
   },
   {
     "id": "liebherr",
+"timeout_seconds": 900,
     "name": "Liebherr",
     "tier": 2,
     "track": [
@@ -21730,6 +21743,7 @@
   },
   {
     "id": "scania",
+"timeout_seconds": 900,
     "name": "Scania",
     "tier": 2,
     "track": [
@@ -21805,6 +21819,7 @@
   },
   {
     "id": "scotiabank",
+"timeout_seconds": 900,
     "name": "Scotiabank",
     "tier": 2,
     "track": [
@@ -23260,6 +23275,7 @@
   },
   {
     "id": "stepstonegroup",
+"timeout_seconds": 900,
     "name": "StepStone Group",
     "scrape_method": "smartrecruiters_api",
     "scrape_url": "https://api.smartrecruiters.com/v1/companies/stepstonegroup/postings",
@@ -177668,6 +177684,7 @@
   },
   {
     "id": "cardinalhealth-ext",
+"timeout_seconds": 900,
     "name": "Cardinal Health",
     "scrape_method": "workday_api",
     "scrape_url": "https://cardinalhealth.wd1.myworkdayjobs.com/wday/cxs/cardinalhealth/ext/jobs",
