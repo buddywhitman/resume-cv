@@ -16655,6 +16655,9 @@ function openJob(id){
   state.listScrollY = window.scrollY || document.documentElement.scrollTop || 0;
   renderList();
   renderDetail();
+  // The list re-renders (table rows turn compact beside the pane), which moves the document;
+  // put the page back exactly where the person was reading.
+  if (!wasOpen) window.scrollTo(0, state.listScrollY);
   // Focus follows the content: the pane's heading, not <body> (where it used to fall,
   // so a keyboard or screen-reader user had to start the page over).
   var dt = $("detailTitle");
@@ -16676,6 +16679,7 @@ function closeDetail(opts){
   state.sel = null;
   renderList();
   renderDetail();
+  if (typeof state.listScrollY === "number") window.scrollTo(0, state.listScrollY);
   // Back to the card the detail was opened from. renderList() rebuilt it, so it is found
   // by id rather than remembered as a node.
   var from = document.querySelector('.card[data-job="' + closedId + '"]');
