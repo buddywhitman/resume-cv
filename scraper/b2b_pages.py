@@ -408,7 +408,7 @@ def _hero(f) -> str:
     Every series is flagged where our own reading changed.</p>
     <div class="b-cta-row">
       <a class="btn primary" href="{_e(cover)}">Get a coverage report for your names</a>
-      <a class="btn" href="#plans">See plans and the 30-day trial</a>
+      <a class="btn" href="#buy">How buying works</a>
     </div>
     <p class="b-asof" style="margin-top:14px">Postings, boards and history as of {_e(f['as_of'])}; tickers and exports as of {_e(f['ledger_as_of'])}. Coverage reports are free and carry no obligation.</p>
   </div>
@@ -508,27 +508,8 @@ def _method() -> str:
 
 
 def _plans() -> str:
-    def cell(t, key):
-        return _e(t[key])
-    head = "".join(f'<th scope="col">{_e(t["name"])}</th>' for t in TIERS)
-    price = "".join(f'<td><div class="b-price">{_e(t["price"])}</div><div class="b-pn">{_e(t["price_note"])}</div></td>' for t in TIERS)
-
-    def row(label, key):
-        return f'<tr><th scope="row">{label}</th>' + "".join(f"<td>{cell(t, key)}</td>" for t in TIERS) + "</tr>"
-    body = (f'<tr><th scope="row">Price</th>{price}</tr>' + row("Who it is for", "for") + row("Seats", "seats")
-            + row("API calls a day", "calls") + row("History", "history") + row("Daily Parquet datasets", "datasets")
-            + row("Bulk export", "export") + row("Support", "support"))
+    """Buying steps only: B2B prices are not public."""
     return f"""
-<section id="plans" aria-labelledby="h-plans">
-  <h2 id="h-plans">Plans, and a 30-day trial first</h2>
-  <p>Prices are per organisation per year, exclude taxes, and move with seats, universe and term. The first five organisations
-  on a paid plan can ask about design-partner terms. We raise list prices as the panel gets longer; an agreed price holds for its term.</p>
-  <div class="b-tbl b-tiers"><table>
-    <thead><tr><th scope="col"><span class="sr-only">Plan</span></th>{head}</tr></thead>
-    <tbody>{body}</tbody>
-  </table></div>
-  <p class="b-asof" style="margin-top:10px">A trial organisation works for 30 days from the day we create it, with the limits above. After that its seats stop until it moves to a paid plan; nothing is deleted.</p>
-</section>
 <section id="buy" aria-labelledby="h-buy">
   <h2 id="h-buy">How buying works</h2>
   <p>We sell by conversation and invoice, not by card checkout. That keeps the data licence, the seats and the delivery matched to what you need.</p>
@@ -544,7 +525,7 @@ def _plans() -> str:
 def header_html(logo: str) -> str:
     """The enterprise header: B2B destinations only, none of the consumer landing links."""
     links = [("Overview", f"/{SLUG}")] + [(a["slug"].title(), f"/{SLUG}/{a['slug']}") for a in AUDIENCES.values()] + [
-        ("Skills", f"/{SLUG}#skills"), ("Plans", f"/{SLUG}#plans"), ("API docs", "/docs")]
+        ("Skills", f"/{SLUG}#skills"), ("API docs", "/docs")]
     nav = "".join(f'<a href="{h}" class="n">{_e(t)}</a>' for t, h in links)
     return f"""<header class="site-header"><div class="wrap nav b-hdr" id="bHdr">{logo}
 <nav class="links" id="bLinks" aria-label="Hiring intelligence">{nav}
@@ -621,16 +602,13 @@ def page(base: str) -> tuple[str, str, str, list]:
             f'{_faq()}{_contact()}</div><button type="button" class="b-theme" id="b2bTheme">Dark mode</button><script>{TABS_JS}</script><script>{FORM_JS}</script><script>{DAYS_JS}</script>')
     body = _live(body)
     url = f"{base}/{SLUG}"
-    price = {"trial": "0", "research": "6000", "team": "18000", "enterprise": "48000"}
-    offers = [{"@type": "Offer", "name": t["name"], "description": t["for"],
-               "price": price[t["id"]], "priceCurrency": "USD"} for t in TIERS]
     ld = [
         {"@context": "https://schema.org", "@type": "Service", "name": "Employed hiring intelligence",
          "serviceType": "Alternative data: employer hiring panel", "url": url, "description": description,
          "provider": {"@type": "Organization", "name": "Guaq AI", "url": "https://guaqai.me",
                       "contactPoint": {"@type": "ContactPoint", "contactType": "sales", "email": SALES_EMAIL,
                                        "telephone": SALES_PHONE_TEL}},
-         "offers": offers},
+         },
         {"@context": "https://schema.org", "@type": "FAQPage",
          "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": _plain(a)}} for q, a in FAQ]},
         {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
@@ -661,8 +639,7 @@ def llms_section(base: str) -> str:
             f"{audience_llms_lines(base)}"
             f"- Persona endpoints (GET /v1/intel/<name>, per audience): {_persona_endpoints()}. "
             f"Also in the hosted MCP tool hiring_intel and the guaq CLI (guaq intel <endpoint> --param key=value); GET /v1/intel lists the ones your organisation may call\n"
-            f"- Plans: 30-day trial; Research from US$6,000 a year (universities, statistical agencies, government workforce bodies); "
-            f"Team from US$18,000 a year (funds, banks, strategy); Enterprise quoted. Sold by invoice, contact {SALES_EMAIL}\n"
+            f"- Access: free 30-day trial and coverage report, then sold by invoice; contact {SALES_EMAIL}\n"
             "")
 
 
@@ -822,7 +799,7 @@ def audience_page(slug: str, base: str) -> tuple[str, str, str, list]:
     <p class="b-lede">{_e(a['lede'])}</p>
     <div class="b-cta-row">
       <a class="btn primary" href="{_e(cta)}">Get a free coverage report</a>
-      <a class="btn" href="#plan">See the plan and 30-day trial</a>
+      <a class="btn" href="#plan">Start with a free trial</a>
     </div>
     <p class="b-asof" style="margin-top:14px">Figures as of {_e(f['as_of'])}. Built for: {_e(a['who'])}</p>
   </div>
@@ -843,10 +820,9 @@ def audience_page(slug: str, base: str) -> tuple[str, str, str, list]:
   <p style="margin-top:14px">Coverage differs by employer, country and source, so we send a coverage report for your region or names before any trial.</p>
 </section>
 <section id="plan" aria-labelledby="h-plan">
-  <h2 id="h-plan">Plan and trial</h2>
+  <h2 id="h-plan">Free trial</h2>
   <p>Start with a free 30-day trial organisation: {_e(trial['seats'])} seats and the API on your own questions.
-  The usual paid plan for this team is <b>{_e(t['name'])}</b>, {_e(t['price'])} {_e(t['price_note'])}, with {_e(t['seats'])} seats, full history and daily Parquet datasets.
-  Sold by conversation and invoice; there is no online checkout. <a class="u" href="/{SLUG}#plans">Compare all plans</a>.</p>
+  After the trial we agree seats, history and daily Parquet delivery to fit your team, by conversation and invoice; there is no online checkout.</p>
   <p class="b-cta-row"><a class="btn primary" href="{_e(cta)}">Email {SALES_EMAIL}</a><a class="btn" href="tel:{SALES_PHONE_TEL}">{SALES_PHONE_DISPLAY}</a></p>
 </section>
 <section id="faq" aria-labelledby="h-faq"><h2 id="h-faq">Questions we are asked first</h2>{faq_html}</section>

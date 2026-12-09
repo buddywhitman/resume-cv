@@ -143,7 +143,7 @@ services:
       - AXIOM_TOKEN=${AXIOM_TOKEN:-}
       - AXIOM_DATASET=${AXIOM_DATASET:-employed-server}
       # Rows a free account sees. Enforced server-side in /api/jobs.
-      - FREE_TIER_ROWS=${FREE_TIER_ROWS:-15}
+      - FREE_TIER_ROWS=${FREE_TIER_ROWS:-10}
       # Salts the deny-registry identifier hashes. Changing it invalidates every entry.
       - RISK_HASH_SALT=${RISK_HASH_SALT:-}
       # USAJOBS Search API (data.usajobs.gov) -- covers every US federal agency in one

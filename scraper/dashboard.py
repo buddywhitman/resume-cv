@@ -69,6 +69,7 @@ import liveness
 import company_alerts
 import clerk_oauth
 import referral_payouts
+import referral_coins
 import ops_integrations
 import ops_progress
 import feed_relax
@@ -997,6 +998,12 @@ def _warm_public_caches_once():
             set_cached_response("stats_live", payload, ttl_seconds=900)
     with _single_flight("taxonomy_payload"):
         set_cached_response("taxonomy_payload", _build_taxonomy_payload(), ttl_seconds=900)
+    # The public hub indexes (/jobs, /map): built here after a restart, so the first crawler
+    # or reel visitor never waits on a cold aggregation. Fresh ones return at once.
+    if db_pool:
+        job_hubs.get_index(db_pool)
+        map_hubs.get_index(db_pool)
+        map_pins.get_index(db_pool, lambda c: guess_logo_domain(c, ""))
 
 
 def _safe_warm():
@@ -1044,6 +1051,31 @@ def _externalize_app_script(html: str) -> str:
     _APP_JS["current"] = name
     return html[:big.start()] + f'<script src="/static/{name}"></script>' + html[big.end():]
 
+
+
+# The interactive map's script, content-hashed like the app script so the edge keeps it forever.
+_JOBMAP_JS: dict = {}
+MAP_ANON_ROWS = int(os.getenv("MAP_ANON_ROWS", "3"))
+
+
+def _jobmap_asset() -> dict:
+    """{"jobmap.<hash>.js": (raw, gzip), "current": name} - built on first use."""
+    try:
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "jobmap.js"), "rb") as f:
+            body = f.read()
+    except OSError:
+        return {}
+    name = f"jobmap.{hashlib.sha1(body).hexdigest()[:16]}.js"
+    if name not in _JOBMAP_JS:
+        _JOBMAP_JS.clear()
+        _JOBMAP_JS[name] = (body, gzip.compress(body, compresslevel=9))
+    _JOBMAP_JS["current"] = name
+    return _JOBMAP_JS
+
+
+def jobmap_script_url() -> str:
+    d = _jobmap_asset()
+    return "/assets/" + d["current"] if d else ""
 
 # --- feed build admission ------------------------------------------------------------------
 # A client aborting a fetch does not stop the server. Onboarding asks for a fresh match
@@ -1607,6 +1639,19 @@ def init_db_schema():
                 );
                 CREATE INDEX IF NOT EXISTS idx_referral_rewards_referrer
                     ON referral_rewards (referrer_user_id);
+                -- Coins reserved at checkout and spent when the payment lands. 'pending' rows
+                -- hold coins for referral_coins.RESERVATION_MINUTES; the webhook flips one to
+                -- 'redeemed' exactly once (the WHERE status='pending' is the idempotency guard).
+                CREATE TABLE IF NOT EXISTS coin_redemptions (
+                    code TEXT PRIMARY KEY,
+                    user_id INT NOT NULL REFERENCES users(id),
+                    coins INT NOT NULL,
+                    bp INT NOT NULL,
+                    status TEXT NOT NULL DEFAULT 'pending',
+                    created_at TIMESTAMPTZ DEFAULT NOW(),
+                    redeemed_at TIMESTAMPTZ
+                );
+                CREATE INDEX IF NOT EXISTS idx_coin_redemptions_user ON coin_redemptions (user_id, status);
                 ALTER TABLE referral_rewards ADD COLUMN IF NOT EXISTS paid_at TIMESTAMPTZ;
                 ALTER TABLE referral_rewards ADD COLUMN IF NOT EXISTS paid_by TEXT;
                 CREATE TABLE IF NOT EXISTS referral_payout_details (
@@ -2311,7 +2356,7 @@ NEW_GRAD_HORIZON_MONTHS = 18
 
 # Rows a free account sees. Enforced server-side in /api/jobs - see the comment there for
 # why sending the full list and hiding it in the browser is not a paywall.
-FREE_TIER_ROWS = int(os.getenv("FREE_TIER_ROWS", "15"))
+FREE_TIER_ROWS = int(os.getenv("FREE_TIER_ROWS", "10"))
 # Tiers, cheapest first. `ultimate` adds the referral-contact finder on top of pro's
 # unlimited feed; `plan_tier` is set from the payment webhook, never by the client.
 PLAN_TIERS = ("free", "pro", "ultimate")
@@ -2322,6 +2367,7 @@ PLAN_TIERS = ("free", "pro", "ultimate")
 # a path the client pushes that is missing here 404s on reload, which is worse.
 APP_SCREEN_PATHS = frozenset({
     "/feed", "/saved", "/referrals", "/feedback", "/notifications", "/profile", "/profile/edit",
+    "/settings", "/api-mcp",
 })
 
 # One per onboarding step key, so a reload (or a deep link) mid-wizard gets the app
@@ -2547,8 +2593,8 @@ def grant_referral_reward(cur, referred_user_id: int) -> dict | None:
     _rc = cur.fetchone()
     if _rc and _rc[0]:
         company_alerts.add_notice(cur, _rc[0], "referral", "Referral received",
-                                  f"A friend you referred subscribed. We will pay you {referral_payouts.amount_text(reward['currency'], reward['amount_minor'])} "
-                                  "to your payout details. Add them on your profile if you have not.")
+                                  f"A friend you referred subscribed. {coins} coins were added to your balance and "
+                                  "will be taken off your next subscription payment, up to 25% off.")
     return {"referrer_user_id": referrer_id, "coins": coins,
             "currency": reward["currency"], "amount_minor": reward["amount_minor"]}
 
@@ -2754,6 +2800,15 @@ def apply_dodo_event(ident: dict):
             if (tier in ("pro", "ultimate")
                     and _TIER_RANK.get(tier, 0) > _TIER_RANK.get(old_tier, 0)):
                 reward = grant_referral_reward(cur, user_id)
+            # Spend the coins that paid for this checkout's discount, once.
+            _red = ident.get("coin_redemption") or ""
+            if _red and ident["type"] in dodo_payments.ACTIVATING_EVENTS:
+                cur.execute("UPDATE coin_redemptions SET status = 'redeemed', redeemed_at = NOW() "
+                            "WHERE code = %s AND status = 'pending' RETURNING user_id, coins;", (_red,))
+                _rr = cur.fetchone()
+                if _rr:
+                    cur.execute("UPDATE users SET coins = GREATEST(COALESCE(coins,0) - %s, 0) "
+                                "WHERE id = %s;", (_rr[1], _rr[0]))
         conn.commit()
         if reward:
             log.info(f"Referral reward: referrer {reward['referrer_user_id']} "
@@ -5412,6 +5467,50 @@ class DashboardHandler(BaseHTTPRequestHandler):
         cc = (self.headers.get("CF-IPCountry") or "").strip().upper()
         return cc if len(cc) == 2 and cc != "XX" else ""
 
+    def _reserve_coin_discount(self, clerk_id: str, tier: str, interval: str):
+        """Turn the caller's referral coins into a single-use Dodo code for this checkout.
+
+        {"code", "bp", "coins"} or None (no coins, no DB, or Dodo refused): checkout then runs
+        at full price. Coins are only reserved here; the webhook spends them."""
+        if not db_pool or not clerk_id or clerk_id == "dev_admin":
+            return None
+        try:
+            band = self.price_band()
+            b = dodo_payments.PRICE_BANDS.get(band) or dodo_payments.PRICE_BANDS["high"]
+            price = dodo_payments.interval_amount(band if band in dodo_payments.PRICE_BANDS else "high",
+                                                  tier, interval)
+            pid = dodo_payments.product_id(tier, interval)
+            conn = db_pool.getconn()
+            try:
+                with conn.cursor() as cur:
+                    row = canonical_user(cur, clerk_id)
+                    if not row:
+                        return None
+                    cur.execute("UPDATE coin_redemptions SET status = 'expired' WHERE user_id = %s "
+                                "AND status = 'pending' AND created_at < NOW() - make_interval(mins => %s);",
+                                (row[0], referral_coins.RESERVATION_MINUTES))
+                    cur.execute("SELECT COALESCE(coins,0) - COALESCE((SELECT SUM(coins) FROM coin_redemptions "
+                                "WHERE user_id = %s AND status = 'pending'),0) FROM users WHERE id = %s;",
+                                (row[0], row[0]))
+                    free = int((cur.fetchone() or [0])[0] or 0)
+                    pl = referral_coins.plan(free, price, b["precision"])
+                    if not pl["bp"] or not pid:
+                        conn.commit()
+                        return None
+                    code = referral_coins.new_code()
+                    if not dodo_payments.create_discount_code(code, pl["bp"], pid):
+                        conn.commit()
+                        return None
+                    cur.execute("INSERT INTO coin_redemptions (code, user_id, coins, bp) VALUES (%s,%s,%s,%s);",
+                                (code, row[0], pl["coins"], pl["bp"]))
+                conn.commit()
+                return {"code": code, "bp": pl["bp"], "coins": pl["coins"]}
+            finally:
+                db_pool.putconn(conn)
+        except Exception as e:
+            log.warning("coin discount skipped: %s", e)
+            return None
+
     def price_band(self) -> str:
         """"low"/"high" for this request. Server-derived; the client has no say."""
         ip = self.get_client_ip()
@@ -5885,6 +5984,102 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             "message": "Rate limit exceeded. Please wait 60 seconds."}, status=429)
             return False
         return True
+
+    # --- the interactive map (map_pins.py, jobmap.js) ----------------------------------------
+    def _map_index(self):
+        return map_pins.get_index(db_pool, lambda c: guess_logo_domain(c, "")) if db_pool else None
+
+    def _map_tier(self) -> str:
+        """anon | free | paid, from the verified identity only (never a claimed id)."""
+        cid = self.resolve_clerk_id(self.headers.get("X-Clerk-Id", "") or "dev_admin")
+        if not cid or cid == "dev_admin":
+            return "paid" if ENABLE_DEV_BYPASS else "anon"
+        conn = db_pool.getconn() if db_pool else None
+        if not conn:
+            return "anon"
+        try:
+            with conn.cursor() as cur:
+                cur.execute("SELECT COALESCE(plan_tier,'free') FROM users WHERE id = COALESCE("
+                            "(SELECT merged_into FROM users WHERE clerk_id = %s),"
+                            "(SELECT id FROM users WHERE clerk_id = %s))", (cid, cid))
+                row = cur.fetchone()
+            conn.rollback()
+        finally:
+            db_pool.putconn(conn)
+        if not row:
+            return "anon"
+        return "paid" if row[0] in ("pro", "ultimate") else "free"
+
+    def _handle_map_api(self, path, query):
+        idx = self._map_index()
+        if idx is None:
+            self.send_json({"error": "index_not_ready"}, 503)
+            return
+        if path == "/api/map/pins":
+            # The same bytes for everyone, so the edge and the browser keep them: a viral link
+            # sends thousands of visitors here and none of them reaches Postgres.
+            body = idx["pins_gz"] if self.supports_gzip() else idx["pins"]
+            etag = '"%x"' % int(idx["built"])
+            if self.headers.get("If-None-Match") == etag:
+                self.send_response(304); self.send_header("ETag", etag); self.end_headers(); return
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Cache-Control", "public, max-age=900, s-maxage=3600, stale-while-revalidate=86400")
+            self.send_header("ETag", etag)
+            self.send_header("Vary", "Accept-Encoding")
+            if self.supports_gzip():
+                self.send_header("Content-Encoding", "gzip")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
+        key = query.get("k", [""])[0]
+        co = query.get("co", [""])[0]
+        p = map_pins.place(idx, key)
+        if not p:
+            self.send_json({"error": "unknown place"}, 404)
+            return
+        if path == "/api/map/place":
+            self.send_json({k: v for k, v in p.items() if k != "locs"},
+                           cache_control="public, max-age=900, s-maxage=3600")
+            return
+        # /api/map/jobs: the roles behind a pin. Per-visitor (the free limit), so never cached.
+        tier = self._map_tier()
+        try:
+            offset = max(0, int(query.get("offset", ["0"])[0] or 0))
+        except ValueError:
+            offset = 0
+        cap = {"anon": MAP_ANON_ROWS, "free": FREE_TIER_ROWS}.get(tier)
+        limit = 20 if cap is None else max(0, min(20, cap - offset))
+        rows = map_pins.jobs(db_pool, idx, key, co, limit, offset) if limit else []
+        total = next((x["n"] for x in p["pins"] if x["co"] == co), p["n"]) if co else p["n"]
+        gate = None
+        if cap is not None and offset + len(rows) >= cap and total > cap:
+            gate = "signin" if tier == "anon" else "upgrade"
+        self.send_json({"jobs": rows or [], "total": total, "gate": gate,
+                        "more": cap is None and offset + len(rows or []) < total},
+                       cache_control="private, no-store")
+
+    def _serve_jobmap_js(self, path):
+        d = _jobmap_asset()
+        name = path[len("/assets/"):]
+        short = name == "jobmap.js"          # the app asks for the unhashed name: revalidate often
+        entry = d.get(d.get("current") if short else name)
+        if not entry:
+            self.send_error(404)
+            return
+        raw, gz = entry
+        gzip_ok = self.supports_gzip()
+        self.send_response(200)
+        self.send_header("Content-Type", "application/javascript; charset=utf-8")
+        self.send_header("Cache-Control", "public, max-age=300" if short else "public, max-age=31536000, immutable")
+        self.send_header("Vary", "Accept-Encoding")
+        body = gz if gzip_ok else raw
+        if gzip_ok:
+            self.send_header("Content-Encoding", "gzip")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
 
     def resolve_clerk_id(self, claimed_id: str) -> str:
         """Returns the clerk_id this request is actually allowed to act as.
@@ -6572,7 +6767,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                          "frame-ancestors 'none'; object-src 'none'; base-uri 'self'; "
                          "form-action 'self'")
         self.send_header("Referrer-Policy", "strict-origin-when-cross-origin")
-        self.send_header("Permissions-Policy", "camera=(), microphone=(), geolocation=(), "
+        self.send_header("Permissions-Policy", "camera=(), microphone=(), geolocation=(self), "
                                                "payment=(), usb=()")
         if IS_BETA:
             self.send_header("X-Robots-Tag", "noindex, nofollow, noarchive")
@@ -7203,6 +7398,9 @@ class DashboardHandler(BaseHTTPRequestHandler):
         # 2c. Static product media the landing page embeds (real screenshots/demo
         # clips). See send_asset() for why this can't be tricked into serving anything
         # outside scraper/assets/.
+        elif path.startswith("/assets/jobmap") and path.endswith(".js"):
+            self._serve_jobmap_js(path)
+            return
         elif path.startswith("/assets/"):
             self.send_asset(path[len("/assets/"):])
             return
@@ -7217,6 +7415,9 @@ class DashboardHandler(BaseHTTPRequestHandler):
         # The feed's map background (geo.land): static data, cached for a day.
         elif path == "/api/map/land":
             self.send_json(geo.land(), cache_control="public, max-age=86400")
+        elif path in ("/api/map/pins", "/api/map/place", "/api/map/jobs"):
+            self._handle_map_api(path, query)
+            return
         elif path == "/healthz":
             ok, detail = False, "no database pool"
             if db_pool:
@@ -7256,6 +7457,39 @@ class DashboardHandler(BaseHTTPRequestHandler):
 
         elif path == "/sitemap.xml":
             self.send_text(sitemap_xml(), "application/xml; charset=utf-8", max_age=3600)
+            return
+
+        elif path.startswith("/og/map") and path.endswith(".png"):
+            index = map_hubs.get_index(db_pool) if db_pool else None
+            png = map_hubs.render_png(path, index) if index else None
+            if png is None:
+                self.send_json({"error": "Not found"}, status=404)
+                return
+            self.send_response(200)
+            self.send_header("Content-Type", "image/png")
+            self.send_header("Cache-Control", "public, max-age=86400")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("Content-Length", str(len(png)))
+            self.send_header("Connection", "close")
+            self.close_connection = True
+            self.end_headers()
+            self.wfile.write(png)
+            return
+
+        elif path == "/map" or path.startswith("/map/"):
+            page = render_map_hub(path.rstrip("/") or "/map")
+            if page is None:
+                self.send_html(render_hub_404(), status=404)
+                return
+            if isinstance(page, dict):
+                self.send_response(301)
+                self.send_header("Location", page["redirect"])
+                self.send_header("Cache-Control", "public, max-age=86400")
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return
+            self._cache_public = 600
+            self.send_html(page)
             return
 
         elif path == "/jobs" or path.startswith("/jobs/"):
@@ -11985,9 +12219,11 @@ class DashboardHandler(BaseHTTPRequestHandler):
                                          "billing to change or cancel it.",
                                 "code": "already_subscribed"}, 409)
                 return
+            coin_discount = self._reserve_coin_discount(clerk_id, tier, interval)
             result = dodo_payments.create_checkout(
                 tier, clerk_id,
                 email=email,
+                coin_discount=coin_discount,
                 name=str(body.get("name", ""))[:120],
                 # Fixed origin, not the request's Origin/Host header.
                 return_url=f"{PUBLIC_BASE_URL}/?upgraded=1",
@@ -12916,7 +13152,7 @@ INDEXNOW_KEY = os.getenv("INDEXNOW_KEY", "employed-indexnow-4a8b792c68f1418e9508
 _ROBOTS_ALLOW = ("/", "/bot", "/blogs/", "/jobs/", "/connectors", "/support", "/docs", "/hiring-intelligence", "/help",
                  "/llms.txt", "/llms-full.txt", "/.well-known/", "/assets/")
 _ROBOTS_DISALLOW = ("/api/", "/v1/", "/admin", "/onboarding/", "/feed", "/saved",
-                    "/referrals", "/feedback", "/profile", "/webhook/", "/api/webhooks/",
+                    "/referrals", "/feedback", "/profile", "/settings", "/api-mcp", "/webhook/", "/api/webhooks/",
                     "/go/", "/mcp", "/oauth/")
 AI_CRAWLERS = ("GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-SearchBot",
                "Claude-User", "PerplexityBot", "Perplexity-User", "Google-Extended",
@@ -12977,7 +13213,7 @@ entry-level, and how many show pay.
 - Local stdio server: `npx -y employed-mcp`; plugin packages at https://github.com/Guaq-AI/employed-plugins
 
 ## Plans
-- Free: the top 15 matches for the signed-in profile, eligibility filters, saved applications, a quarterly email digest
+- Free: the top 10 matches for the signed-in profile, eligibility filters, saved applications, a quarterly email digest
 - Pro: every role the profile is eligible for, alerts for any company, monthly email digests, API / CLI / connector access
 - Ultimate: everything in Pro, weekly email digests, referral contacts for individual roles, bulk export
 {{TRIAL_LINE}}
@@ -13083,7 +13319,10 @@ SITEMAP_XML = generate_sitemap_xml()
 
 # --- public job-market hubs (job_hubs.py) -------------------------------------------------
 import job_hubs  # noqa: E402
+import map_hubs  # noqa: E402
+import map_pins  # noqa: E402
 job_hubs.INDEXNOW_TARGET.update(base=PUBLIC_BASE_URL, key=INDEXNOW_KEY)
+map_hubs.INDEXNOW_TARGET.update(base=PUBLIC_BASE_URL, key=INDEXNOW_KEY)
 
 
 def sitemap_xml() -> str:
@@ -13092,11 +13331,15 @@ def sitemap_xml() -> str:
     index = job_hubs.get_index(db_pool) if db_pool else None
     if not index:
         return SITEMAP_XML
+    urls = list(job_hubs.all_urls(index))
+    maps = map_hubs.get_index(db_pool)
+    if maps:
+        urls += map_hubs.all_urls(maps)
     extra = "".join(
         f"  <url><loc>{PUBLIC_BASE_URL}{u}</loc>"
         + (f"<lastmod>{m:%Y-%m-%d}</lastmod>" if m else "")
         + "<changefreq>daily</changefreq></url>\n"
-        for u, m in job_hubs.all_urls(index))
+        for u, m in urls)
     return SITEMAP_XML.replace("</urlset>", extra + "</urlset>")
 
 
@@ -13114,7 +13357,9 @@ def _hub_shell(page: dict) -> str:
 <meta property="og:title" content="{_esc(page["title"])}">
 <meta property="og:description" content="{_esc(page["description"])}">
 <meta property="og:url" content="{page["canonical"]}">
-<meta property="og:image" content="{PUBLIC_BASE_URL}/assets/hero-product.jpg">
+<meta property="og:type" content="website">
+<meta property="og:image" content="{page.get("og_image") or PUBLIC_BASE_URL + "/assets/hero-product.jpg"}">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#FFF9EC">
 {_LEGAL_THEME_HEAD}
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -13122,6 +13367,7 @@ def _hub_shell(page: dict) -> str:
 {fonts}
 <style>{_SITE_CSS}</style>
 <style>{job_hubs.HUB_CSS}</style>
+{f"<style>{map_hubs.MAP_CSS}</style>" if page.get("map") else ""}
 {job_hubs.jsonld_tags(page["jsonld"])}
 </head>
 <body>
@@ -13164,6 +13410,31 @@ def render_job_hub(path: str):
         if not data["n"]:
             return None
         page = job_hubs.render(spec, data, index, PUBLIC_BASE_URL)
+    out = _hub_shell(page)
+    set_cached_response(key, out, ttl_seconds=job_hubs.PAGE_TTL_S)
+    return out
+
+
+def render_map_hub(path: str):
+    """Full HTML for a /map page, {"redirect": url} for another spelling of a city, or None
+    when it doesn't exist (or is too thin today)."""
+    if not db_pool:
+        return None
+    index = map_hubs.get_index(db_pool)
+    if not index:
+        return None
+    spec = map_hubs.resolve(path, index)
+    if spec is None or spec["kind"] == "redirect":
+        return spec and {"redirect": spec["to"]}
+    key = "maphub:" + map_hubs.url_for(spec)
+    cached = get_cached_response(key, ttl_seconds=job_hubs.PAGE_TTL_S)
+    if cached is not None:
+        return cached
+    # The /jobs index only decides whether the "see as a list" link is drawn; never wait on
+    # its build (a cold start used to serialise both aggregations behind the first /map hit).
+    page = map_hubs.render(spec, index, PUBLIC_BASE_URL, jobs_index=job_hubs._INDEX["data"],
+                           script_url=jobmap_script_url())
+    page["map"] = True
     out = _hub_shell(page)
     set_cached_response(key, out, ttl_seconds=job_hubs.PAGE_TTL_S)
     return out
