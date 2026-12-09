@@ -421,6 +421,11 @@ INTEL_FAST = {"lm_search"}
 _INTEL_IGNORED_PARAMS = {"clerk_id", "_", "email", "org", "workspace", "api_key"}   # who asks never changes the answer
 
 
+def _canon_query(query: dict) -> dict:
+    """Empty values dropped: the key and the computation must see the same question."""
+    return {k: [x for x in v if x != ""] for k, v in query.items() if any(x != "" for x in v)}
+
+
 def intel_cache_key(sub: str, query: dict) -> str:
     items = sorted((k, ",".join(sorted(x for x in v if x != ""))) for k, v in query.items()
                    if k not in _INTEL_IGNORED_PARAMS)
@@ -681,6 +686,7 @@ def intel_peek(sub: str, query: dict):
     so a bootstrap can answer every cached card without checking out a connection."""
     if sub not in INTEL_TTL or sub in INTEL_FAST:
         return None
+    query = _canon_query(query)
     key = intel_cache_key(sub, query)
     hit = get_cached_response(key, ttl_seconds=INTEL_TTL[sub])
     if hit is not None:
@@ -709,6 +715,7 @@ def intel_cached(conn, sub: str, query: dict):
                 return 503, {"error": "index_not_ready",
                              "message": "The live index is still building; retry in a minute."}
             raise
+    query = _canon_query(query)
     peek = intel_peek(sub, query)
     if peek is not None:
         _note(peek[0])
@@ -806,10 +813,15 @@ def intel_batch(requests: list):
     if cold:
         if _batch_pool is None:
             _batch_pool = cf.ThreadPoolExecutor(max_workers=8, thread_name_prefix="intel-batch")
-        futs = {raw: _batch_pool.submit(_batch_compute, sub, q) for raw, (sub, q) in cold.items()}
+        # At most INTEL_SEAT_MAX cold cards per batch; the rest are told "pending" and re-asked one by one,
+        # where the per-seat in-flight cap applies.
+        futs = {raw: _batch_pool.submit(_batch_compute, sub, q) for raw, (sub, q) in list(cold.items())[:INTEL_SEAT_MAX]}
+        for raw in list(cold)[INTEL_SEAT_MAX:]:
+            out[raw] = {"status": 202, "cache": "pending", "data": {"pending": True, "retry_after": 3}}
         cf.wait(list(futs.values()), timeout=INTEL_BATCH_DEADLINE)
         for raw, fut in futs.items():
             if not fut.done():
+                fut.cancel()                      # drops it if it never started; a running one finishes into the cache
                 out[raw] = {"status": 202, "cache": "pending", "data": {"pending": True, "retry_after": 3}}
                 continue
             try:
