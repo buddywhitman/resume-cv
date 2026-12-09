@@ -40,6 +40,7 @@ a number nobody can audit.
 from __future__ import annotations
 
 import json
+import os
 import re
 from pathlib import Path
 from typing import Optional
@@ -327,7 +328,7 @@ ENTITIES: dict[str, tuple[Optional[str], str, str, Optional[str]]] = {
     "phonepe":                 (None, "PRIVATE", "IN", None),
     "flipkart":                (None, "PRIVATE", "IN", "walmart"),
     "walmart":                 ("WMT", "NYSE", "US", None),
-    "meesho":                  (None, "PRIVATE", "IN", None),
+    "meesho":                  ("MEESHO", "NSE", "IN", None),   # listed on NSE/BSE in Dec 2025
     "dream11":                 (None, "PRIVATE", "IN", None),
     "hindustan aeronautics ltd": ("HAL", "NSE", "IN", "hindustan aeronautics"),
 
@@ -382,8 +383,6 @@ ALIASES: dict[str, str] = {
     "iocl": "indian oil",
     "hal": "hindustan aeronautics",
     "bel": "bharat electronics",
-    "bhel": "bharat heavy electricals",
-    "sail": "steel authority of india",
     "hpe": "hewlett packard enterprise",
     "hewlett packard": "hewlett packard enterprise",
     "ge": "ge aerospace",            # bare "GE" is the aerospace issuer post-split
@@ -409,7 +408,6 @@ ALIASES: dict[str, str] = {
     "qube research and technologies": "qube research & technologies",
     "irage": "irage capital",
     "larsen and toubro": "l&t",
-    "l&t technology services": "l&t",
     "mahindra and mahindra": "mahindra & mahindra",
     "dr reddys": "dr reddys laboratories",
     "the cigna": "cigna",
@@ -457,7 +455,18 @@ ALIASES: dict[str, str] = {
 # Susquehanna rather than SIG Group, and "Brunswick Group" is a PR firm. Entries written
 # above win over the file.
 # ---------------------------------------------------------------------------
-_LISTED_FILE = Path(__file__).parent / "data" / "listed_issuers.json"
+_LISTED_FILE = Path(os.environ.get("LISTED_ISSUERS_FILE") or Path(__file__).parent / "data" / "listed_issuers.json")
+
+
+def exact_key(name: str) -> str:
+    """Lowercase, punctuation-free form of a full legal name, with no region or suffix
+    stripping. Exact-only registry rows (a separately listed subsidiary whose normalised name
+    is the parent's, 'Siemens Limited' vs 'Siemens') resolve only through this."""
+    return re.sub(r"[^a-z0-9&]+", " ", (name or "").lower().replace("&amp;", "&")).strip()
+
+
+# exact_key(legal-name form) -> canonical, from the "exact" lists in listed_issuers.json.
+EXACT: dict[str, str] = {}
 
 
 def _load_listed() -> int:
@@ -473,17 +482,25 @@ def _load_listed() -> int:
         ENTITIES[canon] = (r.get("ticker"), r.get("exchange") or "", r.get("country") or "",
                            r.get("parent"))
         added += 1
+        for x in r.get("exact", []):
+            EXACT.setdefault(x, canon)
         for a in r.get("aliases", []):
             ALIASES.setdefault(normalize(a), canon)
     for a, canon in (doc.get("aliases") or {}).items():
         ALIASES.setdefault(normalize(a), canon)
     REJECTED.update(normalize(s) for s in (doc.get("rejected") or {}))
+    QUARANTINE.update(doc.get("quarantine") or {})
     return added
 
 
 # Normalised names a reviewer looked at and refused to identify ("tata", "compass",
 # "air"). resolve() leaves them unresolved even if a later row shares the key.
 REJECTED: set[str] = set()
+
+# Indian-exchange tickers whose employer mapping is switched off until a board verified for
+# the issuer backs it ({"IOC": reason}, from listed_issuers.json "quarantine"; the rule and
+# the audit are in docs/india-listed-coverage.md). The name resolves to nothing, not to a guess.
+QUARANTINE: dict[str, str] = {}
 
 
 LISTED_LOADED = _load_listed()
@@ -542,6 +559,10 @@ def resolve_symbol(text: str) -> Optional[str]:
     return hits[0] if len(hits) == 1 else None
 
 
+def _quarantined(row) -> bool:
+    return row[1] in ("NSE", "BSE") and row[0] in QUARANTINE
+
+
 def resolve(name: str) -> dict:
     """Resolve a raw company string to an issuer.
 
@@ -556,9 +577,17 @@ def resolve(name: str) -> dict:
 
     unit = business_unit(raw)
     norm = normalize(raw)
+    exact = EXACT.get(exact_key(raw))
+    if exact in ENTITIES and _quarantined(ENTITIES[exact]):
+        exact = None
+    if exact in ENTITIES:           # a full legal name beats a rejected or shared normalised key
+        ticker, exchange, country, parent = ENTITIES[exact]
+        return {"raw": raw, "canonical": exact, "ticker": symbol(ticker, exchange),
+                "local_ticker": ticker, "exchange": exchange, "country": country,
+                "parent": parent, "business_unit": unit, "method": "exact"}
     canonical = ALIASES.get(norm, norm)
 
-    if canonical in ENTITIES and norm not in REJECTED:
+    if canonical in ENTITIES and norm not in REJECTED and not _quarantined(ENTITIES[canonical]):
         ticker, exchange, country, parent = ENTITIES[canonical]
         return {"raw": raw, "canonical": canonical, "ticker": symbol(ticker, exchange),
                 "local_ticker": ticker,
