@@ -15,7 +15,12 @@ Each has `type`, `date`, `magnitude`, `confidence`, `basis`. One per type per 14
 Events inside a window holding a source event are not emitted: that is our crawler, not the employer.
 
 ## For traders
-Hiring moves over weeks. Daily z-scores are not a day-trading signal; use `surge`/`freeze` as regime flags and read them beside the earnings window (`/v1/intel/earnings`). Evidence of any link to prices lives in `market_export.py` (`forward_spread`, `earnings_study`) and `scripts/audits/hiring_backtest.py`; this module claims none.
+Hiring moves over weeks. Daily z-scores are not a day-trading signal; use `surge`/`freeze` as regime flags and read them beside the earnings window (`/v1/intel/earnings`). Evidence of any link to prices is in the Evidence section below; this module claims none.
+
+## Evidence (what the data can and cannot support)
+`market_export.information_coefficient` (per-date Spearman rank IC, mean with a block-bootstrap 95% CI, verdict) and `market_export.event_study` (own forward return minus the median of the other priced names, per event type, n and CI) run inside `scripts/audits/hiring_backtest.py`. Verdicts say "not distinguishable from zero" unless the whole CI clears zero AND there are 20+ dates (events: 8+ per type).
+
+Run 2026-12-10, read-only inside `job-scraper-dashboard` (market-os prices, 12 priced US names, 23,069 hiring rows, panel from 2026-09): 7-day change, rank IC at 1/5/10 trading days = -0.002 [-0.109, 0.106], 0.087 [-0.075, 0.253], 0.168 [-0.060, 0.354] over 37/33/28 dates; 28-day change had only 14-18 dates. Top-minus-bottom-third spreads flip sign across horizons. Every verdict: not distinguishable from zero. Event study (7-day move of 20% or more, stored-feature proxy, 436 events but only those on priced names count): 4-7 events per type per horizon, below the 8 needed, so no estimate is published. Conclusion: the pipeline works and the sample is far too small to claim any link to prices. NSE/BSE names are not in the price store yet (no market-os prices), so there is no India evidence at all; do not market one.
 
 ## Not built yet
 Sector/index percentiles (`percentile()` exists, no cross-section feeds it), function-mix shift, skills/vendor adoption and visa/offshoring mix features, Parquet panels in `/v1/datasets`, alert triggers in `intel_alerts.py`, watchlist/screener UI, pandas quickstart.
