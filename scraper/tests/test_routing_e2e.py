@@ -115,7 +115,11 @@ class TestBrowserRouting(ServerCase):
                 self.assertTrue(page.url.endswith("/feed"),
                                 f"load should settle on /feed, got {page.url}")
 
-                await page.locator('.tab[data-go="profile"]').click()
+                # Wide header: the avatar opens the account menu, and "Your profile" navigates.
+                await page.locator("#profileBtn").click()
+                await page.wait_for_timeout(150)
+                if await page.locator("#acctPop .acct-item").is_visible():
+                    await page.locator("#acctPop .acct-item").click()
                 await page.wait_for_timeout(400)
                 self.assertTrue(page.url.endswith("/profile"), page.url)
 

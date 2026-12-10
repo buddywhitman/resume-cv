@@ -78,6 +78,8 @@ async def run():
 
             # ---------- header layout ----------
             print("\n=== header ===")
+            # The theme toggle lives in the avatar menu on the wide header: open it to measure.
+            await page.click("#profileBtn")
             m = await page.evaluate("""(() => {
               const inp=document.getElementById('q');
               const icon=document.getElementById('themeBtn');
@@ -98,8 +100,8 @@ async def run():
 
             # ---------- byline + tab collapse across widths ----------
             print("\n=== responsive header ===")
-            for w, want_tabs, want_by in [(1440, "flex", "block"), (1180, "flex", "block"),
-                                          (1100, "none", "block"), (900, "none", "block"),
+            for w, want_tabs, want_by in [(1440, "flex", "none"), (1180, "flex", "none"),
+                                          (1100, "none", "none"), (900, "none", "none"),
                                           (480, "none", "none"), (360, "none", "none")]:
                 await page.set_viewport_size({"width": w, "height": 900})
                 await page.wait_for_timeout(260)

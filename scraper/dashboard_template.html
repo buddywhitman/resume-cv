@@ -1335,6 +1335,55 @@ body.detail-open{overflow:hidden}
   background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%);
   transform:translateX(-130%);animation:apiShine 3.4s ease-in-out infinite}
 .tab-api .spark{display:inline-block;color:var(--lime);animation:apiTwinkle 1.8s ease-in-out infinite}
+/* Quieter header (design review, Dec 2026): the AI entry is a crisp dark pill with one accent
+   sparkle instead of a rainbow banner; on the wide header the tabs lose their boxes (only the
+   active one keeps a soft pill); the "by Guaq AI" byline moves out of the bar. */
+.tab-api.flashy{background:var(--ink,#14110F);color:#FFF9EC;border:2px solid var(--ink,#14110F);box-shadow:none}
+.tab-api.flashy:hover{transform:none;box-shadow:none;background:#2a2622}
+.tab-api.flashy::after{display:none}
+.tab-api .spark{animation:none}
+.logo-by{display:none}
+@media (min-width:1101px){
+  .nav .tabs .tab:not(.tab-api):not(#profileBtn){border-color:transparent;background:transparent;box-shadow:none}
+  .nav .tabs .tab:not(.tab-api):not(#profileBtn):hover{background:var(--surface-2)}
+  .nav .tabs .tab[aria-current="true"]:not(.tab-api){background:var(--lime-soft);border-color:transparent}
+  .tab .n:empty,.tab #savedN{opacity:.6}
+}
+
+/* Wide header: [search........] [Use with AI] [avatar v]; theme/settings/what's new/language live in the avatar menu. */
+.acct-wrap{position:relative;display:none;flex:none}
+.acct-pop{position:absolute;right:0;top:calc(100% + 8px);z-index:60;min-width:230px;padding:8px;background:var(--surface);border:var(--bd);box-shadow:4px 4px 0 var(--ink,#14110F);display:flex;flex-direction:column;gap:6px}
+.acct-pop[hidden]{display:none}
+.acct-item{all:unset;box-sizing:border-box;cursor:pointer;padding:9px 10px;font-weight:700}
+.acct-item:hover,.acct-item:focus-visible{background:var(--surface-2)}
+.acct-row{display:flex;align-items:center;gap:8px;padding:6px 4px 2px;border-top:1px solid var(--line,rgba(0,0,0,.12))}
+.acct-row .ctl-pair{display:inline-flex}
+.acct-row .lang-pick-wrap{margin-left:auto!important}
+@media (min-width:1101px){
+  .acct-wrap{display:inline-block}
+  .searchwrap{align-items:center}
+  .searchwrap > #apiBtn,.searchwrap > #profileBtn{flex:none;margin:0}
+  .searchwrap > #profileBtn .profile-word{display:none}
+  .searchwrap > #profileBtn::after{content:"\25BE";font-size:11px;margin-left:2px}
+  .searchwrap .qwrap{flex:1 1 auto}
+  .kbd-hint{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:12px;font-weight:700;opacity:.55;pointer-events:none;border:1px solid currentColor;border-radius:5px;padding:1px 6px}
+  .qwrap{position:relative}
+  .qwrap.has-q .kbd-hint,.qwrap:focus-within .kbd-hint{display:none}
+}
+.kbd-hint{display:none}
+@media (min-width:1101px){.kbd-hint{display:inline-block}}
+.fpanel-pill{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:6px 10px;border-radius:999px;background:var(--lime-soft);font-size:12px;font-weight:700}
+.fpanel-pill .linkish{all:unset;cursor:pointer;text-decoration:underline;font-weight:800}
+/* Denser feed cards (owner, 2026-12-10): less dead space, plain facts as middot text, only the match badge keeps a box. */
+article.card:not(.jrow){padding:12px 14px;margin-bottom:10px}
+article.card:not(.jrow) .badges{gap:4px 10px;margin-top:8px;align-items:center}
+article.card:not(.jrow) .badges .b:not(.match):not(.fresh):not(.visa):not(.likely):not(.why),
+article.card:not(.jrow) .badges .fact:not(.pay):not(.paykind){background:transparent;border:0;padding:0;color:var(--muted);font-weight:600}
+article.card:not(.jrow) .badges .b:not(.match):not(.fresh):not(.visa):not(.likely):not(.why)+.b:not(.match)::before,
+article.card:not(.jrow) .badges .fact:not(.pay):not(.paykind)::before{content:"\00B7";margin-right:10px;color:var(--muted)}
+article.card:not(.jrow) .verified-row{margin-top:8px;align-items:center}
+article.card:not(.jrow) .verified-row .savebtn{padding:8px 10px}
+article.card:not(.jrow) .actions{margin-top:8px}
 @keyframes apiShine{0%,55%{transform:translateX(-130%)}100%{transform:translateX(130%)}}
 @keyframes apiTwinkle{0%,100%{transform:scale(1) rotate(0);opacity:1}50%{transform:scale(1.35) rotate(25deg);opacity:.7}}
 @media (prefers-reduced-motion:reduce){.tab-api.flashy::after,.tab-api .spark{animation:none}}
@@ -1677,10 +1726,17 @@ body.map-view .filters-bar,body.map-view #appFilters,body.map-view #refreshFeedB
 .cl-head{display:flex;align-items:center;gap:10px;justify-content:space-between;margin-bottom:12px}
 .cl-head .sec-h{flex:1}
 .cl-body{overflow-y:auto;overscroll-behavior:contain;margin:0 -6px;padding:0 6px}
-.cl-row{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;width:100%;text-align:left;border:var(--bd);background:var(--surface);
-  padding:12px 14px;margin:0 0 10px;box-shadow:var(--sh);cursor:pointer;font:inherit;color:var(--text)}
-.cl-row:hover,.cl-row:focus-visible{background:var(--surface-2)}
-.cl-v{grid-row:1 / span 2;align-self:start;font-weight:800;font-size:14px;background:var(--lime);color:var(--ink);border:2px solid var(--ink);padding:2px 8px}
+.cl-tl{position:relative;padding-left:18px;border-left:2px solid var(--line)}
+.cl-month{font-weight:800;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:18px 0 8px -18px;padding-left:18px}
+.cl-month:first-child{margin-top:2px}
+.cl-rel{position:relative;margin:0 0 10px;border:var(--bd);background:var(--surface)}
+.cl-rel::before{content:"";position:absolute;left:-25px;top:16px;width:10px;height:10px;border-radius:50%;background:var(--surface);border:2px solid var(--ink)}
+.cl-rel.major::before{background:var(--lime)}
+.cl-rel summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:auto 1fr;gap:2px 12px;padding:12px 14px}
+.cl-rel summary::-webkit-details-marker{display:none}
+.cl-rel[open] summary{border-bottom:1.5px solid var(--line)}
+.cl-det{padding:2px 14px 12px}
+.cl-v{grid-row:1 / span 2;align-self:start;height:fit-content;font-weight:800;font-size:14px;background:var(--lime);color:var(--ink);border:2px solid var(--ink);padding:2px 8px}
 .cl-t{font-weight:800;font-size:15px;line-height:1.3}
 .cl-m{font-size:12.5px;opacity:.75;font-variant-numeric:tabular-nums}
 .cl-more{font-size:12.5px;font-weight:800;text-decoration:underline;margin-top:2px}
@@ -2926,7 +2982,7 @@ body.map-view .filters-bar,body.map-view #appFilters,body.map-view #refreshFeedB
              other item in the stacked panel (docs/profile.png). -->
         <button class="tab tab-api flashy" id="apiBtn" data-go="api" aria-current="false" title="Connect Claude, ChatGPT and other AI assistants, or use the API">
           <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg>
-          <span data-tl="Use with AI">Use with AI</span><span class="spark" aria-hidden="true">✦</span></button>
+          <span data-tl="Use with AI">Use with AI</span></button>
         <button class="tab" id="profileBtn" data-go="profile" aria-current="false"
                 aria-label="Your profile" title="Your profile"
                 style="display:flex;align-items:center;gap:7px">
@@ -2968,9 +3024,15 @@ body.map-view .filters-bar,body.map-view #appFilters,body.map-view #refreshFeedB
         <span class="tier-confetti" id="tierCtaConfetti" aria-hidden="true" hidden>🎉</span>
       </button>
       <div class="searchwrap">
-        <span class="qwrap"><input id="q" type="search" placeholder="Role, company or city" aria-label="Search jobs"
+        <span class="qwrap"><span class="kbd-hint" id="kbdHint" aria-hidden="true"></span><input id="q" type="search" placeholder="Role, company or city" aria-label="Search jobs"
                data-i18n-ph="search_ph" data-i18n-aria="search_label" autocomplete="off">
           <span class="qsuggest" id="qSuggest" role="listbox" aria-label="Search suggestions" hidden></span></span>
+        <span class="acct-wrap" id="acctWrap">
+          <div class="acct-pop" id="acctPop" role="menu" hidden>
+            <button type="button" class="acct-item" data-go="profile" role="menuitem"><span data-tl="Your profile">Your profile</span></button>
+            <div class="acct-row" id="acctRow"></div>
+          </div>
+        </span>
         <span class="ctl-pair" id="ctlPair">
         <button class="icon-btn" id="themeBtn" aria-label="Switch theme">
           <svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg>
@@ -3224,7 +3286,6 @@ body.map-view .filters-bar,body.map-view #appFilters,body.map-view #refreshFeedB
 <div class="sheet" id="shChangelog" role="dialog" aria-modal="true" aria-labelledby="clH">
   <div class="panel cl-panel">
     <div class="cl-head">
-      <button class="btn sm cl-back" id="clBack" type="button" hidden aria-label="Back to all releases">&larr; All releases</button>
       <div class="sec-h" id="clH" tabindex="-1" style="font-size:24px;margin:0">What's new</div>
       <button class="btn sm" data-close="shChangelog" aria-label="Close" style="padding:4px 10px;font-size:15px">&#10005;</button>
     </div>
@@ -4648,11 +4709,11 @@ var I18N = {
     loosen_filter: "We check the sources every few minutes. Loosen a filter and try again.",
     jobs: "jobs", job: "job", details: "Details", apply: "Apply",
     sort_fresh: "Newest", sort_match: "Best match",
-    routes_head: "How you could take the job",
+    routes_head: "Visa & route",
     route_authorized: "Where I can already work",
     route_sponsored: "Abroad, if they sponsor a visa",
     route_borderless: "Remote for a company abroad - no visa",
-    type_of_role: "Type of role", how_you_work: "How you work",
+    type_of_role: "Type of role", how_you_work: "Work mode",
     company: "Company", city: "Location", country: "Country", field: "Field",
     posted_within: "Posted within", any_time: "Any time",
     direct_only: "Directly from the employer",
@@ -7303,18 +7364,21 @@ function mountLangPickers(){
 var LANG_PICK_APP_WIDE = window.matchMedia("(min-width:1101px)");
 function positionMenuBottom(){
   var wrap = $("langPickAppWrap"), theme = $("ctlPair") || $("themeBtn"), bottom = $("menuBottom"),
-      search = document.querySelector("#view-app .searchwrap"), input = $("q");
-  if (!wrap || !theme || !bottom || !search || !input) return;
+      search = document.querySelector("#view-app .searchwrap"), input = $("q"),
+      acct = $("acctWrap"), row = $("acctRow"), api = $("apiBtn"), prof = $("profileBtn"), qw = input && input.parentElement;
+  if (!wrap || !theme || !bottom || !search || !input || !acct || !row || !api || !prof) return;
   if (LANG_PICK_APP_WIDE.matches) {
-    // Theme toggle's original position: right after the search input.
-    if (theme.parentElement !== search || theme.previousElementSibling !== input) {
-      input.insertAdjacentElement("afterend", theme);
-    }
-    if (wrap.parentElement !== search || wrap.previousElementSibling !== theme) {
-      wrap.style.marginLeft = "10px";
-      theme.insertAdjacentElement("afterend", wrap);
-    }
+    // Wide: search | Use with AI | avatar menu. The icons and language live in the menu.
+    if (qw.nextElementSibling !== api) qw.insertAdjacentElement("afterend", api);
+    if (api.nextElementSibling !== prof) api.insertAdjacentElement("afterend", prof);
+    if (prof.nextElementSibling !== acct) prof.insertAdjacentElement("afterend", acct);
+    if (theme.parentElement !== row) row.appendChild(theme);
+    if (wrap.parentElement !== row) { wrap.style.marginLeft = "0"; row.appendChild(wrap); }
   } else {
+    var tabs = $("tabs"), ref = $("clerkUserAnchor") || $("clerk-user-button");
+    if (api.parentElement !== tabs) tabs.insertBefore(api, ref);
+    if (prof.parentElement !== tabs) tabs.insertBefore(prof, ref);
+    $("acctPop").hidden = true;
     if (theme.parentElement !== bottom) bottom.appendChild(theme);
     if (wrap.parentElement !== bottom) {
       wrap.style.marginLeft = "0";
@@ -7322,9 +7386,27 @@ function positionMenuBottom(){
     }
   }
 }
-// addEventListener, not the deprecated addListener - MediaQueryList has supported it
-// for years and every browser this app already targets (see the RTL/dir handling
-// elsewhere) has it.
+// Avatar menu (wide header) + search shortcut hint.
+(function(){
+  var mac = /Mac|iPhone|iPad/i.test((navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || navigator.userAgent);
+  var hint = $("kbdHint"), q = $("q");
+  if (hint) hint.textContent = mac ? "\u2318K" : "Ctrl K";
+  if (q) { q.addEventListener("input", function(){ q.parentElement.parentElement.classList.toggle("has-q", !!q.value); }); }
+  document.addEventListener("keydown", function(e){
+    if ((e.metaKey || e.ctrlKey) && (e.key === "k" || e.key === "K") && q && q.offsetParent !== null) { e.preventDefault(); q.focus(); q.select(); }
+    else if (e.key === "Escape") { var p = $("acctPop"); if (p) p.hidden = true; }
+  });
+  document.addEventListener("click", function(e){
+    var pop = $("acctPop"); if (!pop) return;
+    var pb = e.target.closest && e.target.closest("#profileBtn");
+    if (e.target.closest && e.target.closest("#apiBtn") && !(state.planTier === "pro" || state.planTier === "ultimate")) {
+      e.preventDefault(); e.stopImmediatePropagation(); renderPricing(); $("shPay").classList.add("on"); return;
+    }
+    if (pb && LANG_PICK_APP_WIDE.matches) { e.preventDefault(); e.stopImmediatePropagation(); pop.hidden = !pop.hidden; return; }
+    if (!e.target.closest("#acctPop")) pop.hidden = true;
+    else if (e.target.closest(".acct-item, #settingsBtn, #changelogBtn")) pop.hidden = true;
+  }, true);
+})();
 LANG_PICK_APP_WIDE.addEventListener("change", positionMenuBottom);
 
 // The landing header collapses when it stops fitting, which is not a width. Translated
@@ -7539,23 +7621,24 @@ function _clItems(title, items){
   return '<div class="cl-sec">' + esc(title) + '</div>' + items.map(function(i){
     return '<div class="cl-it"><b>' + esc(i.t) + '</b>' + (i.d ? ' &mdash; ' + esc(i.d) : '') + '</div>'; }).join("");
 }
-function renderChangelog(version){
-  var body = $("clBody"), back = $("clBack"), list = _clReleases || [], r = null;
-  list.forEach(function(x){ if (x.version === version) r = x; });
-  back.hidden = !r; $("clH").textContent = r ? "v" + r.version : "What's new";
+function renderChangelog(){
+  var body = $("clBody"), list = _clReleases || [];
+  $("clH").textContent = "What's new";
   if (!list.length) { body.textContent = "No releases yet."; return; }
-  if (r) {
-    body.innerHTML = '<div style="font-weight:800;font-size:17px;line-height:1.3">' + esc(r.title) + '</div><div class="cl-m" style="margin-top:2px">' + esc(r.date) + '</div>' +
-      (r.summary ? '<p class="cl-sum">' + esc(r.summary) + '</p>' : '') +
-      _clItems("Features", r.features) + _clItems("Bug fixes", r.fixes) + _clItems("Improvements", r.improvements);
-    body.scrollTop = 0; return;
-  }
-  body.innerHTML = list.map(function(x){
-    var nf = (x.features || []).length, nx = (x.fixes || []).length;
-    return '<button type="button" class="cl-row" data-clv="' + esc(x.version) + '"><span class="cl-v">v' + esc(x.version) + '</span>' +
-      '<span class="cl-t">' + esc(x.title) + '</span><span class="cl-m">' + esc(x.date) + (nf ? ' · ' + nf + ' new' : '') + (nx ? ' · ' + nx + ' fixed' : '') +
-      '</span><span class="cl-more" style="grid-column:2">Read more</span></button>'; }).join("");
+  var month = "", html = '<div class="cl-tl">';
+  list.forEach(function(x, i){
+    var m = String(x.date || "").slice(0, 7);
+    if (m !== month) { month = m; html += '<div class="cl-month">' + esc(_clMonth(m)) + '</div>'; }
+    var nf = (x.features || []).length, nx = (x.fixes || []).length, major = /^\d+\.0\.0$/.test(x.version);
+    html += '<details class="cl-rel' + (major ? ' major' : '') + '"' + (i === 0 ? ' open' : '') + '><summary>' +
+      '<span class="cl-v">v' + esc(x.version) + '</span><span class="cl-t">' + esc(x.title) + '</span>' +
+      '<span class="cl-m">' + esc(x.date) + (nf ? ' · ' + nf + ' new' : '') + (nx ? ' · ' + nx + ' fixed' : '') + '</span></summary>' +
+      '<div class="cl-det">' + (x.summary ? '<p class="cl-sum">' + esc(x.summary) + '</p>' : '') +
+      _clItems("Features", x.features) + _clItems("Bug fixes", x.fixes) + _clItems("Improvements", x.improvements) + '</div></details>';
+  });
+  body.innerHTML = html + '</div>';
 }
+function _clMonth(m){ try { return new Date(m + "-15T12:00:00Z").toLocaleDateString(undefined, { month: "long", year: "numeric" }); } catch (e) { return m; } }
 function loadChangelog(cb){
   if (_clReleases) { cb && cb(); return; }
   fetch("/api/changelog").then(function(r){ return r.ok ? r.json() : { releases: [] }; }).then(function(d){
@@ -7572,8 +7655,6 @@ function openChangelog(){
   var sh = $("shChangelog"); if (!sh) return;
   document.body.appendChild(sh);          // it is authored inside a pane that can have no size
   sh.addEventListener("click", function(e){
-    var row = e.target.closest("[data-clv]"); if (row) { renderChangelog(row.dataset.clv); return; }
-    if (e.target.closest("#clBack")) renderChangelog();
     if (e.target === sh) sh.classList.remove("on");
   });
   setTimeout(function(){ loadChangelog(); }, 4000);      // lights the dot for a new release
@@ -7936,9 +8017,7 @@ function renderFilters(){
     '<span class="fpanel-title">' + esc(t("filters")) + '</span>' +
     '<button class="btn sm" id="filtersHide" aria-expanded="true" aria-controls="appFilters">' +
     esc(t("hide_filters")) + '</button></div>' +
-    '<p class="hint fpanel-lead">Your profile decides your exact matches. Pick chips here to narrow them for ' +
-    'this visit; everything else you can apply to stays below the similar-jobs card. Reloading the page ' +
-    'starts again from your profile.</p>';
+    '<div class="fpanel-lead fpanel-pill"><span>Matched to your profile</span> <button type="button" class="linkish" data-go="profile">Edit</button></div>';
 
   // How you could take the job: only the routes the profile chose. Eligibility, so these are
   // the one group that removes roles rather than moving them below the card.
@@ -8004,12 +8083,12 @@ function renderFilters(){
   // How you work: two chips, unless the profile already answered with one of them.
   var pm = normModes(state.profile.modes || []);
   if (pm.length === 1) {
-    html += group("mode", "How you work", 0, '<div class="finfo">' + esc(pm[0] === "remote" ? "Remote" : "In office or hybrid") +
+    html += group("mode", "Work mode", 0, '<div class="finfo">' + esc(pm[0] === "remote" ? "Remote" : "In office or hybrid") +
       ', from your profile. Change it in Profile.</div>');
     state._offered.mode = [];
   } else {
     state._offered.mode = modeOpts().map(function(o){ return o[0]; });
-    html += group("mode", "How you work", f.mode.length,
+    html += group("mode", "Work mode", f.mode.length,
       chipsCounted("mode", modeOpts(), f.mode, "modes", false) + allClearedBanner("mode") +
       '<div class="hint">Most postings never say; picking one keeps only roles that state it as exact matches.</div>');
   }
@@ -8490,7 +8569,7 @@ function card(j){
   return '<article class="card" data-job="' + j.id + '" aria-selected="' + (state.sel === j.id ? "true" : "false") + '">' +
     '<div class="head">' + logoTile(j) +
       '<div class="t"><div class="role">' + esc(j.role) + '</div>' +
-      '<div class="co">' + coLine(j) + '</div></div>' + saveBtn(j) + '</div>' +
+      '<div class="co">' + coLine(j) + '</div></div></div>' +
     '<div class="badges">' +
       (j.exact === false && j.why ? '<span class="b why" title="Why this is outside your exact matches">' + esc(j.why) + '</span>' : '') +
       (fresh ? '<span class="b fresh" title="' + esc(postedOn(j)) + '">' + esc(t("b_new")) + ' · ' + esc(agoLabel(j)) + '</span>'
@@ -8505,7 +8584,7 @@ function card(j){
       (PAY_KIND_LABEL[j.pay_kind] ? '<span class="fact paykind" title="Stated in the posting">' +
                           esc(PAY_KIND_LABEL[j.pay_kind]) + '</span>' : '') +
       '</div>' +
-    '<div class="verified-row">' + verifiedLine(j) +
+    '<div class="verified-row">' + verifiedLine(j) + saveBtn(j) +
       '<button class="btn primary" data-apply="' + j.id + '">' + esc(t("apply")) + '<span class="out">↗</span></button></div>' +
     '<div class="actions">' +
       // Hidden on wide screens: there the detail pane is a side column that already

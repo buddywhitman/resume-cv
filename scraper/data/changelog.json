@@ -2,6 +2,50 @@
  "schema": 1,
  "releases": [
   {
+   "version": "1.3.0",
+   "date": "2026-12-10",
+   "title": "A calmer header, denser cards, and a real changelog",
+   "summary": "A tidier navbar with room to search, cards that show more roles per screen, and a release history that goes back to July.",
+   "features": [
+    {
+     "t": "Account menu and a wider search",
+     "d": "the theme toggle, settings, what's new and language now live in a menu under your avatar. Search takes the freed space, shows `⌘K` or `Ctrl K`, and that shortcut focuses it from anywhere."
+    },
+    {
+     "t": "\"Use with AI\" is the upgrade button for free accounts",
+     "d": "it sits next to your avatar without the sparkle, and opens the plans sheet if you are on the free tier."
+    },
+    {
+     "t": "Quieter navigation",
+     "d": "a dark \"Use with AI\" pill, borderless tabs, and the \"by Guaq AI\" byline moved out of the bar."
+    },
+    {
+     "t": "Denser cards",
+     "d": "less padding, Save next to Apply, and plain facts (type, field) as middot-separated text. Only the match percentage, new, visa and pay badges keep a box."
+    },
+    {
+     "t": "Filter panel cleanup",
+     "d": "the long explainer is now a \"Matched to your profile · Edit\" pill, and the two longest section names are shorter (\"Visa & route\", \"Work mode\")."
+    },
+    {
+     "t": "Changelog timeline",
+     "d": "release notes are grouped by month with the latest release open, and history is filled in week by week back to July."
+    }
+   ],
+   "improvements": [
+    {
+     "t": "Map feels lighter",
+     "d": "marker rebuilds are throttled while you pan, and map pin data is cached for the tab."
+    }
+   ],
+   "internal": [
+    {
+     "t": "Browser suites updated for the avatar menu (profile, routing, onboarding).",
+     "d": ""
+    }
+   ]
+  },
+  {
    "version": "1.2.1",
    "date": "2026-12-10",
    "title": "Faster recovery after updates",

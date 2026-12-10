@@ -2,6 +2,29 @@
 
 Every production release, newest first. Generated from each promotion pull request (docs/releasing.md); edit the PR body, not this file.
 
+## [1.3.0] - 2026-12-10
+
+**A calmer header, denser cards, and a real changelog**
+
+A tidier navbar with room to search, cards that show more roles per screen, and a release history that goes back to July.
+
+### Features
+
+- **Account menu and a wider search** — the theme toggle, settings, what's new and language now live in a menu under your avatar. Search takes the freed space, shows `⌘K` or `Ctrl K`, and that shortcut focuses it from anywhere.
+- **"Use with AI" is the upgrade button for free accounts** — it sits next to your avatar without the sparkle, and opens the plans sheet if you are on the free tier.
+- **Quieter navigation** — a dark "Use with AI" pill, borderless tabs, and the "by Guaq AI" byline moved out of the bar.
+- **Denser cards** — less padding, Save next to Apply, and plain facts (type, field) as middot-separated text. Only the match percentage, new, visa and pay badges keep a box.
+- **Filter panel cleanup** — the long explainer is now a "Matched to your profile · Edit" pill, and the two longest section names are shorter ("Visa & route", "Work mode").
+- **Changelog timeline** — release notes are grouped by month with the latest release open, and history is filled in week by week back to July.
+
+### Improvements
+
+- **Map feels lighter** — marker rebuilds are throttled while you pan, and map pin data is cached for the tab.
+
+### Under the hood
+
+- **Browser suites updated for the avatar menu (profile, routing, onboarding).**
+
 ## [1.2.1] - 2026-12-10
 
 **Faster recovery after updates**
