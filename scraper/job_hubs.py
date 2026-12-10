@@ -266,6 +266,12 @@ def get_index(pool) -> dict | None:
     if data is not None and age < INDEX_TTL_S:
         return data
     if _index_lock.acquire(blocking=data is None):
+        # Re-check under the lock. Callers that queued behind a cold build used to rebuild the
+        # whole index again, one after another (each waiter 10-20 s more than the last: 30 s to
+        # 150 s per request after every restart on 2026-12-10, starving the feed's connections).
+        if _INDEX["data"] is not None and time.time() - _INDEX["at"] < INDEX_TTL_S:
+            _index_lock.release()
+            return _INDEX["data"]
         def refresh():
             try:
                 conn = pool.getconn()
