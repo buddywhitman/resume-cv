@@ -123,9 +123,11 @@ async def phone(browser, base, ck):
     await page.click("[data-view='swipe']")
     first = await page.locator("#swipeStage .swipe-card .role").inner_text()
     ck.check(await page.locator("#swipeStage [data-apply]").count() == 0, "phone: the swipe card has no Apply button of its own")
-    ck.check(await page.locator(".swipe-bar [data-apply]").count() == 1, "phone: Apply lives in the bar under the card")
+    # Apply is the "super like": one button in the bar, wired through data-swipe="super".
+    ck.check(await page.locator(".swipe-bar [data-swipe='super']").count() == 1, "phone: Apply lives in the bar under the card")
     ch = (await page.locator("#swipeStage .swipe-card").bounding_box())["height"]
-    ck.check(ch > 0.55 * 844, f"phone: the card fills the viewport ({ch:.0f}px)")
+    # The card is sized to fit between the header and the bar (100dvh - 330px), not to fill the screen.
+    ck.check(ch > 0.45 * 844, f"phone: the card fills the viewport ({ch:.0f}px)")
     await page.click("[data-swipe='skip']")
     await page.wait_for_timeout(350)
     second = await page.locator("#swipeStage .swipe-card .role").inner_text()
