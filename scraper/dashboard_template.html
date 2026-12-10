@@ -1677,10 +1677,17 @@ body.map-view .filters-bar,body.map-view #appFilters,body.map-view #refreshFeedB
 .cl-head{display:flex;align-items:center;gap:10px;justify-content:space-between;margin-bottom:12px}
 .cl-head .sec-h{flex:1}
 .cl-body{overflow-y:auto;overscroll-behavior:contain;margin:0 -6px;padding:0 6px}
-.cl-row{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;width:100%;text-align:left;border:var(--bd);background:var(--surface);
-  padding:12px 14px;margin:0 0 10px;box-shadow:var(--sh);cursor:pointer;font:inherit;color:var(--text)}
-.cl-row:hover,.cl-row:focus-visible{background:var(--surface-2)}
-.cl-v{grid-row:1 / span 2;align-self:start;font-weight:800;font-size:14px;background:var(--lime);color:var(--ink);border:2px solid var(--ink);padding:2px 8px}
+.cl-tl{position:relative;padding-left:18px;border-left:2px solid var(--line)}
+.cl-month{font-weight:800;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:18px 0 8px -18px;padding-left:18px}
+.cl-month:first-child{margin-top:2px}
+.cl-rel{position:relative;margin:0 0 10px;border:var(--bd);background:var(--surface)}
+.cl-rel::before{content:"";position:absolute;left:-25px;top:16px;width:10px;height:10px;border-radius:50%;background:var(--surface);border:2px solid var(--ink)}
+.cl-rel.major::before{background:var(--lime)}
+.cl-rel summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:auto 1fr;gap:2px 12px;padding:12px 14px}
+.cl-rel summary::-webkit-details-marker{display:none}
+.cl-rel[open] summary{border-bottom:1.5px solid var(--line)}
+.cl-det{padding:2px 14px 12px}
+.cl-v{grid-row:1 / span 2;align-self:start;height:fit-content;font-weight:800;font-size:14px;background:var(--lime);color:var(--ink);border:2px solid var(--ink);padding:2px 8px}
 .cl-t{font-weight:800;font-size:15px;line-height:1.3}
 .cl-m{font-size:12.5px;opacity:.75;font-variant-numeric:tabular-nums}
 .cl-more{font-size:12.5px;font-weight:800;text-decoration:underline;margin-top:2px}
@@ -3224,7 +3231,6 @@ body.map-view .filters-bar,body.map-view #appFilters,body.map-view #refreshFeedB
 <div class="sheet" id="shChangelog" role="dialog" aria-modal="true" aria-labelledby="clH">
   <div class="panel cl-panel">
     <div class="cl-head">
-      <button class="btn sm cl-back" id="clBack" type="button" hidden aria-label="Back to all releases">&larr; All releases</button>
       <div class="sec-h" id="clH" tabindex="-1" style="font-size:24px;margin:0">What's new</div>
       <button class="btn sm" data-close="shChangelog" aria-label="Close" style="padding:4px 10px;font-size:15px">&#10005;</button>
     </div>
@@ -7539,23 +7545,24 @@ function _clItems(title, items){
   return '<div class="cl-sec">' + esc(title) + '</div>' + items.map(function(i){
     return '<div class="cl-it"><b>' + esc(i.t) + '</b>' + (i.d ? ' &mdash; ' + esc(i.d) : '') + '</div>'; }).join("");
 }
-function renderChangelog(version){
-  var body = $("clBody"), back = $("clBack"), list = _clReleases || [], r = null;
-  list.forEach(function(x){ if (x.version === version) r = x; });
-  back.hidden = !r; $("clH").textContent = r ? "v" + r.version : "What's new";
+function renderChangelog(){
+  var body = $("clBody"), list = _clReleases || [];
+  $("clH").textContent = "What's new";
   if (!list.length) { body.textContent = "No releases yet."; return; }
-  if (r) {
-    body.innerHTML = '<div style="font-weight:800;font-size:17px;line-height:1.3">' + esc(r.title) + '</div><div class="cl-m" style="margin-top:2px">' + esc(r.date) + '</div>' +
-      (r.summary ? '<p class="cl-sum">' + esc(r.summary) + '</p>' : '') +
-      _clItems("Features", r.features) + _clItems("Bug fixes", r.fixes) + _clItems("Improvements", r.improvements);
-    body.scrollTop = 0; return;
-  }
-  body.innerHTML = list.map(function(x){
-    var nf = (x.features || []).length, nx = (x.fixes || []).length;
-    return '<button type="button" class="cl-row" data-clv="' + esc(x.version) + '"><span class="cl-v">v' + esc(x.version) + '</span>' +
-      '<span class="cl-t">' + esc(x.title) + '</span><span class="cl-m">' + esc(x.date) + (nf ? ' · ' + nf + ' new' : '') + (nx ? ' · ' + nx + ' fixed' : '') +
-      '</span><span class="cl-more" style="grid-column:2">Read more</span></button>'; }).join("");
+  var month = "", html = '<div class="cl-tl">';
+  list.forEach(function(x, i){
+    var m = String(x.date || "").slice(0, 7);
+    if (m !== month) { month = m; html += '<div class="cl-month">' + esc(_clMonth(m)) + '</div>'; }
+    var nf = (x.features || []).length, nx = (x.fixes || []).length, major = /^\d+\.0\.0$/.test(x.version);
+    html += '<details class="cl-rel' + (major ? ' major' : '') + '"' + (i === 0 ? ' open' : '') + '><summary>' +
+      '<span class="cl-v">v' + esc(x.version) + '</span><span class="cl-t">' + esc(x.title) + '</span>' +
+      '<span class="cl-m">' + esc(x.date) + (nf ? ' · ' + nf + ' new' : '') + (nx ? ' · ' + nx + ' fixed' : '') + '</span></summary>' +
+      '<div class="cl-det">' + (x.summary ? '<p class="cl-sum">' + esc(x.summary) + '</p>' : '') +
+      _clItems("Features", x.features) + _clItems("Bug fixes", x.fixes) + _clItems("Improvements", x.improvements) + '</div></details>';
+  });
+  body.innerHTML = html + '</div>';
 }
+function _clMonth(m){ try { return new Date(m + "-15T12:00:00Z").toLocaleDateString(undefined, { month: "long", year: "numeric" }); } catch (e) { return m; } }
 function loadChangelog(cb){
   if (_clReleases) { cb && cb(); return; }
   fetch("/api/changelog").then(function(r){ return r.ok ? r.json() : { releases: [] }; }).then(function(d){
@@ -7572,8 +7579,6 @@ function openChangelog(){
   var sh = $("shChangelog"); if (!sh) return;
   document.body.appendChild(sh);          // it is authored inside a pane that can have no size
   sh.addEventListener("click", function(e){
-    var row = e.target.closest("[data-clv]"); if (row) { renderChangelog(row.dataset.clv); return; }
-    if (e.target.closest("#clBack")) renderChangelog();
     if (e.target === sh) sh.classList.remove("on");
   });
   setTimeout(function(){ loadChangelog(); }, 4000);      // lights the dot for a new release
