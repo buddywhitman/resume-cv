@@ -141,7 +141,9 @@ def build(rows, offices=(), logo_for=None) -> dict:
                 targets = [(original, list(opt), None) for lab, opt, original in near]
             if not targets:
                 targets = [(None, loc_hit[1], loc_hit[0]) if loc_hit else (None, pt, None)]
-            idents = [(city_key, company, t[0] or t[2]) for t in targets]
+            # An office is its label AND its point: OSM often names several of a company's buildings
+            # with just the company name, and those must stay separate pins, not one pin counted twice.
+            idents = [(city_key, company, t[0] or t[2], tuple(t[1])) for t in targets]
             if idents[0] in seen:
                 continue
             seen.update(idents)
@@ -151,7 +153,7 @@ def build(rows, offices=(), logo_for=None) -> dict:
             c["n"] += n
             c["locs"][loc] += n
             for pin_name, pin_pt, area in targets:
-                co_key = (company, pin_name or area)
+                co_key = (company, pin_name or area, tuple(pin_pt))
                 co = c["cos"].setdefault(co_key, {"co": company, "n": 0, "w": 0.0, "pt": pin_pt,
                                                   "office": pin_name, "area": area, "of": len(targets)})
                 co["n"] += n

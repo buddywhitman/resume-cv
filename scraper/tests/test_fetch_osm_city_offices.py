@@ -17,6 +17,12 @@ class OfficeMatcher(unittest.TestCase):
         self.assertEqual(f.owner({"name": "Arm Embedded Technologies"}, ["Arm"]), "Arm")
         self.assertEqual(f.owner({"name": "Armstrong Tower"}, ["Arm"]), "")
 
+    def test_owner_reads_the_english_name_where_the_local_one_is_another_script(self):
+        tags = {"name": "ソニー本社", "name:en": "Sony Headquarters", "office": "company"}
+        self.assertEqual(f.owner(tags, ["Sony"]), "Sony")
+        rows = f.parse({"elements": [dict(type="way", id=1, center={"lat": 35.6, "lon": 139.7}, tags=tags)]}, ["Sony"], "Tokyo")
+        self.assertEqual(rows[0]["label"].split(",")[0], "Sony Headquarters")
+
     def test_owner_prefers_the_longest_name(self):
         self.assertEqual(f.owner({"name": "Amazon Web Services Campus"}, ["Amazon", "Amazon Web Services"]),
                          "Amazon Web Services")

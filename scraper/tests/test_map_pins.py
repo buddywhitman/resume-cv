@@ -81,6 +81,16 @@ class MultiOfficeTests(unittest.TestCase):
         city = json.loads(r["pins"])["cities"][0]
         self.assertEqual(city["n"], 6)            # the city counts each role once
 
+    def test_buildings_with_the_same_name_stay_separate_and_are_not_counted_twice(self):
+        # OSM often labels several of a company's buildings with just its name; production showed
+        # Accenture at 13,200 roles in Bengaluru (10 x 1,320) before offices were keyed by point too.
+        off = [("Beta", "Beta", 12.92, 77.68), ("Beta", "Beta", 12.93, 77.69), ("Beta", "Beta Tower", 12.95, 77.70)]
+        r = map_pins.build([("Beta", "Bengaluru", "india", 9, "")], off)
+        pins = [p for c in r["by_city"].values() for p in c["pins"] if p["co"] == "Beta"]
+        self.assertEqual(len(pins), 3)
+        self.assertTrue(all(p["n"] == 9 for p in pins))
+        self.assertAlmostEqual(sum(p["w"] for p in pins), 9)
+
     def test_a_named_district_picks_the_office_there(self):
         pins, _ = self._pins([("Acme", "Whitefield, Bengaluru", "india", 4, "")])
         self.assertEqual([p["office"] for p in pins], ["Acme Whitefield Campus"])
