@@ -117,12 +117,28 @@ class TestJobsyn(unittest.TestCase):
         self.assertEqual((jobs[0].job_id, jobs[0].posted_at), ("48355", "2026-11-13"))
 
 
+class TestRippleHire(unittest.TestCase):
+    T = {"id": "hdfc-bank", "name": "HDFC Bank",
+         "scrape_url": "https://hdfcbank.ripplehire.com/candidate/?token=abc&source=CAREERSITE"}
+
+    def test_parse(self):
+        rows = [{"jobSeq": "101936", "jobTitle": "Customer Care Executive", "locations": "Kolkata", "jobMinExp": 2},
+                {"jobSeq": "", "jobTitle": "No id", "locations": "Pune"},
+                {"jobSeq": "5", "jobTitle": "", "locations": "Pune"}]
+        jobs = S.RippleHireScraper.parse(rows, self.T)
+        self.assertEqual(len(jobs), 1)
+        j = jobs[0]
+        self.assertEqual(j.url, "https://hdfcbank.ripplehire.com/candidate/?token=abc&source=CAREERSITE#detail/job/101936")
+        self.assertEqual((j.job_id, j.location, j.yoe_min, j.description), ("101936", "Kolkata", 2, ""))
+        self.assertFalse(j.posted_at)
+
+
 class TestDispatch(unittest.TestCase):
     def test_methods_are_dispatched(self):
         import inspect
         src = inspect.getsource(S.scrape_target)
         for m in ("peoplestrong_api", "zwayam_api", "keka_api", "recruitee_api",
-                  "zappyhire_api", "zoho_recruit_api", "jobsyn_api"):
+                  "zappyhire_api", "zoho_recruit_api", "jobsyn_api", "ripplehire_api"):
             self.assertIn(f'"{m}":', src)
 
 

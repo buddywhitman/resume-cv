@@ -2730,11 +2730,13 @@
     "track": [
       "software"
     ],
-    "ats": "custom",
-    "careers_url": "https://www.axis-bank.com/careers",
-    "scrape_url": "https://www.axis-bank.com/careers",
-    "scrape_method": "playwright_html",
-    "market": "india"
+    "ats": "ripplehire",
+    "careers_url": "https://www.axis.bank.in/careers",
+    "scrape_url": "https://axisbank.ripplehire.com/candidate/?token=WIXhCuz0XRZ7H0GZCwjJ&source=CAREERSITE",
+    "scrape_method": "ripplehire_api",
+    "market": "india",
+    "repaired_from": "playwright_html",
+    "discovered_from": "bangalore_employer_list"
   },
   {
     "id": "axon",
@@ -11155,11 +11157,13 @@
     "track": [
       "software"
     ],
-    "ats": "custom",
-    "careers_url": "https://www.hdfcbank.com/careers",
-    "scrape_url": "https://www.hdfcbank.com/careers",
-    "scrape_method": "playwright_html",
-    "market": "india"
+    "ats": "ripplehire",
+    "careers_url": "https://www.hdfc.bank.in/careers",
+    "scrape_url": "https://hdfcbank.ripplehire.com/candidate/?token=pvB5iAMcmu4ydUh2IW2O&source=CAREERSITE",
+    "scrape_method": "ripplehire_api",
+    "market": "india",
+    "repaired_from": "playwright_html",
+    "discovered_from": "bangalore_employer_list"
   },
   {
     "id": "headout",
@@ -14065,11 +14069,13 @@
     "track": [
       "software"
     ],
-    "ats": "custom",
-    "careers_url": "https://www.larsen-toubro.com/careers",
-    "scrape_url": "https://www.larsen-toubro.com/careers",
-    "scrape_method": "playwright_html",
-    "market": "india"
+    "ats": "peoplestrong",
+    "careers_url": "https://www.larsentoubro.com/corporate/careers/",
+    "scrape_url": "https://larsentoubrocareers.peoplestrong.com",
+    "scrape_method": "peoplestrong_api",
+    "market": "india",
+    "repaired_from": "playwright_html",
+    "discovered_from": "bangalore_employer_list"
   },
   {
     "id": "later",
@@ -23473,16 +23479,18 @@
   },
   {
     "id": "sun-pharma",
-    "name": "Sun Pharma",
+    "name": "Sun Pharmaceutical Industries",
     "tier": 1,
     "track": [
       "software"
     ],
-    "ats": "custom",
-    "careers_url": "https://www.sun-pharma.com/careers",
-    "scrape_url": "https://www.sun-pharma.com/careers",
-    "scrape_method": "playwright_html",
-    "market": "india"
+    "ats": "successfactors",
+    "careers_url": "https://careers.sunpharma.com/",
+    "scrape_url": "https://careers.sunpharma.com/search/",
+    "scrape_method": "successfactors_api",
+    "market": "india",
+    "repaired_from": "playwright_html",
+    "discovered_from": "bangalore_employer_list"
   },
   {
     "id": "supabase",
@@ -24598,11 +24606,14 @@
     "track": [
       "software"
     ],
-    "ats": "custom",
-    "careers_url": "https://www.titan-company.com/careers",
-    "scrape_url": "https://www.titan-company.com/careers",
-    "scrape_method": "playwright_html",
-    "market": "india"
+    "ats": "phenom",
+    "careers_url": "https://careers.titan.in/in/en/search-results",
+    "scrape_url": "https://careers.titan.in/widgets",
+    "scrape_method": "phenom_api",
+    "market": "india",
+    "repaired_from": "playwright_html",
+    "ref_num": "TVPTITIN",
+    "discovered_from": "bangalore_employer_list"
   },
   {
     "id": "tjx-companies",
