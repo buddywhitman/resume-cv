@@ -13371,9 +13371,12 @@ function kv(obj, fmt){
   }).join("");
 }
 function intelFetch(p){
-  return authFetch(p + (p.indexOf("?") < 0 ? "?" : "&") + "clerk_id=" +
-                   encodeURIComponent(state.user ? state.user.id : "dev_admin"))
-         .then(function(r){ return r.json(); });
+  // Through iaGet: batched with the other cards of the tab, cached across tab switches, and
+  // mirrored in sessionStorage. A server error rejects (every caller already has a catch).
+  var m = /^\/api\/intel\/([^?]+)\??(.*)$/.exec(p), params = {};
+  if (!m) return authFetch(p).then(function(r){ return r.json(); });
+  new URLSearchParams(m[2]).forEach(function(v, k){ if (k !== "clerk_id") params[k] = v; });
+  return iaGet(m[1], params);
 }
 function renderCoverage(panel){
   var el = $("intelCoverage"); if (!el) return;
@@ -13716,30 +13719,101 @@ function iaQS(params){
   });
   return parts.length ? "?" + parts.join("&") : "";
 }
-function iaGet(sub, params, slot){
-  var url = "/api/intel/" + sub + iaQS(Object.assign({}, params, intelWorkspaceScope()));
-  var hit = IA.cache[url];
-  if (hit && Date.now() - hit.t < 300000) return hit.p;
-  var opts = {};
-  if (slot && window.AbortController) {
-    if (IA.ctl[slot]) { try { IA.ctl[slot].abort(); } catch (e) {} }
-    IA.ctl[slot] = new AbortController();
-    opts.signal = IA.ctl[slot].signal;
+// ---- Reads. Cards ask for their data in the same tick; iaGet collects those into ONE
+// /api/intel/batch request (cached cards come back from server memory), keeps the answer for
+// IA_TTL so tab switches and re-renders never refetch, and mirrors it in sessionStorage so a
+// reload paints from the last answer at once while a quiet revalidation refreshes it.
+var IA_TTL = 600000, IA_SS = "guaq.ia.c.", IA_BATCH_MAX = 20;
+IA.q = []; IA.qt = null; IA.tok = {};
+IA.stats = { requests: 0, batches: 0, items: 0, ss_hits: 0, mem_hits: 0 };   // read by the regression test
+function iaClerk(){ return state.user ? state.user.id : "dev_admin"; }
+function iaScopeQS(){ var s = intelWorkspaceScope(); return s.org ? "&org=" + encodeURIComponent(s.org) + "&workspace=" + encodeURIComponent(s.workspace) : ""; }
+function iaSsGet(key){
+  try { var v = JSON.parse(sessionStorage.getItem(IA_SS + iaClerk() + "|" + key)); if (v && Date.now() - v.t < 1800000) return v; } catch (e) {}
+  return null;
+}
+function iaSsPut(key, d){
+  try {
+    var js = JSON.stringify({ t: Date.now(), d: d });
+    if (js.length > 200000) return;
+    sessionStorage.setItem(IA_SS + iaClerk() + "|" + key, js);
+  } catch (e) {                                    // quota: drop our own entries, best effort
+    try { Object.keys(sessionStorage).filter(function(k){ return k.indexOf(IA_SS) === 0; }).forEach(function(k){ sessionStorage.removeItem(k); }); } catch (e2) {}
   }
-  var full = url + (url.indexOf("?") < 0 ? "?" : "&") + "clerk_id=" +
-             encodeURIComponent(state.user ? state.user.id : "dev_admin");
-  var p = authFetch(full, opts).then(function(r){
+}
+function iaFail(r, d){
+  var e = new Error((d && (d.message || d.error)) || ("Request failed (" + r.status + ")"));
+  e.status = r.status; e.upgrade = !!(d && d.upgrade_required); return e;
+}
+function iaOne(it, tries){
+  var full = it.url + (it.url.indexOf("?") < 0 ? "?" : "&") + "clerk_id=" + encodeURIComponent(iaClerk());
+  IA.stats.requests++;
+  return authFetch(full).then(function(r){
     return r.json().catch(function(){ return {}; }).then(function(d){
-      if (!r.ok) {
-        var e = new Error(d.message || d.error || ("Request failed (" + r.status + ")"));
-        e.status = r.status; e.upgrade = !!d.upgrade_required; throw e;
-      }
+      if (r.status === 429 && (tries || 0) < 2) return new Promise(function(ok){ setTimeout(ok, ((d && d.retry_after) || 2) * 1000); }).then(function(){ return iaOne(it, (tries || 0) + 1); });
+      if (!r.ok) throw iaFail(r, d);
       return d;
     });
   });
-  IA.cache[url] = { t: Date.now(), p: p };
-  p.catch(function(){ delete IA.cache[url]; });
-  return p;
+}
+function iaFlush(){
+  var items = IA.q.splice(0); IA.qt = null;
+  var singles = items.filter(function(it){ return it.sub === "settings"; });
+  var batch = items.filter(function(it){ return it.sub !== "settings"; });
+  singles.forEach(function(it){ iaOne(it).then(it.res, it.rej); });
+  if (batch.length === 1) { var one = batch[0]; iaOne(one).then(one.res, one.rej); return; }
+  for (var i = 0; i < batch.length; i += IA_BATCH_MAX) iaBatch(batch.slice(i, i + IA_BATCH_MAX));
+}
+function iaBatch(group){
+  var url = "/api/intel/batch?" + group.map(function(it){ return "r=" + encodeURIComponent(it.sub + it.qs); }).join("&") +
+            iaScopeQS() + "&clerk_id=" + encodeURIComponent(iaClerk());
+  var solo = function(it){ iaOne(it).then(it.res, it.rej); };
+  if (url.length > 6500) { group.forEach(solo); return; }
+  IA.stats.requests++; IA.stats.batches++; IA.stats.items += group.length;
+  authFetch(url).then(function(r){
+    return r.json().catch(function(){ return {}; }).then(function(d){
+      if (r.status === 404 || r.status === 429 || r.status >= 500) { group.forEach(solo); return; }   // older server, or busy: ask one by one
+      if (!r.ok) { var e = iaFail(r, d); group.forEach(function(it){ it.rej(e); }); return; }
+      group.forEach(function(it){
+        var x = (d.items || {})[it.sub + it.qs];
+        if (!x || x.status === 202) { solo(it); return; }            // still computing server-side: join it
+        if (x.status !== 200) { it.rej(iaFail({ status: x.status }, x.data)); return; }
+        it.res(Object.assign({ _role: d._role }, x.data));
+      });
+    });
+  }).catch(function(err){ group.forEach(function(it){ it.rej(err); }); });
+}
+function iaGet(sub, params, slot){
+  var qs = iaQS(params), url = "/api/intel/" + sub + iaQS(Object.assign({}, params, intelWorkspaceScope()));
+  var hit = IA.cache[url], p;
+  if (hit && Date.now() - hit.t < IA_TTL) { IA.stats.mem_hits++; p = hit.p; }
+  else {
+    var ss = sub === "settings" ? null : iaSsGet(url);
+    var net = function(){
+      return new Promise(function(res, rej){
+        IA.q.push({ sub: sub, qs: qs, url: url, res: res, rej: rej });
+        if (!IA.qt) IA.qt = setTimeout(iaFlush, 12);
+      }).then(function(d){ if (sub !== "settings") iaSsPut(url, d); return d; });
+    };
+    if (ss) {
+      IA.stats.ss_hits++;
+      p = Promise.resolve(ss.d);
+      IA.cache[url] = { t: ss.t, p: p };
+      net().then(function(d){ IA.cache[url] = { t: Date.now(), p: Promise.resolve(d) }; }, function(){});   // quiet revalidation for the next view
+    } else {
+      p = net();
+      IA.cache[url] = { t: Date.now(), p: p };
+      p.catch(function(){ delete IA.cache[url]; });
+    }
+  }
+  if (!slot) return p;
+  // A newer call for the same slot supersedes this one (the old one rejects as aborted, which
+  // iaErr ignores); the request itself is shared and stays cached.
+  var tok = {}; if (IA.tok[slot]) IA.tok[slot].dead = true; IA.tok[slot] = tok;
+  return p.then(function(d){
+    if (tok.dead) { var e = new Error("aborted"); e.name = "AbortError"; throw e; }
+    return d;
+  });
 }
 function iaDebounce(fn, ms){
   var t; return function(){ var a = arguments, s = this; clearTimeout(t); t = setTimeout(function(){ fn.apply(s, a); }, ms || 300); };
@@ -15522,7 +15596,30 @@ function iaListToggle(key, item){
 }
 
 // ---- Chrome: persona bar, left navigation, filters ----------------------------------------------
+// The classic overview cards (market summary, posting flow, technologies, vendors) belong to the
+// public-markets view: loaded once, and only when that view is the one on screen.
+function iaLegacyLoad(){
+  if (IA._legacy || IA.persona !== "quant") return;
+  IA._legacy = true;
+  loadIntelOverview();
+  // Below the fold: asked for when the card is about to scroll into view, not on every page load.
+  iaLazy($("intelFlow"), function(){ loadIntelFlow(""); });
+  iaLazy($("intelTech"), function(){ loadTech(); });
+  iaLazy($("intelVendors"), function(){ loadVendors("data_platform"); });
+}
+// Run fn once, when el is within 300px of the viewport (at once where IntersectionObserver is missing
+// or el is absent). Cards that load on this path join whatever batch is in flight.
+function iaLazy(el, fn){
+  if (!el || !("IntersectionObserver" in window)) { fn(); return; }
+  var io = new IntersectionObserver(function(es){
+    if (!es.some(function(e){ return e.isIntersecting; })) return;
+    io.disconnect(); fn();
+  }, { rootMargin: "300px" });
+  io.observe(el);
+}
+window.iaLazy = iaLazy;
 function iaBuildChrome(){
+  iaLegacyLoad();
   var pb = $("iaPersonas");
   if (pb) {
     pb.hidden = !!IA.locked;
@@ -17772,9 +17869,15 @@ function iaInit(){
   if ($("iaTourBtn")) $("iaTourBtn").onclick = function(){ iaTour(IA.persona); };
   var remembered = ""; try { remembered = sessionStorage.getItem("guaq.itab") || ""; } catch (e) {}
   Promise.all([
-    iaGet("settings", {}).then(function(d){ IA.settings = d.settings; IA.role = d.role; iaAudienceLoad(d); }).catch(function(){ IA.settings = { watchlists: [{ id: "default", name: "My watchlist", entities: [] }], saved_views: [], hidden_cards: [] }; }),
-    iaGet("tickers", { days: 30 }).then(function(d){ IA.tickers = d.tickers || []; }).catch(function(){ IA.tickers = []; }),
-    iaGet("sectors", { days: 30 }).then(function(d){ IA.sectors = d.rows || []; }).catch(function(){ IA.sectors = []; })
+    iaGet("settings", {}).then(function(d){ IA.settings = d.settings; IA.role = d.role; iaAudienceLoad(d); }).catch(function(){ IA.settings = { watchlists: [{ id: "default", name: "My watchlist", entities: [] }], saved_views: [], hidden_cards: [] }; }).then(function(){
+      // Ticker and sector pickers feed the public-markets views only; a university, government or private-markets seat
+      // (403 on both) no longer pays for them, and the 14 s sector read is not run for a view that never shows it.
+      if (IA.locked && IA.lockedPersona && IA.lockedPersona !== "quant") return null;
+      return Promise.all([
+        iaGet("tickers", { days: 30 }).then(function(d){ IA.tickers = d.tickers || []; }).catch(function(){ IA.tickers = []; }),
+        iaGet("sectors", { days: 30 }).then(function(d){ IA.sectors = d.rows || []; }).catch(function(){ IA.sectors = []; })
+      ]);
+    })
   ]).then(function(){
     delete IA.cache["/api/intel/settings"];
     iaApplyDensity();
@@ -17815,10 +17918,6 @@ window.enterIntel = function(){
   }
   var ub = $("clerk-user-button-b2b");
   if (ub && window.Clerk && Clerk.user) Clerk.mountUserButton(ub);
-  loadIntelOverview();
-  loadIntelFlow("");
-  loadTech();
-  loadVendors("data_platform");
   iaInit();
   var go = $("intelGo"), inp = $("intelCompany");
   if (go) go.onclick = function(){ loadCompany(inp.value.trim()); };
