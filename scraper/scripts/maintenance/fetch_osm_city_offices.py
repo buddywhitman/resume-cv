@@ -160,9 +160,10 @@ def main(argv=None):
         cos = [p["co"] for p in place.get("pins", []) if p.get("n", 0) >= a.min_roles and p.get("co")]
         cos = list(dict.fromkeys(cos))[:a.per_city]
         found, failed = [], True
+        print(f"{c['name']}: asking Overpass for {len(cos)} employers ...", file=sys.stderr, flush=True)
         for attempt in range(3):
             try:
-                data = get_json(OVERPASS, urllib.parse.urlencode({"data": query(c["lat"], c["lng"], a.radius_km)}).encode(), timeout=300)
+                data = get_json(OVERPASS, urllib.parse.urlencode({"data": query(c["lat"], c["lng"], a.radius_km)}).encode(), timeout=200)
                 found, failed = parse(data, cos, c["name"]), False
                 break
             except Exception as e:
