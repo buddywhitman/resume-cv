@@ -210,6 +210,43 @@ def mix_events(rows: list[dict], min_history_days: int = 28) -> list[dict]:
     return out
 
 
+def mix_shift(rows: list[dict], col: str, recent_days: int = 7, base_days: int = 28, top: int = 5,
+              min_share: float = 5.0, min_days: int = 4) -> dict:
+    """How the entity's role mix on `col` (by_function, by_skill, by_country, ...) moved.
+
+    Share = key's roles over all roles in that dimension, pooled over the observed days of each
+    window: the last `recent_days` against the `base_days` before them. Shift = recent share minus
+    base share in percentage points. Keys under `min_share` percent in both windows are ignored; a
+    window with fewer than `min_days` observed days returns no shift (`reason` says so). This is
+    descriptive: a skill column counts roles mentioning the skill, so shares do not sum to 100."""
+    rows = sorted((r for r in rows if r.get("observed", True) and r.get(col)), key=lambda r: _d(r["d"]))
+    if not rows:
+        return {"col": col, "shifts": [], "reason": "no_observed_days"}
+    last = _d(rows[-1]["d"])
+    rec = [r for r in rows if last - _dt.timedelta(days=recent_days) < _d(r["d"]) <= last]
+    base = [r for r in rows if last - _dt.timedelta(days=recent_days + base_days) < _d(r["d"]) <= last - _dt.timedelta(days=recent_days)]
+    if len(rec) < min_days or len(base) < min_days:
+        return {"col": col, "shifts": [], "reason": f"history_short:{len(rec)}_recent_{len(base)}_base_days"}
+
+    def share(win):
+        tot, agg = 0, {}
+        for r in win:
+            for k, n in (r.get(col) or {}).items():
+                n = int(n or 0)
+                agg[k] = agg.get(k, 0) + n
+                tot += n
+        return {k: 100.0 * n / tot for k, n in agg.items()} if tot else {}
+
+    a, b = share(rec), share(base)
+    out = []
+    for k in set(a) | set(b):
+        ra, rb = a.get(k, 0.0), b.get(k, 0.0)
+        if max(ra, rb) >= min_share:
+            out.append({"key": k, "share_now": round(ra, 1), "share_before": round(rb, 1), "shift_pp": round(ra - rb, 1)})
+    out.sort(key=lambda x: -abs(x["shift_pp"]))
+    return {"col": col, "recent_days": recent_days, "base_days": base_days, "shifts": out[:top], "reason": None}
+
+
 def detect_events(series: list[dict], mix_rows: Optional[list[dict]] = None) -> list[dict]:
     ev = flow_events(series) + (mix_events(mix_rows) if mix_rows else [])
     return sorted(ev, key=lambda e: (e["date"], e["type"]))
@@ -264,7 +301,8 @@ def signals(series: list[dict], mix_rows: Optional[list[dict]] = None, as_of_eve
     if m:
         cut = (_d(m["as_of"]) - _dt.timedelta(days=as_of_events_days)).isoformat()
         ev = [e for e in ev if e["date"] >= cut]
-    return {"momentum": m, "events": ev,
+    shifts = {c: mix_shift(mix_rows, c) for c in ("by_function", "by_skill", "by_country")} if mix_rows else {}
+    return {"momentum": m, "events": ev, "mix_shift": shifts,
             "note": ("Hiring data moves over weeks. Weekly z-scores compare a week with this "
                      "entity's own history (overlapping windows, ordinal not a p-value). Events "
                      "are dated observations, never forecasts; changes spanning a source "

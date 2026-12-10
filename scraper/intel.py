@@ -767,13 +767,14 @@ def signals(conn, companies: list, days: int = 180) -> dict:
     ser = series(conn, companies, days)["series"]
     mix: dict = {}
     with conn.cursor() as cur:
-        cur.execute("""SELECT snapshot_date, by_country, by_city, by_seniority FROM company_daily
+        cur.execute("""SELECT snapshot_date, by_country, by_city, by_seniority, by_function, by_skill FROM company_daily
                        WHERE company = ANY(%s) AND observed AND snapshot_date >= CURRENT_DATE - %s""",
                     (companies, days))
         for d, *cols in cur.fetchall():
             row = mix.setdefault(d.isoformat(), {"d": d.isoformat(), "observed": True,
-                                                 "by_country": {}, "by_city": {}, "by_seniority": {}})
-            for name, val in zip(("by_country", "by_city", "by_seniority"), cols):
+                                                 "by_country": {}, "by_city": {}, "by_seniority": {},
+                                                 "by_function": {}, "by_skill": {}})
+            for name, val in zip(("by_country", "by_city", "by_seniority", "by_function", "by_skill"), cols):
                 for k, n in (val or {}).items():
                     row[name][k] = row[name].get(k, 0) + int(n or 0)
     out = hiring_signals.signals(ser, sorted(mix.values(), key=lambda r: r["d"]))
