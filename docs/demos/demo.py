@@ -5,6 +5,7 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 import engine
+from cache import ApiCache
 from common import BASE, USERS, sign_in, tickets
 from playwright.sync_api import sync_playwright
 
@@ -26,8 +27,11 @@ def record(aud, what=None):
         sub = "mobile" if mobile else "desktop"
         import shutil
         shutil.rmtree(base / "raw" / sub, ignore_errors=True)
-        size = (390, 844) if mobile else (1440, 810)
-        ctx, pg, t0 = sign_in(b, aud, T[aud], video_dir=base / "raw" / sub, size=size, mobile=mobile)
+        size = (390, 844) if mobile else (1440, 874)
+        cf = base / "api-cache.json"
+        cache = ApiCache(cf, warm=False) if cf.exists() else None
+        print("  replaying cached API answers" if cache else "  !! no cache: run warm first")
+        ctx, pg, t0 = sign_in(b, aud, T[aud], video_dir=base / "raw" / sub, size=size, mobile=mobile, cache=cache)
         steps = scenes.SCENES[aud]["mobile" if mobile else "desktop"]
         log = []
         engine.run_steps(pg, steps, t0, aud, log)
@@ -46,8 +50,12 @@ def warm(aud):
     T = tickets([aud])
     with sync_playwright() as p:
         b = p.chromium.launch()
-        ctx, pg, _ = sign_in(b, aud, T[aud])
-        for st in scenes.SCENES[aud]["desktop"]:
+        base = engine.OUT / aud
+        base.mkdir(parents=True, exist_ok=True)
+        cache = ApiCache(base / "api-cache.json", warm=True)
+        ctx, pg, _ = sign_in(b, aud, T[aud], cache=cache)
+        steps = scenes.SCENES[aud]["desktop"] + scenes.SCENES[aud]["mobile"]
+        for st in steps:
             for f in (st.prep, st.show):
                 if f:
                     try:
@@ -56,6 +64,7 @@ def warm(aud):
                         print("  warm skip", st.id, str(e)[:60])
                     engine.ready(pg, 500, patience=240)
             print("  warmed", st.id, flush=True)
+        cache.save()
         b.close()
 
 

@@ -18,8 +18,9 @@ import time
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 OUT = ROOT / ".agent" / "demo-videos"
-VOICE, RATE = "en-IN-NeerjaNeural", "-6%"
-W, H = 1440, 810
+VOICE, SPEED = "af_heart", 0.92
+W, H = 1440, 810            # what the viewer sees (1440x874 is recorded; the 64 px app header is cropped off)
+VIEW_H, CROP_TOP = 874, 64
 FONT_B = r"C:\Windows\Fonts\arialbd.ttf"
 FONT_K = r"C:\Windows\Fonts\ariblk.ttf"
 SHOTS = None
@@ -36,14 +37,23 @@ class Step:
 
 
 # ---------- TTS ----------
+KOKORO = pathlib.Path.home() / "kokoro"
+_K = None
+
+
 def tts(text):
+    """Kokoro-82M (open source, runs offline on CPU). One voice for every video."""
+    global _K
     OUT.mkdir(parents=True, exist_ok=True)
     d = OUT / "tts"
     d.mkdir(exist_ok=True)
-    f = d / (hashlib.sha1(f"{VOICE}{RATE}{text}".encode()).hexdigest()[:16] + ".mp3")
+    f = d / (hashlib.sha1(f"kokoro{VOICE}{SPEED}{text}".encode()).hexdigest()[:16] + ".wav")
     if not f.exists():
-        import edge_tts
-        asyncio.run(edge_tts.Communicate(text, VOICE, rate=RATE).save(str(f)))
+        import soundfile as sf
+        from kokoro_onnx import Kokoro
+        _K = _K or Kokoro(str(KOKORO / "kokoro-v1.0.onnx"), str(KOKORO / "voices-v1.0.bin"))
+        samples, sr = _K.create(text, voice=VOICE, speed=SPEED, lang="en-us")
+        sf.write(str(f), samples, sr)
     return f
 
 
@@ -65,7 +75,7 @@ def ring(pg, target):
         Object.assign(r.style,{position:'fixed',left:(b.x-8)+'px',top:(b.y-8)+'px',width:(b.width+16)+'px',height:(b.height+16)+'px',
         border:'3px solid #111',borderRadius:'10px',boxShadow:'0 0 0 4px #d4ff3a, 0 0 0 9999px rgba(0,0,0,.08)',zIndex:2147483000,pointerEvents:'none'});
         document.body.appendChild(r); }""", b)
-    return [(b["x"] + b["width"] / 2) / W, (b["y"] + b["height"] / 2) / H, min(b["width"] / W, 1)]
+    return [(b["x"] + b["width"] / 2) / W, (b["y"] + b["height"] / 2 - CROP_TOP) / H, min(b["width"] / W, 1)]
 
 
 def unring(pg):
@@ -201,7 +211,7 @@ def video_clip(src, a, b, speed, zoom, z, out, audio_wav, portrait=False):
     if portrait:
         sc = "scale=-2:1000:flags=lanczos,pad=1920:1080:(ow-iw)/2:40:color=0xFFF8E7"
     else:
-        sc = "scale=1920:1080:flags=lanczos"
+        sc = f"crop={W}:{H}:0:{CROP_TOP},scale=1920:1080:flags=lanczos"
     vf = f"trim={a:.3f}:{b:.3f},setpts=(PTS-STARTPTS)/{speed},fps=30,{sc}"
     n = max(1, int((b - a) / speed * 30))
     if zoom and z:

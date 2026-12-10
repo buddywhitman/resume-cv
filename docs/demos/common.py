@@ -43,7 +43,7 @@ def tickets(personas):
     return json.loads(r.stdout.strip().splitlines()[-1])
 
 
-def sign_in(browser, persona, ticket, *, video_dir=None, size=(1440, 810), scheme="light", mobile=False):
+def sign_in(browser, persona, ticket, *, video_dir=None, size=(1440, 874), scheme="light", mobile=False, cache=None):
     """New context signed in as the demo seat; returns (context, page, t0_monotonic)."""
     import time
     kw = dict(viewport={"width": size[0], "height": size[1]}, locale="en-US", color_scheme=scheme)
@@ -63,5 +63,7 @@ def sign_in(browser, persona, ticket, *, video_dir=None, size=(1440, 810), schem
         kw2.update(record_video_dir=str(video_dir), record_video_size={"width": size[0], "height": size[1]})
     ctx = browser.new_context(**kw2)
     ctx.add_init_script(CURSOR_JS)
+    if cache:
+        cache.attach(ctx)
     page = ctx.new_page()
     return ctx, page, time.monotonic()
