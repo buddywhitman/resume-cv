@@ -8278,6 +8278,38 @@ document.addEventListener("error", function(e){
   }
   img.replaceWith(span);
 }, true);
+// Bookmarks are tracked applications at status "saved" (/api/user/applications), so they
+// survive a reload and follow the person across devices. They were in memory only: a refresh
+// emptied the list. Local state changes first so the button answers at once; the server write
+// follows, and a failure says so instead of pretending.
+function persistBookmark(id, on){
+  var done = function(res){ if (!res || !res.success) toast("Could not keep that in your account. Sign in to keep saved roles."); };
+  if (on) { if (!state.applications[id]) trackApplication(id, "saved", "", "save_button").then(done); }
+  else if (state.applications[id] && ["saved", "visited"].indexOf(state.applications[id].status) > -1) untrackApplication(id);
+}
+// Loads the saved list from the account once the app opens: every tracked row is a saved role.
+function hydrateSaved(){
+  return fetchApplications().then(function(){
+    var ids = Object.keys(state.applications).map(Number).sort(function(a, b){
+      return new Date(state.applications[b].updated_at || 0) - new Date(state.applications[a].updated_at || 0); });
+    ids.forEach(function(id){ if (!state.saved[id]) { state.saved[id] = true; state.savedOrder.push(id); } });
+    $("savedN").textContent = Object.keys(state.applications).length + state.savedOrder.filter(function(id){ return !state.applications[id]; }).length;
+    renderList();
+  });
+}
+// The swipe deck: roles this visit has not already swiped or saved. A refresh used to deal the
+// same cards again from the top; now it carries on where the person was.
+function swipeSeenSet(){
+  try { return new Set(JSON.parse(sessionStorage.getItem("guaq.swipeSeen") || "[]")); } catch (e) { return new Set(); }
+}
+function swipeSeenAdd(id){
+  var s = swipeSeenSet(); s.add(id);
+  try { sessionStorage.setItem("guaq.swipeSeen", JSON.stringify(Array.from(s).slice(-2000))); } catch (e) {}
+}
+function swipeDeck(list){
+  var seen = swipeSeenSet();
+  return list.filter(function(j){ return !seen.has(j.id) && !state.saved[j.id]; });
+}
 function saveBtn(j){
   var on = !!state.saved[j.id];
   return '<button class="savebtn" data-save="' + j.id + '" aria-pressed="' + on + '" aria-label="Save this job">' +
@@ -8448,7 +8480,7 @@ function mountAppMap(){
     JobMap.mount($("jmApp"), { geolocate: true, fetch: authFetch, signinHref: "/feed?view=map",
       auth: { state: isPaidPlan() ? "paid" : (signedIn ? "free" : "anon"),
         saved: function(id){ return !!state.saved[id]; },
-        save: function(id){ if (!state.saved[id]) { state.saved[id] = true; state.savedOrder.unshift(id); $("savedN").textContent = state.savedOrder.length; toast("Saved to your list"); } },
+        save: function(id){ if (!state.saved[id]) { state.saved[id] = true; state.savedOrder.unshift(id); persistBookmark(id, true); $("savedN").textContent = state.savedOrder.length; toast("Saved to your list"); } },
         upgrade: function(){ renderPricing(); $("shPay").classList.add("on"); } } });
     JM_ROOT = $("jmApp").firstChild;
   }
@@ -8461,14 +8493,17 @@ function mountAppMap(){
 // One role at a time. Right saves, left skips, a tap opens it; the buttons do the same for
 // anyone who does not swipe (and for a screen reader, which cannot).
 function swipeHTML(list){
+  var total = feedTotal(list), gone = list.length;
+  list = swipeDeck(list);
+  gone -= list.length;               // swiped or saved already: they count as done, not as new cards
   var i = Math.min(state.swipeIdx || 0, list.length);
   if (i >= list.length) {
     return '<div class="empty swipe-done"><div class="big">' + esc(t("swipe_done")) + '</div></div>';
   }
   var j = list[i], fresh = isFresh(j);
   // The whole role, expanded: no Apply on the card itself, the bar underneath owns Skip / Save / Apply.
-  return '<div class="swipe" id="swipe"><div class="swipe-meta"><span>' + (i + 1).toLocaleString() + ' / ' +
-      feedTotal(list).toLocaleString() + '</span><span class="s">' + esc(t("swipe_hint")) + '</span></div>' +
+  return '<div class="swipe" id="swipe"><div class="swipe-meta"><span>' + (gone + i + 1).toLocaleString() + ' / ' +
+      Math.max(total, gone + i + 1).toLocaleString() + '</span><span class="s">' + esc(t("swipe_hint")) + '</span></div>' +
     '<div class="swipe-stage" id="swipeStage"><article class="swipe-card' + (state.swipeMore ? ' open' : '') + '" data-job="' + j.id + '">' +
       '<span class="sw-tag skip">' + esc(t("swipe_skip")) + '</span><span class="sw-tag save">' + esc(t("save_btn")) + '</span>' +
       '<span class="sw-tag like">\u2605 ' + esc(t("swipe_super")) + '</span><div class="sw-grip" aria-hidden="true"></div>' +
@@ -8506,8 +8541,9 @@ function swipePeek(j){
 }
 function swipeStep(dir){
   state.swipeMore = false;
-  var list = visible(), i = state.swipeIdx || 0, j = list[i];
+  var list = swipeDeck(visible()), i = state.swipeIdx || 0, j = list[i];
   if (!j) return;
+  swipeSeenAdd(j.id);
   if ((dir === "save" || dir === "super") && !state.saved[j.id]) {
     var b = document.querySelector('#swipeStage [data-save="' + j.id + '"]');
     if (b) b.click();
@@ -8515,9 +8551,8 @@ function swipeStep(dir){
   // Super like: the employer's own application page, straight into a background tab, so the
   // swipe stack keeps going while the application waits in the next tab.
   if (dir === "super") doApply(j.id, { background: true });
-  state.swipeIdx = i + 1;
-  state.swipeEnter = true;
-  if (state.hasMore && state.swipeIdx + 10 >= list.length) fetchNextPage();
+  state.swipeEnter = true;      // the deck dropped this role, so the same index is the next one
+  if (state.hasMore && i + 10 >= list.length) fetchNextPage();
   renderList();
 }
 // A short burst of particles where the card left: hearts for save, stars for super like, crosses
@@ -17915,6 +17950,7 @@ function enterApp(){
   document.body.dataset.appReady = "1";
   restoreFiltersPref();
   go(screenForPath(location.pathname), { history: "replace" });
+  hydrateSaved();
 }
 
 // Back and Forward move between screens instead of leaving the site. Without this the
@@ -18283,6 +18319,11 @@ document.addEventListener("click", function(e){
   }
   if (b.dataset.save) {
     var sid = +b.dataset.save;
+    if (state.saved[sid] && state.applications[sid] && ["saved", "visited"].indexOf(state.applications[sid].status) === -1) {
+      toast("It is in your tracker as " + appStatusLabel(state.applications[sid].status) + ". Change it there.");
+      return;
+    }
+    persistBookmark(sid, !state.saved[sid]);
     if (state.saved[sid]) {
       delete state.saved[sid];
       state.savedOrder = state.savedOrder.filter(function(x){ return x !== sid; });
@@ -18315,9 +18356,10 @@ document.addEventListener("click", function(e){
   }
   if (b.dataset.appApplied) {
     var yid = +b.dataset.appApplied;
-    trackApplication(yid, "applied", "", "apply_prompt").then(function(){
+    trackApplication(yid, "applied", "", "apply_prompt").then(function(res){
+      if (!res || !res.success) { toast((res && res.error) || "Couldn't save that - check your connection and try again."); return; }
       toast("Marked as applied.");
-      renderSaved();
+      return fetchApplications().then(function(){ renderSaved(); renderList(); });
     });
     return;
   }
