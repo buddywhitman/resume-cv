@@ -1372,6 +1372,8 @@ body.detail-open{overflow:hidden}
 }
 .kbd-hint{display:none}
 @media (min-width:1101px){.kbd-hint{display:inline-block}}
+.fpanel-pill{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:6px 10px;border-radius:999px;background:var(--lime-soft);font-size:12px;font-weight:700}
+.fpanel-pill .linkish{all:unset;cursor:pointer;text-decoration:underline;font-weight:800}
 @keyframes apiShine{0%,55%{transform:translateX(-130%)}100%{transform:translateX(130%)}}
 @keyframes apiTwinkle{0%,100%{transform:scale(1) rotate(0);opacity:1}50%{transform:scale(1.35) rotate(25deg);opacity:.7}}
 @media (prefers-reduced-motion:reduce){.tab-api.flashy::after,.tab-api .spark{animation:none}}
@@ -4697,11 +4699,11 @@ var I18N = {
     loosen_filter: "We check the sources every few minutes. Loosen a filter and try again.",
     jobs: "jobs", job: "job", details: "Details", apply: "Apply",
     sort_fresh: "Newest", sort_match: "Best match",
-    routes_head: "How you could take the job",
+    routes_head: "Visa & route",
     route_authorized: "Where I can already work",
     route_sponsored: "Abroad, if they sponsor a visa",
     route_borderless: "Remote for a company abroad - no visa",
-    type_of_role: "Type of role", how_you_work: "How you work",
+    type_of_role: "Type of role", how_you_work: "Work mode",
     company: "Company", city: "Location", country: "Country", field: "Field",
     posted_within: "Posted within", any_time: "Any time",
     direct_only: "Directly from the employer",
@@ -8005,9 +8007,7 @@ function renderFilters(){
     '<span class="fpanel-title">' + esc(t("filters")) + '</span>' +
     '<button class="btn sm" id="filtersHide" aria-expanded="true" aria-controls="appFilters">' +
     esc(t("hide_filters")) + '</button></div>' +
-    '<p class="hint fpanel-lead">Your profile decides your exact matches. Pick chips here to narrow them for ' +
-    'this visit; everything else you can apply to stays below the similar-jobs card. Reloading the page ' +
-    'starts again from your profile.</p>';
+    '<div class="fpanel-lead fpanel-pill"><span>Matched to your profile</span> <button type="button" class="linkish" data-go="profile">Edit</button></div>';
 
   // How you could take the job: only the routes the profile chose. Eligibility, so these are
   // the one group that removes roles rather than moving them below the card.
@@ -8073,12 +8073,12 @@ function renderFilters(){
   // How you work: two chips, unless the profile already answered with one of them.
   var pm = normModes(state.profile.modes || []);
   if (pm.length === 1) {
-    html += group("mode", "How you work", 0, '<div class="finfo">' + esc(pm[0] === "remote" ? "Remote" : "In office or hybrid") +
+    html += group("mode", "Work mode", 0, '<div class="finfo">' + esc(pm[0] === "remote" ? "Remote" : "In office or hybrid") +
       ', from your profile. Change it in Profile.</div>');
     state._offered.mode = [];
   } else {
     state._offered.mode = modeOpts().map(function(o){ return o[0]; });
-    html += group("mode", "How you work", f.mode.length,
+    html += group("mode", "Work mode", f.mode.length,
       chipsCounted("mode", modeOpts(), f.mode, "modes", false) + allClearedBanner("mode") +
       '<div class="hint">Most postings never say; picking one keeps only roles that state it as exact matches.</div>');
   }
