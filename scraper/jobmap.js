@@ -99,7 +99,7 @@ function mount(host, opts){
       var c = cityMap[k], i = 0;
       places[k].pins.forEach(function(p){
         var lat = p.lat, lng = p.lng;
-        if (!p.office) { var a = i * 2.39996, r = 0.0035 * Math.sqrt(i + 1); lat = c.lat + Math.sin(a) * r; lng = c.lng + Math.cos(a) * r / Math.max(0.2, Math.cos(c.lat * Math.PI / 180)); i++; }
+        if (!p.office) { var a = i * 2.39996, area = !!p.area, r = (area ? 0.0012 : 0.0035) * Math.sqrt(i + 1), cy = area ? p.lat : c.lat, cx = area ? p.lng : c.lng; lat = cy + Math.sin(a) * r; lng = cx + Math.cos(a) * r / Math.max(0.2, Math.cos(cy * Math.PI / 180)); i++; }
         f.push({ type: "Feature", geometry: { type: "Point", coordinates: [lng, lat] }, properties: { k: k, co: p.co, logo: p.logo || "", n: p.n, office: p.office || "" } });
       });
     });

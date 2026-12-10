@@ -86,11 +86,13 @@ class TestDocsIsReachableWithoutDisturbingLayout(unittest.TestCase):
         # button controls - that ordering is the specific mistake called out.
         self.assertNotIn('class="btn', between)
 
-    def test_app_shell_tab_row_has_a_docs_link(self):
+    def test_app_shell_header_has_no_docs_tab_it_is_a_profile_card(self):
         i = TPL.index('id="view-app"')
         j = TPL.index('id="s-feed"', i)
-        block = TPL[i:j]
-        self.assertIn('href="/docs"', block)
+        self.assertNotIn('href="/docs"', TPL[i:j])          # the header row dropped it
+        k = TPL.index('id="s-profile"')
+        self.assertIn('pf-docs', TPL[k:k + 6000])            # the Profile tab carries the card
+        self.assertIn('href="/docs"', TPL[k:k + 6000])
 
 
 class TestLangPickerSitsBeforeEnterpriseButton(unittest.TestCase):

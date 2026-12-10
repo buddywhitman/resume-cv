@@ -848,3 +848,14 @@ lives in the `vc_home` tab (`iaPostLm` posts long lists). Shared `iaSkillBrowser
   skill groups 1800 s), `INTEL_API_DOCS`, the `/v1/intel` mirror, the MCP enum, `openapi.json` and warm queries (`lm_programmes`, `lm_skill_groups`, `lm_programme` for `cse` and `mba`).
 * Front end (EDU block of `dashboard_template.html`): shared patterns `iaCollapseCard` / `iaCollapsible` (collapsible cards), `iaTableCards` (tables collapse below 600 px), `iaFiltersButton` /
   `iaBindFilterButtons` (secondary controls behind Filters on phones), `iaCombo`/`iaChipField` (the one picker: adds on choose; `options`/`suggest` for local lists, `kind` for remote `lm_search`; the university city and region fields use `kind: "location"`, values `city:<key>` / `country:<key>`, bare keys still read as cities), `iaMatchPanel` (how a term is matched).
+
+## The free tier's ten roles (free_reveals.py)
+
+A free account and an anonymous visitor each have one ledger of the roles the product has shown them,
+capped at `FREE_TIER_ROWS` (10) in total across the feed, the map pins and the swipe stack. Once it
+is full, nothing new is shown anywhere: the same roles reappear wherever they are asked for, and a
+different pin, filter, sort, page or onboarding answer cannot reveal another ten. Signed-in accounts
+are keyed by account, anonymous visitors by a salted hash of the address (not the user agent, which
+is one header from a fresh ledger). A role leaves the ledger when the employer takes it down and
+after 30 days. The ledger fails closed: if it cannot be read, nothing is shown. Public `/jobs` hub
+pages are SEO pages and are not part of the product's free allowance.
