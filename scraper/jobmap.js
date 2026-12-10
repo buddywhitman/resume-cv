@@ -21,6 +21,7 @@ var CSS = ".jm{position:relative;width:100%;height:100%;min-height:380px;overflo
 ".jm-it .t{font-weight:700}.jm-it .s{color:#6b665d;font-size:12px}.jm-it .a{grid-row:span 2;display:flex;gap:6px}.jm-it a,.jm-it button{border:2px solid #14110F;background:#c8ff2e;color:#14110F;padding:5px 10px;font-weight:700;text-decoration:none;cursor:pointer;font-size:12.5px}" +
 ".jm-it button{background:#fff}.jm-cta{padding:18px 14px;text-align:center}.jm-cta b{display:block;font-size:15px;margin-bottom:6px}.jm-cta a,.jm-cta button{display:inline-block;margin-top:10px;border:2px solid #14110F;background:#c8ff2e;color:#14110F;padding:8px 14px;font-weight:700;text-decoration:none;cursor:pointer}" +
 ".jm-note{position:absolute;left:10px;bottom:8px;font-size:11px;background:#fffd;padding:2px 6px;z-index:4}" +
+".jm-note.near{right:10px;bottom:34px;font-size:13px;padding:8px 10px;color:#14110F;background:#fff;border:1.5px solid #14110F}" +
 ".jm-p .bd{margin-left:4px;font-size:11px;background:#14110F;color:#fff;border-radius:9px;padding:0 5px}.jm .maplibregl-ctrl-top-left{top:46px}" +
 "@media (max-width:700px){.jm-panel{top:auto;height:62%;width:100%;border-left:0;border-top:2px solid #14110F;transform:translateY(102%)}}";
 function addCss(){ if (document.getElementById("jm-css")) return; var s = document.createElement("style"); s.id = "jm-css"; s.textContent = CSS; document.head.appendChild(s); }
@@ -181,12 +182,27 @@ function mount(host, opts){
     if (e.target.closest("[data-upgrade]") && auth.upgrade) auth.upgrade();
   });
 
+  function nearNote(msg){
+    var n = root.querySelector(".jm-note.near"); if (!n) { n = document.createElement("div"); n.className = "jm-note near"; root.appendChild(n); }
+    n.textContent = msg; clearTimeout(n._t); n._t = setTimeout(function(){ if (n.parentNode) n.parentNode.removeChild(n); }, 6000);
+  }
   function locate(force){
-    if (!navigator.geolocation || !map) return;
+    var btn = root.querySelector("[data-near]");
+    if (!map) return;
+    if (!navigator.geolocation) { if (force) nearNote("This browser cannot share your location."); return; }
     var denied = false; try { denied = localStorage.getItem("jm_geo") === "no"; } catch (x) {}
     if (denied && !force) return;
-    navigator.geolocation.getCurrentPosition(function(p){ map.flyTo({ center: [p.coords.longitude, p.coords.latitude], zoom: 9 }); },
-      function(){ try { localStorage.setItem("jm_geo", "no"); } catch (x) {} }, { maximumAge: 3600000, timeout: 8000 });
+    if (force && btn) { btn.disabled = true; btn.textContent = "Locating…"; }
+    var done = function(){ if (btn) { btn.disabled = false; btn.textContent = "Near me"; } };
+    navigator.geolocation.getCurrentPosition(function(p){
+      done(); try { localStorage.removeItem("jm_geo"); } catch (x) {}
+      map.flyTo({ center: [p.coords.longitude, p.coords.latitude], zoom: 9 });
+    }, function(err){
+      done();
+      if (err && err.code === 1) { try { localStorage.setItem("jm_geo", "no"); } catch (x) {}
+        if (force) nearNote("Location is blocked. Allow it for this site in your browser settings, then tap Near me again."); }
+      else if (force) nearNote("Could not get your location. Check GPS or try again.");
+    }, { maximumAge: 600000, timeout: 15000, enableHighAccuracy: false });
   }
   return api;
 }
