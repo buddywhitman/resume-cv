@@ -455,7 +455,7 @@ Configured targets by `scrape_method`: `jazzhr_api` 7,069, `hiringthing_html` 4,
 `greenhouse_api` 463, `ashby_api` 457, `workday_api` 442, `smartrecruiters_api` 405, `lever_api` 124,
 `successfactors_api` 89, `niche_ats` 52 (Gem 20, Rippling 14, Breezy 11, BambooHR 5, Personio 2),
 `neogov_html` 48, `zoho_recruit_api` 30, `oracle_api` 24, `workable_api` 24, `phenom_api` 17,
-`linkedin_jobs_api` 17, `icims_api` 13, `peoplestrong_api` 10, `keka_api` 10, `eightfold_api` 9,
+`linkedin_jobs_api` 17, `icims_api` 13, `peoplestrong_api` 11, `ripplehire_api` 2, `keka_api` 10, `eightfold_api` 9,
 `talentbrew_api` 6, `darwinbox_api` 5, `zwayam_api` 4, `recruitee_api` 4, `taleo_api` 3, `custom_site` 3
 (SAP, Parexel, IKEA), `jobsyn_api` 3, `kula_api` 2. The Indian HRMS and niche readers (Keka, PeopleStrong,
 Zwayam, Zoho Recruit, Kula, Darwinbox) landed on 2026-10-15; `niche_ats` and the seed-to-board discovery on

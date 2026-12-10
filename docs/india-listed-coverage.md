@@ -79,7 +79,17 @@ Live-role counts for these 20 appear after the next scrape; re-run `scripts/audi
 
 ### Gaps and why
 
-Nifty 50 issuers with no live roles: TCS (iBegin, blocked), HDFC Bank, ICICI, SBI, Axis, Bajaj Finance, Reliance, L&T, ITC, Tata Steel, Sun Pharma, Titan (all `playwright_html` returning empty; each needs its own `custom_site.py` portal reader), HCLTech (successfactors board errors), Wipro (degraded), BEL (DNS NXDOMAIN).
+Nifty 50 issuers still unread after the site-reader pass (2026-12-10; each reason was checked, nothing guessed):
+- **TCS**: iBegin, blocked (unchanged).
+- **ICICI Bank**: careers live at `icicicareers.com` (a JS app that shows "Developer tools are disabled" and serves no list in plain HTML). Not read: no inspection-evasion.
+- **SBI**: `sbi.bank.in` / `bank.sbi` answer 404 with a 315-byte body to EmployedBot on every careers path tried. Not worked around.
+- **Reliance (RIL)**: `ril.com/careers` links to `careers.ril.com` and `rcareers.ril.com` (SAP BSP); neither host accepted a connection from the dev machine. Retry from the edge node.
+- **ITC**: Zoho Recruit custom domain `recruitment.itcportal.com`; the tenant's `robots.txt` disallows `/recruit/v2/public/`, the only JSON feed, and the HTML list has no JobPosting markup. Not read.
+- **Bajaj Finance**: `bajajfinserv.in/careers` answers 403 to the bot (WAF). Left alone; `bajajfinance.in` does not resolve.
+- **Tata Steel**: RippleHire tenant `tatasteel.ripplehire.com` exists (linked from tatasteel.com/careers) but the job list returns 0 roles; leave unmapped until it lists openings. The old `playwright_html` entry stays.
+- **HCLTech** (robots disallows the jobs API), **Wipro** (degraded), **BEL** (DNS NXDOMAIN): unchanged.
+
+Landed in the site-reader pass (each read through the production scraper class, board host shown on the issuer's own careers page): HDFC Bank (RippleHire `hdfcbank.ripplehire.com`, new `ripplehire_api` reader, 491 roles), Axis Bank (RippleHire `axisbank.ripplehire.com`, 5,000 = reader cap), L&T (PeopleStrong `larsentoubrocareers.peoplestrong.com`, 3,215), Titan (Phenom `careers.titan.in`, ref `TVPTITIN`, 281), Sun Pharma (SuccessFactors `careers.sunpharma.com`, 276; target renamed "Sun Pharmaceutical Industries" so it maps to SUNPHARMA). All five are in `listed_issuers.json` `verified_boards`. Indian banks moved to `*.bank.in` domains; several old `playwright_html` entries pointed at dead hosts.
 Static discovery from issuer homepages found 0 verified boards of 642 (563 no ATS link in plain HTML, 74 blocked): Indian corporate careers pages are JavaScript-rendered. Tenant-slug probing is the productive route.
 Not yet probed: Zoho Recruit, Freshteam, SuccessFactors, Oracle HCM, Workday tenants by slug; BSE-only listings; SME-platform issuers beyond name mapping.
 
