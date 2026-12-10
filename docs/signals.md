@@ -25,5 +25,8 @@ Run 2026-12-10, read-only inside `job-scraper-dashboard` (market-os prices, 12 p
 ## Screener (`/v1/intel/screener`)
 `intel.screener` ranks `intel.tickers()` (same-store change, 7 days and N days) and `hiring_signals.screen` adds `universe_pctile_7d`, `universe_pctile_n`, `sector_pctile_7d` (a group under 8 names gets none), `indices` (registry tags such as `Nifty 50`; filter is an exact tag match) and filters `sector`, `country`, `index`, `min_roles` (default 10; thinner tickers are neither ranked nor counted). One cached call (1800 s), no per-click SQL. It is a watchlist and regime filter, not a day-trading signal.
 
+## Alerts (`intel_alerts.py`)
+The weekly watchlist email now carries dated events as well as 7-day surges: `freeze`, `mass_removal`, `new_geography`, `leadership_hiring` at medium or high confidence, dated within the last 7 days of the entity's series (90 days are read so the baseline exists). Never while a source change sits in the window. Repeat rule: once per entity and event type per 7 days (the `intel_alert_sent` key is `entity#event`). Wording: a dated observation, not a forecast. Same unsubscribe scope (`intel_alerts`), same one-mail-per-week cap, preview with `intel_alerts.run`.
+
 ## Not built yet
-Function-mix shift, skills/vendor adoption and visa/offshoring mix features, Parquet panels in `/v1/datasets`, alert triggers in `intel_alerts.py`, watchlist/screener UI, pandas quickstart.
+Function-mix shift, skills/vendor adoption and visa/offshoring mix features, Parquet panels in `/v1/datasets`, watchlist/screener UI, pandas quickstart.

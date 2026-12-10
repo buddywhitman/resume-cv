@@ -10,7 +10,10 @@ Delivery rules
   every message carries List-Unsubscribe for that scope.
 - At most one email per user per week, at most MAX_ITEMS entities in it, and an entity is not
   repeated to the same user within REPEAT_DAYS (table intel_alert_sent).
-- Only status `surge` is mailed. `suppressed` entities (a coverage event in the window) are
+- Dated events from hiring_signals (freeze, mass_removal, new_geography, leadership_hiring;
+  medium or high confidence, dated within the last 7 days, none while a source change sits in
+  the window) are mailed as status `event`, once per entity and event type per REPEAT_DAYS.
+- Only status `surge` and `event` are mailed. `suppressed` entities (a coverage event in the window) are
   never sent: an alert we later retract costs more trust than a late one.
 - Without RESEND_API_KEY, or without `--send`, nothing is sent and the run reports how many
   users would have been mailed.
@@ -39,6 +42,9 @@ DEFAULT_THRESHOLD = 15.0
 MAX_ITEMS = 10
 REPEAT_DAYS = 7
 SCOPE = "intel_alerts"
+EVENT_LABEL = {"freeze": "hiring freeze", "mass_removal": "mass removal of postings",
+               "new_geography": "hiring in a new place", "leadership_hiring": "leadership hiring"}
+EVENT_DAYS = 90        # series length an event needs for its own baseline
 PUBLIC_BASE_URL = os.getenv("PUBLIC_BASE_URL", "https://jobs.guaqai.me").rstrip("/")
 
 SCHEMA_SQL = """
@@ -67,6 +73,27 @@ def classify(series: list[dict], threshold_pct: float) -> Optional[dict]:
     return out
 
 
+def event_items(series: list[dict], ent: dict, watchlist) -> list[dict]:
+    """Recent dated events for one entity as digest items (status `event`). Surge is left to
+    `classify`; low-confidence events and events older than a week are not mailed."""
+    import hiring_signals
+    pts = [r for r in series if r.get("level") is not None]
+    if not pts:
+        return []
+    last = datetime.fromisoformat(str(pts[-1]["d"])[:10])
+    out = []
+    for ev in hiring_signals.flow_events(series):
+        if ev["type"] not in EVENT_LABEL or ev["confidence"] == "low":
+            continue
+        if (last - datetime.fromisoformat(ev["date"])).days > 7:
+            continue
+        out.append({"entity": f"{ent['key']}#{ev['type']}", "label": ent["label"], "watchlist": watchlist,
+                    "status": "event", "event": ev["type"], "date": ev["date"],
+                    "magnitude": ev["magnitude"], "confidence": ev["confidence"],
+                    "open_roles": pts[-1]["level"]})
+    return out
+
+
 def user_digest(conn, settings: dict) -> dict:
     """Evaluate one user's watchlists. Entities that cannot be resolved are listed, not hidden."""
     thr = float(settings.get("surge_threshold_pct") or DEFAULT_THRESHOLD)
@@ -81,12 +108,13 @@ def user_digest(conn, settings: dict) -> dict:
             except LookupError:
                 unresolved.append(ent)
                 continue
-            ser = intel.series(conn, e["companies"], 14)["series"]
-            v = classify(ser, thr)
+            ser = intel.series(conn, e["companies"], EVENT_DAYS)["series"]
+            v = classify(ser[-14:], thr)
             if v:
                 items.append({"entity": e["key"], "label": e["label"],
                               "watchlist": wl.get("name"), **v})
-    items.sort(key=lambda r: (r["status"] != "surge", -abs(r["chg_7d_pct"])))
+            items += event_items(ser, e, wl.get("name"))
+    items.sort(key=lambda r: (r["status"] != "surge", -abs(r.get("chg_7d_pct") or 0)))
     return {"threshold_pct": thr, "items": items, "unresolved": unresolved}
 
 
@@ -95,9 +123,13 @@ def render(items: list[dict], email: str) -> tuple[str, str, str, dict]:
     import email_unsubscribe
     n = len(items)
     top = items[0]
-    sign = "+" if top["chg_7d_pct"] > 0 else ""
-    subject = (f"{top['label']} hiring {top['direction']} {sign}{top['chg_7d_pct']:.0f}% in 7 days"
-               + (f" and {n - 1} more on your watchlists" if n > 1 else ""))
+    if top["status"] == "event":
+        subject = (f"{top['label']}: {EVENT_LABEL[top['event']]} on {top['date']}"
+                   + (f" and {n - 1} more on your watchlists" if n > 1 else ""))
+    else:
+        sign = "+" if top["chg_7d_pct"] > 0 else ""
+        subject = (f"{top['label']} hiring {top['direction']} {sign}{top['chg_7d_pct']:.0f}% in 7 days"
+                   + (f" and {n - 1} more on your watchlists" if n > 1 else ""))
     manage = f"{PUBLIC_BASE_URL}/?view=intel"
     unsub = email_unsubscribe.unsubscribe_url(PUBLIC_BASE_URL, email, SCOPE)
     lines = ["Open-role changes on your watchlists over the last 7 days. Same-store: only "
@@ -105,11 +137,16 @@ def render(items: list[dict], email: str) -> tuple[str, str, str, dict]:
              "raise an alert.", ""]
     li = []
     for r in items:
-        s_ = "+" if r["chg_7d_pct"] > 0 else ""
         wl = r.get("watchlist") or "watchlist"
-        lines.append(f"- {r['label']}: {s_}{r['chg_7d_pct']:.1f}% ({r['open_roles']:,} open roles) [{wl}]")
+        if r["status"] == "event":
+            what = (f"{EVENT_LABEL[r['event']]} on {r['date']} ({r['confidence']} confidence, "
+                    f"{r['open_roles']:,} open roles). A dated observation, not a forecast")
+        else:
+            s_ = "+" if r["chg_7d_pct"] > 0 else ""
+            what = f"{s_}{r['chg_7d_pct']:.1f}% ({r['open_roles']:,} open roles)"
+        lines.append(f"- {r['label']}: {what} [{wl}]")
         li.append(f'<li style="margin:0 0 10px"><strong>{_html.escape(r["label"])}</strong>: '
-                  f'{s_}{r["chg_7d_pct"]:.1f}% ({r["open_roles"]:,} open roles) '
+                  f'{_html.escape(what)} '
                   f'<span style="color:#544F47">in {_html.escape(wl)}</span></li>')
     lines += ["", f"Open the workspace: {manage}", f"Stop these emails: {unsub}"]
     body = ('<!doctype html><html><body style="font-family:Arial,sans-serif;color:#14110F;'
@@ -168,7 +205,7 @@ def deliver(conn, now: Optional[datetime] = None, send: bool = False, sender=Non
             counts["skipped_repeat"] += 1
             continue
         d = user_digest(conn, st)
-        items = [i for i in d["items"] if i["status"] == "surge" and i["entity"] not in recent][:MAX_ITEMS]
+        items = [i for i in d["items"] if i["status"] in ("surge", "event") and i["entity"] not in recent][:MAX_ITEMS]
         if not items:
             continue
         counts["would_send"] += 1
