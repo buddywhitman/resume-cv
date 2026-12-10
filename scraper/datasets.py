@@ -153,6 +153,42 @@ def build_ticker_features(src, day, mkt=None):
     return ["symbol", "date", "knowledge_ts", *keys, "function_shares_json", "extra_json"], out
 
 
+def build_ticker_signals(src, day, mkt=None):
+    """Per ticker on `day`: 7d/28d change and the z-score of this week's change against the
+    ticker's own earlier weekly changes (hiring_signals.zscore), from market-os's stored rows.
+
+    Baseline = the ticker's chg_7d_pct on earlier days with no coverage event in the prior 28 days
+    (a stored row carrying one is skipped), at most 120 days back, and the baseline stops a week
+    before `day` so a move never sits in its own baseline. A ticker with fewer than 8 baseline
+    days gets z_7d null and z_blank_reason set. Computed from stored features, so knowledge_ts
+    is the stored row's."""
+    if mkt is None:
+        return [], []
+    import hiring_signals
+    cols, rows = _q(mkt, """
+        SELECT symbol, (asof_ts AT TIME ZONE 'UTC')::date AS d, knowledge_ts, features
+        FROM marketos.features WHERE family = 'employed_hiring'
+          AND (asof_ts AT TIME ZONE 'UTC')::date BETWEEN %(lo)s AND %(d)s
+        ORDER BY symbol, d""", {"d": day, "lo": day - _dt.timedelta(days=120)})
+    by: dict = {}
+    for sym, d, kts, f in rows:
+        by.setdefault(sym, []).append((d, kts, f or {}))
+    out = []
+    for sym, rs in by.items():
+        d, kts, f = rs[-1]
+        if d != day:
+            continue
+        base = [x[2].get("chg_7d_pct") for x in rs
+                if x[0] <= day - _dt.timedelta(days=7) and x[2].get("chg_7d_pct") is not None
+                and not x[2].get("coverage_events_28d")]
+        z, why = hiring_signals.zscore(f.get("chg_7d_pct") if not f.get("coverage_events_28d") else None,
+                                       [float(v) for v in base])
+        out.append((sym, d, kts, f.get("open_roles"), f.get("chg_7d_pct"), f.get("chg_28d_pct"),
+                    f.get("coverage_events_28d"), z, len(base), why))
+    return ["symbol", "date", "knowledge_ts", "open_roles", "chg_7d_pct", "chg_28d_pct",
+            "coverage_events_28d", "z_7d", "z_samples", "z_blank_reason"], out
+
+
 def build_earnings_events(src, day, mkt=None):
     if mkt is None:
         return [], []
@@ -198,6 +234,10 @@ DATASETS: dict[str, tuple[str, Callable, str]] = {
                         "Per-ticker hiring features exactly as exported to market-os (chained "
                         "same-store index, 7d/28d change, coverage events); knowledge_ts is when "
                         "the row was computed."),
+    "ticker_signals": ("daily", build_ticker_signals,
+                       "Per-ticker hiring momentum: 7d/28d change and a z-score of this week's change "
+                       "against the ticker's own earlier weekly changes (blank, with a reason, under 8 "
+                       "baseline days or when a coverage event sits in the window). Ordinal, not a p-value."),
     "earnings_events": ("snapshot", build_earnings_events,
                         "Hiring before each earnings report next to the share move. Descriptive."),
 }

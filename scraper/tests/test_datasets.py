@@ -167,3 +167,38 @@ class TestFundingColumns(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestTickerSignals(unittest.TestCase):
+    def _mkt(self, rows):
+        class Cur:
+            description = [("a",)]
+            def __enter__(s): return s
+            def __exit__(s, *a): return False
+            def execute(s, *a): pass
+            def fetchall(s): return rows
+        class Conn:
+            def cursor(s): return Cur()
+        return Conn()
+
+    def test_z_from_own_history_and_blank_when_short(self):
+        import datetime as dt
+        day = dt.date(2026, 12, 1)
+        hist = [(sym, day - dt.timedelta(days=i), None, {"open_roles": 100, "chg_7d_pct": float(i % 3), "coverage_events_28d": 0})
+                for sym in ("LONG",) for i in range(40, 0, -1)]
+        hist.append(("LONG", day, None, {"open_roles": 100, "chg_7d_pct": 25.0, "chg_28d_pct": 30.0, "coverage_events_28d": 0}))
+        hist += [("NEW", day - dt.timedelta(days=i), None, {"open_roles": 50, "chg_7d_pct": 1.0, "coverage_events_28d": 0}) for i in (2, 1)]
+        hist.append(("NEW", day, None, {"open_roles": 50, "chg_7d_pct": 9.0, "coverage_events_28d": 0}))
+        cols, rows = D.build_ticker_signals(None, day, self._mkt(hist))
+        by = {r[0]: r for r in rows}
+        self.assertGreater(by["LONG"][cols.index("z_7d")], 3)
+        self.assertIsNone(by["NEW"][cols.index("z_7d")])
+        self.assertTrue(by["NEW"][cols.index("z_blank_reason")].startswith("history_short"))
+
+    def test_coverage_event_blanks_z(self):
+        import datetime as dt
+        day = dt.date(2026, 12, 1)
+        hist = [("X", day - dt.timedelta(days=i), None, {"open_roles": 100, "chg_7d_pct": float(i % 3), "coverage_events_28d": 0}) for i in range(40, 0, -1)]
+        hist.append(("X", day, None, {"open_roles": 100, "chg_7d_pct": 30.0, "coverage_events_28d": 1}))
+        cols, rows = D.build_ticker_signals(None, day, self._mkt(hist))
+        self.assertIsNone(rows[0][cols.index("z_7d")])
