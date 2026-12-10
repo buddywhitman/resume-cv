@@ -100,10 +100,10 @@ async def test_full_ui_e2e():
             await page.wait_for_timeout(200)
             detail = page.locator("#detail")
             detail_text = await detail.inner_text()
-            # "Verified live" only when checked in the last 48h; older rows say when
-            # they were last checked instead (never a stale "verified live").
-            assert ("verified live on" in detail_text.lower()
-                    or "last checked" in detail_text.lower())
+            # "Live on <source> · confirmed ..." only when re-confirmed in the last 48h; older
+            # rows say "Last seen on <source> ..." instead (never a stale "live on").
+            import re
+            assert re.search(r"live on [^\n]*confirmed|last seen on|via [^\n]*checked", detail_text, re.I)
             apply_link = detail.locator(f'[data-apply="{job_id}"]')
             assert await apply_link.count() == 1
             print("  [OK] Detail pane renders for a selected job with a real apply action.")
