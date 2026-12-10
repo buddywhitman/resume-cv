@@ -128,11 +128,14 @@ async def phone(browser, base, ck):
     ch = (await page.locator("#swipeStage .swipe-card").bounding_box())["height"]
     # The card is sized to fit between the header and the bar (100dvh - 330px), not to fill the screen.
     ck.check(ch > 0.45 * 844, f"phone: the card fills the viewport ({ch:.0f}px)")
+    # A role saved earlier in this session (the desktop step above) is kept now, and the deck
+    # counts it as done, so positions are read relative to where the stack starts.
+    start = int((await page.locator(".swipe-meta span").first.inner_text()).split("/")[0].replace(",", "").strip())
     await page.click("[data-swipe='skip']")
     await page.wait_for_timeout(350)
     second = await page.locator("#swipeStage .swipe-card .role").inner_text()
     pos = await page.locator(".swipe-meta span").first.inner_text()
-    ck.check(first != second and pos.startswith("2 /"), f"phone: Skip moves to the next role ({pos})")
+    ck.check(first != second and pos.startswith(f"{start + 1} /"), f"phone: Skip moves to the next role ({pos})")
 
     jid = await page.locator("#swipeStage .swipe-card").get_attribute("data-job")
     box = await page.locator("#swipeStage .swipe-card").bounding_box()
@@ -144,7 +147,7 @@ async def phone(browser, base, ck):
     pos = await page.locator(".swipe-meta span").first.inner_text()
     await page.click("[data-view='cards']")
     saved = await page.locator(f'#list .card[data-job="{jid}"] [data-save]').first.get_attribute("aria-pressed")
-    ck.check(pos.startswith("3 /") and saved == "true",
+    ck.check(pos.startswith(f"{start + 2} /") and saved == "true",
              f"phone: dragging right saves and moves on ({pos}, saved {saved})")
     await page.click("[data-view='swipe']")
     width = await page.evaluate("[document.documentElement.scrollWidth, window.innerWidth]")
