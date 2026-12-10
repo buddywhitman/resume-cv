@@ -64,7 +64,9 @@ class TestWiring(unittest.TestCase):
 
     def test_swipe_is_offered_only_on_phones(self):
         self.assertIn('if (v === "swipe" && !isPhone()) v = "cards";', TPL)
-        self.assertIn('if (isPhone()) opts.push(["swipe", t("view_swipe")]);', TPL)
+        # On a phone the card stack is the one "Cards" view; a wide screen keeps list + detail.
+        self.assertIn('var opts = phone ? [["table", t("view_table")], ["swipe", t("view_cards")], ["map", t("view_map")]]', TPL)
+        self.assertIn('if (v === "cards" && isPhone()) v = "swipe";', TPL)
 
     def test_rows_keep_the_card_hooks(self):
         # Save, apply and open run through the delegated .card[data-job] handlers.
