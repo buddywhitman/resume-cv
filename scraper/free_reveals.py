@@ -68,9 +68,28 @@ def pick(candidates, held, cap=CAP):
 
 
 def admit(conn, visitor: str, candidates, cap: int = CAP):
+    """`admit_left` without the count of slots left (the original signature)."""
+    visible, withheld, _ = admit_left(conn, visitor, candidates, cap)
+    return visible, withheld
+
+
+def left(conn, visitor: str, cap: int = CAP) -> int:
+    """How many fresh roles this visitor may still be shown (read-only)."""
+    with conn.cursor() as cur:
+        cur.execute(
+            "SELECT COUNT(*) FROM free_reveals fr JOIN jobs j ON j.id = fr.job_id AND j.is_active "
+            "WHERE fr.visitor = %s AND fr.first_seen >= NOW() - make_interval(days => %s)",
+            (visitor, WINDOW_DAYS))
+        held = cur.fetchone()[0]
+    conn.rollback()
+    return max(0, cap - int(held))
+
+
+def admit_left(conn, visitor: str, candidates, cap: int = CAP):
     """Run `pick` against the stored ledger and record what it newly let through.
 
-    Returns (visible ids in candidate order, how many candidates were withheld). Serialised per
+    Returns (visible ids in candidate order, how many candidates were withheld, slots still
+    free after this call). Serialised per
     visitor with an advisory lock, so two tabs asking at once cannot both claim the last slot."""
     ids = [int(c) for c in candidates if c is not None]
     with conn.cursor() as cur:
@@ -87,4 +106,4 @@ def admit(conn, visitor: str, candidates, cap: int = CAP):
             cur.execute("INSERT INTO free_reveals (visitor, job_id) VALUES (%s, %s) "
                         "ON CONFLICT DO NOTHING", (visitor, jid))
     conn.commit()
-    return visible, len(set(ids)) - len(visible)
+    return visible, len(set(ids)) - len(visible), max(0, cap - len(held) - len(fresh))

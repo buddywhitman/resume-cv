@@ -6018,22 +6018,23 @@ class DashboardHandler(BaseHTTPRequestHandler):
             return "anon"
         return "paid" if row[0] in ("pro", "ultimate") else "free"
 
-    def _free_visible(self, clerk_id, rows, key="id"):
+    def _free_visible(self, clerk_id, rows, key="id", with_left=False):
         """The rows a free or anonymous visitor may see: their ledger plus any free slots
         (free_reveals.py). Fails closed: when the ledger cannot be read, show nothing rather
         than ten fresh roles."""
         conn = db_pool.getconn() if db_pool else None
         if not conn:
-            return []
+            return ([], 0) if with_left else []
         try:
             vis = free_reveals.visitor_key(clerk_id, self.get_client_ip())
-            ids, _ = free_reveals.admit(conn, vis, [r.get(key) for r in rows])
+            ids, _, left = free_reveals.admit_left(conn, vis, [r.get(key) for r in rows])
             keep = set(ids)
-            return [r for r in rows if r.get(key) in keep]
+            out = [r for r in rows if r.get(key) in keep]
+            return (out, left) if with_left else out
         except Exception as e:
             conn.rollback()
             log.warning(f"[free-ledger] {e}")
-            return []
+            return ([], 0) if with_left else []
         finally:
             db_pool.putconn(conn)
 
@@ -6051,7 +6052,19 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     return None
             hm = map_pins.home(idx, (self.headers.get("CF-IPCountry") or "").strip(),
                                _f("CF-IPLatitude"), _f("CF-IPLongitude"))
-            self.send_json({"home": hm}, cache_control="private, max-age=600")
+            out = {"home": hm, "tier": self._map_tier()}
+            if out["tier"] != "paid" and db_pool:
+                # So the map can show the upgrade prompt at once when the ten are already used.
+                conn = db_pool.getconn()
+                try:
+                    cid = self.resolve_clerk_id(self.headers.get("X-Clerk-Id", "") or "dev_admin")
+                    out["left"] = free_reveals.left(conn, free_reveals.visitor_key(cid, self.get_client_ip()))
+                except Exception as e:
+                    conn.rollback()
+                    log.warning(f"[free-ledger] {e}")
+                finally:
+                    db_pool.putconn(conn)
+            self.send_json(out, cache_control="private, no-store")
             return
         if path == "/api/map/pins":
             # The same bytes for everyone, so the edge and the browser keep them: a viral link
@@ -6089,17 +6102,20 @@ class DashboardHandler(BaseHTTPRequestHandler):
             offset = 0
         rows = map_pins.jobs(db_pool, idx, key, co, 20, offset) or []
         total = next((x["n"] for x in p["pins"] if x["co"] == co), p["n"]) if co else p["n"]
-        gate = None
+        gate, left = None, None
         if tier != "paid":
             # The ten free roles are counted per visitor across every pin, the feed and the
             # swipe stack - not per pin - so walking from company to company reveals nothing new.
+            # Every role listed here counts as viewed. The prompt appears only once the ten are
+            # used up and something at this pin is being held back.
             cid = self.resolve_clerk_id(self.headers.get("X-Clerk-Id", "") or "dev_admin")
             seen = len(rows)
-            rows = self._free_visible(cid, rows, key="id")
-            if len(rows) < seen or total > offset + len(rows):
+            rows, left = self._free_visible(cid, rows, key="id", with_left=True)
+            if left == 0 and (len(rows) < seen or total > offset + len(rows)):
                 gate = "signin" if tier == "anon" else "upgrade"
-        self.send_json({"jobs": rows, "total": total, "gate": gate,
-                        "more": tier == "paid" and offset + len(rows) < total},
+        more = offset + len(rows) < total and (tier == "paid" or bool(left))
+        self.send_json({"jobs": rows, "total": total, "gate": gate, "more": more,
+                        **({"left": left} if left is not None else {})},
                        cache_control="private, no-store")
 
     def _serve_jobmap_js(self, path):

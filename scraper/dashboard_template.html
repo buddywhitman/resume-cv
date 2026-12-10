@@ -1352,8 +1352,10 @@ body.detail-open{overflow:hidden}
   .jrow .jr-act{flex-direction:column;align-items:stretch}
 }
 /* Map: drawn in-page from our own data (see mapHTML). */
-.feed-map{border:var(--bd);background:var(--surface);box-shadow:var(--sh);padding:12px;display:flex;flex-direction:column;gap:10px;height:clamp(460px,calc(100dvh - 190px),820px)}
-.map-cta{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px}.map-cta b{font-weight:800}.map-cta .btn{white-space:nowrap}
+.feed-map{border:var(--bd);background:var(--surface);box-shadow:var(--sh);padding:12px;display:flex;flex-direction:column;height:clamp(460px,calc(100dvh - 190px),820px)}
+/* The map loads its own pins (every live role with a place), so the feed's filters and
+   refresh do nothing there: they are hidden in map view rather than left as dead controls. */
+body.map-view .filters-bar,body.map-view #appFilters,body.map-view #refreshFeedBtn{display:none!important}
 .jmapp{flex:1 1 auto;min-height:0;height:auto;--jm-bg:#dfe8ec;--jm-land:#faf7ee;--jm-coast:#b9b19a;--jm-line:var(--ink);--jm-ink:var(--text);--jm-surface:var(--surface)}
 /* Swipe deck (phones). */
 .swipe{display:flex;flex-direction:column;height:calc(100dvh - 250px);min-height:380px;max-height:640px}
@@ -8424,13 +8426,7 @@ function mapHTML(list){
   // which roles are loaded into the feed. It is mounted once and moved back in after every
   // re-render, so it keeps its position when the list around it refreshes.
   setTimeout(mountAppMap, 0);
-  var anon = !(window.Clerk && Clerk.user) && !state.clerkId;
-  var cta = anon
-    ? '<span><b>Roles that fit you, not just the area.</b> Sign in and set your profile to see only roles you can apply to.</span><a class="btn primary sm" href="/feed?view=map">Sign in or create a profile</a>'
-    : (isPaidPlan()
-      ? '<span><b>Ranked for you.</b> Your feed orders every role by how well it fits your profile.</span><button class="btn primary sm" data-go="feed">Open my feed</button>'
-      : '<span><b>Want every role at every pin?</b> Pro and Ultimate remove the 10-role limit.</span><button class="btn primary sm" data-mapplans="1">See plans</button>');
-  return '<div class="feed-map"><div id="jmApp" class="jmapp"></div><div class="map-cta" onclick="if(event.target.closest(\'[data-mapplans]\')){renderPricing();$(\'shPay\').classList.add(\'on\');}">' + cta + '</div></div>';
+  return '<div class="feed-map"><div id="jmApp" class="jmapp"></div></div>';
 }
 // Size the map card so its bottom bar ends inside the viewport (measured from where it sits on
 // the page, so scrolling does not resize it): shorter map on a short screen, taller on a tall one.
@@ -8448,8 +8444,9 @@ function mountAppMap(){
   if (JM_ROOT) { host.appendChild(JM_ROOT); return; }
   function go(){
     if (!window.JobMap || !$("jmApp")) return;
-    JobMap.mount($("jmApp"), { geolocate: true, fetch: authFetch,
-      auth: { state: isPaidPlan() ? "paid" : "free",
+    var signedIn = !!(window.Clerk && Clerk.user) || !!state.user;
+    JobMap.mount($("jmApp"), { geolocate: true, fetch: authFetch, signinHref: "/feed?view=map",
+      auth: { state: isPaidPlan() ? "paid" : (signedIn ? "free" : "anon"),
         saved: function(id){ return !!state.saved[id]; },
         save: function(id){ if (!state.saved[id]) { state.saved[id] = true; state.savedOrder.unshift(id); $("savedN").textContent = state.savedOrder.length; toast("Saved to your list"); } },
         upgrade: function(){ renderPricing(); $("shPay").classList.add("on"); } } });
@@ -8719,6 +8716,7 @@ function renderList(){
   var html = cardsHTML(list.slice(0, state.shown), null,
                        pagedLayout() ? (state.pageNo || 0) * state.pageSize : 0);
   var view = feedView();
+  document.body.classList.toggle("map-view", view === "map");
   if (view === "table") html = tableHeadHTML() + html;
   var hidden = Math.max(0, (state.totalCount || list.length) - list.length);
   // Free users at the bottom of the feed (nothing more to scroll): the same translucent
@@ -13406,6 +13404,7 @@ function screenForPath(p){
 // `replace` is for the initial load and for popstate, where pushing would add an entry
 // for a navigation the user did not make - and, on Back, would trap them in a loop.
 function go(s, opts){
+  if (s !== "feed") document.body.classList.remove("map-view");
   var histMode = (opts && opts.history) || "push";
   var path = SCREEN_PATHS[s] || "/feed";
   if (window.history && window.history.pushState && location.pathname !== path) {

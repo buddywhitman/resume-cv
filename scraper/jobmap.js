@@ -23,6 +23,12 @@ var CSS = ".jm{position:relative;width:100%;height:100%;min-height:380px;overflo
 ".jm-note{position:absolute;left:10px;bottom:8px;font-size:11px;background:#fffd;padding:2px 6px;z-index:4}" +
 ".jm-note.near{right:10px;bottom:34px;font-size:13px;padding:8px 10px;color:#14110F;background:#fff;border:1.5px solid #14110F}" +
 ".jm-p .bd{margin-left:4px;font-size:11px;background:#14110F;color:#fff;border-radius:9px;padding:0 5px}.jm .maplibregl-ctrl-top-left{top:46px}" +
+".jm-dock{position:absolute;left:50%;bottom:14px;z-index:7;transform:translate(-50%,0);transition:transform .45s cubic-bezier(.2,.9,.25,1.15),opacity .3s ease}" +
+".jm-dock.off{transform:translate(-50%,160%);opacity:0;pointer-events:none}" +
+".jm-dock a,.jm-dock button{display:inline-block;border:2px solid #14110F;background:#c8ff2e;color:#14110F;padding:10px 18px;font-weight:800;font-size:14px;text-decoration:none;cursor:pointer;box-shadow:3px 3px 0 #14110F;white-space:nowrap}" +
+".jm-dock.sheet{left:0;right:0;bottom:0;transform:none;background:#fff;border-top:2px solid #14110F;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;box-shadow:0 -8px 24px rgba(0,0,0,.18)}" +
+".jm-dock.sheet.off{transform:translateY(110%)}.jm-dock.sheet b{font-size:15px}.jm-dock.sheet span{font-size:13px;color:#4a463f}" +
+"@media (prefers-reduced-motion:reduce){.jm-dock{transition:none}}" +
 "@media (max-width:700px){.jm-panel{top:auto;height:62%;width:100%;border-left:0;border-top:2px solid #14110F;transform:translateY(102%)}}";
 function addCss(){ if (document.getElementById("jm-css")) return; var s = document.createElement("style"); s.id = "jm-css"; s.textContent = CSS; document.head.appendChild(s); }
 function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
@@ -54,8 +60,21 @@ function mount(host, opts){
   var auth = opts.auth || { state: "anon" };
   host.innerHTML = '<div class="jm"><div class="jm-gl"></div>' +
     '<div class="jm-ctl"><button class="w" data-near>Near me</button></div>' +
-    '<div class="jm-panel" role="dialog" aria-label="Roles here"><div class="jm-ph"><b></b><button data-x aria-label="Close">×</button></div><div class="jm-pl"></div></div></div>';
+    '<div class="jm-panel" role="dialog" aria-label="Roles here"><div class="jm-ph"><b></b><button data-x aria-label="Close">×</button></div><div class="jm-pl"></div></div><div class="jm-dock off"></div></div>';
   var root = host.firstChild, panel = root.querySelector(".jm-panel"), plist = panel.querySelector(".jm-pl"), ptitle = panel.querySelector("b");
+  // The prompt along the bottom of the map. Paid: never. Signed out: one button, always.
+  // Free: nothing until their ten free roles are used up, then it slides up from the bottom.
+  var dock = root.querySelector(".jm-dock");
+  function showDock(kind){
+    if (auth.state === "paid") return;
+    if (kind === "signin") dock.innerHTML = '<a href="' + esc(opts.signinHref || "/feed?view=map") + '">Find roles for you \u2192</a>';
+    else if (kind === "upgrade") { dock.className = "jm-dock sheet off";
+      dock.innerHTML = '<div><b>You have used your 10 free roles.</b><br><span>Pro and Ultimate show every role at every pin.</span></div><button data-upgrade>See plans</button>'; }
+    else return;
+    requestAnimationFrame(function(){ requestAnimationFrame(function(){ dock.classList.remove("off"); }); });
+  }
+  function noteLeft(n){ if (n === 0 && auth.state === "free") showDock("upgrade"); }
+  if (auth.state === "anon") showDock("signin");
   var cities = [], places = {}, loadingPlace = {}, markers = {}, map = null, ready = false, focus = opts.focus;
   var api = { flyTo: function(lat, lng, z){ if (map) map.flyTo({ center: [lng, lat], zoom: z }); }, destroy: function(){ if (map) map.remove(); host.innerHTML = ""; } };
 
@@ -92,11 +111,13 @@ function mount(host, opts){
     var fromIp = function(){
       fetch("/api/map/home", { credentials: "same-origin" }).then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
         var h = d && d.home; if (h && map && !touched) map.jumpTo({ center: [h.lng, h.lat], zoom: h.z });
+        if (d && d.left != null) noteLeft(d.left);
       }).catch(function(){});
     };
     if (!opts.geolocate || !navigator.permissions || !navigator.permissions.query) return fromIp();
     navigator.permissions.query({ name: "geolocation" }).then(function(p){
-      if (p.state === "granted") locate(false); else fromIp();
+      if (p.state === "granted") { touched = true; locate(false); }   // the real position wins over the IP guess
+      fromIp();
     }).catch(fromIp);
   }
   function fc(f){ return { type: "FeatureCollection", features: f }; }
@@ -170,7 +191,8 @@ function mount(host, opts){
           d.jobs.forEach(function(j){ plist.insertAdjacentHTML("beforeend", item(j, c)); });
           st.off += d.jobs.length;
           if (d.total != null) ptitle.textContent = (co ? co + " · " : "") + c.name + " · " + d.total.toLocaleString();
-          if (d.gate || !d.more) { st.done = true; plist.insertAdjacentHTML("beforeend", cta(d.gate ? d : { soft: 1 })); }
+          if (d.left != null) noteLeft(d.left);
+          if (d.gate || !d.more) { st.done = true; if (d.gate && auth.state !== "paid") plist.insertAdjacentHTML("beforeend", cta(d)); }
         }).catch(function(){ st.busy = false; });
     }
     plist.onscroll = function(){ if (plist.scrollTop + plist.clientHeight > plist.scrollHeight - 160) more(); };
@@ -187,11 +209,6 @@ function mount(host, opts){
   }
   function cta(d){
     if (d.gate === "signin") return '<div class="jm-cta"><b>Find roles for you →</b>Sign in and tell us what you look for; we show only roles you can apply to.<br><a href="' + esc(d.href || "/feed?view=map") + '">Sign in or create a profile</a></div>';
-    if (d.soft) {
-      if (auth.state === "anon") return '<div class="jm-cta"><b>Find roles for you →</b>Sign in and tell us what you look for; we show only roles you can apply to.<br><a href="/feed?view=map">Sign in or create a profile</a></div>';
-      if (auth.state === "free") return '<div class="jm-cta"><b>Want every role here?</b>Pro and Ultimate show every role at every pin, ranked for your profile.<br><button data-upgrade>See plans</button></div>';
-      return '<div class="jm-cta"><b>Ranked for you</b>Your feed orders these by how well they fit your profile.<br><a href="/feed">Open my feed</a></div>';
-    }
     return '<div class="jm-cta"><b>You have seen your 10 free roles</b>Pro and Ultimate show every role at every pin.<br><button data-upgrade>See plans</button></div>';
   }
   root.addEventListener("click", function(e){
