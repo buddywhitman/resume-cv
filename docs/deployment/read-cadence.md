@@ -36,7 +36,7 @@ Capacity was not the limit (runs end 4-5 h before the next slot). The schedule w
 * `MAX_READ_INTERVAL_HOURS` (default 24): ceiling for the quiet interval and for the backoff
   of `empty` boards. Genuinely failing boards keep 16 h / 48 h / 168 h.
 * `RUN_DEADLINE_HOURS` (default 7.5): after this a run starts no new targets, so the lock is free
-  before the next 8-hourly slot. Unread targets are the oldest and are first in line next run.
+  before the next slot (twice a day since 2026-12-10, 15:00 and 23:00 UTC; see edge_node.md, "CPU budget"). Unread targets are the oldest and are first in line next run.
 * `interleave_by_priority()`: tier 1/2 employers, boards with Indian offices or an Indian
   market/region tag go first (each half still vendor-interleaved), so a run cut short never
   leaves the India-heavy and high-churn boards unread.

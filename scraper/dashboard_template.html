@@ -12208,7 +12208,7 @@ function fetchObMatchCount(){
   var seq = ++_obCountSeq;
   var ctl = window.AbortController ? new AbortController() : null;
   _obCountCtl = ctl;
-  authFetch("/api/jobs?clerk_id=" + clerkId + "&user_prefs=%7B%7D" + obMatchQuery(),
+  authFetch("/api/jobs?clerk_id=" + clerkId + "&user_prefs=%7B%7D&lane=ob" + obMatchQuery(),
             ctl ? { signal: ctl.signal } : {})
     .then(function(r){ return r.json().catch(function(){ return null; }); })
     .then(function(d){
@@ -13223,6 +13223,16 @@ function fetchBackendJobs(opts){
       // read as "0 jobs · Nothing matches that yet" - and set state.paid from an error
       // body, flipping a paying user to the free view.
       if (!res.r.ok || !Array.isArray(data.jobs)) {
+        // Busy (503: the server is building the feed index or every feed slot is taken) and
+        // superseded (409: another request of yours replaced this one) are temporary. Ask
+        // again a few times, keeping what is on screen, before calling it a failure.
+        var st = res.r.status, attempt = (opts && opts.attempt) || 0;
+        if ((st === 503 || st === 409) && attempt < 5) {
+          var ra = parseFloat(res.r.headers && res.r.headers.get ? res.r.headers.get("Retry-After") : "");
+          var wait = st === 409 ? 800 : Math.min(15000, Math.max((ra > 0 ? ra : 2) * 1000, 2000 * Math.pow(2, attempt)));
+          feedRetryLater(seq, opts, attempt, wait);
+          return;
+        }
         throw { shown: serverError(data, t("load_failed_sub")) };
       }
       feedCachePut(url, data);
@@ -13235,6 +13245,9 @@ function fetchBackendJobs(opts){
     .catch(function(err){
       clearTimeout(timer);
       if (seq !== _fetchSeq) return;     // replaced by a newer request (aborted on purpose)
+      // One more try after a timeout or a dropped connection, a little later.
+      var attempt = (opts && opts.attempt) || 0;
+      if (!(err && err.shown) && attempt < 1) { feedRetryLater(seq, opts, attempt, 3000); return; }
       _feedUrlInFlight = "";
       _feedCtl = null;
       console.error("Error fetching jobs:", err);
@@ -13248,6 +13261,15 @@ function fetchBackendJobs(opts){
       renderList();
       schedulePostHog();
     });
+}
+// Asks for the same feed again after `wait` ms, unless something newer was asked for meanwhile.
+// The list stays as it is (dimmed, or the loading skeleton on a first load) while it waits.
+function feedRetryLater(seq, opts, attempt, wait){
+  setTimeout(function(){
+    if (seq !== _fetchSeq) return;
+    fetchBackendJobs(Object.assign({}, opts || {}, { force: true, keepPage: true, silent: true,
+                                                     attempt: attempt + 1 }));
+  }, wait);
 }
 // Puts a feed response on screen: rows, counts, the pane's options and facet counts, and the
 // analytics for the chip change that asked for it.

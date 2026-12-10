@@ -155,6 +155,30 @@ function authFetch(url){
         self.assertEqual(r["stored"], 0)
 
 
+class FeedEntriesCannotCrowdTheCache(unittest.TestCase):
+    """2026-12-10: one cap of 1200 for every cached answer let multi-megabyte feed pages
+    fill the cache, and the dashboard was OOM-killed 11 times. Feed and intel entries now
+    have separate caps, and a flood of one never evicts the other."""
+
+    def setUp(self):
+        d.RESPONSE_CACHE.clear()
+
+    def tearDown(self):
+        d.RESPONSE_CACHE.clear()
+
+    def test_caps_are_per_kind(self):
+        for i in range(10):
+            d.set_cached_response(f"intel:overview:n={i}", {"i": i}, 600)
+        for i in range(d.RESPONSE_CACHE_MAX + 50):
+            d.set_cached_response(f"jobs_scored:{i}", [i], 600)
+        other = [k for k in d.RESPONSE_CACHE if not k.startswith("intel:")]
+        intel = [k for k in d.RESPONSE_CACHE if k.startswith("intel:")]
+        self.assertEqual(len(other), d.RESPONSE_CACHE_MAX)
+        self.assertEqual(len(intel), 10)
+        self.assertIsNotNone(d.get_cached_response("intel:overview:n=0", 600))
+        self.assertIsNone(d.get_cached_response("jobs_scored:0", 600))      # oldest feed out
+
+
 if __name__ == "__main__":
     unittest.main()
 

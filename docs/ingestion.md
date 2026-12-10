@@ -355,7 +355,7 @@ For the `/jobs/high-finance` and `/jobs/big-law` hubs (`job_hubs.SETS`). `json_f
   (`MAX_READ_INTERVAL_HOURS` 24, `RUN_DEADLINE_HOURS` 7.5) are in
   [deployment/read-cadence.md](deployment/read-cadence.md). Who runs what, from code (`ops/edge-node/crontab`,
   `ops/edge-node/bin/maintenance.sh`, `.github/workflows/`):
-  - **Scrape**: cron `0 */8 * * *` on the edge node, `SCRAPE_SHARDS=2`, `SCRAPE_CONCURRENCY=6`, under
+  - **Scrape**: cron `30 4,20 * * *` (host time IST, so 23:00 and 15:00 UTC; every 8 h before 2026-12-10, see deployment/edge_node.md "CPU budget") on the edge node, `SCRAPE_SHARDS=2`, `SCRAPE_CONCURRENCY=6`, under
     `flock -n /tmp/job_scraper.lock`; a board is skipped until its interval has elapsed (`quiet_interval_hours`:
     0 h if a posting was first seen in the last 2 days, 16 h up to 7 days, else 24 h; failing boards back off
     per `backoff_hours`, `empty` boards capped at 24 h). Per-target limit `TARGET_TIMEOUT_SECONDS` 300 s.
