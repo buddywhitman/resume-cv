@@ -1349,6 +1349,29 @@ body.detail-open{overflow:hidden}
   .nav .tabs .tab[aria-current="true"]:not(.tab-api){background:var(--lime-soft);border-color:transparent}
   .tab .n:empty,.tab #savedN{opacity:.6}
 }
+
+/* Wide header: [search........] [Use with AI] [avatar v]; theme/settings/what's new/language live in the avatar menu. */
+.acct-wrap{position:relative;display:none;flex:none}
+.acct-pop{position:absolute;right:0;top:calc(100% + 8px);z-index:60;min-width:230px;padding:8px;background:var(--surface);border:var(--bd);box-shadow:4px 4px 0 var(--ink,#14110F);display:flex;flex-direction:column;gap:6px}
+.acct-pop[hidden]{display:none}
+.acct-item{all:unset;box-sizing:border-box;cursor:pointer;padding:9px 10px;font-weight:700}
+.acct-item:hover,.acct-item:focus-visible{background:var(--surface-2)}
+.acct-row{display:flex;align-items:center;gap:8px;padding:6px 4px 2px;border-top:1px solid var(--line,rgba(0,0,0,.12))}
+.acct-row .ctl-pair{display:inline-flex}
+.acct-row .lang-pick-wrap{margin-left:auto!important}
+@media (min-width:1101px){
+  .acct-wrap{display:inline-block}
+  .searchwrap{align-items:center}
+  .searchwrap > #apiBtn,.searchwrap > #profileBtn{flex:none;margin:0}
+  .searchwrap > #profileBtn .profile-word{display:none}
+  .searchwrap > #profileBtn::after{content:"\25BE";font-size:11px;margin-left:2px}
+  .searchwrap .qwrap{flex:1 1 auto}
+  .kbd-hint{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:12px;font-weight:700;opacity:.55;pointer-events:none;border:1px solid currentColor;border-radius:5px;padding:1px 6px}
+  .qwrap{position:relative}
+  .qwrap.has-q .kbd-hint,.qwrap:focus-within .kbd-hint{display:none}
+}
+.kbd-hint{display:none}
+@media (min-width:1101px){.kbd-hint{display:inline-block}}
 @keyframes apiShine{0%,55%{transform:translateX(-130%)}100%{transform:translateX(130%)}}
 @keyframes apiTwinkle{0%,100%{transform:scale(1) rotate(0);opacity:1}50%{transform:scale(1.35) rotate(25deg);opacity:.7}}
 @media (prefers-reduced-motion:reduce){.tab-api.flashy::after,.tab-api .spark{animation:none}}
@@ -2947,7 +2970,7 @@ body.map-view .filters-bar,body.map-view #appFilters,body.map-view #refreshFeedB
              other item in the stacked panel (docs/profile.png). -->
         <button class="tab tab-api flashy" id="apiBtn" data-go="api" aria-current="false" title="Connect Claude, ChatGPT and other AI assistants, or use the API">
           <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg>
-          <span data-tl="Use with AI">Use with AI</span><span class="spark" aria-hidden="true">✦</span></button>
+          <span data-tl="Use with AI">Use with AI</span></button>
         <button class="tab" id="profileBtn" data-go="profile" aria-current="false"
                 aria-label="Your profile" title="Your profile"
                 style="display:flex;align-items:center;gap:7px">
@@ -2989,9 +3012,15 @@ body.map-view .filters-bar,body.map-view #appFilters,body.map-view #refreshFeedB
         <span class="tier-confetti" id="tierCtaConfetti" aria-hidden="true" hidden>🎉</span>
       </button>
       <div class="searchwrap">
-        <span class="qwrap"><input id="q" type="search" placeholder="Role, company or city" aria-label="Search jobs"
+        <span class="qwrap"><span class="kbd-hint" id="kbdHint" aria-hidden="true"></span><input id="q" type="search" placeholder="Role, company or city" aria-label="Search jobs"
                data-i18n-ph="search_ph" data-i18n-aria="search_label" autocomplete="off">
           <span class="qsuggest" id="qSuggest" role="listbox" aria-label="Search suggestions" hidden></span></span>
+        <span class="acct-wrap" id="acctWrap">
+          <div class="acct-pop" id="acctPop" role="menu" hidden>
+            <button type="button" class="acct-item" data-go="profile" role="menuitem"><span data-tl="Your profile">Your profile</span></button>
+            <div class="acct-row" id="acctRow"></div>
+          </div>
+        </span>
         <span class="ctl-pair" id="ctlPair">
         <button class="icon-btn" id="themeBtn" aria-label="Switch theme">
           <svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg>
@@ -7323,18 +7352,21 @@ function mountLangPickers(){
 var LANG_PICK_APP_WIDE = window.matchMedia("(min-width:1101px)");
 function positionMenuBottom(){
   var wrap = $("langPickAppWrap"), theme = $("ctlPair") || $("themeBtn"), bottom = $("menuBottom"),
-      search = document.querySelector("#view-app .searchwrap"), input = $("q");
-  if (!wrap || !theme || !bottom || !search || !input) return;
+      search = document.querySelector("#view-app .searchwrap"), input = $("q"),
+      acct = $("acctWrap"), row = $("acctRow"), api = $("apiBtn"), prof = $("profileBtn"), qw = input && input.parentElement;
+  if (!wrap || !theme || !bottom || !search || !input || !acct || !row || !api || !prof) return;
   if (LANG_PICK_APP_WIDE.matches) {
-    // Theme toggle's original position: right after the search input.
-    if (theme.parentElement !== search || theme.previousElementSibling !== input) {
-      input.insertAdjacentElement("afterend", theme);
-    }
-    if (wrap.parentElement !== search || wrap.previousElementSibling !== theme) {
-      wrap.style.marginLeft = "10px";
-      theme.insertAdjacentElement("afterend", wrap);
-    }
+    // Wide: search | Use with AI | avatar menu. The icons and language live in the menu.
+    if (qw.nextElementSibling !== api) qw.insertAdjacentElement("afterend", api);
+    if (api.nextElementSibling !== prof) api.insertAdjacentElement("afterend", prof);
+    if (prof.nextElementSibling !== acct) prof.insertAdjacentElement("afterend", acct);
+    if (theme.parentElement !== row) row.appendChild(theme);
+    if (wrap.parentElement !== row) { wrap.style.marginLeft = "0"; row.appendChild(wrap); }
   } else {
+    var tabs = $("tabs"), ref = $("clerkUserAnchor") || $("clerk-user-button");
+    if (api.parentElement !== tabs) tabs.insertBefore(api, ref);
+    if (prof.parentElement !== tabs) tabs.insertBefore(prof, ref);
+    $("acctPop").hidden = true;
     if (theme.parentElement !== bottom) bottom.appendChild(theme);
     if (wrap.parentElement !== bottom) {
       wrap.style.marginLeft = "0";
@@ -7342,9 +7374,27 @@ function positionMenuBottom(){
     }
   }
 }
-// addEventListener, not the deprecated addListener - MediaQueryList has supported it
-// for years and every browser this app already targets (see the RTL/dir handling
-// elsewhere) has it.
+// Avatar menu (wide header) + search shortcut hint.
+(function(){
+  var mac = /Mac|iPhone|iPad/i.test((navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || navigator.userAgent);
+  var hint = $("kbdHint"), q = $("q");
+  if (hint) hint.textContent = mac ? "\u2318K" : "Ctrl K";
+  if (q) { q.addEventListener("input", function(){ q.parentElement.parentElement.classList.toggle("has-q", !!q.value); }); }
+  document.addEventListener("keydown", function(e){
+    if ((e.metaKey || e.ctrlKey) && (e.key === "k" || e.key === "K") && q && q.offsetParent !== null) { e.preventDefault(); q.focus(); q.select(); }
+    else if (e.key === "Escape") { var p = $("acctPop"); if (p) p.hidden = true; }
+  });
+  document.addEventListener("click", function(e){
+    var pop = $("acctPop"); if (!pop) return;
+    var pb = e.target.closest && e.target.closest("#profileBtn");
+    if (e.target.closest && e.target.closest("#apiBtn") && !(state.planTier === "pro" || state.planTier === "ultimate")) {
+      e.preventDefault(); e.stopImmediatePropagation(); renderPricing(); $("shPay").classList.add("on"); return;
+    }
+    if (pb && LANG_PICK_APP_WIDE.matches) { e.preventDefault(); e.stopImmediatePropagation(); pop.hidden = !pop.hidden; return; }
+    if (!e.target.closest("#acctPop")) pop.hidden = true;
+    else if (e.target.closest(".acct-item, #settingsBtn, #changelogBtn")) pop.hidden = true;
+  }, true);
+})();
 LANG_PICK_APP_WIDE.addEventListener("change", positionMenuBottom);
 
 // The landing header collapses when it stops fitting, which is not a width. Translated
