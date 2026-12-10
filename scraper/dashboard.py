@@ -6100,8 +6100,15 @@ class DashboardHandler(BaseHTTPRequestHandler):
             offset = max(0, int(query.get("offset", ["0"])[0] or 0))
         except ValueError:
             offset = 0
-        rows = map_pins.jobs(db_pool, idx, key, co, 20, offset) or []
-        total = next((x["n"] for x in p["pins"] if x["co"] == co), p["n"]) if co else p["n"]
+        try:
+            at = (float(query["lat"][0]), float(query["lng"][0])) if "lat" in query and "lng" in query else None
+        except ValueError:
+            at = None
+        rows = map_pins.jobs(db_pool, idx, key, co, 20, offset, at) or []
+        pin = None
+        if co and at is not None:       # one building's pin: its own count, not the employer's whole city
+            pin = next((x for x in p["pins"] if x["co"] == co and map_pins._pt4((x["lat"], x["lng"])) == map_pins._pt4(at)), None)
+        total = (pin["n"] if pin else next((x["n"] for x in p["pins"] if x["co"] == co), p["n"])) if co else p["n"]
         gate, left = None, None
         if tier != "paid":
             # The ten free roles are counted per visitor across every pin, the feed and the
