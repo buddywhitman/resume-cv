@@ -225,6 +225,22 @@ services:
         max-size: "50m"
         max-file: "5"
     environment:
+      # Nightly maintenance (ops/edge-node/bin/maintenance.sh) runs HERE since 2026-12-10, not in
+      # the dashboard container: its 2 GB limit is for answering requests, and a retag or a
+      # datasets export in the same cgroup could push it into an OOM kill. Only the keys those
+      # jobs read are listed (intel_alerts: Resend + unsubscribe signing; datasets: export dir and
+      # the optional R2 mirror). No Clerk, Dodo or Telegram keys: nothing here uses them, and this
+      # container runs a headless browser against third-party pages.
+      - RESEND_API_KEY=${RESEND_API_KEY:-}
+      - ALERTS_FROM=${ALERTS_FROM:-Employed by Guaq AI <alerts@guaqai.me>}
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD:-}
+      - PUBLIC_BASE_URL=${PUBLIC_BASE_URL:-https://jobs.guaqai.me}
+      - DATASETS_DIR=${DATASETS_DIR:-}
+      - R2_ACCOUNT_ID=${R2_ACCOUNT_ID:-}
+      - R2_ACCESS_KEY_ID=${R2_ACCESS_KEY_ID:-}
+      - R2_SECRET_ACCESS_KEY=${R2_SECRET_ACCESS_KEY:-}
+      - R2_BUCKET=${R2_BUCKET:-}
+      - R2_PREFIX=${R2_PREFIX:-v1}
       - AXIOM_TOKEN=${AXIOM_TOKEN:-}
       - AXIOM_DATASET=${AXIOM_DATASET:-employed-server}
       - AXIOM_SERVICE=employed-worker
