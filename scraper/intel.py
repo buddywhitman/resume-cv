@@ -33,6 +33,8 @@ import json
 import math
 import random
 import re
+import threading
+import time
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -948,7 +950,40 @@ def coverage_flags(conn, companies: list, since) -> dict:
     return out
 
 
+_NB_CACHE: dict = {}
+_NB_LOCK = threading.Lock()
+NEW_BOARD_TTL = 1800
+
+
 def _new_board_companies(conn, d0, d1) -> list:
+    """Memoised for NEW_BOARD_TTL. It is a pure function of two snapshot dates, yet every
+    series/movers/sectors/tickers/compare/geography read re-ran it (a company_daily self-join
+    plus a scan of `jobs` by company list, seconds each): on 2026-12-09 several copies of the
+    same statement were in flight at once and held Postgres near 190% CPU."""
+    key = (d0, d1)
+    now = time.time()
+    with _NB_LOCK:
+        hit = _NB_CACHE.get(key)
+        if hit and now - hit[0] < NEW_BOARD_TTL:
+            return list(hit[1])
+        lock = _NB_LOCKS.setdefault(key, threading.Lock())
+    with lock:                                  # one computation per key; the others wait for it
+        with _NB_LOCK:
+            hit = _NB_CACHE.get(key)
+            if hit and time.time() - hit[0] < NEW_BOARD_TTL:
+                return list(hit[1])
+        out = _new_board_companies_uncached(conn, d0, d1)
+        with _NB_LOCK:
+            _NB_CACHE[key] = (time.time(), out)
+            while len(_NB_CACHE) > 64:
+                _NB_CACHE.pop(next(iter(_NB_CACHE)))
+        return list(out)
+
+
+_NB_LOCKS: dict = {}
+
+
+def _new_board_companies_uncached(conn, d0, d1) -> list:
     """Companies whose total moved enough to matter AND whose move is a new source. Their
     rows are left out of market-wide sums so one added board cannot fake a country surge."""
     with conn.cursor() as cur:

@@ -109,7 +109,7 @@ class TestTierGates(unittest.TestCase):
         src = inspect.getsource(D.DashboardHandler._do_GET)  # _do_GET is the real
         # handler; do_GET is the thin wrapper that guarantees pooled
         # connections are returned even when a request raises.
-        self.assertIn("jobs[:FREE_TIER_ROWS]", src.replace(" ", ""))
+        self.assertIn("self._free_visible(user_clerk_id,jobs", src.replace(" ", ""))
 
 
 class TestPriceBand(unittest.TestCase):

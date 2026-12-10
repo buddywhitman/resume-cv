@@ -232,6 +232,18 @@ CREATE INDEX IF NOT EXISTS idx_jobs_location_trgm
 # cannot honestly claim to index every job while being unable to name which sources are
 # down, so coverage work starts here.
 TARGET_HEALTH_TABLE_SQL = """
+CREATE TABLE IF NOT EXISTS company_offices (
+    id        SERIAL PRIMARY KEY,
+    company   TEXT NOT NULL,
+    label     TEXT NOT NULL,
+    address   TEXT,
+    city      TEXT,
+    country   TEXT,
+    lat       DOUBLE PRECISION NOT NULL,
+    lng       DOUBLE PRECISION NOT NULL,
+    source    TEXT,
+    UNIQUE (company, label)
+);
 CREATE TABLE IF NOT EXISTS target_health (
     target_id       TEXT PRIMARY KEY,
     name            TEXT,

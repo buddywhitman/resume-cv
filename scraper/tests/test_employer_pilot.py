@@ -1,5 +1,7 @@
 """Referral and workspace regressions for the Ashby pilot."""
 
+import base64
+import json
 import os
 import sys
 import unittest
@@ -44,6 +46,26 @@ def pilot_db():
 
 
 class TestEmployerPilot(unittest.TestCase):
+    def test_model_reads_a_bounded_excerpt_from_a_wrapped_github_readme(self):
+        evidence = {"kind": "public repository", "url": "https://github.com/fixture/compiler"}
+        readme = "A Rust compiler pass.\n" + "Long README content.\n" * 250
+        encoded = base64.encodebytes(readme.encode()).decode()
+        with patch.object(pilot, "_github", return_value={"encoding": "base64", "content": encoded}):
+            assert pilot._model_excerpt(evidence) == readme[:1700]
+
+    def test_frappe_loopback_requires_beta_opt_in(self):
+        key = "synthetic"
+        config = {key: {"origin": "http://127.0.0.1:18121", "careers_origin": "https://careers.example.org",
+                        "token": "test:key", "timezone": "UTC"}}
+        with patch.dict(os.environ, {"EMPLOYER_FRAPPE_CONNECTIONS": json.dumps(config),
+                                    "EMPLOYER_FRAPPE_BETA_LOOPBACK": "1", "APP_CHANNEL": "beta"}):
+            assert pilot._frappe_connection(key)[0] == config[key]["origin"]
+            assert pilot._frappe_connection(key, for_careers=True)[0] == config[key]["careers_origin"]
+            with patch.dict(os.environ, {"APP_CHANNEL": "production"}), self.assertRaises(ValueError):
+                pilot._frappe_connection(key)
+            with patch.dict(os.environ, {"EMPLOYER_FRAPPE_BETA_LOOPBACK": "0"}), self.assertRaises(ValueError):
+                pilot._frappe_connection(key)
+
     def test_evidence_budget_and_missing_answers(self):
         rule = {"id": "eligible", "label": "Work authorisation", "allowed": ["yes"]}
         assert pilot.eligibility({}, [rule])[0]["status"] == "unknown"
@@ -52,6 +74,51 @@ class TestEmployerPilot(unittest.TestCase):
         assert pilot.model_budget(500, 500) == 25
         assert pilot.model_budget(500, 40) == 4
         assert pilot.model_budget(3000, 300) == 30
+
+    def test_model_findings_require_a_quote_from_the_cited_artifact(self):
+        claims = ["Compiler development", "Cross-platform builds", "Vectorization"]
+        repo = "https://github.com/fixture/compiler"
+        pr = repo + "/pull/53"
+        evidence = [
+            {"kind": "public GitHub account", "url": "https://github.com/fixture"},
+            {"kind": "public repository", "url": repo},
+            {"kind": "public pull request", "url": pr},
+        ]
+        findings = [
+            {"criterion": 0, "evidence": 0, "support": "supported", "quote": "A Rust compiler pass"},
+            {"criterion": 0, "evidence": 0, "support": "partial", "quote": "A Rust compiler pass"},
+            {"criterion": 1, "evidence": 0, "support": "supported", "quote": "Builds on Windows and Linux"},
+            {"criterion": 1, "evidence": 2, "support": "supported", "quote": "Builds on Windows and Linux"},
+            {"criterion": 2, "evidence": 1, "support": "supported", "quote": "Contains SIMD vectorization"},
+        ]
+        response = {"choices": [{"message": {"content": json.dumps({"findings": findings})}}]}
+        settings = {"EMPLOYER_MODEL_URL": "http://127.0.0.1:11516/v1/chat/completions",
+                    "EMPLOYER_MODEL_NAME": "test-model"}
+        with (patch.dict(os.environ, settings),
+              patch.object(pilot, "_model_excerpt", side_effect=["A Rust\ncompiler pass", "Builds on Windows and Linux"]),
+              patch.object(pilot, "_provider_json", return_value=response) as request):
+            assert pilot._model(claims, evidence) == [
+                {"criterion": claims[0], "url": repo, "support": "supported", "quote": "A Rust compiler pass"}
+            ]
+            sent = json.loads(request.call_args.kwargs["json"]["messages"][1]["content"])
+            assert [item["evidence"] for item in sent["evidence"]] == [0, 1]
+        with (patch.dict(os.environ, settings), patch.object(pilot, "_model_excerpt", return_value=""),
+              patch.object(pilot, "_provider_json") as request):
+            assert pilot._model(claims, evidence) == []
+            request.assert_not_called()
+
+    def test_openrouter_pilot_routes_only_to_free_providers_with_json_support(self):
+        settings = {"EMPLOYER_MODEL_URL": "https://openrouter.ai/api/v1/chat/completions",
+                    "EMPLOYER_MODEL_NAME": "openrouter/free"}
+        response = {"choices": [{"message": {"content": '{"findings":[]}'}}]}
+        with (patch.dict(os.environ, settings),
+              patch.object(pilot, "_model_excerpt", return_value="Compiler evidence"),
+              patch.object(pilot, "_provider_json", return_value=response) as request):
+            pilot._model(["Compiler"], [{"kind": "public repository", "url": "https://github.com/fixture/compiler"}])
+            assert request.call_args.kwargs["json"]["provider"] == {
+                "data_collection": "deny", "require_parameters": True,
+                "max_price": {"prompt": 0, "completion": 0, "request": 0},
+            }
 
     def test_org_grants_and_confirmed_referral_lifecycle(self):
         import dashboard

@@ -378,7 +378,7 @@ true once and none dated.
 ## Public-page SEO rules (Bing Webmaster guidelines, 2026-10-13)
 
 Every public page (landing, `/docs`, `/connectors`, `/support`, legal pages, `/blogs*`,
-`/jobs*`, `/demo*`) must keep: exactly one `<h1>` (the app views share the landing
+`/jobs*`, `/map*`, `/demo*`) must keep: exactly one `<h1>` (the app views share the landing
 document, so their headings are `<h2>`); a `<title>` of 60 characters or fewer, built with
 `job_hubs.fit_title` (most specific candidate that fits, " | Employed" only when there is
 room); a meta description of 25-160 characters (`job_hubs.fit_description` for generated
@@ -390,6 +390,47 @@ sitemap entries); the landing hero stays a muted loop. Microsoft Clarity (projec
 yx1ahvib3e) rides in `_GTM_HEAD` and the template head. Check with
 `python scripts/audits/seo_audit.py` (prod) or `--base http://127.0.0.1:<port> --all` (local);
 it exits 1 on any finding.
+
+## Public job maps: `/map` (map_hubs.py, 2026-12-08)
+
+The visual, shareable twin of the `/jobs` hubs, made for links that travel (reels, DMs,
+chats): `/map`, `/map/<country>`, `/map/<country>/<city>`, `/map/<country>/<field>`,
+`/map/<country>/<city>/<field>`, `/map/visa-sponsorship/<country>`,
+`/map/entry-level/<country>`. Each page is a server-rendered SVG (dotted land from
+`geo.land()`, a dot per city sized by sqrt(roles), labels drawn greedily so none overlap)
+plus a crawlable city/country list, the top employers, related maps, a link to its `/jobs`
+twin (the listing layer, so the two sets never duplicate each other's content) and a CTA to
+`/feed?view=map` (the feed honours `?view=` and remembers it).
+
+- **Placement is `geo.job_place`, the feed map's own rule:** a role is on the map only when
+  its location names a city resolving to one country that agrees with its stored scope.
+  Remote, several-city and unplaceable roles stay off, and each country page says how many.
+- **One aggregate, no SQL per page:** `INDEX_SQL` groups live direct rows by (location,
+  scope, root field, company) through a named cursor, rebuilt every 6 hours off the request
+  path (stale-while-refresh, like `job_hubs`). Pages and images are cached per build.
+- **Cities** are merged by point and named by what postings most often call them; every
+  other spelling 301s to that name (`/map/india/bengaluru` -> `/map/india/bangalore`).
+  Thresholds: country 30 placed roles, city 15, country/city x field 10, visa/entry 10.
+  Fields are depth-1 only.
+- **Share image:** `/og/map/<path>.png`, 1200x630, drawn with the standard library (zlib +
+  struct, no Pillow: the image needs no rebuild), set as `og:image` with
+  `twitter:card=summary_large_image`. No text in the image; the card prints `og:title`.
+- **Discovery:** every page is in `/sitemap.xml` with its real lastmod and goes to IndexNow
+  once a day from production only (`job_hubs._indexnow_enabled`); the shared footer links
+  `/map` under Platform ("Job map", 16 languages).
+- **Known limits:** the land bitmap is 2 degrees per cell, so country frames are stylised
+  rather than geographic; a finer bitmap for country pages is a follow-up. Creator/reel
+  attribution rides on UTM parameters on the shared link (`utm_source=instagram&utm_campaign=<reel>&utm_content=<creator>`),
+  which PostHog and GTM already read; the canonical tag strips them for search.
+
+### The interactive map (`/map` pages and the feed's Map view)
+
+`scraper/jobmap.js` is one map used by both: MapLibre GL (cdnjs, pinned 4.7.1) drawing OpenStreetMap vector tiles from OpenFreeMap (`tiles.openfreemap.org`, free, no key), so countries, states, counties, cities and areas are named at every zoom. Our pins sit on top as DOM markers: MapLibre's built-in clustering merges overlapping pins into count bubbles that split recursively as you zoom. The viewer's browser fetches tiles directly, so OpenFreeMap sees their IP (a sub-processor entry in docs/compliance). Attribution is shown by the style. Employers sharing a city point are spread on a small spiral so they separate at high zoom; named offices use their real points. Geolocation needs `Permissions-Policy: geolocation=(self)`.
+
+- `map_pins.py` builds, off the request path every 6 hours (warmed at startup), one pin per city and, per city, one pin per employer. `/api/map/pins` is identical for everyone (gzip, ETag, `s-maxage=3600`, stale-while-revalidate a day), so a viral link costs the database nothing. `/api/map/place?k=` is one city's employer pins, fetched only when the viewer zooms in (z >= 6.5) and cached the same way. `/api/map/jobs` lists the roles behind a pin and is the only per-visitor call.
+- Limits: logged-out visitors see 3 roles per pin then "Find roles for you"; free accounts see 10 then the upgrade modal (the same `FREE_TIER_ROWS` as the feed); Pro and Ultimate page through everything. The limits are applied in `/api/map/jobs`, never in the pins.
+- A role naming several places (`;` or `|` separated) is pinned in each. Named offices (`company_offices`, bulk-loaded with `scripts/maintenance/import_offices.py`) split one employer's campuses into separate pins when a posting's location text contains the office label.
+- `/map/<country>/<city>` pages open the interactive map centred on the city; the root page asks the browser for the visitor's location (remembered if declined). The CTA goes to `/feed?view=map`, which stores the Map view, so someone who signs up from the map lands on it after onboarding.
 
 ## Identity and write rules (pre-v1 security pass)
 - **A request-supplied email is never identity.** `platform_role`, account merges and org-seat binding all
@@ -421,7 +462,7 @@ something nothing acts on.
 - **Eligibility excludes; preferences and chips rank.** Only a stated requirement the person
   fails removes a role; every preference orders the feed (`feed_rank_sql`), and the feed pages
   through the whole eligible set. See ARCHITECTURE.md §8.1.
-- **The free tier is enforced by not sending the rows** (`FREE_TIER_ROWS`, default 15). It
+- **The free tier is enforced by not sending the rows** (`FREE_TIER_ROWS`, default 10). It
   used to ship every row and hide the tail with `list.slice(0, 8)` in the browser, which
   put the paid product one devtools Network tab away. `tier_allows()` is the single gate;
   the referral finder is Ultimate-only and its endpoint previously checked nothing at all.
@@ -754,10 +795,71 @@ runs before any `/api/intel/*` read and in `intel_api` for `/v1/intel/*`, and `/
 
 - `INTEL_CONCURRENCY` (default 2) cold intel computes at a time; others queue 20 s, then get 503 `busy`.
   Each runs under a 150 s `statement_timeout`.
-- An expired answer up to 6 h old is served at once while one background thread rebuilds it.
+- An expired answer up to 24 h old is served at once while one background thread rebuilds it.
 - `/hiring-intelligence*` pages are rendered once per audience per day.
 - Staff test every audience from their own account at `/?view=intel` (switch with the audience pills).
   To see real seat behaviour (trial caps included), run `python .agent/e2e-open.py [edu gov vc quant]`.
+
+## Intel workspace caching and request budget (2026-12-09)
+
+Incident: Postgres at ~190% CPU while the B2B workspace was in use. Measured read-only on prod (`pg_stat_activity` sampling,
+`pg_stat_user_tables`; `pg_stat_statements` is not installed) and with a signed-in Playwright run of every tab of every audience
+(`.agent/e2e-open.py` sign-in, GETs only).
+
+**Findings**
+- Every page load fetched 7-13 `/api/intel/*` calls, including six public-markets-only ones (`tickers`, `sectors`, `overview`,
+  `flow`, `technologies`, `vendors`) for university, government and private-markets seats too (`tickers` came back 403, `sectors`
+  took 14 s). 278 requests across the 31 tabs; 47 more when switching back to a tab.
+- `_new_board_companies` (a `company_daily` self-join plus a scan of `jobs` by a company list, seconds each) ran inside nearly
+  every series/movers/sectors/tickers/compare/geography read and was never memoised: several copies of the same statement were in
+  flight together on prod. `company_daily` was seq-scanned 601 times (660 M tuples read), `jobs` 11 k times.
+- Cache keys carried `org`/`workspace`, so one answer was cached once per organisation; the shared response cache held 256 entries
+  (intel views x audiences x variants did not fit, so LRU eviction made warm views cold); stale answers lived 6 h and only 15 views
+  were warmed, every pass recomputing all of them.
+- The 5-minute client cache did not survive reloads, and `intelFetch` bypassed it entirely.
+
+**Changes**
+- Batching: `iaGet` collects cards asked for in the same tick into ONE `GET /api/intel/batch?r=<sub?qs>&r=...` (<= 24 cards; each
+  goes through `intel_seat_checks`). Cached cards are answered without a DB connection (`intel_peek`); cold ones run in parallel
+  under `INTEL_SLOTS`, at most `INTEL_SEAT_MAX` (6) per batch, and anything still running after 8 s returns `202 pending` and is
+  re-asked alone. Response: `{items: {<r>: {status, cache, data}}}`.
+- Client cache: 10 min in memory (survives tab switches), 30 min in `sessionStorage` (first paint on reload from the last answer,
+  quiet revalidation behind it), same-slot supersede, 429 retry. `intelFetch` routes through `iaGet`.
+- Boot loads only what the audience shows: ticker/sector pickers and the classic overview cards load for public-markets only.
+- Server: canonical keys (`org`, `workspace`, `api_key`, empty values dropped; one canonical query feeds key and compute),
+  `RESPONSE_CACHE_MAX` 1200, stale answers 24 h, lm_* TTL 30 min, `_new_board_companies` memoised 30 min (single-flight),
+  `ETag`/304 plus `Cache-Control: private, max-age=300, stale-while-revalidate=1800`, `X-Intel-Cache: hit|stale|miss|fast` on
+  every intel response, per-identity in-flight cap (`INTEL_SEAT_MAX`, 429 `busy`), warm loop covers every default card of the
+  four workspaces (`INTEL_BOOT_VIEWS`, 41 cards) every 15 min and skips keys that are still fresh.
+
+**Numbers** (prod census = before; local = same code on a copy of the beta database: 720 k active jobs, 2.6 M `company_daily`
+rows, one laptop CPU shared with Postgres)
+
+| | before | after |
+|---|---|---|
+| `/api/intel` requests per page load (prod census, 31 tabs) | 7-13 (278 total) | 1 batch (+ settings) |
+| requests when switching back to a tab | 0-7 (47 total) | 0 (client cache) |
+| 20 users x 2 passes over their audience's tabs, local | 410 requests, 425 s wall, request p95 59.8 s, 159 failures | 115 requests, 3.4 s wall, request p95 1.5 s, 0 failures |
+| Postgres work in that run (`pg_stat_database` delta) | 245 transactions, 71 M tuples returned, 6.9 M buffer ops | 2 transactions, 130 tuples, 259 buffer ops |
+
+Caveats: "after" was served from a warm cache (the warm loop does this on prod after a deploy), "before" started cold; the load
+script counts unique cards per tab, so its old per-tab figure is understated against the prod census. Not yet measured on prod
+after deploy: read `X-Intel-Cache` hit rates then.
+Cold compute is still the expensive part. Slowest default cards locally (cold): `series` 134 s, `lm_skills` 87 s, `technologies`
+82 s, `skill_trends` 66 s, `compare` 16 s, `lm_programme` 9 s, `movers` 8 s. Where they run is what changed:
+- **Snapshots** (`intel_snapshots` table, created on first use): every warm-loop result is also written to Postgres; a fresh process
+  loads answers up to 36 h old into the stale store at start (`load_intel_snapshots`), so the first visit after a deploy is served
+  at once and rebuilt in the background. The heavy aggregates are therefore computed by the warm loop (every 15 min, only what is
+  missing or expired, one slot) and never on a visitor's request.
+- **Lazy cards**: the classic public-markets overview cards (flow, technologies, vendors) load when they near the viewport
+  (`iaLazy`, `IntersectionObserver`, 300 px margin); the tab-level cards of the four workspaces ride the one batch.
+- The SSRF finding on `coverage_worker.py` was already fixed on main (#490, `public_host` + `follow_redirects=False`). A
+  resolve-then-connect (DNS rebinding) window remains; pin the vetted IP in the reader's transport if that becomes a concern.
+Not measured on prod yet: read `X-Intel-Cache` hit rates after deploy.
+
+Regression test: `tests/test_intel_bootstrap.py` (client budget run under node: one tab open <= 2 requests, switching back 0,
+reload paints from `sessionStorage`; canonical keys; batch without a connection; seat cap; new-board memo; every default card in
+`tests/data/intel_boot_views.json` is warmed).
 
 ## Email budget (Resend free tier: 100 a day, 3,000 a month)
 
@@ -807,3 +909,14 @@ lives in the `vc_home` tab (`iaPostLm` posts long lists). Shared `iaSkillBrowser
   skill groups 1800 s), `INTEL_API_DOCS`, the `/v1/intel` mirror, the MCP enum, `openapi.json` and warm queries (`lm_programmes`, `lm_skill_groups`, `lm_programme` for `cse` and `mba`).
 * Front end (EDU block of `dashboard_template.html`): shared patterns `iaCollapseCard` / `iaCollapsible` (collapsible cards), `iaTableCards` (tables collapse below 600 px), `iaFiltersButton` /
   `iaBindFilterButtons` (secondary controls behind Filters on phones), `iaCombo`/`iaChipField` (the one picker: adds on choose; `options`/`suggest` for local lists, `kind` for remote `lm_search`; the university city and region fields use `kind: "location"`, values `city:<key>` / `country:<key>`, bare keys still read as cities), `iaMatchPanel` (how a term is matched).
+
+## The free tier's ten roles (free_reveals.py)
+
+A free account and an anonymous visitor each have one ledger of the roles the product has shown them,
+capped at `FREE_TIER_ROWS` (10) in total across the feed, the map pins and the swipe stack. Once it
+is full, nothing new is shown anywhere: the same roles reappear wherever they are asked for, and a
+different pin, filter, sort, page or onboarding answer cannot reveal another ten. Signed-in accounts
+are keyed by account, anonymous visitors by a salted hash of the address (not the user agent, which
+is one header from a fresh ledger). A role leaves the ledger when the employer takes it down and
+after 30 days. The ledger fails closed: if it cannot be read, nothing is shown. Public `/jobs` hub
+pages are SEO pages and are not part of the product's free allowance.

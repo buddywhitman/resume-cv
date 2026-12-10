@@ -58,12 +58,12 @@ class TestWiring(unittest.TestCase):
         self.assertIn('"geo": geo.job_geo(location, m_loc)', DASH)
         self.assertIn('elif path == "/api/map/land":', DASH)
 
-    def test_table_is_the_default_view(self):
-        self.assertIn('if (FEED_VIEWS.indexOf(v) < 0) v = "table";', TPL)
-        self.assertIn('localStorage.getItem("guaq.feedView") || "table"', TPL)
+    def test_cards_are_the_default_view(self):
+        self.assertIn('if (FEED_VIEWS.indexOf(v) < 0) v = "cards";', TPL)
+        self.assertIn('localStorage.getItem("guaq.feedView") || "cards"', TPL)
 
     def test_swipe_is_offered_only_on_phones(self):
-        self.assertIn('if (v === "swipe" && !isPhone()) v = "table";', TPL)
+        self.assertIn('if (v === "swipe" && !isPhone()) v = "cards";', TPL)
         self.assertIn('if (isPhone()) opts.push(["swipe", t("view_swipe")]);', TPL)
 
     def test_rows_keep_the_card_hooks(self):
@@ -73,14 +73,26 @@ class TestWiring(unittest.TestCase):
         for hook in ("saveBtn(j)", 'data-apply="', 'data-detail="'):
             self.assertIn(hook, row)
 
-    def test_map_draws_no_third_party_tiles(self):
-        block = TPL.split("// ── Map ──")[1].split("// ── Swipe")[0]
-        self.assertIn('fetch("/api/map/land")', block)
-        for host in ("tile.openstreetmap", "leaflet", "mapbox", "googleapis.com/maps"):
-            self.assertNotIn(host, block.lower())
+    def test_map_uses_the_one_declared_tile_source(self):
+        js = open(os.path.join(os.path.dirname(__file__), "..", "jobmap.js"), encoding="utf-8").read()
+        self.assertIn("/api/map/pins", js)
+        # One basemap (OpenFreeMap's OpenStreetMap vector tiles, via MapLibre). A second provider
+        # or a keyed one is a privacy / sub-processor change and must be made on purpose.
+        self.assertIn("https://tiles.openfreemap.org/styles/liberty", js)
+        for host in ("tile.openstreetmap.org", "api.mapbox", "googleapis.com/maps", "maptiler"):
+            self.assertNotIn(host, js.lower())
+
+    def test_app_map_mounts_once_and_survives_rerenders(self):
+        block = TPL.split("var JM_ROOT")[1].split("// ── Swipe")[0]
+        self.assertIn("host.appendChild(JM_ROOT)", block)
+        self.assertIn("fetch: authFetch", block)
+
+    def test_map_api_is_wired(self):
+        for route in ('"/api/map/pins"', '"/api/map/place"', '"/api/map/jobs"'):
+            self.assertIn(route, DASH)
 
     def test_view_labels_exist_in_every_language(self):
-        for key in ("view_table", "view_cards", "view_map", "view_swipe", "col_role", "map_note",
+        for key in ("view_table", "view_cards", "view_map", "view_swipe", "col_role",
                     "swipe_hint", "swipe_done", "swipe_skip"):
             self.assertEqual(TPL.count(" " + key + ': "'), 16, key)
 

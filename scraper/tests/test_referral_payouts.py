@@ -69,8 +69,8 @@ class MaskingAndReward(unittest.TestCase):
     def test_reward_is_inr_99_in_india_and_usd_1_elsewhere(self):
         self.assertEqual(rp.reward_for("IN"), ("INR", 9900))
         self.assertEqual(rp.reward_for("us"), ("USD", 100))
-        self.assertIn("INR 99", rp.REWARD_NOTE)
-        self.assertIn("USD 1", rp.REWARD_NOTE)
+        self.assertIn("coins", rp.REWARD_NOTE)
+        self.assertIn("25%", rp.REWARD_NOTE)
 
     def test_amount_text_reads_back_the_stored_reward(self):
         self.assertEqual(rp.amount_text("INR", 9900), "INR 99")

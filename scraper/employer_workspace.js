@@ -57,6 +57,7 @@ function findings(article, title, items) {
       item.languages && Object.entries(item.languages).map(([lang,bytes]) => lang + ' ' + bytes.toLocaleString() + ' bytes').join(', ')
     ].filter(Boolean);
     if (details.length) add(li,'span',' · ' + details.join(' · '));
+    if (item.quote) add(add(li,'div'),'q',item.quote);
   }
 }
 function addStartForm(article,app) {

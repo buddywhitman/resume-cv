@@ -1,4 +1,4 @@
-"""The feed's four views in a real browser: table (the default), cards, map, and swipe on phones.
+"""The feed's four views in a real browser: cards (the default), table, map, and swipe on phones.
 
 Checks that the table is what a first visit sees, that each view switch renders its own
 layout from the same rows, that a table row still opens, saves and applies through the card
@@ -63,12 +63,17 @@ async def open_feed(browser, base, **ctx):
 
 async def desktop(browser, base, ck):
     c, page, errors = await open_feed(browser, base, viewport={"width": 1400, "height": 900})
+    cards0 = await page.locator("#list .card:not(.jrow)").count()
+    ck.check(cards0 > 0 and await page.locator("#list .jrow-head").count() == 0,
+             f"desktop: a first visit sees cards ({cards0})")
+    pressed = await page.locator("[data-view][aria-pressed='true']").get_attribute("data-view")
+    ck.check(pressed == "cards", f"desktop: the Cards switch is the pressed one ({pressed})")
+    ck.check(await page.locator("[data-view='swipe']").count() == 0, "desktop: swipe is not offered")
+
+    await page.click("[data-view='table']")
     rows = await page.locator("#list .card.jrow").count()
     ck.check(rows > 0 and await page.locator("#list .jrow-head").count() == 1,
-             f"desktop: a first visit sees the table ({rows} rows, one header)")
-    pressed = await page.locator("[data-view][aria-pressed='true']").get_attribute("data-view")
-    ck.check(pressed == "table", f"desktop: the Table switch is the pressed one ({pressed})")
-    ck.check(await page.locator("[data-view='swipe']").count() == 0, "desktop: swipe is not offered")
+             f"desktop: Table shows rows under one header ({rows})")
 
     first = page.locator("#list .card.jrow").first
     await first.click()
@@ -85,19 +90,16 @@ async def desktop(browser, base, ck):
              f"desktop: Cards shows cards ({cards})")
 
     await page.click("[data-view='map']")
-    await page.wait_for_selector(".map-land", timeout=15000)
-    dots = await page.locator(".map-dot").count()
-    note = await page.locator(".map-note").inner_text()
-    ck.check("On the map:" in note, f"desktop: the map says how many roles it places ({note[:60]}...)")
-    if dots:
-        await page.locator(".map-dot").first.click(force=True)
-        ck.check(await page.locator(".map-city .card.jrow").count() > 0,
-                 f"desktop: a city on the map lists its roles ({dots} cities)")
-    else:
-        print("  SKIP  desktop: no seeded row names a single city, so no dots to click")
-    await page.click("[data-mapworld]")
-    ck.check(await page.locator(".map-svg").get_attribute("viewBox") == "0 6 360 142",
-             "desktop: World shows the whole map")
+    await page.wait_for_selector(".jm .maplibregl-canvas", timeout=30000)
+    await page.wait_for_selector(".jm-p", timeout=30000)
+    pins = await page.locator(".jm-p").count()
+    ck.check(pins > 0, f"desktop: the map draws pins ({pins})")
+    await page.mouse.move(500, 500)
+    await page.mouse.wheel(0, -1500)
+    await page.wait_for_timeout(600)
+    ck.check(await page.locator(".jm-p").count() > 0, "desktop: zooming keeps pins drawn")
+    await page.locator(".jm-p").first.click(force=True)
+    await page.wait_for_timeout(1200)
 
     # Opening a role rewrites the URL without e2e_bypass, so come back the way a visitor would.
     await page.goto(base + "/feed?e2e_bypass=1", wait_until="domcontentloaded")
@@ -110,20 +112,30 @@ async def desktop(browser, base, ck):
 async def phone(browser, base, ck):
     c, page, errors = await open_feed(browser, base, viewport={"width": 390, "height": 844},
                                       is_mobile=True, has_touch=True, device_scale_factor=1)
-    ck.check(await page.locator("#list .card.jrow").count() > 0, "phone: a first visit sees the table")
+    ck.check(await page.locator("#list .card:not(.jrow)").count() > 0, "phone: a first visit sees cards")
     ck.check(await page.locator("[data-view='swipe']").count() == 1, "phone: swipe is offered")
+    width = await page.evaluate("[document.documentElement.scrollWidth, window.innerWidth]")
+    ck.check(width[0] <= width[1], f"phone: the feed does not scroll sideways {width}")
+    await page.click("[data-view='table']")
     width = await page.evaluate("[document.documentElement.scrollWidth, window.innerWidth]")
     ck.check(width[0] <= width[1], f"phone: the table does not scroll sideways {width}")
 
     await page.click("[data-view='swipe']")
-    first = await page.locator("#swipeStage .card .role").inner_text()
+    first = await page.locator("#swipeStage .swipe-card .role").inner_text()
+    ck.check(await page.locator("#swipeStage [data-apply]").count() == 0, "phone: the swipe card has no Apply button of its own")
+    # Apply is the "super like": one button in the bar, wired through data-swipe="super".
+    ck.check(await page.locator(".swipe-bar [data-swipe='super']").count() == 1, "phone: Apply lives in the bar under the card")
+    ch = (await page.locator("#swipeStage .swipe-card").bounding_box())["height"]
+    # The card is sized to fit between the header and the bar (100dvh - 330px), not to fill the screen.
+    ck.check(ch > 0.45 * 844, f"phone: the card fills the viewport ({ch:.0f}px)")
     await page.click("[data-swipe='skip']")
-    second = await page.locator("#swipeStage .card .role").inner_text()
+    await page.wait_for_timeout(350)
+    second = await page.locator("#swipeStage .swipe-card .role").inner_text()
     pos = await page.locator(".swipe-meta span").first.inner_text()
     ck.check(first != second and pos.startswith("2 /"), f"phone: Skip moves to the next role ({pos})")
 
-    jid = await page.locator("#swipeStage .card").get_attribute("data-job")
-    box = await page.locator("#swipeStage .card").bounding_box()
+    jid = await page.locator("#swipeStage .swipe-card").get_attribute("data-job")
+    box = await page.locator("#swipeStage .swipe-card").bounding_box()
     await page.mouse.move(box["x"] + 40, box["y"] + 60)
     await page.mouse.down()
     await page.mouse.move(box["x"] + 260, box["y"] + 60, steps=8)

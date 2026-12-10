@@ -94,6 +94,8 @@ Full mechanism-by-mechanism detail, measurements and the "don't sell this as a w
 
 ## Handoff and procedures (read before shipping or handing off)
 
+- **[docs/plan/2026-12-roadmap.md](docs/plan/2026-12-roadmap.md)** - the Dec 2026 to Mar 2027 roadmap: workstreams W1-W9, decisions D1-D14 (each an issue labelled `decision`), milestones M0-M5, and the owner actions a session cannot do.
+
 - **[docs/handoff.md](docs/handoff.md)** - current state (Clerk and Dodo run production; Google/Apple sign-in off until OAuth approval; Axiom ships logs), verified production facts, and the performance and CSP rollout plan.
 - **[.claude/skills/ship-and-verify/SKILL.md](.claude/skills/ship-and-verify/SKILL.md)** - before shipping to `main` (CI runs on push/PR again since 2026-11-05, path-filtered to deployable code and budgeted for Actions minutes - see docs/deployment/deploy-and-ci.md; a push to `main` touching `scraper/` deploys once green, `scripts/deploy_manual.sh` is the fallback): run CI's exact test steps, E2E state isolation, the local dev_admin profile trap, and post-deploy checks.
 

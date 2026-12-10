@@ -9,3 +9,8 @@
 - **Publish**: `python plugins/scripts/sync_public_repo.py --push` after the PR merges (both repos; `--repo plugins|dsh` for one). A push to employed-plugins reaches the Claude directory through its push webhook. Routes, field values and PR drafts for every marketplace: `plugins/docs/SUBMISSIONS.md`; research and sources: `plugins/docs/MARKETPLACES.md`.
 - **Releases**: bump `VERSION` in `build.py`, rewrite, validate, sync, tag the public repo. The stdio `npx employed-mcp@<pin>` launcher is pinned (`NPM_PIN`); bump it only to a version that exists on npm.
 - The root `.claude-plugin/marketplace.json` (`/plugin marketplace add buddywhitman/resume-cv`) points at `./plugins`, so the old install path keeps working.
+
+
+## Resume tailoring and auto-apply skills
+
+`skills/resume-tailor` and `skills/auto-apply` (listed in `SKILLS` in `plugins/scripts/build.py`) chain with `job-search-from-resume` and `application-tracker`: discover via the connector, tailor from a user-approved fact base, fill the employer's own form in the user's signed-in browser, pause for approval before every submit, stop at CAPTCHAs and logins, respect a daily cap, and record the result with `track_job`. The connector itself stays read/track only. The `/connectors` page section `#apply-pipeline` explains it to users.
