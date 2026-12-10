@@ -16,6 +16,8 @@ import secrets
 import base64
 from typing import Optional
 import socket
+import handoff
+import signal
 import threading
 import urllib.parse
 import datetime
@@ -7812,7 +7814,9 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     if conn:
                         db_pool.putconn(conn)
             self.send_json({"ok": ok, "db": detail,
-                            "billing": dodo_payments.is_configured()},
+                            "billing": dodo_payments.is_configured(),
+                            "gen": handoff.worker_env()["gen"],
+                            "supervised": handoff.worker_env()["fd"] is not None},
                            200 if ok else 503)
             return
 
@@ -16063,9 +16067,30 @@ def _recover_db_pool_forever(interval: Optional[int] = None):
         time.sleep(interval)
 
 
+def _drain_and_exit(httpd, grace_s: float = 8.0):
+    """SIGTERM from the supervisor once a newer worker has taken over: stop accepting (the
+    shared socket stays open for the new worker), let in-flight requests finish, exit."""
+    try:
+        httpd.shutdown()
+    finally:
+        time.sleep(grace_s)
+        os._exit(0)
+
+
 def run_server(port=8050):
     server_address = ("", port)
-    httpd = _Server(server_address, DashboardHandler)
+    hw = handoff.worker_env()
+    if hw["fd"] is not None:
+        # Under the supervisor (handoff.py): serve on the socket it owns and passes down, so a
+        # new worker can take over from this one without the port ever closing.
+        httpd = _Server(server_address, DashboardHandler, bind_and_activate=False)
+        httpd.socket.close()
+        httpd.socket = socket.socket(fileno=hw["fd"])
+        httpd.server_port = port
+        signal.signal(signal.SIGTERM, lambda *_: threading.Thread(
+            target=_drain_and_exit, args=(httpd,), daemon=True).start())
+    else:
+        httpd = _Server(server_address, DashboardHandler)
     if db_pool is None and not SKIP_DB_POOL:
         threading.Thread(target=_recover_db_pool_forever, daemon=True,
                          name="db-pool-recovery").start()
@@ -16079,7 +16104,9 @@ def run_server(port=8050):
     # keep the server from accepting traffic.
     _first = threading.Thread(target=lambda: _safe_warm(), daemon=True)
     _first.start()
-    _first.join(timeout=12)
+    # A worker that waits to be promoted (a deploy handoff) is not serving yet, so it can take
+    # the time to be fully warm; one that serves at once keeps the short bound.
+    _first.join(timeout=90 if hw["ready_file"] else 12)
     threading.Thread(target=_warm_public_caches_forever, kwargs={"first_delay": 240}, daemon=True).start()
     # Beta has no real traffic and no personal data, and every deploy restarts it: the warm pass
     # (about a dozen heavy panel queries, a minute for the coverage scan alone) then ran on
@@ -16089,6 +16116,18 @@ def run_server(port=8050):
         threading.Thread(target=_warm_intel_forever, kwargs={"first_delay": 300}, daemon=True).start()
     threading.Thread(target=dodo_payments.startup_check, daemon=True).start()
     start_feed_index()
+    if hw["ready_file"]:
+        # Hold off accept() until the feed index is loaded (the snapshot makes that seconds),
+        # then tell the supervisor, which retires the old worker. Bounded: a missing index
+        # falls back to the SQL feed, which is slower but correct.
+        deadline = time.time() + 150
+        while FEED_INDEX is not None and not FEED_INDEX.ready() and time.time() < deadline:
+            time.sleep(0.5)
+        try:
+            with open(hw["ready_file"], "w") as f:
+                f.write(str(os.getpid()))
+        except OSError as e:
+            log.error("could not write the handoff ready file: %s", e)
     log.info(f"Starting Dashboard on port {port}...")
     try:
         httpd.serve_forever()
@@ -16104,4 +16143,6 @@ if __name__ == "__main__":
         p_idx = sys.argv.index("--port") + 1
         if p_idx < len(sys.argv) and sys.argv[p_idx].isdigit():
             port = int(sys.argv[p_idx])
+    if handoff.enabled() and handoff.worker_env()["fd"] is None:
+        sys.exit(handoff.supervise(port, os.path.abspath(__file__)))
     run_server(port=port)
