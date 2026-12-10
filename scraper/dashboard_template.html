@@ -961,6 +961,7 @@ body.detail-open{overflow:hidden}
 .kvrow{display:flex;gap:12px;justify-content:space-between;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--surface-2)}
 .kvrow.unread{background:var(--lime-soft)}
 /* API card: "Use Employed inside your AI assistant" */
+.mcp-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.mcp-chip{display:inline-flex;align-items:center;min-height:32px;padding:0 12px;border:var(--bd);border-radius:999px;background:var(--surface);font-size:13px;font-weight:700;text-decoration:none;color:inherit;transition:transform .15s ease,box-shadow .15s ease}.mcp-chip:hover{transform:translateY(-1px);box-shadow:0 3px 10px rgba(0,0,0,.12)}.mcp-logo{width:15px;height:15px;margin-right:6px;flex:none}.mcp-chip.alt{font-weight:600;opacity:.85}
 .mcp-guide{margin:12px 0 4px;border:var(--bd);border-radius:8px;background:var(--surface-2);padding:10px 12px}
 .mcp-guide summary{cursor:pointer;font-weight:700;font-size:14px;min-height:32px;display:flex;align-items:center;gap:8px;list-style:none}
 .mcp-guide summary::-webkit-details-marker{display:none}
@@ -1294,11 +1295,12 @@ body.detail-open{overflow:hidden}
    (amber) and docs (violet band). Fixed brand colours, readable in both themes. */
 #s-profile .pf.pf-invite{background:linear-gradient(135deg,#CCFF33 0%,#E7FF8F 100%);color:#14110F;border:3px solid #14110F;box-shadow:5px 5px 0 #14110F}
 #s-profile .pf.pf-notif{background:linear-gradient(135deg,#FFC247 0%,#FF9A3D 100%);color:#14110F;border:2px solid #14110F;box-shadow:3px 3px 0 #14110F}
-#s-profile .pf.pf-docs{background:linear-gradient(135deg,var(--violet) 0%,#4A21C7 100%);color:#FFF9EC;border:2px solid #14110F;box-shadow:3px 3px 0 #14110F;grid-column:1/-1}
+#s-profile .pf.pf-docs{background:linear-gradient(135deg,var(--violet) 0%,#4A21C7 100%);color:#FFF9EC;border:2px solid #14110F;box-shadow:3px 3px 0 #14110F}
 #s-profile .pf.pf-invite .k,#s-profile .pf.pf-invite .v,#s-profile .pf.pf-notif .k,#s-profile .pf.pf-notif .v{color:#14110F}
 #s-profile .pf.pf-docs .k,#s-profile .pf.pf-docs .v{color:#FFF9EC}
 #s-profile .pf.pf-invite .btn,#s-profile .pf.pf-notif .btn{background:#14110F;color:#FFF9EC;border-color:#14110F}
-#s-profile .pf.pf-docs .btn{background:#CCFF33;color:#14110F;border-color:#14110F}
+#s-profile .pf.pf-docs .btn{background:#CCFF33;color:#14110F;border-color:#14110F;flex:none;white-space:nowrap;padding:10px 16px;min-height:44px;display:inline-flex;align-items:center;font-weight:800;text-decoration:none}
+#s-profile .pf.pf-docs{gap:12px}
 .btn.premium.ult-on{animation:ultglow 2.4s ease-in-out infinite}
 @keyframes ultglow{0%,100%{box-shadow:2px 2px 0 var(--ink)}50%{box-shadow:2px 2px 0 var(--ink),0 0 18px 4px var(--violet)}}
 /* Table: one role per line, in fixed columns. Rows keep the .card class (and its handlers),
@@ -1338,6 +1340,8 @@ body.detail-open{overflow:hidden}
 .views-wrap .views .opt{border:0;border-radius:0;box-shadow:none;margin:0;background:transparent}
 .views-wrap .views .opt+.opt{border-left:var(--bd)}
 .views-wrap .views .opt[aria-pressed="true"]{background:var(--ink);color:var(--bg,#fff)}
+:root[data-theme="dark"] .sort .opt[aria-pressed="true"],:root[data-theme="dark"] .views-wrap .views .opt[aria-pressed="true"]{background:var(--lime);color:#14110F}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .sort .opt[aria-pressed="true"],:root:not([data-theme="light"]) .views-wrap .views .opt[aria-pressed="true"]{background:var(--lime);color:#14110F}}
 @media (max-width:900px){
   .jrow-head{display:none}
   .card.jrow{grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"role role act" "co co act" "loc age act";
@@ -1351,23 +1355,32 @@ body.detail-open{overflow:hidden}
 .feed-map{border:var(--bd);background:var(--surface);box-shadow:var(--sh);padding:12px}
 .jmapp{height:min(74vh,720px);min-height:420px;--jm-bg:#dfe8ec;--jm-land:#faf7ee;--jm-coast:#b9b19a;--jm-line:var(--ink);--jm-ink:var(--text);--jm-surface:var(--surface)}
 /* Swipe deck (phones). */
-.swipe{display:flex;flex-direction:column;height:calc(100dvh - 190px);min-height:420px}
+.swipe{display:flex;flex-direction:column;height:calc(100dvh - 250px);min-height:380px;max-height:640px}
+@media (max-width:900px){.swipe{height:calc(100dvh - 330px)}}
 .swipe-meta{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--muted);margin-bottom:8px;flex:none}
 .swipe-stage{position:relative;flex:1;min-height:0;touch-action:pan-y;user-select:none;-webkit-user-select:none}
-.swipe-card{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;background:var(--surface);border:var(--bd);box-shadow:var(--sh);padding:18px 16px 24px;will-change:transform;transform-origin:50% 90%}
+.swipe-card{position:absolute;inset:0;overflow:hidden;touch-action:none;overscroll-behavior:contain;background:var(--surface);border:var(--bd);box-shadow:var(--sh);padding:18px 16px 24px;will-change:transform;transform-origin:50% 90%}
 .swipe-card.snap{transition:transform .16s cubic-bezier(.2,.8,.2,1),opacity .16s}
 .swipe-card .sw-head{display:flex;gap:13px;align-items:flex-start}
 .swipe-card .sw-head .role{font-size:22px;line-height:1.15}
 .swipe-card .sw-tag{position:sticky;top:0;float:right;font-weight:800;letter-spacing:.06em;padding:4px 10px;border:2px solid currentColor;opacity:0;pointer-events:none;transform:rotate(6deg);background:var(--surface);z-index:2}
 .swipe-card .sw-tag.like{color:#2F7CF6;float:none;position:absolute;left:50%;top:14px;transform:translateX(-50%) rotate(-3deg);z-index:2;background:var(--surface)}
 .swipe-card .sw-grip{width:44px;height:5px;border-radius:3px;background:var(--line);margin:-6px auto 12px;touch-action:none}
+.swipe-card.open{overflow-y:auto;touch-action:pan-y}
+.swipe-card .sw-head .role{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.swipe-card.open .sw-head .role{-webkit-line-clamp:unset}
+.swipe-card .sw-more{display:block;width:100%;margin-top:12px;min-height:44px;font-weight:800;border:var(--bd);background:var(--surface-2);color:inherit;cursor:pointer}
+.swipe-card .sw-peek{margin-top:12px}
+.swipe-card .sw-peek .kvrow:nth-child(n+5){display:none}
+.swipe-card .sw-extra{display:none}
+.swipe-card.open .sw-extra{display:block}
+.swipe-card.open .sw-peek{display:none}
 .swipe-card .sw-head{touch-action:none}
 .swipe-card.enter{animation:swIn .34s cubic-bezier(.2,.9,.25,1.12)}
 @keyframes swIn{0%{transform:translateY(26px) scale(.94);opacity:0}100%{transform:none;opacity:1}}
 .swipe-card.gone-super{box-shadow:0 0 0 3px #2F7CF6,0 0 42px 8px rgba(47,124,246,.55)}
 .swipe-card.gone-save{box-shadow:0 0 0 3px #0a8f5b,0 0 36px 6px rgba(10,143,91,.45)}
 .swipe-card.snap.gone-super{transition:transform .23s cubic-bezier(.3,.7,.2,1),opacity .23s ease-in}
-.swipe-bar{grid-template-columns:1fr 1fr 1.25fr 1fr}
 .swipe-bar .btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;padding:6px 4px;transition:transform .12s}
 .swipe-bar .btn:active{transform:scale(.93)}
 .swipe-bar .sw-ic{font-size:18px;line-height:1}
@@ -1380,8 +1393,9 @@ body.detail-open{overflow:hidden}
 .sw-burst.save span{color:#0a8f5b}.sw-burst.skip span{color:#c0392b;font-size:18px}
 @keyframes swPop{0%{transform:translate(0,0) scale(.3) rotate(0);opacity:1}70%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1.1) rotate(var(--r));opacity:0}}
 @media (prefers-reduced-motion:reduce){.swipe-card.enter{animation:none}.sw-burst{display:none}}
-.swipe-card .sw-tag.save{color:#0a8f5b}.swipe-card .sw-tag.skip{color:#c0392b;float:left;transform:rotate(-6deg)}
-.swipe-bar{flex:none;display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:8px;margin-top:10px}
+.swipe-card .sw-tag{position:absolute;float:none;top:16px;z-index:3;background:var(--surface);pointer-events:none}
+.swipe-card .sw-tag.save{color:#0a8f5b;right:14px;transform:rotate(6deg)}.swipe-card .sw-tag.skip{color:#c0392b;left:14px;transform:rotate(-6deg)}
+.swipe-bar{flex:none;display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:8px;margin-top:10px}
 .swipe-bar .btn{min-height:50px}
 /* ── Detail Pane ─────────────────────────────────────── */
 .detail .pad{padding:20px;max-width:640px;margin:0 auto}
@@ -2837,14 +2851,14 @@ body.detail-open{overflow:hidden}
              style it beat the media query outright - specificity, not cascade order -
              and width:100% does not subtract a margin, so the row sat 8px right of every
              other item in the stacked panel (docs/profile.png). -->
-        <button class="tab tab-api flashy" id="apiBtn" data-go="api" aria-current="false" title="API, CLI and the Claude / ChatGPT connector">
+        <button class="tab tab-api flashy" id="apiBtn" data-go="api" aria-current="false" title="Connect Claude, ChatGPT and other AI assistants, or use the API">
           <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg>
-          <span>API &amp; MCP</span><span class="spark" aria-hidden="true">✦</span></button>
+          <span data-tl="Use with AI">Use with AI</span><span class="spark" aria-hidden="true">✦</span></button>
         <button class="tab" id="profileBtn" data-go="profile" aria-current="false"
                 aria-label="Your profile" title="Your profile"
                 style="display:flex;align-items:center;gap:7px">
           <span id="avatarTile" class="co-tile" style="width:26px;height:26px;font-size:12px"></span>
-          <span class="profile-word">Profile</span>
+          <span class="profile-word" data-tl="Profile">Profile</span>
         </button>
         <div id="clerk-user-button" style="display:none"></div>
         <div id="clerk-org-switcher" style="display:none;margin-left:8px;"></div>
@@ -3010,11 +3024,11 @@ body.detail-open{overflow:hidden}
        the panels keep their ids, so every renderer that fills them works unchanged. -->
   <div class="screen" id="s-settings">
     <div class="pane wrapmid">
-      <div class="sec-h" style="font-size:22px">Settings</div>
-      <p class="sub"><span class="s">Alerts, notifications, support and your account.</span></p>
-      <div class="sec-h" style="font-size:18px;margin-top:20px">Feed layout</div>
+      <div class="sec-h" style="font-size:22px" data-tl="Settings">Settings</div>
+      <p class="sub"><span class="s" data-tl="Alerts, notifications, support and your account.">Alerts, notifications, support and your account.</span></p>
+      <div class="sec-h" style="font-size:18px;margin-top:20px" data-tl="Feed layout">Feed layout</div>
       <div class="grid2" id="setLayoutHost" style="margin-top:10px"></div>
-      <div class="sec-h" style="font-size:18px;margin-top:20px">Notification preferences</div>
+      <div class="sec-h" style="font-size:18px;margin-top:20px" data-tl="Notification preferences">Notification preferences</div>
       <div class="pf" id="notifPrefsCard" style="display:block;margin-top:10px"></div>
       <!-- Telegram alert delivery, as "Manage alerts" rather than a bare chat-ID field.
            A raw input asks the same question every visit - what is your ID - with no way
@@ -3037,23 +3051,23 @@ body.detail-open{overflow:hidden}
            comment claiming sign-out "stays reachable" described something a user cannot
            click. Reported as "there's no logout button in profile section anymore". -->
       <div class="pf" style="display:block;margin-top:16px" id="accountPanel">
-        <span class="k">Account</span>
+        <span class="k" data-tl="Account">Account</span>
         <div class="v" id="acctEmail" style="margin:6px 0 10px;">-</div>
         <div id="deviceList" style="margin:10px 0;"></div>
         <div id="deviceSlots" style="margin:10px 0;"></div>
         <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
-          <button class="btn admin" id="btnManageAccount">Manage account</button>
+          <button class="btn admin" id="btnManageAccount" data-tl="Manage account">Manage account</button>
           <!-- Paid plans only (renderProfile). Opens Dodo's customer portal: change the
                card, switch or cancel the plan. Sits with the other account controls, not
                in the upgrade modal. -->
-          <button class="btn admin" id="pfBilling" data-billing-portal="1" style="display:none">Manage billing</button>
-          <button class="btn warning" id="btnSignOutOthers">Sign out other devices</button>
-          <button class="btn warning" id="btnSignOut" style="font-weight:700;">Sign out</button>
-          <button class="btn primary" id="btnExportData">Export my data</button>
+          <button class="btn admin" id="pfBilling" data-billing-portal="1" style="display:none" data-tl="Manage billing">Manage billing</button>
+          <button class="btn warning" id="btnSignOutOthers" data-tl="Sign out other devices">Sign out other devices</button>
+          <button class="btn warning" id="btnSignOut" style="font-weight:700;" data-tl="Sign out">Sign out</button>
+          <button class="btn primary" id="btnExportData" data-tl="Export my data">Export my data</button>
         </div>
         <div class="danger-zone">
-          <button class="btn danger wide" id="btnDeleteAccount">Delete my account</button>
-          <p class="s" role="note"><b>This cannot be undone.</b> Your profile, saved roles, preferences and referral earnings are permanently erased. Export your data first if you want a copy.</p>
+          <button class="btn danger wide" id="btnDeleteAccount" data-tl="Delete my account">Delete my account</button>
+          <p class="s" role="note"><b data-tl="This cannot be undone.">This cannot be undone.</b> Your profile, saved roles, preferences and referral earnings are permanently erased. Export your data first if you want a copy.</p>
         </div>
       </div>
     </div>
@@ -3068,7 +3082,7 @@ body.detail-open{overflow:hidden}
   <!-- Screen: API & MCP. The API access card moved here from Profile, with the connector help. -->
   <div class="screen" id="s-api">
     <div class="pane wrapmid">
-      <div class="sec-h" style="font-size:22px">API &amp; MCP</div>
+      <div class="sec-h" style="font-size:22px" data-tl="Use with AI">Use with AI</div>
       <p class="sub"><span class="s">Use Employed from your own tools: the REST API, the command line, and the Claude and ChatGPT connector. Available on Pro and Ultimate.</span></p>
       <div class="grid2" style="margin:16px 0">
         <a class="pf" style="display:block;text-decoration:none;color:inherit" href="/docs"><span class="k">Reference</span><div class="v">API and CLI docs</div></a>
@@ -3089,8 +3103,8 @@ body.detail-open{overflow:hidden}
   <!-- Screen: Profile -->
   <div class="screen" id="s-profile">
     <div class="pane wrapmid">
-      <div class="sec-h" style="font-size:22px">Your profile</div>
-      <p class="sub"><span class="s">This is who you are, and it feeds your suitability match score.</span></p>
+      <div class="sec-h" style="font-size:22px" data-tl="Your profile">Your profile</div>
+      <p class="sub"><span class="s" data-tl="This is who you are, and it feeds your suitability match score.">This is who you are, and it feeds your suitability match score.</span></p>
 
       <div class="premiumband">
         <div>
@@ -3111,20 +3125,18 @@ body.detail-open{overflow:hidden}
 
       <div class="grid2" id="pfRows"></div>
       <div class="grid2" style="margin-top:16px">
-        <div class="pf pf-invite"><div><span class="k">Invite friends</span><div class="v">Earn coins toward your subscription</div></div>
-          <button class="btn primary" data-go="refer">Invite friends</button></div>
-        <div class="pf pf-notif"><div><span class="k">Notifications</span><div class="v">Roles at companies you track</div></div>
-          <button class="btn" data-go="notifications">Open <span class="n" id="notifN">0</span></button></div>
-        <div class="pf pf-docs"><div><span class="k">Docs</span><div class="v">API, CLI, the Claude and ChatGPT connector, and how to automate your search</div></div>
-          <a class="btn" href="/docs" data-i18n="docs_link">Docs</a></div>
+        <div class="pf pf-notif"><div><span class="k" data-tl="Notifications">Notifications</span><div class="v" data-tl="Roles at companies you track">Roles at companies you track</div></div>
+          <button class="btn" data-go="notifications" data-tl="Open">Open <span class="n" id="notifN">0</span></button></div>
+        <div class="pf pf-docs"><div><span class="k" data-tl="Docs & automation">Docs &amp; automation</span><div class="v" data-tl="API, CLI and AI-assistant setup">API, CLI and AI-assistant setup</div></div>
+          <a class="btn" href="/docs"><span data-tl="Open docs">Open docs</span> ↗</a></div>
       </div>
       <div class="grid2" style="margin-top:16px">
-        <div class="pf"><div><span class="k">Plan</span><div class="v" id="planLabel">Free preview</div></div>
+        <div class="pf"><div><span class="k" data-tl="Plan">Plan</span><div class="v" id="planLabel">Free preview</div></div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">
             <button class="btn premium" id="pfUpgrade">★ Upgrade</button>
           </div></div>
-        <div class="pf"><div><span class="k">Setup</span><div class="v">Change your answers</div></div>
-          <button class="btn warning" id="pfReset">Redo onboarding</button></div>
+        <div class="pf"><div><span class="k" data-tl="Setup">Setup</span><div class="v" data-tl="Change your answers">Change your answers</div></div>
+          <button class="btn warning" id="pfReset" data-tl="Redo onboarding">Redo onboarding</button></div>
       </div>
 
       <!-- Company-wise alerts (company_alerts.py). Same "Pro/Ultimate, upgrade CTA
@@ -4514,7 +4526,7 @@ var I18N = {
     count_job: "{n} job",
     count_jobs: "{n} jobs",
     retry: "Retry",
-    view_label: "View", view_table: "Table", view_cards: "Cards", view_map: "Map", view_swipe: "Swipe", swipe_skip: "Skip", swipe_super: "Super like",
+    view_label: "View", view_table: "Table", view_cards: "Cards", view_map: "Map", view_swipe: "Swipe", swipe_skip: "Skip", swipe_super: "Super like", swipe_more: "Read more", swipe_less: "Show less",
     col_role: "Role", col_company: "Company", col_place: "Location", col_posted: "Posted ago", col_match: "Match", col_pay: "Pay", map_world: "World", map_fit: "Zoom to roles", map_note: "On the map: {a} of {b} roles loaded. The rest are remote, in several places, or name no single city.", swipe_hint: "Swipe right to save, left to skip.", swipe_done: "You have seen every role loaded.",
     career_pages_word: "career pages",
     load_failed_sub: "Check your connection and try again.",
@@ -4665,7 +4677,7 @@ var I18N = {
     count_job: "{n} offre",
     count_jobs: "{n} offres",
     retry: "Réessayer",
-    view_label: "Affichage", view_table: "Tableau", view_cards: "Cartes", view_map: "Carte", view_swipe: "Glisser", swipe_skip: "Passer", swipe_super: "Super like",
+    view_label: "Affichage", view_table: "Tableau", view_cards: "Cartes", view_map: "Carte", view_swipe: "Glisser", swipe_skip: "Passer", swipe_super: "Super like", swipe_more: "Voir plus", swipe_less: "Voir moins",
     col_role: "Poste", col_company: "Entreprise", col_place: "Lieu", col_posted: "Publié", col_match: "Correspondance", col_pay: "Salaire", map_world: "Monde", map_fit: "Zoomer sur les offres", map_note: "Sur la carte : {a} des {b} offres chargées. Les autres sont à distance, sur plusieurs sites ou sans ville précise.", swipe_hint: "Glissez à droite pour enregistrer, à gauche pour passer.", swipe_done: "Vous avez vu toutes les offres chargées.",
     career_pages_word: "pages carrières",
     load_failed_sub: "Vérifiez votre connexion et réessayez.",
@@ -4816,7 +4828,7 @@ var I18N = {
     count_job: "{n} Stelle",
     count_jobs: "{n} Stellen",
     retry: "Erneut versuchen",
-    view_label: "Ansicht", view_table: "Tabelle", view_cards: "Karten", view_map: "Karte", view_swipe: "Wischen", swipe_skip: "Überspringen", swipe_super: "Super-Like",
+    view_label: "Ansicht", view_table: "Tabelle", view_cards: "Karten", view_map: "Karte", view_swipe: "Wischen", swipe_skip: "Überspringen", swipe_super: "Super-Like", swipe_more: "Mehr lesen", swipe_less: "Weniger",
     col_role: "Stelle", col_company: "Unternehmen", col_place: "Ort", col_posted: "Veröffentlicht", col_match: "Passung", col_pay: "Gehalt", map_world: "Welt", map_fit: "Auf Stellen zoomen", map_note: "Auf der Karte: {a} von {b} geladenen Stellen. Die übrigen sind remote, an mehreren Orten oder ohne eindeutige Stadt.", swipe_hint: "Nach rechts wischen zum Speichern, nach links zum Überspringen.", swipe_done: "Sie haben alle geladenen Stellen gesehen.",
     career_pages_word: "Karriereseiten",
     load_failed_sub: "Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
@@ -4967,7 +4979,7 @@ var I18N = {
     count_job: "{n} empleo",
     count_jobs: "{n} empleos",
     retry: "Reintentar",
-    view_label: "Vista", view_table: "Tabla", view_cards: "Tarjetas", view_map: "Mapa", view_swipe: "Deslizar", swipe_skip: "Saltar", swipe_super: "Súper me gusta",
+    view_label: "Vista", view_table: "Tabla", view_cards: "Tarjetas", view_map: "Mapa", view_swipe: "Deslizar", swipe_skip: "Saltar", swipe_super: "Súper me gusta", swipe_more: "Leer más", swipe_less: "Ver menos",
     col_role: "Puesto", col_company: "Empresa", col_place: "Ubicación", col_posted: "Publicado", col_match: "Coincidencia", col_pay: "Salario", map_world: "Mundo", map_fit: "Acercar a las ofertas", map_note: "En el mapa: {a} de {b} ofertas cargadas. El resto son remotas, en varios lugares o sin una ciudad concreta.", swipe_hint: "Desliza a la derecha para guardar, a la izquierda para saltar.", swipe_done: "Has visto todas las ofertas cargadas.",
     career_pages_word: "páginas de empleo",
     load_failed_sub: "Revisa tu conexión e inténtalo de nuevo.",
@@ -5118,7 +5130,7 @@ var I18N = {
     count_job: "{n} vaga",
     count_jobs: "{n} vagas",
     retry: "Tentar novamente",
-    view_label: "Visualização", view_table: "Tabela", view_cards: "Cartões", view_map: "Mapa", view_swipe: "Deslizar", swipe_skip: "Pular", swipe_super: "Super curtir",
+    view_label: "Visualização", view_table: "Tabela", view_cards: "Cartões", view_map: "Mapa", view_swipe: "Deslizar", swipe_skip: "Pular", swipe_super: "Super curtir", swipe_more: "Ler mais", swipe_less: "Ver menos",
     col_role: "Vaga", col_company: "Empresa", col_place: "Local", col_posted: "Publicada", col_match: "Compatibilidade", col_pay: "Salário", map_world: "Mundo", map_fit: "Aproximar das vagas", map_note: "No mapa: {a} de {b} vagas carregadas. As demais são remotas, em vários locais ou sem uma cidade definida.", swipe_hint: "Deslize para a direita para salvar e para a esquerda para pular.", swipe_done: "Você viu todas as vagas carregadas.",
     career_pages_word: "páginas de carreira",
     load_failed_sub: "Verifique sua conexão e tente novamente.",
@@ -5269,7 +5281,7 @@ var I18N = {
     count_job: "{n} offerta",
     count_jobs: "{n} offerte",
     retry: "Riprova",
-    view_label: "Vista", view_table: "Tabella", view_cards: "Schede", view_map: "Mappa", view_swipe: "Scorri", swipe_skip: "Salta", swipe_super: "Super like",
+    view_label: "Vista", view_table: "Tabella", view_cards: "Schede", view_map: "Mappa", view_swipe: "Scorri", swipe_skip: "Salta", swipe_super: "Super like", swipe_more: "Leggi di più", swipe_less: "Mostra meno",
     col_role: "Ruolo", col_company: "Azienda", col_place: "Luogo", col_posted: "Pubblicato", col_match: "Corrispondenza", col_pay: "Retribuzione", map_world: "Mondo", map_fit: "Zoom sulle offerte", map_note: "Sulla mappa: {a} di {b} offerte caricate. Le altre sono da remoto, in più sedi o senza una città precisa.", swipe_hint: "Scorri a destra per salvare, a sinistra per saltare.", swipe_done: "Hai visto tutte le offerte caricate.",
     career_pages_word: "pagine carriere",
     load_failed_sub: "Controlla la connessione e riprova.",
@@ -5420,7 +5432,7 @@ var I18N = {
     count_job: "{n} vacature",
     count_jobs: "{n} vacatures",
     retry: "Opnieuw proberen",
-    view_label: "Weergave", view_table: "Tabel", view_cards: "Kaarten", view_map: "Kaart", view_swipe: "Swipen", swipe_skip: "Overslaan", swipe_super: "Super like",
+    view_label: "Weergave", view_table: "Tabel", view_cards: "Kaarten", view_map: "Kaart", view_swipe: "Swipen", swipe_skip: "Overslaan", swipe_super: "Super like", swipe_more: "Meer lezen", swipe_less: "Minder",
     col_role: "Functie", col_company: "Bedrijf", col_place: "Locatie", col_posted: "Geplaatst", col_match: "Match", col_pay: "Salaris", map_world: "Wereld", map_fit: "Inzoomen op vacatures", map_note: "Op de kaart: {a} van {b} geladen vacatures. De rest is remote, op meerdere plekken of noemt geen enkele stad.", swipe_hint: "Swipe naar rechts om op te slaan, naar links om over te slaan.", swipe_done: "Je hebt alle geladen vacatures gezien.",
     career_pages_word: "vacaturepagina's",
     load_failed_sub: "Controleer je verbinding en probeer het opnieuw.",
@@ -5571,7 +5583,7 @@ var I18N = {
     count_job: "{n}件の求人",
     count_jobs: "{n}件の求人",
     retry: "再試行",
-    view_label: "表示", view_table: "表", view_cards: "カード", view_map: "地図", view_swipe: "スワイプ", swipe_skip: "スキップ", swipe_super: "スーパーライク",
+    view_label: "表示", view_table: "表", view_cards: "カード", view_map: "地図", view_swipe: "スワイプ", swipe_skip: "スキップ", swipe_super: "スーパーライク", swipe_more: "もっと見る", swipe_less: "閉じる",
     col_role: "職種", col_company: "企業", col_place: "勤務地", col_posted: "掲載", col_match: "一致度", col_pay: "給与", map_world: "世界", map_fit: "求人に拡大", map_note: "地図上: 読み込んだ{b}件中{a}件。残りはリモート、複数拠点、または都市が特定できない求人です。", swipe_hint: "右にスワイプで保存、左でスキップ。", swipe_done: "読み込んだ求人をすべて見ました。",
     career_pages_word: "件の採用ページ",
     load_failed_sub: "接続を確認して、もう一度お試しください。",
@@ -5722,7 +5734,7 @@ var I18N = {
     count_job: "{n}个职位",
     count_jobs: "{n}个职位",
     retry: "重试",
-    view_label: "视图", view_table: "表格", view_cards: "卡片", view_map: "地图", view_swipe: "滑动", swipe_skip: "跳过", swipe_super: "超级喜欢",
+    view_label: "视图", view_table: "表格", view_cards: "卡片", view_map: "地图", view_swipe: "滑动", swipe_skip: "跳过", swipe_super: "超级喜欢", swipe_more: "展开", swipe_less: "收起",
     col_role: "职位", col_company: "公司", col_place: "地点", col_posted: "发布", col_match: "匹配度", col_pay: "薪资", map_world: "全球", map_fit: "缩放到职位", map_note: "地图上：已加载 {b} 个职位中的 {a} 个。其余为远程、多地点或未注明具体城市。", swipe_hint: "向右滑动保存，向左滑动跳过。", swipe_done: "你已看完所有已加载的职位。",
     career_pages_word: "个招聘页面",
     load_failed_sub: "请检查网络连接后重试。",
@@ -5873,7 +5885,7 @@ var I18N = {
     count_job: "{n}개 채용",
     count_jobs: "{n}개 채용",
     retry: "다시 시도",
-    view_label: "보기", view_table: "표", view_cards: "카드", view_map: "지도", view_swipe: "스와이프", swipe_skip: "건너뛰기", swipe_super: "슈퍼 좋아요",
+    view_label: "보기", view_table: "표", view_cards: "카드", view_map: "지도", view_swipe: "스와이프", swipe_skip: "건너뛰기", swipe_super: "슈퍼 좋아요", swipe_more: "더 보기", swipe_less: "접기",
     col_role: "직무", col_company: "회사", col_place: "위치", col_posted: "게시", col_match: "일치도", col_pay: "급여", map_world: "세계", map_fit: "채용 위치로 확대", map_note: "지도 표시: 불러온 {b}개 중 {a}개. 나머지는 원격, 여러 지역 또는 특정 도시가 없는 공고입니다.", swipe_hint: "오른쪽으로 밀면 저장, 왼쪽으로 밀면 건너뜁니다.", swipe_done: "불러온 공고를 모두 보셨습니다.",
     career_pages_word: "개 채용 페이지",
     load_failed_sub: "연결을 확인한 뒤 다시 시도하세요.",
@@ -6024,7 +6036,7 @@ var I18N = {
     count_job: "Вакансий: {n}",
     count_jobs: "Вакансий: {n}",
     retry: "Повторить",
-    view_label: "Вид", view_table: "Таблица", view_cards: "Карточки", view_map: "Карта", view_swipe: "Свайп", swipe_skip: "Пропустить", swipe_super: "Суперлайк",
+    view_label: "Вид", view_table: "Таблица", view_cards: "Карточки", view_map: "Карта", view_swipe: "Свайп", swipe_skip: "Пропустить", swipe_super: "Суперлайк", swipe_more: "Подробнее", swipe_less: "Свернуть",
     col_role: "Должность", col_company: "Компания", col_place: "Место", col_posted: "Опубликовано", col_match: "Совпадение", col_pay: "Оплата", map_world: "Мир", map_fit: "Приблизить к вакансиям", map_note: "На карте: {a} из {b} загруженных вакансий. Остальные удалённые, в нескольких местах или без конкретного города.", swipe_hint: "Свайп вправо — сохранить, влево — пропустить.", swipe_done: "Вы просмотрели все загруженные вакансии.",
     career_pages_word: "карьерных страниц",
     load_failed_sub: "Проверьте подключение и попробуйте снова.",
@@ -6175,7 +6187,7 @@ var I18N = {
     count_job: "{n} وظيفة",
     count_jobs: "{n} وظيفة",
     retry: "إعادة المحاولة",
-    view_label: "العرض", view_table: "جدول", view_cards: "بطاقات", view_map: "خريطة", view_swipe: "سحب", swipe_skip: "تخطي", swipe_super: "إعجاب مميز",
+    view_label: "العرض", view_table: "جدول", view_cards: "بطاقات", view_map: "خريطة", view_swipe: "سحب", swipe_skip: "تخطي", swipe_super: "إعجاب مميز", swipe_more: "اقرأ المزيد", swipe_less: "عرض أقل",
     col_role: "الوظيفة", col_company: "الشركة", col_place: "الموقع", col_posted: "تاريخ النشر", col_match: "التطابق", col_pay: "الأجر", map_world: "العالم", map_fit: "التكبير على الوظائف", map_note: "على الخريطة: {a} من {b} وظيفة محمّلة. الباقي عن بُعد أو في عدة أماكن أو بلا مدينة محددة.", swipe_hint: "اسحب يمينًا للحفظ ويسارًا للتخطي.", swipe_done: "لقد شاهدت كل الوظائف المحمّلة.",
     career_pages_word: "صفحة توظيف",
     load_failed_sub: "تحقق من اتصالك وحاول مرة أخرى.",
@@ -6326,7 +6338,7 @@ var I18N = {
     count_job: "{n} lowongan",
     count_jobs: "{n} lowongan",
     retry: "Coba lagi",
-    view_label: "Tampilan", view_table: "Tabel", view_cards: "Kartu", view_map: "Peta", view_swipe: "Geser", swipe_skip: "Lewati", swipe_super: "Super suka",
+    view_label: "Tampilan", view_table: "Tabel", view_cards: "Kartu", view_map: "Peta", view_swipe: "Geser", swipe_skip: "Lewati", swipe_super: "Super suka", swipe_more: "Selengkapnya", swipe_less: "Lebih sedikit",
     col_role: "Posisi", col_company: "Perusahaan", col_place: "Lokasi", col_posted: "Diposting", col_match: "Kecocokan", col_pay: "Gaji", map_world: "Dunia", map_fit: "Perbesar ke lowongan", map_note: "Di peta: {a} dari {b} lowongan yang dimuat. Sisanya remote, di beberapa tempat, atau tanpa kota tertentu.", swipe_hint: "Geser ke kanan untuk menyimpan, ke kiri untuk melewati.", swipe_done: "Anda sudah melihat semua lowongan yang dimuat.",
     career_pages_word: "halaman karier",
     load_failed_sub: "Periksa koneksi Anda lalu coba lagi.",
@@ -6477,7 +6489,7 @@ var I18N = {
     count_job: "{n} việc làm",
     count_jobs: "{n} việc làm",
     retry: "Thử lại",
-    view_label: "Chế độ xem", view_table: "Bảng", view_cards: "Thẻ", view_map: "Bản đồ", view_swipe: "Vuốt", swipe_skip: "Bỏ qua", swipe_super: "Siêu thích",
+    view_label: "Chế độ xem", view_table: "Bảng", view_cards: "Thẻ", view_map: "Bản đồ", view_swipe: "Vuốt", swipe_skip: "Bỏ qua", swipe_super: "Siêu thích", swipe_more: "Xem thêm", swipe_less: "Thu gọn",
     col_role: "Vị trí", col_company: "Công ty", col_place: "Địa điểm", col_posted: "Đăng", col_match: "Mức phù hợp", col_pay: "Lương", map_world: "Thế giới", map_fit: "Phóng to vào việc làm", map_note: "Trên bản đồ: {a} trong {b} việc làm đã tải. Số còn lại là từ xa, ở nhiều nơi hoặc không nêu thành phố cụ thể.", swipe_hint: "Vuốt phải để lưu, vuốt trái để bỏ qua.", swipe_done: "Bạn đã xem hết các việc làm đã tải.",
     career_pages_word: "trang tuyển dụng",
     load_failed_sub: "Hãy kiểm tra kết nối và thử lại.",
@@ -6628,7 +6640,7 @@ var I18N = {
     count_job: "{n} ilan",
     count_jobs: "{n} ilan",
     retry: "Tekrar dene",
-    view_label: "Görünüm", view_table: "Tablo", view_cards: "Kartlar", view_map: "Harita", view_swipe: "Kaydır", swipe_skip: "Geç", swipe_super: "Süper beğen",
+    view_label: "Görünüm", view_table: "Tablo", view_cards: "Kartlar", view_map: "Harita", view_swipe: "Kaydır", swipe_skip: "Geç", swipe_super: "Süper beğen", swipe_more: "Devamını oku", swipe_less: "Daha az",
     col_role: "Pozisyon", col_company: "Şirket", col_place: "Konum", col_posted: "Yayın", col_match: "Uyum", col_pay: "Ücret", map_world: "Dünya", map_fit: "İlanlara yakınlaş", map_note: "Haritada: yüklenen {b} ilandan {a} tanesi. Diğerleri uzaktan, birden çok yerde veya belirli bir şehir belirtmiyor.", swipe_hint: "Kaydetmek için sağa, geçmek için sola kaydırın.", swipe_done: "Yüklenen tüm ilanları gördünüz.",
     career_pages_word: "kariyer sayfası",
     load_failed_sub: "Bağlantınızı kontrol edip tekrar deneyin.",
@@ -6779,7 +6791,7 @@ var I18N = {
     count_job: "{n} oferta",
     count_jobs: "Ofert: {n}",
     retry: "Spróbuj ponownie",
-    view_label: "Widok", view_table: "Tabela", view_cards: "Karty", view_map: "Mapa", view_swipe: "Przesuń", swipe_skip: "Pomiń", swipe_super: "Super polubienie",
+    view_label: "Widok", view_table: "Tabela", view_cards: "Karty", view_map: "Mapa", view_swipe: "Przesuń", swipe_skip: "Pomiń", swipe_super: "Super polubienie", swipe_more: "Czytaj więcej", swipe_less: "Mniej",
     col_role: "Stanowisko", col_company: "Firma", col_place: "Lokalizacja", col_posted: "Opublikowano", col_match: "Dopasowanie", col_pay: "Wynagrodzenie", map_world: "Świat", map_fit: "Przybliż do ofert", map_note: "Na mapie: {a} z {b} wczytanych ofert. Pozostałe są zdalne, w kilku miejscach lub bez konkretnego miasta.", swipe_hint: "Przesuń w prawo, aby zapisać, w lewo, aby pominąć.", swipe_done: "Obejrzano wszystkie wczytane oferty.",
     career_pages_word: "stron kariery",
     load_failed_sub: "Sprawdź połączenie i spróbuj ponownie.",
@@ -6955,6 +6967,16 @@ function fmt(str, vals){
 // Applies the current language to everything carrying data-i18n. Attributes are handled
 // separately because a placeholder and an aria-label are not text nodes and are exactly
 // the strings that get forgotten.
+// Static Profile / Settings / header strings: English phrase -> 15 translations, in this order.
+// A phrase with no row (or a language with no entry) simply stays English.
+var UI_LANGS = ["fr","de","es","pt","it","nl","ja","zh","ko","ru","ar","id","vi","tr","pl"];
+var UI_PHRASES = {"Use with AI":["Utiliser avec l'IA","Mit KI nutzen","Usar con IA","Usar com IA","Usa con l'IA","Gebruik met AI","AIで使う","搭配 AI 使用","AI로 사용하기","Использовать с ИИ","استخدمه مع الذكاء الاصطناعي","Gunakan dengan AI","Dùng với AI","Yapay zekayla kullan","Użyj z AI"],"Profile":["Profil","Profil","Perfil","Perfil","Profilo","Profiel","プロフィール","个人资料","프로필","Профиль","الملف الشخصي","Profil","Hồ sơ","Profil","Profil"],"Your profile":["Votre profil","Dein Profil","Tu perfil","O teu perfil","Il tuo profilo","Je profiel","あなたのプロフィール","你的个人资料","내 프로필","Ваш профиль","ملفك الشخصي","Profil Anda","Hồ sơ của bạn","Profiliniz","Twój profil"],"This is who you are, and it feeds your suitability match score.":["Voici qui vous êtes ; cela alimente votre score de compatibilité.","Das bist du – es fließt in deinen Match-Score ein.","Esto eres tú y alimenta tu puntuación de compatibilidad.","Isto és tu e alimenta a tua pontuação de compatibilidade.","Questo sei tu e alimenta il tuo punteggio di compatibilità.","Dit ben jij; het bepaalt je matchscore.","あなたの情報はマッチ度の計算に使われます。","这是你的资料，它会用于计算匹配分数。","내 정보는 적합도 점수에 반영됩니다.","Это вы; данные влияют на ваш рейтинг соответствия.","هذا أنت، ويُستخدم في حساب درجة التوافق.","Ini tentang Anda dan dipakai untuk skor kecocokan.","Đây là bạn, và nó được dùng để tính điểm phù hợp.","Bu sensin ve uygunluk puanını besler.","To Ty – dane wpływają na wynik dopasowania."],"Invite friends":["Inviter des amis","Freunde einladen","Invitar amigos","Convidar amigos","Invita amici","Vrienden uitnodigen","友達を招待","邀请好友","친구 초대","Пригласить друзей","ادعُ أصدقاءك","Undang teman","Mời bạn bè","Arkadaşlarını davet et","Zaproś znajomych"],"Earn coins toward your subscription":["Gagnez des pièces pour votre abonnement","Sammle Münzen für dein Abo","Gana monedas para tu suscripción","Ganha moedas para a tua subscrição","Guadagna monete per il tuo abbonamento","Verdien munten voor je abonnement","購読料に使えるコインを獲得","赚取可抵扣订阅的代币","구독에 쓸 코인을 받으세요","Получайте монеты на подписку","اكسب عملات لاشتراكك","Dapatkan koin untuk langganan Anda","Nhận xu để trừ vào gói đăng ký","Aboneliğin için jeton kazan","Zdobywaj monety na subskrypcję"],"Notifications":["Notifications","Benachrichtigungen","Notificaciones","Notificações","Notifiche","Meldingen","通知","通知","알림","Уведомления","الإشعارات","Notifikasi","Thông báo","Bildirimler","Powiadomienia"],"Roles at companies you track":["Postes dans les entreprises suivies","Stellen bei Firmen, denen du folgst","Puestos en empresas que sigues","Vagas em empresas que segues","Ruoli nelle aziende che segui","Functies bij bedrijven die je volgt","フォロー中の企業の求人","你关注的公司的职位","팔로우 중인 회사의 채용","Вакансии компаний, за которыми вы следите","وظائف في الشركات التي تتابعها","Lowongan di perusahaan yang Anda ikuti","Vị trí tại công ty bạn theo dõi","Takip ettiğin şirketlerdeki roller","Oferty firm, które śledzisz"],"Open":["Ouvrir","Öffnen","Abrir","Abrir","Apri","Openen","開く","打开","열기","Открыть","فتح","Buka","Mở","Aç","Otwórz"],"Docs & automation":["Docs et automatisation","Doku & Automatisierung","Docs y automatización","Docs e automação","Documenti e automazione","Docs & automatisering","ドキュメントと自動化","文档与自动化","문서 및 자동화","Документация и автоматизация","الوثائق والأتمتة","Dokumen & otomatisasi","Tài liệu & tự động hóa","Belgeler ve otomasyon","Dokumentacja i automatyzacja"],"API, CLI and AI-assistant setup":["API, CLI et configuration des assistants IA","API, CLI und KI-Assistenten einrichten","API, CLI y configuración de asistentes de IA","API, CLI e configuração de assistentes de IA","API, CLI e configurazione degli assistenti IA","API, CLI en AI-assistenten instellen","API・CLI・AIアシスタントの設定","API、CLI 与 AI 助手设置","API, CLI, AI 어시스턴트 설정","API, CLI и подключение ИИ-ассистентов","واجهة API وCLI وإعداد مساعدي الذكاء الاصطناعي","API, CLI, dan pengaturan asisten AI","API, CLI và thiết lập trợ lý AI","API, CLI ve yapay zeka asistanı kurulumu","API, CLI i konfiguracja asystentów AI"],"Open docs":["Ouvrir les docs","Doku öffnen","Abrir docs","Abrir docs","Apri i documenti","Docs openen","ドキュメントを開く","打开文档","문서 열기","Открыть документацию","افتح الوثائق","Buka dokumen","Mở tài liệu","Belgeleri aç","Otwórz dokumentację"],"Plan":["Offre","Tarif","Plan","Plano","Piano","Abonnement","プラン","套餐","요금제","Тариф","الخطة","Paket","Gói","Plan","Plan"],"Setup":["Configuration","Einrichtung","Configuración","Configuração","Configurazione","Instellen","セットアップ","设置","설정","Настройка","الإعداد","Penyiapan","Thiết lập","Kurulum","Konfiguracja"],"Change your answers":["Modifier vos réponses","Antworten ändern","Cambia tus respuestas","Altera as tuas respostas","Modifica le risposte","Pas je antwoorden aan","回答を変更","修改你的回答","답변 변경","Изменить ответы","غيّر إجاباتك","Ubah jawaban Anda","Đổi câu trả lời","Cevaplarını değiştir","Zmień odpowiedzi"],"Redo onboarding":["Refaire l'accueil","Einrichtung wiederholen","Repetir la configuración inicial","Refazer a configuração inicial","Ripeti l'onboarding","Onboarding opnieuw doen","初期設定をやり直す","重新设置","온보딩 다시 하기","Пройти заново","أعد الإعداد","Ulangi orientasi","Làm lại phần thiết lập","Kurulumu yeniden yap","Powtórz konfigurację"],"Settings":["Paramètres","Einstellungen","Ajustes","Definições","Impostazioni","Instellingen","設定","设置","설정","Настройки","الإعدادات","Pengaturan","Cài đặt","Ayarlar","Ustawienia"],"Alerts, notifications, support and your account.":["Alertes, notifications, assistance et compte.","Benachrichtigungen, Support und dein Konto.","Alertas, notificaciones, soporte y tu cuenta.","Alertas, notificações, apoio e a tua conta.","Avvisi, notifiche, assistenza e account.","Meldingen, support en je account.","アラート、通知、サポート、アカウント。","提醒、通知、支持与账户。","알림, 지원, 계정.","Оповещения, уведомления, поддержка и аккаунт.","التنبيهات والإشعارات والدعم وحسابك.","Peringatan, notifikasi, bantuan, dan akun Anda.","Cảnh báo, thông báo, hỗ trợ và tài khoản.","Uyarılar, bildirimler, destek ve hesabın.","Alerty, powiadomienia, pomoc i konto."],"Feed layout":["Mise en page du fil","Feed-Layout","Diseño del feed","Layout do feed","Layout del feed","Feed-indeling","フィードのレイアウト","信息流布局","피드 레이아웃","Вид ленты","تخطيط الخلاصة","Tata letak feed","Bố cục bảng tin","Akış düzeni","Układ listy"],"Notification preferences":["Préférences de notification","Benachrichtigungseinstellungen","Preferencias de notificación","Preferências de notificação","Preferenze di notifica","Meldingsvoorkeuren","通知設定","通知偏好","알림 설정","Настройки уведомлений","تفضيلات الإشعارات","Preferensi notifikasi","Tùy chọn thông báo","Bildirim tercihleri","Preferencje powiadomień"],"Account":["Compte","Konto","Cuenta","Conta","Account","Account","アカウント","账户","계정","Аккаунт","الحساب","Akun","Tài khoản","Hesap","Konto"],"Manage account":["Gérer le compte","Konto verwalten","Administrar cuenta","Gerir conta","Gestisci account","Account beheren","アカウント管理","管理账户","계정 관리","Управление аккаунтом","إدارة الحساب","Kelola akun","Quản lý tài khoản","Hesabı yönet","Zarządzaj kontem"],"Manage billing":["Gérer la facturation","Abrechnung verwalten","Administrar facturación","Gerir faturação","Gestisci fatturazione","Facturatie beheren","請求管理","管理账单","결제 관리","Управление оплатой","إدارة الفوترة","Kelola tagihan","Quản lý thanh toán","Faturalandırmayı yönet","Zarządzaj płatnościami"],"Sign out other devices":["Déconnecter les autres appareils","Andere Geräte abmelden","Cerrar sesión en otros dispositivos","Terminar sessão noutros dispositivos","Esci dagli altri dispositivi","Andere apparaten afmelden","他のデバイスからログアウト","退出其他设备","다른 기기에서 로그아웃","Выйти на других устройствах","تسجيل الخروج من الأجهزة الأخرى","Keluar dari perangkat lain","Đăng xuất thiết bị khác","Diğer cihazlardan çık","Wyloguj z innych urządzeń"],"Sign out":["Se déconnecter","Abmelden","Cerrar sesión","Terminar sessão","Esci","Uitloggen","ログアウト","退出登录","로그아웃","Выйти","تسجيل الخروج","Keluar","Đăng xuất","Çıkış yap","Wyloguj"],"Export my data":["Exporter mes données","Meine Daten exportieren","Exportar mis datos","Exportar os meus dados","Esporta i miei dati","Mijn gegevens exporteren","データをエクスポート","导出我的数据","내 데이터 내보내기","Экспортировать мои данные","تصدير بياناتي","Ekspor data saya","Xuất dữ liệu của tôi","Verilerimi dışa aktar","Eksportuj moje dane"],"Delete my account":["Supprimer mon compte","Mein Konto löschen","Eliminar mi cuenta","Eliminar a minha conta","Elimina il mio account","Mijn account verwijderen","アカウントを削除","删除我的账户","내 계정 삭제","Удалить мой аккаунт","حذف حسابي","Hapus akun saya","Xóa tài khoản của tôi","Hesabımı sil","Usuń moje konto"],"This cannot be undone.":["Cette action est irréversible.","Das kann nicht rückgängig gemacht werden.","Esto no se puede deshacer.","Isto não pode ser desfeito.","Non può essere annullato.","Dit kan niet ongedaan worden gemaakt.","元に戻せません。","此操作无法撤销。","되돌릴 수 없습니다.","Это нельзя отменить.","لا يمكن التراجع عن هذا.","Tindakan ini tidak dapat dibatalkan.","Không thể hoàn tác.","Bu geri alınamaz.","Tego nie można cofnąć."],"Where you are":["Votre situation","Wo du stehst","Dónde estás","Onde estás","A che punto sei","Waar je staat","現在の状況","当前状态","현재 상태","Ваш статус","وضعك الحالي","Posisi Anda","Bạn đang ở đâu","Durumun","Gdzie jesteś"],"Education":["Formation","Ausbildung","Educación","Educação","Istruzione","Opleiding","学歴","学历","학력","Образование","التعليم","Pendidikan","Học vấn","Eğitim","Wykształcenie"],"Graduating":["Diplôme prévu","Abschluss","Graduación","Conclusão","Laurea","Afstuderen","卒業予定","毕业时间","졸업 예정","Выпуск","التخرج","Kelulusan","Tốt nghiệp","Mezuniyet","Ukończenie studiów"],"Experience":["Expérience","Erfahrung","Experiencia","Experiência","Esperienza","Ervaring","経験","经验","경력","Опыт","الخبرة","Pengalaman","Kinh nghiệm","Deneyim","Doświadczenie"],"Track":["Parcours","Laufbahn","Trayectoria","Percurso","Percorso","Spoor","キャリアの方向","发展方向","커리어 트랙","Направление","المسار","Jalur","Hướng đi","Yol","Ścieżka"],"Fields":["Domaines","Bereiche","Áreas","Áreas","Settori","Vakgebieden","分野","领域","분야","Сферы","المجالات","Bidang","Lĩnh vực","Alanlar","Dziedziny"],"Work authorisation":["Autorisation de travail","Arbeitserlaubnis","Autorización de trabajo","Autorização de trabalho","Autorizzazione al lavoro","Werkvergunning","就労資格","工作许可","취업 자격","Разрешение на работу","تصريح العمل","Izin kerja","Giấy phép lao động","Çalışma izni","Zezwolenie na pracę"],"Locations":["Lieux","Orte","Ubicaciones","Locais","Località","Locaties","勤務地","地点","지역","Места","المواقع","Lokasi","Địa điểm","Konumlar","Lokalizacje"],"Engagement":["Type de contrat","Beschäftigungsart","Tipo de contrato","Tipo de contrato","Tipo di impiego","Dienstverband","雇用形態","雇佣类型","고용 형태","Тип занятости","نوع التوظيف","Jenis pekerjaan","Hình thức làm việc","Çalışma şekli","Rodzaj zatrudnienia"],"Skills":["Compétences","Fähigkeiten","Habilidades","Competências","Competenze","Vaardigheden","スキル","技能","기술","Навыки","المهارات","Keahlian","Kỹ năng","Beceriler","Umiejętności"],"Résumé":["CV","Lebenslauf","Currículum","Currículo","Curriculum","Cv","履歴書","简历","이력서","Резюме","السيرة الذاتية","CV","Hồ sơ xin việc","Özgeçmiş","CV"],"Payout details":["Coordonnées de paiement","Auszahlungsdaten","Datos de pago","Dados de pagamento","Dati di pagamento","Uitbetalingsgegevens","支払い情報","收款信息","지급 정보","Данные для выплат","تفاصيل الدفع","Detail pembayaran","Thông tin nhận tiền","Ödeme bilgileri","Dane do wypłat"],"Edit":["Modifier","Bearbeiten","Editar","Editar","Modifica","Bewerken","編集","编辑","편집","Изменить","تعديل","Ubah","Sửa","Düzenle","Edytuj"],"Not set":["Non défini","Nicht festgelegt","Sin definir","Não definido","Non impostato","Niet ingesteld","未設定","未设置","설정 안 됨","Не указано","غير محدد","Belum diatur","Chưa đặt","Ayarlanmadı","Nie ustawiono"],"In college":["Étudiant","Im Studium","En la universidad","Na faculdade","All'università","Student","在学中","在读","재학 중","Учусь","طالب جامعي","Kuliah","Đang học đại học","Üniversitede","Na studiach"],"Working":["En poste","Berufstätig","Trabajando","A trabalhar","Lavoratore","Werkend","就業中","在职","재직 중","Работаю","أعمل","Bekerja","Đang đi làm","Çalışıyor","Pracuję"],"Re-upload":["Renvoyer","Erneut hochladen","Volver a subir","Enviar de novo","Ricarica","Opnieuw uploaden","再アップロード","重新上传","다시 업로드","Загрузить снова","إعادة الرفع","Unggah ulang","Tải lại","Yeniden yükle","Prześlij ponownie"]};
+function tl(en){
+  var l = currentLang();
+  if (l === "en") return en;
+  var row = UI_PHRASES[en], i = UI_LANGS.indexOf(l);
+  return (row && i > -1 && row[i]) || en;
+}
 function applyLang(){
   var lang = currentLang();
   document.documentElement.lang = lang;
@@ -6966,6 +6988,14 @@ function applyLang(){
     if (!el.dataset.i18nSrc) el.dataset.i18nSrc = el.textContent.trim();
     el.textContent = t(k, el.dataset.i18nSrc);
   });
+  document.querySelectorAll("[data-tl]").forEach(function(el){
+    var en = el.getAttribute("data-tl");
+    el.childNodes.length && Array.prototype.some.call(el.childNodes, function(n){
+      if (n.nodeType === 3 && n.nodeValue.trim()) { n.nodeValue = n.nodeValue.replace(n.nodeValue.trim(), tl(en)); return true; }
+      return false;
+    });
+  });
+  if (state.screen === "profile" && typeof renderProfile === "function") { try { renderProfile(); } catch (e) {} }
   document.querySelectorAll("[data-i18n-ph]").forEach(function(el){
     var k = el.getAttribute("data-i18n-ph");
     if (!el.dataset.i18nPhSrc) el.dataset.i18nPhSrc = el.getAttribute("placeholder") || "";
@@ -8425,22 +8455,43 @@ function swipeHTML(list){
   // The whole role, expanded: no Apply on the card itself, the bar underneath owns Skip / Save / Apply.
   return '<div class="swipe" id="swipe"><div class="swipe-meta"><span>' + (i + 1).toLocaleString() + ' / ' +
       feedTotal(list).toLocaleString() + '</span><span class="s">' + esc(t("swipe_hint")) + '</span></div>' +
-    '<div class="swipe-stage" id="swipeStage"><article class="swipe-card" data-job="' + j.id + '">' +
+    '<div class="swipe-stage" id="swipeStage"><article class="swipe-card' + (state.swipeMore ? ' open' : '') + '" data-job="' + j.id + '">' +
       '<span class="sw-tag skip">' + esc(t("swipe_skip")) + '</span><span class="sw-tag save">' + esc(t("save_btn")) + '</span>' +
       '<span class="sw-tag like">\u2605 ' + esc(t("swipe_super")) + '</span><div class="sw-grip" aria-hidden="true"></div>' +
-      '<div class="sw-head">' + logoTile(j, 54) + '<div style="flex:1;min-width:0"><div class="role">' + esc(j.role) + '</div><div class="co">' + coLine(j) + '</div></div>' + saveBtn(j) + '</div>' +
+      '<div class="sw-head">' + logoTile(j, 54) + '<div style="flex:1;min-width:0"><div class="role">' + esc(swipeRole(j.role)) + '</div><div class="co">' + coLine(j) + '</div></div>' + saveBtn(j) + '</div>' +
       '<div class="badges">' +
         (fresh ? '<span class="b fresh">' + esc(t("b_new")) + ' · ' + esc(agoLabel(j)) + '</span>' : '<span class="b">' + esc(agoLabel(j)) + '</span>') +
         '<span class="b match">' + esc(fmt(t("b_match"), { n: j.match })) + '</span>' +
         '<span class="fact">' + esc(primaryCategory(j)) + '</span><span class="fact">' + esc(kindLabel(j.kind)) + '</span></div>' +
-      verifiedLine(j) + detailFacts(j) +
+      '<div class="sw-peek"><div class="kvlist">' + swipePeek(j) + '</div></div>' +
+      '<div class="sw-extra">' + (swipeRole(j.role) !== j.role ? '<div class="s" style="margin:10px 0">' + esc(j.role) + '</div>' : '') + verifiedLine(j) + detailFacts(j) + '</div>' +
+      '<button type="button" class="sw-more" data-swmore="1">' + esc(state.swipeMore ? t('swipe_less') : t('swipe_more')) + '</button>' +
     '</article></div>' +
     '<div class="swipe-bar"><button type="button" class="btn sw-b-skip" data-swipe="skip"><span class="sw-ic">\u2715</span>' + esc(t("swipe_skip")) + '</button>' +
-      '<button type="button" class="btn sw-b-super" data-swipe="super" title="' + esc(t("swipe_super")) + '"><span class="sw-ic">\u2605</span>' + esc(t("swipe_super")) + '</button>' +
-      '<button type="button" class="btn primary sw-b-apply" data-apply="' + j.id + '">' + esc(t("apply")) + ' \u2197</button>' +
+      '<button type="button" class="btn primary sw-b-apply" data-swipe="super" title="' + esc(t("swipe_super")) + '">' + esc(t("apply")) + ' \u2197</button>' +
       '<button type="button" class="btn sw-b-save" data-swipe="save"><span class="sw-ic">\u2665</span>' + esc(t("save_btn")) + '</button></div></div>';
 }
+// Postings pack skills and experience into the title ("Engineer- Java, Scala, Hadoop, Spark-1-2yrs").
+// On the card only the role itself is shown; the full text sits under Read more.
+function swipeRole(r){
+  r = String(r || "").trim();
+  var c = r.replace(/[\s\-\u2013]*\d+\s*(?:[-\u2013]|to)\s*\d+\s*(?:\+\s*)?(?:yrs?|years?)\b.*$/i, "");
+  var m = c.match(/^(.*?)\s*[-\u2013\u2014:|]\s*(?=[^,]{1,24},)/);       // "Engineer- Java, Scala, ..."
+  if (m && m[1].length >= 4 && (c.match(/,/g) || []).length >= 2) c = m[1];
+  else if ((c.match(/,/g) || []).length >= 3) c = c.split(",")[0];            // a bare comma list
+  c = c.replace(/[\s,\-\u2013]+$/, "").trim();
+  return c.length >= 4 ? c : r;
+}
+function swipePeek(j){
+  var rows = [], loc = j.location || j.city || "";
+  if (loc) rows.push(["Location", loc]);
+  var cat = primaryCategory(j); if (cat) rows.push(["Category", cat]);
+  var k = kindLabel(j.kind); if (k) rows.push(["Level", k]);
+  if (j.work_arrangement || j.arrangement) rows.push(["Work mode", j.work_arrangement || j.arrangement]);
+  return rows.slice(0, 4).map(function(r){ return '<div class="kvrow"><span class="kvk">' + esc(r[0]) + '</span><span class="kvv">' + esc(String(r[1])) + '</span></div>'; }).join("");
+}
 function swipeStep(dir){
+  state.swipeMore = false;
   var list = visible(), i = state.swipeIdx || 0, j = list[i];
   if (!j) return;
   if ((dir === "save" || dir === "super") && !state.saved[j.id]) {
@@ -8507,9 +8558,9 @@ function wireSwipe(){
   stage.addEventListener("pointerdown", function(e){
     if (e.target.closest("button,a,input,select")) return;
     x0 = e.clientX; y0 = e.clientY; dx = 0; dy = 0; mode = ""; id = e.pointerId; t0 = Date.now();
-    // Up and down are claimed from the header and the grip only (they are touch-action:none);
-    // the rest of the card scrolls, so reading a long posting never skips it by accident.
-    vert = !!e.target.closest(".sw-head, .sw-grip");
+    // Collapsed, the whole card is draggable in every direction. Opened with Read more it scrolls,
+    // so up and down are then claimed from the header and the grip only.
+    vert = !el.classList.contains("open") || !!e.target.closest(".sw-head, .sw-grip");
     el.classList.remove("snap", "enter");
   });
   stage.addEventListener("pointermove", function(e){
@@ -8739,6 +8790,10 @@ function similarCardHTML(){
 }
 // Where the loosening takes a bigger step (a different field, or a far-off place), a thin
 // divider says so. Never shown right under the similar-roles card, which already explains it.
+function orderBreakHTML(){
+  return '<div class="feed-band" role="note"><b>Related roles below.</b> Newest first applies within each group: ' +
+    'the roles above fit your profile most closely, the ones below are related, so a newer posting can follow an older one here.</div>';
+}
 function bandHTML(){
   return '<div class="feed-band" role="note"><b>Further out:</b> different fields or places a long way ' +
     'from your picks, the ones that use your skills first. You are still eligible for all of these.</div>';
@@ -8756,7 +8811,12 @@ function cardsHTML(rows, prev, offset){
     var edge = on && j.exact === false && (above ? above.exact !== false : offset === state.exactTotal);
     var step = on && srt === "match" && !edge && j.exact === false && above && above.exact === false &&
                (j.band || 0) > (above.band || 0);
-    return (edge ? similarCardHTML() : step ? bandHTML() : "") + (feedView() === "table" ? rowHTML(j) : card(j));
+    // Newest first still has groups (exact matches, then looser ones, then roles reachable only
+    // by a loosened route). Where a group ends a newer posting can follow an older one; say so
+    // instead of leaving it looking like a sorting mistake.
+    var brk = !edge && !step && srt === "fresh" && above && j.mins != null && above.mins != null &&
+              j.mins + 360 < above.mins;
+    return (edge ? similarCardHTML() : step ? bandHTML() : brk ? orderBreakHTML() : "") + (feedView() === "table" ? rowHTML(j) : card(j));
   }).join("");
 }
 function setLayout(v){
@@ -10061,6 +10121,7 @@ function renderApiKeys(d, justCreated){
 // one prompt to paste, with the key already in it when one was just created. Then three
 // things to ask once it is connected.
 var MCP_URL = "https://jobs.guaqai.me/mcp";
+var MCP_LOGO = {"Claude": "m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z", "ChatGPT": "M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z", "Codex": "M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z", "Copilot": "M23.922 16.997C23.061 18.492 18.063 22.02 12 22.02 5.937 22.02.939 18.492.078 16.997A.641.641 0 0 1 0 16.741v-2.869a.883.883 0 0 1 .053-.22c.372-.935 1.347-2.292 2.605-2.656.167-.429.414-1.055.644-1.517a10.098 10.098 0 0 1-.052-1.086c0-1.331.282-2.499 1.132-3.368.397-.406.89-.717 1.474-.952C7.255 2.937 9.248 1.98 11.978 1.98c2.731 0 4.767.957 6.166 2.093.584.235 1.077.546 1.474.952.85.869 1.132 2.037 1.132 3.368 0 .368-.014.733-.052 1.086.23.462.477 1.088.644 1.517 1.258.364 2.233 1.721 2.605 2.656a.841.841 0 0 1 .053.22v2.869a.641.641 0 0 1-.078.256Zm-11.75-5.992h-.344a4.359 4.359 0 0 1-.355.508c-.77.947-1.918 1.492-3.508 1.492-1.725 0-2.989-.359-3.782-1.259a2.137 2.137 0 0 1-.085-.104L4 11.746v6.585c1.435.779 4.514 2.179 8 2.179 3.486 0 6.565-1.4 8-2.179v-6.585l-.098-.104s-.033.045-.085.104c-.793.9-2.057 1.259-3.782 1.259-1.59 0-2.738-.545-3.508-1.492a4.359 4.359 0 0 1-.355-.508Zm2.328 3.25c.549 0 1 .451 1 1v2c0 .549-.451 1-1 1-.549 0-1-.451-1-1v-2c0-.549.451-1 1-1Zm-5 0c.549 0 1 .451 1 1v2c0 .549-.451 1-1 1-.549 0-1-.451-1-1v-2c0-.549.451-1 1-1Zm3.313-6.185c.136 1.057.403 1.913.878 2.497.442.544 1.134.938 2.344.938 1.573 0 2.292-.337 2.657-.751.384-.435.558-1.15.558-2.361 0-1.14-.243-1.847-.705-2.319-.477-.488-1.319-.862-2.824-1.025-1.487-.161-2.192.138-2.533.529-.269.307-.437.808-.438 1.578v.021c0 .265.021.562.063.893Zm-1.626 0c.042-.331.063-.628.063-.894v-.02c-.001-.77-.169-1.271-.438-1.578-.341-.391-1.046-.69-2.533-.529-1.505.163-2.347.537-2.824 1.025-.462.472-.705 1.179-.705 2.319 0 1.211.175 1.926.558 2.361.365.414 1.084.751 2.657.751 1.21 0 1.902-.394 2.344-.938.475-.584.742-1.44.878-2.497Z"};
 function mcpGuideHTML(key, open){
   var k = key || "PASTE_YOUR_KEY_HERE";
   var setup = "Connect the Employed job search MCP server for me. Its address is " + MCP_URL +
@@ -10090,6 +10151,10 @@ function mcpGuideHTML(key, open){
              'PASTE_YOUR_KEY_HERE.') + '</span>' +
       '<div class="mcp-copy"><code id="mcpPrompt">' + esc(setup) + '</code>' +
       '<button class="btn sm" data-copy-src="mcpPrompt" data-copy-msg="Setup prompt copied.">Copy prompt</button></div></li>' +
+      '<li><b>Tailor and apply.</b> <span class="s">The plugin\'s <code>resume-tailor</code> and <code>auto-apply</code> skills turn a shortlist into applications: they tailor your resume to each role from facts you give, fill the employer\'s own form in your signed-in browser, ask you before every submit, and log each one to your Tracker. Install: <code>/plugin marketplace add Guaq-AI/employed-plugins</code> (Claude Code), or add it from the repository for Cursor, Copilot, Codex and others.</span>' +
+        '<div class="mcp-chips">' +
+          ['Claude','ChatGPT','Cursor','Copilot','Codex'].map(function(n){ var lg = MCP_LOGO[n] ? '<svg class="mcp-logo" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="' + MCP_LOGO[n] + '"/></svg>' : ''; return '<a class="mcp-chip" href="/connectors#apply-pipeline" target="_blank" rel="noopener">' + lg + 'Add to ' + n + '</a>'; }).join("") +
+        '<a class="mcp-chip alt" href="https://github.com/Guaq-AI/employed-plugins" target="_blank" rel="noopener">All plugins on GitHub</a></div></li>' +
       '<li><b>Then just ask.</b> <span class="s">For example:</span><ul class="mcp-tries">' +
         tries.map(function(q){ return '<li>' + esc(q) + '</li>'; }).join("") + '</ul></li>' +
     '</ol>' +
@@ -10517,7 +10582,7 @@ function pfValue(label, value){
   // back on ", " is safe for these three: they are built by .join(", ") from lists whose
   // members are single labels, never sentences.
   var parts = String(value || "").split(", ").filter(Boolean);
-  if (parts.length <= PF_VISIBLE || value === "Not set") {
+  if (parts.length <= PF_VISIBLE || value === "Not set" || value === tl("Not set")) {
     return '<div class="v">' + esc(value) + '</div>';
   }
   var id = "pfv" + (label || "").replace(/\W+/g, "");
@@ -10539,27 +10604,27 @@ function renderProfile(){
   var edu = eduLabelFor(p.education), fos = fieldOfStudyLabel(p.field_of_study);
 
   var rows = [
-    ["stage", "Where you are", inCollege ? "In college" : "Working"],
-    ["education", "Education", (edu || "Not set") + (fos ? " · " + fos : "")],
+    ["stage", "Where you are", inCollege ? tl("In college") : tl("Working")],
+    ["education", "Education", (edu || tl("Not set")) + (fos ? " · " + fos : "")],
   ];
   if (inCollege) {
     rows.push(["grad", "Graduating", p.grad_year
       ? ((monthName(p.grad_month) ? monthName(p.grad_month) + " " : "") + p.grad_year)
-      : "Not set"]);
+      : tl("Not set")]);
   } else {
     rows.push(["exp", "Experience", FMT.yrs(p.exp[0]) + " to " + FMT.yrs(p.exp[1])]);
     if ((p.exp[1] || 0) >= 3) {
       rows.push(["leadership", "Track",
         p.leadership_track === "manager" ? "People manager"
-          : p.leadership_track === "ic" ? "Individual contributor" : "Not set"]);
+          : p.leadership_track === "ic" ? "Individual contributor" : tl("Not set")]);
     }
   }
   rows.push(
-    ["categories", "Fields", catNames(p.categories).join(", ") || "Not set"],
-    ["workauth", "Work authorisation", authSummary().join(" · ") || "Not set"],
+    ["categories", "Fields", catNames(p.categories).join(", ") || tl("Not set")],
+    ["workauth", "Work authorisation", authSummary().join(" · ") || tl("Not set")],
     ["location", "Locations",
       (p.location_countries || []).map(placeLabel)
-        .concat((p.cities || []).map(titleCase)).join(", ") || "Not set"],
+        .concat((p.cities || []).map(titleCase)).join(", ") || tl("Not set")],
     // Only listed once it is a real question for this person, matching the wizard: a
     // row reading "Not applicable" is a row that teaches the reader nothing.
     [abroadIsAmbiguous() ? "routes" : "", "Working abroad", abroadIsAmbiguous()
@@ -10571,8 +10636,8 @@ function renderProfile(){
       (p.employment_types || []).map(function(t){
         var hit = (TAX.employment_types || []).filter(function(e){ return e[0] === t; })[0];
         return hit ? hit[1] : t;
-      }).concat(p.modes || []).join(", ") || "Not set"],
-    ["skills", "Skills", p.skills.length ? p.skills.join(", ") : "Not set"],
+      }).concat(p.modes || []).join(", ") || tl("Not set")],
+    ["skills", "Skills", p.skills.length ? p.skills.join(", ") : tl("Not set")],
     // Every onboarding screen has a card here. The résumé is the one that is not a single
     // answer: reading a new CV refreshes several of the ones above, so it has its own
     // button, and the referral screen has none (it is only asked on a first onboarding).
@@ -10587,17 +10652,20 @@ function renderProfile(){
     // proper editor there - the cascading pickers, the graduation selects, the experience
     // slider - and the prompt() dialogs this replaces posted a *partial* payload that
     // silently wiped categories, work auth, locations and graduation on every save.
-    var edit = r[0] ? '<button class="btn sm" data-editstep="' + esc(r[0]) + '">' + esc(r[3] || "Edit") + '</button>' : "";
+    var edit = r[0] ? '<button class="btn sm" data-editstep="' + esc(r[0]) + '">' + esc(tl(r[3] || "Edit")) + '</button>' : "";
     // Edit has to be a CHILD of .pf, not a sibling, for the top-right-corner CSS above
     // (#s-profile .grid2>.pf .btn[data-editstep]) to ever match at all - an extra
     // closing </div> here used to close .pf right after the label/value block, so Edit
     // rendered as its own bare .btn next to the card instead of inside it, and kept
     // .btn's normal card-like border+shadow untouched (the exact "edit buttons look
     // like their own cards" bug, still there under CSS that could never reach it).
-    return '<div class="pf"><div><span class="k">' + esc(r[1]) + '</span>' +
+    return '<div class="pf"><div><span class="k">' + esc(tl(r[1])) + '</span>' +
            pfValue(r[1], r[2]) + '</div>' +
            edit + '</div>';
-  }).join("");
+  }).join("") + '<div class="pf pf-invite" id="pfInvite"><div><span class="k">' + esc(tl("Invite friends")) + '</span><div class="v">' + esc(tl("Earn coins toward your subscription")) + '</div></div><button class="btn primary" data-go="refer">' + esc(tl("Invite friends")) + '</button></div>';
+  // Invite takes the last free slot in the grid; with an even number of rows it gets its own full row.
+  var inviteEl = $("pfInvite");
+  if (inviteEl && rows.length % 2 === 0) inviteEl.style.gridColumn = "1/-1";
   renderLayoutCard();
   // Reset to the status view every time Profile is (re)opened, so "Change chat ID" is a
   // deliberate action rather than a state that leaks in from a previous visit.
@@ -18287,6 +18355,7 @@ document.addEventListener("click", function(e){
     applyRovingTabindex();
     return;
   }
+  if (b.dataset.swmore) { state.swipeMore = !state.swipeMore; var cd = b.closest(".swipe-card"); if (cd) { cd.classList.toggle("open", state.swipeMore); b.textContent = t(state.swipeMore ? "swipe_less" : "swipe_more"); if (!state.swipeMore) cd.scrollTop = 0; } return; }
   if (b.dataset.swipe) return swipeFly(b.dataset.swipe);
   if (b.dataset.sort) {
     // The order comes from the server (the whole eligible set is ranked there), so a new
