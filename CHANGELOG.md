@@ -2,6 +2,20 @@
 
 Every production release, newest first. Generated from each promotion pull request (docs/releasing.md); edit the PR body, not this file.
 
+## [1.2.1] - 2026-12-10
+
+**Faster recovery after updates**
+
+A hotfix: after each update the site could take minutes to answer and the feed showed "Couldn't load jobs". It now comes back as soon as the server starts.
+
+### Bug fixes
+
+- **Pages and the feed recover right after an update** — while the server warmed up, every visitor who opened a jobs or map page triggered the same slow rebuild again, one after another. Pages waited up to two and a half minutes and the feed could fail to load. The rebuild now runs once and everyone waiting gets its result.
+
+### Under the hood
+
+- **Regression test that a cold /jobs, /map and map-pins index is built exactly once under concurrent requests.**
+
 ## [1.2.0] - 2026-12-10
 
 **A phone-first feed, one pin per campus, and saved roles that stay saved**
