@@ -17,8 +17,8 @@ IBAN_RE = re.compile(r"^[A-Z]{2}[0-9]{2}[A-Z0-9]{8,30}$")
 COUNTRY_RE = re.compile(r"^[A-Z]{2}$")
 MAX_FIELD = 200
 
-REWARD_NOTE = ("We pay INR 99 for each friend who subscribes if you are in India, "
-               "and USD 1 if you are anywhere else.")
+REWARD_NOTE = ("Each friend who subscribes adds coins to your balance (99 in India, 1 elsewhere). "
+               "Coins come off your next subscription payment, up to 25% off.")
 
 
 def _s(value, limit: int = MAX_FIELD) -> str:

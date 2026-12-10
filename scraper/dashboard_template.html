@@ -988,20 +988,16 @@ body.detail-open{overflow:hidden}
 .ob-select-hint{margin:6px 0 0}
 
 /* ── In-app Notifications ────────────────────────────── */
-.notif-card{background:var(--surface);border:var(--bd);box-shadow:2px 2px 0 var(--line);margin-bottom:12px;padding:14px 16px;position:relative;transition:transform .1s ease,box-shadow .1s ease}
-.notif-card.unread{border-left:5px solid var(--lime);background:var(--surface)}
-:root[data-theme="dark"] .notif-card.unread{border-left:5px solid var(--lime)}
-.notif-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.notif-meta{display:flex;align-items:center;gap:8px;flex:1 1 200px;min-width:0}
-.notif-title{font-size:15px;font-weight:700;color:var(--text);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.notif-date{font-size:12px;color:var(--muted);white-space:nowrap;font-weight:500}
-.notif-badge{background:var(--lime);color:var(--ink);font-size:10px;font-weight:800;padding:2px 6px;border:1px solid var(--ink);letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
-.notif-actions{display:flex;align-items:center;gap:8px;margin-left:auto;flex-shrink:0}
-.notif-preview{margin-top:6px;font-size:13.5px;color:var(--muted);line-height:1.45;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.notif-body{display:none;margin-top:12px;padding-top:12px;border-top:1px solid var(--line-soft);font-size:14px;line-height:1.55;color:var(--text);word-break:break-word}
-.notif-card.expanded .notif-body{display:block}
-.notif-card.expanded .notif-preview{display:none}
-.notif-body-foot{display:flex;gap:10px;margin-top:12px;align-items:center;justify-content:flex-end}
+.notif-card{display:grid;grid-template-columns:40px 1fr;gap:4px 14px;background:var(--surface);border:var(--bd);box-shadow:var(--sh);margin-bottom:12px;padding:16px;position:relative;cursor:default}
+.notif-card.unread{border-left:5px solid var(--lime)}
+.notif-ico{width:40px;height:40px;display:grid;place-items:center;border:var(--bd);background:var(--surface-2,var(--bg));font-size:19px;grid-row:1 / span 3}
+.notif-card.unread .notif-ico{background:var(--lime);color:var(--ink)}
+.notif-top{display:flex;align-items:baseline;gap:10px;justify-content:space-between}
+.notif-title{font-size:15.5px;font-weight:700;color:var(--text);line-height:1.3;overflow-wrap:anywhere}
+.notif-date{font-size:12px;color:var(--muted);white-space:nowrap}
+.notif-content{font-size:14px;line-height:1.55;color:var(--text);white-space:pre-wrap;overflow-wrap:anywhere}
+.notif-foot{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.notif-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#e5484d;margin-right:6px;vertical-align:1px}
 
 .fact.pay{background:var(--lime-soft);border-color:var(--line-soft);font-variant-numeric:tabular-nums;font-weight:700}
 /* The opposite chip to the one above, and it has to read as the opposite. A stated
@@ -1172,7 +1168,34 @@ body.detail-open{overflow:hidden}
 .savebtn{flex:none;border:2px solid var(--line);background:var(--surface);color:var(--text);padding:6px 10px;font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;display:flex;align-items:center;gap:6px;box-shadow:2px 2px 0 var(--line)}
 .savebtn[aria-pressed="true"]{background:var(--lime);color:var(--ink);border-color:var(--ink);box-shadow:2px 2px 0 var(--ink)}
 /* Application-tracking cards (Saved tab) - status pipeline + remarks per update. */
-.app-card{cursor:default}
+.app-card{cursor:default;position:relative;border-left:6px solid var(--line);padding:16px 16px 14px;display:flex;flex-direction:column;gap:12px;margin-bottom:12px}
+.app-card .ac-top{display:flex;align-items:flex-start;gap:12px;min-width:0}
+.app-card .ac-t{flex:1 1 auto;min-width:0}
+.app-card .role{font-size:17px;font-weight:800;line-height:1.2}
+.app-card .ac-when{font-size:12px;color:var(--muted);margin-top:4px}
+.app-card .ac-badge{flex:none;border:2px solid var(--ink);background:var(--surface-2);color:var(--text);padding:5px 9px;
+  font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.ac-track{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:0;position:relative}
+.ac-step{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:10.5px;font-weight:700;
+  color:var(--muted);text-align:center;min-width:0}
+.ac-step i{width:12px;height:12px;border-radius:50%;border:2px solid var(--line);background:var(--surface);z-index:1}
+.ac-step::before{content:"";position:absolute;top:6px;left:-50%;width:100%;height:2px;background:var(--line)}
+.ac-step:first-child::before{display:none}
+.ac-step.done i{background:var(--ink);border-color:var(--ink)}
+.ac-step.done::before,.ac-step.now::before{background:var(--ink)}
+.ac-step.done,.ac-step.now{color:var(--text)}
+.ac-step.now i{background:var(--lime);border-color:var(--ink);box-shadow:0 0 0 4px color-mix(in srgb,var(--lime) 45%,transparent)}
+.app-card.st-applied{border-left-color:#2F7CF6}.app-card.st-applied .ac-badge{background:#2F7CF6;color:#fff;border-color:#14110F}
+.app-card.st-oa,.app-card.st-phone_screen{border-left-color:#E0A100}
+.app-card.st-oa .ac-badge,.app-card.st-phone_screen .ac-badge{background:#FFC247;color:#14110F}
+.app-card.st-technical_interview,.app-card.st-behavioral_interview,.app-card.st-onsite{border-left-color:var(--violet)}
+.app-card.st-technical_interview .ac-badge,.app-card.st-behavioral_interview .ac-badge,.app-card.st-onsite .ac-badge{background:var(--violet);color:#FFF9EC}
+.app-card.st-offer{border-left-color:#1FA75B}.app-card.st-offer .ac-badge{background:var(--lime);color:#14110F}
+.app-card.st-visited .ac-badge,.app-card.st-saved .ac-badge{background:var(--surface-2)}
+.app-card.is-dead{border-left-color:var(--muted);opacity:.92}
+.app-card.is-dead .ac-badge{background:var(--surface-2);color:var(--muted);border-color:var(--muted)}
+.app-card .app-status-update{margin:0}
+@media (max-width:520px){.ac-step span{font-size:9.5px}.app-card .ac-badge{font-size:9.5px;padding:4px 7px}}
 .app-status-badge{flex:none;border:2px solid var(--line);background:var(--surface-2);
   padding:5px 9px;font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;
   font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
@@ -1223,9 +1246,61 @@ body.detail-open{overflow:hidden}
 /* Pushed to the far right of the row, away from the count and the filters-collapse
    button - sorting is a separate decision from either of those and reads better as its
    own group at the opposite end, the way most feeds/marketplaces place it. */
-.sort{margin-left:auto;display:flex;gap:6px}
+.sort{margin-left:auto;display:inline-flex;gap:0;border:var(--bd);background:var(--surface)}
+.sort .opt{border:0;border-radius:0;box-shadow:none;margin:0;background:transparent}
+.sort .opt+.opt{border-left:var(--bd)}
+.sort .opt[aria-pressed="true"]{background:var(--ink);color:var(--bg,#fff);font-weight:700}
+/* Count and toggles stay put while the list scrolls. */
+.list-head{position:sticky;top:var(--top-h,0px);z-index:20;background:var(--bg,var(--surface));padding:8px 0;margin-bottom:8px}
+@media (max-width:900px){.list-head{flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px 10px}
+  .list-head .count{order:-3;flex:1 0 100%}.list-head .sort{order:-2;margin-left:0}.list-head .views-wrap{order:-1}
+  .list-head .sort .opt,.list-head .views-wrap .opt{padding-left:10px;padding-right:10px;white-space:nowrap}
+  .list-head .filters-collapse{display:none}
+  .list-head .views-wrap{margin-left:auto}
+  /* On a phone the count and toggles sit above the Filters button and stay put while the feed scrolls. */
+  #s-feed>.list-head{position:sticky;top:var(--hdr-h,var(--top-h,0px));z-index:25;margin:0 0 6px;padding:6px 12px}}
+/* Filter pane scrollbar */
+.filters{scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.filters::-webkit-scrollbar{width:8px}
+.filters::-webkit-scrollbar-track{background:transparent}
+.filters::-webkit-scrollbar-thumb{background:var(--line);border-radius:8px;border:2px solid transparent;background-clip:content-box}
+.filters::-webkit-scrollbar-thumb:hover{background:var(--muted);background-clip:content-box}
 /* Feed views (table, cards, map, swipe). The switcher sits after the sort, same chip style. */
-.views-wrap .views{display:flex;gap:6px}
+.comm-links{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 4px}
+.comm{display:inline-flex;align-items:center;gap:9px;border:var(--bd);background:var(--surface);padding:9px 14px;font-weight:700;color:var(--text);text-decoration:none;box-shadow:var(--sh)}
+.comm svg{width:24px;height:24px}.comm:hover{background:var(--surface-2)}
+/* Header: search takes the room; settings gear sits by the theme toggle (a tab inside the hamburger panel). */
+.searchwrap{flex:1 1 auto;min-width:0}.searchwrap .qwrap{flex:1 1 auto;min-width:0}.searchwrap #q{width:100%}
+.tab-api{display:inline-flex;align-items:center;gap:7px}
+/* Theme toggle and settings gear travel as one joined pair at every width, so the gear sits
+   tight against the toggle (no gap) in the header and in the hamburger panel alike. */
+.ctl-pair{display:inline-flex;flex:none;gap:0}
+.ctl-pair .icon-btn+.icon-btn{margin-left:-2px}
+.ctl-pair .icon-btn:hover{position:relative;z-index:1}
+.tab .ti{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* API & MCP is the star product: the one loud control in the header. */
+.tab-api.flashy{position:relative;overflow:hidden;color:#FFF9EC;font-weight:800;border:2px solid #14110F;
+  background:linear-gradient(120deg,var(--violet) 0%,#D12B8F 55%,#FF8A3D 100%);box-shadow:3px 3px 0 #14110F;letter-spacing:.2px}
+.tab-api.flashy:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 #14110F}
+.tab-api.flashy[aria-current="true"]{outline:2px solid var(--lime);outline-offset:1px}
+.tab-api.flashy::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%);
+  transform:translateX(-130%);animation:apiShine 3.4s ease-in-out infinite}
+.tab-api .spark{display:inline-block;color:var(--lime);animation:apiTwinkle 1.8s ease-in-out infinite}
+@keyframes apiShine{0%,55%{transform:translateX(-130%)}100%{transform:translateX(130%)}}
+@keyframes apiTwinkle{0%,100%{transform:scale(1) rotate(0);opacity:1}50%{transform:scale(1.35) rotate(25deg);opacity:.7}}
+@media (prefers-reduced-motion:reduce){.tab-api.flashy::after,.tab-api .spark{animation:none}}
+/* Profile cards, in order of weight: invite (lime, the one we want pressed), notifications
+   (amber) and docs (violet band). Fixed brand colours, readable in both themes. */
+#s-profile .pf.pf-invite{background:linear-gradient(135deg,#CCFF33 0%,#E7FF8F 100%);color:#14110F;border:3px solid #14110F;box-shadow:5px 5px 0 #14110F}
+#s-profile .pf.pf-notif{background:linear-gradient(135deg,#FFC247 0%,#FF9A3D 100%);color:#14110F;border:2px solid #14110F;box-shadow:3px 3px 0 #14110F}
+#s-profile .pf.pf-docs{background:linear-gradient(135deg,var(--violet) 0%,#4A21C7 100%);color:#FFF9EC;border:2px solid #14110F;box-shadow:3px 3px 0 #14110F;grid-column:1/-1}
+#s-profile .pf.pf-invite .k,#s-profile .pf.pf-invite .v,#s-profile .pf.pf-notif .k,#s-profile .pf.pf-notif .v{color:#14110F}
+#s-profile .pf.pf-docs .k,#s-profile .pf.pf-docs .v{color:#FFF9EC}
+#s-profile .pf.pf-invite .btn,#s-profile .pf.pf-notif .btn{background:#14110F;color:#FFF9EC;border-color:#14110F}
+#s-profile .pf.pf-docs .btn{background:#CCFF33;color:#14110F;border-color:#14110F}
+.btn.premium.ult-on{animation:ultglow 2.4s ease-in-out infinite}
+@keyframes ultglow{0%,100%{box-shadow:2px 2px 0 var(--ink)}50%{box-shadow:2px 2px 0 var(--ink),0 0 18px 4px var(--violet)}}
 /* Table: one role per line, in fixed columns. Rows keep the .card class (and its handlers),
    so everything the card look adds is reset here. */
 #list.as-table{border:var(--bd);background:var(--surface);box-shadow:var(--sh)}
@@ -1248,6 +1323,21 @@ body.detail-open{overflow:hidden}
 .jrow .jr-act .card-details{display:none}
 #list.as-table .feed-similar,#list.as-table .feed-band,#list.as-table .feed-more,#list.as-table .pager,
 #list.as-table .feed-upgrade{margin:12px}
+
+.jrow .jr-co{display:flex;align-items:center;gap:8px;min-width:0}
+.jrow .jr-co .co-tile{width:20px;height:20px;flex:none;font-size:10px;border-radius:4px}
+.jrow .jr-co .co-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* With the detail pane open the list column is narrow: use the compact two-line row, not the 7-column grid. */
+.shell.has-sel #list.as-table .jrow-head{display:none}
+.shell.has-sel #list.as-table .card.jrow{grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"role role act" "co co act" "loc age act";row-gap:2px;column-gap:8px}
+.shell.has-sel #list.as-table .jr-role{grid-area:role}.shell.has-sel #list.as-table .jr-co{grid-area:co}.shell.has-sel #list.as-table .jr-act{grid-area:act;flex-direction:column;align-items:stretch}
+.shell.has-sel #list.as-table .jr-loc{grid-area:loc;font-size:12.5px}.shell.has-sel #list.as-table .jr-age{grid-area:age;font-size:12.5px}
+.shell.has-sel #list.as-table .jr-match,.shell.has-sel #list.as-table .jr-pay{display:none}
+/* View switch: one joined toggle, no gaps; sticky with the live count. */
+.views-wrap .views{display:inline-flex;gap:0;border:var(--bd);background:var(--surface)}
+.views-wrap .views .opt{border:0;border-radius:0;box-shadow:none;margin:0;background:transparent}
+.views-wrap .views .opt+.opt{border-left:var(--bd)}
+.views-wrap .views .opt[aria-pressed="true"]{background:var(--ink);color:var(--bg,#fff)}
 @media (max-width:900px){
   .jrow-head{display:none}
   .card.jrow{grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"role role act" "co co act" "loc age act";
@@ -1259,21 +1349,40 @@ body.detail-open{overflow:hidden}
 }
 /* Map: drawn in-page from our own data (see mapHTML). */
 .feed-map{border:var(--bd);background:var(--surface);box-shadow:var(--sh);padding:12px}
-.map-tools{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
-.map-note{font-size:12.5px;color:var(--muted)}
-.map-svg{display:block;width:100%;height:auto;aspect-ratio:2/1;background:var(--surface-2)}
-.map-land{fill:var(--line);opacity:.13}
-.map-dot{fill:var(--lime);stroke:var(--ink);stroke-width:.25;cursor:pointer;vector-effect:non-scaling-stroke}
-.map-dot.on{fill:var(--violet)}
-.map-dot:focus{outline:none;stroke:var(--violet);stroke-width:3}
-.map-city{margin-top:12px;border-top:2px solid var(--line)}
-.map-city-h{padding:10px 4px;font-size:15px}
+.jmapp{height:min(74vh,720px);min-height:420px;--jm-bg:#dfe8ec;--jm-land:#faf7ee;--jm-coast:#b9b19a;--jm-line:var(--ink);--jm-ink:var(--text);--jm-surface:var(--surface)}
 /* Swipe deck (phones). */
-.swipe-meta{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--muted);margin-bottom:8px}
-.swipe-stage{touch-action:pan-y;user-select:none}
-.swipe-stage .card{transition:transform .2s ease;will-change:transform}
-.swipe-btns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:4px}
-
+.swipe{display:flex;flex-direction:column;height:calc(100dvh - 190px);min-height:420px}
+.swipe-meta{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--muted);margin-bottom:8px;flex:none}
+.swipe-stage{position:relative;flex:1;min-height:0;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.swipe-card{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;background:var(--surface);border:var(--bd);box-shadow:var(--sh);padding:18px 16px 24px;will-change:transform;transform-origin:50% 90%}
+.swipe-card.snap{transition:transform .16s cubic-bezier(.2,.8,.2,1),opacity .16s}
+.swipe-card .sw-head{display:flex;gap:13px;align-items:flex-start}
+.swipe-card .sw-head .role{font-size:22px;line-height:1.15}
+.swipe-card .sw-tag{position:sticky;top:0;float:right;font-weight:800;letter-spacing:.06em;padding:4px 10px;border:2px solid currentColor;opacity:0;pointer-events:none;transform:rotate(6deg);background:var(--surface);z-index:2}
+.swipe-card .sw-tag.like{color:#2F7CF6;float:none;position:absolute;left:50%;top:14px;transform:translateX(-50%) rotate(-3deg);z-index:2;background:var(--surface)}
+.swipe-card .sw-grip{width:44px;height:5px;border-radius:3px;background:var(--line);margin:-6px auto 12px;touch-action:none}
+.swipe-card .sw-head{touch-action:none}
+.swipe-card.enter{animation:swIn .34s cubic-bezier(.2,.9,.25,1.12)}
+@keyframes swIn{0%{transform:translateY(26px) scale(.94);opacity:0}100%{transform:none;opacity:1}}
+.swipe-card.gone-super{box-shadow:0 0 0 3px #2F7CF6,0 0 42px 8px rgba(47,124,246,.55)}
+.swipe-card.gone-save{box-shadow:0 0 0 3px #0a8f5b,0 0 36px 6px rgba(10,143,91,.45)}
+.swipe-card.snap.gone-super{transition:transform .23s cubic-bezier(.3,.7,.2,1),opacity .23s ease-in}
+.swipe-bar{grid-template-columns:1fr 1fr 1.25fr 1fr}
+.swipe-bar .btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;padding:6px 4px;transition:transform .12s}
+.swipe-bar .btn:active{transform:scale(.93)}
+.swipe-bar .sw-ic{font-size:18px;line-height:1}
+.swipe-bar .sw-b-skip .sw-ic{color:#c0392b}.swipe-bar .sw-b-save .sw-ic{color:#0a8f5b}
+.swipe-bar .sw-b-super{background:linear-gradient(135deg,#2F7CF6,#7A4DF5);color:#fff;border-color:#14110F}
+.swipe-bar .sw-b-super .sw-ic{color:#FFE066}
+.sw-burst{position:absolute;left:50%;top:44%;width:0;height:0;pointer-events:none;z-index:6}
+.sw-burst span{position:absolute;left:0;top:0;font-size:22px;animation:swPop .78s cubic-bezier(.15,.8,.3,1) forwards;opacity:0}
+.sw-burst.super span{color:#FFC93C;font-size:26px;text-shadow:0 0 10px rgba(255,201,60,.8)}
+.sw-burst.save span{color:#0a8f5b}.sw-burst.skip span{color:#c0392b;font-size:18px}
+@keyframes swPop{0%{transform:translate(0,0) scale(.3) rotate(0);opacity:1}70%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1.1) rotate(var(--r));opacity:0}}
+@media (prefers-reduced-motion:reduce){.swipe-card.enter{animation:none}.sw-burst{display:none}}
+.swipe-card .sw-tag.save{color:#0a8f5b}.swipe-card .sw-tag.skip{color:#c0392b;float:left;transform:rotate(-6deg)}
+.swipe-bar{flex:none;display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:8px;margin-top:10px}
+.swipe-bar .btn{min-height:50px}
 /* ── Detail Pane ─────────────────────────────────────── */
 .detail .pad{padding:20px;max-width:640px;margin:0 auto}
 .elig{border:var(--bd);background:var(--surface);padding:14px;margin:16px 0;box-shadow:var(--sh)}
@@ -1929,7 +2038,7 @@ body.detail-open{overflow:hidden}
 .po-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;margin-top:18px;padding:4px 0}
 .po-actions .btn{min-height:46px;padding:12px 24px;white-space:nowrap}
 .po-actions .s{flex:1 1 140px;min-width:0}
-#shPayout .panel>.btn[data-close],#shNotif .panel>.btn[data-close]{display:inline-block;white-space:nowrap;min-width:96px;min-height:44px;margin-top:18px}
+#shPayout .panel>.btn[data-close]{display:inline-block;white-space:nowrap;min-width:96px;min-height:44px;margin-top:18px}
 .po-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px;margin-top:6px}
 .po-form .wide{grid-column:1/-1}
 @media (max-width:560px){.po-form{grid-template-columns:1fr}}
@@ -2467,6 +2576,8 @@ body.detail-open{overflow:hidden}
           <!-- Crawlable link into the public job hubs (job_hubs.py); the footer is shared
                with the docs, legal and blog pages, so every public page links in. -->
           <a href="/jobs" data-i18n="footer_jobs_by_country">Jobs by country</a>
+          <!-- The same hubs drawn as maps (map_hubs.py): the shareable, visual twin. -->
+          <a href="/map" data-i18n="footer_jobs_map">Job map</a>
           <a href="/demo" data-i18n="footer_demo">Product demo</a>
           <a href="/hiring-intelligence" data-i18n="for_enterprise">Hiring intel</a>
         </div>
@@ -2697,22 +2808,17 @@ body.detail-open{overflow:hidden}
            any link, and the plain click is intercepted below into an SPA screen swap. -->
       <a href="/feed" class="logo" data-go="feed" aria-label="Employed by Guaq AI"><span class="emp-box">E</span><span class="emp-text">mployed</span> <span class="logo-by">by Guaq AI</span></a>
       <nav class="tabs" id="tabs">
-        <button class="tab" data-go="feed" aria-current="true" data-i18n="feed">Feed</button>
-        <button class="tab" data-go="saved" aria-current="false"><span data-i18n="saved">Tracker</span><span class="n" id="savedN">0</span></button>
-        <button class="tab" data-go="refer" aria-current="false" data-i18n="referrals">Invite friends</button>
-        <button class="tab" data-go="feedback" aria-current="false" data-i18n="feedback">Feedback</button>
+        <button class="tab" data-go="feed" aria-current="true"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h10"/></svg><span data-i18n="feed">Feed</span></button>
+        <button class="tab" data-go="saved" aria-current="false"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span data-i18n="saved">Tracker</span><span class="n" id="savedN">0</span></button>
+        <button class="tab" data-go="feedback" aria-current="false"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span data-i18n="feedback">Community</span></button>
         <!-- Company alert notifications (company_alerts.py). Same shape as Tracker
              immediately above: a plain .tab with a live count badge, so it collapses
              into the hamburger panel exactly like every other tab here - no separate
              positioning rule needed, which is the whole "alignment issues under Profile"
              failure mode from the last two header regressions (docs/profile.png,
              docs/dashboard-hamburger.png). -->
-        <button class="tab" data-go="notifications" aria-current="false">
-          Notifications<span class="n" id="notifN">0</span></button>
-        <!-- A real page, not a screen swap - /docs is public and worth a real URL, and a
-             signed-in user reads the same reference. A plain <a>, not another data-go
-             tab, so it doesn't need an #s-docs screen no one else uses. -->
-        <a href="/docs" class="tab" data-i18n="docs_link">Docs</a>
+        <!-- Settings is the gear beside the theme toggle at every width, and Docs lives in the
+             Profile tab (a coloured card), so neither is a tab here any more. -->
         <!-- No separate "Profile" tab: it and the Clerk avatar were two controls for one
              idea sitting side by side in the same header, and on a phone they were two of
              the six things competing for the row. The avatar IS the profile button now -
@@ -2731,6 +2837,9 @@ body.detail-open{overflow:hidden}
              style it beat the media query outright - specificity, not cascade order -
              and width:100% does not subtract a margin, so the row sat 8px right of every
              other item in the stacked panel (docs/profile.png). -->
+        <button class="tab tab-api flashy" id="apiBtn" data-go="api" aria-current="false" title="API, CLI and the Claude / ChatGPT connector">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg>
+          <span>API &amp; MCP</span><span class="spark" aria-hidden="true">✦</span></button>
         <button class="tab" id="profileBtn" data-go="profile" aria-current="false"
                 aria-label="Your profile" title="Your profile"
                 style="display:flex;align-items:center;gap:7px">
@@ -2775,13 +2884,14 @@ body.detail-open{overflow:hidden}
         <span class="qwrap"><input id="q" type="search" placeholder="Role, company or city" aria-label="Search jobs"
                data-i18n-ph="search_ph" data-i18n-aria="search_label" autocomplete="off">
           <span class="qsuggest" id="qSuggest" role="listbox" aria-label="Search suggestions" hidden></span></span>
+        <span class="ctl-pair" id="ctlPair">
         <button class="icon-btn" id="themeBtn" aria-label="Switch theme">
           <svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg>
         </button>
-        <!-- Right of the search bar (moved from before it, next to the logo, per
-             explicit request) - living inside .searchwrap means it collapses onto the
-             search row at every width, instead of pinning to the logo row via its own
-             margin-left:auto like it used to. -->
+                <button class="icon-btn gear-btn" id="settingsBtn" data-go="settings" aria-label="Settings" title="Settings">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>
+        </button>
+        </span>
         <button class="icon-btn hamburger-btn" id="navHamburger" aria-label="Menu" aria-expanded="false" aria-controls="tabs">
           <svg viewBox="0 0 24 24" class="ico-burger"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
           <svg viewBox="0 0 24 24" class="ico-close"><path d="M6 6l12 12M18 6L6 18"/></svg>
@@ -2830,8 +2940,8 @@ body.detail-open{overflow:hidden}
   <!-- Screen: Saved -->
   <div class="screen" id="s-saved">
     <div class="pane wrapmid">
-      <div class="sec-h" style="font-size:22px">Saved jobs</div>
-      <p class="sub"><span class="s">Everything you hit save on.</span> <span class="s">We keep checking whether they are still open.</span></p>
+      <div class="sec-h" style="font-size:22px">Your tracker</div>
+      <p class="sub"><span class="s">Roles you saved and the applications you have in progress, from first look to offer.</span> <span class="s">We keep checking whether they are still open.</span></p>
       <div id="savedList"></div>
     </div>
   </div>
@@ -2840,22 +2950,22 @@ body.detail-open{overflow:hidden}
   <div class="screen" id="s-refer">
     <div class="pane wrapmid">
       <div class="coinbox">
-        <div class="coinnum" id="refRate">₹99</div>
-        <div class="coinlbl">per friend who subscribes</div>
-        <p id="refRateDesc" style="font-size:13px;margin-top:8px;opacity:.9">We pay ₹99 for each friend who subscribes. Add your payout details on your profile so we know where to send it.</p>
+        <div class="coinnum" id="refRate">0</div>
+        <div class="coinlbl">coins in your balance</div>
+        <p id="refRateDesc" style="font-size:13px;margin-top:8px;opacity:.9">Every friend who subscribes adds coins to your balance. Coins come straight off your next subscription payment, up to 25% off.</p>
         <div id="linkArea" style="margin-top:22px">
           <button class="btn primary" id="genLink">Generate my referral link</button>
         </div>
       </div>
       <div class="grid2" style="margin-top:20px">
         <div class="pf"><div><span class="k">Friends joined</span><div class="v" id="refJoined">0</div></div></div>
-        <div class="pf"><div><span class="k">Payout details</span><div class="v" id="refPayoutState">Not added yet</div></div></div>
+        <div class="pf"><div><span class="k">Next payment discount</span><div class="v" id="refDiscount">Up to 25% off</div></div></div>
       </div>
       <div class="sec-h" style="margin-top:26px;font-size:20px">How it works</div>
       <div class="step3">
         <div class="stepcard"><div class="k">01</div><h4 style="margin:8px 0 6px">Grab your link</h4><p>One tap. No forms, no approval, no waiting.</p></div>
         <div class="stepcard"><div class="k">02</div><h4 style="margin:8px 0 6px">Share it in your group chats</h4><p>Anyone who joins through it is tagged to you.</p></div>
-        <div class="stepcard"><div class="k">03</div><h4 style="margin:8px 0 6px">Get paid</h4><p id="refStep3">When a friend you referred becomes a paying subscriber, we pay you to the details on your profile.</p></div>
+        <div class="stepcard"><div class="k">03</div><h4 style="margin:8px 0 6px">Earn coins</h4><p id="refStep3">When a friend you referred becomes a paying subscriber, coins are added to your balance automatically.</p></div>
       </div>
     </div>
   </div>
@@ -2863,7 +2973,14 @@ body.detail-open{overflow:hidden}
   <!-- Screen: Feedback -->
   <div class="screen" id="s-feedback">
     <div class="pane wrapmid">
-      <div class="sec-h" style="font-size:22px">Feedback and feature requests</div>
+      <div class="sec-h" style="font-size:22px">Community</div>
+      <div class="comm-links" role="list">
+        <a role="listitem" class="comm wa" href="https://chat.whatsapp.com/LlPFaa6sqvaGGF1y5a5KNj" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#25D366" d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2z"/><path fill="#fff" d="M8.6 7.2c.2-.4.4-.4.6-.4h.5c.2 0 .4 0 .6.5l.8 1.9c.1.2.1.4 0 .6l-.4.6c-.1.2-.3.3-.1.6.6 1 1.4 1.8 2.5 2.3.3.1.4.1.6-.1l.7-.8c.2-.2.4-.2.6-.1l1.8.9c.2.1.4.2.4.3 0 .2 0 .9-.5 1.4-.5.5-1.2.8-1.9.7-1.1-.1-2.6-.6-4.1-2-1.5-1.4-2.3-3-2.5-3.8-.2-.7 0-1.4.3-1.9z"/></svg><span>WhatsApp</span></a>
+        <a role="listitem" class="comm tg" href="https://t.me/+ytklNaOtIew5NjNl" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#27A7E7"/><path fill="#fff" d="M5.4 11.8l11.4-4.4c.5-.2 1 .1.8.9l-1.9 9c-.1.6-.5.8-1 .5l-2.9-2.1-1.4 1.4c-.2.2-.3.3-.6.3l.2-3 5.4-4.9c.2-.2 0-.3-.3-.1l-6.7 4.2-2.9-.9c-.6-.2-.6-.6.2-.9z"/></svg><span>Telegram</span></a>
+        <a role="listitem" class="comm dc" href="https://discord.gg/xWTYgtqp4q" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#5865F2"/><path fill="#fff" d="M17.6 7.2a12 12 0 00-3-.9l-.4.8a11 11 0 00-3.4 0l-.4-.8a12 12 0 00-3 .9C5.5 10 5 12.7 5.200 15.400a12 12 0 003.700 1.900l.8-1.300-1.200-.6.3-.2a8.600 8.600 0 007.400 0l.3.200-1.200.6.8 1.300a12 12 0 003.700-1.900c.3-3.100-.5-5.800-2.200-8.200zM9.700 13.800c-.7 0-1.300-.7-1.300-1.500s.6-1.500 1.300-1.500 1.300.7 1.300 1.500-.6 1.500-1.300 1.500zm4.600 0c-.7 0-1.300-.7-1.300-1.500s.6-1.500 1.300-1.500 1.300.7 1.300 1.500-.6 1.500-1.300 1.500z"/></svg><span>Discord</span></a>
+        <a role="listitem" class="comm rd" href="https://www.reddit.com/r/employedbyguaqai/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#FF4500"/><ellipse cx="12" cy="14" rx="6" ry="4.2" fill="#fff"/><circle cx="9.600" cy="13.400" r="1.100" fill="#FF4500"/><circle cx="14.400" cy="13.400" r="1.100" fill="#FF4500"/><circle cx="17.200" cy="9.800" r="1.200" fill="#fff"/><circle cx="6.800" cy="9.800" r="1.200" fill="#fff"/><path d="M9.800 15.800c.6.500 1.400.7 2.200.7s1.600-.2 2.200-.7M12 9.800l.9-3.400 2.600.6" stroke="#fff" stroke-width="1.100" fill="none" stroke-linecap="round"/></svg><span>Reddit</span></a>
+      </div>
+      <div class="sec-h" style="font-size:18px;margin-top:22px">Feedback and feature requests</div>
       <p class="sub"><span class="s">Tell us what is broken or what you wish existed.</span> <span class="s">Vote on what everyone else asked for.</span></p>
       <div class="fbform">
         <textarea id="fbText" placeholder="What would make this better for you?" aria-label="Your feedback"></textarea>
@@ -2888,39 +3005,17 @@ body.detail-open{overflow:hidden}
     </div>
   </div>
 
-  <!-- Screen: Profile -->
-  <div class="screen" id="s-profile">
+
+  <!-- Screen: Settings (Telegram alerts, notifications, support, account). Moved out of Profile;
+       the panels keep their ids, so every renderer that fills them works unchanged. -->
+  <div class="screen" id="s-settings">
     <div class="pane wrapmid">
-      <div class="sec-h" style="font-size:22px">Your profile</div>
-      <p class="sub"><span class="s">This is who you are, and it feeds your suitability match score.</span></p>
-
-      <div class="premiumband">
-        <div>
-          <span class="k">Go further</span>
-          <div class="sec-h" id="pfBandTitle" style="margin:6px 0 8px;font-size:20px">See every role that matches you</div>
-          <!-- The cap is written in by renderProfile from what the API reported, because
-               FREE_TIER_ROWS is an env var and this sentence said 8 while the server
-               served 15 and the pricing card beside it said 15. -->
-          <p class="sub" style="margin:0" id="pfBandCopy"><span class="s" id="pfBandFree">Free preview shows the first 15 matches.</span> <span class="s">Pro and Ultimate show every role that matches you.</span></p>
-        </div>
-        <!-- "Upgrade", not "Get Premium": there is no Premium. The plans are free, pro and
-             ultimate everywhere it matters - PLAN_TIERS, the checkout, the webhook that
-             writes plan_tier - and this button opens the sheet listing those two paid
-             ones, so naming a fourth tier here sold something nobody could buy. The
-             purple treatment stays; only the phantom name goes. -->
-        <button class="btn premium" id="pfUpgradeBanner">★ Upgrade</button>
-      </div>
-
-      <div class="grid2" id="pfRows"></div>
-      <div class="grid2" style="margin-top:16px">
-        <div class="pf"><div><span class="k">Plan</span><div class="v" id="planLabel">Free preview</div></div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">
-            <button class="btn premium" id="pfUpgrade">★ Upgrade</button>
-          </div></div>
-        <div class="pf"><div><span class="k">Setup</span><div class="v">Change your answers</div></div>
-          <button class="btn warning" id="pfReset">Redo onboarding</button></div>
-      </div>
-
+      <div class="sec-h" style="font-size:22px">Settings</div>
+      <p class="sub"><span class="s">Alerts, notifications, support and your account.</span></p>
+      <div class="sec-h" style="font-size:18px;margin-top:20px">Feed layout</div>
+      <div class="grid2" id="setLayoutHost" style="margin-top:10px"></div>
+      <div class="sec-h" style="font-size:18px;margin-top:20px">Notification preferences</div>
+      <div class="pf" id="notifPrefsCard" style="display:block;margin-top:10px"></div>
       <!-- Telegram alert delivery, as "Manage alerts" rather than a bare chat-ID field.
            A raw input asks the same question every visit - what is your ID - with no way
            to see whether alerts are actually on, or to turn them off without erasing the
@@ -2928,17 +3023,6 @@ body.detail-open{overflow:hidden}
            disconnected state explicitly, and a disable toggle that keeps the chat ID on
            file. See renderTelegramPanel(). -->
       <div class="pf" style="display:block;margin-top:16px" id="tgPanel"></div>
-
-      <!-- API keys. The whole /v1 surface, the CLI and the MCP server are unreachable
-           without one, and there is no other way to get one: this panel is the only
-           issuer. A capability with no caller is the gap this codebase has already found
-           twice (the referral finder and Telegram alerts were both fully built server-
-           side with no UI at all while the upgrade sheet sold them). -->
-      <div class="pf" style="display:block;margin-top:16px" id="apiPanel"></div>
-
-      <!-- Company-wise alerts (company_alerts.py). Same "Pro/Ultimate, upgrade CTA
-           when locked" shape as the API panel right above it. See renderCompanyAlerts(). -->
-      <div class="pf" style="display:block;margin-top:16px" id="companyAlertsPanel"></div>
 
       <!-- Support tickets, self-service and status-tracked. Before this the only route
            to support was the enterprise mailto in the footer - fine for a sales enquiry,
@@ -2977,6 +3061,76 @@ body.detail-open{overflow:hidden}
 </div>
 
 <!-- PAYWALL SHEET & TOAST -->
+
+    </div>
+  </div>
+
+  <!-- Screen: API & MCP. The API access card moved here from Profile, with the connector help. -->
+  <div class="screen" id="s-api">
+    <div class="pane wrapmid">
+      <div class="sec-h" style="font-size:22px">API &amp; MCP</div>
+      <p class="sub"><span class="s">Use Employed from your own tools: the REST API, the command line, and the Claude and ChatGPT connector. Available on Pro and Ultimate.</span></p>
+      <div class="grid2" style="margin:16px 0">
+        <a class="pf" style="display:block;text-decoration:none;color:inherit" href="/docs"><span class="k">Reference</span><div class="v">API and CLI docs</div></a>
+        <a class="pf" style="display:block;text-decoration:none;color:inherit" href="/connectors"><span class="k">Connector</span><div class="v">Add it to Claude or ChatGPT</div></a>
+        <a class="pf" style="display:block;text-decoration:none;color:inherit" href="/support"><span class="k">Help</span><div class="v">Setup help and troubleshooting</div></a>
+      </div>
+      <!-- API keys. The whole /v1 surface, the CLI and the MCP server are unreachable
+           without one, and there is no other way to get one: this panel is the only
+           issuer. A capability with no caller is the gap this codebase has already found
+           twice (the referral finder and Telegram alerts were both fully built server-
+           side with no UI at all while the upgrade sheet sold them). -->
+      <div class="pf" style="display:block;margin-top:16px" id="apiPanel"></div>
+
+
+    </div>
+  </div>
+
+  <!-- Screen: Profile -->
+  <div class="screen" id="s-profile">
+    <div class="pane wrapmid">
+      <div class="sec-h" style="font-size:22px">Your profile</div>
+      <p class="sub"><span class="s">This is who you are, and it feeds your suitability match score.</span></p>
+
+      <div class="premiumband">
+        <div>
+          <span class="k">Go further</span>
+          <div class="sec-h" id="pfBandTitle" style="margin:6px 0 8px;font-size:20px">See every role that matches you</div>
+          <!-- The cap is written in by renderProfile from what the API reported, because
+               FREE_TIER_ROWS is an env var and this sentence said 8 while the server
+               served 15 and the pricing card beside it said 15. -->
+          <p class="sub" style="margin:0" id="pfBandCopy"><span class="s" id="pfBandFree">Free preview shows the first 10 matches.</span> <span class="s">Pro and Ultimate show every role that matches you.</span></p>
+        </div>
+        <!-- "Upgrade", not "Get Premium": there is no Premium. The plans are free, pro and
+             ultimate everywhere it matters - PLAN_TIERS, the checkout, the webhook that
+             writes plan_tier - and this button opens the sheet listing those two paid
+             ones, so naming a fourth tier here sold something nobody could buy. The
+             purple treatment stays; only the phantom name goes. -->
+        <button class="btn premium" id="pfUpgradeBanner">★ Upgrade</button>
+      </div>
+
+      <div class="grid2" id="pfRows"></div>
+      <div class="grid2" style="margin-top:16px">
+        <div class="pf pf-invite"><div><span class="k">Invite friends</span><div class="v">Earn coins toward your subscription</div></div>
+          <button class="btn primary" data-go="refer">Invite friends</button></div>
+        <div class="pf pf-notif"><div><span class="k">Notifications</span><div class="v">Roles at companies you track</div></div>
+          <button class="btn" data-go="notifications">Open <span class="n" id="notifN">0</span></button></div>
+        <div class="pf pf-docs"><div><span class="k">Docs</span><div class="v">API, CLI, the Claude and ChatGPT connector, and how to automate your search</div></div>
+          <a class="btn" href="/docs" data-i18n="docs_link">Docs</a></div>
+      </div>
+      <div class="grid2" style="margin-top:16px">
+        <div class="pf"><div><span class="k">Plan</span><div class="v" id="planLabel">Free preview</div></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">
+            <button class="btn premium" id="pfUpgrade">★ Upgrade</button>
+          </div></div>
+        <div class="pf"><div><span class="k">Setup</span><div class="v">Change your answers</div></div>
+          <button class="btn warning" id="pfReset">Redo onboarding</button></div>
+      </div>
+
+      <!-- Company-wise alerts (company_alerts.py). Same "Pro/Ultimate, upgrade CTA
+           when locked" shape as the API panel right above it. See renderCompanyAlerts(). -->
+      <div class="pf" style="display:block;margin-top:16px" id="companyAlertsPanel"></div>
+
 <div class="sheet" id="shPay" role="dialog" aria-modal="true" aria-labelledby="shPayH">
   <div class="panel wide">
     <div class="sec-h" id="shPayH" tabindex="-1" style="font-size:26px">Get the fresh ones first.</div>
@@ -3027,30 +3181,7 @@ body.detail-open{overflow:hidden}
     <button class="btn" data-close="shPayout" style="margin-top:14px">Close</button>
   </div>
 </div>
-<div class="sheet" id="shNotif" role="dialog" aria-modal="true" aria-labelledby="shNotifH">
-  <div class="panel">
-    <div class="sec-h" id="shNotifH" style="font-size:20px">Notification preferences</div>
-    <div class="pf" id="notifPrefsCard" style="display:block;border:none;box-shadow:none;padding:0;margin-top:10px"></div>
-    <button class="btn" data-close="shNotif" style="margin-top:14px">Close</button>
-  </div>
-</div>
 
-<div class="sheet" id="shNotifDetail" role="dialog" aria-modal="true" aria-labelledby="shNotifDetailH">
-  <div class="panel" style="position:relative;max-width:540px;width:100%">
-    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px">
-      <div>
-        <div class="sec-h" id="shNotifDetailH" style="font-size:20px;margin:0">Notification</div>
-        <div class="sub" id="shNotifDetailDate" style="margin-top:3px;font-size:12.5px"><span class="s"></span></div>
-      </div>
-      <button class="btn sm" data-close="shNotifDetail" aria-label="Close" style="padding:4px 9px;font-size:14px">✕</button>
-    </div>
-    <div id="shNotifDetailBody" style="font-size:14px;line-height:1.55;color:var(--text);margin-bottom:18px;white-space:pre-wrap;word-break:break-word"></div>
-    <div style="display:flex;gap:10px;justify-content:flex-end;align-items:center" id="shNotifDetailFoot">
-      <button class="btn" data-close="shNotifDetail">Close</button>
-      <button class="btn primary sm" id="shNotifDetailMarkRead">Mark read</button>
-    </div>
-  </div>
-</div>
 
 <div class="sheet" id="shReferralConfirm" role="dialog" aria-modal="true" aria-labelledby="shRefConfH">
   <div class="panel" style="position:relative;max-width:440px">
@@ -3765,7 +3896,7 @@ var state = {
   refreshedAt: new Date(),
   // Which filter groups start expanded. The three that answer "can I even take this job"
   // are open; the rest are one click away rather than a wall of chips on first paint.
-  open: { routes: true, place: true, kinds: true },
+  open: {},
   // Field-tree rows opened or closed by hand (path -> bool); unset rows use the default.
   catOpen: {},
   refLink: "",
@@ -3811,7 +3942,7 @@ var state = {
 // Where we send the ₹99 per referred friend. Loaded from GET /api/user/payout and saved with
 // POST /api/user/payout. Account numbers only come back masked, so the form never shows a
 // saved number in full.
-var REWARD_TEXT = "We pay ₹99 (INR) for each friend who subscribes if you are in India, and USD 1 if you are anywhere else.";
+var REWARD_TEXT = "Each friend who subscribes adds coins (99 in India, 1 elsewhere) that come off your next subscription payment, up to 25% off.";
 state.payout = null;
 state.payoutSet = false;
 function renderPayoutState(){
@@ -3928,8 +4059,8 @@ function renderPayoutCard(){
   var opt = function(v, l, sel){ return '<option value="' + v + '"' + (sel ? ' selected' : '') + '>' + l + '</option>'; };
   var method = pay.method === "bank" ? "bank" : "paypal";
   var rewardCopy = inIndia
-    ? "We pay ₹99 (INR) for each friend who subscribes. Add your UPI or bank payout details."
-    : "We pay USD 1 for each friend who subscribes. Add your PayPal or bank payout details.";
+    ? "Referrals now pay out as coins on your next payment. Add payout details only if you earned a cash reward before this change."
+    : "Referrals now pay out as coins on your next payment. Add payout details only if you earned a cash reward before this change.";
   box.innerHTML =
     '<p class="sub" style="margin:6px 0 10px"><span class="s">' + esc(rewardCopy) + '</span></p>' + summary +
     '<div class="po-form">' +
@@ -4383,8 +4514,8 @@ var I18N = {
     count_job: "{n} job",
     count_jobs: "{n} jobs",
     retry: "Retry",
-    view_label: "View", view_table: "Table", view_cards: "Cards", view_map: "Map", view_swipe: "Swipe", swipe_skip: "Skip",
-    col_role: "Role", col_company: "Company", col_place: "Location", col_posted: "Posted", col_match: "Match", col_pay: "Pay", map_world: "World", map_fit: "Zoom to roles", map_note: "On the map: {a} of {b} roles loaded. The rest are remote, in several places, or name no single city.", swipe_hint: "Swipe right to save, left to skip.", swipe_done: "You have seen every role loaded.",
+    view_label: "View", view_table: "Table", view_cards: "Cards", view_map: "Map", view_swipe: "Swipe", swipe_skip: "Skip", swipe_super: "Super like",
+    col_role: "Role", col_company: "Company", col_place: "Location", col_posted: "Posted ago", col_match: "Match", col_pay: "Pay", map_world: "World", map_fit: "Zoom to roles", map_note: "On the map: {a} of {b} roles loaded. The rest are remote, in several places, or name no single city.", swipe_hint: "Swipe right to save, left to skip.", swipe_done: "You have seen every role loaded.",
     career_pages_word: "career pages",
     load_failed_sub: "Check your connection and try again.",
     load_failed: "Couldn't load jobs",
@@ -4405,7 +4536,8 @@ var I18N = {
     b_seen: "Seen {ago}",
     b_posted: "Posted {ago}",
     feed: "Feed", saved: "Tracker", referrals: "Invite friends",
-    feedback: "Feedback", profile: "Profile", refresh: "Refresh",
+    settings: "Settings",
+    feedback: "Community", profile: "Profile", refresh: "Refresh",
     search_ph: "Role, company or city", search_label: "Search jobs",
     filters: "Filters", clear_all: "Clear all", show_all: "Show all",
     hide_filters: "Hide filters",
@@ -4512,6 +4644,7 @@ var I18N = {
     footer_col_company: "Company",
     footer_col_connect: "Connect",
     footer_jobs_by_country: "Jobs by country",
+    footer_jobs_map: "Job map",
     footer_demo: "Product demo",
     footer_tos: "Terms of Service",
     footer_privacy: "Privacy Policy",
@@ -4532,7 +4665,7 @@ var I18N = {
     count_job: "{n} offre",
     count_jobs: "{n} offres",
     retry: "Réessayer",
-    view_label: "Affichage", view_table: "Tableau", view_cards: "Cartes", view_map: "Carte", view_swipe: "Glisser", swipe_skip: "Passer",
+    view_label: "Affichage", view_table: "Tableau", view_cards: "Cartes", view_map: "Carte", view_swipe: "Glisser", swipe_skip: "Passer", swipe_super: "Super like",
     col_role: "Poste", col_company: "Entreprise", col_place: "Lieu", col_posted: "Publié", col_match: "Correspondance", col_pay: "Salaire", map_world: "Monde", map_fit: "Zoomer sur les offres", map_note: "Sur la carte : {a} des {b} offres chargées. Les autres sont à distance, sur plusieurs sites ou sans ville précise.", swipe_hint: "Glissez à droite pour enregistrer, à gauche pour passer.", swipe_done: "Vous avez vu toutes les offres chargées.",
     career_pages_word: "pages carrières",
     load_failed_sub: "Vérifiez votre connexion et réessayez.",
@@ -4554,7 +4687,8 @@ var I18N = {
     b_seen: "Vu {ago}",
     b_posted: "Publié {ago}",
     feed: "Flux", saved: "Suivi", referrals: "Inviter des amis",
-    feedback: "Retours", profile: "Profil", refresh: "Actualiser",
+    settings: "Paramètres",
+    feedback: "Communauté", profile: "Profil", refresh: "Actualiser",
     search_ph: "Poste, entreprise ou ville", search_label: "Rechercher des offres",
     filters: "Filtres", clear_all: "Tout effacer", show_all: "Tout afficher",
     hide_filters: "Masquer les filtres",
@@ -4661,6 +4795,7 @@ var I18N = {
     footer_col_company: "Entreprise",
     footer_col_connect: "Contact",
     footer_jobs_by_country: "Emplois par pays",
+    footer_jobs_map: "Carte des emplois",
     footer_demo: "Démo du produit",
     footer_tos: "Conditions d’utilisation",
     footer_privacy: "Politique de confidentialité",
@@ -4681,7 +4816,7 @@ var I18N = {
     count_job: "{n} Stelle",
     count_jobs: "{n} Stellen",
     retry: "Erneut versuchen",
-    view_label: "Ansicht", view_table: "Tabelle", view_cards: "Karten", view_map: "Karte", view_swipe: "Wischen", swipe_skip: "Überspringen",
+    view_label: "Ansicht", view_table: "Tabelle", view_cards: "Karten", view_map: "Karte", view_swipe: "Wischen", swipe_skip: "Überspringen", swipe_super: "Super-Like",
     col_role: "Stelle", col_company: "Unternehmen", col_place: "Ort", col_posted: "Veröffentlicht", col_match: "Passung", col_pay: "Gehalt", map_world: "Welt", map_fit: "Auf Stellen zoomen", map_note: "Auf der Karte: {a} von {b} geladenen Stellen. Die übrigen sind remote, an mehreren Orten oder ohne eindeutige Stadt.", swipe_hint: "Nach rechts wischen zum Speichern, nach links zum Überspringen.", swipe_done: "Sie haben alle geladenen Stellen gesehen.",
     career_pages_word: "Karriereseiten",
     load_failed_sub: "Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
@@ -4703,7 +4838,8 @@ var I18N = {
     b_seen: "Gesehen {ago}",
     b_posted: "Veröffentlicht {ago}",
     feed: "Feed", saved: "Tracker", referrals: "Freunde einladen",
-    feedback: "Feedback", profile: "Profil", refresh: "Aktualisieren",
+    settings: "Einstellungen",
+    feedback: "Community", profile: "Profil", refresh: "Aktualisieren",
     search_ph: "Position, Unternehmen oder Stadt", search_label: "Stellen suchen",
     filters: "Filter", clear_all: "Alle zurücksetzen", show_all: "Alle anzeigen",
     hide_filters: "Filter ausblenden",
@@ -4810,6 +4946,7 @@ var I18N = {
     footer_col_company: "Unternehmen",
     footer_col_connect: "Kontakt",
     footer_jobs_by_country: "Jobs nach Land",
+    footer_jobs_map: "Jobkarte",
     footer_demo: "Produktdemo",
     footer_tos: "Nutzungsbedingungen",
     footer_privacy: "Datenschutzerklärung",
@@ -4830,7 +4967,7 @@ var I18N = {
     count_job: "{n} empleo",
     count_jobs: "{n} empleos",
     retry: "Reintentar",
-    view_label: "Vista", view_table: "Tabla", view_cards: "Tarjetas", view_map: "Mapa", view_swipe: "Deslizar", swipe_skip: "Saltar",
+    view_label: "Vista", view_table: "Tabla", view_cards: "Tarjetas", view_map: "Mapa", view_swipe: "Deslizar", swipe_skip: "Saltar", swipe_super: "Súper me gusta",
     col_role: "Puesto", col_company: "Empresa", col_place: "Ubicación", col_posted: "Publicado", col_match: "Coincidencia", col_pay: "Salario", map_world: "Mundo", map_fit: "Acercar a las ofertas", map_note: "En el mapa: {a} de {b} ofertas cargadas. El resto son remotas, en varios lugares o sin una ciudad concreta.", swipe_hint: "Desliza a la derecha para guardar, a la izquierda para saltar.", swipe_done: "Has visto todas las ofertas cargadas.",
     career_pages_word: "páginas de empleo",
     load_failed_sub: "Revisa tu conexión e inténtalo de nuevo.",
@@ -4852,7 +4989,8 @@ var I18N = {
     b_seen: "Visto {ago}",
     b_posted: "Publicado {ago}",
     feed: "Ofertas", saved: "Seguimiento", referrals: "Invitar amigos",
-    feedback: "Comentarios", profile: "Perfil", refresh: "Actualizar",
+    settings: "Ajustes",
+    feedback: "Comunidad", profile: "Perfil", refresh: "Actualizar",
     search_ph: "Puesto, empresa o ciudad", search_label: "Buscar empleos",
     filters: "Filtros", clear_all: "Borrar todo", show_all: "Mostrar todo",
     hide_filters: "Ocultar filtros",
@@ -4959,6 +5097,7 @@ var I18N = {
     footer_col_company: "Empresa",
     footer_col_connect: "Contacto",
     footer_jobs_by_country: "Empleos por país",
+    footer_jobs_map: "Mapa de empleos",
     footer_demo: "Demo del producto",
     footer_tos: "Términos de servicio",
     footer_privacy: "Política de privacidad",
@@ -4979,7 +5118,7 @@ var I18N = {
     count_job: "{n} vaga",
     count_jobs: "{n} vagas",
     retry: "Tentar novamente",
-    view_label: "Visualização", view_table: "Tabela", view_cards: "Cartões", view_map: "Mapa", view_swipe: "Deslizar", swipe_skip: "Pular",
+    view_label: "Visualização", view_table: "Tabela", view_cards: "Cartões", view_map: "Mapa", view_swipe: "Deslizar", swipe_skip: "Pular", swipe_super: "Super curtir",
     col_role: "Vaga", col_company: "Empresa", col_place: "Local", col_posted: "Publicada", col_match: "Compatibilidade", col_pay: "Salário", map_world: "Mundo", map_fit: "Aproximar das vagas", map_note: "No mapa: {a} de {b} vagas carregadas. As demais são remotas, em vários locais ou sem uma cidade definida.", swipe_hint: "Deslize para a direita para salvar e para a esquerda para pular.", swipe_done: "Você viu todas as vagas carregadas.",
     career_pages_word: "páginas de carreira",
     load_failed_sub: "Verifique sua conexão e tente novamente.",
@@ -5001,7 +5140,8 @@ var I18N = {
     b_seen: "Vista {ago}",
     b_posted: "Publicada {ago}",
     feed: "Vagas", saved: "Acompanhamento", referrals: "Convidar amigos",
-    feedback: "Feedback", profile: "Perfil", refresh: "Atualizar",
+    settings: "Configurações",
+    feedback: "Comunidade", profile: "Perfil", refresh: "Atualizar",
     search_ph: "Cargo, empresa ou cidade", search_label: "Buscar vagas",
     filters: "Filtros", clear_all: "Limpar tudo", show_all: "Mostrar tudo",
     hide_filters: "Ocultar filtros",
@@ -5108,6 +5248,7 @@ var I18N = {
     footer_col_company: "Empresa",
     footer_col_connect: "Contato",
     footer_jobs_by_country: "Vagas por país",
+    footer_jobs_map: "Mapa de vagas",
     footer_demo: "Demonstração do produto",
     footer_tos: "Termos de serviço",
     footer_privacy: "Política de privacidade",
@@ -5128,7 +5269,7 @@ var I18N = {
     count_job: "{n} offerta",
     count_jobs: "{n} offerte",
     retry: "Riprova",
-    view_label: "Vista", view_table: "Tabella", view_cards: "Schede", view_map: "Mappa", view_swipe: "Scorri", swipe_skip: "Salta",
+    view_label: "Vista", view_table: "Tabella", view_cards: "Schede", view_map: "Mappa", view_swipe: "Scorri", swipe_skip: "Salta", swipe_super: "Super like",
     col_role: "Ruolo", col_company: "Azienda", col_place: "Luogo", col_posted: "Pubblicato", col_match: "Corrispondenza", col_pay: "Retribuzione", map_world: "Mondo", map_fit: "Zoom sulle offerte", map_note: "Sulla mappa: {a} di {b} offerte caricate. Le altre sono da remoto, in più sedi o senza una città precisa.", swipe_hint: "Scorri a destra per salvare, a sinistra per saltare.", swipe_done: "Hai visto tutte le offerte caricate.",
     career_pages_word: "pagine carriere",
     load_failed_sub: "Controlla la connessione e riprova.",
@@ -5150,7 +5291,8 @@ var I18N = {
     b_seen: "Vista {ago}",
     b_posted: "Pubblicata {ago}",
     feed: "Offerte", saved: "Tracciamento", referrals: "Invita amici",
-    feedback: "Feedback", profile: "Profilo", refresh: "Aggiorna",
+    settings: "Impostazioni",
+    feedback: "Community", profile: "Profilo", refresh: "Aggiorna",
     search_ph: "Ruolo, azienda o città", search_label: "Cerca offerte",
     filters: "Filtri", clear_all: "Cancella tutto", show_all: "Mostra tutto",
     hide_filters: "Nascondi filtri",
@@ -5257,6 +5399,7 @@ var I18N = {
     footer_col_company: "Azienda",
     footer_col_connect: "Contatti",
     footer_jobs_by_country: "Lavori per paese",
+    footer_jobs_map: "Mappa dei lavori",
     footer_demo: "Demo del prodotto",
     footer_tos: "Termini di servizio",
     footer_privacy: "Informativa sulla privacy",
@@ -5277,7 +5420,7 @@ var I18N = {
     count_job: "{n} vacature",
     count_jobs: "{n} vacatures",
     retry: "Opnieuw proberen",
-    view_label: "Weergave", view_table: "Tabel", view_cards: "Kaarten", view_map: "Kaart", view_swipe: "Swipen", swipe_skip: "Overslaan",
+    view_label: "Weergave", view_table: "Tabel", view_cards: "Kaarten", view_map: "Kaart", view_swipe: "Swipen", swipe_skip: "Overslaan", swipe_super: "Super like",
     col_role: "Functie", col_company: "Bedrijf", col_place: "Locatie", col_posted: "Geplaatst", col_match: "Match", col_pay: "Salaris", map_world: "Wereld", map_fit: "Inzoomen op vacatures", map_note: "Op de kaart: {a} van {b} geladen vacatures. De rest is remote, op meerdere plekken of noemt geen enkele stad.", swipe_hint: "Swipe naar rechts om op te slaan, naar links om over te slaan.", swipe_done: "Je hebt alle geladen vacatures gezien.",
     career_pages_word: "vacaturepagina's",
     load_failed_sub: "Controleer je verbinding en probeer het opnieuw.",
@@ -5299,7 +5442,8 @@ var I18N = {
     b_seen: "Gezien {ago}",
     b_posted: "Geplaatst {ago}",
     feed: "Vacatures", saved: "Tracker", referrals: "Vrienden uitnodigen",
-    feedback: "Feedback", profile: "Profiel", refresh: "Vernieuwen",
+    settings: "Instellingen",
+    feedback: "Community", profile: "Profiel", refresh: "Vernieuwen",
     search_ph: "Functie, bedrijf of stad", search_label: "Vacatures zoeken",
     filters: "Filters", clear_all: "Alles wissen", show_all: "Alles tonen",
     hide_filters: "Filters verbergen",
@@ -5406,6 +5550,7 @@ var I18N = {
     footer_col_company: "Bedrijf",
     footer_col_connect: "Contact",
     footer_jobs_by_country: "Vacatures per land",
+    footer_jobs_map: "Vacaturekaart",
     footer_demo: "Productdemo",
     footer_tos: "Servicevoorwaarden",
     footer_privacy: "Privacybeleid",
@@ -5426,7 +5571,7 @@ var I18N = {
     count_job: "{n}件の求人",
     count_jobs: "{n}件の求人",
     retry: "再試行",
-    view_label: "表示", view_table: "表", view_cards: "カード", view_map: "地図", view_swipe: "スワイプ", swipe_skip: "スキップ",
+    view_label: "表示", view_table: "表", view_cards: "カード", view_map: "地図", view_swipe: "スワイプ", swipe_skip: "スキップ", swipe_super: "スーパーライク",
     col_role: "職種", col_company: "企業", col_place: "勤務地", col_posted: "掲載", col_match: "一致度", col_pay: "給与", map_world: "世界", map_fit: "求人に拡大", map_note: "地図上: 読み込んだ{b}件中{a}件。残りはリモート、複数拠点、または都市が特定できない求人です。", swipe_hint: "右にスワイプで保存、左でスキップ。", swipe_done: "読み込んだ求人をすべて見ました。",
     career_pages_word: "件の採用ページ",
     load_failed_sub: "接続を確認して、もう一度お試しください。",
@@ -5448,7 +5593,8 @@ var I18N = {
     b_seen: "{ago}に確認",
     b_posted: "{ago}に掲載",
     feed: "求人", saved: "トラッカー", referrals: "友達を招待",
-    feedback: "フィードバック", profile: "プロフィール", refresh: "更新",
+    settings: "設定",
+    feedback: "コミュニティ", profile: "プロフィール", refresh: "更新",
     search_ph: "職種・企業・都市", search_label: "求人を検索",
     filters: "絞り込み", clear_all: "すべて解除", show_all: "すべて表示",
     hide_filters: "フィルターを非表示",
@@ -5555,6 +5701,7 @@ var I18N = {
     footer_col_company: "会社情報",
     footer_col_connect: "お問い合わせ",
     footer_jobs_by_country: "国別の求人",
+    footer_jobs_map: "求人マップ",
     footer_demo: "製品デモ",
     footer_tos: "利用規約",
     footer_privacy: "プライバシーポリシー",
@@ -5575,7 +5722,7 @@ var I18N = {
     count_job: "{n}个职位",
     count_jobs: "{n}个职位",
     retry: "重试",
-    view_label: "视图", view_table: "表格", view_cards: "卡片", view_map: "地图", view_swipe: "滑动", swipe_skip: "跳过",
+    view_label: "视图", view_table: "表格", view_cards: "卡片", view_map: "地图", view_swipe: "滑动", swipe_skip: "跳过", swipe_super: "超级喜欢",
     col_role: "职位", col_company: "公司", col_place: "地点", col_posted: "发布", col_match: "匹配度", col_pay: "薪资", map_world: "全球", map_fit: "缩放到职位", map_note: "地图上：已加载 {b} 个职位中的 {a} 个。其余为远程、多地点或未注明具体城市。", swipe_hint: "向右滑动保存，向左滑动跳过。", swipe_done: "你已看完所有已加载的职位。",
     career_pages_word: "个招聘页面",
     load_failed_sub: "请检查网络连接后重试。",
@@ -5597,7 +5744,8 @@ var I18N = {
     b_seen: "{ago}发现",
     b_posted: "{ago}发布",
     feed: "职位", saved: "追踪", referrals: "邀请好友",
-    feedback: "反馈", profile: "个人资料", refresh: "刷新",
+    settings: "设置",
+    feedback: "社区", profile: "个人资料", refresh: "刷新",
     search_ph: "职位、公司或城市", search_label: "搜索职位",
     filters: "筛选", clear_all: "清除全部", show_all: "显示全部",
     hide_filters: "隐藏筛选",
@@ -5704,6 +5852,7 @@ var I18N = {
     footer_col_company: "公司",
     footer_col_connect: "联系方式",
     footer_jobs_by_country: "按国家/地区浏览职位",
+    footer_jobs_map: "职位地图",
     footer_demo: "产品演示",
     footer_tos: "服务条款",
     footer_privacy: "隐私政策",
@@ -5724,7 +5873,7 @@ var I18N = {
     count_job: "{n}개 채용",
     count_jobs: "{n}개 채용",
     retry: "다시 시도",
-    view_label: "보기", view_table: "표", view_cards: "카드", view_map: "지도", view_swipe: "스와이프", swipe_skip: "건너뛰기",
+    view_label: "보기", view_table: "표", view_cards: "카드", view_map: "지도", view_swipe: "스와이프", swipe_skip: "건너뛰기", swipe_super: "슈퍼 좋아요",
     col_role: "직무", col_company: "회사", col_place: "위치", col_posted: "게시", col_match: "일치도", col_pay: "급여", map_world: "세계", map_fit: "채용 위치로 확대", map_note: "지도 표시: 불러온 {b}개 중 {a}개. 나머지는 원격, 여러 지역 또는 특정 도시가 없는 공고입니다.", swipe_hint: "오른쪽으로 밀면 저장, 왼쪽으로 밀면 건너뜁니다.", swipe_done: "불러온 공고를 모두 보셨습니다.",
     career_pages_word: "개 채용 페이지",
     load_failed_sub: "연결을 확인한 뒤 다시 시도하세요.",
@@ -5746,7 +5895,8 @@ var I18N = {
     b_seen: "{ago} 확인",
     b_posted: "{ago} 게시",
     feed: "채용", saved: "트래커", referrals: "친구 초대",
-    feedback: "피드백", profile: "프로필", refresh: "새로고침",
+    settings: "설정",
+    feedback: "커뮤니티", profile: "프로필", refresh: "새로고침",
     search_ph: "직무, 회사 또는 도시", search_label: "채용 검색",
     filters: "필터", clear_all: "전체 해제", show_all: "전체 보기",
     hide_filters: "필터 숨기기",
@@ -5853,6 +6003,7 @@ var I18N = {
     footer_col_company: "회사",
     footer_col_connect: "연락처",
     footer_jobs_by_country: "국가별 채용",
+    footer_jobs_map: "채용 지도",
     footer_demo: "제품 데모",
     footer_tos: "이용약관",
     footer_privacy: "개인정보 처리방침",
@@ -5873,7 +6024,7 @@ var I18N = {
     count_job: "Вакансий: {n}",
     count_jobs: "Вакансий: {n}",
     retry: "Повторить",
-    view_label: "Вид", view_table: "Таблица", view_cards: "Карточки", view_map: "Карта", view_swipe: "Свайп", swipe_skip: "Пропустить",
+    view_label: "Вид", view_table: "Таблица", view_cards: "Карточки", view_map: "Карта", view_swipe: "Свайп", swipe_skip: "Пропустить", swipe_super: "Суперлайк",
     col_role: "Должность", col_company: "Компания", col_place: "Место", col_posted: "Опубликовано", col_match: "Совпадение", col_pay: "Оплата", map_world: "Мир", map_fit: "Приблизить к вакансиям", map_note: "На карте: {a} из {b} загруженных вакансий. Остальные удалённые, в нескольких местах или без конкретного города.", swipe_hint: "Свайп вправо — сохранить, влево — пропустить.", swipe_done: "Вы просмотрели все загруженные вакансии.",
     career_pages_word: "карьерных страниц",
     load_failed_sub: "Проверьте подключение и попробуйте снова.",
@@ -5895,7 +6046,8 @@ var I18N = {
     b_seen: "Замечено {ago}",
     b_posted: "Опубликовано {ago}",
     feed: "Вакансии", saved: "Трекер", referrals: "Пригласить друзей",
-    feedback: "Отзывы", profile: "Профиль", refresh: "Обновить",
+    settings: "Настройки",
+    feedback: "Сообщество", profile: "Профиль", refresh: "Обновить",
     search_ph: "Должность, компания или город", search_label: "Поиск вакансий",
     filters: "Фильтры", clear_all: "Сбросить всё", show_all: "Показать все",
     hide_filters: "Скрыть фильтры",
@@ -6002,6 +6154,7 @@ var I18N = {
     footer_col_company: "Компания",
     footer_col_connect: "Связаться",
     footer_jobs_by_country: "Вакансии по странам",
+    footer_jobs_map: "Карта вакансий",
     footer_demo: "Демо продукта",
     footer_tos: "Условия использования",
     footer_privacy: "Политика конфиденциальности",
@@ -6022,7 +6175,7 @@ var I18N = {
     count_job: "{n} وظيفة",
     count_jobs: "{n} وظيفة",
     retry: "إعادة المحاولة",
-    view_label: "العرض", view_table: "جدول", view_cards: "بطاقات", view_map: "خريطة", view_swipe: "سحب", swipe_skip: "تخطي",
+    view_label: "العرض", view_table: "جدول", view_cards: "بطاقات", view_map: "خريطة", view_swipe: "سحب", swipe_skip: "تخطي", swipe_super: "إعجاب مميز",
     col_role: "الوظيفة", col_company: "الشركة", col_place: "الموقع", col_posted: "تاريخ النشر", col_match: "التطابق", col_pay: "الأجر", map_world: "العالم", map_fit: "التكبير على الوظائف", map_note: "على الخريطة: {a} من {b} وظيفة محمّلة. الباقي عن بُعد أو في عدة أماكن أو بلا مدينة محددة.", swipe_hint: "اسحب يمينًا للحفظ ويسارًا للتخطي.", swipe_done: "لقد شاهدت كل الوظائف المحمّلة.",
     career_pages_word: "صفحة توظيف",
     load_failed_sub: "تحقق من اتصالك وحاول مرة أخرى.",
@@ -6044,7 +6197,8 @@ var I18N = {
     b_seen: "رُصدت {ago}",
     b_posted: "نُشرت {ago}",
     feed: "الوظائف", saved: "المتابعة", referrals: "ادعُ أصدقاءك",
-    feedback: "الملاحظات", profile: "الملف الشخصي", refresh: "تحديث",
+    settings: "الإعدادات",
+    feedback: "المجتمع", profile: "الملف الشخصي", refresh: "تحديث",
     search_ph: "المسمى الوظيفي أو الشركة أو المدينة", search_label: "البحث عن وظائف",
     filters: "عوامل التصفية", clear_all: "مسح الكل", show_all: "عرض الكل",
     hide_filters: "إخفاء المرشحات",
@@ -6151,6 +6305,7 @@ var I18N = {
     footer_col_company: "الشركة",
     footer_col_connect: "تواصل",
     footer_jobs_by_country: "وظائف حسب البلد",
+    footer_jobs_map: "خريطة الوظائف",
     footer_demo: "عرض توضيحي للمنتج",
     footer_tos: "شروط الخدمة",
     footer_privacy: "سياسة الخصوصية",
@@ -6171,7 +6326,7 @@ var I18N = {
     count_job: "{n} lowongan",
     count_jobs: "{n} lowongan",
     retry: "Coba lagi",
-    view_label: "Tampilan", view_table: "Tabel", view_cards: "Kartu", view_map: "Peta", view_swipe: "Geser", swipe_skip: "Lewati",
+    view_label: "Tampilan", view_table: "Tabel", view_cards: "Kartu", view_map: "Peta", view_swipe: "Geser", swipe_skip: "Lewati", swipe_super: "Super suka",
     col_role: "Posisi", col_company: "Perusahaan", col_place: "Lokasi", col_posted: "Diposting", col_match: "Kecocokan", col_pay: "Gaji", map_world: "Dunia", map_fit: "Perbesar ke lowongan", map_note: "Di peta: {a} dari {b} lowongan yang dimuat. Sisanya remote, di beberapa tempat, atau tanpa kota tertentu.", swipe_hint: "Geser ke kanan untuk menyimpan, ke kiri untuk melewati.", swipe_done: "Anda sudah melihat semua lowongan yang dimuat.",
     career_pages_word: "halaman karier",
     load_failed_sub: "Periksa koneksi Anda lalu coba lagi.",
@@ -6193,7 +6348,8 @@ var I18N = {
     b_seen: "Terlihat {ago}",
     b_posted: "Diposting {ago}",
     feed: "Lowongan", saved: "Pelacak", referrals: "Undang teman",
-    feedback: "Masukan", profile: "Profil", refresh: "Segarkan",
+    settings: "Pengaturan",
+    feedback: "Komunitas", profile: "Profil", refresh: "Segarkan",
     search_ph: "Posisi, perusahaan, atau kota", search_label: "Cari lowongan",
     filters: "Filter", clear_all: "Hapus semua", show_all: "Tampilkan semua",
     hide_filters: "Sembunyikan filter",
@@ -6300,6 +6456,7 @@ var I18N = {
     footer_col_company: "Perusahaan",
     footer_col_connect: "Kontak",
     footer_jobs_by_country: "Lowongan per negara",
+    footer_jobs_map: "Peta lowongan",
     footer_demo: "Demo produk",
     footer_tos: "Ketentuan Layanan",
     footer_privacy: "Kebijakan Privasi",
@@ -6320,7 +6477,7 @@ var I18N = {
     count_job: "{n} việc làm",
     count_jobs: "{n} việc làm",
     retry: "Thử lại",
-    view_label: "Chế độ xem", view_table: "Bảng", view_cards: "Thẻ", view_map: "Bản đồ", view_swipe: "Vuốt", swipe_skip: "Bỏ qua",
+    view_label: "Chế độ xem", view_table: "Bảng", view_cards: "Thẻ", view_map: "Bản đồ", view_swipe: "Vuốt", swipe_skip: "Bỏ qua", swipe_super: "Siêu thích",
     col_role: "Vị trí", col_company: "Công ty", col_place: "Địa điểm", col_posted: "Đăng", col_match: "Mức phù hợp", col_pay: "Lương", map_world: "Thế giới", map_fit: "Phóng to vào việc làm", map_note: "Trên bản đồ: {a} trong {b} việc làm đã tải. Số còn lại là từ xa, ở nhiều nơi hoặc không nêu thành phố cụ thể.", swipe_hint: "Vuốt phải để lưu, vuốt trái để bỏ qua.", swipe_done: "Bạn đã xem hết các việc làm đã tải.",
     career_pages_word: "trang tuyển dụng",
     load_failed_sub: "Hãy kiểm tra kết nối và thử lại.",
@@ -6342,7 +6499,8 @@ var I18N = {
     b_seen: "Thấy {ago}",
     b_posted: "Đăng {ago}",
     feed: "Việc làm", saved: "Theo dõi", referrals: "Mời bạn bè",
-    feedback: "Phản hồi", profile: "Hồ sơ", refresh: "Làm mới",
+    settings: "Cài đặt",
+    feedback: "Cộng đồng", profile: "Hồ sơ", refresh: "Làm mới",
     search_ph: "Vị trí, công ty hoặc thành phố", search_label: "Tìm việc làm",
     filters: "Bộ lọc", clear_all: "Xoá tất cả", show_all: "Hiển thị tất cả",
     hide_filters: "Ẩn bộ lọc",
@@ -6449,6 +6607,7 @@ var I18N = {
     footer_col_company: "Công ty",
     footer_col_connect: "Liên hệ",
     footer_jobs_by_country: "Việc làm theo quốc gia",
+    footer_jobs_map: "Bản đồ việc làm",
     footer_demo: "Bản demo sản phẩm",
     footer_tos: "Điều khoản dịch vụ",
     footer_privacy: "Chính sách bảo mật",
@@ -6469,7 +6628,7 @@ var I18N = {
     count_job: "{n} ilan",
     count_jobs: "{n} ilan",
     retry: "Tekrar dene",
-    view_label: "Görünüm", view_table: "Tablo", view_cards: "Kartlar", view_map: "Harita", view_swipe: "Kaydır", swipe_skip: "Geç",
+    view_label: "Görünüm", view_table: "Tablo", view_cards: "Kartlar", view_map: "Harita", view_swipe: "Kaydır", swipe_skip: "Geç", swipe_super: "Süper beğen",
     col_role: "Pozisyon", col_company: "Şirket", col_place: "Konum", col_posted: "Yayın", col_match: "Uyum", col_pay: "Ücret", map_world: "Dünya", map_fit: "İlanlara yakınlaş", map_note: "Haritada: yüklenen {b} ilandan {a} tanesi. Diğerleri uzaktan, birden çok yerde veya belirli bir şehir belirtmiyor.", swipe_hint: "Kaydetmek için sağa, geçmek için sola kaydırın.", swipe_done: "Yüklenen tüm ilanları gördünüz.",
     career_pages_word: "kariyer sayfası",
     load_failed_sub: "Bağlantınızı kontrol edip tekrar deneyin.",
@@ -6491,7 +6650,8 @@ var I18N = {
     b_seen: "{ago} görüldü",
     b_posted: "{ago} yayınlandı",
     feed: "İlanlar", saved: "Takip", referrals: "Arkadaşlarını davet et",
-    feedback: "Geri bildirim", profile: "Profil", refresh: "Yenile",
+    settings: "Ayarlar",
+    feedback: "Topluluk", profile: "Profil", refresh: "Yenile",
     search_ph: "Pozisyon, şirket veya şehir", search_label: "İlan ara",
     filters: "Filtreler", clear_all: "Tümünü temizle", show_all: "Tümünü göster",
     hide_filters: "Filtreleri gizle",
@@ -6598,6 +6758,7 @@ var I18N = {
     footer_col_company: "Şirket",
     footer_col_connect: "İletişim",
     footer_jobs_by_country: "Ülkeye göre işler",
+    footer_jobs_map: "İş haritası",
     footer_demo: "Ürün demosu",
     footer_tos: "Hizmet Şartları",
     footer_privacy: "Gizlilik Politikası",
@@ -6618,7 +6779,7 @@ var I18N = {
     count_job: "{n} oferta",
     count_jobs: "Ofert: {n}",
     retry: "Spróbuj ponownie",
-    view_label: "Widok", view_table: "Tabela", view_cards: "Karty", view_map: "Mapa", view_swipe: "Przesuń", swipe_skip: "Pomiń",
+    view_label: "Widok", view_table: "Tabela", view_cards: "Karty", view_map: "Mapa", view_swipe: "Przesuń", swipe_skip: "Pomiń", swipe_super: "Super polubienie",
     col_role: "Stanowisko", col_company: "Firma", col_place: "Lokalizacja", col_posted: "Opublikowano", col_match: "Dopasowanie", col_pay: "Wynagrodzenie", map_world: "Świat", map_fit: "Przybliż do ofert", map_note: "Na mapie: {a} z {b} wczytanych ofert. Pozostałe są zdalne, w kilku miejscach lub bez konkretnego miasta.", swipe_hint: "Przesuń w prawo, aby zapisać, w lewo, aby pominąć.", swipe_done: "Obejrzano wszystkie wczytane oferty.",
     career_pages_word: "stron kariery",
     load_failed_sub: "Sprawdź połączenie i spróbuj ponownie.",
@@ -6640,7 +6801,8 @@ var I18N = {
     b_seen: "Zauważono {ago}",
     b_posted: "Opublikowano {ago}",
     feed: "Oferty", saved: "Śledzenie", referrals: "Zaproś znajomych",
-    feedback: "Opinie", profile: "Profil", refresh: "Odśwież",
+    settings: "Ustawienia",
+    feedback: "Społeczność", profile: "Profil", refresh: "Odśwież",
     search_ph: "Stanowisko, firma lub miasto", search_label: "Szukaj ofert",
     filters: "Filtry", clear_all: "Wyczyść wszystko", show_all: "Pokaż wszystkie",
     hide_filters: "Ukryj filtry",
@@ -6747,6 +6909,7 @@ var I18N = {
     footer_col_company: "Firma",
     footer_col_connect: "Kontakt",
     footer_jobs_by_country: "Oferty według kraju",
+    footer_jobs_map: "Mapa ofert pracy",
     footer_demo: "Demo produktu",
     footer_tos: "Warunki korzystania z usługi",
     footer_privacy: "Polityka prywatności",
@@ -7020,7 +7183,7 @@ function mountLangPickers(){
 // while this thought it was already in "wide" mode.
 var LANG_PICK_APP_WIDE = window.matchMedia("(min-width:1101px)");
 function positionMenuBottom(){
-  var wrap = $("langPickAppWrap"), theme = $("themeBtn"), bottom = $("menuBottom"),
+  var wrap = $("langPickAppWrap"), theme = $("ctlPair") || $("themeBtn"), bottom = $("menuBottom"),
       search = document.querySelector("#view-app .searchwrap"), input = $("q");
   if (!wrap || !theme || !bottom || !search || !input) return;
   if (LANG_PICK_APP_WIDE.matches) {
@@ -7945,10 +8108,9 @@ function filterStateText(){
   return y.toLocaleString() + ' exact match' + (y === 1 ? '' : 'es') + was + ' · ' + x.toLocaleString() + ' you can apply to';
 }
 
-// The Feed layout card on the Profile tab: the last card in the grid, which puts it beside
-// Notifications and under Payout details.
+// The Feed layout card lives in Settings (a layout preference, not a profile answer).
 function renderLayoutCard(){
-  var rows = $("pfRows");
+  var rows = $("setLayoutHost");
   if (!rows) return;
   var el = $("pfLayout");
   if (!el) {
@@ -8147,21 +8309,40 @@ var PHONE_MQ = window.matchMedia ? window.matchMedia("(max-width: 760px)") : nul
 function isPhone(){ return !!(PHONE_MQ && PHONE_MQ.matches); }
 function feedView(){
   var v = state.view;
-  if (FEED_VIEWS.indexOf(v) < 0) v = "table";
-  // Swipe is a phone gesture; on a wide screen it falls back to the table.
-  if (v === "swipe" && !isPhone()) v = "table";
+  if (FEED_VIEWS.indexOf(v) < 0) v = "cards";
+  // Swipe is a phone gesture; on a wide screen it falls back to the cards.
+  if (v === "swipe" && !isPhone()) v = "cards";
   return v;
 }
 function setFeedView(v){
-  state.view = FEED_VIEWS.indexOf(v) > -1 ? v : "table";
+  state.view = FEED_VIEWS.indexOf(v) > -1 ? v : "cards";
   try { localStorage.setItem("guaq.feedView", state.view); } catch (e) {}
 }
 (function(){
-  try { state.view = localStorage.getItem("guaq.feedView") || "table"; } catch (e) { state.view = "table"; }
+  try { state.view = localStorage.getItem("guaq.feedView") || "cards"; } catch (e) { state.view = "cards"; }
+  // A link can open a given view (/feed?view=map from the public /map pages); it is
+  // remembered like a click on the view switch would be.
+  try {
+    var urlView = new URLSearchParams(location.search).get("view");
+    if (FEED_VIEWS.indexOf(urlView) > -1) setFeedView(urlView);
+  } catch (e) {}
   if (PHONE_MQ && PHONE_MQ.addEventListener) PHONE_MQ.addEventListener("change", function(){
     if (state.screen === "feed") renderList();
   });
 })();
+// Phones: the count + toggles row moves above the Filters button (one sticky strip), and back on wider screens.
+function placeListHead(){
+  var hd = document.querySelector("#view-app .site-header, #view-app header");
+  if (hd) document.documentElement.style.setProperty("--hdr-h", Math.round(hd.getBoundingClientRect().height) + "px");
+  var h = document.querySelector(".list-head"), feed = $("s-feed"), bar = document.querySelector(".filters-bar");
+  if (!h || !feed || !bar) return;
+  if (isPhone()) { if (h.parentNode !== feed) feed.insertBefore(h, bar); }
+  else if (h.parentNode === feed) { var sec = document.querySelector("#s-feed .shell > section.pane"); if (sec) sec.insertBefore(h, sec.firstChild); }
+}
+if (typeof PHONE_MQ !== "undefined" && PHONE_MQ && PHONE_MQ.addEventListener) PHONE_MQ.addEventListener("change", placeListHead);
+document.addEventListener("DOMContentLoaded", placeListHead);
+window.addEventListener("resize", placeListHead);
+setTimeout(placeListHead, 0);
 function viewSwitchHTML(){
   var cur = feedView();
   var opts = [["table", t("view_table")], ["cards", t("view_cards")], ["map", t("view_map")]];
@@ -8184,9 +8365,9 @@ function rowHTML(j){
       (j.visa === true ? '<span class="b visa">SPONSORS VISA</span>'
         : (j.visa_odds >= 0.6 ? '<span class="b likely" title="' + esc(visaWhy(j)) + '">LIKELY SPONSORS</span>' : '')) +
     '</div>' +
-    '<div class="jr-co co">' + esc(j.co) + '</div>' +
+    '<div class="jr-co co">' + logoTile(j, 20) + '<span class="co-name">' + esc(j.co) + '</span></div>' +
     '<div class="jr-loc">' + place + '</div>' +
-    '<div class="jr-age' + (fresh ? ' fresh' : '') + '" title="' + esc(postedOn(j)) + '">' + esc(agoLabel(j)) + '</div>' +
+    '<div class="jr-age' + (fresh ? ' fresh' : '') + '" title="' + esc(agoLabel(j)) + '">' + esc(ago(j.mins)) + '</div>' +
     '<div class="jr-match">' + esc(String(j.match)) + '%</div>' +
     '<div class="jr-pay"' + (pay ? ' title="Stated in the posting"' : '') + '>' + esc(pay || "") + '</div>' +
     '<div class="jr-act">' + saveBtn(j) +
@@ -8206,79 +8387,30 @@ function tableHeadHTML(){
 // A role is on the map only when the server placed it (card.geo, geo.py): a city that means
 // one place in the role's own country. Remote roles, several-city roles and street addresses
 // stay off it, and the note under the map says how many that is.
-var MAP_LAND = null, MAP_LAND_LOADING = false;
-function loadMapLand(){
-  if (MAP_LAND || MAP_LAND_LOADING) return;
-  MAP_LAND_LOADING = true;
-  fetch("/api/map/land").then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
-    MAP_LAND_LOADING = false;
-    if (!d || !d.land) return;
-    var bin = atob(d.land), W = d.land_w, H = d.land_h, deg = d.land_deg, path = [];
-    for (var i = 0; i < W * H; i++) {
-      if ((bin.charCodeAt(i >> 3) >> (i & 7)) & 1) {
-        var x = (i % W) * deg, y = Math.floor(i / W) * deg;
-        path.push("M" + x + " " + y + "h" + deg + "v" + deg + "h-" + deg + "z");
-      }
-    }
-    MAP_LAND = path.join("");
-    if (state.screen === "feed" && feedView() === "map") renderList();
-  }).catch(function(){ MAP_LAND_LOADING = false; });
-}
-function mapClusters(list){
-  var by = {}, out = [];
-  list.forEach(function(j){
-    if (!j.geo) return;
-    var k = j.geo[0].toFixed(1) + "," + j.geo[1].toFixed(1);
-    if (!by[k]) { by[k] = { key: k, lat: j.geo[0], lng: j.geo[1], jobs: [], name: "" }; out.push(by[k]); }
-    by[k].jobs.push(j);
-  });
-  out.forEach(function(c){
-    // The city as the postings write it: the most common first part of their location.
-    var names = {};
-    c.jobs.forEach(function(j){ var n = String(j.city || "").split(",")[0].trim(); if (n) names[n] = (names[n] || 0) + 1; });
-    c.name = Object.keys(names).sort(function(a, b){ return names[b] - names[a]; })[0] || "";
-  });
-  return out.sort(function(a, b){ return b.jobs.length - a.jobs.length; });
-}
-function mapViewBox(clusters){
-  if (state.mapWorld || !clusters.length) return [0, 6, 360, 142];
-  var x0 = 360, x1 = 0, y0 = 180, y1 = 0;
-  clusters.forEach(function(c){
-    var x = c.lng + 180, y = 90 - c.lat;
-    x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
-  });
-  var w = Math.max(24, (x1 - x0) * 1.25), h = Math.max(12, (y1 - y0) * 1.25);
-  if (w < h * 2) w = h * 2; else h = w / 2;          // keep the map 2:1
-  w = Math.min(w, 360); h = Math.min(h, 180);
-  var cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
-  return [Math.max(0, Math.min(360 - w, cx - w / 2)), Math.max(0, Math.min(180 - h, cy - h / 2)), w, h];
-}
+var JM_ROOT = null;
 function mapHTML(list){
-  loadMapLand();
-  var clusters = mapClusters(list), placed = 0;
-  clusters.forEach(function(c){ placed += c.jobs.length; });
-  var vb = mapViewBox(clusters), unit = vb[2] / 360;
-  var max = clusters.length ? clusters[0].jobs.length : 1;
-  var sel = clusters.filter(function(c){ return c.key === state.mapCity; })[0] || clusters[0];
-  var dots = clusters.slice().reverse().map(function(c){
-    var r = (1.2 + 5 * Math.sqrt(c.jobs.length / max)) * Math.max(unit, 0.12);
-    var label = (c.name || "") + " · " + c.jobs.length.toLocaleString();
-    return '<circle class="map-dot' + (sel && c.key === sel.key ? ' on' : '') + '" cx="' + (c.lng + 180).toFixed(2) +
-      '" cy="' + (90 - c.lat).toFixed(2) + '" r="' + r.toFixed(2) + '" data-mapcity="' + c.key + '" tabindex="0" role="button" aria-label="' +
-      esc(label) + '"><title>' + esc(label) + '</title></circle>';
-  }).join("");
-  var html = '<div class="feed-map">' +
-    '<div class="map-tools"><button type="button" class="opt sm" data-mapworld="' + (state.mapWorld ? "0" : "1") + '">' +
-      esc(state.mapWorld ? t("map_fit") : t("map_world")) + '</button>' +
-      '<span class="map-note">' + esc(fmt(t("map_note"), { a: placed.toLocaleString(), b: list.length.toLocaleString() })) + '</span></div>' +
-    '<svg class="map-svg" viewBox="' + vb.join(" ") + '" preserveAspectRatio="xMidYMid meet" role="img" aria-label="' +
-      esc(t("view_map")) + '">' +
-      (MAP_LAND ? '<path class="map-land" d="' + MAP_LAND + '"/>' : '') + dots + '</svg>';
-  if (sel) {
-    html += '<div class="map-city"><div class="map-city-h"><b>' + esc(sel.name || "") + '</b> · ' +
-      sel.jobs.length.toLocaleString() + '</div>' + tableHeadHTML() + sel.jobs.map(rowHTML).join("") + '</div>';
+  // The map draws and loads its own pins (/api/map/*, jobmap.js), so it does not depend on
+  // which roles are loaded into the feed. It is mounted once and moved back in after every
+  // re-render, so it keeps its position when the list around it refreshes.
+  setTimeout(mountAppMap, 0);
+  return '<div class="feed-map"><div id="jmApp" class="jmapp"></div></div>';
+}
+function mountAppMap(){
+  var host = $("jmApp");
+  if (!host) return;
+  if (JM_ROOT) { host.appendChild(JM_ROOT); return; }
+  function go(){
+    if (!window.JobMap || !$("jmApp")) return;
+    JobMap.mount($("jmApp"), { geolocate: true, fetch: authFetch,
+      auth: { state: isPaidPlan() ? "paid" : "free",
+        saved: function(id){ return !!state.saved[id]; },
+        save: function(id){ if (!state.saved[id]) { state.saved[id] = true; state.savedOrder.unshift(id); $("savedN").textContent = state.savedOrder.length; toast("Saved to your list"); } },
+        upgrade: function(){ renderPricing(); $("shPay").classList.add("on"); } } });
+    JM_ROOT = $("jmApp").firstChild;
   }
-  return html + '</div>';
+  if (window.JobMap) return go();
+  var sc = document.createElement("script");
+  sc.src = "/assets/jobmap.js"; sc.onload = go; document.head.appendChild(sc);
 }
 
 // ── Swipe (phones) ───────────────────────────────────────────────────
@@ -8289,50 +8421,145 @@ function swipeHTML(list){
   if (i >= list.length) {
     return '<div class="empty swipe-done"><div class="big">' + esc(t("swipe_done")) + '</div></div>';
   }
-  var j = list[i];
+  var j = list[i], fresh = isFresh(j);
+  // The whole role, expanded: no Apply on the card itself, the bar underneath owns Skip / Save / Apply.
   return '<div class="swipe" id="swipe"><div class="swipe-meta"><span>' + (i + 1).toLocaleString() + ' / ' +
       feedTotal(list).toLocaleString() + '</span><span class="s">' + esc(t("swipe_hint")) + '</span></div>' +
-    '<div class="swipe-stage" id="swipeStage">' + card(j) + '</div>' +
-    '<div class="swipe-btns"><button type="button" class="btn" data-swipe="skip">← ' + esc(t("swipe_skip")) + '</button>' +
-      '<button type="button" class="btn primary" data-apply="' + j.id + '">' + esc(t("apply")) + ' ↗</button>' +
-      '<button type="button" class="btn" data-swipe="save">' + esc(t("save_btn")) + ' →</button></div></div>';
+    '<div class="swipe-stage" id="swipeStage"><article class="swipe-card" data-job="' + j.id + '">' +
+      '<span class="sw-tag skip">' + esc(t("swipe_skip")) + '</span><span class="sw-tag save">' + esc(t("save_btn")) + '</span>' +
+      '<span class="sw-tag like">\u2605 ' + esc(t("swipe_super")) + '</span><div class="sw-grip" aria-hidden="true"></div>' +
+      '<div class="sw-head">' + logoTile(j, 54) + '<div style="flex:1;min-width:0"><div class="role">' + esc(j.role) + '</div><div class="co">' + coLine(j) + '</div></div>' + saveBtn(j) + '</div>' +
+      '<div class="badges">' +
+        (fresh ? '<span class="b fresh">' + esc(t("b_new")) + ' · ' + esc(agoLabel(j)) + '</span>' : '<span class="b">' + esc(agoLabel(j)) + '</span>') +
+        '<span class="b match">' + esc(fmt(t("b_match"), { n: j.match })) + '</span>' +
+        '<span class="fact">' + esc(primaryCategory(j)) + '</span><span class="fact">' + esc(kindLabel(j.kind)) + '</span></div>' +
+      verifiedLine(j) + detailFacts(j) +
+    '</article></div>' +
+    '<div class="swipe-bar"><button type="button" class="btn sw-b-skip" data-swipe="skip"><span class="sw-ic">\u2715</span>' + esc(t("swipe_skip")) + '</button>' +
+      '<button type="button" class="btn sw-b-super" data-swipe="super" title="' + esc(t("swipe_super")) + '"><span class="sw-ic">\u2605</span>' + esc(t("swipe_super")) + '</button>' +
+      '<button type="button" class="btn primary sw-b-apply" data-apply="' + j.id + '">' + esc(t("apply")) + ' \u2197</button>' +
+      '<button type="button" class="btn sw-b-save" data-swipe="save"><span class="sw-ic">\u2665</span>' + esc(t("save_btn")) + '</button></div></div>';
 }
 function swipeStep(dir){
   var list = visible(), i = state.swipeIdx || 0, j = list[i];
   if (!j) return;
-  if (dir === "save" && !state.saved[j.id]) {
+  if ((dir === "save" || dir === "super") && !state.saved[j.id]) {
     var b = document.querySelector('#swipeStage [data-save="' + j.id + '"]');
     if (b) b.click();
   }
+  // Super like: the employer's own application page, straight into a background tab, so the
+  // swipe stack keeps going while the application waits in the next tab.
+  if (dir === "super") doApply(j.id, { background: true });
   state.swipeIdx = i + 1;
+  state.swipeEnter = true;
   if (state.hasMore && state.swipeIdx + 10 >= list.length) fetchNextPage();
   renderList();
+}
+// A short burst of particles where the card left: hearts for save, stars for super like, crosses
+// for skip. Pure decoration (aria-hidden), and skipped for people who ask for less motion.
+function swipeBurst(kind){
+  var stage = $("swipeStage");
+  if (!stage || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
+  var glyph = kind === "super" ? "\u2605" : kind === "save" ? "\u2665" : "\u2715";
+  var n = kind === "super" ? 16 : 9, box = document.createElement("div");
+  box.className = "sw-burst " + kind; box.setAttribute("aria-hidden", "true");
+  for (var i = 0; i < n; i++) {
+    var p = document.createElement("span"), a = (Math.PI * 2 * i) / n + Math.random() * 0.5,
+        d = (kind === "super" ? 90 : 60) + Math.random() * 70;
+    p.textContent = glyph;
+    p.style.setProperty("--dx", Math.round(Math.cos(a) * d) + "px");
+    p.style.setProperty("--dy", Math.round(Math.sin(a) * d - (kind === "super" ? 30 : 0)) + "px");
+    p.style.setProperty("--r", Math.round(Math.random() * 280 - 140) + "deg");
+    p.style.animationDelay = Math.round(Math.random() * 60) + "ms";
+    box.appendChild(p);
+  }
+  stage.appendChild(box);
+  setTimeout(function(){ if (box.parentNode) box.parentNode.removeChild(box); }, 900);
+}
+// Fly the card off in the direction of the verdict, then step: the next role is already
+// rendered by the time the 190ms ends. dir: save (right), skip (left), super (up), drop (down, = skip).
+function swipeFly(dir){
+  var el = document.querySelector("#swipeStage .swipe-card");
+  var verdict = dir === "drop" ? "skip" : dir;
+  if (!el || el._gone) return swipeStep(verdict);
+  el._gone = true;
+  var W = window.innerWidth || 400, H = window.innerHeight || 700, tf;
+  if (dir === "save") tf = "translateX(" + (W * 1.2) + "px) rotate(" + (W / 25) + "deg)";
+  else if (dir === "skip") tf = "translateX(" + (-W * 1.2) + "px) rotate(" + (-W / 25) + "deg)";
+  else if (dir === "super") tf = "translateY(" + (-H * 1.1) + "px) scale(1.06)";
+  else tf = "translateY(" + (H * 1.1) + "px) rotate(-4deg) scale(.94)";
+  el.classList.add("snap", "gone-" + dir);
+  el.style.transform = tf;
+  el.style.opacity = "0";
+  swipeBurst(verdict);
+  setTimeout(function(){ swipeStep(verdict); }, dir === "super" ? 230 : 190);
 }
 function wireSwipe(){
   var stage = $("swipeStage");
   if (!stage) return;
-  var el = stage.firstElementChild, x0 = null, dx = 0;
+  var el = stage.firstElementChild, tagS = el.querySelector(".sw-tag.save"), tagK = el.querySelector(".sw-tag.skip"),
+      tagL = el.querySelector(".sw-tag.like");
+  if (state.swipeEnter) {   // the next card springs in from slightly below and smaller
+    state.swipeEnter = false;
+    if (!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) el.classList.add("enter");
+  }
+  var x0 = null, y0 = 0, dx = 0, dy = 0, t0 = 0, mode = "", id = null, vert = false;
   stage.addEventListener("pointerdown", function(e){
-    if (e.target.closest("button")) return;
-    x0 = e.clientX; dx = 0; el.style.transition = "none";
+    if (e.target.closest("button,a,input,select")) return;
+    x0 = e.clientX; y0 = e.clientY; dx = 0; dy = 0; mode = ""; id = e.pointerId; t0 = Date.now();
+    // Up and down are claimed from the header and the grip only (they are touch-action:none);
+    // the rest of the card scrolls, so reading a long posting never skips it by accident.
+    vert = !!e.target.closest(".sw-head, .sw-grip");
+    el.classList.remove("snap", "enter");
   });
   stage.addEventListener("pointermove", function(e){
-    if (x0 == null) return;
-    dx = e.clientX - x0;
-    el.style.transform = "translateX(" + dx + "px) rotate(" + (dx / 30) + "deg)";
+    if (x0 == null || e.pointerId !== id) return;
+    var mx = e.clientX - x0, my = e.clientY - y0;
+    if (!mode) {   // decide once
+      if (Math.abs(mx) < 6 && Math.abs(my) < 6) return;
+      if (Math.abs(mx) > Math.abs(my) * 1.1) mode = "h";
+      else mode = vert ? "v" : "scroll";
+      if (mode === "h" || mode === "v") { try { stage.setPointerCapture(id); } catch (_) {} }
+    }
+    if (mode === "h") {
+      dx = mx;
+      el.style.transform = "translateX(" + dx + "px) rotate(" + (dx / 28) + "deg)";
+      var k = Math.min(Math.abs(dx) / 70, 1);
+      if (tagS) tagS.style.opacity = dx > 0 ? k : 0;
+      if (tagK) tagK.style.opacity = dx < 0 ? k : 0;
+      if (tagL) tagL.style.opacity = 0;
+    } else if (mode === "v") {
+      dy = my;
+      var kv = Math.min(Math.abs(dy) / 80, 1);
+      el.style.transform = "translateY(" + dy + "px) scale(" + (1 - kv * 0.04) + ")";
+      if (tagL) tagL.style.opacity = dy < 0 ? kv : 0;
+      if (tagK) tagK.style.opacity = dy > 0 ? kv : 0;
+      if (tagS) tagS.style.opacity = 0;
+    }
   });
   var dragged = false;
-  function end(){
-    if (x0 == null) return;
-    x0 = null; el.style.transition = "";
-    dragged = Math.abs(dx) > 8;
-    if (Math.abs(dx) > 90) { swipeStep(dx > 0 ? "save" : "skip"); return; }
-    el.style.transform = "";
+  function reset(){
+    el.classList.add("snap"); el.style.transform = "";
+    if (tagS) tagS.style.opacity = 0; if (tagK) tagK.style.opacity = 0; if (tagL) tagL.style.opacity = 0;
+  }
+  function end(e){
+    if (x0 == null || (e && e.pointerId !== id)) return;
+    x0 = null;
+    var elapsed = Math.max(Date.now() - t0, 1);
+    if (mode === "h") {
+      dragged = Math.abs(dx) > 8;
+      var v = Math.abs(dx) / elapsed;   // px per ms: a quick flick counts at any distance
+      if (Math.abs(dx) > 55 || (v > 0.45 && Math.abs(dx) > 18)) { swipeFly(dx > 0 ? "save" : "skip"); return; }
+      reset();
+    } else if (mode === "v") {
+      dragged = Math.abs(dy) > 8;
+      var vv = Math.abs(dy) / elapsed;
+      if (Math.abs(dy) > 60 || (vv > 0.45 && Math.abs(dy) > 18)) { swipeFly(dy < 0 ? "super" : "drop"); return; }
+      reset();
+    }
   }
   stage.addEventListener("pointerup", end);
   stage.addEventListener("pointercancel", end);
-  // A swipe that moved is not a tap: keep the click the browser fires after it from opening the
-  // role. Only that one real click - swipeStep's own click on the Save button must go through.
   stage.addEventListener("click", function(e){
     if (e.isTrusted && dragged) { dragged = false; e.stopPropagation(); e.preventDefault(); }
   }, true);
@@ -8340,16 +8567,10 @@ function wireSwipe(){
 document.addEventListener("keydown", function(e){
   if (state.screen !== "feed" || feedView() !== "swipe") return;
   if (/^(INPUT|TEXTAREA|SELECT)$/.test((e.target.tagName || ""))) return;
-  if (e.key === "ArrowRight") { e.preventDefault(); swipeStep("save"); }
-  if (e.key === "ArrowLeft") { e.preventDefault(); swipeStep("skip"); }
-});
-document.addEventListener("keydown", function(e){
-  var d = e.target.closest && e.target.closest("[data-mapcity]");
-  if (d && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); state.mapCity = d.getAttribute("data-mapcity"); renderList(); }
-});
-document.addEventListener("click", function(e){
-  var d = e.target.closest && e.target.closest("[data-mapcity]");
-  if (d) { state.mapCity = d.getAttribute("data-mapcity"); renderList(); }
+  if (e.key === "ArrowRight") { e.preventDefault(); swipeFly("save"); }
+  if (e.key === "ArrowLeft") { e.preventDefault(); swipeFly("skip"); }
+  if (e.key === "ArrowUp") { e.preventDefault(); swipeFly("super"); }
+  if (e.key === "ArrowDown") { e.preventDefault(); swipeFly("drop"); }
 });
 
 function renderList(){
@@ -8384,7 +8605,7 @@ function renderList(){
   var shownDiffers = list.length < total && !state.hasMore && !pagedLayout();
   // With something picked to match exactly, the figure that matters is how many of the
   // total match it: "12 of 4,310 jobs". The rest sit below the similar-roles card.
-  var exactMode = state.exactTotal != null && (state.f.sort || "match") === "match" &&
+  var exactMode = state.exactTotal != null && ["match", "fresh"].indexOf(state.f.sort || "match") > -1 &&
                   !state.lucky && state.exactTotal < total;
   $("count").textContent = exactMode
     ? fmt(t("count_of_jobs"), { a: state.exactTotal.toLocaleString(), b: total.toLocaleString() })
@@ -8438,7 +8659,7 @@ function renderList(){
     html += '<div class="feed-upgrade" role="region" aria-label="Upgrade for more roles">' +
       '<div class="big">' + hidden.toLocaleString() + ' more roles match you.</div>' +
       '<p style="margin-bottom:14px"><span class="s">Free shows the first ' +
-      (state.freeRows || 15) + ', ranked best-match first. Pro and Ultimate show every role ' +
+      (state.freeRows || 10) + ', ranked best-match first. Pro and Ultimate show every role ' +
       'you are eligible for.</span></p>' +
       '<button type="button" class="btn premium" data-pay="1">★ See all ' +
       (state.totalCount || list.length).toLocaleString() + ' roles</button></div>';
@@ -8510,7 +8731,8 @@ function similarCardHTML(){
         : (state.exactTotal || 0).toLocaleString() + " " + ((state.exactTotal || 0) === 1 ? "job above matches" : "jobs above match") +
           " your profile and every filter you switched on. ") +
     (more ? more.toLocaleString() + " more below are looser matches you can still apply to. " : "") +
-    'Each one is tagged with what is different, and they run from closest to furthest.</span>' +
+    (state.f.sort === "fresh" ? 'Newest first within each group: the roles above are exact matches, the ones below are looser, so a newer posting can sit above an older one across this line. ' : '') +
+    'Each one is tagged with what is different' + (state.f.sort === "fresh" ? '.' : ', and they run from closest to furthest.') + '</span>' +
     '<div class="fs-steps" aria-hidden="true"><span>1 · Off by one filter, your other picks</span>' +
     '<span>2 · Related fields, nearby places</span><span>3 · Your skills in other fields</span>' +
     '<span>4 · Everything else you can apply to</span></div></div></div>';
@@ -8524,11 +8746,15 @@ function bandHTML(){
 // Cards for `rows`, with the similar-roles card before the first that is not an exact match.
 // `prev` is the row just above them; with none, `offset` is rows[0]'s place in the whole feed.
 function cardsHTML(rows, prev, offset){
-  var on = state.exactTotal != null && (state.f.sort || "match") === "match" && !state.lucky;
+  // Newest first keeps the same two groups - exact matches, then similar roles - each newest
+  // first, so a role posted earlier above a later one is the group boundary, not a bug. The
+  // card marks that boundary; the "further out" steps only exist in the match ordering.
+  var srt = state.f.sort || "match";
+  var on = state.exactTotal != null && (srt === "match" || srt === "fresh") && !state.lucky;
   return rows.map(function(j, i){
     var above = i ? rows[i - 1] : prev;
     var edge = on && j.exact === false && (above ? above.exact !== false : offset === state.exactTotal);
-    var step = on && !edge && j.exact === false && above && above.exact === false &&
+    var step = on && srt === "match" && !edge && j.exact === false && above && above.exact === false &&
                (j.band || 0) > (above.band || 0);
     return (edge ? similarCardHTML() : step ? bandHTML() : "") + (feedView() === "table" ? rowHTML(j) : card(j));
   }).join("");
@@ -8695,6 +8921,7 @@ function renderTierCta(){
   btn.setAttribute("aria-label", paid ? tierName(state.planTier) + " plan - manage in Profile"
                                        : "Upgrade - see plans in Profile");
   if (confetti) confetti.hidden = !paid;
+  btn.hidden = state.planTier === "ultimate";   // Ultimate celebrates on the profile plan card instead
   // The pricing sheet marks the current plan; it must follow every plan change, not just
   // whatever was true the last time it was opened.
   if (typeof PRICING !== "undefined" && PRICING) renderPricing();
@@ -8945,6 +9172,16 @@ function appStatusLabel(statusValue){
     .filter(function(s){ return s.value === statusValue; })[0];
   return found ? found.label : statusValue;
 }
+// Where a status sits on the five-step track (Saved, Applied, Screening, Interviews, Offer).
+var APP_STAGE = { saved: 0, visited: 0, applied: 1, oa: 2, phone_screen: 2, technical_interview: 3,
+                  behavioral_interview: 3, onsite: 3, offer: 4 };
+var APP_DEAD = ["rejected", "withdrawn", "ghosted", "not_applied"];
+// A stable colour for an employer with no brand colour on file, so its tile is not grey.
+function brandFromName(name){
+  var h = 0, str = String(name || "?");
+  for (var i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) >>> 0;
+  return "hsl(" + (h % 360) + ",55%,38%)";
+}
 function appCard(a){
   var statusOpts = (state.applicationStatuses || []).map(function(s){
     return '<option value="' + s.value + '"' + (s.value === a.status ? " selected" : "") + '>' + esc(s.label) + '</option>';
@@ -8986,13 +9223,25 @@ function appCard(a){
         '<button class="skip" data-app-remove="' + a.job_id + '" style="margin-left:auto">Remove</button>' +
       '</div>' +
     '</div>';
-  return '<article class="card app-card" data-app="' + a.job_id + '">' +
-    '<div class="head"><div class="t">' +
-      '<div class="role">' + esc(a.title || "Role no longer listed") + '</div>' +
-      '<div class="co">' + esc(a.company || "") + (a.location ? " · " + esc(a.location) : "") + '</div>' +
+  var known = RAW_JOBS.filter(function(d){ return d.id === a.job_id; })[0] || {};
+  var tileJob = { co: a.company || "?", brand: known.brand || brandFromName(a.company),
+                  logo_domain: known.logo_domain || a.logo_domain || "" };
+  var stage = APP_STAGE[a.status], dead = APP_DEAD.indexOf(a.status) > -1;
+  var track = ["Saved", "Applied", "Screening", "Interviews", "Offer"].map(function(l, i){
+    var cls = dead ? "" : (stage != null && i < stage ? " done" : stage === i ? " now" : "");
+    return '<li class="ac-step' + cls + '"><i></i><span>' + l + '</span></li>';
+  }).join("");
+  var when = a.updated_at ? "Updated " + ago(Math.round((Date.now() - new Date(a.updated_at)) / 60000)) : "";
+  return '<article class="card app-card st-' + esc(a.status) + (dead ? " is-dead" : "") + '" data-app="' + a.job_id + '">' +
+    '<div class="ac-top">' + logoTile(tileJob, 44) +
+      '<div class="ac-t">' +
+        '<div class="role">' + esc(a.title || "Role no longer listed") + '</div>' +
+        '<div class="co">' + esc(a.company || "") + (a.location ? " · " + esc(a.location) : "") + '</div>' +
+        (when ? '<div class="ac-when">' + esc(when) + '</div>' : '') +
       '</div>' +
-      '<span class="b plain app-status-badge">' + esc(appStatusLabel(a.status)) + '</span>' +
+      '<span class="ac-badge">' + esc(appStatusLabel(a.status)) + '</span>' +
     '</div>' +
+    (dead ? '' : '<ol class="ac-track" aria-label="Progress">' + track + '</ol>') +
     body +
     (history ? '<details class="more-opts"><summary>History (' + (a.history || []).length + ')</summary>' + history + '</details>' : '') +
     '</article>';
@@ -9013,7 +9262,7 @@ function renderSaved(){
   var bookmarksHtml = bookmarkOnly.map(card).join("");
 
   if (!appsHtml && !bookmarksHtml) {
-    $("savedList").innerHTML = '<div class="empty"><div class="big">Nothing saved yet.</div><p><span class="s">Hit save on any job, or apply to one, and it lands here.</span></p></div>';
+    $("savedList").innerHTML = '<div class="empty"><div class="big">Nothing tracked yet.</div><p><span class="s">Save a role, or apply to one, and it lands here with its progress.</span></p></div>';
     return;
   }
   $("savedList").innerHTML =
@@ -9266,18 +9515,15 @@ function isVisitorIndia(){
 
 function renderRefer(){
   $("refJoined").textContent = state.joined;
-  renderPayoutState();
   var inIndia = isVisitorIndia();
+  var coins = state.coins || 0;
   var rateEl = $("refRate");
-  if (rateEl) rateEl.textContent = inIndia ? "₹99" : "$1";
+  if (rateEl) rateEl.textContent = String(coins);
+  var per = inIndia ? "99 coins (worth ₹99)" : "1 coin (worth $1)";
   var rateDesc = $("refRateDesc");
-  if (rateDesc) rateDesc.textContent = inIndia
-    ? "We pay ₹99 for each friend who subscribes. Add your UPI or bank payout details on your profile."
-    : "We pay USD 1 for each friend who subscribes. Add your payout details on your profile.";
+  if (rateDesc) rateDesc.textContent = "Each friend who subscribes adds " + per + ". Coins are taken off your next subscription payment automatically, up to 25% off.";
   var step3 = $("refStep3");
-  if (step3) step3.textContent = inIndia
-    ? "When a friend you referred becomes a paying subscriber, we pay you ₹99 to the details on your profile."
-    : "When a friend you referred becomes a paying subscriber, we pay you USD 1 to the details on your profile.";
+  if (step3) step3.textContent = "When a friend you referred becomes a paying subscriber, " + per + " is added to your balance. No forms and no payout details.";
   $("linkArea").innerHTML = state.refLink
     ? '<div class="rlink">' + esc(state.refLink) + '</div><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px"><button class="btn primary" id="copyLink">Copy link</button><button class="btn" id="editCode">Edit code</button></div>'
     : state.user
@@ -9317,7 +9563,7 @@ window.editProfileStep = function(stepKey) {
   // their own sheet instead of reopening the wizard. #payoutCard/#notifPrefsCard are kept
   // live by loadPayout()/loadNotificationPrefs() on sign-in, so there's nothing to render here.
   if (stepKey === "payout") { $("shPayout").classList.add("on"); return; }
-  if (stepKey === "notifications") { $("shNotif").classList.add("on"); return; }
+  if (stepKey === "notifications") { go("notifications"); return; }
   // Re-upload a CV: the wizard's own CV flow (read it, show the summary, ask only what it
   // left blank), then back to the profile. Not an edit of one answer, and never asks for a
   // referral code (state.onboarded is true by now).
@@ -9677,16 +9923,18 @@ function renderApiKeys(d, justCreated){
   // truthiness check is what once locked the enterprise tier out of its own API.
   var allowed = ent.api_calls_per_day !== 0 && ent.api_calls_per_day !== undefined;
   var html = '<span class="k">API access</span>';
+  if (allowed) { box.onclick = null; box.style.cursor = ""; }
 
   if (!allowed) {
-    html += '<p class="sub" style="margin:6px 0 10px"><span class="s">The API, the CLI ' +
-      'and the MCP server are available on Pro and Ultimate, and on every organisation ' +
-      'seat.</span> <span class="s">They let you query the index from a script, a ' +
-      'notebook or an LLM instead of this page.</span></p>' +
-      '<button class="btn premium" id="apiUpgrade">★ Upgrade</button>';
+    html += '<p class="sub" style="margin:6px 0 10px"><span class="s">🔒 API keys, the CLI ' +
+      'and the Claude / ChatGPT connector are part of Pro and Ultimate.</span></p>' +
+      '<button class="btn premium" id="apiUpgrade">★ Upgrade to unlock</button>';
     box.innerHTML = html;
-    var up = $("apiUpgrade");
-    if (up) up.onclick = function(){ renderPricing(); $("shPay").classList.add("on"); };
+    // The whole card is the target: a free account has no key to manage here, so every
+    // click on it opens the upgrade modal.
+    var openUp = function(){ renderPricing(); $("shPay").classList.add("on"); };
+    box.style.cursor = "pointer";
+    box.onclick = openUp;
     return;
   }
 
@@ -10039,41 +10287,6 @@ function loadNotifications(){
 }
 
 var SUPPORT_CONTACT = "support@guaqai.me";
-function toggleNotif(id){
-  var card = document.querySelector('.notif-card[data-notif="' + id + '"]');
-  if (!card) return;
-  var exp = card.classList.toggle("expanded");
-  var b = card.querySelector(".notif-expand-btn");
-  if (b) b.textContent = exp ? "Collapse ▴" : "Expand ▾";
-}
-
-function openNotifModal(id){
-  var notifs = state.currentNotifications || [];
-  var n = notifs.filter(function(x){ return String(x.id) === String(id); })[0];
-  if (!n) return;
-  var title = n.kind === "company_alert"
-    ? (n.company + " - " + n.role)
-    : (n.title || "Notification");
-  var body = n.body || (n.kind === "company_alert" ? (n.role + " is now open at " + n.company + ".") : "");
-  var dateStr = n.created_at ? String(n.created_at).slice(0, 10) : "";
-  $("shNotifDetailH").textContent = title;
-  $("shNotifDetailDate").innerHTML = '<span class="s">' + esc(dateStr) + '</span>';
-  $("shNotifDetailBody").textContent = body;
-  var mr = $("shNotifDetailMarkRead");
-  if (mr) {
-    if (n.read_at) {
-      mr.style.display = "none";
-    } else {
-      mr.style.display = "inline-block";
-      mr.onclick = function(){
-        notifAction({ mark_read: n.id });
-        $("shNotifDetail").classList.remove("on");
-      };
-    }
-  }
-  $("shNotifDetail").classList.add("on");
-}
-
 function renderNotifications(d){
   var box = $("notifList");
   if (!box) return;
@@ -10095,33 +10308,18 @@ function renderNotifications(d){
     var isUnread = !n.read_at;
     var appeal = n.action === "appeal"
       ? '<a class="btn sm" href="mailto:' + esc(SUPPORT_CONTACT) + '?subject=Appeal">Appeal</a>' : "";
+    var find = n.kind === "company_alert"
+      ? '<button class="btn sm primary" data-notif-find="' + esc(n.company + " " + n.role) + '">See this role</button>' : "";
     var markReadBtn = isUnread
       ? '<button class="btn sm" data-markread="' + esc(n.id) + '">Mark read</button>' : '';
-
-    return '<div class="notif-card' + (isUnread ? ' unread' : '') + '" data-notif="' + esc(n.id) + '">' +
-      '<div class="notif-head">' +
-        '<div class="notif-meta">' +
-          (isUnread ? '<span class="notif-badge">New</span>' : '') +
-          '<div class="notif-title" title="' + esc(title) + '">' + esc(title) + '</div>' +
-          '<span class="notif-date">' + esc(dateStr) + '</span>' +
-        '</div>' +
-        '<div class="notif-actions">' +
-          '<button class="btn sm notif-expand-btn" data-toggle-notif="' + esc(n.id) + '">Expand ▾</button>' +
-          '<button class="btn sm notif-modal-btn" data-modal-notif="' + esc(n.id) + '" title="View in modal" aria-label="View in modal">↗</button>' +
-          appeal +
-          markReadBtn +
-        '</div>' +
-      '</div>' +
-      (body ? '<div class="notif-preview" data-toggle-notif="' + esc(n.id) + '" title="Click to expand">' + esc(body) + '</div>' : '') +
-      '<div class="notif-body">' +
-        '<div class="notif-content">' + esc(body) + '</div>' +
-        '<div class="notif-body-foot">' +
-          '<button class="btn sm" data-modal-notif="' + esc(n.id) + '">View in modal ↗</button>' +
-          '<button class="btn sm" data-toggle-notif="' + esc(n.id) + '">Collapse ▴</button>' +
-          markReadBtn +
-        '</div>' +
-      '</div>' +
-    '</div>';
+    var ico = n.kind === "company_alert" ? "\u25A3" : n.kind === "referral" ? "\u2605" : n.action === "appeal" ? "!" : "\u2709";
+    return '<article class="notif-card' + (isUnread ? ' unread' : '') + '" data-notif="' + esc(n.id) + '">' +
+      '<div class="notif-ico" aria-hidden="true">' + ico + '</div>' +
+      '<div class="notif-top"><div class="notif-title">' + (isUnread ? '<span class="notif-dot" title="New"></span>' : '') + esc(title) + '</div>' +
+        '<span class="notif-date">' + esc(dateStr) + '</span></div>' +
+      (body ? '<div class="notif-content">' + esc(body) + '</div>' : '') +
+      ((find || appeal || markReadBtn) ? '<div class="notif-foot">' + find + appeal + markReadBtn + '</div>' : '') +
+    '</article>';
   }).join("");
 
   box.querySelectorAll("[data-markread]").forEach(function(b){
@@ -10130,16 +10328,11 @@ function renderNotifications(d){
       notifAction({ mark_read: b.dataset.markread });
     };
   });
-  box.querySelectorAll("[data-toggle-notif]").forEach(function(el){
+  box.querySelectorAll("[data-notif-find]").forEach(function(el){
     el.onclick = function(e){
       e.stopPropagation();
-      toggleNotif(el.dataset.toggleNotif);
-    };
-  });
-  box.querySelectorAll("[data-modal-notif]").forEach(function(el){
-    el.onclick = function(e){
-      e.stopPropagation();
-      openNotifModal(el.dataset.modalNotif);
+      var q = $("q"); if (q) { q.value = el.dataset.notifFind; q.dispatchEvent(new Event("input", { bubbles: true })); }
+      go("feed");
     };
   });
 }
@@ -10386,8 +10579,7 @@ function renderProfile(){
     ["resume", "Résumé", p.skills && state.profile._resumeImport
         ? "Read from " + state.profile._resumeImport.filename
         : "Upload a CV to refresh the answers above", "Re-upload"],
-    ["payout", "Payout details", state.payoutSet ? payoutSummary(state.payout || {}) : "Not added yet"],
-    ["notifications", "Notifications", notifSummaryShort()]
+    ["payout", "Payout details", state.payoutSet ? payoutSummary(state.payout || {}) : "Not added yet"]
   );
 
   $("pfRows").innerHTML = rows.map(function(r){
@@ -10435,7 +10627,7 @@ function renderProfile(){
   }
   var freeLine = $("pfBandFree");
   if (freeLine) {
-    freeLine.textContent = "Free preview shows the first " + (state.freeRows || 15) + " matches.";
+    freeLine.textContent = "Free preview shows the first " + (state.freeRows || 10) + " matches.";
   }
   // Nothing left to sell someone on Ultimate, so the upsell band goes away for them. Pro
   // is not the top of the ladder, though - it used to get the same disabled "Premium
@@ -10447,7 +10639,7 @@ function renderProfile(){
     if (!btn) return;
     if (state.planTier === "ultimate") {
       btn.textContent = "✓ Ultimate active";
-      btn.classList.add("premium"); btn.disabled = true;
+      btn.classList.add("premium", "ult-on"); btn.disabled = false;
     } else {
       btn.textContent = state.paid ? "★ Get Ultimate" : "★ Upgrade";
       btn.classList.add("premium"); btn.disabled = false;
@@ -10634,13 +10826,27 @@ document.addEventListener("click", function(e){
   track("apply_clicked", { surface: "tracker" });
 }, true);
 
-function doApply(id){
+// A link opened the way ctrl/cmd-click does, so it lands in a background tab and the page the
+// person is on keeps focus. Falls back to a normal new tab where the browser will not allow it.
+function openBackgroundTab(url){
+  try {
+    var a = document.createElement("a"), mac = /Mac|iPhone|iPad/.test(navigator.platform || "");
+    a.href = url; a.target = "_blank"; a.rel = "noopener"; a.style.display = "none";
+    document.body.appendChild(a);
+    a.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, view: window,
+                                              ctrlKey: !mac, metaKey: mac }));
+    document.body.removeChild(a);
+  } catch (e) { window.open(url, "_blank", "noopener"); }
+}
+function doApply(id, opts){
+  opts = opts || {};
   var j = RAW_JOBS.filter(function(d){ return d.id === id; })[0];
   if (!j) return;
   // Opened at once, exactly as before: the click never waits on a network call. Whether the role
   // is still up is verified in the background (docs/liveness.md); if the employer has taken it down,
   // the card goes and a message says why. noopener stays: the page we open is third-party content.
-  window.open("/go/" + id + "?s=feed", "_blank", "noopener");
+  if (opts.background) openBackgroundTab("/go/" + id + "?s=swipe");
+  else window.open("/go/" + id + "?s=feed", "_blank", "noopener");
   fetch("/api/job/" + encodeURIComponent(id) + "/live", {cache: "no-store"})
     .then(function(r){ return r.ok ? r.json() : {state: "unknown"}; })
     .then(function(res){
@@ -10650,7 +10856,8 @@ function doApply(id){
       if (card && card.parentNode) card.parentNode.removeChild(card);
     })
     .catch(function(){});
-  toast("Opened " + j.co + " career page in a new tab.");
+  toast(opts.background ? "Super liked " + j.co + ": the application page is open in another tab."
+                        : "Opened " + j.co + " career page in a new tab.");
   var ctx = applyContext(j);
   recordApply(id, ctx);
   // The event this whole product exists to produce. Company and role are the two
@@ -10669,7 +10876,7 @@ function doApply(id){
   // the career page tab that already opened.
   trackApplication(id, "visited", "", "apply_click");
   state.seen++;
-  if (!state.paid && state.seen >= 3) {
+  if (!state.paid && state.seen >= 3 && !opts.background) {
     setTimeout(function(){ renderPricing(); $("shPay").classList.add("on"); }, 600);
   }
 }
@@ -12997,7 +13204,7 @@ function applyFeedResponse(data, askedQ, t0, fromCache, fromSnapshot){
     toast("Few roles you can take where you said you can work, so we added others below them: " +
           (data.relaxed || []).slice(-3).join(", ") + ".");
   }
-  state.freeRows = data.free_tier_rows || 15;
+  state.freeRows = data.free_tier_rows || 10;
   state.loading = false;
   state.refreshedAt = new Date();
   if ($("list")) $("list").classList.remove("updating");
@@ -13104,7 +13311,7 @@ function restoreFiltersPref(){
 var ORG_TYPE_LABEL = { mnc: "MNC", startup: "Startup", large_company: "Large company" };
 var SCREEN_PATHS = { feed: "/feed", saved: "/saved", refer: "/referrals",
                      feedback: "/feedback", notifications: "/notifications",
-                     profile: "/profile" };
+                     profile: "/profile", settings: "/settings", api: "/api-mcp" };
 function screenForPath(p){
   p = (p || "/").replace(/\/+$/, "") || "/";
   if (p === "/profile/edit") return "profile";
@@ -13123,7 +13330,7 @@ function go(s, opts){
     } catch (e) { /* file:// and other opaque origins reject this; navigation still works */ }
   }
   state.screen = s;
-  ["feed", "saved", "refer", "feedback", "notifications", "profile"].forEach(function(x){
+  ["feed", "saved", "refer", "feedback", "notifications", "profile", "settings", "api"].forEach(function(x){
     var el = $("s-" + x);
     if (el) el.classList.toggle("on", x === s);
   });
@@ -13138,6 +13345,8 @@ function go(s, opts){
   if (s === "feedback") { renderFeedback(); fetchFeedbackIdeas(); }
   if (s === "notifications") loadNotifications();
   if (s === "profile") renderProfile();
+  if (s === "settings") { renderProfile(); loadNotifications(); if (state.notifPrefs) renderNotifPrefsCard(); else loadNotificationPrefs(); }
+  if (s === "api") renderProfile();
   window.scrollTo(0, 0);
 }
 
@@ -13162,9 +13371,12 @@ function kv(obj, fmt){
   }).join("");
 }
 function intelFetch(p){
-  return authFetch(p + (p.indexOf("?") < 0 ? "?" : "&") + "clerk_id=" +
-                   encodeURIComponent(state.user ? state.user.id : "dev_admin"))
-         .then(function(r){ return r.json(); });
+  // Through iaGet: batched with the other cards of the tab, cached across tab switches, and
+  // mirrored in sessionStorage. A server error rejects (every caller already has a catch).
+  var m = /^\/api\/intel\/([^?]+)\??(.*)$/.exec(p), params = {};
+  if (!m) return authFetch(p).then(function(r){ return r.json(); });
+  new URLSearchParams(m[2]).forEach(function(v, k){ if (k !== "clerk_id") params[k] = v; });
+  return iaGet(m[1], params);
 }
 function renderCoverage(panel){
   var el = $("intelCoverage"); if (!el) return;
@@ -13507,30 +13719,101 @@ function iaQS(params){
   });
   return parts.length ? "?" + parts.join("&") : "";
 }
-function iaGet(sub, params, slot){
-  var url = "/api/intel/" + sub + iaQS(Object.assign({}, params, intelWorkspaceScope()));
-  var hit = IA.cache[url];
-  if (hit && Date.now() - hit.t < 300000) return hit.p;
-  var opts = {};
-  if (slot && window.AbortController) {
-    if (IA.ctl[slot]) { try { IA.ctl[slot].abort(); } catch (e) {} }
-    IA.ctl[slot] = new AbortController();
-    opts.signal = IA.ctl[slot].signal;
+// ---- Reads. Cards ask for their data in the same tick; iaGet collects those into ONE
+// /api/intel/batch request (cached cards come back from server memory), keeps the answer for
+// IA_TTL so tab switches and re-renders never refetch, and mirrors it in sessionStorage so a
+// reload paints from the last answer at once while a quiet revalidation refreshes it.
+var IA_TTL = 600000, IA_SS = "guaq.ia.c.", IA_BATCH_MAX = 20;
+IA.q = []; IA.qt = null; IA.tok = {};
+IA.stats = { requests: 0, batches: 0, items: 0, ss_hits: 0, mem_hits: 0 };   // read by the regression test
+function iaClerk(){ return state.user ? state.user.id : "dev_admin"; }
+function iaScopeQS(){ var s = intelWorkspaceScope(); return s.org ? "&org=" + encodeURIComponent(s.org) + "&workspace=" + encodeURIComponent(s.workspace) : ""; }
+function iaSsGet(key){
+  try { var v = JSON.parse(sessionStorage.getItem(IA_SS + iaClerk() + "|" + key)); if (v && Date.now() - v.t < 1800000) return v; } catch (e) {}
+  return null;
+}
+function iaSsPut(key, d){
+  try {
+    var js = JSON.stringify({ t: Date.now(), d: d });
+    if (js.length > 200000) return;
+    sessionStorage.setItem(IA_SS + iaClerk() + "|" + key, js);
+  } catch (e) {                                    // quota: drop our own entries, best effort
+    try { Object.keys(sessionStorage).filter(function(k){ return k.indexOf(IA_SS) === 0; }).forEach(function(k){ sessionStorage.removeItem(k); }); } catch (e2) {}
   }
-  var full = url + (url.indexOf("?") < 0 ? "?" : "&") + "clerk_id=" +
-             encodeURIComponent(state.user ? state.user.id : "dev_admin");
-  var p = authFetch(full, opts).then(function(r){
+}
+function iaFail(r, d){
+  var e = new Error((d && (d.message || d.error)) || ("Request failed (" + r.status + ")"));
+  e.status = r.status; e.upgrade = !!(d && d.upgrade_required); return e;
+}
+function iaOne(it, tries){
+  var full = it.url + (it.url.indexOf("?") < 0 ? "?" : "&") + "clerk_id=" + encodeURIComponent(iaClerk());
+  IA.stats.requests++;
+  return authFetch(full).then(function(r){
     return r.json().catch(function(){ return {}; }).then(function(d){
-      if (!r.ok) {
-        var e = new Error(d.message || d.error || ("Request failed (" + r.status + ")"));
-        e.status = r.status; e.upgrade = !!d.upgrade_required; throw e;
-      }
+      if (r.status === 429 && (tries || 0) < 2) return new Promise(function(ok){ setTimeout(ok, ((d && d.retry_after) || 2) * 1000); }).then(function(){ return iaOne(it, (tries || 0) + 1); });
+      if (!r.ok) throw iaFail(r, d);
       return d;
     });
   });
-  IA.cache[url] = { t: Date.now(), p: p };
-  p.catch(function(){ delete IA.cache[url]; });
-  return p;
+}
+function iaFlush(){
+  var items = IA.q.splice(0); IA.qt = null;
+  var singles = items.filter(function(it){ return it.sub === "settings"; });
+  var batch = items.filter(function(it){ return it.sub !== "settings"; });
+  singles.forEach(function(it){ iaOne(it).then(it.res, it.rej); });
+  if (batch.length === 1) { var one = batch[0]; iaOne(one).then(one.res, one.rej); return; }
+  for (var i = 0; i < batch.length; i += IA_BATCH_MAX) iaBatch(batch.slice(i, i + IA_BATCH_MAX));
+}
+function iaBatch(group){
+  var url = "/api/intel/batch?" + group.map(function(it){ return "r=" + encodeURIComponent(it.sub + it.qs); }).join("&") +
+            iaScopeQS() + "&clerk_id=" + encodeURIComponent(iaClerk());
+  var solo = function(it){ iaOne(it).then(it.res, it.rej); };
+  if (url.length > 6500) { group.forEach(solo); return; }
+  IA.stats.requests++; IA.stats.batches++; IA.stats.items += group.length;
+  authFetch(url).then(function(r){
+    return r.json().catch(function(){ return {}; }).then(function(d){
+      if (r.status === 404 || r.status === 429 || r.status >= 500) { group.forEach(solo); return; }   // older server, or busy: ask one by one
+      if (!r.ok) { var e = iaFail(r, d); group.forEach(function(it){ it.rej(e); }); return; }
+      group.forEach(function(it){
+        var x = (d.items || {})[it.sub + it.qs];
+        if (!x || x.status === 202) { solo(it); return; }            // still computing server-side: join it
+        if (x.status !== 200) { it.rej(iaFail({ status: x.status }, x.data)); return; }
+        it.res(Object.assign({ _role: d._role }, x.data));
+      });
+    });
+  }).catch(function(err){ group.forEach(function(it){ it.rej(err); }); });
+}
+function iaGet(sub, params, slot){
+  var qs = iaQS(params), url = "/api/intel/" + sub + iaQS(Object.assign({}, params, intelWorkspaceScope()));
+  var hit = IA.cache[url], p;
+  if (hit && Date.now() - hit.t < IA_TTL) { IA.stats.mem_hits++; p = hit.p; }
+  else {
+    var ss = sub === "settings" ? null : iaSsGet(url);
+    var net = function(){
+      return new Promise(function(res, rej){
+        IA.q.push({ sub: sub, qs: qs, url: url, res: res, rej: rej });
+        if (!IA.qt) IA.qt = setTimeout(iaFlush, 12);
+      }).then(function(d){ if (sub !== "settings") iaSsPut(url, d); return d; });
+    };
+    if (ss) {
+      IA.stats.ss_hits++;
+      p = Promise.resolve(ss.d);
+      IA.cache[url] = { t: ss.t, p: p };
+      net().then(function(d){ IA.cache[url] = { t: Date.now(), p: Promise.resolve(d) }; }, function(){});   // quiet revalidation for the next view
+    } else {
+      p = net();
+      IA.cache[url] = { t: Date.now(), p: p };
+      p.catch(function(){ delete IA.cache[url]; });
+    }
+  }
+  if (!slot) return p;
+  // A newer call for the same slot supersedes this one (the old one rejects as aborted, which
+  // iaErr ignores); the request itself is shared and stays cached.
+  var tok = {}; if (IA.tok[slot]) IA.tok[slot].dead = true; IA.tok[slot] = tok;
+  return p.then(function(d){
+    if (tok.dead) { var e = new Error("aborted"); e.name = "AbortError"; throw e; }
+    return d;
+  });
 }
 function iaDebounce(fn, ms){
   var t; return function(){ var a = arguments, s = this; clearTimeout(t); t = setTimeout(function(){ fn.apply(s, a); }, ms || 300); };
@@ -15313,7 +15596,30 @@ function iaListToggle(key, item){
 }
 
 // ---- Chrome: persona bar, left navigation, filters ----------------------------------------------
+// The classic overview cards (market summary, posting flow, technologies, vendors) belong to the
+// public-markets view: loaded once, and only when that view is the one on screen.
+function iaLegacyLoad(){
+  if (IA._legacy || IA.persona !== "quant") return;
+  IA._legacy = true;
+  loadIntelOverview();
+  // Below the fold: asked for when the card is about to scroll into view, not on every page load.
+  iaLazy($("intelFlow"), function(){ loadIntelFlow(""); });
+  iaLazy($("intelTech"), function(){ loadTech(); });
+  iaLazy($("intelVendors"), function(){ loadVendors("data_platform"); });
+}
+// Run fn once, when el is within 300px of the viewport (at once where IntersectionObserver is missing
+// or el is absent). Cards that load on this path join whatever batch is in flight.
+function iaLazy(el, fn){
+  if (!el || !("IntersectionObserver" in window)) { fn(); return; }
+  var io = new IntersectionObserver(function(es){
+    if (!es.some(function(e){ return e.isIntersecting; })) return;
+    io.disconnect(); fn();
+  }, { rootMargin: "300px" });
+  io.observe(el);
+}
+window.iaLazy = iaLazy;
 function iaBuildChrome(){
+  iaLegacyLoad();
   var pb = $("iaPersonas");
   if (pb) {
     pb.hidden = !!IA.locked;
@@ -17563,9 +17869,15 @@ function iaInit(){
   if ($("iaTourBtn")) $("iaTourBtn").onclick = function(){ iaTour(IA.persona); };
   var remembered = ""; try { remembered = sessionStorage.getItem("guaq.itab") || ""; } catch (e) {}
   Promise.all([
-    iaGet("settings", {}).then(function(d){ IA.settings = d.settings; IA.role = d.role; iaAudienceLoad(d); }).catch(function(){ IA.settings = { watchlists: [{ id: "default", name: "My watchlist", entities: [] }], saved_views: [], hidden_cards: [] }; }),
-    iaGet("tickers", { days: 30 }).then(function(d){ IA.tickers = d.tickers || []; }).catch(function(){ IA.tickers = []; }),
-    iaGet("sectors", { days: 30 }).then(function(d){ IA.sectors = d.rows || []; }).catch(function(){ IA.sectors = []; })
+    iaGet("settings", {}).then(function(d){ IA.settings = d.settings; IA.role = d.role; iaAudienceLoad(d); }).catch(function(){ IA.settings = { watchlists: [{ id: "default", name: "My watchlist", entities: [] }], saved_views: [], hidden_cards: [] }; }).then(function(){
+      // Ticker and sector pickers feed the public-markets views only; a university, government or private-markets seat
+      // (403 on both) no longer pays for them, and the 14 s sector read is not run for a view that never shows it.
+      if (IA.locked && IA.lockedPersona && IA.lockedPersona !== "quant") return null;
+      return Promise.all([
+        iaGet("tickers", { days: 30 }).then(function(d){ IA.tickers = d.tickers || []; }).catch(function(){ IA.tickers = []; }),
+        iaGet("sectors", { days: 30 }).then(function(d){ IA.sectors = d.rows || []; }).catch(function(){ IA.sectors = []; })
+      ]);
+    })
   ]).then(function(){
     delete IA.cache["/api/intel/settings"];
     iaApplyDensity();
@@ -17606,10 +17918,6 @@ window.enterIntel = function(){
   }
   var ub = $("clerk-user-button-b2b");
   if (ub && window.Clerk && Clerk.user) Clerk.mountUserButton(ub);
-  loadIntelOverview();
-  loadIntelFlow("");
-  loadTech();
-  loadVendors("data_platform");
   iaInit();
   var go = $("intelGo"), inp = $("intelCompany");
   if (go) go.onclick = function(){ loadCompany(inp.value.trim()); };
@@ -17673,7 +17981,7 @@ document.addEventListener("keydown", function(e){
 // is inert - no tabbing out into a page you cannot see - and focus goes into the dialog;
 // when it closes, focus goes back to whatever opened it.
 (function(){
-  var ids = ["obWrap", "shPay", "shWhy", "shReportRole", "shReportFeedback", "shNotifDetail", "shReferralConfirm"], opener = {};
+  var ids = ["obWrap", "shPay", "shWhy", "shReportRole", "shReportFeedback", "shReferralConfirm"], opener = {};
   function anyOpen(){
     return ids.some(function(id){ var el = $(id); return el && el.classList.contains("on"); });
   }
@@ -17733,6 +18041,9 @@ function openJob(id){
   state.listScrollY = window.scrollY || document.documentElement.scrollTop || 0;
   renderList();
   renderDetail();
+  // The list re-renders (table rows turn compact beside the pane), which moves the document;
+  // put the page back exactly where the person was reading.
+  if (!wasOpen) window.scrollTo(0, state.listScrollY);
   // Focus follows the content: the pane's heading, not <body> (where it used to fall,
   // so a keyboard or screen-reader user had to start the page over).
   var dt = $("detailTitle");
@@ -17754,6 +18065,7 @@ function closeDetail(opts){
   state.sel = null;
   renderList();
   renderDetail();
+  if (typeof state.listScrollY === "number") window.scrollTo(0, state.listScrollY);
   // Back to the card the detail was opened from. renderList() rebuilt it, so it is found
   // by id rather than remembered as a node.
   var from = document.querySelector('.card[data-job="' + closedId + '"]');
@@ -17975,12 +18287,7 @@ document.addEventListener("click", function(e){
     applyRovingTabindex();
     return;
   }
-  if (b.dataset.swipe) return swipeStep(b.dataset.swipe);
-  if (b.dataset.mapworld) {
-    state.mapWorld = b.dataset.mapworld === "1";
-    renderList();
-    return;
-  }
+  if (b.dataset.swipe) return swipeFly(b.dataset.swipe);
   if (b.dataset.sort) {
     // The order comes from the server (the whole eligible set is ranked there), so a new
     // sort is a new first page, not a reshuffle of what happens to be loaded.
@@ -18426,6 +18733,8 @@ document.addEventListener("click", function(e){
       toggleTheme(); break;
     case "pfUpgrade":
     case "pfUpgradeBanner":
+      if (state.planTier === "ultimate") { confettiRain(); break; }
+      renderPricing(); $("shPay").classList.add("on"); break;
     case "fgateUpgrade-org":
     case "fgateUpgrade-sourcesExcl":
     case "fgateUpgrade-cats":
@@ -18629,7 +18938,7 @@ document.addEventListener("mousedown", function(e){
   var b = e.target.closest && e.target.closest("[data-qs]");
   if (b) { e.preventDefault(); pickSuggest(+b.dataset.qs); }
 });
-["shPay", "shWhy", "shPayout", "shNotif", "shReportRole", "shReportFeedback", "shNotifDetail", "shReferralConfirm"].forEach(function(id){
+["shPay", "shWhy", "shPayout", "shReportRole", "shReportFeedback", "shReferralConfirm"].forEach(function(id){
   var el = $(id);
   if (el) el.addEventListener("click", function(e){ if (e.target === this) this.classList.remove("on"); });
 });

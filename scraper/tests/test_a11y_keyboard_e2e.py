@@ -149,10 +149,17 @@ async def run():
             print("\n=== arrow keys in an option group ===")
             # Open "How you work" (two chips for any profile that has not answered it): the
             # groups open by default can be overlays or one-line answers for a sparse profile.
-            mode_head = page.locator('#appFilters [data-group="mode"][aria-expanded="false"]')
-            if await mode_head.count():
-                await mode_head.first.click()
-                await page.wait_for_timeout(200)
+            # Every filter section starts collapsed, and which sections exist depends on the
+            # profile and the data, so open the first ones until a visible multi-option group appears.
+            for _ in range(4):
+                if await page.evaluate("""!![...document.querySelectorAll('[data-kbd-group="opts"]')]
+                        .find(g=>g.offsetParent!==null && g.querySelectorAll('button[data-multi]').length>1)"""):
+                    break
+                head = page.locator('#appFilters [data-group][aria-expanded="false"]')
+                if not await head.count():
+                    break
+                await head.first.click()
+                await page.wait_for_timeout(250)
             moved = await page.evaluate("""(() => {
               const g=[...document.querySelectorAll('[data-kbd-group="opts"]')]
                 // a visible group (collapsed ones cannot take focus); two options suffice (#129:

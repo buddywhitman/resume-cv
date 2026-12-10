@@ -29,3 +29,12 @@
 - The DDQ lists seven processors; the policy lists eight (adds Clarity, GTM, drops Axiom). The union is ten with Telegram. All three documents should be reconciled.
 - No signed DPA was seen for any processor [FOUNDER to supply]. Most of these vendors publish a standard DPA accepted by the account owner online; confirm acceptance and archive PDFs in the data room.
 - Retention at each processor is not configured or recorded here [FOUNDER].
+
+## Added 2026-12-09: map tiles and library
+
+| Provider | What it receives | Why |
+|---|---|---|
+| OpenFreeMap (`tiles.openfreemap.org`) | The viewer's IP address and the map tiles they request (so roughly where they are looking), from their own browser | OpenStreetMap vector tiles for the job map. Free, no key, no account. |
+| cdnjs (Cloudflare) | The viewer's IP address when loading the MapLibre GL script and stylesheet | Library delivery (pinned version) |
+
+No user identifier, profile or search is sent to either. [COUNSEL TO CONFIRM] whether the privacy notice needs a line for them.

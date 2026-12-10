@@ -50,27 +50,16 @@ class TestAppCardStructure(unittest.TestCase):
 
 
 class TestNotificationsAndModalUI(unittest.TestCase):
-    def test_notification_card_structure_and_expand_controls(self):
+    def test_notification_card_shows_the_full_content_with_no_expand_controls(self):
         i = TPL.index("function renderNotifications(d){")
         block = TPL[i:TPL.index("\nfunction notifAction", i)]
-        self.assertIn('notif-card', block)
-        self.assertIn('notif-head', block)
-        self.assertIn('notif-meta', block)
-        self.assertIn('notif-actions', block)
-        self.assertIn('notif-expand-btn', block)
-        self.assertIn('data-toggle-notif="', block)
-        self.assertIn('data-modal-notif="', block)
-        self.assertIn('data-markread="', block)
-
-    def test_notification_modal_dialog_markup_and_handlers(self):
-        self.assertIn('id="shNotifDetail"', TPL)
-        self.assertIn('id="shNotifDetailH"', TPL)
-        self.assertIn('id="shNotifDetailDate"', TPL)
-        self.assertIn('id="shNotifDetailBody"', TPL)
-        self.assertIn('id="shNotifDetailMarkRead"', TPL)
-        self.assertIn('function openNotifModal(', TPL)
-        self.assertIn('function toggleNotif(', TPL)
-        self.assertIn('"shNotifDetail"', TPL)
+        for hook in ('notif-card', 'notif-ico', 'notif-content', 'data-markread="', 'data-notif-find="'):
+            self.assertIn(hook, block)
+        # Owner: "the mess of modal arrows expand collapse" - the body is always shown in full.
+        for gone in ('notif-expand-btn', 'data-toggle-notif', 'data-modal-notif', 'notif-preview'):
+            self.assertNotIn(gone, block)
+        self.assertNotIn('function openNotifModal(', TPL)
+        self.assertNotIn('function toggleNotif(', TPL)
 
 
 class TestRenderSavedDualSections(unittest.TestCase):
@@ -94,7 +83,7 @@ class TestDoApplyAutoTracks(unittest.TestCase):
         the app can observe. It used to record "applied", so the Saved tab filled up
         with applications nobody had sent - and there is no way back from a claim the
         user never made. The click records "visited" and the card asks about it."""
-        i = TPL.index("function doApply(id){")
+        i = TPL.index("function doApply(id, opts){")
         block = TPL[i:TPL.index("\nfunction ", i + 10)]
         self.assertIn('trackApplication(id, "visited", "", "apply_click")', block)
         self.assertNotIn('trackApplication(id, "applied")', block)

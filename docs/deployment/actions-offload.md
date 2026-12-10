@@ -13,6 +13,10 @@ Three machines, three roles:
 Nothing important depends on the laptop being on, and nothing spends hosted minutes without checking
 the month first.
 
+**Standing order (owner, 2026-12-08, #456):** nothing resource-intensive runs on the edge node beyond the
+rows above: no ollama or other local LLM, no LLM annotation (PersonaBench gold labels), no persona simulators.
+Those go to the laptop (`ops/laptop/drain.py`) or to hosted runners inside the budget below.
+
 ## The budget
 
 GitHub Free gives **2,000 hosted minutes a month** for private repositories, shared by CI and everything

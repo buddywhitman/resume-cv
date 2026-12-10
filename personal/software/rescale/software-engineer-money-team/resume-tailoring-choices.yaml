@@ -1,0 +1,10 @@
+# Deep-tier override: Rescale · Software Engineer, Money Team (Remote, North America). Facts from career-kb only. Real gaps: no usage-based billing or internal accounting tooling; about 1.5 years professional against 2+ web and 2+ ETL asked; Azure none.
+headline: "Software Engineer · Python, Django and React/TypeScript; billing, data pipelines and SQL"
+summary: "Built billing where only the payment webhook can change a plan and the price follows the card's billing country; shipped a Django API with a React admin and ported 15 legacy Django models with an idempotent migration; run a 616K-posting ingestion pipeline with dedup and Postgres."
+availability: "Remote now; full-time from July 2027 (graduating), earlier part-time if useful."
+track: backend
+sections: [experience, projects, open_source, skills, education, publications]
+pin_entries: [exp-guaq, exp-fettle, exp-dcpr]
+pin_bullets: [exp-guaq.12, exp-fettle.03, exp-fettle.07, exp-fettle.08, exp-dcpr.04, exp-guaq.13]
+drop_entries: [proj-hft, proj-risc-v, exp-teachafy, proj-market-os]
+extra_keywords: ["Python", "Django", "React", "TypeScript", "SQL", "ETL", "data pipelines", "billing", "AWS", "Postgres", "data modeling"]

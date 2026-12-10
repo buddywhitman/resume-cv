@@ -71,12 +71,21 @@ async def test_full_ui_e2e():
             # 3. Tab navigation - Feed / Saved / Referrals / Feedback / Profile all render
             # their own screen without leaving cached/blank content from the previous tab.
             tabs = [("Tracker", "saved", "s-saved"), ("Invite friends", "refer", "s-refer"),
-                    ("Feedback", "feedback", "s-feedback"),
-                    ("Notifications", "notifications", "s-notifications"),
+                    ("Community", "feedback", "s-feedback"),
+                    ("Settings", "settings", "s-settings"),
                     ("Profile", "profile", "s-profile"),
+                    # Notifications live under Profile only (owner, 2026-12-09), not in the header.
+                    ("Notifications", "notifications", "s-notifications"),
                     ("Feed", "feed", "s-feed")]
             for tab, go, screen_id in tabs:
-                await page.locator(f'.tab[data-go="{go}"]').click()
+                if go in ("notifications", "refer"):
+                    # Both moved into Profile (owner, 2026-12-09): open Profile, then use its card.
+                    await page.locator('.tab[data-go="profile"], #avatarBtn, [data-go="profile"]').first.click()
+                    await page.wait_for_timeout(200)
+                    sel = f'#s-profile [data-go="{go}"]'
+                else:
+                    sel = f'.tab[data-go="{go}"], #settingsBtn[data-go="{go}"]'
+                await page.locator(sel).locator("visible=true").first.click()
                 await page.wait_for_timeout(200)
                 assert "on" in (await page.locator(f"#{screen_id}").get_attribute("class") or ""), f"{tab} tab did not activate its screen"
                 print(f"  [OK] Tab '{tab}' -> #{screen_id} active.")
