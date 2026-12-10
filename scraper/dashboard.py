@@ -1096,6 +1096,27 @@ _feed_gen: dict = {}       # owner -> newest generation
 _feed_conn: dict = {}      # owner -> (generation, connection) currently building
 
 
+_CHANGELOG = {"mtime": None, "data": {"schema": 1, "releases": []}}
+
+
+def changelog_payload() -> dict:
+    """The release notes the app shows, newest first. Re-read when the file changes (a deploy
+    swaps it); an unreadable file is an empty list, never an error page."""
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "changelog.json")
+    try:
+        mt = os.path.getmtime(path)
+        if _CHANGELOG["mtime"] != mt:
+            with open(path, encoding="utf-8") as f:
+                data = json.load(f)
+            # "Under the hood" is for CHANGELOG.md only; the app shows what a person can feel.
+            _CHANGELOG["data"] = {"schema": 1, "releases": [{k: v for k, v in r.items() if k != "internal"}
+                                                               for r in data.get("releases", [])]}
+            _CHANGELOG["mtime"] = mt
+    except Exception:
+        pass
+    return _CHANGELOG["data"]
+
+
 class FeedSuperseded(Exception):
     """A newer feed request from the same owner replaced this one."""
 
@@ -8924,6 +8945,12 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 self.send_json(intel_data)
             except Exception as e:
                 self.send_json({"error": str(e)}, 500)
+            return
+
+        # Release notes: scraper/data/changelog.json, written by the production promotion PR
+        # (docs/releasing.md). Public - it is what the changelog panel in the app shows.
+        elif path == "/api/changelog":
+            self.send_json(changelog_payload(), cache_control="public, max-age=300, s-maxage=900")
             return
 
         # 10. Launch Week PPP Pricing API

@@ -1,9 +1,18 @@
 name: Promote beta to main
 
-# Production deploys only from `main`, and `main` only moves by merging beta into it
-# (docs/deployment/beta.md). This opens (or refreshes) one pull request, beta -> main, listing every
-# commit that would ship, so promotion is a deliberate, low-frequency act: review the beta site,
-# then merge. Weekly by default; run it by hand for an urgent fix. It never merges anything.
+# Production deploys only from `main`, and `main` only moves by merging a release into it
+# (docs/releasing.md, docs/deployment/beta.md). This builds the release branch `release/next`
+# (beta + main + one release commit that records the version and its notes) and opens or
+# refreshes ONE pull request, release/next -> main. It never merges anything.
+#
+#   - version: SemVer from the squash-merge titles beta has and main lacks (Conventional
+#     Commits: feat -> minor, fix -> patch, `!` or BREAKING CHANGE -> major)
+#   - body: features first, then bug fixes (scripts/release/release_notes.py draft). While the
+#     body starts with `<!-- draft:auto -->` this run rewrites it; an agent or person who edits
+#     the body removes that line (see .claude/skills/release-notes/SKILL.md) and it is kept.
+#   - the release commit's `Tested-Beta-Sha:` trailer lets the push to main skip suites that
+#     already passed on beta (scripts/ci_already_tested.sh)
+# Weekly by default; run it by hand for an urgent fix.
 
 on:
   workflow_dispatch:
@@ -11,31 +20,50 @@ on:
     - cron: "17 5 * * 1"   # Mondays 05:17 UTC
 
 permissions:
-  contents: read
+  contents: write
   pull-requests: write
 
 jobs:
   open-pr:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 8
     steps:
-      - name: Open or update the promotion PR
+      - uses: actions/checkout@v5
+        with:
+          ref: beta
+          fetch-depth: 0
+      - name: Build release/next and open the pull request
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          ahead=$(gh api "repos/$REPO/compare/main...beta" --jq '.ahead_by')
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch -q origin main beta
+          ahead=$(git rev-list --count origin/main..origin/beta)
           if [ "$ahead" = "0" ]; then echo "beta has nothing main lacks"; exit 0; fi
-          list=$(gh api "repos/$REPO/compare/main...beta" --jq '[.commits[] | "- " + (.commit.message | split("\n")[0])] | .[:60] | join("\n")')
-          body=$(printf '%s\n\n%s\n\n%s\n' \
-            "Promotes **$ahead** commit(s) already live on the beta site (port 8051) to production." \
-            "$list" \
-            "Before merging: open the beta site, check the pages these touch, and read the beta CI run. Merging deploys production.")
-          existing=$(gh api "repos/$REPO/pulls?state=open&head=${REPO%%/*}:beta&base=main" --jq '.[0].number // empty')
+          beta_sha=$(git rev-parse origin/beta)
+          git checkout -q -B release/next origin/beta
+          git merge --no-edit -q origin/main -m "Merge main into release/next"
+          prev=$(python3 -c "import json;print(json.load(open('scraper/data/changelog.json'))['releases'][0]['version'])" 2>/dev/null || echo 1.0.0)
+          git log origin/main..origin/beta --no-merges --format=%s > /tmp/subjects.txt
+          existing=$(gh api "repos/$REPO/pulls?state=open&head=${REPO%%/*}:release/next&base=main" --jq '.[0].number // empty')
+          body=""
+          if [ -n "$existing" ]; then body=$(gh api "repos/$REPO/pulls/$existing" --jq '.body // ""'); fi
+          if [ -z "$body" ] || printf '%s' "$body" | grep -q '<!-- draft:auto -->'; then
+            { echo '<!-- draft:auto -->'; python3 scripts/release/release_notes.py draft --prev "$prev" < /tmp/subjects.txt; } > /tmp/body.md
+          else
+            printf '%s\n' "$body" > /tmp/body.md
+          fi
+          python3 scripts/release/release_notes.py apply --body /tmp/body.md --json scraper/data/changelog.json --md CHANGELOG.md
+          git add scraper/data/changelog.json CHANGELOG.md
+          git commit -q -m "Release: $(sed -n 's/^# *//p' /tmp/body.md | head -1)" -m "Tested-Beta-Sha: $beta_sha"
+          git push -q --force-with-lease origin release/next 2>/dev/null || git push -q --force origin release/next
+          title="Release v$(python3 -c "import json;print(json.load(open('scraper/data/changelog.json'))['releases'][0]['version'])")"
           if [ -n "$existing" ]; then
-            gh api -X PATCH "repos/$REPO/pulls/$existing" -f body="$body" >/dev/null
+            gh api -X PATCH "repos/$REPO/pulls/$existing" -f title="$title" -F body=@/tmp/body.md >/dev/null
             echo "updated #$existing"
           else
-            gh api -X POST "repos/$REPO/pulls" -f title="Promote beta to production" -f head=beta -f base=main -f body="$body" --jq '.html_url'
+            gh api -X POST "repos/$REPO/pulls" -f title="$title" -f head=release/next -f base=main -F body=@/tmp/body.md --jq '.html_url'
           fi

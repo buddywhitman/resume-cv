@@ -67,5 +67,7 @@ Beta does not use production's Clerk secret. Two ways in:
 
 ## Actions minutes
 
-Beta adds one full-suite run per merge to `beta`, and production's run on promotion repeats it, so batch
-related work into one PR to `beta` and promote weekly. The promote workflow is a 10-second hosted job.
+Beta adds one full-suite run per merge to `beta`. Production's push after a promotion does not repeat it: the
+release commit names the beta head that passed (`Tested-Beta-Sha:`), so main only deploys ([releasing.md](../releasing.md)).
+Batch related work into one PR to `beta` and promote weekly. Titles of PRs into `beta` are Conventional Commits,
+because they decide the next version and the release notes.

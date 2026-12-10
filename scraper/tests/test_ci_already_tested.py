@@ -65,10 +65,16 @@ class AlreadyTestedGate(unittest.TestCase):
         self.assertIn("event=pull_request", self.sh)
 
     def test_script_defaults_to_running_the_suites(self):
-        # one line can say true (inside the loop, only on a hash match); the script ends on false
+        # Two lines can say true, each behind its own proof: a promotion whose beta head passed
+        # unit, integration and deploy-beta and differs only by the changelog, or (inside the
+        # loop) a pull request run whose watched-files hash matches. The script ends on false.
         trues = [line for line in self.sh.splitlines() if "out true" in line]
-        self.assertEqual(len(trues), 1)
-        self.assertIn('[ "$theirs" = "$mine" ]', trues[0])
+        self.assertEqual(len(trues), 2)
+        self.assertTrue(any('[ "$theirs" = "$mine" ]' in t for t in trues))
+        promo = next(t for t in trues if "promotion" in t)
+        self.assertIn('[ -z "$extra" ]', promo)
+        self.assertIn("Tested-Beta-Sha", self.sh)
+        self.assertIn('[ "$ok" = "3" ]', self.sh)
         self.assertTrue(self.sh.rstrip().splitlines()[-1].startswith("out false"))
 
     def test_heavy_skip_needs_drift_disjoint_from_the_pr(self):
