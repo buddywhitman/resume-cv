@@ -78,6 +78,8 @@ async def run():
 
             # ---------- header layout ----------
             print("\n=== header ===")
+            # The theme toggle lives in the avatar menu on the wide header: open it to measure.
+            await page.click("#profileBtn")
             m = await page.evaluate("""(() => {
               const inp=document.getElementById('q');
               const icon=document.getElementById('themeBtn');

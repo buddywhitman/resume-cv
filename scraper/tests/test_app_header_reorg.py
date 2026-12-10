@@ -48,7 +48,11 @@ class TestLanguageControlRepositionsResponsively(unittest.TestCase):
     def test_wide_path_places_it_right_after_the_theme_toggle(self):
         i = TPL.index("function positionMenuBottom()")
         body = TPL[i:TPL.index("\n}\n", i)]
-        self.assertIn('insertAdjacentElement("afterend", wrap)', body)
+        # Wide header (2026-12-10): theme toggle and language picker sit together in the
+        # avatar menu row, language after the theme toggle.
+        self.assertIn('row.appendChild(theme)', body)
+        self.assertIn('row.appendChild(wrap)', body)
+        self.assertLess(body.index('row.appendChild(theme)'), body.index('row.appendChild(wrap)'))
 
     def test_narrow_path_moves_both_controls_into_menu_bottom(self):
         i = TPL.index("function positionMenuBottom()")

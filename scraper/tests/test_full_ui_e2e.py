@@ -77,14 +77,33 @@ async def test_full_ui_e2e():
                     # Notifications live under Profile only (owner, 2026-12-09), not in the header.
                     ("Notifications", "notifications", "s-notifications"),
                     ("Feed", "feed", "s-feed")]
+            async def open_profile():
+                # Wide header: the avatar opens a menu (profile + settings + theme +
+                # language); "Your profile" inside it navigates. Narrow: it navigates itself.
+                await page.locator("#profileBtn").click()
+                await page.wait_for_timeout(150)
+                item = page.locator("#acctPop .acct-item")
+                if await item.is_visible():
+                    await item.click()
             for tab, go, screen_id in tabs:
                 if go in ("notifications", "refer"):
                     # Both moved into Profile (owner, 2026-12-09): open Profile, then use its card.
-                    await page.locator('.tab[data-go="profile"], #avatarBtn, [data-go="profile"]').first.click()
+                    await open_profile()
                     await page.wait_for_timeout(200)
                     sel = f'#s-profile [data-go="{go}"]'
+                elif go == "profile":
+                    await open_profile()
+                    await page.wait_for_timeout(200)
+                    assert "on" in (await page.locator(f"#{screen_id}").get_attribute("class") or ""), "Profile did not activate"
+                    print("  [OK] Tab 'Profile' -> #s-profile active.")
+                    continue
+                elif go == "settings":
+                    if not await page.locator("#settingsBtn").is_visible():
+                        await page.locator("#profileBtn").click()
+                        await page.wait_for_timeout(150)
+                    sel = "#settingsBtn"
                 else:
-                    sel = f'.tab[data-go="{go}"], #settingsBtn[data-go="{go}"]'
+                    sel = f'.tab[data-go="{go}"]'
                 await page.locator(sel).locator("visible=true").first.click()
                 await page.wait_for_timeout(200)
                 assert "on" in (await page.locator(f"#{screen_id}").get_attribute("class") or ""), f"{tab} tab did not activate its screen"
