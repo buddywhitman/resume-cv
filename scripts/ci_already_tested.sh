@@ -39,6 +39,32 @@ out() {  # out <tested> <reason> [heavy]
   { echo "tested=$1"; echo "heavy=${heavy:-run}"; } >> "${GITHUB_OUTPUT:-/dev/stdout}"
   echo "already tested: $1, heavy suites: ${heavy:-run} ($2)"; exit 0
 }
+# A promotion merge (docs/releasing.md): main takes `release/next`, whose commit message names the
+# beta head it was built from (`Tested-Beta-Sha:`). That head already ran every suite on beta and
+# was deployed to the beta site, so production does not run them again. Only files that differ
+# from what beta tested decide: none beyond the changelog -> skip everything; other files that
+# main carried (the blog publisher, hotfixes) -> skip the heavy suites, still run unit-tests.
+parents=$(gh api "repos/$REPO/commits/$SHA" --jq '[.parents[].sha] | join(" ")' 2>/dev/null || true)
+set -- $parents
+if [ "$#" = "2" ]; then
+  msg=$(gh api "repos/$REPO/commits/$2" --jq '.commit.message' 2>/dev/null || true)
+  beta=$(printf '%s\n' "$msg" | sed -n 's/^Tested-Beta-Sha: *\([0-9a-f]\{40\}\).*/\1/p' | head -1)
+  if [ -n "$beta" ]; then
+    run=$(gh api "repos/$REPO/actions/workflows/scraper-ci.yml/runs?head_sha=$beta&event=push&per_page=10" \
+          --jq '[.workflow_runs[] | select(.head_branch == "beta" and .conclusion == "success")][0].id // empty' 2>/dev/null || true)
+    if [ -n "$run" ]; then
+      ok=$(gh api "repos/$REPO/actions/runs/$run/jobs?per_page=50" \
+           --jq '[.jobs[] | select(.conclusion == "success") | .name] | map(select(. == "unit-tests" or . == "integration-tests" or . == "deploy-beta")) | length' 2>/dev/null || echo 0)
+      if [ "$ok" = "3" ]; then
+        extra=$(gh api --paginate "repos/$REPO/compare/$beta...$SHA" --jq '.files[].filename' 2>/dev/null \
+                | grep -E '^(scraper/|deploy\.ps1$|scripts/(deploy_manual|secret_scan|ci_already_tested)\.sh$|\.github/workflows/scraper-ci\.yml$)' \
+                | grep -v -E '^scraper/.*\.md$|^scraper/data/changelog\.json$' || true)
+        if [ -z "$extra" ]; then out true "promotion of beta ${beta:0:8}, run $run; only the changelog differs"; fi
+        out false "promotion of beta ${beta:0:8} (run $run); main also carries $(printf '%s' "$extra" | wc -l) other watched file(s)" skip
+      fi
+    fi
+  fi
+fi
 pr=$(gh api "repos/$REPO/commits/$SHA/pulls" --jq '[.[] | select(.merged_at != null)][0] | "\(.number) \(.head.sha)"' 2>/dev/null) || out false "no PR lookup"
 number=${pr%% *}; head=${pr#* }
 [ -n "$number" ] && [ "$number" != "null" ] && [ -n "$head" ] || out false "not a merged pull request"

@@ -1,0 +1,39 @@
+name: Release notes from the PR body
+
+# When someone edits the body of the promotion pull request (release/next -> main), fold the new
+# text into scraper/data/changelog.json and CHANGELOG.md on that branch, so the changelog the app
+# shows is exactly what the PR says. Edits only: the bot's own push does not re-trigger it.
+# A body that does not parse (no `# Employed vX.Y.Z — headline`, nothing listed) fails this check
+# with the reason, which is the signal to fix the body before merging. docs/releasing.md.
+
+on:
+  pull_request:
+    types: [edited]
+    branches: [main]
+
+permissions:
+  contents: write
+  pull-requests: read
+
+jobs:
+  notes:
+    if: github.head_ref == 'release/next'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: release/next
+      - name: Apply the body
+        env:
+          BODY: ${{ github.event.pull_request.body }}
+        run: |
+          set -euo pipefail
+          printf '%s\n' "$BODY" > /tmp/body.md
+          python3 scripts/release/release_notes.py apply --body /tmp/body.md --json scraper/data/changelog.json --md CHANGELOG.md
+          if git diff --quiet; then echo "changelog already matches the body"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add scraper/data/changelog.json CHANGELOG.md
+          git commit -q -m "Release notes: update from the pull request body"
+          git push -q origin release/next

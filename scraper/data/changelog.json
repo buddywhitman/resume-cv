@@ -1,0 +1,63 @@
+{
+ "schema": 1,
+ "releases": [
+  {
+   "version": "1.1.0",
+   "date": "2026-12-10",
+   "title": "Roles at the office they belong to",
+   "summary": "The map now places roles at real company offices, opens where you are, and asks before using your location.",
+   "features": [
+    {
+     "t": "Real office pins",
+     "d": "companies' actual buildings from OpenStreetMap, in 27 cities, each one a pin. A role that only names a city shows at every office the company has there."
+    },
+    {
+     "t": "Opens near you",
+     "d": "the map starts on the densest nearby area, using your approximate location, or your exact one if you allow it. Near me asks first."
+    },
+    {
+     "t": "Use with AI",
+     "d": "connect Claude, ChatGPT, Codex, GitHub Copilot or Cursor to your profile, with logos and marketplace links."
+    },
+    {
+     "t": "Free plan counts every role you view",
+     "d": "the 10 free roles are counted across the feed, map and swipe; when they are used up, a sign-in or upgrade prompt slides up."
+    }
+   ],
+   "fixes": [
+    {
+     "t": "Doubled counts on the map",
+     "d": "buildings with the same name were counted as one pin, so a company showed ten times its roles."
+    },
+    {
+     "t": "Cookie banner buttons",
+     "d": "Decline and Accept now sit together on phones instead of wrapping."
+    },
+    {
+     "t": "Map fits the screen",
+     "d": "the map card is sized to your viewport on phones, tablets and desktops."
+    }
+   ]
+  },
+  {
+   "version": "1.0.0",
+   "date": "2026-12-09",
+   "title": "Where the changelog begins",
+   "summary": "Employed by Guaq AI is live at jobs.guaqai.me. Releases before this one were not itemised; from here every production release is listed, newest first.",
+   "features": [
+    {
+     "t": "Live roles from employers' own boards",
+     "d": "every role is read from the employer's applicant-tracking system and removed when the employer takes it down."
+    },
+    {
+     "t": "Feed, filters and profile matching",
+     "d": "your profile decides what you see; filters narrow it for one visit."
+    },
+    {
+     "t": "Job map",
+     "d": "roles by city and company, with clustering."
+    }
+   ]
+  }
+ ]
+}

@@ -1620,6 +1620,26 @@ body.map-view .filters-bar,body.map-view #appFilters,body.map-view #refreshFeedB
                 padding:12px;font-weight:700;font-size:14px;min-width:130px}
 .pricegrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-top:16px}
 
+/* Changelog: a scrollable list of releases, each opening its notes. */
+.cl-btn{position:relative}
+.cl-dot{position:absolute;top:5px;right:5px;width:9px;height:9px;border-radius:50%;background:var(--magenta,#D12B8F);border:2px solid var(--surface)}
+.cl-panel{max-width:560px;padding:20px;display:flex;flex-direction:column;overflow:hidden;max-height:min(86vh,720px)}
+.cl-head{display:flex;align-items:center;gap:10px;justify-content:space-between;margin-bottom:12px}
+.cl-head .sec-h{flex:1}
+.cl-body{overflow-y:auto;overscroll-behavior:contain;margin:0 -6px;padding:0 6px}
+.cl-row{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;width:100%;text-align:left;border:var(--bd);background:var(--surface);
+  padding:12px 14px;margin:0 0 10px;box-shadow:var(--sh);cursor:pointer;font:inherit;color:var(--text)}
+.cl-row:hover,.cl-row:focus-visible{background:var(--surface-2)}
+.cl-v{grid-row:1 / span 2;align-self:start;font-weight:800;font-size:14px;background:var(--lime);color:var(--ink);border:2px solid var(--ink);padding:2px 8px}
+.cl-t{font-weight:800;font-size:15px;line-height:1.3}
+.cl-m{font-size:12.5px;opacity:.75;font-variant-numeric:tabular-nums}
+.cl-more{font-size:12.5px;font-weight:800;text-decoration:underline;margin-top:2px}
+.cl-sum{font-size:14.5px;line-height:1.5;margin:6px 0 14px}
+.cl-sec{font-weight:800;font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin:16px 0 6px}
+.cl-it{padding:8px 0;border-top:1.5px solid var(--line);font-size:14.5px;line-height:1.5}
+.cl-it b{font-weight:800}
+@media (prefers-reduced-motion:no-preference){.cl-row{transition:transform .12s ease}.cl-row:hover{transform:translate(-1px,-1px)}}
+
 /* ── Paywall Modal & Toast ───────────────────────────── */
 .sheet{position:fixed;inset:0;z-index:110;display:none;background:rgba(20,17,15,.6);align-items:center;justify-content:center;padding:24px}
 .sheet.on{display:flex}
@@ -2908,6 +2928,10 @@ body.map-view .filters-bar,body.map-view #appFilters,body.map-view #refreshFeedB
                 <button class="icon-btn gear-btn" id="settingsBtn" data-go="settings" aria-label="Settings" title="Settings">
           <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>
         </button>
+        <button class="icon-btn cl-btn" id="changelogBtn" aria-label="What's new" title="What's new" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>
+          <span class="cl-dot" id="clDot" hidden></span>
+        </button>
         </span>
         <button class="icon-btn hamburger-btn" id="navHamburger" aria-label="Menu" aria-expanded="false" aria-controls="tabs">
           <svg viewBox="0 0 24 24" class="ico-burger"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
@@ -3145,6 +3169,17 @@ body.map-view .filters-bar,body.map-view #appFilters,body.map-view #refreshFeedB
       <!-- Company-wise alerts (company_alerts.py). Same "Pro/Ultimate, upgrade CTA
            when locked" shape as the API panel right above it. See renderCompanyAlerts(). -->
       <div class="pf" style="display:block;margin-top:16px" id="companyAlertsPanel"></div>
+
+<div class="sheet" id="shChangelog" role="dialog" aria-modal="true" aria-labelledby="clH">
+  <div class="panel cl-panel">
+    <div class="cl-head">
+      <button class="btn sm cl-back" id="clBack" type="button" hidden aria-label="Back to all releases">&larr; All releases</button>
+      <div class="sec-h" id="clH" tabindex="-1" style="font-size:24px;margin:0">What's new</div>
+      <button class="btn sm" data-close="shChangelog" aria-label="Close" style="padding:4px 10px;font-size:15px">&#10005;</button>
+    </div>
+    <div class="cl-body" id="clBody" aria-live="polite">Loading&hellip;</div>
+  </div>
+</div>
 
 <div class="sheet" id="shPay" role="dialog" aria-modal="true" aria-labelledby="shPayH">
   <div class="panel wide">
@@ -7429,6 +7464,54 @@ function postedOn(j){
 var FRESH_MINS = 1440;
 function isFresh(j){ return j.mins <= FRESH_MINS; }
 function money(k){ return k >= 100 ? "₹" + (k*12/100).toFixed(1).replace(/\.0$/, "") + " LPA" : "₹" + k + "k / mo"; }
+// --- Changelog (the panel behind the sparkle button by the settings gear; /api/changelog).
+var _clReleases = null;
+function _clSeen(v){ try { if (v) localStorage.setItem("guaq.cl.seen", v); return localStorage.getItem("guaq.cl.seen") || ""; } catch (e) { return ""; } }
+function _clItems(title, items){
+  if (!items || !items.length) return "";
+  return '<div class="cl-sec">' + esc(title) + '</div>' + items.map(function(i){
+    return '<div class="cl-it"><b>' + esc(i.t) + '</b>' + (i.d ? ' &mdash; ' + esc(i.d) : '') + '</div>'; }).join("");
+}
+function renderChangelog(version){
+  var body = $("clBody"), back = $("clBack"), list = _clReleases || [], r = null;
+  list.forEach(function(x){ if (x.version === version) r = x; });
+  back.hidden = !r; $("clH").textContent = r ? "v" + r.version : "What's new";
+  if (!list.length) { body.textContent = "No releases yet."; return; }
+  if (r) {
+    body.innerHTML = '<div style="font-weight:800;font-size:17px;line-height:1.3">' + esc(r.title) + '</div><div class="cl-m" style="margin-top:2px">' + esc(r.date) + '</div>' +
+      (r.summary ? '<p class="cl-sum">' + esc(r.summary) + '</p>' : '') +
+      _clItems("Features", r.features) + _clItems("Bug fixes", r.fixes) + _clItems("Improvements", r.improvements);
+    body.scrollTop = 0; return;
+  }
+  body.innerHTML = list.map(function(x){
+    var nf = (x.features || []).length, nx = (x.fixes || []).length;
+    return '<button type="button" class="cl-row" data-clv="' + esc(x.version) + '"><span class="cl-v">v' + esc(x.version) + '</span>' +
+      '<span class="cl-t">' + esc(x.title) + '</span><span class="cl-m">' + esc(x.date) + (nf ? ' · ' + nf + ' new' : '') + (nx ? ' · ' + nx + ' fixed' : '') +
+      '</span><span class="cl-more" style="grid-column:2">Read more</span></button>'; }).join("");
+}
+function loadChangelog(cb){
+  if (_clReleases) { cb && cb(); return; }
+  fetch("/api/changelog").then(function(r){ return r.ok ? r.json() : { releases: [] }; }).then(function(d){
+    _clReleases = d.releases || []; var dot = $("clDot");
+    if (dot && _clReleases[0] && _clSeen() !== _clReleases[0].version) dot.hidden = false;
+    cb && cb();
+  }).catch(function(){ $("clBody").textContent = "Could not load the changelog. Try again in a moment."; });
+}
+function openChangelog(){
+  $("shChangelog").classList.add("on"); $("clBody").textContent = "Loading…";
+  loadChangelog(function(){ renderChangelog(); if (_clReleases[0]) { _clSeen(_clReleases[0].version); $("clDot").hidden = true; } });
+}
+(function(){
+  var sh = $("shChangelog"); if (!sh) return;
+  document.body.appendChild(sh);          // it is authored inside a pane that can have no size
+  sh.addEventListener("click", function(e){
+    var row = e.target.closest("[data-clv]"); if (row) { renderChangelog(row.dataset.clv); return; }
+    if (e.target.closest("#clBack")) renderChangelog();
+    if (e.target === sh) sh.classList.remove("on");
+  });
+  setTimeout(function(){ loadChangelog(); }, 4000);      // lights the dot for a new release
+})();
+
 function toast(m){ var t = $("toast"); t.textContent = m; t.classList.remove("act"); t.classList.add("on"); clearTimeout(toast._t); toast._t = setTimeout(function(){ t.classList.remove("on"); }, 2600); }
 // A write the server refused because nobody verified is signed in (HTTP 401,
 // code "auth_required"). Said plainly, with the one action that fixes it, and held long
@@ -18717,6 +18800,8 @@ document.addEventListener("click", function(e){
       break;
     case "themeBtn":
       toggleTheme(); break;
+    case "changelogBtn":
+      openChangelog(); break;
     case "pfUpgrade":
     case "pfUpgradeBanner":
       if (state.planTier === "ultimate") { confettiRain(); break; }
