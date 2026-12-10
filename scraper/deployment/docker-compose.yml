@@ -169,6 +169,10 @@ services:
       # scraper_state.json / scraper.log persist instead of being lost with the layer.
       - ..:/app
     network_mode: "host" # Allows connecting to host-managed Postgres db easily via localhost
+    # CPU budget (docs/deployment/edge_node.md, "CPU budget"): the highest cgroup weight on the
+    # host, so live requests win any contention with the scrape, the refresh pass or beta.
+    # Apply to the running container with `docker update --cpu-shares 2048 job-scraper-dashboard`.
+    cpu_shares: 2048
     deploy:
       resources:
         limits:
@@ -236,6 +240,7 @@ services:
     volumes:
       - ..:/app
     network_mode: "host"
+    cpu_shares: 128
     deploy:
       resources:
         limits:
@@ -246,6 +251,11 @@ services:
           # targets (cgroup oom_kill=3) with a retag running beside it. Host has 7.6G; postgres
           # ~1.4G, dashboard 1.25G.
           # Sharded scrape (SCRAPE_SHARDS=2, #205) runs two processes, each its own event loop
-          # and Chromium: 3 cores and 3.5G (single-process peak was 2.3G of 2.5G).
-          cpus: '3'
+          # and Chromium: 3.5G (single-process peak was 2.3G of 2.5G).
+          # CPU: 1.5 cores since 2026-12-10, down from 3 (docs/deployment/edge_node.md, "CPU budget").
+          # Measured: two shards used ~1 core between them (the scrape waits on the network),
+          # and the 3-core cap let a scrape plus the refresh pass push the 4-core host to a
+          # CPU pressure of 82%. The lowest weight on the host: batch yields to traffic.
+          # Live: `docker update --cpus 1.5 --cpu-shares 128 job-scraper-worker`.
+          cpus: '1.5'
           memory: 3.5G

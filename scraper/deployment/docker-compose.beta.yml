@@ -51,6 +51,8 @@ services:
       timeout: 12s
       retries: 5
       start_period: 120s
+    # Batch-class weight (docs/deployment/edge_node.md, "CPU budget"): beta yields to production.
+    cpu_shares: 128
     deploy:
       resources:
         limits:

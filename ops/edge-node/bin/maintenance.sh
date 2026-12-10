@@ -55,12 +55,18 @@ if [ -n "$SCRAPE_AGE" ] && [ "$SCRAPE_AGE" -lt $((YIELD_H * 3600)) ]; then
   log "scrape in progress (${SCRAPE_AGE}s old) - skipping this tick"; exit 0
 fi
 
+# CPU budget (docs/deployment/edge_node.md, "CPU budget"). These jobs run inside the
+# dashboard container (rule 1), so they share its one core with live requests: nice them so
+# the web server always goes first, and wait for host headroom before each step starts.
+source /home/buddywhitman/ops/bin/cpu_budget.sh
+
 # Rule 1 + a per-job timeout so one wedged tool can't hold the lock all day.
 run() {
   local name="$1"; shift
   local mins="$1"; shift
-  log "START $name"
-  if timeout "${mins}m" docker exec "$C" python "$@" >> "$LOG" 2>&1; then
+  wait_for_headroom 75 600
+  log "START $name (host busy $(host_busy_pct)%)"
+  if timeout "${mins}m" docker exec "$C" nice -n 15 python "$@" >> "$LOG" 2>&1; then
     log "OK    $name"
   else
     local rc=$?

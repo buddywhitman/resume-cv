@@ -43,6 +43,82 @@ The web server operates inside the `job-scraper-dashboard` Docker container, whi
 - Expose the UI dashboard on port `8050`.
 - Mount `targets.json` and `page_hashes.json` so crawler states persist across container restarts.
 
+## CPU budget (since 2026-12-10)
+
+The host has 4 cores and 7.6 GB. Live traffic (the dashboard) and batch work (the scrape, the
+refresh pass, nightly maintenance, beta) share it. Batch work is built to go as fast as it is
+allowed to, and Linux gives any idle core to whatever is runnable. So with no budget, batch work
+fills the machine, and a traffic spike finds no free core. The goal is not low use at all times.
+The goal is that live requests always get CPU first, and batch work never holds the host above
+about 90%.
+
+**Measured on 2026-12-10, before the budget:** load average 10-12 on 4 cores. CPU pressure
+(`/proc/pressure/cpu`, "some avg10") was 82%: in 82% of the time, some runnable task was waiting
+for a core. The CPU limits were dashboard 1, worker 3, beta 0.5 and Postgres unlimited, which
+adds up to more than 4. One Postgres query could use 3 cores (2 parallel workers). The worker's
+scrape ran at `nice 15`, but the Postgres queries it sent ran at full priority, and so did the
+refresh pass and every maintenance job. Maintenance runs inside the dashboard container, so it
+shared the web server's one core at equal priority.
+
+The budget has three layers:
+
+1. **cgroup weights** (`cpu_shares`, which is `cpu.weight` on cgroup v2). Weights decide who runs
+   when cores are contended, and they take effect at once:
+
+   | container | weight | cap |
+   |---|---|---|
+   | `job-scraper-dashboard` | 2048 | 1 core |
+   | `guaq-ai-postgres-1` | 1024 | 2 cores |
+   | `job-scraper-worker` | 128 | 1.5 cores (was 3) |
+   | `job-scraper-beta` | 128 | 0.5 core |
+
+   The worker cap went from 3 to 1.5 cores. Two scrape shards used about 1 core between them,
+   because the scrape mostly waits on the network. The caps add up to 5 cores, but that is a set
+   of ceilings, not a reservation, and Postgres's load is mostly what the other containers ask it
+   to do. Weights decide who goes first. A hard ceiling on the whole host would also cap the
+   traffic it is meant to protect, so there is none.
+2. **Postgres parallelism.** `max_parallel_workers_per_gather = 1` (was 2) and
+   `max_parallel_workers = 2` (was 8), set with `ALTER SYSTEM` (kept in `postgresql.auto.conf` on
+   the data volume). One query now uses at most 2 cores, and all parallel queries together get 2
+   extra workers at most. The feed-index rebuild and facet counts at dashboard start-up were the
+   largest parallel queries.
+3. **Batch steps wait for headroom.** `ops/edge-node/bin/cpu_budget.sh` provides `host_busy_pct`
+   and `wait_for_headroom`:
+   - `maintenance.sh` waits for host CPU below 75% before each step, for up to 10 minutes, so
+     work is delayed but never skipped. It then runs the step at `nice -n 15` inside the
+     dashboard container.
+   - The crontab runs `role_alerts`, `digest_runner`, `reminder_email` and
+     `reconcile_subscriptions` at `nice -n 10`.
+   - `backfill_tick.sh` starts the refresh pass (`rb3.sh`) at `nice -n 15 ionice -c3`.
+   - `rb3.sh` drops to concurrency 2 with a 60-second pause when the host is at 85% or more.
+   - Once fewer than 50 postings are left, `rb3.sh` sleeps 10 minutes between chunks. Before
+     this, it ran a full "not yet re-read" count every 30 seconds to re-read 3 rows.
+
+**Where the settings live.**
+- The container weights and caps for the dashboard, worker and beta are in
+  `scraper/deployment/docker-compose*.yml`.
+- The Postgres cap is in `~/guaq-ai/docker-compose.yml` on the host, which is not in this repo.
+- The weights and caps were applied to the running containers with `docker update`. That change
+  survives restarts but not a recreate, and a recreate reads the compose files.
+
+To check:
+
+```bash
+docker inspect -f '{{.Name}} cpus={{.HostConfig.NanoCpus}} shares={{.HostConfig.CpuShares}}' \
+  job-scraper-dashboard guaq-ai-postgres-1 job-scraper-worker job-scraper-beta
+cat /proc/pressure/cpu
+docker exec guaq-ai-postgres-1 psql -U admin -Atc "show max_parallel_workers_per_gather"
+```
+
+To undo: `docker update --cpus 3 --cpu-shares 1024 job-scraper-worker` (and similar for the
+others), and `ALTER SYSTEM RESET max_parallel_workers_per_gather; ALTER SYSTEM RESET
+max_parallel_workers; SELECT pg_reload_conf();`.
+
+**Deploys cost CPU too.** Each deploy restarts the dashboard. The restart rebuilds the feed index
+from a full `COPY` of active jobs, re-runs the facet counts and warms the intel cache. On
+2026-12-10, the dashboard restarted 4 times between 05:09 and 05:29 UTC because several branches
+merged in a row. Each restart briefly took Postgres to its cap.
+
 ## Rapid Iteration Deployment (Hot-Swapping)
 To minimize downtime and avoid full image rebuilds during iterative development, we use a Hot-Swap methodology.
 The local `deploy.ps1` automates this process:
