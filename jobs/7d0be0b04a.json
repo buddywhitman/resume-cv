@@ -1,0 +1,37 @@
+{
+ "ats": "ashby",
+ "company": "Interview Kickstart",
+ "dedupe_key": "interviewkickstartsoftwareengineer2appliedai",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "no: asks for 4+ years (- At least 2 - 4 years of  experience software development experience/CS degree building p); the limit is 2",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
+   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
+ "first_seen": "2026-12-10T02:18:46Z",
+ "history": [],
+ "id": "7d0be0b04a",
+ "location": "Bengaluru",
+ "location_scope": "india",
+ "reasons": [
+  "role family: AI / agent engineering (+22)",
+  "seniority None, yoe_min None (+16)",
+  "location: Bengaluru on-site (+20)"
+ ],
+ "score": 66,
+ "source": "web",
+ "status": "skipped",
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "Software Engineer 2 , Applied AI",
+ "track": "ai-eng",
+ "updated_at": "2026-12-10T02:18:47Z",
+ "url": "https://jobs.ashbyhq.com/interview-kickstart/d3f56f68-8831-452d-9d37-b4156fbac183",
+ "work_mode": null
+}

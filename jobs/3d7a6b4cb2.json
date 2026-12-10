@@ -1,6 +1,7 @@
 {
  "ats": "ashby",
  "company": "Rescale",
+ "coverage": 1.0,
  "dedupe_key": "rescalesoftwareengineermoneyteam",
  "elig": {
   "checked_with_jd": true,
@@ -15,10 +16,20 @@
  },
  "employment_type": "FullTime",
  "first_seen": "2026-12-10T02:17:47Z",
- "history": [],
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-12-10T02:19:01Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
  "id": "3d7a6b4cb2",
+ "jd_match": 0.833,
  "location": "Remote (North America)",
  "location_scope": "remote",
+ "packet": "applications/3d7a6b4cb2",
  "posted_at": "2026-12-02",
  "reasons": [
   "role family: systems / backend / distributed (+20)",
@@ -28,11 +39,11 @@
  ],
  "score": 73,
  "source": "board:ashby",
- "status": "scored",
+ "status": "tailored",
  "tier": "deep",
  "title": "Software Engineer, Money Team",
  "track": "backend",
- "updated_at": "2026-12-10T02:17:47Z",
+ "updated_at": "2026-12-10T02:19:36Z",
  "url": "https://jobs.ashbyhq.com/rescale/13c6317e-4b89-4b34-8f0f-4473db854bc6",
  "work_mode": "remote"
 }
