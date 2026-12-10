@@ -91,8 +91,10 @@ function mount(host, opts){
       ready = true;
       map.addSource("cities", { type: "geojson", data: fc([]), cluster: true, clusterRadius: 52, clusterMaxZoom: 9,
         clusterProperties: { sum: ["+", ["get", "n"]] } });
+      // "w" is a pin's share of its roles: a company with three offices in a city shows all of its
+      // roles at each office, so a cluster adds the shares, not the counts, and a role counts once.
       map.addSource("cos", { type: "geojson", data: fc([]), cluster: true, clusterRadius: 44, clusterMaxZoom: 17,
-        clusterProperties: { sum: ["+", ["get", "n"]] } });
+        clusterProperties: { sum: ["+", ["get", "w"]] } });
       // invisible layers: they exist so queryRenderedFeatures tells us what is on screen
       ["cities", "cos"].forEach(function(id){
         map.addLayer({ id: id + "-q", type: "circle", source: id, paint: { "circle-radius": 1, "circle-opacity": 0 } });
@@ -136,7 +138,7 @@ function mount(host, opts){
       places[k].pins.forEach(function(p){
         var lat = p.lat, lng = p.lng;
         if (!p.office) { var a = i * 2.39996, area = !!p.area, r = (area ? 0.0012 : 0.0035) * Math.sqrt(i + 1), cy = area ? p.lat : c.lat, cx = area ? p.lng : c.lng; lat = cy + Math.sin(a) * r; lng = cx + Math.cos(a) * r / Math.max(0.2, Math.cos(cy * Math.PI / 180)); i++; }
-        f.push({ type: "Feature", geometry: { type: "Point", coordinates: [lng, lat] }, properties: { k: k, co: p.co, logo: p.logo || "", n: p.n, office: p.office || "" } });
+        f.push({ type: "Feature", geometry: { type: "Point", coordinates: [lng, lat] }, properties: { k: k, co: p.co, logo: p.logo || "", n: p.n, w: p.w != null ? p.w : p.n, office: p.office || "" } });
       });
     });
     map.getSource("cos").setData(fc(f));
@@ -157,7 +159,7 @@ function mount(host, opts){
       var coords = f.geometry.coordinates.slice();
       if (markers[id]) { markers[id].setLngLat(coords); return; }
       var el = document.createElement("div"); el.className = "jm-p" + (cl ? " c" : layer === "o" ? " co" : "");
-      if (cl) { var n = p.sum, d = Math.min(64, 30 + Math.log(n) * 4.2); el.style.width = el.style.height = d.toFixed(0) + "px"; el.textContent = fmt(n);
+      if (cl) { var n = Math.max(1, Math.round(p.sum)), d = Math.min(64, 30 + Math.log(n) * 4.2); el.style.width = el.style.height = d.toFixed(0) + "px"; el.textContent = fmt(n);
         el.onclick = function(){ var src = map.getSource(layer === "o" ? "cos" : "cities"); src.getClusterExpansionZoom(p.cluster_id).then(function(z){ map.easeTo({ center: coords, zoom: Math.min(z + 0.2, 18) }); }); }; }
       else if (layer === "c") { var c = cityMap[p.k]; if (!c) return; var top = c.top[0] || [];
         el.innerHTML = logo(top[0], top[1]) + (map.getZoom() >= 4 ? '<span class="nm">' + esc(c.name) + '</span>' : '') + fmt(c.n);

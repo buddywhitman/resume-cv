@@ -136,6 +136,7 @@ $Files = @(
     "data/programmes.json",
     "data/city_coords.json",
     "data/localities.json",
+    "data/offices_osm.json",
     "data/listed_issuers.json",
     "data/issuer_sectors.json",
     "data/issuer_size.json",

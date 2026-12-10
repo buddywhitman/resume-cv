@@ -1,4 +1,5 @@
 """map_pins: cities, employer pins, multi-location roles and named offices (no database)."""
+import json
 import os
 import sys
 import unittest
@@ -30,7 +31,9 @@ class TestBuild(unittest.TestCase):
                 ("Microsoft", "Bengaluru, India", "india", 5, "tech")]
         d = idx(rows, [("Microsoft", "Lavelle Road", 12.97, 77.60)])
         pins = next(iter(d["by_city"].values()))["pins"]
-        self.assertEqual({(p.get("office"), p["n"]) for p in pins}, {("Lavelle Road", 2), (None, 5)})
+        # The posting naming Lavelle Road goes there; the ones that name only the city go to every
+        # Microsoft office in the city (here the one), not to a pin at the city centre.
+        self.assertEqual({(p.get("office"), p["n"]) for p in pins}, {("Lavelle Road", 7)})
 
     def test_pins_payload_is_compact_and_has_no_job_text(self):
         d = idx([("Acme", "London, UK", "uk", 3, "tech")])
@@ -60,6 +63,32 @@ class LocalityPlacementTests(unittest.TestCase):
     def test_far_homonym_is_ignored(self):
         import map_pins
         self.assertIsNone(map_pins.locality_for("Whitefield, Manchester", (53.48, -2.24)))
+
+
+class MultiOfficeTests(unittest.TestCase):
+    """An employer with several buildings in a city: where its roles appear."""
+    OFF = [("Acme", "Acme Whitefield Campus", 12.97, 77.75), ("Acme", "Acme Electronic City", 12.845, 77.66),
+           ("Acme", "Acme Hyderabad", 17.44, 78.38)]
+
+    def _pins(self, rows):
+        r = map_pins.build(rows, self.OFF)
+        return [p for c in r["by_city"].values() for p in c["pins"] if p["co"] == "Acme"], r
+
+    def test_unplaced_roles_show_at_every_office_in_the_city(self):
+        pins, r = self._pins([("Acme", "Bengaluru, Karnataka", "india", 6, "")])
+        self.assertEqual(sorted(p["office"] for p in pins), ["Acme Electronic City", "Acme Whitefield Campus"])
+        self.assertTrue(all(p["n"] == 6 and p["w"] == 3 and p["of"] == 2 for p in pins))
+        city = json.loads(r["pins"])["cities"][0]
+        self.assertEqual(city["n"], 6)            # the city counts each role once
+
+    def test_a_named_district_picks_the_office_there(self):
+        pins, _ = self._pins([("Acme", "Whitefield, Bengaluru", "india", 4, "")])
+        self.assertEqual([p["office"] for p in pins], ["Acme Whitefield Campus"])
+        self.assertNotIn("of", pins[0])
+
+    def test_an_office_in_another_city_is_never_used(self):
+        pins, _ = self._pins([("Acme", "Bengaluru", "india", 2, "")])
+        self.assertNotIn("Acme Hyderabad", [p.get("office") for p in pins])
 
 
 class HomeViewTests(unittest.TestCase):
