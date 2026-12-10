@@ -23,7 +23,13 @@ import time
 import urllib.parse
 import urllib.request
 
-OVERPASS = os.environ.get("OVERPASS_URL", "https://overpass.kumi.systems/api/interpreter")
+# Public Overpass mirrors, tried in turn: any one of them can be down or answer with an HTML error page.
+MIRRORS = [m for m in os.environ.get("OVERPASS_URL", "").split(",") if m] or [
+    "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
+    "https://overpass.kumi.systems/api/interpreter",
+    "https://overpass-api.de/api/interpreter",
+    "https://overpass.private.coffee/api/interpreter",
+]
 UA = "employed-office-import/1.1 (contact via jobs.guaqai.me/support)"
 _SUFFIX = re.compile(
     r"[\s,]+(inc|incorporated|llc|l\.l\.c|ltd|limited|pvt|private|plc|gmbh|ag|sa|s\.a|bv|b\.v|nv|"
@@ -161,14 +167,15 @@ def main(argv=None):
         cos = list(dict.fromkeys(cos))[:a.per_city]
         found, failed = [], True
         print(f"{c['name']}: asking Overpass for {len(cos)} employers ...", file=sys.stderr, flush=True)
-        for attempt in range(3):
+        body = urllib.parse.urlencode({"data": query(c["lat"], c["lng"], a.radius_km)}).encode()
+        for attempt, mirror in enumerate(MIRRORS * 2):
             try:
-                data = get_json(OVERPASS, urllib.parse.urlencode({"data": query(c["lat"], c["lng"], a.radius_km)}).encode(), timeout=200)
+                data = get_json(mirror, body, timeout=200)
                 found, failed = parse(data, cos, c["name"]), False
                 break
             except Exception as e:
-                print(f"{c['name']}: {e}", file=sys.stderr, flush=True)
-                time.sleep(a.delay * (3 + attempt * 3))
+                print(f"{c['name']}: {mirror.split('/')[2]}: {str(e)[:120]}", file=sys.stderr, flush=True)
+                time.sleep(a.delay * (1 + attempt))
         time.sleep(a.delay)
         if failed:
             continue                        # retried on the next run
