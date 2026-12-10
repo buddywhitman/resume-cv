@@ -961,6 +961,7 @@ body.detail-open{overflow:hidden}
 .kvrow{display:flex;gap:12px;justify-content:space-between;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--surface-2)}
 .kvrow.unread{background:var(--lime-soft)}
 /* API card: "Use Employed inside your AI assistant" */
+.mcp-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.mcp-chip{display:inline-flex;align-items:center;min-height:32px;padding:0 12px;border:var(--bd);border-radius:999px;background:var(--surface);font-size:13px;font-weight:700;text-decoration:none;color:inherit;transition:transform .15s ease,box-shadow .15s ease}.mcp-chip:hover{transform:translateY(-1px);box-shadow:0 3px 10px rgba(0,0,0,.12)}.mcp-chip.alt{font-weight:600;opacity:.85}
 .mcp-guide{margin:12px 0 4px;border:var(--bd);border-radius:8px;background:var(--surface-2);padding:10px 12px}
 .mcp-guide summary{cursor:pointer;font-weight:700;font-size:14px;min-height:32px;display:flex;align-items:center;gap:8px;list-style:none}
 .mcp-guide summary::-webkit-details-marker{display:none}
@@ -10090,6 +10091,10 @@ function mcpGuideHTML(key, open){
              'PASTE_YOUR_KEY_HERE.') + '</span>' +
       '<div class="mcp-copy"><code id="mcpPrompt">' + esc(setup) + '</code>' +
       '<button class="btn sm" data-copy-src="mcpPrompt" data-copy-msg="Setup prompt copied.">Copy prompt</button></div></li>' +
+      '<li><b>Tailor and apply.</b> <span class="s">The plugin\'s <code>resume-tailor</code> and <code>auto-apply</code> skills turn a shortlist into applications: they tailor your resume to each role from facts you give, fill the employer\'s own form in your signed-in browser, ask you before every submit, and log each one to your Tracker. Install: <code>/plugin marketplace add Guaq-AI/employed-plugins</code> (Claude Code), or add it from the repository for Cursor, Copilot, Codex and others.</span>' +
+        '<div class="mcp-chips">' +
+          ['Claude','ChatGPT','Cursor','Copilot','Codex'].map(function(n){ return '<a class="mcp-chip" href="/connectors#apply-pipeline" target="_blank" rel="noopener">Add to ' + n + '</a>'; }).join("") +
+        '<a class="mcp-chip alt" href="https://github.com/Guaq-AI/employed-plugins" target="_blank" rel="noopener">All plugins on GitHub</a></div></li>' +
       '<li><b>Then just ask.</b> <span class="s">For example:</span><ul class="mcp-tries">' +
         tries.map(function(q){ return '<li>' + esc(q) + '</li>'; }).join("") + '</ul></li>' +
     '</ol>' +
