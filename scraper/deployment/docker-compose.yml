@@ -182,9 +182,11 @@ services:
           # the 30-minute rebuild) and answers every feed request with numpy instead of a
           # Postgres scan, so it gets the room and the core that work moved out of Postgres.
           # A deploy only restarts this container: apply a change here to the running one
-          # with `docker update --cpus 1 --memory 1280m --memory-swap 1792m job-scraper-dashboard`.
+          # with `docker update --cpus 1 --memory 2g --memory-swap 2560m job-scraper-dashboard`.
+          # 2 GB since 2026-12-10: at 1.25 GB the process was OOM-killed 11 times that day (it
+          # sits near 1 GB, and a full feed-index build plus the response cache went past it).
           cpus: '1.0'
-          memory: 1280M
+          memory: 2G
 
   scraper:
     init: true
@@ -258,4 +260,6 @@ services:
           # CPU pressure of 82%. The lowest weight on the host: batch yields to traffic.
           # Live: `docker update --cpus 1.5 --cpu-shares 128 job-scraper-worker`.
           cpus: '1.5'
-          memory: 3.5G
+          # 3 GB since 2026-12-10 (was 3.5 GB) to make room for the dashboard's 2 GB; the
+          # sharded scrape measured 0.6-0.9 GB that day.
+          memory: 3G

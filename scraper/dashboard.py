@@ -282,8 +282,26 @@ def get_target_ats(target_id: str) -> str:
 # least-recently-used eviction.
 from collections import OrderedDict as _OrderedDict
 RESPONSE_CACHE: "_OrderedDict[str, tuple]" = _OrderedDict()
-RESPONSE_CACHE_MAX = int(os.getenv("RESPONSE_CACHE_MAX", "1200"))   # ~40 intel views x 4 audiences x variants must all fit, or LRU eviction makes warm views cold again
+# Two budgets in one LRU. Intel answers are small (a few KB to ~200 KB) and must all stay
+# warm (~40 views x 4 audiences x variants), so they get RESPONSE_CACHE_INTEL_MAX. Everything
+# else, feed pages above all, can be megabytes per entry, so it keeps the old cap of 256.
+# 2026-12-10: raising the single cap from 256 to 1200 for intel let feed and SEO-page entries
+# grow with it, and the dashboard was OOM-killed at its 1.25 GB limit 11 times that day.
+RESPONSE_CACHE_MAX = int(os.getenv("RESPONSE_CACHE_MAX", "256"))
+RESPONSE_CACHE_INTEL_MAX = int(os.getenv("RESPONSE_CACHE_INTEL_MAX", "1200"))
 _cache_lock = threading.Lock()
+_cache_counts = {"intel": 0, "other": 0}
+
+
+def _cache_kind(key: str) -> str:
+    return "intel" if key.startswith("intel:") else "other"
+
+
+def _cache_drop(key: str):
+    """Remove one entry and keep the per-kind counts right. Caller holds _cache_lock."""
+    if RESPONSE_CACHE.pop(key, None) is not None:
+        k = _cache_kind(key)
+        _cache_counts[k] = max(0, _cache_counts[k] - 1)
 
 
 def get_cached_response(key: str, ttl_seconds: int = 30):
@@ -294,7 +312,7 @@ def get_cached_response(key: str, ttl_seconds: int = 30):
             return None
         val, exp = item
         if now >= exp:
-            RESPONSE_CACHE.pop(key, None)
+            _cache_drop(key)
             return None
         RESPONSE_CACHE.move_to_end(key)
         return val
@@ -302,14 +320,25 @@ def get_cached_response(key: str, ttl_seconds: int = 30):
 
 def set_cached_response(key: str, val, ttl_seconds: int = 30):
     now = time.time()
+    kind = _cache_kind(key)
+    cap = RESPONSE_CACHE_INTEL_MAX if kind == "intel" else RESPONSE_CACHE_MAX
     with _cache_lock:
+        # The counts are rebuilt if something cleared the dict directly (tests do).
+        if not RESPONSE_CACHE:
+            _cache_counts["intel"] = _cache_counts["other"] = 0
+        if key not in RESPONSE_CACHE:
+            _cache_counts[kind] += 1
         RESPONSE_CACHE[key] = (val, now + ttl_seconds)
         RESPONSE_CACHE.move_to_end(key)
-        if len(RESPONSE_CACHE) > RESPONSE_CACHE_MAX:
+        if _cache_counts[kind] > cap:
             for k in [k for k, (_v, exp) in RESPONSE_CACHE.items() if exp <= now]:
-                RESPONSE_CACHE.pop(k, None)
-            while len(RESPONSE_CACHE) > RESPONSE_CACHE_MAX:
-                RESPONSE_CACHE.popitem(last=False)
+                _cache_drop(k)
+            if _cache_counts[kind] > cap:
+                # Oldest entries of the same kind first: feed pages never push intel out.
+                for k in [k for k in RESPONSE_CACHE if _cache_kind(k) == kind]:
+                    if _cache_counts[kind] <= cap:
+                        break
+                    _cache_drop(k)
 
 _PUBLIC_CACHE = "public, max-age=60, s-maxage=300, stale-while-revalidate=600"
 _flight_locks: dict = {}

@@ -131,6 +131,26 @@ below are in IST, the host's time zone.
 - The feed index's full rebuild runs every 2 h, not every 30 min (`FEED_INDEX_FULL_S`, see
   docs/dashboard.md). Beta's runs every 6 h. Each full rebuild is a COPY of about 770k rows.
 
+**Why the dashboard restarted so often (2026-12-10).** About 17 starts in 6 hours, from two causes:
+- **Out of memory.** The kernel OOM-killed `python dashboard.py` 11 times that day at its
+  1.25 GB cgroup limit (`dmesg -T | grep "Killed process"`, cgroup = the dashboard's container
+  id). `restart: always` brought it back (`RestartCount` 8 by 15:00 IST). Each start then
+  rebuilt the feed index and warmed intel, which pushed memory up again. There were 3 kills
+  in the 26 hours before PR #492 and 9 in the 6 hours after it: #492 raised the one response
+  cache cap from 256 to 1200 for intel, and feed pages (up to ~3.7 MB each) could then fill it.
+  Fixed: separate caps (`RESPONSE_CACHE_MAX` 256 for feed and other answers,
+  `RESPONSE_CACHE_INTEL_MAX` 1200 for intel), and the container limit went to 2 GB (worker to 3 GB).
+- **Deploys.** Each push to `main` that passed CI restarted the dashboard, including commits
+  that changed no file the server runs (docs, tests) or only `targets.json` (maintenance pushes
+  it back, and agents commit new boards). The deploy now restarts only when a deployed file
+  other than `targets.json` changed. The dashboard reads `targets.json` only at start, for ATS
+  labels in admin stats, so those labels may lag until the next code deploy.
+
+Postgres itself was never rebuilt. What restarts cost is the dashboard reading every active job
+from Postgres (a COPY of ~770k rows) to rebuild its in-memory feed index, then running the intel
+warm-up queries. Beta does the same against its own copy of the data on the same Postgres each
+time a beta deploy recreates it.
+
 **Deploys cost CPU too.** Each deploy restarts the dashboard. The restart rebuilds the feed index
 from a full `COPY` of active jobs, re-runs the facet counts and warms the intel cache. On
 2026-12-10 the dashboard restarted about 15 times as branches merged. Each time, the feed had no
