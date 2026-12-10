@@ -1,8 +1,8 @@
 # Apply queue
 
-Updated 2026-12-10 02:18 UTC. 188 ready · 6 applied · 8 held. Open the résumé, open the posting, apply. Then tell the Job Hunt session `applied <id>`.
+Updated 2026-12-10 02:19 UTC. 189 ready · 6 applied · 8 held. Open the résumé, open the posting, apply. Then tell the Job Hunt session `applied <id>`.
 
-## Reach out first, then apply (research and messages written) (34)
+## Reach out first, then apply (research and messages written) (35)
 
 | Score | Company | Role | Where | Links | Id |
 |---|---|---|---|---|---|
@@ -29,6 +29,7 @@ Updated 2026-12-10 02:18 UTC. 188 ready · 6 applied · 8 held. Open the résum�
 | 79 | Sarvam AI | Backend Engineer - API Team | Bengaluru | [apply](https://jobs.ashbyhq.com/sarvam/f46a00ea-a25b-478d-92b9-7a2deb129f5b) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/698d719370/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/698d719370/answers.json) · [outreach](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/698d719370/outreach.md) · [research](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/698d719370/research.md) | `698d719370` |
 | 78 | Qualcomm | SOC Design Implementation Engineer | Hyderabad, India | [apply](https://unstop.com/jobs/soc-design-implementation-engineer-qualcomm-1805734) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/c1b8ece3e8/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/c1b8ece3e8/answers.json) · [outreach](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/c1b8ece3e8/outreach.md) · [research](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/c1b8ece3e8/research.md) | `c1b8ece3e8` |
 | 73 | Tailscale | Security Software Engineer | Remote (United States) | [apply](https://job-boards.greenhouse.io/tailscale/jobs/4733115005) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/d6102b24f3/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/d6102b24f3/answers.json) · [outreach](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/d6102b24f3/outreach.md) · [research](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/d6102b24f3/research.md) | `d6102b24f3` |
+| 73 | Rescale | Software Engineer, Money Team | Remote (North America) (contractor) | [apply](https://jobs.ashbyhq.com/rescale/13c6317e-4b89-4b34-8f0f-4473db854bc6) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/3d7a6b4cb2/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/3d7a6b4cb2/answers.json) · [outreach](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/3d7a6b4cb2/outreach.md) · [research](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/3d7a6b4cb2/research.md) | `3d7a6b4cb2` |
 | 73 | Tailscale | Software Engineer, Networking (Dataplane) | Remote (United States) | [apply](https://job-boards.greenhouse.io/tailscale/jobs/4732897005) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/ca2e96be45/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/ca2e96be45/answers.json) · [outreach](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/ca2e96be45/outreach.md) · [research](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/ca2e96be45/research.md) | `ca2e96be45` |
 | 73 | Tailscale | Software Engineer, Strategic Projects | Remote (United States) | [apply](https://job-boards.greenhouse.io/tailscale/jobs/4721714005) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/b4662cf810/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/b4662cf810/answers.json) · [outreach](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/b4662cf810/outreach.md) · [research](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/b4662cf810/research.md) | `b4662cf810` |
 | 70 | Tensordyne | Ops/Developer Platform Engineer  | Munich, Germany (contractor) | [apply](https://job-boards.greenhouse.io/tensordyne/jobs/8911728002) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/d4e6b844a4/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/d4e6b844a4/answers.json) · [outreach](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/d4e6b844a4/outreach.md) · [research](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/d4e6b844a4/research.md) | `d4e6b844a4` |
@@ -209,14 +210,14 @@ Updated 2026-12-10 02:18 UTC. 188 ready · 6 applied · 8 held. Open the résum�
 
 ```
 {
- "skipped": 1423,
+ "skipped": 1425,
  "closed": 100,
  "overflow": 135,
- "tailored": 188,
+ "tailored": 189,
  "needs_check": 69,
  "applied": 6,
  "held": 8,
- "scored": 3,
+ "scored": 2,
  "watch": 1
 }
 ```
