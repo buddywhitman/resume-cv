@@ -105,6 +105,7 @@
 | [Realm](realm.md) | Public | 2 | 0 |
 | [Reddit](reddit.md) |  | 2 | 0 |
 | [Render](render.md) | Series C | 2 | 0 |
+| [Rescale](rescale.md) | Series D | 1 | 0 |
 | [Rox-Data-Corp](rox-data-corp.md) |  | 1 | 1 |
 | [Rubrik](rubrik.md) | Public | 2 | 0 |
 | [RunPod](runpod.md) | Series A | 1 | 0 |
