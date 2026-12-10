@@ -49,7 +49,7 @@ class ApiCache:
             if resp.status >= 400 or BAD.search(body[:600]):
                 self.bad.append((req.method, req.url[:120], resp.status))
             self.d.setdefault(k, []).append(dict(
-                status=resp.status, headers={h: v for h, v in resp.headers.items() if h.lower() not in SKIP_HEADERS},
+                status=resp.status, headers={h: v for h, v in resp.headers.items() if h.lower() == "content-type"},
                 body=base64.b64encode(body).decode()))
             return route.fulfill(response=resp, body=body)
         lst = self.d.get(k)

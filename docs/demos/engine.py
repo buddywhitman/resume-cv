@@ -152,6 +152,11 @@ def run_steps(pg, steps, t0, name, log):
         left = c + d + 0.9 - now()
         if left > 0:
             pg.wait_for_timeout(int(left * 1000))
+        try:
+            if re.search(BUSY, pg.evaluate("() => (document.querySelector('#view-org')||document.body).innerText.slice(0, 20000)")):
+                print(f"  !! {s.id}: a card was still loading/failed on screen")
+        except Exception:
+            pass
         if SHOTS:
             pg.screenshot(path=str(SHOTS / f"{s.id}.png"))
         log.append(dict(kind="say", id=s.id, t0=c, t1=now(), say=s.say, cap=s.cap, zoom=zoom if s.zoom else None,
