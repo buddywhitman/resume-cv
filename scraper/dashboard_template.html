@@ -1352,8 +1352,11 @@ body.detail-open{overflow:hidden}
   .jrow .jr-act{flex-direction:column;align-items:stretch}
 }
 /* Map: drawn in-page from our own data (see mapHTML). */
-.feed-map{border:var(--bd);background:var(--surface);box-shadow:var(--sh);padding:12px}
-.jmapp{height:min(74vh,720px);min-height:420px;--jm-bg:#dfe8ec;--jm-land:#faf7ee;--jm-coast:#b9b19a;--jm-line:var(--ink);--jm-ink:var(--text);--jm-surface:var(--surface)}
+.feed-map{border:var(--bd);background:var(--surface);box-shadow:var(--sh);padding:12px;display:flex;flex-direction:column;height:clamp(460px,calc(100dvh - 190px),820px)}
+/* The map loads its own pins (every live role with a place), so the feed's filters and
+   refresh do nothing there: they are hidden in map view rather than left as dead controls. */
+body.map-view .filters-bar,body.map-view #appFilters,body.map-view #refreshFeedBtn{display:none!important}
+.jmapp{flex:1 1 auto;min-height:0;height:auto;--jm-bg:#dfe8ec;--jm-land:#faf7ee;--jm-coast:#b9b19a;--jm-line:var(--ink);--jm-ink:var(--text);--jm-surface:var(--surface)}
 /* Swipe deck (phones). */
 .swipe{display:flex;flex-direction:column;height:calc(100dvh - 250px);min-height:380px;max-height:640px}
 @media (max-width:900px){.swipe{height:calc(100dvh - 330px)}}
@@ -8425,14 +8428,25 @@ function mapHTML(list){
   setTimeout(mountAppMap, 0);
   return '<div class="feed-map"><div id="jmApp" class="jmapp"></div></div>';
 }
+// Size the map card so its bottom bar ends inside the viewport (measured from where it sits on
+// the page, so scrolling does not resize it): shorter map on a short screen, taller on a tall one.
+function fitMapCard(){
+  var card = document.querySelector(".feed-map");
+  if (!card) return;
+  var top = card.getBoundingClientRect().top + window.scrollY;
+  card.style.height = Math.max(400, Math.min(820, window.innerHeight - top - 14)) + "px";
+}
+window.addEventListener("resize", fitMapCard);
 function mountAppMap(){
   var host = $("jmApp");
   if (!host) return;
+  fitMapCard();
   if (JM_ROOT) { host.appendChild(JM_ROOT); return; }
   function go(){
     if (!window.JobMap || !$("jmApp")) return;
-    JobMap.mount($("jmApp"), { geolocate: true, fetch: authFetch,
-      auth: { state: isPaidPlan() ? "paid" : "free",
+    var signedIn = !!(window.Clerk && Clerk.user) || !!state.user;
+    JobMap.mount($("jmApp"), { geolocate: true, fetch: authFetch, signinHref: "/feed?view=map",
+      auth: { state: isPaidPlan() ? "paid" : (signedIn ? "free" : "anon"),
         saved: function(id){ return !!state.saved[id]; },
         save: function(id){ if (!state.saved[id]) { state.saved[id] = true; state.savedOrder.unshift(id); $("savedN").textContent = state.savedOrder.length; toast("Saved to your list"); } },
         upgrade: function(){ renderPricing(); $("shPay").classList.add("on"); } } });
@@ -8702,6 +8716,7 @@ function renderList(){
   var html = cardsHTML(list.slice(0, state.shown), null,
                        pagedLayout() ? (state.pageNo || 0) * state.pageSize : 0);
   var view = feedView();
+  document.body.classList.toggle("map-view", view === "map");
   if (view === "table") html = tableHeadHTML() + html;
   var hidden = Math.max(0, (state.totalCount || list.length) - list.length);
   // Free users at the bottom of the feed (nothing more to scroll): the same translucent
@@ -13389,6 +13404,7 @@ function screenForPath(p){
 // `replace` is for the initial load and for popstate, where pushing would add an entry
 // for a navigation the user did not make - and, on Back, would trap them in a loop.
 function go(s, opts){
+  if (s !== "feed") document.body.classList.remove("map-view");
   var histMode = (opts && opts.history) || "push";
   var path = SCREEN_PATHS[s] || "/feed";
   if (window.history && window.history.pushState && location.pathname !== path) {
