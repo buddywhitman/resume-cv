@@ -37,6 +37,9 @@ services:
       # The code is bind-mounted from the deploy user's directory and the container runs as
       # root: bytecode written here was root-owned, and the next deploy could not remove it.
       - PYTHONDONTWRITEBYTECODE=1
+      # Beta has no users: a full feed-index rebuild (a COPY of every row) every 6 hours, not every
+      # 2, so it does not compete with production for Postgres (docs/deployment/edge_node.md, "CPU budget").
+      - FEED_INDEX_FULL_S=21600
     volumes:
       - ${BETA_CODE_DIR:?set BETA_CODE_DIR to ~/guaq-ai/beta/scraper}:/app
       - /usr/share/zoneinfo:/usr/share/zoneinfo:ro

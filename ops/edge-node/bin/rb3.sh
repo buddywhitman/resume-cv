@@ -25,6 +25,9 @@ echo "=== refresh pass (re)started $(date -Iseconds) ===" >> "$LOG"
 while true; do
   # Gentler while the 8-hourly scrape runs (it can take most of the gap between runs),
   # gentler still when the host is near its budget.
+  # Visitor peak (10:00-15:00 UTC): wait it out. This pass is a backlog, never urgent.
+  H=$(date -u +%H)
+  if [ "$H" -ge 10 ] && [ "$H" -lt 15 ]; then sleep 600; continue; fi
   C=10; ps aux | grep -q "[s]craper.py" && C=4
   B=$(busy_pct); PAUSE=5
   if [ "$B" -ge 85 ]; then C=2; PAUSE=60; fi

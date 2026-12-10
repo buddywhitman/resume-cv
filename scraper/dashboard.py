@@ -5290,7 +5290,18 @@ def _card(row, meta: dict, user_prefs: dict, routes, resume_text: str, now_ts) -
 # (a few seconds after start), and for the legacy single-value parameters only the public API
 # still sends, the SQL feed above answers instead.
 FEED_INDEX_ON = os.getenv("FEED_INDEX", "1").strip().lower() not in ("0", "false", "no", "off")
-FEED_INDEX_FULL_S = float(os.getenv("FEED_INDEX_FULL_S", "1800"))
+# A full build re-reads every active row (a COPY of ~770k rows: 400-650 s on the edge, holding
+# this process's GIL for much of it and loading Postgres). Rows added and rows deactivated
+# reach the index every FEED_INDEX_DELTA_S anyway; a full build only picks up edits to existing
+# rows (a retag, the refresh pass). Every 30 minutes kept the edge busy ~25% of the time for
+# that, so since 2026-12-10 it is every 2 hours (docs/deployment/edge_node.md, "CPU budget").
+FEED_INDEX_FULL_S = float(os.getenv("FEED_INDEX_FULL_S", "7200"))
+# The last full build on disk, read back at start so a deploy does not leave the feed without
+# its index for minutes (feed_index.LiveIndex.save_snapshot). Empty disables it.
+FEED_INDEX_SNAPSHOT = os.getenv("FEED_INDEX_SNAPSHOT",
+                                os.path.join(os.path.dirname(os.path.abspath(__file__)), ".cache",
+                                             "feed_index.pkl"))
+FEED_INDEX_SNAPSHOT_MAX_AGE_S = float(os.getenv("FEED_INDEX_SNAPSHOT_MAX_AGE_S", str(6 * 3600)))
 FEED_INDEX_DELTA_S = float(os.getenv("FEED_INDEX_DELTA_S", "60"))
 FEED_INDEX = None
 FEED_ENGINE = None
@@ -5382,7 +5393,8 @@ def start_feed_index():
         return
     FEED_INDEX = feed_index.LiveIndex(db_pool, parse_posted_at, full_s=FEED_INDEX_FULL_S,
                                       delta_s=FEED_INDEX_DELTA_S, on_build=_warm_feed_index,
-                                      on_delta=_warm_rows)
+                                      on_delta=_warm_rows, snapshot_path=FEED_INDEX_SNAPSHOT or None,
+                                      snapshot_max_age_s=FEED_INDEX_SNAPSHOT_MAX_AGE_S)
     FEED_ENGINE = feed_index.Engine(_CITY_VARIANTS, _index_company_index, field_domains=_field_domains)
     FEED_INDEX.start()
 
@@ -8348,7 +8360,11 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         if scored_jobs is None:
                             try:
                                 # Latest wins per person, and a bounded number of builds at once. See _feed_build.
-                                with _feed_build(self._feed_owner(user_clerk_id), conn):
+                                # The onboarding match count asks /api/jobs too, often while the
+                                # feed's own request is running: its own lane, so the two never
+                                # cancel each other (each showed as a 409 "Couldn't load jobs").
+                                _lane = ":ob" if (query.get("lane", [""])[0] or "") == "ob" else ""
+                                with _feed_build(self._feed_owner(user_clerk_id) + _lane, conn):
                                     _args = dict(
                                         search_query=search_query, resume_text=resume_text,
                                         user_prefs_str=user_prefs_str, domain_filter=domain_filter,

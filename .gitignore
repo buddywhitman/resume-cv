@@ -45,3 +45,5 @@ scraper/tests/_shots/
 # custom_site.py runtime validators and detail cache
 scraper/custom_site_state/
 shots_*/
+# feed_index.LiveIndex snapshot (dashboard.py FEED_INDEX_SNAPSHOT)
+scraper/.cache/

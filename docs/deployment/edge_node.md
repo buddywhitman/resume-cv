@@ -68,7 +68,7 @@ The budget has three layers:
    | container | weight | cap |
    |---|---|---|
    | `job-scraper-dashboard` | 2048 | 1 core |
-   | `guaq-ai-postgres-1` | 1024 | 2 cores |
+   | `guaq-ai-postgres-1` | 1024 | 3 cores |
    | `job-scraper-worker` | 128 | 1.5 cores (was 3) |
    | `job-scraper-beta` | 128 | 0.5 core |
 
@@ -114,10 +114,29 @@ To undo: `docker update --cpus 3 --cpu-shares 1024 job-scraper-worker` (and simi
 others), and `ALTER SYSTEM RESET max_parallel_workers_per_gather; ALTER SYSTEM RESET
 max_parallel_workers; SELECT pg_reload_conf();`.
 
+**Schedule around visitors (2026-12-10).** PostHog, 28 days: 55-60% of each day's events
+arrive 10:00-15:00 UTC (15:30-20:30 IST), and the trough is 02:00-09:00 UTC. The cron times
+below are in IST, the host's time zone.
+- The scrape runs twice a day, at 20:30 and 04:30 IST (15:00 and 23:00 UTC). Before, it ran
+  every 8 h, and each run took 7-9 h, so a scrape was always running, including at peak. Each run
+  stops starting new boards after 7.5 h (`RUN_DEADLINE_HOURS`), so 07:00-15:00 UTC is free of
+  scraping. The cost: boards that change often are read twice a day, not three times. Check
+  `share_read_24h` in `/v1/meta` freshness after a few days.
+- Daily/weekly/monthly maintenance runs at 12:45 / 13:00 / 13:15 IST (07:15-07:45 UTC), in that
+  free window and before the peak.
+- `peak_hours.sh on` at 15:30 IST cuts the worker to 0.5 core and beta to 0.25 core.
+  `peak_hours.sh off` at 20:30 IST restores 1.5 and 0.5. A run that reaches into the peak slows
+  down; it is not stopped.
+- The refresh pass (`rb3.sh`) sleeps through 10:00-15:00 UTC.
+- The feed index's full rebuild runs every 2 h, not every 30 min (`FEED_INDEX_FULL_S`, see
+  docs/dashboard.md). Beta's runs every 6 h. Each full rebuild is a COPY of about 770k rows.
+
 **Deploys cost CPU too.** Each deploy restarts the dashboard. The restart rebuilds the feed index
 from a full `COPY` of active jobs, re-runs the facet counts and warms the intel cache. On
-2026-12-10, the dashboard restarted 4 times between 05:09 and 05:29 UTC because several branches
-merged in a row. Each restart briefly took Postgres to its cap.
+2026-12-10 the dashboard restarted about 15 times as branches merged. Each time, the feed had no
+index for 400-650 s, and /api/jobs answered 503/409 ("Couldn't load jobs"). Since then, a restart
+loads the last full build from disk (`scraper/.cache/feed_index.pkl`) and serves it at once; see
+docs/dashboard.md, "Restarts and the snapshot".
 
 ## Rapid Iteration Deployment (Hot-Swapping)
 To minimize downtime and avoid full image rebuilds during iterative development, we use a Hot-Swap methodology.
