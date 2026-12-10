@@ -32,9 +32,12 @@ jobs:
         with:
           ref: beta
           fetch-depth: 0
+          # RELEASE_PAT (repo secret, `workflow` + `contents` + `pull-requests` scopes) lets the push
+          # carry workflow-file changes, which the default token is refused (docs/releasing.md).
+          token: ${{ secrets.RELEASE_PAT || github.token }}
       - name: Build release/next and open the pull request
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.RELEASE_PAT || github.token }}
           REPO: ${{ github.repository }}
         run: |
           set -euo pipefail

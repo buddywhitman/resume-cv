@@ -49,3 +49,10 @@ row per release, each opening its features and bug fixes. It reads `/api/changel
 
 Fix on a branch off `main`, PR into `main` (unit tests run), then merge `main` into `beta`. Give the PR a
 `fix:` title and write its release notes in the PR body the same way.
+
+## RELEASE_PAT
+
+The default `GITHUB_TOKEN` cannot push a branch that changes `.github/workflows/*` (GitHub refuses it without the
+`workflows` permission), so a release that carries a workflow change fails at the `release/next` push. Add a
+repository secret `RELEASE_PAT`: a fine-grained token for this repository with Contents, Pull requests and
+Workflows read/write. `promote-beta.yml` uses it when present and falls back to the default token otherwise.
