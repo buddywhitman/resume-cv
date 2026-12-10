@@ -551,3 +551,9 @@ boards two tenants share. Workable (India slice) and Wikidata-seeded startup dis
 
 Workable (India slice, `--location India --pages 190`): 51 verified boards added. `scripts/coverage/append_targets.py FILE --apply`
 appends many already-verified entries in one text pass (skips existing ids and scrape_urls).
+
+Wikidata-seeded pass (2026-12-10): ~24,400 company names + official websites (CC0, companies founded 2000+, India and 10 other
+countries; US, DE, ID, BR queries returned HTTP 500 and are not covered) through `discover_site_boards.py` (46 h at 16 workers): 143 boards
+verified, 130 added. 20,616 pages carried no ATS link, 3,579 answered 403/429 (left alone), 45 linked an empty or dead board.
+TCS iBegin: the reader (#481) is live but the host answers 403 to every request from the edge since 2026-12-09 evening,
+including plain curl; left alone, re-test later.
