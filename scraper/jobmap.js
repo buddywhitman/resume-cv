@@ -165,7 +165,7 @@ function mount(host, opts){
         el.innerHTML = logo(top[0], top[1]) + (map.getZoom() >= 4 ? '<span class="nm">' + esc(c.name) + '</span>' : '') + fmt(c.n);
         el.onclick = function(){ openPanel(c, ""); ensurePlace(c); map.easeTo({ center: coords, zoom: Math.max(map.getZoom(), 10) }); }; }
       else { el.title = p.co + (p.office ? " · " + p.office : "") + " · " + p.n; el.innerHTML = logo(p.co, p.logo) + (p.n > 1 ? '<span class="bd">' + fmt(p.n) + '</span>' : "");
-        el.onclick = function(){ var c = cityMap[p.k]; openPanel(c, p.co, p.office); }; }
+        el.onclick = function(){ var c = cityMap[p.k]; openPanel(c, p.co, p.office, coords); }; }
       markers[id] = new maplibregl.Marker({ element: el }).setLngLat(coords).addTo(map);
     });
     Object.keys(markers).forEach(function(id){ if (!keep[id]) { markers[id].remove(); delete markers[id]; } });
@@ -182,12 +182,12 @@ function mount(host, opts){
   }
 
   // --- roles panel
-  function openPanel(c, co, office){
+  function openPanel(c, co, office, at){
     panel.classList.add("on"); plist.innerHTML = ""; ptitle.textContent = (co ? co + " · " : "") + c.name;
     var st = { off: 0, done: false, busy: false };
     function more(){
       if (st.busy || st.done) return; st.busy = true;
-      (opts.fetch || fetch)("/api/map/jobs?k=" + encodeURIComponent(c.k) + "&co=" + encodeURIComponent(co || "") + "&offset=" + st.off, { credentials: "same-origin" })
+      (opts.fetch || fetch)("/api/map/jobs?k=" + encodeURIComponent(c.k) + "&co=" + encodeURIComponent(co || "") + (at ? "&lat=" + at[1] + "&lng=" + at[0] : "") + "&offset=" + st.off, { credentials: "same-origin" })
         .then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
           st.busy = false; if (!d) { st.done = true; return; }
           d.jobs.forEach(function(j){ plist.insertAdjacentHTML("beforeend", item(j, c)); });

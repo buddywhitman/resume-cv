@@ -101,6 +101,44 @@ class MultiOfficeTests(unittest.TestCase):
         self.assertNotIn("Acme Hyderabad", [p.get("office") for p in pins])
 
 
+class ScopeTests(unittest.TestCase):
+    """Specific first, general last: a role shows at the building it is tied to, general roles at all."""
+    OFF = [("Acme", "Acme Whitefield Campus", 12.97, 77.75), ("Acme", "Acme Electronic City", 12.845, 77.66),
+           ("Acme", "Acme Hyderabad", 17.44, 78.38), ("Acme", "Acme London", 51.51, -0.12)]
+
+    def _idx(self, rows):
+        # an office needs a city on the map to belong to, so the other offices' cities have a role each
+        return map_pins.build(rows + [("Other", "Hyderabad", "india", 1, ""), ("Other", "Bengaluru", "india", 1, ""), ("Other", "London", "uk", 1, "")], self.OFF)
+
+    def _pins(self, idx):
+        return {p["office"]: p for c in idx["by_city"].values() for p in c["pins"] if p["co"] == "Acme"}
+
+    def test_a_country_only_posting_shows_at_every_office_in_that_country(self):
+        pins = self._pins(self._idx([("Acme", "India", "india", 4, "")]))
+        self.assertEqual(sorted(pins), ["Acme Electronic City", "Acme Hyderabad", "Acme Whitefield Campus"])
+        self.assertTrue(all(p["n"] == 4 and p["of"] == 3 for p in pins.values()))
+        self.assertAlmostEqual(sum(p["w"] for p in pins.values()), 4, delta=0.05)
+
+    def test_an_unreadable_location_in_a_known_country_is_country_wide_too(self):
+        pins = self._pins(self._idx([("Acme", "Building 7, Somewhere Unrecognised", "india", 2, "")]))
+        self.assertEqual(len(pins), 3)
+        self.assertNotIn("Acme London", pins)
+
+    def test_an_unknown_scope_is_not_guessed(self):
+        self.assertEqual(self._pins(self._idx([("Acme", "Remote", "remote", 5, "")])), {})
+
+    def test_specific_roles_stay_off_the_other_offices(self):
+        idx = self._idx([("Acme", "Whitefield, Bengaluru", "india", 3, ""), ("Acme", "India", "india", 4, ""),
+                         ("Acme", "Bengaluru", "india", 5, "")])
+        wf = map_pins.row_targets(idx, "Acme", "Whitefield, Bengaluru", "india")
+        ec = (12.845, 77.66)
+        self.assertEqual(wf, {(12.97, 77.75)})
+        self.assertNotIn(ec, wf)
+        # general ones reach every office they could belong to
+        self.assertIn(ec, map_pins.row_targets(idx, "Acme", "Bengaluru", "india"))
+        self.assertEqual(len(map_pins.row_targets(idx, "Acme", "India", "india")), 3)
+
+
 class HomeViewTests(unittest.TestCase):
     """Where the map opens for a visitor who has not shared a location."""
 

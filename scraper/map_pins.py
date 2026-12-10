@@ -100,6 +100,67 @@ def _key(csc: str, pt) -> str:
     return f"{csc}:{pt[0]:.2f}:{pt[1]:.2f}"
 
 
+_ANY_SCOPE = ("", "all", "remote", "multiple", "unspecified")
+
+
+def _targets(by_company, company, part, loc, pt):
+    """Where one placed posting's roles go, most specific evidence first, most general last:
+    1. an office whose label the location text names ("Microsoft Research, Lavelle Road");
+    2. the employer's offices near a district the text names ("Whitefield");
+    3. every office the employer has in this city (we cannot tell which team sits where, so each
+       of its real buildings shows the roles that are not tied to another building);
+    4. the named district, else the city itself.
+    Returns [(office label or None, [lat, lng], area or None)]."""
+    low = part.lower()
+    near = [(lab, opt, original) for lab, opt, original in by_company.get((company or "").lower(), ())
+            if _km(pt, opt) <= OFFICE_CITY_KM]
+    targets = [(original, list(opt), None) for lab, opt, original in near if lab in low][:1]
+    loc_hit = None
+    if not targets:
+        loc_hit = locality_for(part, pt) or locality_for(loc, pt)
+        if loc_hit and near:
+            targets = [(original, list(opt), None) for lab, opt, original in near
+                       if _km(loc_hit[1], opt) <= OFFICE_AREA_KM]
+    if not targets and near:
+        targets = [(original, list(opt), None) for lab, opt, original in near]
+    if not targets:
+        targets = [(None, loc_hit[1], loc_hit[0]) if loc_hit else (None, pt, None)]
+    return targets
+
+
+def _office_homes(by_company, cities):
+    """{office point: (country scope, city key)}: the nearest placed city within OFFICE_CITY_KM.
+    A grid keeps it fast (thousands of cities x thousands of offices)."""
+    grid = defaultdict(list)
+    for ck, c in cities.items():
+        grid[(int(c["pt"][0]), int(c["pt"][1]))].append((ck, c))
+    homes = {}
+    for offs in by_company.values():
+        for _lab, opt, _orig in offs:
+            if opt in homes:
+                continue
+            best, bd = None, OFFICE_CITY_KM + 1
+            for dy in (-1, 0, 1):
+                for dx in (-1, 0, 1):
+                    for ck, c in grid.get((int(opt[0]) + dy, int(opt[1]) + dx), ()):
+                        d = _km(opt, c["pt"])
+                        if d < bd:
+                            best, bd = (c["scope"], ck), d
+            if best:
+                homes[opt] = best
+    return homes
+
+
+def _country_targets(by_company, homes, company, scope):
+    """A posting that names only a country (or a place we cannot read) is a posting for the whole
+    country: every office the employer has there."""
+    scope = (scope or "").lower()
+    if scope in _ANY_SCOPE:
+        return []
+    return [(orig, list(opt), None) for _lab, opt, orig in by_company.get((company or "").lower(), ())
+            if homes.get(opt, ("",))[0] == scope]
+
+
 def build(rows, offices=(), logo_for=None) -> dict:
     """rows: (company, location, scope, n, domain). Pure, so it is testable without a database.
     offices: (company, label, lat, lng). logo_for(company) -> domain or ""."""
@@ -108,10 +169,10 @@ def build(rows, offices=(), logo_for=None) -> dict:
     for company, label, lat, lng in offices:
         if label:
             by_company[(company or "").lower()].append((label.lower(), (float(lat), float(lng)), label))
-    cities, name_votes, cache = {}, defaultdict(Counter), {}
+    cities, name_votes, cache, pending = {}, defaultdict(Counter), {}, []
     for company, loc, sc, n, domain in rows:
         parts = [p for p in _SPLIT.split(loc) if p] or [loc]
-        seen = set()
+        seen, placed = set(), False
         for part in parts:
             ck = (part, sc)
             if ck not in cache:
@@ -119,30 +180,10 @@ def build(rows, offices=(), logo_for=None) -> dict:
             hit = cache[ck]
             if not hit:
                 continue
+            placed = True
             csc, seg, state, pt = hit
             city_key = _key(csc, pt)
-            # Where this posting's roles go, best evidence first:
-            # 1. an office whose label the location text names ("Microsoft Research, Lavelle Road");
-            # 2. the employer's offices near a district the text names ("Whitefield");
-            # 3. every office the employer has in this city (we cannot tell which team sits where,
-            #    so each of its real buildings shows all of its roles in the city);
-            # 4. the named district, else the city itself.
-            low = part.lower()
-            near = [(lab, opt, original) for lab, opt, original in by_company.get((company or "").lower(), ())
-                    if _km(pt, opt) <= OFFICE_CITY_KM]
-            targets = [(original, list(opt), None) for lab, opt, original in near if lab in low][:1]
-            loc_hit = None
-            if not targets:
-                loc_hit = locality_for(part, pt) or locality_for(loc, pt)
-                if loc_hit and near:
-                    targets = [(original, list(opt), None) for lab, opt, original in near
-                               if _km(loc_hit[1], opt) <= OFFICE_AREA_KM]
-            if not targets and near:
-                targets = [(original, list(opt), None) for lab, opt, original in near]
-            if not targets:
-                targets = [(None, loc_hit[1], loc_hit[0]) if loc_hit else (None, pt, None)]
-            # An office is its label AND its point: OSM often names several of a company's buildings
-            # with just the company name, and those must stay separate pins, not one pin counted twice.
+            targets = _targets(by_company, company, part, loc, pt)
             idents = [(city_key, company, t[0] or t[2], tuple(t[1])) for t in targets]
             if idents[0] in seen:
                 continue
@@ -159,6 +200,28 @@ def build(rows, offices=(), logo_for=None) -> dict:
                 co["n"] += n
                 co["w"] += n / len(targets)     # clusters add weights, so a role counts once
                 co["of"] = max(co["of"], len(targets))
+        if not placed:
+            pending.append((company, sc, n))
+    # Country-wide postings (location text we could not place, scope known): the employer's every
+    # office in that country, after all the specific placements above.
+    homes = _office_homes(by_company, cities)
+    wide = {}
+    for company, sc, n in pending:
+        key = ((company or "").lower(), (sc or "").lower())
+        if key not in wide:
+            wide[key] = (company, _country_targets(by_company, homes, company, sc), Counter())
+        wide[key][2]["n"] += n
+    for company, targets, cnt in wide.values():
+        n = cnt["n"]
+        for pin_name, pin_pt, _area in targets:
+            ck = homes[tuple(pin_pt)][1]
+            c = cities[ck]
+            co = c["cos"].setdefault((company, pin_name, tuple(pin_pt)), {"co": company, "n": 0, "w": 0.0, "pt": pin_pt,
+                                                                        "office": pin_name, "area": None, "of": len(targets)})
+            co["n"] += n
+            co["w"] += n / len(targets)
+            co["of"] = max(co["of"], len(targets))
+            c["n"] += n
     out_cities, by_city = [], {}
     for ck, c in cities.items():
         top = sorted(c["cos"].values(), key=lambda x: -x["n"])
@@ -184,7 +247,7 @@ def build(rows, offices=(), logo_for=None) -> dict:
     for c in out_cities:            # out_cities is sorted by roles, so the first per country is its densest
         top_cc.setdefault(c["cc"], c)
     return {"pins": payload, "pins_gz": gzip.compress(payload, compresslevel=9),
-            "by_city": by_city, "top_cc": top_cc, "cities": out_cities, "built": time.time()}
+            "by_city": by_city, "top_cc": top_cc, "by_company": by_company, "homes": homes, "cities": out_cities, "built": time.time()}
 
 
 def _build_from_db(pool, logo_for=None) -> dict:
@@ -257,22 +320,60 @@ WHERE {job_hubs.LIVE_DIRECT} AND location = ANY(%s) {{co}}
 ORDER BY COALESCE(last_seen_at, scraped_at) DESC, id DESC
 LIMIT %s OFFSET %s
 """
+# One employer's roles in a city plus its country-wide ones, for filtering down to one office.
+OFFICE_JOBS_SQL = f"""
+SELECT id, title, company, location, role_type, COALESCE(posted_at, ''),
+       EXTRACT(EPOCH FROM (NOW() - COALESCE(last_seen_at, scraped_at)))::int / 60, location_scope
+FROM jobs
+WHERE {job_hubs.LIVE_DIRECT} AND company = %s AND location IS NOT NULL AND location <> ''
+  AND (location = ANY(%s) OR location_scope = %s)
+ORDER BY COALESCE(last_seen_at, scraped_at) DESC, id DESC
+LIMIT 3000
+"""
 
 
-def jobs(pool, index: dict, key: str, company: str = "", limit: int = 20, offset: int = 0):
-    """The roles at one city (optionally one employer). Rows for the client to draw as cards."""
+def _pt4(pt):
+    return (round(float(pt[0]), 4), round(float(pt[1]), 4))
+
+
+def row_targets(index: dict, company: str, location: str, scope: str) -> set:
+    """The pins (rounded points) one posting appears at - the same rule build() applies."""
+    bc, homes = index.get("by_company", {}), index.get("homes", {})
+    out, placed = set(), False
+    for part in [x for x in _SPLIT.split(location or "") if x] or [location or ""]:
+        hit = geo.job_place(part, scope)
+        if not hit:
+            continue
+        placed = True
+        for t in _targets(bc, company, part, location, hit[3]):
+            out.add(_pt4(t[1]))
+    if not placed:
+        out.update(_pt4(t[1]) for t in _country_targets(bc, homes, company, scope))
+    return out
+
+
+def jobs(pool, index: dict, key: str, company: str = "", limit: int = 20, offset: int = 0, at=None):
+    """The roles at one city (optionally one employer, optionally one office pin `at` = (lat, lng)).
+    At an office pin: the roles tied to that building plus the general ones (city or country
+    only), never another building's. Rows for the client to draw as cards."""
     p = place(index, key)
     if not p:
         return None
     limit = max(1, min(int(limit), 50))
-    sql = JOBS_SQL.format(co="AND company = %s" if company else "")
-    args = [p["locs"]] + ([company] if company else []) + [limit, max(0, int(offset))]
+    offset = max(0, int(offset))
     conn = pool.getconn()
     try:
         with conn.cursor() as cur:
-            cur.execute(sql, args)
+            if company and at is not None:
+                cur.execute(OFFICE_JOBS_SQL, [company, p["locs"], p["cc"]])
+            else:
+                sql = JOBS_SQL.format(co="AND company = %s" if company else "")
+                cur.execute(sql, [p["locs"]] + ([company] if company else []) + [limit, offset])
             rows = cur.fetchall()
         conn.rollback()
     finally:
         pool.putconn(conn)
+    if company and at is not None:
+        want = _pt4(at)
+        rows = [r for r in rows if want in row_targets(index, r[2], r[3], r[7])][offset:offset + limit]
     return [{"id": r[0], "role": r[1], "co": r[2], "city": r[3], "type": r[4], "mins": r[6]} for r in rows]
