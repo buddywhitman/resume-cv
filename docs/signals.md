@@ -25,5 +25,8 @@ Run 2026-12-10, read-only inside `job-scraper-dashboard` (market-os prices, 12 p
 ## Screener (`/v1/intel/screener`)
 `intel.screener` ranks `intel.tickers()` (same-store change, 7 days and N days) and `hiring_signals.screen` adds `universe_pctile_7d`, `universe_pctile_n`, `sector_pctile_7d` (a group under 8 names gets none), `indices` (registry tags such as `Nifty 50`; filter is an exact tag match) and filters `sector`, `country`, `index`, `min_roles` (default 10; thinner tickers are neither ranked nor counted). One cached call (1800 s), no per-click SQL. It is a watchlist and regime filter, not a day-trading signal.
 
+## Mix shift
+`signals` also returns `mix_shift` for `by_function`, `by_skill` and `by_country`: share of the entity's roles in each key over the last 7 observed days against the 28 days before, as percentage-point shifts (top 5; keys under 5% in both windows ignored; a window with fewer than 4 observed days gives no shift and a `history_short` reason). Skill shares count roles mentioning a skill, so they do not sum to 100.
+
 ## Not built yet
-Function-mix shift, skills/vendor adoption and visa/offshoring mix features, Parquet panels in `/v1/datasets`, alert triggers in `intel_alerts.py`, watchlist/screener UI, pandas quickstart.
+Vendor adoption, visa/offshoring mix, skills/vendor adoption and visa/offshoring mix features, Parquet panels in `/v1/datasets`, alert triggers in `intel_alerts.py`, watchlist/screener UI, pandas quickstart.
