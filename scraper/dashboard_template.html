@@ -8748,7 +8748,7 @@ function mountAppMap(){
   function go(){
     if (!window.JobMap || !$("jmApp")) return;
     var signedIn = !!(window.Clerk && Clerk.user) || !!state.user;
-    JobMap.mount($("jmApp"), { geolocate: true, fetch: authFetch, signinHref: "/feed?view=map",
+    window._jmApi = JobMap.mount($("jmApp"), { geolocate: true, fetch: authFetch, signinHref: "/feed?view=map",
       auth: { state: isPaidPlan() ? "paid" : (signedIn ? "free" : "anon"),
         saved: function(id){ return !!state.saved[id]; },
         save: function(id){ if (!state.saved[id]) { state.saved[id] = true; state.savedOrder.unshift(id); persistBookmark(id, true); $("savedN").textContent = state.savedOrder.length; toast("Saved to your list"); } },
@@ -8867,6 +8867,20 @@ function swipeFly(dir){
   swipeBurst(verdict);
   setTimeout(function(){ swipeStep(verdict); }, dir === "super" ? 230 : 190);
 }
+function swipeReferrals(card){
+  var id = card && +card.getAttribute("data-job");
+  if (!id) return;
+  if (state.planTier === "ultimate") {
+    openJob(id);
+    setTimeout(function(){
+      var b = document.querySelector('[data-refer="' + id + '"]');
+      if (b) { b.scrollIntoView({ block: "center" }); b.click(); }
+    }, 350);
+  } else {
+    toast("Referral contacts are an Ultimate feature");
+    renderPricing(); $("shPay").classList.add("on");
+  }
+}
 function wireSwipe(){
   var stage = $("swipeStage");
   if (!stage) return;
@@ -8906,7 +8920,7 @@ function wireSwipe(){
       var kv = Math.min(Math.abs(dy) / 80, 1);
       el.style.transform = "translateY(" + dy + "px) scale(" + (1 - kv * 0.04) + ")";
       if (tagL) tagL.style.opacity = dy < 0 ? kv : 0;
-      if (tagK) tagK.style.opacity = dy > 0 ? kv : 0;
+      if (tagK) tagK.style.opacity = 0;
       if (tagS) tagS.style.opacity = 0;
     }
   });
@@ -8927,7 +8941,10 @@ function wireSwipe(){
     } else if (mode === "v") {
       dragged = Math.abs(dy) > 8;
       var vv = Math.abs(dy) / elapsed;
-      if (Math.abs(dy) > 60 || (vv > 0.45 && Math.abs(dy) > 18)) { swipeFly(dy < 0 ? "super" : "drop"); return; }
+      if (dy < 0 && (Math.abs(dy) > 60 || (vv > 0.45 && Math.abs(dy) > 18))) { swipeFly("super"); return; }
+      // Down is "who can refer me here": the card springs back, then Ultimate sees the contacts
+      // and everyone else sees what Ultimate adds. (It used to be a second way to skip.)
+      if (dy > 0 && (Math.abs(dy) > 60 || (vv > 0.45 && Math.abs(dy) > 18))) { reset(); swipeReferrals(el); return; }
       reset();
     }
   }
@@ -19368,6 +19385,8 @@ function pickSuggest(i){
   var it = _suggestItems[i];
   if (!it) return;
   $("q").value = it.text; state.q = it.text;
+  // On the map a city pick means "show me there": fly to its pin as well as filtering.
+  if (it.kind === "city" && feedView() === "map" && window._jmApi && window._jmApi.flyToName) window._jmApi.flyToName(it.text);
   renderList();
   runSearchNow();
 }

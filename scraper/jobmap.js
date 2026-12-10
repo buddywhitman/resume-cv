@@ -76,7 +76,15 @@ function mount(host, opts){
   function noteLeft(n){ if (n === 0 && auth.state === "free") showDock("upgrade"); }
   if (auth.state === "anon") showDock("signin");
   var cities = [], places = {}, loadingPlace = {}, markers = {}, map = null, ready = false, focus = opts.focus;
-  var api = { flyTo: function(lat, lng, z){ if (map) map.flyTo({ center: [lng, lat], zoom: z }); }, destroy: function(){ if (map) map.remove(); host.innerHTML = ""; } };
+  var api = { flyTo: function(lat, lng, z){ if (map) map.flyTo({ center: [lng, lat], zoom: z }); },
+    // Fly to the busiest pin with this city name (a search suggestion picked while the map is showing).
+    flyToName: function(name){
+      var want = String(name || "").trim().toLowerCase(), best = null;
+      for (var i = 0; i < cities.length; i++) { var c = cities[i];
+        if (String(c.name || "").toLowerCase() === want && (!best || c.n > best.n)) best = c; }
+      if (!best || !map) return false;
+      map.flyTo({ center: [best.lng, best.lat], zoom: 10 }); return true;
+    }, destroy: function(){ if (map) map.remove(); host.innerHTML = ""; } };
 
   loadMapLibre().then(init).catch(function(){ root.insertAdjacentHTML("beforeend", '<div class="jm-note">The map could not load.</div>'); });
 
