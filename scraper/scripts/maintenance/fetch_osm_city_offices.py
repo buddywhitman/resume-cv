@@ -75,7 +75,9 @@ def query(lat, lng, radius_km) -> str:
 def owner(tags: dict, companies) -> str:
     """Which employer an element belongs to: the longest name that its name/operator/brand starts with."""
     best, best_len = "", 0
-    for key in ("name", "operator", "brand"):
+    # name:en / brand:en carry the Latin-script name where the local one is in another script
+    # (Tokyo, Shanghai, Seoul, ...), which is how our employer names are spelled.
+    for key in ("name", "operator", "brand", "name:en", "operator:en", "brand:en", "official_name:en"):
         v = (tags.get(key) or "").strip().lower()
         if not v:
             continue
@@ -99,7 +101,7 @@ def is_workplace(tags: dict) -> bool:
         return False
     if tags.get("office") in _NOT_WORKPLACE_OFFICE:
         return False
-    return not _NOT_WORKPLACE_NAME.search(tags.get("name") or "")
+    return not _NOT_WORKPLACE_NAME.search(" ".join(tags.get(k) or "" for k in ("name", "name:en")))
 
 
 def parse(data: dict, companies, city: str) -> list:
@@ -111,7 +113,7 @@ def parse(data: dict, companies, city: str) -> list:
         co = owner(tags, companies) if is_workplace(tags) else ""
         if lat is None or lng is None or not co:
             continue
-        name = (tags.get("name") or tags.get("operator") or co).strip()
+        name = (tags.get("name:en") or tags.get("name") or tags.get("operator") or co).strip()
         street = " ".join(x for x in (tags.get("addr:housenumber"), tags.get("addr:street")) if x)
         area = tags.get("addr:suburb") or tags.get("addr:district") or tags.get("addr:place") or ""
         place = area or street
@@ -138,6 +140,7 @@ def main(argv=None):
     ap.add_argument("--base", default="https://jobs.guaqai.me")
     ap.add_argument("--cities", type=int, default=150, help="the N cities with the most live roles")
     ap.add_argument("--only", default="", help="comma-separated city names instead of --cities")
+    ap.add_argument("--redo", action="store_true", help="fetch the --only cities again even if the store has them")
     ap.add_argument("--min-roles", type=int, default=2, help="skip employers with fewer roles in the city")
     ap.add_argument("--per-city", type=int, default=300, help="employers per city, biggest first")
     ap.add_argument("--radius-km", type=float, default=30)
@@ -156,7 +159,7 @@ def main(argv=None):
     else:
         cities = cities[:a.cities]
     for c in cities:
-        if c["k"] in store["cities"]:
+        if c["k"] in store["cities"] and not (a.redo and a.only):
             continue
         try:
             place = get_json(a.base.rstrip("/") + "/api/map/place?k=" + urllib.parse.quote(c["k"]))
