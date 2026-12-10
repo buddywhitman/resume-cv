@@ -53,6 +53,9 @@ async def open_confirm(page, tmpdir):
         if not await page.locator("#profileBtn").is_visible():   # narrow screens: tabs sit behind the hamburger
             await page.locator("#navHamburger").click()
         await page.locator("#profileBtn").click()
+        # Wide header: the avatar opens a menu; "Your profile" in it navigates.
+        if await page.locator("#acctPop .acct-item").is_visible():
+            await page.locator("#acctPop .acct-item").click()
         await page.wait_for_selector("#pfReset", timeout=10000)
         await page.locator("#pfReset").click()
     await page.wait_for_selector("#obResumeFile", state="attached", timeout=10000)
