@@ -1,0 +1,50 @@
+{
+ "ats": "ashby",
+ "company": "SpruceID",
+ "coverage": 1.0,
+ "dedupe_key": "spruceidfullstacksoftwareengineernewgradremote",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": false,
+  "needs": [],
+  "reasons": [
+   "ok: remote and open to contractors or hires outside its home region",
+   "ok: remote: available from 2026-12",
+   "ok: posting states pay of about 123.2 LPA ($110k – $140k • offers equity), at or above the 12 LPA floor"
+  ],
+  "remote": true,
+  "verdict": "ok"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-12-10T14:15:44Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-12-10T14:17:52Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "ca483dfc64",
+ "jd_match": 0.824,
+ "location": "United States",
+ "location_scope": "abroad",
+ "packet": "applications/ca483dfc64",
+ "posted_at": "2026-10-07",
+ "reasons": [
+  "role family: full-stack / product engineering (+32)",
+  "seniority new_grad, yoe_min None (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)"
+ ],
+ "role_type": "new_grad",
+ "score": 70,
+ "source": "board:ashby",
+ "status": "tailored",
+ "tier": "mass",
+ "title": "Full-Stack Software Engineer (New Grad) – Remote",
+ "track": "full-stack",
+ "updated_at": "2026-12-10T14:17:52Z",
+ "url": "https://jobs.ashbyhq.com/spruceid/3d182b7f-482e-45b2-8668-f04f0b5fda8e",
+ "work_mode": "hybrid"
+}

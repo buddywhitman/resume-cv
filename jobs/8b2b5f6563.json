@@ -1,0 +1,49 @@
+{
+ "ats": "ashby",
+ "company": "Roboflow",
+ "coverage": 1.0,
+ "dedupe_key": "roboflowresearchscientist",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": false,
+  "needs": [],
+  "reasons": [
+   "ok: remote with no country restriction in the listing",
+   "ok: remote: available from 2026-12",
+   "ok: posting states pay of about 224.4 LPA ($168,000 - $255,000 base), at or above the 12 LPA floor"
+  ],
+  "remote": true,
+  "verdict": "ok"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-12-10T14:15:27Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-12-10T14:17:28Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "8b2b5f6563",
+ "jd_match": 1.0,
+ "location": "Remote",
+ "location_scope": "remote",
+ "packet": "applications/8b2b5f6563",
+ "posted_at": "2026-04-22",
+ "reasons": [
+  "role family: research (pre-doc, fellowships, research engineering) (+30)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, open to India (+20)"
+ ],
+ "score": 74,
+ "source": "board:ashby",
+ "status": "tailored",
+ "tier": "mass",
+ "title": "Research Scientist",
+ "track": "research",
+ "updated_at": "2026-12-10T14:17:28Z",
+ "url": "https://jobs.ashbyhq.com/roboflow/40c3389e-c7ea-4054-8c90-05b1beb38bff",
+ "work_mode": "remote"
+}

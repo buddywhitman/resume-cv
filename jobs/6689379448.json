@@ -1,0 +1,47 @@
+{
+ "ats": "ashby",
+ "company": "Tavus",
+ "coverage": 1.0,
+ "dedupe_key": "tavusconversationalmodellingresearchengineer",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": true,
+  "needs": [],
+  "reasons": [
+   "stretch: remote listed for 'remote within the u.s' with no residency or authorisation requirement: apply as a contractor through your Indian company"
+  ],
+  "remote": true,
+  "verdict": "stretch"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-12-10T14:15:57Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-12-10T14:17:36Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "6689379448",
+ "jd_match": 0.667,
+ "location": "Remote",
+ "location_scope": "remote",
+ "packet": "applications/6689379448",
+ "posted_at": "2026-04-22",
+ "reasons": [
+  "role family: research (pre-doc, fellowships, research engineering) (+30)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, open to India (+20)"
+ ],
+ "score": 74,
+ "source": "board:ashby",
+ "status": "tailored",
+ "tier": "mass",
+ "title": "Conversational Modelling Research Engineer ",
+ "track": "research",
+ "updated_at": "2026-12-10T14:17:36Z",
+ "url": "https://jobs.ashbyhq.com/tavus/c946e261-5180-4038-925f-9597def4a07c",
+ "work_mode": "remote"
+}

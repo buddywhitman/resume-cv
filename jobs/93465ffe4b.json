@@ -1,0 +1,48 @@
+{
+ "ats": "ashby",
+ "company": "Junction",
+ "coverage": 1.0,
+ "dedupe_key": "junctionproductengineersupport",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": true,
+  "needs": [],
+  "reasons": [
+   "stretch: remote listed for 'edt   est  us east coast only' with no residency or authorisation requirement: apply as a contractor through your Indian company",
+   "stretch: asks for up to 2 years (- Equity (extended exercise post 2 years of employment))"
+  ],
+  "remote": true,
+  "verdict": "stretch"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-12-10T14:15:25Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-12-10T14:18:19Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "93465ffe4b",
+ "jd_match": 1.0,
+ "location": "EDT / EST (US East Coast only)",
+ "location_scope": "abroad",
+ "packet": "applications/93465ffe4b",
+ "posted_at": "2026-08-06",
+ "reasons": [
+  "role family: full-stack / product engineering (+32)",
+  "seniority None, yoe_min None (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)"
+ ],
+ "score": 61,
+ "source": "board:ashby",
+ "status": "tailored",
+ "tier": "mass",
+ "title": "Product Engineer, Support",
+ "track": "full-stack",
+ "updated_at": "2026-12-10T14:18:19Z",
+ "url": "https://jobs.ashbyhq.com/Junction/e1fc1b0c-7e17-467c-977b-947c509debb0",
+ "work_mode": "hybrid"
+}

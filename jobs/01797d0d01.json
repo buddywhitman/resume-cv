@@ -1,0 +1,47 @@
+{
+ "ats": "ashby",
+ "company": "Bretton AI",
+ "coverage": 1.0,
+ "dedupe_key": "brettonaisolutionsengineer",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": true,
+  "needs": [],
+  "reasons": [
+   "stretch: remote listed for 'united states' with no residency or authorisation requirement: apply as a contractor through your Indian company"
+  ],
+  "remote": true,
+  "verdict": "stretch"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-12-10T14:16:23Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-12-10T14:17:43Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "01797d0d01",
+ "jd_match": 1.0,
+ "location": "Remote- United States",
+ "location_scope": "remote",
+ "packet": "applications/01797d0d01",
+ "posted_at": "2025-08-20",
+ "reasons": [
+  "role family: forward deployed / solutions (+35)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, listed for united states: open through the contractor route unless the description closes it (+14)"
+ ],
+ "score": 73,
+ "source": "board:ashby",
+ "status": "tailored",
+ "tier": "mass",
+ "title": "Solutions Engineer",
+ "track": "forward-deployed",
+ "updated_at": "2026-12-10T14:17:43Z",
+ "url": "https://jobs.ashbyhq.com/brettonai/7ce44efa-553c-4f30-99f7-ffce02725290",
+ "work_mode": "remote"
+}

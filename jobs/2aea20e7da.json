@@ -1,0 +1,48 @@
+{
+ "ats": "ashby",
+ "company": "Junction",
+ "coverage": 1.0,
+ "dedupe_key": "junctionproductengineer",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": true,
+  "needs": [],
+  "reasons": [
+   "stretch: remote listed for 'gmt   bst  uk  portugal  ireland' with no residency or authorisation requirement: apply as a contractor through your Indian company",
+   "stretch: asks for up to 2 years (- Equity (extended exercise post 2 years of employment))"
+  ],
+  "remote": true,
+  "verdict": "stretch"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-12-10T14:15:25Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-12-10T14:18:30Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "2aea20e7da",
+ "jd_match": 1.0,
+ "location": "GMT / BST (UK, Portugal, Ireland)",
+ "location_scope": "abroad",
+ "packet": "applications/2aea20e7da",
+ "posted_at": "2025-07-04",
+ "reasons": [
+  "role family: full-stack / product engineering (+32)",
+  "seniority None, yoe_min None (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)"
+ ],
+ "score": 61,
+ "source": "board:ashby",
+ "status": "tailored",
+ "tier": "mass",
+ "title": "Product Engineer",
+ "track": "full-stack",
+ "updated_at": "2026-12-10T14:18:30Z",
+ "url": "https://jobs.ashbyhq.com/Junction/f54b61ac-5744-40fc-93d0-fd74e67de4b5",
+ "work_mode": null
+}

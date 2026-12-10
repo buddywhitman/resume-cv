@@ -1,0 +1,38 @@
+{
+ "ats": "ashby",
+ "company": "Roboflow",
+ "dedupe_key": "roboflowforwarddeployedengineer",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": false,
+  "needs": [],
+  "reasons": [
+   "ok: remote and open to contractors or hires outside its home region",
+   "ok: remote: available from 2026-12",
+   "ok: posting states pay of about 220.0 LPA ($180,000–$250,000, with additional equity compens), at or above the 12 LPA floor"
+  ],
+  "remote": true,
+  "verdict": "ok"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-12-10T14:15:27Z",
+ "history": [],
+ "id": "aca713bcfb",
+ "location": "NY, SF or Remote (US) ",
+ "location_scope": "remote",
+ "posted_at": "2026-05-18",
+ "reasons": [
+  "role family: forward deployed / solutions (+35)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, listed for ny  sf or    us: open through the contractor route unless the description closes it (+14)"
+ ],
+ "score": 73,
+ "source": "board:ashby",
+ "status": "overflow",
+ "tier": "mass",
+ "title": "Forward Deployed Engineer",
+ "track": "forward-deployed",
+ "updated_at": "2026-12-10T14:16:49Z",
+ "url": "https://jobs.ashbyhq.com/roboflow/444ee288-cb72-4751-b16d-67c27749e901",
+ "work_mode": "remote"
+}

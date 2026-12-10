@@ -1,0 +1,39 @@
+{
+ "ats": "ashby",
+ "company": "Triomics",
+ "dedupe_key": "triomicssitereliabilityengineer",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [
+   "stage"
+  ],
+  "reasons": [
+   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "unknown"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-12-10T14:15:52Z",
+ "history": [],
+ "id": "cd7be3031e",
+ "location": "India Office",
+ "location_scope": "india",
+ "posted_at": "2026-07-13",
+ "reasons": [
+  "role family: platform / infrastructure (+26)",
+  "seniority None, yoe_min None (+16)",
+  "location: India on-site, not Bengaluru (+13)"
+ ],
+ "score": 63,
+ "source": "board:ashby",
+ "status": "needs_check",
+ "tier": "mass",
+ "title": "Site Reliability Engineer",
+ "track": "platform",
+ "updated_at": "2026-12-10T14:16:50Z",
+ "url": "https://jobs.ashbyhq.com/triomics/66c284da-173a-4c62-918a-40e37ffee26d",
+ "work_mode": "hybrid"
+}

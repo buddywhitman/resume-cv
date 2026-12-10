@@ -1,0 +1,38 @@
+{
+ "ats": "ashby",
+ "company": "Roboflow",
+ "dedupe_key": "roboflowfullstackengineerenterprise",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": false,
+  "needs": [],
+  "reasons": [
+   "ok: remote and open to contractors or hires outside its home region",
+   "ok: remote: available from 2026-12",
+   "ok: posting states pay of about 171.6 LPA ($165,000-$195,000 base, commensurate with experi), at or above the 12 LPA floor"
+  ],
+  "remote": true,
+  "verdict": "ok"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-12-10T14:15:27Z",
+ "history": [],
+ "id": "c18a0f454f",
+ "location": "NY, SF or Remote ",
+ "location_scope": "remote",
+ "posted_at": "2025-08-01",
+ "reasons": [
+  "role family: full-stack / product engineering (+32)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, listed for ny  sf or: open through the contractor route unless the description closes it (+14)"
+ ],
+ "score": 70,
+ "source": "board:ashby",
+ "status": "overflow",
+ "tier": "mass",
+ "title": "Full Stack Engineer (Enterprise)",
+ "track": "full-stack",
+ "updated_at": "2026-12-10T14:16:49Z",
+ "url": "https://jobs.ashbyhq.com/roboflow/e884aee4-ce5f-4046-919b-b72577937530",
+ "work_mode": "remote"
+}

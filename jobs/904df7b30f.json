@@ -1,0 +1,49 @@
+{
+ "ats": "ashby",
+ "company": "Tavus",
+ "coverage": 1.0,
+ "dedupe_key": "tavusmultimodalaimodeloptimizationresearchengineer",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": false,
+  "needs": [],
+  "reasons": [
+   "ok: remote with no country restriction in the listing",
+   "ok: remote: available from 2026-12",
+   "ok: startup at Series B (publicly stated)"
+  ],
+  "remote": true,
+  "verdict": "ok"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-12-10T14:15:57Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-12-10T14:17:08Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "904df7b30f",
+ "jd_match": 0.619,
+ "location": "Remote",
+ "location_scope": "remote",
+ "packet": "applications/904df7b30f",
+ "posted_at": "2026-09-28",
+ "reasons": [
+  "role family: inference / ML systems / HPC / kernels (+35)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, open to India (+20)"
+ ],
+ "score": 79,
+ "source": "board:ashby",
+ "status": "tailored",
+ "tier": "mass",
+ "title": "Multimodal AI Model Optimization Research Engineer",
+ "track": "ml-infra",
+ "updated_at": "2026-12-10T14:17:08Z",
+ "url": "https://jobs.ashbyhq.com/tavus/08ba99c2-3cc2-4d7f-8c4c-b16a1900a88d",
+ "work_mode": "remote"
+}

@@ -1,0 +1,48 @@
+{
+ "ats": "ashby",
+ "company": "Stepful",
+ "coverage": 1.0,
+ "dedupe_key": "stepfulfoundingclinicalcoordinatorradiography",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": true,
+  "needs": [],
+  "reasons": [
+   "stretch: remote listed for 'united states' with no residency or authorisation requirement: apply as a contractor through your Indian company",
+   "stretch: asks for up to 2 years (- Minimum two years' clinical experience in radiography)"
+  ],
+  "remote": true,
+  "verdict": "stretch"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-12-10T14:16:02Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-12-10T14:17:48Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "c60ccb7f34",
+ "jd_match": 1.0,
+ "location": "Remote, United States",
+ "location_scope": "remote",
+ "packet": "applications/c60ccb7f34",
+ "posted_at": "2026-09-21",
+ "reasons": [
+  "role family: founding engineer (+32)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, listed for united states: open through the contractor route unless the description closes it (+14)"
+ ],
+ "score": 70,
+ "source": "board:ashby",
+ "status": "tailored",
+ "tier": "mass",
+ "title": "Founding Clinical Coordinator, Radiography",
+ "track": "founding-eng",
+ "updated_at": "2026-12-10T14:17:48Z",
+ "url": "https://jobs.ashbyhq.com/Stepful/bc19e3fe-34fb-4c0b-ae35-1ff8b8679dad",
+ "work_mode": "remote"
+}

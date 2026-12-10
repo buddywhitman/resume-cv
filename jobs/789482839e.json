@@ -1,0 +1,48 @@
+{
+ "ats": "ashby",
+ "company": "Zeit AI",
+ "coverage": 1.0,
+ "dedupe_key": "zeitaiforwarddeployedengineer",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "stretch: on-site abroad; the posting offers visa sponsorship or relocation",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "stretch"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-12-10T14:16:40Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-12-10T14:18:13Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "789482839e",
+ "jd_match": 1.0,
+ "location": "Munich",
+ "location_scope": "abroad",
+ "packet": "applications/789482839e",
+ "posted_at": "2026-11-19",
+ "reasons": [
+  "role family: forward deployed / solutions (+35)",
+  "seniority None, yoe_min None (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)"
+ ],
+ "score": 64,
+ "source": "board:ashby",
+ "status": "tailored",
+ "tier": "mass",
+ "title": "Forward-Deployed Engineer",
+ "track": "forward-deployed",
+ "updated_at": "2026-12-10T14:18:13Z",
+ "url": "https://jobs.ashbyhq.com/zeit-ai/66203527-9373-4664-93d0-fa3078d7ca92",
+ "work_mode": null
+}

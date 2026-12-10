@@ -1,0 +1,49 @@
+{
+ "ats": "ashby",
+ "company": "Vitalize",
+ "coverage": 1.0,
+ "dedupe_key": "vitalizesolutionsengineerclinicalehrsystems",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": false,
+  "needs": [],
+  "reasons": [
+   "ok: remote with no country restriction in the listing",
+   "ok: remote: available from 2026-12",
+   "ok: funding of about $32M on record (threshold $5M for other companies): pay at or above the floor is inferred"
+  ],
+  "remote": true,
+  "verdict": "ok"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-12-10T14:16:15Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-12-10T14:17:04Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "e8920c5e92",
+ "jd_match": 0.8,
+ "location": "Remote",
+ "location_scope": "remote",
+ "packet": "applications/e8920c5e92",
+ "posted_at": "2026-12-02",
+ "reasons": [
+  "role family: forward deployed / solutions (+35)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, open to India (+20)"
+ ],
+ "score": 79,
+ "source": "board:ashby",
+ "status": "tailored",
+ "tier": "mass",
+ "title": "Solutions Engineer, Clinical & EHR Systems",
+ "track": "forward-deployed",
+ "updated_at": "2026-12-10T14:17:04Z",
+ "url": "https://jobs.ashbyhq.com/vitalize/1566ac3d-894c-4eba-ab7b-d96c4bc682e1",
+ "work_mode": "remote"
+}

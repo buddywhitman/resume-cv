@@ -1,0 +1,38 @@
+{
+ "ats": "ashby",
+ "company": "Tavus",
+ "dedupe_key": "tavussoftwareengineerinfrastructure",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": false,
+  "needs": [],
+  "reasons": [
+   "ok: remote with no country restriction in the listing",
+   "ok: remote: available from 2026-12",
+   "ok: startup at Series B (publicly stated)"
+  ],
+  "remote": true,
+  "verdict": "ok"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-12-10T14:15:57Z",
+ "history": [],
+ "id": "c8c834f193",
+ "location": "Remote",
+ "location_scope": "remote",
+ "posted_at": "2026-04-20",
+ "reasons": [
+  "role family: systems / backend / distributed (+20)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, open to India (+20)"
+ ],
+ "score": 64,
+ "source": "board:ashby",
+ "status": "overflow",
+ "tier": "mass",
+ "title": "Software Engineer, Infrastructure",
+ "track": "backend",
+ "updated_at": "2026-12-10T14:16:49Z",
+ "url": "https://jobs.ashbyhq.com/tavus/2cdc9932-1140-42d6-9fce-ee7e26192b15",
+ "work_mode": "remote"
+}

@@ -1,0 +1,47 @@
+{
+ "ats": "ashby",
+ "company": "Fieldguide",
+ "coverage": 1.0,
+ "dedupe_key": "fieldguidesoftwareengineerinternalauditalllevels",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": true,
+  "needs": [],
+  "reasons": [
+   "stretch: remote listed for 'san francisco  ca or    usa' with no residency or authorisation requirement: apply as a contractor through your Indian company"
+  ],
+  "remote": true,
+  "verdict": "stretch"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-12-10T14:15:43Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-12-10T14:18:06Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "23d757a80c",
+ "jd_match": 0.95,
+ "location": "San Francisco, CA or Remote (USA)",
+ "location_scope": "remote",
+ "packet": "applications/23d757a80c",
+ "posted_at": "2026-09-17",
+ "reasons": [
+  "role family: systems / backend / distributed (+20)",
+  "seniority None, yoe_min None (+25)",
+  "location: remote, listed for san francisco  ca or    usa: open through the contractor route unless the description closes it (+14)"
+ ],
+ "score": 67,
+ "source": "board:ashby",
+ "status": "tailored",
+ "tier": "mass",
+ "title": "Software Engineer, Internal Audit (All Levels)",
+ "track": "backend",
+ "updated_at": "2026-12-10T14:18:06Z",
+ "url": "https://jobs.ashbyhq.com/fieldguide/c7af5e2a-7522-4c8c-91f0-2c3542d42548",
+ "work_mode": "remote"
+}

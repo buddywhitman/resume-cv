@@ -1,0 +1,49 @@
+{
+ "ats": "ashby",
+ "company": "Roboflow",
+ "coverage": 1.0,
+ "dedupe_key": "roboflowproductengineer",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": false,
+  "needs": [],
+  "reasons": [
+   "ok: remote and open to contractors or hires outside its home region",
+   "ok: remote: available from 2026-12",
+   "ok: posting states pay of about 171.6 LPA ($165,000 - $195,000), at or above the 12 LPA floor"
+  ],
+  "remote": true,
+  "verdict": "ok"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-12-10T14:15:27Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-12-10T14:17:21Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "398f4b8b40",
+ "jd_match": 1.0,
+ "location": "Remote",
+ "location_scope": "remote",
+ "packet": "applications/398f4b8b40",
+ "posted_at": "2026-06-05",
+ "reasons": [
+  "role family: full-stack / product engineering (+32)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, open to India (+20)"
+ ],
+ "score": 76,
+ "source": "board:ashby",
+ "status": "tailored",
+ "tier": "mass",
+ "title": "Product Engineer",
+ "track": "full-stack",
+ "updated_at": "2026-12-10T14:17:21Z",
+ "url": "https://jobs.ashbyhq.com/roboflow/14daee80-ceb4-49e0-8f3e-be1f1f3308bd",
+ "work_mode": "remote"
+}

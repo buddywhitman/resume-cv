@@ -15,7 +15,7 @@
  "first_seen": "2026-12-04T14:16:53Z",
  "history": [],
  "id": "a7ce5a5722",
- "jd_failures": 1,
+ "jd_failures": 2,
  "location": "Düsseldorf",
  "location_scope": "abroad",
  "posted_at": "2026-12-04",
@@ -26,11 +26,11 @@
  ],
  "score": 55,
  "source": "board:greenhouse",
- "status": "needs_check",
+ "status": "closed",
  "tier": "mass",
  "title": "AI Platform Engineer",
  "track": "platform",
- "updated_at": "2026-12-10T02:18:11Z",
+ "updated_at": "2026-12-10T14:16:56Z",
  "url": "https://careers.trivago.com/apply/8963712002.?gh_jid=8963712002",
  "work_mode": null
 }

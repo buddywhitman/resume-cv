@@ -1,0 +1,48 @@
+{
+ "ats": "ashby",
+ "company": "SpruceID",
+ "coverage": 1.0,
+ "dedupe_key": "spruceidfullstacksoftwareengineerremote",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": true,
+  "needs": [],
+  "reasons": [
+   "stretch: remote listed for 'united states' with no residency or authorisation requirement: apply as a contractor through your Indian company",
+   "stretch: asks for up to 2 years (- 2+ years of experience building backend systems in statically typed languages (Rust, Go,)"
+  ],
+  "remote": true,
+  "verdict": "stretch"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-12-10T14:15:44Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-12-10T14:18:24Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "94cbe64cd9",
+ "jd_match": 0.789,
+ "location": "United States",
+ "location_scope": "abroad",
+ "packet": "applications/94cbe64cd9",
+ "posted_at": "2026-01-05",
+ "reasons": [
+  "role family: full-stack / product engineering (+32)",
+  "seniority None, yoe_min None (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)"
+ ],
+ "score": 61,
+ "source": "board:ashby",
+ "status": "tailored",
+ "tier": "mass",
+ "title": "Full-Stack Software Engineer – Remote",
+ "track": "full-stack",
+ "updated_at": "2026-12-10T14:18:24Z",
+ "url": "https://jobs.ashbyhq.com/spruceid/491c3062-8aae-425f-bcc7-9451ff180997",
+ "work_mode": "hybrid"
+}
