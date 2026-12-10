@@ -167,9 +167,10 @@ async def run():
                  ("What the posting asks for" in txt
                   or "Skills named in the posting" in txt
                   or "not read this posting" in txt))
+            import re
+            src_lines = len(re.findall(r"live on [^\n]*confirmed|last seen on", txt, re.I))
             c.ok("source and age are not repeated twice in the body",
-                 txt.lower().count("verified live on") + txt.lower().count("last checked") <= 1,
-                 f"{txt.lower().count('verified live on')} occurrence(s)")
+                 src_lines <= 1, f"{src_lines} occurrence(s)")
 
             # Close control.
             c.ok("a close control exists", await page.evaluate(
