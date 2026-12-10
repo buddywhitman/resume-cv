@@ -31,5 +31,31 @@ Run 2026-12-10, read-only inside `job-scraper-dashboard` (market-os prices, 12 p
 ## Alerts (`intel_alerts.py`)
 The weekly watchlist email now carries dated events as well as 7-day surges: `freeze`, `mass_removal`, `new_geography`, `leadership_hiring` at medium or high confidence, dated within the last 7 days of the entity's series (90 days are read so the baseline exists). Never while a source change sits in the window. Repeat rule: once per entity and event type per 7 days (the `intel_alert_sent` key is `entity#event`). Wording: a dated observation, not a forecast. Same unsubscribe scope (`intel_alerts`), same one-mail-per-week cap, preview with `intel_alerts.run`.
 
+## Quickstart (pandas)
+```python
+import os, pandas as pd
+from guaq_client import Client            # stdlib client, downloadable from /docs
+c = Client(api_key=os.environ["EMPLOYED_API_KEY"])
+
+screen = pd.DataFrame(c.intel("screener", index="Nifty 50", days=30, min_roles=25)["rows"])
+print(screen[["ticker", "open_roles", "chg_7_pct", "universe_pctile_7d", "sector_pctile_7d"]].head(20))
+
+sig = c.intel("signals", entity="T:INFY", days=180)
+print(sig["momentum"])                                   # chg_7d/28d/90d_pct, z_7d (None until history), net_openings_7d
+print(pd.DataFrame(sig["events"]))                       # type, date, magnitude, confidence, basis
+print(pd.DataFrame(sig["mix_shift"]["by_function"]["shifts"]))
+```
+Blank is information: a `None` change or event-free window means a source change on our side (new board, reader change) or too little history. `z_blank_reason` says which. Point-in-time per-ticker rows (with `knowledge_ts`) are in the `ticker_features` dataset.
+
+## What each trader persona gets
+| Persona | Useful | Not for |
+|---|---|---|
+| Long-horizon fundamental / equity research | `signals` momentum and mix shift to see build-outs and freezes weeks before filings; `screener` to find outliers inside an index or sector; `earnings` for hiring before reports | Precise timing of a move |
+| Macro / thematic | Market and country indices (`series`, `sectors`, `geography`), visa breaks | Single-name conviction |
+| Quant research | `ticker_features` and `company_daily` Parquet with `knowledge_ts`, coverage flags to drop our own reading changes; the IC and event study as a sanity check | Treating the sample as alpha evidence: 12 priced US names, no India prices, every CI spans zero |
+| Event-driven | Dated events (freeze, mass removal, new geography, leadership hiring) with confidence and basis, watchlist alerts, earnings-window context | Predicting price reactions: events are observations, not forecasts |
+| Short-horizon / HFT / day trading | Nothing. Hiring data changes over weeks and our panel is daily | Any intraday or few-day signal; use the screener only as a regime filter |
+| Indian equities | Mapped NSE issuers with board-backed hiring (see docs/india-listed-coverage.md for the share with live roles and every gap) | Issuers without a verified board: they read as unobserved, not as no hiring |
+
 ## Not built yet
-Vendor adoption and visa/offshoring mix features, Parquet signals datasets in `/v1/datasets`, pandas quickstart. Done since: screener UI (Screener tab), alerts for events, price evidence run.
+Vendor adoption and visa/offshoring mix features, Parquet signals datasets in `/v1/datasets` (events per ticker need a single-pass SQL; per-ticker `intel.series` over thousands of tickers is too heavy for the daily job). Done since: screener UI (Screener tab), alerts for events, price evidence run.
