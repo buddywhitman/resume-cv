@@ -289,8 +289,13 @@ h3{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(
 /* Below 640px: same row as the logo (#tabs contributes no width while collapsed behind
    the hamburger), pushed to the far right of it - "above the hamburger" because the
    hamburger button lives in .searchwrap, which wraps onto its own row at this width. */
+.tier-cta[hidden]{display:none!important}   /* an author display rule beats the UA [hidden] */
 @media (max-width:639px){
   .tier-cta{display:inline-flex;margin-left:auto}
+  /* Ultimate has no header CTA (the plan card celebrates instead), so search + menu take its place
+     on the logo's row; free and Pro keep the CTA and the search on its own row below. */
+  body.tier-ultimate .searchwrap{flex:1 1 0;min-width:0;margin-left:0}
+  body.tier-ultimate .searchwrap .qwrap{min-width:0}
 }
 /* 640–839px: hidden - this is the narrowest band, where the header has the least room
    to spare and the search box already claims its own full row. */
@@ -9214,6 +9219,8 @@ function renderTierCta(){
                                        : "Upgrade - see plans in Profile");
   if (confetti) confetti.hidden = !paid;
   btn.hidden = state.planTier === "ultimate";   // Ultimate celebrates on the profile plan card instead
+  // With no CTA to make room for, an Ultimate phone header puts search and the menu on the logo's row.
+  document.body.classList.toggle("tier-ultimate", state.planTier === "ultimate");
   // The pricing sheet marks the current plan; it must follow every plan change, not just
   // whatever was true the last time it was opened.
   if (typeof PRICING !== "undefined" && PRICING) renderPricing();
