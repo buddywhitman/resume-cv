@@ -3382,7 +3382,7 @@ def api_index() -> dict:
                                     "earnings and more. GET /v1/intel lists them",
             "GET /v1/datasets": "Bulk daily Parquet panels (Team/Enterprise organisations): "
                                 "company_daily, company_breakdown, market_breakdown, entity_map, "
-                                "ticker_features, earnings_events. Hive layout, S3-compatible",
+                                "ticker_features, ticker_signals, earnings_events. Hive layout, S3-compatible",
             "GET /v1/meta": "Your plan, quota, and the vocabularies the filters accept",
             "GET /v1/me/profile": "Your saved profile (not charged to the quota)",
             "POST /v1/me/profile": "Update any profile fields; the rest are kept",
