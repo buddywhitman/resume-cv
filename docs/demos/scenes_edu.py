@@ -66,11 +66,12 @@ STEPS = [
          say="The question for a curriculum committee is this. Of what employers ask today, how much does our syllabus cover? Choose your saved programme and press Check coverage.",
          cap="Curriculum check", show=tryit(check_coverage)),
     Step("gap", say="The answer has three parts. Coverage, the share of live postings that ask for at least one skill you teach. Demand-weighted coverage, which counts common skills more. "
-         "And the lists that drive decisions. High-demand skills your syllabus misses, and skills you teach that employers rarely ask for.",
+         "And the lists that drive decisions. Skills employers ask for that you do not teach, and skills you teach that employers rarely ask for. "
+         "Notice that the filters are wide open here. Coverage is measured against every role in the market, so it is low, and the missing list is led by general skills.",
          cap="Coverage, missing skills, low-demand skills", show=tryit(lambda pg: scroll(pg, 450))),
-    Step("decision", say="Here is the decision. Take the top missing skills to the board of studies as candidates for a module or lab. "
-         "Take the low-demand skills as candidates to shrink, to make room. Save the list, and the check reruns against live roles on every refresh.",
-         cap="Decide: add, keep, shrink"),
+    Step("decision", say="So narrow the filters to your graduates' field, with the function and region chips at the top. The same check then reads against the roles your graduates actually apply for. "
+         "That list goes to the board of studies. Missing skills are candidates for a module or lab. Low-demand skills are candidates to shrink. Save the list, and the check reruns on live roles at every refresh.",
+         cap="Narrow the filters, then decide", show=tryit(lambda pg: scroll(pg, -450))),
     Step("demand", prep=tab("Programme demand"), chapter="5. Where each programme has employers",
          say="Programme demand shows which degree levels employers ask for in each field. A dot means no roles at all. "
              "Below it, each field is split across the eight biggest places. Use it to see where a programme has employers, and where it has none.",

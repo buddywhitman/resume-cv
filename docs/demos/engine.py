@@ -222,10 +222,10 @@ def build(aud, meta, extra_clips=()):
     """meta: title, hook (say, cap), lines (card text), cta (say, lines). Reads marks.json."""
     base = OUT / aud
     marks = json.loads((base / "marks.json").read_text())
+    import shutil
     tmp = base / "tmp"
+    shutil.rmtree(tmp, ignore_errors=True)
     tmp.mkdir(exist_ok=True)
-    for f in tmp.glob("*"):
-        f.unlink()
     raws = {"desktop": marks["desktop_file"], "mobile": marks.get("mobile_file")}
     parts, caps = [], []                 # caps: (t0, t1, text) on the final timeline
     clock = 0.0

@@ -40,6 +40,25 @@ def record(aud, what=None):
         b.close()
 
 
+def warm(aud):
+    """Visit every step once, unrecorded, so the server's caches are hot before the recorded pass (prod is busy at first load)."""
+    import scenes
+    T = tickets([aud])
+    with sync_playwright() as p:
+        b = p.chromium.launch()
+        ctx, pg, _ = sign_in(b, aud, T[aud])
+        for st in scenes.SCENES[aud]["desktop"]:
+            for f in (st.prep, st.show):
+                if f:
+                    try:
+                        f(pg)
+                    except Exception as e:
+                        print("  warm skip", st.id, str(e)[:60])
+                    engine.ready(pg, 500, patience=240)
+            print("  warmed", st.id, flush=True)
+        b.close()
+
+
 def build(aud):
     import scenes
     engine.build(aud, scenes.SCENES[aud]["meta"])
@@ -47,4 +66,4 @@ def build(aud):
 
 if __name__ == "__main__":
     cmd, aud = sys.argv[1], sys.argv[2]
-    record(aud, *sys.argv[3:]) if cmd == "record" else build(aud)
+    {"record": lambda: record(aud, *sys.argv[3:]), "build": lambda: build(aud), "warm": lambda: warm(aud)}[cmd]()
