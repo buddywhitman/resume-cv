@@ -2384,20 +2384,14 @@
       "embedded",
       "systems"
     ],
-    "ats": "darwinbox",
-    "careers_url": "https://atherenergy.darwinbox.in/ms/candidatev2/main/careers/allJobs",
-    "scrape_url": "https://atherenergy.darwinbox.in/",
-    "scrape_method": "darwinbox_api",
+    "ats": "custom",
+    "careers_url": "https://careers.atherenergy.com/",
+    "scrape_url": "https://careers.atherenergy.com/",
+    "scrape_method": "playwright_html",
     "india_offices": [
       "Bengaluru"
     ],
-    "notes": "Electric vehicle systems, battery pack, motor control, safety-critical RTOS. Bengaluru.",
-    "repaired_from": "playwright_html",
-    "slug": "atherenergy",
-    "jobs": 88,
-    "first_title": "Product Specialist",
-    "discovered_from": "nse_listed_issuer_probe",
-    "sector": "nse"
+    "notes": "Electric vehicle systems, battery pack, motor control, safety-critical RTOS. Bengaluru. Darwinbox tenant atherenergy.darwinbox.in answers 403 from the production edge IP (2026-12-10), so it is not used."
   },
   {
     "id": "ather-energy",
@@ -181953,23 +181947,6 @@
     "discovered_roles": 4
   },
   {
-    "id": "akums",
-    "name": "Akums Drugs and Pharmaceuticals",
-    "slug": "akums",
-    "jobs": 67,
-    "first_title": "Sr. Manager",
-    "scrape_method": "darwinbox_api",
-    "ats": "darwinbox",
-    "scrape_url": "https://akums.darwinbox.in/",
-    "careers_url": "https://akums.darwinbox.in/ms/candidatev2/main/careers/allJobs",
-    "discovered_from": "nse_listed_issuer_probe",
-    "sector": "nse",
-    "tier": 2,
-    "track": [
-      "software"
-    ]
-  },
-  {
     "id": "arvind",
     "name": "Arvind",
     "slug": "arvind",
@@ -181987,57 +181964,6 @@
     ]
   },
   {
-    "id": "datapattns",
-    "name": "Data Patterns (India)",
-    "slug": "datapatterns",
-    "jobs": 11,
-    "first_title": "Engineer MDD",
-    "scrape_method": "darwinbox_api",
-    "ats": "darwinbox",
-    "scrape_url": "https://datapatterns.darwinbox.in/",
-    "careers_url": "https://datapatterns.darwinbox.in/ms/candidatev2/main/careers/allJobs",
-    "discovered_from": "nse_listed_issuer_probe",
-    "sector": "nse",
-    "tier": 2,
-    "track": [
-      "software"
-    ]
-  },
-  {
-    "id": "datamatics",
-    "name": "Datamatics Global Services",
-    "slug": "datamatics",
-    "jobs": 38,
-    "first_title": "Developer",
-    "scrape_method": "darwinbox_api",
-    "ats": "darwinbox",
-    "scrape_url": "https://datamatics.darwinbox.in/",
-    "careers_url": "https://datamatics.darwinbox.in/ms/candidatev2/main/careers/allJobs",
-    "discovered_from": "nse_listed_issuer_probe",
-    "sector": "nse",
-    "tier": 2,
-    "track": [
-      "software"
-    ]
-  },
-  {
-    "id": "dixon",
-    "name": "Dixon Technologies (India)",
-    "slug": "dixon",
-    "jobs": 1,
-    "first_title": "ASSISTANT MANAGER",
-    "scrape_method": "darwinbox_api",
-    "ats": "darwinbox",
-    "scrape_url": "https://dixon.darwinbox.in/",
-    "careers_url": "https://dixon.darwinbox.in/ms/candidatev2/main/careers/allJobs",
-    "discovered_from": "nse_listed_issuer_probe",
-    "sector": "nse",
-    "tier": 2,
-    "track": [
-      "software"
-    ]
-  },
-  {
     "id": "emcure",
     "name": "Emcure Pharmaceuticals",
     "slug": "emcure",
@@ -182047,91 +181973,6 @@
     "ats": "darwinbox",
     "scrape_url": "https://emcure.darwinbox.in/",
     "careers_url": "https://emcure.darwinbox.in/ms/candidatev2/main/careers/allJobs",
-    "discovered_from": "nse_listed_issuer_probe",
-    "sector": "nse",
-    "tier": 2,
-    "track": [
-      "software"
-    ]
-  },
-  {
-    "id": "latentview",
-    "name": "Latent View Analytics",
-    "slug": "latentview",
-    "jobs": 34,
-    "first_title": "Senior Analyst",
-    "scrape_method": "darwinbox_api",
-    "ats": "darwinbox",
-    "scrape_url": "https://latentview.darwinbox.in/",
-    "careers_url": "https://latentview.darwinbox.in/ms/candidatev2/main/careers/allJobs",
-    "discovered_from": "nse_listed_issuer_probe",
-    "sector": "nse",
-    "tier": 2,
-    "track": [
-      "software"
-    ]
-  },
-  {
-    "id": "sailife",
-    "name": "Sai Life Sciences",
-    "slug": "sailifesciences",
-    "jobs": 1,
-    "first_title": "Service engineer  - ARD",
-    "scrape_method": "darwinbox_api",
-    "ats": "darwinbox",
-    "scrape_url": "https://sailifesciences.darwinbox.in/",
-    "careers_url": "https://sailifesciences.darwinbox.in/ms/candidatev2/main/careers/allJobs",
-    "discovered_from": "nse_listed_issuer_probe",
-    "sector": "nse",
-    "tier": 2,
-    "track": [
-      "software"
-    ]
-  },
-  {
-    "id": "tega",
-    "name": "Tega Industries",
-    "slug": "tegaindustries",
-    "jobs": 3,
-    "first_title": "Manager",
-    "scrape_method": "darwinbox_api",
-    "ats": "darwinbox",
-    "scrape_url": "https://tegaindustries.darwinbox.in/",
-    "careers_url": "https://tegaindustries.darwinbox.in/ms/candidatev2/main/careers/allJobs",
-    "discovered_from": "nse_listed_issuer_probe",
-    "sector": "nse",
-    "tier": 2,
-    "track": [
-      "software"
-    ]
-  },
-  {
-    "id": "vguard",
-    "name": "V-Guard Industries",
-    "slug": "vguard",
-    "jobs": 1,
-    "first_title": "Chief Officer/ Asst Manager - Taxation",
-    "scrape_method": "darwinbox_api",
-    "ats": "darwinbox",
-    "scrape_url": "https://vguard.darwinbox.in/",
-    "careers_url": "https://vguard.darwinbox.in/ms/candidatev2/main/careers/allJobs",
-    "discovered_from": "nse_listed_issuer_probe",
-    "sector": "nse",
-    "tier": 2,
-    "track": [
-      "software"
-    ]
-  },
-  {
-    "id": "wakefit",
-    "name": "Wakefit Innovations",
-    "slug": "wakefit",
-    "jobs": 1,
-    "first_title": "Finance Executive",
-    "scrape_method": "darwinbox_api",
-    "ats": "darwinbox",
-    "scrape_url": "https://wakefit.darwinbox.in/",
-    "careers_url": "https://wakefit.darwinbox.in/ms/candidatev2/main/careers/allJobs",
     "discovered_from": "nse_listed_issuer_probe",
     "sector": "nse",
     "tier": 2,
@@ -182236,40 +182077,6 @@
     "sector": "nse",
     "slug": "vmart",
     "discovered_from": "nse_listed_issuer_probe",
-    "tier": 2,
-    "track": [
-      "software"
-    ]
-  },
-  {
-    "id": "honasa",
-    "name": "Honasa Consumer",
-    "slug": "honasa",
-    "jobs": 2,
-    "first_title": "Google Manager ",
-    "scrape_method": "darwinbox_api",
-    "ats": "darwinbox",
-    "scrape_url": "https://honasa.darwinbox.in/",
-    "careers_url": "https://honasa.darwinbox.in/ms/candidatev2/main/careers/allJobs",
-    "discovered_from": "nse_listed_issuer_probe",
-    "sector": "nse",
-    "tier": 2,
-    "track": [
-      "software"
-    ]
-  },
-  {
-    "id": "sbilife",
-    "name": "SBI Life Insurance Company",
-    "slug": "sbilife",
-    "jobs": 100,
-    "first_title": "Manager",
-    "scrape_method": "darwinbox_api",
-    "ats": "darwinbox",
-    "scrape_url": "https://sbilife.darwinbox.in/",
-    "careers_url": "https://sbilife.darwinbox.in/ms/candidatev2/main/careers/allJobs",
-    "discovered_from": "nse_listed_issuer_probe",
-    "sector": "nse",
     "tier": 2,
     "track": [
       "software"
