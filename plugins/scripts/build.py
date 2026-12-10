@@ -86,7 +86,8 @@ PROMPTS = [
     "Is Stripe hiring in London right now?",
 ]
 SKILLS = ["employed-jobs", "job-search-from-resume", "employer-research",
-          "hiring-market-brief", "application-tracker", "hiring-intelligence"]
+          "hiring-market-brief", "application-tracker", "hiring-intelligence",
+          "resume-tailor", "auto-apply"]
 # Skills also mirrored into the older install paths (skills/, scraper/skills/, .codex, .agents).
 LEGACY_SKILLS = ["employed-jobs", "hiring-intelligence"]
 AGENTS = ["job-search-agent", "employer-research-agent"]
