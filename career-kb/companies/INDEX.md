@@ -19,6 +19,7 @@
 | [Bolna](bolna.md) |  | 1 | 0 |
 | [Bosch India (RBEI)](bosch-india-rbei.md) |  | 2 | 0 |
 | [Bree](bree.md) | Raised $2M | 1 | 0 |
+| [Bretton AI](bretton-ai.md) | Raised $95M | 1 | 0 |
 | [BuildQ](buildq.md) |  | 1 | 0 |
 | [Canonical](canonical.md) |  | 2 | 0 |
 | [Caterpillar](caterpillar.md) |  | 2 | 0 |
@@ -47,7 +48,9 @@
 | [Ema](ema.md) |  | 2 | 0 |
 | [Enterpret](enterpret.md) |  | 1 | 0 |
 | [Esri](esri.md) |  | 1 | 0 |
+| [Fieldguide](fieldguide.md) |  | 2 | 0 |
 | [Finn](finn.md) |  | 1 | 0 |
+| [Finni Health](finni-health.md) | Series B | 1 | 0 |
 | [Future plc](future-plc.md) |  | 1 | 0 |
 | [Futureof Life](futureof-life.md) |  | 1 | 0 |
 | [G-P](g-p.md) |  | 2 | 0 |
@@ -68,6 +71,7 @@
 | [Instructure](instructure.md) |  | 1 | 0 |
 | [ION Group](ion-group.md) | Established | 1 | 0 |
 | [Jump Trading](jump-trading.md) |  | 1 | 0 |
+| [Junction](junction.md) |  | 2 | 0 |
 | [Keplar](keplar.md) | Public | 1 | 0 |
 | [Keyrock](keyrock.md) | Series C | 1 | 0 |
 | [Kyndryl](kyndryl.md) |  | 1 | 0 |
@@ -106,6 +110,7 @@
 | [Reddit](reddit.md) |  | 2 | 0 |
 | [Render](render.md) | Series C | 2 | 0 |
 | [Rescale](rescale.md) | Series D | 1 | 0 |
+| [Roboflow](roboflow.md) |  | 2 | 0 |
 | [Rox-Data-Corp](rox-data-corp.md) |  | 1 | 1 |
 | [Rubrik](rubrik.md) | Public | 2 | 0 |
 | [RunPod](runpod.md) | Series A | 1 | 0 |
@@ -122,11 +127,14 @@
 | [Smartsheet](smartsheet.md) |  | 1 | 0 |
 | [Sourcegraph](sourcegraph.md) |  | 1 | 0 |
 | [SPAN](span.md) | Series C | 1 | 0 |
+| [SpruceID](spruceid.md) |  | 2 | 0 |
 | [SS&C](ss-c.md) |  | 1 | 0 |
 | [StarTree](startree.md) | Series B | 2 | 0 |
+| [Stepful](stepful.md) | Series C | 1 | 0 |
 | [Stripe](stripe.md) |  | 2 | 0 |
 | [Supabase](supabase.md) | Series F | 2 | 0 |
 | [Tailscale](tailscale.md) |  | 3 | 0 |
+| [Tavus](tavus.md) | Series B | 2 | 0 |
 | [Tensordyne](tensordyne.md) |  | 2 | 0 |
 | [Tenstorrent](tenstorrent.md) |  | 1 | 0 |
 | [Thermo Fisher Scientific](thermo-fisher-scientific.md) | Established | 1 | 0 |
@@ -138,6 +146,7 @@
 | [Unilever](unilever.md) |  | 1 | 0 |
 | [Upstart](upstart.md) |  | 2 | 0 |
 | [Veeva Systems](veeva-systems.md) |  | 1 | 0 |
+| [Vitalize](vitalize.md) | Raised $32M | 2 | 0 |
 | [Voleon](voleon.md) |  | 1 | 0 |
 | [Waabi](waabi.md) |  | 2 | 0 |
 | [Warp](warp.md) | Series B | 1 | 0 |
@@ -145,3 +154,4 @@
 | [Wellborn Tech](wellborn-tech.md) |  | 1 | 0 |
 | [Whitecircle](whitecircle.md) | Series A | 1 | 0 |
 | [York Solutions (client: Target)](york-solutions-client-target.md) |  | 1 | 1 |
+| [Zeit AI](zeit-ai.md) |  | 1 | 0 |

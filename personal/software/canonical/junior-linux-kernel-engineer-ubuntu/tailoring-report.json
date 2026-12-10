@@ -29,14 +29,15 @@
   "ml-infra"
  ],
  "pages": 1,
- "fill": 0.991,
+ "fill": 0.986,
  "keywords": {
   "jd_keywords_evidenced": [
    "Python",
    "Bash",
    "Linux",
    "git",
-   "Raspberry Pi",
+   "eBPF",
+   "embedded Linux",
    "Kernel",
    "device drivers",
    "embedded",
@@ -51,7 +52,8 @@
    "Bash",
    "Linux",
    "git",
-   "Raspberry Pi",
+   "eBPF",
+   "embedded Linux",
    "Kernel",
    "device drivers",
    "embedded",
@@ -67,9 +69,15 @@
    "operating systems"
   ],
   "coverage": 1.0,
-  "jd_match": 0.867
+  "jd_match": 0.875
  },
  "bullets": [
+  {
+   "id": "exp-guaq.13",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
   {
    "id": "exp-guaq.41",
    "entry": "exp-guaq",
@@ -83,21 +91,9 @@
    "status": "ship"
   },
   {
-   "id": "exp-guaq.43",
-   "entry": "exp-guaq",
-   "grade": "V",
-   "status": "ship"
-  },
-  {
    "id": "exp-solarmobil.13",
    "entry": "exp-solarmobil",
    "grade": "A",
-   "status": "ship"
-  },
-  {
-   "id": "exp-solarmobil.01",
-   "entry": "exp-solarmobil",
-   "grade": "R",
    "status": "ship"
   },
   {
@@ -107,14 +103,14 @@
    "status": "ship"
   },
   {
-   "id": "exp-coreel.01",
+   "id": "exp-coreel.02",
    "entry": "exp-coreel",
    "grade": "A",
    "status": "ship"
   },
   {
-   "id": "proj-homelab.01",
-   "entry": "proj-homelab",
+   "id": "exp-coreel.01",
+   "entry": "exp-coreel",
    "grade": "A",
    "status": "ship"
   },
@@ -122,6 +118,12 @@
    "id": "proj-hft.02",
    "entry": "proj-hft",
    "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "proj-hologram.01",
+   "entry": "proj-hologram",
+   "grade": "A",
    "status": "ship"
   },
   {
@@ -137,8 +139,9 @@
   "stretch"
  ],
  "section_order": [
-  "experience",
   "projects",
+  "experience",
+  "research",
   "open_source",
   "skills",
   "education",
@@ -147,15 +150,17 @@
  "context_warnings": [],
  "jd_terms": {
   "shared_on_page": [
-   "raspberry pi",
    "linux",
    "kernel",
-   "raspberry",
+   "python",
+   "bash",
    "english",
-   "bash"
+   "yocto"
   ],
   "in_kb_not_on_page": [
+   "raspberry pi",
    "platform",
+   "raspberry",
    "member"
   ],
   "repeated_in_jd_not_in_kb": [
@@ -166,6 +171,7 @@
    "kernel engineer ubuntu",
    "junior linux kernel",
    "globally distributed",
+   "device drivers",
    "canonical kernel"
   ]
  },
