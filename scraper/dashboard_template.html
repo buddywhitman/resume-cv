@@ -1374,6 +1374,16 @@ body.detail-open{overflow:hidden}
 @media (min-width:1101px){.kbd-hint{display:inline-block}}
 .fpanel-pill{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:6px 10px;border-radius:999px;background:var(--lime-soft);font-size:12px;font-weight:700}
 .fpanel-pill .linkish{all:unset;cursor:pointer;text-decoration:underline;font-weight:800}
+/* Denser feed cards (owner, 2026-12-10): less dead space, plain facts as middot text, only the match badge keeps a box. */
+article.card:not(.jrow){padding:12px 14px;margin-bottom:10px}
+article.card:not(.jrow) .badges{gap:4px 10px;margin-top:8px;align-items:center}
+article.card:not(.jrow) .badges .b:not(.match):not(.fresh):not(.visa):not(.likely):not(.why),
+article.card:not(.jrow) .badges .fact:not(.pay):not(.paykind){background:transparent;border:0;padding:0;color:var(--muted);font-weight:600}
+article.card:not(.jrow) .badges .b:not(.match):not(.fresh):not(.visa):not(.likely):not(.why)+.b:not(.match)::before,
+article.card:not(.jrow) .badges .fact:not(.pay):not(.paykind)::before{content:"\00B7";margin-right:10px;color:var(--muted)}
+article.card:not(.jrow) .verified-row{margin-top:8px;align-items:center}
+article.card:not(.jrow) .verified-row .savebtn{padding:8px 10px}
+article.card:not(.jrow) .actions{margin-top:8px}
 @keyframes apiShine{0%,55%{transform:translateX(-130%)}100%{transform:translateX(130%)}}
 @keyframes apiTwinkle{0%,100%{transform:scale(1) rotate(0);opacity:1}50%{transform:scale(1.35) rotate(25deg);opacity:.7}}
 @media (prefers-reduced-motion:reduce){.tab-api.flashy::after,.tab-api .spark{animation:none}}
@@ -8559,7 +8569,7 @@ function card(j){
   return '<article class="card" data-job="' + j.id + '" aria-selected="' + (state.sel === j.id ? "true" : "false") + '">' +
     '<div class="head">' + logoTile(j) +
       '<div class="t"><div class="role">' + esc(j.role) + '</div>' +
-      '<div class="co">' + coLine(j) + '</div></div>' + saveBtn(j) + '</div>' +
+      '<div class="co">' + coLine(j) + '</div></div></div>' +
     '<div class="badges">' +
       (j.exact === false && j.why ? '<span class="b why" title="Why this is outside your exact matches">' + esc(j.why) + '</span>' : '') +
       (fresh ? '<span class="b fresh" title="' + esc(postedOn(j)) + '">' + esc(t("b_new")) + ' · ' + esc(agoLabel(j)) + '</span>'
@@ -8574,7 +8584,7 @@ function card(j){
       (PAY_KIND_LABEL[j.pay_kind] ? '<span class="fact paykind" title="Stated in the posting">' +
                           esc(PAY_KIND_LABEL[j.pay_kind]) + '</span>' : '') +
       '</div>' +
-    '<div class="verified-row">' + verifiedLine(j) +
+    '<div class="verified-row">' + verifiedLine(j) + saveBtn(j) +
       '<button class="btn primary" data-apply="' + j.id + '">' + esc(t("apply")) + '<span class="out">↗</span></button></div>' +
     '<div class="actions">' +
       // Hidden on wide screens: there the detail pane is a side column that already
