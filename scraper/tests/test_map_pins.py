@@ -164,3 +164,24 @@ class HomeViewTests(unittest.TestCase):
 
     def test_unknown_country_returns_none(self):
         self.assertIsNone(map_pins.home(self._idx(), "ZZ"))
+
+
+class CampusMergeTests(unittest.TestCase):
+    def test_nearby_buildings_of_one_employer_become_one_campus_at_the_dense_core(self):
+        from map_pins import campuses
+        rows = [("Infosys", "Infosys Phase 2 annex", 12.8440, 77.6700)]
+        # main campus: four buildings within ~300 m, 700 m from the annex
+        rows += [("Infosys", f"Infosys Phase 1 B{i}", 12.8500 + i * 0.001, 77.6770) for i in range(4)]
+        out = campuses(rows)
+        self.assertEqual(len(out), 1)
+        self.assertTrue(out[0][1].startswith("Infosys Phase 1"))
+
+    def test_same_labelled_adjacent_pins_collapse(self):
+        from map_pins import campuses
+        rows = [("Bosch", "RBEI", 12.9000, 77.6000), ("Bosch", "RBEI", 12.9004, 77.6003)]
+        self.assertEqual(len(campuses(rows)), 1)
+
+    def test_far_apart_offices_and_other_employers_stay_separate(self):
+        from map_pins import campuses
+        rows = [("Acme", "A", 12.90, 77.60), ("Acme", "B", 12.99, 77.70), ("Other", "A", 12.90, 77.60)]
+        self.assertEqual(len(campuses(rows)), 3)
