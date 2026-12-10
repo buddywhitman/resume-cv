@@ -72,15 +72,30 @@ def unring(pg):
     pg.evaluate("document.getElementById('__ring')?.remove()")
 
 
-def ready(pg, extra=1200):
+BUSY = r"warming up|still building|running right now|Request failed|Retry in a few|Loading"
+
+
+def ready(pg, extra=1200, patience=150):
+    """Wait until the page has real content: no skeleton text, and click Retry when the server says it is busy."""
     try:
         pg.wait_for_load_state("networkidle", timeout=25000)
     except Exception:
         pass
-    try:
-        pg.wait_for_function("() => !/Loading/.test((document.querySelector('#view-org')||document.body).innerText.slice(0, 6000)) || false", timeout=20000)
-    except Exception:
-        pass
+    t_end = time.monotonic() + patience
+    while time.monotonic() < t_end:
+        try:
+            txt = pg.evaluate("() => (document.querySelector('#view-org')||document.body).innerText.slice(0, 20000)")
+        except Exception:
+            break
+        if not re.search(BUSY, txt):
+            break
+        try:
+            for b in pg.locator("#view-org button", has_text=re.compile(r"^\s*Retry\s*$")).all()[:6]:
+                if b.is_visible():
+                    b.click(timeout=1500)
+        except Exception:
+            pass
+        pg.wait_for_timeout(6000)
     pg.wait_for_timeout(extra)
 
 
@@ -136,7 +151,11 @@ def run_steps(pg, steps, t0, name, log):
 
 # ---------- build ----------
 def sh(*a):
-    subprocess.run(["ffmpeg", "-v", "error", "-y", *map(str, a)], check=True)
+    for k in range(3):                      # the work tree is on a sync drive; ffmpeg occasionally dies on it
+        if subprocess.run(["ffmpeg", "-v", "error", "-y", *map(str, a)]).returncode == 0:
+            return
+        time.sleep(3)
+    raise RuntimeError("ffmpeg failed 3 times: " + " ".join(map(str, a))[:200])
 
 
 def card(path, kind, title, lines, url="jobs.guaqai.me"):

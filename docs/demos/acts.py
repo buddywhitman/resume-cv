@@ -169,3 +169,33 @@ def mobile_steps(key, tabs):
         Step("m-filters", say="Filters open as a sheet from the top bar.", cap="Filter sheet",
              show=tryit(lambda pg: click(pg, pg.locator("#iaFiltBtn").first, 1500))),
     ]
+
+
+def tail_steps(n, back_tab, limits, tabs=()):
+    """Shared closing chapters: other tabs montage, collapse, help, dark mode, API/MCP, limits."""
+    from engine import Step
+    out = [Step("tools-roles", prep=tab("Role explorer"), chapter=f"{n}. Everything else you can do",
+                say="Role explorer lists every live role behind any figure, with every tag, filterable and sortable. Each number can be traced to postings.", cap="Role explorer"),
+           Step("tools-geo", prep=tab("Geography"), say="Geography shows where a market, an employer or a ticker is hiring, and which locations appeared or disappeared in the window.", cap="Geography"),
+           Step("tools-visa", prep=tab("Visa & labour"),
+                say="Visa and labour shows where employers state that they sponsor, state that they do not, or say nothing. Stated and inferred are never mixed.", cap="Visa and labour: stated only"),
+           Step("tools-news", prep=tab("News"), say="News shows recent headlines for any ticker or employer, fetched at most every few hours and cached.", cap="News")]
+    for label, text in tabs:
+        out.append(Step("t-" + label[:6], prep=tab(label), say=text, cap=label))
+    out += [
+        Step("tools-settings", prep=tab("Settings"), say="Settings choose the page the workspace opens on, the window lengths, and which cards are shown. Everything follows your account on every device.", cap="Settings"),
+        Step("collapse", prep=tab(back_tab), say="Every card collapses and expands, so a page can be as short as your meeting needs.", cap="Collapsible cards",
+             show=both(btn("Collapse all"), wait(2200), btn("Expand all"))),
+        Step("help", say="Every screen has a help guide that explains what it measures. Take the tour replays a short walkthrough.", cap="Built-in help and tour", show=tryit(help_guide)),
+        Step("helpclose", prep=close_help),
+        Step("dark", say="Dark mode follows your system.", cap="Dark mode", show=dark),
+        Step("light", prep=light),
+        Step("api", prep=tab("Data & API"), chapter=f"{n + 1}. The same data by API, datasets and Claude",
+             say="Every view here is an A P I endpoint with the same parameters. Daily point-in-time Parquet panels load into pandas, polars, DuckDB or Snowflake, so a backtest never sees a figure that was revised later. "
+                 "The same data is available inside Claude and ChatGPT through M C P.", cap="API, Parquet panels and MCP",
+             cut="Every view is also an API endpoint, a dataset and an MCP tool.", cutcap="API, datasets, MCP"),
+        Step("api2", say="The quick start shows curl, the Python client, the command line, and DuckDB. Your plan sets how much history each call returns.", cap="curl, Python, CLI, DuckDB",
+             show=tryit(lambda pg: scroll(pg, 500))),
+        Step("limits", chapter=f"{n + 2}. What is stated, what is inferred, what is not covered", say=limits, cap="Stated vs inferred, and the limits"),
+    ]
+    return out
