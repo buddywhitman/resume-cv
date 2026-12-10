@@ -6234,22 +6234,23 @@ class DashboardHandler(BaseHTTPRequestHandler):
             return "anon"
         return "paid" if row[0] in ("pro", "ultimate") else "free"
 
-    def _free_visible(self, clerk_id, rows, key="id"):
+    def _free_visible(self, clerk_id, rows, key="id", with_left=False):
         """The rows a free or anonymous visitor may see: their ledger plus any free slots
         (free_reveals.py). Fails closed: when the ledger cannot be read, show nothing rather
         than ten fresh roles."""
         conn = db_pool.getconn() if db_pool else None
         if not conn:
-            return []
+            return ([], 0) if with_left else []
         try:
             vis = free_reveals.visitor_key(clerk_id, self.get_client_ip())
-            ids, _ = free_reveals.admit(conn, vis, [r.get(key) for r in rows])
+            ids, _, left = free_reveals.admit_left(conn, vis, [r.get(key) for r in rows])
             keep = set(ids)
-            return [r for r in rows if r.get(key) in keep]
+            out = [r for r in rows if r.get(key) in keep]
+            return (out, left) if with_left else out
         except Exception as e:
             conn.rollback()
             log.warning(f"[free-ledger] {e}")
-            return []
+            return ([], 0) if with_left else []
         finally:
             db_pool.putconn(conn)
 
@@ -6257,6 +6258,29 @@ class DashboardHandler(BaseHTTPRequestHandler):
         idx = self._map_index()
         if idx is None:
             self.send_json({"error": "index_not_ready"}, 503)
+            return
+        if path == "/api/map/home":
+            # Per visitor (their edge-reported position), so never cached by a shared cache.
+            def _f(h):
+                try:
+                    return float(self.headers.get(h) or "")
+                except ValueError:
+                    return None
+            hm = map_pins.home(idx, (self.headers.get("CF-IPCountry") or "").strip(),
+                               _f("CF-IPLatitude"), _f("CF-IPLongitude"))
+            out = {"home": hm, "tier": self._map_tier()}
+            if out["tier"] != "paid" and db_pool:
+                # So the map can show the upgrade prompt at once when the ten are already used.
+                conn = db_pool.getconn()
+                try:
+                    cid = self.resolve_clerk_id(self.headers.get("X-Clerk-Id", "") or "dev_admin")
+                    out["left"] = free_reveals.left(conn, free_reveals.visitor_key(cid, self.get_client_ip()))
+                except Exception as e:
+                    conn.rollback()
+                    log.warning(f"[free-ledger] {e}")
+                finally:
+                    db_pool.putconn(conn)
+            self.send_json(out, cache_control="private, no-store")
             return
         if path == "/api/map/pins":
             # The same bytes for everyone, so the edge and the browser keep them: a viral link
@@ -6294,17 +6318,20 @@ class DashboardHandler(BaseHTTPRequestHandler):
             offset = 0
         rows = map_pins.jobs(db_pool, idx, key, co, 20, offset) or []
         total = next((x["n"] for x in p["pins"] if x["co"] == co), p["n"]) if co else p["n"]
-        gate = None
+        gate, left = None, None
         if tier != "paid":
             # The ten free roles are counted per visitor across every pin, the feed and the
             # swipe stack - not per pin - so walking from company to company reveals nothing new.
+            # Every role listed here counts as viewed. The prompt appears only once the ten are
+            # used up and something at this pin is being held back.
             cid = self.resolve_clerk_id(self.headers.get("X-Clerk-Id", "") or "dev_admin")
             seen = len(rows)
-            rows = self._free_visible(cid, rows, key="id")
-            if len(rows) < seen or total > offset + len(rows):
+            rows, left = self._free_visible(cid, rows, key="id", with_left=True)
+            if left == 0 and (len(rows) < seen or total > offset + len(rows)):
                 gate = "signin" if tier == "anon" else "upgrade"
-        self.send_json({"jobs": rows, "total": total, "gate": gate,
-                        "more": tier == "paid" and offset + len(rows) < total},
+        more = offset + len(rows) < total and (tier == "paid" or bool(left))
+        self.send_json({"jobs": rows, "total": total, "gate": gate, "more": more,
+                        **({"left": left} if left is not None else {})},
                        cache_control="private, no-store")
 
     def _serve_jobmap_js(self, path):
@@ -7682,7 +7709,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
         # The feed's map background (geo.land): static data, cached for a day.
         elif path == "/api/map/land":
             self.send_json(geo.land(), cache_control="public, max-age=86400")
-        elif path in ("/api/map/pins", "/api/map/place", "/api/map/jobs"):
+        elif path in ("/api/map/pins", "/api/map/place", "/api/map/jobs", "/api/map/home"):
             self._handle_map_api(path, query)
             return
         elif path == "/healthz":
@@ -13171,7 +13198,7 @@ _LEGAL_LANG_JS = """
 # Google Tag Manager, as supplied. Module constants, not f-string text: the script has braces.
 # Date of the privacy policy text a person accepts on finishing onboarding (legal/privacy-policy.html).
 PRIVACY_NOTICE_VERSION = "privacy-2026-11-16"
-_GTM_HEAD = "<!-- Analytics: GTM + Microsoft Clarity (project yx1ahvib3e) load only after consent -->\n" + '<script>(function(){var K=\'guaq.consent\',v=null;try{v=localStorage.getItem(K)}catch(e){}\nfunction load(){\n(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({\'gtm.start\':new Date().getTime(),event:\'gtm.js\'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!=\'dataLayer\'?\'&l=\'+l:\'\';j.async=true;j.src=\'https://www.googletagmanager.com/gtm.js?id=\'+i+dl;f.parentNode.insertBefore(j,f);})(window,document,\'script\',\'dataLayer\',\'GTM-N7Z3FWL4\');\n(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src=\'https://www.clarity.ms/tag/\'+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,\'clarity\',\'script\',\'yx1ahvib3e\');}\nif(v===\'granted\'){load();return}\nif(v===\'denied\')return;\nfunction ask(){var b=document.createElement(\'div\');b.setAttribute(\'role\',\'dialog\');b.setAttribute(\'aria-label\',\'Analytics consent\');\nvar dk=window.matchMedia&&matchMedia(\'(prefers-color-scheme: dark)\').matches,bg=dk?\'#1b1916\':\'#FFF9EC\',fg=dk?\'#FFF9EC\':\'#14120f\';\nb.style.cssText=\'position:fixed;left:12px;right:12px;bottom:12px;z-index:2147483000;max-width:560px;max-height:120px;overflow:auto;margin:0 auto;padding:10px 12px;background:\'+bg+\';color:\'+fg+\';border:2px solid \'+fg+\';border-radius:10px;box-shadow:4px 4px 0 \'+fg+\';font-size:14px;line-height:1.4;font-family:inherit;display:flex;gap:8px;flex-wrap:wrap;align-items:center;box-sizing:border-box\';\nvar bs=\'padding:7px 14px;font:inherit;font-weight:700;cursor:pointer;border-radius:8px;border:2px solid \'+fg+\';min-height:36px;\';\nb.innerHTML=\'<span style="flex:1;min-width:200px">Can we use analytics (Google Tag Manager, Microsoft Clarity) to improve the site? <a href="/cookie-policy" style="color:inherit;text-decoration:underline">Details</a></span><button type="button" data-c="denied" style="\'+bs+\'background:\'+bg+\';color:\'+fg+\'">Decline</button><button type="button" data-c="granted" style="\'+bs+\'background:#CCFF33;color:#14120f">Accept</button>\';\nvar pad=document.body.style.paddingBottom;\nb.onclick=function(e){var c=e.target.getAttribute&&e.target.getAttribute(\'data-c\');if(!c)return;try{localStorage.setItem(K,c)}catch(x){}b.remove();document.body.style.paddingBottom=pad;if(c===\'granted\')load()};\ndocument.body.appendChild(b);document.body.style.paddingBottom=(b.offsetHeight+24)+\'px\'}\nif(document.body)ask();else document.addEventListener(\'DOMContentLoaded\',ask);})();</script>'
+_GTM_HEAD = "<!-- Analytics: GTM + Microsoft Clarity (project yx1ahvib3e) load only after consent -->\n" + '<script>(function(){var K=\'guaq.consent\',v=null;try{v=localStorage.getItem(K)}catch(e){}\nfunction load(){\n(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({\'gtm.start\':new Date().getTime(),event:\'gtm.js\'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!=\'dataLayer\'?\'&l=\'+l:\'\';j.async=true;j.src=\'https://www.googletagmanager.com/gtm.js?id=\'+i+dl;f.parentNode.insertBefore(j,f);})(window,document,\'script\',\'dataLayer\',\'GTM-N7Z3FWL4\');\n(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src=\'https://www.clarity.ms/tag/\'+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,\'clarity\',\'script\',\'yx1ahvib3e\');}\nif(v===\'granted\'){load();return}\nif(v===\'denied\')return;\nfunction ask(){var b=document.createElement(\'div\');b.setAttribute(\'role\',\'dialog\');b.setAttribute(\'aria-label\',\'Analytics consent\');\nvar dk=window.matchMedia&&matchMedia(\'(prefers-color-scheme: dark)\').matches,bg=dk?\'#1b1916\':\'#FFF9EC\',fg=dk?\'#FFF9EC\':\'#14120f\';\nb.style.cssText=\'position:fixed;left:12px;right:12px;bottom:12px;z-index:2147483000;max-width:560px;max-height:45vh;overflow:auto;margin:0 auto;padding:10px 12px;background:\'+bg+\';color:\'+fg+\';border:2px solid \'+fg+\';border-radius:10px;box-shadow:4px 4px 0 \'+fg+\';font-size:14px;line-height:1.4;font-family:inherit;display:flex;gap:8px;flex-wrap:wrap;align-items:center;box-sizing:border-box\';\nvar bs=\'padding:7px 14px;font:inherit;font-weight:700;cursor:pointer;border-radius:8px;border:2px solid \'+fg+\';min-height:36px;\';\nb.innerHTML=\'<span style="flex:1 1 260px">Can we use analytics (Google Tag Manager, Microsoft Clarity) to improve the site? <a href="/cookie-policy" style="color:inherit;text-decoration:underline">Details</a></span><span style="display:flex;gap:8px;margin-left:auto;flex:none"><button type="button" data-c="denied" style="\'+bs+\'background:\'+bg+\';color:\'+fg+\'">Decline</button><button type="button" data-c="granted" style="\'+bs+\'background:#CCFF33;color:#14120f">Accept</button></span>\';\nvar pad=document.body.style.paddingBottom;\nb.onclick=function(e){var c=e.target.getAttribute&&e.target.getAttribute(\'data-c\');if(!c)return;try{localStorage.setItem(K,c)}catch(x){}b.remove();document.body.style.paddingBottom=pad;if(c===\'granted\')load()};\ndocument.body.appendChild(b);document.body.style.paddingBottom=(b.offsetHeight+24)+\'px\'}\nif(document.body)ask();else document.addEventListener(\'DOMContentLoaded\',ask);})();</script>'
 # /docs is a pre-built literal, not one of the f-string pages that interpolate _GTM_HEAD:
 # it used to load Microsoft Clarity unconditionally, before anyone answered the banner.
 DOCS_HTML = DOCS_HTML.replace("</head>", _GTM_HEAD + "\n</head>", 1)

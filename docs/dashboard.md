@@ -430,6 +430,14 @@ twin (the listing layer, so the two sets never duplicate each other's content) a
 - `map_pins.py` builds, off the request path every 6 hours (warmed at startup), one pin per city and, per city, one pin per employer. `/api/map/pins` is identical for everyone (gzip, ETag, `s-maxage=3600`, stale-while-revalidate a day), so a viral link costs the database nothing. `/api/map/place?k=` is one city's employer pins, fetched only when the viewer zooms in (z >= 6.5) and cached the same way. `/api/map/jobs` lists the roles behind a pin and is the only per-visitor call.
 - Limits: logged-out visitors see 3 roles per pin then "Find roles for you"; free accounts see 10 then the upgrade modal (the same `FREE_TIER_ROWS` as the feed); Pro and Ultimate page through everything. The limits are applied in `/api/map/jobs`, never in the pins.
 - A role naming several places (`;` or `|` separated) is pinned in each. Named offices (`company_offices`, bulk-loaded with `scripts/maintenance/import_offices.py`) split one employer's campuses into separate pins when a posting's location text contains the office label.
+- **Real buildings, not the city centre.** Offices come from two places: the `company_offices` table and `scraper/data/offices_osm.json`, built by `scripts/maintenance/fetch_osm_city_offices.py`. That script makes one Overpass request per city for every named office, office/industrial building, works and industrial site. It matches each one to the employers the map has in that city: name, operator or brand starting with the employer's name or its stem, followed by a word break. Shops, couriers and showrooms are dropped. It needs no database: the employers come from `/api/map/place`. Run it off the edge node; it resumes per city. Data (c) OpenStreetMap contributors, ODbL.
+- **Which pin a role goes to** (`map_pins.build`), best evidence first:
+  1. the office whose label the location text names;
+  2. the employer's offices within 6 km of a district the text names (`data/localities.json`);
+  3. every office the employer has within 40 km of the city point. We cannot tell which team sits in which building, so each building shows all of the employer's roles in the city;
+  4. the named district, else the city point.
+  A pin shared this way carries `of` (how many offices share it) and `w` (`n / of`). The map's clusters add `w`, so a role is counted once however many buildings show it, and the city total counts it once.
+- An office more than 40 km from the city point is never used for that city: a Hyderabad campus never receives a Bengaluru posting.
 - `/map/<country>/<city>` pages open the interactive map centred on the city; the root page asks the browser for the visitor's location (remembered if declined). The CTA goes to `/feed?view=map`, which stores the Map view, so someone who signs up from the map lands on it after onboarding.
 
 ## Identity and write rules (pre-v1 security pass)
