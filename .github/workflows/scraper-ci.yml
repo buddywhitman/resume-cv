@@ -347,6 +347,18 @@ jobs:
             mkdir -p "$NEW/$(dirname "$f")"
             cp "scraper/$f" "$NEW/$f"
           done
+          # 1b. Nothing to deploy: every staged file is byte-identical to the live one (a promotion
+          # of what an earlier deploy already shipped, a docs/tests-only change that slipped the
+          # path filter). No swap, no restart, no smoke test - production keeps serving.
+          changed=0
+          for f in $FILES; do
+            cmp -s "$NEW/$f" "$DEST/$f" || { changed=1; break; }
+          done
+          if [ "$changed" = 0 ]; then
+            echo "Live files already match this commit: skipping swap and container restart"
+            rm -rf "$NEW" "$PREV"
+            exit 0
+          fi
           # 2. Keep what is live now; remember which files did not exist before.
           for f in $FILES; do
             if [ -e "$DEST/$f" ]; then
@@ -436,6 +448,13 @@ jobs:
           bash scraper/scripts/beta/refresh_clone.sh --if-missing
           # Code: the whole directory (tests excluded), swapped by rename; the previous one is
           # kept as scraper.prev for a manual rollback.
+          # Same tree as the running deploy -> leave the container alone (no recreate, no clone refresh).
+          tree=$(tar -C scraper --exclude=tests --exclude=__pycache__ --exclude=.env --sort=name --mtime=@0 --owner=0 --group=0 -cf - . | sha256sum | cut -d' ' -f1)
+          if [ -f "$BETA/.deployed-tree" ] && [ "$(cat "$BETA/.deployed-tree")" = "$tree" ] \
+             && curl -sf -o /dev/null --max-time 5 http://localhost:8051/healthz; then
+            echo "beta already runs this tree (${tree:0:12}): no recreate"
+            exit 0
+          fi
           rm -rf "$BETA/scraper.new"
           mkdir -p "$BETA/scraper.new"
           tar -C scraper --exclude=tests --exclude=__pycache__ --exclude=.env -cf - . | tar -C "$BETA/scraper.new" -xf -
@@ -464,4 +483,5 @@ jobs:
             curl -sf -o /dev/null --max-time 10 "http://localhost:8051$path" || { echo "::error::beta $path failed"; exit 1; }
           done
           curl -sf http://localhost:8051/robots.txt | grep -q 'Disallow: /' || { echo "::error::beta robots.txt is not disallow-all"; exit 1; }
+          echo "$tree" > "$BETA/.deployed-tree"
           echo "beta healthy on :8051 ($(git rev-parse --short HEAD))"
