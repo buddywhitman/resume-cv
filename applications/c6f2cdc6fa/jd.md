@@ -1,4 +1,4 @@
-# DevOps Engineer (Observability)
+# Software Engineer (DevOps Observability)
 Twilio · Remote - Ireland
 https://job-boards.greenhouse.io/twilio/jobs/8108771
 
@@ -18,7 +18,7 @@ Who we are
 
  See yourself at Twilio 
 
- Join the team as our next Software Engineer on Twilio’s platform engineering observability team.
+ Join the team as Twilio's next Software Engineer on our platform engineering observability team.
 
  About the job 
 
@@ -79,7 +79,7 @@ Who we are
 - Contributions to open-source observability tools or communities. 
 
 - Experience building cost visibility or FinOps tooling for cloud compute and telemetry pipelines. 
- 
+
  Location 
 
  This role will be remote from Ireland. 

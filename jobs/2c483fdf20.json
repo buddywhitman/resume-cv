@@ -16,6 +16,7 @@
   "verdict": "ok"
  },
  "first_seen": "2026-11-14T05:40:41Z",
+ "forced": true,
  "gate": "PASS",
  "history": [
   {
@@ -26,7 +27,7 @@
  ],
  "hold_reason": "",
  "id": "2c483fdf20",
- "jd_match": 0.867,
+ "jd_match": 0.875,
  "location": "Home based - Worldwide",
  "location_scope": "remote",
  "packet": "applications/2c483fdf20",
@@ -43,7 +44,7 @@
  "tier": "mass",
  "title": "Junior Linux Kernel Engineer - Ubuntu",
  "track": "ml-infra",
- "updated_at": "2026-12-06T08:54:34Z",
+ "updated_at": "2026-12-10T14:21:38Z",
  "url": "https://job-boards.greenhouse.io/canonical/jobs/5370815",
  "work_mode": "remote"
 }

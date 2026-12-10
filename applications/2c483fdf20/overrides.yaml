@@ -1,0 +1,10 @@
+# Deep-tier override: Canonical · Junior Linux Kernel Engineer, Ubuntu (home-based, worldwide). Facts from career-kb only. Real gaps: no upstream kernel patch or driver on file; C is not a primary language here (C++20, Python, Verilog); no Debian/Ubuntu packaging.
+headline: "Junior Linux Kernel Engineer · kernel-bypass networking (AF_XDP/eBPF), embedded Linux and bus-controller RTL"
+summary: "Wrote an AF_XDP/eBPF kernel-bypass UDP ingress path and a C++20 lock-free engine; built a custom Yocto Linux image on Jetson with Wayland IPC and TensorRT; implemented CAN and I2C controller RTL validated on a Zynq FPGA; run a bare-metal Linux production server and led an outage post-mortem."
+availability: "Remote; full-time from July 2027 (graduating), earlier part-time if useful."
+track: embedded
+sections: [projects, experience, open_source, skills, education, publications]
+pin_entries: [proj-hft, proj-hologram, exp-coreel, exp-guaq]
+pin_bullets: [proj-hft.02, proj-hologram.01, exp-coreel.02, exp-guaq.13]
+drop_entries: [proj-market-os, exp-teachafy]
+extra_keywords: ["Linux kernel", "C", "device drivers", "Yocto", "embedded Linux", "eBPF", "git", "Python", "Bash", "debugging"]
