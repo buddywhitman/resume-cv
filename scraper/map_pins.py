@@ -150,8 +150,11 @@ def build(rows, offices=(), logo_for=None) -> dict:
     out_cities.sort(key=lambda x: -x["n"])
     payload = json.dumps({"cities": out_cities, "total": sum(c["n"] for c in out_cities)},
                          ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    top_cc = {}
+    for c in out_cities:            # out_cities is sorted by roles, so the first per country is its densest
+        top_cc.setdefault(c["cc"], c)
     return {"pins": payload, "pins_gz": gzip.compress(payload, compresslevel=9),
-            "by_city": by_city, "built": time.time()}
+            "by_city": by_city, "top_cc": top_cc, "cities": out_cities, "built": time.time()}
 
 
 def _build_from_db(pool, logo_for=None) -> dict:
@@ -191,6 +194,25 @@ def get_index(pool, logo_for=None):
         else:
             threading.Thread(target=refresh, daemon=True).start()
     return _INDEX["data"]
+
+
+def home(index: dict, country: str = "", lat=None, lng=None):
+    """Where a visitor's map should open when they have not shared a location: the densest city
+    within ~200 km of their IP position when the edge gave us one, else the densest city in their
+    IP country. None when nothing is known (the map then stays on the world view)."""
+    idx = index or {}
+    if lat is not None and lng is not None:
+        near = [c for c in idx.get("cities", ()) if _km((lat, lng), (c["lat"], c["lng"])) <= 200]
+        if near:
+            c = max(near, key=lambda x: x["n"])
+            return {"lat": c["lat"], "lng": c["lng"], "z": 8, "name": c["name"], "src": "ip"}
+        return {"lat": lat, "lng": lng, "z": 6, "name": "", "src": "ip"}
+    cc = (country or "").lower()
+    cc = {"gb": "uk", "in": "india"}.get(cc, cc)      # the job scopes are not all ISO codes
+    c = idx.get("top_cc", {}).get(cc)
+    if c:
+        return {"lat": c["lat"], "lng": c["lng"], "z": 6, "name": c["name"], "src": "country"}
+    return None
 
 
 def place(index: dict, key: str):

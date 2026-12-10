@@ -60,3 +60,30 @@ class LocalityPlacementTests(unittest.TestCase):
     def test_far_homonym_is_ignored(self):
         import map_pins
         self.assertIsNone(map_pins.locality_for("Whitefield, Manchester", (53.48, -2.24)))
+
+
+class HomeViewTests(unittest.TestCase):
+    """Where the map opens for a visitor who has not shared a location."""
+
+    def _idx(self):
+        cities = [
+            {"k": "a", "lat": 51.51, "lng": -0.13, "name": "London", "cc": "uk", "n": 900},
+            {"k": "b", "lat": 53.48, "lng": -2.24, "name": "Manchester", "cc": "uk", "n": 200},
+            {"k": "c", "lat": 12.97, "lng": 77.59, "name": "Bangalore", "cc": "india", "n": 500},
+        ]
+        top = {}
+        for c in cities:
+            top.setdefault(c["cc"], c)
+        return {"cities": cities, "top_cc": top}
+
+    def test_country_header_maps_to_scope_codes(self):
+        self.assertEqual(map_pins.home(self._idx(), "GB")["name"], "London")
+        self.assertEqual(map_pins.home(self._idx(), "IN")["name"], "Bangalore")
+
+    def test_ip_position_picks_densest_city_nearby(self):
+        h = map_pins.home(self._idx(), "GB", 53.0, -2.0)      # nearer Manchester, but London is not within 200 km
+        self.assertEqual(h["name"], "Manchester")
+        self.assertEqual(h["src"], "ip")
+
+    def test_unknown_country_returns_none(self):
+        self.assertIsNone(map_pins.home(self._idx(), "ZZ"))

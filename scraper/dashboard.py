@@ -6042,6 +6042,17 @@ class DashboardHandler(BaseHTTPRequestHandler):
         if idx is None:
             self.send_json({"error": "index_not_ready"}, 503)
             return
+        if path == "/api/map/home":
+            # Per visitor (their edge-reported position), so never cached by a shared cache.
+            def _f(h):
+                try:
+                    return float(self.headers.get(h) or "")
+                except ValueError:
+                    return None
+            hm = map_pins.home(idx, (self.headers.get("CF-IPCountry") or "").strip(),
+                               _f("CF-IPLatitude"), _f("CF-IPLongitude"))
+            self.send_json({"home": hm}, cache_control="private, max-age=600")
+            return
         if path == "/api/map/pins":
             # The same bytes for everyone, so the edge and the browser keep them: a viral link
             # sends thousands of visitors here and none of them reaches Postgres.
@@ -7446,7 +7457,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
         # The feed's map background (geo.land): static data, cached for a day.
         elif path == "/api/map/land":
             self.send_json(geo.land(), cache_control="public, max-age=86400")
-        elif path in ("/api/map/pins", "/api/map/place", "/api/map/jobs"):
+        elif path in ("/api/map/pins", "/api/map/place", "/api/map/jobs", "/api/map/home"):
             self._handle_map_api(path, query)
             return
         elif path == "/healthz":

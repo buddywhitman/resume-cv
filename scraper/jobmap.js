@@ -81,9 +81,23 @@ function mount(host, opts){
       map.on("render", refresh); map.on("moveend", moved);
       fetch("/api/map/pins").then(function(r){ return r.json(); }).then(function(d){
         cities = d.cities || []; setCities(); refresh(); moved();
-        if (opts.geolocate && !focus) locate(false);
+        if (!focus) startPosition();
       });
     });
+  }
+  // Where to open: the real position when the browser already lets us (no prompt, nothing is asked),
+  // else the densest area near the visitor's IP position. Asking permission is left to Near me.
+  var touched = false; root.addEventListener("pointerdown", function(){ touched = true; }, true);
+  function startPosition(){
+    var fromIp = function(){
+      fetch("/api/map/home", { credentials: "same-origin" }).then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
+        var h = d && d.home; if (h && map && !touched) map.jumpTo({ center: [h.lng, h.lat], zoom: h.z });
+      }).catch(function(){});
+    };
+    if (!opts.geolocate || !navigator.permissions || !navigator.permissions.query) return fromIp();
+    navigator.permissions.query({ name: "geolocation" }).then(function(p){
+      if (p.state === "granted") locate(false); else fromIp();
+    }).catch(fromIp);
   }
   function fc(f){ return { type: "FeatureCollection", features: f }; }
   function setCities(){
@@ -156,7 +170,7 @@ function mount(host, opts){
           d.jobs.forEach(function(j){ plist.insertAdjacentHTML("beforeend", item(j, c)); });
           st.off += d.jobs.length;
           if (d.total != null) ptitle.textContent = (co ? co + " · " : "") + c.name + " · " + d.total.toLocaleString();
-          if (d.gate || !d.more) { st.done = true; if (d.gate) plist.insertAdjacentHTML("beforeend", cta(d)); }
+          if (d.gate || !d.more) { st.done = true; plist.insertAdjacentHTML("beforeend", cta(d.gate ? d : { soft: 1 })); }
         }).catch(function(){ st.busy = false; });
     }
     plist.onscroll = function(){ if (plist.scrollTop + plist.clientHeight > plist.scrollHeight - 160) more(); };
@@ -173,6 +187,11 @@ function mount(host, opts){
   }
   function cta(d){
     if (d.gate === "signin") return '<div class="jm-cta"><b>Find roles for you →</b>Sign in and tell us what you look for; we show only roles you can apply to.<br><a href="' + esc(d.href || "/feed?view=map") + '">Sign in or create a profile</a></div>';
+    if (d.soft) {
+      if (auth.state === "anon") return '<div class="jm-cta"><b>Find roles for you →</b>Sign in and tell us what you look for; we show only roles you can apply to.<br><a href="/feed?view=map">Sign in or create a profile</a></div>';
+      if (auth.state === "free") return '<div class="jm-cta"><b>Want every role here?</b>Pro and Ultimate show every role at every pin, ranked for your profile.<br><button data-upgrade>See plans</button></div>';
+      return '<div class="jm-cta"><b>Ranked for you</b>Your feed orders these by how well they fit your profile.<br><a href="/feed">Open my feed</a></div>';
+    }
     return '<div class="jm-cta"><b>You have seen your 10 free roles</b>Pro and Ultimate show every role at every pin.<br><button data-upgrade>See plans</button></div>';
   }
   root.addEventListener("click", function(e){
@@ -193,6 +212,12 @@ function mount(host, opts){
     var denied = false; try { denied = localStorage.getItem("jm_geo") === "no"; } catch (x) {}
     if (denied && !force) return;
     if (force && btn) { btn.disabled = true; btn.textContent = "Locating…"; }
+    if (force && navigator.permissions && navigator.permissions.query) {
+      navigator.permissions.query({ name: "geolocation" }).then(function(p){
+        if (p.state === "prompt") nearNote("Your browser will ask to share your location. Choose Allow to centre the map on you.");
+        else if (p.state === "denied") nearNote("Location is turned off for this site. Turn it on in your browser's site settings, then tap Near me again.");
+      }).catch(function(){});
+    }
     var done = function(){ if (btn) { btn.disabled = false; btn.textContent = "Near me"; } };
     navigator.geolocation.getCurrentPosition(function(p){
       done(); try { localStorage.removeItem("jm_geo"); } catch (x) {}
