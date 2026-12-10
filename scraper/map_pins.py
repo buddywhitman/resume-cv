@@ -96,6 +96,41 @@ _INDEX: dict = {"data": None, "at": 0.0}
 _lock = threading.Lock()
 
 
+CAMPUS_KM = 1.2     # one employer's buildings this close are one campus, so one pin
+
+
+def campuses(offices):
+    """Merge each employer's offices that sit within CAMPUS_KM of each other (single link) into one
+    campus. Pin = the member with the most neighbours inside 0.6 km, i.e. the heart of the
+    campus rather than whichever small annex was listed first. Fixes a main campus pinned at its
+    annex across the road, and two adjacent pins listing the same roles.
+    offices: (company, label, lat, lng) -> same shape, one row per campus."""
+    groups = defaultdict(list)
+    for company, label, lat, lng in offices:
+        if label:
+            groups[(company or "").lower()].append((company, label, float(lat), float(lng)))
+    out = []
+    for rows in groups.values():
+        parent = list(range(len(rows)))
+
+        def find(i):
+            while parent[i] != i:
+                parent[i] = parent[parent[i]]
+                i = parent[i]
+            return i
+        for i in range(len(rows)):
+            for j in range(i + 1, len(rows)):
+                if _km(rows[i][2:], rows[j][2:]) <= CAMPUS_KM:
+                    parent[find(i)] = find(j)
+        clusters = defaultdict(list)
+        for i in range(len(rows)):
+            clusters[find(i)].append(i)
+        for idx in clusters.values():
+            best = max(idx, key=lambda i: (sum(1 for j in idx if _km(rows[i][2:], rows[j][2:]) <= 0.6), -i))
+            out.append(rows[best])
+    return out
+
+
 def _key(csc: str, pt) -> str:
     return f"{csc}:{pt[0]:.2f}:{pt[1]:.2f}"
 
@@ -166,7 +201,7 @@ def build(rows, offices=(), logo_for=None) -> dict:
     offices: (company, label, lat, lng). logo_for(company) -> domain or ""."""
     logo_for = logo_for or (lambda c: "")
     by_company = defaultdict(list)
-    for company, label, lat, lng in offices:
+    for company, label, lat, lng in campuses(offices):
         if label:
             by_company[(company or "").lower()].append((label.lower(), (float(lat), float(lng)), label))
     cities, name_votes, cache, pending = {}, defaultdict(Counter), {}, []
