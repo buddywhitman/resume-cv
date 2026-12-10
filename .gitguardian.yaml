@@ -1,0 +1,7 @@
+version: 2
+secret:
+  ignored-matches:
+    - name: RippleHire public career-site token, HDFC Bank (part of the issuer's public apply URL, not a credential)
+      match: pvB5iAMcmu4ydUh2IW2O
+    - name: RippleHire public career-site token, Axis Bank (part of the issuer's public apply URL, not a credential)
+      match: WIXhCuz0XRZ7H0GZCwjJ
