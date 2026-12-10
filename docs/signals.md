@@ -28,5 +28,8 @@ Run 2026-12-10, read-only inside `job-scraper-dashboard` (market-os prices, 12 p
 ## Mix shift
 `signals` also returns `mix_shift` for `by_function`, `by_skill` and `by_country`: share of the entity's roles in each key over the last 7 observed days against the 28 days before, as percentage-point shifts (top 5; keys under 5% in both windows ignored; a window with fewer than 4 observed days gives no shift and a `history_short` reason). Skill shares count roles mentioning a skill, so they do not sum to 100.
 
+## Alerts (`intel_alerts.py`)
+The weekly watchlist email now carries dated events as well as 7-day surges: `freeze`, `mass_removal`, `new_geography`, `leadership_hiring` at medium or high confidence, dated within the last 7 days of the entity's series (90 days are read so the baseline exists). Never while a source change sits in the window. Repeat rule: once per entity and event type per 7 days (the `intel_alert_sent` key is `entity#event`). Wording: a dated observation, not a forecast. Same unsubscribe scope (`intel_alerts`), same one-mail-per-week cap, preview with `intel_alerts.run`.
+
 ## Not built yet
-Vendor adoption, visa/offshoring mix, skills/vendor adoption and visa/offshoring mix features, Parquet panels in `/v1/datasets`, alert triggers in `intel_alerts.py`, watchlist/screener UI, pandas quickstart.
+Vendor adoption and visa/offshoring mix features, Parquet signals datasets in `/v1/datasets`, pandas quickstart. Done since: screener UI (Screener tab), alerts for events, price evidence run.
