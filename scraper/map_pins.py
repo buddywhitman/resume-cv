@@ -77,6 +77,21 @@ def locality_for(text: str, city_pt):
     return None
 
 
+OFFICE_CITY_KM = 40      # an office belongs to a city when it is this close to the city's point
+OFFICE_AREA_KM = 6       # ...and to a named district when this close to the district's point
+
+
+def osm_offices():
+    """data/offices_osm.json (scripts/maintenance/fetch_osm_city_offices.py): (company, label, lat, lng)
+    rows from OpenStreetMap, used alongside the company_offices table."""
+    try:
+        with open(os.path.join(os.path.dirname(__file__), "data", "offices_osm.json"), encoding="utf-8") as f:
+            d = json.load(f)
+        return [(o["company"], o["label"], o["lat"], o["lng"]) for o in d.get("offices", [])]
+    except Exception:
+        return []
+
+
 _INDEX: dict = {"data": None, "at": 0.0}
 _lock = threading.Lock()
 
@@ -106,30 +121,42 @@ def build(rows, offices=(), logo_for=None) -> dict:
                 continue
             csc, seg, state, pt = hit
             city_key = _key(csc, pt)
-            pin_name, pin_pt = None, pt
+            # Where this posting's roles go, best evidence first:
+            # 1. an office whose label the location text names ("Microsoft Research, Lavelle Road");
+            # 2. the employer's offices near a district the text names ("Whitefield");
+            # 3. every office the employer has in this city (we cannot tell which team sits where,
+            #    so each of its real buildings shows all of its roles in the city);
+            # 4. the named district, else the city itself.
             low = part.lower()
-            for lab, opt, original in by_company.get((company or "").lower(), ()):
-                if lab in low:
-                    pin_name, pin_pt = original, list(opt)
-                    break
-            area = None
-            if pin_name is None:
+            near = [(lab, opt, original) for lab, opt, original in by_company.get((company or "").lower(), ())
+                    if _km(pt, opt) <= OFFICE_CITY_KM]
+            targets = [(original, list(opt), None) for lab, opt, original in near if lab in low][:1]
+            loc_hit = None
+            if not targets:
                 loc_hit = locality_for(part, pt) or locality_for(loc, pt)
-                if loc_hit:
-                    area, pin_pt = loc_hit
-            ident = (city_key, company, pin_name or area)
-            if ident in seen:
+                if loc_hit and near:
+                    targets = [(original, list(opt), None) for lab, opt, original in near
+                               if _km(loc_hit[1], opt) <= OFFICE_AREA_KM]
+            if not targets and near:
+                targets = [(original, list(opt), None) for lab, opt, original in near]
+            if not targets:
+                targets = [(None, loc_hit[1], loc_hit[0]) if loc_hit else (None, pt, None)]
+            idents = [(city_key, company, t[0] or t[2]) for t in targets]
+            if idents[0] in seen:
                 continue
-            seen.add(ident)
+            seen.update(idents)
             c = cities.setdefault(city_key, {"k": city_key, "pt": pt, "scope": csc, "n": 0,
                                              "cos": {}, "locs": Counter()})
             name_votes[city_key][seg.title()] += n
             c["n"] += n
             c["locs"][loc] += n
-            co_key = (company, pin_name or area)
-            co = c["cos"].setdefault(co_key, {"co": company, "n": 0, "pt": pin_pt, "office": pin_name,
-                                              "area": area})
-            co["n"] += n
+            for pin_name, pin_pt, area in targets:
+                co_key = (company, pin_name or area)
+                co = c["cos"].setdefault(co_key, {"co": company, "n": 0, "w": 0.0, "pt": pin_pt,
+                                                  "office": pin_name, "area": area, "of": len(targets)})
+                co["n"] += n
+                co["w"] += n / len(targets)     # clusters add weights, so a role counts once
+                co["of"] = max(co["of"], len(targets))
     out_cities, by_city = [], {}
     for ck, c in cities.items():
         top = sorted(c["cos"].values(), key=lambda x: -x["n"])
@@ -144,7 +171,8 @@ def build(rows, offices=(), logo_for=None) -> dict:
             "pins": [{"co": x["co"], "logo": logo_for(x["co"]), "n": x["n"],
                       "lat": round(x["pt"][0], 4), "lng": round(x["pt"][1], 4),
                       **({"office": x["office"]} if x["office"] else {}),
-                      **({"area": x["area"]} if x.get("area") else {})} for x in top[:300]],
+                      **({"w": round(x["w"], 2), "of": x["of"]} if x.get("of", 1) > 1 else {}),
+                      **({"area": x["area"]} if x.get("area") else {})} for x in top[:600]],
             "locs": [l for l, _ in c["locs"].most_common(MAX_LOCS_PER_CITY)],
         }
     out_cities.sort(key=lambda x: -x["n"])
@@ -173,7 +201,7 @@ def _build_from_db(pool, logo_for=None) -> dict:
         conn.rollback()
     finally:
         pool.putconn(conn)
-    return build(rows, offices, logo_for)
+    return build(rows, list(offices) + osm_offices(), logo_for)
 
 
 def get_index(pool, logo_for=None):
