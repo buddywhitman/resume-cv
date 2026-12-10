@@ -1,5 +1,11 @@
 """Hiring-signal sanity backtest against market-os prices (read-only unless --write).
 
+Per horizon it reports the top-minus-bottom-third spread (forward_spread), the rank information
+coefficient with a block-bootstrap 95% CI and a conservative verdict (information_coefficient),
+and an event study of 7-day moves of 20% or more (event_study: surge_proxy / drop_proxy, a
+stored-feature stand-in for hiring_signals' events), with sample sizes. Any verdict says
+"not distinguishable from zero" until the CI clears it.
+
 Joins marketos.features family `employed_hiring` (signal) with family `ohlcv` (closes) and
 reports the top-third minus bottom-third forward-return spread per horizon. The panel is
 weeks old and prices cover about twenty names, so this is a pipeline and ranking check,
@@ -51,7 +57,17 @@ def main() -> None:
         for h in HORIZONS:
             r = M.forward_spread(sig[k], closes, horizon=h, min_names=4)
             r["signal"] = k
+            r["ic"] = M.information_coefficient(sig[k], closes, horizon=h, min_names=4)
             out["results"].append(r)
+    events, last = [], {}
+    for d in sorted(sig["chg_7d_pct"]):
+        for sym, v in sig["chg_7d_pct"][d].items():
+            kind = "surge_proxy" if v >= 20 else "drop_proxy" if v <= -20 else None
+            if kind and ((sym, kind) not in last or (d - last[(sym, kind)]).days >= 14):
+                events.append({"symbol": sym, "date": d, "type": kind})
+                last[(sym, kind)] = d
+    out["event_study"] = {h: M.event_study(events, closes, horizon=h) for h in HORIZONS}
+    out["events_total"] = len(events)
     print(json.dumps(out, indent=1, default=str))
     if "--write" in sys.argv:
         w = psycopg2.connect(dsn)

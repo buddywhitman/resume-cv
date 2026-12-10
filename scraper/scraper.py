@@ -5527,6 +5527,69 @@ class PeopleStrongScraper:
         return self.parse(items, target)
 
 
+class RippleHireScraper:
+    """RippleHire (`<tenant>.ripplehire.com`), an Indian HR-tech ATS (HDFC Bank). The tenant's
+    own career site loads its list from `POST /candidate/candidatejobsearchpage` with a form
+    field `careerSiteUrlParams` = JSON {page, search "*:*", token, source "CAREERSITE", pagesize};
+    the token is the public one in the career-site URL. Each item carries title, its jobSeq,
+    location(s) and an experience range; the list has no description or posting date (left empty).
+    The posting URL is the career site's own detail route `#detail/job/<jobSeq>`.
+
+    target: scrape_url `https://<tenant>.ripplehire.com/candidate/?token=<token>&source=CAREERSITE`,
+    scrape_method `ripplehire_api`."""
+    PAGE = 100
+
+    def __init__(self, client: httpx.AsyncClient):
+        self.client = client
+
+    @staticmethod
+    def parse(items: list, target: dict) -> list[JobPosting]:
+        base = target["scrape_url"].split("#")[0]
+        jobs = []
+        for it in items or []:
+            title = " ".join(str(it.get("jobTitle") or "").split())
+            seq = str(it.get("jobSeq") or it.get("jobId") or "")
+            location = " ".join(str(it.get("locations") or it.get("jobLocation") or "").split())
+            if not title or not seq or not is_eligible(title, location):
+                continue
+            posting = JobPosting(
+                target_id=target["id"], company=target["name"], title=title,
+                url=f"{base}#detail/job/{seq}", location=location, job_id=seq)
+            if isinstance(it.get("jobMinExp"), int):
+                posting.yoe_min = it["jobMinExp"]
+            posting.compute_fingerprint()
+            jobs.append(posting)
+        return jobs
+
+    async def scrape(self, target: dict) -> list[JobPosting]:
+        parts = urllib.parse.urlsplit(target["scrape_url"])
+        token = (urllib.parse.parse_qs(parts.query).get("token") or [""])[0]
+        if not token:
+            raise ValueError("ripplehire_api scrape_url needs ?token=")
+        endpoint = f"{parts.scheme}://{parts.netloc}/candidate/candidatejobsearchpage"
+        items, page = [], 1
+        while len(items) < MAX_JOBS_PER_TARGET:
+            params = {"page": page, "search": "*:*", "token": token, "source": "CAREERSITE", "pagesize": self.PAGE}
+            r = await self.client.post(
+                endpoint, data={"careerSiteUrlParams": json.dumps(params), "lang": "en"},
+                headers={"Accept": "application/json", "X-Requested-With": "XMLHttpRequest"},
+                timeout=REQUEST_TIMEOUT)
+            r.raise_for_status()
+            batch = r.json()
+            if not isinstance(batch, list) or not batch:
+                break
+            seen = {str(i.get("jobSeq")) for i in items}
+            fresh = [b for b in batch if str(b.get("jobSeq")) not in seen]
+            if not fresh:   # a tenant that ignores `page` would loop forever
+                break
+            items.extend(fresh)
+            if len(batch) < self.PAGE:
+                break
+            page += 1
+            await asyncio.sleep(0.5)
+        return self.parse(items, target)
+
+
 class RecruiteeScraper:
     """Recruitee (`<company>.recruitee.com`): one public endpoint, `/api/offers/`, with every
     published offer, its own `careers_url`, city/country and publish date (Framestore).
@@ -8392,6 +8455,7 @@ async def scrape_target(
     kula_scraper: Optional["KulaScraper"] = None,
     json_feed_scraper: Optional["JsonFeedScraper"] = None,
     peoplestrong_scraper: Optional["PeopleStrongScraper"] = None,
+    ripplehire_scraper: Optional["RippleHireScraper"] = None,
     recruitee_scraper: Optional["RecruiteeScraper"] = None,
     keka_scraper: Optional["KekaScraper"] = None,
     zwayam_scraper: Optional["ZwayamScraper"] = None,
@@ -8461,6 +8525,7 @@ async def scrape_target(
         "kula_api": kula_scraper,
         "json_feed": json_feed_scraper,
         "peoplestrong_api": peoplestrong_scraper,
+        "ripplehire_api": ripplehire_scraper,
         "recruitee_api": recruitee_scraper,
         "keka_api": keka_scraper,
         "zwayam_api": zwayam_scraper,
@@ -8576,7 +8641,7 @@ CADENCE_METHODS = {
     "jazzhr_api", "hiringthing_html", "playwright_html", "greenhouse_api", "lever_api",
     "ashby_api", "workday_api", "smartrecruiters_api", "successfactors_api", "workable_api",
     "oracle_api", "icims_api", "taleo_api", "brassring_api", "phenom_api", "eightfold_api",
-    "recruitee_api", "keka_api", "peoplestrong_api", "zwayam_api", "zappyhire_api", "jobsyn_api",
+    "recruitee_api", "keka_api", "peoplestrong_api", "ripplehire_api", "zwayam_api", "zappyhire_api", "jobsyn_api",
     "custom_site", "niche_ats",
 }
 # A run starts ~8h after the last; allow slack so a 16h interval is not missed by minutes.
@@ -8938,6 +9003,7 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
             kula = KulaScraper(client)
             json_feed = JsonFeedScraper(client)
             peoplestrong = PeopleStrongScraper(client)
+            ripplehire = RippleHireScraper(client)
             recruitee = RecruiteeScraper(client)
             keka = KekaScraper(client)
             zwayam = ZwayamScraper(client)
@@ -9161,7 +9227,7 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
                                 teaching_vacancies_scraper=teaching_vacancies,
                                 tcs_ibegin_scraper=tcs_ibegin, infosys_scraper=infosys,
                                 jazzhr_scraper=jazzhr, hiringthing_scraper=hiringthing, kula_scraper=kula,
-                                json_feed_scraper=json_feed, peoplestrong_scraper=peoplestrong,
+                                json_feed_scraper=json_feed, peoplestrong_scraper=peoplestrong, ripplehire_scraper=ripplehire,
                                 recruitee_scraper=recruitee, keka_scraper=keka, zwayam_scraper=zwayam,
                                 zappyhire_scraper=zappyhire, zoho_recruit_scraper=zoho_recruit, jobsyn_scraper=jobsyn,
                                 amazon_scraper=amazon,

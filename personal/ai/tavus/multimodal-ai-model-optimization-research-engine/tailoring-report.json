@@ -1,0 +1,181 @@
+{
+ "title": "Multimodal AI Model Optimization Research Engineer",
+ "company": "Tavus",
+ "titles_shown": {
+  "exp-guaq": {
+   "shown": "Chief Technology Officer (Multimodal AI Model Optimization Research Engineer)",
+   "official": "Chief Technology Officer",
+   "why": "function added in parentheses (lead role keeps its title)"
+  },
+  "exp-fettle": {
+   "shown": "Multimodal AI Model Optimization Research Engineer",
+   "official": "Founding Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-dcpr": {
+   "shown": "Forward Deployed Engineer",
+   "official": "Forward Deployed Engineer",
+   "why": "function not covered by this entry"
+  }
+ },
+ "tracks": [
+  "ml-infra",
+  "research",
+  "ml-eng"
+ ],
+ "pages": 1,
+ "fill": 0.998,
+ "keywords": {
+  "jd_keywords_evidenced": [
+   "Python",
+   "PyTorch",
+   "CUDA",
+   "TensorRT",
+   "diffusion models",
+   "TTS",
+   "profiling",
+   "Triton",
+   "diffusion",
+   "inference",
+   "GPU",
+   "latency",
+   "benchmarking"
+  ],
+  "on_page": [
+   "Python",
+   "PyTorch",
+   "CUDA",
+   "TensorRT",
+   "diffusion models",
+   "TTS",
+   "profiling",
+   "Triton",
+   "diffusion",
+   "inference",
+   "GPU",
+   "latency",
+   "benchmarking"
+  ],
+  "missing_with_evidence": [],
+  "jd_keywords_without_evidence": [
+   "ONNX",
+   "large language models",
+   "quantization",
+   "distillation",
+   "pruning",
+   "mixed precision",
+   "WebRTC",
+   "TVM"
+  ],
+  "coverage": 1.0,
+  "jd_match": 0.619
+ },
+ "bullets": [
+  {
+   "id": "exp-guaq.01",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.44",
+   "entry": "exp-guaq",
+   "grade": "A",
+   "status": "stretch"
+  },
+  {
+   "id": "exp-fettle.10",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.11",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.13",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.17",
+   "entry": "exp-dcpr",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.19",
+   "entry": "exp-dcpr",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "proj-hft.01",
+   "entry": "proj-hft",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "res-or-dml.03",
+   "entry": "res-or-dml",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "oss.01",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "oss.02",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "oss.07",
+   "entry": "oss",
+   "grade": "V",
+   "status": "ship"
+  }
+ ],
+ "claims_allowed": [
+  "ship",
+  "ship-labelled",
+  "stretch"
+ ],
+ "section_order": [
+  "open_source",
+  "experience",
+  "research",
+  "projects",
+  "skills",
+  "education",
+  "publications"
+ ],
+ "context_warnings": [],
+ "jd_terms": {
+  "shared_on_page": [
+   "research",
+   "pytorch",
+   "python",
+   "triton"
+  ],
+  "in_kb_not_on_page": [
+   "series"
+  ],
+  "repeated_in_jd_not_in_kb": [
+   "model optimization research",
+   "human-ai interaction"
+  ]
+ },
+ "gate": {
+  "passed": true,
+  "problems": []
+ }
+}

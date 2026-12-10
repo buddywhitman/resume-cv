@@ -1,0 +1,484 @@
+[
+{
+"tab": "data",
+"sub": "overview",
+"q": {}
+},
+{
+"tab": "data",
+"sub": "flow",
+"q": {
+"weeks": [
+"6"
+]
+}
+},
+{
+"tab": "data",
+"sub": "technologies",
+"q": {}
+},
+{
+"tab": "data",
+"sub": "vendors",
+"q": {
+"category": [
+"data_platform"
+]
+}
+},
+{
+"tab": "data",
+"sub": "sectors",
+"q": {
+"days": [
+"30"
+]
+}
+},
+{
+"tab": "data",
+"sub": "tickers",
+"q": {
+"days": [
+"30"
+]
+}
+},
+{
+"tab": "edu_skills",
+"sub": "lm_breakdown",
+"q": {
+"by": [
+"level"
+]
+}
+},
+{
+"tab": "edu_skills",
+"sub": "lm_breakdown",
+"q": {
+"by": [
+"function"
+],
+"level": [
+"entry"
+],
+"limit": [
+"12"
+]
+}
+},
+{
+"tab": "edu_skills",
+"sub": "lm_breakdown",
+"q": {
+"by": [
+"function"
+],
+"level": [
+"entry"
+],
+"limit": [
+"50"
+]
+}
+},
+{
+"tab": "edu_skills",
+"sub": "lm_employers",
+"q": {
+"level": [
+"entry"
+],
+"limit": [
+"25"
+],
+"sort": [
+"entry"
+]
+}
+},
+{
+"tab": "edu_skills",
+"sub": "lm_breakdown",
+"q": {
+"by": [
+"education"
+],
+"level": [
+"entry"
+]
+}
+},
+{
+"tab": "edu_skills",
+"sub": "lm_skills",
+"q": {
+"level": [
+"entry"
+],
+"limit": [
+"80"
+]
+}
+},
+{
+"tab": "edu_concepts",
+"sub": "lm_skill_groups",
+"q": {
+"min_roles": [
+"10"
+],
+"per_group": [
+"60"
+],
+"sort": [
+"roles"
+]
+}
+},
+{
+"tab": "gov_forecast",
+"sub": "lm_meta",
+"q": {}
+},
+{
+"tab": "edu_outreach",
+"sub": "lm_programmes",
+"q": {}
+},
+{
+"tab": "edu_curriculum",
+"sub": "lm_skill_groups",
+"q": {
+"min_roles": [
+"1"
+],
+"per_group": [
+"400"
+]
+}
+},
+{
+"tab": "edu_insights",
+"sub": "lm_breakdown",
+"q": {
+"by": [
+"education,function"
+],
+"limit": [
+"20"
+]
+}
+},
+{
+"tab": "edu_insights",
+"sub": "lm_breakdown",
+"q": {
+"by": [
+"function,country"
+],
+"limit": [
+"20"
+]
+}
+},
+{
+"tab": "edu_compare",
+"sub": "lm_programme",
+"q": {
+"programme": [
+"cse"
+]
+}
+},
+{
+"tab": "edu_report",
+"sub": "lm_employers",
+"q": {
+"level": [
+"entry"
+],
+"limit": [
+"200"
+],
+"sort": [
+"entry"
+]
+}
+},
+{
+"tab": "gov_compare",
+"sub": "lm_region",
+"q": {
+"country": [
+"us"
+]
+}
+},
+{
+"tab": "gov_fdi",
+"sub": "lm_regions",
+"q": {
+"regions": [
+"city:bengaluru,city:new york,city:london,city:singapore"
+]
+}
+},
+{
+"tab": "gov_fdi",
+"sub": "lm_flow",
+"q": {
+"by": [
+"city"
+],
+"forecast": [
+"0"
+],
+"keys": [
+"bengaluru,new york,london,singapore"
+],
+"weeks": [
+"26"
+]
+}
+},
+{
+"tab": "gov_clusters",
+"sub": "lm_fdi",
+"q": {
+"country": [
+"us"
+]
+}
+},
+{
+"tab": "gov_forecast",
+"sub": "lm_clusters",
+"q": {
+"candidates": [
+"country"
+],
+"w_competition": [
+"2"
+],
+"w_demand": [
+"5"
+],
+"w_experienced": [
+"3"
+],
+"w_growth": [
+"3"
+]
+}
+},
+{
+"tab": "vc_screener",
+"sub": "lm_employers",
+"q": {
+"limit": [
+"300"
+],
+"sort": [
+"roles"
+]
+}
+},
+{
+"tab": "vc_map",
+"sub": "lm_screener",
+"q": {
+"limit": [
+"200"
+],
+"listed": [
+"private,unknown"
+],
+"min_roles": [
+"10"
+],
+"sort": [
+"growth"
+]
+}
+},
+{
+"tab": "vc_radar",
+"sub": "lm_skill_tree",
+"q": {
+"sort": [
+"roles"
+]
+}
+},
+{
+"tab": "watchlist",
+"sub": "series",
+"q": {
+"days": [
+"30"
+],
+"dim": [
+"total"
+]
+}
+},
+{
+"tab": "watchlist",
+"sub": "movers",
+"q": {
+"days": [
+"7"
+],
+"group": [
+"market"
+],
+"kind": [
+"country"
+]
+}
+},
+{
+"tab": "movers",
+"sub": "earnings",
+"q": {}
+},
+{
+"tab": "sectors",
+"sub": "movers",
+"q": {
+"days": [
+"7"
+],
+"group": [
+"company"
+],
+"kind": [
+"total"
+],
+"limit": [
+"40"
+],
+"min_base": [
+"10"
+]
+}
+},
+{
+"tab": "skills",
+"sub": "sectors",
+"q": {
+"days": [
+"30"
+],
+"level": [
+"sector"
+]
+}
+},
+{
+"tab": "skills",
+"sub": "compare",
+"q": {
+"days": [
+"30"
+],
+"dim": [
+"total"
+],
+"entity": [
+"S:Industrials",
+"S:Health Care",
+"S:Information Technology",
+"S:Financials",
+"S"
+]
+}
+},
+{
+"tab": "roles",
+"sub": "skill_trends",
+"q": {
+"days": [
+"30"
+],
+"limit": [
+"40"
+],
+"min_mentions": [
+"30"
+]
+}
+},
+{
+"tab": "roles",
+"sub": "skill_trends",
+"q": {
+"category": [
+"data_platform"
+],
+"days": [
+"30"
+]
+}
+},
+{
+"tab": "geography",
+"sub": "roles",
+"q": {
+"limit": [
+"50"
+],
+"offset": [
+"0"
+],
+"sort": [
+"newest"
+]
+}
+},
+{
+"tab": "geography",
+"sub": "facets",
+"q": {
+"sort": [
+"newest"
+]
+}
+},
+{
+"tab": "visa",
+"sub": "geography",
+"q": {
+"days": [
+"30"
+],
+"level": [
+"country"
+]
+}
+},
+{
+"tab": "news",
+"sub": "visa",
+"q": {
+"group": [
+"country"
+],
+"min_roles": [
+"50"
+]
+}
+},
+{
+"tab": "news",
+"sub": "visa_series",
+"q": {
+"days": [
+"90"
+]
+}
+}
+]

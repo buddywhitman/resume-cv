@@ -76,3 +76,46 @@ class TestGuards(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+import datetime as _dt
+
+
+def _long(levels, closed=None):
+    d0 = _dt.date(2026, 6, 1)
+    return [{"d": (d0 + _dt.timedelta(days=i)).isoformat(), "level": lv, "index": 100.0 * lv / levels[0],
+             "opened": 0, "closed": (closed or [0] * len(levels))[i], "new_boards": 0, "coverage_steps": 0}
+            for i, lv in enumerate(levels)]
+
+
+class TestEvents(unittest.TestCase):
+    ENT = {"key": "T:ACME", "label": "ACME"}
+
+    def test_mass_removal_becomes_an_event_item(self):
+        n = 40
+        ser = _long([200] * n + [200, 190, 170, 150, 140, 130, 120],
+                    closed=[0] * n + [0, 10, 20, 20, 10, 10, 10])
+        it = A.event_items(ser, self.ENT, "wl")
+        self.assertEqual([i["event"] for i in it], ["mass_removal"])
+        self.assertEqual(it[0]["entity"], "T:ACME#mass_removal")
+        self.assertEqual(it[0]["status"], "event")
+
+    def test_stale_or_quiet_series_gives_no_event(self):
+        self.assertEqual(A.event_items(_long([100 + i % 3 for i in range(80)]), self.ENT, None), [])
+
+    def test_old_event_is_not_mailed(self):
+        n = 40
+        lv = [200] * n + [200, 190, 170, 150, 140, 130, 120] + [120] * 12
+        cl = [0] * n + [0, 10, 20, 20, 10, 10, 10] + [0] * 12
+        self.assertEqual(A.event_items(_long(lv, cl), self.ENT, None), [])
+
+    def test_event_renders_without_a_percent_and_says_not_a_forecast(self):
+        it = [{"entity": "T:ACME#freeze", "label": "ACME <i>", "watchlist": "w", "status": "event",
+               "event": "freeze", "date": "2026-07-01", "magnitude": -90.0, "confidence": "medium",
+               "open_roles": 300}]
+        subj, text, body, _h = A.render(it, "a@b.co")
+        self.assertIn("hiring freeze on 2026-07-01", subj)
+        self.assertIn("not a forecast", text)
+        self.assertIn("ACME &lt;i&gt;", body)
+        for x in (subj, text, body):
+            self.assertNotIn("—", x)

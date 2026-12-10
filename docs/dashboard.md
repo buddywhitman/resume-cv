@@ -507,7 +507,7 @@ something nothing acts on.
 - **Under the card, closest first**: band 1 (off by one filter, their other picks, related fields, nearby places) then band 2 (unrelated fields, far places), where rows using the person's skills (tags or a title word) come first. Each card carries `why` (`feed_index.WHY`). The browser draws the similar-jobs card at row `exact_total` and a "Further out" divider at the band step. Header: "Y of X jobs"; pane footer: "Y exact matches (was N) · X you can apply to".
 - **Chips are not saved**: a reload starts from the profile; the old `guaq.filters` localStorage blob is removed. Picking every option of a section clears it with a dismissible banner (the same as the profile). Routes offer only the profile's routes; with no work authorisation the group is an overlay to add it, and with only "where I can already work" an overlay "Want to work abroad?" runs the location question then (if needed) the routes question (`state.ob.chain`). Location with nothing answered is an overlay to the location question.
 
-**Engine: `feed_index.py`, not SQL per click.** Every active job lives in numpy columns in the dashboard process (~540k rows, ~150 MB peak in build): `LiveIndex` builds it with COPY + pyarrow (5 s on a full core, almost no dashboard CPU), adds new rows and drops closed ones every 60 s, and rebuilds every 30 min (`FEED_INDEX_FULL_S`, `FEED_INDEX_DELTA_S`). `Engine.run` computes eligibility, exact set, loosening order, `why` and facet counts in ~50-200 ms; Postgres is read once per page for the cards, by primary key (`_card`, shared with the SQL path). Measured on a prod snapshot: eligible sets identical row for row to `build_scored_jobs` for 18 persona/route/source/search cases (`scripts/audits/feed_index_parity.py`); 2.2 s SQL vs ~0.1 s index per request, search 9 s vs 0.04 s; a chip click in the browser updates in ~0.35 s including the 150 ms debounce. The SQL feed stays as the fallback (index not built yet, `?engine=sql`, legacy single-value params from the public API).
+**Engine: `feed_index.py`, not SQL per click.** Every active job lives in numpy columns in the dashboard process (~540k rows, ~150 MB peak in build): `LiveIndex` builds it with COPY + pyarrow (5 s on a full core, almost no dashboard CPU), adds new rows and drops closed ones every 60 s, and rebuilds every 2 h (`FEED_INDEX_FULL_S`, 30 min before 2026-12-10; `FEED_INDEX_DELTA_S`). After each full build it writes a copy to `scraper/.cache/feed_index.pkl` (`FEED_INDEX_SNAPSHOT`), and a restart serves that copy at once, then applies a delta, instead of leaving the feed on the SQL fallback for the 5-10 minutes a full build takes on the edge (see "Restarts and the snapshot" below). `Engine.run` computes eligibility, exact set, loosening order, `why` and facet counts in ~50-200 ms; Postgres is read once per page for the cards, by primary key (`_card`, shared with the SQL path). Measured on a prod snapshot: eligible sets identical row for row to `build_scored_jobs` for 18 persona/route/source/search cases (`scripts/audits/feed_index_parity.py`); 2.2 s SQL vs ~0.1 s index per request, search 9 s vs 0.04 s; a chip click in the browser updates in ~0.35 s including the 150 ms debounce. The SQL feed stays as the fallback (index not built yet, `?engine=sql`, legacy single-value params from the public API).
 
 - Gotcha: `visa_likelihood` is a REAL; Postgres compares it to the 0.45 threshold in double precision, so rows stored at exactly 0.45 fail the sponsored route. The index compares in float64 to match.
 - Gotcha: `wireRanges` paints once on setup and reports it as a committed change. Refetching on that sent a duplicate feed request after every chip click (prod logs, Oct 2026); refetch only when the value changed.
@@ -527,7 +527,8 @@ Eligibility is pragmatic, not only the stated degree level:
 - Common title words are pre-warmed after every full build; search tables are extended (not rebuilt) by each delta.
 
 ### Caching
-- Index snapshots and their caches (feed_index.py): full build every 30 min (COPY + pyarrow, ~50 s on the edge incl. warm-up), delta every 60 s (new rows per row, active ids via COPY + pyarrow, ~1-2 s). A delta carries over every lookup table whose vocabulary did not grow (`_vlens`, `_TABLE_VOCAB`), the city store (`_cities`, outside the byte budget), the search columns (`_pa`, extended) and sparse text tables (extended), and the suggestion vocabulary (`_sv`); row-dependent tables are rebuilt by `dashboard._warm_rows` before the delta goes live. The full-build warm-up (`_warm_feed_index`) builds pyarrow columns, every live city, every category, the 200 commonest title words, the 25 busiest countries, the employer index, and runs one throwaway feed + search so no user pays first-use costs.
+- Index snapshots and their caches (feed_index.py): full build every 2 h (COPY + pyarrow; 400-650 s on the edge in December 2026 with ~770k rows and a busy Postgres, 90-100 s when the host is quiet), delta every 60 s (new rows per row, active ids via COPY + pyarrow, ~1-2 s). A delta carries over every lookup table whose vocabulary did not grow (`_vlens`, `_TABLE_VOCAB`), the city store (`_cities`, outside the byte budget), the search columns (`_pa`, extended) and sparse text tables (extended), and the suggestion vocabulary (`_sv`); row-dependent tables are rebuilt by `dashboard._warm_rows` before the delta goes live. The full-build warm-up (`_warm_feed_index`) builds pyarrow columns, every live city, every category, the 200 commonest title words, the 25 busiest countries, the employer index, and runs one throwaway feed + search so no user pays first-use costs.
+- Restarts and the snapshot (2026-12-10). Each deploy restarts the dashboard. Before the snapshot, the index was then missing for 400-650 s, every feed request went to the SQL feed, and with 3 build slots (`FEED_BUILD_CONCURRENCY`) and 45 s of waiting (`FEED_BUILD_WAIT_S`) /api/jobs answered 503 "Busy" or 409 "superseded": 36 503s in the 14 minutes after one restart, and about 15 restarts that day. Now `LiveIndex.restore()` loads the last full build from disk (refused if it is older than `FEED_INDEX_SNAPSHOT_MAX_AGE_S`, 6 h, or was written by a different `feed_index.py`), serves it at once, applies a delta, then warms the caches. The browser also retries a 503 or 409 up to 5 times (honouring `Retry-After`) and a timeout once before it shows "Couldn't load jobs", and the onboarding match count sends `lane=ob` so it no longer cancels the feed's own request on the SQL path. Tests: `tests/test_feed_index.py` `SnapshotSurvivesRestart`.
 - Pitfalls found on prod (Oct 2026): carrying vocabulary-sized tables into a grown vocabulary (IndexError, every request fell back to SQL, #136); the warm-up's dense search tables evicting the city tables from the 48 MB budget (2.5 s first feeds, #143); Python loops in the delta holding the GIL (requests stalled each minute, #141). Measured after #143: every feed 115-205 ms in the engine, first feed after a build 174 ms.
 - Server: per-feed result LRU (bytes-bounded) in the engine, table cache per snapshot, response cache 60 s.
 - Browser: answers per request URL for the visit, 10 minutes, dropped when the server's `index_version` changes (new build: new and closed roles) or the profile changes (`feedCacheClear` on onboarding/profile edits). The default feed's first page is kept in localStorage (`guaq.feedSnap`, 6 h) and painted instantly on the next visit, then replaced by the live answer. Roles only change with the index (scrapes every ~8 h, refresh passes, closings), so this is safe; eligibility changes come only from profile edits, which clear it.
@@ -803,10 +804,71 @@ runs before any `/api/intel/*` read and in `intel_api` for `/v1/intel/*`, and `/
 
 - `INTEL_CONCURRENCY` (default 2) cold intel computes at a time; others queue 20 s, then get 503 `busy`.
   Each runs under a 150 s `statement_timeout`.
-- An expired answer up to 6 h old is served at once while one background thread rebuilds it.
+- An expired answer up to 24 h old is served at once while one background thread rebuilds it.
 - `/hiring-intelligence*` pages are rendered once per audience per day.
 - Staff test every audience from their own account at `/?view=intel` (switch with the audience pills).
   To see real seat behaviour (trial caps included), run `python .agent/e2e-open.py [edu gov vc quant]`.
+
+## Intel workspace caching and request budget (2026-12-09)
+
+Incident: Postgres at ~190% CPU while the B2B workspace was in use. Measured read-only on prod (`pg_stat_activity` sampling,
+`pg_stat_user_tables`; `pg_stat_statements` is not installed) and with a signed-in Playwright run of every tab of every audience
+(`.agent/e2e-open.py` sign-in, GETs only).
+
+**Findings**
+- Every page load fetched 7-13 `/api/intel/*` calls, including six public-markets-only ones (`tickers`, `sectors`, `overview`,
+  `flow`, `technologies`, `vendors`) for university, government and private-markets seats too (`tickers` came back 403, `sectors`
+  took 14 s). 278 requests across the 31 tabs; 47 more when switching back to a tab.
+- `_new_board_companies` (a `company_daily` self-join plus a scan of `jobs` by a company list, seconds each) ran inside nearly
+  every series/movers/sectors/tickers/compare/geography read and was never memoised: several copies of the same statement were in
+  flight together on prod. `company_daily` was seq-scanned 601 times (660 M tuples read), `jobs` 11 k times.
+- Cache keys carried `org`/`workspace`, so one answer was cached once per organisation; the shared response cache held 256 entries
+  (intel views x audiences x variants did not fit, so LRU eviction made warm views cold); stale answers lived 6 h and only 15 views
+  were warmed, every pass recomputing all of them.
+- The 5-minute client cache did not survive reloads, and `intelFetch` bypassed it entirely.
+
+**Changes**
+- Batching: `iaGet` collects cards asked for in the same tick into ONE `GET /api/intel/batch?r=<sub?qs>&r=...` (<= 24 cards; each
+  goes through `intel_seat_checks`). Cached cards are answered without a DB connection (`intel_peek`); cold ones run in parallel
+  under `INTEL_SLOTS`, at most `INTEL_SEAT_MAX` (6) per batch, and anything still running after 8 s returns `202 pending` and is
+  re-asked alone. Response: `{items: {<r>: {status, cache, data}}}`.
+- Client cache: 10 min in memory (survives tab switches), 30 min in `sessionStorage` (first paint on reload from the last answer,
+  quiet revalidation behind it), same-slot supersede, 429 retry. `intelFetch` routes through `iaGet`.
+- Boot loads only what the audience shows: ticker/sector pickers and the classic overview cards load for public-markets only.
+- Server: canonical keys (`org`, `workspace`, `api_key`, empty values dropped; one canonical query feeds key and compute),
+  `RESPONSE_CACHE_MAX` 1200, stale answers 24 h, lm_* TTL 30 min, `_new_board_companies` memoised 30 min (single-flight),
+  `ETag`/304 plus `Cache-Control: private, max-age=300, stale-while-revalidate=1800`, `X-Intel-Cache: hit|stale|miss|fast` on
+  every intel response, per-identity in-flight cap (`INTEL_SEAT_MAX`, 429 `busy`), warm loop covers every default card of the
+  four workspaces (`INTEL_BOOT_VIEWS`, 41 cards) every 15 min and skips keys that are still fresh.
+
+**Numbers** (prod census = before; local = same code on a copy of the beta database: 720 k active jobs, 2.6 M `company_daily`
+rows, one laptop CPU shared with Postgres)
+
+| | before | after |
+|---|---|---|
+| `/api/intel` requests per page load (prod census, 31 tabs) | 7-13 (278 total) | 1 batch (+ settings) |
+| requests when switching back to a tab | 0-7 (47 total) | 0 (client cache) |
+| 20 users x 2 passes over their audience's tabs, local | 410 requests, 425 s wall, request p95 59.8 s, 159 failures | 115 requests, 3.4 s wall, request p95 1.5 s, 0 failures |
+| Postgres work in that run (`pg_stat_database` delta) | 245 transactions, 71 M tuples returned, 6.9 M buffer ops | 2 transactions, 130 tuples, 259 buffer ops |
+
+Caveats: "after" was served from a warm cache (the warm loop does this on prod after a deploy), "before" started cold; the load
+script counts unique cards per tab, so its old per-tab figure is understated against the prod census. Not yet measured on prod
+after deploy: read `X-Intel-Cache` hit rates then.
+Cold compute is still the expensive part. Slowest default cards locally (cold): `series` 134 s, `lm_skills` 87 s, `technologies`
+82 s, `skill_trends` 66 s, `compare` 16 s, `lm_programme` 9 s, `movers` 8 s. Where they run is what changed:
+- **Snapshots** (`intel_snapshots` table, created on first use): every warm-loop result is also written to Postgres; a fresh process
+  loads answers up to 36 h old into the stale store at start (`load_intel_snapshots`), so the first visit after a deploy is served
+  at once and rebuilt in the background. The heavy aggregates are therefore computed by the warm loop (every 15 min, only what is
+  missing or expired, one slot) and never on a visitor's request.
+- **Lazy cards**: the classic public-markets overview cards (flow, technologies, vendors) load when they near the viewport
+  (`iaLazy`, `IntersectionObserver`, 300 px margin); the tab-level cards of the four workspaces ride the one batch.
+- The SSRF finding on `coverage_worker.py` was already fixed on main (#490, `public_host` + `follow_redirects=False`). A
+  resolve-then-connect (DNS rebinding) window remains; pin the vetted IP in the reader's transport if that becomes a concern.
+Not measured on prod yet: read `X-Intel-Cache` hit rates after deploy.
+
+Regression test: `tests/test_intel_bootstrap.py` (client budget run under node: one tab open <= 2 requests, switching back 0,
+reload paints from `sessionStorage`; canonical keys; batch without a connection; seat cap; new-board memo; every default card in
+`tests/data/intel_boot_views.json` is warmed).
 
 ## Email budget (Resend free tier: 100 a day, 3,000 a month)
 

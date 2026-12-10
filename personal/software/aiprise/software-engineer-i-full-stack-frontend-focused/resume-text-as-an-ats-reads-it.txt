@@ -1,52 +1,53 @@
-                                                      Pulkit Kumar
+                                                       Pulkit Kumar
 +91 90030 37804 | pulkit.talks@gmail.com | buddywhitman.vercel.app | linkedin.com/in/buddywhitman | github.com/buddywhitman
-                                        Software Engineer I, Full Stack (Frontend Focused)
-                        Bengaluru, India (IST, UTC+5:30) · Remote immediately; in-office in Bengaluru from May 2027.
-Full-stack engineer who ships end to end: solo-built Employed (616K+ live job postings, 2,690 tests, every real-user Core Web Vital in
-Google's good band), a multi-tenant ticketing platform, and hospital dashboards on a voice-AI stack.
+      Software Engineer I · TypeScript and React front-ends with Python/Node APIs on Postgres, shipped end to end
+                Bengaluru, India (IST, UTC+5:30) · Remote now; in the Bengaluru office from May 2027, full-time from July 2027.
+Shipped a real-time React 19/TypeScript dashboard rendering a 250 Hz stream, a Django API with a React admin, and a solo full-stack
+platform with 94% of 615 commits authored, 2,690 automated tests and an OAuth 2.1 MCP server and npm CLI used by developers.
 EXPERIENCE
-Chief Technology Officer (Software Engineer)                                                                           Jul 2026 - Present
-Guaq AI                                                                                                                     Bengaluru, IN
-  Built and run a live index of 616K+ job postings read directly from 14,395 employer applicant-tracking boards through 49 source
-  integrations, with 92% re-verified live each week.
-  Built a multi-tenant ticketing platform as a Turborepo monorepo (NestJS API, Next.js web, Expo mobile gate scanner) on
-  Prisma/Postgres (65 models) with BullMQ and 471 API tests.
-  Shipped the bag-design tool on Next.js + Supabase with an inventory admin (LLM-parsed Excel import), async queue polling, PDF spec
-  export, image-to-3D (Tripo3D), and Jest + Playwright tests on costing invariants.
-Software Engineer                                                                                                    Jan 2026 - Jun 2026
-Fettle                                                                                                                     Hyderabad, IN
-  Took a hospital voice agent from a managed-platform prototype to a self-hosted trilingual production stack in four months, cutting
-  first-response latency from ~4 s to under 800 ms and CPU by 30% on a 4 GB host.
+Chief Technology Officer (Software Engineer)                                                                            Jul 2026 - Present
+Guaq AI                                                                                                                      Bengaluru, IN
+  Shipped a remote MCP server with OAuth 2.1 (PKCE, dynamic client registration, stateless HMAC tokens, OpenID discovery) and a
+  result widget, distributed to Claude, ChatGPT, Copilot, Cursor, Gemini and the MCP Registry, plus an npm CLI with 620 monthly
+  downloads.
+  Closed a reported OAuth consent-phishing vector in a public MCP authorization server (unverified-callback labelling, product-name
+  spoofing blocked, per-IP registration rate limits).
+  Built CI/CD as a parallel DAG (1,957 unit tests in 25 s, Postgres integration, cached Playwright E2E, secret scan) deploying through a
+  self-hosted runner, with an AST-derived deploy manifest that ended a recurring stale-file production bug.
+  Built billing in six currency bands where only the payment webhook can change a plan and the charged price follows the card's billing
+  country, closing a query-string PPP loophole.
+Software Engineer                                                                                                     Jan 2026 - Jun 2026
+Fettle                                                                                                                      Hyderabad, IN
   Shipped Sprint 3 of a corporate-wellness platform (24-model Django API + React admin): schema and security refactor, video CMS
   with S3 uploads, bookings, notifications and HR analytics.
+  Took a hospital voice agent from a managed-platform prototype to a self-hosted trilingual production stack in four months, cutting
+  first-response latency from ~4 s to under 800 ms and CPU by 30% on a 4 GB host.
   Delivered the backend in five sprints with 195 tests across unit, integration and per-persona E2E suites (admin, staff, doctor, patient,
   agent webhooks), running in Docker in CI.
-Machine Learning Engineer                                                                                            Jul 2025 - Dec 2025
-Teachafy Labs                                                                                                               Bengaluru, IN
-  Packaged the PDF OCR and translation pipeline as a PyPI library with a pluggable storage interface (GCS service account / Drive
-  OAuth2), CLI entry points and a CI pipeline with Docker smoke tests.
-  Wrote LLM OCR that turns Hindi-English scanned regulatory circulars and their tables into structured English Markdown, with retries
-  and per-page fault isolation.
-Forward Deployed Engineer                                                                                            Jul 2024 - Dec 2024
-DCPR AI                                                                                                                     Bengaluru, IN
+Forward Deployed Engineer                                                                                             Jul 2024 - Dec 2024
+DCPR AI                                                                                                                      Bengaluru, IN
+  Replaced a brittle n8n attendance workflow with a tested Python service for WhatsApp clock-in/out: multi-site haversine geofencing,
+  shift-day validation, duplicate protection and HR alerts, integrated with Frappe HRMS.
   Built RAG over legal and zoning documents (OpenAI Assistants API, Pinecone and Qdrant vector stores) that cites the exact document
   and page at ~98% accuracy, shortening compliance timelines for real-estate developers in Mumbai, Gurugram and Bengaluru by
   ~60%.
+RESEARCH
+Undergraduate Research Assistant, Manipal Institute of Technology (Jun 2025 - Present): biomedical signal processing
+  Built a real-time multi-axis SciChart.js (WebGL) dashboard in React 19/TypeScript that renders a 250 Hz ECG stream with FIFO
+  sweeping series alongside respiration, GSR and HRV panels.
+PROJECTS
+Self-hosted Linux infrastructure (homelab)
+  Serve a 35B-parameter mixture-of-experts model locally with llama.cpp on a single 8 GB consumer GPU as the backend of a self-
+  hosted multi-agent coding stack.
 OPEN SOURCE
   Contributed FlowPrefill to vLLM's v1 scheduler: CUDA-event sub-chunk prefill preemption with a starvation bound found during
   benchmarking, cutting P99 TTFT 21% (991 → 779 ms) and mean TTFT 8.5% on Qwen3-1.7B at zero added host syncs.
-  Contributed P-EAGLE parallel speculative drafting to SGLang: a fused Triton kernel that builds all K draft inputs in one launch (1.6-3.2x
-  faster than the PyTorch reference) plus host-sync-free dynamic speculation length.
-PROJECTS
-HFT engine (C++20)
-  Built a C++20 matching engine with a wait-free SPSC ingress ring and an allocation-free price-time order book (integer ticks, flat L1-
-  resident price ladder): 15 ns SPSC p99, 27 ns match p99 and 57M ops/s, measured with RDTSC and perf counters on a pinned core.
 SKILLS
-Infra & Cloud: Docker, CI/CD, AWS, monitoring, Linux, Git, Cloudflare, GCP, Kubernetes (K8s), Sentry
+Backend & Data: Postgres, REST APIs, Node.js, REST, OAuth 2.0/2.1, web scraping, FastAPI, Redis, Django, Qdrant
+Infra & Cloud: CI/CD, Docker, AWS, monitoring, Git, Linux, Cloudflare, GCP, Kubernetes (K8s), Sentry
 Practices: compliance, System Design, debugging, testing, unit testing, Agile, mentoring
-Backend & Data: REST APIs, Node.js, REST, PostgreSQL, web scraping, FastAPI, OAuth 2.0/2.1, Redis, Celery, Django
-Languages: Python, Flutter, TypeScript, C++, Bash, C, LaTeX, SQL, Verilog
-ML / AI: agents, AI agents, LiveKit Agents, Model Context Protocol (MCP), OpenAI API, PyTorch, RAG, SGLang, React
+Languages: Python, TypeScript, Flutter, Bash, C, C++, LaTeX, SQL, Verilog
+ML / AI: agents, OpenAI API, AI agents, LiveKit Agents, Model Context Protocol (MCP), RAG, vLLM, CLIP, React
 EDUCATION
 Manipal Institute of Technology (MAHE), Manipal                                                            Jul 2023 - Jul 2027 (expected)
 B.Tech, Electrical & Electronics Engineering (graduating July 2027); Minor in Data Science (MAHE × Johns Hopkins BSPH)

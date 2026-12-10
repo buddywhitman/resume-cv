@@ -56372,6 +56372,11 @@
   "TECHM": "target tech-mahindra: techmahindra.com/careers",
   "FRACTAL": "workday tenant fractal.wd1.myworkdayjobs.com (128 roles, locations unset so India share reads low)",
   "TATAELXSI": "target tata-elxsi: SmartRecruiters company tataelxsi",
-  "TATACAP": "target tata-capital: tatacapital-careers.peoplestrong.com (801 roles; locations are Indian states, location_scope tagging reads 6% India)"
+  "TATACAP": "target tata-capital: tatacapital-careers.peoplestrong.com (801 roles; locations are Indian states, location_scope tagging reads 6% India)",
+  "HDFCBANK": "target hdfc-bank: RippleHire tenant hdfcbank.ripplehire.com, linked from the Apply Now buttons on hdfc.bank.in/careers (491 roles read through RippleHireScraper 2026-12-10; the board lists 591)",
+  "AXISBANK": "target axis-bank: RippleHire tenant axisbank.ripplehire.com, linked from axis.bank.in/careers (5,000 roles read, the reader cap)",
+  "LT": "target larsen-toubro: PeopleStrong tenant larsentoubrocareers.peoplestrong.com, linked from larsentoubro.com/corporate/careers (3,215 roles)",
+  "TITAN": "target titan-company: Phenom tenant careers.titan.in (ref TVPTITIN), linked from titancompany.in/careers (281 roles)",
+  "SUNPHARMA": "target sun-pharma: SuccessFactors careers.sunpharma.com, linked from sunpharma.com/careers (276 roles via the HTML list; the /services JSON is robots-disallowed)"
  }
 }

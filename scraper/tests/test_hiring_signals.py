@@ -139,3 +139,68 @@ class IntelWiring(unittest.TestCase):
         self.assertEqual(out["companies"], 2)
         self.assertIn("momentum", out)
         self.assertIn("events", out)
+
+
+class Screen(unittest.TestCase):
+    def rows(self):
+        out = []
+        for i in range(10):
+            out.append({"ticker": f"T{i}", "name": f"N{i}", "sector": "Tech", "country": "IN",
+                        "open_roles": 50 + i, "chg_7_pct": float(i), "chg_30_pct": float(10 - i)})
+        out.append({"ticker": "THIN", "sector": "Tech", "country": "IN", "open_roles": 3,
+                    "chg_7_pct": 500.0, "chg_30_pct": 500.0})
+        out.append({"ticker": "LONE", "sector": "Rare", "country": "US", "open_roles": 90,
+                    "chg_7_pct": 9.0, "chg_30_pct": 1.0})
+        return out
+
+    def test_thin_tickers_are_not_ranked_or_counted(self):
+        s = H.screen(self.rows(), 30)
+        self.assertNotIn("THIN", [r["ticker"] for r in s["rows"]])
+        self.assertEqual(s["universe"], 11)
+
+    def test_percentiles_and_small_group_blank(self):
+        s = H.screen(self.rows(), 30, sort="chg_7_pct")
+        top = s["rows"][0]
+        self.assertEqual(top["chg_7_pct"], 9.0)
+        by = {r["ticker"]: r for r in s["rows"]}
+        self.assertIsNotNone(by["T9"]["universe_pctile_7d"])
+        self.assertIsNone(by["LONE"]["sector_pctile_7d"])        # a sector of one gets no percentile
+        self.assertIsNotNone(by["T3"]["sector_pctile_7d"])
+
+    def test_filters_and_index_tags(self):
+        s = H.screen(self.rows(), 30, country="US")
+        self.assertEqual([r["ticker"] for r in s["rows"]], ["LONE"])
+        s = H.screen([{**r, "local_ticker": r["ticker"]} for r in self.rows()], 30,
+                     index="nifty 50", indices={"T1": ["Nifty 50"], "T2": ["Nifty 500"]})
+        self.assertEqual([r["ticker"] for r in s["rows"]], ["T1"])
+        self.assertIn("watchlist", s["note"])
+
+
+class MixShift(unittest.TestCase):
+    def rows(self, n=40, flip_at=33):
+        out = []
+        for i in range(n):
+            eng = 50 if i < flip_at else 80
+            out.append({"d": (D0 + dt.timedelta(days=i)).isoformat(), "observed": True,
+                        "by_function": {"engineering": eng, "sales": 100 - eng, "tiny": 1}})
+        return out
+
+    def test_function_shift_found_in_points(self):
+        r = H.mix_shift(self.rows(), "by_function")
+        top = r["shifts"][0]
+        self.assertEqual(top["key"] in ("engineering", "sales"), True)
+        self.assertGreater(abs(top["shift_pp"]), 20)
+        self.assertNotIn("tiny", [x["key"] for x in r["shifts"]])
+
+    def test_short_history_says_why(self):
+        r = H.mix_shift(self.rows(n=5), "by_function")
+        self.assertEqual(r["shifts"], [])
+        self.assertTrue(r["reason"].startswith("history_short"))
+
+    def test_stable_mix_has_no_big_shift(self):
+        r = H.mix_shift(self.rows(flip_at=99), "by_function")
+        self.assertTrue(all(abs(x["shift_pp"]) < 1 for x in r["shifts"]))
+
+    def test_signals_bundle_carries_mix_shift(self):
+        out = H.signals(mk(noisy(60)), self.rows())
+        self.assertIn("by_function", out["mix_shift"])

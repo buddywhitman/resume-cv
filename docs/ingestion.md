@@ -355,7 +355,7 @@ For the `/jobs/high-finance` and `/jobs/big-law` hubs (`job_hubs.SETS`). `json_f
   (`MAX_READ_INTERVAL_HOURS` 24, `RUN_DEADLINE_HOURS` 7.5) are in
   [deployment/read-cadence.md](deployment/read-cadence.md). Who runs what, from code (`ops/edge-node/crontab`,
   `ops/edge-node/bin/maintenance.sh`, `.github/workflows/`):
-  - **Scrape**: cron `0 */8 * * *` on the edge node, `SCRAPE_SHARDS=2`, `SCRAPE_CONCURRENCY=6`, under
+  - **Scrape**: cron `30 4,20 * * *` (host time IST, so 23:00 and 15:00 UTC; every 8 h before 2026-12-10, see deployment/edge_node.md "CPU budget") on the edge node, `SCRAPE_SHARDS=2`, `SCRAPE_CONCURRENCY=6`, under
     `flock -n /tmp/job_scraper.lock`; a board is skipped until its interval has elapsed (`quiet_interval_hours`:
     0 h if a posting was first seen in the last 2 days, 16 h up to 7 days, else 24 h; failing boards back off
     per `backoff_hours`, `empty` boards capped at 24 h). Per-target limit `TARGET_TIMEOUT_SECONDS` 300 s.
@@ -455,7 +455,7 @@ Configured targets by `scrape_method`: `jazzhr_api` 7,069, `hiringthing_html` 4,
 `greenhouse_api` 463, `ashby_api` 457, `workday_api` 442, `smartrecruiters_api` 405, `lever_api` 124,
 `successfactors_api` 89, `niche_ats` 52 (Gem 20, Rippling 14, Breezy 11, BambooHR 5, Personio 2),
 `neogov_html` 48, `zoho_recruit_api` 30, `oracle_api` 24, `workable_api` 24, `phenom_api` 17,
-`linkedin_jobs_api` 17, `icims_api` 13, `peoplestrong_api` 10, `keka_api` 10, `eightfold_api` 9,
+`linkedin_jobs_api` 17, `icims_api` 13, `peoplestrong_api` 11, `ripplehire_api` 2, `keka_api` 10, `eightfold_api` 9,
 `talentbrew_api` 6, `darwinbox_api` 5, `zwayam_api` 4, `recruitee_api` 4, `taleo_api` 3, `custom_site` 3
 (SAP, Parexel, IKEA), `jobsyn_api` 3, `kula_api` 2. The Indian HRMS and niche readers (Keka, PeopleStrong,
 Zwayam, Zoho Recruit, Kula, Darwinbox) landed on 2026-10-15; `niche_ats` and the seed-to-board discovery on
@@ -551,3 +551,9 @@ boards two tenants share. Workable (India slice) and Wikidata-seeded startup dis
 
 Workable (India slice, `--location India --pages 190`): 51 verified boards added. `scripts/coverage/append_targets.py FILE --apply`
 appends many already-verified entries in one text pass (skips existing ids and scrape_urls).
+
+Wikidata-seeded pass (2026-12-10): ~24,400 company names + official websites (CC0, companies founded 2000+, India and 10 other
+countries; US, DE, ID, BR queries returned HTTP 500 and are not covered) through `discover_site_boards.py` (46 h at 16 workers): 143 boards
+verified, 130 added. 20,616 pages carried no ATS link, 3,579 answered 403/429 (left alone), 45 linked an empty or dead board.
+TCS iBegin: the reader (#481) is live but the host answers 403 to every request from the edge since 2026-12-09 evening,
+including plain curl; left alone, re-test later.

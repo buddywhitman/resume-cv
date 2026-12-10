@@ -39,5 +39,7 @@ fi
 inside 'test -f /tmp/rb3.sh' || {
   docker cp /home/buddywhitman/ops/bin/rb3.sh "$C":/tmp/rb3.sh >/dev/null 2>&1 && log "restored rb3.sh"
 }
-docker exec -d "$C" sh -c 'nohup setsid sh /tmp/rb3.sh >/dev/null 2>&1 &'
+# Batch priority (docs/deployment/edge_node.md, "CPU budget"): niced and idle-class I/O, so
+# anything else in the worker container, and the live site, goes first.
+docker exec -d "$C" sh -c 'nohup setsid nice -n 15 ionice -c3 sh /tmp/rb3.sh >/dev/null 2>&1 &'
 log "started backfill"
