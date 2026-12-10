@@ -100,10 +100,10 @@ async def test_full_ui_e2e():
             await page.wait_for_timeout(200)
             detail = page.locator("#detail")
             detail_text = await detail.inner_text()
-            # "Verified live" only when checked in the last 48h; older rows say when
-            # they were last checked instead (never a stale "verified live").
-            assert ("verified live on" in detail_text.lower()
-                    or "last checked" in detail_text.lower())
+            # "Live on <source> · confirmed ..." only when re-confirmed in the last 48h; older
+            # rows say "Last seen on <source> ..." instead (never a stale "live on").
+            import re
+            assert re.search(r"live on [^\n]*confirmed|last seen on|via [^\n]*checked", detail_text, re.I)
             apply_link = detail.locator(f'[data-apply="{job_id}"]')
             assert await apply_link.count() == 1
             print("  [OK] Detail pane renders for a selected job with a real apply action.")
@@ -185,6 +185,8 @@ async def test_full_ui_e2e():
             # #filters/#appFilters override before the rule it was meant to override, so
             # the sidebar stayed permanently sticky and covered the list on narrow screens).
             await page.set_viewport_size({"width": 390, "height": 844})
+            # A phone's first view is the card stack; this section checks the list, so ask for the table.
+            await page.evaluate("try{localStorage.setItem('guaq.feedView','table')}catch(e){}")
             await page.goto(BASE_URL + "/?e2e_bypass=1", wait_until="networkidle")
             await page.wait_for_selector(".card[data-job]", timeout=15000)
 
@@ -206,11 +208,17 @@ async def test_full_ui_e2e():
             assert await filters_toggle.is_visible()
             await filters_toggle.click()
             assert await page.locator("#appFilters").is_visible(), "Filters toggle should reveal the filter panel"
+            # On a phone the filters are a full-width pane that slides in from the left (not an inline
+            # block that pushes the list down), with a close button; closing it returns to the list.
+            await page.wait_for_timeout(500)   # let the slide-in finish before measuring it
             filters_box = await page.locator("#appFilters").bounding_box()
-            list_box = await page.locator("#list").bounding_box()
-            assert filters_box["y"] + filters_box["height"] <= list_box["y"] + 5, \
-                "Filters panel must sit above the job list, not overlay it"
-            print("  [OK] Mobile filters panel opens above the job list, doesn't overlay it.")
+            assert filters_box["x"] >= -1 and filters_box["width"] >= 380, \
+                f"Filters should open as a full-width pane on a phone: {filters_box}"
+            assert await page.locator("#filtersClose").is_visible(), "The filters pane needs a visible close button"
+            await page.click("#filtersClose")
+            await page.wait_for_timeout(500)   # slide-out, then the pane leaves the layout
+            assert not await page.locator("#appFilters").is_visible(), "Close should hide the filters pane"
+            print("  [OK] Mobile filters open as a full-width pane with a close button.")
 
             await browser.close()
             print("\n" + "=" * 75)

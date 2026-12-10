@@ -929,3 +929,6 @@ are keyed by account, anonymous visitors by a salted hash of the address (not th
 is one header from a fresh ledger). A role leaves the ledger when the employer takes it down and
 after 30 days. The ledger fails closed: if it cannot be read, nothing is shown. Public `/jobs` hub
 pages are SEO pages and are not part of the product's free allowance.
+
+**Map scope rule (specific first, general last).** A posting's roles appear at the most specific place the evidence supports, and only the general ones are shared: (1) the office its text names; (2) the employer's offices near a district it names; (3) every office the employer has in the named city; (4) for a posting that names only a country, or a place we cannot read, every office the employer has in that country (`map_pins._country_targets`, run after all specific placements; an office needs a placed city within 40 km to belong to a country). Clicking an office pin lists that building's roles plus the general ones, never another building's: `/api/map/jobs?k=&co=&lat=&lng=` filters with `map_pins.row_targets`, the same rule `build()` uses.
+

@@ -1,0 +1,65 @@
+# Changelog
+
+Every production release, newest first. Generated from each promotion pull request (docs/releasing.md); edit the PR body, not this file.
+
+## [1.2.0] - 2026-12-10
+
+**A phone-first feed, one pin per campus, and saved roles that stay saved**
+
+This release redesigns the feed for phones and makes the map more truthful about where an employer actually is. Roles you save now survive reloads and swipe sessions.
+
+### Features
+
+- **Phone feed toolbar** — View, sort and filter controls shrink to icons on one slim row. Filters open as a full-screen drawer, and the swipe stack is simply called Cards.
+- **Swipe screen** — One count that follows the deck, skip and save as small icons beside a larger Apply, overlays that appear on the side you swipe towards, and a taller card.
+- **New view icons** — The table and deck views have their own icons, on desktop as well as phones.
+- **Roles at every office** — A posting that names only a country now appears at each of the employer's offices there, and an office pin lists only its own roles plus the general ones.
+- **Campus pins** — An employer's neighbouring buildings merge into one campus pin: 1,499 offices became 1,120 campuses.
+- **Real office pins in 27 more cities** — , matched on English place names.
+- **In-app changelog** — A sparkle button beside the settings gear, and in the menu, lists every release.
+- **Telegram channel posts** — Once the channel is connected, fresh, verified-live roles are posted to the community channel, one per employer, formatted with place, level, pay and an Apply link.
+
+### Bug fixes
+
+- **Saved roles stay saved** — Bookmarks persisted only in memory; they now survive reloads and swiping, and the swipe deck no longer shows a role you saved.
+- **Honest "checked" wording** — Cards now say "Live on Greenhouse · confirmed 2d ago", measured from the last time we saw the posting, not the first.
+- **Doubled counts** — Same-named offices were counted twice on the map.
+- **Ultimate phone header** — Ultimate members no longer see an Upgrade button, and search and the menu share the logo's row.
+- **Map close button** — The cross is visible in dark mode.
+- **Tracker answers** — Yes and No on an application now report an error instead of failing silently.
+
+### Under the hood
+
+- **Production no longer restarts when the live files already match a release; promotions of code beta already tested skip repeated suites.**
+- **Releases are versioned from pull-request titles; release notes become the changelog and the GitHub Release.**
+
+## [1.1.0] - 2026-12-10
+
+**Roles at the office they belong to**
+
+The map now places roles at real company offices, opens where you are, and asks before using your location.
+
+### Features
+
+- **Real office pins** — companies' actual buildings from OpenStreetMap, in 27 cities, each one a pin. A role that only names a city shows at every office the company has there.
+- **Opens near you** — the map starts on the densest nearby area, using your approximate location, or your exact one if you allow it. Near me asks first.
+- **Use with AI** — connect Claude, ChatGPT, Codex, GitHub Copilot or Cursor to your profile, with logos and marketplace links.
+- **Free plan counts every role you view** — the 10 free roles are counted across the feed, map and swipe; when they are used up, a sign-in or upgrade prompt slides up.
+
+### Bug fixes
+
+- **Doubled counts on the map** — buildings with the same name were counted as one pin, so a company showed ten times its roles.
+- **Cookie banner buttons** — Decline and Accept now sit together on phones instead of wrapping.
+- **Map fits the screen** — the map card is sized to your viewport on phones, tablets and desktops.
+
+## [1.0.0] - 2026-12-09
+
+**Where the changelog begins**
+
+Employed by Guaq AI is live at jobs.guaqai.me. Releases before this one were not itemised; from here every production release is listed, newest first.
+
+### Features
+
+- **Live roles from employers' own boards** — every role is read from the employer's applicant-tracking system and removed when the employer takes it down.
+- **Feed, filters and profile matching** — your profile decides what you see; filters narrow it for one visit.
+- **Job map** — roles by city and company, with clustering.

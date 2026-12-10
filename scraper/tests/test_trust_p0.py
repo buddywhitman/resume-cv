@@ -12,7 +12,7 @@ DASH = (ROOT / "dashboard.py").read_text()
 
 class TestBoardIsNeverTheEmployer(unittest.TestCase):
     def test_card_payload_carries_the_flag_and_drops_the_board_logo(self):
-        self.assertIn('"is_aggregator").split(", ")', DASH)
+        self.assertIn('"is_aggregator, last_seen_at").split(", ")', DASH)
         self.assertIn('"logo_domain": ("" if is_aggregator else guess_logo_domain(', DASH)
         self.assertIn('"via_board": bool(is_aggregator)', DASH)
 

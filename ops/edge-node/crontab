@@ -34,6 +34,7 @@
 # --- Employed: users and billing -------------------------------------------------------
 30  3    *   *   *    docker exec -e RECONCILE_EXCLUDE_CLERK_IDS=user_3Id2EHDnaxRl0j2GbVkH7uuy3il,user_3IdEYMd1oB1TbJOrovHYnIXGnUa,user_3I8z06d8YGWqYWyYJF2f8s6CHFj job-scraper-dashboard nice -n 10 python /app/reconcile_subscriptions.py --apply >> /home/buddywhitman/ops/logs/employed-reconcile.log 2>&1
 30  9    *   *   *    docker exec job-scraper-dashboard nice -n 10 python /app/digest_runner.py >> /home/buddywhitman/ops/logs/employed-digest.log 2>&1
+5   *    *   *   *    docker exec job-scraper-dashboard nice -n 10 python /app/channel_poster.py --max 4 >> /home/buddywhitman/ops/logs/employed-channel.log 2>&1
 # Reminders after the digest so the Resend day total already counts it (reminder_email.py reads it).
 30 11   *   *   *    docker exec job-scraper-dashboard nice -n 10 python /app/reminder_email.py >> /home/buddywhitman/ops/logs/employed-reminders.log 2>&1
 

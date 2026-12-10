@@ -1350,6 +1350,27 @@ _feed_gen: dict = {}       # owner -> newest generation
 _feed_conn: dict = {}      # owner -> (generation, connection) currently building
 
 
+_CHANGELOG = {"mtime": None, "data": {"schema": 1, "releases": []}}
+
+
+def changelog_payload() -> dict:
+    """The release notes the app shows, newest first. Re-read when the file changes (a deploy
+    swaps it); an unreadable file is an empty list, never an error page."""
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "changelog.json")
+    try:
+        mt = os.path.getmtime(path)
+        if _CHANGELOG["mtime"] != mt:
+            with open(path, encoding="utf-8") as f:
+                data = json.load(f)
+            # "Under the hood" is for CHANGELOG.md only; the app shows what a person can feel.
+            _CHANGELOG["data"] = {"schema": 1, "releases": [{k: v for k, v in r.items() if k != "internal"}
+                                                               for r in data.get("releases", [])]}
+            _CHANGELOG["mtime"] = mt
+    except Exception:
+        pass
+    return _CHANGELOG["data"]
+
+
 class FeedSuperseded(Exception):
     """A newer feed request from the same owner replaced this one."""
 
@@ -5062,7 +5083,7 @@ CARD_COLUMNS = ("id, target_id, company, title, url, location, job_id, posted_at
                 "visa_supported, relocation_supported, category_path, seniority_label, leadership, org_type, "
                 "is_campus, grad_years, visa_likelihood, visa_basis, inferred_signals, salary_min, salary_max, "
                 "salary_currency, salary_period, pay_kind, requires_local_residence, hires_globally, "
-                "is_aggregator").split(", ")
+                "is_aggregator, last_seen_at").split(", ")
 
 
 def _card(row, meta: dict, user_prefs: dict, routes, resume_text: str, now_ts) -> dict:
@@ -5079,7 +5100,7 @@ def _card(row, meta: dict, user_prefs: dict, routes, resume_text: str, now_ts) -
      # Appended to the SELECT rather than inserted mid-list, and unpacked in the
      # same place: this is positional, so a column added in the middle of one and
      # the end of the other silently shifts every field after it.
-     requires_local_residence, hires_globally, is_aggregator) = row[:len(CARD_COLUMNS)]
+     requires_local_residence, hires_globally, is_aggregator, last_seen_at) = row[:len(CARD_COLUMNS)]
 
     p_domain = industry_domain or "tech"
     r_level = rtype_raw or "internship"
@@ -5158,11 +5179,17 @@ def _card(row, meta: dict, user_prefs: dict, routes, resume_text: str, now_ts) -
     # date is the same class of mistake as the fabricated per-job metadata that
     # was already cut from this response.
     scraped_dt = scraped_at if scraped_at.tzinfo else scraped_at.replace(tzinfo=datetime.timezone.utc)
-    checked_mins = max(1, int((now_ts - scraped_dt).total_seconds() / 60))
+    # "Checked" is the last time the employer's board still listed this role (last_seen_at, set on
+    # every sighting), NOT scraped_at, which is only the first insert. Using scraped_at made a role
+    # re-confirmed an hour ago read "checked 20d ago".
+    seen_dt = last_seen_at if last_seen_at else scraped_dt
+    seen_dt = seen_dt if seen_dt.tzinfo else seen_dt.replace(tzinfo=datetime.timezone.utc)
+    checked_mins = max(1, int((now_ts - seen_dt).total_seconds() / 60))
+    first_seen_mins = max(1, int((now_ts - scraped_dt).total_seconds() / 60))
 
     posted_dt = parse_posted_at(posted_at)
     posted_known = posted_dt is not None
-    mins_ago = checked_mins
+    mins_ago = first_seen_mins
     if posted_known:
         delta = (now_ts - posted_dt).total_seconds()
         # A posting dated in the future, or absurdly far back, is a parsing artefact
@@ -6366,8 +6393,15 @@ class DashboardHandler(BaseHTTPRequestHandler):
             offset = max(0, int(query.get("offset", ["0"])[0] or 0))
         except ValueError:
             offset = 0
-        rows = map_pins.jobs(db_pool, idx, key, co, 20, offset) or []
-        total = next((x["n"] for x in p["pins"] if x["co"] == co), p["n"]) if co else p["n"]
+        try:
+            at = (float(query["lat"][0]), float(query["lng"][0])) if "lat" in query and "lng" in query else None
+        except ValueError:
+            at = None
+        rows = map_pins.jobs(db_pool, idx, key, co, 20, offset, at) or []
+        pin = None
+        if co and at is not None:       # one building's pin: its own count, not the employer's whole city
+            pin = next((x for x in p["pins"] if x["co"] == co and map_pins._pt4((x["lat"], x["lng"])) == map_pins._pt4(at)), None)
+        total = (pin["n"] if pin else next((x["n"] for x in p["pins"] if x["co"] == co), p["n"])) if co else p["n"]
         gate, left = None, None
         if tier != "paid":
             # The ten free roles are counted per visitor across every pin, the feed and the
@@ -9236,6 +9270,12 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 self.send_json(intel_data)
             except Exception as e:
                 self.send_json({"error": str(e)}, 500)
+            return
+
+        # Release notes: scraper/data/changelog.json, written by the production promotion PR
+        # (docs/releasing.md). Public - it is what the changelog panel in the app shows.
+        elif path == "/api/changelog":
+            self.send_json(changelog_payload(), cache_control="public, max-age=300, s-maxage=900")
             return
 
         # 10. Launch Week PPP Pricing API

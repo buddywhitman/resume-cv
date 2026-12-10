@@ -57,7 +57,8 @@ async def open_feed(browser, base, **ctx):
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
     await page.goto(base + "/feed?e2e_bypass=1", wait_until="domcontentloaded")
-    await page.wait_for_selector("#list .card[data-job]", timeout=60000)
+    # A phone's first view is the card stack (.swipe-card), not a list of .card rows.
+    await page.wait_for_selector("#list .card[data-job], #swipeStage .swipe-card[data-job]", timeout=60000)
     return c, page, errors
 
 
@@ -112,7 +113,9 @@ async def desktop(browser, base, ck):
 async def phone(browser, base, ck):
     c, page, errors = await open_feed(browser, base, viewport={"width": 390, "height": 844},
                                       is_mobile=True, has_touch=True, device_scale_factor=1)
-    ck.check(await page.locator("#list .card:not(.jrow)").count() > 0, "phone: a first visit sees cards")
+    # On a phone "Cards" is the swipe stack; the list-and-detail card layout is desktop only.
+    ck.check(await page.locator("#swipeStage .swipe-card").count() == 1, "phone: a first visit sees the card stack")
+    ck.check(await page.locator("[data-view='cards']").count() == 0, "phone: there is no separate list-of-cards view")
     ck.check(await page.locator("[data-view='swipe']").count() == 1, "phone: swipe is offered")
     width = await page.evaluate("[document.documentElement.scrollWidth, window.innerWidth]")
     ck.check(width[0] <= width[1], f"phone: the feed does not scroll sideways {width}")
@@ -126,13 +129,16 @@ async def phone(browser, base, ck):
     # Apply is the "super like": one button in the bar, wired through data-swipe="super".
     ck.check(await page.locator(".swipe-bar [data-swipe='super']").count() == 1, "phone: Apply lives in the bar under the card")
     ch = (await page.locator("#swipeStage .swipe-card").bounding_box())["height"]
-    # The card is sized to fit between the header and the bar (100dvh - 330px), not to fill the screen.
+    # The card is sized to fit between the header and the bar (100dvh - 232px), not to fill the screen.
     ck.check(ch > 0.45 * 844, f"phone: the card fills the viewport ({ch:.0f}px)")
+    # A role saved earlier in this session (the desktop step above) is kept now, and the deck
+    # counts it as done, so positions are read relative to where the stack starts.
+    start = int((await page.locator("#count").inner_text()).split(" of ")[0].replace(",", "").strip())
     await page.click("[data-swipe='skip']")
     await page.wait_for_timeout(350)
     second = await page.locator("#swipeStage .swipe-card .role").inner_text()
-    pos = await page.locator(".swipe-meta span").first.inner_text()
-    ck.check(first != second and pos.startswith("2 /"), f"phone: Skip moves to the next role ({pos})")
+    pos = await page.locator("#count").inner_text()
+    ck.check(first != second and pos.startswith(f"{start + 1} of"), f"phone: Skip moves to the next role ({pos})")
 
     jid = await page.locator("#swipeStage .swipe-card").get_attribute("data-job")
     box = await page.locator("#swipeStage .swipe-card").bounding_box()
@@ -141,10 +147,10 @@ async def phone(browser, base, ck):
     await page.mouse.move(box["x"] + 260, box["y"] + 60, steps=8)
     await page.mouse.up()
     await page.wait_for_timeout(400)
-    pos = await page.locator(".swipe-meta span").first.inner_text()
-    await page.click("[data-view='cards']")
+    pos = await page.locator("#count").inner_text()
+    await page.click("[data-view='table']")
     saved = await page.locator(f'#list .card[data-job="{jid}"] [data-save]').first.get_attribute("aria-pressed")
-    ck.check(pos.startswith("3 /") and saved == "true",
+    ck.check(pos.startswith(f"{start + 2} of") and saved == "true",
              f"phone: dragging right saves and moves on ({pos}, saved {saved})")
     await page.click("[data-view='swipe']")
     width = await page.evaluate("[document.documentElement.scrollWidth, window.innerWidth]")

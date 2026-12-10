@@ -81,6 +81,16 @@ class MultiOfficeTests(unittest.TestCase):
         city = json.loads(r["pins"])["cities"][0]
         self.assertEqual(city["n"], 6)            # the city counts each role once
 
+    def test_buildings_with_the_same_name_stay_separate_and_are_not_counted_twice(self):
+        # OSM often labels several of a company's buildings with just its name; production showed
+        # Accenture at 13,200 roles in Bengaluru (10 x 1,320) before offices were keyed by point too.
+        off = [("Beta", "Beta", 12.92, 77.68), ("Beta", "Beta", 12.93, 77.69), ("Beta", "Beta Tower", 12.95, 77.70)]
+        r = map_pins.build([("Beta", "Bengaluru", "india", 9, "")], off)
+        pins = [p for c in r["by_city"].values() for p in c["pins"] if p["co"] == "Beta"]
+        self.assertEqual(len(pins), 3)
+        self.assertTrue(all(p["n"] == 9 for p in pins))
+        self.assertAlmostEqual(sum(p["w"] for p in pins), 9)
+
     def test_a_named_district_picks_the_office_there(self):
         pins, _ = self._pins([("Acme", "Whitefield, Bengaluru", "india", 4, "")])
         self.assertEqual([p["office"] for p in pins], ["Acme Whitefield Campus"])
@@ -89,6 +99,44 @@ class MultiOfficeTests(unittest.TestCase):
     def test_an_office_in_another_city_is_never_used(self):
         pins, _ = self._pins([("Acme", "Bengaluru", "india", 2, "")])
         self.assertNotIn("Acme Hyderabad", [p.get("office") for p in pins])
+
+
+class ScopeTests(unittest.TestCase):
+    """Specific first, general last: a role shows at the building it is tied to, general roles at all."""
+    OFF = [("Acme", "Acme Whitefield Campus", 12.97, 77.75), ("Acme", "Acme Electronic City", 12.845, 77.66),
+           ("Acme", "Acme Hyderabad", 17.44, 78.38), ("Acme", "Acme London", 51.51, -0.12)]
+
+    def _idx(self, rows):
+        # an office needs a city on the map to belong to, so the other offices' cities have a role each
+        return map_pins.build(rows + [("Other", "Hyderabad", "india", 1, ""), ("Other", "Bengaluru", "india", 1, ""), ("Other", "London", "uk", 1, "")], self.OFF)
+
+    def _pins(self, idx):
+        return {p["office"]: p for c in idx["by_city"].values() for p in c["pins"] if p["co"] == "Acme"}
+
+    def test_a_country_only_posting_shows_at_every_office_in_that_country(self):
+        pins = self._pins(self._idx([("Acme", "India", "india", 4, "")]))
+        self.assertEqual(sorted(pins), ["Acme Electronic City", "Acme Hyderabad", "Acme Whitefield Campus"])
+        self.assertTrue(all(p["n"] == 4 and p["of"] == 3 for p in pins.values()))
+        self.assertAlmostEqual(sum(p["w"] for p in pins.values()), 4, delta=0.05)
+
+    def test_an_unreadable_location_in_a_known_country_is_country_wide_too(self):
+        pins = self._pins(self._idx([("Acme", "Building 7, Somewhere Unrecognised", "india", 2, "")]))
+        self.assertEqual(len(pins), 3)
+        self.assertNotIn("Acme London", pins)
+
+    def test_an_unknown_scope_is_not_guessed(self):
+        self.assertEqual(self._pins(self._idx([("Acme", "Remote", "remote", 5, "")])), {})
+
+    def test_specific_roles_stay_off_the_other_offices(self):
+        idx = self._idx([("Acme", "Whitefield, Bengaluru", "india", 3, ""), ("Acme", "India", "india", 4, ""),
+                         ("Acme", "Bengaluru", "india", 5, "")])
+        wf = map_pins.row_targets(idx, "Acme", "Whitefield, Bengaluru", "india")
+        ec = (12.845, 77.66)
+        self.assertEqual(wf, {(12.97, 77.75)})
+        self.assertNotIn(ec, wf)
+        # general ones reach every office they could belong to
+        self.assertIn(ec, map_pins.row_targets(idx, "Acme", "Bengaluru", "india"))
+        self.assertEqual(len(map_pins.row_targets(idx, "Acme", "India", "india")), 3)
 
 
 class HomeViewTests(unittest.TestCase):
@@ -116,3 +164,24 @@ class HomeViewTests(unittest.TestCase):
 
     def test_unknown_country_returns_none(self):
         self.assertIsNone(map_pins.home(self._idx(), "ZZ"))
+
+
+class CampusMergeTests(unittest.TestCase):
+    def test_nearby_buildings_of_one_employer_become_one_campus_at_the_dense_core(self):
+        from map_pins import campuses
+        rows = [("Infosys", "Infosys Phase 2 annex", 12.8440, 77.6700)]
+        # main campus: four buildings within ~300 m, 700 m from the annex
+        rows += [("Infosys", f"Infosys Phase 1 B{i}", 12.8500 + i * 0.001, 77.6770) for i in range(4)]
+        out = campuses(rows)
+        self.assertEqual(len(out), 1)
+        self.assertTrue(out[0][1].startswith("Infosys Phase 1"))
+
+    def test_same_labelled_adjacent_pins_collapse(self):
+        from map_pins import campuses
+        rows = [("Bosch", "RBEI", 12.9000, 77.6000), ("Bosch", "RBEI", 12.9004, 77.6003)]
+        self.assertEqual(len(campuses(rows)), 1)
+
+    def test_far_apart_offices_and_other_employers_stay_separate(self):
+        from map_pins import campuses
+        rows = [("Acme", "A", 12.90, 77.60), ("Acme", "B", 12.99, 77.70), ("Other", "A", 12.90, 77.60)]
+        self.assertEqual(len(campuses(rows)), 3)
