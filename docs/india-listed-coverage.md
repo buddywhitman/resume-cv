@@ -77,6 +77,9 @@ Rejected after review, with reason:
 
 Live-role counts for these 20 appear after the next scrape; re-run `scripts/audits/nse_coverage.py` then and replace the table above.
 
+### Prod dry run, 2026-12-10 (inside `job-scraper-worker`)
+`python scraper.py --dry-run --target <id>` for each of the 20 boards. Read fine from prod: Arvind (Darwinbox, 20 new), Emcure (Darwinbox, 12 jobs), ABFRL (69), Clean Max (38), Onesource (6), Premier Energies (5), Shakti Pumps (89), V-Mart (1). The other 12 Darwinbox tenants (Akums, Ather, Data Patterns, Datamatics, Dixon, Honasa, Latent View, SBI Life, Sai Life, Tega, V-Guard, Wakefit) answered **403 Forbidden from the edge IP** (they had answered from the laptop), so the scraper fell back to Playwright and found 0. Darwinbox's WAF blocks some tenants by client or IP reputation. We do not work around a WAF: those 11 new rows were removed from `targets.json` and Ather's old `playwright_html` row restored. Re-probe from the edge before re-adding any of them.
+
 ### Gaps and why
 
 Nifty 50 issuers with no live roles: TCS (iBegin, blocked), HDFC Bank, ICICI, SBI, Axis, Bajaj Finance, Reliance, L&T, ITC, Tata Steel, Sun Pharma, Titan (all `playwright_html` returning empty; each needs its own `custom_site.py` portal reader), HCLTech (successfactors board errors), Wipro (degraded), BEL (DNS NXDOMAIN).
