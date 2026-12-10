@@ -989,7 +989,7 @@ body.detail-open{overflow:hidden}
   .phone-tools .sort{position:static;display:inline-flex;border:0;margin:0;background:transparent}
   .phone-tools .sort .opt.sortbtn{border:0}
   /* Filters button: the word is replaced by an icon; the name stays on aria-label/title. */
-  .btn.wide.filters-toggle-btn{font-size:0;display:inline-grid;flex:none;width:var(--ctl-h);position:relative}
+  .btn.wide.filters-toggle-btn{font-size:0;display:inline-grid;place-content:center;place-items:center;padding:0;line-height:0;flex:none;width:var(--ctl-h);position:relative}
   .btn.wide.filters-toggle-btn::before{content:"";width:18px;height:18px;background:currentColor;
     -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M4 6h16M7 12h10M10 18h4'/%3E%3C/svg%3E") center/contain no-repeat;
     mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M4 6h16M7 12h10M10 18h4'/%3E%3C/svg%3E") center/contain no-repeat}
@@ -1406,7 +1406,7 @@ body.map-view .filters-bar,body.map-view #appFilters,body.map-view #refreshFeedB
 .jmapp{flex:1 1 auto;min-height:0;height:auto;--jm-bg:#dfe8ec;--jm-land:#faf7ee;--jm-coast:#b9b19a;--jm-line:var(--ink);--jm-ink:var(--text);--jm-surface:var(--surface)}
 /* Swipe deck (phones). */
 .swipe{display:flex;flex-direction:column;height:calc(100dvh - 250px);min-height:380px;max-height:640px}
-@media (max-width:900px){.swipe{height:calc(100dvh - 330px)}}
+@media (max-width:900px){.swipe{height:calc(100dvh - 232px);max-height:none}}
 .swipe-meta{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--muted);margin-bottom:8px;flex:none}
 .swipe-stage{position:relative;flex:1;min-height:0;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .swipe-card{position:absolute;inset:0;overflow:hidden;touch-action:none;overscroll-behavior:contain;background:var(--surface);border:var(--bd);box-shadow:var(--sh);padding:18px 16px 24px;will-change:transform;transform-origin:50% 90%}
@@ -1444,9 +1444,12 @@ body.map-view .filters-bar,body.map-view #appFilters,body.map-view #refreshFeedB
 @keyframes swPop{0%{transform:translate(0,0) scale(.3) rotate(0);opacity:1}70%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1.1) rotate(var(--r));opacity:0}}
 @media (prefers-reduced-motion:reduce){.swipe-card.enter{animation:none}.sw-burst{display:none}}
 .swipe-card .sw-tag{position:absolute;float:none;top:16px;z-index:3;background:var(--surface);pointer-events:none}
-.swipe-card .sw-tag.save{color:#0a8f5b;right:14px;transform:rotate(6deg)}.swipe-card .sw-tag.skip{color:#c0392b;left:14px;transform:rotate(-6deg)}
-.swipe-bar{flex:none;display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:8px;margin-top:10px}
-.swipe-bar .btn{min-height:50px}
+.swipe-card .sw-tag.save{color:#0a8f5b;left:14px;transform:rotate(-6deg)}.swipe-card .sw-tag.skip{color:#c0392b;right:14px;transform:rotate(6deg)}
+.swipe-bar{flex:none;display:grid;grid-template-columns:52px 1fr 52px;gap:8px;margin-top:8px}
+.swipe-bar .btn{min-height:48px}
+.swipe-bar .sw-b-apply{font-size:17px;font-weight:800}
+.swipe-bar svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.swipe-bar .sw-b-skip{color:#c0392b}.swipe-bar .sw-b-save{color:#0a8f5b}
 /* ── Detail Pane ─────────────────────────────────────── */
 .detail .pad{padding:20px;max-width:640px;margin:0 auto}
 .elig{border:var(--bd);background:var(--surface);padding:14px;margin:16px 0;box-shadow:var(--sh)}
@@ -8573,9 +8576,9 @@ document.addEventListener("DOMContentLoaded", placeListHead);
 window.addEventListener("resize", placeListHead);
 setTimeout(placeListHead, 0);
 var VIEW_ICONS = {
-  table: '<path d="M3 5h18M3 12h18M3 19h18"/>',
-  cards: '<rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/>',
-  swipe: '<rect x="6" y="3" width="12" height="18" rx="2"/><path d="M9 7h6"/>',
+  table: '<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M9.5 9.5v10"/>',
+  cards: '<rect x="7" y="3.5" width="12" height="14" rx="2" opacity=".55"/><rect x="5" y="6.5" width="12" height="14" rx="2"/><path d="M8 11h6M8 14.5h4"/>',
+  swipe: '<rect x="7" y="3.5" width="12" height="14" rx="2" opacity=".55"/><rect x="5" y="6.5" width="12" height="14" rx="2"/><path d="M8 11h6M8 14.5h4"/>',
   map: '<path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0113 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>'
 };
 function ico(path){ return '<svg viewBox="0 0 24 24" aria-hidden="true">' + path + '</svg>'; }
@@ -8691,8 +8694,10 @@ function swipeHTML(list){
   }
   var j = list[i], fresh = isFresh(j);
   // The whole role, expanded: no Apply on the card itself, the bar underneath owns Skip / Save / Apply.
-  return '<div class="swipe" id="swipe"><div class="swipe-meta"><span>' + (gone + i + 1).toLocaleString() + ' / ' +
-      Math.max(total, gone + i + 1).toLocaleString() + '</span><span class="s">' + esc(t("swipe_hint")) + '</span></div>' +
+  // One count, the list head's: it follows the deck instead of a second "N / M" row of its own.
+  var cEl = $("count");
+  if (cEl) cEl.textContent = fmt(t("count_of_jobs"), { a: (gone + i + 1).toLocaleString(), b: Math.max(total, gone + i + 1).toLocaleString() });
+  return '<div class="swipe" id="swipe">' +
     '<div class="swipe-stage" id="swipeStage"><article class="swipe-card' + (state.swipeMore ? ' open' : '') + '" data-job="' + j.id + '">' +
       '<span class="sw-tag skip">' + esc(t("swipe_skip")) + '</span><span class="sw-tag save">' + esc(t("save_btn")) + '</span>' +
       '<span class="sw-tag like">\u2605 ' + esc(t("swipe_super")) + '</span><div class="sw-grip" aria-hidden="true"></div>' +
@@ -8705,9 +8710,9 @@ function swipeHTML(list){
       '<div class="sw-extra">' + (swipeRole(j.role) !== j.role ? '<div class="s" style="margin:10px 0">' + esc(j.role) + '</div>' : '') + verifiedLine(j) + detailFacts(j) + '</div>' +
       '<button type="button" class="sw-more" data-swmore="1">' + esc(state.swipeMore ? t('swipe_less') : t('swipe_more')) + '</button>' +
     '</article></div>' +
-    '<div class="swipe-bar"><button type="button" class="btn sw-b-skip" data-swipe="skip"><span class="sw-ic">\u2715</span>' + esc(t("swipe_skip")) + '</button>' +
+    '<div class="swipe-bar"><button type="button" class="btn sw-b-skip" data-swipe="skip" aria-label="' + esc(t("swipe_skip")) + '" title="' + esc(t("swipe_skip")) + '">' + ico('<path d="M6 6l12 12M18 6L6 18"/>') + '</button>' +
       '<button type="button" class="btn primary sw-b-apply" data-swipe="super" title="' + esc(t("swipe_super")) + '">' + esc(t("apply")) + ' \u2197</button>' +
-      '<button type="button" class="btn sw-b-save" data-swipe="save"><span class="sw-ic">\u2665</span>' + esc(t("save_btn")) + '</button></div></div>';
+      '<button type="button" class="btn sw-b-save" data-swipe="save" aria-label="' + esc(t("save_btn")) + '" title="' + esc(t("save_btn")) + '">' + ico('<path d="M7 4h10a1 1 0 011 1v15l-6-4-6 4V5a1 1 0 011-1z"/>') + '</button></div></div>';
 }
 // Postings pack skills and experience into the title ("Engineer- Java, Scala, Hadoop, Spark-1-2yrs").
 // On the card only the role itself is shown; the full text sits under Read more.

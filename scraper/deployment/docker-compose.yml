@@ -136,6 +136,7 @@ services:
       # no-token branch used to return True - so the UI reported "test sent" and nothing
       # was ever sent. Unset now means the endpoint answers "not configured" and says so.
       - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN:-}
+      - TELEGRAM_CHANNEL_ID=${TELEGRAM_CHANNEL_ID:-}
       # Authenticates Telegram's calls to /api/webhooks/telegram (bot commands). Unset: the
       # webhook refuses everything.
       - TELEGRAM_WEBHOOK_SECRET=${TELEGRAM_WEBHOOK_SECRET:-}
