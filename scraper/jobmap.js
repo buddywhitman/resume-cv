@@ -100,8 +100,8 @@ function mount(host, opts){
         map.addLayer({ id: id + "-q", type: "circle", source: id, paint: { "circle-radius": 1, "circle-opacity": 0 } });
       });
       map.on("render", refresh); map.on("moveend", moved);
-      fetch("/api/map/pins").then(function(r){ return r.json(); }).then(function(d){
-        cities = d.cities || []; setCities(); refresh(); moved();
+      cachedJSON("/api/map/pins", 15 * 60e3).then(function(d){
+        cities = (d && d.cities) || []; setCities(); refresh(); moved();
         if (!focus) startPosition();
       });
     });
@@ -146,7 +146,11 @@ function mount(host, opts){
 
   // --- DOM markers for what is on screen (cluster bubbles and logo pins)
   var tick = 0;
-  function refresh(){
+  // The map fires `render` every frame while panning; rebuilding the markers that often is the
+  // cost people feel. Coalesce to one pass per ~90 ms, the last one always runs.
+  var _rt = 0;
+  function refresh(){ if (_rt) return; _rt = setTimeout(function(){ _rt = 0; refreshNow(); }, 90); }
+  function refreshNow(){
     if (!ready || !cities.length) return;
     if (!cityMap) cityMap = byKey();
     var deep = map.getZoom() >= 9, keep = {};
@@ -170,14 +174,29 @@ function mount(host, opts){
     });
     Object.keys(markers).forEach(function(id){ if (!keep[id]) { markers[id].remove(); delete markers[id]; } });
   }
-  function moved(){
+  // Public, per-city data survives navigation within the tab: a revisit (map -> feed -> map, a reload)
+  // reads it from sessionStorage instead of asking the server again. Never used for per-visitor data.
+  function cachedJSON(url, ttl){
+    var key = "jm:" + url;
+    try {
+      var hit = JSON.parse(sessionStorage.getItem(key) || "null");
+      if (hit && Date.now() - hit.t < ttl) return Promise.resolve(hit.d);
+    } catch (e) {}
+    return fetch(url).then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
+      if (d) { try { sessionStorage.setItem(key, JSON.stringify({ t: Date.now(), d: d })); } catch (e) {} }
+      return d;
+    });
+  }
+  var _mt = 0;
+  function moved(){ clearTimeout(_mt); _mt = setTimeout(movedNow, 120); }
+  function movedNow(){
     if (!ready || map.getZoom() < 8) return;
     var b = map.getBounds();
     cities.forEach(function(c){ if (c.lng >= b.getWest() - 0.3 && c.lng <= b.getEast() + 0.3 && c.lat >= b.getSouth() - 0.3 && c.lat <= b.getNorth() + 0.3) ensurePlace(c); });
   }
   function ensurePlace(c){
     if (places[c.k] || loadingPlace[c.k]) return; loadingPlace[c.k] = 1;
-    fetch("/api/map/place?k=" + encodeURIComponent(c.k)).then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
+    cachedJSON("/api/map/place?k=" + encodeURIComponent(c.k), 15 * 60e3).then(function(d){
       loadingPlace[c.k] = 0; if (d && d.pins) { places[c.k] = d; setCos(); } }).catch(function(){ loadingPlace[c.k] = 0; });
   }
 
