@@ -4829,7 +4829,7 @@ CARD_COLUMNS = ("id, target_id, company, title, url, location, job_id, posted_at
                 "visa_supported, relocation_supported, category_path, seniority_label, leadership, org_type, "
                 "is_campus, grad_years, visa_likelihood, visa_basis, inferred_signals, salary_min, salary_max, "
                 "salary_currency, salary_period, pay_kind, requires_local_residence, hires_globally, "
-                "is_aggregator").split(", ")
+                "is_aggregator, last_seen_at").split(", ")
 
 
 def _card(row, meta: dict, user_prefs: dict, routes, resume_text: str, now_ts) -> dict:
@@ -4846,7 +4846,7 @@ def _card(row, meta: dict, user_prefs: dict, routes, resume_text: str, now_ts) -
      # Appended to the SELECT rather than inserted mid-list, and unpacked in the
      # same place: this is positional, so a column added in the middle of one and
      # the end of the other silently shifts every field after it.
-     requires_local_residence, hires_globally, is_aggregator) = row[:len(CARD_COLUMNS)]
+     requires_local_residence, hires_globally, is_aggregator, last_seen_at) = row[:len(CARD_COLUMNS)]
 
     p_domain = industry_domain or "tech"
     r_level = rtype_raw or "internship"
@@ -4925,11 +4925,17 @@ def _card(row, meta: dict, user_prefs: dict, routes, resume_text: str, now_ts) -
     # date is the same class of mistake as the fabricated per-job metadata that
     # was already cut from this response.
     scraped_dt = scraped_at if scraped_at.tzinfo else scraped_at.replace(tzinfo=datetime.timezone.utc)
-    checked_mins = max(1, int((now_ts - scraped_dt).total_seconds() / 60))
+    # "Checked" is the last time the employer's board still listed this role (last_seen_at, set on
+    # every sighting), NOT scraped_at, which is only the first insert. Using scraped_at made a role
+    # re-confirmed an hour ago read "checked 20d ago".
+    seen_dt = last_seen_at if last_seen_at else scraped_dt
+    seen_dt = seen_dt if seen_dt.tzinfo else seen_dt.replace(tzinfo=datetime.timezone.utc)
+    checked_mins = max(1, int((now_ts - seen_dt).total_seconds() / 60))
+    first_seen_mins = max(1, int((now_ts - scraped_dt).total_seconds() / 60))
 
     posted_dt = parse_posted_at(posted_at)
     posted_known = posted_dt is not None
-    mins_ago = checked_mins
+    mins_ago = first_seen_mins
     if posted_known:
         delta = (now_ts - posted_dt).total_seconds()
         # A posting dated in the future, or absurdly far back, is a parsing artefact

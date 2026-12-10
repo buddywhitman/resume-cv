@@ -4570,8 +4570,8 @@ var I18N = {
     load_failed_sub: "Check your connection and try again.",
     load_failed: "Couldn't load jobs",
     loading: "Loading…",
-    last_checked: "Last checked {ago} on {src}",
-    verified_live: "Verified live on {src} · checked {ago}",
+    last_checked: "Last seen on {src} {ago}",
+    verified_live: "Live on {src} · confirmed {ago}",
     via_board: "Via {src} (a job board, not the employer's own site) · checked {ago}",
     saved_btn: "Saved",
     save_btn: "Save",
@@ -7439,18 +7439,34 @@ function agoLabel(j){
 // actually re-confirmed within LIVE_CHECK_MINS. Every card used to say it, including rows
 // last seen weeks ago. Older than that, the line says when we last looked, neutrally.
 var LIVE_CHECK_MINS = 48 * 60;
+// The line names the source in a word ("Workday", "Lever", the employer), never the URL host:
+// "careers.example-corp.com/en/jobs" wrapped onto a second row on phones and said nothing extra.
+var SRC_NAMES = [
+  [/greenhouse\.io$/, "Greenhouse"], [/lever\.co$/, "Lever"], [/myworkdayjobs\.com$|workday/, "Workday"],
+  [/ashbyhq\.com$/, "Ashby"], [/smartrecruiters\.com$/, "SmartRecruiters"], [/icims\.com$/, "iCIMS"],
+  [/successfactors\.(com|eu)$/, "SuccessFactors"], [/taleo\.net$/, "Taleo"], [/jobvite\.com$/, "Jobvite"],
+  [/bamboohr\.com$/, "BambooHR"], [/workable\.com$/, "Workable"], [/recruitee\.com$/, "Recruitee"],
+  [/teamtailor\.com$/, "Teamtailor"], [/personio\.(de|com)$/, "Personio"], [/breezy\.hr$/, "Breezy"],
+  [/jazz(hr)?\.(co|com)$/, "JazzHR"], [/darwinbox\.(in|com)$/, "Darwinbox"], [/phenompeople\.com$/, "Phenom"],
+  [/oraclecloud\.com$/, "Oracle"], [/linkedin\.com$/, "LinkedIn"], [/indeed\.com$/, "Indeed"]
+];
+function srcName(j){
+  var h = String(j.src || "").toLowerCase();
+  for (var i = 0; i < SRC_NAMES.length; i++) if (SRC_NAMES[i][0].test(h)) return SRC_NAMES[i][1];
+  return j.co || h;
+}
 function verifiedLine(j){
   var checked = j.checked_mins != null ? j.checked_mins : j.mins;
   // A job board is never presented as the source of truth for an employer's role
   // (design brief T3): no tick, and the line says what the source is.
   if (j.via_board)
-    return '<div class="verified stale">' + esc(fmt(t("via_board"), { src: j.src, ago: ago(checked) })) + '</div>';
+    return '<div class="verified stale">' + esc(fmt(t("via_board"), { src: srcName(j), ago: ago(checked) })) + '</div>';
   if (checked <= LIVE_CHECK_MINS) {
     return '<div class="verified"><span class="tick" aria-hidden="true">✓</span>' +
-      esc(fmt(t("verified_live"), { src: j.src, ago: ago(checked) })) + '</div>';
+      esc(fmt(t("verified_live"), { src: srcName(j), ago: ago(checked) })) + '</div>';
   }
   return '<div class="verified stale">' +
-    esc(fmt(t("last_checked"), { src: j.src, ago: ago(checked) })) + '</div>';
+    esc(fmt(t("last_checked"), { src: srcName(j), ago: ago(checked) })) + '</div>';
 }
 // Absolute date, for the tooltip - "12 Aug" answers "is this stale?" faster than "22d".
 function postedOn(j){
