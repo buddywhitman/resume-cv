@@ -20,7 +20,7 @@ def save_programme(pg):
 
 
 def check_coverage(pg):
-    pick(pg, 0, index=2)                   # first saved programme (0 = placeholder, 1 = custom list)
+    pick(pg, 0, index=1)                   # first saved programme (0 = custom list)
     click(pg, vis(pg, "Check coverage"), 1500)
 
 

@@ -32,7 +32,7 @@ STEPS = [
     Step("company", prep=tryit(lambda pg: (pg.mouse.wheel(0, -3000), pg.wait_for_timeout(800))), chapter="2. One company, one question",
          say="For one company, type a ticker or name and press Analyse. The company view applies the same same-store rule to its own postings, so you see its hiring path, where it hires, and what it asks for.",
          cap="Analyse a ticker or employer",
-         show=tryit(lambda pg: (type_in(pg, "input[placeholder*=NVIDIA]:visible", "NVIDIA"), pg.keyboard.press("Enter"), pg.wait_for_timeout(8000)))),
+         show=tryit(lambda pg: (type_in(pg, "input[placeholder*=NVIDIA]:visible", "NVIDIA"), click(pg, vis(pg, "Analyse"), 10000), scroll(pg, 500, pause=30)))),
     Step("watchlist", prep=tab("Watchlist"), chapter="3. Build a watchlist",
          say="Watchlists hold your tickers and employers with their same-store change. Add names by ticker. Click a row to compare. If the list is empty, it offers the tickers with the most open roles to start from.",
          cap="Watchlists", show=tryit(add_tickers)),
@@ -58,7 +58,7 @@ STEPS = [
          cut="Which tools employers ask for more, or less.", cutcap="Skills and vendors"),
     Step("skills2", say="Emerging, declining, and new this window. The skill explorer plots up to eight skills over time, and vendor share compares products in a category.",
          cap="Skill explorer, vendor share", show=tryit(lambda pg: scroll(pg, 800, pause=30))),
-] + tail_steps(8, "Overview",
+] + tail_steps(8, "Compare",
     "Five honest limits. First, hiring moves over weeks. It is not intraday, and it is not a forecast of earnings. "
     "Second, the daily panel is about eighty days deep, so trends are short. "
     "Third, coverage is a share of employer boards, and the overview states it. "

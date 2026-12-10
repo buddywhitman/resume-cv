@@ -6,6 +6,7 @@ PORTFOLIO = "Databricks, Snowflake, Canva, Notion, Ramp"
 
 
 def paste_portfolio(pg):
+    click(pg, pg.locator("#view-org summary", has_text="Paste or upload").first, 800)
     ta = pg.locator("#view-org textarea:visible").first
     click(pg, ta, 300)
     pg.keyboard.type(PORTFOLIO, delay=35)
@@ -20,6 +21,8 @@ def add_keywords(pg):
         pg.keyboard.type(kw, delay=50)
         pg.keyboard.press("Enter")
         pg.wait_for_timeout(700)
+    pg.keyboard.press("Escape")
+    pg.wait_for_timeout(500)
 
 
 STEPS = [
@@ -53,7 +56,7 @@ STEPS = [
          cap="Thesis map", show=tryit(add_keywords),
          cut="Map a thesis: who is betting hardest on a technology?", cutcap="Thesis map"),
     Step("thesis2", say="Press Map it. Browse skills by category if you need ideas, and save the keywords as your thesis, so the radar can reuse them.",
-         cap="Scale against focus", show=tryit(lambda pg: (click(pg, vis(pg, "Map it"), 12000), scroll(pg, 500)))),
+         cap="Scale against focus", show=tryit(lambda pg: (click(pg, vis(pg, "Map it"), 12000), scroll(pg, 500), pg.wait_for_timeout(1500), pg.mouse.wheel(0, -2000), click(pg, vis(pg, "Save as my thesis"), 1500)))),
     Step("radar", prep=tab("Threat radar"), chapter="5. Watch for threats",
          say="The threat radar uses your thesis keywords and portfolio. It shows who is newly hiring for your core technology, which employers are shrinking, and which competitors overlap your portfolio's skills. "
              "A new entrant is a company whose first matching role appeared in the last thirty days. Shrinking means same-store roles fell by thirty percent or more on a base of at least twenty.",

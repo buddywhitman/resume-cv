@@ -69,6 +69,19 @@ def content_select(pg, nth=0):
 
 
 def pick(pg, nth, starts=None, index=None):
+    for _ in range(30):                     # option lists load after the page (and may need a Retry)
+        try:
+            sel = content_select(pg, nth)
+            if sel.evaluate("s => s.options.length") > 1:
+                break
+        except Exception:
+            pass
+        for b in pg.locator("#view-org button", has_text=re.compile(r"^\s*Retry\s*$")).all()[:3]:
+            try:
+                b.click(timeout=1000)
+            except Exception:
+                pass
+        pg.wait_for_timeout(3000)
     sel = content_select(pg, nth)
     glide(pg, sel)
     if index is not None:
@@ -199,3 +212,15 @@ def tail_steps(n, back_tab, limits, tabs=()):
         Step("limits", chapter=f"{n + 2}. What is stated, what is inferred, what is not covered", say=limits, cap="Stated vs inferred, and the limits"),
     ]
     return out
+
+
+def add_regions(pg, names):
+    """Compare regions: type each place in the search box and take the first suggestion."""
+    for n in names:
+        box = pg.locator("#view-org input[placeholder*='country or city']:visible").first
+        click(pg, box, 300)
+        pg.keyboard.type(n, delay=60)
+        pg.wait_for_timeout(1800)
+        pg.keyboard.press("ArrowDown")
+        pg.keyboard.press("Enter")
+        pg.wait_for_timeout(1200)

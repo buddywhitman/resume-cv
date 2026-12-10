@@ -14,7 +14,7 @@ STEPS = [
          show=tryit(lambda pg: scroll(pg, 700, pause=30)), focus=None),
     Step("scorecard3", say="Foreign headquarters has two labels. Sourced means a company record says where it is headquartered. Inferred means we judged it from where its postings sit. "
          "The label is always shown, and the two are never mixed.", cap="Sourced vs inferred, always labelled", show=tryit(lambda pg: scroll(pg, 700, pause=30))),
-    Step("compare", prep=tab("Compare regions"), chapter="2. Benchmark against competing regions",
+    Step("compare", prep=both(tab("Compare regions"), tryit(lambda pg: add_regions(pg, ["Bengaluru", "New York", "London", "Singapore"])), tryit(lambda pg: click(pg, vis(pg, "Compare", exact=True), 8000))), chapter="2. Benchmark against competing regions",
          say="Now the benchmark. Compare regions sets two to six regions side by side. Here are Bengaluru, New York, London and Singapore. "
              "Bengaluru has about twenty thousand open roles, and sixty-one percent of them ask for experienced people. New York is at fifty-one percent, London forty-eight, Singapore forty-three.",
          cap="Bengaluru, New York, London, Singapore", focus=lambda pg: holder(pg, "Side by side", "Open roles", "Experienced share"), zoom=0,
