@@ -15291,14 +15291,14 @@ var IA_PERSONAS = {
          groups: [["Portfolio", ["vc_home", "vc_peers"]], ["Deal flow", ["vc_screener", "vc_map", "vc_radar"]]] },
   quant:{ name: "Public markets: funds, quant, research", short: "Public markets", home: "overview",
          blurb: "For hedge funds, HFT and quant desks, banks, equity research and macro. Listed tickers, same-store hiring indices, movers, sectors, visa breaks, datasets and the API.",
-         groups: [["Public markets", ["overview", "watchlist", "compare", "movers", "sectors", "skills"]]] }
+         groups: [["Public markets", ["overview", "watchlist", "screener", "compare", "movers", "sectors", "skills"]]] }
 };
 var IA_TOOLS = ["roles", "geography", "visa", "news", "data", "settings"];
 var IA_EXT_TABS = [
   ["edu_home", "Entry-level snapshot"], ["edu_skills", "Skill demand"], ["edu_concepts", "Compare concepts"], ["edu_catalogue", "My programmes"], ["edu_curriculum", "Curriculum check"],
   ["edu_programmes", "Programme demand"], ["edu_insights", "Programme insights"], ["edu_compare", "Compare"], ["edu_outreach", "Placement outreach"], ["edu_report", "Report and evidence"],
   ["gov_home", "Region scorecard"], ["gov_compare", "Compare regions"], ["gov_fdi", "Foreign employers"], ["gov_clusters", "Cluster planner"], ["gov_forecast", "Demand forecast"],
-  ["vc_home", "Portfolio board"], ["vc_peers", "Peer benchmark"], ["vc_screener", "Deal screener"], ["vc_map", "Thesis map"], ["vc_radar", "Threat radar"]];
+  ["vc_home", "Portfolio board"], ["vc_peers", "Peer benchmark"], ["vc_screener", "Deal screener"], ["vc_map", "Thesis map"], ["vc_radar", "Threat radar"], ["screener", "Screener"]];
 IA_EXT_TABS.forEach(function(t){ IA_TABS.push(t); });
 var IA_EXT = {};                       // tab id -> render function (registered by iaTab())
 var IA_FKEYS = ["region", "function", "level", "education", "sector"];
@@ -15314,6 +15314,7 @@ function iaPersonaOf(tab){
 }
 function iaTabFilters(tab){
   if (!IA_EXT[tab]) return [];
+  if (tab === "screener") return [];       // ranks the whole listed universe; the page carries its own controls
   if (tab.indexOf("gov_") === 0) return ["function", "level", "education", "sector"];
   if (tab.indexOf("vc_") === 0) return ["region", "function", "sector"];
   if (["edu_catalogue", "edu_insights", "edu_compare", "edu_report"].indexOf(tab) >= 0) return ["region", "education", "sector"];   // a programme fixes the function and level itself
@@ -17779,6 +17780,41 @@ iaTab("vc_peers", function(sec){
       }
       if (!$("vpCo").value) $("vpCo").value = iaTP("company", "") || pf[0] || "";
       run();
+    });
+  };
+});
+
+// Listed-ticker screener: same-store hiring change ranked across the universe, with percentiles.
+// A watchlist and regime filter; hiring moves over weeks, so nothing here is a day-trading signal.
+iaTab("screener", function(sec){
+  sec.innerHTML = iaHead("Ticker screener", "Listed tickers ranked by same-store hiring change. Percentiles compare each ticker with the screened universe and with its sector (groups under 8 names get none). Hiring moves over weeks: use this as a watchlist and regime filter, not a short-horizon signal.") +
+    "<div class='ia-controls'>" + iaField("Window", "<select id='scD'><option value='14'>14 days</option><option value='30' selected>30 days</option><option value='60'>60 days</option><option value='90'>90 days</option></select>") +
+    iaField("Index", "<select id='scI'><option value=''>All listed</option><option>Nifty 50</option><option>Nifty 100</option><option>Nifty 500</option><option>Nifty Midcap 150</option><option>Nifty Smallcap 250</option></select>") +
+    iaField("Country", "<select id='scC'><option value=''>All</option><option value='US'>US</option><option value='IN'>India</option></select>") +
+    iaField("Minimum open roles", "<select id='scM'><option>10</option><option>25</option><option>50</option><option>100</option></select>") +
+    iaField("Search", "<input type='search' id='scQ' placeholder='ticker or name'>") + "</div>" + iaCard("scTbl", "Tickers", { tour: "table" }) + "<p class='sub ia-small' id='scNote'></p>";
+  var rows = [], dn = "30";
+  function draw(){
+    var q = $("scQ").value.trim().toLowerCase();
+    var data = rows.filter(function(r){ return !q || (String(r.ticker) + " " + String(r.name)).toLowerCase().indexOf(q) >= 0; });
+    iaTable($("scTbl"), [
+      { key: "ticker", label: "Ticker", sortv: function(r){ return r.ticker; }, fmt: function(r){ return esc(r.ticker) + " <span class='ia-sub'>" + esc(iaNice(r.name || "")) + "</span>"; } },
+      iaCol("sector", "Sector", "nice"), iaCol("open_roles", "Open roles", "n"),
+      { key: "chg_7_pct", label: "7-day change", num: true, fmt: function(r){ return iaPct(r.chg_7_pct); } },
+      { key: "chg_" + dn + "_pct", label: dn + "-day change", num: true, fmt: function(r){ return iaPct(r["chg_" + dn + "_pct"]); } },
+      { key: "universe_pctile_7d", label: "Universe pctile (7d)", num: true, fmt: function(r){ return r.universe_pctile_7d == null ? "–" : iaFmt(r.universe_pctile_7d, 0); } },
+      { key: "sector_pctile_7d", label: "Sector pctile (7d)", num: true, fmt: function(r){ return r.sector_pctile_7d == null ? "–" : iaFmt(r.sector_pctile_7d, 0); } }
+    ], data, { sortKey: "chg_7_pct", csv: "ticker_screener", empty: "No tickers match. Lower the minimum open roles or widen the index.",
+      onRow: function(r){ IA.compare = ["T:" + r.ticker]; IA.built.compareLoaded = false; iaShow("compare"); } });
+  }
+  $("scQ").oninput = iaDebounce(draw, 200);
+  ["scD", "scI", "scC", "scM"].forEach(function(i){ $(i).onchange = function(){ sec._load(); }; });
+  return function(){
+    dn = $("scD").value;
+    iaLoad($("scTbl"), function(){
+      return iaGet("screener", { days: dn, index: $("scI").value, country: $("scC").value, min_roles: $("scM").value, limit: 500 }, "sc");
+    }, function(d){
+      rows = d.rows || []; $("scNote").textContent = (d.note || "") + " Screened " + (d.universe || 0) + " tickers as of " + (d.as_of || "n/a") + "."; draw();
     });
   };
 });
