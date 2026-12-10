@@ -1295,7 +1295,7 @@ body.detail-open{overflow:hidden}
    (amber) and docs (violet band). Fixed brand colours, readable in both themes. */
 #s-profile .pf.pf-invite{background:linear-gradient(135deg,#CCFF33 0%,#E7FF8F 100%);color:#14110F;border:3px solid #14110F;box-shadow:5px 5px 0 #14110F}
 #s-profile .pf.pf-notif{background:linear-gradient(135deg,#FFC247 0%,#FF9A3D 100%);color:#14110F;border:2px solid #14110F;box-shadow:3px 3px 0 #14110F}
-#s-profile .pf.pf-docs{background:linear-gradient(135deg,var(--violet) 0%,#4A21C7 100%);color:#FFF9EC;border:2px solid #14110F;box-shadow:3px 3px 0 #14110F;grid-column:1/-1}
+#s-profile .pf.pf-docs{background:linear-gradient(135deg,var(--violet) 0%,#4A21C7 100%);color:#FFF9EC;border:2px solid #14110F;box-shadow:3px 3px 0 #14110F}
 #s-profile .pf.pf-invite .k,#s-profile .pf.pf-invite .v,#s-profile .pf.pf-notif .k,#s-profile .pf.pf-notif .v{color:#14110F}
 #s-profile .pf.pf-docs .k,#s-profile .pf.pf-docs .v{color:#FFF9EC}
 #s-profile .pf.pf-invite .btn,#s-profile .pf.pf-notif .btn{background:#14110F;color:#FFF9EC;border-color:#14110F}
@@ -2851,14 +2851,14 @@ body.detail-open{overflow:hidden}
              style it beat the media query outright - specificity, not cascade order -
              and width:100% does not subtract a margin, so the row sat 8px right of every
              other item in the stacked panel (docs/profile.png). -->
-        <button class="tab tab-api flashy" id="apiBtn" data-go="api" aria-current="false" title="API, CLI and the Claude / ChatGPT connector">
+        <button class="tab tab-api flashy" id="apiBtn" data-go="api" aria-current="false" title="Connect Claude, ChatGPT and other AI assistants, or use the API">
           <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg>
-          <span>API &amp; MCP</span><span class="spark" aria-hidden="true">✦</span></button>
+          <span data-tl="Use with AI">Use with AI</span><span class="spark" aria-hidden="true">✦</span></button>
         <button class="tab" id="profileBtn" data-go="profile" aria-current="false"
                 aria-label="Your profile" title="Your profile"
                 style="display:flex;align-items:center;gap:7px">
           <span id="avatarTile" class="co-tile" style="width:26px;height:26px;font-size:12px"></span>
-          <span class="profile-word">Profile</span>
+          <span class="profile-word" data-tl="Profile">Profile</span>
         </button>
         <div id="clerk-user-button" style="display:none"></div>
         <div id="clerk-org-switcher" style="display:none;margin-left:8px;"></div>
@@ -3024,11 +3024,11 @@ body.detail-open{overflow:hidden}
        the panels keep their ids, so every renderer that fills them works unchanged. -->
   <div class="screen" id="s-settings">
     <div class="pane wrapmid">
-      <div class="sec-h" style="font-size:22px">Settings</div>
-      <p class="sub"><span class="s">Alerts, notifications, support and your account.</span></p>
-      <div class="sec-h" style="font-size:18px;margin-top:20px">Feed layout</div>
+      <div class="sec-h" style="font-size:22px" data-tl="Settings">Settings</div>
+      <p class="sub"><span class="s" data-tl="Alerts, notifications, support and your account.">Alerts, notifications, support and your account.</span></p>
+      <div class="sec-h" style="font-size:18px;margin-top:20px" data-tl="Feed layout">Feed layout</div>
       <div class="grid2" id="setLayoutHost" style="margin-top:10px"></div>
-      <div class="sec-h" style="font-size:18px;margin-top:20px">Notification preferences</div>
+      <div class="sec-h" style="font-size:18px;margin-top:20px" data-tl="Notification preferences">Notification preferences</div>
       <div class="pf" id="notifPrefsCard" style="display:block;margin-top:10px"></div>
       <!-- Telegram alert delivery, as "Manage alerts" rather than a bare chat-ID field.
            A raw input asks the same question every visit - what is your ID - with no way
@@ -3051,23 +3051,23 @@ body.detail-open{overflow:hidden}
            comment claiming sign-out "stays reachable" described something a user cannot
            click. Reported as "there's no logout button in profile section anymore". -->
       <div class="pf" style="display:block;margin-top:16px" id="accountPanel">
-        <span class="k">Account</span>
+        <span class="k" data-tl="Account">Account</span>
         <div class="v" id="acctEmail" style="margin:6px 0 10px;">-</div>
         <div id="deviceList" style="margin:10px 0;"></div>
         <div id="deviceSlots" style="margin:10px 0;"></div>
         <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
-          <button class="btn admin" id="btnManageAccount">Manage account</button>
+          <button class="btn admin" id="btnManageAccount" data-tl="Manage account">Manage account</button>
           <!-- Paid plans only (renderProfile). Opens Dodo's customer portal: change the
                card, switch or cancel the plan. Sits with the other account controls, not
                in the upgrade modal. -->
-          <button class="btn admin" id="pfBilling" data-billing-portal="1" style="display:none">Manage billing</button>
-          <button class="btn warning" id="btnSignOutOthers">Sign out other devices</button>
-          <button class="btn warning" id="btnSignOut" style="font-weight:700;">Sign out</button>
-          <button class="btn primary" id="btnExportData">Export my data</button>
+          <button class="btn admin" id="pfBilling" data-billing-portal="1" style="display:none" data-tl="Manage billing">Manage billing</button>
+          <button class="btn warning" id="btnSignOutOthers" data-tl="Sign out other devices">Sign out other devices</button>
+          <button class="btn warning" id="btnSignOut" style="font-weight:700;" data-tl="Sign out">Sign out</button>
+          <button class="btn primary" id="btnExportData" data-tl="Export my data">Export my data</button>
         </div>
         <div class="danger-zone">
-          <button class="btn danger wide" id="btnDeleteAccount">Delete my account</button>
-          <p class="s" role="note"><b>This cannot be undone.</b> Your profile, saved roles, preferences and referral earnings are permanently erased. Export your data first if you want a copy.</p>
+          <button class="btn danger wide" id="btnDeleteAccount" data-tl="Delete my account">Delete my account</button>
+          <p class="s" role="note"><b data-tl="This cannot be undone.">This cannot be undone.</b> Your profile, saved roles, preferences and referral earnings are permanently erased. Export your data first if you want a copy.</p>
         </div>
       </div>
     </div>
@@ -3082,7 +3082,7 @@ body.detail-open{overflow:hidden}
   <!-- Screen: API & MCP. The API access card moved here from Profile, with the connector help. -->
   <div class="screen" id="s-api">
     <div class="pane wrapmid">
-      <div class="sec-h" style="font-size:22px">API &amp; MCP</div>
+      <div class="sec-h" style="font-size:22px" data-tl="Use with AI">Use with AI</div>
       <p class="sub"><span class="s">Use Employed from your own tools: the REST API, the command line, and the Claude and ChatGPT connector. Available on Pro and Ultimate.</span></p>
       <div class="grid2" style="margin:16px 0">
         <a class="pf" style="display:block;text-decoration:none;color:inherit" href="/docs"><span class="k">Reference</span><div class="v">API and CLI docs</div></a>
@@ -3103,8 +3103,8 @@ body.detail-open{overflow:hidden}
   <!-- Screen: Profile -->
   <div class="screen" id="s-profile">
     <div class="pane wrapmid">
-      <div class="sec-h" style="font-size:22px">Your profile</div>
-      <p class="sub"><span class="s">This is who you are, and it feeds your suitability match score.</span></p>
+      <div class="sec-h" style="font-size:22px" data-tl="Your profile">Your profile</div>
+      <p class="sub"><span class="s" data-tl="This is who you are, and it feeds your suitability match score.">This is who you are, and it feeds your suitability match score.</span></p>
 
       <div class="premiumband">
         <div>
@@ -3125,20 +3125,18 @@ body.detail-open{overflow:hidden}
 
       <div class="grid2" id="pfRows"></div>
       <div class="grid2" style="margin-top:16px">
-        <div class="pf pf-invite"><div><span class="k">Invite friends</span><div class="v">Earn coins toward your subscription</div></div>
-          <button class="btn primary" data-go="refer">Invite friends</button></div>
-        <div class="pf pf-notif"><div><span class="k">Notifications</span><div class="v">Roles at companies you track</div></div>
-          <button class="btn" data-go="notifications">Open <span class="n" id="notifN">0</span></button></div>
-        <div class="pf pf-docs"><div><span class="k">Docs &amp; automation</span><div class="v">API, CLI, the Claude and ChatGPT connector, and how to automate your search</div></div>
-          <a class="btn" href="/docs">Open docs \u2197</a></div>
+        <div class="pf pf-notif"><div><span class="k" data-tl="Notifications">Notifications</span><div class="v" data-tl="Roles at companies you track">Roles at companies you track</div></div>
+          <button class="btn" data-go="notifications" data-tl="Open">Open <span class="n" id="notifN">0</span></button></div>
+        <div class="pf pf-docs"><div><span class="k" data-tl="Docs & automation">Docs &amp; automation</span><div class="v" data-tl="API, CLI and AI-assistant setup">API, CLI and AI-assistant setup</div></div>
+          <a class="btn" href="/docs"><span data-tl="Open docs">Open docs</span> ↗</a></div>
       </div>
       <div class="grid2" style="margin-top:16px">
-        <div class="pf"><div><span class="k">Plan</span><div class="v" id="planLabel">Free preview</div></div>
+        <div class="pf"><div><span class="k" data-tl="Plan">Plan</span><div class="v" id="planLabel">Free preview</div></div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">
             <button class="btn premium" id="pfUpgrade">★ Upgrade</button>
           </div></div>
-        <div class="pf"><div><span class="k">Setup</span><div class="v">Change your answers</div></div>
-          <button class="btn warning" id="pfReset">Redo onboarding</button></div>
+        <div class="pf"><div><span class="k" data-tl="Setup">Setup</span><div class="v" data-tl="Change your answers">Change your answers</div></div>
+          <button class="btn warning" id="pfReset" data-tl="Redo onboarding">Redo onboarding</button></div>
       </div>
 
       <!-- Company-wise alerts (company_alerts.py). Same "Pro/Ultimate, upgrade CTA
@@ -6969,6 +6967,16 @@ function fmt(str, vals){
 // Applies the current language to everything carrying data-i18n. Attributes are handled
 // separately because a placeholder and an aria-label are not text nodes and are exactly
 // the strings that get forgotten.
+// Static Profile / Settings / header strings: English phrase -> 15 translations, in this order.
+// A phrase with no row (or a language with no entry) simply stays English.
+var UI_LANGS = ["fr","de","es","pt","it","nl","ja","zh","ko","ru","ar","id","vi","tr","pl"];
+var UI_PHRASES = {"Use with AI":["Utiliser avec l'IA","Mit KI nutzen","Usar con IA","Usar com IA","Usa con l'IA","Gebruik met AI","AIで使う","搭配 AI 使用","AI로 사용하기","Использовать с ИИ","استخدمه مع الذكاء الاصطناعي","Gunakan dengan AI","Dùng với AI","Yapay zekayla kullan","Użyj z AI"],"Profile":["Profil","Profil","Perfil","Perfil","Profilo","Profiel","プロフィール","个人资料","프로필","Профиль","الملف الشخصي","Profil","Hồ sơ","Profil","Profil"],"Your profile":["Votre profil","Dein Profil","Tu perfil","O teu perfil","Il tuo profilo","Je profiel","あなたのプロフィール","你的个人资料","내 프로필","Ваш профиль","ملفك الشخصي","Profil Anda","Hồ sơ của bạn","Profiliniz","Twój profil"],"This is who you are, and it feeds your suitability match score.":["Voici qui vous êtes ; cela alimente votre score de compatibilité.","Das bist du – es fließt in deinen Match-Score ein.","Esto eres tú y alimenta tu puntuación de compatibilidad.","Isto és tu e alimenta a tua pontuação de compatibilidade.","Questo sei tu e alimenta il tuo punteggio di compatibilità.","Dit ben jij; het bepaalt je matchscore.","あなたの情報はマッチ度の計算に使われます。","这是你的资料，它会用于计算匹配分数。","내 정보는 적합도 점수에 반영됩니다.","Это вы; данные влияют на ваш рейтинг соответствия.","هذا أنت، ويُستخدم في حساب درجة التوافق.","Ini tentang Anda dan dipakai untuk skor kecocokan.","Đây là bạn, và nó được dùng để tính điểm phù hợp.","Bu sensin ve uygunluk puanını besler.","To Ty – dane wpływają na wynik dopasowania."],"Invite friends":["Inviter des amis","Freunde einladen","Invitar amigos","Convidar amigos","Invita amici","Vrienden uitnodigen","友達を招待","邀请好友","친구 초대","Пригласить друзей","ادعُ أصدقاءك","Undang teman","Mời bạn bè","Arkadaşlarını davet et","Zaproś znajomych"],"Earn coins toward your subscription":["Gagnez des pièces pour votre abonnement","Sammle Münzen für dein Abo","Gana monedas para tu suscripción","Ganha moedas para a tua subscrição","Guadagna monete per il tuo abbonamento","Verdien munten voor je abonnement","購読料に使えるコインを獲得","赚取可抵扣订阅的代币","구독에 쓸 코인을 받으세요","Получайте монеты на подписку","اكسب عملات لاشتراكك","Dapatkan koin untuk langganan Anda","Nhận xu để trừ vào gói đăng ký","Aboneliğin için jeton kazan","Zdobywaj monety na subskrypcję"],"Notifications":["Notifications","Benachrichtigungen","Notificaciones","Notificações","Notifiche","Meldingen","通知","通知","알림","Уведомления","الإشعارات","Notifikasi","Thông báo","Bildirimler","Powiadomienia"],"Roles at companies you track":["Postes dans les entreprises suivies","Stellen bei Firmen, denen du folgst","Puestos en empresas que sigues","Vagas em empresas que segues","Ruoli nelle aziende che segui","Functies bij bedrijven die je volgt","フォロー中の企業の求人","你关注的公司的职位","팔로우 중인 회사의 채용","Вакансии компаний, за которыми вы следите","وظائف في الشركات التي تتابعها","Lowongan di perusahaan yang Anda ikuti","Vị trí tại công ty bạn theo dõi","Takip ettiğin şirketlerdeki roller","Oferty firm, które śledzisz"],"Open":["Ouvrir","Öffnen","Abrir","Abrir","Apri","Openen","開く","打开","열기","Открыть","فتح","Buka","Mở","Aç","Otwórz"],"Docs & automation":["Docs et automatisation","Doku & Automatisierung","Docs y automatización","Docs e automação","Documenti e automazione","Docs & automatisering","ドキュメントと自動化","文档与自动化","문서 및 자동화","Документация и автоматизация","الوثائق والأتمتة","Dokumen & otomatisasi","Tài liệu & tự động hóa","Belgeler ve otomasyon","Dokumentacja i automatyzacja"],"API, CLI and AI-assistant setup":["API, CLI et configuration des assistants IA","API, CLI und KI-Assistenten einrichten","API, CLI y configuración de asistentes de IA","API, CLI e configuração de assistentes de IA","API, CLI e configurazione degli assistenti IA","API, CLI en AI-assistenten instellen","API・CLI・AIアシスタントの設定","API、CLI 与 AI 助手设置","API, CLI, AI 어시스턴트 설정","API, CLI и подключение ИИ-ассистентов","واجهة API وCLI وإعداد مساعدي الذكاء الاصطناعي","API, CLI, dan pengaturan asisten AI","API, CLI và thiết lập trợ lý AI","API, CLI ve yapay zeka asistanı kurulumu","API, CLI i konfiguracja asystentów AI"],"Open docs":["Ouvrir les docs","Doku öffnen","Abrir docs","Abrir docs","Apri i documenti","Docs openen","ドキュメントを開く","打开文档","문서 열기","Открыть документацию","افتح الوثائق","Buka dokumen","Mở tài liệu","Belgeleri aç","Otwórz dokumentację"],"Plan":["Offre","Tarif","Plan","Plano","Piano","Abonnement","プラン","套餐","요금제","Тариф","الخطة","Paket","Gói","Plan","Plan"],"Setup":["Configuration","Einrichtung","Configuración","Configuração","Configurazione","Instellen","セットアップ","设置","설정","Настройка","الإعداد","Penyiapan","Thiết lập","Kurulum","Konfiguracja"],"Change your answers":["Modifier vos réponses","Antworten ändern","Cambia tus respuestas","Altera as tuas respostas","Modifica le risposte","Pas je antwoorden aan","回答を変更","修改你的回答","답변 변경","Изменить ответы","غيّر إجاباتك","Ubah jawaban Anda","Đổi câu trả lời","Cevaplarını değiştir","Zmień odpowiedzi"],"Redo onboarding":["Refaire l'accueil","Einrichtung wiederholen","Repetir la configuración inicial","Refazer a configuração inicial","Ripeti l'onboarding","Onboarding opnieuw doen","初期設定をやり直す","重新设置","온보딩 다시 하기","Пройти заново","أعد الإعداد","Ulangi orientasi","Làm lại phần thiết lập","Kurulumu yeniden yap","Powtórz konfigurację"],"Settings":["Paramètres","Einstellungen","Ajustes","Definições","Impostazioni","Instellingen","設定","设置","설정","Настройки","الإعدادات","Pengaturan","Cài đặt","Ayarlar","Ustawienia"],"Alerts, notifications, support and your account.":["Alertes, notifications, assistance et compte.","Benachrichtigungen, Support und dein Konto.","Alertas, notificaciones, soporte y tu cuenta.","Alertas, notificações, apoio e a tua conta.","Avvisi, notifiche, assistenza e account.","Meldingen, support en je account.","アラート、通知、サポート、アカウント。","提醒、通知、支持与账户。","알림, 지원, 계정.","Оповещения, уведомления, поддержка и аккаунт.","التنبيهات والإشعارات والدعم وحسابك.","Peringatan, notifikasi, bantuan, dan akun Anda.","Cảnh báo, thông báo, hỗ trợ và tài khoản.","Uyarılar, bildirimler, destek ve hesabın.","Alerty, powiadomienia, pomoc i konto."],"Feed layout":["Mise en page du fil","Feed-Layout","Diseño del feed","Layout do feed","Layout del feed","Feed-indeling","フィードのレイアウト","信息流布局","피드 레이아웃","Вид ленты","تخطيط الخلاصة","Tata letak feed","Bố cục bảng tin","Akış düzeni","Układ listy"],"Notification preferences":["Préférences de notification","Benachrichtigungseinstellungen","Preferencias de notificación","Preferências de notificação","Preferenze di notifica","Meldingsvoorkeuren","通知設定","通知偏好","알림 설정","Настройки уведомлений","تفضيلات الإشعارات","Preferensi notifikasi","Tùy chọn thông báo","Bildirim tercihleri","Preferencje powiadomień"],"Account":["Compte","Konto","Cuenta","Conta","Account","Account","アカウント","账户","계정","Аккаунт","الحساب","Akun","Tài khoản","Hesap","Konto"],"Manage account":["Gérer le compte","Konto verwalten","Administrar cuenta","Gerir conta","Gestisci account","Account beheren","アカウント管理","管理账户","계정 관리","Управление аккаунтом","إدارة الحساب","Kelola akun","Quản lý tài khoản","Hesabı yönet","Zarządzaj kontem"],"Manage billing":["Gérer la facturation","Abrechnung verwalten","Administrar facturación","Gerir faturação","Gestisci fatturazione","Facturatie beheren","請求管理","管理账单","결제 관리","Управление оплатой","إدارة الفوترة","Kelola tagihan","Quản lý thanh toán","Faturalandırmayı yönet","Zarządzaj płatnościami"],"Sign out other devices":["Déconnecter les autres appareils","Andere Geräte abmelden","Cerrar sesión en otros dispositivos","Terminar sessão noutros dispositivos","Esci dagli altri dispositivi","Andere apparaten afmelden","他のデバイスからログアウト","退出其他设备","다른 기기에서 로그아웃","Выйти на других устройствах","تسجيل الخروج من الأجهزة الأخرى","Keluar dari perangkat lain","Đăng xuất thiết bị khác","Diğer cihazlardan çık","Wyloguj z innych urządzeń"],"Sign out":["Se déconnecter","Abmelden","Cerrar sesión","Terminar sessão","Esci","Uitloggen","ログアウト","退出登录","로그아웃","Выйти","تسجيل الخروج","Keluar","Đăng xuất","Çıkış yap","Wyloguj"],"Export my data":["Exporter mes données","Meine Daten exportieren","Exportar mis datos","Exportar os meus dados","Esporta i miei dati","Mijn gegevens exporteren","データをエクスポート","导出我的数据","내 데이터 내보내기","Экспортировать мои данные","تصدير بياناتي","Ekspor data saya","Xuất dữ liệu của tôi","Verilerimi dışa aktar","Eksportuj moje dane"],"Delete my account":["Supprimer mon compte","Mein Konto löschen","Eliminar mi cuenta","Eliminar a minha conta","Elimina il mio account","Mijn account verwijderen","アカウントを削除","删除我的账户","내 계정 삭제","Удалить мой аккаунт","حذف حسابي","Hapus akun saya","Xóa tài khoản của tôi","Hesabımı sil","Usuń moje konto"],"This cannot be undone.":["Cette action est irréversible.","Das kann nicht rückgängig gemacht werden.","Esto no se puede deshacer.","Isto não pode ser desfeito.","Non può essere annullato.","Dit kan niet ongedaan worden gemaakt.","元に戻せません。","此操作无法撤销。","되돌릴 수 없습니다.","Это нельзя отменить.","لا يمكن التراجع عن هذا.","Tindakan ini tidak dapat dibatalkan.","Không thể hoàn tác.","Bu geri alınamaz.","Tego nie można cofnąć."],"Where you are":["Votre situation","Wo du stehst","Dónde estás","Onde estás","A che punto sei","Waar je staat","現在の状況","当前状态","현재 상태","Ваш статус","وضعك الحالي","Posisi Anda","Bạn đang ở đâu","Durumun","Gdzie jesteś"],"Education":["Formation","Ausbildung","Educación","Educação","Istruzione","Opleiding","学歴","学历","학력","Образование","التعليم","Pendidikan","Học vấn","Eğitim","Wykształcenie"],"Graduating":["Diplôme prévu","Abschluss","Graduación","Conclusão","Laurea","Afstuderen","卒業予定","毕业时间","졸업 예정","Выпуск","التخرج","Kelulusan","Tốt nghiệp","Mezuniyet","Ukończenie studiów"],"Experience":["Expérience","Erfahrung","Experiencia","Experiência","Esperienza","Ervaring","経験","经验","경력","Опыт","الخبرة","Pengalaman","Kinh nghiệm","Deneyim","Doświadczenie"],"Track":["Parcours","Laufbahn","Trayectoria","Percurso","Percorso","Spoor","キャリアの方向","发展方向","커리어 트랙","Направление","المسار","Jalur","Hướng đi","Yol","Ścieżka"],"Fields":["Domaines","Bereiche","Áreas","Áreas","Settori","Vakgebieden","分野","领域","분야","Сферы","المجالات","Bidang","Lĩnh vực","Alanlar","Dziedziny"],"Work authorisation":["Autorisation de travail","Arbeitserlaubnis","Autorización de trabajo","Autorização de trabalho","Autorizzazione al lavoro","Werkvergunning","就労資格","工作许可","취업 자격","Разрешение на работу","تصريح العمل","Izin kerja","Giấy phép lao động","Çalışma izni","Zezwolenie na pracę"],"Locations":["Lieux","Orte","Ubicaciones","Locais","Località","Locaties","勤務地","地点","지역","Места","المواقع","Lokasi","Địa điểm","Konumlar","Lokalizacje"],"Engagement":["Type de contrat","Beschäftigungsart","Tipo de contrato","Tipo de contrato","Tipo di impiego","Dienstverband","雇用形態","雇佣类型","고용 형태","Тип занятости","نوع التوظيف","Jenis pekerjaan","Hình thức làm việc","Çalışma şekli","Rodzaj zatrudnienia"],"Skills":["Compétences","Fähigkeiten","Habilidades","Competências","Competenze","Vaardigheden","スキル","技能","기술","Навыки","المهارات","Keahlian","Kỹ năng","Beceriler","Umiejętności"],"Résumé":["CV","Lebenslauf","Currículum","Currículo","Curriculum","Cv","履歴書","简历","이력서","Резюме","السيرة الذاتية","CV","Hồ sơ xin việc","Özgeçmiş","CV"],"Payout details":["Coordonnées de paiement","Auszahlungsdaten","Datos de pago","Dados de pagamento","Dati di pagamento","Uitbetalingsgegevens","支払い情報","收款信息","지급 정보","Данные для выплат","تفاصيل الدفع","Detail pembayaran","Thông tin nhận tiền","Ödeme bilgileri","Dane do wypłat"],"Edit":["Modifier","Bearbeiten","Editar","Editar","Modifica","Bewerken","編集","编辑","편집","Изменить","تعديل","Ubah","Sửa","Düzenle","Edytuj"],"Not set":["Non défini","Nicht festgelegt","Sin definir","Não definido","Non impostato","Niet ingesteld","未設定","未设置","설정 안 됨","Не указано","غير محدد","Belum diatur","Chưa đặt","Ayarlanmadı","Nie ustawiono"],"In college":["Étudiant","Im Studium","En la universidad","Na faculdade","All'università","Student","在学中","在读","재학 중","Учусь","طالب جامعي","Kuliah","Đang học đại học","Üniversitede","Na studiach"],"Working":["En poste","Berufstätig","Trabajando","A trabalhar","Lavoratore","Werkend","就業中","在职","재직 중","Работаю","أعمل","Bekerja","Đang đi làm","Çalışıyor","Pracuję"],"Re-upload":["Renvoyer","Erneut hochladen","Volver a subir","Enviar de novo","Ricarica","Opnieuw uploaden","再アップロード","重新上传","다시 업로드","Загрузить снова","إعادة الرفع","Unggah ulang","Tải lại","Yeniden yükle","Prześlij ponownie"]};
+function tl(en){
+  var l = currentLang();
+  if (l === "en") return en;
+  var row = UI_PHRASES[en], i = UI_LANGS.indexOf(l);
+  return (row && i > -1 && row[i]) || en;
+}
 function applyLang(){
   var lang = currentLang();
   document.documentElement.lang = lang;
@@ -6980,6 +6988,14 @@ function applyLang(){
     if (!el.dataset.i18nSrc) el.dataset.i18nSrc = el.textContent.trim();
     el.textContent = t(k, el.dataset.i18nSrc);
   });
+  document.querySelectorAll("[data-tl]").forEach(function(el){
+    var en = el.getAttribute("data-tl");
+    el.childNodes.length && Array.prototype.some.call(el.childNodes, function(n){
+      if (n.nodeType === 3 && n.nodeValue.trim()) { n.nodeValue = n.nodeValue.replace(n.nodeValue.trim(), tl(en)); return true; }
+      return false;
+    });
+  });
+  if (state.screen === "profile" && typeof renderProfile === "function") { try { renderProfile(); } catch (e) {} }
   document.querySelectorAll("[data-i18n-ph]").forEach(function(el){
     var k = el.getAttribute("data-i18n-ph");
     if (!el.dataset.i18nPhSrc) el.dataset.i18nPhSrc = el.getAttribute("placeholder") || "";
@@ -8774,6 +8790,10 @@ function similarCardHTML(){
 }
 // Where the loosening takes a bigger step (a different field, or a far-off place), a thin
 // divider says so. Never shown right under the similar-roles card, which already explains it.
+function orderBreakHTML(){
+  return '<div class="feed-band" role="note"><b>Related roles below.</b> Newest first applies within each group: ' +
+    'the roles above fit your profile most closely, the ones below are related, so a newer posting can follow an older one here.</div>';
+}
 function bandHTML(){
   return '<div class="feed-band" role="note"><b>Further out:</b> different fields or places a long way ' +
     'from your picks, the ones that use your skills first. You are still eligible for all of these.</div>';
@@ -8791,7 +8811,12 @@ function cardsHTML(rows, prev, offset){
     var edge = on && j.exact === false && (above ? above.exact !== false : offset === state.exactTotal);
     var step = on && srt === "match" && !edge && j.exact === false && above && above.exact === false &&
                (j.band || 0) > (above.band || 0);
-    return (edge ? similarCardHTML() : step ? bandHTML() : "") + (feedView() === "table" ? rowHTML(j) : card(j));
+    // Newest first still has groups (exact matches, then looser ones, then roles reachable only
+    // by a loosened route). Where a group ends a newer posting can follow an older one; say so
+    // instead of leaving it looking like a sorting mistake.
+    var brk = !edge && !step && srt === "fresh" && above && j.mins != null && above.mins != null &&
+              j.mins + 360 < above.mins;
+    return (edge ? similarCardHTML() : step ? bandHTML() : brk ? orderBreakHTML() : "") + (feedView() === "table" ? rowHTML(j) : card(j));
   }).join("");
 }
 function setLayout(v){
@@ -10556,7 +10581,7 @@ function pfValue(label, value){
   // back on ", " is safe for these three: they are built by .join(", ") from lists whose
   // members are single labels, never sentences.
   var parts = String(value || "").split(", ").filter(Boolean);
-  if (parts.length <= PF_VISIBLE || value === "Not set") {
+  if (parts.length <= PF_VISIBLE || value === "Not set" || value === tl("Not set")) {
     return '<div class="v">' + esc(value) + '</div>';
   }
   var id = "pfv" + (label || "").replace(/\W+/g, "");
@@ -10578,27 +10603,27 @@ function renderProfile(){
   var edu = eduLabelFor(p.education), fos = fieldOfStudyLabel(p.field_of_study);
 
   var rows = [
-    ["stage", "Where you are", inCollege ? "In college" : "Working"],
-    ["education", "Education", (edu || "Not set") + (fos ? " · " + fos : "")],
+    ["stage", "Where you are", inCollege ? tl("In college") : tl("Working")],
+    ["education", "Education", (edu || tl("Not set")) + (fos ? " · " + fos : "")],
   ];
   if (inCollege) {
     rows.push(["grad", "Graduating", p.grad_year
       ? ((monthName(p.grad_month) ? monthName(p.grad_month) + " " : "") + p.grad_year)
-      : "Not set"]);
+      : tl("Not set")]);
   } else {
     rows.push(["exp", "Experience", FMT.yrs(p.exp[0]) + " to " + FMT.yrs(p.exp[1])]);
     if ((p.exp[1] || 0) >= 3) {
       rows.push(["leadership", "Track",
         p.leadership_track === "manager" ? "People manager"
-          : p.leadership_track === "ic" ? "Individual contributor" : "Not set"]);
+          : p.leadership_track === "ic" ? "Individual contributor" : tl("Not set")]);
     }
   }
   rows.push(
-    ["categories", "Fields", catNames(p.categories).join(", ") || "Not set"],
-    ["workauth", "Work authorisation", authSummary().join(" · ") || "Not set"],
+    ["categories", "Fields", catNames(p.categories).join(", ") || tl("Not set")],
+    ["workauth", "Work authorisation", authSummary().join(" · ") || tl("Not set")],
     ["location", "Locations",
       (p.location_countries || []).map(placeLabel)
-        .concat((p.cities || []).map(titleCase)).join(", ") || "Not set"],
+        .concat((p.cities || []).map(titleCase)).join(", ") || tl("Not set")],
     // Only listed once it is a real question for this person, matching the wizard: a
     // row reading "Not applicable" is a row that teaches the reader nothing.
     [abroadIsAmbiguous() ? "routes" : "", "Working abroad", abroadIsAmbiguous()
@@ -10610,8 +10635,8 @@ function renderProfile(){
       (p.employment_types || []).map(function(t){
         var hit = (TAX.employment_types || []).filter(function(e){ return e[0] === t; })[0];
         return hit ? hit[1] : t;
-      }).concat(p.modes || []).join(", ") || "Not set"],
-    ["skills", "Skills", p.skills.length ? p.skills.join(", ") : "Not set"],
+      }).concat(p.modes || []).join(", ") || tl("Not set")],
+    ["skills", "Skills", p.skills.length ? p.skills.join(", ") : tl("Not set")],
     // Every onboarding screen has a card here. The résumé is the one that is not a single
     // answer: reading a new CV refreshes several of the ones above, so it has its own
     // button, and the referral screen has none (it is only asked on a first onboarding).
@@ -10626,17 +10651,20 @@ function renderProfile(){
     // proper editor there - the cascading pickers, the graduation selects, the experience
     // slider - and the prompt() dialogs this replaces posted a *partial* payload that
     // silently wiped categories, work auth, locations and graduation on every save.
-    var edit = r[0] ? '<button class="btn sm" data-editstep="' + esc(r[0]) + '">' + esc(r[3] || "Edit") + '</button>' : "";
+    var edit = r[0] ? '<button class="btn sm" data-editstep="' + esc(r[0]) + '">' + esc(tl(r[3] || "Edit")) + '</button>' : "";
     // Edit has to be a CHILD of .pf, not a sibling, for the top-right-corner CSS above
     // (#s-profile .grid2>.pf .btn[data-editstep]) to ever match at all - an extra
     // closing </div> here used to close .pf right after the label/value block, so Edit
     // rendered as its own bare .btn next to the card instead of inside it, and kept
     // .btn's normal card-like border+shadow untouched (the exact "edit buttons look
     // like their own cards" bug, still there under CSS that could never reach it).
-    return '<div class="pf"><div><span class="k">' + esc(r[1]) + '</span>' +
+    return '<div class="pf"><div><span class="k">' + esc(tl(r[1])) + '</span>' +
            pfValue(r[1], r[2]) + '</div>' +
            edit + '</div>';
-  }).join("");
+  }).join("") + '<div class="pf pf-invite" id="pfInvite"><div><span class="k">' + esc(tl("Invite friends")) + '</span><div class="v">' + esc(tl("Earn coins toward your subscription")) + '</div></div><button class="btn primary" data-go="refer">' + esc(tl("Invite friends")) + '</button></div>';
+  // Invite takes the last free slot in the grid; with an even number of rows it gets its own full row.
+  var inviteEl = $("pfInvite");
+  if (inviteEl && rows.length % 2 === 0) inviteEl.style.gridColumn = "1/-1";
   renderLayoutCard();
   // Reset to the status view every time Profile is (re)opened, so "Change chat ID" is a
   // deliberate action rather than a state that leaks in from a previous visit.
