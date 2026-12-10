@@ -57,7 +57,8 @@ async def open_feed(browser, base, **ctx):
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
     await page.goto(base + "/feed?e2e_bypass=1", wait_until="domcontentloaded")
-    await page.wait_for_selector("#list .card[data-job]", timeout=60000)
+    # A phone's first view is the card stack (.swipe-card), not a list of .card rows.
+    await page.wait_for_selector("#list .card[data-job], #swipeStage .swipe-card[data-job]", timeout=60000)
     return c, page, errors
 
 

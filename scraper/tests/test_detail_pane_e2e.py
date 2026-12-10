@@ -68,6 +68,11 @@ async def seed_feed(page, base):
     ?e2e_bypass=1 is the documented way in - real Clerk sign-in isn't automatable
     without seeded credentials.
     """
+    # The detail pane and the long-list scroll live in the list views. On a phone the first view is
+    # the card stack, so these tests ask for the table, which is the phone's list.
+    vp = page.viewport_size or {"width": 1400}
+    if vp["width"] <= 760:
+        await page.add_init_script("try{localStorage.setItem('guaq.feedView','table')}catch(e){}")
     await page.goto(base + "/feed?e2e_bypass=1", wait_until="domcontentloaded")
     for _ in range(80):
         n = await page.evaluate("document.querySelectorAll('#list .card').length")
