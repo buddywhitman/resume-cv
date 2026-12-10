@@ -39,7 +39,7 @@ BY_AUDIENCE = {
     "government": frozenset({"lm_region", "lm_regions", "lm_fdi", "lm_clusters"}),
     "private_markets": frozenset({"lm_portfolio", "lm_peers", "lm_screener", "lm_market_map",
                                   "lm_radar", "lm_portfolio_skills"}),
-    "public_markets": frozenset({"tickers", "series", "compare", "movers", "earnings", "lifecycle", "signals"}),
+    "public_markets": frozenset({"tickers", "series", "compare", "movers", "earnings", "lifecycle", "signals", "screener"}),
 }
 
 # Every endpoint a seat can reach is in exactly one of these.

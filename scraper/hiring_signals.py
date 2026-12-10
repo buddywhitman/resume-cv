@@ -28,6 +28,7 @@ SURGE_PCT, FREEZE_RATIO, REMOVAL_SHARE = 20.0, 0.2, 0.30
 COOLDOWN_DAYS = 14        # one event of a type per fortnight, so a ramp is one surge, not seven
 NEW_GEO_MIN = 3           # roles in a country or city never seen before to call it new
 LEAD_KEY = "lead_exec"
+MIN_GROUP = 8             # smallest group a percentile is published for
 EVENT_TYPES = ("surge", "freeze", "mass_removal", "new_geography", "leadership_hiring")
 
 
@@ -212,6 +213,48 @@ def mix_events(rows: list[dict], min_history_days: int = 28) -> list[dict]:
 def detect_events(series: list[dict], mix_rows: Optional[list[dict]] = None) -> list[dict]:
     ev = flow_events(series) + (mix_events(mix_rows) if mix_rows else [])
     return sorted(ev, key=lambda e: (e["date"], e["type"]))
+
+
+def screen(rows: list[dict], days: int = 30, min_roles: int = 10, sector: Optional[str] = None,
+           country: Optional[str] = None, index: Optional[str] = None, sort: str = "chg_7_pct",
+           limit: int = 50, indices: Optional[dict] = None) -> dict:
+    """Cross-section of `intel.tickers()` rows: rank each ticker's same-store change against the
+    whole screened universe and against its own sector. Pure.
+
+    A percentile is only published inside a group of at least MIN_GROUP names with a change; a
+    thin ticker (under `min_roles` open roles) is not ranked and not counted in anyone's rank.
+    `index` filters on registry index tags ("Nifty 50", "Nifty 500", ...), exact, case-blind."""
+    chg_n = f"chg_{days}_pct"
+    indices = indices or {}
+    base = []
+    for r in rows:
+        if (r.get("open_roles") or 0) < min_roles:
+            continue
+        if country and str(r.get("country") or "").lower() != country.lower():
+            continue
+        tags = indices.get(str(r.get("local_ticker") or r.get("ticker") or "").upper(), [])
+        if index and not any(index.strip().lower() == t.lower() for t in tags):
+            continue
+        base.append({**r, "indices": tags})
+    pool7 = [r["chg_7_pct"] for r in base if r.get("chg_7_pct") is not None]
+    pooln = [r[chg_n] for r in base if r.get(chg_n) is not None]
+    by_sector: dict = {}
+    for r in base:
+        by_sector.setdefault(r.get("sector") or "", []).append(r)
+    for r in base:
+        peers = by_sector[r.get("sector") or ""] if r.get("sector") else []
+        p7 = [x["chg_7_pct"] for x in peers if x.get("chg_7_pct") is not None]
+        r["universe_pctile_7d"] = percentile(r.get("chg_7_pct"), pool7) if len(pool7) >= MIN_GROUP else None
+        r["universe_pctile_n"] = percentile(r.get(chg_n), pooln) if len(pooln) >= MIN_GROUP else None
+        r["sector_pctile_7d"] = percentile(r.get("chg_7_pct"), p7) if len(p7) >= MIN_GROUP else None
+    if sector:
+        base = [r for r in base if str(r.get("sector") or "").lower() == sector.lower()]
+    key = sort if sort in ("chg_7_pct", chg_n, "open_roles", "universe_pctile_7d", "sector_pctile_7d") else "chg_7_pct"
+    base.sort(key=lambda r: (r.get(key) is None, -(r.get(key) or 0)))
+    return {"days": days, "min_roles": min_roles, "universe": len(pool7), "sort": key, "rows": base[:max(1, min(limit, 500))],
+            "note": ("Same-store hiring change ranked within the screened universe and within sector "
+                     "(groups under %d names get no percentile). Hiring moves over weeks: a screen is a "
+                     "watchlist and regime filter, not a short-horizon trading signal." % MIN_GROUP)}
 
 
 def signals(series: list[dict], mix_rows: Optional[list[dict]] = None, as_of_events_days: int = 90) -> dict[str, Any]:

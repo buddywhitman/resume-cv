@@ -277,7 +277,7 @@ TOOLS = [
             "properties": {
                 "endpoint": {"type": "string", "description": "Which view to fetch.",
                              "enum": ["tickers", "series", "compare", "movers", "sectors", "geography",
-                                      "visa", "visa_series", "visa_breaks", "skills", "skill_trends", "lifecycle", "signals",
+                                      "visa", "visa_series", "visa_breaks", "skills", "skill_trends", "lifecycle", "signals", "screener",
                                       "earnings", "entity", "news",
                                       "lm_meta",
                                       "lm_breakdown",
