@@ -112,7 +112,9 @@ async def desktop(browser, base, ck):
 async def phone(browser, base, ck):
     c, page, errors = await open_feed(browser, base, viewport={"width": 390, "height": 844},
                                       is_mobile=True, has_touch=True, device_scale_factor=1)
-    ck.check(await page.locator("#list .card:not(.jrow)").count() > 0, "phone: a first visit sees cards")
+    # On a phone "Cards" is the swipe stack; the list-and-detail card layout is desktop only.
+    ck.check(await page.locator("#swipeStage .swipe-card").count() == 1, "phone: a first visit sees the card stack")
+    ck.check(await page.locator("[data-view='cards']").count() == 0, "phone: there is no separate list-of-cards view")
     ck.check(await page.locator("[data-view='swipe']").count() == 1, "phone: swipe is offered")
     width = await page.evaluate("[document.documentElement.scrollWidth, window.innerWidth]")
     ck.check(width[0] <= width[1], f"phone: the feed does not scroll sideways {width}")
@@ -142,7 +144,7 @@ async def phone(browser, base, ck):
     await page.mouse.up()
     await page.wait_for_timeout(400)
     pos = await page.locator(".swipe-meta span").first.inner_text()
-    await page.click("[data-view='cards']")
+    await page.click("[data-view='table']")
     saved = await page.locator(f'#list .card[data-job="{jid}"] [data-save]').first.get_attribute("aria-pressed")
     ck.check(pos.startswith("3 /") and saved == "true",
              f"phone: dragging right saves and moves on ({pos}, saved {saved})")

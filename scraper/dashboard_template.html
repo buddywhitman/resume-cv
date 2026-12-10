@@ -956,6 +956,48 @@ body.detail-open{overflow:hidden}
   .filters.open{display:block}
 }
 
+
+/* ---- Phone feed toolbar: [views] ........ [filters][sort][refresh], one height, soft Bauhaus ---- */
+.views .opt.vw{display:inline-grid;place-items:center;padding:0;width:var(--ctl-h);height:var(--ctl-h)}
+.views .opt.vw svg,.phone-tools svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sortmenu{position:absolute;right:-1.5px;top:calc(100% + 6px);z-index:60;min-width:150px;display:flex;flex-direction:column;
+  background:var(--surface);border:var(--bd);box-shadow:3px 3px 0 var(--line)}
+.sortmenu .opt{border:0;border-radius:0;box-shadow:none;margin:0;text-align:left;padding:12px 14px;background:transparent}
+.sortmenu .opt+.opt{border-top:var(--bd)}
+.sortmenu .opt[aria-checked="true"]{background:var(--ink);color:var(--bg,#fff);font-weight:700}
+#filtersClose{display:none}
+@media (max-width:760px){
+  .filters-bar{display:none}
+  .list-head{align-items:center;gap:8px;padding-left:0;padding-right:0}
+  #s-feed>.list-head.list-head{margin:0 20px 6px;padding:6px 0}
+  #s-feed .list-head .views-wrap{margin:0;padding:0}
+  .phone-tools>#filtersToggleBtn{order:0}.phone-tools>#sort{order:1}.phone-tools>#refreshFeedBtn{order:2}
+  .list-head .count{flex:1 0 100%}
+  #s-feed .list-head .views-wrap{order:0;margin:0}
+  .list-head .phone-tools{order:1;margin-left:auto;display:inline-flex;align-items:stretch;gap:0;position:relative;
+    border:var(--bd);background:var(--surface)}
+  .phone-tools>.btn,.phone-tools .sortbtn{height:var(--ctl-h);width:var(--ctl-h);min-width:0;padding:0;border:0;border-radius:0;
+    box-shadow:none;margin:0;display:inline-grid;place-items:center;background:transparent;color:var(--text)}
+  .phone-tools .sortmenu .opt{width:auto;height:auto;display:block;color:var(--text);white-space:nowrap}
+  .phone-tools .sortmenu .opt[aria-checked="true"]{background:var(--ink);color:var(--bg,#fff)}
+  .phone-tools>*+*{border-left:var(--bd)}
+  .phone-tools .sort{position:static;display:inline-flex;border:0;margin:0;background:transparent}
+  .phone-tools .sort .opt.sortbtn{border:0}
+  /* Filters button: the word is replaced by an icon; the name stays on aria-label/title. */
+  .btn.wide.filters-toggle-btn{font-size:0;display:inline-grid;flex:none;width:var(--ctl-h);position:relative}
+  .btn.wide.filters-toggle-btn::before{content:"";width:18px;height:18px;background:currentColor;
+    -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M4 6h16M7 12h10M10 18h4'/%3E%3C/svg%3E") center/contain no-repeat;
+    mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M4 6h16M7 12h10M10 18h4'/%3E%3C/svg%3E") center/contain no-repeat}
+  /* Filters: a full-width pane that slides in from the left (the menu comes from the right). */
+  .filters{display:block;position:fixed;inset:0;z-index:90;overflow:auto;background:var(--bg,var(--surface));
+    padding:64px 18px 28px;transform:translateX(-102%);visibility:hidden;
+    transition:transform .26s cubic-bezier(.3,.7,.2,1),visibility 0s linear .26s}
+  .filters.open{transform:none;visibility:visible;transition:transform .26s cubic-bezier(.3,.7,.2,1)}
+  body.filters-open #filtersClose{display:inline-grid;position:fixed;top:12px;right:14px;z-index:95;width:var(--ctl-h);
+    height:var(--ctl-h);place-items:center;font-size:22px;line-height:1;padding:0}
+  body.filters-open{overflow:hidden}
+}
+@media (prefers-reduced-motion:reduce){.filters,.filters.open{transition:none}}
 .b.soft{background:transparent;border:1px solid var(--line-soft);color:var(--muted);font-weight:600;letter-spacing:.02em}
 .kvlist{display:flex;flex-direction:column;gap:2px;margin-top:10px}
 .kvrow{display:flex;gap:12px;justify-content:space-between;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--surface-2)}
@@ -2953,7 +2995,7 @@ body.map-view .filters-bar,body.map-view #appFilters,body.map-view #refreshFeedB
          you just changed. Icon only - the word cost the Filters button the width it
          needed and said nothing the icon doesn't. -->
     <div class="filters-bar">
-      <button class="btn wide filters-toggle-btn" id="filtersToggleBtn" aria-expanded="false" aria-controls="appFilters" data-i18n="filters">Filters</button>
+      <button class="btn wide filters-toggle-btn" id="filtersToggleBtn" aria-expanded="false" aria-controls="appFilters" aria-label="Filters" title="Filters" data-i18n="filters">Filters</button>
       <button class="btn icon-only" id="refreshFeedBtn" aria-label="Check for new roles" title="Check for new roles">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 11-2.64-6.36M21 3v6h-6"/></svg>
       </button>
@@ -2961,6 +3003,7 @@ body.map-view .filters-bar,body.map-view #appFilters,body.map-view #refreshFeedB
     <!-- Progressive-profiling nudges (docs/onboarding-friction.md, Stage 4). One at a
          time, earned by behaviour, never blocking the feed underneath - see
          renderNudgeBanner()/checkNudges(). Empty and hidden until one actually fires. -->
+    <button type="button" class="btn" id="filtersClose" aria-label="Close filters" title="Close filters">&times;</button>
     <div id="feedNudge" class="feed-nudge" style="display:none" role="status" aria-live="polite"></div>
     <div class="shell">
       <aside class="pane filters" id="appFilters"></aside>
@@ -4564,7 +4607,7 @@ var I18N = {
     count_job: "{n} job",
     count_jobs: "{n} jobs",
     retry: "Retry",
-    view_label: "View", view_table: "Table", view_cards: "Cards", view_map: "Map", view_swipe: "Swipe", swipe_skip: "Skip", swipe_super: "Super like", swipe_more: "Read more", swipe_less: "Show less",
+    sort_label: "Sort", view_label: "View", view_table: "Table", view_cards: "Cards", view_map: "Map", view_swipe: "Swipe", swipe_skip: "Skip", swipe_super: "Super like", swipe_more: "Read more", swipe_less: "Show less",
     col_role: "Role", col_company: "Company", col_place: "Location", col_posted: "Posted ago", col_match: "Match", col_pay: "Pay", map_world: "World", map_fit: "Zoom to roles", map_note: "On the map: {a} of {b} roles loaded. The rest are remote, in several places, or name no single city.", swipe_hint: "Swipe right to save, left to skip.", swipe_done: "You have seen every role loaded.",
     career_pages_word: "career pages",
     load_failed_sub: "Check your connection and try again.",
@@ -4715,7 +4758,7 @@ var I18N = {
     count_job: "{n} offre",
     count_jobs: "{n} offres",
     retry: "Réessayer",
-    view_label: "Affichage", view_table: "Tableau", view_cards: "Cartes", view_map: "Carte", view_swipe: "Glisser", swipe_skip: "Passer", swipe_super: "Super like", swipe_more: "Voir plus", swipe_less: "Voir moins",
+    sort_label: "Trier", view_label: "Affichage", view_table: "Tableau", view_cards: "Cartes", view_map: "Carte", view_swipe: "Glisser", swipe_skip: "Passer", swipe_super: "Super like", swipe_more: "Voir plus", swipe_less: "Voir moins",
     col_role: "Poste", col_company: "Entreprise", col_place: "Lieu", col_posted: "Publié", col_match: "Correspondance", col_pay: "Salaire", map_world: "Monde", map_fit: "Zoomer sur les offres", map_note: "Sur la carte : {a} des {b} offres chargées. Les autres sont à distance, sur plusieurs sites ou sans ville précise.", swipe_hint: "Glissez à droite pour enregistrer, à gauche pour passer.", swipe_done: "Vous avez vu toutes les offres chargées.",
     career_pages_word: "pages carrières",
     load_failed_sub: "Vérifiez votre connexion et réessayez.",
@@ -4866,7 +4909,7 @@ var I18N = {
     count_job: "{n} Stelle",
     count_jobs: "{n} Stellen",
     retry: "Erneut versuchen",
-    view_label: "Ansicht", view_table: "Tabelle", view_cards: "Karten", view_map: "Karte", view_swipe: "Wischen", swipe_skip: "Überspringen", swipe_super: "Super-Like", swipe_more: "Mehr lesen", swipe_less: "Weniger",
+    sort_label: "Sortieren", view_label: "Ansicht", view_table: "Tabelle", view_cards: "Karten", view_map: "Karte", view_swipe: "Wischen", swipe_skip: "Überspringen", swipe_super: "Super-Like", swipe_more: "Mehr lesen", swipe_less: "Weniger",
     col_role: "Stelle", col_company: "Unternehmen", col_place: "Ort", col_posted: "Veröffentlicht", col_match: "Passung", col_pay: "Gehalt", map_world: "Welt", map_fit: "Auf Stellen zoomen", map_note: "Auf der Karte: {a} von {b} geladenen Stellen. Die übrigen sind remote, an mehreren Orten oder ohne eindeutige Stadt.", swipe_hint: "Nach rechts wischen zum Speichern, nach links zum Überspringen.", swipe_done: "Sie haben alle geladenen Stellen gesehen.",
     career_pages_word: "Karriereseiten",
     load_failed_sub: "Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
@@ -5017,7 +5060,7 @@ var I18N = {
     count_job: "{n} empleo",
     count_jobs: "{n} empleos",
     retry: "Reintentar",
-    view_label: "Vista", view_table: "Tabla", view_cards: "Tarjetas", view_map: "Mapa", view_swipe: "Deslizar", swipe_skip: "Saltar", swipe_super: "Súper me gusta", swipe_more: "Leer más", swipe_less: "Ver menos",
+    sort_label: "Ordenar", view_label: "Vista", view_table: "Tabla", view_cards: "Tarjetas", view_map: "Mapa", view_swipe: "Deslizar", swipe_skip: "Saltar", swipe_super: "Súper me gusta", swipe_more: "Leer más", swipe_less: "Ver menos",
     col_role: "Puesto", col_company: "Empresa", col_place: "Ubicación", col_posted: "Publicado", col_match: "Coincidencia", col_pay: "Salario", map_world: "Mundo", map_fit: "Acercar a las ofertas", map_note: "En el mapa: {a} de {b} ofertas cargadas. El resto son remotas, en varios lugares o sin una ciudad concreta.", swipe_hint: "Desliza a la derecha para guardar, a la izquierda para saltar.", swipe_done: "Has visto todas las ofertas cargadas.",
     career_pages_word: "páginas de empleo",
     load_failed_sub: "Revisa tu conexión e inténtalo de nuevo.",
@@ -5168,7 +5211,7 @@ var I18N = {
     count_job: "{n} vaga",
     count_jobs: "{n} vagas",
     retry: "Tentar novamente",
-    view_label: "Visualização", view_table: "Tabela", view_cards: "Cartões", view_map: "Mapa", view_swipe: "Deslizar", swipe_skip: "Pular", swipe_super: "Super curtir", swipe_more: "Ler mais", swipe_less: "Ver menos",
+    sort_label: "Ordenar", view_label: "Visualização", view_table: "Tabela", view_cards: "Cartões", view_map: "Mapa", view_swipe: "Deslizar", swipe_skip: "Pular", swipe_super: "Super curtir", swipe_more: "Ler mais", swipe_less: "Ver menos",
     col_role: "Vaga", col_company: "Empresa", col_place: "Local", col_posted: "Publicada", col_match: "Compatibilidade", col_pay: "Salário", map_world: "Mundo", map_fit: "Aproximar das vagas", map_note: "No mapa: {a} de {b} vagas carregadas. As demais são remotas, em vários locais ou sem uma cidade definida.", swipe_hint: "Deslize para a direita para salvar e para a esquerda para pular.", swipe_done: "Você viu todas as vagas carregadas.",
     career_pages_word: "páginas de carreira",
     load_failed_sub: "Verifique sua conexão e tente novamente.",
@@ -5319,7 +5362,7 @@ var I18N = {
     count_job: "{n} offerta",
     count_jobs: "{n} offerte",
     retry: "Riprova",
-    view_label: "Vista", view_table: "Tabella", view_cards: "Schede", view_map: "Mappa", view_swipe: "Scorri", swipe_skip: "Salta", swipe_super: "Super like", swipe_more: "Leggi di più", swipe_less: "Mostra meno",
+    sort_label: "Ordina", view_label: "Vista", view_table: "Tabella", view_cards: "Schede", view_map: "Mappa", view_swipe: "Scorri", swipe_skip: "Salta", swipe_super: "Super like", swipe_more: "Leggi di più", swipe_less: "Mostra meno",
     col_role: "Ruolo", col_company: "Azienda", col_place: "Luogo", col_posted: "Pubblicato", col_match: "Corrispondenza", col_pay: "Retribuzione", map_world: "Mondo", map_fit: "Zoom sulle offerte", map_note: "Sulla mappa: {a} di {b} offerte caricate. Le altre sono da remoto, in più sedi o senza una città precisa.", swipe_hint: "Scorri a destra per salvare, a sinistra per saltare.", swipe_done: "Hai visto tutte le offerte caricate.",
     career_pages_word: "pagine carriere",
     load_failed_sub: "Controlla la connessione e riprova.",
@@ -5470,7 +5513,7 @@ var I18N = {
     count_job: "{n} vacature",
     count_jobs: "{n} vacatures",
     retry: "Opnieuw proberen",
-    view_label: "Weergave", view_table: "Tabel", view_cards: "Kaarten", view_map: "Kaart", view_swipe: "Swipen", swipe_skip: "Overslaan", swipe_super: "Super like", swipe_more: "Meer lezen", swipe_less: "Minder",
+    sort_label: "Sorteren", view_label: "Weergave", view_table: "Tabel", view_cards: "Kaarten", view_map: "Kaart", view_swipe: "Swipen", swipe_skip: "Overslaan", swipe_super: "Super like", swipe_more: "Meer lezen", swipe_less: "Minder",
     col_role: "Functie", col_company: "Bedrijf", col_place: "Locatie", col_posted: "Geplaatst", col_match: "Match", col_pay: "Salaris", map_world: "Wereld", map_fit: "Inzoomen op vacatures", map_note: "Op de kaart: {a} van {b} geladen vacatures. De rest is remote, op meerdere plekken of noemt geen enkele stad.", swipe_hint: "Swipe naar rechts om op te slaan, naar links om over te slaan.", swipe_done: "Je hebt alle geladen vacatures gezien.",
     career_pages_word: "vacaturepagina's",
     load_failed_sub: "Controleer je verbinding en probeer het opnieuw.",
@@ -5621,7 +5664,7 @@ var I18N = {
     count_job: "{n}件の求人",
     count_jobs: "{n}件の求人",
     retry: "再試行",
-    view_label: "表示", view_table: "表", view_cards: "カード", view_map: "地図", view_swipe: "スワイプ", swipe_skip: "スキップ", swipe_super: "スーパーライク", swipe_more: "もっと見る", swipe_less: "閉じる",
+    sort_label: "並べ替え", view_label: "表示", view_table: "表", view_cards: "カード", view_map: "地図", view_swipe: "スワイプ", swipe_skip: "スキップ", swipe_super: "スーパーライク", swipe_more: "もっと見る", swipe_less: "閉じる",
     col_role: "職種", col_company: "企業", col_place: "勤務地", col_posted: "掲載", col_match: "一致度", col_pay: "給与", map_world: "世界", map_fit: "求人に拡大", map_note: "地図上: 読み込んだ{b}件中{a}件。残りはリモート、複数拠点、または都市が特定できない求人です。", swipe_hint: "右にスワイプで保存、左でスキップ。", swipe_done: "読み込んだ求人をすべて見ました。",
     career_pages_word: "件の採用ページ",
     load_failed_sub: "接続を確認して、もう一度お試しください。",
@@ -5772,7 +5815,7 @@ var I18N = {
     count_job: "{n}个职位",
     count_jobs: "{n}个职位",
     retry: "重试",
-    view_label: "视图", view_table: "表格", view_cards: "卡片", view_map: "地图", view_swipe: "滑动", swipe_skip: "跳过", swipe_super: "超级喜欢", swipe_more: "展开", swipe_less: "收起",
+    sort_label: "排序", view_label: "视图", view_table: "表格", view_cards: "卡片", view_map: "地图", view_swipe: "滑动", swipe_skip: "跳过", swipe_super: "超级喜欢", swipe_more: "展开", swipe_less: "收起",
     col_role: "职位", col_company: "公司", col_place: "地点", col_posted: "发布", col_match: "匹配度", col_pay: "薪资", map_world: "全球", map_fit: "缩放到职位", map_note: "地图上：已加载 {b} 个职位中的 {a} 个。其余为远程、多地点或未注明具体城市。", swipe_hint: "向右滑动保存，向左滑动跳过。", swipe_done: "你已看完所有已加载的职位。",
     career_pages_word: "个招聘页面",
     load_failed_sub: "请检查网络连接后重试。",
@@ -5923,7 +5966,7 @@ var I18N = {
     count_job: "{n}개 채용",
     count_jobs: "{n}개 채용",
     retry: "다시 시도",
-    view_label: "보기", view_table: "표", view_cards: "카드", view_map: "지도", view_swipe: "스와이프", swipe_skip: "건너뛰기", swipe_super: "슈퍼 좋아요", swipe_more: "더 보기", swipe_less: "접기",
+    sort_label: "정렬", view_label: "보기", view_table: "표", view_cards: "카드", view_map: "지도", view_swipe: "스와이프", swipe_skip: "건너뛰기", swipe_super: "슈퍼 좋아요", swipe_more: "더 보기", swipe_less: "접기",
     col_role: "직무", col_company: "회사", col_place: "위치", col_posted: "게시", col_match: "일치도", col_pay: "급여", map_world: "세계", map_fit: "채용 위치로 확대", map_note: "지도 표시: 불러온 {b}개 중 {a}개. 나머지는 원격, 여러 지역 또는 특정 도시가 없는 공고입니다.", swipe_hint: "오른쪽으로 밀면 저장, 왼쪽으로 밀면 건너뜁니다.", swipe_done: "불러온 공고를 모두 보셨습니다.",
     career_pages_word: "개 채용 페이지",
     load_failed_sub: "연결을 확인한 뒤 다시 시도하세요.",
@@ -6074,7 +6117,7 @@ var I18N = {
     count_job: "Вакансий: {n}",
     count_jobs: "Вакансий: {n}",
     retry: "Повторить",
-    view_label: "Вид", view_table: "Таблица", view_cards: "Карточки", view_map: "Карта", view_swipe: "Свайп", swipe_skip: "Пропустить", swipe_super: "Суперлайк", swipe_more: "Подробнее", swipe_less: "Свернуть",
+    sort_label: "Сортировка", view_label: "Вид", view_table: "Таблица", view_cards: "Карточки", view_map: "Карта", view_swipe: "Свайп", swipe_skip: "Пропустить", swipe_super: "Суперлайк", swipe_more: "Подробнее", swipe_less: "Свернуть",
     col_role: "Должность", col_company: "Компания", col_place: "Место", col_posted: "Опубликовано", col_match: "Совпадение", col_pay: "Оплата", map_world: "Мир", map_fit: "Приблизить к вакансиям", map_note: "На карте: {a} из {b} загруженных вакансий. Остальные удалённые, в нескольких местах или без конкретного города.", swipe_hint: "Свайп вправо — сохранить, влево — пропустить.", swipe_done: "Вы просмотрели все загруженные вакансии.",
     career_pages_word: "карьерных страниц",
     load_failed_sub: "Проверьте подключение и попробуйте снова.",
@@ -6225,7 +6268,7 @@ var I18N = {
     count_job: "{n} وظيفة",
     count_jobs: "{n} وظيفة",
     retry: "إعادة المحاولة",
-    view_label: "العرض", view_table: "جدول", view_cards: "بطاقات", view_map: "خريطة", view_swipe: "سحب", swipe_skip: "تخطي", swipe_super: "إعجاب مميز", swipe_more: "اقرأ المزيد", swipe_less: "عرض أقل",
+    sort_label: "ترتيب", view_label: "العرض", view_table: "جدول", view_cards: "بطاقات", view_map: "خريطة", view_swipe: "سحب", swipe_skip: "تخطي", swipe_super: "إعجاب مميز", swipe_more: "اقرأ المزيد", swipe_less: "عرض أقل",
     col_role: "الوظيفة", col_company: "الشركة", col_place: "الموقع", col_posted: "تاريخ النشر", col_match: "التطابق", col_pay: "الأجر", map_world: "العالم", map_fit: "التكبير على الوظائف", map_note: "على الخريطة: {a} من {b} وظيفة محمّلة. الباقي عن بُعد أو في عدة أماكن أو بلا مدينة محددة.", swipe_hint: "اسحب يمينًا للحفظ ويسارًا للتخطي.", swipe_done: "لقد شاهدت كل الوظائف المحمّلة.",
     career_pages_word: "صفحة توظيف",
     load_failed_sub: "تحقق من اتصالك وحاول مرة أخرى.",
@@ -6376,7 +6419,7 @@ var I18N = {
     count_job: "{n} lowongan",
     count_jobs: "{n} lowongan",
     retry: "Coba lagi",
-    view_label: "Tampilan", view_table: "Tabel", view_cards: "Kartu", view_map: "Peta", view_swipe: "Geser", swipe_skip: "Lewati", swipe_super: "Super suka", swipe_more: "Selengkapnya", swipe_less: "Lebih sedikit",
+    sort_label: "Urutkan", view_label: "Tampilan", view_table: "Tabel", view_cards: "Kartu", view_map: "Peta", view_swipe: "Geser", swipe_skip: "Lewati", swipe_super: "Super suka", swipe_more: "Selengkapnya", swipe_less: "Lebih sedikit",
     col_role: "Posisi", col_company: "Perusahaan", col_place: "Lokasi", col_posted: "Diposting", col_match: "Kecocokan", col_pay: "Gaji", map_world: "Dunia", map_fit: "Perbesar ke lowongan", map_note: "Di peta: {a} dari {b} lowongan yang dimuat. Sisanya remote, di beberapa tempat, atau tanpa kota tertentu.", swipe_hint: "Geser ke kanan untuk menyimpan, ke kiri untuk melewati.", swipe_done: "Anda sudah melihat semua lowongan yang dimuat.",
     career_pages_word: "halaman karier",
     load_failed_sub: "Periksa koneksi Anda lalu coba lagi.",
@@ -6527,7 +6570,7 @@ var I18N = {
     count_job: "{n} việc làm",
     count_jobs: "{n} việc làm",
     retry: "Thử lại",
-    view_label: "Chế độ xem", view_table: "Bảng", view_cards: "Thẻ", view_map: "Bản đồ", view_swipe: "Vuốt", swipe_skip: "Bỏ qua", swipe_super: "Siêu thích", swipe_more: "Xem thêm", swipe_less: "Thu gọn",
+    sort_label: "Sắp xếp", view_label: "Chế độ xem", view_table: "Bảng", view_cards: "Thẻ", view_map: "Bản đồ", view_swipe: "Vuốt", swipe_skip: "Bỏ qua", swipe_super: "Siêu thích", swipe_more: "Xem thêm", swipe_less: "Thu gọn",
     col_role: "Vị trí", col_company: "Công ty", col_place: "Địa điểm", col_posted: "Đăng", col_match: "Mức phù hợp", col_pay: "Lương", map_world: "Thế giới", map_fit: "Phóng to vào việc làm", map_note: "Trên bản đồ: {a} trong {b} việc làm đã tải. Số còn lại là từ xa, ở nhiều nơi hoặc không nêu thành phố cụ thể.", swipe_hint: "Vuốt phải để lưu, vuốt trái để bỏ qua.", swipe_done: "Bạn đã xem hết các việc làm đã tải.",
     career_pages_word: "trang tuyển dụng",
     load_failed_sub: "Hãy kiểm tra kết nối và thử lại.",
@@ -6678,7 +6721,7 @@ var I18N = {
     count_job: "{n} ilan",
     count_jobs: "{n} ilan",
     retry: "Tekrar dene",
-    view_label: "Görünüm", view_table: "Tablo", view_cards: "Kartlar", view_map: "Harita", view_swipe: "Kaydır", swipe_skip: "Geç", swipe_super: "Süper beğen", swipe_more: "Devamını oku", swipe_less: "Daha az",
+    sort_label: "Sırala", view_label: "Görünüm", view_table: "Tablo", view_cards: "Kartlar", view_map: "Harita", view_swipe: "Kaydır", swipe_skip: "Geç", swipe_super: "Süper beğen", swipe_more: "Devamını oku", swipe_less: "Daha az",
     col_role: "Pozisyon", col_company: "Şirket", col_place: "Konum", col_posted: "Yayın", col_match: "Uyum", col_pay: "Ücret", map_world: "Dünya", map_fit: "İlanlara yakınlaş", map_note: "Haritada: yüklenen {b} ilandan {a} tanesi. Diğerleri uzaktan, birden çok yerde veya belirli bir şehir belirtmiyor.", swipe_hint: "Kaydetmek için sağa, geçmek için sola kaydırın.", swipe_done: "Yüklenen tüm ilanları gördünüz.",
     career_pages_word: "kariyer sayfası",
     load_failed_sub: "Bağlantınızı kontrol edip tekrar deneyin.",
@@ -6829,7 +6872,7 @@ var I18N = {
     count_job: "{n} oferta",
     count_jobs: "Ofert: {n}",
     retry: "Spróbuj ponownie",
-    view_label: "Widok", view_table: "Tabela", view_cards: "Karty", view_map: "Mapa", view_swipe: "Przesuń", swipe_skip: "Pomiń", swipe_super: "Super polubienie", swipe_more: "Czytaj więcej", swipe_less: "Mniej",
+    sort_label: "Sortuj", view_label: "Widok", view_table: "Tabela", view_cards: "Karty", view_map: "Mapa", view_swipe: "Przesuń", swipe_skip: "Pomiń", swipe_super: "Super polubienie", swipe_more: "Czytaj więcej", swipe_less: "Mniej",
     col_role: "Stanowisko", col_company: "Firma", col_place: "Lokalizacja", col_posted: "Opublikowano", col_match: "Dopasowanie", col_pay: "Wynagrodzenie", map_world: "Świat", map_fit: "Przybliż do ofert", map_note: "Na mapie: {a} z {b} wczytanych ofert. Pozostałe są zdalne, w kilku miejscach lub bez konkretnego miasta.", swipe_hint: "Przesuń w prawo, aby zapisać, w lewo, aby pominąć.", swipe_done: "Obejrzano wszystkie wczytane oferty.",
     career_pages_word: "stron kariery",
     load_failed_sub: "Sprawdź połączenie i spróbuj ponownie.",
@@ -8458,8 +8501,10 @@ function isPhone(){ return !!(PHONE_MQ && PHONE_MQ.matches); }
 function feedView(){
   var v = state.view;
   if (FEED_VIEWS.indexOf(v) < 0) v = "cards";
-  // Swipe is a phone gesture; on a wide screen it falls back to the cards.
+  // Swipe is a phone gesture; on a wide screen it falls back to the cards. On a phone the
+  // card stack IS "Cards" (the desktop list-plus-detail layout has no room beside it).
   if (v === "swipe" && !isPhone()) v = "cards";
+  if (v === "cards" && isPhone()) v = "swipe";
   return v;
 }
 function setFeedView(v){
@@ -8486,22 +8531,62 @@ function placeListHead(){
   if (!h || !feed || !bar) return;
   if (isPhone()) { if (h.parentNode !== feed) feed.insertBefore(h, bar); }
   else if (h.parentNode === feed) { var sec = document.querySelector("#s-feed .shell > section.pane"); if (sec) sec.insertBefore(h, sec.firstChild); }
+  // Phones: Filters (icon), Sort and Refresh sit together in the list head, the same height as
+  // the view switch. Wider screens put them back where they were.
+  var fb = $("filtersToggleBtn"), rb = $("refreshFeedBtn"), so = $("sort");
+  var tools = $("phoneTools");
+  if (!tools) { tools = document.createElement("span"); tools.id = "phoneTools"; tools.className = "phone-tools"; }
+  if (isPhone() && fb && rb && so) {
+    if (tools.parentNode !== h) h.appendChild(tools);
+    if (fb.parentNode !== tools) tools.appendChild(fb);
+    if (so.parentNode !== tools) tools.appendChild(so);
+    if (rb.parentNode !== tools) tools.appendChild(rb);
+  } else if (fb && rb && so && fb.parentNode === tools) {
+    bar.appendChild(fb); bar.appendChild(rb);
+    var vw = $("views"); if (vw && vw.parentNode) vw.parentNode.insertBefore(so, vw);
+    if (tools.parentNode) tools.parentNode.removeChild(tools);
+  }
 }
 if (typeof PHONE_MQ !== "undefined" && PHONE_MQ && PHONE_MQ.addEventListener) PHONE_MQ.addEventListener("change", placeListHead);
 document.addEventListener("DOMContentLoaded", placeListHead);
 window.addEventListener("resize", placeListHead);
 setTimeout(placeListHead, 0);
+var VIEW_ICONS = {
+  table: '<path d="M3 5h18M3 12h18M3 19h18"/>',
+  cards: '<rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/>',
+  swipe: '<rect x="6" y="3" width="12" height="18" rx="2"/><path d="M9 7h6"/>',
+  map: '<path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0113 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>'
+};
+function ico(path){ return '<svg viewBox="0 0 24 24" aria-hidden="true">' + path + '</svg>'; }
 function viewSwitchHTML(){
   var cur = feedView();
-  var opts = [["table", t("view_table")], ["cards", t("view_cards")], ["map", t("view_map")]];
-  if (isPhone()) opts.push(["swipe", t("view_swipe")]);
-  return '<span class="views" role="group" aria-label="' + esc(t("view_label")) + '" data-kbd-group="views">' +
+  var phone = isPhone();
+  // Icons with the name on hover/long-press: three words and an icon-less switch cost a phone
+  // the width the sort and filter controls need. On a phone "Cards" is the swipe stack.
+  var opts = phone ? [["table", t("view_table")], ["swipe", t("view_cards")], ["map", t("view_map")]]
+                   : [["table", t("view_table")], ["cards", t("view_cards")], ["map", t("view_map")]];
+  return '<span class="views icons" role="group" aria-label="' + esc(t("view_label")) + '" data-kbd-group="views">' +
     opts.map(function(o){
-      return '<button type="button" class="opt sm" data-view="' + o[0] + '" aria-pressed="' + (cur === o[0]) + '">' +
-        esc(o[1]) + '</button>';
+      return '<button type="button" class="opt sm vw" data-view="' + o[0] + '" aria-pressed="' + (cur === o[0]) +
+        '" aria-label="' + esc(o[1]) + '" title="' + esc(o[1]) + '">' + ico(VIEW_ICONS[o[0]]) + '</button>';
     }).join("") + '</span>';
 }
-
+// Phones: one arrow button that opens a two-item menu, instead of a two-button segmented switch.
+function sortHTML(){
+  var opts = [["fresh", t("sort_fresh")], ["match", t("sort_match")]];
+  var cur = state.f.sort === "fresh" ? "fresh" : "match";
+  if (!isPhone())
+    return opts.map(function(o){
+      return '<button class="opt sm" data-sort="' + o[0] + '" aria-pressed="' + (state.f.sort === o[0] ? "true" : "false") + '">' + o[1] + '</button>';
+    }).join("");
+  return '<button type="button" class="opt sm sortbtn" id="sortMenuBtn" aria-haspopup="true" aria-expanded="' +
+      (state.sortOpen ? "true" : "false") + '" aria-label="' + esc(t("sort_label") || "Sort") + '" title="' +
+      esc(opts.filter(function(o){ return o[0] === cur; })[0][1]) + '">' +
+      ico('<path d="M8 4v16M4 16l4 4 4-4M16 20V4M12 8l4-4 4 4"/>') + '</button>' +
+    (state.sortOpen ? '<div class="sortmenu" role="menu">' + opts.map(function(o){
+      return '<button type="button" role="menuitemradio" class="opt sm" data-sort="' + o[0] + '" aria-checked="' + (cur === o[0]) + '">' + o[1] + '</button>';
+    }).join("") + '</div>' : '');
+}
 // A table row. The same facts as a card, one line each, in fixed columns so a long list can be
 // scanned down a column (newest, best match, who states pay) instead of read card by card.
 function rowHTML(j){
@@ -8802,9 +8887,7 @@ function renderList(){
     ? "Ranking the " + (state.scoredCount || 0).toLocaleString() +
       " most recent of " + total.toLocaleString() + " matches"
     : "";
-  $("sort").innerHTML = [["fresh", t("sort_fresh")], ["match", t("sort_match")]].map(function(o){
-    return '<button class="opt sm" data-sort="' + o[0] + '" aria-pressed="' + (state.f.sort === o[0] ? "true" : "false") + '">' + o[1] + '</button>';
-  }).join("");
+  $("sort").innerHTML = sortHTML();
   if ($("views")) { $("views").innerHTML = viewSwitchHTML(); applyRovingTabindex(); }
 
   if (!list.length) {
@@ -18393,10 +18476,12 @@ document.addEventListener("click", function(e){
   }
   if (b.dataset.swmore) { state.swipeMore = !state.swipeMore; var cd = b.closest(".swipe-card"); if (cd) { cd.classList.toggle("open", state.swipeMore); b.textContent = t(state.swipeMore ? "swipe_less" : "swipe_more"); if (!state.swipeMore) cd.scrollTop = 0; } return; }
   if (b.dataset.swipe) return swipeFly(b.dataset.swipe);
+  if (b.id === "sortMenuBtn") { state.sortOpen = !state.sortOpen; $("sort").innerHTML = sortHTML(); return; }
   if (b.dataset.sort) {
     // The order comes from the server (the whole eligible set is ranked there), so a new
     // sort is a new first page, not a reshuffle of what happens to be loaded.
     state.f.sort = b.dataset.sort;
+    state.sortOpen = false;
     saveFilters(); renderList(); fetchBackendJobs({ silent: true });
     return;
   }
@@ -18833,6 +18918,12 @@ document.addEventListener("click", function(e){
     case "filtersToggleBtn":
       var filtersOpen = $("appFilters").classList.toggle("open");
       b.setAttribute("aria-expanded", filtersOpen);
+      document.body.classList.toggle("filters-open", filtersOpen && isPhone());
+      break;
+    case "filtersClose":
+      $("appFilters").classList.remove("open");
+      document.body.classList.remove("filters-open");
+      var ftb = $("filtersToggleBtn"); if (ftb) { ftb.setAttribute("aria-expanded", "false"); ftb.focus(); }
       break;
     case "refreshBtn":
     case "refreshFilters":
