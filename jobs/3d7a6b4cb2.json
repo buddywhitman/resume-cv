@@ -1,0 +1,38 @@
+{
+ "ats": "ashby",
+ "company": "Rescale",
+ "dedupe_key": "rescalesoftwareengineermoneyteam",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": true,
+  "needs": [],
+  "reasons": [
+   "stretch: remote listed for 'north america' with no residency or authorisation requirement: apply as a contractor through your Indian company",
+   "stretch: asks for up to 2 years (- 2+ years of web application development experience with Python, Django and React / TypeS)"
+  ],
+  "remote": true,
+  "verdict": "stretch"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-12-10T02:17:47Z",
+ "history": [],
+ "id": "3d7a6b4cb2",
+ "location": "Remote (North America)",
+ "location_scope": "remote",
+ "posted_at": "2026-12-02",
+ "reasons": [
+  "role family: systems / backend / distributed (+20)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, listed for north america: open through the contractor route unless the description closes it (+14)",
+  "deep target: Scale AI (+15)"
+ ],
+ "score": 73,
+ "source": "board:ashby",
+ "status": "scored",
+ "tier": "deep",
+ "title": "Software Engineer, Money Team",
+ "track": "backend",
+ "updated_at": "2026-12-10T02:17:47Z",
+ "url": "https://jobs.ashbyhq.com/rescale/13c6317e-4b89-4b34-8f0f-4473db854bc6",
+ "work_mode": "remote"
+}

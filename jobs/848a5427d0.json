@@ -1,0 +1,40 @@
+{
+ "ats": "ashby",
+ "company": "Spellbrush",
+ "dedupe_key": "spellbrushhpcmlinfrastructureengineer",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [
+   "stage"
+  ],
+  "reasons": [
+   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more",
+   "stretch: on-site abroad; the posting offers visa sponsorship or relocation",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "unknown"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-12-10T02:17:55Z",
+ "history": [],
+ "id": "848a5427d0",
+ "location": "San Francisco or Tokyo",
+ "location_scope": "abroad",
+ "posted_at": "2026-06-15",
+ "reasons": [
+  "role family: inference / ML systems / HPC / kernels (+35)",
+  "seniority None, yoe_min None (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)"
+ ],
+ "score": 64,
+ "source": "board:ashby",
+ "status": "needs_check",
+ "tier": "mass",
+ "title": "HPC/ML Infrastructure Engineer",
+ "track": "ml-infra",
+ "updated_at": "2026-12-10T02:17:58Z",
+ "url": "https://jobs.ashbyhq.com/spellbrush/449fdcb3-fb20-4e4c-87d6-f9007ebd404b",
+ "work_mode": null
+}

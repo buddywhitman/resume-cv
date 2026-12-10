@@ -3,22 +3,19 @@
  "company": "Trivago",
  "dedupe_key": "trivagoaiplatformengineer",
  "elig": {
-  "checked_with_jd": true,
-  "contractor_route": null,
+  "checked_with_jd": false,
   "needs": [
-   "stage"
+   "jd"
   ],
   "reasons": [
-   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more",
-   "stretch: on-site abroad; the posting offers visa sponsorship or relocation",
-   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+   "unknown: could not read the description (page text too short)"
   ],
-  "remote": false,
   "verdict": "unknown"
  },
  "first_seen": "2026-12-04T14:16:53Z",
  "history": [],
  "id": "a7ce5a5722",
+ "jd_failures": 1,
  "location": "Düsseldorf",
  "location_scope": "abroad",
  "posted_at": "2026-12-04",
@@ -33,7 +30,7 @@
  "tier": "mass",
  "title": "AI Platform Engineer",
  "track": "platform",
- "updated_at": "2026-12-09T02:18:33Z",
+ "updated_at": "2026-12-10T02:18:11Z",
  "url": "https://careers.trivago.com/apply/8963712002.?gh_jid=8963712002",
  "work_mode": null
 }
