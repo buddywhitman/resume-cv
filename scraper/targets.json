@@ -2384,20 +2384,14 @@
       "embedded",
       "systems"
     ],
-    "ats": "darwinbox",
-    "careers_url": "https://atherenergy.darwinbox.in/ms/candidatev2/main/careers/allJobs",
-    "scrape_url": "https://atherenergy.darwinbox.in/",
-    "scrape_method": "darwinbox_api",
+    "ats": "custom",
+    "careers_url": "https://careers.atherenergy.com/",
+    "scrape_url": "https://careers.atherenergy.com/",
+    "scrape_method": "playwright_html",
     "india_offices": [
       "Bengaluru"
     ],
-    "notes": "Electric vehicle systems, battery pack, motor control, safety-critical RTOS. Bengaluru.",
-    "repaired_from": "playwright_html",
-    "slug": "atherenergy",
-    "jobs": 88,
-    "first_title": "Product Specialist",
-    "discovered_from": "nse_listed_issuer_probe",
-    "sector": "nse"
+    "notes": "Electric vehicle systems, battery pack, motor control, safety-critical RTOS. Bengaluru. Darwinbox tenant atherenergy.darwinbox.in answers 403 from the production edge IP (2026-12-10), so it is not used."
   },
   {
     "id": "ather-energy",
@@ -2736,11 +2730,13 @@
     "track": [
       "software"
     ],
-    "ats": "custom",
-    "careers_url": "https://www.axis-bank.com/careers",
-    "scrape_url": "https://www.axis-bank.com/careers",
-    "scrape_method": "playwright_html",
-    "market": "india"
+    "ats": "ripplehire",
+    "careers_url": "https://www.axis.bank.in/careers",
+    "scrape_url": "https://axisbank.ripplehire.com/candidate/?token=WIXhCuz0XRZ7H0GZCwjJ&source=CAREERSITE",
+    "scrape_method": "ripplehire_api",
+    "market": "india",
+    "repaired_from": "playwright_html",
+    "discovered_from": "bangalore_employer_list"
   },
   {
     "id": "axon",
@@ -11161,11 +11157,13 @@
     "track": [
       "software"
     ],
-    "ats": "custom",
-    "careers_url": "https://www.hdfcbank.com/careers",
-    "scrape_url": "https://www.hdfcbank.com/careers",
-    "scrape_method": "playwright_html",
-    "market": "india"
+    "ats": "ripplehire",
+    "careers_url": "https://www.hdfc.bank.in/careers",
+    "scrape_url": "https://hdfcbank.ripplehire.com/candidate/?token=pvB5iAMcmu4ydUh2IW2O&source=CAREERSITE",
+    "scrape_method": "ripplehire_api",
+    "market": "india",
+    "repaired_from": "playwright_html",
+    "discovered_from": "bangalore_employer_list"
   },
   {
     "id": "headout",
@@ -14071,11 +14069,13 @@
     "track": [
       "software"
     ],
-    "ats": "custom",
-    "careers_url": "https://www.larsen-toubro.com/careers",
-    "scrape_url": "https://www.larsen-toubro.com/careers",
-    "scrape_method": "playwright_html",
-    "market": "india"
+    "ats": "peoplestrong",
+    "careers_url": "https://www.larsentoubro.com/corporate/careers/",
+    "scrape_url": "https://larsentoubrocareers.peoplestrong.com",
+    "scrape_method": "peoplestrong_api",
+    "market": "india",
+    "repaired_from": "playwright_html",
+    "discovered_from": "bangalore_employer_list"
   },
   {
     "id": "later",
@@ -23479,16 +23479,18 @@
   },
   {
     "id": "sun-pharma",
-    "name": "Sun Pharma",
+    "name": "Sun Pharmaceutical Industries",
     "tier": 1,
     "track": [
       "software"
     ],
-    "ats": "custom",
-    "careers_url": "https://www.sun-pharma.com/careers",
-    "scrape_url": "https://www.sun-pharma.com/careers",
-    "scrape_method": "playwright_html",
-    "market": "india"
+    "ats": "successfactors",
+    "careers_url": "https://careers.sunpharma.com/",
+    "scrape_url": "https://careers.sunpharma.com/search/",
+    "scrape_method": "successfactors_api",
+    "market": "india",
+    "repaired_from": "playwright_html",
+    "discovered_from": "bangalore_employer_list"
   },
   {
     "id": "supabase",
@@ -24604,11 +24606,14 @@
     "track": [
       "software"
     ],
-    "ats": "custom",
-    "careers_url": "https://www.titan-company.com/careers",
-    "scrape_url": "https://www.titan-company.com/careers",
-    "scrape_method": "playwright_html",
-    "market": "india"
+    "ats": "phenom",
+    "careers_url": "https://careers.titan.in/in/en/search-results",
+    "scrape_url": "https://careers.titan.in/widgets",
+    "scrape_method": "phenom_api",
+    "market": "india",
+    "repaired_from": "playwright_html",
+    "ref_num": "TVPTITIN",
+    "discovered_from": "bangalore_employer_list"
   },
   {
     "id": "tjx-companies",
@@ -181953,23 +181958,6 @@
     "discovered_roles": 4
   },
   {
-    "id": "akums",
-    "name": "Akums Drugs and Pharmaceuticals",
-    "slug": "akums",
-    "jobs": 67,
-    "first_title": "Sr. Manager",
-    "scrape_method": "darwinbox_api",
-    "ats": "darwinbox",
-    "scrape_url": "https://akums.darwinbox.in/",
-    "careers_url": "https://akums.darwinbox.in/ms/candidatev2/main/careers/allJobs",
-    "discovered_from": "nse_listed_issuer_probe",
-    "sector": "nse",
-    "tier": 2,
-    "track": [
-      "software"
-    ]
-  },
-  {
     "id": "arvind",
     "name": "Arvind",
     "slug": "arvind",
@@ -181987,57 +181975,6 @@
     ]
   },
   {
-    "id": "datapattns",
-    "name": "Data Patterns (India)",
-    "slug": "datapatterns",
-    "jobs": 11,
-    "first_title": "Engineer MDD",
-    "scrape_method": "darwinbox_api",
-    "ats": "darwinbox",
-    "scrape_url": "https://datapatterns.darwinbox.in/",
-    "careers_url": "https://datapatterns.darwinbox.in/ms/candidatev2/main/careers/allJobs",
-    "discovered_from": "nse_listed_issuer_probe",
-    "sector": "nse",
-    "tier": 2,
-    "track": [
-      "software"
-    ]
-  },
-  {
-    "id": "datamatics",
-    "name": "Datamatics Global Services",
-    "slug": "datamatics",
-    "jobs": 38,
-    "first_title": "Developer",
-    "scrape_method": "darwinbox_api",
-    "ats": "darwinbox",
-    "scrape_url": "https://datamatics.darwinbox.in/",
-    "careers_url": "https://datamatics.darwinbox.in/ms/candidatev2/main/careers/allJobs",
-    "discovered_from": "nse_listed_issuer_probe",
-    "sector": "nse",
-    "tier": 2,
-    "track": [
-      "software"
-    ]
-  },
-  {
-    "id": "dixon",
-    "name": "Dixon Technologies (India)",
-    "slug": "dixon",
-    "jobs": 1,
-    "first_title": "ASSISTANT MANAGER",
-    "scrape_method": "darwinbox_api",
-    "ats": "darwinbox",
-    "scrape_url": "https://dixon.darwinbox.in/",
-    "careers_url": "https://dixon.darwinbox.in/ms/candidatev2/main/careers/allJobs",
-    "discovered_from": "nse_listed_issuer_probe",
-    "sector": "nse",
-    "tier": 2,
-    "track": [
-      "software"
-    ]
-  },
-  {
     "id": "emcure",
     "name": "Emcure Pharmaceuticals",
     "slug": "emcure",
@@ -182047,91 +181984,6 @@
     "ats": "darwinbox",
     "scrape_url": "https://emcure.darwinbox.in/",
     "careers_url": "https://emcure.darwinbox.in/ms/candidatev2/main/careers/allJobs",
-    "discovered_from": "nse_listed_issuer_probe",
-    "sector": "nse",
-    "tier": 2,
-    "track": [
-      "software"
-    ]
-  },
-  {
-    "id": "latentview",
-    "name": "Latent View Analytics",
-    "slug": "latentview",
-    "jobs": 34,
-    "first_title": "Senior Analyst",
-    "scrape_method": "darwinbox_api",
-    "ats": "darwinbox",
-    "scrape_url": "https://latentview.darwinbox.in/",
-    "careers_url": "https://latentview.darwinbox.in/ms/candidatev2/main/careers/allJobs",
-    "discovered_from": "nse_listed_issuer_probe",
-    "sector": "nse",
-    "tier": 2,
-    "track": [
-      "software"
-    ]
-  },
-  {
-    "id": "sailife",
-    "name": "Sai Life Sciences",
-    "slug": "sailifesciences",
-    "jobs": 1,
-    "first_title": "Service engineer  - ARD",
-    "scrape_method": "darwinbox_api",
-    "ats": "darwinbox",
-    "scrape_url": "https://sailifesciences.darwinbox.in/",
-    "careers_url": "https://sailifesciences.darwinbox.in/ms/candidatev2/main/careers/allJobs",
-    "discovered_from": "nse_listed_issuer_probe",
-    "sector": "nse",
-    "tier": 2,
-    "track": [
-      "software"
-    ]
-  },
-  {
-    "id": "tega",
-    "name": "Tega Industries",
-    "slug": "tegaindustries",
-    "jobs": 3,
-    "first_title": "Manager",
-    "scrape_method": "darwinbox_api",
-    "ats": "darwinbox",
-    "scrape_url": "https://tegaindustries.darwinbox.in/",
-    "careers_url": "https://tegaindustries.darwinbox.in/ms/candidatev2/main/careers/allJobs",
-    "discovered_from": "nse_listed_issuer_probe",
-    "sector": "nse",
-    "tier": 2,
-    "track": [
-      "software"
-    ]
-  },
-  {
-    "id": "vguard",
-    "name": "V-Guard Industries",
-    "slug": "vguard",
-    "jobs": 1,
-    "first_title": "Chief Officer/ Asst Manager - Taxation",
-    "scrape_method": "darwinbox_api",
-    "ats": "darwinbox",
-    "scrape_url": "https://vguard.darwinbox.in/",
-    "careers_url": "https://vguard.darwinbox.in/ms/candidatev2/main/careers/allJobs",
-    "discovered_from": "nse_listed_issuer_probe",
-    "sector": "nse",
-    "tier": 2,
-    "track": [
-      "software"
-    ]
-  },
-  {
-    "id": "wakefit",
-    "name": "Wakefit Innovations",
-    "slug": "wakefit",
-    "jobs": 1,
-    "first_title": "Finance Executive",
-    "scrape_method": "darwinbox_api",
-    "ats": "darwinbox",
-    "scrape_url": "https://wakefit.darwinbox.in/",
-    "careers_url": "https://wakefit.darwinbox.in/ms/candidatev2/main/careers/allJobs",
     "discovered_from": "nse_listed_issuer_probe",
     "sector": "nse",
     "tier": 2,
@@ -182236,40 +182088,6 @@
     "sector": "nse",
     "slug": "vmart",
     "discovered_from": "nse_listed_issuer_probe",
-    "tier": 2,
-    "track": [
-      "software"
-    ]
-  },
-  {
-    "id": "honasa",
-    "name": "Honasa Consumer",
-    "slug": "honasa",
-    "jobs": 2,
-    "first_title": "Google Manager ",
-    "scrape_method": "darwinbox_api",
-    "ats": "darwinbox",
-    "scrape_url": "https://honasa.darwinbox.in/",
-    "careers_url": "https://honasa.darwinbox.in/ms/candidatev2/main/careers/allJobs",
-    "discovered_from": "nse_listed_issuer_probe",
-    "sector": "nse",
-    "tier": 2,
-    "track": [
-      "software"
-    ]
-  },
-  {
-    "id": "sbilife",
-    "name": "SBI Life Insurance Company",
-    "slug": "sbilife",
-    "jobs": 100,
-    "first_title": "Manager",
-    "scrape_method": "darwinbox_api",
-    "ats": "darwinbox",
-    "scrape_url": "https://sbilife.darwinbox.in/",
-    "careers_url": "https://sbilife.darwinbox.in/ms/candidatev2/main/careers/allJobs",
-    "discovered_from": "nse_listed_issuer_probe",
-    "sector": "nse",
     "tier": 2,
     "track": [
       "software"
@@ -200323,5 +200141,2021 @@
     "ats": "workable",
     "discovered_from": "workable_vendor_directory",
     "discovered_roles": 52
+  },
+  {
+    "id": "citymapper",
+    "name": "Citymapper",
+    "ats": "greenhouse",
+    "scrape_method": "greenhouse_api",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/via/jobs?content=true",
+    "careers_url": "https://citymapper.com/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 179
+  },
+  {
+    "id": "transport-uk-london-bus",
+    "name": "Transport UK London Bus",
+    "ats": "pinpoint",
+    "scrape_method": "niche_ats",
+    "board": {
+      "vendor": "pinpoint",
+      "slug": "transportukbus"
+    },
+    "scrape_url": "https://transportukbus.pinpointhq.com/postings.json",
+    "careers_url": "https://transportukbus.pinpointhq.com/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 24
+  },
+  {
+    "id": "manyone",
+    "name": "Manyone",
+    "ats": "breezy",
+    "scrape_method": "niche_ats",
+    "board": {
+      "vendor": "breezy",
+      "slug": "manyone"
+    },
+    "scrape_url": "https://manyone.breezy.hr/json",
+    "careers_url": "https://manyone.breezy.hr/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 1
+  },
+  {
+    "id": "babble",
+    "name": "Babble",
+    "ats": "smartrecruiters",
+    "scrape_method": "smartrecruiters_api",
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/babblecloud/postings",
+    "careers_url": "https://babble.cloud/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 1
+  },
+  {
+    "id": "blue-raincoat-music",
+    "name": "Blue Raincoat Music",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/blue-raincoat-music",
+    "careers_url": "http://blueraincoatmusic.com/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 1
+  },
+  {
+    "id": "zopa",
+    "name": "Zopa",
+    "ats": "lever",
+    "scrape_method": "lever_api",
+    "scrape_url": "https://api.lever.co/v0/postings/zopa?mode=json",
+    "careers_url": "https://www.zopa.com/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 33
+  },
+  {
+    "id": "md-abir-meer",
+    "name": "Md Abir Meer",
+    "ats": "smartrecruiters",
+    "scrape_method": "smartrecruiters_api",
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/culinagroup1/postings",
+    "careers_url": "http://eddiestobart.com/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 1
+  },
+  {
+    "id": "gardline-group",
+    "name": "Gardline Group",
+    "ats": "smartrecruiters",
+    "scrape_method": "smartrecruiters_api",
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/boskalis/postings",
+    "careers_url": "http://www.gardline.com/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 1
+  },
+  {
+    "id": "ace-tate",
+    "name": "Ace & Tate",
+    "ats": "smartrecruiters",
+    "scrape_method": "smartrecruiters_api",
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/acetate/postings",
+    "careers_url": "https://www.aceandtate.com/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 1
+  },
+  {
+    "id": "naturalmotion",
+    "name": "NaturalMotion",
+    "ats": "greenhouse",
+    "scrape_method": "greenhouse_api",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/nmcareers/jobs?content=true",
+    "careers_url": "https://www.naturalmotion.com/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 5
+  },
+  {
+    "id": "kinetic-games",
+    "name": "Kinetic Games",
+    "ats": "rippling",
+    "scrape_method": "niche_ats",
+    "board": {
+      "vendor": "rippling",
+      "slug": "kinetic-games-careers"
+    },
+    "scrape_url": "https://api.rippling.com/platform/api/ats/v1/board/kinetic-games-careers/jobs",
+    "careers_url": "https://ats.rippling.com/kinetic-games-careers/jobs",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 6
+  },
+  {
+    "id": "pixel-toys",
+    "name": "Pixel Toys",
+    "ats": "bamboohr",
+    "scrape_method": "niche_ats",
+    "board": {
+      "vendor": "bamboohr",
+      "slug": "pixeltoysltd"
+    },
+    "scrape_url": "https://pixeltoysltd.bamboohr.com/careers/list",
+    "careers_url": "https://pixeltoysltd.bamboohr.com/careers",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 6
+  },
+  {
+    "id": "wheely",
+    "name": "Wheely",
+    "ats": "greenhouse",
+    "scrape_method": "greenhouse_api",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/wheely/jobs?content=true",
+    "careers_url": "https://wheely.com/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 40
+  },
+  {
+    "id": "accesspay",
+    "name": "AccessPay",
+    "ats": "pinpoint",
+    "scrape_method": "niche_ats",
+    "board": {
+      "vendor": "pinpoint",
+      "slug": "accesspay-careers"
+    },
+    "scrape_url": "https://accesspay-careers.pinpointhq.com/postings.json",
+    "careers_url": "https://accesspay-careers.pinpointhq.com/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 1
+  },
+  {
+    "id": "utility-warehouse",
+    "name": "Utility Warehouse",
+    "ats": "smartrecruiters",
+    "scrape_method": "smartrecruiters_api",
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/utilitywarehouse1/postings",
+    "careers_url": "https://uw.co.uk/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 1
+  },
+  {
+    "id": "notpla-limited",
+    "name": "Notpla Limited",
+    "ats": "personio",
+    "scrape_method": "niche_ats",
+    "board": {
+      "vendor": "personio",
+      "slug": "notpla:com"
+    },
+    "scrape_url": "https://notpla.jobs.personio.com/xml",
+    "careers_url": "https://notpla.jobs.personio.com/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 6
+  },
+  {
+    "id": "accesso",
+    "name": "Accesso",
+    "ats": "greenhouse",
+    "scrape_method": "greenhouse_api",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/accesso/jobs?content=true",
+    "careers_url": "http://www.accesso.com/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 3
+  },
+  {
+    "id": "axi",
+    "name": "Axi",
+    "ats": "greenhouse",
+    "scrape_method": "greenhouse_api",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/axicorpfinancialservicesptyltd/jobs?content=true",
+    "careers_url": "https://www.axi.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 29
+  },
+  {
+    "id": "mubi",
+    "name": "Mubi",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/mubi",
+    "careers_url": "https://mubi.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 4
+  },
+  {
+    "id": "anyvan",
+    "name": "AnyVan",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/anyvan",
+    "careers_url": "https://www.anyvan.com/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 14
+  },
+  {
+    "id": "itm-power",
+    "name": "ITM Power",
+    "ats": "bamboohr",
+    "scrape_method": "niche_ats",
+    "board": {
+      "vendor": "bamboohr",
+      "slug": "itmpowerplc"
+    },
+    "scrape_url": "https://itmpowerplc.bamboohr.com/careers/list",
+    "careers_url": "https://itmpowerplc.bamboohr.com/careers",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 18
+  },
+  {
+    "id": "elland-house-school",
+    "name": "Elland House School",
+    "ats": "bamboohr",
+    "scrape_method": "niche_ats",
+    "board": {
+      "vendor": "bamboohr",
+      "slug": "timeouthomes"
+    },
+    "scrape_url": "https://timeouthomes.bamboohr.com/careers/list",
+    "careers_url": "https://timeouthomes.bamboohr.com/careers",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 11
+  },
+  {
+    "id": "josys",
+    "name": "Josys",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/josys",
+    "careers_url": "https://josys.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 17
+  },
+  {
+    "id": "ahrefs",
+    "name": "Ahrefs",
+    "ats": "greenhouse",
+    "scrape_method": "greenhouse_api",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/ahrefsjobs/jobs?content=true",
+    "careers_url": "https://ahrefs.com/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 15
+  },
+  {
+    "id": "bitdeer",
+    "name": "Bitdeer",
+    "ats": "breezy",
+    "scrape_method": "niche_ats",
+    "board": {
+      "vendor": "breezy",
+      "slug": "bitdeer"
+    },
+    "scrape_url": "https://bitdeer.breezy.hr/json",
+    "careers_url": "https://bitdeer.breezy.hr/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 126
+  },
+  {
+    "id": "k-id",
+    "name": "k-ID",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/k-id",
+    "careers_url": "https://www.k-id.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 10
+  },
+  {
+    "id": "amz-prep",
+    "name": "AMZ Prep",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/amz-prep",
+    "careers_url": "https://amzprep.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 7
+  },
+  {
+    "id": "serve-robotics",
+    "name": "Serve Robotics",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/serverobotics",
+    "careers_url": "https://www.serverobotics.com/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 18
+  },
+  {
+    "id": "canada-infrastructure-bank",
+    "name": "Canada Infrastructure Bank",
+    "ats": "greenhouse",
+    "scrape_method": "greenhouse_api",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/canadainfrastructurebank/jobs?content=true",
+    "careers_url": "https://cib-bic.ca/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 8
+  },
+  {
+    "id": "activpayroll",
+    "name": "activpayroll",
+    "ats": "pinpoint",
+    "scrape_method": "niche_ats",
+    "board": {
+      "vendor": "pinpoint",
+      "slug": "activpayroll"
+    },
+    "scrape_url": "https://activpayroll.pinpointhq.com/postings.json",
+    "careers_url": "https://activpayroll.pinpointhq.com/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 14
+  },
+  {
+    "id": "wildbrain",
+    "name": "WildBrain",
+    "ats": "smartrecruiters",
+    "scrape_method": "smartrecruiters_api",
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/wildbrain/postings",
+    "careers_url": "https://www.wildbrain.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 1
+  },
+  {
+    "id": "hb-studios",
+    "name": "HB Studios",
+    "ats": "greenhouse",
+    "scrape_method": "greenhouse_api",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/hbstudios/jobs?content=true",
+    "careers_url": "http://www.hb-studios.com/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 2
+  },
+  {
+    "id": "robotiq-canada",
+    "name": "Robotiq (Canada)",
+    "ats": "bamboohr",
+    "scrape_method": "niche_ats",
+    "board": {
+      "vendor": "bamboohr",
+      "slug": "robotiq"
+    },
+    "scrape_url": "https://robotiq.bamboohr.com/careers/list",
+    "careers_url": "https://robotiq.bamboohr.com/careers",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 15
+  },
+  {
+    "id": "beamdog",
+    "name": "Beamdog",
+    "ats": "bamboohr",
+    "scrape_method": "niche_ats",
+    "board": {
+      "vendor": "bamboohr",
+      "slug": "beamdog"
+    },
+    "scrape_url": "https://beamdog.bamboohr.com/careers/list",
+    "careers_url": "https://beamdog.bamboohr.com/careers",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 1
+  },
+  {
+    "id": "offworld-industries",
+    "name": "Offworld Industries",
+    "ats": "bamboohr",
+    "scrape_method": "niche_ats",
+    "board": {
+      "vendor": "bamboohr",
+      "slug": "owi"
+    },
+    "scrape_url": "https://owi.bamboohr.com/careers/list",
+    "careers_url": "https://owi.bamboohr.com/careers",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 4
+  },
+  {
+    "id": "rise-air",
+    "name": "Rise Air",
+    "ats": "rippling",
+    "scrape_method": "niche_ats",
+    "board": {
+      "vendor": "rippling",
+      "slug": "riseair"
+    },
+    "scrape_url": "https://api.rippling.com/platform/api/ats/v1/board/riseair/jobs",
+    "careers_url": "https://ats.rippling.com/riseair/jobs",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 4
+  },
+  {
+    "id": "wealthsimple",
+    "name": "Wealthsimple",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/wealthsimple",
+    "careers_url": "https://www.wealthsimple.com/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 29
+  },
+  {
+    "id": "clarity",
+    "name": "Clarity",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/claritymovescapital",
+    "careers_url": "https://www.clarity.com/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 20
+  },
+  {
+    "id": "agilebits",
+    "name": "AgileBits",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/1password",
+    "careers_url": "https://1password.com/company/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 68
+  },
+  {
+    "id": "kraken-robotics",
+    "name": "Kraken Robotics",
+    "ats": "rippling",
+    "scrape_method": "niche_ats",
+    "board": {
+      "vendor": "rippling",
+      "slug": "kraken-robotics-inc"
+    },
+    "scrape_url": "https://api.rippling.com/platform/api/ats/v1/board/kraken-robotics-inc/jobs",
+    "careers_url": "https://ats.rippling.com/kraken-robotics-inc/jobs",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 18
+  },
+  {
+    "id": "jetson-home",
+    "name": "Jetson Home",
+    "ats": "greenhouse",
+    "scrape_method": "greenhouse_api",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/jetsonhome/jobs?content=true",
+    "careers_url": "https://jetsonhome.com/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 48
+  },
+  {
+    "id": "ground-news",
+    "name": "Ground News",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/groundnews",
+    "careers_url": "https://ground.news/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 2
+  },
+  {
+    "id": "covet",
+    "name": "CoVet",
+    "ats": "rippling",
+    "scrape_method": "niche_ats",
+    "board": {
+      "vendor": "rippling",
+      "slug": "covetcareers"
+    },
+    "scrape_url": "https://api.rippling.com/platform/api/ats/v1/board/covetcareers/jobs",
+    "careers_url": "https://ats.rippling.com/covetcareers/jobs",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 18
+  },
+  {
+    "id": "metalab-ltd",
+    "name": "MetaLab, Ltd.",
+    "ats": "greenhouse",
+    "scrape_method": "greenhouse_api",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/metalab/jobs?content=true",
+    "careers_url": "https://www.metalab.com/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 3
+  },
+  {
+    "id": "qu-becor-m-dia",
+    "name": "Québecor Média",
+    "ats": "smartrecruiters",
+    "scrape_method": "smartrecruiters_api",
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/videotron/postings",
+    "careers_url": "https://www.quebecor.com/en/our-activities/medias",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 1
+  },
+  {
+    "id": "jam-filled-entertainment",
+    "name": "Jam Filled Entertainment",
+    "ats": "greenhouse",
+    "scrape_method": "greenhouse_api",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/jamfilled/jobs?content=true",
+    "careers_url": "http://www.jamfilled.com/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 1
+  },
+  {
+    "id": "versapay",
+    "name": "Versapay",
+    "ats": "lever",
+    "scrape_method": "lever_api",
+    "scrape_url": "https://api.lever.co/v0/postings/versapay?mode=json",
+    "careers_url": "http://www.versapay.com/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 16
+  },
+  {
+    "id": "zymeworks",
+    "name": "Zymeworks",
+    "ats": "rippling",
+    "scrape_method": "niche_ats",
+    "board": {
+      "vendor": "rippling",
+      "slug": "zymeworks-careers"
+    },
+    "scrape_url": "https://api.rippling.com/platform/api/ats/v1/board/zymeworks-careers/jobs",
+    "careers_url": "https://ats.rippling.com/zymeworks-careers/jobs",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 5
+  },
+  {
+    "id": "cm-labs-simulations",
+    "name": "CM Labs Simulations",
+    "ats": "bamboohr",
+    "scrape_method": "niche_ats",
+    "board": {
+      "vendor": "bamboohr",
+      "slug": "cmlabs"
+    },
+    "scrape_url": "https://cmlabs.bamboohr.com/careers/list",
+    "careers_url": "https://cmlabs.bamboohr.com/careers",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 3
+  },
+  {
+    "id": "pagefreezer",
+    "name": "PageFreezer",
+    "ats": "breezy",
+    "scrape_method": "niche_ats",
+    "board": {
+      "vendor": "breezy",
+      "slug": "pagefreezer-software-inc"
+    },
+    "scrape_url": "https://pagefreezer-software-inc.breezy.hr/json",
+    "careers_url": "https://pagefreezer-software-inc.breezy.hr/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 4
+  },
+  {
+    "id": "herschel-supply-co",
+    "name": "Herschel Supply Co.",
+    "ats": "greenhouse",
+    "scrape_method": "greenhouse_api",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/herschelsupplyco/jobs?content=true",
+    "careers_url": "https://herschel.com/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 3
+  },
+  {
+    "id": "giatec-scientific-inc",
+    "name": "Giatec Scientific Inc.",
+    "ats": "bamboohr",
+    "scrape_method": "niche_ats",
+    "board": {
+      "vendor": "bamboohr",
+      "slug": "giatecscientific"
+    },
+    "scrape_url": "https://giatecscientific.bamboohr.com/careers/list",
+    "careers_url": "https://giatecscientific.bamboohr.com/careers",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 6
+  },
+  {
+    "id": "mara-renewables-canada",
+    "name": "Mara Renewables (Canada)",
+    "ats": "bamboohr",
+    "scrape_method": "niche_ats",
+    "board": {
+      "vendor": "bamboohr",
+      "slug": "mararenewables2"
+    },
+    "scrape_url": "https://mararenewables2.bamboohr.com/careers/list",
+    "careers_url": "https://mararenewables2.bamboohr.com/careers",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 1
+  },
+  {
+    "id": "minesense-technologies-canada",
+    "name": "MineSense Technologies (Canada)",
+    "ats": "lever",
+    "scrape_method": "lever_api",
+    "scrape_url": "https://api.lever.co/v0/postings/minesense?mode=json",
+    "careers_url": "http://www.minesense.com/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 12
+  },
+  {
+    "id": "abcellera",
+    "name": "AbCellera",
+    "ats": "greenhouse",
+    "scrape_method": "greenhouse_api",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/abcellera/jobs?content=true",
+    "careers_url": "https://www.abcellera.com/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 34
+  },
+  {
+    "id": "a-thinking-ape-canada",
+    "name": "A Thinking Ape (Canada)",
+    "ats": "greenhouse",
+    "scrape_method": "greenhouse_api",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/athinkingape/jobs?content=true",
+    "careers_url": "http://www.athinkingape.com/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 1
+  },
+  {
+    "id": "top-hat-canada",
+    "name": "Top Hat (Canada)",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/top-hat",
+    "careers_url": "https://tophat.com/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 10
+  },
+  {
+    "id": "interaxon-canada",
+    "name": "InteraXon (Canada)",
+    "ats": "bamboohr",
+    "scrape_method": "niche_ats",
+    "board": {
+      "vendor": "bamboohr",
+      "slug": "interaxon"
+    },
+    "scrape_url": "https://interaxon.bamboohr.com/careers/list",
+    "careers_url": "https://interaxon.bamboohr.com/careers",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 1
+  },
+  {
+    "id": "thoughtexchange",
+    "name": "Thoughtexchange",
+    "ats": "greenhouse",
+    "scrape_method": "greenhouse_api",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/thoughtexchange/jobs?content=true",
+    "careers_url": "https://thoughtexchange.com/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 1
+  },
+  {
+    "id": "oti-lumionics-inc",
+    "name": "OTI Lumionics Inc",
+    "ats": "lever",
+    "scrape_method": "lever_api",
+    "scrape_url": "https://api.lever.co/v0/postings/otilumionics?mode=json",
+    "careers_url": "https://otilumionics.com/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 5
+  },
+  {
+    "id": "benevity",
+    "name": "Benevity",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/benevity",
+    "careers_url": "http://www.benevity.com/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 28
+  },
+  {
+    "id": "ghgsat",
+    "name": "GHGSat",
+    "ats": "bamboohr",
+    "scrape_method": "niche_ats",
+    "board": {
+      "vendor": "bamboohr",
+      "slug": "ghgsat"
+    },
+    "scrape_url": "https://ghgsat.bamboohr.com/careers/list",
+    "careers_url": "https://ghgsat.bamboohr.com/careers",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 1
+  },
+  {
+    "id": "q-block-computing-inc",
+    "name": "Q-Block Computing, Inc.",
+    "ats": "breezy",
+    "scrape_method": "niche_ats",
+    "board": {
+      "vendor": "breezy",
+      "slug": "q-block-computing"
+    },
+    "scrape_url": "https://q-block-computing.breezy.hr/json",
+    "careers_url": "https://q-block-computing.breezy.hr/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 22
+  },
+  {
+    "id": "sbquantum",
+    "name": "SBQuantum",
+    "ats": "bamboohr",
+    "scrape_method": "niche_ats",
+    "board": {
+      "vendor": "bamboohr",
+      "slug": "sbquantum"
+    },
+    "scrape_url": "https://sbquantum.bamboohr.com/careers/list",
+    "careers_url": "https://sbquantum.bamboohr.com/careers",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 4
+  },
+  {
+    "id": "seoplus",
+    "name": "seoplus+",
+    "ats": "bamboohr",
+    "scrape_method": "niche_ats",
+    "board": {
+      "vendor": "bamboohr",
+      "slug": "seoplus"
+    },
+    "scrape_url": "https://seoplus.bamboohr.com/careers/list",
+    "careers_url": "https://seoplus.bamboohr.com/careers",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 2
+  },
+  {
+    "id": "anyon-systems-inc",
+    "name": "Anyon Systems Inc.",
+    "ats": "bamboohr",
+    "scrape_method": "niche_ats",
+    "board": {
+      "vendor": "bamboohr",
+      "slug": "anyon"
+    },
+    "scrape_url": "https://anyon.bamboohr.com/careers/list",
+    "careers_url": "https://anyon.bamboohr.com/careers",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 8
+  },
+  {
+    "id": "relay-financial",
+    "name": "Relay Financial",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/relayfi",
+    "careers_url": "https://relayfi.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 36
+  },
+  {
+    "id": "itmethods-inc",
+    "name": "iTmethods Inc.",
+    "ats": "bamboohr",
+    "scrape_method": "niche_ats",
+    "board": {
+      "vendor": "bamboohr",
+      "slug": "itmethods"
+    },
+    "scrape_url": "https://itmethods.bamboohr.com/careers/list",
+    "careers_url": "https://itmethods.bamboohr.com/careers",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 2
+  },
+  {
+    "id": "procurify",
+    "name": "Procurify",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/procurify",
+    "careers_url": "https://www.procurify.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 10
+  },
+  {
+    "id": "cloud-dx-canada",
+    "name": "Cloud DX (Canada)",
+    "ats": "smartrecruiters",
+    "scrape_method": "smartrecruiters_api",
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/clouddxinc/postings",
+    "careers_url": "https://www.clouddx.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 1
+  },
+  {
+    "id": "palermo-homes",
+    "name": "Palermo Homes",
+    "ats": "lever",
+    "scrape_method": "lever_api",
+    "scrape_url": "https://api.lever.co/v0/postings/houzz?mode=json",
+    "careers_url": "https://www.houzz.com/professionals/home-builders/palermo-homes-pfvwus-pf~1452287384",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 7
+  },
+  {
+    "id": "georgian",
+    "name": "Georgian",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/georgian",
+    "careers_url": "https://georgian.io/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 3
+  },
+  {
+    "id": "molecular-you-canada",
+    "name": "Molecular You (Canada)",
+    "ats": "bamboohr",
+    "scrape_method": "niche_ats",
+    "board": {
+      "vendor": "bamboohr",
+      "slug": "molecularyou"
+    },
+    "scrape_url": "https://molecularyou.bamboohr.com/careers/list",
+    "careers_url": "https://molecularyou.bamboohr.com/careers",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 2
+  },
+  {
+    "id": "aspect-biosystems-canada",
+    "name": "Aspect Biosystems (Canada)",
+    "ats": "greenhouse",
+    "scrape_method": "greenhouse_api",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/aspectbiosystems/jobs?content=true",
+    "careers_url": "https://www.aspectbiosystems.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 8
+  },
+  {
+    "id": "mangrove-water-technologies-canada",
+    "name": "Mangrove Water Technologies (Canada)",
+    "ats": "bamboohr",
+    "scrape_method": "niche_ats",
+    "board": {
+      "vendor": "bamboohr",
+      "slug": "mangrovelithium"
+    },
+    "scrape_url": "https://mangrovelithium.bamboohr.com/careers/list",
+    "careers_url": "https://mangrovelithium.bamboohr.com/careers",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 1
+  },
+  {
+    "id": "30-forensic-engineering-canada",
+    "name": "-30- Forensic Engineering (Canada)",
+    "ats": "bamboohr",
+    "scrape_method": "niche_ats",
+    "board": {
+      "vendor": "bamboohr",
+      "slug": "30fe"
+    },
+    "scrape_url": "https://30fe.bamboohr.com/careers/list",
+    "careers_url": "https://30fe.bamboohr.com/careers",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 4
+  },
+  {
+    "id": "bvn-architecture",
+    "name": "BVN Architecture",
+    "ats": "breezy",
+    "scrape_method": "niche_ats",
+    "board": {
+      "vendor": "breezy",
+      "slug": "bvn"
+    },
+    "scrape_url": "https://bvn.breezy.hr/json",
+    "careers_url": "https://bvn.breezy.hr/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 5
+  },
+  {
+    "id": "dovetail",
+    "name": "Dovetail",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/dovetail",
+    "careers_url": "https://dovetail.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 3
+  },
+  {
+    "id": "bellroy",
+    "name": "Bellroy",
+    "ats": "greenhouse",
+    "scrape_method": "greenhouse_api",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/bellroy/jobs?content=true",
+    "careers_url": "https://bellroy.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 3
+  },
+  {
+    "id": "q-ctrl",
+    "name": "Q-CTRL",
+    "ats": "lever",
+    "scrape_method": "lever_api",
+    "scrape_url": "https://api.lever.co/v0/postings/q-ctrl?mode=json",
+    "careers_url": "https://q-ctrl.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 30
+  },
+  {
+    "id": "saluda-medical-australia",
+    "name": "Saluda Medical (Australia)",
+    "ats": "bamboohr",
+    "scrape_method": "niche_ats",
+    "board": {
+      "vendor": "bamboohr",
+      "slug": "saludamedical"
+    },
+    "scrape_url": "https://saludamedical.bamboohr.com/careers/list",
+    "careers_url": "https://saludamedical.bamboohr.com/careers",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 20
+  },
+  {
+    "id": "dug-technology-australia",
+    "name": "DUG Technology (Australia)",
+    "ats": "breezy",
+    "scrape_method": "niche_ats",
+    "board": {
+      "vendor": "breezy",
+      "slug": "dug"
+    },
+    "scrape_url": "https://dug.breezy.hr/json",
+    "careers_url": "https://dug.breezy.hr/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 7
+  },
+  {
+    "id": "epic-it",
+    "name": "Epic IT",
+    "ats": "rippling",
+    "scrape_method": "niche_ats",
+    "board": {
+      "vendor": "rippling",
+      "slug": "epic-it"
+    },
+    "scrape_url": "https://api.rippling.com/platform/api/ats/v1/board/epic-it/jobs",
+    "careers_url": "https://ats.rippling.com/epic-it/jobs",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 5
+  },
+  {
+    "id": "aecc-global",
+    "name": "AECC Global",
+    "ats": "bamboohr",
+    "scrape_method": "niche_ats",
+    "board": {
+      "vendor": "bamboohr",
+      "slug": "aecc"
+    },
+    "scrape_url": "https://aecc.bamboohr.com/careers/list",
+    "careers_url": "https://aecc.bamboohr.com/careers",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 37
+  },
+  {
+    "id": "vgw-holdings",
+    "name": "VGW Holdings",
+    "ats": "greenhouse",
+    "scrape_method": "greenhouse_api",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/vgw/jobs?content=true",
+    "careers_url": "https://www.vgw.co/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 1
+  },
+  {
+    "id": "seminal",
+    "name": "Seminal",
+    "ats": "bamboohr",
+    "scrape_method": "niche_ats",
+    "board": {
+      "vendor": "bamboohr",
+      "slug": "seminal"
+    },
+    "scrape_url": "https://seminal.bamboohr.com/careers/list",
+    "careers_url": "https://seminal.bamboohr.com/careers",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 4
+  },
+  {
+    "id": "provectus-algae-australia",
+    "name": "Provectus Algae (Australia)",
+    "ats": "bamboohr",
+    "scrape_method": "niche_ats",
+    "board": {
+      "vendor": "bamboohr",
+      "slug": "provectusalgae"
+    },
+    "scrape_url": "https://provectusalgae.bamboohr.com/careers/list",
+    "careers_url": "https://provectusalgae.bamboohr.com/careers",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 1
+  },
+  {
+    "id": "chrysos-corporation-australia",
+    "name": "Chrysos Corporation (Australia)",
+    "ats": "bamboohr",
+    "scrape_method": "niche_ats",
+    "board": {
+      "vendor": "bamboohr",
+      "slug": "chrysos"
+    },
+    "scrape_url": "https://chrysos.bamboohr.com/careers/list",
+    "careers_url": "https://chrysos.bamboohr.com/careers",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 12
+  },
+  {
+    "id": "advancell-australia",
+    "name": "AdvanCell (Australia)",
+    "ats": "lever",
+    "scrape_method": "lever_api",
+    "scrape_url": "https://api.lever.co/v0/postings/advancell?mode=json",
+    "careers_url": "https://www.advancell.com.au",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 3
+  },
+  {
+    "id": "morse-micro-australia",
+    "name": "Morse Micro (Australia)",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/morse-micro",
+    "careers_url": "https://www.morsemicro.com/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 4
+  },
+  {
+    "id": "apiam-animal-health-australia",
+    "name": "Apiam Animal Health (Australia)",
+    "ats": "bamboohr",
+    "scrape_method": "niche_ats",
+    "board": {
+      "vendor": "bamboohr",
+      "slug": "apiam"
+    },
+    "scrape_url": "https://apiam.bamboohr.com/careers/list",
+    "careers_url": "https://apiam.bamboohr.com/careers",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 55
+  },
+  {
+    "id": "don-t-nod",
+    "name": "Don’t Nod",
+    "ats": "smartrecruiters",
+    "scrape_method": "smartrecruiters_api",
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/dontnod/postings",
+    "careers_url": "https://dont-nod.com/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 1
+  },
+  {
+    "id": "wolcen-studio",
+    "name": "Wolcen Studio",
+    "ats": "bamboohr",
+    "scrape_method": "niche_ats",
+    "board": {
+      "vendor": "bamboohr",
+      "slug": "wolcenstudio"
+    },
+    "scrape_url": "https://wolcenstudio.bamboohr.com/careers/list",
+    "careers_url": "https://wolcenstudio.bamboohr.com/careers",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 3
+  },
+  {
+    "id": "ecovadis",
+    "name": "EcoVadis",
+    "ats": "smartrecruiters",
+    "scrape_method": "smartrecruiters_api",
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/ecovadis/postings",
+    "careers_url": "https://ecovadis.com/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 1
+  },
+  {
+    "id": "advanced-machine-intelligence",
+    "name": "Advanced Machine Intelligence",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/ami",
+    "careers_url": "https://amilabs.xyz",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 10
+  },
+  {
+    "id": "dataiku",
+    "name": "Dataiku",
+    "ats": "greenhouse",
+    "scrape_method": "greenhouse_api",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/dataiku/jobs?content=true",
+    "careers_url": "http://www.dataiku.com/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 21
+  },
+  {
+    "id": "pennylane",
+    "name": "Pennylane",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/pennylane",
+    "careers_url": "https://www.pennylane.com/fr/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 201
+  },
+  {
+    "id": "iad",
+    "name": "iad",
+    "ats": "smartrecruiters",
+    "scrape_method": "smartrecruiters_api",
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/iad/postings",
+    "careers_url": "https://www.iadgroup.com/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 1
+  },
+  {
+    "id": "ledger",
+    "name": "Ledger",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/ledger",
+    "careers_url": "https://www.ledger.com/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 18
+  },
+  {
+    "id": "q138872043",
+    "name": "Q138872043",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/lemlist",
+    "careers_url": "https://www.lemlist.com/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 22
+  },
+  {
+    "id": "data4-france",
+    "name": "DATA4 (France)",
+    "ats": "bamboohr",
+    "scrape_method": "niche_ats",
+    "board": {
+      "vendor": "bamboohr",
+      "slug": "data4"
+    },
+    "scrape_url": "https://data4.bamboohr.com/careers/list",
+    "careers_url": "https://data4.bamboohr.com/careers",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 41
+  },
+  {
+    "id": "c12-quantum-electronics",
+    "name": "C12 Quantum Electronics",
+    "ats": "lever",
+    "scrape_method": "lever_api",
+    "scrape_url": "https://api.lever.co/v0/postings/c12qe?mode=json",
+    "careers_url": "https://www.c12qe.com/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 3
+  },
+  {
+    "id": "equativ",
+    "name": "Equativ",
+    "ats": "lever",
+    "scrape_method": "lever_api",
+    "scrape_url": "https://api.lever.co/v0/postings/equativ?mode=json",
+    "careers_url": "https://www.equativ.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 21
+  },
+  {
+    "id": "h-company",
+    "name": "H Company",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/hcompany",
+    "careers_url": "https://www.hcompany.ai/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 27
+  },
+  {
+    "id": "vocca",
+    "name": "Vocca",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/vocca",
+    "careers_url": "https://vocca.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 18
+  },
+  {
+    "id": "nardello-co",
+    "name": "Nardello & Co.",
+    "ats": "bamboohr",
+    "scrape_method": "niche_ats",
+    "board": {
+      "vendor": "bamboohr",
+      "slug": "nardelloandco"
+    },
+    "scrape_url": "https://nardelloandco.bamboohr.com/careers/list",
+    "careers_url": "https://nardelloandco.bamboohr.com/careers",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 2
+  },
+  {
+    "id": "enviolo",
+    "name": "Enviolo",
+    "ats": "bamboohr",
+    "scrape_method": "niche_ats",
+    "board": {
+      "vendor": "bamboohr",
+      "slug": "enviolo"
+    },
+    "scrape_url": "https://enviolo.bamboohr.com/careers/list",
+    "careers_url": "https://enviolo.bamboohr.com/careers",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 1
+  },
+  {
+    "id": "prlab",
+    "name": "PRLab",
+    "ats": "bamboohr",
+    "scrape_method": "niche_ats",
+    "board": {
+      "vendor": "bamboohr",
+      "slug": "prlab"
+    },
+    "scrape_url": "https://prlab.bamboohr.com/careers/list",
+    "careers_url": "https://prlab.bamboohr.com/careers",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 8
+  },
+  {
+    "id": "veon",
+    "name": "VEON",
+    "ats": "lever",
+    "scrape_method": "lever_api",
+    "scrape_url": "https://api.lever.co/v0/postings/veonhq?mode=json",
+    "careers_url": "https://www.veon.com/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 1
+  },
+  {
+    "id": "vanmoof",
+    "name": "VanMoof",
+    "ats": "bamboohr",
+    "scrape_method": "niche_ats",
+    "board": {
+      "vendor": "bamboohr",
+      "slug": "vanmoof"
+    },
+    "scrape_url": "https://vanmoof.bamboohr.com/careers/list",
+    "careers_url": "https://vanmoof.bamboohr.com/careers",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 1
+  },
+  {
+    "id": "streamline-studios",
+    "name": "Streamline Studios",
+    "ats": "bamboohr",
+    "scrape_method": "niche_ats",
+    "board": {
+      "vendor": "bamboohr",
+      "slug": "streamlinestudios"
+    },
+    "scrape_url": "https://streamlinestudios.bamboohr.com/careers/list",
+    "careers_url": "https://streamlinestudios.bamboohr.com/careers",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 18
+  },
+  {
+    "id": "contentoo",
+    "name": "Contentoo",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/contentoo",
+    "careers_url": "https://www.contentoo.com/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 1
+  },
+  {
+    "id": "q431361",
+    "name": "Q431361",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/polaroid",
+    "careers_url": "https://polaroid.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 18
+  },
+  {
+    "id": "mytomorrows",
+    "name": "myTomorrows",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/mytomorrows",
+    "careers_url": "https://mytomorrows.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 5
+  },
+  {
+    "id": "greetz",
+    "name": "Greetz",
+    "ats": "lever",
+    "scrape_method": "lever_api",
+    "scrape_url": "https://api.lever.co/v0/postings/moonpig?mode=json",
+    "careers_url": "https://www.greetz.nl/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 10
+  },
+  {
+    "id": "quantware",
+    "name": "QuantWare",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/quantware",
+    "careers_url": "https://www.quantware.com/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 28
+  },
+  {
+    "id": "single-quantum",
+    "name": "Single Quantum",
+    "ats": "personio",
+    "scrape_method": "niche_ats",
+    "board": {
+      "vendor": "personio",
+      "slug": "singlequantum:com"
+    },
+    "scrape_url": "https://singlequantum.jobs.personio.com/xml",
+    "careers_url": "https://singlequantum.jobs.personio.com/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 3
+  },
+  {
+    "id": "aidoc",
+    "name": "Aidoc",
+    "ats": "greenhouse",
+    "scrape_method": "greenhouse_api",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/aidocmedical/jobs?content=true",
+    "careers_url": "https://www.aidoc.com/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 35
+  },
+  {
+    "id": "cross-river-bank",
+    "name": "Cross River Bank",
+    "ats": "greenhouse",
+    "scrape_method": "greenhouse_api",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/crossriverbank/jobs?content=true",
+    "careers_url": "https://www.crossriver.com/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 38
+  },
+  {
+    "id": "logz-io",
+    "name": "Logz.io",
+    "ats": "lever",
+    "scrape_method": "lever_api",
+    "scrape_url": "https://api.lever.co/v0/postings/logz?mode=json",
+    "careers_url": "http://logz.io/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 3
+  },
+  {
+    "id": "fireblocks",
+    "name": "Fireblocks",
+    "ats": "greenhouse",
+    "scrape_method": "greenhouse_api",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/fireblocks/jobs?content=true",
+    "careers_url": "https://www.fireblocks.com/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 36
+  },
+  {
+    "id": "trustly",
+    "name": "Trustly",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/trustly",
+    "careers_url": "https://www.trustly.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 47
+  },
+  {
+    "id": "leovegas",
+    "name": "LeoVegas",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/leovegasgroup",
+    "careers_url": "https://www.leovegasgroup.com/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 49
+  },
+  {
+    "id": "verve-group",
+    "name": "Verve Group",
+    "ats": "greenhouse",
+    "scrape_method": "greenhouse_api",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/verve/jobs?content=true",
+    "careers_url": "https://verve.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 35
+  },
+  {
+    "id": "q136702228",
+    "name": "Q136702228",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/arrive",
+    "careers_url": "https://arrive.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 63
+  },
+  {
+    "id": "epidemic-sound",
+    "name": "Epidemic Sound",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/epidemic-sound",
+    "careers_url": "http://epidemicsound.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 31
+  },
+  {
+    "id": "enginzyme-sweden",
+    "name": "EnginZyme (Sweden)",
+    "ats": "breezy",
+    "scrape_method": "niche_ats",
+    "board": {
+      "vendor": "breezy",
+      "slug": "enginzyme"
+    },
+    "scrape_url": "https://enginzyme.breezy.hr/json",
+    "careers_url": "https://enginzyme.breezy.hr/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 2
+  },
+  {
+    "id": "yubico",
+    "name": "Yubico",
+    "ats": "greenhouse",
+    "scrape_method": "greenhouse_api",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/yubico/jobs?content=true",
+    "careers_url": "https://www.yubico.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 18
+  },
+  {
+    "id": "seogidi",
+    "name": "SEOGidi",
+    "ats": "smartrecruiters",
+    "scrape_method": "smartrecruiters_api",
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/pivotageconsulting/postings",
+    "careers_url": "https://seogidi.com",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 1
+  },
+  {
+    "id": "m-kopa",
+    "name": "M-KOPA",
+    "ats": "ashby",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/m-kopa",
+    "careers_url": "http://www.m-kopa.com/",
+    "tier": 3,
+    "track": [
+      "general"
+    ],
+    "discovered_from": "wikidata_startup_careers_page",
+    "discovered_roles": 53
   }
 ]

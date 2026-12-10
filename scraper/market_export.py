@@ -366,6 +366,138 @@ def forward_spread(signal: dict, closes: dict, horizon: int = 5, min_names: int 
             "names_per_date": round(statistics.mean(r["n"] for r in per_date), 1)}
 
 
+def _ranks(xs: list) -> list:
+    """Average ranks (ties share), 1-based."""
+    order = sorted(range(len(xs)), key=lambda i: xs[i])
+    out = [0.0] * len(xs)
+    i = 0
+    while i < len(order):
+        j = i
+        while j + 1 < len(order) and xs[order[j + 1]] == xs[order[i]]:
+            j += 1
+        for k in range(i, j + 1):
+            out[order[k]] = (i + j) / 2.0 + 1.0
+        i = j + 1
+    return out
+
+
+def _block_bootstrap_ci(vals: list, block: int, n_boot: int = 2000, seed: int = 7) -> tuple:
+    """95% percentile CI of the mean, resampling consecutive blocks of `block` observations so
+    the overlap between neighbouring forward windows does not shrink the interval."""
+    import random
+    import statistics
+    n = len(vals)
+    if n < 2:
+        return None, None
+    block = max(1, min(block, n))
+    rng = random.Random(seed)
+    means = []
+    for _ in range(n_boot):
+        pick = []
+        while len(pick) < n:
+            st = rng.randrange(0, n - block + 1)
+            pick.extend(vals[st:st + block])
+        means.append(statistics.fmean(pick[:n]))
+    means.sort()
+    return means[int(0.025 * n_boot)], means[int(0.975 * n_boot) - 1]
+
+
+def information_coefficient(signal: dict, closes: dict, horizon: int = 5, min_names: int = 6) -> dict:
+    """Rank IC: per signal date, the Spearman correlation between the signal and the forward
+    return `horizon` trading days ahead; then the mean across dates with a block-bootstrap 95% CI.
+
+    Same inputs and date rules as `forward_spread`. `verdict` is deliberately conservative: it
+    only says "positive"/"negative" when the whole CI sits on one side of zero AND there are at
+    least MIN_IC_DATES dates; otherwise "not distinguishable from zero". Overlapping forward
+    windows mean the dates are not independent; the block bootstrap accounts for that, a plain
+    t-stat would not."""
+    import statistics
+    days = {s: sorted(c) for s, c in closes.items()}
+    ics, names = [], []
+    for d in sorted(signal):
+        rows = []
+        for sym, v in signal[d].items():
+            ds = days.get(sym)
+            if v is None or not ds or d not in closes[sym]:
+                continue
+            i = ds.index(d)
+            if i + horizon >= len(ds) or not closes[sym][d]:
+                continue
+            rows.append((float(v), closes[sym][ds[i + horizon]] / closes[sym][d] - 1.0))
+        if len(rows) < min_names:
+            continue
+        a, b = _ranks([r[0] for r in rows]), _ranks([r[1] for r in rows])
+        if len(set(a)) < 2 or len(set(b)) < 2:
+            continue
+        ics.append(statistics.correlation(a, b))
+        names.append(len(rows))
+    out = {"horizon": horizon, "dates": len(ics), "names_per_date": round(statistics.mean(names), 1) if names else 0}
+    if len(ics) < 2:
+        return {**out, "mean_ic": None, "ci95": [None, None], "verdict": "not enough dates"}
+    lo, hi = _block_bootstrap_ci(ics, block=max(horizon, 1))
+    m = statistics.fmean(ics)
+    if len(ics) < MIN_IC_DATES:
+        verdict = f"not distinguishable from zero: only {len(ics)} dates (need {MIN_IC_DATES})"
+    elif lo > 0:
+        verdict = "positive: CI above zero (in-sample, one panel; not evidence of alpha)"
+    elif hi < 0:
+        verdict = "negative: CI below zero (in-sample, one panel)"
+    else:
+        verdict = "not distinguishable from zero"
+    return {**out, "mean_ic": round(m, 4), "ci95": [round(lo, 4), round(hi, 4)], "verdict": verdict}
+
+
+MIN_IC_DATES = 20
+
+
+def event_study(events: list, closes: dict, horizon: int = 5, min_events: int = 8) -> dict:
+    """Abnormal forward return after dated events.
+
+    events: [{"symbol", "date", "type"}]. For each event the stock's forward return over
+    `horizon` trading days from the event date's close, minus the median forward return of every
+    other priced symbol over the same dates (a market proxy that excludes the event name).
+    Reported per event type: n, mean abnormal return in percent, 95% block-bootstrap CI and a
+    verdict. Fewer than `min_events` events per type gives no verdict, only the count."""
+    import statistics
+    days = {s: sorted(c) for s, c in closes.items()}
+
+    def fwd(sym, d):
+        ds = days.get(sym)
+        if not ds or d not in closes[sym]:
+            return None
+        i = ds.index(d)
+        if i + horizon >= len(ds) or not closes[sym][d]:
+            return None
+        return closes[sym][ds[i + horizon]] / closes[sym][d] - 1.0
+
+    by_type: dict = {}
+    for ev in events:
+        r = fwd(ev["symbol"], ev["date"])
+        if r is None:
+            continue
+        mkt = [x for s in closes if s != ev["symbol"] for x in [fwd(s, ev["date"])] if x is not None]
+        if len(mkt) < 3:
+            continue
+        by_type.setdefault(ev["type"], []).append((ev["date"], r - statistics.median(mkt)))
+    out = {}
+    for t, rows in sorted(by_type.items()):
+        rows.sort()
+        vals = [x for _d, x in rows]
+        if len(vals) < min_events:
+            out[t] = {"n": len(vals), "mean_abnormal_pct": None, "ci95_pct": [None, None],
+                      "verdict": f"too few events ({len(vals)} of {min_events} needed)"}
+            continue
+        lo, hi = _block_bootstrap_ci(vals, block=3)
+        m = statistics.fmean(vals)
+        v = ("positive: CI above zero" if lo > 0 else "negative: CI below zero" if hi < 0
+             else "not distinguishable from zero")
+        out[t] = {"n": len(vals), "mean_abnormal_pct": round(100 * m, 3),
+                  "ci95_pct": [round(100 * lo, 3), round(100 * hi, 3)], "verdict": v}
+    return {"horizon": horizon, "by_type": out,
+            "note": "Descriptive. Abnormal = own return minus the median of the other priced names. "
+                    "Events cluster in time and the panel is short, so intervals are wide on purpose."}
+
+
 def upcoming_reports(dst_conn, today: Optional[_dt.date] = None, within_days: int = 45) -> list[dict]:
     """Tickers reporting within `within_days`, with their latest hiring features.
 

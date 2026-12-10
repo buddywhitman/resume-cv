@@ -28,6 +28,7 @@ SURGE_PCT, FREEZE_RATIO, REMOVAL_SHARE = 20.0, 0.2, 0.30
 COOLDOWN_DAYS = 14        # one event of a type per fortnight, so a ramp is one surge, not seven
 NEW_GEO_MIN = 3           # roles in a country or city never seen before to call it new
 LEAD_KEY = "lead_exec"
+MIN_GROUP = 8             # smallest group a percentile is published for
 EVENT_TYPES = ("surge", "freeze", "mass_removal", "new_geography", "leadership_hiring")
 
 
@@ -209,9 +210,88 @@ def mix_events(rows: list[dict], min_history_days: int = 28) -> list[dict]:
     return out
 
 
+def mix_shift(rows: list[dict], col: str, recent_days: int = 7, base_days: int = 28, top: int = 5,
+              min_share: float = 5.0, min_days: int = 4) -> dict:
+    """How the entity's role mix on `col` (by_function, by_skill, by_country, ...) moved.
+
+    Share = key's roles over all roles in that dimension, pooled over the observed days of each
+    window: the last `recent_days` against the `base_days` before them. Shift = recent share minus
+    base share in percentage points. Keys under `min_share` percent in both windows are ignored; a
+    window with fewer than `min_days` observed days returns no shift (`reason` says so). This is
+    descriptive: a skill column counts roles mentioning the skill, so shares do not sum to 100."""
+    rows = sorted((r for r in rows if r.get("observed", True) and r.get(col)), key=lambda r: _d(r["d"]))
+    if not rows:
+        return {"col": col, "shifts": [], "reason": "no_observed_days"}
+    last = _d(rows[-1]["d"])
+    rec = [r for r in rows if last - _dt.timedelta(days=recent_days) < _d(r["d"]) <= last]
+    base = [r for r in rows if last - _dt.timedelta(days=recent_days + base_days) < _d(r["d"]) <= last - _dt.timedelta(days=recent_days)]
+    if len(rec) < min_days or len(base) < min_days:
+        return {"col": col, "shifts": [], "reason": f"history_short:{len(rec)}_recent_{len(base)}_base_days"}
+
+    def share(win):
+        tot, agg = 0, {}
+        for r in win:
+            for k, n in (r.get(col) or {}).items():
+                n = int(n or 0)
+                agg[k] = agg.get(k, 0) + n
+                tot += n
+        return {k: 100.0 * n / tot for k, n in agg.items()} if tot else {}
+
+    a, b = share(rec), share(base)
+    out = []
+    for k in set(a) | set(b):
+        ra, rb = a.get(k, 0.0), b.get(k, 0.0)
+        if max(ra, rb) >= min_share:
+            out.append({"key": k, "share_now": round(ra, 1), "share_before": round(rb, 1), "shift_pp": round(ra - rb, 1)})
+    out.sort(key=lambda x: -abs(x["shift_pp"]))
+    return {"col": col, "recent_days": recent_days, "base_days": base_days, "shifts": out[:top], "reason": None}
+
+
 def detect_events(series: list[dict], mix_rows: Optional[list[dict]] = None) -> list[dict]:
     ev = flow_events(series) + (mix_events(mix_rows) if mix_rows else [])
     return sorted(ev, key=lambda e: (e["date"], e["type"]))
+
+
+def screen(rows: list[dict], days: int = 30, min_roles: int = 10, sector: Optional[str] = None,
+           country: Optional[str] = None, index: Optional[str] = None, sort: str = "chg_7_pct",
+           limit: int = 50, indices: Optional[dict] = None) -> dict:
+    """Cross-section of `intel.tickers()` rows: rank each ticker's same-store change against the
+    whole screened universe and against its own sector. Pure.
+
+    A percentile is only published inside a group of at least MIN_GROUP names with a change; a
+    thin ticker (under `min_roles` open roles) is not ranked and not counted in anyone's rank.
+    `index` filters on registry index tags ("Nifty 50", "Nifty 500", ...), exact, case-blind."""
+    chg_n = f"chg_{days}_pct"
+    indices = indices or {}
+    base = []
+    for r in rows:
+        if (r.get("open_roles") or 0) < min_roles:
+            continue
+        if country and str(r.get("country") or "").lower() != country.lower():
+            continue
+        tags = indices.get(str(r.get("local_ticker") or r.get("ticker") or "").upper(), [])
+        if index and not any(index.strip().lower() == t.lower() for t in tags):
+            continue
+        base.append({**r, "indices": tags})
+    pool7 = [r["chg_7_pct"] for r in base if r.get("chg_7_pct") is not None]
+    pooln = [r[chg_n] for r in base if r.get(chg_n) is not None]
+    by_sector: dict = {}
+    for r in base:
+        by_sector.setdefault(r.get("sector") or "", []).append(r)
+    for r in base:
+        peers = by_sector[r.get("sector") or ""] if r.get("sector") else []
+        p7 = [x["chg_7_pct"] for x in peers if x.get("chg_7_pct") is not None]
+        r["universe_pctile_7d"] = percentile(r.get("chg_7_pct"), pool7) if len(pool7) >= MIN_GROUP else None
+        r["universe_pctile_n"] = percentile(r.get(chg_n), pooln) if len(pooln) >= MIN_GROUP else None
+        r["sector_pctile_7d"] = percentile(r.get("chg_7_pct"), p7) if len(p7) >= MIN_GROUP else None
+    if sector:
+        base = [r for r in base if str(r.get("sector") or "").lower() == sector.lower()]
+    key = sort if sort in ("chg_7_pct", chg_n, "open_roles", "universe_pctile_7d", "sector_pctile_7d") else "chg_7_pct"
+    base.sort(key=lambda r: (r.get(key) is None, -(r.get(key) or 0)))
+    return {"days": days, "min_roles": min_roles, "universe": len(pool7), "sort": key, "rows": base[:max(1, min(limit, 500))],
+            "note": ("Same-store hiring change ranked within the screened universe and within sector "
+                     "(groups under %d names get no percentile). Hiring moves over weeks: a screen is a "
+                     "watchlist and regime filter, not a short-horizon trading signal." % MIN_GROUP)}
 
 
 def signals(series: list[dict], mix_rows: Optional[list[dict]] = None, as_of_events_days: int = 90) -> dict[str, Any]:
@@ -221,7 +301,8 @@ def signals(series: list[dict], mix_rows: Optional[list[dict]] = None, as_of_eve
     if m:
         cut = (_d(m["as_of"]) - _dt.timedelta(days=as_of_events_days)).isoformat()
         ev = [e for e in ev if e["date"] >= cut]
-    return {"momentum": m, "events": ev,
+    shifts = {c: mix_shift(mix_rows, c) for c in ("by_function", "by_skill", "by_country")} if mix_rows else {}
+    return {"momentum": m, "events": ev, "mix_shift": shifts,
             "note": ("Hiring data moves over weeks. Weekly z-scores compare a week with this "
                      "entity's own history (overlapping windows, ordinal not a p-value). Events "
                      "are dated observations, never forecasts; changes spanning a source "

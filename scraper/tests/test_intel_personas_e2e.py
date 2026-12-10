@@ -25,7 +25,7 @@ TABS = {
             "edu_compare", "edu_outreach", "edu_report"],
     "gov": ["gov_home", "gov_compare", "gov_fdi", "gov_clusters", "gov_forecast"],
     "vc": ["vc_home", "vc_peers", "vc_screener", "vc_map", "vc_radar"],
-    "quant": ["overview", "watchlist", "compare", "movers", "sectors", "skills"],
+    "quant": ["overview", "watchlist", "screener", "compare", "movers", "sectors", "skills"],
 }
 EDU_DOC = """Sample Handbook
 B.Sc Nursing (4 years)

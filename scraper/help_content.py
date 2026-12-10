@@ -804,8 +804,7 @@ GUIDES = {
              ("Hiring before earnings", "earnings", 'g.intel("earnings")'),
              ("Stated sponsorship over time", "visa_series", 'g.intel("visa_series", country="us", days=60)'),
              ("Dated sponsorship breaks", "visa_breaks", 'g.intel("visa_breaks", country="us")'),
-             ("Days open and reposts", "lifecycle", 'g.intel("lifecycle", entity="T:NVDA")'),
-             ("Momentum and dated events", "signals", 'g.intel("signals", entity="T:NVDA", days=180)')],
+             ("Days open and reposts", "lifecycle", 'g.intel("lifecycle", entity="T:NVDA")')],
     ),
 }
 

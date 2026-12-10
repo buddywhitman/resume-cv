@@ -34,8 +34,8 @@ class PlanGate(unittest.TestCase):
     The card must say what unlocks it, not offer a Retry that can never succeed."""
 
     def test_upgrade_errors_carry_the_flag(self):
-        i = TPL.index("function iaGet(")
-        self.assertIn("e.upgrade = !!d.upgrade_required", TPL[i:i + 1200])
+        i = TPL.index("function iaFail(")      # every read path (single, batch item) builds its error here
+        self.assertIn("e.upgrade = !!(d && d.upgrade_required)", TPL[i:i + 400])
 
     def test_plan_gate_has_no_retry(self):
         i = TPL.index("function iaErr(")

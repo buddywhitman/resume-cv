@@ -9,23 +9,34 @@
 # m   h    dom mon dow  command
 
 # --- Employed: ingestion ------------------------------------------------------------
-# 8-hourly scrape in the worker container, then role alerts for what it found.
-0   */8  *   *   *    flock -n /tmp/job_scraper.lock docker exec -e SCRAPE_ROLE_TYPE=all -e SCRAPE_SHARDS=2 -e SCRAPE_CONCURRENCY=6 -e PLAYWRIGHT_CONCURRENCY=2 -e DESCRIPTION_FETCH_CONCURRENCY=3 -e JAZZHR_CONCURRENCY=6 -e HIRINGTHING_CONCURRENCY=6 job-scraper-worker nice -n 15 ionice -c3 python scraper.py >> /home/buddywhitman/ops/logs/employed-scraper.log 2>&1; docker exec job-scraper-dashboard python /app/role_alerts.py >> /home/buddywhitman/ops/logs/employed-role-alerts.log 2>&1
+# Scrape in the worker container, then role alerts for what it found. Twice a day since
+# 2026-12-10 (was every 8 h): at 20:30 and 04:30 IST (15:00 and 23:00 UTC). A run takes 7-9 h,
+# so the two runs fill 15:00-07:00 UTC and leave 07:00-15:00 UTC free, which holds the
+# visitor peak (10:00-15:00 UTC; PostHog, 28 days). With runs every 8 h a scrape was always
+# in progress, including at peak. See docs/deployment/edge_node.md, "CPU budget".
+30  4,20 *   *   *    flock -n /tmp/job_scraper.lock docker exec -e SCRAPE_ROLE_TYPE=all -e SCRAPE_SHARDS=2 -e SCRAPE_CONCURRENCY=6 -e PLAYWRIGHT_CONCURRENCY=2 -e DESCRIPTION_FETCH_CONCURRENCY=3 -e JAZZHR_CONCURRENCY=6 -e HIRINGTHING_CONCURRENCY=6 job-scraper-worker nice -n 15 ionice -c3 python scraper.py >> /home/buddywhitman/ops/logs/employed-scraper.log 2>&1; docker exec job-scraper-dashboard nice -n 10 python /app/role_alerts.py >> /home/buddywhitman/ops/logs/employed-role-alerts.log 2>&1
 # Description backfill supervisor (restarts the in-container refresh loop if it died).
 */10 *   *   *   *    /home/buddywhitman/ops/bin/backfill_tick.sh >/dev/null 2>&1
 
 # --- Employed: daily / weekly / monthly maintenance ------------------------------------
-# Offsets avoid the 8-hourly scrape (0/8/16), the 02:30 backup and the Sunday 04:00 prunes.
-30  6    *   *   *    /home/buddywhitman/ops/bin/maintenance.sh daily   >/dev/null 2>&1
-45  6    *   *   0    /home/buddywhitman/ops/bin/maintenance.sh weekly  >/dev/null 2>&1
-15  7    1   *   *    /home/buddywhitman/ops/bin/maintenance.sh monthly >/dev/null 2>&1
+# Offsets avoid the scrape (04:30 and 20:30 IST), the 02:30 backup and the Sunday 04:00 prunes.
+# 2026-12-10: moved to 12:45 / 13:00 / 13:15 IST (07:15-07:45 UTC), the start of the gap the
+# scrape leaves and before the visitor peak at 10:00 UTC. At 06:30 IST a 2 h-old scrape would
+# make every daily tick skip (maintenance.sh yields to a scrape younger than 6 h).
+45  12   *   *   *    /home/buddywhitman/ops/bin/maintenance.sh daily   >/dev/null 2>&1
+0   13   *   *   0    /home/buddywhitman/ops/bin/maintenance.sh weekly  >/dev/null 2>&1
+15  13   1   *   *    /home/buddywhitman/ops/bin/maintenance.sh monthly >/dev/null 2>&1
+
+# Visitor peak, 10:00-15:00 UTC (15:30-20:30 IST): smaller CPU caps for the worker and beta.
+30  15   *   *   *    /home/buddywhitman/ops/bin/peak_hours.sh on  >/dev/null 2>&1
+30  20   *   *   *    /home/buddywhitman/ops/bin/peak_hours.sh off >/dev/null 2>&1
 
 # --- Employed: users and billing -------------------------------------------------------
-30  3    *   *   *    docker exec -e RECONCILE_EXCLUDE_CLERK_IDS=user_3Id2EHDnaxRl0j2GbVkH7uuy3il,user_3IdEYMd1oB1TbJOrovHYnIXGnUa,user_3I8z06d8YGWqYWyYJF2f8s6CHFj job-scraper-dashboard python /app/reconcile_subscriptions.py --apply >> /home/buddywhitman/ops/logs/employed-reconcile.log 2>&1
-30  9    *   *   *    docker exec job-scraper-dashboard python /app/digest_runner.py >> /home/buddywhitman/ops/logs/employed-digest.log 2>&1
-5   *    *   *   *    docker exec job-scraper-dashboard python /app/channel_poster.py --max 4 >> /home/buddywhitman/ops/logs/employed-channel.log 2>&1
+30  3    *   *   *    docker exec -e RECONCILE_EXCLUDE_CLERK_IDS=user_3Id2EHDnaxRl0j2GbVkH7uuy3il,user_3IdEYMd1oB1TbJOrovHYnIXGnUa,user_3I8z06d8YGWqYWyYJF2f8s6CHFj job-scraper-dashboard nice -n 10 python /app/reconcile_subscriptions.py --apply >> /home/buddywhitman/ops/logs/employed-reconcile.log 2>&1
+30  9    *   *   *    docker exec job-scraper-dashboard nice -n 10 python /app/digest_runner.py >> /home/buddywhitman/ops/logs/employed-digest.log 2>&1
+5   *    *   *   *    docker exec job-scraper-dashboard nice -n 10 python /app/channel_poster.py --max 4 >> /home/buddywhitman/ops/logs/employed-channel.log 2>&1
 # Reminders after the digest so the Resend day total already counts it (reminder_email.py reads it).
-30 11   *   *   *    docker exec job-scraper-dashboard python /app/reminder_email.py >> /home/buddywhitman/ops/logs/employed-reminders.log 2>&1
+30 11   *   *   *    docker exec job-scraper-dashboard nice -n 10 python /app/reminder_email.py >> /home/buddywhitman/ops/logs/employed-reminders.log 2>&1
 
 # --- Employed: ops console sampling ----------------------------------------------------
 *   *    *   *   *    /home/buddywhitman/ops/bin/ops_stats_tick.sh >/dev/null 2>&1

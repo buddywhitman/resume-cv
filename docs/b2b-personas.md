@@ -234,6 +234,7 @@ Every name below is `GET /api/intel/<name>` on the web and `GET /v1/intel/<name>
 | `earnings` | Hiring before each earnings report, next to the price reaction |
 | `lifecycle` | Days open, same-day closes, repost rate |
 | `signals` | Hiring momentum (7/28/90-day change, z-score against the entity's own weekly history, net openings) and dated events (surge, freeze, mass_removal, new_geography, leadership_hiring) with magnitude, confidence and basis; `entity` required. Changes across a source change on our side are blank |
+| `screener` | Ticker screener: same-store hiring change over 7 days and N days, ranked, with universe and sector percentiles (groups under 8 names get none) and index tags; a watchlist and regime filter, since hiring moves over weeks. `days`, `min_roles`, `sector`, `country`, `index` (exact tag, e.g. `Nifty 50`), `sort`, `limit` |
 | `movers` | Largest same-store changes |
 | `signals` | Hiring signals per ticker: momentum, z-score against its own history, dated events (hiring signals, not price predictions) |
 | `series` | Daily same-store index for an entity, a dimension or the market |

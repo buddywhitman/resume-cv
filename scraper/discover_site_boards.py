@@ -103,7 +103,7 @@ async def read_seed(client: httpx.AsyncClient, seed: dict):
     seen = set()
     while pages and len(seen) < 5:
         u = pages.pop(0)
-        if u in seen or not is_allowed(u) or not public_host(u):
+        if u in seen or not public_host(u) or not is_allowed(u):
             continue
         seen.add(u)
         try:

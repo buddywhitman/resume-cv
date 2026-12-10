@@ -368,12 +368,26 @@ jobs:
               echo "$f" >> "$PREV/.added"
             fi
           done
-          # 3. Swap and restart.
+          # 3. Swap, and restart only when a file the running server uses changed. Every
+          #    restart costs a feed-index load and an intel warm-up; on 2026-12-10 there
+          #    were about 15. A commit that changes no deployed file (docs, tests, blog
+          #    markdown) or only targets.json (read by the scrape, which opens it fresh
+          #    every run) needs no restart. See docs/deployment/edge_node.md, "CPU budget".
+          RESTART=0
+          for f in $FILES; do
+            if ! cmp -s "$NEW/$f" "$DEST/$f" && [ "$f" != targets.json ]; then
+              RESTART=1; echo "changed: $f"
+            fi
+          done
           for f in $FILES; do
             mkdir -p "$DEST/$(dirname "$f")"
             mv -f "$NEW/$f" "$DEST/$f"
           done
-          docker restart job-scraper-dashboard
+          if [ "$RESTART" = 1 ]; then
+            docker restart job-scraper-dashboard
+          else
+            echo "No file the server runs changed: files swapped, no restart."
+          fi
 
           # /healthz answers 200 only when the app can reach Postgres (SELECT 1); /v1 and
           # /api/pricing prove the API and billing modules imported. `curl -sf /` alone

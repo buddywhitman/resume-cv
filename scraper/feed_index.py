@@ -34,6 +34,7 @@ import datetime
 import os
 import hashlib
 import logging
+import pickle
 import re
 import threading
 import time
@@ -2051,8 +2052,12 @@ class LiveIndex:
     (an immutable snapshot) and never wait on a refresh."""
 
     def __init__(self, pool, parse_posted, full_s: float = 1800, delta_s: float = 60, on_build=None,
-                 on_delta=None):
+                 on_delta=None, snapshot_path: str = None, snapshot_max_age_s: float = 6 * 3600):
         self.pool, self.parse_posted = pool, parse_posted
+        # A copy of the last full build on disk, so a restart (every deploy) serves the feed
+        # in seconds instead of rebuilding for 5-10 minutes. See save_snapshot.
+        self.snapshot_path = snapshot_path
+        self.snapshot_max_age_s = snapshot_max_age_s
         # Called with each new full snapshot / delta snapshot, off the request path, before it
         # goes live (cache warming).
         self.on_build = on_build
@@ -2095,6 +2100,93 @@ class LiveIndex:
         self.current = ix
         self.stats.update(full_s=round(time.time() - t0, 1), rows=ix.n, at=time.time())
         log.info("[feed_index] full build: %d rows in %.1fs", ix.n, time.time() - t0)
+        self.save_snapshot(ix)
+
+    # ---- the on-disk copy -------------------------------------------------------------------
+    # Measured on 2026-12-10: every dashboard restart (each deploy; 15 that day) left the feed
+    # without its index for 400-650 s while a full build ran. Every feed request in that window
+    # went to the SQL feed, which could not keep up: /api/jobs answered 503 "Busy" or 409, and
+    # people saw "Couldn't load jobs". The full build also loads Postgres with a COPY of every
+    # active row. A copy of the last full build is written after each one and read back at
+    # start. Its code-version key is the hash of this file, so a change to how the index is
+    # built never loads an old layout. The file is written by this process into the app's own
+    # directory, so loading it trusts nothing the code does not already trust.
+    _SNAP_SKIP = ("_cache", "_cache_bytes", "_lock", "_pa", "_sv", "_cities")
+
+    @staticmethod
+    def _code_key() -> str:
+        try:
+            with open(__file__, "rb") as f:
+                src = f.read()
+        except OSError:
+            src = b""
+        return hashlib.sha1(src + np.__version__.encode()).hexdigest()
+
+    def save_snapshot(self, ix: "FeedIndex"):
+        if not self.snapshot_path:
+            return
+        t0 = time.time()
+        tmp = f"{self.snapshot_path}.{os.getpid()}.tmp"
+        try:
+            os.makedirs(os.path.dirname(self.snapshot_path) or ".", exist_ok=True)
+            state = {k: v for k, v in ix.__dict__.items() if k not in self._SNAP_SKIP}
+            with open(tmp, "wb") as f:
+                pickle.dump({"key": self._code_key(), "built_at": ix.built_at, "state": state}, f,
+                            protocol=pickle.HIGHEST_PROTOCOL)
+            os.replace(tmp, self.snapshot_path)
+            log.info("[feed_index] snapshot saved: %d rows in %.1fs", ix.n, time.time() - t0)
+        except Exception as e:
+            log.warning("[feed_index] snapshot save failed: %s", e)
+            try:
+                os.remove(tmp)
+            except OSError:
+                pass
+
+    def load_snapshot(self) -> "FeedIndex | None":
+        """The last full build from disk, or None when there is none, it is older than
+        snapshot_max_age_s, or it was written by a different version of this file."""
+        if not self.snapshot_path or not os.path.exists(self.snapshot_path):
+            return None
+        t0 = time.time()
+        try:
+            with open(self.snapshot_path, "rb") as f:
+                payload = pickle.load(f)
+            if payload.get("key") != self._code_key():
+                log.info("[feed_index] snapshot skipped: written by other code")
+                return None
+            age = time.time() - float(payload.get("built_at") or 0)
+            if age > self.snapshot_max_age_s:
+                log.info("[feed_index] snapshot skipped: %.0f s old", age)
+                return None
+            ix = FeedIndex.__new__(FeedIndex)
+            ix.__dict__.update(payload["state"])
+            ix._cache, ix._cache_bytes, ix._lock = OrderedDict(), 0, threading.Lock()
+            log.info("[feed_index] snapshot loaded: %d rows, %.0f s old, in %.1fs", ix.n, age,
+                     time.time() - t0)
+            return ix
+        except Exception as e:
+            log.warning("[feed_index] snapshot load failed: %s", e)
+            return None
+
+    def restore(self) -> bool:
+        """Serve the on-disk snapshot at once, then bring it up to date with a delta (rows added
+        since, deactivations) and warm it. Requests in the meantime get correct answers that
+        are a little slower until the caches fill."""
+        ix = self.load_snapshot()
+        if ix is None:
+            return False
+        self.current = ix
+        self.stats.update(rows=ix.n, at=time.time(), restored=True)
+        try:
+            self.delta()
+        except Exception as e:
+            log.warning("[feed_index] delta after restore failed: %s", e)
+        if self.on_build:
+            try:
+                self.on_build(self.current)
+            except Exception as e:
+                log.warning("[feed_index] warm-up after restore failed: %s", e)
+        return True
 
     def delta(self):
         base = self.current
@@ -2166,6 +2258,11 @@ class LiveIndex:
 
     def _loop(self):
         last_full = 0.0
+        try:
+            if self.restore():
+                last_full = self.current.built_at
+        except Exception as e:
+            log.warning("[feed_index] restore failed: %s", e)
         while not self._stop.is_set():
             try:
                 if self.current is None or time.time() - last_full > self.full_s:

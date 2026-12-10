@@ -15,6 +15,7 @@ scripts/audits/feed_index_parity.py, not here.
 """
 import datetime
 import time
+import os
 import unittest
 
 import numpy as np
@@ -438,6 +439,62 @@ class LiveDeltaKeepsServing(unittest.TestCase):
         self.assertIn(101, ids)
         r2 = eng.run(ix, dict(STUDENT, location_countries=["in", "ch"]), {"search": "quantum"})
         self.assertEqual([int(ix.id[p]) for p in r2.order], [102])
+
+
+class SnapshotSurvivesRestart(unittest.TestCase):
+    """Prod, 2026-12-10: every restart (each deploy, 15 that day) left the feed without its
+    index for 400-650 s while a full build ran; the SQL fallback could not keep up and people
+    saw "Couldn't load jobs". The last full build is now kept on disk and served at start."""
+
+    def setUp(self):
+        import tempfile
+        self.dir = tempfile.mkdtemp()
+        self.path = os.path.join(self.dir, "feed_index.pkl")
+
+    def tearDown(self):
+        import shutil
+        shutil.rmtree(self.dir, ignore_errors=True)
+
+    def _live(self, conn, **kw):
+        return fi.LiveIndex(_Pool(conn), _parse, snapshot_path=self.path, **kw)
+
+    def test_restart_serves_the_saved_build_then_applies_the_delta(self):
+        rows = list(ROWS)
+        conn = _Conn(rows)
+        first = self._live(conn)
+        ix = fi.FeedIndex.load(conn, _parse, yield_s=0)
+        first.save_snapshot(ix)
+        self.assertTrue(os.path.exists(self.path))
+        rows.append(_row(101, "Research Scientist, Speech", "data_ai/research/speech", "Singapore",
+                         "sg", rt="new_grad", skills=["kaldi", "python"], visa=True, vlik=0.9))
+        second = self._live(conn)
+        self.assertTrue(second.restore())
+        self.assertTrue(second.ready())
+        self.assertEqual(second.current.n, len(rows))       # the delta ran after the restore
+        eng = fi.Engine({"bengaluru": ["bengaluru"]}, lambda: _Companies(), min_rows=1)
+        r = eng.run(second.current, dict(STUDENT, location_countries=["in", "sg"]), {})
+        self.assertIn(101, [int(second.current.id[p]) for p in r.order])
+
+    def test_an_old_or_foreign_snapshot_is_not_used(self):
+        conn = _Conn(list(ROWS))
+        live = self._live(conn, snapshot_max_age_s=60)
+        ix = fi.FeedIndex.load(conn, _parse, yield_s=0)
+        ix.built_at -= 3600
+        live.save_snapshot(ix)
+        self.assertIsNone(live.load_snapshot())
+        ix.built_at += 3600
+        live.save_snapshot(ix)
+        import pickle
+        with open(self.path, "rb") as f:
+            payload = pickle.load(f)
+        payload["key"] = "other code"
+        with open(self.path, "wb") as f:
+            pickle.dump(payload, f)
+        self.assertIsNone(live.load_snapshot())
+
+    def test_no_path_means_no_snapshot(self):
+        live = fi.LiveIndex(_Pool(_Conn(list(ROWS))), _parse)
+        self.assertFalse(live.restore())
 
 
 if __name__ == "__main__":
