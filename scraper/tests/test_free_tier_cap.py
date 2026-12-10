@@ -41,4 +41,18 @@ class LedgerIsWiredEverywhere(unittest.TestCase):
         self.assertIn("import free_reveals", DASH)
 
     def test_the_ledger_fails_closed(self):
-        self.assertIn("log.warning(f\"[free-ledger] {e}\")\n            return []", DASH)
+        # An unreadable ledger shows nothing (and, to the map, no free slots left).
+        self.assertIn("log.warning(f\"[free-ledger] {e}\")\n            return ([], 0) if with_left else []", DASH)
+
+
+class MapPromptOnlyWhenExhausted(unittest.TestCase):
+    """The map's upgrade prompt appears only once the ten free roles are used up; paid sees none."""
+
+    def test_gate_waits_for_an_empty_ledger(self):
+        self.assertIn("if left == 0 and (len(rows) < seen", DASH)
+
+    def test_jobmap_never_prompts_paid_and_slides_up_for_free(self):
+        js = open(os.path.join(os.path.dirname(__file__), "..", "jobmap.js"), encoding="utf-8").read()
+        self.assertIn('if (auth.state === "paid") return;', js)
+        self.assertIn('if (n === 0 && auth.state === "free") showDock("upgrade");', js)
+        self.assertNotIn("d.soft", js)

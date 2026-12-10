@@ -347,3 +347,59 @@ class TestIndexLinking(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestEvidence(unittest.TestCase):
+    """information_coefficient / event_study: pure, synthetic prices."""
+
+    @staticmethod
+    def _world(n_days=60, n_names=10, signal_works=True):
+        import datetime as dt
+        d0 = dt.date(2026, 1, 1)
+        dates = [d0 + dt.timedelta(days=i) for i in range(n_days)]
+        closes, sig = {}, {d: {} for d in dates}
+        for k in range(n_names):
+            px, c = 100.0, {}
+            for i, d in enumerate(dates):
+                c[d] = px
+                drift = (0.002 * (k - n_names / 2)) if signal_works else 0.0
+                px *= 1.0 + drift + (0.0005 if (i * 7 + k * 3) % 5 == 0 else -0.0003)
+            closes[f"S{k}"] = c
+            for d in dates:
+                sig[d][f"S{k}"] = float(k)
+        return dates, closes, sig
+
+    def test_ic_positive_when_signal_ranks_returns(self):
+        _d, closes, sig = self._world()
+        r = M.information_coefficient(sig, closes, horizon=5)
+        self.assertGreater(r["mean_ic"], 0.9)
+        self.assertTrue(r["verdict"].startswith("positive"))
+        self.assertGreaterEqual(r["ci95"][0], 0)
+
+    def test_ic_is_not_called_with_few_dates(self):
+        d, closes, sig = self._world(n_days=18)
+        r = M.information_coefficient(sig, closes, horizon=5)
+        self.assertIn("not distinguishable", r["verdict"])
+
+    def test_ic_zero_signal_no_claim(self):
+        _d, closes, sig = self._world(signal_works=False)
+        for dd in sig:                      # constant signal: no ranking information at all
+            for s in sig[dd]:
+                sig[dd][s] = 1.0
+        r = M.information_coefficient(sig, closes, horizon=5)
+        self.assertIsNone(r["mean_ic"])
+
+    def test_event_study_needs_enough_events(self):
+        dates, closes, _s = self._world()
+        ev = [{"symbol": "S9", "date": dates[i], "type": "surge"} for i in range(3)]
+        r = M.event_study(ev, closes, 5)
+        self.assertIsNone(r["by_type"]["surge"]["mean_abnormal_pct"])
+        self.assertIn("too few", r["by_type"]["surge"]["verdict"])
+
+    def test_event_study_detects_outperformer(self):
+        dates, closes, _s = self._world()
+        ev = [{"symbol": "S9", "date": dates[i], "type": "surge"} for i in range(0, 30)]
+        r = M.event_study(ev, closes, 5)["by_type"]["surge"]
+        self.assertEqual(r["n"], 30)
+        self.assertGreater(r["mean_abnormal_pct"], 0)
+        self.assertTrue(r["verdict"].startswith("positive"))
