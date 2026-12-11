@@ -1,0 +1,40 @@
+{
+ "ats": "ashby",
+ "company": "Lucis",
+ "dedupe_key": "lucisplatformengineering",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [
+   "stage"
+  ],
+  "reasons": [
+   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more",
+   "stretch: on-site abroad; the posting offers visa sponsorship or relocation",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "unknown"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-12-11T02:15:18Z",
+ "history": [],
+ "id": "b08b56441d",
+ "location": "Paris",
+ "location_scope": "abroad",
+ "posted_at": "2026-02-09",
+ "reasons": [
+  "role family: platform / infrastructure (+26)",
+  "seniority None, yoe_min None (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)"
+ ],
+ "score": 55,
+ "source": "board:ashby",
+ "status": "needs_check",
+ "tier": "mass",
+ "title": "Platform engineering",
+ "track": "platform",
+ "updated_at": "2026-12-11T02:17:10Z",
+ "url": "https://jobs.ashbyhq.com/lucis/f84cd55e-4986-4eea-b445-aefa4ce1abe0",
+ "work_mode": "hybrid"
+}

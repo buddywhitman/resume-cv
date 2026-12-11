@@ -1,0 +1,38 @@
+{
+ "ats": "greenhouse",
+ "company": "Dataiku",
+ "dedupe_key": "dataikufullstacksoftwareengineercoreengineering",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": true,
+  "needs": [
+   "stage"
+  ],
+  "reasons": [
+   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more",
+   "stretch: remote listed for 'france     spain     united kingdom' with no residency or authorisation requirement: apply as a contractor through your Indian company"
+  ],
+  "remote": true,
+  "verdict": "unknown"
+ },
+ "first_seen": "2026-12-11T02:16:36Z",
+ "history": [],
+ "id": "fc2fc46ca3",
+ "location": "France, Remote; Spain, Remote; United Kingdom, Remote",
+ "location_scope": "remote",
+ "posted_at": "2025-10-22",
+ "reasons": [
+  "role family: full-stack / product engineering (+32)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, listed for france     spain     united ki: open through the contractor route unless the description closes it (+14)"
+ ],
+ "score": 70,
+ "source": "board:greenhouse",
+ "status": "needs_check",
+ "tier": "mass",
+ "title": "Fullstack Software Engineer - Core Engineering",
+ "track": "full-stack",
+ "updated_at": "2026-12-11T02:16:47Z",
+ "url": "https://job-boards.greenhouse.io/dataiku/jobs/5420293004",
+ "work_mode": "remote"
+}

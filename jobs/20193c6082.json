@@ -1,0 +1,39 @@
+{
+ "ats": "ashby",
+ "company": "Cardboard",
+ "dedupe_key": "cardboardbackendengineer",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [
+   "stage"
+  ],
+  "reasons": [
+   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "unknown"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-12-11T02:15:25Z",
+ "history": [],
+ "id": "20193c6082",
+ "location": "Bengaluru",
+ "location_scope": "india",
+ "posted_at": "2026-08-13",
+ "reasons": [
+  "role family: systems / backend / distributed (+20)",
+  "seniority None, yoe_min None (+16)",
+  "location: Bengaluru on-site (+20)"
+ ],
+ "score": 64,
+ "source": "board:ashby",
+ "status": "needs_check",
+ "tier": "mass",
+ "title": "Backend Engineer",
+ "track": "backend",
+ "updated_at": "2026-12-11T02:16:48Z",
+ "url": "https://jobs.ashbyhq.com/cardboard/71a37ec3-d1df-4769-b018-a1c8f986bc1f",
+ "work_mode": null
+}

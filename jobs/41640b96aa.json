@@ -1,0 +1,38 @@
+{
+ "ats": "greenhouse",
+ "company": "Dataiku",
+ "dedupe_key": "dataikuinfrastructureengineer",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": true,
+  "needs": [
+   "stage"
+  ],
+  "reasons": [
+   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more",
+   "stretch: remote listed for 'france' with no residency or authorisation requirement: apply as a contractor through your Indian company"
+  ],
+  "remote": true,
+  "verdict": "unknown"
+ },
+ "first_seen": "2026-12-11T02:16:36Z",
+ "history": [],
+ "id": "41640b96aa",
+ "location": "France, Remote",
+ "location_scope": "remote",
+ "posted_at": "2026-08-24",
+ "reasons": [
+  "role family: platform / infrastructure (+26)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, listed for france: open through the contractor route unless the description closes it (+14)"
+ ],
+ "score": 64,
+ "source": "board:greenhouse",
+ "status": "needs_check",
+ "tier": "mass",
+ "title": "Infrastructure Engineer",
+ "track": "platform",
+ "updated_at": "2026-12-11T02:16:48Z",
+ "url": "https://job-boards.greenhouse.io/dataiku/jobs/6148066004",
+ "work_mode": "remote"
+}

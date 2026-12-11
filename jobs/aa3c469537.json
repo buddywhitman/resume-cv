@@ -1,0 +1,39 @@
+{
+ "ats": "ashby",
+ "company": "Cardboard",
+ "dedupe_key": "cardboardproductengineermobile",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [
+   "stage"
+  ],
+  "reasons": [
+   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "unknown"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-12-11T02:15:26Z",
+ "history": [],
+ "id": "aa3c469537",
+ "location": "Bengaluru",
+ "location_scope": "india",
+ "posted_at": "2026-10-03",
+ "reasons": [
+  "role family: full-stack / product engineering (+32)",
+  "seniority None, yoe_min None (+16)",
+  "location: Bengaluru on-site (+20)"
+ ],
+ "score": 76,
+ "source": "board:ashby",
+ "status": "needs_check",
+ "tier": "mass",
+ "title": "Product Engineer (Mobile)",
+ "track": "full-stack",
+ "updated_at": "2026-12-11T02:16:47Z",
+ "url": "https://jobs.ashbyhq.com/cardboard/a18a5b6c-8b4a-4418-be14-55235744313f",
+ "work_mode": null
+}

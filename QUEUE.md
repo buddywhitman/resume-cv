@@ -1,6 +1,6 @@
 # Apply queue
 
-Updated 2026-12-10 14:22 UTC. 205 ready · 6 applied · 8 held. Open the résumé, open the posting, apply. Then tell the Job Hunt session `applied <id>`.
+Updated 2026-12-11 02:17 UTC. 207 ready · 6 applied · 8 held. Open the résumé, open the posting, apply. Then tell the Job Hunt session `applied <id>`.
 
 ## Reach out first, then apply (research and messages written) (37)
 
@@ -53,7 +53,7 @@ Updated 2026-12-10 14:22 UTC. 205 ready · 6 applied · 8 held. Open the résum�
 | 73 | OpenAI | Software Engineer, Infrastructure Security | US - Remote | [apply](https://jobs.ashbyhq.com/openai/98ad9beb-4f91-496c-bd16-ac0b2a8d5bb2) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/194f48e76b/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/194f48e76b/answers.json) | `194f48e76b` |
 | 72 | Qualcomm | Voice AI Systems Engineer | Hyderabad, India | [apply](https://unstop.com/jobs/voice-ai-systems-engineer-qualcomm-1805102) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/b8bb57033e/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/b8bb57033e/answers.json) | `b8bb57033e` |
 
-## Mass tier (164)
+## Mass tier (166)
 
 | Score | Company | Role | Where | Links | Id |
 |---|---|---|---|---|---|
@@ -82,6 +82,7 @@ Updated 2026-12-10 14:22 UTC. 205 ready · 6 applied · 8 held. Open the résum�
 | 76 | Roboflow | Product Engineer | Remote | [apply](https://jobs.ashbyhq.com/roboflow/14daee80-ceb4-49e0-8f3e-be1f1f3308bd) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/398f4b8b40/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/398f4b8b40/answers.json) | `398f4b8b40` |
 | 76 | AB InBev | AI Engineer  | Remote | [apply](https://job-boards.greenhouse.io/abinbev/jobs/8868234002) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/a36d5d70f0/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/a36d5d70f0/answers.json) | `a36d5d70f0` |
 | 76 | Clera | Founding Engineer, Speech Model Training | remote | [apply](https://jobs.ashbyhq.com/Clera/60c8b16f-e2ce-4ea7-b62f-2f3be1bc16bc) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/3965028797/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/3965028797/answers.json) | `3965028797` |
+| 76 | Mastra | Product Engineer | Remote | [apply](https://jobs.ashbyhq.com/Mastra/3b06208b-34fe-4dda-b409-ee3fd9305cc3) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/1fea0d8694/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/1fea0d8694/answers.json) | `1fea0d8694` |
 | 75 | OpenSesame | Applied AI Engineer, Internal Automation | Remote | [apply](https://boards.greenhouse.io/opensesame/jobs/8435728?gh_jid=8435728) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/d32a6c3ef6/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/d32a6c3ef6/answers.json) | `d32a6c3ef6` |
 | 75 | Medtronic | IT Developer - LLM Engineer | Nanakramguda, Hyderabad, India | [apply](https://medtronic.wd1.myworkdayjobs.com/en-US/MedtronicCareers/job/Nanakramguda-Hyderabad-India/IT-Developer---LLM-Engineer_R80661-1) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/97b662a8ba/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/97b662a8ba/answers.json) | `97b662a8ba` |
 | 74 | Roboflow | Research Scientist | Remote | [apply](https://jobs.ashbyhq.com/roboflow/40c3389e-c7ea-4054-8c90-05b1beb38bff) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/8b2b5f6563/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/8b2b5f6563/answers.json) | `8b2b5f6563` |
@@ -95,6 +96,7 @@ Updated 2026-12-10 14:22 UTC. 205 ready · 6 applied · 8 held. Open the résum�
 | 74 | Bosch India (RBEI) | Embedded_C++ Developer_EBH | hosur road bangalore, , India | [apply](https://jobs.smartrecruiters.com/BoschGroup/744000160126673) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/780f6e758b/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/780f6e758b/answers.json) | `780f6e758b` |
 | 73 | Nebius | ML Infrastructure Engineer | Amsterdam, Netherlands; Remote - Europe; (contractor) | [apply](https://careers.nebius.com?gh_jid=4864833101) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/bd74b679ee/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/bd74b679ee/answers.json) | `bd74b679ee` |
 | 73 | AiPrise | Software Engineer I (Bangalore, India) | Bengaluru | [apply](https://jobs.ashbyhq.com/aiprise/3763c791-a387-4078-9ca4-00cbfbf9b1a6) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/a4c0da6dbb/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/a4c0da6dbb/answers.json) | `a4c0da6dbb` |
+| 73 | Teleport | Site Reliability Engineer (Forward Deployed) | United States (Remote) | [apply](https://jobs.ashbyhq.com/goteleport/219963ed-01b6-4e78-a9c8-7048c0109141) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/44d79cccd0/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/44d79cccd0/answers.json) | `44d79cccd0` |
 | 73 | Instructure | Solutions Engineer, Parchment | US-REMOTE (contractor) | [apply](https://jobs.ashbyhq.com/instructure/2a73ed4a-b512-496d-9bcb-0259565ae3e0) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/71dafe0315/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/71dafe0315/answers.json) | `71dafe0315` |
 | 73 | Bretton AI | Solutions Engineer | Remote- United States (contractor) | [apply](https://jobs.ashbyhq.com/brettonai/7ce44efa-553c-4f30-99f7-ffce02725290) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/01797d0d01/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/01797d0d01/answers.json) | `01797d0d01` |
 | 73 | Realm | Software Engineer - Intern | Remote | [apply](https://jobs.ashbyhq.com/realmalliance/a8a2f78e-1c28-4b52-a77a-c2b2ad9b7a8a) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/54a58562e8/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/54a58562e8/answers.json) | `54a58562e8` |
@@ -227,10 +229,10 @@ Updated 2026-12-10 14:22 UTC. 205 ready · 6 applied · 8 held. Open the résum�
 ```
 {
  "skipped": 1425,
- "closed": 101,
+ "closed": 102,
  "overflow": 140,
- "tailored": 205,
- "needs_check": 70,
+ "tailored": 207,
+ "needs_check": 77,
  "applied": 6,
  "held": 8,
  "scored": 2,

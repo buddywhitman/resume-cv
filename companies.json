@@ -45,6 +45,12 @@
   "source": "posting text: \"now $20m+), agave is experienci\"",
   "stage": "Series A"
  },
+ "AgentMail": {
+  "checked": "2026-12-11",
+  "kind": "startup",
+  "source": "posting text: \"raised $6m\"",
+  "stage": "Raised $6M"
+ },
  "Agoda": {
   "checked": "2026-11-14",
   "kind": "established",
@@ -89,6 +95,12 @@
   "kind": "established",
   "source": "posting text: \"since 2010\"",
   "stage": "Established"
+ },
+ "Amboras": {
+  "checked": "2026-12-11",
+  "kind": "startup",
+  "source": "posting text: \"raised a $7m\"",
+  "stage": "Raised $7M"
  },
  "Amplify": {
   "checked": "2026-11-15",
@@ -550,11 +562,23 @@
   "source": "posting text: \"unicorn\"",
   "stage": "Late stage"
  },
+ "Epidemic Sound": {
+  "checked": "2026-12-11",
+  "kind": "established",
+  "source": "posting text: \"founded in 2009\"",
+  "stage": "Established"
+ },
  "Escape Technologies": {
   "checked": "2026-11-15",
   "kind": "startup",
   "source": "posting text: \"mpany. we just closed an $18m series a in march 2026 led by balderton capital (with uncorr\"",
   "stage": "Series A"
+ },
+ "Exa": {
+  "checked": "2026-12-11",
+  "kind": "startup",
+  "source": "posting text: \"nth. we raised a $500 million series d led by menlo ventures, alongside tcv, tiger global,\"",
+  "stage": "Series D"
  },
  "Exadel": {
   "checked": "2026-11-15",
@@ -567,6 +591,12 @@
   "kind": "startup",
   "source": "posting text: \"ow? fellow is a remote-first, series a startup backed by craft ventures, inovia, and felic\"",
   "stage": "Series A"
+ },
+ "Fernstone": {
+  "checked": "2026-12-11",
+  "kind": "startup",
+  "source": "posting text: \"raised $3m\"",
+  "stage": "Raised $3M"
  },
  "Finch": {
   "checked": "2026-12-10",
@@ -586,6 +616,12 @@
   "raised_musd": 10.0,
   "source": "https://fintech.global/2026/11/13/over-600m-was-raised-across-14-deals-this-week",
   "stage": "Series A"
+ },
+ "Fireblocks": {
+  "checked": "2026-12-11",
+  "kind": "startup",
+  "source": "posting text: \"backed by over $1 billion\"",
+  "stage": "Raised $1000M"
  },
  "Fivetran": {
   "checked": "2026-11-14",
@@ -702,6 +738,12 @@
   "source": "posting text: \"valued at $5.5b\"",
   "stage": "Late stage"
  },
+ "Helion Energy": {
+  "checked": "2026-12-11",
+  "kind": "startup",
+  "source": "posting text: \"raised $1.5 billion\"",
+  "stage": "Raised $1500M"
+ },
  "Hewlett Packard Enterprise": {
   "checked": "2026-11-16",
   "kind": "established",
@@ -804,12 +846,30 @@
   "source": "posting text: \"1,600 employees\"",
   "stage": "Established"
  },
+ "Interfere": {
+  "checked": "2026-12-11",
+  "kind": "startup",
+  "source": "posting text: \"raised $5.1m\"",
+  "stage": "Raised $5.1M"
+ },
+ "Jeeves": {
+  "checked": "2026-12-11",
+  "kind": "startup",
+  "source": "posting text: \"raised more than $400 million\"",
+  "stage": "Raised $400M"
+ },
  "Journify": {
   "checked": "2026-11-17",
   "kind": "startup",
   "raised_musd": 12.0,
   "source": "https://techstartups.com/2026/11/04/startup-funding-news-today-november-4-2026-fal-traversal-lingchuan-technology-more/",
   "stage": "Series A"
+ },
+ "KERNEL": {
+  "checked": "2026-12-11",
+  "kind": "startup",
+  "source": "posting text: \"25, we recently raised a $60m series b led by lightspeed, bringing our total funding to $8\"",
+  "stage": "Series B"
  },
  "Kalepa": {
   "checked": "2026-11-16",
@@ -930,6 +990,12 @@
   "kind": "startup",
   "source": "posting text: \"nces. backed by a well-funded series b, we’re also one of the rare ai startups that’s alre\"",
   "stage": "Series B"
+ },
+ "Mastra": {
+  "checked": "2026-12-11",
+  "kind": "startup",
+  "source": "posting text: \"$35m raised\"",
+  "stage": "Raised $35M"
  },
  "Matrice AI": {
   "checked": "2026-11-23",
@@ -1082,6 +1148,12 @@
   "source": "https://inc42.com/buzz/bfsi-focussed-ai-startup-onfinance-raises-4-2-mn",
   "stage": "Pre-Series A"
  },
+ "Onebrief": {
+  "checked": "2026-12-11",
+  "kind": "startup",
+  "source": "posting text: \"valued at more than $2 billion\"",
+  "stage": "Late stage"
+ },
  "Oneleet": {
   "checked": "2026-12-10",
   "kind": "startup",
@@ -1120,6 +1192,12 @@
   "kind": "startup",
   "source": "posting text: \"backed by ~$10m\"",
   "stage": "Raised $10M"
+ },
+ "Parallel": {
+  "checked": "2026-12-11",
+  "kind": "startup",
+  "source": "posting text: \"hypergrowth: seed and a $20m series a led by index ventures closed in under a year, 800+\"",
+  "stage": "Series A"
  },
  "Parspec": {
   "checked": "2026-11-27",
@@ -1475,6 +1553,12 @@
   "source": "posting text: \"alleycorp, with a recent $55m series c led by oak hc/ft https://www.stepful.com/post/stepf\"",
   "stage": "Series C"
  },
+ "Stilta": {
+  "checked": "2026-12-11",
+  "kind": "startup",
+  "source": "posting text: \"raised a $10.5m\"",
+  "stage": "Raised $10.5M"
+ },
  "Supabase": {
   "checked": "2026-11-14",
   "kind": "startup",
@@ -1583,6 +1667,12 @@
   "source": "posting text: \"raised more than $32m\"",
   "stage": "Raised $32M"
  },
+ "Vocca": {
+  "checked": "2026-12-11",
+  "kind": "startup",
+  "source": "posting text: \"dingnews.com/vocca-raises-20m-series-a-led-by-norrsken-vc-to-answer-medical-practices-phon\"",
+  "stage": "Series A"
+ },
  "Warp": {
   "checked": "2026-11-15",
   "kind": "startup",
@@ -1625,6 +1715,12 @@
   "source": "posting text: \"nyse: wit\"",
   "stage": "Public"
  },
+ "Yubico": {
+  "checked": "2026-12-11",
+  "kind": "established",
+  "source": "posting text: \"publicly traded\"",
+  "stage": "Public"
+ },
  "Zeta": {
   "checked": "2026-11-15",
   "kind": "established",
@@ -1655,6 +1751,12 @@
   "raised_musd": 19.1,
   "source": "https://www.pymnts.com/news/artificial-intelligence/2026/geniosai-raises-19-1-million-to-bring-traceable-ai-analysis-to-financial-institutions/",
   "stage": "Series A"
+ },
+ "idler": {
+  "checked": "2026-12-11",
+  "kind": "startup",
+  "source": "posting text: \"$9m seed round\"",
+  "stage": "Raised $9M"
  },
  "n8n": {
   "checked": "2026-11-14",

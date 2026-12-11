@@ -1,0 +1,49 @@
+{
+ "ats": "ashby",
+ "company": "Teleport",
+ "coverage": 1.0,
+ "dedupe_key": "teleportsitereliabilityengineerforwarddeployed",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": false,
+  "needs": [],
+  "reasons": [
+   "ok: remote and open to contractors or hires outside its home region",
+   "ok: remote: available from 2026-12",
+   "ok: posting states pay of about 286.9 LPA ($189k – $326k • offers equity • multiple ra), at or above the 12 LPA floor"
+  ],
+  "remote": true,
+  "verdict": "ok"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-12-11T02:15:33Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-12-11T02:17:21Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "44d79cccd0",
+ "jd_match": 0.7,
+ "location": "United States (Remote)",
+ "location_scope": "remote",
+ "packet": "applications/44d79cccd0",
+ "posted_at": "2026-07-17",
+ "reasons": [
+  "role family: forward deployed / solutions (+35)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, listed for united states: open through the contractor route unless the description closes it (+14)"
+ ],
+ "score": 73,
+ "source": "board:ashby",
+ "status": "tailored",
+ "tier": "mass",
+ "title": "Site Reliability Engineer (Forward Deployed)",
+ "track": "forward-deployed",
+ "updated_at": "2026-12-11T02:17:21Z",
+ "url": "https://jobs.ashbyhq.com/goteleport/219963ed-01b6-4e78-a9c8-7048c0109141",
+ "work_mode": "remote"
+}

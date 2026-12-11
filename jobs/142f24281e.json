@@ -1,0 +1,39 @@
+{
+ "ats": "ashby",
+ "company": "Cardboard",
+ "dedupe_key": "cardboardfoundingdesignengineer",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [
+   "stage"
+  ],
+  "reasons": [
+   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "unknown"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-12-11T02:15:25Z",
+ "history": [],
+ "id": "142f24281e",
+ "location": "Bengaluru",
+ "location_scope": "india",
+ "posted_at": "2026-06-22",
+ "reasons": [
+  "role family: founding engineer (+32)",
+  "seniority None, yoe_min None (+16)",
+  "location: Bengaluru on-site (+20)"
+ ],
+ "score": 76,
+ "source": "board:ashby",
+ "status": "needs_check",
+ "tier": "mass",
+ "title": "Founding Design Engineer",
+ "track": "founding-eng",
+ "updated_at": "2026-12-11T02:16:47Z",
+ "url": "https://jobs.ashbyhq.com/cardboard/8ef0724c-e8f8-48ca-9f11-e21096b7474c",
+ "work_mode": null
+}

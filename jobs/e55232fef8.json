@@ -16,7 +16,7 @@
  "first_seen": "2026-11-15T02:16:03Z",
  "history": [],
  "id": "e55232fef8",
- "jd_failures": 1,
+ "jd_failures": 2,
  "location": "AU: Sydney (45 Clarence St)",
  "location_scope": "abroad",
  "posted_at": "2026-10-29",
@@ -27,11 +27,11 @@
  ],
  "score": 55,
  "source": "board:ashby",
- "status": "needs_check",
+ "status": "closed",
  "tier": "mass",
  "title": "Engineer - SRE",
  "track": "platform",
- "updated_at": "2026-12-10T14:19:37Z",
+ "updated_at": "2026-12-11T02:17:10Z",
  "url": "https://jobs.ashbyhq.com/xero/09fa178b-b997-4f48-ae19-b8a61919cef0",
  "work_mode": "hybrid"
 }
