@@ -2,6 +2,31 @@
 
 Every production release, newest first. Generated from each promotion pull request (docs/releasing.md); edit the PR body, not this file.
 
+## [1.4.2] - 2026-12-11
+
+**Find what you can apply for, faster first loads**
+
+### Features
+
+- **What can I apply for? on the map.** — Pick how you want to work (on-site, hybrid, remote) and how experienced you are, and the map re-counts every city for you. Postings that do not state either are left out rather than guessed.
+- **Print or save any intel view as a PDF brief.** — Every B2B view can be turned into a one-page brief without its controls, with the method notes expanded, ready to forward to a committee.
+- **Coverage stated where you read the numbers.** — Each B2B view now says how many employer boards and live roles it is drawn from, with aggregator copies excluded.
+- **Try an example portfolio, and example peers.** — The empty Portfolio board and Peer benchmark each offer a one-click example.
+- **A dot on your avatar** — for unread notifications and new releases.
+- **A skeleton while your dashboard loads** — , with a few honest one-liners, and a friendlier 404 page.
+
+### Bug fixes
+
+- **No more landing-page flash** — when you are already signed in, and no ghost language picker in the phone header. Sign in now sits next to the menu button on phones.
+- **The "by Guaq AI" byline is back** — in the header above phone width.
+- **Remove on a saved role clears the bookmark** — as well as the tracker entry.
+- **Intel workspace no longer stalls on cold views.** — A view that has to be built from scratch waits at most 25 seconds, then asks you to retry while it finishes in the background.
+
+### Under the hood
+
+- **The tech-park fetch tries Overpass mirrors, uses a longer timeout and fails loudly instead of recording an empty result.**
+- **Added the December production saturation write-up to the deployment docs.**
+
 ## [1.4.1] - 2026-12-11
 
 **Saving a role is instant**
