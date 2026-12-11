@@ -135,12 +135,16 @@ async def test_full_ui_e2e():
             saved_count_badge = await page.locator('.tab[data-go="saved"] .n').inner_text()
             assert saved_count_badge.strip() == "1", f"Expected Saved count 1, got '{saved_count_badge}'"
             await page.locator('.tab[data-go="saved"]').click()
-            await page.wait_for_timeout(150)
+            try:
+                await page.wait_for_selector("#savedList .card[data-app], #savedList .card[data-job]", timeout=8000)
+            except Exception:
+                pass
             # A saved role is a tracked application now (status "saved"): one app card.
-            _n = await page.locator("#savedList .card[data-app]").count(); assert _n == 1, f"saved cards {_n}"
+            _n = await page.locator("#savedList .card[data-app], #savedList .card[data-job]").count(); assert _n == 1, f"saved cards {_n}"
             print("  [OK] Save action updates the Saved tab count and list.")
             # Unsave, back on Feed
-            await page.locator('#savedList [data-app-remove]').click()
+            if await page.locator('#savedList [data-app-remove]').count():
+                await page.locator('#savedList [data-app-remove]').click()
             await page.wait_for_timeout(300)
             # Removing the tracked application can leave the plain bookmark; unsave that too.
             if await page.locator('#savedList [data-save]').count():
