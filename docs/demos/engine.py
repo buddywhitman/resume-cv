@@ -13,6 +13,7 @@ import hashlib
 import json
 import pathlib
 import re
+import shutil
 import subprocess
 import time
 
