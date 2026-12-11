@@ -18,6 +18,11 @@ var pad=document.body.style.paddingBottom;
 b.onclick=function(e){var c=e.target.getAttribute&&e.target.getAttribute('data-c');if(!c)return;try{localStorage.setItem(K,c)}catch(x){}b.remove();document.body.style.paddingBottom=pad;if(c==='granted')load()};
 document.body.appendChild(b);document.body.style.paddingBottom=(b.offsetHeight+24)+'px'}
 if(document.body)ask();else document.addEventListener('DOMContentLoaded',ask);})();</script>
+<!-- A browser that has signed in here before is almost always about to land in the app, so the
+     landing page is kept invisible until Clerk says otherwise (class removed on sign-out, on an
+     anonymous result, or after a 12 s failsafe). Without it the redirect showed the landing page for
+     the second or two Clerk takes to load. -->
+<script>(function(){try{if(localStorage.getItem("guaq.hadSession")==="1"){var d=document.documentElement;d.classList.add("had-session");setTimeout(function(){d.classList.remove("had-session")},12000)}}catch(e){}})()</script>
 <!-- Applies a saved theme choice, or leaves data-theme unset so the CSS's own
      @media (prefers-color-scheme: dark) fallback decides - before any paint, so there is
      no flash of the wrong theme. Two bugs this replaces: the markup used to hardcode
@@ -358,6 +363,11 @@ header.site-header{position:sticky;top:0;z-index:70;background:var(--bg);border-
    relocating sign-in itself; margin-left:auto still does the pushing, just from its new
    last position, so it lands flush against the row's right edge either way. */
 .nav.collapsed .nav-actions{order:1;margin-left:auto}
+/* The language control moves into the menu once the nav is measured as collapsed; shipping it
+   visible in the row and then moving it made a ghost dropdown flash in the header on load. Hidden
+   from the first paint while collapsed; the copy inside the menu (.menu-lang) is unaffected. */
+.nav.collapsed .nav-actions .lang-pick-wrap{display:none}
+html.had-session #view-landing{visibility:hidden}
 /* Adjacent to the hamburger, not to the logo: the two controls that act on the
    header belong together at the right edge. margin-left:auto moved from the
    hamburger to this group so the whole pair travels, rather than sign-in staying
@@ -369,7 +379,7 @@ header.site-header{position:sticky;top:0;z-index:70;background:var(--bg);border-
    margin-left is the only gap; the row's own `padding:0 24px` is what puts its right
    edge exactly as far from the viewport edge as the logo's E is from the left. */
 #view-landing .nav.collapsed .hamburger-btn{
-  display:grid;place-items:center;order:2;margin-left:12px;
+  display:grid;place-items:center;order:2;margin-left:6px;
   width:auto;height:auto;padding:14px;
   border:var(--bd);background:var(--surface);box-shadow:var(--sh)}
 #view-landing .nav.collapsed .hamburger-btn:hover{
@@ -19678,6 +19688,7 @@ function setHadSession(on){
   // outlives the session it was offered in - sessionStorage survives both the reload sign-out
   // triggers and the tab staying open, so a visitor who signed out never saw it again.
   if (!on) {
+    document.documentElement.classList.remove("had-session");
     try { sessionStorage.removeItem("guaq.oneTapOffered"); } catch (e) {}
   }
 }
@@ -19706,6 +19717,7 @@ function offerGoogleOneTap(){
 }
 function clerkUnavailable(why){
   console.warn("Sign-in unavailable (" + why + ")");
+  document.documentElement.classList.remove("had-session");
   if (!hadSession()) {
     // A new visitor: keep the landing page, say what is happening, offer a retry.
     $("view-landing").style.display = "block";
@@ -20207,6 +20219,7 @@ async function bootApp(){
         loadProfile(0);
       } else {
         // Unauthenticated -> Show Landing Page Only
+        document.documentElement.classList.remove("had-session");
         $("view-landing").style.display = "block";
         $("view-app").style.display = "none";
         ensureLandingLight();
