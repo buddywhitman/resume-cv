@@ -228,7 +228,7 @@ class TestTemplateReadsBothClocks(unittest.TestCase):
         self.assertNotIn("mins <= 240", self.tpl)
 
     def test_header_count_prefers_the_server_total(self):
-        self.assertIn("var total = state.totalCount || list.length;", self.tpl)
+        self.assertIn("(state.totalCount || list.length + skippedN)", self.tpl)
 
     def test_landing_counts_are_not_hardcoded(self):
         """Every user-facing figure comes from /api/stats/live. Hardcoding one is how

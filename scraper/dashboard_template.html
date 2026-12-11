@@ -781,6 +781,9 @@ body.detail-open{overflow:hidden}
 .fpanel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;
   margin:-20px -20px 14px;padding:14px 20px;position:static;
   background:var(--bg);border-bottom:var(--bd)}
+.fx-close{all:unset;box-sizing:border-box;cursor:pointer;width:30px;height:30px;display:inline-grid;place-items:center;font-size:18px;font-weight:800;line-height:1;flex:none}
+.fx-close:hover,.fx-close:focus-visible{background:var(--surface-2)}
+.fpanel-head{justify-content:flex-start}
 .fpanel-title{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:17px}
 /* Below the sidebar breakpoint the pane is a full-width block opened by
    #filtersToggleBtn, which is also what closes it - a second, differently-worded control
@@ -1193,6 +1196,8 @@ body.detail-open{overflow:hidden}
 
 .card{background:var(--surface);border:var(--bd);box-shadow:var(--sh);padding:16px;margin-bottom:16px;cursor:pointer}
 .card[aria-selected="true"]{box-shadow:var(--sh-lg);outline:3px solid var(--violet);outline-offset:2px}
+.card-ctl{display:none;gap:6px;margin:0 0 10px}
+@media (min-width:901px){.card-ctl{display:flex}.card-ctl .btn{display:inline-flex;align-items:center;gap:5px;height:28px;min-height:0;padding:0 10px;font-size:12px;line-height:1;box-shadow:none;white-space:nowrap}}
 .card .head{display:flex;gap:13px;align-items:flex-start}
 .co-tile{width:46px;height:46px;flex:none;border:var(--bd);display:grid;place-items:center;font-size:20px;color:#fff}
 /* A real fetched logo (co-logo-img) is already a self-contained image - the border
@@ -1293,6 +1298,13 @@ body.detail-open{overflow:hidden}
 .sort .opt{border:0;border-radius:0;box-shadow:none;margin:0;background:transparent}
 .sort .opt+.opt{border-left:var(--bd)}
 .sort .opt[aria-pressed="true"]{background:var(--ink);color:var(--bg,#fff);font-weight:700}
+/* PC: Newest / Best match sit right beside the count; the view switch takes the far end. */
+@media (min-width:901px){
+  .list-head .count{order:0}
+  .list-head .sort{order:1;margin-left:4px}
+  .list-head .filters-collapse{order:2}
+  .list-head .views-wrap{order:3;margin-left:auto}
+}
 /* Count and toggles stay put while the list scrolls. */
 .list-head{position:sticky;top:var(--top-h,0px);z-index:20;background:var(--bg,var(--surface));padding:8px 0;margin-bottom:8px}
 @media (max-width:900px){.list-head{flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px 10px}
@@ -1487,7 +1499,7 @@ body.map-view .filters-bar,body.map-view #appFilters,body.map-view #refreshFeedB
 .jmapp{flex:1 1 auto;min-height:0;height:auto;--jm-bg:#dfe8ec;--jm-land:#faf7ee;--jm-coast:#b9b19a;--jm-line:var(--ink);--jm-ink:var(--text);--jm-surface:var(--surface)}
 /* Swipe deck (phones). */
 .swipe{display:flex;flex-direction:column;height:calc(100dvh - 250px);min-height:380px;max-height:640px}
-@media (max-width:900px){.swipe{height:calc(100dvh - 232px);max-height:none}}
+@media (max-width:900px){.swipe{height:calc(100dvh - 196px);min-height:440px;max-height:none;margin-top:-6px}.swipe-card{padding:14px 16px 14px}.swipe-bar{margin-top:6px}}
 .swipe-meta{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--muted);margin-bottom:8px;flex:none}
 .swipe-stage{position:relative;flex:1;min-height:0;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .swipe-card{position:absolute;inset:0;overflow:hidden;touch-action:none;overscroll-behavior:contain;background:var(--surface);border:var(--bd);box-shadow:var(--sh);padding:18px 16px 24px;will-change:transform;transform-origin:50% 90%}
@@ -1721,7 +1733,8 @@ body.map-view .filters-bar,body.map-view #appFilters,body.map-view #refreshFeedB
    reports its own state instead of leaving the reader to guess whether a chip took. */
 .filter-foot{margin-top:16px;padding-top:12px;border-top:2px solid var(--line);
              display:flex;flex-direction:column;gap:9px}
-.filter-acts{display:flex;gap:8px}
+.filter-acts{display:flex;gap:8px;margin-bottom:0}
+#luckyBtn{margin-top:6px!important}
 .filter-acts .btn{flex:1}
 .filter-state{font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--muted);
               min-height:14px}
@@ -7435,6 +7448,8 @@ function positionMenuBottom(){
     if (prof.nextElementSibling !== acct) prof.insertAdjacentElement("afterend", acct);
     // The language picker sits outside the avatar menu, to its right.
     if (wrap.previousElementSibling !== acct) { wrap.style.marginLeft = "2px"; acct.insertAdjacentElement("afterend", wrap); }
+    // Theme + invite sit at the foot of the avatar menu here.
+    if (theme.parentElement !== $("acctPop")) $("acctPop").appendChild(theme);
   } else {
     var tabs = $("tabs"), ref = $("clerkUserAnchor") || $("clerk-user-button");
     var tierN = $("tierCta"), searchW = document.querySelector("#view-app .searchwrap");
@@ -7443,10 +7458,12 @@ function positionMenuBottom(){
     if (prof.parentElement !== tabs) tabs.insertBefore(prof, ref);
     // The profile entry expands the same menu in place, right under it.
     if (acct.previousElementSibling !== prof) prof.insertAdjacentElement("afterend", acct);
+    // Phones: theme + invite sit beside the language picker at the foot of the panel.
     if (wrap.parentElement !== bottom) {
       wrap.style.marginLeft = "0";
       bottom.appendChild(wrap);
     }
+    if (theme.parentElement !== bottom) bottom.insertBefore(theme, wrap);
   }
 }
 // Avatar menu (wide header) + search shortcut hint.
@@ -7963,10 +7980,12 @@ function visible(){
   // substring check here would throw away. The local check only bridges the typing gap.
   if (q === (state.serverQ || "")) q = "";
   state.freshIgnored = false;
-  if (!q) return RAW_JOBS;
+  var base = RAW_JOBS;
+  if (swipeSkipped().size) { var sk = swipeSkipped(); base = RAW_JOBS.filter(function(j){ return !sk.has(j.id); }); }
+  if (!q) return base;
   // No re-sort: the server ranks the whole eligible set and sends it in pages, and the
   // order across pages only holds if every page keeps the order it arrived in.
-  return RAW_JOBS.filter(function(j){
+  return base.filter(function(j){
     return (j.role + " " + j.co + " " + (j.city || "") + " " + j.field + " " + j.kind + " " +
             (j.category_name || "")).toLowerCase().indexOf(q) > -1;
   });
@@ -8077,9 +8096,8 @@ function renderFilters(){
   state._offered = {};
 
   var html = '<div class="fpanel-head">' +
-    '<span class="fpanel-title">' + esc(t("filters")) + '</span>' +
-    '<button class="btn sm" id="filtersHide" aria-expanded="true" aria-controls="appFilters">' +
-    esc(t("hide_filters")) + '</button></div>' +
+    '<button type="button" class="fx-close" id="filtersHide" aria-expanded="true" aria-controls="appFilters" aria-label="' + esc(t("hide_filters")) + '" title="' + esc(t("hide_filters")) + '">\u2715</button>' +
+    '<span class="fpanel-title">' + esc(t("filters")) + '</span></div>' +
     '<div class="fpanel-lead fpanel-pill"><span>Matched to your profile</span> <button type="button" class="linkish" data-go="profile">Edit</button></div>';
 
   // How you could take the job: only the routes the profile chose. Eligibility, so these are
@@ -8184,7 +8202,7 @@ function renderFilters(){
       '<button class="btn sm" id="refreshFilters">Refresh</button>' +
     '</div>' +
     '<button class="btn primary wide" id="luckyBtn" aria-pressed="' + (state.lucky ? "true" : "false") + '" ' +
-      'style="margin-top:10px">' + (state.lucky ? "Feeling lucky: on (click to turn off)" : "I’m feeling lucky") + '</button>' +
+      'style="margin-top:6px">' + (state.lucky ? "Feeling lucky: on (click to turn off)" : "I’m feeling lucky") + '</button>' +
     (isPhone() ? '<p class="hint" style="margin:6px 0 0">The roles nobody with your profile would think to look at, that you can still apply to: unrelated fields first. A new shuffle every day. Turn it off for your best matches.</p>' : '') +
   '</div>';
 
@@ -8594,9 +8612,21 @@ function hydrateSaved(){
 function swipeSeenSet(){
   try { return new Set(JSON.parse(sessionStorage.getItem("guaq.swipeSeen") || "[]")); } catch (e) { return new Set(); }
 }
+// Roles skipped on desktop this visit. The phone deck reads the same seen-set but, being a deck,
+// only hides what it has dealt; here a skip removes the row from every list view.
+function swipeSkipped(){ return state._skipped || (state._skipped = new Set()); }
 function swipeSeenAdd(id){
   var s = swipeSeenSet(); s.add(id);
   try { sessionStorage.setItem("guaq.swipeSeen", JSON.stringify(Array.from(s).slice(-2000))); } catch (e) {}
+}
+// Desktop "Skip": the same verdict the phone deck's skip gives (the role is set aside for this
+// visit and never dealt again), here removed from the list, and the header count drops with it.
+function skipJobDesktop(id){
+  swipeSeenAdd(id); swipeSkipped().add(id);
+  if (state.sel === id) state.sel = null;
+  renderList();
+  try { if (typeof renderDetail === "function") renderDetail(); } catch (e) {}
+  toast("Skipped. It won't come back this visit.");
 }
 function swipeDeck(list){
   var seen = swipeSeenSet();
@@ -8630,6 +8660,11 @@ function coLine(j){
 function card(j){
   var fresh = isFresh(j);
   return '<article class="card" data-job="' + j.id + '" aria-selected="' + (state.sel === j.id ? "true" : "false") + '">' +
+    '<div class="card-ctl">' +
+      '<button type="button" class="btn sm" data-skip-job="' + j.id + '" aria-label="Skip this role" title="Skip: hide it from this feed for now">\u2715 Skip</button>' +
+      '<button type="button" class="btn sm report-btn" data-report-job="' + j.id + '" aria-label="Report role" title="Report role">' +
+        '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg> Report</button>' +
+    '</div>' +
     '<div class="head">' + logoTile(j) +
       '<div class="t"><div class="role">' + esc(j.role) + '</div>' +
       '<div class="co">' + coLine(j) + '</div></div></div>' +
@@ -9054,21 +9089,24 @@ function renderList(){
   // always said exactly "1500 jobs" - the SQL row cap - while the city chips next to it
   // counted the whole index and read 12,669. When the client has narrowed the list
   // further in the browser, say both numbers rather than silently showing one.
-  var total = state.totalCount || list.length;
+  var skippedN = 0, skippedExact = 0;
+  if (swipeSkipped().size) RAW_JOBS.forEach(function(j){ if (swipeSkipped().has(j.id)) { skippedN++; if (j.exact !== false) skippedExact++; } });
+  var total = Math.max(0, (state.totalCount || list.length + skippedN) - skippedN);
+  var exactNow = state.exactTotal == null ? null : Math.max(0, state.exactTotal - skippedExact);
   // "N of M" only when the rest is genuinely out of reach (free tier, a search narrowing it).
   // While more pages wait on the server, or on another page of the pager, all M are reachable.
   var shownDiffers = list.length < total && !state.hasMore && !pagedLayout();
   // With something picked to match exactly, the figure that matters is how many of the
   // total match it: "12 of 4,310 jobs". The rest sit below the similar-roles card.
-  var exactMode = state.exactTotal != null && ["match", "fresh"].indexOf(state.f.sort || "match") > -1 &&
-                  !state.lucky && state.exactTotal < total;
+  var exactMode = exactNow != null && ["match", "fresh"].indexOf(state.f.sort || "match") > -1 &&
+                  !state.lucky && exactNow < total;
   $("count").textContent = exactMode
-    ? fmt(t("count_of_jobs"), { a: state.exactTotal.toLocaleString(), b: total.toLocaleString() })
+    ? fmt(t("count_of_jobs"), { a: exactNow.toLocaleString(), b: total.toLocaleString() })
     : shownDiffers
     ? fmt(t("count_of_jobs"), { a: list.length.toLocaleString(), b: total.toLocaleString() })
     : fmt(t(total === 1 ? "count_job" : "count_jobs"), { n: total.toLocaleString() });
   $("count").title = exactMode
-    ? state.exactTotal.toLocaleString() + " exact matches for your profile and filters, " +
+    ? exactNow.toLocaleString() + " exact matches for your profile and filters, " +
       total.toLocaleString() + " roles you can apply to in all"
     : state.windowSaturated
     ? "Ranking the " + (state.scoredCount || 0).toLocaleString() +
@@ -18842,6 +18880,7 @@ document.addEventListener("click", function(e){
   if (b.dataset.appNotapplied) { openWhy(+b.dataset.appNotapplied); return; }
   if (b.dataset.why) { pickWhy(b.dataset.why); return; }
   if (b.id === "whySave") { saveWhy(); return; }
+  if (b.dataset.skipJob) { skipJobDesktop(+b.dataset.skipJob); return; }
   if (b.dataset.reportJob) { openReportRole(+b.dataset.reportJob); return; }
   if (b.dataset.reportFb) { openReportFeedback(+b.dataset.reportFb); return; }
   if (b.id === "roleReportSubmitBtn") { submitRoleReport(); return; }
