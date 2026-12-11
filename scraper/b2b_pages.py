@@ -243,8 +243,8 @@ PAGE_CSS = """
 .b2b h1{font-weight:800;font-size:clamp(32px,5.4vw,60px);line-height:1.04;letter-spacing:-.028em;margin:0;text-wrap:balance}
 .b2b h2{font-weight:800;font-size:clamp(25px,3.4vw,38px);line-height:1.1;letter-spacing:-.024em;margin:0 0 10px;text-wrap:balance}
 .b2b h3{font-weight:800;font-size:clamp(18px,2vw,22px);line-height:1.2;letter-spacing:-.018em;margin:0 0 8px}
-.b2b p{margin:0 0 12px;max-width:68ch;text-wrap:pretty}
-.b2b .b-lede{font-size:clamp(17px,1.7vw,20px);line-height:1.58;color:var(--muted);max-width:56ch;margin:20px 0 26px}
+.b2b p{margin:0 0 12px;max-width:none;text-wrap:pretty}
+.b2b .b-lede{font-size:clamp(17px,1.7vw,20px);line-height:1.58;color:var(--muted);max-width:none;margin:20px 0 26px}
 .b2b section{padding:56px 0 0}
 .b2b .b-num{font-variant-numeric:tabular-nums}
 .b2b,.b2b table,.b2b th,.b2b td,.b2b summary,.b2b details p,.b2b li,.b2b code{color:var(--text)}

@@ -275,7 +275,7 @@ def run_due(conn, accounts: list[dict], feed, now: datetime | None = None,
                     import company_alerts
                     company_alerts.add_notice(
                         cur, acct["clerk_id"], "digest", subject,
-                        f"{len(roles)} role" + ("s" if len(roles) != 1 else "") + " ranked for you this period.", "")
+                        f"{len(roles)} role" + ("s" if len(roles) != 1 else "") + " ranked for you this period.", "digest")
             else:
                 report["failed"] += 1
         if not dry_run:

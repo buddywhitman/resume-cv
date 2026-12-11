@@ -40,7 +40,7 @@ def slugs() -> tuple:
 
 
 PAGE_CSS = """
-.b2b .h-wrap{max-width:900px;margin:0 auto}
+.b2b .h-wrap{max-width:none;margin:0 auto}
 .b2b .h-crumb{font-size:14px;padding-top:18px}
 .b2b .h-toc{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0;padding:0;list-style:none}
 .b2b .h-toc a{display:inline-block;border:var(--bd);background:var(--surface);padding:7px 12px;font-weight:700;font-size:14px;text-decoration:none;color:var(--text);min-height:36px}
@@ -272,7 +272,7 @@ CENTER_JS = r"""
     ".gh-pop{position:fixed;z-index:2147483000;max-width:min(360px,calc(100vw - 24px));background:var(--surface,#fff);color:var(--text,#14110F);border:2px solid var(--ink,#14110F);box-shadow:5px 5px 0 rgba(20,17,15,.2);padding:14px 16px;font-size:14px;line-height:1.5}" +
     ".gh-pop h4{margin:0 0 6px;font-size:15px}.gh-pop dl{margin:0}.gh-pop dt{font-weight:800;margin-top:8px}.gh-pop dd{margin:0}.gh-pop a{color:var(--violet,#6C3BF4);font-weight:700}" +
     ".gh-coach{border:2px solid var(--ink,#14110F);background:var(--surface,#fff);color:var(--text,#14110F);padding:14px 16px;margin:0 0 14px;box-shadow:4px 4px 0 var(--lime,#CCFF33)}" +
-    ".gh-coach h4{margin:0 0 4px;font-size:16px}.gh-coach p{margin:0 0 8px;max-width:70ch}.gh-coach ol{margin:0 0 10px;padding-left:20px}.gh-coach li{margin:3px 0}" +
+    ".gh-coach h4{margin:0 0 4px;font-size:16px}.gh-coach p{margin:0 0 8px;max-width:none}.gh-coach ol{margin:0 0 10px;padding-left:20px}.gh-coach li{margin:3px 0}" +
     ".gh-row{display:flex;flex-wrap:wrap;gap:8px}.gh-btn{border:2px solid var(--ink,#14110F);background:var(--surface,#fff);color:var(--text,#14110F);padding:7px 12px;font-weight:700;font-size:14px;cursor:pointer;min-height:36px;text-decoration:none;display:inline-block}" +
     ".gh-btn.primary{background:var(--lime,#CCFF33);color:#14110F}.gh-next{margin-top:8px;font-size:13.5px;color:var(--muted,#544F47)}" +
     ".gh-menu{position:fixed;z-index:2147483000;right:12px;top:56px;min-width:240px;max-width:calc(100vw - 24px);background:var(--surface,#fff);color:var(--text,#14110F);border:2px solid var(--ink,#14110F);box-shadow:5px 5px 0 rgba(20,17,15,.2);padding:6px}" +

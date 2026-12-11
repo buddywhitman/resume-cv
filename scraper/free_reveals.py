@@ -34,11 +34,15 @@ CREATE INDEX IF NOT EXISTS idx_free_reveals_seen ON free_reveals (first_seen);
 """
 
 
-def visitor_key(clerk_id: str, ip: str) -> str:
-    """`u:<id>` for a signed-in account, `a:<hash>` for an address. Never the raw address."""
+def visitor_key(clerk_id: str, ip: str, surface: str = "") -> str:
+    """`u:<id>` for a signed-in account, `a:<hash>` for an address. Never the raw address.
+
+    `surface` gives a surface its own ten (the map counts separately from the feed and the
+    swipe stack, so spending the map's ten never empties the feed). "" is the feed ledger."""
+    tag = ("|" + surface) if surface else ""
     if clerk_id and clerk_id.startswith("user_"):
-        return "u:" + clerk_id
-    return "a:" + hashlib.sha256(f"{_SALT}|{ip or 'unknown'}".encode("utf-8")).hexdigest()[:24]
+        return "u:" + clerk_id + tag
+    return "a:" + hashlib.sha256(f"{_SALT}|{ip or 'unknown'}{tag}".encode("utf-8")).hexdigest()[:24]
 
 
 def pick(candidates, held, cap=CAP):
