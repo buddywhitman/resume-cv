@@ -195,3 +195,6 @@ Sender: Pulkit Kumar via Resend (founder accepted the Resend acceptable-use risk
 41 first touches to verified careers-service role mailboxes in AU, NZ, GB, IE, AE, SG, MY, CA, US (list: leads/universities/abroad-routes.csv). 40 delivered, 1 bounced (placements@dubai.bits-pilani.ac.in, do not contact). Touch 2 due 2026-12-12. MAHE and Amity are on hold (founder in talks).
 
 2026-12-08 abroad batch 2: 16 careers services (AU, NZ, IE, SG, MY, CA, UK), all delivered. Touch 2 due 2026-12-13. Four generic or procurement mailboxes (partnerships@bath, enquiries@shu and lboro, procurement@tus.ie) were deliberately not sent.
+
+## India private universities (2026-12-08 and 12-10)
+40 first touches to placement-cell role mailboxes (lookalike list). 37 delivered, 3 bounced (careers@thakureducation.org, placements@cmrcet.ac.in, career@vpmthane.org: do not contact). Two bounces in the 12-10 batch triggered the stop rule, so 5 routes were held: placement@gujaratuniversity.ac.in, placement@sal.edu.in, placements@adit.ac.in, placement@saveetha.ac.in, placement@gat.ac.in. Generic info@ and contact@ mailboxes held for the founder. Touch 2 due 12-13 (batch 1) and 12-15 (batch 2).

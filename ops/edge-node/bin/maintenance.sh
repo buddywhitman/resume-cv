@@ -60,13 +60,23 @@ fi
 # the web server always goes first, and wait for host headroom before each step starts.
 source /home/buddywhitman/ops/bin/cpu_budget.sh
 
+# Where the jobs run. Since 2026-12-10 that is the worker container: its own memory limit and CPU
+# weight, so a retag or an export can no longer push the web server's container into an OOM kill.
+# It has the same /app mount and the same DATABASE_URL (rule 1), plus the few extra keys these jobs
+# read (docker-compose.yml, `scraper:` environment). Falls back to the dashboard container when the
+# worker was not recreated with those keys yet (no RESEND_API_KEY), so a half-applied deploy still works.
+RUN_C="$W"
+if ! docker exec "$W" sh -c 'test -n "$RESEND_API_KEY"' 2>/dev/null; then
+  RUN_C="$C"; log "worker has no maintenance keys yet, running in $C"
+fi
+
 # Rule 1 + a per-job timeout so one wedged tool can't hold the lock all day.
 run() {
   local name="$1"; shift
   local mins="$1"; shift
   wait_for_headroom 75 600
   log "START $name (host busy $(host_busy_pct)%)"
-  if timeout "${mins}m" docker exec "$C" nice -n 15 python "$@" >> "$LOG" 2>&1; then
+  if timeout "${mins}m" docker exec "$RUN_C" nice -n 15 python "$@" >> "$LOG" 2>&1; then
     log "OK    $name"
   else
     local rc=$?
