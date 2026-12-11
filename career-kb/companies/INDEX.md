@@ -30,7 +30,7 @@
 | [Citi](citi.md) | Public | 1 | 0 |
 | [Clera](clera.md) | Seed | 2 | 0 |
 | [ClickHouse](clickhouse.md) |  | 1 | 0 |
-| [Cloudflare](cloudflare.md) |  | 1 | 0 |
+| [Cloudflare](cloudflare.md) |  | 2 | 0 |
 | [Collabora](collabora.md) | Established | 2 | 0 |
 | [Commure](commure.md) |  | 1 | 0 |
 | [Commvault](commvault.md) | Public | 1 | 0 |
