@@ -1196,8 +1196,9 @@ body.detail-open{overflow:hidden}
 
 .card{background:var(--surface);border:var(--bd);box-shadow:var(--sh);padding:16px;margin-bottom:16px;cursor:pointer}
 .card[aria-selected="true"]{box-shadow:var(--sh-lg);outline:3px solid var(--violet);outline-offset:2px}
-.card-ctl{display:none;gap:6px;margin:0 0 10px}
-@media (min-width:901px){.card-ctl{display:flex}.card-ctl .btn{display:inline-flex;align-items:center;gap:5px;height:28px;min-height:0;padding:0 10px;font-size:12px;line-height:1;box-shadow:none;white-space:nowrap}}
+.card{position:relative}
+.card-ctl{display:none;gap:6px;position:absolute;top:12px;right:12px;z-index:2}
+@media (min-width:901px){.card-ctl{display:flex}.card-ctl .btn{display:inline-grid;place-items:center;width:30px;height:30px;min-height:0;padding:0;box-shadow:none}.card:has(.card-ctl) .head{padding-right:76px}}
 .card .head{display:flex;gap:13px;align-items:flex-start}
 .co-tile{width:46px;height:46px;flex:none;border:var(--bd);display:grid;place-items:center;font-size:20px;color:#fff}
 /* A real fetched logo (co-logo-img) is already a self-contained image - the border
@@ -8661,9 +8662,9 @@ function card(j){
   var fresh = isFresh(j);
   return '<article class="card" data-job="' + j.id + '" aria-selected="' + (state.sel === j.id ? "true" : "false") + '">' +
     '<div class="card-ctl">' +
-      '<button type="button" class="btn sm" data-skip-job="' + j.id + '" aria-label="Skip this role" title="Skip: hide it from this feed for now">\u2715 Skip</button>' +
+      '<button type="button" class="btn sm" data-skip-job="' + j.id + '" aria-label="Skip this role" title="Skip: hide it from this feed for now"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' +
       '<button type="button" class="btn sm report-btn" data-report-job="' + j.id + '" aria-label="Report role" title="Report role">' +
-        '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg> Report</button>' +
+        '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg></button>' +
     '</div>' +
     '<div class="head">' + logoTile(j) +
       '<div class="t"><div class="role">' + esc(j.role) + '</div>' +
