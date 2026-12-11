@@ -16104,10 +16104,31 @@ function iaTickerSuggest(){
   return (IA.tickers || []).map(function(t){ return { v: "T:" + t.ticker, l: t.ticker + " · " + (t.name || ""), g: t.sector || "" }; });
 }
 // A tab: build(sec) runs once and returns load(); load() runs on every visit and on every filter change.
+// A one-page brief out of any view: what is on screen, without the controls, with the coverage line
+// and the method notes, opened in a print window (Save as PDF) so it can be forwarded to a committee.
+// The education Report tab has its own richer export and is left alone.
+var IA_PRINT_X = ".ia-kpis{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}.ia-kpi{border:1px solid #ccc;border-radius:8px;padding:8px 12px;min-width:120px}.ia-kpi .k,.ia-kpi small{display:block;font-size:11px;color:#555}.ia-kpi b{font-size:20px}.card{border:1px solid #e2e2e2;border-radius:8px;padding:10px 12px;margin:12px 0;break-inside:avoid}.sec-h{font-weight:700;margin:0 0 6px}svg{max-width:100%;height:auto}details>*{display:block}details summary{font-weight:700;margin-top:14px}.ft{margin-top:22px;font-size:11px;color:#555;border-top:1px solid #ccc;padding-top:6px}";
+function iaPrintView(sec, id){
+  var c = sec.cloneNode(true);
+  c.querySelectorAll(".ia-controls,.ia-btn,.ia-filtbtn,.ia-drop,.ia-skel,button,input,select,textarea,script,[data-ia-pv]").forEach(function(n){ n.remove(); });
+  c.querySelectorAll("details").forEach(function(d){ d.setAttribute("open", ""); });
+  var h = c.querySelector(".ia-head h3"), title = (h && h.textContent) || iaTabLabel(id);
+  var w = window.open("", "_blank"); if (!w) return;
+  w.document.write("<!DOCTYPE html><html><head><meta charset='utf-8'><title>" + esc(title) + "</title><style>" + EDU_PRINT_CSS + IA_PRINT_X + "</style></head><body>" + c.innerHTML +
+    "<p class='ft'>Employed by Guaq AI \u00b7 jobs.guaqai.me \u00b7 " + esc(new Date().toISOString().slice(0, 10)) + ". Figures are market-side and drawn from live postings on employers' own career pages.</p></body></html>");
+  w.document.close(); w.focus(); setTimeout(function(){ try { w.print(); } catch (e) {} }, 300);
+}
 function iaTab(id, build){
   IA_EXT[id] = function(){
     var sec = iaSec(id); if (!sec) return;
-    if (!sec._load) { sec._load = build(sec); }
+    if (!sec._load) {
+      sec._load = build(sec);
+      var head = sec.querySelector(".ia-head");
+      if (head && id !== "edu_report" && !head.querySelector("[data-ia-pv]")) {
+        head.insertAdjacentHTML("beforeend", "<button type='button' class='ia-btn ia-pv' data-ia-pv style='margin-top:8px'>Print or save as PDF</button>");
+        head.querySelector("[data-ia-pv]").onclick = function(){ iaPrintView(sec, id); };
+      }
+    }
     sec._load();
   };
 }
