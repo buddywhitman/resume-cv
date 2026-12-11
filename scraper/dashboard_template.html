@@ -650,8 +650,13 @@ footer{background:var(--ink);color:var(--cream);padding:58px 0 32px}
 .f-col a.soc{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;padding:0;border:1.5px solid rgba(255,249,236,.35);border-radius:8px}
 .f-col a.soc svg{width:18px;height:18px}
 .f-col a.soc:hover{background:rgba(204,255,51,.12);text-decoration:none}
+.f-col{min-width:0}
+.f-soc{max-width:100%}
+.f-col a.soc{flex:0 0 auto}
 @media (max-width:640px){
   .f-cols{grid-template-columns:1fr 1fr;max-width:none;margin-left:0}
+  /* Six community icons need a full row; squeezed into half the width one was pushed off the edge. */
+  .f-cols .f-col:last-child{grid-column:1 / -1}
 }
 .f-base{margin-top:38px;padding-top:22px;border-top:2px solid rgba(255,249,236,.28);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:11.5px;color:#CFC9BC}
 
@@ -732,8 +737,15 @@ footer{background:var(--ink);color:var(--cream);padding:58px 0 32px}
 @media (min-width:1301px){
   .shell .detail{display:none}
   .shell.has-sel .detail{display:block}
-  .shell.has-sel{grid-template-columns:290px minmax(0,440px) minmax(480px,1fr)}
-  .shell.no-filters.has-sel{grid-template-columns:minmax(0,520px) minmax(480px,1fr)}
+  /* The list takes what the detail leaves; the detail's width is dragged from its left edge
+     (ensureDetailResizer) the same way the filter pane's is, so the table or cards can be
+     given more room or the posting more. */
+  .shell.has-sel{grid-template-columns:var(--fpane-w,290px) minmax(0,1fr) var(--dpane-w,440px)}
+  .shell.no-filters.has-sel{grid-template-columns:minmax(0,1fr) var(--dpane-w,440px)}
+  .dpane-resizer{position:absolute;top:0;bottom:0;right:calc(var(--dpane-w,440px) - 10px);width:20px;cursor:col-resize;z-index:6;touch-action:none}
+  .dpane-resizer::after{content:'';position:absolute;top:0;bottom:0;left:9px;width:2px;background:transparent}
+  .dpane-resizer:hover::after,.dpane-resizer.drag::after{background:var(--ink,#111)}
+  .shell:not(.has-sel) .dpane-resizer{display:none}
 }
 /* Collapsing works wherever the sidebar exists, not only on the widest layout. These
    two lived inside the 1301px block above, so between 901 and 1300 toggling
@@ -771,7 +783,11 @@ body.detail-open{overflow:hidden}
   padding:10px 0 6px;background:var(--bg)}
 @media (min-width:1301px){.detail-close{padding-top:0}}
 .detail-close .report-btn{display:inline-flex;align-items:center;justify-content:center;aspect-ratio:1/1;padding:0;width:auto;height:auto}
-.detail-close .report-btn svg{width:15px;height:15px;display:block}
+.detail-close .btn{border:0;background:transparent;box-shadow:none;min-height:0;min-width:0;padding:5px 7px;color:var(--muted)}
+.detail-close .btn:hover{color:var(--text);background:var(--surface-2)}
+.detail-close .report-btn{aspect-ratio:auto}
+.detail-close .report-btn svg{width:14px;height:14px;display:block}
+.detail-close [data-close-detail]{font-size:17px;line-height:1;font-weight:700}
 .visit-report-grp{display:inline-grid;grid-auto-flow:column;grid-auto-columns:max-content;gap:8px;align-items:stretch}
 .visit-report-grp .report-btn{display:inline-flex;align-items:center;justify-content:center;aspect-ratio:1/1;padding:0;width:auto;height:auto;min-width:38px;min-height:38px}
 .visit-report-grp .report-btn svg{width:15px;height:15px;display:block}
@@ -1062,13 +1078,16 @@ body.detail-open{overflow:hidden}
 /* ── In-app Notifications ────────────────────────────── */
 .notif-card{display:grid;grid-template-columns:40px 1fr;gap:4px 14px;background:var(--surface);border:var(--bd);box-shadow:var(--sh);margin-bottom:12px;padding:16px;position:relative;cursor:default}
 .notif-card.unread{border-left:5px solid var(--lime)}
-.notif-ico{width:40px;height:40px;display:grid;place-items:center;border:var(--bd);background:var(--surface-2,var(--bg));font-size:19px;grid-row:1 / span 3}
+.notif-ico{position:relative;width:40px;height:40px;display:grid;place-items:center;border:var(--bd);background:var(--surface-2,var(--bg));font-size:19px;grid-row:1 / span 3}
 .notif-card.unread .notif-ico{background:var(--lime);color:var(--ink)}
 .notif-top{display:flex;align-items:baseline;gap:10px;justify-content:space-between}
 .notif-title{font-size:15.5px;font-weight:700;color:var(--text);line-height:1.3;overflow-wrap:anywhere}
 .notif-date{font-size:12px;color:var(--muted);white-space:nowrap}
 .notif-content{font-size:14px;line-height:1.55;color:var(--text);white-space:pre-wrap;overflow-wrap:anywhere}
 .notif-foot{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.notif-tick{position:absolute;inset:0;display:grid;place-items:center;border:var(--bd);background:var(--turq,#1DE9B6);color:var(--ink);font-size:20px;font-weight:800;line-height:1;cursor:pointer;opacity:0;transition:opacity .12s;padding:0}
+.notif-card:hover .notif-tick,.notif-tick:focus-visible{opacity:1}
+@media (hover:none){.notif-tick{opacity:1;inset:auto -6px -6px auto;width:22px;height:22px;font-size:13px}}
 .notif-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#e5484d;margin-right:6px;vertical-align:1px}
 
 .fact.pay{background:var(--lime-soft);border-color:var(--line-soft);font-variant-numeric:tabular-nums;font-weight:700}
@@ -1578,7 +1597,9 @@ body.map-view .filters-bar,body.map-view #appFilters,body.map-view #refreshFeedB
 .swipe-bar svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .swipe-bar .sw-b-skip{color:#c0392b}.swipe-bar .sw-b-save{color:#0a8f5b}
 /* ── Detail Pane ─────────────────────────────────────── */
-.detail .pad{padding:20px;max-width:640px;margin:0 auto}
+.detail .pad{padding:12px 16px 14px;max-width:none;margin:0}
+.detail .sec-h{margin-bottom:10px}
+.detail .kvlist{margin-bottom:6px}
 .elig{border:var(--bd);background:var(--surface);padding:14px;margin:16px 0;box-shadow:var(--sh)}
 .elig .hd{font-size:16px;margin-bottom:11px}
 .elig li{list-style:none;display:flex;gap:9px;align-items:flex-start;font-size:13.5px;padding:6px 0;border-bottom:1.5px solid var(--surface-2)}
@@ -8074,6 +8095,41 @@ function chips2(name, pairs, sel, small){
 // variable on .shell and is remembered per browser. The handle is re-added after every
 // renderFilters(), which rewrites the pane's contents.
 var FPANE_KEY = "guaq.fpaneW";
+// Same for the detail pane, dragged from its left edge. Desktop only (it is an overlay below 1301px).
+var DPANE_KEY = "guaq.dpaneW";
+function ensureDetailResizer(){
+  var shell = document.querySelector(".shell");
+  if (!shell || shell.querySelector(".dpane-resizer")) return;
+  var saved = parseInt(localStorage.getItem(DPANE_KEY) || "", 10);
+  if (saved) shell.style.setProperty("--dpane-w", saved + "px");
+  var h = document.createElement("div");
+  h.className = "dpane-resizer";
+  h.setAttribute("role", "separator");
+  h.setAttribute("aria-orientation", "vertical");
+  h.setAttribute("aria-label", "Resize details");
+  h.addEventListener("pointerdown", function(e){
+    if (window.innerWidth <= 1300) return;
+    h.setPointerCapture(e.pointerId);
+    h.classList.add("drag");
+    function move(ev){
+      var r = shell.getBoundingClientRect();
+      var w = Math.max(340, Math.min(Math.round(r.width * 0.7), Math.round(r.right - ev.clientX)));
+      shell.style.setProperty("--dpane-w", w + "px");
+    }
+    function up(){
+      h.classList.remove("drag");
+      h.removeEventListener("pointermove", move);
+      h.removeEventListener("pointerup", up);
+      h.removeEventListener("pointercancel", up);
+      var cur = parseInt(getComputedStyle(shell).getPropertyValue("--dpane-w"), 10);
+      if (cur) localStorage.setItem(DPANE_KEY, String(cur));
+    }
+    h.addEventListener("pointermove", move);
+    h.addEventListener("pointerup", up);
+    h.addEventListener("pointercancel", up);
+  });
+  shell.appendChild(h);
+}
 function ensureFilterResizer(){
   var el = $("appFilters");
   if (!el) return;
@@ -9175,6 +9231,13 @@ function renderList(){
   if ($("views")) { $("views").innerHTML = viewSwitchHTML(); applyRovingTabindex(); }
 
   if (!list.length) {
+    if (state.freeLocked) {
+      // The free ten were already shown for other filters today, so nothing new can appear here.
+      box.innerHTML = '<div class="empty"><div class="big">Your free roles for today are on another view.</div>' +
+        '<p><span class="s">Free accounts see ten roles a day, and these filters match none of them. Clear the filters to see them again, or upgrade to see every match.</span></p>' +
+        '<p><button class="btn" id="clearF">Clear filters</button> <button class="btn primary" data-pay="1">See plans</button></p></div>';
+      return;
+    }
     box.innerHTML = '<div class="empty"><div class="big">' + esc(t("nothing_matches")) + '</div><p><span class="s">' + esc(t("loosen_filter")) + '</span></p></div>';
     return;
   }
@@ -9901,11 +9964,11 @@ function detailFacts(j){
 
   var html = "";
   if (rows.length) {
-    html += '<div class="sec-h" style="font-size:18px;margin-top:20px">What the posting asks for</div>' +
+    html += '<div class="sec-h" style="font-size:18px;margin-top:28px">What the posting asks for</div>' +
             '<div class="kvlist">' + rows.join("") + '</div>';
   }
   if (j.tech_stack && j.tech_stack.length) {
-    html += '<div class="sec-h" style="font-size:18px;margin-top:20px">Skills named in the posting</div>' +
+    html += '<div class="sec-h" style="font-size:18px;margin-top:28px">Skills named in the posting</div>' +
             '<div class="facts">' + j.tech_stack.map(function(t){
               return '<span class="fact">' + esc(t) + '</span>'; }).join("") + '</div>';
   }
@@ -9924,6 +9987,7 @@ function renderDetail(){
   var box = $("detail");
   var shellEl = document.querySelector(".shell");
   if (shellEl) shellEl.classList.toggle("has-sel", state.sel !== null);
+  try { ensureDetailResizer(); } catch (e) {}
   // Only bites below 1301px (see the CSS); on desktop the detail is a column, not
   // an overlay, and locking the page there would be wrong.
   document.body.classList.toggle("detail-open", state.sel !== null);
@@ -9941,7 +10005,7 @@ function renderDetail(){
       '<button class="btn sm report-btn" data-report-job="' + j.id + '" aria-label="Report role" title="Report role">' +
         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path><line x1="4" y1="22" x2="4" y2="15"></line></svg>' +
       '</button>' +
-      '<button class="btn sm" data-close-detail="1" aria-label="Close details">Close \u2715</button>' +
+      '<button class="btn sm" data-close-detail="1" aria-label="Close details" title="Close">\u2715</button>' +
     '</div>' +
 
     '<div style="display:flex;gap:13px;align-items:flex-start">' + logoTile(j, 54) +
@@ -9964,14 +10028,14 @@ function renderDetail(){
     // Reported as "the exact same information which is already mentioned above, it is
     // redundant and useless ... source and time/days ago is repeated twice".
     detailFacts(j) +
-    '<div style="display:flex;gap:9px;margin-top:18px">' + saveBtn(j) +
+    '<div style="display:flex;gap:9px;margin-top:22px">' + saveBtn(j) +
     '<button class="btn primary grow" data-apply="' + j.id + '">Apply on career page<span class="out">↗</span></button></div>' +
     // Employee-referral finder. The backend (/api/job/<id>/referral-contacts) has always
     // existed and works, and the upgrade sheet sells "Cold DM hiring contacts" as a paid
     // benefit - but nothing ever called it, so the feature was unreachable and the promise
     // unkeepable. Loaded on demand: it is a per-job lookup, not something to fetch for
     // every card in the list.
-    '<div class="sec-h" style="font-size:18px;margin-top:22px">Get referred</div>' +
+    '<div class="sec-h" style="font-size:18px;margin-top:32px">Get referred</div>' +
     '<p class="sub"><span class="s">Find people at ' + esc(j.co) + ' who can refer you, plus a first message you can send them.</span></p>' +
     // Paid (Ultimate; the endpoint answers 402 otherwise): say so on the button, before the
     // click, not in an upgrade sheet after it (design brief T8).
@@ -10847,15 +10911,20 @@ function renderNotifications(d){
       ? '<a class="btn sm" href="mailto:' + esc(SUPPORT_CONTACT) + '?subject=Appeal">Appeal</a>' : "";
     var find = n.kind === "company_alert"
       ? '<button class="btn sm primary" data-notif-find="' + esc(n.company + " " + n.role) + '">See this role</button>' : "";
+    // A digest notice carries no roles of its own: the digest is the top of the reader's
+    // best-match feed, so the button opens exactly that.
+    var digest = n.action === "digest"
+      ? '<button class="btn sm primary" data-notif-digest="1">See these roles</button>' : "";
+    // Read state is a tick that appears over the icon on hover (always visible on touch).
     var markReadBtn = isUnread
-      ? '<button class="btn sm" data-markread="' + esc(n.id) + '">Mark read</button>' : '';
+      ? '<button type="button" class="notif-tick" data-markread="' + esc(n.id) + '" aria-label="Mark as read" title="Mark as read">\u2713</button>' : '';
     var ico = n.kind === "company_alert" ? "\u25A3" : n.kind === "referral" ? "\u2605" : n.action === "appeal" ? "!" : "\u2709";
     return '<article class="notif-card' + (isUnread ? ' unread' : '') + '" data-notif="' + esc(n.id) + '">' +
-      '<div class="notif-ico" aria-hidden="true">' + ico + '</div>' +
+      '<div class="notif-ico"><span aria-hidden="true">' + ico + '</span>' + markReadBtn + '</div>' +
       '<div class="notif-top"><div class="notif-title">' + (isUnread ? '<span class="notif-dot" title="New"></span>' : '') + esc(title) + '</div>' +
         '<span class="notif-date">' + esc(dateStr) + '</span></div>' +
       (body ? '<div class="notif-content">' + esc(body) + '</div>' : '') +
-      ((find || appeal || markReadBtn) ? '<div class="notif-foot">' + find + appeal + markReadBtn + '</div>' : '') +
+      ((find || appeal || digest) ? '<div class="notif-foot">' + find + digest + appeal + '</div>' : '') +
     '</article>';
   }).join("");
 
@@ -10863,6 +10932,13 @@ function renderNotifications(d){
     b.onclick = function(e){
       e.stopPropagation();
       notifAction({ mark_read: b.dataset.markread });
+    };
+  });
+  box.querySelectorAll("[data-notif-digest]").forEach(function(el){
+    el.onclick = function(e){
+      e.stopPropagation();
+      state.f.sort = "match";
+      go("feed");
     };
   });
   box.querySelectorAll("[data-notif-find]").forEach(function(el){
@@ -11115,8 +11191,9 @@ function renderProfile(){
     // button, and the referral screen has none (it is only asked on a first onboarding).
     ["resume", "Résumé", p.skills && state.profile._resumeImport
         ? "Read from " + state.profile._resumeImport.filename
-        : "Upload a CV to refresh the answers above", "Re-upload"],
-    ["payout", "Payout details", state.payoutSet ? payoutSummary(state.payout || {}) : "Not added yet"]
+        : "Upload a CV to refresh the answers above", "Re-upload"]
+    // No payout card: referrals are coins that come off the next subscription at Dodo checkout,
+    // with no details to collect and nothing for anyone to approve.
   );
 
   $("pfRows").innerHTML = rows.map(function(r){
@@ -13777,6 +13854,7 @@ function applyFeedResponse(data, askedQ, t0, fromCache, fromSnapshot){
           (data.relaxed || []).slice(-3).join(", ") + ".");
   }
   state.freeRows = data.free_tier_rows || 10;
+  state.freeLocked = !!data.free_locked && !data.is_pro;
   state.loading = false;
   state.refreshedAt = new Date();
   if ($("list")) $("list").classList.remove("updating");
