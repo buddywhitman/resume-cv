@@ -2,6 +2,19 @@
 
 Every production release, newest first. Generated from each promotion pull request (docs/releasing.md); edit the PR body, not this file.
 
+## [1.5.0] - 2026-12-11
+
+**The hiring map, now visible to AI assistants**
+
+### Features
+
+- **The hiring map is listed for AI assistants.** — Assistants that read our index now find the live hiring map next to the job pages, with a note that postings which do not state work arrangement or level are left out, never guessed.
+
+### Bug fixes
+
+- **Intel header** — no longer clips the audience pills or overlaps the logo on desktop.
+- **Release promotion** — keeps working when the stored release token cannot write to the repository.
+
 ## [1.4.2] - 2026-12-11
 
 **Find what you can apply for, faster first loads**
