@@ -18124,7 +18124,10 @@ iaTab("vc_home", function(sec){
   function refresh(){
     var l = names(), out = $("vhOut"), my = ++token;
     $("vhCsv").disabled = $("vhClear").disabled = !l.length;
-    if (!l.length) { out.innerHTML = iaEmpty("Add your first portfolio company", "Search any employer above, or paste or upload your whole list. Private and early-stage companies work as long as we read their careers page; ones we do not read yet can be requested."); $("vhRes").innerHTML = ""; $("vhCount").textContent = ""; return; }
+    if (!l.length) { out.innerHTML = iaEmpty("Add your first portfolio company", "Search any employer above, or paste or upload your whole list. Private and early-stage companies work as long as we read their careers page; ones we do not read yet can be requested.") +
+      "<div class='ia-controls'><button type='button' class='ia-btn primary' id='vhExample'>Try an example portfolio</button><span class='sub ia-small'>Six well-known employers, so you can see the board before adding your own. Clear them any time.</span></div>";
+      $("vhExample").onclick = function(){ savePf(["Stripe", "Datadog", "Figma", "Databricks", "Ramp", "Notion"]).then(function(){ offset = 0; refresh(); }); };
+      $("vhRes").innerHTML = ""; $("vhCount").textContent = ""; return; }
     iaWait(out);
     iaPostLm("lm_portfolio", l, { offset: offset, page_size: PAGE }).then(function(d){
       if (my !== token) return;
