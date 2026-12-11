@@ -1776,6 +1776,8 @@ body.map-view .filters-bar,body.map-view #appFilters,body.map-view #refreshFeedB
 /* Changelog: a scrollable list of releases, each opening its notes. */
 .cl-btn{position:relative}
 .cl-dot{position:absolute;top:5px;right:5px;width:9px;height:9px;border-radius:50%;background:var(--magenta,#D12B8F);border:2px solid var(--surface)}
+#profileBtn{position:relative}
+#profileBtn .prof-dot{top:3px;right:auto;left:22px}
 .cl-panel{max-width:560px;padding:20px;display:flex;flex-direction:column;overflow:hidden;max-height:min(86vh,720px)}
 .cl-head{display:flex;align-items:center;gap:10px;justify-content:space-between;margin-bottom:12px}
 .cl-head .sec-h{flex:1}
@@ -3047,6 +3049,7 @@ body.map-view .filters-bar,body.map-view #appFilters,body.map-view #refreshFeedB
                 aria-label="Your profile" title="Your profile"
                 style="display:flex;align-items:center;gap:7px">
           <span id="avatarTile" class="co-tile" style="width:26px;height:26px;font-size:12px"></span>
+          <span class="cl-dot prof-dot" id="profDot" aria-hidden="true" hidden></span>
           <span class="profile-word" data-tl="Profile">Profile</span>
         </button>
         <div id="clerk-user-button" style="display:none"></div>
@@ -7738,13 +7741,13 @@ function loadChangelog(cb){
   if (_clReleases) { cb && cb(); return; }
   fetch("/api/changelog").then(function(r){ return r.ok ? r.json() : { releases: [] }; }).then(function(d){
     _clReleases = d.releases || []; var dot = $("clDot");
-    if (dot && _clReleases[0] && _clSeen() !== _clReleases[0].version) dot.hidden = false;
+    if (dot && _clReleases[0] && _clSeen() !== _clReleases[0].version) dot.hidden = false; syncProfDot();
     cb && cb();
   }).catch(function(){ $("clBody").textContent = "Could not load the changelog. Try again in a moment."; });
 }
 function openChangelog(){
   $("shChangelog").classList.add("on"); $("clBody").textContent = "Loading…";
-  loadChangelog(function(){ renderChangelog(); if (_clReleases[0]) { _clSeen(_clReleases[0].version); $("clDot").hidden = true; } });
+  loadChangelog(function(){ renderChangelog(); if (_clReleases[0]) { _clSeen(_clReleases[0].version); $("clDot").hidden = true; syncProfDot(); } });
 }
 (function(){
   var sh = $("shChangelog"); if (!sh) return;
@@ -10750,6 +10753,11 @@ function renderCompanyAlerts(d){
 // again every time the Notifications tab itself is opened, where sync_notifications()
 // on the server also runs first - see company_alerts.py for why that sync is cheap
 // enough to do on every request rather than needing its own cron entry.
+function syncProfDot(){
+  var d = $("profDot"); if (!d) return;
+  var n = $("notifN"), cl = $("clDot");
+  d.hidden = !((n && Number(n.dataset.n || 0) > 0) || (cl && !cl.hidden));
+}
 function refreshNotifBadge(){
   if (!state.clerkId) return;
   authFetch("/api/user/notifications?clerk_id=" + encodeURIComponent(state.clerkId) +
@@ -10757,7 +10765,7 @@ function refreshNotifBadge(){
     .then(function(r){ return r.json(); })
     .then(function(d){
       var badge = $("notifN");
-      if (badge) { badge.textContent = d.unread || 0; badge.dataset.n = String(d.unread || 0); }
+      if (badge) { badge.textContent = d.unread || 0; badge.dataset.n = String(d.unread || 0); syncProfDot(); }
     })
     .catch(function(){});
 }
@@ -10779,7 +10787,7 @@ function renderNotifications(d){
   var box = $("notifList");
   if (!box) return;
   var badge = $("notifN");
-  if (badge) { badge.textContent = d.unread || 0; badge.dataset.n = String(d.unread || 0); }
+  if (badge) { badge.textContent = d.unread || 0; badge.dataset.n = String(d.unread || 0); syncProfDot(); }
   var notifs = d.notifications || [];
   state.currentNotifications = notifs;
   if (!notifs.length) {
