@@ -1796,8 +1796,13 @@ class Engine:
             h = (h ^ (h >> np.uint64(13))) * np.uint64(0x5bd1e995) & np.uint64(0xFFFFFFFF)
             order = np.lexsort((ids, h, offbeat, tier))
         elif sort == "fresh":
-            age = np.clip(_EPOCH_HI - scraped.astype(np.int64), 0, (1 << 32) - 1).astype(np.int64)
-            skey = (tier.astype(np.int64) << 40) | ((~exact).astype(np.int64) << 39) | age
+            # Newest first means newest first: by the employer's posting date where it states
+            # one, else when we first saw the role (the same age the card shows). Only the
+            # eligibility tier stays on top, so roles the person cannot take by any normal
+            # route never sit among the ones they can. Exact matches are NOT a group here: a
+            # newer looser role used to sit below an older exact one, so "Newest" was not.
+            age = np.clip(age_s.astype(np.int64), 0, (1 << 30) - 1)
+            skey = (tier.astype(np.int64) << 40) | age
             order = np.argsort(skey, kind="stable")
         else:
             # One packed int64 key, one stable argsort (a lexsort over eight keys cost several

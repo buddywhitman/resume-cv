@@ -76,7 +76,7 @@ if(document.body)ask();else document.addEventListener('DOMContentLoaded',ask);})
 <link rel="preload" as="image" href="/assets/hero-poster.jpg?v=3" fetchpriority="high">
 <!-- Entity data for search and answer engines: who publishes this site and what it is. -->
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[
-{"@type":"Organization","@id":"__PUBLIC_BASE_URL__/#org","name":"Guaq AI","url":"https://guaqai.me","logo":"__PUBLIC_BASE_URL__/favicon.svg","email":"hello@guaqai.me","sameAs":["https://guaqai.me","https://www.linkedin.com/company/guaq-ai","https://www.instagram.com/guaq.ai"]},
+{"@type":"Organization","@id":"__PUBLIC_BASE_URL__/#org","name":"Guaq AI","url":"https://guaqai.me","logo":"__PUBLIC_BASE_URL__/favicon.svg","email":"hello@guaqai.me","sameAs":["https://guaqai.me","https://www.linkedin.com/company/guaq-ai","https://www.instagram.com/guaq.ai","https://www.youtube.com/@employed-guaq-ai"]},
 {"@type":"WebSite","@id":"__PUBLIC_BASE_URL__/#site","name":"Employed by Guaq AI","alternateName":"Employed","url":"__PUBLIC_BASE_URL__/","publisher":{"@id":"__PUBLIC_BASE_URL__/#org"},"description":"Job search that lists live roles straight from employers' own career sites and applicant-tracking systems, filtered to the roles a person is eligible for by work authorisation, location, seniority and field."}]}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -618,6 +618,12 @@ footer{background:var(--ink);color:var(--cream);padding:58px 0 32px}
 .f-col h4{font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#8A8377;margin-bottom:2px}
 .f-col a{font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:13.5px;color:var(--lime)}
 .f-col a:hover{text-decoration:underline}
+.ca-x{all:unset;cursor:pointer;font-size:18px;line-height:1;padding:6px 8px;font-weight:700;opacity:.7}
+.ca-x:hover,.ca-x:focus-visible{opacity:1;background:var(--surface-2)}
+.f-soc{display:flex;flex-wrap:wrap;gap:8px;margin-top:2px}
+.f-col a.soc{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;padding:0;border:1.5px solid rgba(255,249,236,.35);border-radius:8px}
+.f-col a.soc svg{width:18px;height:18px}
+.f-col a.soc:hover{background:rgba(204,255,51,.12);text-decoration:none}
 @media (max-width:640px){
   .f-cols{grid-template-columns:1fr 1fr;max-width:none;margin-left:0}
 }
@@ -1339,6 +1345,28 @@ body.detail-open{overflow:hidden}
   .tab .n:empty,.tab #savedN{opacity:.6}
 }
 
+
+/* Account menu: icons only (a row that wraps) on phones; an icon + name column on wide screens. */
+.ctl-pair{flex-wrap:wrap}
+.ctl-pair .ic-lbl{display:none}
+.ctl-pair .notif-n{position:absolute;top:-5px;right:-5px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--pink,#FF4FA3);color:#fff;font-size:10px;font-weight:800;line-height:16px;text-align:center}
+.ctl-pair .notif-n:empty,.ctl-pair .notif-n[data-n="0"]{display:none}
+.ctl-pair .icon-btn{position:relative}
+@media (min-width:1101px){
+  .acct-pop{min-width:0;width:max-content;padding:4px}
+  .acct-item{padding:7px 10px}
+  .acct-row{flex-direction:column;align-items:stretch;gap:0;padding:4px 0 0}
+  .acct-row .ctl-pair{display:flex;flex-direction:column;align-items:stretch;gap:0;width:100%}
+  .acct-row .ctl-pair .icon-btn{display:flex;place-items:normal;flex-direction:row;align-items:center;width:100%;height:auto;min-height:0;justify-content:flex-start;gap:10px;padding:7px 10px;border:0;box-shadow:none;background:transparent;margin:0;text-decoration:none;color:inherit}
+  .acct-row .ctl-pair .icon-btn:hover{background:var(--surface-2)}
+  .acct-row .ctl-pair .ic-lbl{display:inline;font-weight:700;font-size:13px;line-height:1.2}
+  .acct-row .ctl-pair .icon-btn>*{margin:0}
+  .acct-row .ctl-pair .icon-btn svg{flex:none;width:18px;height:18px}
+  .acct-row .ctl-pair .notif-n{position:static;margin-left:auto}
+  .acct-row .lang-pick-wrap{margin:4px 0 0!important;width:100%}
+  .searchwrap > #profileBtn{padding-left:8px;padding-right:8px}
+  .searchwrap > #profileBtn::after{font-size:16px;margin-left:0;line-height:1}
+}
 /* Wide header: [search........] [Use with AI] [avatar v]; theme/settings/what's new/language live in the avatar menu. */
 .acct-wrap{position:relative;display:none;flex:none}
 .acct-pop{position:absolute;right:0;top:calc(100% + 8px);z-index:60;min-width:230px;padding:8px;background:var(--surface);border:var(--bd);box-shadow:4px 4px 0 var(--ink,#14110F);display:flex;flex-direction:column;gap:6px}
@@ -2333,6 +2361,7 @@ body.map-view .filters-bar,body.map-view #appFilters,body.map-view #refreshFeedB
   .pf-more{min-height:40px;display:inline-flex;align-items:center;padding:0 4px}
   .f-col{gap:0}
   footer .f-col a{padding:10px 0;display:inline-block}
+  footer .f-col a.soc{padding:0;display:inline-flex}
   #s-profile .grid2>.pf .btn{min-width:0}
 }
 </style>
@@ -2737,12 +2766,17 @@ body.map-view .filters-bar,body.map-view #appFilters,body.map-view #refreshFeedB
         </div>
         <div class="f-col">
           <h4 data-i18n="footer_col_connect">Connect</h4>
-          <a href="mailto:hello@guaqai.me">hello@guaqai.me</a>
-          <!-- Real handles, supplied Oct 2026; the same three are the Organization's
-               sameAs in the JSON-LD in <head>. -->
-          <a href="https://www.linkedin.com/company/guaq-ai" rel="me noopener" target="_blank">LinkedIn</a>
-          <a href="https://www.instagram.com/guaq.ai" rel="me noopener" target="_blank">Instagram</a>
-          <a href="https://guaqai.me" rel="noopener" target="_blank">guaqai.me</a>
+          <!-- Help first (replaces the bare email address), then the social and community
+               links as icons so the column never overflows. -->
+          <a href="/support" data-i18n="footer_support">Help &amp; support</a>
+          <span class="f-soc">
+            <a class="soc" href="https://www.linkedin.com/company/guaq-ai" rel="me noopener" target="_blank" aria-label="LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 10.5V17M8 7.2v.01M12 17v-3.5a2.2 2.2 0 014.4 0V17M12 10.5V17"/></svg></a>
+            <a class="soc" href="https://www.instagram.com/guaq.ai" rel="me noopener" target="_blank" aria-label="Instagram" title="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".7" fill="currentColor"/></svg></a>
+            <a class="soc" href="https://www.youtube.com/@employed-guaq-ai" rel="me noopener" target="_blank" aria-label="YouTube" title="YouTube"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor"/></svg></a>
+            <a class="soc" href="https://t.me/+ytklNaOtIew5NjNl" rel="me noopener" target="_blank" aria-label="Telegram community" title="Telegram community"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3L3 10.5l6 2.2 2.3 6.3 3-4.2 4.7 3.5z"/><path d="M9 12.7L21 3"/></svg></a>
+            <a class="soc" href="https://chat.whatsapp.com/LlPFaa6sqvaGGF1y5a5KNj" rel="me noopener" target="_blank" aria-label="WhatsApp community" title="WhatsApp community"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.6-4.8A9 9 0 1112 21a9 9 0 01-4.3-1.1z"/><path d="M9 8.5c.5 3 2.5 5 5.500 6l1.500-1.500-2-1-1 .7c-1-.4-1.800-1.200-2.200-2.200l.7-1z"/></svg></a>
+            <a class="soc" href="https://discord.gg/xWTYgtqp4q" rel="me noopener" target="_blank" aria-label="Discord community" title="Discord community"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7c3-1.500 7-1.500 10 0 2 3 3 6 3 10-2 1.500-4 2-5.500 2l-1-1.500M7 7c-3 3-3.500 6-3.500 10 2 1.500 4 2 5.500 2l1-1.500M9 12.500h.01M15 12.500h.01"/></svg></a>
+          </span>
         </div>
       </div>
       </div>
@@ -3034,15 +3068,25 @@ body.map-view .filters-bar,body.map-view #appFilters,body.map-view #refreshFeedB
         </span>
         <span class="ctl-pair" id="ctlPair">
         <button class="icon-btn" id="themeBtn" aria-label="Switch theme">
-          <svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg>
+          <svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg><span class="ic-lbl">Theme</span>
         </button>
                 <button class="icon-btn gear-btn" id="settingsBtn" data-go="settings" aria-label="Settings" title="Settings">
           <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>
-        </button>
+        <span class="ic-lbl">Settings</span></button>
         <button class="icon-btn cl-btn" id="changelogBtn" aria-label="What's new" title="What's new" aria-haspopup="dialog">
           <svg viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>
           <span class="cl-dot" id="clDot" hidden></span>
-        </button>
+        <span class="ic-lbl">What's new</span></button>
+        <button class="icon-btn" id="referBtn" data-go="refer" aria-label="Invite friends" title="Invite friends">
+          <svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>
+        <span class="ic-lbl">Invite friends</span></button>
+        <button class="icon-btn" id="notifBtn" data-go="notifications" aria-label="Notifications" title="Notifications">
+          <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 01-3.4 0"/></svg>
+          <span class="n notif-n" id="notifN" data-n="0">0</span>
+        <span class="ic-lbl">Notifications</span></button>
+        <a class="icon-btn" id="docsBtn" href="/docs" aria-label="Docs and automation" title="Docs and automation">
+          <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 016.5 17H20V3H6.5A2.5 2.5 0 004 5.5zM4 19.5A2.5 2.5 0 006.5 22H20v-5"/></svg>
+        <span class="ic-lbl">Docs</span></a>
         </span>
         <button class="icon-btn hamburger-btn" id="navHamburger" aria-label="Menu" aria-expanded="false" aria-controls="tabs">
           <svg viewBox="0 0 24 24" class="ico-burger"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
@@ -3131,7 +3175,6 @@ body.map-view .filters-bar,body.map-view #appFilters,body.map-view #refreshFeedB
         <a role="listitem" class="comm wa" href="https://chat.whatsapp.com/LlPFaa6sqvaGGF1y5a5KNj" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#25D366" d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2z"/><path fill="#fff" d="M8.6 7.2c.2-.4.4-.4.6-.4h.5c.2 0 .4 0 .6.5l.8 1.9c.1.2.1.4 0 .6l-.4.6c-.1.2-.3.3-.1.6.6 1 1.4 1.8 2.5 2.3.3.1.4.1.6-.1l.7-.8c.2-.2.4-.2.6-.1l1.8.9c.2.1.4.2.4.3 0 .2 0 .9-.5 1.4-.5.5-1.2.8-1.9.7-1.1-.1-2.6-.6-4.1-2-1.5-1.4-2.3-3-2.5-3.8-.2-.7 0-1.4.3-1.9z"/></svg><span>WhatsApp</span></a>
         <a role="listitem" class="comm tg" href="https://t.me/+ytklNaOtIew5NjNl" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#27A7E7"/><path fill="#fff" d="M5.4 11.8l11.4-4.4c.5-.2 1 .1.8.9l-1.9 9c-.1.6-.5.8-1 .5l-2.9-2.1-1.4 1.4c-.2.2-.3.3-.6.3l.2-3 5.4-4.9c.2-.2 0-.3-.3-.1l-6.7 4.2-2.9-.9c-.6-.2-.6-.6.2-.9z"/></svg><span>Telegram</span></a>
         <a role="listitem" class="comm dc" href="https://discord.gg/xWTYgtqp4q" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#5865F2"/><path fill="#fff" d="M17.6 7.2a12 12 0 00-3-.9l-.4.8a11 11 0 00-3.4 0l-.4-.8a12 12 0 00-3 .9C5.5 10 5 12.7 5.200 15.400a12 12 0 003.700 1.900l.8-1.300-1.200-.6.3-.2a8.600 8.600 0 007.400 0l.3.200-1.200.6.8 1.300a12 12 0 003.700-1.900c.3-3.100-.5-5.800-2.200-8.200zM9.700 13.800c-.7 0-1.300-.7-1.300-1.500s.6-1.500 1.300-1.500 1.300.7 1.300 1.500-.6 1.500-1.300 1.500zm4.600 0c-.7 0-1.300-.7-1.300-1.500s.6-1.500 1.300-1.500 1.300.7 1.300 1.500-.6 1.500-1.300 1.500z"/></svg><span>Discord</span></a>
-        <a role="listitem" class="comm rd" href="https://www.reddit.com/r/employedbyguaqai/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#FF4500"/><ellipse cx="12" cy="14" rx="6" ry="4.2" fill="#fff"/><circle cx="9.600" cy="13.400" r="1.100" fill="#FF4500"/><circle cx="14.400" cy="13.400" r="1.100" fill="#FF4500"/><circle cx="17.200" cy="9.800" r="1.200" fill="#fff"/><circle cx="6.800" cy="9.800" r="1.200" fill="#fff"/><path d="M9.800 15.800c.6.500 1.400.7 2.200.7s1.600-.2 2.200-.7M12 9.800l.9-3.400 2.600.6" stroke="#fff" stroke-width="1.100" fill="none" stroke-linecap="round"/></svg><span>Reddit</span></a>
       </div>
       <div class="sec-h" style="font-size:18px;margin-top:22px">Feedback and feature requests</div>
       <p class="sub"><span class="s">Tell us what is broken or what you wish existed.</span> <span class="s">Vote on what everyone else asked for.</span></p>
@@ -3211,12 +3254,8 @@ body.map-view .filters-bar,body.map-view #appFilters,body.map-view #refreshFeedB
       </div>
     </div>
   </div>
-</div>
 
 <!-- PAYWALL SHEET & TOAST -->
-
-    </div>
-  </div>
 
   <!-- Screen: API & MCP. The API access card moved here from Profile, with the connector help. -->
   <div class="screen" id="s-api">
@@ -3264,12 +3303,6 @@ body.map-view .filters-bar,body.map-view #appFilters,body.map-view #refreshFeedB
 
       <div class="grid2" id="pfRows"></div>
       <div class="grid2" style="margin-top:16px">
-        <div class="pf pf-notif"><div><span class="k" data-tl="Notifications">Notifications</span><div class="v" data-tl="Roles at companies you track">Roles at companies you track</div></div>
-          <button class="btn" data-go="notifications" data-tl="Open">Open <span class="n" id="notifN">0</span></button></div>
-        <div class="pf pf-docs"><div><span class="k" data-tl="Docs & automation">Docs &amp; automation</span><div class="v" data-tl="API, CLI and AI-assistant setup">API, CLI and AI-assistant setup</div></div>
-          <a class="btn" href="/docs"><span data-tl="Open docs">Open docs</span> ↗</a></div>
-      </div>
-      <div class="grid2" style="margin-top:16px">
         <div class="pf"><div><span class="k" data-tl="Plan">Plan</span><div class="v" id="planLabel">Free preview</div></div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">
             <button class="btn premium" id="pfUpgrade">★ Upgrade</button>
@@ -3281,6 +3314,9 @@ body.map-view .filters-bar,body.map-view #appFilters,body.map-view #refreshFeedB
       <!-- Company-wise alerts (company_alerts.py). Same "Pro/Ultimate, upgrade CTA
            when locked" shape as the API panel right above it. See renderCompanyAlerts(). -->
       <div class="pf" style="display:block;margin-top:16px" id="companyAlertsPanel"></div>
+    </div>
+  </div>
+</div>
 
 <div class="sheet" id="shChangelog" role="dialog" aria-modal="true" aria-labelledby="clH">
   <div class="panel cl-panel">
@@ -4804,6 +4840,7 @@ var I18N = {
     footer_col_platform: "Platform",
     footer_col_company: "Company",
     footer_col_connect: "Connect",
+    footer_support: "Help & support",
     footer_jobs_by_country: "Jobs by country",
     footer_jobs_map: "Job map",
     footer_demo: "Product demo",
@@ -4955,6 +4992,7 @@ var I18N = {
     footer_col_platform: "Plateforme",
     footer_col_company: "Entreprise",
     footer_col_connect: "Contact",
+    footer_support: "Aide et assistance",
     footer_jobs_by_country: "Emplois par pays",
     footer_jobs_map: "Carte des emplois",
     footer_demo: "Démo du produit",
@@ -5106,6 +5144,7 @@ var I18N = {
     footer_col_platform: "Plattform",
     footer_col_company: "Unternehmen",
     footer_col_connect: "Kontakt",
+    footer_support: "Hilfe & Support",
     footer_jobs_by_country: "Jobs nach Land",
     footer_jobs_map: "Jobkarte",
     footer_demo: "Produktdemo",
@@ -5257,6 +5296,7 @@ var I18N = {
     footer_col_platform: "Plataforma",
     footer_col_company: "Empresa",
     footer_col_connect: "Contacto",
+    footer_support: "Ayuda y soporte",
     footer_jobs_by_country: "Empleos por país",
     footer_jobs_map: "Mapa de empleos",
     footer_demo: "Demo del producto",
@@ -5408,6 +5448,7 @@ var I18N = {
     footer_col_platform: "Plataforma",
     footer_col_company: "Empresa",
     footer_col_connect: "Contato",
+    footer_support: "Ajuda e suporte",
     footer_jobs_by_country: "Vagas por país",
     footer_jobs_map: "Mapa de vagas",
     footer_demo: "Demonstração do produto",
@@ -5559,6 +5600,7 @@ var I18N = {
     footer_col_platform: "Piattaforma",
     footer_col_company: "Azienda",
     footer_col_connect: "Contatti",
+    footer_support: "Aiuto e assistenza",
     footer_jobs_by_country: "Lavori per paese",
     footer_jobs_map: "Mappa dei lavori",
     footer_demo: "Demo del prodotto",
@@ -5710,6 +5752,7 @@ var I18N = {
     footer_col_platform: "Platform",
     footer_col_company: "Bedrijf",
     footer_col_connect: "Contact",
+    footer_support: "Hulp & support",
     footer_jobs_by_country: "Vacatures per land",
     footer_jobs_map: "Vacaturekaart",
     footer_demo: "Productdemo",
@@ -5861,6 +5904,7 @@ var I18N = {
     footer_col_platform: "プラットフォーム",
     footer_col_company: "会社情報",
     footer_col_connect: "お問い合わせ",
+    footer_support: "ヘルプとサポート",
     footer_jobs_by_country: "国別の求人",
     footer_jobs_map: "求人マップ",
     footer_demo: "製品デモ",
@@ -6012,6 +6056,7 @@ var I18N = {
     footer_col_platform: "平台",
     footer_col_company: "公司",
     footer_col_connect: "联系方式",
+    footer_support: "帮助与支持",
     footer_jobs_by_country: "按国家/地区浏览职位",
     footer_jobs_map: "职位地图",
     footer_demo: "产品演示",
@@ -6163,6 +6208,7 @@ var I18N = {
     footer_col_platform: "플랫폼",
     footer_col_company: "회사",
     footer_col_connect: "연락처",
+    footer_support: "도움말 및 지원",
     footer_jobs_by_country: "국가별 채용",
     footer_jobs_map: "채용 지도",
     footer_demo: "제품 데모",
@@ -6314,6 +6360,7 @@ var I18N = {
     footer_col_platform: "Платформа",
     footer_col_company: "Компания",
     footer_col_connect: "Связаться",
+    footer_support: "Помощь и поддержка",
     footer_jobs_by_country: "Вакансии по странам",
     footer_jobs_map: "Карта вакансий",
     footer_demo: "Демо продукта",
@@ -6465,6 +6512,7 @@ var I18N = {
     footer_col_platform: "المنصة",
     footer_col_company: "الشركة",
     footer_col_connect: "تواصل",
+    footer_support: "المساعدة والدعم",
     footer_jobs_by_country: "وظائف حسب البلد",
     footer_jobs_map: "خريطة الوظائف",
     footer_demo: "عرض توضيحي للمنتج",
@@ -6616,6 +6664,7 @@ var I18N = {
     footer_col_platform: "Platform",
     footer_col_company: "Perusahaan",
     footer_col_connect: "Kontak",
+    footer_support: "Bantuan & dukungan",
     footer_jobs_by_country: "Lowongan per negara",
     footer_jobs_map: "Peta lowongan",
     footer_demo: "Demo produk",
@@ -6767,6 +6816,7 @@ var I18N = {
     footer_col_platform: "Nền tảng",
     footer_col_company: "Công ty",
     footer_col_connect: "Liên hệ",
+    footer_support: "Trợ giúp & hỗ trợ",
     footer_jobs_by_country: "Việc làm theo quốc gia",
     footer_jobs_map: "Bản đồ việc làm",
     footer_demo: "Bản demo sản phẩm",
@@ -6918,6 +6968,7 @@ var I18N = {
     footer_col_platform: "Platform",
     footer_col_company: "Şirket",
     footer_col_connect: "İletişim",
+    footer_support: "Yardım ve destek",
     footer_jobs_by_country: "Ülkeye göre işler",
     footer_jobs_map: "İş haritası",
     footer_demo: "Ürün demosu",
@@ -7069,6 +7120,7 @@ var I18N = {
     footer_col_platform: "Platforma",
     footer_col_company: "Firma",
     footer_col_connect: "Kontakt",
+    footer_support: "Pomoc i wsparcie",
     footer_jobs_by_country: "Oferty według kraju",
     footer_jobs_map: "Mapa ofert pracy",
     footer_demo: "Demo produktu",
@@ -8127,7 +8179,7 @@ function renderFilters(){
     '</div>' +
     '<button class="btn primary wide" id="luckyBtn" aria-pressed="' + (state.lucky ? "true" : "false") + '" ' +
       'style="margin-top:10px">' + (state.lucky ? "Feeling lucky: on (click to turn off)" : "I’m feeling lucky") + '</button>' +
-    '<p class="hint" style="margin:6px 0 0">The roles nobody with your profile would think to look at, that you can still apply to: unrelated fields first. A new shuffle every day. Turn it off for your best matches.</p>' +
+    (isPhone() ? '<p class="hint" style="margin:6px 0 0">The roles nobody with your profile would think to look at, that you can still apply to: unrelated fields first. A new shuffle every day. Turn it off for your best matches.</p>' : '') +
   '</div>';
 
   el.innerHTML = html;
@@ -9133,12 +9185,6 @@ function similarCardHTML(){
     '<span>2 · Related fields, nearby places</span><span>3 · Your skills in other fields</span>' +
     '<span>4 · Everything else you can apply to</span></div></div></div>';
 }
-// Where the loosening takes a bigger step (a different field, or a far-off place), a thin
-// divider says so. Never shown right under the similar-roles card, which already explains it.
-function orderBreakHTML(){
-  return '<div class="feed-band" role="note"><b>Related roles below.</b> Newest first applies within each group: ' +
-    'the roles above fit your profile most closely, the ones below are related, so a newer posting can follow an older one here.</div>';
-}
 function bandHTML(){
   return '<div class="feed-band" role="note"><b>Further out:</b> different fields or places a long way ' +
     'from your picks, the ones that use your skills first. You are still eligible for all of these.</div>';
@@ -9150,7 +9196,7 @@ function cardsHTML(rows, prev, offset){
   // first, so a role posted earlier above a later one is the group boundary, not a bug. The
   // card marks that boundary; the "further out" steps only exist in the match ordering.
   var srt = state.f.sort || "match";
-  var on = state.exactTotal != null && (srt === "match" || srt === "fresh") && !state.lucky;
+  var on = state.exactTotal != null && srt === "match" && !state.lucky;
   return rows.map(function(j, i){
     var above = i ? rows[i - 1] : prev;
     var edge = on && j.exact === false && (above ? above.exact !== false : offset === state.exactTotal);
@@ -9159,9 +9205,7 @@ function cardsHTML(rows, prev, offset){
     // Newest first still has groups (exact matches, then looser ones, then roles reachable only
     // by a loosened route). Where a group ends a newer posting can follow an older one; say so
     // instead of leaving it looking like a sorting mistake.
-    var brk = !edge && !step && srt === "fresh" && above && j.mins != null && above.mins != null &&
-              j.mins + 360 < above.mins;
-    return (edge ? similarCardHTML() : step ? bandHTML() : brk ? orderBreakHTML() : "") + (feedView() === "table" ? rowHTML(j) : card(j));
+    return (edge ? similarCardHTML() : step ? bandHTML() : "") + (feedView() === "table" ? rowHTML(j) : card(j));
   }).join("");
 }
 function setLayout(v){
@@ -9349,7 +9393,8 @@ function renderPricing(){
     var badge = isCurrent ? '<div class="current-plan-badge">CURRENT PLAN</div>' : '';
     return '<div class="plan' + (isCurrent ? ' is-current' : '') + '">' +
       badge +
-      '<span class="k">' + esc(tierName(pl.tier)) + '</span>' +
+      // The current card's badge already names the plan, so the plan-name row is skipped there.
+      (isCurrent ? '' : '<span class="k">' + esc(tierName(pl.tier)) + '</span>') +
       '<div class="price">' + esc(pl.display) + (pl.tier === "free" ? "" : '<span style="font-size:14px"> /mo</span>') + '</div>' +
       '<ul>' + pl.features.map(function(ft){
         return '<li><span class="m">✓</span>' + esc(ft) + '</li>'; }).join("") + '</ul>' +
@@ -10570,7 +10615,7 @@ function renderCompanyAlerts(d){
       return '<div style="border:var(--bd);border-radius:9px;padding:9px 12px;background:var(--surface)">' +
         '<div style="display:flex;justify-content:space-between;align-items:center">' +
           '<b style="font-size:14.5px">' + esc(comp) + '</b>' +
-          '<button class="btn sm" data-untrack-company="' + esc(comp) + '" title="Stop tracking">Remove ✕</button>' +
+          '<button class="ca-x" data-untrack-company="' + esc(comp) + '" title="Stop tracking" aria-label="Stop tracking ' + esc(comp) + '">✕</button>' +
         '</div>' +
         '<div style="font-size:11.5px;color:var(--muted);margin-top:6px">Alerts for these fields (tap one to leave it out):</div>' +
         '<div class="opts" data-kbd-group="opts" style="margin-top:4px;gap:5px">' + fieldChips + '</div>' +
@@ -10653,7 +10698,7 @@ function refreshNotifBadge(){
     .then(function(r){ return r.json(); })
     .then(function(d){
       var badge = $("notifN");
-      if (badge) badge.textContent = d.unread || 0;
+      if (badge) { badge.textContent = d.unread || 0; badge.dataset.n = String(d.unread || 0); }
     })
     .catch(function(){});
 }
@@ -10675,7 +10720,7 @@ function renderNotifications(d){
   var box = $("notifList");
   if (!box) return;
   var badge = $("notifN");
-  if (badge) badge.textContent = d.unread || 0;
+  if (badge) { badge.textContent = d.unread || 0; badge.dataset.n = String(d.unread || 0); }
   var notifs = d.notifications || [];
   state.currentNotifications = notifs;
   if (!notifs.length) {
@@ -10981,10 +11026,7 @@ function renderProfile(){
     return '<div class="pf"><div><span class="k">' + esc(tl(r[1])) + '</span>' +
            pfValue(r[1], r[2]) + '</div>' +
            edit + '</div>';
-  }).join("") + '<div class="pf pf-invite" id="pfInvite"><div><span class="k">' + esc(tl("Invite friends")) + '</span><div class="v">' + esc(tl("Earn coins toward your subscription")) + '</div></div><button class="btn primary" data-go="refer">' + esc(tl("Invite friends")) + '</button></div>';
-  // Invite takes the last free slot in the grid; with an even number of rows it gets its own full row.
-  var inviteEl = $("pfInvite");
-  if (inviteEl && rows.length % 2 === 0) inviteEl.style.gridColumn = "1/-1";
+  }).join("");
   renderLayoutCard();
   // Reset to the status view every time Profile is (re)opened, so "Change chat ID" is a
   // deliberate action rather than a state that leaks in from a previous visit.
