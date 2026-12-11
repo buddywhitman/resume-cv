@@ -25,6 +25,11 @@
    "at": "2026-12-06T09:02:35Z",
    "from": "skipped",
    "to": "tailored"
+  },
+  {
+   "at": "2026-12-11T02:18:14Z",
+   "from": "tailored",
+   "to": "skipped"
   }
  ],
  "hold_reason": "",
@@ -32,6 +37,7 @@
  "jd_match": 1.0,
  "location": "Bengaluru, Karnataka, India",
  "location_scope": "india",
+ "note": "Posting (read via Greenhouse API 2026-12-11) asks 5+ years; limit is 2. The 94 score came from a careers-page shell.",
  "packet": "applications/78b748f349",
  "posted_at": "2026-07-14",
  "reasons": [
@@ -42,12 +48,12 @@
  ],
  "score": 94,
  "source": "board:greenhouse",
- "status": "tailored",
+ "status": "skipped",
  "tier": "skip",
  "tier_before_gate": "deep",
  "title": "Forward Deployment Engineer",
  "track": "forward-deployed",
- "updated_at": "2026-12-06T09:02:35Z",
+ "updated_at": "2026-12-11T02:18:14Z",
  "url": "https://sambanova.ai/sambanova-available-positions?gh_jid=6115612004",
  "work_mode": null
 }

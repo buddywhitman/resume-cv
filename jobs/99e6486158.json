@@ -1,0 +1,37 @@
+{
+ "ats": "ashby",
+ "company": "Trailhq",
+ "dedupe_key": "trailhqforwarddeployedengineercontract",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [
+   "stage"
+  ],
+  "reasons": [
+   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more",
+   "stretch: asks for up to 2 years (● 2+ years as a Forward Deployed Engineer, software engineer, ML engineer or equivalent — )"
+  ],
+  "remote": true,
+  "verdict": "unknown"
+ },
+ "first_seen": "2026-12-11T02:17:46Z",
+ "history": [],
+ "id": "99e6486158",
+ "location": "India",
+ "location_scope": "india",
+ "reasons": [
+  "role family: forward deployed / solutions (+35)",
+  "seniority None, yoe_min None (+16)",
+  "location: India on-site, not Bengaluru (+13)"
+ ],
+ "score": 72,
+ "source": "web",
+ "status": "needs_check",
+ "tier": "mass",
+ "title": "Forward Deployed Engineer (Contract)",
+ "track": "forward-deployed",
+ "updated_at": "2026-12-11T02:17:46Z",
+ "url": "https://jobs.ashbyhq.com/trailhq/a076abe8-4442-46ae-b10e-1d82fc440ab8",
+ "work_mode": null
+}

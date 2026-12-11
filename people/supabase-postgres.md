@@ -1,0 +1,43 @@
+# supabase/postgres 
+From public commit history, 2026-12-11. A person's recent commit subjects are the line of work to open a message with.
+
+- **Manuel Mendez · https://github.com/mmlb**: 106 commits here, last 2026-12-08
+  - Fix the version pattern that Renovate rejects
+  - Fetch the multigres source with fetchFromGitHub
+  - Add a ci cron job to notify the week before PG minor release
+  - Pin postgres and wal-g uid/gid in Docker images
+- **Márton Boros**: 88 commits here, last 2026-12-09
+  - docs(readme): replace generated versions with versions.json
+  - fix(ansible): retry invalid coredumpctl list output in orioledb processor
+  - fix(migrations): remove literal $user from postgres search_path
+  - ci: create github releases once after ami build
+- **Douglas J Hunley**: 16 commits here, last 2026-08-24
+  - docs: commit supabase/postgres's CLAUDE.md
+  - Check for 2 GB free space before PG upgrade
+  - feat(ansible): add vm dirty/writeback tuning params to tuned profile
+  - feat(ansible): add net.ipv4 tcp tuning params to tuned profile
+- **Crispy · https://github.com/Crispy1975**: 16 commits here, last 2026-10-14
+  - chore: bump admin-mgr to 0.48.1
+  - chore: bump adminapi to 0.122.1
+  - chore: bump adminapi to 0.122.0
+  - feat(wal-g): install wal-g 3.0.9 alongside v2 (INDATA-904)
+- **Utkarash Kumar Singh · https://github.com/utkarash2991**: 14 commits here, last 2026-11-02
+  - chore: bump pg_graphql to version 1.6.3
+  - chore: bump supautils to 4.0.0 and vault to 0.3.2
+  - chore: bump index_advisor to 0.2.1
+  - chore: bump supautils to 3.4.4
+- **Laurence Isla**: 11 commits here, last 2026-11-18
+  - fix(nix): use -middleware PostgREST tag in cli-smoke-test
+  - Bump PostgREST to v17.1
+  - feat: bump admin-api to 0.124.2 to add GHCRTS optimizations to PostgREST
+  - Laurence/revert pgrst 16 5
+- **Artur Zakirov**: 9 commits here, last 2026-12-01
+  - feat(ansible): remove orioledb from supautils.privileged_extensions
+  - chore: bump orioledb to v1.10.3
+  - feat: Do not hardcode `orioledb.main_buffers` in `postgresql.conf`
+  - feat: add orioledb debug symbols
+- **Etienne Stalmans · https://github.com/staaldraad**: 8 commits here, last 2026-11-23
+  - chore: pgbouncer config
+  - chore: bump supabase-admin-api 0.125.0
+  - chore: additional path qualification
+  - chore: update and tweak apparmor profile

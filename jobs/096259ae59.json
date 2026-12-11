@@ -1,0 +1,37 @@
+{
+ "ats": "ashby",
+ "company": "3Y Health",
+ "dedupe_key": "3yhealthfoundingengineer",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": true,
+  "needs": [],
+  "reasons": [
+   "no: asks for 5+ years (- 5+ years of experience building and shipping production software); the limit is 2",
+   "stretch: remote listed for 'mexico' with no residency or authorisation requirement: apply as a contractor through your Indian company",
+   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more"
+  ],
+  "remote": true,
+  "verdict": "no"
+ },
+ "first_seen": "2026-12-11T02:17:46Z",
+ "history": [],
+ "id": "096259ae59",
+ "location": "Remote - Mexico",
+ "location_scope": "remote",
+ "reasons": [
+  "role family: founding engineer (+32)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, listed for mexico: open through the contractor route unless the description closes it (+14)"
+ ],
+ "score": 70,
+ "source": "web",
+ "status": "skipped",
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "Founding Engineer",
+ "track": "founding-eng",
+ "updated_at": "2026-12-11T02:17:46Z",
+ "url": "https://jobs.ashbyhq.com/3y-health/78a21fdd-a1fc-4711-8f7e-cfabb599ca06",
+ "work_mode": "remote"
+}
