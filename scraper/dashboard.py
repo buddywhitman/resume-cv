@@ -14483,9 +14483,12 @@ FAVICON_SVG = ("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'>"
                "<text x='14.5' y='21.5' font-family='Georgia,serif' font-size='19' font-weight='bold' "
                "fill='#14110F' text-anchor='middle'>E</text></g></svg>")
 
-NOT_FOUND_HTML = legal_page_html("Page not found", "-", """
-<p>There is nothing at this address. It may be an old link, or a typo.</p>
-<p><a href="/">Go to the home page</a> · <a href="/docs">Read the docs</a></p>
+NOT_FOUND_HTML = legal_page_html("404: this role has been filled", "-", """
+<p style="font-size:19px"><b>Good news: you are not unemployed, just lost.</b></p>
+<p>We read thousands of employer career pages every day and this address is not one of them. It may be an old link, a typo, or a posting the employer took down (we take those down too, which is rather the point of us).</p>
+<p>Things that do exist:</p>
+<p><a href="/feed"><b>Browse live roles</b></a> · <a href="/">Home page</a> · <a href="/docs">Docs</a> · <a href="/blogs">Blog</a></p>
+<p style="color:#544F47;font-size:14px">Still stuck? Tell us what you were looking for at the support page and we will fix the link.</p>
 """).replace('<p class="upd">Last updated -</p>', "")
 
 
