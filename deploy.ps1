@@ -93,6 +93,7 @@ $Files = @(
     "feed_relax.py",
     "feed_search.py",
     "feed_index.py",
+    "handoff.py",
     "refresh_postings.py",
     "role_alerts.py",
     "referral_payouts.py",

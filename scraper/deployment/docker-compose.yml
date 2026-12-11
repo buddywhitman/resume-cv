@@ -187,7 +187,10 @@ services:
           # 2 GB since 2026-12-10: at 1.25 GB the process was OOM-killed 11 times that day (it
           # sits near 1 GB, and a full feed-index build plus the response cache went past it).
           cpus: '1.0'
-          memory: 2G
+          # 3 GB since the zero-downtime handoff (handoff.py): during a deploy two workers
+          # overlap, each with its own feed index. The deploy applies it to the running
+          # container with `docker update --memory 3g --memory-swap 3584m`.
+          memory: 3G
 
   scraper:
     init: true
