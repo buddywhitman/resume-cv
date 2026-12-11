@@ -69,7 +69,7 @@ function mount(host, opts){
     if (auth.state === "paid") return;
     if (kind === "signin") dock.innerHTML = '<a href="' + esc(opts.signinHref || "/feed?view=map") + '">Find roles for you \u2192</a>';
     else if (kind === "upgrade") { dock.className = "jm-dock sheet off";
-      dock.innerHTML = '<div><b>You have used your 10 free roles.</b><br><span>Pro and Ultimate show every role at every pin.</span></div><button data-upgrade>See plans</button>'; }
+      dock.innerHTML = '<div><b>You have used your 10 free roles for today.</b><br><span>Pro and Ultimate show every role at every pin; the free tier resets daily.</span></div><button data-upgrade>See plans</button>'; }
     else return;
     requestAnimationFrame(function(){ requestAnimationFrame(function(){ dock.classList.remove("off"); }); });
   }
@@ -238,7 +238,7 @@ function mount(host, opts){
   }
   function cta(d){
     if (d.gate === "signin") return '<div class="jm-cta"><b>Find roles for you →</b>Sign in and tell us what you look for; we show only roles you can apply to.<br><a href="' + esc(d.href || "/feed?view=map") + '">Sign in or create a profile</a></div>';
-    return '<div class="jm-cta"><b>You have seen your 10 free roles</b>Pro and Ultimate show every role at every pin.<br><button data-upgrade>See plans</button></div>';
+    return '<div class="jm-cta"><b>You have seen your 10 free roles for today</b>Pro and Ultimate show every role at every pin.<br><button data-upgrade>See plans</button></div>';
   }
   root.addEventListener("click", function(e){
     if (e.target.closest("[data-x]")) { panel.classList.remove("on"); return; }

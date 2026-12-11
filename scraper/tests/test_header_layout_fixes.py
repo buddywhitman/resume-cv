@@ -61,7 +61,7 @@ class TestHamburgerAlignsWithThemeToggle(unittest.TestCase):
         # after the search input and theme toggle - DOM order now does the alignment,
         # so this is a structural check, not a CSS-property one.
         i = TPL.index('class="searchwrap"')
-        block = TPL[i:i + 3200]   # the search input now sits in .qwrap with its suggestions list
+        block = TPL[i:i + 7000]   # the search input now sits in .qwrap with its suggestions list
         self.assertLess(block.index('id="q"'), block.index('id="navHamburger"'),
                          "hamburger must come after the search input in .searchwrap")
 

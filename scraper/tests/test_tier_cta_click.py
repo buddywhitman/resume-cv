@@ -1,7 +1,7 @@
-"""Clicking the header's tier CTA (#tierCta) does one of two things depending on plan:
-a paying subscriber gets a 2-second confetti burst in place; a free user gets the exact
-same upgrade sheet (#shPay) the Profile tab's own upgrade buttons open - not a second,
-divergent checkout flow. The paid path is exercised live (real browser, real click,
+"""Clicking the header's tier CTA (#tierCta) opens the plans sheet (#shPay) on every plan:
+the same sheet the Profile tab's upgrade buttons open, not a second checkout flow. Paying
+users used to get a full-viewport confetti burst instead, which stalled the page on slower
+machines (2026-12-11) and gave a Pro user no way to Ultimate or billing from the header. The paid path is exercised live (real browser, real click,
 real DOM). The free path's own branch (`state.planTier` is closed over the app's IIFE
 and not reachable from outside it) is pinned as a static source assertion instead -
 together the two cover both halves of the "tierCta" case in dashboard_template.html's
@@ -28,10 +28,9 @@ TPL = (SCRAPER_DIR / "dashboard_template.html").read_text(encoding="utf-8")
 class TestTierCtaFreeBranchIsWired(unittest.TestCase):
     def test_free_click_opens_the_same_sheet_profiles_upgrade_buttons_use(self):
         i = TPL.index('case "tierCta":')
-        block = TPL[i:i + 220]
-        self.assertIn("confettiRain()", block)
+        block = TPL[i:TPL.index("break;", i)]
+        self.assertNotIn("confettiRain()", block)
         self.assertIn('$("shPay").classList.add("on")', block)
-        self.assertIn("state.planTier", block)
 
 
 async def test_tier_cta_click_paid_path():
@@ -43,20 +42,15 @@ async def test_tier_cta_click_paid_path():
             page = await browser.new_page(viewport={"width": 1500, "height": 900})
             await page.goto(BASE_URL, wait_until="networkidle")
 
-            # dev_admin (e2e_bypass) is seeded on a paid tier -> clicking fires confetti,
-            # not the upgrade sheet.
+            # dev_admin (e2e_bypass) is seeded on a paid tier -> the plans sheet, no confetti.
             await page.click("#tierCta")
+            await page.wait_for_timeout(300)
             pieces = await page.evaluate("document.querySelectorAll('.confetti-piece').length")
-            assert pieces > 0, "a paid click should spawn confetti pieces"
+            assert pieces == 0, "a paid click must not spawn confetti"
             sheet_open = await page.evaluate(
                 "document.getElementById('shPay').classList.contains('on')")
-            assert not sheet_open, "a paid click must not also open the upgrade sheet"
-            print(f"  [OK] Paid click spawned {pieces} confetti pieces, no upgrade sheet.")
-
-            await page.wait_for_timeout(2400)
-            pieces_after = await page.evaluate("document.querySelectorAll('.confetti-piece').length")
-            assert pieces_after == 0, "confetti pieces must clean themselves up after ~2s"
-            print("  [OK] Confetti pieces removed themselves after the animation window.")
+            assert sheet_open, "a paid click opens the plans sheet"
+            print("  [OK] Paid click opened the plans sheet, no confetti.")
 
             await page.close()
             await browser.close()

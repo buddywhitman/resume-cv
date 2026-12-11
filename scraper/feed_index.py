@@ -89,6 +89,11 @@ EDUCATION_LADDER = ("high_school", "diploma", "bachelors", "masters", "phd")
 EDUCATION_ALIASES = {"md": "phd", "jd": "phd"}
 NEW_GRAD_HORIZON_MONTHS = 18
 STALE_AGGREGATOR_S = 7 * 86400
+# Every other row too: the 8-hourly scrape re-stamps `last_seen_at` on each row a board lists. A row
+# nobody has re-seen for this long was dropped from its board, or sits past a read cap / on a board
+# that cannot be read (Citi's Workday board is capped and often rate limited), and the liveness
+# sweep has not confirmed it. It stays in the table for the sweep, but is not shown as a live role.
+STALE_ROW_S = int(float(os.environ.get("FEED_STALE_DAYS", "6")) * 86400)
 SOURCE_PLATFORMS = (("linkedin", "linkedin.com"), ("unstop", "unstop.com"))
 ROUTES = ("authorized", "sponsored", "borderless")
 
@@ -1258,6 +1263,7 @@ class Engine:
         never-empty fallback the tier (0 can take it, 1 only by loosened routes)."""
         m = ix.alive.copy()
         m &= ~((ix.agg == 1) & (ix.seen < now - STALE_AGGREGATOR_S))
+        m &= ~((ix.seen > 0) & (ix.seen < now - STALE_ROW_S))
         allowed = education_allowed(p.get("education") or "")
         if allowed:
             edu_t = ix.v_edu.mask(allowed)
@@ -1790,8 +1796,13 @@ class Engine:
             h = (h ^ (h >> np.uint64(13))) * np.uint64(0x5bd1e995) & np.uint64(0xFFFFFFFF)
             order = np.lexsort((ids, h, offbeat, tier))
         elif sort == "fresh":
-            age = np.clip(_EPOCH_HI - scraped.astype(np.int64), 0, (1 << 32) - 1).astype(np.int64)
-            skey = (tier.astype(np.int64) << 40) | ((~exact).astype(np.int64) << 39) | age
+            # Newest first means newest first: by the employer's posting date where it states
+            # one, else when we first saw the role (the same age the card shows). Only the
+            # eligibility tier stays on top, so roles the person cannot take by any normal
+            # route never sit among the ones they can. Exact matches are NOT a group here: a
+            # newer looser role used to sit below an older exact one, so "Newest" was not.
+            age = np.clip(age_s.astype(np.int64), 0, (1 << 30) - 1)
+            skey = (tier.astype(np.int64) << 40) | age
             order = np.argsort(skey, kind="stable")
         else:
             # One packed int64 key, one stable argsort (a lexsort over eight keys cost several

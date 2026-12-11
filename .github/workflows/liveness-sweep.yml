@@ -82,7 +82,11 @@ jobs:
           fi
           if [ "$hosted" = false ] && [ "$rows" -gt 1500 ]; then      # gentle on the home link
             head -n 1500 liveness-candidates.jsonl > c.tmp && mv c.tmp liveness-candidates.jsonl
-            cp liveness-candidates.jsonl "$RELAY/liveness-candidates.jsonl"; rows=1500
+            # The relay directory is written by the container (root); the runner user cannot
+            # write it ("Permission denied" failed the 2026-12-09 and 2026-12-10 runs), so
+            # trim the file where it lives.
+            docker exec job-scraper-worker sh -c 'head -n 1500 /app/relay/liveness-candidates.jsonl > /app/relay/c.tmp && mv /app/relay/c.tmp /app/relay/liveness-candidates.jsonl'
+            rows=1500
           fi
           echo "rows=$rows" >> "$GITHUB_OUTPUT"; echo "hosted=$hosted" >> "$GITHUB_OUTPUT"
           { echo "### Plan"; echo "rows: $rows, hosted probe: $hosted"; cat budget.json 2>/dev/null || true; } >> "$GITHUB_STEP_SUMMARY"

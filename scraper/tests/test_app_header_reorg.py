@@ -48,20 +48,16 @@ class TestLanguageControlRepositionsResponsively(unittest.TestCase):
     def test_wide_path_places_it_right_after_the_theme_toggle(self):
         i = TPL.index("function positionMenuBottom()")
         body = TPL[i:TPL.index("\n}\n", i)]
-        # Wide header (2026-12-10): theme toggle and language picker sit together in the
-        # avatar menu row, language after the theme toggle.
-        self.assertIn('row.appendChild(theme)', body)
-        self.assertIn('row.appendChild(wrap)', body)
-        self.assertLess(body.index('row.appendChild(theme)'), body.index('row.appendChild(wrap)'))
+        # Wide header: theme + invite pair right of the avatar, then the language picker
+        # (outside the avatar dropdown).
+        self.assertIn('acct.insertAdjacentElement("afterend", wrap)', body)
 
     def test_narrow_path_moves_both_controls_into_menu_bottom(self):
         i = TPL.index("function positionMenuBottom()")
         body = TPL[i:TPL.index("\n}\n", i)]
         self.assertIn('bottom.appendChild(wrap)', body,
                       "the language picker no longer returns to #menuBottom")
-        self.assertIn('bottom.appendChild(theme)', body,
-                      "the theme toggle never moves into the menu on mobile - it stays "
-                      "outside the hamburger panel, the exact follow-up bug reported")
+        self.assertNotIn('bottom.appendChild(theme)', body)  # theme + invite live in the avatar menu
 
     def test_called_on_initial_load_and_on_breakpoint_change(self):
         self.assertIn("positionMenuBottom();", TPL)
