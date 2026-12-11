@@ -5,11 +5,11 @@ Edit markdown source in scraper/content/blogs/*.md and run:
     python scraper/scripts/maintenance/build_blogs.py
 """
 
-BLOG_AS_OF = '2026-12-11T09:46:55Z'
+BLOG_AS_OF = '2026-12-11T17:05:12Z'
 
-BLOG_SCHEDULED = (('accenture-fresher-hiring-india', '2026-12-19T03:30:00Z'), ('bangalore-jobs-for-freshers', '2026-12-14T03:30:00Z'), ('banks-hiring-freshers-india-goldman-jpmorgan-citi-dbs', '2026-12-13T08:30:00Z'), ('big-four-fresher-jobs-india-ey-pwc', '2026-12-13T03:30:00Z'), ('capgemini-off-campus-hiring-freshers', '2026-12-19T08:30:00Z'), ('chennai-jobs-for-freshers', '2026-12-16T08:30:00Z'), ('cisco-india-fresher-jobs', '2026-12-21T03:30:00Z'), ('cognizant-genc-off-campus-hiring', '2026-12-18T08:30:00Z'), ('core-engineering-jobs-for-freshers-india', '2026-12-12T13:30:00Z'), ('cover-letter-india-freshers', '2026-12-20T03:30:00Z'), ('ctc-to-in-hand-salary-freshers-india', '2026-12-17T13:30:00Z'), ('cybersecurity-jobs-for-freshers-india', '2026-12-11T13:30:00Z'), ('delhi-ncr-jobs-for-freshers', '2026-12-14T13:30:00Z'), ('design-jobs-for-freshers-india', '2026-12-12T08:30:00Z'), ('do-entry-level-jobs-need-a-degree-india', '2026-12-16T13:30:00Z'), ('do-job-postings-specify-batch-year-india', '2026-12-17T03:30:00Z'), ('government-internships-india-niti-drdo', '2026-12-18T03:30:00Z'), ('how-to-check-job-posting-still-open', '2026-12-13T12:00:00Z'), ('hyderabad-jobs-for-freshers', '2026-12-14T08:30:00Z'), ('infosys-off-campus-hiring-2026', '2026-12-15T03:30:00Z'), ('job-posting-data-point-in-time-look-ahead-bias', '2026-12-11T15:00:00Z'), ('job-posting-dates-posted-first-seen-last-seen', '2026-12-13T15:00:00Z'), ('job-posting-duplicates-vacancy-counts', '2026-12-11T12:00:00Z'), ('most-common-entry-level-job-titles-india', '2026-12-20T08:30:00Z'), ('mumbai-jobs-for-freshers', '2026-12-15T13:30:00Z'), ('one-employer-dominates-job-posting-count', '2026-12-14T12:00:00Z'), ('pm-internship-scheme-should-you-join', '2026-12-15T08:30:00Z'), ('product-manager-jobs-for-freshers-india', '2026-12-19T13:30:00Z'), ('pune-jobs-for-freshers', '2026-12-16T03:30:00Z'), ('qa-testing-jobs-for-freshers-india', '2026-12-12T03:30:00Z'), ('questions-to-ask-labour-market-data-vendor', '2026-12-12T15:00:00Z'), ('remote-hybrid-job-postings-nine-countries', '2026-12-12T12:00:00Z'), ('sap-jobs-for-freshers-india', '2026-12-13T13:30:00Z'), ('summer-internships-2027-is-it-too-late', '2026-12-18T13:30:00Z'), ('swiggy-fresher-jobs-early-careers', '2026-12-20T13:30:00Z'), ('trainee-apprentice-graduate-engineer-trainee-jobs-india', '2026-12-17T08:30:00Z'))
+BLOG_SCHEDULED = (('accenture-fresher-hiring-india', '2026-12-19T03:30:00Z'), ('bangalore-jobs-for-freshers', '2026-12-14T03:30:00Z'), ('banks-hiring-freshers-india-goldman-jpmorgan-citi-dbs', '2026-12-13T08:30:00Z'), ('big-four-fresher-jobs-india-ey-pwc', '2026-12-13T03:30:00Z'), ('capgemini-off-campus-hiring-freshers', '2026-12-19T08:30:00Z'), ('chennai-jobs-for-freshers', '2026-12-16T08:30:00Z'), ('cisco-india-fresher-jobs', '2026-12-21T03:30:00Z'), ('cognizant-genc-off-campus-hiring', '2026-12-18T08:30:00Z'), ('core-engineering-jobs-for-freshers-india', '2026-12-12T13:30:00Z'), ('cover-letter-india-freshers', '2026-12-20T03:30:00Z'), ('ctc-to-in-hand-salary-freshers-india', '2026-12-17T13:30:00Z'), ('delhi-ncr-jobs-for-freshers', '2026-12-14T13:30:00Z'), ('design-jobs-for-freshers-india', '2026-12-12T08:30:00Z'), ('do-entry-level-jobs-need-a-degree-india', '2026-12-16T13:30:00Z'), ('do-job-postings-specify-batch-year-india', '2026-12-17T03:30:00Z'), ('government-internships-india-niti-drdo', '2026-12-18T03:30:00Z'), ('how-to-check-job-posting-still-open', '2026-12-13T12:00:00Z'), ('hyderabad-jobs-for-freshers', '2026-12-14T08:30:00Z'), ('infosys-off-campus-hiring-2026', '2026-12-15T03:30:00Z'), ('job-posting-dates-posted-first-seen-last-seen', '2026-12-13T15:00:00Z'), ('most-common-entry-level-job-titles-india', '2026-12-20T08:30:00Z'), ('mumbai-jobs-for-freshers', '2026-12-15T13:30:00Z'), ('one-employer-dominates-job-posting-count', '2026-12-14T12:00:00Z'), ('pm-internship-scheme-should-you-join', '2026-12-15T08:30:00Z'), ('product-manager-jobs-for-freshers-india', '2026-12-19T13:30:00Z'), ('pune-jobs-for-freshers', '2026-12-16T03:30:00Z'), ('qa-testing-jobs-for-freshers-india', '2026-12-12T03:30:00Z'), ('questions-to-ask-labour-market-data-vendor', '2026-12-12T15:00:00Z'), ('remote-hybrid-job-postings-nine-countries', '2026-12-12T12:00:00Z'), ('sap-jobs-for-freshers-india', '2026-12-13T13:30:00Z'), ('summer-internships-2027-is-it-too-late', '2026-12-18T13:30:00Z'), ('swiggy-fresher-jobs-early-careers', '2026-12-20T13:30:00Z'), ('trainee-apprentice-graduate-engineer-trainee-jobs-india', '2026-12-17T08:30:00Z'))
 
-BLOG_SLUGS = ('cloud-devops-jobs-for-freshers-india', 'data-science-ai-jobs-for-freshers-india', 'ontario-job-posting-rules-2026-pay-ai-canadian-experience', 'marketing-content-jobs-for-freshers-india', 'washington-job-posting-pay-range-rule', 'customer-support-jobs-for-freshers-india', 'sales-business-development-jobs-for-freshers-india', 'job-posting-data-curriculum-review', 'non-tech-jobs-for-freshers-india', 'eu-pay-transparency-directive-job-applicants', 'hr-jobs-for-freshers-india', 'how-old-are-live-job-postings-india', 'job-posting-data-same-store-index', 'internships-in-india-where-they-are', 'do-us-job-postings-show-salary', 'who-is-hiring-freshers-india-now', 'software-engineer-fresher-skills-india', 'data-analyst-jobs-for-freshers-india', 'work-from-home-jobs-for-freshers-india', 'entry-level-jobs-by-city-india', 'tcs-fresher-hiring-2027-batch-status', 'india-entry-level-hiring-snapshot-december-2026', 'why-entry-level-jobs-ask-for-experience-india', 'deloitte-usi-analyst-eligibility-freshers', 'amazon-india-sde-eligibility-freshers', 'ltimindtree-eligibility-branch-batch-degree-criteria', 'hcltech-eligibility-branch-batch-degree-criteria', 'capgemini-eligibility-branch-batch-degree-criteria', 'cognizant-eligibility-branch-batch-degree-criteria', 'accenture-eligibility-branch-batch-degree-criteria', 'wipro-eligibility-branch-batch-degree-criteria', 'infosys-eligibility-branch-batch-degree-criteria', 'tcs-eligibility-branch-batch-degree-criteria', 'cgpa-to-percentage-converter-indian-universities', 'bsc-it-mathematics-software-jobs-india', 'diploma-lateral-entry-btech-placement-eligibility', 'online-distance-degrees-validity-it-jobs-india', 'tech-jobs-without-coding-dsa-freshers-india', 'applying-for-full-time-jobs-before-graduation-india', 'foreign-students-nri-eligibility-indian-it-jobs', 'medical-fitness-requirements-indian-it-companies', 'aicte-ugc-degree-recognition-off-campus-jobs', 'mtech-freshers-off-campus-eligibility-rules', 'immediate-joiner-notice-period-freshers-explained', 'bca-bsc-cs-graduates-sde-eligibility-india', '10th-12th-percentage-criteria-it-companies-india', 'education-gap-rules-indian-it-companies', 'reapplication-cooldown-period-indian-it-companies', 'batch-year-eligibility-cutoffs-indian-tech-hiring', 'backlog-rules-off-campus-hiring-drives-india', 'tech-companies-all-branches-allowed-directory', 'tech-companies-no-cgpa-cutoff-freshers', 'non-cs-engineering-branches-software-jobs-eligibility', 'early-career-tech-hiring-trends-2026', 'best-job-portals-for-freshers-india', 'state-of-ats-ingestion-460k-jobs')
+BLOG_SLUGS = ('job-posting-data-point-in-time-look-ahead-bias', 'cybersecurity-jobs-for-freshers-india', 'job-posting-duplicates-vacancy-counts', 'cloud-devops-jobs-for-freshers-india', 'data-science-ai-jobs-for-freshers-india', 'ontario-job-posting-rules-2026-pay-ai-canadian-experience', 'marketing-content-jobs-for-freshers-india', 'washington-job-posting-pay-range-rule', 'customer-support-jobs-for-freshers-india', 'sales-business-development-jobs-for-freshers-india', 'job-posting-data-curriculum-review', 'non-tech-jobs-for-freshers-india', 'eu-pay-transparency-directive-job-applicants', 'hr-jobs-for-freshers-india', 'how-old-are-live-job-postings-india', 'job-posting-data-same-store-index', 'internships-in-india-where-they-are', 'do-us-job-postings-show-salary', 'who-is-hiring-freshers-india-now', 'software-engineer-fresher-skills-india', 'data-analyst-jobs-for-freshers-india', 'work-from-home-jobs-for-freshers-india', 'entry-level-jobs-by-city-india', 'tcs-fresher-hiring-2027-batch-status', 'india-entry-level-hiring-snapshot-december-2026', 'why-entry-level-jobs-ask-for-experience-india', 'deloitte-usi-analyst-eligibility-freshers', 'amazon-india-sde-eligibility-freshers', 'ltimindtree-eligibility-branch-batch-degree-criteria', 'hcltech-eligibility-branch-batch-degree-criteria', 'capgemini-eligibility-branch-batch-degree-criteria', 'cognizant-eligibility-branch-batch-degree-criteria', 'accenture-eligibility-branch-batch-degree-criteria', 'wipro-eligibility-branch-batch-degree-criteria', 'infosys-eligibility-branch-batch-degree-criteria', 'tcs-eligibility-branch-batch-degree-criteria', 'cgpa-to-percentage-converter-indian-universities', 'bsc-it-mathematics-software-jobs-india', 'diploma-lateral-entry-btech-placement-eligibility', 'online-distance-degrees-validity-it-jobs-india', 'tech-jobs-without-coding-dsa-freshers-india', 'applying-for-full-time-jobs-before-graduation-india', 'foreign-students-nri-eligibility-indian-it-jobs', 'medical-fitness-requirements-indian-it-companies', 'aicte-ugc-degree-recognition-off-campus-jobs', 'mtech-freshers-off-campus-eligibility-rules', 'immediate-joiner-notice-period-freshers-explained', 'bca-bsc-cs-graduates-sde-eligibility-india', '10th-12th-percentage-criteria-it-companies-india', 'education-gap-rules-indian-it-companies', 'reapplication-cooldown-period-indian-it-companies', 'batch-year-eligibility-cutoffs-indian-tech-hiring', 'backlog-rules-off-campus-hiring-drives-india', 'tech-companies-all-branches-allowed-directory', 'tech-companies-no-cgpa-cutoff-freshers', 'non-cs-engineering-branches-software-jobs-eligibility', 'early-career-tech-hiring-trends-2026', 'best-job-portals-for-freshers-india', 'state-of-ats-ingestion-460k-jobs')
 
 BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portals-for-freshers-india',
                                            'title': 'Best Job Portals for '
@@ -27722,6 +27722,362 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                     'roughly 5,000 employer '
                                                     'career sites the Employed '
                                                     'index reads.</p>'},
+  'cybersecurity-jobs-for-freshers-india': { 'slug': 'cybersecurity-jobs-for-freshers-india',
+                                             'title': 'Cybersecurity Jobs for '
+                                                      'Freshers in India: What '
+                                                      '86 Live Entry-Level '
+                                                      'Roles Ask For',
+                                             'description': '86 entry-level '
+                                                            'cybersecurity '
+                                                            'roles were live '
+                                                            'on employer '
+                                                            'career sites in '
+                                                            'India in the '
+                                                            'month to 5 '
+                                                            'December 2026. '
+                                                            'Incident response '
+                                                            'and SIEM lead the '
+                                                            'skills. Where '
+                                                            'freshers get in.',
+                                             'seo_title': 'Cybersecurity Jobs '
+                                                          'for Freshers in '
+                                                          'India',
+                                             'seo_description': '86 '
+                                                                'entry-level '
+                                                                'cybersecurity '
+                                                                'roles live in '
+                                                                'India: '
+                                                                'incident '
+                                                                'response '
+                                                                '23.3%, Python '
+                                                                '18.6%, SIEM '
+                                                                '15.1%. '
+                                                                'Titles, '
+                                                                'employers and '
+                                                                'the usual '
+                                                                'first role '
+                                                                '(SOC).',
+                                             'published_at': '2026-12-11T13:30:00Z',
+                                             'updated_at': '2026-12-11T13:30:00Z',
+                                             'author': { 'name': 'Guaq AI '
+                                                                 'Research '
+                                                                 'Team',
+                                                         'role': 'Career and '
+                                                                 'Hiring '
+                                                                 'Research',
+                                                         'url': 'https://jobs.guaqai.me',
+                                                         'avatar_url': '/assets/brand/wordmark-light.png'},
+                                             'category': 'Market Intelligence',
+                                             'tags': [ 'cybersecurity',
+                                                       'freshers',
+                                                       'soc-analyst',
+                                                       'skills'],
+                                             'reading_time_minutes': 4,
+                                             'word_count': 375,
+                                             'featured': False,
+                                             'og_image': 'https://jobs.guaqai.me/assets/hero-product.jpg',
+                                             'faqs': [ { 'question': 'Are '
+                                                                     'there '
+                                                                     'cybersecurity '
+                                                                     'jobs for '
+                                                                     'freshers '
+                                                                     'in '
+                                                                     'India?',
+                                                         'answer': 'Yes, a '
+                                                                   'modest '
+                                                                   'number. In '
+                                                                   'the '
+                                                                   'Employed '
+                                                                   'index, 86 '
+                                                                   'of the 824 '
+                                                                   'cybersecurity '
+                                                                   'roles live '
+                                                                   'on '
+                                                                   'employer '
+                                                                   'career '
+                                                                   'sites in '
+                                                                   'India '
+                                                                   'between 5 '
+                                                                   'November '
+                                                                   'and 5 '
+                                                                   'December '
+                                                                   '2026 were '
+                                                                   'entry-level '
+                                                                   '(10.4%).'},
+                                                       { 'question': 'What '
+                                                                     'skills '
+                                                                     'do '
+                                                                     'entry-level '
+                                                                     'cybersecurity '
+                                                                     'jobs ask '
+                                                                     'for?',
+                                                         'answer': 'In '
+                                                                   'entry-level '
+                                                                   'cybersecurity '
+                                                                   'postings '
+                                                                   'in the '
+                                                                   'Employed '
+                                                                   'index, '
+                                                                   'incident '
+                                                                   'response '
+                                                                   'was named '
+                                                                   'in 23.3%, '
+                                                                   'Python in '
+                                                                   '18.6%, AWS '
+                                                                   'in 16.3%, '
+                                                                   'SIEM tools '
+                                                                   'in 15.1%, '
+                                                                   'and Azure '
+                                                                   'and cloud '
+                                                                   'security '
+                                                                   'in 14.0% '
+                                                                   'each. '
+                                                                   'Penetration '
+                                                                   'testing '
+                                                                   'appeared '
+                                                                   'in 9.3%.'},
+                                                       { 'question': 'Is '
+                                                                     'penetration '
+                                                                     'testing '
+                                                                     'a good '
+                                                                     'first '
+                                                                     'cybersecurity '
+                                                                     'job?',
+                                                         'answer': 'It is the '
+                                                                   'role many '
+                                                                   'students '
+                                                                   'want, but '
+                                                                   'entry-level '
+                                                                   'postings '
+                                                                   'in the '
+                                                                   'Employed '
+                                                                   'index name '
+                                                                   'defensive '
+                                                                   'work '
+                                                                   '(incident '
+                                                                   'response, '
+                                                                   'SIEM, '
+                                                                   'monitoring) '
+                                                                   'far more '
+                                                                   'often than '
+                                                                   'penetration '
+                                                                   'testing '
+                                                                   '(9.3%). '
+                                                                   'Security '
+                                                                   'operations '
+                                                                   'is the '
+                                                                   'more '
+                                                                   'common '
+                                                                   'first '
+                                                                   'role.'}],
+                                             'cross_links': [ { 'label': 'Cloud '
+                                                                         'and '
+                                                                         'DevOps '
+                                                                         'jobs '
+                                                                         'for '
+                                                                         'freshers',
+                                                                'url': '/blogs/cloud-devops-jobs-for-freshers-india'},
+                                                              { 'label': 'Browse '
+                                                                         'live '
+                                                                         'security '
+                                                                         'roles',
+                                                                'url': '/feed'}],
+                                             'data_sources': [ { '"Employed index snapshot': 'India '
+                                                                                             'roles '
+                                                                                             'live '
+                                                                                             'on '
+                                                                                             'employer '
+                                                                                             'career '
+                                                                                             'sites '
+                                                                                             '5 '
+                                                                                             'November '
+                                                                                             'to '
+                                                                                             '5 '
+                                                                                             'December '
+                                                                                             '2026 '
+                                                                                             'with '
+                                                                                             'security, '
+                                                                                             'SOC '
+                                                                                             'analyst '
+                                                                                             'or '
+                                                                                             'cyber '
+                                                                                             'titles"'}],
+                                             'toc': [ { 'id': '1-the-skills-ranked',
+                                                        'text': '1. The '
+                                                                'skills, '
+                                                                'ranked',
+                                                        'level': 2},
+                                                      { 'id': '2-where-freshers-get-in',
+                                                        'text': '2. Where '
+                                                                'freshers get '
+                                                                'in',
+                                                        'level': 2},
+                                                      { 'id': '3-degrees-and-certifications',
+                                                        'text': '3. Degrees '
+                                                                'and '
+                                                                'certifications',
+                                                        'level': 2},
+                                                      { 'id': '4-how-to-start',
+                                                        'text': '4. How to '
+                                                                'start',
+                                                        'level': 2},
+                                                      { 'id': 'limits',
+                                                        'text': 'Limits',
+                                                        'level': 3}],
+                                             'html': '<p><strong>Entry-level '
+                                                     'cybersecurity jobs in '
+                                                     'India are mostly '
+                                                     'defensive operations '
+                                                     'roles, not penetration '
+                                                     'testing.</strong> In the '
+                                                     'Employed index, 86 of '
+                                                     'the 824 cybersecurity '
+                                                     'roles live on employer '
+                                                     'career sites between 5 '
+                                                     'November and 5 December '
+                                                     '2026 were entry-level '
+                                                     '(10.4%). Incident '
+                                                     'response was the '
+                                                     'most-named skill in '
+                                                     'those postings (23.3%); '
+                                                     'penetration testing '
+                                                     'appeared in only '
+                                                     '9.3%.</p>\n'
+                                                     '<p>Checked on 5 December '
+                                                     '2026.</p>\n'
+                                                     '<h2 '
+                                                     'id="1-the-skills-ranked" '
+                                                     'class="blog-heading"><a '
+                                                     'href="#1-the-skills-ranked" '
+                                                     'class="heading-anchor" '
+                                                     'aria-hidden="true">#</a> '
+                                                     '1. The skills, '
+                                                     'ranked</h2>\n'
+                                                     '<div '
+                                                     'class="table-wrap"><table '
+                                                     'class="reftable"><thead><tr><th>Skill '
+                                                     'named</th><th>Share of '
+                                                     'entry-level '
+                                                     'cybersecurity '
+                                                     'postings</th></tr></thead><tbody><tr><td>Incident '
+                                                     'response</td><td>23.3%</td></tr><tr><td>Python</td><td>18.6%</td></tr><tr><td>AWS</td><td>16.3%</td></tr><tr><td>SIEM '
+                                                     'tools</td><td>15.1%</td></tr><tr><td>Azure</td><td>14.0%</td></tr><tr><td>Cloud '
+                                                     'security</td><td>14.0%</td></tr><tr><td>Application '
+                                                     'security</td><td>10.5%</td></tr><tr><td>Penetration '
+                                                     'testing</td><td>9.3%</td></tr></tbody></table></div>\n'
+                                                     '<p>Source: Employed '
+                                                     'index, 86 entry-level '
+                                                     'India cybersecurity '
+                                                     'roles, live 5 November '
+                                                     'to 5 December 2026.</p>\n'
+                                                     '<p>The pattern points to '
+                                                     'security operations: '
+                                                     'watching alerts in a '
+                                                     'SIEM, triaging incidents '
+                                                     'and escalating. Cloud '
+                                                     'security is growing, so '
+                                                     'knowing how permissions '
+                                                     'and logging work on '
+                                                     'Azure or AWS is useful '
+                                                     'even at entry '
+                                                     'level.</p>\n'
+                                                     '<h2 '
+                                                     'id="2-where-freshers-get-in" '
+                                                     'class="blog-heading"><a '
+                                                     'href="#2-where-freshers-get-in" '
+                                                     'class="heading-anchor" '
+                                                     'aria-hidden="true">#</a> '
+                                                     '2. Where freshers get '
+                                                     'in</h2>\n'
+                                                     '<p>Common entry-level '
+                                                     'titles in the Employed '
+                                                     'index included security '
+                                                     'associate, security '
+                                                     'managed services '
+                                                     'engineer and '
+                                                     'cybersecurity analyst. '
+                                                     'Accor hotels posted the '
+                                                     'most (14), followed by '
+                                                     'NTT (9), Unisys (4) and '
+                                                     'PwC (4); Bengaluru had '
+                                                     'the most roles (32), '
+                                                     'then Hyderabad (11) and '
+                                                     'Mumbai (10). Notably, '
+                                                     'none of the 86 '
+                                                     'entry-level roles was '
+                                                     'marked remote; security '
+                                                     'operations work is '
+                                                     'usually on-site.</p>\n'
+                                                     '<h2 '
+                                                     'id="3-degrees-and-certifications" '
+                                                     'class="blog-heading"><a '
+                                                     'href="#3-degrees-and-certifications" '
+                                                     'class="heading-anchor" '
+                                                     'aria-hidden="true">#</a> '
+                                                     '3. Degrees and '
+                                                     'certifications</h2>\n'
+                                                     '<p>In the Employed '
+                                                     'index, 76.7% of '
+                                                     'entry-level '
+                                                     'cybersecurity postings '
+                                                     'stated a bachelor&#x27;s '
+                                                     'degree and 8.1% a '
+                                                     'diploma. Certifications '
+                                                     'are not tracked as '
+                                                     'skills in this data, so '
+                                                     'we cannot say how often '
+                                                     'postings ask for '
+                                                     'them.</p>\n'
+                                                     '<h2 id="4-how-to-start" '
+                                                     'class="blog-heading"><a '
+                                                     'href="#4-how-to-start" '
+                                                     'class="heading-anchor" '
+                                                     'aria-hidden="true">#</a> '
+                                                     '4. How to start</h2>\n'
+                                                     '<ol><li><strong>Aim for '
+                                                     'a SOC or security '
+                                                     'operations role</strong> '
+                                                     'first; it matches the '
+                                                     'most common entry-level '
+                                                     'asks.</li><li><strong>Learn '
+                                                     'one SIEM tool&#x27;s '
+                                                     'basics</strong> through '
+                                                     'a vendor&#x27;s free '
+                                                     'training or a home '
+                                                     'lab.</li><li><strong>Build '
+                                                     'a small lab</strong>: '
+                                                     'collect logs, write a '
+                                                     'detection, document an '
+                                                     'incident you '
+                                                     'simulated.</li><li><strong>Add '
+                                                     'cloud security '
+                                                     'basics</strong> for '
+                                                     'Azure or AWS.</li></ol>\n'
+                                                     '<p>Find live entry-level '
+                                                     'cybersecurity roles from '
+                                                     'employer career sites on '
+                                                     '<a '
+                                                     'href="https://jobs.guaqai.me/feed">Employed</a>.</p>\n'
+                                                     '<h3 id="limits" '
+                                                     'class="blog-heading"><a '
+                                                     'href="#limits" '
+                                                     'class="heading-anchor" '
+                                                     'aria-hidden="true">#</a> '
+                                                     'Limits</h3>\n'
+                                                     '<p>Roles are grouped by '
+                                                     'title keywords '
+                                                     '(security, SOC analyst, '
+                                                     'cyber), which can '
+                                                     'include a few '
+                                                     'physical-security roles. '
+                                                     'The entry-level sample '
+                                                     'is small (86), so shares '
+                                                     'can shift month to '
+                                                     'month. Counts cover the '
+                                                     'roughly 5,000 employer '
+                                                     'career sites the '
+                                                     'Employed index '
+                                                     'reads.</p>'},
   'data-science-ai-jobs-for-freshers-india': { 'slug': 'data-science-ai-jobs-for-freshers-india',
                                                'title': 'Data Science and AI '
                                                         'Jobs for Freshers in '
@@ -28133,11 +28489,868 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                        'reads; AI '
                                                        'data-annotation gig '
                                                        'platforms are not '
-                                                       'covered.</p>'}}
+                                                       'covered.</p>'},
+  'job-posting-data-point-in-time-look-ahead-bias': { 'slug': 'job-posting-data-point-in-time-look-ahead-bias',
+                                                      'title': 'Point-in-Time '
+                                                               'Job Posting '
+                                                               'Data: How to '
+                                                               'Avoid '
+                                                               'Look-Ahead '
+                                                               'Bias',
+                                                      'description': 'Why a '
+                                                                     'job '
+                                                                     'posting '
+                                                                     'history '
+                                                                     'rebuilt '
+                                                                     'today '
+                                                                     'can '
+                                                                     'misstate '
+                                                                     'what the '
+                                                                     'market '
+                                                                     'looked '
+                                                                     'like '
+                                                                     'then, '
+                                                                     'and what '
+                                                                     'to ask a '
+                                                                     'data '
+                                                                     'vendor '
+                                                                     'so a '
+                                                                     'back-test '
+                                                                     'or trend '
+                                                                     'line '
+                                                                     'uses '
+                                                                     'only '
+                                                                     'what was '
+                                                                     'knowable '
+                                                                     'on the '
+                                                                     'date.',
+                                                      'seo_title': 'Point-in-Time '
+                                                                   'Job '
+                                                                   'Posting '
+                                                                   'Data and '
+                                                                   'Look-Ahead '
+                                                                   'Bias',
+                                                      'seo_description': 'Why '
+                                                                         'rebuilt '
+                                                                         'job '
+                                                                         'posting '
+                                                                         'history '
+                                                                         'can '
+                                                                         'mislead '
+                                                                         'a '
+                                                                         'back-test, '
+                                                                         'and '
+                                                                         'the '
+                                                                         'questions '
+                                                                         'to '
+                                                                         'ask '
+                                                                         'a '
+                                                                         'vendor '
+                                                                         'so '
+                                                                         'each '
+                                                                         'date '
+                                                                         'uses '
+                                                                         'only '
+                                                                         'data '
+                                                                         'that '
+                                                                         'was '
+                                                                         'knowable '
+                                                                         'then.',
+                                                      'published_at': '2026-12-11T15:00:00Z',
+                                                      'updated_at': '2026-12-11T15:00:00Z',
+                                                      'author': { 'name': 'Guaq '
+                                                                          'AI '
+                                                                          'Research '
+                                                                          'Team',
+                                                                  'role': 'Career '
+                                                                          'and '
+                                                                          'Hiring '
+                                                                          'Research',
+                                                                  'url': 'https://jobs.guaqai.me',
+                                                                  'avatar_url': '/assets/brand/wordmark-light.png'},
+                                                      'category': 'Market '
+                                                                  'Intelligence',
+                                                      'tags': [ 'global',
+                                                                'labour-market-data',
+                                                                'point-in-time',
+                                                                'investors',
+                                                                'research-desks'],
+                                                      'reading_time_minutes': 5,
+                                                      'word_count': 413,
+                                                      'featured': False,
+                                                      'og_image': 'https://jobs.guaqai.me/assets/hero-product.jpg',
+                                                      'faqs': [ { 'question': 'What '
+                                                                              'is '
+                                                                              'look-ahead '
+                                                                              'bias '
+                                                                              'in '
+                                                                              'job '
+                                                                              'posting '
+                                                                              'data?',
+                                                                  'answer': 'Using '
+                                                                            'information '
+                                                                            'that '
+                                                                            'was '
+                                                                            'not '
+                                                                            'available '
+                                                                            'on '
+                                                                            'the '
+                                                                            'date '
+                                                                            'being '
+                                                                            'studied. '
+                                                                            'For '
+                                                                            'postings, '
+                                                                            'it '
+                                                                            'happens '
+                                                                            'when '
+                                                                            'a '
+                                                                            'history '
+                                                                            'is '
+                                                                            'rebuilt '
+                                                                            'from '
+                                                                            "today's "
+                                                                            'records, '
+                                                                            'which '
+                                                                            'include '
+                                                                            'fields '
+                                                                            'filled '
+                                                                            'in '
+                                                                            'or '
+                                                                            'corrected '
+                                                                            'later.'},
+                                                                { 'question': 'Why '
+                                                                              'does '
+                                                                              'a '
+                                                                              "posting's "
+                                                                              'first '
+                                                                              'seen '
+                                                                              'date '
+                                                                              'matter?',
+                                                                  'answer': 'A '
+                                                                            'posting '
+                                                                            'dated '
+                                                                            'by '
+                                                                            'its '
+                                                                            'employer '
+                                                                            'can '
+                                                                            'have '
+                                                                            'been '
+                                                                            'live '
+                                                                            'earlier '
+                                                                            'or '
+                                                                            'later '
+                                                                            'than '
+                                                                            'the '
+                                                                            'date '
+                                                                            'shown. '
+                                                                            'The '
+                                                                            'date '
+                                                                            'your '
+                                                                            'system '
+                                                                            'first '
+                                                                            'saw '
+                                                                            'it '
+                                                                            'is '
+                                                                            'the '
+                                                                            'date '
+                                                                            'it '
+                                                                            'was '
+                                                                            'knowable '
+                                                                            'to '
+                                                                            'you.'},
+                                                                { 'question': 'Can '
+                                                                              'a '
+                                                                              'short '
+                                                                              'history '
+                                                                              'still '
+                                                                              'be '
+                                                                              'useful?',
+                                                                  'answer': 'Yes '
+                                                                            'for '
+                                                                            'current '
+                                                                            'comparisons '
+                                                                            'and '
+                                                                            'for '
+                                                                            'a '
+                                                                            'series '
+                                                                            'that '
+                                                                            'starts '
+                                                                            'from '
+                                                                            'a '
+                                                                            'stated '
+                                                                            'date, '
+                                                                            'but '
+                                                                            'not '
+                                                                            'for '
+                                                                            'a '
+                                                                            'back-test '
+                                                                            'over '
+                                                                            'years. '
+                                                                            'Ask '
+                                                                            'the '
+                                                                            'vendor '
+                                                                            'for '
+                                                                            'the '
+                                                                            'start '
+                                                                            'date '
+                                                                            'of '
+                                                                            'the '
+                                                                            'point-in-time '
+                                                                            'record.'}],
+                                                      'cross_links': [ { 'label': 'How '
+                                                                                  'duplicate '
+                                                                                  'postings '
+                                                                                  'distort '
+                                                                                  'vacancy '
+                                                                                  'counts',
+                                                                         'url': '/blogs/job-posting-duplicates-vacancy-counts'}],
+                                                      'data_sources': [ 'Employed '
+                                                                        'hiring '
+                                                                        'intelligence '
+                                                                        'method '
+                                                                        'notes '
+                                                                        '(jobs.guaqai.me/hiring-intelligence), '
+                                                                        'read '
+                                                                        '9 '
+                                                                        'December '
+                                                                        '2026.'],
+                                                      'toc': [ { 'id': '1-how-the-bias-gets-in',
+                                                                 'text': '1. '
+                                                                         'How '
+                                                                         'the '
+                                                                         'bias '
+                                                                         'gets '
+                                                                         'in',
+                                                                 'level': 2},
+                                                               { 'id': '2-date-it-by-when-it-was-first-seen',
+                                                                 'text': '2. '
+                                                                         'Date '
+                                                                         'it '
+                                                                         'by '
+                                                                         'when '
+                                                                         'it '
+                                                                         'was '
+                                                                         'first '
+                                                                         'seen',
+                                                                 'level': 2},
+                                                               { 'id': '3-six-questions-for-a-vendor',
+                                                                 'text': '3. '
+                                                                         'Six '
+                                                                         'questions '
+                                                                         'for '
+                                                                         'a '
+                                                                         'vendor',
+                                                                 'level': 2},
+                                                               { 'id': '4-coverage-changes-look-like-market-changes',
+                                                                 'text': '4. '
+                                                                         'Coverage '
+                                                                         'changes '
+                                                                         'look '
+                                                                         'like '
+                                                                         'market '
+                                                                         'changes',
+                                                                 'level': 2},
+                                                               { 'id': '5-what-employed-publishes',
+                                                                 'text': '5. '
+                                                                         'What '
+                                                                         'Employed '
+                                                                         'publishes',
+                                                                 'level': 2},
+                                                               { 'id': 'limits',
+                                                                 'text': 'Limits',
+                                                                 'level': 2}],
+                                                      'html': '<p><strong>Point-in-time '
+                                                              'data records '
+                                                              'what was known '
+                                                              'on each date, '
+                                                              'not what is '
+                                                              'known '
+                                                              'now.</strong> A '
+                                                              'job posting '
+                                                              'series rebuilt '
+                                                              'from '
+                                                              'today&#x27;s '
+                                                              'database can '
+                                                              'leak later '
+                                                              'corrections and '
+                                                              'later closures '
+                                                              'into earlier '
+                                                              'dates, which '
+                                                              'makes a trend '
+                                                              'or back-test '
+                                                              'look better '
+                                                              'than it could '
+                                                              'have at the '
+                                                              'time. Ask a '
+                                                              'vendor six '
+                                                              'questions, set '
+                                                              'out below, '
+                                                              'before relying '
+                                                              'on a '
+                                                              'history.</p>\n'
+                                                              '<p>Checked on 9 '
+                                                              'December '
+                                                              '2026.</p>\n'
+                                                              '<h2 '
+                                                              'id="1-how-the-bias-gets-in" '
+                                                              'class="blog-heading"><a '
+                                                              'href="#1-how-the-bias-gets-in" '
+                                                              'class="heading-anchor" '
+                                                              'aria-hidden="true">#</a> '
+                                                              '1. How the bias '
+                                                              'gets in</h2>\n'
+                                                              '<p>A posting is '
+                                                              'read today with '
+                                                              'its latest '
+                                                              'title, location '
+                                                              'and closing '
+                                                              'date. If you '
+                                                              'plot postings '
+                                                              'by the date the '
+                                                              'employer wrote '
+                                                              'on them, a role '
+                                                              'that was live '
+                                                              'for a month is '
+                                                              'drawn as if it '
+                                                              'was known at '
+                                                              'the start. '
+                                                              'Roles that '
+                                                              'closed quickly '
+                                                              'may have '
+                                                              'vanished from '
+                                                              'the record. '
+                                                              'Either way, the '
+                                                              'series '
+                                                              'describes a '
+                                                              'market that '
+                                                              'nobody could '
+                                                              'see on the '
+                                                              'day.</p>\n'
+                                                              '<h2 '
+                                                              'id="2-date-it-by-when-it-was-first-seen" '
+                                                              'class="blog-heading"><a '
+                                                              'href="#2-date-it-by-when-it-was-first-seen" '
+                                                              'class="heading-anchor" '
+                                                              'aria-hidden="true">#</a> '
+                                                              '2. Date it by '
+                                                              'when it was '
+                                                              'first '
+                                                              'seen</h2>\n'
+                                                              '<p>The date a '
+                                                              'system first '
+                                                              'captured a '
+                                                              'posting is the '
+                                                              'date the '
+                                                              'information was '
+                                                              'available to '
+                                                              'that system. '
+                                                              'Employer '
+                                                              'posting dates '
+                                                              'can be edited, '
+                                                              'reset on '
+                                                              'reposting, or '
+                                                              'missing. Keep '
+                                                              'both dates, and '
+                                                              'use the '
+                                                              'first-seen date '
+                                                              'for any claim '
+                                                              'about '
+                                                              'timing.</p>\n'
+                                                              '<h2 '
+                                                              'id="3-six-questions-for-a-vendor" '
+                                                              'class="blog-heading"><a '
+                                                              'href="#3-six-questions-for-a-vendor" '
+                                                              'class="heading-anchor" '
+                                                              'aria-hidden="true">#</a> '
+                                                              '3. Six '
+                                                              'questions for a '
+                                                              'vendor</h2>\n'
+                                                              '<ol><li>When '
+                                                              'did the record '
+                                                              'start, and was '
+                                                              'it captured '
+                                                              'daily, weekly '
+                                                              'or '
+                                                              'irregularly?</li><li>Is '
+                                                              'each '
+                                                              'date&#x27;s '
+                                                              'data stored as '
+                                                              'it was '
+                                                              'captured, or '
+                                                              'rebuilt from '
+                                                              'the latest '
+                                                              'version?</li><li>Are '
+                                                              'closed postings '
+                                                              'kept, and with '
+                                                              'the date they '
+                                                              'were last seen '
+                                                              'live?</li><li>When '
+                                                              'a field is '
+                                                              'corrected, such '
+                                                              'as a location '
+                                                              'or seniority '
+                                                              'tag, is the old '
+                                                              'value '
+                                                              'kept?</li><li>Which '
+                                                              'employers were '
+                                                              'added over '
+                                                              'time, and from '
+                                                              'what '
+                                                              'date?</li><li>Is '
+                                                              'there a version '
+                                                              'history of the '
+                                                              'method that '
+                                                              'tags skills, '
+                                                              'seniority and '
+                                                              'location?</li></ol>\n'
+                                                              '<h2 '
+                                                              'id="4-coverage-changes-look-like-market-changes" '
+                                                              'class="blog-heading"><a '
+                                                              'href="#4-coverage-changes-look-like-market-changes" '
+                                                              'class="heading-anchor" '
+                                                              'aria-hidden="true">#</a> '
+                                                              '4. Coverage '
+                                                              'changes look '
+                                                              'like market '
+                                                              'changes</h2>\n'
+                                                              '<p>If a vendor '
+                                                              'adds employers '
+                                                              'to its source '
+                                                              'list in March, '
+                                                              'postings rise '
+                                                              'in March '
+                                                              'without any '
+                                                              'change in '
+                                                              'hiring. Compare '
+                                                              'a fixed set of '
+                                                              'employers '
+                                                              'across dates, '
+                                                              'as in a '
+                                                              'same-store '
+                                                              'index, before '
+                                                              'reading any '
+                                                              'movement as '
+                                                              'demand.</p>\n'
+                                                              '<h2 '
+                                                              'id="5-what-employed-publishes" '
+                                                              'class="blog-heading"><a '
+                                                              'href="#5-what-employed-publishes" '
+                                                              'class="heading-anchor" '
+                                                              'aria-hidden="true">#</a> '
+                                                              '5. What '
+                                                              'Employed '
+                                                              'publishes</h2>\n'
+                                                              '<p>Employed '
+                                                              'reads live '
+                                                              'roles from '
+                                                              'employers&#x27; '
+                                                              'own boards and '
+                                                              'shows when each '
+                                                              'was last '
+                                                              'confirmed live. '
+                                                              'Its <a '
+                                                              'href="https://jobs.guaqai.me/hiring-intelligence">hiring '
+                                                              'intelligence</a> '
+                                                              'history is '
+                                                              'short, so it '
+                                                              'supports '
+                                                              'current '
+                                                              'comparisons and '
+                                                              'snapshots with '
+                                                              'stated dates, '
+                                                              'not a '
+                                                              'multi-year '
+                                                              'back-test.</p>\n'
+                                                              '<h2 id="limits" '
+                                                              'class="blog-heading"><a '
+                                                              'href="#limits" '
+                                                              'class="heading-anchor" '
+                                                              'aria-hidden="true">#</a> '
+                                                              'Limits</h2>\n'
+                                                              '<p>This note '
+                                                              'describes a '
+                                                              'method, not a '
+                                                              'ruling on any '
+                                                              'vendor. A '
+                                                              'vendor&#x27;s '
+                                                              'documents '
+                                                              'should be '
+                                                              'checked against '
+                                                              'a sample '
+                                                              'extract, and a '
+                                                              'back-test '
+                                                              'should be run '
+                                                              'before any '
+                                                              'money or policy '
+                                                              'depends on '
+                                                              'it.</p>'},
+  'job-posting-duplicates-vacancy-counts': { 'slug': 'job-posting-duplicates-vacancy-counts',
+                                             'title': 'How Duplicate Postings '
+                                                      'Distort Vacancy Counts, '
+                                                      'and How to Test for '
+                                                      'Them',
+                                             'description': 'Why raw job '
+                                                            'posting counts '
+                                                            'overstate '
+                                                            'vacancies, the '
+                                                            'five kinds of '
+                                                            'duplicate that '
+                                                            'cause it, and a '
+                                                            'short test a '
+                                                            'research team can '
+                                                            'run before using '
+                                                            'a count in a '
+                                                            'report.',
+                                             'seo_title': 'Duplicate Job '
+                                                          'Postings and '
+                                                          'Vacancy Counts',
+                                             'seo_description': 'Why raw job '
+                                                                'posting '
+                                                                'counts '
+                                                                'overstate '
+                                                                'vacancies, '
+                                                                'five kinds of '
+                                                                'duplicate, '
+                                                                'and a test a '
+                                                                'research team '
+                                                                'can run '
+                                                                'before citing '
+                                                                'a count in a '
+                                                                'report.',
+                                             'published_at': '2026-12-11T12:00:00Z',
+                                             'updated_at': '2026-12-11T12:00:00Z',
+                                             'author': { 'name': 'Guaq AI '
+                                                                 'Research '
+                                                                 'Team',
+                                                         'role': 'Career and '
+                                                                 'Hiring '
+                                                                 'Research',
+                                                         'url': 'https://jobs.guaqai.me',
+                                                         'avatar_url': '/assets/brand/wordmark-light.png'},
+                                             'category': 'Market Intelligence',
+                                             'tags': [ 'global',
+                                                       'labour-market-data',
+                                                       'vacancy-counts',
+                                                       'data-quality',
+                                                       'research-desks'],
+                                             'reading_time_minutes': 5,
+                                             'word_count': 401,
+                                             'featured': False,
+                                             'og_image': 'https://jobs.guaqai.me/assets/hero-product.jpg',
+                                             'faqs': [ { 'question': 'Is a job '
+                                                                     'posting '
+                                                                     'the same '
+                                                                     'as a '
+                                                                     'vacancy?',
+                                                         'answer': 'No. One '
+                                                                   'vacancy '
+                                                                   'can appear '
+                                                                   'in several '
+                                                                   'postings, '
+                                                                   'and one '
+                                                                   'posting '
+                                                                   'can cover '
+                                                                   'several '
+                                                                   'hires. A '
+                                                                   'count of '
+                                                                   'postings '
+                                                                   'is a count '
+                                                                   'of '
+                                                                   'adverts, '
+                                                                   'and should '
+                                                                   'be '
+                                                                   'labelled '
+                                                                   'that way.'},
+                                                       { 'question': 'What is '
+                                                                     'the '
+                                                                     'quickest '
+                                                                     'check '
+                                                                     'for '
+                                                                     'duplicates?',
+                                                         'answer': 'Group '
+                                                                   'postings '
+                                                                   'by '
+                                                                   'employer, '
+                                                                   'normalised '
+                                                                   'title and '
+                                                                   'location, '
+                                                                   'then read '
+                                                                   'a sample '
+                                                                   'of the '
+                                                                   'largest '
+                                                                   'groups. '
+                                                                   'Large '
+                                                                   'groups are '
+                                                                   'usually '
+                                                                   'either '
+                                                                   'genuine '
+                                                                   'multi-hire '
+                                                                   'roles or '
+                                                                   'reposts.'},
+                                                       { 'question': 'Does '
+                                                                     'reading '
+                                                                     'postings '
+                                                                     'from the '
+                                                                     "employer's "
+                                                                     'own '
+                                                                     'board '
+                                                                     'remove '
+                                                                     'duplicates?',
+                                                         'answer': 'It removes '
+                                                                   'copies '
+                                                                   'made by '
+                                                                   'aggregators '
+                                                                   'and '
+                                                                   'agencies, '
+                                                                   'but an '
+                                                                   'employer '
+                                                                   'can still '
+                                                                   'post one '
+                                                                   'role in '
+                                                                   'several '
+                                                                   'locations '
+                                                                   'or repost '
+                                                                   'it. The '
+                                                                   'checks '
+                                                                   'below '
+                                                                   'still '
+                                                                   'apply.'}],
+                                             'cross_links': [ { 'label': 'Using '
+                                                                         'job '
+                                                                         'posting '
+                                                                         'data '
+                                                                         'in a '
+                                                                         'curriculum '
+                                                                         'review',
+                                                                'url': '/blogs/job-posting-data-curriculum-review'}],
+                                             'data_sources': [ 'Employed '
+                                                               'hiring '
+                                                               'intelligence '
+                                                               'method notes '
+                                                               '(jobs.guaqai.me/hiring-intelligence), '
+                                                               'read 9 '
+                                                               'December '
+                                                               '2026.'],
+                                             'toc': [ { 'id': '1-five-ways-one-vacancy-becomes-many-postings',
+                                                        'text': '1. Five ways '
+                                                                'one vacancy '
+                                                                'becomes many '
+                                                                'postings',
+                                                        'level': 2},
+                                                      { 'id': '2-the-opposite-error-one-posting-many-hires',
+                                                        'text': '2. The '
+                                                                'opposite '
+                                                                'error: one '
+                                                                'posting, many '
+                                                                'hires',
+                                                        'level': 2},
+                                                      { 'id': '3-a-short-test-before-you-cite-a-count',
+                                                        'text': '3. A short '
+                                                                'test before '
+                                                                'you cite a '
+                                                                'count',
+                                                        'level': 2},
+                                                      { 'id': '4-where-the-source-matters',
+                                                        'text': '4. Where the '
+                                                                'source '
+                                                                'matters',
+                                                        'level': 2},
+                                                      { 'id': '5-how-to-word-the-claim',
+                                                        'text': '5. How to '
+                                                                'word the '
+                                                                'claim',
+                                                        'level': 2},
+                                                      { 'id': 'limits',
+                                                        'text': 'Limits',
+                                                        'level': 2}],
+                                             'html': '<p><strong>A raw count '
+                                                     'of job postings '
+                                                     'overstates vacancies, '
+                                                     'because the same opening '
+                                                     'can be advertised more '
+                                                     'than once.</strong> '
+                                                     'Before quoting a count, '
+                                                     'group postings by '
+                                                     'employer, title and '
+                                                     'place, read a sample of '
+                                                     'the largest groups, and '
+                                                     'say in the report '
+                                                     'whether you counted '
+                                                     'adverts or openings. The '
+                                                     'steps below take under '
+                                                     'an hour.</p>\n'
+                                                     '<p>Checked on 9 December '
+                                                     '2026.</p>\n'
+                                                     '<h2 '
+                                                     'id="1-five-ways-one-vacancy-becomes-many-postings" '
+                                                     'class="blog-heading"><a '
+                                                     'href="#1-five-ways-one-vacancy-becomes-many-postings" '
+                                                     'class="heading-anchor" '
+                                                     'aria-hidden="true">#</a> '
+                                                     '1. Five ways one vacancy '
+                                                     'becomes many '
+                                                     'postings</h2>\n'
+                                                     '<ul><li><strong>Aggregator '
+                                                     'copies.</strong> A board '
+                                                     'repeats an '
+                                                     'employer&#x27;s advert, '
+                                                     'sometimes with a changed '
+                                                     'title.</li><li><strong>Agency '
+                                                     'postings.</strong> A '
+                                                     'recruiter advertises a '
+                                                     'role on behalf of an '
+                                                     'employer that advertises '
+                                                     'it '
+                                                     'too.</li><li><strong>Multi-location '
+                                                     'postings.</strong> One '
+                                                     'role is listed once per '
+                                                     'city, or one posting '
+                                                     'lists many '
+                                                     'cities.</li><li><strong>Reposts.</strong> '
+                                                     'An unfilled role is '
+                                                     'closed and posted again '
+                                                     'with a new identifier '
+                                                     'and a new '
+                                                     'date.</li><li><strong>Evergreen '
+                                                     'postings.</strong> A '
+                                                     'standing advert collects '
+                                                     'applicants for roles '
+                                                     'that open and close '
+                                                     'without the advert '
+                                                     'changing.</li></ul>\n'
+                                                     '<h2 '
+                                                     'id="2-the-opposite-error-one-posting-many-hires" '
+                                                     'class="blog-heading"><a '
+                                                     'href="#2-the-opposite-error-one-posting-many-hires" '
+                                                     'class="heading-anchor" '
+                                                     'aria-hidden="true">#</a> '
+                                                     '2. The opposite error: '
+                                                     'one posting, many '
+                                                     'hires</h2>\n'
+                                                     '<p>A single advert for '
+                                                     '&quot;customer service '
+                                                     'associate&quot; can '
+                                                     'cover dozens of hires. '
+                                                     'Counting it once '
+                                                     'understates demand. '
+                                                     'Because errors run in '
+                                                     'both directions, a count '
+                                                     'of postings cannot be '
+                                                     'turned into a count of '
+                                                     'openings by a fixed '
+                                                     'correction factor.</p>\n'
+                                                     '<h2 '
+                                                     'id="3-a-short-test-before-you-cite-a-count" '
+                                                     'class="blog-heading"><a '
+                                                     'href="#3-a-short-test-before-you-cite-a-count" '
+                                                     'class="heading-anchor" '
+                                                     'aria-hidden="true">#</a> '
+                                                     '3. A short test before '
+                                                     'you cite a count</h2>\n'
+                                                     '<ol><li>Group by '
+                                                     'employer, normalised '
+                                                     'title and '
+                                                     'location.</li><li>Sort '
+                                                     'groups by size and read '
+                                                     'ten postings from each '
+                                                     'of the five '
+                                                     'largest.</li><li>Mark '
+                                                     'each group as genuine '
+                                                     'multi-hire, location '
+                                                     'copies, repost or '
+                                                     'evergreen.</li><li>Recount '
+                                                     'with each group '
+                                                     'collapsed to one, and '
+                                                     'report both '
+                                                     'numbers.</li><li>Record '
+                                                     'the snapshot date and '
+                                                     'the source of every '
+                                                     'posting.</li></ol>\n'
+                                                     '<h2 '
+                                                     'id="4-where-the-source-matters" '
+                                                     'class="blog-heading"><a '
+                                                     'href="#4-where-the-source-matters" '
+                                                     'class="heading-anchor" '
+                                                     'aria-hidden="true">#</a> '
+                                                     '4. Where the source '
+                                                     'matters</h2>\n'
+                                                     '<p>Counts taken from '
+                                                     'employers&#x27; own '
+                                                     'boards avoid aggregator '
+                                                     'and agency copies, '
+                                                     'because the posting is '
+                                                     'read where the employer '
+                                                     'made it. That is how '
+                                                     'Employed collects, '
+                                                     'through its <a '
+                                                     'href="https://jobs.guaqai.me/hiring-intelligence">hiring '
+                                                     'intelligence '
+                                                     'service</a>. It does not '
+                                                     'remove reposts, '
+                                                     'multi-location postings '
+                                                     'or evergreen adverts, '
+                                                     'and it covers only '
+                                                     'employers whose boards '
+                                                     'it reads.</p>\n'
+                                                     '<h2 '
+                                                     'id="5-how-to-word-the-claim" '
+                                                     'class="blog-heading"><a '
+                                                     'href="#5-how-to-word-the-claim" '
+                                                     'class="heading-anchor" '
+                                                     'aria-hidden="true">#</a> '
+                                                     '5. How to word the '
+                                                     'claim</h2>\n'
+                                                     '<p>Say &quot;postings '
+                                                     'seen live on '
+                                                     'employers&#x27; boards '
+                                                     'between these '
+                                                     'dates&quot;, not '
+                                                     '&quot;vacancies&quot;. '
+                                                     'Name the employers or '
+                                                     'sectors included. Leave '
+                                                     'out any employer whose '
+                                                     'postings dominate the '
+                                                     'result until you have '
+                                                     'read a sample of '
+                                                     'them.</p>\n'
+                                                     '<h2 id="limits" '
+                                                     'class="blog-heading"><a '
+                                                     'href="#limits" '
+                                                     'class="heading-anchor" '
+                                                     'aria-hidden="true">#</a> '
+                                                     'Limits</h2>\n'
+                                                     '<p>This is a method '
+                                                     'note, not a measurement '
+                                                     'of how many duplicates '
+                                                     'exist in any dataset. '
+                                                     'Employed has not '
+                                                     'published a duplicate '
+                                                     'rate, and any figure for '
+                                                     'one should be calculated '
+                                                     'on the extract being '
+                                                     'used. Postings never '
+                                                     'show hiring '
+                                                     'outcomes.</p>'}}
 
-BLOG_TAGS = { 'cloud': ['cloud-devops-jobs-for-freshers-india'],
-  'devops': ['cloud-devops-jobs-for-freshers-india'],
-  'freshers': [ 'cloud-devops-jobs-for-freshers-india',
+BLOG_TAGS = { 'global': [ 'job-posting-data-point-in-time-look-ahead-bias',
+              'job-posting-duplicates-vacancy-counts',
+              'ontario-job-posting-rules-2026-pay-ai-canadian-experience',
+              'washington-job-posting-pay-range-rule',
+              'job-posting-data-curriculum-review',
+              'eu-pay-transparency-directive-job-applicants',
+              'job-posting-data-same-store-index',
+              'do-us-job-postings-show-salary'],
+  'labour-market-data': [ 'job-posting-data-point-in-time-look-ahead-bias',
+                          'job-posting-duplicates-vacancy-counts',
+                          'job-posting-data-curriculum-review'],
+  'point-in-time': ['job-posting-data-point-in-time-look-ahead-bias'],
+  'investors': [ 'job-posting-data-point-in-time-look-ahead-bias',
+                 'job-posting-data-same-store-index'],
+  'research-desks': [ 'job-posting-data-point-in-time-look-ahead-bias',
+                      'job-posting-duplicates-vacancy-counts'],
+  'cybersecurity': ['cybersecurity-jobs-for-freshers-india'],
+  'freshers': [ 'cybersecurity-jobs-for-freshers-india',
+                'cloud-devops-jobs-for-freshers-india',
                 'data-science-ai-jobs-for-freshers-india',
                 'marketing-content-jobs-for-freshers-india',
                 'customer-support-jobs-for-freshers-india',
@@ -28185,18 +29398,18 @@ BLOG_TAGS = { 'cloud': ['cloud-devops-jobs-for-freshers-india'],
                 'tech-companies-no-cgpa-cutoff-freshers',
                 'non-cs-engineering-branches-software-jobs-eligibility',
                 'best-job-portals-for-freshers-india'],
-  'skills': [ 'cloud-devops-jobs-for-freshers-india',
+  'soc-analyst': ['cybersecurity-jobs-for-freshers-india'],
+  'skills': [ 'cybersecurity-jobs-for-freshers-india',
+              'cloud-devops-jobs-for-freshers-india',
               'software-engineer-fresher-skills-india',
               'data-analyst-jobs-for-freshers-india'],
+  'vacancy-counts': ['job-posting-duplicates-vacancy-counts'],
+  'data-quality': ['job-posting-duplicates-vacancy-counts'],
+  'cloud': ['cloud-devops-jobs-for-freshers-india'],
+  'devops': ['cloud-devops-jobs-for-freshers-india'],
   'data-science': ['data-science-ai-jobs-for-freshers-india'],
   'ai-jobs': ['data-science-ai-jobs-for-freshers-india'],
   'machine-learning': ['data-science-ai-jobs-for-freshers-india'],
-  'global': [ 'ontario-job-posting-rules-2026-pay-ai-canadian-experience',
-              'washington-job-posting-pay-range-rule',
-              'job-posting-data-curriculum-review',
-              'eu-pay-transparency-directive-job-applicants',
-              'job-posting-data-same-store-index',
-              'do-us-job-postings-show-salary'],
   'canada-jobs': ['ontario-job-posting-rules-2026-pay-ai-canadian-experience'],
   'ontario': ['ontario-job-posting-rules-2026-pay-ai-canadian-experience'],
   'pay-transparency': [ 'ontario-job-posting-rules-2026-pay-ai-canadian-experience',
@@ -28230,7 +29443,6 @@ BLOG_TAGS = { 'cloud': ['cloud-devops-jobs-for-freshers-india'],
   'business-development': [ 'sales-business-development-jobs-for-freshers-india'],
   'universities': ['job-posting-data-curriculum-review'],
   'curriculum': ['job-posting-data-curriculum-review'],
-  'labour-market-data': ['job-posting-data-curriculum-review'],
   'careers-services': ['job-posting-data-curriculum-review'],
   'bcom': ['non-tech-jobs-for-freshers-india'],
   'bba': ['non-tech-jobs-for-freshers-india'],
@@ -28248,7 +29460,6 @@ BLOG_TAGS = { 'cloud': ['cloud-devops-jobs-for-freshers-india'],
   'applications': [ 'how-old-are-live-job-postings-india',
                     'immediate-joiner-notice-period-freshers-explained'],
   'alternative-data': ['job-posting-data-same-store-index'],
-  'investors': ['job-posting-data-same-store-index'],
   'hiring-signals': ['job-posting-data-same-store-index'],
   'job-posting-data': ['job-posting-data-same-store-index'],
   'students': ['internships-in-india-where-they-are'],
@@ -28373,7 +29584,10 @@ BLOG_TAGS = { 'cloud': ['cloud-devops-jobs-for-freshers-india'],
   'data-audit': ['state-of-ats-ingestion-460k-jobs'],
   'ingestion': ['state-of-ats-ingestion-460k-jobs']}
 
-BLOG_CATEGORIES = { 'Market Intelligence': [ 'cloud-devops-jobs-for-freshers-india',
+BLOG_CATEGORIES = { 'Market Intelligence': [ 'job-posting-data-point-in-time-look-ahead-bias',
+                           'cybersecurity-jobs-for-freshers-india',
+                           'job-posting-duplicates-vacancy-counts',
+                           'cloud-devops-jobs-for-freshers-india',
                            'data-science-ai-jobs-for-freshers-india',
                            'marketing-content-jobs-for-freshers-india',
                            'customer-support-jobs-for-freshers-india',
@@ -42599,6 +43813,200 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                           'month. Counts cover the roughly '
                                           '5,000 employer career sites the '
                                           'Employed index reads.\n',
+  'cybersecurity-jobs-for-freshers-india': '---\n'
+                                           'title: "Cybersecurity Jobs for '
+                                           'Freshers in India: What 86 Live '
+                                           'Entry-Level Roles Ask For"\n'
+                                           'slug: '
+                                           '"cybersecurity-jobs-for-freshers-india"\n'
+                                           'description: "86 entry-level '
+                                           'cybersecurity roles were live on '
+                                           'employer career sites in India in '
+                                           'the month to 5 December 2026. '
+                                           'Incident response and SIEM lead '
+                                           'the skills. Where freshers get '
+                                           'in."\n'
+                                           'seo_title: "Cybersecurity Jobs for '
+                                           'Freshers in India"\n'
+                                           'seo_description: "86 entry-level '
+                                           'cybersecurity roles live in India: '
+                                           'incident response 23.3%, Python '
+                                           '18.6%, SIEM 15.1%. Titles, '
+                                           'employers and the usual first role '
+                                           '(SOC)."\n'
+                                           'published_at: '
+                                           '"2026-12-11T13:30:00Z"\n'
+                                           'updated_at: '
+                                           '"2026-12-11T13:30:00Z"\n'
+                                           'author:\n'
+                                           '  name: "Guaq AI Research Team"\n'
+                                           '  role: "Career and Hiring '
+                                           'Research"\n'
+                                           '  url: "https://jobs.guaqai.me"\n'
+                                           '  avatar_url: '
+                                           '"/assets/brand/wordmark-light.png"\n'
+                                           'category: "Market Intelligence"\n'
+                                           'tags:\n'
+                                           '  - "cybersecurity"\n'
+                                           '  - "freshers"\n'
+                                           '  - "soc-analyst"\n'
+                                           '  - "skills"\n'
+                                           'reading_time_minutes: 4\n'
+                                           'featured: false\n'
+                                           'og_image: '
+                                           '"https://jobs.guaqai.me/assets/hero-product.jpg"\n'
+                                           'faqs:\n'
+                                           '  - question: "Are there '
+                                           'cybersecurity jobs for freshers in '
+                                           'India?"\n'
+                                           '    answer: "Yes, a modest number. '
+                                           'In the Employed index, 86 of the '
+                                           '824 cybersecurity roles live on '
+                                           'employer career sites in India '
+                                           'between 5 November and 5 December '
+                                           '2026 were entry-level (10.4%)."\n'
+                                           '  - question: "What skills do '
+                                           'entry-level cybersecurity jobs ask '
+                                           'for?"\n'
+                                           '    answer: "In entry-level '
+                                           'cybersecurity postings in the '
+                                           'Employed index, incident response '
+                                           'was named in 23.3%, Python in '
+                                           '18.6%, AWS in 16.3%, SIEM tools in '
+                                           '15.1%, and Azure and cloud '
+                                           'security in 14.0% each. '
+                                           'Penetration testing appeared in '
+                                           '9.3%."\n'
+                                           '  - question: "Is penetration '
+                                           'testing a good first cybersecurity '
+                                           'job?"\n'
+                                           '    answer: "It is the role many '
+                                           'students want, but entry-level '
+                                           'postings in the Employed index '
+                                           'name defensive work (incident '
+                                           'response, SIEM, monitoring) far '
+                                           'more often than penetration '
+                                           'testing (9.3%). Security '
+                                           'operations is the more common '
+                                           'first role."\n'
+                                           'cross_links:\n'
+                                           '  - label: "Cloud and DevOps jobs '
+                                           'for freshers"\n'
+                                           '    url: '
+                                           '"/blogs/cloud-devops-jobs-for-freshers-india"\n'
+                                           '  - label: "Browse live security '
+                                           'roles"\n'
+                                           '    url: "/feed"\n'
+                                           'data_sources:\n'
+                                           '  - "Employed index snapshot: '
+                                           'India roles live on employer '
+                                           'career sites 5 November to 5 '
+                                           'December 2026 with security, SOC '
+                                           'analyst or cyber titles"\n'
+                                           '---\n'
+                                           '\n'
+                                           '**Entry-level cybersecurity jobs '
+                                           'in India are mostly defensive '
+                                           'operations roles, not penetration '
+                                           'testing.** In the Employed index, '
+                                           '86 of the 824 cybersecurity roles '
+                                           'live on employer career sites '
+                                           'between 5 November and 5 December '
+                                           '2026 were entry-level (10.4%). '
+                                           'Incident response was the '
+                                           'most-named skill in those postings '
+                                           '(23.3%); penetration testing '
+                                           'appeared in only 9.3%.\n'
+                                           '\n'
+                                           'Checked on 5 December 2026.\n'
+                                           '\n'
+                                           '## 1. The skills, ranked\n'
+                                           '\n'
+                                           '| Skill named | Share of '
+                                           'entry-level cybersecurity postings '
+                                           '|\n'
+                                           '|---|---|\n'
+                                           '| Incident response | 23.3% |\n'
+                                           '| Python | 18.6% |\n'
+                                           '| AWS | 16.3% |\n'
+                                           '| SIEM tools | 15.1% |\n'
+                                           '| Azure | 14.0% |\n'
+                                           '| Cloud security | 14.0% |\n'
+                                           '| Application security | 10.5% |\n'
+                                           '| Penetration testing | 9.3% |\n'
+                                           '\n'
+                                           'Source: Employed index, 86 '
+                                           'entry-level India cybersecurity '
+                                           'roles, live 5 November to 5 '
+                                           'December 2026.\n'
+                                           '\n'
+                                           'The pattern points to security '
+                                           'operations: watching alerts in a '
+                                           'SIEM, triaging incidents and '
+                                           'escalating. Cloud security is '
+                                           'growing, so knowing how '
+                                           'permissions and logging work on '
+                                           'Azure or AWS is useful even at '
+                                           'entry level.\n'
+                                           '\n'
+                                           '## 2. Where freshers get in\n'
+                                           '\n'
+                                           'Common entry-level titles in the '
+                                           'Employed index included security '
+                                           'associate, security managed '
+                                           'services engineer and '
+                                           'cybersecurity analyst. Accor '
+                                           'hotels posted the most (14), '
+                                           'followed by NTT (9), Unisys (4) '
+                                           'and PwC (4); Bengaluru had the '
+                                           'most roles (32), then Hyderabad '
+                                           '(11) and Mumbai (10). Notably, '
+                                           'none of the 86 entry-level roles '
+                                           'was marked remote; security '
+                                           'operations work is usually '
+                                           'on-site.\n'
+                                           '\n'
+                                           '## 3. Degrees and certifications\n'
+                                           '\n'
+                                           'In the Employed index, 76.7% of '
+                                           'entry-level cybersecurity postings '
+                                           "stated a bachelor's degree and "
+                                           '8.1% a diploma. Certifications are '
+                                           'not tracked as skills in this '
+                                           'data, so we cannot say how often '
+                                           'postings ask for them.\n'
+                                           '\n'
+                                           '## 4. How to start\n'
+                                           '\n'
+                                           '1. **Aim for a SOC or security '
+                                           'operations role** first; it '
+                                           'matches the most common '
+                                           'entry-level asks.\n'
+                                           "2. **Learn one SIEM tool's "
+                                           "basics** through a vendor's free "
+                                           'training or a home lab.\n'
+                                           '3. **Build a small lab**: collect '
+                                           'logs, write a detection, document '
+                                           'an incident you simulated.\n'
+                                           '4. **Add cloud security basics** '
+                                           'for Azure or AWS.\n'
+                                           '\n'
+                                           'Find live entry-level '
+                                           'cybersecurity roles from employer '
+                                           'career sites on '
+                                           '[Employed](https://jobs.guaqai.me/feed).\n'
+                                           '\n'
+                                           '### Limits\n'
+                                           '\n'
+                                           'Roles are grouped by title '
+                                           'keywords (security, SOC analyst, '
+                                           'cyber), which can include a few '
+                                           'physical-security roles. The '
+                                           'entry-level sample is small (86), '
+                                           'so shares can shift month to '
+                                           'month. Counts cover the roughly '
+                                           '5,000 employer career sites the '
+                                           'Employed index reads.\n',
   'data-science-ai-jobs-for-freshers-india': '---\n'
                                              'title: "Data Science and AI Jobs '
                                              'for Freshers in India: LLM '
@@ -42814,13 +44222,485 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                              'roughly 5,000 employer career '
                                              'sites the Employed index reads; '
                                              'AI data-annotation gig platforms '
-                                             'are not covered.\n'}
+                                             'are not covered.\n',
+  'job-posting-data-point-in-time-look-ahead-bias': '---\n'
+                                                    'title: "Point-in-Time Job '
+                                                    'Posting Data: How to '
+                                                    'Avoid Look-Ahead Bias"\n'
+                                                    'slug: '
+                                                    '"job-posting-data-point-in-time-look-ahead-bias"\n'
+                                                    'description: "Why a job '
+                                                    'posting history rebuilt '
+                                                    'today can misstate what '
+                                                    'the market looked like '
+                                                    'then, and what to ask a '
+                                                    'data vendor so a '
+                                                    'back-test or trend line '
+                                                    'uses only what was '
+                                                    'knowable on the date."\n'
+                                                    'seo_title: "Point-in-Time '
+                                                    'Job Posting Data and '
+                                                    'Look-Ahead Bias"\n'
+                                                    'seo_description: "Why '
+                                                    'rebuilt job posting '
+                                                    'history can mislead a '
+                                                    'back-test, and the '
+                                                    'questions to ask a vendor '
+                                                    'so each date uses only '
+                                                    'data that was knowable '
+                                                    'then."\n'
+                                                    'published_at: '
+                                                    '"2026-12-11T15:00:00Z"\n'
+                                                    'updated_at: '
+                                                    '"2026-12-11T15:00:00Z"\n'
+                                                    'author:\n'
+                                                    '  name: "Guaq AI Research '
+                                                    'Team"\n'
+                                                    '  role: "Career and '
+                                                    'Hiring Research"\n'
+                                                    '  url: '
+                                                    '"https://jobs.guaqai.me"\n'
+                                                    '  avatar_url: '
+                                                    '"/assets/brand/wordmark-light.png"\n'
+                                                    'category: "Market '
+                                                    'Intelligence"\n'
+                                                    'tags:\n'
+                                                    '  - "global"\n'
+                                                    '  - "labour-market-data"\n'
+                                                    '  - "point-in-time"\n'
+                                                    '  - "investors"\n'
+                                                    '  - "research-desks"\n'
+                                                    'reading_time_minutes: 5\n'
+                                                    'featured: false\n'
+                                                    'og_image: '
+                                                    '"https://jobs.guaqai.me/assets/hero-product.jpg"\n'
+                                                    'faqs:\n'
+                                                    '  - question: "What is '
+                                                    'look-ahead bias in job '
+                                                    'posting data?"\n'
+                                                    '    answer: "Using '
+                                                    'information that was not '
+                                                    'available on the date '
+                                                    'being studied. For '
+                                                    'postings, it happens when '
+                                                    'a history is rebuilt from '
+                                                    "today's records, which "
+                                                    'include fields filled in '
+                                                    'or corrected later."\n'
+                                                    '  - question: "Why does a '
+                                                    "posting's first seen date "
+                                                    'matter?"\n'
+                                                    '    answer: "A posting '
+                                                    'dated by its employer can '
+                                                    'have been live earlier or '
+                                                    'later than the date '
+                                                    'shown. The date your '
+                                                    'system first saw it is '
+                                                    'the date it was knowable '
+                                                    'to you."\n'
+                                                    '  - question: "Can a '
+                                                    'short history still be '
+                                                    'useful?"\n'
+                                                    '    answer: "Yes for '
+                                                    'current comparisons and '
+                                                    'for a series that starts '
+                                                    'from a stated date, but '
+                                                    'not for a back-test over '
+                                                    'years. Ask the vendor for '
+                                                    'the start date of the '
+                                                    'point-in-time record."\n'
+                                                    'data_sources:\n'
+                                                    '  - "Employed hiring '
+                                                    'intelligence method notes '
+                                                    '(jobs.guaqai.me/hiring-intelligence), '
+                                                    'read 9 December 2026."\n'
+                                                    'cross_links:\n'
+                                                    '  - label: "How duplicate '
+                                                    'postings distort vacancy '
+                                                    'counts"\n'
+                                                    '    url: '
+                                                    '"/blogs/job-posting-duplicates-vacancy-counts"\n'
+                                                    '---\n'
+                                                    '\n'
+                                                    '**Point-in-time data '
+                                                    'records what was known on '
+                                                    'each date, not what is '
+                                                    'known now.** A job '
+                                                    'posting series rebuilt '
+                                                    "from today's database can "
+                                                    'leak later corrections '
+                                                    'and later closures into '
+                                                    'earlier dates, which '
+                                                    'makes a trend or '
+                                                    'back-test look better '
+                                                    'than it could have at the '
+                                                    'time. Ask a vendor six '
+                                                    'questions, set out below, '
+                                                    'before relying on a '
+                                                    'history.\n'
+                                                    '\n'
+                                                    'Checked on 9 December '
+                                                    '2026.\n'
+                                                    '\n'
+                                                    '## 1. How the bias gets '
+                                                    'in\n'
+                                                    '\n'
+                                                    'A posting is read today '
+                                                    'with its latest title, '
+                                                    'location and closing '
+                                                    'date. If you plot '
+                                                    'postings by the date the '
+                                                    'employer wrote on them, a '
+                                                    'role that was live for a '
+                                                    'month is drawn as if it '
+                                                    'was known at the start. '
+                                                    'Roles that closed quickly '
+                                                    'may have vanished from '
+                                                    'the record. Either way, '
+                                                    'the series describes a '
+                                                    'market that nobody could '
+                                                    'see on the day.\n'
+                                                    '\n'
+                                                    '## 2. Date it by when it '
+                                                    'was first seen\n'
+                                                    '\n'
+                                                    'The date a system first '
+                                                    'captured a posting is the '
+                                                    'date the information was '
+                                                    'available to that system. '
+                                                    'Employer posting dates '
+                                                    'can be edited, reset on '
+                                                    'reposting, or missing. '
+                                                    'Keep both dates, and use '
+                                                    'the first-seen date for '
+                                                    'any claim about timing.\n'
+                                                    '\n'
+                                                    '## 3. Six questions for a '
+                                                    'vendor\n'
+                                                    '\n'
+                                                    '1. When did the record '
+                                                    'start, and was it '
+                                                    'captured daily, weekly or '
+                                                    'irregularly?\n'
+                                                    "2. Is each date's data "
+                                                    'stored as it was '
+                                                    'captured, or rebuilt from '
+                                                    'the latest version?\n'
+                                                    '3. Are closed postings '
+                                                    'kept, and with the date '
+                                                    'they were last seen '
+                                                    'live?\n'
+                                                    '4. When a field is '
+                                                    'corrected, such as a '
+                                                    'location or seniority '
+                                                    'tag, is the old value '
+                                                    'kept?\n'
+                                                    '5. Which employers were '
+                                                    'added over time, and from '
+                                                    'what date?\n'
+                                                    '6. Is there a version '
+                                                    'history of the method '
+                                                    'that tags skills, '
+                                                    'seniority and location?\n'
+                                                    '\n'
+                                                    '## 4. Coverage changes '
+                                                    'look like market changes\n'
+                                                    '\n'
+                                                    'If a vendor adds '
+                                                    'employers to its source '
+                                                    'list in March, postings '
+                                                    'rise in March without any '
+                                                    'change in hiring. Compare '
+                                                    'a fixed set of employers '
+                                                    'across dates, as in a '
+                                                    'same-store index, before '
+                                                    'reading any movement as '
+                                                    'demand.\n'
+                                                    '\n'
+                                                    '## 5. What Employed '
+                                                    'publishes\n'
+                                                    '\n'
+                                                    'Employed reads live roles '
+                                                    "from employers' own "
+                                                    'boards and shows when '
+                                                    'each was last confirmed '
+                                                    'live. Its [hiring '
+                                                    'intelligence](https://jobs.guaqai.me/hiring-intelligence) '
+                                                    'history is short, so it '
+                                                    'supports current '
+                                                    'comparisons and snapshots '
+                                                    'with stated dates, not a '
+                                                    'multi-year back-test.\n'
+                                                    '\n'
+                                                    '## Limits\n'
+                                                    '\n'
+                                                    'This note describes a '
+                                                    'method, not a ruling on '
+                                                    "any vendor. A vendor's "
+                                                    'documents should be '
+                                                    'checked against a sample '
+                                                    'extract, and a back-test '
+                                                    'should be run before any '
+                                                    'money or policy depends '
+                                                    'on it.\n',
+  'job-posting-duplicates-vacancy-counts': '---\n'
+                                           'title: "How Duplicate Postings '
+                                           'Distort Vacancy Counts, and How to '
+                                           'Test for Them"\n'
+                                           'slug: '
+                                           '"job-posting-duplicates-vacancy-counts"\n'
+                                           'description: "Why raw job posting '
+                                           'counts overstate vacancies, the '
+                                           'five kinds of duplicate that cause '
+                                           'it, and a short test a research '
+                                           'team can run before using a count '
+                                           'in a report."\n'
+                                           'seo_title: "Duplicate Job Postings '
+                                           'and Vacancy Counts"\n'
+                                           'seo_description: "Why raw job '
+                                           'posting counts overstate '
+                                           'vacancies, five kinds of '
+                                           'duplicate, and a test a research '
+                                           'team can run before citing a count '
+                                           'in a report."\n'
+                                           'published_at: '
+                                           '"2026-12-11T12:00:00Z"\n'
+                                           'updated_at: '
+                                           '"2026-12-11T12:00:00Z"\n'
+                                           'author:\n'
+                                           '  name: "Guaq AI Research Team"\n'
+                                           '  role: "Career and Hiring '
+                                           'Research"\n'
+                                           '  url: "https://jobs.guaqai.me"\n'
+                                           '  avatar_url: '
+                                           '"/assets/brand/wordmark-light.png"\n'
+                                           'category: "Market Intelligence"\n'
+                                           'tags:\n'
+                                           '  - "global"\n'
+                                           '  - "labour-market-data"\n'
+                                           '  - "vacancy-counts"\n'
+                                           '  - "data-quality"\n'
+                                           '  - "research-desks"\n'
+                                           'reading_time_minutes: 5\n'
+                                           'featured: false\n'
+                                           'og_image: '
+                                           '"https://jobs.guaqai.me/assets/hero-product.jpg"\n'
+                                           'faqs:\n'
+                                           '  - question: "Is a job posting '
+                                           'the same as a vacancy?"\n'
+                                           '    answer: "No. One vacancy can '
+                                           'appear in several postings, and '
+                                           'one posting can cover several '
+                                           'hires. A count of postings is a '
+                                           'count of adverts, and should be '
+                                           'labelled that way."\n'
+                                           '  - question: "What is the '
+                                           'quickest check for duplicates?"\n'
+                                           '    answer: "Group postings by '
+                                           'employer, normalised title and '
+                                           'location, then read a sample of '
+                                           'the largest groups. Large groups '
+                                           'are usually either genuine '
+                                           'multi-hire roles or reposts."\n'
+                                           '  - question: "Does reading '
+                                           "postings from the employer's own "
+                                           'board remove duplicates?"\n'
+                                           '    answer: "It removes copies '
+                                           'made by aggregators and agencies, '
+                                           'but an employer can still post one '
+                                           'role in several locations or '
+                                           'repost it. The checks below still '
+                                           'apply."\n'
+                                           'data_sources:\n'
+                                           '  - "Employed hiring intelligence '
+                                           'method notes '
+                                           '(jobs.guaqai.me/hiring-intelligence), '
+                                           'read 9 December 2026."\n'
+                                           'cross_links:\n'
+                                           '  - label: "Using job posting data '
+                                           'in a curriculum review"\n'
+                                           '    url: '
+                                           '"/blogs/job-posting-data-curriculum-review"\n'
+                                           '---\n'
+                                           '\n'
+                                           '**A raw count of job postings '
+                                           'overstates vacancies, because the '
+                                           'same opening can be advertised '
+                                           'more than once.** Before quoting a '
+                                           'count, group postings by employer, '
+                                           'title and place, read a sample of '
+                                           'the largest groups, and say in the '
+                                           'report whether you counted adverts '
+                                           'or openings. The steps below take '
+                                           'under an hour.\n'
+                                           '\n'
+                                           'Checked on 9 December 2026.\n'
+                                           '\n'
+                                           '## 1. Five ways one vacancy '
+                                           'becomes many postings\n'
+                                           '\n'
+                                           '- **Aggregator copies.** A board '
+                                           "repeats an employer's advert, "
+                                           'sometimes with a changed title.\n'
+                                           '- **Agency postings.** A recruiter '
+                                           'advertises a role on behalf of an '
+                                           'employer that advertises it too.\n'
+                                           '- **Multi-location postings.** One '
+                                           'role is listed once per city, or '
+                                           'one posting lists many cities.\n'
+                                           '- **Reposts.** An unfilled role is '
+                                           'closed and posted again with a new '
+                                           'identifier and a new date.\n'
+                                           '- **Evergreen postings.** A '
+                                           'standing advert collects '
+                                           'applicants for roles that open and '
+                                           'close without the advert '
+                                           'changing.\n'
+                                           '\n'
+                                           '## 2. The opposite error: one '
+                                           'posting, many hires\n'
+                                           '\n'
+                                           'A single advert for "customer '
+                                           'service associate" can cover '
+                                           'dozens of hires. Counting it once '
+                                           'understates demand. Because errors '
+                                           'run in both directions, a count of '
+                                           'postings cannot be turned into a '
+                                           'count of openings by a fixed '
+                                           'correction factor.\n'
+                                           '\n'
+                                           '## 3. A short test before you cite '
+                                           'a count\n'
+                                           '\n'
+                                           '1. Group by employer, normalised '
+                                           'title and location.\n'
+                                           '2. Sort groups by size and read '
+                                           'ten postings from each of the five '
+                                           'largest.\n'
+                                           '3. Mark each group as genuine '
+                                           'multi-hire, location copies, '
+                                           'repost or evergreen.\n'
+                                           '4. Recount with each group '
+                                           'collapsed to one, and report both '
+                                           'numbers.\n'
+                                           '5. Record the snapshot date and '
+                                           'the source of every posting.\n'
+                                           '\n'
+                                           '## 4. Where the source matters\n'
+                                           '\n'
+                                           "Counts taken from employers' own "
+                                           'boards avoid aggregator and agency '
+                                           'copies, because the posting is '
+                                           'read where the employer made it. '
+                                           'That is how Employed collects, '
+                                           'through its [hiring intelligence '
+                                           'service](https://jobs.guaqai.me/hiring-intelligence). '
+                                           'It does not remove reposts, '
+                                           'multi-location postings or '
+                                           'evergreen adverts, and it covers '
+                                           'only employers whose boards it '
+                                           'reads.\n'
+                                           '\n'
+                                           '## 5. How to word the claim\n'
+                                           '\n'
+                                           'Say "postings seen live on '
+                                           "employers' boards between these "
+                                           'dates", not "vacancies". Name the '
+                                           'employers or sectors included. '
+                                           'Leave out any employer whose '
+                                           'postings dominate the result until '
+                                           'you have read a sample of them.\n'
+                                           '\n'
+                                           '## Limits\n'
+                                           '\n'
+                                           'This is a method note, not a '
+                                           'measurement of how many duplicates '
+                                           'exist in any dataset. Employed has '
+                                           'not published a duplicate rate, '
+                                           'and any figure for one should be '
+                                           'calculated on the extract being '
+                                           'used. Postings never show hiring '
+                                           'outcomes.\n'}
 
 BLOG_INDEX_JSON = """{
   "version": "1.0",
-  "total_posts": 56,
-  "generated_at": "2026-12-11T08:30:00Z",
+  "total_posts": 59,
+  "generated_at": "2026-12-11T15:00:00Z",
   "posts": [
+    {
+      "slug": "job-posting-data-point-in-time-look-ahead-bias",
+      "title": "Point-in-Time Job Posting Data: How to Avoid Look-Ahead Bias",
+      "description": "Why a job posting history rebuilt today can misstate what the market looked like then, and what to ask a data vendor so a back-test or trend line uses only what was knowable on the date.",
+      "published_at": "2026-12-11T15:00:00Z",
+      "updated_at": "2026-12-11T15:00:00Z",
+      "url": "https://jobs.guaqai.me/blogs/job-posting-data-point-in-time-look-ahead-bias",
+      "markdown_url": "https://jobs.guaqai.me/blogs/job-posting-data-point-in-time-look-ahead-bias.md",
+      "author": {
+        "name": "Guaq AI Research Team",
+        "role": "Career and Hiring Research",
+        "url": "https://jobs.guaqai.me",
+        "avatar_url": "/assets/brand/wordmark-light.png"
+      },
+      "category": "Market Intelligence",
+      "tags": [
+        "global",
+        "labour-market-data",
+        "point-in-time",
+        "investors",
+        "research-desks"
+      ],
+      "word_count": 413,
+      "reading_time_minutes": 5
+    },
+    {
+      "slug": "cybersecurity-jobs-for-freshers-india",
+      "title": "Cybersecurity Jobs for Freshers in India: What 86 Live Entry-Level Roles Ask For",
+      "description": "86 entry-level cybersecurity roles were live on employer career sites in India in the month to 5 December 2026. Incident response and SIEM lead the skills. Where freshers get in.",
+      "published_at": "2026-12-11T13:30:00Z",
+      "updated_at": "2026-12-11T13:30:00Z",
+      "url": "https://jobs.guaqai.me/blogs/cybersecurity-jobs-for-freshers-india",
+      "markdown_url": "https://jobs.guaqai.me/blogs/cybersecurity-jobs-for-freshers-india.md",
+      "author": {
+        "name": "Guaq AI Research Team",
+        "role": "Career and Hiring Research",
+        "url": "https://jobs.guaqai.me",
+        "avatar_url": "/assets/brand/wordmark-light.png"
+      },
+      "category": "Market Intelligence",
+      "tags": [
+        "cybersecurity",
+        "freshers",
+        "soc-analyst",
+        "skills"
+      ],
+      "word_count": 375,
+      "reading_time_minutes": 4
+    },
+    {
+      "slug": "job-posting-duplicates-vacancy-counts",
+      "title": "How Duplicate Postings Distort Vacancy Counts, and How to Test for Them",
+      "description": "Why raw job posting counts overstate vacancies, the five kinds of duplicate that cause it, and a short test a research team can run before using a count in a report.",
+      "published_at": "2026-12-11T12:00:00Z",
+      "updated_at": "2026-12-11T12:00:00Z",
+      "url": "https://jobs.guaqai.me/blogs/job-posting-duplicates-vacancy-counts",
+      "markdown_url": "https://jobs.guaqai.me/blogs/job-posting-duplicates-vacancy-counts.md",
+      "author": {
+        "name": "Guaq AI Research Team",
+        "role": "Career and Hiring Research",
+        "url": "https://jobs.guaqai.me",
+        "avatar_url": "/assets/brand/wordmark-light.png"
+      },
+      "category": "Market Intelligence",
+      "tags": [
+        "global",
+        "labour-market-data",
+        "vacancy-counts",
+        "data-quality",
+        "research-desks"
+      ],
+      "word_count": 401,
+      "reading_time_minutes": 5
+    },
     {
       "slug": "cloud-devops-jobs-for-freshers-india",
       "title": "Cloud and DevOps Jobs for Freshers in India: Only 6.5% Are Entry-Level",
@@ -44188,8 +46068,75 @@ BLOG_FEED_XML = """<?xml version="1.0" encoding="UTF-8"?>
     <link>https://jobs.guaqai.me/blogs</link>
     <description>Empirical analysis, ATS engineering audits, and tech hiring reports from Employed by Guaq AI.</description>
     <language>en</language>
-    <lastBuildDate>Fri, 11 Dec 2026 08:30:00 +0000</lastBuildDate>
+    <lastBuildDate>Fri, 11 Dec 2026 15:00:00 +0000</lastBuildDate>
     <atom:link href="https://jobs.guaqai.me/blogs/feed.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Point-in-Time Job Posting Data: How to Avoid Look-Ahead Bias</title>
+      <link>https://jobs.guaqai.me/blogs/job-posting-data-point-in-time-look-ahead-bias</link>
+      <guid isPermaLink="true">https://jobs.guaqai.me/blogs/job-posting-data-point-in-time-look-ahead-bias</guid>
+      <pubDate>Fri, 11 Dec 2026 15:00:00 +0000</pubDate>
+      <category>Market Intelligence</category>
+      <description>Why a job posting history rebuilt today can misstate what the market looked like then, and what to ask a data vendor so a back-test or trend line uses only what was knowable on the date.</description>
+      <content:encoded><![CDATA[<p><strong>Point-in-time data records what was known on each date, not what is known now.</strong> A job posting series rebuilt from today&#x27;s database can leak later corrections and later closures into earlier dates, which makes a trend or back-test look better than it could have at the time. Ask a vendor six questions, set out below, before relying on a history.</p>
+<p>Checked on 9 December 2026.</p>
+<h2 id="1-how-the-bias-gets-in" class="blog-heading"><a href="#1-how-the-bias-gets-in" class="heading-anchor" aria-hidden="true">#</a> 1. How the bias gets in</h2>
+<p>A posting is read today with its latest title, location and closing date. If you plot postings by the date the employer wrote on them, a role that was live for a month is drawn as if it was known at the start. Roles that closed quickly may have vanished from the record. Either way, the series describes a market that nobody could see on the day.</p>
+<h2 id="2-date-it-by-when-it-was-first-seen" class="blog-heading"><a href="#2-date-it-by-when-it-was-first-seen" class="heading-anchor" aria-hidden="true">#</a> 2. Date it by when it was first seen</h2>
+<p>The date a system first captured a posting is the date the information was available to that system. Employer posting dates can be edited, reset on reposting, or missing. Keep both dates, and use the first-seen date for any claim about timing.</p>
+<h2 id="3-six-questions-for-a-vendor" class="blog-heading"><a href="#3-six-questions-for-a-vendor" class="heading-anchor" aria-hidden="true">#</a> 3. Six questions for a vendor</h2>
+<ol><li>When did the record start, and was it captured daily, weekly or irregularly?</li><li>Is each date&#x27;s data stored as it was captured, or rebuilt from the latest version?</li><li>Are closed postings kept, and with the date they were last seen live?</li><li>When a field is corrected, such as a location or seniority tag, is the old value kept?</li><li>Which employers were added over time, and from what date?</li><li>Is there a version history of the method that tags skills, seniority and location?</li></ol>
+<h2 id="4-coverage-changes-look-like-market-changes" class="blog-heading"><a href="#4-coverage-changes-look-like-market-changes" class="heading-anchor" aria-hidden="true">#</a> 4. Coverage changes look like market changes</h2>
+<p>If a vendor adds employers to its source list in March, postings rise in March without any change in hiring. Compare a fixed set of employers across dates, as in a same-store index, before reading any movement as demand.</p>
+<h2 id="5-what-employed-publishes" class="blog-heading"><a href="#5-what-employed-publishes" class="heading-anchor" aria-hidden="true">#</a> 5. What Employed publishes</h2>
+<p>Employed reads live roles from employers&#x27; own boards and shows when each was last confirmed live. Its <a href="https://jobs.guaqai.me/hiring-intelligence">hiring intelligence</a> history is short, so it supports current comparisons and snapshots with stated dates, not a multi-year back-test.</p>
+<h2 id="limits" class="blog-heading"><a href="#limits" class="heading-anchor" aria-hidden="true">#</a> Limits</h2>
+<p>This note describes a method, not a ruling on any vendor. A vendor&#x27;s documents should be checked against a sample extract, and a back-test should be run before any money or policy depends on it.</p>]]></content:encoded>
+    </item>
+    <item>
+      <title>Cybersecurity Jobs for Freshers in India: What 86 Live Entry-Level Roles Ask For</title>
+      <link>https://jobs.guaqai.me/blogs/cybersecurity-jobs-for-freshers-india</link>
+      <guid isPermaLink="true">https://jobs.guaqai.me/blogs/cybersecurity-jobs-for-freshers-india</guid>
+      <pubDate>Fri, 11 Dec 2026 13:30:00 +0000</pubDate>
+      <category>Market Intelligence</category>
+      <description>86 entry-level cybersecurity roles were live on employer career sites in India in the month to 5 December 2026. Incident response and SIEM lead the skills. Where freshers get in.</description>
+      <content:encoded><![CDATA[<p><strong>Entry-level cybersecurity jobs in India are mostly defensive operations roles, not penetration testing.</strong> In the Employed index, 86 of the 824 cybersecurity roles live on employer career sites between 5 November and 5 December 2026 were entry-level (10.4%). Incident response was the most-named skill in those postings (23.3%); penetration testing appeared in only 9.3%.</p>
+<p>Checked on 5 December 2026.</p>
+<h2 id="1-the-skills-ranked" class="blog-heading"><a href="#1-the-skills-ranked" class="heading-anchor" aria-hidden="true">#</a> 1. The skills, ranked</h2>
+<div class="table-wrap"><table class="reftable"><thead><tr><th>Skill named</th><th>Share of entry-level cybersecurity postings</th></tr></thead><tbody><tr><td>Incident response</td><td>23.3%</td></tr><tr><td>Python</td><td>18.6%</td></tr><tr><td>AWS</td><td>16.3%</td></tr><tr><td>SIEM tools</td><td>15.1%</td></tr><tr><td>Azure</td><td>14.0%</td></tr><tr><td>Cloud security</td><td>14.0%</td></tr><tr><td>Application security</td><td>10.5%</td></tr><tr><td>Penetration testing</td><td>9.3%</td></tr></tbody></table></div>
+<p>Source: Employed index, 86 entry-level India cybersecurity roles, live 5 November to 5 December 2026.</p>
+<p>The pattern points to security operations: watching alerts in a SIEM, triaging incidents and escalating. Cloud security is growing, so knowing how permissions and logging work on Azure or AWS is useful even at entry level.</p>
+<h2 id="2-where-freshers-get-in" class="blog-heading"><a href="#2-where-freshers-get-in" class="heading-anchor" aria-hidden="true">#</a> 2. Where freshers get in</h2>
+<p>Common entry-level titles in the Employed index included security associate, security managed services engineer and cybersecurity analyst. Accor hotels posted the most (14), followed by NTT (9), Unisys (4) and PwC (4); Bengaluru had the most roles (32), then Hyderabad (11) and Mumbai (10). Notably, none of the 86 entry-level roles was marked remote; security operations work is usually on-site.</p>
+<h2 id="3-degrees-and-certifications" class="blog-heading"><a href="#3-degrees-and-certifications" class="heading-anchor" aria-hidden="true">#</a> 3. Degrees and certifications</h2>
+<p>In the Employed index, 76.7% of entry-level cybersecurity postings stated a bachelor&#x27;s degree and 8.1% a diploma. Certifications are not tracked as skills in this data, so we cannot say how often postings ask for them.</p>
+<h2 id="4-how-to-start" class="blog-heading"><a href="#4-how-to-start" class="heading-anchor" aria-hidden="true">#</a> 4. How to start</h2>
+<ol><li><strong>Aim for a SOC or security operations role</strong> first; it matches the most common entry-level asks.</li><li><strong>Learn one SIEM tool&#x27;s basics</strong> through a vendor&#x27;s free training or a home lab.</li><li><strong>Build a small lab</strong>: collect logs, write a detection, document an incident you simulated.</li><li><strong>Add cloud security basics</strong> for Azure or AWS.</li></ol>
+<p>Find live entry-level cybersecurity roles from employer career sites on <a href="https://jobs.guaqai.me/feed">Employed</a>.</p>
+<h3 id="limits" class="blog-heading"><a href="#limits" class="heading-anchor" aria-hidden="true">#</a> Limits</h3>
+<p>Roles are grouped by title keywords (security, SOC analyst, cyber), which can include a few physical-security roles. The entry-level sample is small (86), so shares can shift month to month. Counts cover the roughly 5,000 employer career sites the Employed index reads.</p>]]></content:encoded>
+    </item>
+    <item>
+      <title>How Duplicate Postings Distort Vacancy Counts, and How to Test for Them</title>
+      <link>https://jobs.guaqai.me/blogs/job-posting-duplicates-vacancy-counts</link>
+      <guid isPermaLink="true">https://jobs.guaqai.me/blogs/job-posting-duplicates-vacancy-counts</guid>
+      <pubDate>Fri, 11 Dec 2026 12:00:00 +0000</pubDate>
+      <category>Market Intelligence</category>
+      <description>Why raw job posting counts overstate vacancies, the five kinds of duplicate that cause it, and a short test a research team can run before using a count in a report.</description>
+      <content:encoded><![CDATA[<p><strong>A raw count of job postings overstates vacancies, because the same opening can be advertised more than once.</strong> Before quoting a count, group postings by employer, title and place, read a sample of the largest groups, and say in the report whether you counted adverts or openings. The steps below take under an hour.</p>
+<p>Checked on 9 December 2026.</p>
+<h2 id="1-five-ways-one-vacancy-becomes-many-postings" class="blog-heading"><a href="#1-five-ways-one-vacancy-becomes-many-postings" class="heading-anchor" aria-hidden="true">#</a> 1. Five ways one vacancy becomes many postings</h2>
+<ul><li><strong>Aggregator copies.</strong> A board repeats an employer&#x27;s advert, sometimes with a changed title.</li><li><strong>Agency postings.</strong> A recruiter advertises a role on behalf of an employer that advertises it too.</li><li><strong>Multi-location postings.</strong> One role is listed once per city, or one posting lists many cities.</li><li><strong>Reposts.</strong> An unfilled role is closed and posted again with a new identifier and a new date.</li><li><strong>Evergreen postings.</strong> A standing advert collects applicants for roles that open and close without the advert changing.</li></ul>
+<h2 id="2-the-opposite-error-one-posting-many-hires" class="blog-heading"><a href="#2-the-opposite-error-one-posting-many-hires" class="heading-anchor" aria-hidden="true">#</a> 2. The opposite error: one posting, many hires</h2>
+<p>A single advert for &quot;customer service associate&quot; can cover dozens of hires. Counting it once understates demand. Because errors run in both directions, a count of postings cannot be turned into a count of openings by a fixed correction factor.</p>
+<h2 id="3-a-short-test-before-you-cite-a-count" class="blog-heading"><a href="#3-a-short-test-before-you-cite-a-count" class="heading-anchor" aria-hidden="true">#</a> 3. A short test before you cite a count</h2>
+<ol><li>Group by employer, normalised title and location.</li><li>Sort groups by size and read ten postings from each of the five largest.</li><li>Mark each group as genuine multi-hire, location copies, repost or evergreen.</li><li>Recount with each group collapsed to one, and report both numbers.</li><li>Record the snapshot date and the source of every posting.</li></ol>
+<h2 id="4-where-the-source-matters" class="blog-heading"><a href="#4-where-the-source-matters" class="heading-anchor" aria-hidden="true">#</a> 4. Where the source matters</h2>
+<p>Counts taken from employers&#x27; own boards avoid aggregator and agency copies, because the posting is read where the employer made it. That is how Employed collects, through its <a href="https://jobs.guaqai.me/hiring-intelligence">hiring intelligence service</a>. It does not remove reposts, multi-location postings or evergreen adverts, and it covers only employers whose boards it reads.</p>
+<h2 id="5-how-to-word-the-claim" class="blog-heading"><a href="#5-how-to-word-the-claim" class="heading-anchor" aria-hidden="true">#</a> 5. How to word the claim</h2>
+<p>Say &quot;postings seen live on employers&#x27; boards between these dates&quot;, not &quot;vacancies&quot;. Name the employers or sectors included. Leave out any employer whose postings dominate the result until you have read a sample of them.</p>
+<h2 id="limits" class="blog-heading"><a href="#limits" class="heading-anchor" aria-hidden="true">#</a> Limits</h2>
+<p>This is a method note, not a measurement of how many duplicates exist in any dataset. Employed has not published a duplicate rate, and any figure for one should be calculated on the extract being used. Postings never show hiring outcomes.</p>]]></content:encoded>
+    </item>
     <item>
       <title>Cloud and DevOps Jobs for Freshers in India: Only 6.5% Are Entry-Level</title>
       <link>https://jobs.guaqai.me/blogs/cloud-devops-jobs-for-freshers-india</link>
