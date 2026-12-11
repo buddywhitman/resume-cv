@@ -18934,6 +18934,15 @@ document.addEventListener("click", function(e){
 
     var rid = +b.dataset.appRemove;
     untrackApplication(rid).then(function(){
+      // "Remove" on a saved card means gone from the list: a leftover bookmark made it a plain
+      // saved card that needed a second click to clear.
+      if (state.saved[rid]) {
+        persistBookmark(rid, false);
+        delete state.saved[rid];
+        state.savedOrder = state.savedOrder.filter(function(x){ return x !== rid; });
+        $("savedN").textContent = state.savedOrder.length;
+        renderList(); renderDetail();
+      }
       toast("Removed.");
       renderSaved();
     });
