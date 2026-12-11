@@ -1,8 +1,8 @@
 # Apply queue
 
-Updated 2026-12-11 14:19 UTC. 207 ready · 6 applied · 8 held. Open the résumé, open the posting, apply. Then tell the Job Hunt session `applied <id>`.
+Updated 2026-12-11 14:20 UTC. 207 ready · 6 applied · 8 held. Open the résumé, open the posting, apply. Then tell the Job Hunt session `applied <id>`.
 
-## Reach out first, then apply (research and messages written) (38)
+## Reach out first, then apply (research and messages written) (39)
 
 | Score | Company | Role | Where | Links | Id |
 |---|---|---|---|---|---|
@@ -39,6 +39,7 @@ Updated 2026-12-11 14:19 UTC. 207 ready · 6 applied · 8 held. Open the résum�
 | 88 | Canonical | Junior Linux Kernel Engineer - Ubuntu | Home based - Worldwide | [apply](https://job-boards.greenhouse.io/canonical/jobs/5370815) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/2c483fdf20/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/2c483fdf20/answers.json) · [outreach](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/2c483fdf20/outreach.md) · [research](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/2c483fdf20/research.md) | `2c483fdf20` |
 | 79 | Supabase | Performance Engineer - Benchmarking | Remote, Global | [apply](https://jobs.ashbyhq.com/supabase/11beb619-0c25-4b11-9818-3f18e278c65b) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/dc59975345/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/dc59975345/answers.json) · [outreach](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/dc59975345/outreach.md) · [research](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/dc59975345/research.md) | `dc59975345` |
 | 79 | Publicis Sapient | AI Engineer | Bangalore (Hybrid) | [apply](https://www.publicissapient.com/careers) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/41bb7dd0ec/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/41bb7dd0ec/answers.json) · [outreach](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/41bb7dd0ec/outreach.md) · [research](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/41bb7dd0ec/research.md) | `41bb7dd0ec` |
+| 79 | Supabase | Performance Engineer - Performance Analysis & Tuning | Remote, Global | [apply](https://jobs.ashbyhq.com/supabase/98ef6a11-9898-4960-9931-1264285849f3) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/e8cfa026db/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/e8cfa026db/answers.json) · [outreach](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/e8cfa026db/outreach.md) · [research](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/e8cfa026db/research.md) | `e8cfa026db` |
 | 70 | Rox-Data-Corp | Backend Platform Engineer (BLR) | Bengaluru | [apply](https://jobs.ashbyhq.com/Rox-Data-Corp/6e6b44f9-8bc2-4dfa-9432-5a0d2931a113) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/121f3427c2/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/121f3427c2/answers.json) · [outreach](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/121f3427c2/outreach.md) · [research](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/121f3427c2/research.md) | `121f3427c2` |
 | 58 | Tower Research Capital | Software Engineer, C++ - 6 Month Internship Opportunity | Singapore | [apply](https://boards.greenhouse.io/towerresearchcapital/jobs/8299894) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/2eec2af045/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/2eec2af045/answers.json) · [outreach](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/2eec2af045/outreach.md) · [research](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/2eec2af045/research.md) | `2eec2af045` |
 | 51 | Apple | Software Engineer: AI | Bengaluru, India; Hyderabad, India | [apply](https://jobs.apple.com/en-us/details/200689026-0321/software-engineer-ai?board=17682) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/0263ed3842/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/0263ed3842/answers.json) · [outreach](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/0263ed3842/outreach.md) · [research](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/0263ed3842/research.md) | `0263ed3842` |
@@ -54,7 +55,7 @@ Updated 2026-12-11 14:19 UTC. 207 ready · 6 applied · 8 held. Open the résum�
 | 73 | OpenAI | Software Engineer, Infrastructure Security | US - Remote | [apply](https://jobs.ashbyhq.com/openai/98ad9beb-4f91-496c-bd16-ac0b2a8d5bb2) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/194f48e76b/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/194f48e76b/answers.json) | `194f48e76b` |
 | 72 | Qualcomm | Voice AI Systems Engineer | Hyderabad, India | [apply](https://unstop.com/jobs/voice-ai-systems-engineer-qualcomm-1805102) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/b8bb57033e/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/b8bb57033e/answers.json) | `b8bb57033e` |
 
-## Mass tier (165)
+## Mass tier (164)
 
 | Score | Company | Role | Where | Links | Id |
 |---|---|---|---|---|---|
@@ -72,7 +73,6 @@ Updated 2026-12-11 14:19 UTC. 207 ready · 6 applied · 8 held. Open the résum�
 | 79 | Vitalize | Solutions Engineer, UKG | Remote | [apply](https://jobs.ashbyhq.com/vitalize/e6ff80cf-2096-462a-a47d-4a6de616c1a6) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/b5ffc9f09c/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/b5ffc9f09c/answers.json) | `b5ffc9f09c` |
 | 79 | Bolna | AI Solutions Engineer | Bengaluru | [apply](https://jobs.ashbyhq.com/bolna/131e206f-3fd9-4905-9f4c-c3fdc4c32cc9) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/1051778f20/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/1051778f20/answers.json) | `1051778f20` |
 | 79 | Enterpret | Applied AI Research Engineer | Bengaluru | [apply](https://job-boards.greenhouse.io/enterpret/jobs/7580532003) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/08a66cf147/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/08a66cf147/answers.json) | `08a66cf147` |
-| 79 | Supabase | Performance Engineer - Performance Analysis & Tuning | Remote, Global | [apply](https://jobs.ashbyhq.com/supabase/98ef6a11-9898-4960-9931-1264285849f3) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/e8cfa026db/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/e8cfa026db/answers.json) | `e8cfa026db` |
 | 79 | Realm | Forward Deployed Engineer | Remote | [apply](https://jobs.ashbyhq.com/realmalliance/0a111fba-b589-423b-809d-7b8afe848afc) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/5ac66d2d3c/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/5ac66d2d3c/answers.json) | `5ac66d2d3c` |
 | 79 | HackerRank Careers | Forward Deployed Engineer | Hybrid in Bengaluru, India | [apply](https://job-boards.greenhouse.io/hackerrank/jobs/7461142) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/cc3fc41aa5/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/cc3fc41aa5/answers.json) | `cc3fc41aa5` |
 | 77 | True Vet Solutions | Full Stack Application/Software Engineer | Remote | [apply](https://truevetsolutions.applytojob.com/apply/xXfmez8MJ5/Full-Stack-ApplicationSoftware-Engineer) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/a8d7cd3ccf/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/a8d7cd3ccf/answers.json) | `a8d7cd3ccf` |
@@ -228,14 +228,14 @@ Updated 2026-12-11 14:19 UTC. 207 ready · 6 applied · 8 held. Open the résum�
 
 ```
 {
- "skipped": 1431,
+ "skipped": 1430,
  "closed": 102,
- "overflow": 144,
+ "overflow": 142,
  "tailored": 207,
- "needs_check": 79,
+ "needs_check": 80,
  "applied": 6,
  "held": 8,
- "scored": 2,
+ "scored": 4,
  "watch": 1
 }
 ```
