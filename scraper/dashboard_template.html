@@ -273,19 +273,6 @@ h3{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(
 .tier-cta .tier-star{font-size:15px}
 .tier-cta .tier-confetti{position:absolute;top:-11px;right:-9px;font-size:15px;line-height:1;
   transform:rotate(12deg)}
-/* The full-viewport confetti burst confettiRain() fires - see that function for why no
-   library. Fixed, not absolute: it must cover the page regardless of scroll position,
-   and the highest reasonable z-index so it sits above the sheet/header/anything else. */
-.confetti-host{position:fixed;inset:0;z-index:2147483647;pointer-events:none;overflow:hidden}
-.confetti-piece{position:absolute;top:-20px;border-radius:1px;
-  animation-name:confetti-fall;animation-timing-function:ease-in;animation-fill-mode:forwards}
-@keyframes confetti-fall{
-  0%{transform:translateY(0) translateX(0) rotate(0deg);opacity:1}
-  100%{transform:translateY(115vh) translateX(var(--drift)) rotate(600deg);opacity:.85}
-}
-@media (prefers-reduced-motion: reduce){
-  .confetti-piece{animation:none;display:none}
-}
 /* Below 640px: same row as the logo (#tabs contributes no width while collapsed behind
    the hamburger), pushed to the far right of it - "above the hamburger" because the
    hamburger button lives in .searchwrap, which wraps onto its own row at this width. */
@@ -964,6 +951,8 @@ body.detail-open{overflow:hidden}
 
 /* ---- Phone feed toolbar: [views] ........ [filters][sort][refresh], one height, soft Bauhaus ---- */
 .views .opt.vw{display:inline-grid;place-items:center;padding:0;width:var(--ctl-h);height:var(--ctl-h)}
+.views.labelled .opt.vw{display:inline-flex;align-items:center;gap:7px;width:auto;padding:0 12px;font-weight:700;font-size:13px}
+.views.labelled .opt.vw svg{width:16px;height:16px}
 .views .opt.vw svg,.phone-tools svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .sortmenu{position:absolute;right:-1.5px;top:calc(100% + 6px);z-index:60;min-width:150px;display:flex;flex-direction:column;
   background:var(--surface);border:var(--bd);box-shadow:3px 3px 0 var(--line)}
@@ -1452,6 +1441,16 @@ article.card:not(.jrow) .actions{margin-top:8px}
 /* The map loads its own pins (every live role with a place), so the feed's filters and
    refresh do nothing there: they are hidden in map view rather than left as dead controls. */
 body.map-view .filters-bar,body.map-view #appFilters,body.map-view #refreshFeedBtn{display:none!important}
+/* ...and the grid drops the filter column with them. Hiding #appFilters alone left the
+   290px column in place, so the list (and the map in it) fell into it: a map 220px wide
+   on a 1600px screen, the rest blank. */
+@media (min-width:901px){
+  body.map-view .shell,body.map-view .shell.no-filters{grid-template-columns:minmax(0,1fr)}
+  body.map-view .fpane-resizer{display:none}
+}
+@media (min-width:1301px){
+  body.map-view .shell.has-sel,body.map-view .shell.no-filters.has-sel{grid-template-columns:minmax(0,1fr) minmax(480px,38%)}
+}
 .jmapp{flex:1 1 auto;min-height:0;height:auto;--jm-bg:#dfe8ec;--jm-land:#faf7ee;--jm-coast:#b9b19a;--jm-line:var(--ink);--jm-ink:var(--text);--jm-surface:var(--surface)}
 /* Swipe deck (phones). */
 .swipe{display:flex;flex-direction:column;height:calc(100dvh - 250px);min-height:380px;max-height:640px}
@@ -7370,12 +7369,18 @@ function positionMenuBottom(){
   if (LANG_PICK_APP_WIDE.matches) {
     // Wide: search | Use with AI | avatar menu. The icons and language live in the menu.
     if (qw.nextElementSibling !== api) qw.insertAdjacentElement("afterend", api);
-    if (api.nextElementSibling !== prof) api.insertAdjacentElement("afterend", prof);
+    // The plan pill sits with the account (avatar), not with search or the product CTA.
+    var tier = $("tierCta");
+    if (tier && api.nextElementSibling !== tier) api.insertAdjacentElement("afterend", tier);
+    var before = tier || api;
+    if (before.nextElementSibling !== prof) before.insertAdjacentElement("afterend", prof);
     if (prof.nextElementSibling !== acct) prof.insertAdjacentElement("afterend", acct);
     if (theme.parentElement !== row) row.appendChild(theme);
     if (wrap.parentElement !== row) { wrap.style.marginLeft = "0"; row.appendChild(wrap); }
   } else {
     var tabs = $("tabs"), ref = $("clerkUserAnchor") || $("clerk-user-button");
+    var tierN = $("tierCta"), searchW = document.querySelector("#view-app .searchwrap");
+    if (tierN && searchW && tierN.nextElementSibling !== searchW) searchW.parentElement.insertBefore(tierN, searchW);
     if (api.parentElement !== tabs) tabs.insertBefore(api, ref);
     if (prof.parentElement !== tabs) tabs.insertBefore(prof, ref);
     $("acctPop").hidden = true;
@@ -8668,10 +8673,12 @@ function viewSwitchHTML(){
   // the width the sort and filter controls need. On a phone "Cards" is the swipe stack.
   var opts = phone ? [["table", t("view_table")], ["swipe", t("view_cards")], ["map", t("view_map")]]
                    : [["table", t("view_table")], ["cards", t("view_cards")], ["map", t("view_map")]];
-  return '<span class="views icons" role="group" aria-label="' + esc(t("view_label")) + '" data-kbd-group="views">' +
+  return '<span class="views icons' + (phone ? '' : ' labelled') + '" role="group" aria-label="' + esc(t("view_label")) + '" data-kbd-group="views">' +
     opts.map(function(o){
       return '<button type="button" class="opt sm vw" data-view="' + o[0] + '" aria-pressed="' + (cur === o[0]) +
-        '" aria-label="' + esc(o[1]) + '" title="' + esc(o[1]) + '">' + ico(VIEW_ICONS[o[0]]) + '</button>';
+        '" aria-label="' + esc(o[1]) + '" title="' + esc(o[1]) + '">' + ico(VIEW_ICONS[o[0]]) +
+        // Desktop has the room: the name sits beside the icon. Phones keep icons only.
+        (phone ? '' : '<span class="vw-l">' + esc(o[1]) + '</span>') + '</button>';
     }).join("") + '</span>';
 }
 // Phones: one arrow button that opens a two-item menu, instead of a two-button segmented switch.
@@ -9325,34 +9332,6 @@ function renderTierCta(){
   // The pricing sheet marks the current plan; it must follow every plan change, not just
   // whatever was true the last time it was opened.
   if (typeof PRICING !== "undefined" && PRICING) renderPricing();
-}
-
-// A 2-second confetti burst across the whole viewport, fired when a paying subscriber
-// clicks the header's tier CTA - a little celebration for the thing they already paid
-// for, since there's nothing left to upsell them on. No animation library: ~90 fixed-
-// position particles with a randomized fall via one shared CSS keyframe, all removed
-// together when the animation window ends so a rapid double-click can't leak nodes.
-var CONFETTI_COLORS = ["var(--lime)", "var(--violet)", "var(--flame)", "var(--turq)", "#FFD23F"];
-function confettiRain(){
-  var host = document.createElement("div");
-  host.className = "confetti-host";
-  host.setAttribute("aria-hidden", "true");
-  for (var i = 0; i < 90; i++){
-    var p = document.createElement("span");
-    p.className = "confetti-piece";
-    var left = Math.random() * 100;
-    var delay = Math.random() * 0.4;
-    var duration = 1.4 + Math.random() * 0.6;
-    var drift = (Math.random() * 2 - 1) * 60;
-    var size = 6 + Math.random() * 6;
-    var color = CONFETTI_COLORS[i % CONFETTI_COLORS.length];
-    p.style.cssText = "left:" + left + "%;width:" + size + "px;height:" + (size * 0.4) + "px;" +
-      "background:" + color + ";animation-delay:" + delay + "s;animation-duration:" + duration + "s;" +
-      "--drift:" + drift + "px";
-    host.appendChild(p);
-  }
-  document.body.appendChild(host);
-  setTimeout(function(){ host.remove(); }, 2200);
 }
 
 function renderPricing(){
@@ -19218,7 +19197,6 @@ document.addEventListener("click", function(e){
       openChangelog(); break;
     case "pfUpgrade":
     case "pfUpgradeBanner":
-      if (state.planTier === "ultimate") { confettiRain(); break; }
       renderPricing(); $("shPay").classList.add("on"); break;
     case "fgateUpgrade-org":
     case "fgateUpgrade-sourcesExcl":
@@ -19227,8 +19205,11 @@ document.addEventListener("click", function(e){
     case "fgateUpgrade":
       renderPricing(); $("shPay").classList.add("on"); break;
     case "tierCta":
-      if (state.planTier === "pro" || state.planTier === "ultimate") confettiRain();
-      else { renderPricing(); $("shPay").classList.add("on"); }
+      renderPricing(); $("shPay").classList.add("on");
+      // Every plan opens the plans sheet: it marks the plan you are on and offers the next one
+      // (a Pro subscriber clicking "Pro" wants to see Ultimate or manage billing). It used to
+      // throw a full-viewport confetti burst at paying users - 90 animated layers above
+      // everything, which stalled the page on slower machines (reported 2026-12-11).
       break;
     case "notifMarkAllRead":
       // No mark_read key at all -> the server's "falsy = mark everything" branch.

@@ -356,6 +356,40 @@ def _single_flight(key: str):
     return lock
 
 
+_SWR: dict = {}
+_SWR_LOCK = threading.Lock()
+
+
+def _swr(key: str, max_age_s: float, build):
+    """Stale-while-revalidate for answers every page load needs. The last good answer is
+    always returned at once; when it is older than max_age_s ONE background thread rebuilds
+    it. Only the very first build (nothing to serve yet) runs on a request. A plain TTL made
+    whoever arrived after expiry wait for the rebuild: /api/domains, normally 1 ms, took
+    4-13 s each time its 5-minute cache ran out while Postgres was busy (2026-12-11)."""
+    with _SWR_LOCK:
+        ent = _SWR.setdefault(key, {"data": None, "at": 0.0, "lock": threading.Lock()})
+    if ent["data"] is not None:
+        if time.time() - ent["at"] > max_age_s and ent["lock"].acquire(blocking=False):
+            def refresh():
+                try:
+                    data = build()
+                    if data:
+                        ent["data"], ent["at"] = data, time.time()
+                except Exception as e:
+                    log.warning("swr refresh %s failed: %s", key, e)
+                finally:
+                    ent["lock"].release()
+            threading.Thread(target=refresh, daemon=True, name=f"swr-{key}").start()
+        return ent["data"]
+    with ent["lock"]:
+        if ent["data"] is None:
+            data = build()
+            if data:
+                ent["data"], ent["at"] = data, time.time()
+            return data
+    return ent["data"]
+
+
 def _build_stats_live():
     """(payload, ok). No fabricated fallback numbers: a failed read is zeros and not ok.
 
@@ -648,10 +682,31 @@ def _intel_compute(conn, sub: str, query: dict):
 INTEL_SLOTS = threading.BoundedSemaphore(max(1, int(os.getenv("INTEL_CONCURRENCY", "2"))))
 INTEL_QUEUE_WAIT = 20
 INTEL_STATEMENT_TIMEOUT_MS = 150_000      # a runaway query must not hold a slot for ever
-INTEL_STALE_MAX_AGE = 24 * 3600   # the panel moves once a scrape: yesterday's answer beats a 20 s wait
+INTEL_STALE_MAX_AGE = 72 * 3600   # the panel moves once a scrape: a day-old answer beats a 2-minute wait (and must cover the snapshot age below)
 INTEL_STALE_MAX = 1200
 _intel_stale: dict = {}                   # key -> (payload, stored_at); oldest first
 _intel_stale_lock = threading.Lock()
+# Views people actually opened recently (sub, query), most recent last: the warm pass keeps
+# them fresh alongside INTEL_WARM_QUERIES, so a workspace someone uses stays instant.
+INTEL_HOT_MAX = 150
+_intel_hot: dict = {}
+_intel_hot_lock = threading.Lock()
+
+
+def _intel_remember(sub: str, query: dict):
+    key = intel_cache_key(sub, query)
+    with _intel_hot_lock:
+        _intel_hot.pop(key, None)
+        _intel_hot[key] = (sub, {k: list(v) for k, v in query.items() if k not in _INTEL_IGNORED_PARAMS})
+        while len(_intel_hot) > INTEL_HOT_MAX:
+            _intel_hot.pop(next(iter(_intel_hot)))
+
+
+def _intel_hot_views() -> list:
+    with _intel_hot_lock:
+        return list(reversed(list(_intel_hot.values())))
+
+
 _INTEL_BUSY = {"error": "busy", "retry_after": 10,
                "message": "Many analyses are running right now. Retry in a few seconds."}
 
@@ -762,6 +817,7 @@ def intel_cached(conn, sub: str, query: dict):
     peek = intel_peek(sub, query)
     if peek is not None:
         _note(peek[0])
+        _intel_remember(sub, query)
         return 200, peek[1]
     key = intel_cache_key(sub, query)
     _note("miss")
@@ -790,6 +846,18 @@ def intel_cached(conn, sub: str, query: dict):
         if payload is None:
             return 404, {"error": f"Unknown intel endpoint {sub!r}."}
         _intel_store(key, payload, INTEL_TTL[sub])
+        # Every answer someone waited for outlives a restart, not only the warm list: the
+        # per-company lifecycle / compare / movers views a workspace opens were cold again
+        # after each restart (2026-12-11: 60-115 s each, 43 minutes after a restart).
+        _intel_remember(sub, query)
+        try:
+            _snapshot_save(conn, key, payload)
+            conn.commit()
+        except Exception:
+            try:
+                conn.rollback()
+            except Exception:
+                pass
         return 200, payload
 
 
@@ -1162,7 +1230,7 @@ INTEL_WARM_MIN_TTL = 3 * 3600        # the panel moves once a scrape; a pass onl
 # Computed answers outlive a restart: the warm loop writes each one here, and a fresh process loads
 # them as "stale" so the first visit after a deploy is served at once (and rebuilt in the background)
 # instead of waiting on a 1-2 minute cold compute (series, lm_skills, technologies, skill_trends).
-INTEL_SNAPSHOT_MAX_AGE_H = 36
+INTEL_SNAPSHOT_MAX_AGE_H = 72     # never more than INTEL_STALE_MAX_AGE: a loaded snapshot older than that was never served
 _SNAPSHOT_DDL = """CREATE TABLE IF NOT EXISTS intel_snapshots (
     cache_key TEXT PRIMARY KEY, payload JSONB NOT NULL, computed_at TIMESTAMPTZ NOT NULL DEFAULT now())"""
 
@@ -1212,7 +1280,9 @@ def _warm_intel_once():
         return
     conn = db_pool.getconn()
     try:
-        for sub, q in INTEL_WARM_QUERIES:
+        views = list(INTEL_WARM_QUERIES)
+        views += [v for v in _intel_hot_views() if v not in views]
+        for sub, q in views:
             try:
                 key = intel_cache_key(sub, q)
                 if get_cached_response(key) is not None:
@@ -2584,9 +2654,10 @@ def _live_location_options() -> list[dict]:
     rows - the same "a filter exists but can never match" problem the City chips already
     had. Cached briefly because this runs on every page load.
     """
-    cached = get_cached_response("location_options", ttl_seconds=300)
-    if cached is not None:
-        return cached
+    return _swr("location_options", 300, _build_location_options) or []
+
+
+def _build_location_options() -> list[dict]:
     opts = []
     try:
         if db_pool:
