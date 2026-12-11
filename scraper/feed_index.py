@@ -89,6 +89,11 @@ EDUCATION_LADDER = ("high_school", "diploma", "bachelors", "masters", "phd")
 EDUCATION_ALIASES = {"md": "phd", "jd": "phd"}
 NEW_GRAD_HORIZON_MONTHS = 18
 STALE_AGGREGATOR_S = 7 * 86400
+# Every other row too: the 8-hourly scrape re-stamps `last_seen_at` on each row a board lists. A row
+# nobody has re-seen for this long was dropped from its board, or sits past a read cap / on a board
+# that cannot be read (Citi's Workday board is capped and often rate limited), and the liveness
+# sweep has not confirmed it. It stays in the table for the sweep, but is not shown as a live role.
+STALE_ROW_S = int(float(os.environ.get("FEED_STALE_DAYS", "6")) * 86400)
 SOURCE_PLATFORMS = (("linkedin", "linkedin.com"), ("unstop", "unstop.com"))
 ROUTES = ("authorized", "sponsored", "borderless")
 
@@ -1258,6 +1263,7 @@ class Engine:
         never-empty fallback the tier (0 can take it, 1 only by loosened routes)."""
         m = ix.alive.copy()
         m &= ~((ix.agg == 1) & (ix.seen < now - STALE_AGGREGATOR_S))
+        m &= ~((ix.seen > 0) & (ix.seen < now - STALE_ROW_S))
         allowed = education_allowed(p.get("education") or "")
         if allowed:
             edu_t = ix.v_edu.mask(allowed)
