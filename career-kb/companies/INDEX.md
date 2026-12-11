@@ -78,6 +78,7 @@
 | [Loft Orbital](loft-orbital.md) |  | 2 | 0 |
 | [Luma AI](luma-ai.md) | Series C | 2 | 0 |
 | [Masabi](masabi.md) | Series B | 1 | 0 |
+| [Mastra](mastra.md) | Raised $35M | 1 | 0 |
 | [Matrice AI](matrice-ai.md) | Seed | 3 | 0 |
 | [Medtronic](medtronic.md) |  | 1 | 0 |
 | [Meltplan](meltplan.md) |  | 1 | 0 |
@@ -114,7 +115,6 @@
 | [Rox-Data-Corp](rox-data-corp.md) |  | 1 | 1 |
 | [Rubrik](rubrik.md) | Public | 2 | 0 |
 | [RunPod](runpod.md) | Series A | 1 | 0 |
-| [SambaNova](sambanova.md) |  | 1 | 0 |
 | [Samsara](samsara.md) | Public | 1 | 0 |
 | [Sarvam AI](sarvam-ai.md) | Series B | 1 | 1 |
 | [Secfix](secfix.md) | Series A | 1 | 0 |
@@ -135,6 +135,7 @@
 | [Supabase](supabase.md) | Series F | 2 | 0 |
 | [Tailscale](tailscale.md) |  | 3 | 0 |
 | [Tavus](tavus.md) | Series B | 2 | 0 |
+| [Teleport](teleport.md) |  | 1 | 0 |
 | [Tensordyne](tensordyne.md) |  | 2 | 0 |
 | [Tenstorrent](tenstorrent.md) |  | 1 | 0 |
 | [Thermo Fisher Scientific](thermo-fisher-scientific.md) | Established | 1 | 0 |
