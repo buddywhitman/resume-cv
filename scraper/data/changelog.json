@@ -2,6 +2,66 @@
  "schema": 1,
  "releases": [
   {
+   "version": "1.4.0",
+   "date": "2026-12-11",
+   "title": "Tracker, upgrade and plans buttons stop freezing the site",
+   "summary": "Buttons that open a sheet no longer lock the page, and the feed, account menu and cards are tidier.",
+   "features": [
+    {
+     "t": "Skip and report on cards",
+     "d": "on desktop each card has Save, Report and a close cross at the top right. Skip hides the role for this visit and the \"X of Y jobs\" count drops with it."
+    },
+    {
+     "t": "Account menu",
+     "d": "your profile, settings, what's new, notifications and docs sit in one dropdown, with dark mode and invite friends at its foot. On phones the profile entry expands inside the menu."
+    },
+    {
+     "t": "Newest and Best match beside the count",
+     "d": "the sort toggle sits right next to \"X of Y jobs\" on desktop."
+    },
+    {
+     "t": "Footer links",
+     "d": "Help and support, plus LinkedIn, Instagram, YouTube, Telegram, WhatsApp and Discord as icons."
+    }
+   ],
+   "fixes": [
+    {
+     "t": "Tracker, Upgrade and View plans froze the site",
+     "d": "the pop-up sheets were nested inside a hidden screen, so opening one blocked everything behind it. Fixed."
+    },
+    {
+     "t": "Newest roles now means newest",
+     "d": "the sort follows posting date, and the duplicate \"related roles\" banner is gone."
+    },
+    {
+     "t": "Free tier is 10 roles a day",
+     "d": "it was counted over 30 days."
+    },
+    {
+     "t": "Stale roles",
+     "d": "a role nobody has re-seen in 6 days no longer shows in the feed."
+    },
+    {
+     "t": "Plans sheet",
+     "d": "your current plan no longer repeats its own name in the card."
+    },
+    {
+     "t": "Map on desktop",
+     "d": "the grid and view names show correctly."
+    },
+    {
+     "t": "Slow B2B pages",
+     "d": "intel pages serve cached answers instead of waiting on slow queries."
+    }
+   ],
+   "internal": [
+    {
+     "t": "Zero-downtime reloads for the dashboard, blog publishing no longer restarts the container, and the liveness sweep plan job no longer fails on file permissions.",
+     "d": ""
+    }
+   ]
+  },
+  {
    "version": "1.3.0",
    "date": "2026-12-10",
    "title": "A calmer header, denser cards, and a real changelog",
