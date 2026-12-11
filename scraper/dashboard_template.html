@@ -1888,6 +1888,7 @@ body.map-view .filters-bar,body.map-view #appFilters,body.map-view #refreshFeedB
 .ia-kpi .k{display:block;font-size:12px;font-weight:600;color:var(--muted)}
 .ia-kpi b{display:block;font-size:26px;letter-spacing:-.5px;line-height:1.15;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .ia-kpi small{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+.ia-cover:empty{display:none}.ia-cover{margin:14px 0 6px}
 .ia-how{margin:12px 0 0;font-size:12px;color:var(--muted)}
 .ia-how summary{cursor:pointer;font-weight:600}
 .ia-how p{margin:6px 0 0;max-width:760px;line-height:1.5}
@@ -15914,8 +15915,23 @@ var IA_HOW = {
 };
 function iaSkel(n){ var h = ""; for (var i = 0; i < (n || 4); i++) h += "<i></i>"; return "<div class='ia-skel' role='status' aria-label='Loading'>" + h + "</div>"; }
 function iaEmpty(title, body){ return "<div class='ia-empty'><b>" + esc(title) + "</b><br>" + esc(body || "") + "</div>"; }
+// The denominator, visible where the numbers are read (not folded into the disclosure): how many
+// employer boards and live roles every table below is drawn from. One cached public read, filled
+// into every strip on the page, and left empty (the strip stays hidden) when the read fails.
+var IA_COVER = null;
+function iaCoverText(n){
+  var b = Number(n && n.boards_live), r = Number(n && n.live_postings);
+  if (!(b > 0 && r > 0)) return "";
+  return "Drawn from " + b.toLocaleString() + " employer boards and " + r.toLocaleString() + " live roles, read from the employers' own career pages. Aggregator copies are excluded.";
+}
+function iaFillCover(){
+  var els = document.querySelectorAll("[data-ia-cover]:empty"); if (!els.length) return;
+  if (!IA_COVER) IA_COVER = fetch("/api/stats/live").then(function(r){ return r.ok ? r.json() : null; }).then(function(s){ return iaCoverText(s && s.numbers); }).catch(function(){ return ""; });
+  IA_COVER.then(function(t){ if (t) Array.prototype.forEach.call(document.querySelectorAll("[data-ia-cover]:empty"), function(e){ e.textContent = t; }); });
+}
+(function(){ var q = 0; new MutationObserver(function(){ if (q) return; q = requestAnimationFrame(function(){ q = 0; iaFillCover(); }); }).observe(document.body || document.documentElement, { childList: true, subtree: true }); })();
 function iaHow(keys){
-  return "<details class='ia-how' data-tour='how'><summary>How this is measured</summary>" +
+  return "<p class='sub ia-small ia-cover' data-ia-cover></p><details class='ia-how' data-tour='how'><summary>How this is measured</summary>" +
     keys.map(function(k){ return "<p>" + esc(IA_HOW[k] || k) + "</p>"; }).join("") + "</details>";
 }
 function iaHead(title, sub){ return "<div class='ia-head'><h3 tabindex='-1'>" + esc(title) + "</h3><p class='sub'>" + esc(sub) + "</p></div>"; }
