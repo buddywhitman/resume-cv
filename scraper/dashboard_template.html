@@ -4612,8 +4612,14 @@ async function authFetch(url, opts){
     }
   } catch (e) { /* no session - proceed unauthenticated */ }
   var _t0 = (window.performance && performance.now) ? performance.now() : Date.now();
+  // A request that never answers must not leave a button spinning for ever.
+  var _ac = null, _to = null;
+  if (!opts.signal && typeof AbortController !== "undefined" && !opts.noTimeout) {
+    _ac = new AbortController(); opts.signal = _ac.signal; _to = setTimeout(function(){ _ac.abort(); }, 45000);
+  }
   try {
     var _res = await fetch(url, opts);
+    if (_to) clearTimeout(_to);
     var _dur = Math.round(((window.performance && performance.now) ? performance.now() : Date.now()) - _t0);
     if (_dur > 3000 || !_res.ok) {
       track("api_latency_anomaly", { endpoint: String(url).split("?")[0], duration_ms: _dur, status: _res.status });
@@ -11370,6 +11376,11 @@ function doApply(id, opts){
 // waiting on a re-fetch.
 function trackApplication(jobId, status, remarks, source){
   var prev = (state.applications[jobId] || {}).status || null;
+  var prevEntry = state.applications[jobId];
+  // Optimistic: the tracker answers the click at once; the server's reply (or a failure that
+  // rolls this back) follows. Waiting on the network is what made these buttons feel hung.
+  state.applications[jobId] = Object.assign({}, prevEntry, { job_id: jobId, status: status, updated_at: new Date().toISOString() });
+  try { if (state.screen === "saved") renderSaved(); } catch (e) {}
   return authFetch("/api/user/applications", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -11378,6 +11389,10 @@ function trackApplication(jobId, status, remarks, source){
       job_id: jobId, status: status, remarks: remarks || "", source: source || "other"
     })
   }).then(function(r){ return r.json(); }).then(function(res){
+    if (!(res && res.success)) {
+      if (prevEntry) state.applications[jobId] = prevEntry; else delete state.applications[jobId];
+      try { if (state.screen === "saved") renderSaved(); } catch (e) {}
+    }
     if (res && res.success && source && source !== "apply_click") {
       // A person telling us what happened after the click: the tracker's whole point.
       track("tracker_status_changed", { from: prev, to: status, source: source,
@@ -11389,7 +11404,11 @@ function trackApplication(jobId, status, remarks, source){
       });
     }
     return res;
-  }).catch(function(err){ console.warn("application tracking failed:", err); });
+  }).catch(function(err){
+    console.warn("application tracking failed:", err);
+    if (prevEntry) state.applications[jobId] = prevEntry; else delete state.applications[jobId];
+    try { if (state.screen === "saved") renderSaved(); } catch (e) {}
+  });
 }
 
 // Loads the Saved tab's real data: every job this person has bookmarked-and-tracked
