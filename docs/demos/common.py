@@ -25,11 +25,12 @@ print(json.dumps(out))
 CURSOR_JS = """
 (() => { if (window.__dot) return; const d = document.createElement('div'); window.__dot = d;
  Object.assign(d.style, {position:'fixed', width:'24px', height:'24px', borderRadius:'50%',
-  background:'rgba(255,196,0,.6)', border:'2px solid #111', zIndex:2147483647, left:'-50px', top:'-50px',
+  background:'rgba(255,255,255,0)', border:'3px solid #14110F', boxShadow:'0 0 0 2px #CCFF33', zIndex:2147483647, left:'-50px', top:'-50px',
   pointerEvents:'none', transform:'translate(-50%,-50%)', transition:'width .1s,height .1s'});
  document.addEventListener('mousemove', e => { d.style.left = e.clientX+'px'; d.style.top = e.clientY+'px'; }, true);
  document.addEventListener('mousedown', () => { d.style.width = d.style.height = '15px'; }, true);
  document.addEventListener('mouseup', () => { d.style.width = d.style.height = '24px'; }, true);
+ const st = document.createElement('style'); st.textContent = '::-webkit-scrollbar{display:none}html{scrollbar-width:none}'; (document.head || document.documentElement).appendChild(st);
  const go = () => document.body && document.body.appendChild(d);
  document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', go) : go(); })();
 """
@@ -43,7 +44,7 @@ def tickets(personas):
     return json.loads(r.stdout.strip().splitlines()[-1])
 
 
-def sign_in(browser, persona, ticket, *, video_dir=None, size=(1440, 874), scheme="light", mobile=False, cache=None):
+def sign_in(browser, persona, ticket, *, video_dir=None, size=(1920, 1146), scheme="light", mobile=False, cache=None):
     """New context signed in as the demo seat; returns (context, page, t0_monotonic)."""
     import time
     kw = dict(viewport={"width": size[0], "height": size[1]}, locale="en-US", color_scheme=scheme)
@@ -52,15 +53,22 @@ def sign_in(browser, persona, ticket, *, video_dir=None, size=(1440, 874), schem
     ctx = browser.new_context(**kw)
     ctx.add_init_script(CURSOR_JS)
     page = ctx.new_page()
-    page.goto(BASE + "/", wait_until="commit", timeout=180000)
-    page.wait_for_function("window.Clerk && window.Clerk.loaded", timeout=180000)
+    for attempt in range(4):                 # the public path is sometimes slow: retry instead of failing the whole run
+        try:
+            page.goto(BASE + "/", wait_until="commit", timeout=120000)
+            page.wait_for_function("window.Clerk && window.Clerk.loaded", timeout=120000)
+            break
+        except Exception:
+            if attempt == 3:
+                raise
+            page.wait_for_timeout(5000)
     page.evaluate("""async (t) => { const s = await Clerk.client.signIn.create({strategy:'ticket', ticket:t});
         await Clerk.setActive({session: s.createdSessionId}); }""", ticket)
     state = ctx.storage_state()
     ctx.close()
     kw2 = dict(kw, storage_state=state)
     if video_dir:
-        kw2.update(record_video_dir=str(video_dir), record_video_size={"width": size[0], "height": size[1]})
+        kw2.update(record_video_dir=str(video_dir), record_video_size={"width": size[0] * (2 if mobile else 1), "height": size[1] * (2 if mobile else 1)})
     ctx = browser.new_context(**kw2)
     ctx.add_init_script(CURSOR_JS)
     if cache:

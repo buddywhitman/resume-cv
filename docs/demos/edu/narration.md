@@ -5,108 +5,108 @@ Hook: Your graduates will apply for the jobs that exist today. Does your syllabu
 
 ## 1. The entry-level market today
 
-This is the universities workspace in Employed. The question it answers is simple. What are employers hiring graduates for, right now, and does your teaching match? Every figure comes from live postings on employers' own career pages. Today there are about one hundred ninety thousand entry-level roles. That is a quarter of all roles. And about sixty-seven thousand were first seen in the last thirty days. Boards we only just began reading are excluded, so coverage growth is never counted as hiring.
+This is the universities workspace. The idea is simple. Employers post jobs every day, and this shows you what they're asking graduates for right now, straight from their own career pages. Up top: how many entry-level roles are live, what share of the whole market that is, and how many appeared in the last thirty days. If we've only just started reading an employer's board, it's left out, so growth in coverage never looks like growth in hiring.
 
-By function, business, healthcare, operations and engineering lead. By education asked, a bachelor's degree is named in about two in five roles. Nearly three in ten state nothing. We count those as unspecified, and we infer nothing.
+Then it breaks that down. By field, so you can see where graduates are really being hired. And by the degree employers ask for. A lot of postings don't say, and we show those as unspecified. We don't guess.
 
-Every card collapses. Fold the page down to the one figure a committee needs, then open it all again.
+Every card collapses and expands, so a page can be as short as your meeting needs.
 
 
 ## 2. Which skills employers ask for
 
-Skill demand lists every skill we track, grouped by field, with live roles, four-week growth and the share that are entry level. Sort by fastest growing to see what is rising, or by most entry level to see what a graduate can be hired on.
+Skill demand is the full list of skills we track, grouped by field. How many live roles ask for each, how fast it's growing, and how much of it is entry level. Sort by fastest growing and you see what's coming. Sort by entry level and you see what a graduate can actually get hired on.
 
-Search any skill. Here, python. Click it to see what it travels with, which tells you what to teach alongside it.
+Search for any skill and open it, and you see what it usually travels with. That's handy when you're deciding what to teach alongside it.
 
-Your own term is missing? Type it in under Track your own skill. We show how it will be matched, how many live roles it finds and examples, before anything is saved.
+And if your term isn't on the list, add it. Before you save anything, it shows you how it'll be matched and a few example roles, so there are no surprises.
 
-Compare concepts sets whole ideas side by side. Pick two presets, for example embedded firmware and chip design, and see which employers, countries and seniority levels ask for each.
+Compare concepts goes a level up. Instead of single keywords, you pick whole ideas, say embedded systems against chip design, and see which employers, countries and seniority levels want each one.
 
 
 ## 3. Start from your own syllabus
 
-Everything else is measured against your own programmes. So start there. Upload a brochure, a course plan or a syllabus. The reader is rule-based text matching. It is not an AI model, and nothing is stored except the programmes you confirm.
+Now the part most people want. Start from your own programme. Drop in a brochure, a course plan or a syllabus. It reads the text with plain matching rules, not an AI model, and it doesn't keep the file. Only what you confirm gets saved.
 
-It found the programme, matched it to the closest catalogue programme, and pulled out sixteen skills. You can fix a name, remove a skill that does not belong, or add one it missed. Nothing is saved until you press Save.
+Here's what it found. The programme, the closest catalogue match, and the skills it pulled out. If something's wrong, fix it. If something's missing, add it. Nothing's saved until you say so.
 
-Save it. The programme now drives every insight, comparison and report.
+Happy with it? Save. From here, everything else in the workspace is measured against this programme.
 
-No document? Choose from the catalogue instead, by level, then field, then programme, and add a specialisation that brings its own skills.
+No document handy? Pick from the catalogue instead. Level, then field, then programme, and you can add a specialisation that brings its own skills.
 
 
 ## 4. From skills gap to curriculum change
 
-The question for a curriculum committee is this. Of what employers ask today, how much does our syllabus cover? Choose your saved programme and press Check coverage.
+Now the question every curriculum committee asks. Of everything employers are asking for, how much does our syllabus actually cover? Pick the programme and run the check.
 
-The answer has three parts. Coverage, the share of live postings that ask for at least one skill you teach. Demand-weighted coverage, which counts common skills more. And the lists that drive decisions. High-demand skills your syllabus misses, and skills you teach that employers rarely ask for.
+You get three things. How much demand your syllabus touches. The same thing weighted by how common each skill is. And two lists that matter most: skills employers want that you don't teach, and skills you teach that hardly anyone asks for. Right now the filters are wide open, so it's measuring against the entire market. That's why coverage looks low, and the missing list is mostly general skills.
 
-Here is the decision. Take the top missing skills to the board of studies as candidates for a module or lab. Take the low-demand skills as candidates to shrink, to make room. Save the list, and the check reruns against live roles on every refresh.
+So narrow it to your graduates' field and region with the chips at the top, and the check reads against the roles your students really apply for. That's the list you take to the board of studies. Missing skills are candidates for a new module or lab. Low-demand skills are candidates to trim. Save the list, and it re-runs on live roles every time the data refreshes.
 
 
 ## 5. Where each programme has employers
 
-Programme demand shows which degree levels employers ask for in each field. A dot means no roles at all. Below it, each field is split across the eight biggest places. Use it to see where a programme has employers, and where it has none.
+Programme demand shows which degree level employers ask for in each field, and below that, how each field spreads across places. It's a quick way to see where a programme has employers, and where it has none.
 
-Programme insights is the one-page case for a programme. For the electronics programme we just saved, the market side shows about three thousand four hundred live entry-level roles, with about four hundred twenty-five employers hiring. About a third are internships. Every figure is labelled as market side. None is a placement result.
+Programme insights pulls it together for one programme, or all of yours at once. How many entry-level roles are open, how many employers are hiring, what share are internships, which cities and countries they're in. Every figure is about the market. None of it is a placement result.
 
-Scroll down for cities, countries, and the employers hiring these graduates, ranked by live entry-level roles. Add any of them to your outreach list in one click.
+Keep scrolling and you get the employers hiring these graduates, ranked. Add any of them to your outreach list with one click.
 
-Further down are the skills gap against this programme, pay where it is stated, the weekly trend, and roles abroad.
+Further down, the skills gap for this programme, pay where postings state it, the weekly trend, and roles abroad.
 
 
 ## 6. Compare programmes, campuses and peers
 
-Compare sets programmes against each other, your campuses against each other, or you against a peer you define. It is market side only. We never infer another institution's placements, fees or outcomes.
+Compare lets you line up programmes against each other, campuses against each other, or yourself against a peer you define. It only compares market demand. We never guess at anyone's placements or fees.
 
 
 ## 7. Build the placement outreach list
 
-Placement outreach ranks the employers hiring graduates in your regions. Rank by entry-level roles, all roles, new roles in thirty days, or growth. Set a minimum, search by name, and add the employers your team should call.
+Placement outreach ranks the employers hiring graduates in your regions. Rank by entry roles, all roles, new roles this month, or growth. Search by name, set a minimum, and add the ones your team should call.
 
-Added employers collect in My outreach list, ready to export for the placement team.
+Everything you add lands in your outreach list, ready to export for the placement office.
 
 
 ## 8. Evidence for accreditation and leadership
 
-The report page makes a printable report for leadership. It also exports an evidence file for N A A C and N I R F. Figures are grouped under suggested slots, such as curricular aspects, industry linkages and internships. The slot names are suggestions for your own file, not an official mapping.
+When someone asks for evidence, the report page makes a printable summary for leadership, and a spreadsheet of every figure with its basis and date, grouped under suggested headings for accreditation files like NAAC and NIRF. Those headings are our suggestions, not an official mapping.
 
 
 ## 9. Everything else you can do
 
-Role explorer lists the live roles behind any number, so every figure can be traced to postings.
+Role explorer lists the actual roles behind any number, with every tag. So you can always click through and check.
 
-Geography shows where roles are, by country and city.
+Geography shows where roles are, by country and city, and what changed.
 
-Visa and labour shows where employers state sponsorship, for graduates who plan to work abroad. Stated sponsorship is shown as stated. Anything inferred is labelled as inferred.
+Visa and labour shows where employers say they sponsor, where they say they don't, and where they say nothing. Stated is stated. Anything inferred is labelled.
 
-News gathers hiring-related headlines for the employers and sectors you follow.
+News pulls recent headlines for whichever employer or sector you're following.
 
-Settings keep your regions, programmes and saved concepts, so the workspace opens where you left it.
+Settings let you choose what the workspace opens on, your usual windows and filters, and which cards you want to see.
 
-Every screen has a help guide that explains what it measures and how to read it. Take the tour replays a short walkthrough.
+Every screen has a help guide that explains what it measures and how to read it. And the tour walks someone new through in a couple of minutes.
 
-Dark mode follows your system, for long reading sessions.
+There's a dark mode too.
 
 
 ## 10. The same data by API, datasets and Claude
 
-Everything in this workspace is also available by machine. A J S O N A P I takes the same filters. Daily point-in-time Parquet panels load into pandas, polars or DuckDB. The organisation's plan sets how much history each returns.
+And everything you've seen is also available by API, with the same filters, plus daily data files you can load straight into pandas or DuckDB. Your plan decides how much history you get.
 
-The quick start shows curl, the Python client, the command line and DuckDB. And the same data is available inside Claude and ChatGPT through M C P, so a dean can ask a question in plain words and get the same numbers.
+You can use it from Claude or ChatGPT too. Connect it once, and ask a question in plain words. You get the same numbers.
 
 
 ## 11. What is stated, what is inferred, what is not covered
 
-Three honest limits. First, every figure is about employers' postings. It is not your own placement result. Second, a field is shown as stated or sourced where the posting or company record says so. Where we judge it, it is labelled inferred. Third, the daily panel is about eighty days deep, so read trends as trends. This is a live read of demand. It is not a forecast of hiring.
+A few honest limits. Every number describes employers' postings, not your own placements. Anything we sourced is labelled sourced, and anything we judged is labelled inferred. And the history is only about eighty days, so read trends as trends. It's a live read of demand, not a promise of hiring.
 
 
 ## On a phone
 
-On a phone the same workspace fits the screen. Tables stack into labelled rows, and nothing needs sideways scrolling.
+It works on a phone as well. Tables turn into stacked, labelled rows, so there's no sideways scrolling.
 
-The menu is a drawer. Open it, and pick any section.
+The menu slides in as a drawer.
 
-Filters open as a sheet from the top bar.
+And filters open as a sheet.
 
 
 ## Closing

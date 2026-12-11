@@ -5,89 +5,89 @@ Hook: Earnings tell you what a company did. Hiring tells you what it plans to do
 
 ## 1. Is hiring speeding up or slowing down?
 
-This is the public markets workspace in Employed. Hiring data moves over weeks, not hours. So this is not a trading tick. It is a slow signal about what companies plan to do. The overview starts with the honest part. A line states how many employers were observed today, and what share of career boards read cleanly. Days below your threshold are interpolated, not measured.
+This is the public markets workspace. One thing first. Hiring data moves over weeks, not hours. It's not a trading tick. It's a slow signal about what companies are planning. So the overview starts with how much we can actually see. This line tells you how many employers were observed today, and how much of the career boards read cleanly. Days below your threshold are marked as interpolated, not measured.
 
-The same-store hiring index is the core measure. Each day's change is measured only over employers read on both days, then chained, starting at one hundred. Adding new employers to the index never shows up as hiring. Dashed lines mark days when our own tagging changed. Pick a function, a country, a city, a seniority or a skill, and the index follows.
+The same-store hiring index is the core measure. Each day's change is measured only across employers we read on both days, then chained together. So adding a new employer never looks like hiring. You can slice it by function, country, city, seniority or skill.
 
-Countries that moved most this week, and roles posted per week by the employer's own posted date, whole weeks only. The current week is marked as still in progress. India is among the movers, and is shown with the same rules as the United States.
+Below that, which countries moved most this week, and how many roles employers posted each week, by the employer's own posting date, whole weeks only.
 
-Vendor share of wallet counts employers that use any product in a category, such as data platforms. It is a competitive number, not a customer size. Market structure and technologies employers hire for follow, counted in distinct employers.
+Then vendor share. The share of employers using any product in a category, so you can see competitive position in the hiring data. Plus market structure, and the technologies employers hire for.
 
 
 ## 2. One company, one question
 
-For one company, type a ticker or name and press Analyse. The company view applies the same same-store rule to its own postings, so you see its hiring path, where it hires, and what it asks for.
+For a single company, type a ticker or a name. You get its hiring path with the same rules, where it hires, and what it's asking for.
 
 
 ## 3. Build a watchlist
 
-Watchlists hold your tickers and employers with their same-store change. Add names by ticker. Click a row to compare. If the list is empty, it offers the tickers with the most open roles to start from.
+Watchlists keep your tickers and employers together, with their change at a glance. Add names by ticker, and click a row to compare.
 
 
 ## 4. Compare peers and hiring before earnings
 
-Compare puts up to eight tickers or employers on one axis. Index mode rebases each to one hundred at the start of the window, so a four hundred role employer and a forty thousand role employer compare on growth, not size. Choose a window from fourteen to one hundred eighty days.
+Compare puts up to eight names on one axis. In index mode, everything starts at a hundred, so a small employer and a huge one compare on growth, not size. Pick the window you care about.
 
-Below the chart, a mix table shows where each company hires now. A posting lifecycle card shows how long postings stayed open, how often a closed role reappears within thirty days, and how old today's open roles are. Another card lines up hiring before earnings dates.
+Underneath, where each company is hiring right now, how long its postings stay open and how often they come back, and how hiring lined up before earnings dates.
 
 
 ## 5. Find the movers
 
-Movers shows the largest same-store changes between two daily snapshots. Group by employer, ticker, sector, industry, market cap band, employee band, or funding stage. Choose one day up to thirty days.
+Movers shows the biggest changes between two snapshots. Group by employer, ticker, sector, industry, market cap or funding stage, and choose anything from one day to thirty.
 
-Moves that come from a careers board we added or repaired are left out unless you ask for them. Where one slips through, the row says so, for example a board that is failing. That is why the page offers an include coverage changes switch, and why you should read it.
+Changes that come from us adding or repairing a careers board are left out by default. Where one slips through, the row is flagged. There's a switch if you want to include them, and you should read those carefully.
 
 
 ## 6. Sector and industry hiring
 
-Sectors groups every employer we can classify by sector or industry, with same-store change. Listed issuers carry the sector from their index constituent list. Other employers get one only when the name or role mix makes it plain, and those are counted separately as inferred. A switch limits the page to sourced classifications.
+Sectors groups every employer we can classify. Listed companies take their sector from index membership. Others get one only if it's obvious, and those are counted separately as inferred. You can switch to sourced classifications only.
 
 
 ## 7. Skills and vendors
 
-Skills and vendors shows which skills and vendors employers ask for more, or less, often. Every figure is a share of all skill mentions on the same employers on both days, so a re-read that adds mentions everywhere cancels out. Vendor share is share of hiring demand inside a category, not share of revenue.
+Skills and vendors shows which skills and vendors employers ask for more, or less. Everything's a share of mentions on the same employers on both days, so re-reading a description can't fake a trend.
 
-Emerging, declining, and new this window. The skill explorer plots up to eight skills over time, and vendor share compares products in a category.
+Emerging, declining and new this window, an explorer for up to eight skills, and vendor share inside a category.
 
 
 ## 8. Everything else you can do
 
-Role explorer lists every live role behind any figure, with every tag, filterable and sortable. Each number can be traced to postings.
+Role explorer lists the actual roles behind any number, with every tag. So you can always click through and check.
 
-Geography shows where a market, an employer or a ticker is hiring, and which locations appeared or disappeared in the window.
+Geography shows where roles are, by country and city, and what changed.
 
-Visa and labour shows where employers state that they sponsor, state that they do not, or say nothing. Stated and inferred are never mixed.
+Visa and labour shows where employers say they sponsor, where they say they don't, and where they say nothing. Stated is stated. Anything inferred is labelled.
 
-News shows recent headlines for any ticker or employer, fetched at most every few hours and cached.
+News pulls recent headlines for whichever employer or sector you're following.
 
-Settings choose the page the workspace opens on, the window lengths, and which cards are shown. Everything follows your account on every device.
+Settings let you choose what the workspace opens on, your usual windows and filters, and which cards you want to see.
 
 Every card collapses and expands, so a page can be as short as your meeting needs.
 
-Every screen has a help guide that explains what it measures. Take the tour replays a short walkthrough.
+Every screen has a help guide that explains what it measures and how to read it. And the tour walks someone new through in a couple of minutes.
 
-Dark mode follows your system.
+There's a dark mode too.
 
 
 ## 9. The same data by API, datasets and Claude
 
-Every view here is an A P I endpoint with the same parameters. Daily point-in-time Parquet panels load into pandas, polars, DuckDB or Snowflake, so a backtest never sees a figure that was revised later. The same data is available inside Claude and ChatGPT through M C P.
+All of it is available as an API with the same parameters, plus daily point-in-time files, so a backtest never sees a number that was revised later. And you can ask for it in Claude or ChatGPT.
 
 The quick start shows curl, the Python client, the command line, and DuckDB. Your plan sets how much history each call returns.
 
 
 ## 10. What is stated, what is inferred, what is not covered
 
-Five honest limits. First, hiring moves over weeks. It is not intraday, and it is not a forecast of earnings. Second, the daily panel is about eighty days deep, so trends are short. Third, coverage is a share of employer boards, and the overview states it. Fourth, Indian coverage is thinner than United States coverage. India shows about fifty thousand live postings against about two hundred fifty thousand in the United States, because fewer Indian employers publish on boards we can read. Fifth, sectors, headquarters and visa are shown as stated or sourced, and anything inferred is labelled. This is data, not investment advice.
+And the honest limits. Hiring moves over weeks. It isn't intraday, and it isn't a forecast of earnings. The history is about eighty days, so trends are short. Coverage is a share of employer boards, and the overview tells you how much. Anything inferred, sectors, headquarters or visa, is labelled. And this is data, not investment advice.
 
 
 ## On a phone
 
-On a phone the same workspace fits the screen. Tables stack into labelled rows, and nothing needs sideways scrolling.
+It works on a phone as well. Tables turn into stacked, labelled rows, so there's no sideways scrolling.
 
-The menu is a drawer. Open it, and pick any section.
+The menu slides in as a drawer.
 
-Filters open as a sheet from the top bar.
+And filters open as a sheet.
 
 
 ## Closing

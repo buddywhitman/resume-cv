@@ -15,7 +15,7 @@
 | 11 | catalogue | Or pick from the catalogue | narrated | yes |
 | 12 | curriculum | Curriculum check | silent setup, then narrated |  |
 | 13 | gap | Coverage, missing skills, low-demand skills | narrated |  |
-| 14 | decision | Decide: add, keep, shrink | narrated |  |
+| 14 | decision | Narrow the filters, then decide | narrated |  |
 | 15 | demand | Degree level by field, field by place | silent setup, then narrated |  |
 | 16 | insights | One programme, the whole market | silent setup, then narrated |  |
 | 17 | insights2 | Cities, countries, employers | narrated |  |

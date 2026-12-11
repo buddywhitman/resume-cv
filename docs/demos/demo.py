@@ -27,7 +27,7 @@ def record(aud, what=None):
         sub = "mobile" if mobile else "desktop"
         import shutil
         shutil.rmtree(base / "raw" / sub, ignore_errors=True)
-        size = (390, 844) if mobile else (1440, 874)
+        size = (390, 844) if mobile else (1920, 1146)
         cf = base / "api-cache.json"
         cache = ApiCache(cf, warm=False) if cf.exists() else None
         print("  replaying cached API answers" if cache else "  !! no cache: run warm first")
@@ -66,6 +66,8 @@ def warm(aud):
             print("  warmed", st.id, flush=True)
         cache.save()
         b.close()
+    if cache.bad:
+        sys.exit(1)                      # chain: warm again, only the failed calls are re-fetched
 
 
 def build(aud):

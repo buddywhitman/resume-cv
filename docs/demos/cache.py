@@ -10,16 +10,23 @@ import pathlib
 import re
 import time
 
-API = re.compile(r"https://jobs\.guaqai\.me/(api|v1)/")
+API = re.compile(r"https://jobs\.guaqai\.me/(api|v1)/")   # only data calls: fetching assets one by one in a sync handler is too slow
 BAD = re.compile(rb"Many analyses are running|Retry in a few seconds|warming up|still building|Request failed", re.I)
 SKIP_HEADERS = {"content-encoding", "content-length", "transfer-encoding", "connection"}
+
+
+def ok(status, body):
+    """A 4xx (e.g. 403 for something outside the seat) is the app's real answer; only busy/5xx/429 is retried."""
+    return status < 500 and status != 429 and not BAD.search(body[:600])
 
 
 class ApiCache:
     def __init__(self, path, warm):
         self.path, self.warm = pathlib.Path(path), warm
-        self.d = {} if warm else json.loads(self.path.read_text())
+        self.d = json.loads(self.path.read_text()) if self.path.exists() else {}
         self.bad = []
+        self.cur = {}
+        self.fresh = set()                 # keys re-fetched in this run
 
     @staticmethod
     def key(req):
@@ -31,7 +38,12 @@ class ApiCache:
     def handle(self, route):
         req = route.request
         k = self.key(req)
+        if self.warm and k in self.d and k not in self.fresh and all(e.get("good") for e in self.d[k]):
+            return self.serve(route, k)    # already good from an earlier warm run: heal only what failed
         if self.warm:
+            if k not in self.fresh:
+                self.d[k] = []
+                self.fresh.add(k)
             resp = None
             for i in range(14):
                 try:
@@ -40,22 +52,27 @@ class ApiCache:
                     time.sleep(4)
                     continue
                 body = resp.body()
-                if resp.status < 400 and not BAD.search(body[:600]):
+                if ok(resp.status, body):
                     break
                 time.sleep(3 + 2 * i)
             if resp is None:
                 return route.continue_()
             body = resp.body()
-            if resp.status >= 400 or BAD.search(body[:600]):
+            if not ok(resp.status, body):
                 self.bad.append((req.method, req.url[:120], resp.status))
-            self.d.setdefault(k, []).append(dict(
-                status=resp.status, headers={h: v for h, v in resp.headers.items() if h.lower() == "content-type"},
+            self.d[k].append(dict(
+                good=ok(resp.status, body), status=resp.status, headers={h: v for h, v in resp.headers.items() if h.lower() == "content-type"},
                 body=base64.b64encode(body).decode()))
             return route.fulfill(response=resp, body=body)
+        self.serve(route, k)
+
+    def serve(self, route, k):
         lst = self.d.get(k)
         if not lst:
             return route.continue_()
-        e = lst.pop(0) if len(lst) > 1 else lst[0]
+        i = self.cur.get(k, 0)
+        self.cur[k] = i + 1
+        e = lst[min(i, len(lst) - 1)]
         route.fulfill(status=e["status"], headers=e["headers"], body=base64.b64decode(e["body"]))
 
     def save(self):

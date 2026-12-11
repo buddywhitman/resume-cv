@@ -19,12 +19,12 @@ import time
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 OUT = ROOT / ".agent" / "demo-videos"
 VOICE, SPEED = "af_heart", 0.92
-W, H = 1440, 810            # what the viewer sees (1440x874 is recorded; the 64 px app header is cropped off)
-VIEW_H, CROP_TOP = 874, 64
+W, H = 1920, 1080           # what the viewer sees (1440x874 is recorded; the 64 px app header is cropped off)
+VIEW_H, CROP_TOP = 1146, 66
 FONT_B = r"C:\Windows\Fonts\arialbd.ttf"
 FONT_K = r"C:\Windows\Fonts\ariblk.ttf"
 SHOTS = None
-CREAM, INK, LIME = (255, 248, 231), (17, 17, 17), (212, 255, 58)
+CREAM, INK, LIME = (255, 249, 236), (20, 17, 15), (204, 255, 51)
 
 
 class Step:
@@ -174,24 +174,37 @@ def sh(*a):
 
 
 def card(path, kind, title, lines, url="jobs.guaqai.me"):
-    from PIL import Image, ImageDraw, ImageFont
-    im = Image.new("RGB", (1920, 1080), CREAM)
-    d = ImageDraw.Draw(im)
-    f = lambda p, s: ImageFont.truetype(p, s)
-    d.rectangle([120 + 10, 110 + 10, 120 + 110, 110 + 110], fill=INK)
-    d.rectangle([120, 110, 220, 210], fill=LIME, outline=INK, width=5)
-    d.text((148, 112), "E", font=f(FONT_K, 96), fill=INK)
-    d.text((250, 122), "mployed", font=f(FONT_K, 72), fill=INK)
-    d.text((252, 200), "by Guaq AI", font=f(FONT_B, 30), fill=(90, 90, 90))
-    y = 380 if kind == "title" else 340
-    d.text((120, y), title, font=f(FONT_K, 84 if kind == "title" else 78), fill=INK)
-    y += 140
-    for ln in lines:
-        d.text((124, y), ln, font=f(FONT_B, 44), fill=(50, 50, 50))
-        y += 68
-    d.rectangle([120, 940, 120 + 14 + d.textlength(url, font=f(FONT_B, 40)) + 28, 1010], fill=LIME, outline=INK, width=4)
-    d.text((148, 948), url, font=f(FONT_B, 40), fill=INK)
-    im.save(path)
+    """Title/end card rendered in Chromium with the app's own logo CSS and fonts (brand colours from scraper/assets/brand/README.md)."""
+    import html
+    from playwright.sync_api import sync_playwright
+    fd = pathlib.Path.home() / "AppData/Local/Microsoft/Windows/Fonts"
+    ff = lambda n, f, w: f"@font-face{{font-family:'{n}';src:url('{(fd / f).as_uri()}');font-weight:{w}}}"
+    body = "".join(f"<p>{html.escape(l)}</p>" for l in lines)
+    doc = f"""<html><head><style>
+{ff('Bricolage Grotesque','BricolageGrotesque-Variable.ttf','200 800')}
+{ff('Hanken Grotesk','HankenGrotesk-Variable.ttf','100 900')}
+:root{{--ink:#14110F;--cream:#FFF9EC;--lime:#CCFF33}}
+*{{box-sizing:border-box;margin:0}}
+body{{width:1920px;height:1080px;background:var(--cream);color:var(--ink);font-family:'Hanken Grotesk',sans-serif;padding:110px 120px;position:relative}}
+.logo{{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:96px;display:flex;align-items:baseline;letter-spacing:-.04em;white-space:nowrap}}
+.emp-box{{background:var(--lime);color:var(--ink);border:8px solid var(--ink);padding:0 20px;box-shadow:8px 8px 0 var(--ink);transform:rotate(-4deg);display:inline-block;margin-right:-4px;line-height:1.1;font-size:104px}}
+.emp-text{{text-transform:lowercase;font-size:100px;margin-left:4px}}
+.by{{font-family:'Hanken Grotesk',sans-serif;font-size:52px;opacity:.6;font-weight:500;letter-spacing:0;margin-left:32px}}
+h1{{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;letter-spacing:-.03em;font-size:{ 108 if kind == 'title' else 96 }px;line-height:1.05;margin-top:{ 150 if kind == 'title' else 120 }px}}
+p{{font-size:50px;font-weight:500;line-height:1.35;margin-top:14px;opacity:.85}}
+h1+p{{margin-top:44px}}
+.url{{position:absolute;left:120px;bottom:90px;background:var(--lime);border:6px solid var(--ink);box-shadow:8px 8px 0 var(--ink);padding:10px 34px;font-size:48px;font-weight:700}}
+</style></head><body>
+<div class="logo"><span class="emp-box">E</span><span class="emp-text">mployed</span><span class="by">by Guaq AI</span></div>
+<h1>{html.escape(title)}</h1>{body}<div class="url">{html.escape(url)}</div></body></html>"""
+    with sync_playwright() as pw:
+        br = pw.chromium.launch()
+        pg = br.new_page(viewport={"width": 1920, "height": 1080})
+        pg.set_content(doc)
+        pg.evaluate("document.fonts.ready")
+        pg.wait_for_timeout(500)
+        pg.screenshot(path=str(path))
+        br.close()
 
 
 def clip_from_still(png, audio, out, seconds):
@@ -214,7 +227,7 @@ def srt_time(t, vtt=False):
 
 def video_clip(src, a, b, speed, zoom, z, out, audio_wav, portrait=False):
     if portrait:
-        sc = "scale=-2:1000:flags=lanczos,pad=1920:1080:(ow-iw)/2:40:color=0xFFF8E7"
+        sc = "scale=-2:1000:flags=lanczos,pad=1920:1080:(ow-iw)/2:40:color=0xFFF9EC"
     else:
         sc = f"crop={W}:{H}:0:{CROP_TOP},scale=1920:1080:flags=lanczos"
     vf = f"trim={a:.3f}:{b:.3f},setpts=(PTS-STARTPTS)/{speed},fps=30,{sc}"
@@ -345,8 +358,11 @@ def teaser(aud, meta, pool, tmp):
 
 def burn(src, dst, srt, tmp):
     (tmp / "c.srt").write_text(srt, encoding="utf-8")
-    style = ("Fontname=Arial,Fontsize=13,Bold=1,PrimaryColour=&HFFFFFF&,OutlineColour=&H111111&,BackColour=&HC0111111&,"
-             "BorderStyle=3,Outline=1,Shadow=0,MarginV=10,Alignment=2")
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(pathlib.Path(src).resolve()), "-vf", f"subtitles=c.srt:force_style='{style}'",
+    fd = pathlib.Path.home() / "AppData/Local/Microsoft/Windows/Fonts"
+    for f in ("HankenGrotesk-Variable.ttf",):
+        shutil.copy(fd / f, tmp / f)
+    style = ("Fontname=Hanken Grotesk,Fontsize=9,Bold=0,PrimaryColour=&HFFFFFF&,OutlineColour=&H0F1114&,BackColour=&H0F1114&,"
+             "BorderStyle=3,Outline=3,Shadow=0,MarginV=22,Alignment=2")
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(pathlib.Path(src).resolve()), "-vf", f"subtitles=c.srt:fontsdir=.:force_style='{style}'",
                     "-c:v", "libx264", "-crf", "21", "-preset", "medium", "-c:a", "copy", "-movflags", "+faststart",
                     str(pathlib.Path(dst).resolve())], check=True, cwd=tmp)

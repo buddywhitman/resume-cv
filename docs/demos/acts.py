@@ -150,8 +150,11 @@ def light(pg):
 
 def upload_syllabus(pg):
     real = ASSETS.parents[2] / ".agent" / "demo-videos" / "assets" / "course-plan.pdf"   # a real course plan, kept out of git
-    pg.locator("#view-org input[type=file]").first.set_input_files(str(real if real.exists() else ASSETS / "sample-syllabus.txt"))
-    pg.wait_for_timeout(6000)
+    inp = pg.locator("#view-org input[type=file]").first
+    inp.wait_for(state="attached", timeout=90000)
+    inp.set_input_files(str(real if real.exists() else ASSETS / "sample-syllabus.txt"), timeout=90000)
+    pg.get_by_text("Review what we read").first.wait_for(state="visible", timeout=90000)   # the read result must be on screen
+    pg.wait_for_timeout(1500)
 
 
 def tryit(f):
@@ -224,3 +227,7 @@ def add_regions(pg, names):
         pg.keyboard.press("ArrowDown")
         pg.keyboard.press("Enter")
         pg.wait_for_timeout(1200)
+        try:
+            box.fill("")
+        except Exception:
+            pass

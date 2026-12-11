@@ -18,7 +18,7 @@ Generated from the chapter scripts. Every chapter and tab shown in each video.
   - Or pick from the catalogue
 - **4. From skills gap to curriculum change**
   - Coverage, missing skills, low-demand skills
-  - Decide: add, keep, shrink
+  - Narrow the filters, then decide
 - **5. Where each programme has employers**
   - One programme, the whole market
   - Cities, countries, employers
