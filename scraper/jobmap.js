@@ -14,6 +14,7 @@ var CSS = ".jm{position:relative;width:100%;height:100%;min-height:380px;overflo
 ".jm-p.co .lg{margin:0}.jm-p .nm{font-weight:600;max-width:130px;overflow:hidden;text-overflow:ellipsis;margin-right:6px}.jm-p:hover{z-index:5;transform:translate(-50%,-50%) scale(1.06)}" +
 ".jm-ctl{position:absolute;left:10px;top:10px;display:flex;flex-direction:column;gap:6px;z-index:6}.jm-ctl button{width:34px;height:34px;border:2px solid #14110F;background:#fff;font:700 16px system-ui;cursor:pointer;color:#14110F}" +
 ".jm-ctl button.w{width:auto;padding:0 10px;font-size:12px}" +
+".jm-seg{background:#fff;border:2px solid #14110F;padding:8px 10px;max-width:238px;font:12px system-ui;color:#14110F}.jm-seg[hidden]{display:none}.jm-seg b{display:block;font-size:12px;margin:0 0 4px}.jm-seg .r{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}.jm-seg button{width:auto!important;height:26px!important;padding:0 8px!important;font:600 12px system-ui!important;border-width:1.5px!important}.jm-seg button[aria-pressed=true]{background:#14110F;color:#fff}.jm-seg p{margin:0;font-size:11px;color:#5b554f;line-height:1.35}" +
 ".jm-panel{position:absolute;right:0;top:0;bottom:0;width:min(400px,100%);background:var(--jm-surface,#fff);border-left:2px solid #14110F;display:flex;flex-direction:column;z-index:8;transform:translateX(102%);transition:transform .18s}" +
 ".jm-panel.on{transform:none}.jm-ph{display:flex;gap:10px;align-items:center;padding:12px 14px;border-bottom:2px solid #14110F}.jm-ph b{flex:1;font-size:15px}.jm-ph button{border:2px solid var(--jm-ink,#14110F);background:transparent;color:var(--jm-ink,#14110F);padding:4px 9px;font-weight:700;cursor:pointer}" +
 ".jm-pl{flex:1;overflow:auto;overscroll-behavior:contain}.jm-it{display:grid;grid-template-columns:34px 1fr auto;gap:4px 10px;padding:11px 14px;border-bottom:1px solid #14110F22;align-items:center}" +
@@ -59,7 +60,8 @@ function mount(host, opts){
   opts = opts || {}; addCss();
   var auth = opts.auth || { state: "anon" };
   host.innerHTML = '<div class="jm"><div class="jm-gl"></div>' +
-    '<div class="jm-ctl"><button class="w" data-near>Near me</button></div>' +
+    '<div class="jm-ctl"><button class="w" data-near>Near me</button><button class="w" data-seg-open aria-expanded="false">What can I apply for?</button>' +
+    '<div class="jm-seg" hidden><b>How do you want to work?</b><div class="r" data-g="w"></div><b>How experienced are you?</b><div class="r" data-g="l"></div><p data-segn></p></div></div>' +
     '<div class="jm-panel" role="dialog" aria-label="Roles here"><div class="jm-ph"><b></b><button data-x aria-label="Close">×</button></div><div class="jm-pl"></div></div><div class="jm-dock off"></div></div>';
   var root = host.firstChild, panel = root.querySelector(".jm-panel"), plist = panel.querySelector(".jm-pl"), ptitle = panel.querySelector("b");
   // The prompt along the bottom of the map. Paid: never. Signed out: one button, always.
@@ -131,9 +133,34 @@ function mount(host, opts){
     }).catch(fromIp);
   }
   function fc(f){ return { type: "FeatureCollection", features: f }; }
+  // "What can I apply for?": the counts are re-added in the browser from the segment table every city
+  // already carries (s = [work, level, roles]), so asking costs the server nothing. A posting that does
+  // not state its work type or level is never guessed into a bucket; it only counts under "Any".
+  var seg = { w: -1, l: -1 }, WORKS = ["On-site", "Hybrid", "Remote"], LEVELS = ["Entry level", "Junior", "Experienced"];
+  function segOn(){ return seg.w >= 0 || seg.l >= 0; }
+  function cn(c){
+    if (!segOn()) return c.n;
+    var t = 0; (c.s || [[3, 3, c.n]]).forEach(function(x){ if ((seg.w < 0 || x[0] === seg.w) && (seg.l < 0 || x[1] === seg.l)) t += x[2]; });
+    return t;
+  }
   function setCities(){
-    map.getSource("cities").setData(fc(cities.map(function(c){
-      return { type: "Feature", geometry: { type: "Point", coordinates: [c.lng, c.lat] }, properties: { k: c.k, n: c.n } }; })));
+    map.getSource("cities").setData(fc(cities.filter(function(c){ return cn(c) > 0; }).map(function(c){
+      return { type: "Feature", geometry: { type: "Point", coordinates: [c.lng, c.lat] }, properties: { k: c.k, n: cn(c) } }; })));
+  }
+  var segBox = root.querySelector(".jm-seg");
+  function segDraw(){
+    [["w", WORKS], ["l", LEVELS]].forEach(function(g){
+      root.querySelector('[data-g="' + g[0] + '"]').innerHTML = ["Any"].concat(g[1]).map(function(lbl, i){
+        return '<button type="button" data-sv="' + g[0] + ':' + (i - 1) + '" aria-pressed="' + (seg[g[0]] === i - 1) + '">' + lbl + '</button>'; }).join("");
+    });
+    var tot = 0; cities.forEach(function(c){ tot += cn(c); });
+    root.querySelector("[data-segn]").textContent = segOn()
+      ? tot.toLocaleString() + " roles match. Postings that do not say their work type or level are left out. Zoom in for the full list in each city."
+      : "Pick what suits you and the map shows only the places with matching roles.";
+  }
+  function segApply(){
+    segDraw(); if (map && ready) { setCities(); Object.keys(markers).forEach(function(id){ markers[id].remove(); delete markers[id]; }); refresh(); }
+    var b = root.querySelector("[data-seg-open]"); b.textContent = segOn() ? "Showing matches \u00b7 change" : "What can I apply for?";
   }
   var byKey = function(){ var o = {}; cities.forEach(function(c){ o[c.k] = c; }); return o; };
   var cityMap = null;
@@ -161,7 +188,7 @@ function mount(host, opts){
   function refreshNow(){
     if (!ready || !cities.length) return;
     if (!cityMap) cityMap = byKey();
-    var deep = map.getZoom() >= 9, keep = {};
+    var deep = map.getZoom() >= 9 && !segOn(), keep = {};
     var feats = map.queryRenderedFeatures({ layers: ["cities-q"] }).concat(deep ? map.queryRenderedFeatures({ layers: ["cos-q"] }) : []);
     feats.forEach(function(f){
       var p = f.properties, cl = p.cluster, layer = f.layer.id === "cos-q" ? "o" : "c";
@@ -174,7 +201,7 @@ function mount(host, opts){
       if (cl) { var n = Math.max(1, Math.round(p.sum)), d = Math.min(64, 30 + Math.log(n) * 4.2); el.style.width = el.style.height = d.toFixed(0) + "px"; el.textContent = fmt(n);
         el.onclick = function(){ var src = map.getSource(layer === "o" ? "cos" : "cities"); src.getClusterExpansionZoom(p.cluster_id).then(function(z){ map.easeTo({ center: coords, zoom: Math.min(z + 0.2, 18) }); }); }; }
       else if (layer === "c") { var c = cityMap[p.k]; if (!c) return; var top = c.top[0] || [];
-        el.innerHTML = logo(top[0], top[1]) + (map.getZoom() >= 4 ? '<span class="nm">' + esc(c.name) + '</span>' : '') + fmt(c.n);
+        el.innerHTML = logo(top[0], top[1]) + (map.getZoom() >= 4 ? '<span class="nm">' + esc(c.name) + '</span>' : '') + fmt(cn(c));
         el.onclick = function(){ openPanel(c, ""); ensurePlace(c); map.easeTo({ center: coords, zoom: Math.max(map.getZoom(), 10) }); }; }
       else { el.title = p.co + (p.office ? " · " + p.office : "") + " · " + p.n; el.innerHTML = logo(p.co, p.logo) + (p.n > 1 ? '<span class="bd">' + fmt(p.n) + '</span>' : "");
         el.onclick = function(){ var c = cityMap[p.k]; openPanel(c, p.co, p.office, coords); }; }
@@ -243,6 +270,10 @@ function mount(host, opts){
   root.addEventListener("click", function(e){
     if (e.target.closest("[data-x]")) { panel.classList.remove("on"); return; }
     if (e.target.closest("[data-near]")) { locate(true); return; }
+    var so = e.target.closest("[data-seg-open]");
+    if (so) { segBox.hidden = !segBox.hidden; so.setAttribute("aria-expanded", String(!segBox.hidden)); segDraw(); return; }
+    var sv = e.target.closest("[data-sv]");
+    if (sv) { var q = sv.getAttribute("data-sv").split(":"); seg[q[0]] = +q[1]; segApply(); return; }
     var s = e.target.closest("[data-jmsave]"); if (s && auth.save) { auth.save(+s.dataset.jmsave); s.textContent = "Saved"; }
     if (e.target.closest("[data-upgrade]") && auth.upgrade) auth.upgrade();
   });
