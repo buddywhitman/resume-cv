@@ -368,6 +368,22 @@ header.site-header{position:sticky;top:0;z-index:70;background:var(--bg);border-
    from the first paint while collapsed; the copy inside the menu (.menu-lang) is unaffected. */
 .nav.collapsed .nav-actions .lang-pick-wrap{display:none}
 html.had-session #view-landing{visibility:hidden}
+#bootSkel{display:none;position:fixed;inset:0;z-index:50;background:var(--bg,#FFF9EC);overflow:hidden}
+html.had-session #bootSkel{display:block}
+#bootSkel .bs-bar{display:flex;align-items:center;gap:14px;height:64px;padding:0 24px;border-bottom:2px solid var(--ink,#14110F)}
+#bootSkel .bs-logo{display:flex;align-items:center;gap:0;margin-right:auto;font-weight:800}
+#bootSkel .bs-bar>i{width:64px;height:14px;border-radius:7px}
+#bootSkel i{display:block;border-radius:6px;background:linear-gradient(90deg,var(--surface-2,#EFE7D2),var(--line,#E2D8BC),var(--surface-2,#EFE7D2));background-size:200% 100%;animation:bsSh 1.3s linear infinite}
+#bootSkel .bs-body{max-width:760px;margin:0 auto;padding:24px 16px;display:grid;gap:14px}
+#bootSkel .bs-card{border:2px solid var(--ink,#14110F);border-radius:14px;padding:16px;display:grid;gap:10px;background:var(--surface,#fff)}
+#bootSkel .bs-card i{height:14px}#bootSkel .bs-card i:nth-child(1){width:46%;height:18px}#bootSkel .bs-card i:nth-child(2){width:78%}#bootSkel .bs-card i:nth-child(3){width:58%}
+#bootSkel .bs-say{position:relative;height:22px;margin:8px 0 0;text-align:center;font-size:14px;color:var(--muted,#544F47)}
+#bootSkel .bs-say span{position:absolute;inset:0;opacity:0;animation:bsSay 10s infinite}
+#bootSkel .bs-say span:nth-child(2){animation-delay:2.5s}#bootSkel .bs-say span:nth-child(3){animation-delay:5s}#bootSkel .bs-say span:nth-child(4){animation-delay:7.5s}
+@keyframes bsSh{to{background-position:-200% 0}}
+@keyframes bsSay{0%{opacity:0;transform:translateY(4px)}4%,22%{opacity:1;transform:none}26%,100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){#bootSkel i{animation:none}#bootSkel .bs-say span{animation:none}#bootSkel .bs-say span:first-child{opacity:1}}
+
 /* Adjacent to the hamburger, not to the logo: the two controls that act on the
    header belong together at the right edge. margin-left:auto moved from the
    hamburger to this group so the whole pair travels, rather than sign-in staying
@@ -2409,6 +2425,17 @@ body.map-view .filters-bar,body.map-view #appFilters,body.map-view #refreshFeedB
 <a class="skip-link" href="#list">Skip to job list</a>
 
 <!-- VIEW 1: LANDING PAGE -->
+<!-- Shown only while a returning visitor's session is being confirmed (html.had-session, set in <head>);
+     the landing page stays invisible then, and this stands in for the dashboard so the wait is a
+     skeleton of what is coming, not a blank page. Pure CSS, no script; removed with the class. -->
+<div id="bootSkel" aria-hidden="true">
+  <div class="bs-bar"><span class="bs-logo"><span class="emp-box">E</span><span class="emp-text">mployed</span></span><i></i><i></i><i></i></div>
+  <div class="bs-body">
+    <div class="bs-card"><i></i><i></i><i></i></div><div class="bs-card"><i></i><i></i><i></i></div>
+    <div class="bs-card"><i></i><i></i><i></i></div><div class="bs-card"><i></i><i></i><i></i></div>
+    <p class="bs-say"><span>Reading employers' career pages so you don't have to&hellip;</span><span>Asking employers if that role is still open&hellip;</span><span>Throwing out the jobs that need a visa you don't have&hellip;</span><span>Teaching the feed what you are eligible for&hellip;</span></p>
+  </div>
+</div>
 <div id="view-landing" style="display:block;">
   <header class="site-header">
     <!-- Ships collapsed and expands only if fitLandingNav() measures room for the row.
@@ -18548,6 +18575,7 @@ window.enterIntel = function(){
 };
 
 function enterApp(){
+  document.documentElement.classList.remove("had-session");
   applyAppTheme();
   if (document.body.dataset.appReady === "1") return;
   document.body.dataset.appReady = "1";
