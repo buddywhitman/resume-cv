@@ -186,3 +186,11 @@ class RenderedPages(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class LlmsListsMap(unittest.TestCase):
+    def test_map_and_jobs_hubs_are_in_llms_txt(self):
+        import dashboard
+        t = dashboard.llms_txt()
+        self.assertIn("/map)", t)
+        self.assertIn("/jobs)", t)

@@ -13779,6 +13779,7 @@ entry-level, and how many show pay.
 - [All countries and fields]({PUBLIC_BASE_URL}/jobs)
 - Country: {PUBLIC_BASE_URL}/jobs/<country>, e.g. [India]({PUBLIC_BASE_URL}/jobs/india), [United Kingdom]({PUBLIC_BASE_URL}/jobs/united-kingdom), [Remote]({PUBLIC_BASE_URL}/jobs/remote)
 - Country and field: {PUBLIC_BASE_URL}/jobs/<country>/<field>, e.g. [Software engineering in India]({PUBLIC_BASE_URL}/jobs/india/software-engineering)
+- [Hiring map]({PUBLIC_BASE_URL}/map): live roles by city with tech-park and employer pins; filter by remote, hybrid or on-site and by internship, new-grad or junior (postings that do not say are left out, never guessed)
 - Roles that state visa sponsorship: {PUBLIC_BASE_URL}/jobs/visa-sponsorship/<country>
 - Internships and entry-level: {PUBLIC_BASE_URL}/jobs/entry-level/<country>
 
