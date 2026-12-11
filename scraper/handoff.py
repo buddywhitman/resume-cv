@@ -52,6 +52,16 @@ def worker_env() -> dict:
             "ready_file": os.getenv("HANDOFF_READY_FILE") or None}
 
 
+def adopt_socket(fd: int) -> socket.socket:
+    """The listening socket a worker serves on. Non-blocking, because two workers share it
+    during a handoff: both selectors see one incoming connection, one accept() wins it and
+    the other would block in accept() with nothing to take - unable to notice SIGTERM until
+    the next visitor arrived. Non-blocking, the loser gets EAGAIN, which socketserver ignores."""
+    sock = socket.socket(fileno=fd)
+    sock.setblocking(False)
+    return sock
+
+
 def _write_status(gen: int, state: str, detail: str = ""):
     try:
         with open(STATUS_FILE, "w") as f:

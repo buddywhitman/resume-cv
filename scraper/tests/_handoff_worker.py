@@ -21,7 +21,7 @@ class H(BaseHTTPRequestHandler):
 
 srv = ThreadingHTTPServer(("127.0.0.1", 0), H, bind_and_activate=False)
 srv.socket.close()
-srv.socket = socket.socket(fileno=hw["fd"])
+srv.socket = handoff.adopt_socket(hw["fd"])
 signal.signal(signal.SIGTERM, lambda *_: threading.Thread(
     target=lambda: (srv.shutdown(), os._exit(0)), daemon=True).start())
 if hw["ready_file"]:
