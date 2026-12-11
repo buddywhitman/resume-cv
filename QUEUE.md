@@ -1,6 +1,6 @@
 # Apply queue
 
-Updated 2026-12-11 02:19 UTC. 206 ready · 6 applied · 8 held. Open the résumé, open the posting, apply. Then tell the Job Hunt session `applied <id>`.
+Updated 2026-12-11 14:19 UTC. 207 ready · 6 applied · 8 held. Open the résumé, open the posting, apply. Then tell the Job Hunt session `applied <id>`.
 
 ## Reach out first, then apply (research and messages written) (38)
 
@@ -54,7 +54,7 @@ Updated 2026-12-11 02:19 UTC. 206 ready · 6 applied · 8 held. Open the résum�
 | 73 | OpenAI | Software Engineer, Infrastructure Security | US - Remote | [apply](https://jobs.ashbyhq.com/openai/98ad9beb-4f91-496c-bd16-ac0b2a8d5bb2) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/194f48e76b/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/194f48e76b/answers.json) | `194f48e76b` |
 | 72 | Qualcomm | Voice AI Systems Engineer | Hyderabad, India | [apply](https://unstop.com/jobs/voice-ai-systems-engineer-qualcomm-1805102) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/b8bb57033e/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/b8bb57033e/answers.json) | `b8bb57033e` |
 
-## Mass tier (164)
+## Mass tier (165)
 
 | Score | Company | Role | Where | Links | Id |
 |---|---|---|---|---|---|
@@ -101,6 +101,7 @@ Updated 2026-12-11 02:19 UTC. 206 ready · 6 applied · 8 held. Open the résum�
 | 73 | Realm | Software Engineer - Intern | Remote | [apply](https://jobs.ashbyhq.com/realmalliance/a8a2f78e-1c28-4b52-a77a-c2b2ad9b7a8a) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/54a58562e8/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/54a58562e8/answers.json) | `54a58562e8` |
 | 73 | Greenhouse | Software Engineer | Argentina | [apply](https://job-boards.greenhouse.io/greenhouse/jobs/8357016?gh_jid=8357016) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/2e4a58621e/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/2e4a58621e/answers.json) | `2e4a58621e` |
 | 73 | Axon | Field Deployment Engineer, Northern Europe | Belgium-Remote (contractor) | [apply](https://job-boards.greenhouse.io/axon/jobs/8189009003) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/5bda2a265b/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/5bda2a265b/answers.json) | `5bda2a265b` |
+| 73 | Cloudflare | Customer Engineer (based in Brisbane) | Distributed (contractor) | [apply](https://boards.greenhouse.io/cloudflare/jobs/8466471?gh_jid=8466471) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/6695f1972f/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/6695f1972f/answers.json) | `6695f1972f` |
 | 73 | Poolside | Member of Engineering (Inference Infrastructure) | Remote (EMEA) (contractor) | [apply](https://jobs.ashbyhq.com/poolside/1f2a733a-a3fe-48fe-bf61-1425eddb30f6) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/020ef10870/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/020ef10870/answers.json) | `020ef10870` |
 | 73 | Cloudflare | Forward Deployed Engineer, Professional Services | Distributed (contractor) | [apply](https://boards.greenhouse.io/cloudflare/jobs/8043305?gh_jid=8043305) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/334742c360/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/334742c360/answers.json) | `334742c360` |
 | 73 | Databricks | Forward Deployed Engineer | Remote - Brazil; Sao Paulo, Brazil (contractor) | [apply](https://databricks.com/company/careers/open-positions/job?gh_jid=8934111002) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/f19a0a9b9f/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/f19a0a9b9f/answers.json) | `f19a0a9b9f` |
@@ -227,11 +228,11 @@ Updated 2026-12-11 02:19 UTC. 206 ready · 6 applied · 8 held. Open the résum�
 
 ```
 {
- "skipped": 1428,
+ "skipped": 1431,
  "closed": 102,
- "overflow": 140,
- "tailored": 206,
- "needs_check": 78,
+ "overflow": 144,
+ "tailored": 207,
+ "needs_check": 79,
  "applied": 6,
  "held": 8,
  "scored": 2,

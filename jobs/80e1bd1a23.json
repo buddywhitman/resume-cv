@@ -1,0 +1,35 @@
+{
+ "ats": "generic",
+ "company": "Databricks",
+ "dedupe_key": "databricksevergreenaiengineeraifde",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "stretch"
+ },
+ "first_seen": "2026-12-11T14:16:51Z",
+ "history": [],
+ "id": "80e1bd1a23",
+ "location": "Mumbai, India",
+ "location_scope": "india",
+ "posted_at": "2026-12-11",
+ "reasons": [
+  "role family: forward deployed / solutions (+35)",
+  "seniority None, yoe_min None (+16)",
+  "location: India on-site, not Bengaluru (+13)"
+ ],
+ "score": 72,
+ "source": "board:greenhouse",
+ "status": "overflow",
+ "tier": "mass",
+ "title": "Evergreen - AI Engineer, AI FDE",
+ "track": "forward-deployed",
+ "updated_at": "2026-12-11T14:18:12Z",
+ "url": "https://databricks.com/company/careers/open-positions/job?gh_jid=8878949002",
+ "work_mode": null
+}
