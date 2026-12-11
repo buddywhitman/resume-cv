@@ -1,6 +1,6 @@
 # Apply queue
 
-Updated 2026-12-11 02:17 UTC. 207 ready · 6 applied · 8 held. Open the résumé, open the posting, apply. Then tell the Job Hunt session `applied <id>`.
+Updated 2026-12-11 02:19 UTC. 206 ready · 6 applied · 8 held. Open the résumé, open the posting, apply. Then tell the Job Hunt session `applied <id>`.
 
 ## Reach out first, then apply (research and messages written) (37)
 
@@ -53,11 +53,10 @@ Updated 2026-12-11 02:17 UTC. 207 ready · 6 applied · 8 held. Open the résum�
 | 73 | OpenAI | Software Engineer, Infrastructure Security | US - Remote | [apply](https://jobs.ashbyhq.com/openai/98ad9beb-4f91-496c-bd16-ac0b2a8d5bb2) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/194f48e76b/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/194f48e76b/answers.json) | `194f48e76b` |
 | 72 | Qualcomm | Voice AI Systems Engineer | Hyderabad, India | [apply](https://unstop.com/jobs/voice-ai-systems-engineer-qualcomm-1805102) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/b8bb57033e/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/b8bb57033e/answers.json) | `b8bb57033e` |
 
-## Mass tier (166)
+## Mass tier (165)
 
 | Score | Company | Role | Where | Links | Id |
 |---|---|---|---|---|---|
-| 94 | SambaNova | Forward Deployment Engineer | Bengaluru, Karnataka, India | [apply](https://sambanova.ai/sambanova-available-positions?gh_jid=6115612004) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/78b748f349/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/78b748f349/answers.json) | `78b748f349` |
 | 85 | Citi | Full Stack Java and Angular Developer | Chennai, Tamil Nadu, India | [apply](https://in.linkedin.com/jobs/view/full-stack-java-and-angular-developer-at-citi-4489580875) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/4487e20027/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/4487e20027/answers.json) | `4487e20027` |
 | 83 | Cisco | Software Engineer – Full Stack | Bangalore, India | [apply](https://cisco.wd5.myworkdayjobs.com/en-US/Cisco_Careers/job/Bangalore-India/Software-Engineer---Full-Stack_2029300) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/be4a879e56/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/be4a879e56/answers.json) | `be4a879e56` |
 | 80 | BuildQ | Founding Engineer | REMOTE (PT to ET overlap preferred) (contractor) | [apply](https://news.ycombinator.com/item?id=50396245) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/d641adbf70/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/d641adbf70/answers.json) | `d641adbf70` |
@@ -228,11 +227,11 @@ Updated 2026-12-11 02:17 UTC. 207 ready · 6 applied · 8 held. Open the résum�
 
 ```
 {
- "skipped": 1425,
+ "skipped": 1428,
  "closed": 102,
  "overflow": 140,
- "tailored": 207,
- "needs_check": 77,
+ "tailored": 206,
+ "needs_check": 78,
  "applied": 6,
  "held": 8,
  "scored": 2,
