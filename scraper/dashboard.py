@@ -16085,7 +16085,7 @@ def run_server(port=8050):
         # new worker can take over from this one without the port ever closing.
         httpd = _Server(server_address, DashboardHandler, bind_and_activate=False)
         httpd.socket.close()
-        httpd.socket = socket.socket(fileno=hw["fd"])
+        httpd.socket = handoff.adopt_socket(hw["fd"])
         httpd.server_port = port
         signal.signal(signal.SIGTERM, lambda *_: threading.Thread(
             target=_drain_and_exit, args=(httpd,), daemon=True).start())
