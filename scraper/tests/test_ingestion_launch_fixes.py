@@ -66,6 +66,18 @@ class TestRegionalDedupIsGone(unittest.TestCase):
 class TestPartialReadsDoNotPurge(unittest.TestCase):
     """A read that is not the whole board must never trigger the stale purge."""
 
+    def setUp(self):
+        import tempfile
+        from pathlib import Path
+        self._tmp = tempfile.TemporaryDirectory()
+        self._old = S.custom_site_reader.STATE_DIR
+        S.custom_site_reader.STATE_DIR = Path(self._tmp.name)
+        S.WORKDAY_PACER.interval = S.WORKDAY_MIN_INTERVAL
+
+    def tearDown(self):
+        S.custom_site_reader.STATE_DIR = self._old
+        self._tmp.cleanup()
+
     def _collect(self, coro_fn):
         sink = []
         token = S.read_incomplete_ctx.set(sink)
@@ -114,6 +126,33 @@ class TestPartialReadsDoNotPurge(unittest.TestCase):
         jobs, sink = self._collect(lambda: asyncio.run(run()))
         self.assertEqual(len(jobs), 40, "the rows that did arrive must be kept")
         self.assertTrue(any("offset 20" in s for s in sink))
+
+    def test_workday_reads_the_pages_it_missed_first_next_run(self):
+        """A board too big for one budget must converge: failed offsets lead the next run."""
+        seen = []
+        broken = {40}
+
+        def handler(request):
+            if request.method == "GET":
+                return httpx.Response(200, text="")
+            off = json.loads(request.content)["offset"]
+            seen.append(off)
+            if off in broken:
+                return httpx.Response(500)
+            page = [{"title": f"Software Engineer {off + i}", "locationsText": "Remote",
+                     "externalPath": f"/job/x_{off + i}"} for i in range(20)]
+            return httpx.Response(200, json={"total": 100 if off == 0 else 0, "jobPostings": page})
+
+        async def run():
+            async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as c:
+                return await S.WorkdayScraper(c).scrape({
+                    "id": "wd-resume", "name": "Acme",
+                    "scrape_url": "https://acme.wd1.myworkdayjobs.com/wday/cxs/acme/Ext/jobs"})
+
+        self._collect(lambda: asyncio.run(run()))
+        seen.clear(); broken.clear()
+        self._collect(lambda: asyncio.run(run()))
+        self.assertEqual(seen[:2], [0, 40])           # page one for the total, then the owed page
 
     def test_an_incomplete_read_becomes_degraded_before_the_purge_guard(self):
         i = SRC.index('if target_status == "ok" and incomplete:')

@@ -1,51 +1,50 @@
-                                                       Pulkit Kumar
+                                                        Pulkit Kumar
 +91 90030 37804 | pulkit.talks@gmail.com | buddywhitman.vercel.app | linkedin.com/in/buddywhitman | github.com/buddywhitman
-                               Performance Engineer - Benchmarking · Supabase · Benchmarking
-                  Bengaluru, India (IST, UTC+5:30) · Available immediately for remote roles (4+ h overlap with EU / US-East).
-Systems engineer working on LLM inference: contributed scheduler preemption to vLLM (P99 TTFT 991 → 779 ms) and parallel
-speculative decoding to SGLang (1.6-3.2x faster draft kernel); ran a production voice-AI stack for hospitals at <800 ms first response;
-built a C++20 matching engine at 27 ns p99.
+Performance Engineer · reproducible benchmarks, profiling and latency work on inference and Postgres-backed systems
+                  Bengaluru, India (IST, UTC+5:30) · Remote; full-time from July 2027 (graduating), earlier part-time if useful.
+Benchmarked releases with weight ablations and latency profiling (P@5 0.817 against a 0.888 ceiling), cut P99 TTFT 21% in vLLM's
+scheduler with a starvation bound found during benchmarking, and measured an AF_XDP/eBPF ingress path against a 1.37 µs recvfrom
+baseline; research pipeline reproduces from one command.
 OPEN SOURCE
   Contributed FlowPrefill to vLLM's v1 scheduler: CUDA-event sub-chunk prefill preemption with a starvation bound found during
   benchmarking, cutting P99 TTFT 21% (991 → 779 ms) and mean TTFT 8.5% on Qwen3-1.7B at zero added host syncs.
-  Contributed P-EAGLE parallel speculative drafting to SGLang: a fused Triton kernel that builds all K draft inputs in one launch (1.6-3.2x
-  faster than the PyTorch reference) plus host-sync-free dynamic speculation length.
 EXPERIENCE
-Chief Technology Officer (Performance Engineer)                                                                        Jul 2026 - Present
-Guaq AI                                                                                                                     Bengaluru, IN
+Chief Technology Officer (Performance Engineer)                                                                     Jul 2026 - Present
+Guaq AI                                                                                                                  Bengaluru, IN
   Built and run a live index of 616K+ job postings read directly from 14,395 employer applicant-tracking boards through 49 source
   integrations, with 92% re-verified live each week.
-  Run production for a 616K-posting job index on a self-hosted bare-metal Linux server: Docker Compose (Postgres, Redis, separate
-  dashboard and scraper containers on host networking), a self-hosted GitHub Actions runner that deploys with staging and rollback
-  copies, and Tailscale-only admin access.
-Systems Head                                                                                                        Sep 2023 - Aug 2026
-Team SolarMobil, MIT Manipal                                                                                                  Manipal, IN
-  Architected the car’s low-voltage electronics around a central STM32H7 ECU on FreeRTOS, integrating 40+ CAN-based sensor drivers
-  (throttle, brake, temperature, Hall, IMU, GPS, ultrasonic, crash) across 2 vehicle generations.
-  Engineered the strategy MPC for real-time use: a 40-step (20 km) CasADi/IPOPT horizon solves in 17 ms median and 42 ms p99,
-  under 5% of the 1 Hz telemetry cycle.
-Performance Engineer                                                                                                 Jan 2026 - Jun 2026
-Fettle                                                                                                                     Hyderabad, IN
+Founding Engineer                                                                                                Jan 2026 - Jun 2026
+Fettle                                                                                                                  Hyderabad, IN
   Took a hospital voice agent from a managed-platform prototype to a self-hosted trilingual production stack in four months, cutting
   first-response latency from ~4 s to under 800 ms and CPU by 30% on a 4 GB host.
-  Wrote crash-safe call concurrency: per-call Redis TTL locks (SET NX EX 600) counted as live keys, replacing a counter that leaked slots
-  whenever a SIP call failed before its room existed. This ended "stalled campaign" deadlocks.
-  Designed Fettle's multi-tenant FastAPI backend, merging four healthcare products onto one PostgreSQL schema (38 tables, 69
-  indexes) with JWT-derived column tenancy, async SQLAlchemy 2.0 and Alembic. A new hospital became a config row instead of a
-  code fork.
-Forward Deployed Engineer                                                                                            Jul 2024 - Dec 2024
-DCPR AI                                                                                                                     Bengaluru, IN
+Performance Engineer                                                                                              Jul 2025 - Dec 2025
+Teachafy Labs                                                                                                            Bengaluru, IN
+  Benchmarked every release against real government circulars, found a lint-induced regression that OCR'd every multi-page PDF as its
+  last page and a lock bug that duplicated ~20% of Gemini calls, and fixed both with AST-level regression tests.
+  Cut the shared OCR pipeline’s wasted Gemini calls 17% and duplicate uploads 16% by fixing distributed-lock semantics, verified on a
+  3-replica benchmark.
+Forward Deployed Engineer                                                                                         Jul 2024 - Dec 2024
+DCPR AI                                                                                                                  Bengaluru, IN
+  Benchmarked a client's fashion image-search system I built on 2,010 auto-generated, corpus-grounded queries (P@5 0.817 against a
+  0.888 ceiling, R@5 0.913), with weight ablations, a backbone comparison and latency profiling.
+  Cut the fashion image search's query latency ~7× (75-190 ms → ~30 ms) by batching embeddings into at most two model calls, and its
+  evaluation suite 1,364× by removing redundant ground-truth recomputation, while raising precision on the client brief's five
+  compositional test queries from 0.60 to 1.00.
   Built a two-way Frappe ↔ Supabase sync (signed webhooks → Redis reliable queue → field and complex mappers) with last-
   modified-wins conflict resolution, origin-tagged loop prevention and 3-try retries, covered by 109 tests.
 PROJECTS
 HFT engine (C++20)
-  Built a C++20 matching engine with a wait-free SPSC ingress ring and an allocation-free price-time order book (integer ticks, flat L1-
-  resident price ladder): 15 ns SPSC p99, 27 ns match p99 and 57M ops/s, measured with RDTSC and perf counters on a pinned core.
+  Wrote a zero-copy FIX 4.2 parser (8.3M msg/s) and an AF_XDP/eBPF ingress path that steers the FIX UDP port into user space,
+  benchmarked against a 1.37 µs recvfrom baseline.
+RESEARCH
+Undergraduate Research Assistant, Manipal Institute of Technology (Jun 2025 - Present): causal inference
+  Built a fully reproducible research pipeline: purged and embargoed cross-fitting, HAC inference, generated LaTeX numbers checked
+  against result files in CI, and one-command reproduction.
 SKILLS
-Backend & Data: Postgres, Supabase, distributed systems, FastAPI, OAuth 2.0/2.1, REST APIs, Redis, web scraping
+Backend & Data: Postgres, Supabase, distributed systems, REST APIs, Redis, FastAPI, OAuth 2.0/2.1, web scraping
+ML / AI: Benchmarking, latency, OpenAI API, AI agents, LiveKit Agents, Model Context Protocol (MCP), vLLM
 Infra & Cloud: Linux, networking, CI/CD, Docker, Git, AWS, Cloudflare, GCP, Kubernetes (K8s), Sentry
-Systems: kernel, profiling, TCP/IP, lock-free data structures
-ML / AI: Benchmarking, AI agents, LiveKit Agents, Model Context Protocol (MCP), OpenAI API, PyTorch, SGLang
+Systems: profiling, kernel, TCP/IP, lock-free data structures
 Practices: testing, unit testing, Agile, architecture decision records, mentoring
 EDUCATION
 Manipal Institute of Technology (MAHE), Manipal                                                            Jul 2023 - Jul 2027 (expected)
