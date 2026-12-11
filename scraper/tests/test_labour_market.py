@@ -324,6 +324,17 @@ class TestVcViews(Base):
         self.assertNotRegex(html, r'iaCol\("growth_(30d|90d)"|\["growth_30d", "growth_30d"\]')
         self.assertGreaterEqual(html.count("iaGrowthCols("), 8)
 
+    def test_peers_runs_with_and_without_given_peers(self):
+        # A loop variable named _r shadowed the module's _r() rounding helper, so every
+        # lm_peers call failed with "'int' object is not callable" (production, 11 Dec 2026).
+        for kw in ({}, {"peers": "Beta"}):
+            r = self.call("lm_peers", company="Acme", **kw)
+            self.assertEqual(r["company"]["company"], "Acme")
+            self.assertIsInstance(r["benchmarks"], list)
+        r = self.call("lm_peers", company="Acme", peers="Beta")
+        self.assertEqual([p["company"] for p in r["peers"]], ["Beta"])
+        self.assertTrue(r["benchmarks"])            # the benchmark rows round with _r()
+
     def test_market_map_and_focus(self):
         r = self.call("lm_market_map", kw="kubernetes", min_roles="1")
         self.assertEqual({x["company"]: x["matching_roles"] for x in r["rows"]}, {"Acme": 1, "Beta": 1})
