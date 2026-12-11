@@ -100,8 +100,8 @@ async def run():
 
             # ---------- byline + tab collapse across widths ----------
             print("\n=== responsive header ===")
-            for w, want_tabs, want_by in [(1440, "flex", "none"), (1180, "flex", "none"),
-                                          (1100, "none", "none"), (900, "none", "none"),
+            for w, want_tabs, want_by in [(1440, "flex", "block"), (1180, "flex", "block"),
+                                          (1100, "none", "block"), (900, "none", "block"),
                                           (480, "none", "none"), (360, "none", "none")]:
                 await page.set_viewport_size({"width": w, "height": 900})
                 await page.wait_for_timeout(260)
