@@ -92,7 +92,9 @@ class TestDocsIsReachableWithoutDisturbingLayout(unittest.TestCase):
         head = TPL[i:j]
         self.assertNotIn('class="tab" href="/docs"', head)          # not a header tab
         self.assertIn('id="docsBtn" href="/docs"', head)             # an icon in the avatar menu
-        self.assertLess(head.index('id="ctlPair"'), head.index('id="docsBtn"'))
+        self.assertLess(head.index('id="ctlMenu"'), head.index('id="docsBtn"'))
+        self.assertLess(head.index('id="docsBtn"'), head.index('id="ctlPair"'))
+        self.assertLess(head.index('id="ctlPair"'), head.index('id="navHamburger"'))
         k = TPL.index('id="s-profile"')
         self.assertNotIn('pf-docs', TPL[k:k + 6000])                 # the Profile card is gone
 

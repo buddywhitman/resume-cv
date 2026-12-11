@@ -1346,26 +1346,34 @@ body.detail-open{overflow:hidden}
 }
 
 
-/* Account menu: icons only (a row that wraps) on phones; an icon + name column on wide screens. */
-.ctl-pair{flex-wrap:wrap}
-.ctl-pair .ic-lbl{display:none}
-.ctl-pair .notif-n{position:absolute;top:-5px;right:-5px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--pink,#FF4FA3);color:#fff;font-size:10px;font-weight:800;line-height:16px;text-align:center}
-.ctl-pair .notif-n:empty,.ctl-pair .notif-n[data-n="0"]{display:none}
-.ctl-pair .icon-btn{position:relative}
+/* Account menu: Your profile, then icon + name rows. Theme and invite are a small icon pair beside the language picker. */
+.ctl-pair{display:inline-flex;flex:none;gap:0}
+.ctl-menu{display:flex;flex-direction:column}
+#acctPop .ctl-pair{display:flex;gap:6px;margin:4px 0 0;padding:6px 6px 2px;border-top:1px solid var(--line,rgba(0,0,0,.14))}
+#acctPop .ctl-pair .icon-btn{width:38px;height:38px;margin:0}
+.ctl-menu .icon-btn{display:flex;place-items:normal;flex-direction:row;align-items:center;width:100%;height:auto;min-height:0;justify-content:flex-start;gap:10px;padding:7px 10px;border:0;box-shadow:none;background:transparent;margin:0;text-decoration:none;color:inherit;position:relative}
+.ctl-menu .icon-btn:hover{background:var(--surface-2)}
+.ctl-menu .ic-lbl{display:inline;font-weight:700;font-size:13px;line-height:1.2}
+.ctl-menu .icon-btn>*{margin:0}
+.ctl-menu .icon-btn svg,.acct-item svg{flex:none;width:18px;height:18px}
+.acct-item{display:flex!important;align-items:center;gap:10px}
+.acct-item svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ctl-menu .notif-n{margin-left:auto;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--pink,#FF4FA3);color:#fff;font-size:10px;font-weight:800;line-height:16px;text-align:center}
+.ctl-menu .notif-n:empty,.ctl-menu .notif-n[data-n="0"]{display:none}
+#acctPop{min-width:0;width:max-content;padding:4px;gap:0}
+#acctPop .acct-item{padding:7px 10px;font-size:13px;line-height:1.2;font-weight:700}
 @media (min-width:1101px){
-  .acct-pop{min-width:0;width:max-content;padding:4px}
-  .acct-item{padding:7px 10px}
-  .acct-row{flex-direction:column;align-items:stretch;gap:0;padding:4px 0 0}
-  .acct-row .ctl-pair{display:flex;flex-direction:column;align-items:stretch;gap:0;width:100%}
-  .acct-row .ctl-pair .icon-btn{display:flex;place-items:normal;flex-direction:row;align-items:center;width:100%;height:auto;min-height:0;justify-content:flex-start;gap:10px;padding:7px 10px;border:0;box-shadow:none;background:transparent;margin:0;text-decoration:none;color:inherit}
-  .acct-row .ctl-pair .icon-btn:hover{background:var(--surface-2)}
-  .acct-row .ctl-pair .ic-lbl{display:inline;font-weight:700;font-size:13px;line-height:1.2}
-  .acct-row .ctl-pair .icon-btn>*{margin:0}
-  .acct-row .ctl-pair .icon-btn svg{flex:none;width:18px;height:18px}
-  .acct-row .ctl-pair .notif-n{position:static;margin-left:auto}
-  .acct-row .lang-pick-wrap{margin:4px 0 0!important;width:100%}
   .searchwrap > #profileBtn{padding-left:8px;padding-right:8px}
   .searchwrap > #profileBtn::after{font-size:16px;margin-left:0;line-height:1}
+  .searchwrap > .lang-pick-wrap{margin-left:2px!important}
+}
+/* Hamburger panel: the profile entry expands the same list in place. */
+@media (max-width:1100px){
+  #tabs .acct-wrap{display:block;width:100%}
+  #tabs .acct-pop{position:static;width:100%;box-shadow:none;border:0;padding:0 0 4px 14px;background:transparent}
+  #tabs #profileBtn::after{content:"\25BE";margin-left:auto;font-size:16px;line-height:1}
+  #tabs #profileBtn[aria-expanded="true"]::after{content:"\25B4"}
+  #tabs .menu-bottom .lang-pick-wrap{flex:1 1 auto;min-width:0}
 }
 /* Wide header: [search........] [Use with AI] [avatar v]; theme/settings/what's new/language live in the avatar menu. */
 .acct-wrap{position:relative;display:none;flex:none}
@@ -1373,9 +1381,6 @@ body.detail-open{overflow:hidden}
 .acct-pop[hidden]{display:none}
 .acct-item{all:unset;box-sizing:border-box;cursor:pointer;padding:9px 10px;font-weight:700}
 .acct-item:hover,.acct-item:focus-visible{background:var(--surface-2)}
-.acct-row{display:flex;align-items:center;gap:8px;padding:6px 4px 2px;border-top:1px solid var(--line,rgba(0,0,0,.12))}
-.acct-row .ctl-pair{display:inline-flex}
-.acct-row .lang-pick-wrap{margin-left:auto!important}
 @media (min-width:1101px){
   .acct-wrap{display:inline-block}
   .searchwrap{align-items:center}
@@ -3062,24 +3067,15 @@ body.map-view .filters-bar,body.map-view #appFilters,body.map-view #refreshFeedB
           <span class="qsuggest" id="qSuggest" role="listbox" aria-label="Search suggestions" hidden></span></span>
         <span class="acct-wrap" id="acctWrap">
           <div class="acct-pop" id="acctPop" role="menu" hidden>
-            <button type="button" class="acct-item" data-go="profile" role="menuitem"><span data-tl="Your profile">Your profile</span></button>
-            <div class="acct-row" id="acctRow"></div>
-          </div>
-        </span>
-        <span class="ctl-pair" id="ctlPair">
-        <button class="icon-btn" id="themeBtn" aria-label="Switch theme">
-          <svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg><span class="ic-lbl">Theme</span>
-        </button>
-                <button class="icon-btn gear-btn" id="settingsBtn" data-go="settings" aria-label="Settings" title="Settings">
+            <button type="button" class="acct-item" data-go="profile" role="menuitem"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><span data-tl="Your profile">Your profile</span></button>
+            <div class="ctl-menu" id="ctlMenu">
+        <button class="icon-btn gear-btn" id="settingsBtn" data-go="settings" aria-label="Settings" title="Settings">
           <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>
         <span class="ic-lbl">Settings</span></button>
         <button class="icon-btn cl-btn" id="changelogBtn" aria-label="What's new" title="What's new" aria-haspopup="dialog">
           <svg viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>
           <span class="cl-dot" id="clDot" hidden></span>
         <span class="ic-lbl">What's new</span></button>
-        <button class="icon-btn" id="referBtn" data-go="refer" aria-label="Invite friends" title="Invite friends">
-          <svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>
-        <span class="ic-lbl">Invite friends</span></button>
         <button class="icon-btn" id="notifBtn" data-go="notifications" aria-label="Notifications" title="Notifications">
           <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 01-3.4 0"/></svg>
           <span class="n notif-n" id="notifN" data-n="0">0</span>
@@ -3087,6 +3083,16 @@ body.map-view .filters-bar,body.map-view #appFilters,body.map-view #refreshFeedB
         <a class="icon-btn" id="docsBtn" href="/docs" aria-label="Docs and automation" title="Docs and automation">
           <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 016.5 17H20V3H6.5A2.5 2.5 0 004 5.5zM4 19.5A2.5 2.5 0 006.5 22H20v-5"/></svg>
         <span class="ic-lbl">Docs</span></a>
+            </div>
+            <span class="ctl-pair" id="ctlPair">
+            <button class="icon-btn" id="themeBtn" aria-label="Switch theme">
+              <svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg>
+            </button>
+            <button class="icon-btn" id="referBtn" data-go="refer" aria-label="Invite friends" title="Invite friends">
+              <svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>
+            </button>
+            </span>
+          </div>
         </span>
         <button class="icon-btn hamburger-btn" id="navHamburger" aria-label="Menu" aria-expanded="false" aria-controls="tabs">
           <svg viewBox="0 0 24 24" class="ico-burger"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
@@ -7416,8 +7422,8 @@ var LANG_PICK_APP_WIDE = window.matchMedia("(min-width:1101px)");
 function positionMenuBottom(){
   var wrap = $("langPickAppWrap"), theme = $("ctlPair") || $("themeBtn"), bottom = $("menuBottom"),
       search = document.querySelector("#view-app .searchwrap"), input = $("q"),
-      acct = $("acctWrap"), row = $("acctRow"), api = $("apiBtn"), prof = $("profileBtn"), qw = input && input.parentElement;
-  if (!wrap || !theme || !bottom || !search || !input || !acct || !row || !api || !prof) return;
+      acct = $("acctWrap"), api = $("apiBtn"), prof = $("profileBtn"), qw = input && input.parentElement;
+  if (!wrap || !theme || !bottom || !search || !input || !acct || !api || !prof) return;
   if (LANG_PICK_APP_WIDE.matches) {
     // Wide: search | Use with AI | avatar menu. The icons and language live in the menu.
     if (qw.nextElementSibling !== api) qw.insertAdjacentElement("afterend", api);
@@ -7427,16 +7433,16 @@ function positionMenuBottom(){
     var before = tier || api;
     if (before.nextElementSibling !== prof) before.insertAdjacentElement("afterend", prof);
     if (prof.nextElementSibling !== acct) prof.insertAdjacentElement("afterend", acct);
-    if (theme.parentElement !== row) row.appendChild(theme);
-    if (wrap.parentElement !== row) { wrap.style.marginLeft = "0"; row.appendChild(wrap); }
+    // The language picker sits outside the avatar menu, to its right.
+    if (wrap.previousElementSibling !== acct) { wrap.style.marginLeft = "2px"; acct.insertAdjacentElement("afterend", wrap); }
   } else {
     var tabs = $("tabs"), ref = $("clerkUserAnchor") || $("clerk-user-button");
     var tierN = $("tierCta"), searchW = document.querySelector("#view-app .searchwrap");
     if (tierN && searchW && tierN.nextElementSibling !== searchW) searchW.parentElement.insertBefore(tierN, searchW);
     if (api.parentElement !== tabs) tabs.insertBefore(api, ref);
     if (prof.parentElement !== tabs) tabs.insertBefore(prof, ref);
-    $("acctPop").hidden = true;
-    if (theme.parentElement !== bottom) bottom.appendChild(theme);
+    // The profile entry expands the same menu in place, right under it.
+    if (acct.previousElementSibling !== prof) prof.insertAdjacentElement("afterend", acct);
     if (wrap.parentElement !== bottom) {
       wrap.style.marginLeft = "0";
       bottom.appendChild(wrap);
@@ -7459,9 +7465,9 @@ function positionMenuBottom(){
     if (e.target.closest && e.target.closest("#apiBtn") && !(state.planTier === "pro" || state.planTier === "ultimate")) {
       e.preventDefault(); e.stopImmediatePropagation(); renderPricing(); $("shPay").classList.add("on"); return;
     }
-    if (pb && LANG_PICK_APP_WIDE.matches) { e.preventDefault(); e.stopImmediatePropagation(); pop.hidden = !pop.hidden; return; }
-    if (!e.target.closest("#acctPop")) pop.hidden = true;
-    else if (e.target.closest(".acct-item, #settingsBtn, #changelogBtn")) pop.hidden = true;
+    if (pb) { e.preventDefault(); e.stopImmediatePropagation(); pop.hidden = !pop.hidden; pb.setAttribute("aria-expanded", pop.hidden ? "false" : "true"); return; }
+    if (!e.target.closest("#acctPop") && LANG_PICK_APP_WIDE.matches) pop.hidden = true;
+    else if (e.target.closest(".acct-item, #settingsBtn, #changelogBtn, #referBtn, #notifBtn")) pop.hidden = true;
   }, true);
 })();
 LANG_PICK_APP_WIDE.addEventListener("change", positionMenuBottom);
