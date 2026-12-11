@@ -1,0 +1,36 @@
+{
+ "ats": "ashby",
+ "company": "Yotta",
+ "dedupe_key": "yottaresearchengineeraisystems",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": true,
+  "needs": [],
+  "reasons": [
+   "no: startup at Seed ($3.8M raised), below Series A and below the $5M funding threshold, and the posting states no pay of 12 LPA or more",
+   "stretch: remote listed for 'united states' with no residency or authorisation requirement: apply as a contractor through your Indian company"
+  ],
+  "remote": true,
+  "verdict": "no"
+ },
+ "first_seen": "2026-12-11T14:19:28Z",
+ "history": [],
+ "id": "92bc2af76b",
+ "location": "United States",
+ "location_scope": "abroad",
+ "reasons": [
+  "role family: research (pre-doc, fellowships, research engineering) (+30)",
+  "seniority None, yoe_min None (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)"
+ ],
+ "score": 59,
+ "source": "web",
+ "status": "skipped",
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "Research Engineer - AI Systems",
+ "track": "research",
+ "updated_at": "2026-12-11T14:19:41Z",
+ "url": "https://jobs.ashbyhq.com/yotta/5ad886ff-a109-424e-910d-bb764a5201e9",
+ "work_mode": null
+}

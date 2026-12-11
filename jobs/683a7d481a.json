@@ -1,0 +1,37 @@
+{
+ "ats": "ashby",
+ "company": "Primeintellect",
+ "dedupe_key": "primeintellectresearchengineerinference",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "no: in-office in the United States: a work visa for a new graduate without a US degree depends on the H-1B lottery (config eligibility.abroad_onsite.exclude)",
+   "watch: in-office from 2026-12; you are in-office from 2027-05 (remote until then)"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
+ "first_seen": "2026-12-11T14:19:28Z",
+ "history": [],
+ "id": "683a7d481a",
+ "location": "San Francisco",
+ "location_scope": "abroad",
+ "reasons": [
+  "role family: inference / ML systems / HPC / kernels (+35)",
+  "seniority None, yoe_min None (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "deep target: Intel (+15)"
+ ],
+ "score": 79,
+ "source": "web",
+ "status": "skipped",
+ "tier": "skip",
+ "tier_before_gate": "deep",
+ "title": "Research Engineer - Inference",
+ "track": "ml-infra",
+ "updated_at": "2026-12-11T14:19:28Z",
+ "url": "https://jobs.ashbyhq.com/primeintellect/3103e1a4-2515-4ae0-a2f0-784e25d30cfe",
+ "work_mode": null
+}

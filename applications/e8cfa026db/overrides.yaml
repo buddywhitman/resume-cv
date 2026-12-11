@@ -1,0 +1,10 @@
+# Deep-tier override: Supabase · Performance Engineer, Performance Analysis & Tuning (Remote, Global). Facts from career-kb only. Real gaps: asks deep performance analysis of live production distributed systems and depth in kernel or database internals; no production Postgres tuning, no OrioleDB or Multigres work, no tracing across pooler and network hops.
+headline: "Performance Engineer · profiling and latency work: vLLM scheduler tail latency, kernel-bypass networking, production Linux operations"
+summary: "Cut P99 time to first token 21% in vLLM's scheduler after a starvation bound turned up in benchmarking, cut query latency about 7x with batching and profiling, measured an AF_XDP/eBPF ingress path against a 1.37 µs recvfrom baseline, and run a bare-metal Linux production server with a UDP-port outage post-mortem."
+availability: "Remote; full-time from July 2027 (graduating), earlier part-time if useful."
+track: ml-infra
+sections: [open_source, experience, projects, research, skills, education, publications]
+pin_entries: [oss, exp-guaq, proj-hft, exp-dcpr, exp-teachafy]
+pin_bullets: [oss.01, exp-guaq.19, proj-hft.02, exp-guaq.13, exp-dcpr.05, exp-teachafy.02]
+drop_entries: [proj-risc-v, proj-market-os]
+extra_keywords: ["performance analysis", "profiling", "tail latency", "Linux", "kernel", "networking", "Postgres", "Supabase", "observability", "bottlenecks"]

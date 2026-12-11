@@ -1,0 +1,37 @@
+{
+ "ats": "ashby",
+ "company": "Pluralis Research",
+ "dedupe_key": "pluralisresearchresearchengineerpretraining",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": true,
+  "needs": [
+   "stage"
+  ],
+  "reasons": [
+   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more",
+   "stretch: remote listed for 'san francisco' with no residency or authorisation requirement: apply as a contractor through your Indian company"
+  ],
+  "remote": true,
+  "verdict": "unknown"
+ },
+ "first_seen": "2026-12-11T14:19:28Z",
+ "history": [],
+ "id": "c8f863cd55",
+ "location": "San Francisco",
+ "location_scope": "abroad",
+ "reasons": [
+  "role family: research (pre-doc, fellowships, research engineering) (+30)",
+  "seniority None, yoe_min None (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)"
+ ],
+ "score": 59,
+ "source": "web",
+ "status": "needs_check",
+ "tier": "mass",
+ "title": "Research Engineer - Pre-training",
+ "track": "research",
+ "updated_at": "2026-12-11T14:19:41Z",
+ "url": "https://jobs.ashbyhq.com/pluralis-research/da969db9-7c3a-494e-ac43-fdb7b4320070",
+ "work_mode": null
+}

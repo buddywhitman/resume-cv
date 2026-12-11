@@ -1251,6 +1251,12 @@
   "source": "posting text: \"public company\"",
   "stage": "Public"
  },
+ "Primeintellect": {
+  "checked": "2026-12-11",
+  "kind": "startup",
+  "source": "posting text: \"raised $150m\"",
+  "stage": "Raised $150M"
+ },
  "Promise": {
   "checked": "2026-12-10",
   "kind": "startup",
@@ -1721,6 +1727,20 @@
   "kind": "established",
   "source": "posting text: \"nyse: wit\"",
   "stage": "Public"
+ },
+ "Yotta": {
+  "checked": "2026-12-11",
+  "kind": "startup",
+  "raised_musd": 3.8,
+  "source": "https://trysignalbase.com/news/funding/yotta-labs-closes-38m-to-power-planet-scale-ai-orchestration",
+  "stage": "Seed"
+ },
+ "Yotta Labs": {
+  "checked": "2026-12-11",
+  "kind": "startup",
+  "raised_musd": 3.8,
+  "source": "https://trysignalbase.com/news/funding/yotta-labs-closes-38m-to-power-planet-scale-ai-orchestration",
+  "stage": "Seed"
  },
  "Yubico": {
   "checked": "2026-12-11",
