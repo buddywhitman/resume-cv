@@ -1353,12 +1353,11 @@ body.detail-open{overflow:hidden}
 .tab-api .spark{display:inline-block;color:var(--lime);animation:apiTwinkle 1.8s ease-in-out infinite}
 /* Quieter header (design review, Dec 2026): the AI entry is a crisp dark pill with one accent
    sparkle instead of a rainbow banner; on the wide header the tabs lose their boxes (only the
-   active one keeps a soft pill); the "by Guaq AI" byline moves out of the bar. */
+   active one keeps a soft pill); the "by Guaq AI" byline stays (restored). */
 .tab-api.flashy{background:var(--ink,#14110F);color:#FFF9EC;border:2px solid var(--ink,#14110F);box-shadow:none}
 .tab-api.flashy:hover{transform:none;box-shadow:none;background:#2a2622}
 .tab-api.flashy::after{display:none}
 .tab-api .spark{animation:none}
-.logo-by{display:none}
 @media (min-width:1101px){
   .nav .tabs .tab:not(.tab-api):not(#profileBtn){border-color:transparent;background:transparent;box-shadow:none}
   .nav .tabs .tab:not(.tab-api):not(#profileBtn):hover{background:var(--surface-2)}
