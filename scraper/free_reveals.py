@@ -11,7 +11,7 @@ they are asked for, and every other role stays behind the upgrade.
 * anonymous visitor -> keyed by a salted hash of the address (not the browser: a user agent is
   one header away from a fresh ledger).
 * A role leaves the ledger when the employer takes it down (so the slot is not wasted on a dead
-  posting) and after WINDOW_DAYS (so a long-lived account is not frozen on last quarter's roles).
+  posting) and 24 hours after it was first shown (WINDOW_DAYS): the free tier is ten roles a day.
 
 Paid accounts never touch it. The pick itself is a pure function, `pick`, so the rule is
 testable without a database.
@@ -20,7 +20,7 @@ import hashlib
 import os
 
 CAP = int(os.getenv("FREE_TIER_ROWS", "10"))
-WINDOW_DAYS = int(os.getenv("FREE_REVEAL_WINDOW_DAYS", "30"))
+WINDOW_DAYS = int(os.getenv("FREE_REVEAL_WINDOW_DAYS", "1"))   # ten roles per day, not per lifetime
 _SALT = os.getenv("FREE_REVEAL_SALT", "employed-free-reveals-v1")
 
 SCHEMA_SQL = """

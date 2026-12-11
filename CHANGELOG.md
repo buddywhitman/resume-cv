@@ -2,6 +2,33 @@
 
 Every production release, newest first. Generated from each promotion pull request (docs/releasing.md); edit the PR body, not this file.
 
+## [1.4.0] - 2026-12-11
+
+**Tracker, upgrade and plans buttons stop freezing the site**
+
+Buttons that open a sheet no longer lock the page, and the feed, account menu and cards are tidier.
+
+### Features
+
+- **Skip and report on cards** — on desktop each card has Save, Report and a close cross at the top right. Skip hides the role for this visit and the "X of Y jobs" count drops with it.
+- **Account menu** — your profile, settings, what's new, notifications and docs sit in one dropdown, with dark mode and invite friends at its foot. On phones the profile entry expands inside the menu.
+- **Newest and Best match beside the count** — the sort toggle sits right next to "X of Y jobs" on desktop.
+- **Footer links** — Help and support, plus LinkedIn, Instagram, YouTube, Telegram, WhatsApp and Discord as icons.
+
+### Bug fixes
+
+- **Tracker, Upgrade and View plans froze the site** — the pop-up sheets were nested inside a hidden screen, so opening one blocked everything behind it. Fixed.
+- **Newest roles now means newest** — the sort follows posting date, and the duplicate "related roles" banner is gone.
+- **Free tier is 10 roles a day** — it was counted over 30 days.
+- **Stale roles** — a role nobody has re-seen in 6 days no longer shows in the feed.
+- **Plans sheet** — your current plan no longer repeats its own name in the card.
+- **Map on desktop** — the grid and view names show correctly.
+- **Slow B2B pages** — intel pages serve cached answers instead of waiting on slow queries.
+
+### Under the hood
+
+- **Zero-downtime reloads for the dashboard, blog publishing no longer restarts the container, and the liveness sweep plan job no longer fails on file permissions.**
+
 ## [1.3.0] - 2026-12-10
 
 **A calmer header, denser cards, and a real changelog**

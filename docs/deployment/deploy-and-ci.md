@@ -96,3 +96,24 @@ If the quota runs out again, every run fails in ~2 s and nothing deploys. Then:
    `FILES=` line, ships HEAD (not the working tree), swaps files by rename keeping `.prev`,
    restarts `job-scraper-dashboard`, smoke-tests `/healthz`, `/v1` and `/api/pricing`, and rolls
    back on failure. Never add `/v1/jobs/count` to the smoke test (401).
+
+## Zero-downtime dashboard reloads (2026-12-10)
+
+`docker restart job-scraper-dashboard` closed port 8050 for the whole cold start (60-90 s on the
+edge node), so every deploy showed visitors a 502 / "Couldn't load jobs". The container's main
+process is now a small supervisor (`scraper/handoff.py`, automatic inside a container, override
+with `DASHBOARD_HANDOFF=0/1`) that owns the listening socket and runs `dashboard.py` as a worker.
+
+- The deploy sends `docker kill -s USR2 job-scraper-dashboard`. The supervisor starts a second
+  worker on the same socket; it loads the snapshot, warms and loads the feed index while the old
+  worker keeps answering, and calls `accept()` only after it writes its ready file. Then the old
+  worker gets SIGTERM, stops accepting and drains (8 s). Connections in between wait in the shared
+  backlog; none is refused. `/healthz` reports `gen` (worker generation) and `supervised`; the deploy
+  waits for `gen` to change, and `/tmp/handoff.status` in the container records `ok` / `failed`.
+- A failed or stuck new worker (exit, or no ready file in 420 s) is killed and the old one keeps
+  serving. A worker that dies on its own (OOM kill) is respawned on the same socket in about a second.
+- A plain `docker restart` is still used when the supervisor itself changed (`handoff.py`), on the
+  first deploy of this feature, or when the running container is not supervised.
+- Two workers overlap for about a minute, so the container limit is 3 GB (the deploy applies it with
+  `docker update --memory 3g --memory-swap 3584m`; `docker-compose.yml` carries the same value).
+  Check the host has the headroom (`free -m`) if the deploy log shows OOM kills during a handoff.

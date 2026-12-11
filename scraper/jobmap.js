@@ -69,14 +69,22 @@ function mount(host, opts){
     if (auth.state === "paid") return;
     if (kind === "signin") dock.innerHTML = '<a href="' + esc(opts.signinHref || "/feed?view=map") + '">Find roles for you \u2192</a>';
     else if (kind === "upgrade") { dock.className = "jm-dock sheet off";
-      dock.innerHTML = '<div><b>You have used your 10 free roles.</b><br><span>Pro and Ultimate show every role at every pin.</span></div><button data-upgrade>See plans</button>'; }
+      dock.innerHTML = '<div><b>You have used your 10 free roles for today.</b><br><span>Pro and Ultimate show every role at every pin; the free tier resets daily.</span></div><button data-upgrade>See plans</button>'; }
     else return;
     requestAnimationFrame(function(){ requestAnimationFrame(function(){ dock.classList.remove("off"); }); });
   }
   function noteLeft(n){ if (n === 0 && auth.state === "free") showDock("upgrade"); }
   if (auth.state === "anon") showDock("signin");
   var cities = [], places = {}, loadingPlace = {}, markers = {}, map = null, ready = false, focus = opts.focus;
-  var api = { flyTo: function(lat, lng, z){ if (map) map.flyTo({ center: [lng, lat], zoom: z }); }, destroy: function(){ if (map) map.remove(); host.innerHTML = ""; } };
+  var api = { flyTo: function(lat, lng, z){ if (map) map.flyTo({ center: [lng, lat], zoom: z }); },
+    // Fly to the busiest pin with this city name (a search suggestion picked while the map is showing).
+    flyToName: function(name){
+      var want = String(name || "").trim().toLowerCase(), best = null;
+      for (var i = 0; i < cities.length; i++) { var c = cities[i];
+        if (String(c.name || "").toLowerCase() === want && (!best || c.n > best.n)) best = c; }
+      if (!best || !map) return false;
+      map.flyTo({ center: [best.lng, best.lat], zoom: 10 }); return true;
+    }, destroy: function(){ if (map) map.remove(); host.innerHTML = ""; } };
 
   loadMapLibre().then(init).catch(function(){ root.insertAdjacentHTML("beforeend", '<div class="jm-note">The map could not load.</div>'); });
 
@@ -230,7 +238,7 @@ function mount(host, opts){
   }
   function cta(d){
     if (d.gate === "signin") return '<div class="jm-cta"><b>Find roles for you →</b>Sign in and tell us what you look for; we show only roles you can apply to.<br><a href="' + esc(d.href || "/feed?view=map") + '">Sign in or create a profile</a></div>';
-    return '<div class="jm-cta"><b>You have seen your 10 free roles</b>Pro and Ultimate show every role at every pin.<br><button data-upgrade>See plans</button></div>';
+    return '<div class="jm-cta"><b>You have seen your 10 free roles for today</b>Pro and Ultimate show every role at every pin.<br><button data-upgrade>See plans</button></div>';
   }
   root.addEventListener("click", function(e){
     if (e.target.closest("[data-x]")) { panel.classList.remove("on"); return; }

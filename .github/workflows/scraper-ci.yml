@@ -332,7 +332,7 @@ jobs:
           NEW="$DEST.new"      # staged copy of this commit's files
           PREV="$DEST.prev"    # the live versions they replace - the rollback source
           # Kept in sync with deploy.ps1 by scraper/tests/test_deploy_manifest.py.
-          FILES="referral_coins.py free_reveals.py jobmap.js map_hubs.py map_pins.py hiring_signals.py dashboard.py freshness.py public_numbers.py geo.py dashboard_template.html employer_pilot.py employer_workspace.html employer_workspace.js hierarchical_tagger.py taxonomy.py inference.py compensation.py compensation_eu.py suitability_scorer.py sector_adapters.py security_engine.py risk_engine.py dodo_payments.py localized_prices.json skill_catalogue.json legal_pages.py job_hubs.py blog_data.py email_alerts.py webhook_handlers.py reconcile_subscriptions.py clerk_orgs.py telemetry.py analytics.py scraper.py db_schema.py target_resolver.py skill_syncer.py company_alerts.py clerk_oauth.py axiom_sink.py ops_integrations.py ops_progress.py feed_relax.py feed_search.py feed_index.py refresh_postings.py role_alerts.py referral_payouts.py user_notify.py account_deletion.py crawl_policy.py custom_site.py niche_ats.py secret_box.py retention.py data_export.py digest.py digest_runner.py channel_poster.py reminder_email.py campaign_email.py send_campaign.py email_unsubscribe.py notification_prefs.py email_campaigns/v1-0-release.json data/world_cities.json data/city_coords.json data/localities.json data/offices_osm.json data/changelog.json data/listed_issuers.json data/issuer_sectors.json data/issuer_size.json data/startup_funding.json referral_finder.py telegram_bot.py targets.json purge_junk_listings.py retag_jobs.py target_health_report.py repair_targets.py prune_dead_targets.py discover_targets.py discover_ats_tenants.py dedupe_by_url.py backfill_descriptions.py discover_campus_boards.py merge_accounts.py probe_employer_boards.py verify_targets.py market_panel.py market_export.py datasets.py intel_alerts.py city_resolver.py signals.py intel.py labour_market.py vendors.py device_manager.py entities.py organizations.py api_keys.py public_api.py guaq_client.py guaq_cli.py guaq_mcp.py mcp_transport.py oauth_flow.py resume_parser.py assets/hero-product.jpg assets/hero-demo.mp4 assets/hero-poster.jpg assets/connector-demo.mp4 assets/connector-demo-poster.jpg assets/connector-1-job-search.png assets/connector-2-employer-profile.png assets/connector-3-internships.png assets/connector-4-job-detail.png assets/brand/wordmark-light.png assets/brand/wordmark-dark.png assets/brand/apple-touch-icon-180.png requirements.txt apply_tracking.py mcp_widget.py connector_pages.py b2b_pages.py audience_access.py help_content.py help_pages.py assets/brand/icon.svg assets/brand/icon-512.png assets/brand/icon-192.png assets/brand/logo-square.svg assets/brand/logo-square-512.png assets/brand/logo-square-1024.png deployment/docker-compose.yml description_store.py liveness.py research_ledger.py evidence/__init__.py evidence/atoms.py evidence/boilerplate.py evidence/cues.py evidence/reconcile.py evidence/variants.py evidence/zones.py personabench/__init__.py personabench/grid.py personabench/oracle.py personabench/metrics.py personabench/labels.py personabench/run.py personabench/sample.py personabench/RUBRIC.md openapi.json lm_jd.py lm_search.py lm_pf.py coverage_requests.py labour_market_edu.py programmes.py syllabus_parser.py data/programmes.json coverage_worker.py targets_edit.py discover_site_boards.py"
+          FILES="referral_coins.py free_reveals.py jobmap.js map_hubs.py map_pins.py hiring_signals.py dashboard.py freshness.py public_numbers.py geo.py dashboard_template.html employer_pilot.py employer_workspace.html employer_workspace.js hierarchical_tagger.py taxonomy.py inference.py compensation.py compensation_eu.py suitability_scorer.py sector_adapters.py security_engine.py risk_engine.py dodo_payments.py localized_prices.json skill_catalogue.json legal_pages.py job_hubs.py blog_data.py email_alerts.py webhook_handlers.py reconcile_subscriptions.py clerk_orgs.py telemetry.py analytics.py scraper.py db_schema.py target_resolver.py skill_syncer.py company_alerts.py clerk_oauth.py axiom_sink.py ops_integrations.py ops_progress.py feed_relax.py feed_search.py feed_index.py handoff.py refresh_postings.py role_alerts.py referral_payouts.py user_notify.py account_deletion.py crawl_policy.py custom_site.py niche_ats.py secret_box.py retention.py data_export.py digest.py digest_runner.py channel_poster.py reminder_email.py campaign_email.py send_campaign.py email_unsubscribe.py notification_prefs.py email_campaigns/v1-0-release.json data/world_cities.json data/city_coords.json data/localities.json data/offices_osm.json data/changelog.json data/listed_issuers.json data/issuer_sectors.json data/issuer_size.json data/startup_funding.json referral_finder.py telegram_bot.py targets.json purge_junk_listings.py retag_jobs.py target_health_report.py repair_targets.py prune_dead_targets.py discover_targets.py discover_ats_tenants.py dedupe_by_url.py backfill_descriptions.py discover_campus_boards.py merge_accounts.py probe_employer_boards.py verify_targets.py market_panel.py market_export.py datasets.py intel_alerts.py city_resolver.py signals.py intel.py labour_market.py vendors.py device_manager.py entities.py organizations.py api_keys.py public_api.py guaq_client.py guaq_cli.py guaq_mcp.py mcp_transport.py oauth_flow.py resume_parser.py assets/hero-product.jpg assets/hero-demo.mp4 assets/hero-poster.jpg assets/connector-demo.mp4 assets/connector-demo-poster.jpg assets/connector-1-job-search.png assets/connector-2-employer-profile.png assets/connector-3-internships.png assets/connector-4-job-detail.png assets/brand/wordmark-light.png assets/brand/wordmark-dark.png assets/brand/apple-touch-icon-180.png requirements.txt apply_tracking.py mcp_widget.py connector_pages.py b2b_pages.py audience_access.py help_content.py help_pages.py assets/brand/icon.svg assets/brand/icon-512.png assets/brand/icon-192.png assets/brand/logo-square.svg assets/brand/logo-square-512.png assets/brand/logo-square-1024.png deployment/docker-compose.yml description_store.py liveness.py research_ledger.py evidence/__init__.py evidence/atoms.py evidence/boilerplate.py evidence/cues.py evidence/reconcile.py evidence/variants.py evidence/zones.py personabench/__init__.py personabench/grid.py personabench/oracle.py personabench/metrics.py personabench/labels.py personabench/run.py personabench/sample.py personabench/RUBRIC.md openapi.json lm_jd.py lm_search.py lm_pf.py coverage_requests.py labour_market_edu.py programmes.py syllabus_parser.py data/programmes.json coverage_worker.py targets_edit.py discover_site_boards.py"
           # No `docker cp`: the compose file bind-mounts the whole scraper directory at
           # /app, so files landing on the host disk ARE the deploy (docker cp onto a mount
           # fails with "device or resource busy", and wrote into a layer `docker rm`
@@ -374,6 +374,8 @@ jobs:
           #    markdown) or only targets.json (read by the scrape, which opens it fresh
           #    every run) needs no restart. See docs/deployment/edge_node.md, "CPU budget".
           RESTART=0
+          HANDOFF_CHANGED=0
+          cmp -s "$NEW/handoff.py" "$DEST/handoff.py" || HANDOFF_CHANGED=1
           for f in $FILES; do
             if ! cmp -s "$NEW/$f" "$DEST/$f" && [ "$f" != targets.json ]; then
               RESTART=1; echo "changed: $f"
@@ -383,8 +385,34 @@ jobs:
             mkdir -p "$DEST/$(dirname "$f")"
             mv -f "$NEW/$f" "$DEST/$f"
           done
-          if [ "$RESTART" = 1 ]; then
+          # Zero-downtime reload (scraper/handoff.py): when the running container is already
+          # supervised and the supervisor's own file did not change, SIGUSR2 starts a second
+          # worker on the same socket, warms it, and retires the old one, so the port never
+          # closes. Anything else (first deploy of the supervisor, handoff.py changed, an
+          # unsupervised container) is a plain restart.
+          dashboard_gen() {
+            curl -s --max-time 5 http://localhost:8050/healthz \
+              | python3 -c 'import sys,json; d=json.load(sys.stdin); print(d.get("gen",0) if d.get("supervised") else "")' 2>/dev/null || true
+          }
+          reload_dashboard() {
+            GEN0=$(dashboard_gen)
+            if [ -n "$GEN0" ] && [ "$HANDOFF_CHANGED" = 0 ]; then
+              # Two workers overlap for a minute: allow the memory (idempotent, no restart).
+              docker update --memory 3g --memory-swap 3584m job-scraper-dashboard >/dev/null 2>&1 || true
+              docker kill -s USR2 job-scraper-dashboard >/dev/null
+              for i in $(seq 1 240); do
+                G=$(dashboard_gen)
+                [ -n "$G" ] && [ "$G" != "$GEN0" ] && { echo "zero-downtime handoff: worker $GEN0 -> $G"; return 0; }
+                sleep 2
+              done
+              echo "handoff never completed; the old worker keeps serving"
+              return 1
+            fi
+            echo "plain restart (supervisor absent or changed)"
             docker restart job-scraper-dashboard
+          }
+          if [ "$RESTART" = 1 ]; then
+            reload_dashboard || true
           else
             echo "No file the server runs changed: files swapped, no restart."
           fi
@@ -414,7 +442,7 @@ jobs:
               cp -p "$PREV/$f" "$DEST/$f"
             done
             while read -r f; do [ -n "$f" ] && rm -f "$DEST/$f"; done < "$PREV/.added"
-            docker restart job-scraper-dashboard
+            reload_dashboard || docker restart job-scraper-dashboard
             smoke || echo "::error::The ROLLBACK also fails the smoke test - production needs a human now"
             exit 1
           fi

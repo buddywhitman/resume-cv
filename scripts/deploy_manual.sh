@@ -58,8 +58,34 @@ for f in $FILES; do
   if [ -e "$DEST/$f" ]; then mkdir -p "$PREV/$(dirname "$f")"; cp -p "$DEST/$f" "$PREV/$f"
   else echo "$f" >> "$PREV/.added"; fi
 done
+CHANGED=0; HANDOFF_CHANGED=0
+for f in $FILES; do
+  if ! cmp -s "$NEW/$f" "$DEST/$f" && [ "$f" != targets.json ]; then CHANGED=1; fi
+done
+[ -e "$NEW/handoff.py" ] && ! cmp -s "$NEW/handoff.py" "$DEST/handoff.py" && HANDOFF_CHANGED=1
 for f in $FILES; do mkdir -p "$DEST/$(dirname "$f")"; mv -f "$NEW/$f" "$DEST/$f"; done
-docker restart job-scraper-dashboard >/dev/null
+# Same reload as scraper-ci.yml's deploy: a supervised container (scraper/handoff.py) swaps
+# workers on the open socket (USR2), so a blog publish no longer takes the site down and
+# empties every in-memory cache; anything else is a plain restart. No changed file, no reload.
+dashboard_gen() {
+  curl -s --max-time 5 http://localhost:8050/healthz \
+    | python3 -c 'import sys,json; d=json.load(sys.stdin); print(d.get("gen",0) if d.get("supervised") else "")' 2>/dev/null || true
+}
+reload_dashboard() {
+  GEN0=$(dashboard_gen)
+  if [ -n "$GEN0" ] && [ "$HANDOFF_CHANGED" = 0 ]; then
+    docker update --memory 3g --memory-swap 3584m job-scraper-dashboard >/dev/null 2>&1 || true
+    docker kill -s USR2 job-scraper-dashboard >/dev/null
+    for i in $(seq 1 240); do
+      G=$(dashboard_gen)
+      [ -n "$G" ] && [ "$G" != "$GEN0" ] && { echo "zero-downtime handoff: worker $GEN0 -> $G"; return 0; }
+      sleep 2
+    done
+    echo "handoff never completed; the old worker keeps serving"; return 1
+  fi
+  docker restart job-scraper-dashboard >/dev/null
+}
+if [ "$CHANGED" = 1 ]; then reload_dashboard || true; else echo "No served file changed: no reload."; fi
 smoke() {
   for i in $(seq 1 30); do
     curl -sf -o /dev/null --max-time 5 http://localhost:8050/healthz && break
@@ -76,7 +102,7 @@ else
   echo "Smoke test failed - rolling back"
   (cd "$PREV" && find . -type f ! -name .added) | while read -r f; do cp -p "$PREV/$f" "$DEST/$f"; done
   while read -r f; do [ -n "$f" ] && rm -f "$DEST/$f"; done < "$PREV/.added"
-  docker restart job-scraper-dashboard >/dev/null
+  reload_dashboard || docker restart job-scraper-dashboard >/dev/null
   smoke || echo "ROLLBACK ALSO FAILED - production needs a human"
   exit 1
 fi

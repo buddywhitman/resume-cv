@@ -16,6 +16,8 @@ import secrets
 import base64
 from typing import Optional
 import socket
+import handoff
+import signal
 import threading
 import urllib.parse
 import datetime
@@ -354,6 +356,40 @@ def _single_flight(key: str):
     return lock
 
 
+_SWR: dict = {}
+_SWR_LOCK = threading.Lock()
+
+
+def _swr(key: str, max_age_s: float, build):
+    """Stale-while-revalidate for answers every page load needs. The last good answer is
+    always returned at once; when it is older than max_age_s ONE background thread rebuilds
+    it. Only the very first build (nothing to serve yet) runs on a request. A plain TTL made
+    whoever arrived after expiry wait for the rebuild: /api/domains, normally 1 ms, took
+    4-13 s each time its 5-minute cache ran out while Postgres was busy (2026-12-11)."""
+    with _SWR_LOCK:
+        ent = _SWR.setdefault(key, {"data": None, "at": 0.0, "lock": threading.Lock()})
+    if ent["data"] is not None:
+        if time.time() - ent["at"] > max_age_s and ent["lock"].acquire(blocking=False):
+            def refresh():
+                try:
+                    data = build()
+                    if data:
+                        ent["data"], ent["at"] = data, time.time()
+                except Exception as e:
+                    log.warning("swr refresh %s failed: %s", key, e)
+                finally:
+                    ent["lock"].release()
+            threading.Thread(target=refresh, daemon=True, name=f"swr-{key}").start()
+        return ent["data"]
+    with ent["lock"]:
+        if ent["data"] is None:
+            data = build()
+            if data:
+                ent["data"], ent["at"] = data, time.time()
+            return data
+    return ent["data"]
+
+
 def _build_stats_live():
     """(payload, ok). No fabricated fallback numbers: a failed read is zeros and not ok.
 
@@ -646,10 +682,31 @@ def _intel_compute(conn, sub: str, query: dict):
 INTEL_SLOTS = threading.BoundedSemaphore(max(1, int(os.getenv("INTEL_CONCURRENCY", "2"))))
 INTEL_QUEUE_WAIT = 20
 INTEL_STATEMENT_TIMEOUT_MS = 150_000      # a runaway query must not hold a slot for ever
-INTEL_STALE_MAX_AGE = 24 * 3600   # the panel moves once a scrape: yesterday's answer beats a 20 s wait
+INTEL_STALE_MAX_AGE = 72 * 3600   # the panel moves once a scrape: a day-old answer beats a 2-minute wait (and must cover the snapshot age below)
 INTEL_STALE_MAX = 1200
 _intel_stale: dict = {}                   # key -> (payload, stored_at); oldest first
 _intel_stale_lock = threading.Lock()
+# Views people actually opened recently (sub, query), most recent last: the warm pass keeps
+# them fresh alongside INTEL_WARM_QUERIES, so a workspace someone uses stays instant.
+INTEL_HOT_MAX = 150
+_intel_hot: dict = {}
+_intel_hot_lock = threading.Lock()
+
+
+def _intel_remember(sub: str, query: dict):
+    key = intel_cache_key(sub, query)
+    with _intel_hot_lock:
+        _intel_hot.pop(key, None)
+        _intel_hot[key] = (sub, {k: list(v) for k, v in query.items() if k not in _INTEL_IGNORED_PARAMS})
+        while len(_intel_hot) > INTEL_HOT_MAX:
+            _intel_hot.pop(next(iter(_intel_hot)))
+
+
+def _intel_hot_views() -> list:
+    with _intel_hot_lock:
+        return list(reversed(list(_intel_hot.values())))
+
+
 _INTEL_BUSY = {"error": "busy", "retry_after": 10,
                "message": "Many analyses are running right now. Retry in a few seconds."}
 
@@ -760,6 +817,7 @@ def intel_cached(conn, sub: str, query: dict):
     peek = intel_peek(sub, query)
     if peek is not None:
         _note(peek[0])
+        _intel_remember(sub, query)
         return 200, peek[1]
     key = intel_cache_key(sub, query)
     _note("miss")
@@ -788,6 +846,18 @@ def intel_cached(conn, sub: str, query: dict):
         if payload is None:
             return 404, {"error": f"Unknown intel endpoint {sub!r}."}
         _intel_store(key, payload, INTEL_TTL[sub])
+        # Every answer someone waited for outlives a restart, not only the warm list: the
+        # per-company lifecycle / compare / movers views a workspace opens were cold again
+        # after each restart (2026-12-11: 60-115 s each, 43 minutes after a restart).
+        _intel_remember(sub, query)
+        try:
+            _snapshot_save(conn, key, payload)
+            conn.commit()
+        except Exception:
+            try:
+                conn.rollback()
+            except Exception:
+                pass
         return 200, payload
 
 
@@ -1160,7 +1230,7 @@ INTEL_WARM_MIN_TTL = 3 * 3600        # the panel moves once a scrape; a pass onl
 # Computed answers outlive a restart: the warm loop writes each one here, and a fresh process loads
 # them as "stale" so the first visit after a deploy is served at once (and rebuilt in the background)
 # instead of waiting on a 1-2 minute cold compute (series, lm_skills, technologies, skill_trends).
-INTEL_SNAPSHOT_MAX_AGE_H = 36
+INTEL_SNAPSHOT_MAX_AGE_H = 72     # never more than INTEL_STALE_MAX_AGE: a loaded snapshot older than that was never served
 _SNAPSHOT_DDL = """CREATE TABLE IF NOT EXISTS intel_snapshots (
     cache_key TEXT PRIMARY KEY, payload JSONB NOT NULL, computed_at TIMESTAMPTZ NOT NULL DEFAULT now())"""
 
@@ -1210,7 +1280,9 @@ def _warm_intel_once():
         return
     conn = db_pool.getconn()
     try:
-        for sub, q in INTEL_WARM_QUERIES:
+        views = list(INTEL_WARM_QUERIES)
+        views += [v for v in _intel_hot_views() if v not in views]
+        for sub, q in views:
             try:
                 key = intel_cache_key(sub, q)
                 if get_cached_response(key) is not None:
@@ -2582,9 +2654,10 @@ def _live_location_options() -> list[dict]:
     rows - the same "a filter exists but can never match" problem the City chips already
     had. Cached briefly because this runs on every page load.
     """
-    cached = get_cached_response("location_options", ttl_seconds=300)
-    if cached is not None:
-        return cached
+    return _swr("location_options", 300, _build_location_options) or []
+
+
+def _build_location_options() -> list[dict]:
     opts = []
     try:
         if db_pool:
@@ -7812,7 +7885,9 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     if conn:
                         db_pool.putconn(conn)
             self.send_json({"ok": ok, "db": detail,
-                            "billing": dodo_payments.is_configured()},
+                            "billing": dodo_payments.is_configured(),
+                            "gen": handoff.worker_env()["gen"],
+                            "supervised": handoff.worker_env()["fd"] is not None},
                            200 if ok else 503)
             return
 
@@ -16063,9 +16138,30 @@ def _recover_db_pool_forever(interval: Optional[int] = None):
         time.sleep(interval)
 
 
+def _drain_and_exit(httpd, grace_s: float = 8.0):
+    """SIGTERM from the supervisor once a newer worker has taken over: stop accepting (the
+    shared socket stays open for the new worker), let in-flight requests finish, exit."""
+    try:
+        httpd.shutdown()
+    finally:
+        time.sleep(grace_s)
+        os._exit(0)
+
+
 def run_server(port=8050):
     server_address = ("", port)
-    httpd = _Server(server_address, DashboardHandler)
+    hw = handoff.worker_env()
+    if hw["fd"] is not None:
+        # Under the supervisor (handoff.py): serve on the socket it owns and passes down, so a
+        # new worker can take over from this one without the port ever closing.
+        httpd = _Server(server_address, DashboardHandler, bind_and_activate=False)
+        httpd.socket.close()
+        httpd.socket = handoff.adopt_socket(hw["fd"])
+        httpd.server_port = port
+        signal.signal(signal.SIGTERM, lambda *_: threading.Thread(
+            target=_drain_and_exit, args=(httpd,), daemon=True).start())
+    else:
+        httpd = _Server(server_address, DashboardHandler)
     if db_pool is None and not SKIP_DB_POOL:
         threading.Thread(target=_recover_db_pool_forever, daemon=True,
                          name="db-pool-recovery").start()
@@ -16079,7 +16175,9 @@ def run_server(port=8050):
     # keep the server from accepting traffic.
     _first = threading.Thread(target=lambda: _safe_warm(), daemon=True)
     _first.start()
-    _first.join(timeout=12)
+    # A worker that waits to be promoted (a deploy handoff) is not serving yet, so it can take
+    # the time to be fully warm; one that serves at once keeps the short bound.
+    _first.join(timeout=90 if hw["ready_file"] else 12)
     threading.Thread(target=_warm_public_caches_forever, kwargs={"first_delay": 240}, daemon=True).start()
     # Beta has no real traffic and no personal data, and every deploy restarts it: the warm pass
     # (about a dozen heavy panel queries, a minute for the coverage scan alone) then ran on
@@ -16089,6 +16187,18 @@ def run_server(port=8050):
         threading.Thread(target=_warm_intel_forever, kwargs={"first_delay": 300}, daemon=True).start()
     threading.Thread(target=dodo_payments.startup_check, daemon=True).start()
     start_feed_index()
+    if hw["ready_file"]:
+        # Hold off accept() until the feed index is loaded (the snapshot makes that seconds),
+        # then tell the supervisor, which retires the old worker. Bounded: a missing index
+        # falls back to the SQL feed, which is slower but correct.
+        deadline = time.time() + 150
+        while FEED_INDEX is not None and not FEED_INDEX.ready() and time.time() < deadline:
+            time.sleep(0.5)
+        try:
+            with open(hw["ready_file"], "w") as f:
+                f.write(str(os.getpid()))
+        except OSError as e:
+            log.error("could not write the handoff ready file: %s", e)
     log.info(f"Starting Dashboard on port {port}...")
     try:
         httpd.serve_forever()
@@ -16104,4 +16214,6 @@ if __name__ == "__main__":
         p_idx = sys.argv.index("--port") + 1
         if p_idx < len(sys.argv) and sys.argv[p_idx].isdigit():
             port = int(sys.argv[p_idx])
+    if handoff.enabled() and handoff.worker_env()["fd"] is None:
+        sys.exit(handoff.supervise(port, os.path.abspath(__file__)))
     run_server(port=port)

@@ -557,3 +557,22 @@ countries; US, DE, ID, BR queries returned HTTP 500 and are not covered) through
 verified, 130 added. 20,616 pages carried no ATS link, 3,579 answered 403/429 (left alone), 45 linked an empty or dead board.
 TCS iBegin: the reader (#481) is live but the host answers 403 to every request from the edge since 2026-12-09 evening,
 including plain curl; left alone, re-test later.
+
+## Tech parks and SEZs on the map (plan, 2026-12-10)
+
+Employers sit in parks (Manyata, Bagmane, Hinjewadi, Technopark), not on street addresses, so the map
+should show the park as a place a person can search and fly to. Sources, in the order to use them:
+
+1. **OpenStreetMap** (`scripts/maintenance/fetch_osm_techparks.py`, run by the manual
+   `techparks-fetch.yml` workflow on a hosted runner, output `scraper/data/techparks_osm.json`, ODbL). Free,
+   global, names plus centre points. Overpass is not reachable from the agent sandbox and must never run on
+   the edge node. Not yet run: trigger the workflow with `countries=IN` first, review the PR it opens.
+2. **Government lists**, for India: the SEZ list at sezindia.gov.in and STPI centre lists at stpi.in.
+   Both publish names and states, not coordinates; geocode once with OSM Nominatim (one request a second)
+   and keep the result in a reviewed JSON, never at request time.
+3. **Leasing news** is a signal for what to add, not a data source: read it, then confirm in OSM.
+4. **Google Places** only for gaps after 1 to 3 (Bengaluru about $0 to 100, all major cities $2 to 3k, all
+   of it $10k+; check Google's current price sheet before committing budget).
+
+Then: `map_pins.py` reads `techparks_osm.json` and adds a "park" pin layer; a search for a park name flies
+there (`jobmap.js` `flyToName` already handles city names). Employer pins inside a park radius cluster under it.

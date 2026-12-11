@@ -86,13 +86,17 @@ class TestDocsIsReachableWithoutDisturbingLayout(unittest.TestCase):
         # button controls - that ordering is the specific mistake called out.
         self.assertNotIn('class="btn', between)
 
-    def test_app_shell_header_has_no_docs_tab_it_is_a_profile_card(self):
+    def test_app_shell_header_has_no_docs_tab_it_lives_in_the_account_menu(self):
         i = TPL.index('id="view-app"')
         j = TPL.index('id="s-feed"', i)
-        self.assertNotIn('href="/docs"', TPL[i:j])          # the header row dropped it
+        head = TPL[i:j]
+        self.assertNotIn('class="tab" href="/docs"', head)          # not a header tab
+        self.assertIn('id="docsBtn" href="/docs"', head)             # an icon in the avatar menu
+        self.assertLess(head.index('id="ctlMenu"'), head.index('id="docsBtn"'))
+        self.assertLess(head.index('id="docsBtn"'), head.index('id="ctlPair"'))
+        self.assertLess(head.index('id="ctlPair"'), head.index('id="navHamburger"'))
         k = TPL.index('id="s-profile"')
-        self.assertIn('pf-docs', TPL[k:k + 6000])            # the Profile tab carries the card
-        self.assertIn('href="/docs"', TPL[k:k + 6000])
+        self.assertNotIn('pf-docs', TPL[k:k + 6000])                 # the Profile card is gone
 
 
 class TestLangPickerSitsBeforeEnterpriseButton(unittest.TestCase):

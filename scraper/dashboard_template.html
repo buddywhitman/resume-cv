@@ -76,7 +76,7 @@ if(document.body)ask();else document.addEventListener('DOMContentLoaded',ask);})
 <link rel="preload" as="image" href="/assets/hero-poster.jpg?v=3" fetchpriority="high">
 <!-- Entity data for search and answer engines: who publishes this site and what it is. -->
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[
-{"@type":"Organization","@id":"__PUBLIC_BASE_URL__/#org","name":"Guaq AI","url":"https://guaqai.me","logo":"__PUBLIC_BASE_URL__/favicon.svg","email":"hello@guaqai.me","sameAs":["https://guaqai.me","https://www.linkedin.com/company/guaq-ai","https://www.instagram.com/guaq.ai"]},
+{"@type":"Organization","@id":"__PUBLIC_BASE_URL__/#org","name":"Guaq AI","url":"https://guaqai.me","logo":"__PUBLIC_BASE_URL__/favicon.svg","email":"hello@guaqai.me","sameAs":["https://guaqai.me","https://www.linkedin.com/company/guaq-ai","https://www.instagram.com/guaq.ai","https://www.youtube.com/@employed-guaq-ai"]},
 {"@type":"WebSite","@id":"__PUBLIC_BASE_URL__/#site","name":"Employed by Guaq AI","alternateName":"Employed","url":"__PUBLIC_BASE_URL__/","publisher":{"@id":"__PUBLIC_BASE_URL__/#org"},"description":"Job search that lists live roles straight from employers' own career sites and applicant-tracking systems, filtered to the roles a person is eligible for by work authorisation, location, seniority and field."}]}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -273,19 +273,6 @@ h3{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(
 .tier-cta .tier-star{font-size:15px}
 .tier-cta .tier-confetti{position:absolute;top:-11px;right:-9px;font-size:15px;line-height:1;
   transform:rotate(12deg)}
-/* The full-viewport confetti burst confettiRain() fires - see that function for why no
-   library. Fixed, not absolute: it must cover the page regardless of scroll position,
-   and the highest reasonable z-index so it sits above the sheet/header/anything else. */
-.confetti-host{position:fixed;inset:0;z-index:2147483647;pointer-events:none;overflow:hidden}
-.confetti-piece{position:absolute;top:-20px;border-radius:1px;
-  animation-name:confetti-fall;animation-timing-function:ease-in;animation-fill-mode:forwards}
-@keyframes confetti-fall{
-  0%{transform:translateY(0) translateX(0) rotate(0deg);opacity:1}
-  100%{transform:translateY(115vh) translateX(var(--drift)) rotate(600deg);opacity:.85}
-}
-@media (prefers-reduced-motion: reduce){
-  .confetti-piece{animation:none;display:none}
-}
 /* Below 640px: same row as the logo (#tabs contributes no width while collapsed behind
    the hamburger), pushed to the far right of it - "above the hamburger" because the
    hamburger button lives in .searchwrap, which wraps onto its own row at this width. */
@@ -631,6 +618,12 @@ footer{background:var(--ink);color:var(--cream);padding:58px 0 32px}
 .f-col h4{font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#8A8377;margin-bottom:2px}
 .f-col a{font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:13.5px;color:var(--lime)}
 .f-col a:hover{text-decoration:underline}
+.ca-x{all:unset;cursor:pointer;font-size:18px;line-height:1;padding:6px 8px;font-weight:700;opacity:.7}
+.ca-x:hover,.ca-x:focus-visible{opacity:1;background:var(--surface-2)}
+.f-soc{display:flex;flex-wrap:wrap;gap:8px;margin-top:2px}
+.f-col a.soc{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;padding:0;border:1.5px solid rgba(255,249,236,.35);border-radius:8px}
+.f-col a.soc svg{width:18px;height:18px}
+.f-col a.soc:hover{background:rgba(204,255,51,.12);text-decoration:none}
 @media (max-width:640px){
   .f-cols{grid-template-columns:1fr 1fr;max-width:none;margin-left:0}
 }
@@ -788,6 +781,9 @@ body.detail-open{overflow:hidden}
 .fpanel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;
   margin:-20px -20px 14px;padding:14px 20px;position:static;
   background:var(--bg);border-bottom:var(--bd)}
+.fx-close{all:unset;box-sizing:border-box;cursor:pointer;width:30px;height:30px;display:inline-grid;place-items:center;font-size:18px;font-weight:800;line-height:1;flex:none}
+.fx-close:hover,.fx-close:focus-visible{background:var(--surface-2)}
+.fpanel-head{justify-content:flex-start}
 .fpanel-title{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:17px}
 /* Below the sidebar breakpoint the pane is a full-width block opened by
    #filtersToggleBtn, which is also what closes it - a second, differently-worded control
@@ -964,6 +960,8 @@ body.detail-open{overflow:hidden}
 
 /* ---- Phone feed toolbar: [views] ........ [filters][sort][refresh], one height, soft Bauhaus ---- */
 .views .opt.vw{display:inline-grid;place-items:center;padding:0;width:var(--ctl-h);height:var(--ctl-h)}
+.views.labelled .opt.vw{display:inline-flex;align-items:center;gap:7px;width:auto;padding:0 12px;font-weight:700;font-size:13px}
+.views.labelled .opt.vw svg{width:16px;height:16px}
 .views .opt.vw svg,.phone-tools svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .sortmenu{position:absolute;right:-1.5px;top:calc(100% + 6px);z-index:60;min-width:150px;display:flex;flex-direction:column;
   background:var(--surface);border:var(--bd);box-shadow:3px 3px 0 var(--line)}
@@ -1198,6 +1196,17 @@ body.detail-open{overflow:hidden}
 
 .card{background:var(--surface);border:var(--bd);box-shadow:var(--sh);padding:16px;margin-bottom:16px;cursor:pointer}
 .card[aria-selected="true"]{box-shadow:var(--sh-lg);outline:3px solid var(--violet);outline-offset:2px}
+.card{position:relative}
+/* Top right, Windows-style: Save, Report (icon + name), then the close cross at the far corner. */
+.card-ctl{display:flex;align-items:center;gap:6px;position:absolute;top:12px;right:12px;z-index:2}
+.card-ctl .btn,.card-ctl .savebtn{display:inline-flex;align-items:center;gap:6px;height:30px;min-height:0;padding:0 10px;margin:0;font-size:11px;line-height:1;box-shadow:none;white-space:nowrap}
+.card-ctl .savebtn[aria-pressed="true"]{box-shadow:none}
+.card-ctl .cc-x{display:inline-grid;place-items:center;width:30px;padding:0}
+.card:has(.card-ctl) .head{padding-right:210px}
+@media (max-width:900px){
+  .card-ctl .cc-x,.card-ctl .report-btn{display:none}
+  .card:has(.card-ctl) .head{padding-right:96px}
+}
 .card .head{display:flex;gap:13px;align-items:flex-start}
 .co-tile{width:46px;height:46px;flex:none;border:var(--bd);display:grid;place-items:center;font-size:20px;color:#fff}
 /* A real fetched logo (co-logo-img) is already a self-contained image - the border
@@ -1298,6 +1307,13 @@ body.detail-open{overflow:hidden}
 .sort .opt{border:0;border-radius:0;box-shadow:none;margin:0;background:transparent}
 .sort .opt+.opt{border-left:var(--bd)}
 .sort .opt[aria-pressed="true"]{background:var(--ink);color:var(--bg,#fff);font-weight:700}
+/* PC: Newest / Best match sit right beside the count; the view switch takes the far end. */
+@media (min-width:901px){
+  .list-head .count{order:0}
+  .list-head .sort{order:1;margin-left:4px}
+  .list-head .filters-collapse{order:2}
+  .list-head .views-wrap{order:3;margin-left:auto}
+}
 /* Count and toggles stay put while the list scrolls. */
 .list-head{position:sticky;top:var(--top-h,0px);z-index:20;background:var(--bg,var(--surface));padding:8px 0;margin-bottom:8px}
 @media (max-width:900px){.list-head{flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px 10px}
@@ -1350,15 +1366,42 @@ body.detail-open{overflow:hidden}
   .tab .n:empty,.tab #savedN{opacity:.6}
 }
 
+
+/* Account menu: Your profile, then icon + name rows. Theme and invite are a small icon pair beside the language picker. */
+.ctl-pair{display:inline-flex;flex:none;gap:0}
+.ctl-menu{display:flex;flex-direction:column}
+#acctPop .ctl-pair{display:flex;gap:6px;margin:4px 0 0;padding:6px 6px 2px;border-top:1px solid var(--line,rgba(0,0,0,.14))}
+#acctPop .ctl-pair .icon-btn{width:40px;height:40px;margin:0}
+.ctl-menu .icon-btn{display:flex;place-items:normal;flex-direction:row;align-items:center;width:100%;height:auto;min-height:0;justify-content:flex-start;gap:10px;padding:7px 10px;border:0;box-shadow:none;background:transparent;margin:0;text-decoration:none;color:inherit;position:relative}
+.ctl-menu .icon-btn:hover{background:var(--surface-2)}
+.ctl-menu .ic-lbl{display:inline;font-weight:700;font-size:13px;line-height:1.2}
+.ctl-menu .icon-btn>*{margin:0}
+.ctl-menu .icon-btn svg,.acct-item svg{flex:none;width:18px;height:18px}
+.acct-item{display:flex!important;align-items:center;gap:10px}
+.acct-item svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ctl-menu .notif-n{margin-left:auto;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--pink,#FF4FA3);color:#fff;font-size:10px;font-weight:800;line-height:16px;text-align:center}
+.ctl-menu .notif-n:empty,.ctl-menu .notif-n[data-n="0"]{display:none}
+#acctPop{min-width:0;width:max-content;padding:4px;gap:0}
+#acctPop .acct-item{padding:7px 10px;font-size:13px;line-height:1.2;font-weight:700}
+@media (min-width:1101px){
+  .searchwrap > #profileBtn{padding-left:8px;padding-right:8px}
+  .searchwrap > #profileBtn::after{font-size:16px;margin-left:0;line-height:1}
+  .searchwrap > .lang-pick-wrap{margin-left:2px!important}
+}
+/* Hamburger panel: the profile entry expands the same list in place. */
+@media (max-width:1100px){
+  #tabs .acct-wrap{display:block;width:100%}
+  #tabs .acct-pop{position:static;width:100%;box-shadow:none;border:0;padding:0 0 4px 14px;background:transparent}
+  #tabs #profileBtn::after{content:"\25BE";margin-left:auto;font-size:16px;line-height:1}
+  #tabs #profileBtn[aria-expanded="true"]::after{content:"\25B4"}
+  #tabs .menu-bottom .lang-pick-wrap{flex:1 1 auto;min-width:0}
+}
 /* Wide header: [search........] [Use with AI] [avatar v]; theme/settings/what's new/language live in the avatar menu. */
 .acct-wrap{position:relative;display:none;flex:none}
 .acct-pop{position:absolute;right:0;top:calc(100% + 8px);z-index:60;min-width:230px;padding:8px;background:var(--surface);border:var(--bd);box-shadow:4px 4px 0 var(--ink,#14110F);display:flex;flex-direction:column;gap:6px}
 .acct-pop[hidden]{display:none}
 .acct-item{all:unset;box-sizing:border-box;cursor:pointer;padding:9px 10px;font-weight:700}
 .acct-item:hover,.acct-item:focus-visible{background:var(--surface-2)}
-.acct-row{display:flex;align-items:center;gap:8px;padding:6px 4px 2px;border-top:1px solid var(--line,rgba(0,0,0,.12))}
-.acct-row .ctl-pair{display:inline-flex}
-.acct-row .lang-pick-wrap{margin-left:auto!important}
 @media (min-width:1101px){
   .acct-wrap{display:inline-block}
   .searchwrap{align-items:center}
@@ -1382,7 +1425,7 @@ article.card:not(.jrow) .badges .fact:not(.pay):not(.paykind){background:transpa
 article.card:not(.jrow) .badges .b:not(.match):not(.fresh):not(.visa):not(.likely):not(.why)+.b:not(.match)::before,
 article.card:not(.jrow) .badges .fact:not(.pay):not(.paykind)::before{content:"\00B7";margin-right:10px;color:var(--muted)}
 article.card:not(.jrow) .verified-row{margin-top:8px;align-items:center}
-article.card:not(.jrow) .verified-row .savebtn{padding:8px 10px}
+article.card:not(.jrow) .verified-row .btn.primary{padding:0 16px;height:36px;display:inline-flex;align-items:center;gap:6px;line-height:1}
 article.card:not(.jrow) .actions{margin-top:8px}
 @keyframes apiShine{0%,55%{transform:translateX(-130%)}100%{transform:translateX(130%)}}
 @keyframes apiTwinkle{0%,100%{transform:scale(1) rotate(0);opacity:1}50%{transform:scale(1.35) rotate(25deg);opacity:.7}}
@@ -1452,10 +1495,20 @@ article.card:not(.jrow) .actions{margin-top:8px}
 /* The map loads its own pins (every live role with a place), so the feed's filters and
    refresh do nothing there: they are hidden in map view rather than left as dead controls. */
 body.map-view .filters-bar,body.map-view #appFilters,body.map-view #refreshFeedBtn{display:none!important}
+/* ...and the grid drops the filter column with them. Hiding #appFilters alone left the
+   290px column in place, so the list (and the map in it) fell into it: a map 220px wide
+   on a 1600px screen, the rest blank. */
+@media (min-width:901px){
+  body.map-view .shell,body.map-view .shell.no-filters{grid-template-columns:minmax(0,1fr)}
+  body.map-view .fpane-resizer{display:none}
+}
+@media (min-width:1301px){
+  body.map-view .shell.has-sel,body.map-view .shell.no-filters.has-sel{grid-template-columns:minmax(0,1fr) minmax(480px,38%)}
+}
 .jmapp{flex:1 1 auto;min-height:0;height:auto;--jm-bg:#dfe8ec;--jm-land:#faf7ee;--jm-coast:#b9b19a;--jm-line:var(--ink);--jm-ink:var(--text);--jm-surface:var(--surface)}
 /* Swipe deck (phones). */
 .swipe{display:flex;flex-direction:column;height:calc(100dvh - 250px);min-height:380px;max-height:640px}
-@media (max-width:900px){.swipe{height:calc(100dvh - 232px);max-height:none}}
+@media (max-width:900px){.swipe{height:calc(100dvh - 196px);min-height:440px;max-height:none;margin-top:-6px}.swipe-card{padding:14px 16px 14px}.swipe-bar{margin-top:6px}}
 .swipe-meta{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--muted);margin-bottom:8px;flex:none}
 .swipe-stage{position:relative;flex:1;min-height:0;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .swipe-card{position:absolute;inset:0;overflow:hidden;touch-action:none;overscroll-behavior:contain;background:var(--surface);border:var(--bd);box-shadow:var(--sh);padding:18px 16px 24px;will-change:transform;transform-origin:50% 90%}
@@ -1689,7 +1742,8 @@ body.map-view .filters-bar,body.map-view #appFilters,body.map-view #refreshFeedB
    reports its own state instead of leaving the reader to guess whether a chip took. */
 .filter-foot{margin-top:16px;padding-top:12px;border-top:2px solid var(--line);
              display:flex;flex-direction:column;gap:9px}
-.filter-acts{display:flex;gap:8px}
+.filter-acts{display:flex;gap:8px;margin-bottom:0}
+#luckyBtn{margin-top:6px!important}
 .filter-acts .btn{flex:1}
 .filter-state{font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--muted);
               min-height:14px}
@@ -2334,6 +2388,7 @@ body.map-view .filters-bar,body.map-view #appFilters,body.map-view #refreshFeedB
   .pf-more{min-height:40px;display:inline-flex;align-items:center;padding:0 4px}
   .f-col{gap:0}
   footer .f-col a{padding:10px 0;display:inline-block}
+  footer .f-col a.soc{padding:0;display:inline-flex}
   #s-profile .grid2>.pf .btn{min-width:0}
 }
 </style>
@@ -2738,12 +2793,17 @@ body.map-view .filters-bar,body.map-view #appFilters,body.map-view #refreshFeedB
         </div>
         <div class="f-col">
           <h4 data-i18n="footer_col_connect">Connect</h4>
-          <a href="mailto:hello@guaqai.me">hello@guaqai.me</a>
-          <!-- Real handles, supplied Oct 2026; the same three are the Organization's
-               sameAs in the JSON-LD in <head>. -->
-          <a href="https://www.linkedin.com/company/guaq-ai" rel="me noopener" target="_blank">LinkedIn</a>
-          <a href="https://www.instagram.com/guaq.ai" rel="me noopener" target="_blank">Instagram</a>
-          <a href="https://guaqai.me" rel="noopener" target="_blank">guaqai.me</a>
+          <!-- Help first (replaces the bare email address), then the social and community
+               links as icons so the column never overflows. -->
+          <a href="/support" data-i18n="footer_support">Help &amp; support</a>
+          <span class="f-soc">
+            <a class="soc" href="https://www.linkedin.com/company/guaq-ai" rel="me noopener" target="_blank" aria-label="LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 10.5V17M8 7.2v.01M12 17v-3.5a2.2 2.2 0 014.4 0V17M12 10.5V17"/></svg></a>
+            <a class="soc" href="https://www.instagram.com/guaq.ai" rel="me noopener" target="_blank" aria-label="Instagram" title="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".7" fill="currentColor"/></svg></a>
+            <a class="soc" href="https://www.youtube.com/@employed-guaq-ai" rel="me noopener" target="_blank" aria-label="YouTube" title="YouTube"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor"/></svg></a>
+            <a class="soc" href="https://t.me/+ytklNaOtIew5NjNl" rel="me noopener" target="_blank" aria-label="Telegram community" title="Telegram community"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3L3 10.5l6 2.2 2.3 6.3 3-4.2 4.7 3.5z"/><path d="M9 12.7L21 3"/></svg></a>
+            <a class="soc" href="https://chat.whatsapp.com/LlPFaa6sqvaGGF1y5a5KNj" rel="me noopener" target="_blank" aria-label="WhatsApp community" title="WhatsApp community"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.6-4.8A9 9 0 1112 21a9 9 0 01-4.3-1.1z"/><path d="M9 8.5c.5 3 2.5 5 5.500 6l1.500-1.500-2-1-1 .7c-1-.4-1.800-1.200-2.200-2.200l.7-1z"/></svg></a>
+            <a class="soc" href="https://discord.gg/xWTYgtqp4q" rel="me noopener" target="_blank" aria-label="Discord community" title="Discord community"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7c3-1.500 7-1.500 10 0 2 3 3 6 3 10-2 1.500-4 2-5.500 2l-1-1.500M7 7c-3 3-3.500 6-3.500 10 2 1.500 4 2 5.500 2l1-1.500M9 12.500h.01M15 12.500h.01"/></svg></a>
+          </span>
         </div>
       </div>
       </div>
@@ -3029,21 +3089,32 @@ body.map-view .filters-bar,body.map-view #appFilters,body.map-view #refreshFeedB
           <span class="qsuggest" id="qSuggest" role="listbox" aria-label="Search suggestions" hidden></span></span>
         <span class="acct-wrap" id="acctWrap">
           <div class="acct-pop" id="acctPop" role="menu" hidden>
-            <button type="button" class="acct-item" data-go="profile" role="menuitem"><span data-tl="Your profile">Your profile</span></button>
-            <div class="acct-row" id="acctRow"></div>
-          </div>
-        </span>
-        <span class="ctl-pair" id="ctlPair">
-        <button class="icon-btn" id="themeBtn" aria-label="Switch theme">
-          <svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg>
-        </button>
-                <button class="icon-btn gear-btn" id="settingsBtn" data-go="settings" aria-label="Settings" title="Settings">
+            <button type="button" class="acct-item" data-go="profile" role="menuitem"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><span data-tl="Your profile">Your profile</span></button>
+            <div class="ctl-menu" id="ctlMenu">
+        <button class="icon-btn gear-btn" id="settingsBtn" data-go="settings" aria-label="Settings" title="Settings">
           <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>
-        </button>
+        <span class="ic-lbl">Settings</span></button>
         <button class="icon-btn cl-btn" id="changelogBtn" aria-label="What's new" title="What's new" aria-haspopup="dialog">
           <svg viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>
           <span class="cl-dot" id="clDot" hidden></span>
-        </button>
+        <span class="ic-lbl">What's new</span></button>
+        <button class="icon-btn" id="notifBtn" data-go="notifications" aria-label="Notifications" title="Notifications">
+          <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 01-3.4 0"/></svg>
+          <span class="n notif-n" id="notifN" data-n="0">0</span>
+        <span class="ic-lbl">Notifications</span></button>
+        <a class="icon-btn" id="docsBtn" href="/docs" aria-label="Docs and automation" title="Docs and automation">
+          <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 016.5 17H20V3H6.5A2.5 2.5 0 004 5.5zM4 19.5A2.5 2.5 0 006.5 22H20v-5"/></svg>
+        <span class="ic-lbl">Docs</span></a>
+            </div>
+            <span class="ctl-pair" id="ctlPair">
+            <button class="icon-btn" id="themeBtn" aria-label="Switch theme">
+              <svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg>
+            </button>
+            <button class="icon-btn" id="referBtn" data-go="refer" aria-label="Invite friends" title="Invite friends">
+              <svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>
+            </button>
+            </span>
+          </div>
         </span>
         <button class="icon-btn hamburger-btn" id="navHamburger" aria-label="Menu" aria-expanded="false" aria-controls="tabs">
           <svg viewBox="0 0 24 24" class="ico-burger"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
@@ -3132,7 +3203,6 @@ body.map-view .filters-bar,body.map-view #appFilters,body.map-view #refreshFeedB
         <a role="listitem" class="comm wa" href="https://chat.whatsapp.com/LlPFaa6sqvaGGF1y5a5KNj" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#25D366" d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2z"/><path fill="#fff" d="M8.6 7.2c.2-.4.4-.4.6-.4h.5c.2 0 .4 0 .6.5l.8 1.9c.1.2.1.4 0 .6l-.4.6c-.1.2-.3.3-.1.6.6 1 1.4 1.8 2.5 2.3.3.1.4.1.6-.1l.7-.8c.2-.2.4-.2.6-.1l1.8.9c.2.1.4.2.4.3 0 .2 0 .9-.5 1.4-.5.5-1.2.8-1.9.7-1.1-.1-2.6-.6-4.1-2-1.5-1.4-2.3-3-2.5-3.8-.2-.7 0-1.4.3-1.9z"/></svg><span>WhatsApp</span></a>
         <a role="listitem" class="comm tg" href="https://t.me/+ytklNaOtIew5NjNl" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#27A7E7"/><path fill="#fff" d="M5.4 11.8l11.4-4.4c.5-.2 1 .1.8.9l-1.9 9c-.1.6-.5.8-1 .5l-2.9-2.1-1.4 1.4c-.2.2-.3.3-.6.3l.2-3 5.4-4.9c.2-.2 0-.3-.3-.1l-6.7 4.2-2.9-.9c-.6-.2-.6-.6.2-.9z"/></svg><span>Telegram</span></a>
         <a role="listitem" class="comm dc" href="https://discord.gg/xWTYgtqp4q" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#5865F2"/><path fill="#fff" d="M17.6 7.2a12 12 0 00-3-.9l-.4.8a11 11 0 00-3.4 0l-.4-.8a12 12 0 00-3 .9C5.5 10 5 12.7 5.200 15.400a12 12 0 003.700 1.900l.8-1.300-1.200-.6.3-.2a8.600 8.600 0 007.400 0l.3.200-1.200.6.8 1.300a12 12 0 003.700-1.900c.3-3.100-.5-5.800-2.200-8.200zM9.700 13.800c-.7 0-1.300-.7-1.300-1.500s.6-1.500 1.300-1.500 1.300.7 1.300 1.500-.6 1.500-1.300 1.500zm4.600 0c-.7 0-1.300-.7-1.300-1.500s.6-1.500 1.300-1.500 1.300.7 1.300 1.500-.6 1.500-1.300 1.500z"/></svg><span>Discord</span></a>
-        <a role="listitem" class="comm rd" href="https://www.reddit.com/r/employedbyguaqai/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#FF4500"/><ellipse cx="12" cy="14" rx="6" ry="4.2" fill="#fff"/><circle cx="9.600" cy="13.400" r="1.100" fill="#FF4500"/><circle cx="14.400" cy="13.400" r="1.100" fill="#FF4500"/><circle cx="17.200" cy="9.800" r="1.200" fill="#fff"/><circle cx="6.800" cy="9.800" r="1.200" fill="#fff"/><path d="M9.800 15.800c.6.500 1.400.7 2.200.7s1.600-.2 2.200-.7M12 9.800l.9-3.400 2.600.6" stroke="#fff" stroke-width="1.100" fill="none" stroke-linecap="round"/></svg><span>Reddit</span></a>
       </div>
       <div class="sec-h" style="font-size:18px;margin-top:22px">Feedback and feature requests</div>
       <p class="sub"><span class="s">Tell us what is broken or what you wish existed.</span> <span class="s">Vote on what everyone else asked for.</span></p>
@@ -3212,12 +3282,8 @@ body.map-view .filters-bar,body.map-view #appFilters,body.map-view #refreshFeedB
       </div>
     </div>
   </div>
-</div>
 
 <!-- PAYWALL SHEET & TOAST -->
-
-    </div>
-  </div>
 
   <!-- Screen: API & MCP. The API access card moved here from Profile, with the connector help. -->
   <div class="screen" id="s-api">
@@ -3265,12 +3331,6 @@ body.map-view .filters-bar,body.map-view #appFilters,body.map-view #refreshFeedB
 
       <div class="grid2" id="pfRows"></div>
       <div class="grid2" style="margin-top:16px">
-        <div class="pf pf-notif"><div><span class="k" data-tl="Notifications">Notifications</span><div class="v" data-tl="Roles at companies you track">Roles at companies you track</div></div>
-          <button class="btn" data-go="notifications" data-tl="Open">Open <span class="n" id="notifN">0</span></button></div>
-        <div class="pf pf-docs"><div><span class="k" data-tl="Docs & automation">Docs &amp; automation</span><div class="v" data-tl="API, CLI and AI-assistant setup">API, CLI and AI-assistant setup</div></div>
-          <a class="btn" href="/docs"><span data-tl="Open docs">Open docs</span> ↗</a></div>
-      </div>
-      <div class="grid2" style="margin-top:16px">
         <div class="pf"><div><span class="k" data-tl="Plan">Plan</span><div class="v" id="planLabel">Free preview</div></div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">
             <button class="btn premium" id="pfUpgrade">★ Upgrade</button>
@@ -3282,6 +3342,9 @@ body.map-view .filters-bar,body.map-view #appFilters,body.map-view #refreshFeedB
       <!-- Company-wise alerts (company_alerts.py). Same "Pro/Ultimate, upgrade CTA
            when locked" shape as the API panel right above it. See renderCompanyAlerts(). -->
       <div class="pf" style="display:block;margin-top:16px" id="companyAlertsPanel"></div>
+    </div>
+  </div>
+</div>
 
 <div class="sheet" id="shChangelog" role="dialog" aria-modal="true" aria-labelledby="clH">
   <div class="panel cl-panel">
@@ -4805,6 +4868,7 @@ var I18N = {
     footer_col_platform: "Platform",
     footer_col_company: "Company",
     footer_col_connect: "Connect",
+    footer_support: "Help & support",
     footer_jobs_by_country: "Jobs by country",
     footer_jobs_map: "Job map",
     footer_demo: "Product demo",
@@ -4956,6 +5020,7 @@ var I18N = {
     footer_col_platform: "Plateforme",
     footer_col_company: "Entreprise",
     footer_col_connect: "Contact",
+    footer_support: "Aide et assistance",
     footer_jobs_by_country: "Emplois par pays",
     footer_jobs_map: "Carte des emplois",
     footer_demo: "Démo du produit",
@@ -5107,6 +5172,7 @@ var I18N = {
     footer_col_platform: "Plattform",
     footer_col_company: "Unternehmen",
     footer_col_connect: "Kontakt",
+    footer_support: "Hilfe & Support",
     footer_jobs_by_country: "Jobs nach Land",
     footer_jobs_map: "Jobkarte",
     footer_demo: "Produktdemo",
@@ -5258,6 +5324,7 @@ var I18N = {
     footer_col_platform: "Plataforma",
     footer_col_company: "Empresa",
     footer_col_connect: "Contacto",
+    footer_support: "Ayuda y soporte",
     footer_jobs_by_country: "Empleos por país",
     footer_jobs_map: "Mapa de empleos",
     footer_demo: "Demo del producto",
@@ -5409,6 +5476,7 @@ var I18N = {
     footer_col_platform: "Plataforma",
     footer_col_company: "Empresa",
     footer_col_connect: "Contato",
+    footer_support: "Ajuda e suporte",
     footer_jobs_by_country: "Vagas por país",
     footer_jobs_map: "Mapa de vagas",
     footer_demo: "Demonstração do produto",
@@ -5560,6 +5628,7 @@ var I18N = {
     footer_col_platform: "Piattaforma",
     footer_col_company: "Azienda",
     footer_col_connect: "Contatti",
+    footer_support: "Aiuto e assistenza",
     footer_jobs_by_country: "Lavori per paese",
     footer_jobs_map: "Mappa dei lavori",
     footer_demo: "Demo del prodotto",
@@ -5711,6 +5780,7 @@ var I18N = {
     footer_col_platform: "Platform",
     footer_col_company: "Bedrijf",
     footer_col_connect: "Contact",
+    footer_support: "Hulp & support",
     footer_jobs_by_country: "Vacatures per land",
     footer_jobs_map: "Vacaturekaart",
     footer_demo: "Productdemo",
@@ -5862,6 +5932,7 @@ var I18N = {
     footer_col_platform: "プラットフォーム",
     footer_col_company: "会社情報",
     footer_col_connect: "お問い合わせ",
+    footer_support: "ヘルプとサポート",
     footer_jobs_by_country: "国別の求人",
     footer_jobs_map: "求人マップ",
     footer_demo: "製品デモ",
@@ -6013,6 +6084,7 @@ var I18N = {
     footer_col_platform: "平台",
     footer_col_company: "公司",
     footer_col_connect: "联系方式",
+    footer_support: "帮助与支持",
     footer_jobs_by_country: "按国家/地区浏览职位",
     footer_jobs_map: "职位地图",
     footer_demo: "产品演示",
@@ -6164,6 +6236,7 @@ var I18N = {
     footer_col_platform: "플랫폼",
     footer_col_company: "회사",
     footer_col_connect: "연락처",
+    footer_support: "도움말 및 지원",
     footer_jobs_by_country: "국가별 채용",
     footer_jobs_map: "채용 지도",
     footer_demo: "제품 데모",
@@ -6315,6 +6388,7 @@ var I18N = {
     footer_col_platform: "Платформа",
     footer_col_company: "Компания",
     footer_col_connect: "Связаться",
+    footer_support: "Помощь и поддержка",
     footer_jobs_by_country: "Вакансии по странам",
     footer_jobs_map: "Карта вакансий",
     footer_demo: "Демо продукта",
@@ -6466,6 +6540,7 @@ var I18N = {
     footer_col_platform: "المنصة",
     footer_col_company: "الشركة",
     footer_col_connect: "تواصل",
+    footer_support: "المساعدة والدعم",
     footer_jobs_by_country: "وظائف حسب البلد",
     footer_jobs_map: "خريطة الوظائف",
     footer_demo: "عرض توضيحي للمنتج",
@@ -6617,6 +6692,7 @@ var I18N = {
     footer_col_platform: "Platform",
     footer_col_company: "Perusahaan",
     footer_col_connect: "Kontak",
+    footer_support: "Bantuan & dukungan",
     footer_jobs_by_country: "Lowongan per negara",
     footer_jobs_map: "Peta lowongan",
     footer_demo: "Demo produk",
@@ -6768,6 +6844,7 @@ var I18N = {
     footer_col_platform: "Nền tảng",
     footer_col_company: "Công ty",
     footer_col_connect: "Liên hệ",
+    footer_support: "Trợ giúp & hỗ trợ",
     footer_jobs_by_country: "Việc làm theo quốc gia",
     footer_jobs_map: "Bản đồ việc làm",
     footer_demo: "Bản demo sản phẩm",
@@ -6919,6 +6996,7 @@ var I18N = {
     footer_col_platform: "Platform",
     footer_col_company: "Şirket",
     footer_col_connect: "İletişim",
+    footer_support: "Yardım ve destek",
     footer_jobs_by_country: "Ülkeye göre işler",
     footer_jobs_map: "İş haritası",
     footer_demo: "Ürün demosu",
@@ -7070,6 +7148,7 @@ var I18N = {
     footer_col_platform: "Platforma",
     footer_col_company: "Firma",
     footer_col_connect: "Kontakt",
+    footer_support: "Pomoc i wsparcie",
     footer_jobs_by_country: "Oferty według kraju",
     footer_jobs_map: "Mapa ofert pracy",
     footer_demo: "Demo produktu",
@@ -7365,25 +7444,35 @@ var LANG_PICK_APP_WIDE = window.matchMedia("(min-width:1101px)");
 function positionMenuBottom(){
   var wrap = $("langPickAppWrap"), theme = $("ctlPair") || $("themeBtn"), bottom = $("menuBottom"),
       search = document.querySelector("#view-app .searchwrap"), input = $("q"),
-      acct = $("acctWrap"), row = $("acctRow"), api = $("apiBtn"), prof = $("profileBtn"), qw = input && input.parentElement;
-  if (!wrap || !theme || !bottom || !search || !input || !acct || !row || !api || !prof) return;
+      acct = $("acctWrap"), api = $("apiBtn"), prof = $("profileBtn"), qw = input && input.parentElement;
+  if (!wrap || !theme || !bottom || !search || !input || !acct || !api || !prof) return;
   if (LANG_PICK_APP_WIDE.matches) {
     // Wide: search | Use with AI | avatar menu. The icons and language live in the menu.
     if (qw.nextElementSibling !== api) qw.insertAdjacentElement("afterend", api);
-    if (api.nextElementSibling !== prof) api.insertAdjacentElement("afterend", prof);
+    // The plan pill sits with the account (avatar), not with search or the product CTA.
+    var tier = $("tierCta");
+    if (tier && api.nextElementSibling !== tier) api.insertAdjacentElement("afterend", tier);
+    var before = tier || api;
+    if (before.nextElementSibling !== prof) before.insertAdjacentElement("afterend", prof);
     if (prof.nextElementSibling !== acct) prof.insertAdjacentElement("afterend", acct);
-    if (theme.parentElement !== row) row.appendChild(theme);
-    if (wrap.parentElement !== row) { wrap.style.marginLeft = "0"; row.appendChild(wrap); }
+    // The language picker sits outside the avatar menu, to its right.
+    if (wrap.previousElementSibling !== acct) { wrap.style.marginLeft = "2px"; acct.insertAdjacentElement("afterend", wrap); }
+    // Theme + invite sit at the foot of the avatar menu here.
+    if (theme.parentElement !== $("acctPop")) $("acctPop").appendChild(theme);
   } else {
     var tabs = $("tabs"), ref = $("clerkUserAnchor") || $("clerk-user-button");
+    var tierN = $("tierCta"), searchW = document.querySelector("#view-app .searchwrap");
+    if (tierN && searchW && tierN.nextElementSibling !== searchW) searchW.parentElement.insertBefore(tierN, searchW);
     if (api.parentElement !== tabs) tabs.insertBefore(api, ref);
     if (prof.parentElement !== tabs) tabs.insertBefore(prof, ref);
-    $("acctPop").hidden = true;
-    if (theme.parentElement !== bottom) bottom.appendChild(theme);
+    // The profile entry expands the same menu in place, right under it.
+    if (acct.previousElementSibling !== prof) prof.insertAdjacentElement("afterend", acct);
+    // Phones: theme + invite sit beside the language picker at the foot of the panel.
     if (wrap.parentElement !== bottom) {
       wrap.style.marginLeft = "0";
       bottom.appendChild(wrap);
     }
+    if (theme.parentElement !== bottom) bottom.insertBefore(theme, wrap);
   }
 }
 // Avatar menu (wide header) + search shortcut hint.
@@ -7402,9 +7491,9 @@ function positionMenuBottom(){
     if (e.target.closest && e.target.closest("#apiBtn") && !(state.planTier === "pro" || state.planTier === "ultimate")) {
       e.preventDefault(); e.stopImmediatePropagation(); renderPricing(); $("shPay").classList.add("on"); return;
     }
-    if (pb && LANG_PICK_APP_WIDE.matches) { e.preventDefault(); e.stopImmediatePropagation(); pop.hidden = !pop.hidden; return; }
-    if (!e.target.closest("#acctPop")) pop.hidden = true;
-    else if (e.target.closest(".acct-item, #settingsBtn, #changelogBtn")) pop.hidden = true;
+    if (pb) { e.preventDefault(); e.stopImmediatePropagation(); pop.hidden = !pop.hidden; pb.setAttribute("aria-expanded", pop.hidden ? "false" : "true"); return; }
+    if (!e.target.closest("#acctPop") && LANG_PICK_APP_WIDE.matches) pop.hidden = true;
+    else if (e.target.closest(".acct-item, #settingsBtn, #changelogBtn, #referBtn, #notifBtn")) pop.hidden = true;
   }, true);
 })();
 LANG_PICK_APP_WIDE.addEventListener("change", positionMenuBottom);
@@ -7900,10 +7989,12 @@ function visible(){
   // substring check here would throw away. The local check only bridges the typing gap.
   if (q === (state.serverQ || "")) q = "";
   state.freshIgnored = false;
-  if (!q) return RAW_JOBS;
+  var base = RAW_JOBS;
+  if (swipeSkipped().size) { var sk = swipeSkipped(); base = RAW_JOBS.filter(function(j){ return !sk.has(j.id); }); }
+  if (!q) return base;
   // No re-sort: the server ranks the whole eligible set and sends it in pages, and the
   // order across pages only holds if every page keeps the order it arrived in.
-  return RAW_JOBS.filter(function(j){
+  return base.filter(function(j){
     return (j.role + " " + j.co + " " + (j.city || "") + " " + j.field + " " + j.kind + " " +
             (j.category_name || "")).toLowerCase().indexOf(q) > -1;
   });
@@ -8014,9 +8105,8 @@ function renderFilters(){
   state._offered = {};
 
   var html = '<div class="fpanel-head">' +
-    '<span class="fpanel-title">' + esc(t("filters")) + '</span>' +
-    '<button class="btn sm" id="filtersHide" aria-expanded="true" aria-controls="appFilters">' +
-    esc(t("hide_filters")) + '</button></div>' +
+    '<button type="button" class="fx-close" id="filtersHide" aria-expanded="true" aria-controls="appFilters" aria-label="' + esc(t("hide_filters")) + '" title="' + esc(t("hide_filters")) + '">\u2715</button>' +
+    '<span class="fpanel-title">' + esc(t("filters")) + '</span></div>' +
     '<div class="fpanel-lead fpanel-pill"><span>Matched to your profile</span> <button type="button" class="linkish" data-go="profile">Edit</button></div>';
 
   // How you could take the job: only the routes the profile chose. Eligibility, so these are
@@ -8121,8 +8211,8 @@ function renderFilters(){
       '<button class="btn sm" id="refreshFilters">Refresh</button>' +
     '</div>' +
     '<button class="btn primary wide" id="luckyBtn" aria-pressed="' + (state.lucky ? "true" : "false") + '" ' +
-      'style="margin-top:10px">' + (state.lucky ? "Feeling lucky: on (click to turn off)" : "I’m feeling lucky") + '</button>' +
-    '<p class="hint" style="margin:6px 0 0">The roles nobody with your profile would think to look at, that you can still apply to: unrelated fields first. A new shuffle every day. Turn it off for your best matches.</p>' +
+      'style="margin-top:6px">' + (state.lucky ? "Feeling lucky: on (click to turn off)" : "I’m feeling lucky") + '</button>' +
+    (isPhone() ? '<p class="hint" style="margin:6px 0 0">The roles nobody with your profile would think to look at, that you can still apply to: unrelated fields first. A new shuffle every day. Turn it off for your best matches.</p>' : '') +
   '</div>';
 
   el.innerHTML = html;
@@ -8531,9 +8621,21 @@ function hydrateSaved(){
 function swipeSeenSet(){
   try { return new Set(JSON.parse(sessionStorage.getItem("guaq.swipeSeen") || "[]")); } catch (e) { return new Set(); }
 }
+// Roles skipped on desktop this visit. The phone deck reads the same seen-set but, being a deck,
+// only hides what it has dealt; here a skip removes the row from every list view.
+function swipeSkipped(){ return state._skipped || (state._skipped = new Set()); }
 function swipeSeenAdd(id){
   var s = swipeSeenSet(); s.add(id);
   try { sessionStorage.setItem("guaq.swipeSeen", JSON.stringify(Array.from(s).slice(-2000))); } catch (e) {}
+}
+// Desktop "Skip": the same verdict the phone deck's skip gives (the role is set aside for this
+// visit and never dealt again), here removed from the list, and the header count drops with it.
+function skipJobDesktop(id){
+  swipeSeenAdd(id); swipeSkipped().add(id);
+  if (state.sel === id) state.sel = null;
+  renderList();
+  try { if (typeof renderDetail === "function") renderDetail(); } catch (e) {}
+  toast("Skipped. It won't come back this visit.");
 }
 function swipeDeck(list){
   var seen = swipeSeenSet();
@@ -8567,6 +8669,11 @@ function coLine(j){
 function card(j){
   var fresh = isFresh(j);
   return '<article class="card" data-job="' + j.id + '" aria-selected="' + (state.sel === j.id ? "true" : "false") + '">' +
+    '<div class="card-ctl">' + saveBtn(j) +
+      '<button type="button" class="btn sm report-btn" data-report-job="' + j.id + '" aria-label="Report role" title="Report role">' +
+        '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg><span class="cc-lbl">Report</span></button>' +
+      '<button type="button" class="btn sm cc-x" data-skip-job="' + j.id + '" aria-label="Skip this role" title="Skip: hide it from this feed for now"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' +
+    '</div>' +
     '<div class="head">' + logoTile(j) +
       '<div class="t"><div class="role">' + esc(j.role) + '</div>' +
       '<div class="co">' + coLine(j) + '</div></div></div>' +
@@ -8584,7 +8691,7 @@ function card(j){
       (PAY_KIND_LABEL[j.pay_kind] ? '<span class="fact paykind" title="Stated in the posting">' +
                           esc(PAY_KIND_LABEL[j.pay_kind]) + '</span>' : '') +
       '</div>' +
-    '<div class="verified-row">' + verifiedLine(j) + saveBtn(j) +
+    '<div class="verified-row">' + verifiedLine(j) +
       '<button class="btn primary" data-apply="' + j.id + '">' + esc(t("apply")) + '<span class="out">↗</span></button></div>' +
     '<div class="actions">' +
       // Hidden on wide screens: there the detail pane is a side column that already
@@ -8668,10 +8775,12 @@ function viewSwitchHTML(){
   // the width the sort and filter controls need. On a phone "Cards" is the swipe stack.
   var opts = phone ? [["table", t("view_table")], ["swipe", t("view_cards")], ["map", t("view_map")]]
                    : [["table", t("view_table")], ["cards", t("view_cards")], ["map", t("view_map")]];
-  return '<span class="views icons" role="group" aria-label="' + esc(t("view_label")) + '" data-kbd-group="views">' +
+  return '<span class="views icons' + (phone ? '' : ' labelled') + '" role="group" aria-label="' + esc(t("view_label")) + '" data-kbd-group="views">' +
     opts.map(function(o){
       return '<button type="button" class="opt sm vw" data-view="' + o[0] + '" aria-pressed="' + (cur === o[0]) +
-        '" aria-label="' + esc(o[1]) + '" title="' + esc(o[1]) + '">' + ico(VIEW_ICONS[o[0]]) + '</button>';
+        '" aria-label="' + esc(o[1]) + '" title="' + esc(o[1]) + '">' + ico(VIEW_ICONS[o[0]]) +
+        // Desktop has the room: the name sits beside the icon. Phones keep icons only.
+        (phone ? '' : '<span class="vw-l">' + esc(o[1]) + '</span>') + '</button>';
     }).join("") + '</span>';
 }
 // Phones: one arrow button that opens a two-item menu, instead of a two-button segmented switch.
@@ -8748,7 +8857,7 @@ function mountAppMap(){
   function go(){
     if (!window.JobMap || !$("jmApp")) return;
     var signedIn = !!(window.Clerk && Clerk.user) || !!state.user;
-    JobMap.mount($("jmApp"), { geolocate: true, fetch: authFetch, signinHref: "/feed?view=map",
+    window._jmApi = JobMap.mount($("jmApp"), { geolocate: true, fetch: authFetch, signinHref: "/feed?view=map",
       auth: { state: isPaidPlan() ? "paid" : (signedIn ? "free" : "anon"),
         saved: function(id){ return !!state.saved[id]; },
         save: function(id){ if (!state.saved[id]) { state.saved[id] = true; state.savedOrder.unshift(id); persistBookmark(id, true); $("savedN").textContent = state.savedOrder.length; toast("Saved to your list"); } },
@@ -8867,6 +8976,20 @@ function swipeFly(dir){
   swipeBurst(verdict);
   setTimeout(function(){ swipeStep(verdict); }, dir === "super" ? 230 : 190);
 }
+function swipeReferrals(card){
+  var id = card && +card.getAttribute("data-job");
+  if (!id) return;
+  if (state.planTier === "ultimate") {
+    openJob(id);
+    setTimeout(function(){
+      var b = document.querySelector('[data-refer="' + id + '"]');
+      if (b) { b.scrollIntoView({ block: "center" }); b.click(); }
+    }, 350);
+  } else {
+    toast("Referral contacts are an Ultimate feature");
+    renderPricing(); $("shPay").classList.add("on");
+  }
+}
 function wireSwipe(){
   var stage = $("swipeStage");
   if (!stage) return;
@@ -8906,7 +9029,7 @@ function wireSwipe(){
       var kv = Math.min(Math.abs(dy) / 80, 1);
       el.style.transform = "translateY(" + dy + "px) scale(" + (1 - kv * 0.04) + ")";
       if (tagL) tagL.style.opacity = dy < 0 ? kv : 0;
-      if (tagK) tagK.style.opacity = dy > 0 ? kv : 0;
+      if (tagK) tagK.style.opacity = 0;
       if (tagS) tagS.style.opacity = 0;
     }
   });
@@ -8927,7 +9050,10 @@ function wireSwipe(){
     } else if (mode === "v") {
       dragged = Math.abs(dy) > 8;
       var vv = Math.abs(dy) / elapsed;
-      if (Math.abs(dy) > 60 || (vv > 0.45 && Math.abs(dy) > 18)) { swipeFly(dy < 0 ? "super" : "drop"); return; }
+      if (dy < 0 && (Math.abs(dy) > 60 || (vv > 0.45 && Math.abs(dy) > 18))) { swipeFly("super"); return; }
+      // Down is "who can refer me here": the card springs back, then Ultimate sees the contacts
+      // and everyone else sees what Ultimate adds. (It used to be a second way to skip.)
+      if (dy > 0 && (Math.abs(dy) > 60 || (vv > 0.45 && Math.abs(dy) > 18))) { reset(); swipeReferrals(el); return; }
       reset();
     }
   }
@@ -8972,21 +9098,24 @@ function renderList(){
   // always said exactly "1500 jobs" - the SQL row cap - while the city chips next to it
   // counted the whole index and read 12,669. When the client has narrowed the list
   // further in the browser, say both numbers rather than silently showing one.
-  var total = state.totalCount || list.length;
+  var skippedN = 0, skippedExact = 0;
+  if (swipeSkipped().size) RAW_JOBS.forEach(function(j){ if (swipeSkipped().has(j.id)) { skippedN++; if (j.exact !== false) skippedExact++; } });
+  var total = Math.max(0, (state.totalCount || list.length + skippedN) - skippedN);
+  var exactNow = state.exactTotal == null ? null : Math.max(0, state.exactTotal - skippedExact);
   // "N of M" only when the rest is genuinely out of reach (free tier, a search narrowing it).
   // While more pages wait on the server, or on another page of the pager, all M are reachable.
   var shownDiffers = list.length < total && !state.hasMore && !pagedLayout();
   // With something picked to match exactly, the figure that matters is how many of the
   // total match it: "12 of 4,310 jobs". The rest sit below the similar-roles card.
-  var exactMode = state.exactTotal != null && ["match", "fresh"].indexOf(state.f.sort || "match") > -1 &&
-                  !state.lucky && state.exactTotal < total;
+  var exactMode = exactNow != null && ["match", "fresh"].indexOf(state.f.sort || "match") > -1 &&
+                  !state.lucky && exactNow < total;
   $("count").textContent = exactMode
-    ? fmt(t("count_of_jobs"), { a: state.exactTotal.toLocaleString(), b: total.toLocaleString() })
+    ? fmt(t("count_of_jobs"), { a: exactNow.toLocaleString(), b: total.toLocaleString() })
     : shownDiffers
     ? fmt(t("count_of_jobs"), { a: list.length.toLocaleString(), b: total.toLocaleString() })
     : fmt(t(total === 1 ? "count_job" : "count_jobs"), { n: total.toLocaleString() });
   $("count").title = exactMode
-    ? state.exactTotal.toLocaleString() + " exact matches for your profile and filters, " +
+    ? exactNow.toLocaleString() + " exact matches for your profile and filters, " +
       total.toLocaleString() + " roles you can apply to in all"
     : state.windowSaturated
     ? "Ranking the " + (state.scoredCount || 0).toLocaleString() +
@@ -9109,12 +9238,6 @@ function similarCardHTML(){
     '<span>2 · Related fields, nearby places</span><span>3 · Your skills in other fields</span>' +
     '<span>4 · Everything else you can apply to</span></div></div></div>';
 }
-// Where the loosening takes a bigger step (a different field, or a far-off place), a thin
-// divider says so. Never shown right under the similar-roles card, which already explains it.
-function orderBreakHTML(){
-  return '<div class="feed-band" role="note"><b>Related roles below.</b> Newest first applies within each group: ' +
-    'the roles above fit your profile most closely, the ones below are related, so a newer posting can follow an older one here.</div>';
-}
 function bandHTML(){
   return '<div class="feed-band" role="note"><b>Further out:</b> different fields or places a long way ' +
     'from your picks, the ones that use your skills first. You are still eligible for all of these.</div>';
@@ -9126,7 +9249,7 @@ function cardsHTML(rows, prev, offset){
   // first, so a role posted earlier above a later one is the group boundary, not a bug. The
   // card marks that boundary; the "further out" steps only exist in the match ordering.
   var srt = state.f.sort || "match";
-  var on = state.exactTotal != null && (srt === "match" || srt === "fresh") && !state.lucky;
+  var on = state.exactTotal != null && srt === "match" && !state.lucky;
   return rows.map(function(j, i){
     var above = i ? rows[i - 1] : prev;
     var edge = on && j.exact === false && (above ? above.exact !== false : offset === state.exactTotal);
@@ -9135,9 +9258,7 @@ function cardsHTML(rows, prev, offset){
     // Newest first still has groups (exact matches, then looser ones, then roles reachable only
     // by a loosened route). Where a group ends a newer posting can follow an older one; say so
     // instead of leaving it looking like a sorting mistake.
-    var brk = !edge && !step && srt === "fresh" && above && j.mins != null && above.mins != null &&
-              j.mins + 360 < above.mins;
-    return (edge ? similarCardHTML() : step ? bandHTML() : brk ? orderBreakHTML() : "") + (feedView() === "table" ? rowHTML(j) : card(j));
+    return (edge ? similarCardHTML() : step ? bandHTML() : "") + (feedView() === "table" ? rowHTML(j) : card(j));
   }).join("");
 }
 function setLayout(v){
@@ -9310,34 +9431,6 @@ function renderTierCta(){
   if (typeof PRICING !== "undefined" && PRICING) renderPricing();
 }
 
-// A 2-second confetti burst across the whole viewport, fired when a paying subscriber
-// clicks the header's tier CTA - a little celebration for the thing they already paid
-// for, since there's nothing left to upsell them on. No animation library: ~90 fixed-
-// position particles with a randomized fall via one shared CSS keyframe, all removed
-// together when the animation window ends so a rapid double-click can't leak nodes.
-var CONFETTI_COLORS = ["var(--lime)", "var(--violet)", "var(--flame)", "var(--turq)", "#FFD23F"];
-function confettiRain(){
-  var host = document.createElement("div");
-  host.className = "confetti-host";
-  host.setAttribute("aria-hidden", "true");
-  for (var i = 0; i < 90; i++){
-    var p = document.createElement("span");
-    p.className = "confetti-piece";
-    var left = Math.random() * 100;
-    var delay = Math.random() * 0.4;
-    var duration = 1.4 + Math.random() * 0.6;
-    var drift = (Math.random() * 2 - 1) * 60;
-    var size = 6 + Math.random() * 6;
-    var color = CONFETTI_COLORS[i % CONFETTI_COLORS.length];
-    p.style.cssText = "left:" + left + "%;width:" + size + "px;height:" + (size * 0.4) + "px;" +
-      "background:" + color + ";animation-delay:" + delay + "s;animation-duration:" + duration + "s;" +
-      "--drift:" + drift + "px";
-    host.appendChild(p);
-  }
-  document.body.appendChild(host);
-  setTimeout(function(){ host.remove(); }, 2200);
-}
-
 function renderPricing(){
   var box = $("pricingBox");
   if (!box) return;
@@ -9353,7 +9446,8 @@ function renderPricing(){
     var badge = isCurrent ? '<div class="current-plan-badge">CURRENT PLAN</div>' : '';
     return '<div class="plan' + (isCurrent ? ' is-current' : '') + '">' +
       badge +
-      '<span class="k">' + esc(tierName(pl.tier)) + '</span>' +
+      // The current card's badge already names the plan, so the plan-name row is skipped there.
+      (isCurrent ? '' : '<span class="k">' + esc(tierName(pl.tier)) + '</span>') +
       '<div class="price">' + esc(pl.display) + (pl.tier === "free" ? "" : '<span style="font-size:14px"> /mo</span>') + '</div>' +
       '<ul>' + pl.features.map(function(ft){
         return '<li><span class="m">✓</span>' + esc(ft) + '</li>'; }).join("") + '</ul>' +
@@ -10574,7 +10668,7 @@ function renderCompanyAlerts(d){
       return '<div style="border:var(--bd);border-radius:9px;padding:9px 12px;background:var(--surface)">' +
         '<div style="display:flex;justify-content:space-between;align-items:center">' +
           '<b style="font-size:14.5px">' + esc(comp) + '</b>' +
-          '<button class="btn sm" data-untrack-company="' + esc(comp) + '" title="Stop tracking">Remove ✕</button>' +
+          '<button class="ca-x" data-untrack-company="' + esc(comp) + '" title="Stop tracking" aria-label="Stop tracking ' + esc(comp) + '">✕</button>' +
         '</div>' +
         '<div style="font-size:11.5px;color:var(--muted);margin-top:6px">Alerts for these fields (tap one to leave it out):</div>' +
         '<div class="opts" data-kbd-group="opts" style="margin-top:4px;gap:5px">' + fieldChips + '</div>' +
@@ -10657,7 +10751,7 @@ function refreshNotifBadge(){
     .then(function(r){ return r.json(); })
     .then(function(d){
       var badge = $("notifN");
-      if (badge) badge.textContent = d.unread || 0;
+      if (badge) { badge.textContent = d.unread || 0; badge.dataset.n = String(d.unread || 0); }
     })
     .catch(function(){});
 }
@@ -10679,7 +10773,7 @@ function renderNotifications(d){
   var box = $("notifList");
   if (!box) return;
   var badge = $("notifN");
-  if (badge) badge.textContent = d.unread || 0;
+  if (badge) { badge.textContent = d.unread || 0; badge.dataset.n = String(d.unread || 0); }
   var notifs = d.notifications || [];
   state.currentNotifications = notifs;
   if (!notifs.length) {
@@ -10985,10 +11079,7 @@ function renderProfile(){
     return '<div class="pf"><div><span class="k">' + esc(tl(r[1])) + '</span>' +
            pfValue(r[1], r[2]) + '</div>' +
            edit + '</div>';
-  }).join("") + '<div class="pf pf-invite" id="pfInvite"><div><span class="k">' + esc(tl("Invite friends")) + '</span><div class="v">' + esc(tl("Earn coins toward your subscription")) + '</div></div><button class="btn primary" data-go="refer">' + esc(tl("Invite friends")) + '</button></div>';
-  // Invite takes the last free slot in the grid; with an even number of rows it gets its own full row.
-  var inviteEl = $("pfInvite");
-  if (inviteEl && rows.length % 2 === 0) inviteEl.style.gridColumn = "1/-1";
+  }).join("");
   renderLayoutCard();
   // Reset to the status view every time Profile is (re)opened, so "Change chat ID" is a
   // deliberate action rather than a state that leaks in from a previous visit.
@@ -18798,6 +18889,7 @@ document.addEventListener("click", function(e){
   if (b.dataset.appNotapplied) { openWhy(+b.dataset.appNotapplied); return; }
   if (b.dataset.why) { pickWhy(b.dataset.why); return; }
   if (b.id === "whySave") { saveWhy(); return; }
+  if (b.dataset.skipJob) { skipJobDesktop(+b.dataset.skipJob); return; }
   if (b.dataset.reportJob) { openReportRole(+b.dataset.reportJob); return; }
   if (b.dataset.reportFb) { openReportFeedback(+b.dataset.reportFb); return; }
   if (b.id === "roleReportSubmitBtn") { submitRoleReport(); return; }
@@ -19201,7 +19293,6 @@ document.addEventListener("click", function(e){
       openChangelog(); break;
     case "pfUpgrade":
     case "pfUpgradeBanner":
-      if (state.planTier === "ultimate") { confettiRain(); break; }
       renderPricing(); $("shPay").classList.add("on"); break;
     case "fgateUpgrade-org":
     case "fgateUpgrade-sourcesExcl":
@@ -19210,8 +19301,11 @@ document.addEventListener("click", function(e){
     case "fgateUpgrade":
       renderPricing(); $("shPay").classList.add("on"); break;
     case "tierCta":
-      if (state.planTier === "pro" || state.planTier === "ultimate") confettiRain();
-      else { renderPricing(); $("shPay").classList.add("on"); }
+      renderPricing(); $("shPay").classList.add("on");
+      // Every plan opens the plans sheet: it marks the plan you are on and offers the next one
+      // (a Pro subscriber clicking "Pro" wants to see Ultimate or manage billing). It used to
+      // throw a full-viewport confetti burst at paying users - 90 animated layers above
+      // everything, which stalled the page on slower machines (reported 2026-12-11).
       break;
     case "notifMarkAllRead":
       // No mark_read key at all -> the server's "falsy = mark everything" branch.
@@ -19368,6 +19462,8 @@ function pickSuggest(i){
   var it = _suggestItems[i];
   if (!it) return;
   $("q").value = it.text; state.q = it.text;
+  // On the map a city pick means "show me there": fly to its pin as well as filtering.
+  if (it.kind === "city" && feedView() === "map" && window._jmApi && window._jmApi.flyToName) window._jmApi.flyToName(it.text);
   renderList();
   runSearchNow();
 }

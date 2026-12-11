@@ -1,0 +1,39 @@
+name: Tech parks fetch (manual lever)
+
+# Collects tech parks, IT parks and SEZs from OpenStreetMap (Overpass) on a hosted runner and opens a
+# pull request into beta with scraper/data/techparks_osm.json. NOT scheduled and never on the edge node:
+# Overpass is rate-limited and slow, and the edge node does not do bulk work. One hosted job, capped.
+
+on:
+  workflow_dispatch:
+    inputs:
+      countries:
+        description: "ISO country codes, comma separated"
+        default: "IN"
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: beta
+      - name: Fetch
+        working-directory: scraper
+        run: python scripts/maintenance/fetch_osm_techparks.py --countries "${{ inputs.countries }}" --out data/techparks_osm.json
+      - name: Open a PR into beta
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions"; git config user.email "actions@users.noreply.github.com"
+          if git diff --quiet -- scraper/data/techparks_osm.json && [ -z "$(git ls-files -o --exclude-standard scraper/data/techparks_osm.json)" ]; then echo "no change"; exit 0; fi
+          b="data/techparks-$(date +%Y%m%d-%H%M)"
+          git checkout -b "$b"; git add scraper/data/techparks_osm.json
+          git commit -m "data(map): tech parks and SEZs from OpenStreetMap (${{ inputs.countries }})"
+          git push -u origin "$b"
+          gh pr create --base beta --head "$b" --title "data(map): tech parks and SEZs from OpenStreetMap" --body "Fetched by the Tech parks fetch workflow. ODbL: OpenStreetMap contributors."
