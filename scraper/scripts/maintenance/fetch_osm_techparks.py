@@ -22,6 +22,8 @@ import urllib.parse
 import urllib.request
 
 OVERPASS = os.environ.get("OVERPASS_URL", "https://overpass-api.de/api/interpreter")
+MIRRORS = [OVERPASS, "https://overpass.kumi.systems/api/interpreter",
+           "https://overpass.private.coffee/api/interpreter"]
 UA = "employed-techpark-import/1.0 (contact via jobs.guaqai.me/support)"
 NAME_RE = (r"(tech|technology|software|it|info|science|research|business|knowledge) ?parks?|technopark|infopark"
            r"|cyber ?(city|park|tower|towers|hub)|special economic zone|\bSEZ\b|tidel|\bstpi\b")
@@ -29,7 +31,7 @@ NAME_RE = (r"(tech|technology|software|it|info|science|research|business|knowled
 
 def query_for(country: str) -> str:
     cc = re.sub(r"[^A-Za-z]", "", country).upper()[:2]
-    return ('[out:json][timeout:180];'
+    return ('[out:json][timeout:300][maxsize:1073741824];'
             f'area["ISO3166-1"="{cc}"][admin_level=2]->.a;('
             f'nwr(area.a)["landuse"~"^(commercial|industrial)$"]["name"~"{NAME_RE}",i];'
             f'nwr(area.a)["office"]["name"~"{NAME_RE}",i];'
@@ -57,10 +59,10 @@ def parse_elements(country: str, data: dict) -> list:
     return out
 
 
-def fetch(country: str) -> dict:
-    req = urllib.request.Request(OVERPASS, data=urllib.parse.urlencode({"data": query_for(country)}).encode(),
+def fetch(country: str, url: str = OVERPASS) -> dict:
+    req = urllib.request.Request(url, data=urllib.parse.urlencode({"data": query_for(country)}).encode(),
                                  headers={"User-Agent": UA})
-    with urllib.request.urlopen(req, timeout=240) as r:
+    with urllib.request.urlopen(req, timeout=330) as r:
         data = json.load(r)
     # Overpass answers 200 with an empty element list and a "remark" when the query timed out or ran out
     # of memory. That is a failure, not "no parks": never record it as a country with zero rows.
@@ -87,24 +89,30 @@ def main(argv=None) -> int:
     doc = {"source": "OpenStreetMap contributors (ODbL)", "countries": {}, "parks": []}
     if os.path.exists(a.out):
         doc = json.load(open(a.out))
+    failed = []
     for c in countries:
         if c in doc["countries"] and not a.redo:
             print(f"{c}: already fetched, skipping")
             continue
-        for attempt in range(3):
+        for attempt in range(len(MIRRORS) * 2):
+            url = MIRRORS[attempt % len(MIRRORS)]
             try:
-                rows = parse_elements(c, fetch(c))
+                rows = parse_elements(c, fetch(c, url))
                 break
             except Exception as e:
-                print(f"{c}: attempt {attempt + 1} failed: {e}", file=sys.stderr)
-                time.sleep(20 * (attempt + 1))
+                print(f"{c}: attempt {attempt + 1} ({url}) failed: {e}", file=sys.stderr)
+                time.sleep(15 * (attempt + 1))
         else:
+            failed.append(c)
             continue
         doc["parks"] = [p for p in doc["parks"] if p["country"] != c] + rows
         doc["countries"][c] = {"n": len(rows), "at": time.strftime("%Y-%m-%d")}
         json.dump(doc, open(a.out, "w"), ensure_ascii=False, indent=1)
         print(f"{c}: {len(rows)} parks")
         time.sleep(10)
+    if failed:
+        print(f"FAILED: {','.join(failed)}", file=sys.stderr)
+        return 1
     return 0
 
 
