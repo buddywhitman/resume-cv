@@ -18189,7 +18189,13 @@ iaTab("vc_peers", function(sec){
   var field = null, auto = true;
   function run(){
     var co = ($("vpCo").getAttribute("data-key") || $("vpCo").value).trim(), out = $("vpOut");
-    if (!co) { out.innerHTML = iaEmpty("Choose a company", "Pick one from your portfolio or type any employer name."); return; }
+    if (!co) {
+      out.innerHTML = iaEmpty("Choose a company", "Pick one from your portfolio or type any employer name.") +
+        "<div class='sec-h' style='margin-top:10px'>Or try one</div><div class='ia-chips' role='group' aria-label='Example companies'>" +
+        ["Stripe", "Datadog", "Notion", "Databricks"].map(function(n){ return "<button type='button' class='ia-btn ia-start' data-co='" + esc(n) + "'>" + esc(n) + "</button>"; }).join("") + "</div>";
+      out.querySelectorAll("[data-co]").forEach(function(b){ b.onclick = function(){ var el = $("vpCo"); el.value = b.getAttribute("data-co"); el.removeAttribute("data-key"); run(); }; });
+      return;
+    }
     iaTPset({ company: co });
     var peers = field.get();
     iaLoad(out, function(){ return lm("peers", { company: co, peers: peers.length ? peers.join(",") : null }, "pe"); }, function(d){
