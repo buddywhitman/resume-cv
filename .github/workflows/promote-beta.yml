@@ -32,15 +32,28 @@ jobs:
         with:
           ref: beta
           fetch-depth: 0
-          # RELEASE_PAT (repo secret, `workflow` + `contents` + `pull-requests` scopes) lets the push
-          # carry workflow-file changes, which the default token is refused (docs/releasing.md).
-          token: ${{ secrets.RELEASE_PAT || github.token }}
+          # Read with the built-in token: a RELEASE_PAT that is expired or scoped to another
+          # repository made this checkout fail with 403 (11 Dec 2026). The PAT is used below, and
+          # only if it can really write to this repository.
+          token: ${{ github.token }}
       - name: Build release/next and open the pull request
         env:
-          GH_TOKEN: ${{ secrets.RELEASE_PAT || github.token }}
+          RELEASE_PAT: ${{ secrets.RELEASE_PAT }}
+          WORKFLOW_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
+          # RELEASE_PAT (`workflow` + `contents` + `pull-requests` scopes on this repository) lets the
+          # push carry workflow-file changes, which the built-in token is refused (docs/releasing.md).
+          # Use it only when it can write here; otherwise fall back and say so.
+          PUSH_URL="origin"
+          if [ -n "${RELEASE_PAT:-}" ] && [ "$(GH_TOKEN=$RELEASE_PAT gh api "repos/$REPO" --jq .permissions.push 2>/dev/null || true)" = "true" ]; then
+            export GH_TOKEN="$RELEASE_PAT"
+            PUSH_URL="https://x-access-token:${RELEASE_PAT}@github.com/${REPO}.git"
+          else
+            echo "::warning title=RELEASE_PAT unusable::Missing, expired, or without write access to ${REPO}. Using the workflow token; a release that changes workflow files will need a working PAT."
+            export GH_TOKEN="$WORKFLOW_TOKEN"
+          fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git fetch -q origin main beta
@@ -62,7 +75,7 @@ jobs:
           python3 scripts/release/release_notes.py apply --body /tmp/body.md --json scraper/data/changelog.json --md CHANGELOG.md
           git add scraper/data/changelog.json CHANGELOG.md
           git commit -q -m "Release: $(sed -n 's/^# *//p' /tmp/body.md | head -1)" -m "Tested-Beta-Sha: $beta_sha"
-          git push -q --force-with-lease origin release/next 2>/dev/null || git push -q --force origin release/next
+          git push -q --force-with-lease "$PUSH_URL" release/next 2>/dev/null || git push -q --force "$PUSH_URL" release/next
           title="Release v$(python3 -c "import json;print(json.load(open('scraper/data/changelog.json'))['releases'][0]['version'])")"
           if [ -n "$existing" ]; then
             gh api -X PATCH "repos/$REPO/pulls/$existing" -f title="$title" -F body=@/tmp/body.md >/dev/null
