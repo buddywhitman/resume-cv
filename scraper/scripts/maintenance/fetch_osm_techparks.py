@@ -61,7 +61,15 @@ def fetch(country: str) -> dict:
     req = urllib.request.Request(OVERPASS, data=urllib.parse.urlencode({"data": query_for(country)}).encode(),
                                  headers={"User-Agent": UA})
     with urllib.request.urlopen(req, timeout=240) as r:
-        return json.load(r)
+        data = json.load(r)
+    # Overpass answers 200 with an empty element list and a "remark" when the query timed out or ran out
+    # of memory. That is a failure, not "no parks": never record it as a country with zero rows.
+    remark = str(data.get("remark") or "")
+    if remark and re.search(r"error|timed out|out of memory|runtime", remark, re.I):
+        raise RuntimeError(f"overpass remark: {remark[:200]}")
+    if not data.get("elements"):
+        raise RuntimeError("overpass returned no elements")
+    return data
 
 
 def main(argv=None) -> int:
