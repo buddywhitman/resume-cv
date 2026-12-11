@@ -72,13 +72,56 @@ class OrphanedPlaywrightFutures(unittest.TestCase):
 class WorkdayBacksOffTogether(unittest.TestCase):
     def test_one_429_pauses_every_tenant_briefly(self):
         import asyncio
-        S._workday_cool_until = 0.0
+        S.WORKDAY_PACER.cool_until = 0.0
         S.workday_cool_down(600)
         with mock.patch.object(S.asyncio, "sleep", mock.AsyncMock()) as nap:
             asyncio.run(S.workday_pace())
         waited = nap.await_args[0][0]
         self.assertTrue(0 < waited <= S.WORKDAY_SHARED_COOLDOWN_MAX)
-        S._workday_cool_until = 0.0
+        S.WORKDAY_PACER.cool_until = 0.0
+
+
+class AdaptivePacing(unittest.TestCase):
+    def test_429_widens_gap_success_narrows_and_slots_queue(self):
+        import asyncio
+        p = S.AdaptivePacer(0.25, start=0.5)
+        p.feedback(True)
+        self.assertAlmostEqual(p.interval, 0.75)
+        for _ in range(500):
+            p.feedback(False)
+        self.assertEqual(p.interval, 0.25)
+        for _ in range(50):
+            p.feedback(True)
+        self.assertEqual(p.interval, p.ceiling)
+        p.interval, p.next_at = 1.0, 0.0
+        with mock.patch.object(S.asyncio, "sleep", mock.AsyncMock()) as nap:
+            asyncio.run(p.wait()); asyncio.run(p.wait())
+        self.assertEqual(nap.await_count, 1)          # first slot free, second queued a gap later
+        self.assertTrue(0 < nap.await_args[0][0] <= 1.0)
+
+    def test_paced_send_retries_429_then_returns_the_answer(self):
+        import asyncio, httpx
+        answers = [httpx.Response(429), httpx.Response(429, headers={"Retry-After": "3"}),
+                   httpx.Response(200)]
+        p = S.AdaptivePacer(0.01)
+
+        async def send():
+            return answers.pop(0)
+        with mock.patch.object(S.asyncio, "sleep", mock.AsyncMock()) as nap:
+            r = asyncio.run(S.paced_send(p, send))
+        self.assertEqual(r.status_code, 200)
+        waits = [c[0][0] for c in nap.await_args_list if c[0][0] >= 2]
+        self.assertEqual(waits, [2.0, 6.0])           # growing waits beat the smaller Retry-After 3
+
+    def test_paced_send_gives_the_429_back_when_retries_run_out(self):
+        import asyncio, httpx
+        p = S.AdaptivePacer(0.01)
+
+        async def send():
+            return httpx.Response(429)
+        with mock.patch.object(S.asyncio, "sleep", mock.AsyncMock()):
+            r = asyncio.run(S.paced_send(p, send, retries=1))
+        self.assertEqual(r.status_code, 429)
 
 
 if __name__ == "__main__":
