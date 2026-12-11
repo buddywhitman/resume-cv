@@ -828,6 +828,8 @@ def intel_cached(conn, sub: str, query: dict):
             return 200, hit
         if not INTEL_SLOTS.acquire(timeout=INTEL_QUEUE_WAIT):
             return 503, dict(_INTEL_BUSY)
+        if db_pool:
+            return _intel_build_with_deadline(sub, query, key)      # owns (and releases) the slot
         try:
             payload = _intel_timed(conn, sub, query)
         except LookupError as e:
@@ -859,6 +861,84 @@ def intel_cached(conn, sub: str, query: dict):
             except Exception:
                 pass
         return 200, payload
+
+
+# A cold answer used to run inside the request for as long as the statement limit (150 s; one
+# custom programme query held a connection for 178 s on 2026-12-10). The build now runs on its
+# own thread and connection: a request waits at most INTEL_REQUEST_DEADLINE seconds, then is told
+# to retry while the build finishes and fills the cache, so the retry is a cache read.
+INTEL_REQUEST_DEADLINE = float(os.getenv("INTEL_REQUEST_DEADLINE", "25"))
+_intel_building: dict = {}          # key -> (done Event, box)
+_intel_building_lock = threading.Lock()
+
+
+def _intel_build_thread(sub: str, query: dict, key: str, box: dict, done):
+    """Compute one answer on a pooled connection; always releases the slot it was handed."""
+    conn = None
+    try:
+        conn = db_pool.getconn()
+        payload = _intel_timed(conn, sub, query)
+        box["payload"] = payload
+        if payload is not None:
+            _intel_store(key, payload, INTEL_TTL[sub])
+            _intel_remember(sub, query)
+            try:
+                _snapshot_save(conn, key, payload)
+            except Exception as e:
+                log.warning("intel snapshot %s: %s", sub, e)
+        conn.commit()
+    except BaseException as e:      # handed to the waiting request, or logged if it gave up
+        box["error"] = e
+        try:
+            if conn is not None:
+                conn.rollback()
+        except Exception:
+            pass
+        if not isinstance(e, (LookupError, ValueError, psycopg2.errors.QueryCanceled)) and type(e).__name__ != "NotReady":
+            log.warning("intel build %s: %s", sub, e)
+    finally:
+        if conn is not None:
+            try:
+                db_pool.putconn(conn)
+            except Exception:
+                pass
+        INTEL_SLOTS.release()
+        with _intel_building_lock:
+            _intel_building.pop(key, None)
+        done.set()
+
+
+def _intel_build_with_deadline(sub: str, query: dict, key: str):
+    """(status, payload) for a cold answer. The caller holds an INTEL_SLOTS seat, which the build
+    thread gives back; a build already running for this key is joined instead of repeated."""
+    import threading as _t
+    with _intel_building_lock:
+        running = _intel_building.get(key)
+        if running is None:
+            done, box = _t.Event(), {}
+            _intel_building[key] = (done, box)
+    if running is not None:
+        INTEL_SLOTS.release()           # joined someone else's build: no seat needed
+        done, box = running
+    else:
+        _t.Thread(target=_intel_build_thread, args=(sub, query, key, box, done), daemon=True).start()
+    if not done.wait(INTEL_REQUEST_DEADLINE):
+        return 503, dict(_INTEL_BUSY)
+    err = box.get("error")
+    if err is not None:
+        if isinstance(err, LookupError):
+            return 404, {"error": str(err).strip("'\"")}
+        if isinstance(err, ValueError):
+            return 400, {"error": str(err)}
+        if isinstance(err, psycopg2.errors.QueryCanceled):
+            return 503, dict(_INTEL_BUSY)
+        if type(err).__name__ == "NotReady":
+            return 503, {"error": "index_not_ready",
+                         "message": "The live index is still building; retry in a minute."}
+        raise err
+    if box.get("payload") is None:
+        return 404, {"error": f"Unknown intel endpoint {sub!r}."}
+    return 200, box["payload"]
 
 
 # One seat cannot hold the box: at most INTEL_SEAT_MAX requests in flight per identity. A
