@@ -1809,6 +1809,10 @@ body.map-view .filters-bar,body.map-view #appFilters,body.map-view #refreshFeedB
 .ia-pbtn{white-space:nowrap;padding:7px 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--text);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
 .ia-pbtn[aria-pressed="true"]{background:var(--text);color:var(--bg);border-color:var(--text)}
 .ia-tourbtn{flex:none;white-space:nowrap}
+/* Header fit (desktop): the audience pills never shrink or scroll; drop the "by Guaq AI" tag first, then wrap the pills to their own row */
+@media (min-width:901px){#view-org .logo{flex:none}#view-org .ia-pbar{flex:0 0 auto;overflow:visible}}
+@media (min-width:901px) and (max-width:1560px){#view-org .logo-by{display:none}}
+@media (min-width:901px) and (max-width:1360px){#view-org .nav{flex-wrap:wrap;row-gap:6px}#view-org .ia-pbar{order:9;flex:1 1 100%}.ia-tourbtn{order:8}}
 #iaFilters{position:sticky;top:var(--ia-hh,64px);z-index:25;background:var(--bg);padding:8px 0 10px;margin:0 0 10px;border-bottom:1px solid var(--surface-2);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 #iaFilters[hidden]{display:none}
 #iaFilters .ia-fl{font-size:12px;font-weight:700;color:var(--muted);margin-right:2px}
