@@ -2,6 +2,30 @@
  "schema": 1,
  "releases": [
   {
+   "version": "1.4.1",
+   "date": "2026-12-11",
+   "title": "Saving a role is instant",
+   "summary": "",
+   "features": [
+    {
+     "t": "Saved roles appear immediately.",
+     "d": "Saving a job now updates your tracker the moment you tap, then confirms with the server in the background."
+    }
+   ],
+   "fixes": [
+    {
+     "t": "Hung requests no longer freeze the app.",
+     "d": "Network calls now time out after 45 seconds instead of waiting forever, and a failed save rolls back cleanly."
+    }
+   ],
+   "internal": [
+    {
+     "t": "Added a Cloudflare Logpush to R2 script and runbook for long-term request-log retention.",
+     "d": ""
+    }
+   ]
+  },
+  {
    "version": "1.4.0",
    "date": "2026-12-11",
    "title": "Tracker, upgrade and plans buttons stop freezing the site",

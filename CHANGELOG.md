@@ -2,6 +2,22 @@
 
 Every production release, newest first. Generated from each promotion pull request (docs/releasing.md); edit the PR body, not this file.
 
+## [1.4.1] - 2026-12-11
+
+**Saving a role is instant**
+
+### Features
+
+- **Saved roles appear immediately.** — Saving a job now updates your tracker the moment you tap, then confirms with the server in the background.
+
+### Bug fixes
+
+- **Hung requests no longer freeze the app.** — Network calls now time out after 45 seconds instead of waiting forever, and a failed save rolls back cleanly.
+
+### Under the hood
+
+- **Added a Cloudflare Logpush to R2 script and runbook for long-term request-log retention.**
+
 ## [1.4.0] - 2026-12-11
 
 **Tracker, upgrade and plans buttons stop freezing the site**
