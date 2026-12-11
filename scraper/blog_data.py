@@ -5,11 +5,11 @@ Edit markdown source in scraper/content/blogs/*.md and run:
     python scraper/scripts/maintenance/build_blogs.py
 """
 
-BLOG_AS_OF = '2026-12-11T01:27:22Z'
+BLOG_AS_OF = '2026-12-11T09:39:41Z'
 
-BLOG_SCHEDULED = (('accenture-fresher-hiring-india', '2026-12-19T03:30:00Z'), ('bangalore-jobs-for-freshers', '2026-12-14T03:30:00Z'), ('banks-hiring-freshers-india-goldman-jpmorgan-citi-dbs', '2026-12-13T08:30:00Z'), ('big-four-fresher-jobs-india-ey-pwc', '2026-12-13T03:30:00Z'), ('capgemini-off-campus-hiring-freshers', '2026-12-19T08:30:00Z'), ('chennai-jobs-for-freshers', '2026-12-16T08:30:00Z'), ('cloud-devops-jobs-for-freshers-india', '2026-12-11T08:30:00Z'), ('cognizant-genc-off-campus-hiring', '2026-12-18T08:30:00Z'), ('core-engineering-jobs-for-freshers-india', '2026-12-12T13:30:00Z'), ('cover-letter-india-freshers', '2026-12-20T03:30:00Z'), ('ctc-to-in-hand-salary-freshers-india', '2026-12-17T13:30:00Z'), ('cybersecurity-jobs-for-freshers-india', '2026-12-11T13:30:00Z'), ('data-science-ai-jobs-for-freshers-india', '2026-12-11T03:30:00Z'), ('delhi-ncr-jobs-for-freshers', '2026-12-14T13:30:00Z'), ('design-jobs-for-freshers-india', '2026-12-12T08:30:00Z'), ('do-entry-level-jobs-need-a-degree-india', '2026-12-16T13:30:00Z'), ('do-job-postings-specify-batch-year-india', '2026-12-17T03:30:00Z'), ('government-internships-india-niti-drdo', '2026-12-18T03:30:00Z'), ('hyderabad-jobs-for-freshers', '2026-12-14T08:30:00Z'), ('infosys-off-campus-hiring-2026', '2026-12-15T03:30:00Z'), ('job-posting-data-point-in-time-look-ahead-bias', '2026-12-11T15:00:00Z'), ('job-posting-duplicates-vacancy-counts', '2026-12-11T12:00:00Z'), ('most-common-entry-level-job-titles-india', '2026-12-20T08:30:00Z'), ('mumbai-jobs-for-freshers', '2026-12-15T13:30:00Z'), ('pm-internship-scheme-should-you-join', '2026-12-15T08:30:00Z'), ('product-manager-jobs-for-freshers-india', '2026-12-19T13:30:00Z'), ('pune-jobs-for-freshers', '2026-12-16T03:30:00Z'), ('qa-testing-jobs-for-freshers-india', '2026-12-12T03:30:00Z'), ('questions-to-ask-labour-market-data-vendor', '2026-12-12T15:00:00Z'), ('remote-hybrid-job-postings-nine-countries', '2026-12-12T12:00:00Z'), ('sap-jobs-for-freshers-india', '2026-12-13T13:30:00Z'), ('summer-internships-2027-is-it-too-late', '2026-12-18T13:30:00Z'), ('trainee-apprentice-graduate-engineer-trainee-jobs-india', '2026-12-17T08:30:00Z'))
+BLOG_SCHEDULED = (('accenture-fresher-hiring-india', '2026-12-19T03:30:00Z'), ('bangalore-jobs-for-freshers', '2026-12-14T03:30:00Z'), ('banks-hiring-freshers-india-goldman-jpmorgan-citi-dbs', '2026-12-13T08:30:00Z'), ('big-four-fresher-jobs-india-ey-pwc', '2026-12-13T03:30:00Z'), ('capgemini-off-campus-hiring-freshers', '2026-12-19T08:30:00Z'), ('chennai-jobs-for-freshers', '2026-12-16T08:30:00Z'), ('cognizant-genc-off-campus-hiring', '2026-12-18T08:30:00Z'), ('core-engineering-jobs-for-freshers-india', '2026-12-12T13:30:00Z'), ('cover-letter-india-freshers', '2026-12-20T03:30:00Z'), ('ctc-to-in-hand-salary-freshers-india', '2026-12-17T13:30:00Z'), ('cybersecurity-jobs-for-freshers-india', '2026-12-11T13:30:00Z'), ('delhi-ncr-jobs-for-freshers', '2026-12-14T13:30:00Z'), ('design-jobs-for-freshers-india', '2026-12-12T08:30:00Z'), ('do-entry-level-jobs-need-a-degree-india', '2026-12-16T13:30:00Z'), ('do-job-postings-specify-batch-year-india', '2026-12-17T03:30:00Z'), ('government-internships-india-niti-drdo', '2026-12-18T03:30:00Z'), ('hyderabad-jobs-for-freshers', '2026-12-14T08:30:00Z'), ('infosys-off-campus-hiring-2026', '2026-12-15T03:30:00Z'), ('job-posting-data-point-in-time-look-ahead-bias', '2026-12-11T15:00:00Z'), ('job-posting-duplicates-vacancy-counts', '2026-12-11T12:00:00Z'), ('most-common-entry-level-job-titles-india', '2026-12-20T08:30:00Z'), ('mumbai-jobs-for-freshers', '2026-12-15T13:30:00Z'), ('pm-internship-scheme-should-you-join', '2026-12-15T08:30:00Z'), ('product-manager-jobs-for-freshers-india', '2026-12-19T13:30:00Z'), ('pune-jobs-for-freshers', '2026-12-16T03:30:00Z'), ('qa-testing-jobs-for-freshers-india', '2026-12-12T03:30:00Z'), ('questions-to-ask-labour-market-data-vendor', '2026-12-12T15:00:00Z'), ('remote-hybrid-job-postings-nine-countries', '2026-12-12T12:00:00Z'), ('sap-jobs-for-freshers-india', '2026-12-13T13:30:00Z'), ('summer-internships-2027-is-it-too-late', '2026-12-18T13:30:00Z'), ('trainee-apprentice-graduate-engineer-trainee-jobs-india', '2026-12-17T08:30:00Z'))
 
-BLOG_SLUGS = ('ontario-job-posting-rules-2026-pay-ai-canadian-experience', 'marketing-content-jobs-for-freshers-india', 'washington-job-posting-pay-range-rule', 'customer-support-jobs-for-freshers-india', 'sales-business-development-jobs-for-freshers-india', 'job-posting-data-curriculum-review', 'non-tech-jobs-for-freshers-india', 'eu-pay-transparency-directive-job-applicants', 'hr-jobs-for-freshers-india', 'how-old-are-live-job-postings-india', 'job-posting-data-same-store-index', 'internships-in-india-where-they-are', 'do-us-job-postings-show-salary', 'who-is-hiring-freshers-india-now', 'software-engineer-fresher-skills-india', 'data-analyst-jobs-for-freshers-india', 'work-from-home-jobs-for-freshers-india', 'entry-level-jobs-by-city-india', 'tcs-fresher-hiring-2027-batch-status', 'india-entry-level-hiring-snapshot-december-2026', 'why-entry-level-jobs-ask-for-experience-india', 'deloitte-usi-analyst-eligibility-freshers', 'amazon-india-sde-eligibility-freshers', 'ltimindtree-eligibility-branch-batch-degree-criteria', 'hcltech-eligibility-branch-batch-degree-criteria', 'capgemini-eligibility-branch-batch-degree-criteria', 'cognizant-eligibility-branch-batch-degree-criteria', 'accenture-eligibility-branch-batch-degree-criteria', 'wipro-eligibility-branch-batch-degree-criteria', 'infosys-eligibility-branch-batch-degree-criteria', 'tcs-eligibility-branch-batch-degree-criteria', 'cgpa-to-percentage-converter-indian-universities', 'bsc-it-mathematics-software-jobs-india', 'diploma-lateral-entry-btech-placement-eligibility', 'online-distance-degrees-validity-it-jobs-india', 'tech-jobs-without-coding-dsa-freshers-india', 'applying-for-full-time-jobs-before-graduation-india', 'foreign-students-nri-eligibility-indian-it-jobs', 'medical-fitness-requirements-indian-it-companies', 'aicte-ugc-degree-recognition-off-campus-jobs', 'mtech-freshers-off-campus-eligibility-rules', 'immediate-joiner-notice-period-freshers-explained', 'bca-bsc-cs-graduates-sde-eligibility-india', '10th-12th-percentage-criteria-it-companies-india', 'education-gap-rules-indian-it-companies', 'reapplication-cooldown-period-indian-it-companies', 'batch-year-eligibility-cutoffs-indian-tech-hiring', 'backlog-rules-off-campus-hiring-drives-india', 'tech-companies-all-branches-allowed-directory', 'tech-companies-no-cgpa-cutoff-freshers', 'non-cs-engineering-branches-software-jobs-eligibility', 'early-career-tech-hiring-trends-2026', 'best-job-portals-for-freshers-india', 'state-of-ats-ingestion-460k-jobs')
+BLOG_SLUGS = ('cloud-devops-jobs-for-freshers-india', 'data-science-ai-jobs-for-freshers-india', 'ontario-job-posting-rules-2026-pay-ai-canadian-experience', 'marketing-content-jobs-for-freshers-india', 'washington-job-posting-pay-range-rule', 'customer-support-jobs-for-freshers-india', 'sales-business-development-jobs-for-freshers-india', 'job-posting-data-curriculum-review', 'non-tech-jobs-for-freshers-india', 'eu-pay-transparency-directive-job-applicants', 'hr-jobs-for-freshers-india', 'how-old-are-live-job-postings-india', 'job-posting-data-same-store-index', 'internships-in-india-where-they-are', 'do-us-job-postings-show-salary', 'who-is-hiring-freshers-india-now', 'software-engineer-fresher-skills-india', 'data-analyst-jobs-for-freshers-india', 'work-from-home-jobs-for-freshers-india', 'entry-level-jobs-by-city-india', 'tcs-fresher-hiring-2027-batch-status', 'india-entry-level-hiring-snapshot-december-2026', 'why-entry-level-jobs-ask-for-experience-india', 'deloitte-usi-analyst-eligibility-freshers', 'amazon-india-sde-eligibility-freshers', 'ltimindtree-eligibility-branch-batch-degree-criteria', 'hcltech-eligibility-branch-batch-degree-criteria', 'capgemini-eligibility-branch-batch-degree-criteria', 'cognizant-eligibility-branch-batch-degree-criteria', 'accenture-eligibility-branch-batch-degree-criteria', 'wipro-eligibility-branch-batch-degree-criteria', 'infosys-eligibility-branch-batch-degree-criteria', 'tcs-eligibility-branch-batch-degree-criteria', 'cgpa-to-percentage-converter-indian-universities', 'bsc-it-mathematics-software-jobs-india', 'diploma-lateral-entry-btech-placement-eligibility', 'online-distance-degrees-validity-it-jobs-india', 'tech-jobs-without-coding-dsa-freshers-india', 'applying-for-full-time-jobs-before-graduation-india', 'foreign-students-nri-eligibility-indian-it-jobs', 'medical-fitness-requirements-indian-it-companies', 'aicte-ugc-degree-recognition-off-campus-jobs', 'mtech-freshers-off-campus-eligibility-rules', 'immediate-joiner-notice-period-freshers-explained', 'bca-bsc-cs-graduates-sde-eligibility-india', '10th-12th-percentage-criteria-it-companies-india', 'education-gap-rules-indian-it-companies', 'reapplication-cooldown-period-indian-it-companies', 'batch-year-eligibility-cutoffs-indian-tech-hiring', 'backlog-rules-off-campus-hiring-drives-india', 'tech-companies-all-branches-allowed-directory', 'tech-companies-no-cgpa-cutoff-freshers', 'non-cs-engineering-branches-software-jobs-eligibility', 'early-career-tech-hiring-trends-2026', 'best-job-portals-for-freshers-india', 'state-of-ats-ingestion-460k-jobs')
 
 BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portals-for-freshers-india',
                                            'title': 'Best Job Portals for '
@@ -27404,24 +27404,742 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                      'such case as unresolved '
                                                      'until the department or '
                                                      'a court has '
-                                                     'ruled.</li></ul>'}}
+                                                     'ruled.</li></ul>'},
+  'cloud-devops-jobs-for-freshers-india': { 'slug': 'cloud-devops-jobs-for-freshers-india',
+                                            'title': 'Cloud and DevOps Jobs '
+                                                     'for Freshers in India: '
+                                                     'Only 6.5% Are '
+                                                     'Entry-Level',
+                                            'description': 'Cloud and DevOps '
+                                                           'is one of the '
+                                                           'hardest fields to '
+                                                           'enter straight '
+                                                           'from college: 70 '
+                                                           'of 1,082 live '
+                                                           'roles on employer '
+                                                           'career sites in '
+                                                           'India are '
+                                                           'entry-level. What '
+                                                           'they ask, and the '
+                                                           'usual route in.',
+                                            'seo_title': 'Cloud and DevOps '
+                                                         'Jobs for Freshers in '
+                                                         'India',
+                                            'seo_description': 'Only 6.5% of '
+                                                               'live cloud and '
+                                                               'DevOps roles '
+                                                               'in India are '
+                                                               'entry-level. '
+                                                               'Skills asked '
+                                                               '(Python, '
+                                                               'Azure, AWS, '
+                                                               'Kubernetes) '
+                                                               'and the usual '
+                                                               'route in for '
+                                                               'freshers.',
+                                            'published_at': '2026-12-11T08:30:00Z',
+                                            'updated_at': '2026-12-11T08:30:00Z',
+                                            'author': { 'name': 'Guaq AI '
+                                                                'Research Team',
+                                                        'role': 'Career and '
+                                                                'Hiring '
+                                                                'Research',
+                                                        'url': 'https://jobs.guaqai.me',
+                                                        'avatar_url': '/assets/brand/wordmark-light.png'},
+                                            'category': 'Market Intelligence',
+                                            'tags': [ 'cloud',
+                                                      'devops',
+                                                      'freshers',
+                                                      'skills'],
+                                            'reading_time_minutes': 4,
+                                            'word_count': 374,
+                                            'featured': False,
+                                            'og_image': 'https://jobs.guaqai.me/assets/hero-product.jpg',
+                                            'faqs': [ { 'question': 'Can a '
+                                                                    'fresher '
+                                                                    'get a '
+                                                                    'DevOps '
+                                                                    'job in '
+                                                                    'India?',
+                                                        'answer': 'It is '
+                                                                  'possible '
+                                                                  'but '
+                                                                  'uncommon. '
+                                                                  'In the '
+                                                                  'Employed '
+                                                                  'index, 70 '
+                                                                  'of the '
+                                                                  '1,082 cloud '
+                                                                  'and DevOps '
+                                                                  'roles live '
+                                                                  'on employer '
+                                                                  'career '
+                                                                  'sites in '
+                                                                  'India '
+                                                                  'between 5 '
+                                                                  'November '
+                                                                  'and 5 '
+                                                                  'December '
+                                                                  '2026 were '
+                                                                  'entry-level '
+                                                                  '(6.5%), one '
+                                                                  'of the '
+                                                                  'lowest '
+                                                                  'shares of '
+                                                                  'any role '
+                                                                  'family '
+                                                                  'measured.'},
+                                                      { 'question': 'What '
+                                                                    'skills do '
+                                                                    'entry-level '
+                                                                    'cloud and '
+                                                                    'DevOps '
+                                                                    'jobs ask '
+                                                                    'for?',
+                                                        'answer': 'In the '
+                                                                  'Employed '
+                                                                  'index, '
+                                                                  'Python was '
+                                                                  'named in '
+                                                                  '51.4% of '
+                                                                  'entry-level '
+                                                                  'cloud and '
+                                                                  'DevOps '
+                                                                  'postings, '
+                                                                  'Azure and '
+                                                                  'AWS in '
+                                                                  '44.3% each, '
+                                                                  'Kubernetes '
+                                                                  'in 35.7%, '
+                                                                  'CI/CD in '
+                                                                  '32.9% and '
+                                                                  'Terraform '
+                                                                  'in 30.0%.'},
+                                                      { 'question': 'How do '
+                                                                    'freshers '
+                                                                    'usually '
+                                                                    'get into '
+                                                                    'DevOps?',
+                                                        'answer': 'Most move '
+                                                                  'in after a '
+                                                                  'first role '
+                                                                  'in software '
+                                                                  'development, '
+                                                                  'testing or '
+                                                                  'IT support, '
+                                                                  'where they '
+                                                                  'pick up '
+                                                                  'deployment '
+                                                                  'and '
+                                                                  'infrastructure '
+                                                                  'work. This '
+                                                                  'is a common '
+                                                                  'path rather '
+                                                                  'than a '
+                                                                  'rule.'}],
+                                            'cross_links': [ { 'label': 'Skills '
+                                                                        'in '
+                                                                        'entry-level '
+                                                                        'software '
+                                                                        'postings',
+                                                               'url': '/blogs/software-engineer-fresher-skills-india'},
+                                                             { 'label': 'Browse '
+                                                                        'live '
+                                                                        'cloud '
+                                                                        'roles',
+                                                               'url': '/feed'}],
+                                            'data_sources': [ { '"Employed index snapshot': 'India '
+                                                                                            'roles '
+                                                                                            'live '
+                                                                                            'on '
+                                                                                            'employer '
+                                                                                            'career '
+                                                                                            'sites '
+                                                                                            '5 '
+                                                                                            'November '
+                                                                                            'to '
+                                                                                            '5 '
+                                                                                            'December '
+                                                                                            '2026 '
+                                                                                            'with '
+                                                                                            'DevOps, '
+                                                                                            'cloud '
+                                                                                            'or '
+                                                                                            'site '
+                                                                                            'reliability '
+                                                                                            'titles"'}],
+                                            'toc': [ { 'id': '1-what-the-few-entry-level-roles-ask-for',
+                                                       'text': '1. What the '
+                                                               'few '
+                                                               'entry-level '
+                                                               'roles ask for',
+                                                       'level': 2},
+                                                     { 'id': '2-who-hires-freshers-into-it',
+                                                       'text': '2. Who hires '
+                                                               'freshers into '
+                                                               'it',
+                                                       'level': 2},
+                                                     { 'id': '3-the-usual-route-in',
+                                                       'text': '3. The usual '
+                                                               'route in',
+                                                       'level': 2},
+                                                     { 'id': 'limits',
+                                                       'text': 'Limits',
+                                                       'level': 3}],
+                                            'html': '<p><strong>Cloud and '
+                                                    'DevOps is one of the '
+                                                    'hardest fields to enter '
+                                                    'straight from college in '
+                                                    'India.</strong> In the '
+                                                    'Employed index, only 70 '
+                                                    'of the 1,082 cloud, '
+                                                    'DevOps and site '
+                                                    'reliability roles live on '
+                                                    'employer career sites '
+                                                    'between 5 November and 5 '
+                                                    'December 2026 were '
+                                                    'entry-level, a 6.5% share '
+                                                    'against 18.7% across all '
+                                                    'India roles in the '
+                                                    'Employed index. Employers '
+                                                    'mostly hire people who '
+                                                    'have already run systems '
+                                                    'in production.</p>\n'
+                                                    '<p>Checked on 5 December '
+                                                    '2026.</p>\n'
+                                                    '<h2 '
+                                                    'id="1-what-the-few-entry-level-roles-ask-for" '
+                                                    'class="blog-heading"><a '
+                                                    'href="#1-what-the-few-entry-level-roles-ask-for" '
+                                                    'class="heading-anchor" '
+                                                    'aria-hidden="true">#</a> '
+                                                    '1. What the few '
+                                                    'entry-level roles ask '
+                                                    'for</h2>\n'
+                                                    '<div '
+                                                    'class="table-wrap"><table '
+                                                    'class="reftable"><thead><tr><th>Skill '
+                                                    'named</th><th>Share of '
+                                                    'entry-level cloud and '
+                                                    'DevOps '
+                                                    'postings</th></tr></thead><tbody><tr><td>Python</td><td>51.4%</td></tr><tr><td>Azure</td><td>44.3%</td></tr><tr><td>AWS</td><td>44.3%</td></tr><tr><td>Kubernetes</td><td>35.7%</td></tr><tr><td>CI/CD</td><td>32.9%</td></tr><tr><td>Terraform</td><td>30.0%</td></tr><tr><td>GCP</td><td>30.0%</td></tr><tr><td>SQL</td><td>28.6%</td></tr><tr><td>Docker</td><td>27.1%</td></tr></tbody></table></div>\n'
+                                                    '<p>Source: Employed '
+                                                    'index, 70 entry-level '
+                                                    'India cloud and DevOps '
+                                                    'roles, live 5 November to '
+                                                    '5 December 2026.</p>\n'
+                                                    '<p>The list is heavy for '
+                                                    'a first job: two clouds, '
+                                                    'containers, orchestration '
+                                                    'and infrastructure as '
+                                                    'code. That is why so few '
+                                                    'roles are '
+                                                    'entry-level.</p>\n'
+                                                    '<h2 '
+                                                    'id="2-who-hires-freshers-into-it" '
+                                                    'class="blog-heading"><a '
+                                                    'href="#2-who-hires-freshers-into-it" '
+                                                    'class="heading-anchor" '
+                                                    'aria-hidden="true">#</a> '
+                                                    '2. Who hires freshers '
+                                                    'into it</h2>\n'
+                                                    '<p>Common entry-level '
+                                                    'titles in the Employed '
+                                                    'index were site '
+                                                    'reliability engineer, '
+                                                    'cloud developer, DevOps '
+                                                    'engineer and cloud '
+                                                    'engineer. Hewlett Packard '
+                                                    'Enterprise posted the '
+                                                    'most (9), then Infosys '
+                                                    '(6) and Cisco (4). '
+                                                    'Bengaluru had half of the '
+                                                    'entry-level roles '
+                                                    '(35).</p>\n'
+                                                    '<h2 '
+                                                    'id="3-the-usual-route-in" '
+                                                    'class="blog-heading"><a '
+                                                    'href="#3-the-usual-route-in" '
+                                                    'class="heading-anchor" '
+                                                    'aria-hidden="true">#</a> '
+                                                    '3. The usual route '
+                                                    'in</h2>\n'
+                                                    '<p>Most people reach '
+                                                    'DevOps from an adjacent '
+                                                    'first job (our inference '
+                                                    'from the low entry-level '
+                                                    'share): software '
+                                                    'development, QA '
+                                                    'automation, or IT and '
+                                                    'cloud support, where '
+                                                    'deployment and '
+                                                    'infrastructure work '
+                                                    'arrives gradually. If '
+                                                    'DevOps is your goal:</p>\n'
+                                                    '<ol><li><strong>Take the '
+                                                    'adjacent role</strong> '
+                                                    'and volunteer for the '
+                                                    'build pipeline and '
+                                                    'deployments.</li><li><strong>Run '
+                                                    'your own project in the '
+                                                    'cloud</strong>: a '
+                                                    'containerised app, '
+                                                    'deployed with a pipeline, '
+                                                    'described in your '
+                                                    'resume.</li><li><strong>Learn '
+                                                    'one cloud deeply</strong> '
+                                                    'rather than three '
+                                                    'shallowly; Azure and AWS '
+                                                    'each appear in 44.3% of '
+                                                    'entry-level postings in '
+                                                    'the Employed '
+                                                    'index.</li><li><strong>Pick '
+                                                    'up Terraform and '
+                                                    'Kubernetes '
+                                                    'basics</strong> once the '
+                                                    'above are '
+                                                    'solid.</li></ol>\n'
+                                                    '<p>Find the entry-level '
+                                                    'cloud and DevOps roles '
+                                                    'that do exist, from '
+                                                    'employer career sites, on '
+                                                    '<a '
+                                                    'href="https://jobs.guaqai.me/feed">Employed</a>.</p>\n'
+                                                    '<h3 id="limits" '
+                                                    'class="blog-heading"><a '
+                                                    'href="#limits" '
+                                                    'class="heading-anchor" '
+                                                    'aria-hidden="true">#</a> '
+                                                    'Limits</h3>\n'
+                                                    '<p>Roles are grouped by '
+                                                    'title keywords (DevOps, '
+                                                    'cloud, SRE, site '
+                                                    'reliability). The sample '
+                                                    'of entry-level roles is '
+                                                    'small (70), so shares can '
+                                                    'move a lot from month to '
+                                                    'month. Counts cover the '
+                                                    'roughly 5,000 employer '
+                                                    'career sites the Employed '
+                                                    'index reads.</p>'},
+  'data-science-ai-jobs-for-freshers-india': { 'slug': 'data-science-ai-jobs-for-freshers-india',
+                                               'title': 'Data Science and AI '
+                                                        'Jobs for Freshers in '
+                                                        'India: LLM Skills Now '
+                                                        'Appear in 45% of '
+                                                        'Postings',
+                                               'description': '262 entry-level '
+                                                              'data science, '
+                                                              'ML and AI roles '
+                                                              'were live on '
+                                                              'employer career '
+                                                              'sites in India '
+                                                              'in the month to '
+                                                              '5 December '
+                                                              '2026. LLM '
+                                                              'skills appear '
+                                                              'in 45.0% of '
+                                                              'them. What else '
+                                                              'they ask.',
+                                               'seo_title': 'Data Science and '
+                                                            'AI Jobs for '
+                                                            'Freshers in India',
+                                               'seo_description': '262 '
+                                                                  'entry-level '
+                                                                  'data '
+                                                                  'science and '
+                                                                  'AI roles '
+                                                                  'live in '
+                                                                  'India: '
+                                                                  'Python in '
+                                                                  '57.3%, LLM '
+                                                                  'skills in '
+                                                                  '45.0%, RAG '
+                                                                  'in 25.2%. '
+                                                                  'Titles, '
+                                                                  'cities, '
+                                                                  'degrees '
+                                                                  'asked and '
+                                                                  'how to '
+                                                                  'start.',
+                                               'published_at': '2026-12-11T03:30:00Z',
+                                               'updated_at': '2026-12-11T03:30:00Z',
+                                               'author': { 'name': 'Guaq AI '
+                                                                   'Research '
+                                                                   'Team',
+                                                           'role': 'Career and '
+                                                                   'Hiring '
+                                                                   'Research',
+                                                           'url': 'https://jobs.guaqai.me',
+                                                           'avatar_url': '/assets/brand/wordmark-light.png'},
+                                               'category': 'Market '
+                                                           'Intelligence',
+                                               'tags': [ 'data-science',
+                                                         'ai-jobs',
+                                                         'machine-learning',
+                                                         'freshers'],
+                                               'reading_time_minutes': 5,
+                                               'word_count': 449,
+                                               'featured': False,
+                                               'og_image': 'https://jobs.guaqai.me/assets/hero-product.jpg',
+                                               'faqs': [ { 'question': 'Are '
+                                                                       'there '
+                                                                       'data '
+                                                                       'science '
+                                                                       'jobs '
+                                                                       'for '
+                                                                       'freshers '
+                                                                       'in '
+                                                                       'India?',
+                                                           'answer': 'Yes, but '
+                                                                     'they are '
+                                                                     'a small '
+                                                                     'share. '
+                                                                     'In the '
+                                                                     'Employed '
+                                                                     'index, '
+                                                                     '262 of '
+                                                                     'the '
+                                                                     '1,974 '
+                                                                     'data '
+                                                                     'science, '
+                                                                     'ML and '
+                                                                     'AI roles '
+                                                                     'live on '
+                                                                     'employer '
+                                                                     'career '
+                                                                     'sites in '
+                                                                     'India '
+                                                                     'between '
+                                                                     '5 '
+                                                                     'November '
+                                                                     'and 5 '
+                                                                     'December '
+                                                                     '2026 '
+                                                                     'were '
+                                                                     'entry-level '
+                                                                     '(13.3%), '
+                                                                     'and 92 '
+                                                                     'of those '
+                                                                     'were '
+                                                                     'internships.'},
+                                                         { 'question': 'What '
+                                                                       'skills '
+                                                                       'do AI '
+                                                                       'and ML '
+                                                                       'fresher '
+                                                                       'jobs '
+                                                                       'ask '
+                                                                       'for?',
+                                                           'answer': 'In '
+                                                                     'entry-level '
+                                                                     'data '
+                                                                     'science '
+                                                                     'and AI '
+                                                                     'postings '
+                                                                     'in the '
+                                                                     'Employed '
+                                                                     'index, '
+                                                                     'Python '
+                                                                     'was '
+                                                                     'named in '
+                                                                     '57.3%, '
+                                                                     'LLM '
+                                                                     'skills '
+                                                                     'in '
+                                                                     '45.0%, '
+                                                                     'Azure in '
+                                                                     '26.0%, '
+                                                                     'retrieval-augmented '
+                                                                     'generation '
+                                                                     '(RAG) in '
+                                                                     '25.2%, '
+                                                                     'AWS in '
+                                                                     '23.3% '
+                                                                     'and SQL '
+                                                                     'in '
+                                                                     '22.1%.'},
+                                                         { 'question': 'Do AI '
+                                                                       'jobs '
+                                                                       'need a '
+                                                                       "master's "
+                                                                       'degree?',
+                                                           'answer': 'Not most '
+                                                                     'entry-level '
+                                                                     'ones, '
+                                                                     'going by '
+                                                                     'what '
+                                                                     'postings '
+                                                                     'state. '
+                                                                     'In the '
+                                                                     'Employed '
+                                                                     'index, '
+                                                                     '76.0% of '
+                                                                     'entry-level '
+                                                                     'data '
+                                                                     'science '
+                                                                     'and AI '
+                                                                     'roles '
+                                                                     'stated a '
+                                                                     "bachelor's "
+                                                                     'degree, '
+                                                                     '15.6% a '
+                                                                     "master's "
+                                                                     'and 3.8% '
+                                                                     'a PhD.'}],
+                                               'cross_links': [ { 'label': 'Data '
+                                                                           'analyst '
+                                                                           'jobs '
+                                                                           'for '
+                                                                           'freshers',
+                                                                  'url': '/blogs/data-analyst-jobs-for-freshers-india'},
+                                                                { 'label': 'Browse '
+                                                                           'live '
+                                                                           'AI '
+                                                                           'and '
+                                                                           'data '
+                                                                           'roles',
+                                                                  'url': '/feed'}],
+                                               'data_sources': [ { '"Employed index snapshot': 'India '
+                                                                                               'roles '
+                                                                                               'live '
+                                                                                               'on '
+                                                                                               'employer '
+                                                                                               'career '
+                                                                                               'sites '
+                                                                                               '5 '
+                                                                                               'November '
+                                                                                               'to '
+                                                                                               '5 '
+                                                                                               'December '
+                                                                                               '2026 '
+                                                                                               'with '
+                                                                                               'data '
+                                                                                               'science, '
+                                                                                               'machine '
+                                                                                               'learning '
+                                                                                               'or '
+                                                                                               'AI '
+                                                                                               'titles"'}],
+                                               'toc': [ { 'id': '1-the-skills-ranked',
+                                                          'text': '1. The '
+                                                                  'skills, '
+                                                                  'ranked',
+                                                          'level': 2},
+                                                        { 'id': '2-internships-are-a-big-share-of-the-way-in',
+                                                          'text': '2. '
+                                                                  'Internships '
+                                                                  'are a big '
+                                                                  'share of '
+                                                                  'the way in',
+                                                          'level': 2},
+                                                        { 'id': '3-degrees-asked',
+                                                          'text': '3. Degrees '
+                                                                  'asked',
+                                                          'level': 2},
+                                                        { 'id': '4-where-and-who',
+                                                          'text': '4. Where '
+                                                                  'and who',
+                                                          'level': 2},
+                                                        { 'id': '5-how-to-compete',
+                                                          'text': '5. How to '
+                                                                  'compete',
+                                                          'level': 2},
+                                                        { 'id': 'limits',
+                                                          'text': 'Limits',
+                                                          'level': 3}],
+                                               'html': '<p><strong>Entry-level '
+                                                       'AI and data science '
+                                                       'jobs exist in India, '
+                                                       'and they have shifted '
+                                                       'towards applied LLM '
+                                                       'work.</strong> In the '
+                                                       'Employed index, 262 '
+                                                       'entry-level India '
+                                                       'roles with data '
+                                                       'science, machine '
+                                                       'learning or AI titles '
+                                                       'were live on employer '
+                                                       'career sites between 5 '
+                                                       'November and 5 '
+                                                       'December 2026, out of '
+                                                       '1,974 in the family '
+                                                       '(13.3%). Python was '
+                                                       'named in 57.3% of the '
+                                                       'entry-level postings, '
+                                                       'and LLM skills in '
+                                                       '45.0%.</p>\n'
+                                                       '<p>Checked on 5 '
+                                                       'December 2026.</p>\n'
+                                                       '<h2 '
+                                                       'id="1-the-skills-ranked" '
+                                                       'class="blog-heading"><a '
+                                                       'href="#1-the-skills-ranked" '
+                                                       'class="heading-anchor" '
+                                                       'aria-hidden="true">#</a> '
+                                                       '1. The skills, '
+                                                       'ranked</h2>\n'
+                                                       '<div '
+                                                       'class="table-wrap"><table '
+                                                       'class="reftable"><thead><tr><th>Skill '
+                                                       'named</th><th>Share of '
+                                                       'entry-level data '
+                                                       'science and AI '
+                                                       'postings</th></tr></thead><tbody><tr><td>Python</td><td>57.3%</td></tr><tr><td>LLM '
+                                                       'skills</td><td>45.0%</td></tr><tr><td>Azure</td><td>26.0%</td></tr><tr><td>RAG '
+                                                       '(retrieval-augmented '
+                                                       'generation)</td><td>25.2%</td></tr><tr><td>AWS</td><td>23.3%</td></tr><tr><td>SQL</td><td>22.1%</td></tr><tr><td>LangChain</td><td>18.3%</td></tr><tr><td>PyTorch</td><td>17.9%</td></tr><tr><td>GCP</td><td>17.6%</td></tr><tr><td>TensorFlow</td><td>16.8%</td></tr></tbody></table></div>\n'
+                                                       '<p>Source: Employed '
+                                                       'index, 262 entry-level '
+                                                       'India data science, ML '
+                                                       'and AI roles, live 5 '
+                                                       'November to 5 December '
+                                                       '2026.</p>\n'
+                                                       '<p>Two shifts are '
+                                                       'visible in the '
+                                                       'Employed index. LLM '
+                                                       'skills (45.0%) and RAG '
+                                                       '(25.2%) now appear in '
+                                                       'more entry-level '
+                                                       'postings than the '
+                                                       'classic deep-learning '
+                                                       'frameworks, PyTorch '
+                                                       '(17.9%) and TensorFlow '
+                                                       '(16.8%). And cloud '
+                                                       'platforms show up '
+                                                       'often, because applied '
+                                                       'AI work increasingly '
+                                                       'means deploying models '
+                                                       'and LLM apps on Azure, '
+                                                       'AWS or GCP.</p>\n'
+                                                       '<h2 '
+                                                       'id="2-internships-are-a-big-share-of-the-way-in" '
+                                                       'class="blog-heading"><a '
+                                                       'href="#2-internships-are-a-big-share-of-the-way-in" '
+                                                       'class="heading-anchor" '
+                                                       'aria-hidden="true">#</a> '
+                                                       '2. Internships are a '
+                                                       'big share of the way '
+                                                       'in</h2>\n'
+                                                       '<p>Of the 262 '
+                                                       'entry-level roles in '
+                                                       'the Employed index, 92 '
+                                                       'were internships, 13 '
+                                                       'new-grad roles and 157 '
+                                                       'junior roles. Common '
+                                                       'titles included data '
+                                                       'scientist, AI/ML '
+                                                       'engineer, AI engineer '
+                                                       'and data science '
+                                                       'internship. For many '
+                                                       'graduates, an AI '
+                                                       'internship is the '
+                                                       'realistic first '
+                                                       'step.</p>\n'
+                                                       '<h2 '
+                                                       'id="3-degrees-asked" '
+                                                       'class="blog-heading"><a '
+                                                       'href="#3-degrees-asked" '
+                                                       'class="heading-anchor" '
+                                                       'aria-hidden="true">#</a> '
+                                                       '3. Degrees asked</h2>\n'
+                                                       '<p>In the Employed '
+                                                       'index, 76.0% of '
+                                                       'entry-level data '
+                                                       'science and AI '
+                                                       'postings stated a '
+                                                       'bachelor&#x27;s '
+                                                       'degree, 15.6% a '
+                                                       'master&#x27;s and 3.8% '
+                                                       'a PhD. Research roles '
+                                                       'lean on advanced '
+                                                       'degrees; applied AI '
+                                                       'engineering roles '
+                                                       'mostly do not.</p>\n'
+                                                       '<h2 '
+                                                       'id="4-where-and-who" '
+                                                       'class="blog-heading"><a '
+                                                       'href="#4-where-and-who" '
+                                                       'class="heading-anchor" '
+                                                       'aria-hidden="true">#</a> '
+                                                       '4. Where and who</h2>\n'
+                                                       '<p>Bengaluru had 96 of '
+                                                       'the entry-level roles '
+                                                       'in the Employed index, '
+                                                       'then Hyderabad (32), '
+                                                       'Mumbai (27) and '
+                                                       'Gurugram (16). '
+                                                       'Employers were spread '
+                                                       'out; Bosch India (9) '
+                                                       'and Hewlett Packard '
+                                                       'Enterprise (8) posted '
+                                                       'the most.</p>\n'
+                                                       '<h2 '
+                                                       'id="5-how-to-compete" '
+                                                       'class="blog-heading"><a '
+                                                       'href="#5-how-to-compete" '
+                                                       'class="heading-anchor" '
+                                                       'aria-hidden="true">#</a> '
+                                                       '5. How to '
+                                                       'compete</h2>\n'
+                                                       '<ol><li><strong>Build '
+                                                       'one LLM application '
+                                                       'end to end</strong>: '
+                                                       'retrieval over your '
+                                                       'own documents, '
+                                                       'evaluation of answers, '
+                                                       'and a simple '
+                                                       'deployment.</li><li><strong>Keep '
+                                                       'Python and SQL '
+                                                       'strong</strong>, since '
+                                                       'they underpin almost '
+                                                       'everything on the '
+                                                       'list.</li><li><strong>Learn '
+                                                       'one cloud&#x27;s '
+                                                       'basics</strong> for '
+                                                       'deploying a model or '
+                                                       'an '
+                                                       'API.</li><li><strong>Consider '
+                                                       'the analyst '
+                                                       'route</strong> too: <a '
+                                                       'href="/blogs/data-analyst-jobs-for-freshers-india">data '
+                                                       'analyst roles</a> are '
+                                                       'a common entry into '
+                                                       'data '
+                                                       'science.</li></ol>\n'
+                                                       '<p>Find live '
+                                                       'entry-level AI and '
+                                                       'data science roles '
+                                                       'from employer career '
+                                                       'sites on <a '
+                                                       'href="https://jobs.guaqai.me/feed">Employed</a>.</p>\n'
+                                                       '<h3 id="limits" '
+                                                       'class="blog-heading"><a '
+                                                       'href="#limits" '
+                                                       'class="heading-anchor" '
+                                                       'aria-hidden="true">#</a> '
+                                                       'Limits</h3>\n'
+                                                       '<p>Roles are grouped '
+                                                       'by title keywords '
+                                                       '(data scientist, '
+                                                       'machine learning, ML, '
+                                                       'AI). Skills are those '
+                                                       'named in posting text, '
+                                                       'as extracted by '
+                                                       'Employed. Counts cover '
+                                                       'the roughly 5,000 '
+                                                       'employer career sites '
+                                                       'the Employed index '
+                                                       'reads; AI '
+                                                       'data-annotation gig '
+                                                       'platforms are not '
+                                                       'covered.</p>'}}
 
-BLOG_TAGS = { 'global': [ 'ontario-job-posting-rules-2026-pay-ai-canadian-experience',
-              'washington-job-posting-pay-range-rule',
-              'job-posting-data-curriculum-review',
-              'eu-pay-transparency-directive-job-applicants',
-              'job-posting-data-same-store-index',
-              'do-us-job-postings-show-salary'],
-  'canada-jobs': ['ontario-job-posting-rules-2026-pay-ai-canadian-experience'],
-  'ontario': ['ontario-job-posting-rules-2026-pay-ai-canadian-experience'],
-  'pay-transparency': [ 'ontario-job-posting-rules-2026-pay-ai-canadian-experience',
-                        'washington-job-posting-pay-range-rule',
-                        'eu-pay-transparency-directive-job-applicants',
-                        'do-us-job-postings-show-salary'],
-  'job-postings': ['ontario-job-posting-rules-2026-pay-ai-canadian-experience'],
-  'marketing-jobs': ['marketing-content-jobs-for-freshers-india'],
-  'content-writing': ['marketing-content-jobs-for-freshers-india'],
-  'freshers': [ 'marketing-content-jobs-for-freshers-india',
+BLOG_TAGS = { 'cloud': ['cloud-devops-jobs-for-freshers-india'],
+  'devops': ['cloud-devops-jobs-for-freshers-india'],
+  'freshers': [ 'cloud-devops-jobs-for-freshers-india',
+                'data-science-ai-jobs-for-freshers-india',
+                'marketing-content-jobs-for-freshers-india',
                 'customer-support-jobs-for-freshers-india',
                 'sales-business-development-jobs-for-freshers-india',
                 'non-tech-jobs-for-freshers-india',
@@ -27467,6 +28185,27 @@ BLOG_TAGS = { 'global': [ 'ontario-job-posting-rules-2026-pay-ai-canadian-experi
                 'tech-companies-no-cgpa-cutoff-freshers',
                 'non-cs-engineering-branches-software-jobs-eligibility',
                 'best-job-portals-for-freshers-india'],
+  'skills': [ 'cloud-devops-jobs-for-freshers-india',
+              'software-engineer-fresher-skills-india',
+              'data-analyst-jobs-for-freshers-india'],
+  'data-science': ['data-science-ai-jobs-for-freshers-india'],
+  'ai-jobs': ['data-science-ai-jobs-for-freshers-india'],
+  'machine-learning': ['data-science-ai-jobs-for-freshers-india'],
+  'global': [ 'ontario-job-posting-rules-2026-pay-ai-canadian-experience',
+              'washington-job-posting-pay-range-rule',
+              'job-posting-data-curriculum-review',
+              'eu-pay-transparency-directive-job-applicants',
+              'job-posting-data-same-store-index',
+              'do-us-job-postings-show-salary'],
+  'canada-jobs': ['ontario-job-posting-rules-2026-pay-ai-canadian-experience'],
+  'ontario': ['ontario-job-posting-rules-2026-pay-ai-canadian-experience'],
+  'pay-transparency': [ 'ontario-job-posting-rules-2026-pay-ai-canadian-experience',
+                        'washington-job-posting-pay-range-rule',
+                        'eu-pay-transparency-directive-job-applicants',
+                        'do-us-job-postings-show-salary'],
+  'job-postings': ['ontario-job-posting-rules-2026-pay-ai-canadian-experience'],
+  'marketing-jobs': ['marketing-content-jobs-for-freshers-india'],
+  'content-writing': ['marketing-content-jobs-for-freshers-india'],
   'internships': [ 'marketing-content-jobs-for-freshers-india',
                    'internships-in-india-where-they-are',
                    'early-career-tech-hiring-trends-2026'],
@@ -27530,8 +28269,6 @@ BLOG_TAGS = { 'global': [ 'ontario-job-posting-rules-2026-pay-ai-canadian-experi
                  'tech-companies-all-branches-allowed-directory'],
   'hiring': ['who-is-hiring-freshers-india-now'],
   'software-engineering': ['software-engineer-fresher-skills-india'],
-  'skills': [ 'software-engineer-fresher-skills-india',
-              'data-analyst-jobs-for-freshers-india'],
   'tech-stack': ['software-engineer-fresher-skills-india'],
   'data-analyst': ['data-analyst-jobs-for-freshers-india'],
   'work-from-home': ['work-from-home-jobs-for-freshers-india'],
@@ -27636,7 +28373,21 @@ BLOG_TAGS = { 'global': [ 'ontario-job-posting-rules-2026-pay-ai-canadian-experi
   'data-audit': ['state-of-ats-ingestion-460k-jobs'],
   'ingestion': ['state-of-ats-ingestion-460k-jobs']}
 
-BLOG_CATEGORIES = { 'Career & Hiring': [ 'ontario-job-posting-rules-2026-pay-ai-canadian-experience',
+BLOG_CATEGORIES = { 'Market Intelligence': [ 'cloud-devops-jobs-for-freshers-india',
+                           'data-science-ai-jobs-for-freshers-india',
+                           'marketing-content-jobs-for-freshers-india',
+                           'customer-support-jobs-for-freshers-india',
+                           'sales-business-development-jobs-for-freshers-india',
+                           'job-posting-data-curriculum-review',
+                           'non-tech-jobs-for-freshers-india',
+                           'how-old-are-live-job-postings-india',
+                           'job-posting-data-same-store-index',
+                           'internships-in-india-where-they-are',
+                           'who-is-hiring-freshers-india-now',
+                           'software-engineer-fresher-skills-india',
+                           'data-analyst-jobs-for-freshers-india',
+                           'entry-level-jobs-by-city-india'],
+  'Career & Hiring': [ 'ontario-job-posting-rules-2026-pay-ai-canadian-experience',
                        'washington-job-posting-pay-range-rule',
                        'eu-pay-transparency-directive-job-applicants',
                        'hr-jobs-for-freshers-india',
@@ -27675,18 +28426,6 @@ BLOG_CATEGORIES = { 'Career & Hiring': [ 'ontario-job-posting-rules-2026-pay-ai-
                        'non-cs-engineering-branches-software-jobs-eligibility',
                        'early-career-tech-hiring-trends-2026',
                        'best-job-portals-for-freshers-india'],
-  'Market Intelligence': [ 'marketing-content-jobs-for-freshers-india',
-                           'customer-support-jobs-for-freshers-india',
-                           'sales-business-development-jobs-for-freshers-india',
-                           'job-posting-data-curriculum-review',
-                           'non-tech-jobs-for-freshers-india',
-                           'how-old-are-live-job-postings-india',
-                           'job-posting-data-same-store-index',
-                           'internships-in-india-where-they-are',
-                           'who-is-hiring-freshers-india-now',
-                           'software-engineer-fresher-skills-india',
-                           'data-analyst-jobs-for-freshers-india',
-                           'entry-level-jobs-by-city-india'],
   'Data Reports': [ 'do-us-job-postings-show-salary',
                     'india-entry-level-hiring-snapshot-december-2026'],
   'Engineering & ATS': ['state-of-ats-ingestion-460k-jobs']}
@@ -41678,13 +42417,458 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                            'remote role performed outside '
                                            'Washington. Treat any such case as '
                                            'unresolved until the department or '
-                                           'a court has ruled.\n'}
+                                           'a court has ruled.\n',
+  'cloud-devops-jobs-for-freshers-india': '---\n'
+                                          'title: "Cloud and DevOps Jobs for '
+                                          'Freshers in India: Only 6.5% Are '
+                                          'Entry-Level"\n'
+                                          'slug: '
+                                          '"cloud-devops-jobs-for-freshers-india"\n'
+                                          'description: "Cloud and DevOps is '
+                                          'one of the hardest fields to enter '
+                                          'straight from college: 70 of 1,082 '
+                                          'live roles on employer career sites '
+                                          'in India are entry-level. What they '
+                                          'ask, and the usual route in."\n'
+                                          'seo_title: "Cloud and DevOps Jobs '
+                                          'for Freshers in India"\n'
+                                          'seo_description: "Only 6.5% of live '
+                                          'cloud and DevOps roles in India are '
+                                          'entry-level. Skills asked (Python, '
+                                          'Azure, AWS, Kubernetes) and the '
+                                          'usual route in for freshers."\n'
+                                          'published_at: '
+                                          '"2026-12-11T08:30:00Z"\n'
+                                          'updated_at: "2026-12-11T08:30:00Z"\n'
+                                          'author:\n'
+                                          '  name: "Guaq AI Research Team"\n'
+                                          '  role: "Career and Hiring '
+                                          'Research"\n'
+                                          '  url: "https://jobs.guaqai.me"\n'
+                                          '  avatar_url: '
+                                          '"/assets/brand/wordmark-light.png"\n'
+                                          'category: "Market Intelligence"\n'
+                                          'tags:\n'
+                                          '  - "cloud"\n'
+                                          '  - "devops"\n'
+                                          '  - "freshers"\n'
+                                          '  - "skills"\n'
+                                          'reading_time_minutes: 4\n'
+                                          'featured: false\n'
+                                          'og_image: '
+                                          '"https://jobs.guaqai.me/assets/hero-product.jpg"\n'
+                                          'faqs:\n'
+                                          '  - question: "Can a fresher get a '
+                                          'DevOps job in India?"\n'
+                                          '    answer: "It is possible but '
+                                          'uncommon. In the Employed index, 70 '
+                                          'of the 1,082 cloud and DevOps roles '
+                                          'live on employer career sites in '
+                                          'India between 5 November and 5 '
+                                          'December 2026 were entry-level '
+                                          '(6.5%), one of the lowest shares of '
+                                          'any role family measured."\n'
+                                          '  - question: "What skills do '
+                                          'entry-level cloud and DevOps jobs '
+                                          'ask for?"\n'
+                                          '    answer: "In the Employed index, '
+                                          'Python was named in 51.4% of '
+                                          'entry-level cloud and DevOps '
+                                          'postings, Azure and AWS in 44.3% '
+                                          'each, Kubernetes in 35.7%, CI/CD in '
+                                          '32.9% and Terraform in 30.0%."\n'
+                                          '  - question: "How do freshers '
+                                          'usually get into DevOps?"\n'
+                                          '    answer: "Most move in after a '
+                                          'first role in software development, '
+                                          'testing or IT support, where they '
+                                          'pick up deployment and '
+                                          'infrastructure work. This is a '
+                                          'common path rather than a rule."\n'
+                                          'cross_links:\n'
+                                          '  - label: "Skills in entry-level '
+                                          'software postings"\n'
+                                          '    url: '
+                                          '"/blogs/software-engineer-fresher-skills-india"\n'
+                                          '  - label: "Browse live cloud '
+                                          'roles"\n'
+                                          '    url: "/feed"\n'
+                                          'data_sources:\n'
+                                          '  - "Employed index snapshot: India '
+                                          'roles live on employer career sites '
+                                          '5 November to 5 December 2026 with '
+                                          'DevOps, cloud or site reliability '
+                                          'titles"\n'
+                                          '---\n'
+                                          '\n'
+                                          '**Cloud and DevOps is one of the '
+                                          'hardest fields to enter straight '
+                                          'from college in India.** In the '
+                                          'Employed index, only 70 of the '
+                                          '1,082 cloud, DevOps and site '
+                                          'reliability roles live on employer '
+                                          'career sites between 5 November and '
+                                          '5 December 2026 were entry-level, a '
+                                          '6.5% share against 18.7% across all '
+                                          'India roles in the Employed index. '
+                                          'Employers mostly hire people who '
+                                          'have already run systems in '
+                                          'production.\n'
+                                          '\n'
+                                          'Checked on 5 December 2026.\n'
+                                          '\n'
+                                          '## 1. What the few entry-level '
+                                          'roles ask for\n'
+                                          '\n'
+                                          '| Skill named | Share of '
+                                          'entry-level cloud and DevOps '
+                                          'postings |\n'
+                                          '|---|---|\n'
+                                          '| Python | 51.4% |\n'
+                                          '| Azure | 44.3% |\n'
+                                          '| AWS | 44.3% |\n'
+                                          '| Kubernetes | 35.7% |\n'
+                                          '| CI/CD | 32.9% |\n'
+                                          '| Terraform | 30.0% |\n'
+                                          '| GCP | 30.0% |\n'
+                                          '| SQL | 28.6% |\n'
+                                          '| Docker | 27.1% |\n'
+                                          '\n'
+                                          'Source: Employed index, 70 '
+                                          'entry-level India cloud and DevOps '
+                                          'roles, live 5 November to 5 '
+                                          'December 2026.\n'
+                                          '\n'
+                                          'The list is heavy for a first job: '
+                                          'two clouds, containers, '
+                                          'orchestration and infrastructure as '
+                                          'code. That is why so few roles are '
+                                          'entry-level.\n'
+                                          '\n'
+                                          '## 2. Who hires freshers into it\n'
+                                          '\n'
+                                          'Common entry-level titles in the '
+                                          'Employed index were site '
+                                          'reliability engineer, cloud '
+                                          'developer, DevOps engineer and '
+                                          'cloud engineer. Hewlett Packard '
+                                          'Enterprise posted the most (9), '
+                                          'then Infosys (6) and Cisco (4). '
+                                          'Bengaluru had half of the '
+                                          'entry-level roles (35).\n'
+                                          '\n'
+                                          '## 3. The usual route in\n'
+                                          '\n'
+                                          'Most people reach DevOps from an '
+                                          'adjacent first job (our inference '
+                                          'from the low entry-level share): '
+                                          'software development, QA '
+                                          'automation, or IT and cloud '
+                                          'support, where deployment and '
+                                          'infrastructure work arrives '
+                                          'gradually. If DevOps is your goal:\n'
+                                          '\n'
+                                          '1. **Take the adjacent role** and '
+                                          'volunteer for the build pipeline '
+                                          'and deployments.\n'
+                                          '2. **Run your own project in the '
+                                          'cloud**: a containerised app, '
+                                          'deployed with a pipeline, described '
+                                          'in your resume.\n'
+                                          '3. **Learn one cloud deeply** '
+                                          'rather than three shallowly; Azure '
+                                          'and AWS each appear in 44.3% of '
+                                          'entry-level postings in the '
+                                          'Employed index.\n'
+                                          '4. **Pick up Terraform and '
+                                          'Kubernetes basics** once the above '
+                                          'are solid.\n'
+                                          '\n'
+                                          'Find the entry-level cloud and '
+                                          'DevOps roles that do exist, from '
+                                          'employer career sites, on '
+                                          '[Employed](https://jobs.guaqai.me/feed).\n'
+                                          '\n'
+                                          '### Limits\n'
+                                          '\n'
+                                          'Roles are grouped by title keywords '
+                                          '(DevOps, cloud, SRE, site '
+                                          'reliability). The sample of '
+                                          'entry-level roles is small (70), so '
+                                          'shares can move a lot from month to '
+                                          'month. Counts cover the roughly '
+                                          '5,000 employer career sites the '
+                                          'Employed index reads.\n',
+  'data-science-ai-jobs-for-freshers-india': '---\n'
+                                             'title: "Data Science and AI Jobs '
+                                             'for Freshers in India: LLM '
+                                             'Skills Now Appear in 45% of '
+                                             'Postings"\n'
+                                             'slug: '
+                                             '"data-science-ai-jobs-for-freshers-india"\n'
+                                             'description: "262 entry-level '
+                                             'data science, ML and AI roles '
+                                             'were live on employer career '
+                                             'sites in India in the month to 5 '
+                                             'December 2026. LLM skills appear '
+                                             'in 45.0% of them. What else they '
+                                             'ask."\n'
+                                             'seo_title: "Data Science and AI '
+                                             'Jobs for Freshers in India"\n'
+                                             'seo_description: "262 '
+                                             'entry-level data science and AI '
+                                             'roles live in India: Python in '
+                                             '57.3%, LLM skills in 45.0%, RAG '
+                                             'in 25.2%. Titles, cities, '
+                                             'degrees asked and how to '
+                                             'start."\n'
+                                             'published_at: '
+                                             '"2026-12-11T03:30:00Z"\n'
+                                             'updated_at: '
+                                             '"2026-12-11T03:30:00Z"\n'
+                                             'author:\n'
+                                             '  name: "Guaq AI Research Team"\n'
+                                             '  role: "Career and Hiring '
+                                             'Research"\n'
+                                             '  url: "https://jobs.guaqai.me"\n'
+                                             '  avatar_url: '
+                                             '"/assets/brand/wordmark-light.png"\n'
+                                             'category: "Market Intelligence"\n'
+                                             'tags:\n'
+                                             '  - "data-science"\n'
+                                             '  - "ai-jobs"\n'
+                                             '  - "machine-learning"\n'
+                                             '  - "freshers"\n'
+                                             'reading_time_minutes: 5\n'
+                                             'featured: false\n'
+                                             'og_image: '
+                                             '"https://jobs.guaqai.me/assets/hero-product.jpg"\n'
+                                             'faqs:\n'
+                                             '  - question: "Are there data '
+                                             'science jobs for freshers in '
+                                             'India?"\n'
+                                             '    answer: "Yes, but they are a '
+                                             'small share. In the Employed '
+                                             'index, 262 of the 1,974 data '
+                                             'science, ML and AI roles live on '
+                                             'employer career sites in India '
+                                             'between 5 November and 5 '
+                                             'December 2026 were entry-level '
+                                             '(13.3%), and 92 of those were '
+                                             'internships."\n'
+                                             '  - question: "What skills do AI '
+                                             'and ML fresher jobs ask for?"\n'
+                                             '    answer: "In entry-level data '
+                                             'science and AI postings in the '
+                                             'Employed index, Python was named '
+                                             'in 57.3%, LLM skills in 45.0%, '
+                                             'Azure in 26.0%, '
+                                             'retrieval-augmented generation '
+                                             '(RAG) in 25.2%, AWS in 23.3% and '
+                                             'SQL in 22.1%."\n'
+                                             '  - question: "Do AI jobs need a '
+                                             'master\'s degree?"\n'
+                                             '    answer: "Not most '
+                                             'entry-level ones, going by what '
+                                             'postings state. In the Employed '
+                                             'index, 76.0% of entry-level data '
+                                             'science and AI roles stated a '
+                                             "bachelor's degree, 15.6% a "
+                                             'master\'s and 3.8% a PhD."\n'
+                                             'cross_links:\n'
+                                             '  - label: "Data analyst jobs '
+                                             'for freshers"\n'
+                                             '    url: '
+                                             '"/blogs/data-analyst-jobs-for-freshers-india"\n'
+                                             '  - label: "Browse live AI and '
+                                             'data roles"\n'
+                                             '    url: "/feed"\n'
+                                             'data_sources:\n'
+                                             '  - "Employed index snapshot: '
+                                             'India roles live on employer '
+                                             'career sites 5 November to 5 '
+                                             'December 2026 with data science, '
+                                             'machine learning or AI titles"\n'
+                                             '---\n'
+                                             '\n'
+                                             '**Entry-level AI and data '
+                                             'science jobs exist in India, and '
+                                             'they have shifted towards '
+                                             'applied LLM work.** In the '
+                                             'Employed index, 262 entry-level '
+                                             'India roles with data science, '
+                                             'machine learning or AI titles '
+                                             'were live on employer career '
+                                             'sites between 5 November and 5 '
+                                             'December 2026, out of 1,974 in '
+                                             'the family (13.3%). Python was '
+                                             'named in 57.3% of the '
+                                             'entry-level postings, and LLM '
+                                             'skills in 45.0%.\n'
+                                             '\n'
+                                             'Checked on 5 December 2026.\n'
+                                             '\n'
+                                             '## 1. The skills, ranked\n'
+                                             '\n'
+                                             '| Skill named | Share of '
+                                             'entry-level data science and AI '
+                                             'postings |\n'
+                                             '|---|---|\n'
+                                             '| Python | 57.3% |\n'
+                                             '| LLM skills | 45.0% |\n'
+                                             '| Azure | 26.0% |\n'
+                                             '| RAG (retrieval-augmented '
+                                             'generation) | 25.2% |\n'
+                                             '| AWS | 23.3% |\n'
+                                             '| SQL | 22.1% |\n'
+                                             '| LangChain | 18.3% |\n'
+                                             '| PyTorch | 17.9% |\n'
+                                             '| GCP | 17.6% |\n'
+                                             '| TensorFlow | 16.8% |\n'
+                                             '\n'
+                                             'Source: Employed index, 262 '
+                                             'entry-level India data science, '
+                                             'ML and AI roles, live 5 November '
+                                             'to 5 December 2026.\n'
+                                             '\n'
+                                             'Two shifts are visible in the '
+                                             'Employed index. LLM skills '
+                                             '(45.0%) and RAG (25.2%) now '
+                                             'appear in more entry-level '
+                                             'postings than the classic '
+                                             'deep-learning frameworks, '
+                                             'PyTorch (17.9%) and TensorFlow '
+                                             '(16.8%). And cloud platforms '
+                                             'show up often, because applied '
+                                             'AI work increasingly means '
+                                             'deploying models and LLM apps on '
+                                             'Azure, AWS or GCP.\n'
+                                             '\n'
+                                             '## 2. Internships are a big '
+                                             'share of the way in\n'
+                                             '\n'
+                                             'Of the 262 entry-level roles in '
+                                             'the Employed index, 92 were '
+                                             'internships, 13 new-grad roles '
+                                             'and 157 junior roles. Common '
+                                             'titles included data scientist, '
+                                             'AI/ML engineer, AI engineer and '
+                                             'data science internship. For '
+                                             'many graduates, an AI internship '
+                                             'is the realistic first step.\n'
+                                             '\n'
+                                             '## 3. Degrees asked\n'
+                                             '\n'
+                                             'In the Employed index, 76.0% of '
+                                             'entry-level data science and AI '
+                                             "postings stated a bachelor's "
+                                             "degree, 15.6% a master's and "
+                                             '3.8% a PhD. Research roles lean '
+                                             'on advanced degrees; applied AI '
+                                             'engineering roles mostly do '
+                                             'not.\n'
+                                             '\n'
+                                             '## 4. Where and who\n'
+                                             '\n'
+                                             'Bengaluru had 96 of the '
+                                             'entry-level roles in the '
+                                             'Employed index, then Hyderabad '
+                                             '(32), Mumbai (27) and Gurugram '
+                                             '(16). Employers were spread out; '
+                                             'Bosch India (9) and Hewlett '
+                                             'Packard Enterprise (8) posted '
+                                             'the most.\n'
+                                             '\n'
+                                             '## 5. How to compete\n'
+                                             '\n'
+                                             '1. **Build one LLM application '
+                                             'end to end**: retrieval over '
+                                             'your own documents, evaluation '
+                                             'of answers, and a simple '
+                                             'deployment.\n'
+                                             '2. **Keep Python and SQL '
+                                             'strong**, since they underpin '
+                                             'almost everything on the list.\n'
+                                             "3. **Learn one cloud's basics** "
+                                             'for deploying a model or an '
+                                             'API.\n'
+                                             '4. **Consider the analyst '
+                                             'route** too: [data analyst '
+                                             'roles](/blogs/data-analyst-jobs-for-freshers-india) '
+                                             'are a common entry into data '
+                                             'science.\n'
+                                             '\n'
+                                             'Find live entry-level AI and '
+                                             'data science roles from employer '
+                                             'career sites on '
+                                             '[Employed](https://jobs.guaqai.me/feed).\n'
+                                             '\n'
+                                             '### Limits\n'
+                                             '\n'
+                                             'Roles are grouped by title '
+                                             'keywords (data scientist, '
+                                             'machine learning, ML, AI). '
+                                             'Skills are those named in '
+                                             'posting text, as extracted by '
+                                             'Employed. Counts cover the '
+                                             'roughly 5,000 employer career '
+                                             'sites the Employed index reads; '
+                                             'AI data-annotation gig platforms '
+                                             'are not covered.\n'}
 
 BLOG_INDEX_JSON = """{
   "version": "1.0",
-  "total_posts": 54,
-  "generated_at": "2026-12-10T15:00:00Z",
+  "total_posts": 56,
+  "generated_at": "2026-12-11T08:30:00Z",
   "posts": [
+    {
+      "slug": "cloud-devops-jobs-for-freshers-india",
+      "title": "Cloud and DevOps Jobs for Freshers in India: Only 6.5% Are Entry-Level",
+      "description": "Cloud and DevOps is one of the hardest fields to enter straight from college: 70 of 1,082 live roles on employer career sites in India are entry-level. What they ask, and the usual route in.",
+      "published_at": "2026-12-11T08:30:00Z",
+      "updated_at": "2026-12-11T08:30:00Z",
+      "url": "https://jobs.guaqai.me/blogs/cloud-devops-jobs-for-freshers-india",
+      "markdown_url": "https://jobs.guaqai.me/blogs/cloud-devops-jobs-for-freshers-india.md",
+      "author": {
+        "name": "Guaq AI Research Team",
+        "role": "Career and Hiring Research",
+        "url": "https://jobs.guaqai.me",
+        "avatar_url": "/assets/brand/wordmark-light.png"
+      },
+      "category": "Market Intelligence",
+      "tags": [
+        "cloud",
+        "devops",
+        "freshers",
+        "skills"
+      ],
+      "word_count": 374,
+      "reading_time_minutes": 4
+    },
+    {
+      "slug": "data-science-ai-jobs-for-freshers-india",
+      "title": "Data Science and AI Jobs for Freshers in India: LLM Skills Now Appear in 45% of Postings",
+      "description": "262 entry-level data science, ML and AI roles were live on employer career sites in India in the month to 5 December 2026. LLM skills appear in 45.0% of them. What else they ask.",
+      "published_at": "2026-12-11T03:30:00Z",
+      "updated_at": "2026-12-11T03:30:00Z",
+      "url": "https://jobs.guaqai.me/blogs/data-science-ai-jobs-for-freshers-india",
+      "markdown_url": "https://jobs.guaqai.me/blogs/data-science-ai-jobs-for-freshers-india.md",
+      "author": {
+        "name": "Guaq AI Research Team",
+        "role": "Career and Hiring Research",
+        "url": "https://jobs.guaqai.me",
+        "avatar_url": "/assets/brand/wordmark-light.png"
+      },
+      "category": "Market Intelligence",
+      "tags": [
+        "data-science",
+        "ai-jobs",
+        "machine-learning",
+        "freshers"
+      ],
+      "word_count": 449,
+      "reading_time_minutes": 5
+    },
     {
       "slug": "ontario-job-posting-rules-2026-pay-ai-canadian-experience",
       "title": "Ontario Job Postings in 2026: Pay Ranges, AI Disclosure and Canadian Experience",
@@ -43004,8 +44188,55 @@ BLOG_FEED_XML = """<?xml version="1.0" encoding="UTF-8"?>
     <link>https://jobs.guaqai.me/blogs</link>
     <description>Empirical analysis, ATS engineering audits, and tech hiring reports from Employed by Guaq AI.</description>
     <language>en</language>
-    <lastBuildDate>Thu, 10 Dec 2026 15:00:00 +0000</lastBuildDate>
+    <lastBuildDate>Fri, 11 Dec 2026 08:30:00 +0000</lastBuildDate>
     <atom:link href="https://jobs.guaqai.me/blogs/feed.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Cloud and DevOps Jobs for Freshers in India: Only 6.5% Are Entry-Level</title>
+      <link>https://jobs.guaqai.me/blogs/cloud-devops-jobs-for-freshers-india</link>
+      <guid isPermaLink="true">https://jobs.guaqai.me/blogs/cloud-devops-jobs-for-freshers-india</guid>
+      <pubDate>Fri, 11 Dec 2026 08:30:00 +0000</pubDate>
+      <category>Market Intelligence</category>
+      <description>Cloud and DevOps is one of the hardest fields to enter straight from college: 70 of 1,082 live roles on employer career sites in India are entry-level. What they ask, and the usual route in.</description>
+      <content:encoded><![CDATA[<p><strong>Cloud and DevOps is one of the hardest fields to enter straight from college in India.</strong> In the Employed index, only 70 of the 1,082 cloud, DevOps and site reliability roles live on employer career sites between 5 November and 5 December 2026 were entry-level, a 6.5% share against 18.7% across all India roles in the Employed index. Employers mostly hire people who have already run systems in production.</p>
+<p>Checked on 5 December 2026.</p>
+<h2 id="1-what-the-few-entry-level-roles-ask-for" class="blog-heading"><a href="#1-what-the-few-entry-level-roles-ask-for" class="heading-anchor" aria-hidden="true">#</a> 1. What the few entry-level roles ask for</h2>
+<div class="table-wrap"><table class="reftable"><thead><tr><th>Skill named</th><th>Share of entry-level cloud and DevOps postings</th></tr></thead><tbody><tr><td>Python</td><td>51.4%</td></tr><tr><td>Azure</td><td>44.3%</td></tr><tr><td>AWS</td><td>44.3%</td></tr><tr><td>Kubernetes</td><td>35.7%</td></tr><tr><td>CI/CD</td><td>32.9%</td></tr><tr><td>Terraform</td><td>30.0%</td></tr><tr><td>GCP</td><td>30.0%</td></tr><tr><td>SQL</td><td>28.6%</td></tr><tr><td>Docker</td><td>27.1%</td></tr></tbody></table></div>
+<p>Source: Employed index, 70 entry-level India cloud and DevOps roles, live 5 November to 5 December 2026.</p>
+<p>The list is heavy for a first job: two clouds, containers, orchestration and infrastructure as code. That is why so few roles are entry-level.</p>
+<h2 id="2-who-hires-freshers-into-it" class="blog-heading"><a href="#2-who-hires-freshers-into-it" class="heading-anchor" aria-hidden="true">#</a> 2. Who hires freshers into it</h2>
+<p>Common entry-level titles in the Employed index were site reliability engineer, cloud developer, DevOps engineer and cloud engineer. Hewlett Packard Enterprise posted the most (9), then Infosys (6) and Cisco (4). Bengaluru had half of the entry-level roles (35).</p>
+<h2 id="3-the-usual-route-in" class="blog-heading"><a href="#3-the-usual-route-in" class="heading-anchor" aria-hidden="true">#</a> 3. The usual route in</h2>
+<p>Most people reach DevOps from an adjacent first job (our inference from the low entry-level share): software development, QA automation, or IT and cloud support, where deployment and infrastructure work arrives gradually. If DevOps is your goal:</p>
+<ol><li><strong>Take the adjacent role</strong> and volunteer for the build pipeline and deployments.</li><li><strong>Run your own project in the cloud</strong>: a containerised app, deployed with a pipeline, described in your resume.</li><li><strong>Learn one cloud deeply</strong> rather than three shallowly; Azure and AWS each appear in 44.3% of entry-level postings in the Employed index.</li><li><strong>Pick up Terraform and Kubernetes basics</strong> once the above are solid.</li></ol>
+<p>Find the entry-level cloud and DevOps roles that do exist, from employer career sites, on <a href="https://jobs.guaqai.me/feed">Employed</a>.</p>
+<h3 id="limits" class="blog-heading"><a href="#limits" class="heading-anchor" aria-hidden="true">#</a> Limits</h3>
+<p>Roles are grouped by title keywords (DevOps, cloud, SRE, site reliability). The sample of entry-level roles is small (70), so shares can move a lot from month to month. Counts cover the roughly 5,000 employer career sites the Employed index reads.</p>]]></content:encoded>
+    </item>
+    <item>
+      <title>Data Science and AI Jobs for Freshers in India: LLM Skills Now Appear in 45% of Postings</title>
+      <link>https://jobs.guaqai.me/blogs/data-science-ai-jobs-for-freshers-india</link>
+      <guid isPermaLink="true">https://jobs.guaqai.me/blogs/data-science-ai-jobs-for-freshers-india</guid>
+      <pubDate>Fri, 11 Dec 2026 03:30:00 +0000</pubDate>
+      <category>Market Intelligence</category>
+      <description>262 entry-level data science, ML and AI roles were live on employer career sites in India in the month to 5 December 2026. LLM skills appear in 45.0% of them. What else they ask.</description>
+      <content:encoded><![CDATA[<p><strong>Entry-level AI and data science jobs exist in India, and they have shifted towards applied LLM work.</strong> In the Employed index, 262 entry-level India roles with data science, machine learning or AI titles were live on employer career sites between 5 November and 5 December 2026, out of 1,974 in the family (13.3%). Python was named in 57.3% of the entry-level postings, and LLM skills in 45.0%.</p>
+<p>Checked on 5 December 2026.</p>
+<h2 id="1-the-skills-ranked" class="blog-heading"><a href="#1-the-skills-ranked" class="heading-anchor" aria-hidden="true">#</a> 1. The skills, ranked</h2>
+<div class="table-wrap"><table class="reftable"><thead><tr><th>Skill named</th><th>Share of entry-level data science and AI postings</th></tr></thead><tbody><tr><td>Python</td><td>57.3%</td></tr><tr><td>LLM skills</td><td>45.0%</td></tr><tr><td>Azure</td><td>26.0%</td></tr><tr><td>RAG (retrieval-augmented generation)</td><td>25.2%</td></tr><tr><td>AWS</td><td>23.3%</td></tr><tr><td>SQL</td><td>22.1%</td></tr><tr><td>LangChain</td><td>18.3%</td></tr><tr><td>PyTorch</td><td>17.9%</td></tr><tr><td>GCP</td><td>17.6%</td></tr><tr><td>TensorFlow</td><td>16.8%</td></tr></tbody></table></div>
+<p>Source: Employed index, 262 entry-level India data science, ML and AI roles, live 5 November to 5 December 2026.</p>
+<p>Two shifts are visible in the Employed index. LLM skills (45.0%) and RAG (25.2%) now appear in more entry-level postings than the classic deep-learning frameworks, PyTorch (17.9%) and TensorFlow (16.8%). And cloud platforms show up often, because applied AI work increasingly means deploying models and LLM apps on Azure, AWS or GCP.</p>
+<h2 id="2-internships-are-a-big-share-of-the-way-in" class="blog-heading"><a href="#2-internships-are-a-big-share-of-the-way-in" class="heading-anchor" aria-hidden="true">#</a> 2. Internships are a big share of the way in</h2>
+<p>Of the 262 entry-level roles in the Employed index, 92 were internships, 13 new-grad roles and 157 junior roles. Common titles included data scientist, AI/ML engineer, AI engineer and data science internship. For many graduates, an AI internship is the realistic first step.</p>
+<h2 id="3-degrees-asked" class="blog-heading"><a href="#3-degrees-asked" class="heading-anchor" aria-hidden="true">#</a> 3. Degrees asked</h2>
+<p>In the Employed index, 76.0% of entry-level data science and AI postings stated a bachelor&#x27;s degree, 15.6% a master&#x27;s and 3.8% a PhD. Research roles lean on advanced degrees; applied AI engineering roles mostly do not.</p>
+<h2 id="4-where-and-who" class="blog-heading"><a href="#4-where-and-who" class="heading-anchor" aria-hidden="true">#</a> 4. Where and who</h2>
+<p>Bengaluru had 96 of the entry-level roles in the Employed index, then Hyderabad (32), Mumbai (27) and Gurugram (16). Employers were spread out; Bosch India (9) and Hewlett Packard Enterprise (8) posted the most.</p>
+<h2 id="5-how-to-compete" class="blog-heading"><a href="#5-how-to-compete" class="heading-anchor" aria-hidden="true">#</a> 5. How to compete</h2>
+<ol><li><strong>Build one LLM application end to end</strong>: retrieval over your own documents, evaluation of answers, and a simple deployment.</li><li><strong>Keep Python and SQL strong</strong>, since they underpin almost everything on the list.</li><li><strong>Learn one cloud&#x27;s basics</strong> for deploying a model or an API.</li><li><strong>Consider the analyst route</strong> too: <a href="/blogs/data-analyst-jobs-for-freshers-india">data analyst roles</a> are a common entry into data science.</li></ol>
+<p>Find live entry-level AI and data science roles from employer career sites on <a href="https://jobs.guaqai.me/feed">Employed</a>.</p>
+<h3 id="limits" class="blog-heading"><a href="#limits" class="heading-anchor" aria-hidden="true">#</a> Limits</h3>
+<p>Roles are grouped by title keywords (data scientist, machine learning, ML, AI). Skills are those named in posting text, as extracted by Employed. Counts cover the roughly 5,000 employer career sites the Employed index reads; AI data-annotation gig platforms are not covered.</p>]]></content:encoded>
+    </item>
     <item>
       <title>Ontario Job Postings in 2026: Pay Ranges, AI Disclosure and Canadian Experience</title>
       <link>https://jobs.guaqai.me/blogs/ontario-job-posting-rules-2026-pay-ai-canadian-experience</link>
