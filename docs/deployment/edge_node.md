@@ -151,6 +151,37 @@ from Postgres (a COPY of ~770k rows) to rebuild its in-memory feed index, then r
 warm-up queries. Beta does the same against its own copy of the data on the same Postgres each
 time a beta deploy recreates it.
 
+**Maintenance runs in the worker container (2026-12-10).** `maintenance.sh` used to `docker exec`
+into the dashboard container, so a retag or an export shared the web server's 2 GB limit and could
+get it OOM-killed. It now runs in `job-scraper-worker` (3 GB, CPU weight 128). That container got
+only the keys these jobs read, listed in `docker-compose.yml` under `scraper:` (Resend and the
+unsubscribe-signing password for `intel_alerts`; the export directory and R2 settings for
+`datasets`; the public URL). It has no Clerk, Dodo or Telegram keys, because it runs a headless
+browser against third-party pages. If the worker has no `RESEND_API_KEY` (not recreated yet),
+`maintenance.sh` falls back to the dashboard container and logs why. After a change to the worker's
+environment, recreate it when no scrape runs: `cd ~/guaq-ai/employed/scraper/deployment &&
+docker compose up -d --no-deps --force-recreate scraper`.
+Tested in the worker on 2026-12-10: retag, purge, dedupe, entity refresh, retention, panel snapshot,
+market export, coverage worker, intel alerts (no send), repair outcomes, and the weekly discovery,
+repair, verify, prune and campus steps in their no-write modes.
+
+**Slow public pages with an idle host (2026-12-10).** Three separate causes, found in this order:
+- **DNS.** `/etc/systemd/resolved.conf.d/edge-dns.conf` named `192.168.1.1` first. That address no
+  longer answers, so every uncached lookup waited 2-3 s (outbound fetches, Clerk, Resend, the tunnel's
+  own refresh, "Failed to refresh DNS local resolver" in the cloudflared log). Now `1.1.1.1 8.8.8.8`;
+  lookups take 0.04 s. Backup: `~/ops/state/edge-dns.conf.bak-20261210`.
+- **The edge node is on 2.4 GHz Wi-Fi.** The ethernet port has no carrier (`/sys/class/net/enp0s31f6/carrier`
+  is 0), the default route is `wlp2s0` on channel 11, with 5 million tx retries and 2-10% loss to the
+  internet. Raw speed is fine (about 40 Mbit/s up and down). A cable would remove this.
+- **Cloudflare serves this zone from Paris.** From Bangalore, `CF-RAY` for `jobs.guaqai.me` and
+  `jobs-beta.guaqai.me` ends in `CDG`, while `www.cloudflare.com` answers from `BLR`. The tunnel's four
+  connections are in Mumbai, Bengaluru and Chennai, so each request goes India, Paris, India.
+  Origin time is 2-6 ms (`server-timing`); the public time is 1-60 s. Switching the tunnel to http2
+  made it worse and was reverted. Plan and routing settings are in the Cloudflare dashboard.
+
+**Beta stop schedule: not added.** Across 60 days, every UTC hour had commits or CI runs (the quietest,
+20:00 UTC, had 17), so no clock interval is idle. Beta idles at 0.01% CPU and 0.4-0.7 GB.
+
 **Deploys cost CPU too.** Each deploy restarts the dashboard. The restart rebuilds the feed index
 from a full `COPY` of active jobs, re-runs the facet counts and warms the intel cache. On
 2026-12-10 the dashboard restarted about 15 times as branches merged. Each time, the feed had no
