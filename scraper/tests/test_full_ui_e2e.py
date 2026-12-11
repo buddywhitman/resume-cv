@@ -87,10 +87,11 @@ async def test_full_ui_e2e():
                     await item.click()
             for tab, go, screen_id in tabs:
                 if go in ("notifications", "refer"):
-                    # Both moved into Profile (owner, 2026-12-09): open Profile, then use its card.
-                    await open_profile()
-                    await page.wait_for_timeout(200)
-                    sel = f'#s-profile [data-go="{go}"]'
+                    # Both are icons in the avatar menu now (owner, 2026-12-11): open it, click the icon.
+                    if not await page.locator("#acctPop").is_visible():
+                        await page.locator("#profileBtn").click()
+                        await page.wait_for_timeout(150)
+                    sel = "#referBtn" if go == "refer" else "#notifBtn"
                 elif go == "profile":
                     await open_profile()
                     await page.wait_for_timeout(200)
@@ -135,10 +136,16 @@ async def test_full_ui_e2e():
             assert saved_count_badge.strip() == "1", f"Expected Saved count 1, got '{saved_count_badge}'"
             await page.locator('.tab[data-go="saved"]').click()
             await page.wait_for_timeout(150)
-            assert await page.locator("#savedList .card[data-job]").count() == 1
+            # A saved role is a tracked application now (status "saved"): one app card.
+            _n = await page.locator("#savedList .card[data-app]").count(); assert _n == 1, f"saved cards {_n}"
             print("  [OK] Save action updates the Saved tab count and list.")
             # Unsave, back on Feed
-            await page.locator('#savedList [data-save]').click()
+            await page.locator('#savedList [data-app-remove]').click()
+            await page.wait_for_timeout(300)
+            # Removing the tracked application can leave the plain bookmark; unsave that too.
+            if await page.locator('#savedList [data-save]').count():
+                await page.locator('#savedList [data-save]').first.click()
+                await page.wait_for_timeout(200)
             await page.locator('.tab[data-go="feed"]').click()
 
             # 6. "Apply" opens the job's real career-page URL in a new tab - never a dead
