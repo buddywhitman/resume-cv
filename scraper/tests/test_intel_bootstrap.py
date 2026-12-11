@@ -59,7 +59,26 @@ class Batch(unittest.TestCase):
         self.assertEqual(out["tickers"]["status"], 200)
         self.assertEqual(calls, ["tickers"], "a cached card was recomputed or a cold one ran twice")
         self.assertEqual({v["cache"] for v in again.values()}, {"hit"})
-        self.assertEqual(pool.getconn.call_count, 1, "only the cold card may check out a connection")
+        # the cold card checks out its request connection and the build thread's own; cached cards none
+        self.assertEqual(pool.getconn.call_count, 2, "only the cold card may check out connections")
+
+    def test_cold_build_past_the_deadline_is_told_to_retry_and_still_fills_the_cache(self):
+        gate = threading.Event()
+        key = d.intel_cache_key("tickers", {})
+        with mock.patch.object(d, "db_pool", mock.MagicMock()), mock.patch.object(d, "INTEL_REQUEST_DEADLINE", 0.2), \
+             mock.patch.object(d, "_intel_compute", side_effect=lambda c, s, q: gate.wait(5) or {"s": s}):
+            t0 = time.time()
+            status, body = d.intel_cached(mock.MagicMock(), "tickers", {})
+            self.assertEqual(status, 503)
+            self.assertEqual(body.get("error"), "busy")
+            self.assertLess(time.time() - t0, 2, "the request must not wait for the whole build")
+            gate.set()
+            for _ in range(50):
+                if d.get_cached_response(key) is not None:
+                    break
+                time.sleep(0.05)
+            self.assertIsNotNone(d.get_cached_response(key), "the build must finish and fill the cache")
+            self.assertEqual(d.intel_cached(mock.MagicMock(), "tickers", {})[0], 200)
 
     def test_slow_card_returns_pending_not_a_stalled_page(self):
         gate = threading.Event()

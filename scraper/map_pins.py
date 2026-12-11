@@ -31,18 +31,33 @@ import job_hubs
 
 INDEX_TTL_S = 6 * 3600
 LOGO_TOP = 3
+SEG_MIN_CITY = 3          # a city this small has no breakdown worth the bytes; the client counts it as all-or-nothing
 MAX_LOCS_PER_CITY = 400
 _SPLIT = re.compile(r"\s*[;|]\s*|\s+/\s+")
 
 INDEX_SQL = f"""
-SELECT company, location, location_scope, COUNT(*), MAX(industry_domain)
+SELECT company, location, location_scope, COUNT(*), MAX(industry_domain), work_arrangement, role_type
 FROM jobs
 WHERE {job_hubs.LIVE_DIRECT} AND location IS NOT NULL AND location <> ''
-GROUP BY 1, 2, 3
+GROUP BY 1, 2, 3, 6, 7
 """
 OFFICES_SQL = "SELECT company, label, lat, lng FROM company_offices"
 
 _LOCALITIES = None
+
+# "What can I apply for?": every city carries its role counts split by how the work is done and by
+# experience level, so the map re-counts itself in the browser from the one shared payload (no query
+# per visitor). A role whose posting does not say is counted under "unknown", never guessed.
+WORK = ("onsite", "hybrid", "remote")
+LEVEL_OF = {"internship": 0, "new_grad": 0, "junior": 1}      # everything else with a type is 2
+
+
+def segment(arrangement, role_type) -> tuple:
+    """(work code 0-3, level code 0-3); 3 means the posting does not say."""
+    a = (arrangement or "").strip().lower()
+    w = WORK.index(a) if a in WORK else 3
+    r = (role_type or "").strip().lower()
+    return w, (LEVEL_OF.get(r, 2) if r else 3)
 
 
 def _localities():
@@ -205,7 +220,9 @@ def build(rows, offices=(), logo_for=None) -> dict:
         if label:
             by_company[(company or "").lower()].append((label.lower(), (float(lat), float(lng)), label))
     cities, name_votes, cache, pending = {}, defaultdict(Counter), {}, []
-    for company, loc, sc, n, domain in rows:
+    for row in rows:
+        company, loc, sc, n, domain = row[:5]
+        sg = segment(row[5], row[6]) if len(row) > 6 else (3, 3)
         parts = [p for p in _SPLIT.split(loc) if p] or [loc]
         seen, placed = set(), False
         for part in parts:
@@ -224,7 +241,8 @@ def build(rows, offices=(), logo_for=None) -> dict:
                 continue
             seen.update(idents)
             c = cities.setdefault(city_key, {"k": city_key, "pt": pt, "scope": csc, "n": 0,
-                                             "cos": {}, "locs": Counter()})
+                                             "cos": {}, "locs": Counter(), "seg": Counter()})
+            c["seg"][sg] += n
             name_votes[city_key][seg.title()] += n
             c["n"] += n
             c["locs"][loc] += n
@@ -236,18 +254,20 @@ def build(rows, offices=(), logo_for=None) -> dict:
                 co["w"] += n / len(targets)     # clusters add weights, so a role counts once
                 co["of"] = max(co["of"], len(targets))
         if not placed:
-            pending.append((company, sc, n))
+            pending.append((company, sc, n, sg))
     # Country-wide postings (location text we could not place, scope known): the employer's every
     # office in that country, after all the specific placements above.
     homes = _office_homes(by_company, cities)
     wide = {}
-    for company, sc, n in pending:
+    for company, sc, n, sg in pending:
         key = ((company or "").lower(), (sc or "").lower())
         if key not in wide:
             wide[key] = (company, _country_targets(by_company, homes, company, sc), Counter())
         wide[key][2]["n"] += n
+        wide[key][2][sg] += n
     for company, targets, cnt in wide.values():
         n = cnt["n"]
+        segs = {k: v for k, v in cnt.items() if k != "n"}
         for pin_name, pin_pt, _area in targets:
             ck = homes[tuple(pin_pt)][1]
             c = cities[ck]
@@ -257,6 +277,8 @@ def build(rows, offices=(), logo_for=None) -> dict:
             co["w"] += n / len(targets)
             co["of"] = max(co["of"], len(targets))
             c["n"] += n
+            for sg, v in segs.items():
+                c["seg"][sg] += v
     out_cities, by_city = [], {}
     for ck, c in cities.items():
         top = sorted(c["cos"].values(), key=lambda x: -x["n"])
@@ -265,6 +287,8 @@ def build(rows, offices=(), logo_for=None) -> dict:
             "k": ck, "lat": round(c["pt"][0], 3), "lng": round(c["pt"][1], 3), "name": name,
             "cc": c["scope"], "n": c["n"],
             "top": [[x["co"], logo_for(x["co"])] for x in top[:LOGO_TOP]],
+            # [work, level, roles] for each non-empty combination (see segment())
+            **({"s": [[w, l, v] for (w, l), v in sorted(c["seg"].items())]} if c["seg"] and c["n"] >= SEG_MIN_CITY else {}),
         })
         by_city[ck] = {
             "k": ck, "name": name, "cc": c["scope"], "n": c["n"],

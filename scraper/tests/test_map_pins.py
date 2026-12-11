@@ -44,6 +44,34 @@ class TestBuild(unittest.TestCase):
         self.assertEqual(idx([("Acme", "Remote", "remote", 9, "tech")])["by_city"], {})
 
 
+class SegmentCounts(unittest.TestCase):
+    def test_segments_split_every_city_by_work_and_level_and_sum_to_its_total(self):
+        rows = [("A", "Bengaluru", "india", 4, "", "remote", "new_grad"),
+                ("B", "Bengaluru", "india", 3, "", "onsite", "senior"),
+                ("C", "Bengaluru", "india", 2, "", None, None),
+                ("D", "Bengaluru", "india", 1, "", "hybrid", "junior")]
+        c = idx(rows)["cities"][0]
+        self.assertEqual(sum(v for _, _, v in c["s"]), c["n"])
+        got = {(w, l): v for w, l, v in c["s"]}
+        self.assertEqual(got, {(2, 0): 4, (0, 2): 3, (3, 3): 2, (1, 1): 1})
+
+    def test_unstated_is_counted_as_unknown_never_guessed(self):
+        self.assertEqual(map_pins.segment(None, None), (3, 3))
+        self.assertEqual(map_pins.segment("Remote", "internship"), (2, 0))
+        self.assertEqual(map_pins.segment("", "staff"), (3, 2))
+
+    def test_five_column_rows_still_build(self):
+        c = idx([("A", "Bengaluru", "india", 5, "")])["cities"][0]
+        self.assertEqual(c["s"], [[3, 3, 5]])
+
+    def test_country_wide_roles_carry_their_segment_to_each_office(self):
+        off = [("Acme", "Pune", 18.52, 73.85), ("Acme", "Delhi", 28.6, 77.2)]
+        r = idx([("Acme", "Pune", "india", 1, "", "remote", "new_grad"),
+                 ("Acme", "India", "india", 6, "", "hybrid", "junior")], off)
+        for c in r["cities"]:
+            self.assertEqual(sum(v for _, _, v in c.get("s", [])), c["n"], c["name"])
+
+
 if __name__ == "__main__":
     unittest.main()
 

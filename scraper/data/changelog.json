@@ -2,6 +2,66 @@
  "schema": 1,
  "releases": [
   {
+   "version": "1.4.2",
+   "date": "2026-12-11",
+   "title": "Find what you can apply for, faster first loads",
+   "summary": "",
+   "features": [
+    {
+     "t": "What can I apply for? on the map.",
+     "d": "Pick how you want to work (on-site, hybrid, remote) and how experienced you are, and the map re-counts every city for you. Postings that do not state either are left out rather than guessed."
+    },
+    {
+     "t": "Print or save any intel view as a PDF brief.",
+     "d": "Every B2B view can be turned into a one-page brief without its controls, with the method notes expanded, ready to forward to a committee."
+    },
+    {
+     "t": "Coverage stated where you read the numbers.",
+     "d": "Each B2B view now says how many employer boards and live roles it is drawn from, with aggregator copies excluded."
+    },
+    {
+     "t": "Try an example portfolio, and example peers.",
+     "d": "The empty Portfolio board and Peer benchmark each offer a one-click example."
+    },
+    {
+     "t": "A dot on your avatar",
+     "d": "for unread notifications and new releases."
+    },
+    {
+     "t": "A skeleton while your dashboard loads",
+     "d": ", with a few honest one-liners, and a friendlier 404 page."
+    }
+   ],
+   "fixes": [
+    {
+     "t": "No more landing-page flash",
+     "d": "when you are already signed in, and no ghost language picker in the phone header. Sign in now sits next to the menu button on phones."
+    },
+    {
+     "t": "The \"by Guaq AI\" byline is back",
+     "d": "in the header above phone width."
+    },
+    {
+     "t": "Remove on a saved role clears the bookmark",
+     "d": "as well as the tracker entry."
+    },
+    {
+     "t": "Intel workspace no longer stalls on cold views.",
+     "d": "A view that has to be built from scratch waits at most 25 seconds, then asks you to retry while it finishes in the background."
+    }
+   ],
+   "internal": [
+    {
+     "t": "The tech-park fetch tries Overpass mirrors, uses a longer timeout and fails loudly instead of recording an empty result.",
+     "d": ""
+    },
+    {
+     "t": "Added the December production saturation write-up to the deployment docs.",
+     "d": ""
+    }
+   ]
+  },
+  {
    "version": "1.4.1",
    "date": "2026-12-11",
    "title": "Saving a role is instant",
