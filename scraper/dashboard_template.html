@@ -1415,7 +1415,7 @@ body.detail-open{overflow:hidden}
 .ctl-pair{display:inline-flex;flex:none;gap:0}
 .ctl-menu{display:flex;flex-direction:column}
 #acctPop .ctl-pair{display:flex;gap:6px;margin:4px 0 0;padding:6px 6px 2px;border-top:1px solid var(--line,rgba(0,0,0,.14))}
-#acctPop .ctl-pair .icon-btn{width:40px;height:40px;margin:0}
+#acctPop .ctl-pair .icon-btn{flex:1 1 0;width:auto;min-width:40px;height:40px;margin:0;justify-content:center}
 .ctl-menu .icon-btn{display:flex;place-items:normal;flex-direction:row;align-items:center;width:100%;height:auto;min-height:0;justify-content:flex-start;gap:10px;padding:7px 10px;border:0;box-shadow:none;background:transparent;margin:0;text-decoration:none;color:inherit;position:relative}
 .ctl-menu .icon-btn:hover{background:var(--surface-2)}
 .ctl-menu .ic-lbl{display:inline;font-weight:700;font-size:13px;line-height:1.2}
@@ -1426,7 +1426,8 @@ body.detail-open{overflow:hidden}
 .ctl-menu .notif-n{margin-left:auto;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--pink,#FF4FA3);color:#fff;font-size:10px;font-weight:800;line-height:16px;text-align:center}
 .ctl-menu .notif-n:empty,.ctl-menu .notif-n[data-n="0"]{display:none}
 #acctPop{min-width:0;width:max-content;padding:4px;gap:0}
-#acctPop .acct-item{padding:7px 10px;font-size:13px;line-height:1.2;font-weight:700}
+/* gap restated here: the later `.acct-item{all:unset}` wiped the one above, so Your profile sat tighter to its icon than the rows below it. */
+#acctPop .acct-item{gap:10px;padding:7px 10px;font-size:13px;line-height:1.2;font-weight:700}
 @media (min-width:1101px){
   .searchwrap > #profileBtn{padding-left:8px;padding-right:8px}
   .searchwrap > #profileBtn::after{font-size:16px;margin-left:0;line-height:1}
