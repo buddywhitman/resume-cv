@@ -5,11 +5,11 @@ Edit markdown source in scraper/content/blogs/*.md and run:
     python scraper/scripts/maintenance/build_blogs.py
 """
 
-BLOG_AS_OF = '2026-12-12T05:13:42Z'
+BLOG_AS_OF = '2026-12-12T08:43:19Z'
 
-BLOG_SCHEDULED = (('accenture-fresher-hiring-india', '2026-12-19T03:30:00Z'), ('bangalore-jobs-for-freshers', '2026-12-14T03:30:00Z'), ('banks-hiring-freshers-india-goldman-jpmorgan-citi-dbs', '2026-12-13T08:30:00Z'), ('big-four-fresher-jobs-india-ey-pwc', '2026-12-13T03:30:00Z'), ('capgemini-off-campus-hiring-freshers', '2026-12-19T08:30:00Z'), ('chennai-jobs-for-freshers', '2026-12-16T08:30:00Z'), ('cisco-india-fresher-jobs', '2026-12-21T03:30:00Z'), ('cognizant-genc-off-campus-hiring', '2026-12-18T08:30:00Z'), ('core-engineering-jobs-for-freshers-india', '2026-12-12T13:30:00Z'), ('cover-letter-india-freshers', '2026-12-20T03:30:00Z'), ('ctc-to-in-hand-salary-freshers-india', '2026-12-17T13:30:00Z'), ('delhi-ncr-jobs-for-freshers', '2026-12-14T13:30:00Z'), ('design-jobs-for-freshers-india', '2026-12-12T08:30:00Z'), ('do-entry-level-jobs-need-a-degree-india', '2026-12-16T13:30:00Z'), ('do-job-postings-specify-batch-year-india', '2026-12-17T03:30:00Z'), ('government-internships-india-niti-drdo', '2026-12-18T03:30:00Z'), ('how-to-check-job-posting-still-open', '2026-12-13T12:00:00Z'), ('hyderabad-jobs-for-freshers', '2026-12-14T08:30:00Z'), ('infosys-off-campus-hiring-2026', '2026-12-15T03:30:00Z'), ('job-posting-dates-posted-first-seen-last-seen', '2026-12-13T15:00:00Z'), ('most-common-entry-level-job-titles-india', '2026-12-20T08:30:00Z'), ('mumbai-jobs-for-freshers', '2026-12-15T13:30:00Z'), ('one-employer-dominates-job-posting-count', '2026-12-14T12:00:00Z'), ('pm-internship-scheme-should-you-join', '2026-12-15T08:30:00Z'), ('product-manager-jobs-for-freshers-india', '2026-12-19T13:30:00Z'), ('pune-jobs-for-freshers', '2026-12-16T03:30:00Z'), ('questions-to-ask-labour-market-data-vendor', '2026-12-12T15:00:00Z'), ('remote-hybrid-job-postings-nine-countries', '2026-12-12T12:00:00Z'), ('sap-jobs-for-freshers-india', '2026-12-13T13:30:00Z'), ('summer-internships-2027-is-it-too-late', '2026-12-18T13:30:00Z'), ('swiggy-fresher-jobs-early-careers', '2026-12-20T13:30:00Z'), ('trainee-apprentice-graduate-engineer-trainee-jobs-india', '2026-12-17T08:30:00Z'), ('uk-graduate-jobs-largest-entry-level-employers', '2026-12-15T12:00:00Z'), ('us-entry-level-job-postings-what-the-tag-includes', '2026-12-14T15:00:00Z'))
+BLOG_SCHEDULED = (('accenture-fresher-hiring-india', '2026-12-19T03:30:00Z'), ('bangalore-jobs-for-freshers', '2026-12-14T03:30:00Z'), ('banks-hiring-freshers-india-goldman-jpmorgan-citi-dbs', '2026-12-13T08:30:00Z'), ('big-four-fresher-jobs-india-ey-pwc', '2026-12-13T03:30:00Z'), ('capgemini-off-campus-hiring-freshers', '2026-12-19T08:30:00Z'), ('chennai-jobs-for-freshers', '2026-12-16T08:30:00Z'), ('cisco-india-fresher-jobs', '2026-12-21T03:30:00Z'), ('cognizant-genc-off-campus-hiring', '2026-12-18T08:30:00Z'), ('core-engineering-jobs-for-freshers-india', '2026-12-12T13:30:00Z'), ('cover-letter-india-freshers', '2026-12-20T03:30:00Z'), ('ctc-to-in-hand-salary-freshers-india', '2026-12-17T13:30:00Z'), ('delhi-ncr-jobs-for-freshers', '2026-12-14T13:30:00Z'), ('do-entry-level-jobs-need-a-degree-india', '2026-12-16T13:30:00Z'), ('do-job-postings-specify-batch-year-india', '2026-12-17T03:30:00Z'), ('government-internships-india-niti-drdo', '2026-12-18T03:30:00Z'), ('how-to-check-job-posting-still-open', '2026-12-13T12:00:00Z'), ('hyderabad-jobs-for-freshers', '2026-12-14T08:30:00Z'), ('infosys-off-campus-hiring-2026', '2026-12-15T03:30:00Z'), ('job-posting-dates-posted-first-seen-last-seen', '2026-12-13T15:00:00Z'), ('most-common-entry-level-job-titles-india', '2026-12-20T08:30:00Z'), ('mumbai-jobs-for-freshers', '2026-12-15T13:30:00Z'), ('one-employer-dominates-job-posting-count', '2026-12-14T12:00:00Z'), ('pm-internship-scheme-should-you-join', '2026-12-15T08:30:00Z'), ('product-manager-jobs-for-freshers-india', '2026-12-19T13:30:00Z'), ('pune-jobs-for-freshers', '2026-12-16T03:30:00Z'), ('questions-to-ask-labour-market-data-vendor', '2026-12-12T15:00:00Z'), ('remote-hybrid-job-postings-nine-countries', '2026-12-12T12:00:00Z'), ('sap-jobs-for-freshers-india', '2026-12-13T13:30:00Z'), ('summer-internships-2027-is-it-too-late', '2026-12-18T13:30:00Z'), ('swiggy-fresher-jobs-early-careers', '2026-12-20T13:30:00Z'), ('trainee-apprentice-graduate-engineer-trainee-jobs-india', '2026-12-17T08:30:00Z'), ('uk-graduate-jobs-largest-entry-level-employers', '2026-12-15T12:00:00Z'), ('us-entry-level-job-postings-what-the-tag-includes', '2026-12-14T15:00:00Z'))
 
-BLOG_SLUGS = ('qa-testing-jobs-for-freshers-india', 'job-posting-data-point-in-time-look-ahead-bias', 'cybersecurity-jobs-for-freshers-india', 'job-posting-duplicates-vacancy-counts', 'cloud-devops-jobs-for-freshers-india', 'data-science-ai-jobs-for-freshers-india', 'ontario-job-posting-rules-2026-pay-ai-canadian-experience', 'marketing-content-jobs-for-freshers-india', 'washington-job-posting-pay-range-rule', 'customer-support-jobs-for-freshers-india', 'sales-business-development-jobs-for-freshers-india', 'job-posting-data-curriculum-review', 'non-tech-jobs-for-freshers-india', 'eu-pay-transparency-directive-job-applicants', 'hr-jobs-for-freshers-india', 'how-old-are-live-job-postings-india', 'job-posting-data-same-store-index', 'internships-in-india-where-they-are', 'do-us-job-postings-show-salary', 'who-is-hiring-freshers-india-now', 'software-engineer-fresher-skills-india', 'data-analyst-jobs-for-freshers-india', 'work-from-home-jobs-for-freshers-india', 'entry-level-jobs-by-city-india', 'tcs-fresher-hiring-2027-batch-status', 'india-entry-level-hiring-snapshot-december-2026', 'why-entry-level-jobs-ask-for-experience-india', 'deloitte-usi-analyst-eligibility-freshers', 'amazon-india-sde-eligibility-freshers', 'ltimindtree-eligibility-branch-batch-degree-criteria', 'hcltech-eligibility-branch-batch-degree-criteria', 'capgemini-eligibility-branch-batch-degree-criteria', 'cognizant-eligibility-branch-batch-degree-criteria', 'accenture-eligibility-branch-batch-degree-criteria', 'wipro-eligibility-branch-batch-degree-criteria', 'infosys-eligibility-branch-batch-degree-criteria', 'tcs-eligibility-branch-batch-degree-criteria', 'cgpa-to-percentage-converter-indian-universities', 'bsc-it-mathematics-software-jobs-india', 'diploma-lateral-entry-btech-placement-eligibility', 'online-distance-degrees-validity-it-jobs-india', 'tech-jobs-without-coding-dsa-freshers-india', 'applying-for-full-time-jobs-before-graduation-india', 'foreign-students-nri-eligibility-indian-it-jobs', 'medical-fitness-requirements-indian-it-companies', 'aicte-ugc-degree-recognition-off-campus-jobs', 'mtech-freshers-off-campus-eligibility-rules', 'immediate-joiner-notice-period-freshers-explained', 'bca-bsc-cs-graduates-sde-eligibility-india', '10th-12th-percentage-criteria-it-companies-india', 'education-gap-rules-indian-it-companies', 'reapplication-cooldown-period-indian-it-companies', 'batch-year-eligibility-cutoffs-indian-tech-hiring', 'backlog-rules-off-campus-hiring-drives-india', 'tech-companies-all-branches-allowed-directory', 'tech-companies-no-cgpa-cutoff-freshers', 'non-cs-engineering-branches-software-jobs-eligibility', 'early-career-tech-hiring-trends-2026', 'best-job-portals-for-freshers-india', 'state-of-ats-ingestion-460k-jobs')
+BLOG_SLUGS = ('design-jobs-for-freshers-india', 'qa-testing-jobs-for-freshers-india', 'job-posting-data-point-in-time-look-ahead-bias', 'cybersecurity-jobs-for-freshers-india', 'job-posting-duplicates-vacancy-counts', 'cloud-devops-jobs-for-freshers-india', 'data-science-ai-jobs-for-freshers-india', 'ontario-job-posting-rules-2026-pay-ai-canadian-experience', 'marketing-content-jobs-for-freshers-india', 'washington-job-posting-pay-range-rule', 'customer-support-jobs-for-freshers-india', 'sales-business-development-jobs-for-freshers-india', 'job-posting-data-curriculum-review', 'non-tech-jobs-for-freshers-india', 'eu-pay-transparency-directive-job-applicants', 'hr-jobs-for-freshers-india', 'how-old-are-live-job-postings-india', 'job-posting-data-same-store-index', 'internships-in-india-where-they-are', 'do-us-job-postings-show-salary', 'who-is-hiring-freshers-india-now', 'software-engineer-fresher-skills-india', 'data-analyst-jobs-for-freshers-india', 'work-from-home-jobs-for-freshers-india', 'entry-level-jobs-by-city-india', 'tcs-fresher-hiring-2027-batch-status', 'india-entry-level-hiring-snapshot-december-2026', 'why-entry-level-jobs-ask-for-experience-india', 'deloitte-usi-analyst-eligibility-freshers', 'amazon-india-sde-eligibility-freshers', 'ltimindtree-eligibility-branch-batch-degree-criteria', 'hcltech-eligibility-branch-batch-degree-criteria', 'capgemini-eligibility-branch-batch-degree-criteria', 'cognizant-eligibility-branch-batch-degree-criteria', 'accenture-eligibility-branch-batch-degree-criteria', 'wipro-eligibility-branch-batch-degree-criteria', 'infosys-eligibility-branch-batch-degree-criteria', 'tcs-eligibility-branch-batch-degree-criteria', 'cgpa-to-percentage-converter-indian-universities', 'bsc-it-mathematics-software-jobs-india', 'diploma-lateral-entry-btech-placement-eligibility', 'online-distance-degrees-validity-it-jobs-india', 'tech-jobs-without-coding-dsa-freshers-india', 'applying-for-full-time-jobs-before-graduation-india', 'foreign-students-nri-eligibility-indian-it-jobs', 'medical-fitness-requirements-indian-it-companies', 'aicte-ugc-degree-recognition-off-campus-jobs', 'mtech-freshers-off-campus-eligibility-rules', 'immediate-joiner-notice-period-freshers-explained', 'bca-bsc-cs-graduates-sde-eligibility-india', '10th-12th-percentage-criteria-it-companies-india', 'education-gap-rules-indian-it-companies', 'reapplication-cooldown-period-indian-it-companies', 'batch-year-eligibility-cutoffs-indian-tech-hiring', 'backlog-rules-off-campus-hiring-drives-india', 'tech-companies-all-branches-allowed-directory', 'tech-companies-no-cgpa-cutoff-freshers', 'non-cs-engineering-branches-software-jobs-eligibility', 'early-career-tech-hiring-trends-2026', 'best-job-portals-for-freshers-india', 'state-of-ats-ingestion-460k-jobs')
 
 BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portals-for-freshers-india',
                                            'title': 'Best Job Portals for '
@@ -29331,6 +29331,270 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                      'used. Postings never '
                                                      'show hiring '
                                                      'outcomes.</p>'},
+  'design-jobs-for-freshers-india': { 'slug': 'design-jobs-for-freshers-india',
+                                      'title': 'Design Jobs for Freshers in '
+                                               'India: Graphic and Motion '
+                                               'Design Lead, UX Is Rare',
+                                      'description': '136 entry-level design '
+                                                     'roles were live on '
+                                                     'employer career sites in '
+                                                     'India in the month to 5 '
+                                                     'December 2026. Graphic '
+                                                     'and motion design '
+                                                     'dominate; UI/UX entry '
+                                                     'roles are few.',
+                                      'seo_title': 'Design Jobs for Freshers '
+                                                   'in India (2026 Data)',
+                                      'seo_description': '136 entry-level '
+                                                         'design roles live in '
+                                                         'India: graphic '
+                                                         'designer is the top '
+                                                         'title, Illustrator '
+                                                         'and Photoshop the '
+                                                         'top skills, Figma in '
+                                                         '18.4%. How to get '
+                                                         'in.',
+                                      'published_at': '2026-12-12T08:30:00Z',
+                                      'updated_at': '2026-12-12T08:30:00Z',
+                                      'author': { 'name': 'Guaq AI Research '
+                                                          'Team',
+                                                  'role': 'Career and Hiring '
+                                                          'Research',
+                                                  'url': 'https://jobs.guaqai.me',
+                                                  'avatar_url': '/assets/brand/wordmark-light.png'},
+                                      'category': 'Market Intelligence',
+                                      'tags': [ 'design-jobs',
+                                                'graphic-design',
+                                                'ui-ux',
+                                                'freshers'],
+                                      'reading_time_minutes': 4,
+                                      'word_count': 417,
+                                      'featured': False,
+                                      'og_image': 'https://jobs.guaqai.me/assets/hero-product.jpg',
+                                      'faqs': [ { 'question': 'Are there '
+                                                              'design jobs for '
+                                                              'freshers in '
+                                                              'India?',
+                                                  'answer': 'Yes. In the '
+                                                            'Employed index, '
+                                                            '136 of the 655 '
+                                                            'design roles live '
+                                                            'on employer '
+                                                            'career sites in '
+                                                            'India between 5 '
+                                                            'November and 5 '
+                                                            'December 2026 '
+                                                            'were entry-level '
+                                                            '(20.8%). Graphic '
+                                                            'designer was the '
+                                                            'most common '
+                                                            'entry-level title '
+                                                            '(32 roles).'},
+                                                { 'question': 'Which design '
+                                                              'tools do '
+                                                              'fresher jobs '
+                                                              'ask for?',
+                                                  'answer': 'In entry-level '
+                                                            'design postings '
+                                                            'in the Employed '
+                                                            'index, '
+                                                            'Illustrator was '
+                                                            'named in 45.6%, '
+                                                            'Photoshop in '
+                                                            '39.7%, After '
+                                                            'Effects in 24.3%, '
+                                                            'Premiere Pro in '
+                                                            '21.3% and Figma '
+                                                            'in 18.4%.'},
+                                                { 'question': 'Is UI/UX design '
+                                                              'hard to enter '
+                                                              'as a fresher?',
+                                                  'answer': 'On employer '
+                                                            'career sites, '
+                                                            'entry-level UI/UX '
+                                                            'roles are scarce: '
+                                                            'the most common '
+                                                            'entry-level '
+                                                            'design titles in '
+                                                            'the Employed '
+                                                            'index snapshot '
+                                                            'were graphic and '
+                                                            'motion design, '
+                                                            'with only a '
+                                                            'handful of UI/UX '
+                                                            'internships.'}],
+                                      'cross_links': [ { 'label': 'Marketing '
+                                                                  'and content '
+                                                                  'jobs for '
+                                                                  'freshers',
+                                                         'url': '/blogs/marketing-content-jobs-for-freshers-india'},
+                                                       { 'label': 'Browse live '
+                                                                  'design '
+                                                                  'roles',
+                                                         'url': '/feed'}],
+                                      'data_sources': [ { '"Employed index snapshot': 'India '
+                                                                                      'roles '
+                                                                                      'live '
+                                                                                      'on '
+                                                                                      'employer '
+                                                                                      'career '
+                                                                                      'sites '
+                                                                                      '5 '
+                                                                                      'November '
+                                                                                      'to '
+                                                                                      '5 '
+                                                                                      'December '
+                                                                                      '2026 '
+                                                                                      'with '
+                                                                                      'designer, '
+                                                                                      'UX '
+                                                                                      'or '
+                                                                                      'UI '
+                                                                                      'titles"'}],
+                                      'toc': [ { 'id': '1-what-the-postings-ask-for',
+                                                 'text': '1. What the postings '
+                                                         'ask for',
+                                                 'level': 2},
+                                               { 'id': '2-the-uiux-gap',
+                                                 'text': '2. The UI/UX gap',
+                                                 'level': 2},
+                                               { 'id': '3-where-and-who',
+                                                 'text': '3. Where and who',
+                                                 'level': 2},
+                                               { 'id': '4-how-to-get-in',
+                                                 'text': '4. How to get in',
+                                                 'level': 2},
+                                               { 'id': 'limits',
+                                                 'text': 'Limits',
+                                                 'level': 3}],
+                                      'html': '<p><strong>Most entry-level '
+                                              'design jobs in India are in '
+                                              'graphic and motion design, not '
+                                              'UI/UX.</strong> In the Employed '
+                                              'index, 136 of the 655 design '
+                                              'roles live on employer career '
+                                              'sites between 5 November and 5 '
+                                              'December 2026 were entry-level '
+                                              '(20.8%). The most common '
+                                              'entry-level titles were graphic '
+                                              'designer (32) and motion '
+                                              'graphic designer (14); UI/UX '
+                                              'roles appeared only as a few '
+                                              'internships.</p>\n'
+                                              '<p>Checked on 5 December '
+                                              '2026.</p>\n'
+                                              '<h2 '
+                                              'id="1-what-the-postings-ask-for" '
+                                              'class="blog-heading"><a '
+                                              'href="#1-what-the-postings-ask-for" '
+                                              'class="heading-anchor" '
+                                              'aria-hidden="true">#</a> 1. '
+                                              'What the postings ask for</h2>\n'
+                                              '<div class="table-wrap"><table '
+                                              'class="reftable"><thead><tr><th>Tool '
+                                              'or skill named</th><th>Share of '
+                                              'entry-level design '
+                                              'postings</th></tr></thead><tbody><tr><td>Illustrator</td><td>45.6%</td></tr><tr><td>Photoshop</td><td>39.7%</td></tr><tr><td>Social '
+                                              'media '
+                                              'strategy</td><td>37.5%</td></tr><tr><td>Typography</td><td>30.9%</td></tr><tr><td>Animation</td><td>25.0%</td></tr><tr><td>After '
+                                              'Effects</td><td>24.3%</td></tr><tr><td>Premiere '
+                                              'Pro</td><td>21.3%</td></tr><tr><td>Video '
+                                              'editing</td><td>20.6%</td></tr><tr><td>Figma</td><td>18.4%</td></tr></tbody></table></div>\n'
+                                              '<p>Source: Employed index, 136 '
+                                              'entry-level India design roles, '
+                                              'live 5 November to 5 December '
+                                              '2026.</p>\n'
+                                              '<p>The list describes brand and '
+                                              'social design: static graphics, '
+                                              'motion and short video for '
+                                              'marketing teams. Figma, the '
+                                              'core UI tool, appears in fewer '
+                                              'than one in five postings in '
+                                              'the Employed index.</p>\n'
+                                              '<h2 id="2-the-uiux-gap" '
+                                              'class="blog-heading"><a '
+                                              'href="#2-the-uiux-gap" '
+                                              'class="heading-anchor" '
+                                              'aria-hidden="true">#</a> 2. The '
+                                              'UI/UX gap</h2>\n'
+                                              '<p>Many students train in '
+                                              'UI/UX, but entry-level UI/UX '
+                                              'roles on employer career sites '
+                                              'are few in the Employed index. '
+                                              'Product teams tend to hire '
+                                              'designers with shipped work '
+                                              '(our inference). A practical '
+                                              'route is to start in graphic or '
+                                              'motion design, or a design '
+                                              'internship, while building a '
+                                              'UI/UX case study portfolio on '
+                                              'the side.</p>\n'
+                                              '<h2 id="3-where-and-who" '
+                                              'class="blog-heading"><a '
+                                              'href="#3-where-and-who" '
+                                              'class="heading-anchor" '
+                                              'aria-hidden="true">#</a> 3. '
+                                              'Where and who</h2>\n'
+                                              '<p>Bengaluru had 28 entry-level '
+                                              'design roles in the Employed '
+                                              'index, Mumbai 22, Gurugram 11 '
+                                              'and Pune 8. Employers were '
+                                              'scattered: no single employer '
+                                              'posted more than five. Some '
+                                              '&quot;design&quot; roles in the '
+                                              'Employed index are engineering '
+                                              'design (electrical or civil '
+                                              'drafting), so read the posting '
+                                              'carefully.</p>\n'
+                                              '<p>Degree asks are light: 47.8% '
+                                              'of entry-level design postings '
+                                              'in the Employed index stated a '
+                                              'bachelor&#x27;s degree, 40.4% '
+                                              'stated no degree level and '
+                                              '10.3% a diploma.</p>\n'
+                                              '<h2 id="4-how-to-get-in" '
+                                              'class="blog-heading"><a '
+                                              'href="#4-how-to-get-in" '
+                                              'class="heading-anchor" '
+                                              'aria-hidden="true">#</a> 4. How '
+                                              'to get in</h2>\n'
+                                              '<ol><li><strong>Build a focused '
+                                              'portfolio</strong>: eight to '
+                                              'twelve pieces for the role you '
+                                              'want (brand, social, motion or '
+                                              'UI), not everything you have '
+                                              'made.</li><li><strong>Learn the '
+                                              'Adobe basics</strong> that most '
+                                              'postings name: Illustrator, '
+                                              'Photoshop, and After Effects '
+                                              'for '
+                                              'motion.</li><li><strong>Show '
+                                              'results</strong>, for example a '
+                                              'social campaign&#x27;s reach, '
+                                              'alongside the '
+                                              'visuals.</li><li><strong>For '
+                                              'UI/UX, publish one full case '
+                                              'study</strong> from problem to '
+                                              'tested design.</li></ol>\n'
+                                              '<p>Find live entry-level design '
+                                              'roles from employer career '
+                                              'sites on <a '
+                                              'href="https://jobs.guaqai.me/feed">Employed</a>.</p>\n'
+                                              '<h3 id="limits" '
+                                              'class="blog-heading"><a '
+                                              'href="#limits" '
+                                              'class="heading-anchor" '
+                                              'aria-hidden="true">#</a> '
+                                              'Limits</h3>\n'
+                                              '<p>Roles are grouped by title '
+                                              'keywords (designer, UX, UI), '
+                                              'which include some engineering '
+                                              'design roles. Freelance and '
+                                              'agency work found through '
+                                              'social media is not covered by '
+                                              'the roughly 5,000 employer '
+                                              'career sites the Employed index '
+                                              'reads.</p>'},
   'qa-testing-jobs-for-freshers-india': { 'slug': 'qa-testing-jobs-for-freshers-india',
                                           'title': 'QA and Testing Jobs for '
                                                    'Freshers in India: Is It '
@@ -29631,9 +29895,11 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                   'career sites the Employed '
                                                   'index reads.</p>'}}
 
-BLOG_TAGS = { 'qa-testing': ['qa-testing-jobs-for-freshers-india'],
-  'software-testing': ['qa-testing-jobs-for-freshers-india'],
-  'freshers': [ 'qa-testing-jobs-for-freshers-india',
+BLOG_TAGS = { 'design-jobs': ['design-jobs-for-freshers-india'],
+  'graphic-design': ['design-jobs-for-freshers-india'],
+  'ui-ux': ['design-jobs-for-freshers-india'],
+  'freshers': [ 'design-jobs-for-freshers-india',
+                'qa-testing-jobs-for-freshers-india',
                 'cybersecurity-jobs-for-freshers-india',
                 'cloud-devops-jobs-for-freshers-india',
                 'data-science-ai-jobs-for-freshers-india',
@@ -29683,6 +29949,8 @@ BLOG_TAGS = { 'qa-testing': ['qa-testing-jobs-for-freshers-india'],
                 'tech-companies-no-cgpa-cutoff-freshers',
                 'non-cs-engineering-branches-software-jobs-eligibility',
                 'best-job-portals-for-freshers-india'],
+  'qa-testing': ['qa-testing-jobs-for-freshers-india'],
+  'software-testing': ['qa-testing-jobs-for-freshers-india'],
   'skills': [ 'qa-testing-jobs-for-freshers-india',
               'cybersecurity-jobs-for-freshers-india',
               'cloud-devops-jobs-for-freshers-india',
@@ -29887,7 +30155,8 @@ BLOG_TAGS = { 'qa-testing': ['qa-testing-jobs-for-freshers-india'],
   'data-audit': ['state-of-ats-ingestion-460k-jobs'],
   'ingestion': ['state-of-ats-ingestion-460k-jobs']}
 
-BLOG_CATEGORIES = { 'Market Intelligence': [ 'qa-testing-jobs-for-freshers-india',
+BLOG_CATEGORIES = { 'Market Intelligence': [ 'design-jobs-for-freshers-india',
+                           'qa-testing-jobs-for-freshers-india',
                            'job-posting-data-point-in-time-look-ahead-bias',
                            'cybersecurity-jobs-for-freshers-india',
                            'job-posting-duplicates-vacancy-counts',
@@ -44925,6 +45194,174 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                            'calculated on the extract being '
                                            'used. Postings never show hiring '
                                            'outcomes.\n',
+  'design-jobs-for-freshers-india': '---\n'
+                                    'title: "Design Jobs for Freshers in '
+                                    'India: Graphic and Motion Design Lead, UX '
+                                    'Is Rare"\n'
+                                    'slug: "design-jobs-for-freshers-india"\n'
+                                    'description: "136 entry-level design '
+                                    'roles were live on employer career sites '
+                                    'in India in the month to 5 December 2026. '
+                                    'Graphic and motion design dominate; UI/UX '
+                                    'entry roles are few."\n'
+                                    'seo_title: "Design Jobs for Freshers in '
+                                    'India (2026 Data)"\n'
+                                    'seo_description: "136 entry-level design '
+                                    'roles live in India: graphic designer is '
+                                    'the top title, Illustrator and Photoshop '
+                                    'the top skills, Figma in 18.4%. How to '
+                                    'get in."\n'
+                                    'published_at: "2026-12-12T08:30:00Z"\n'
+                                    'updated_at: "2026-12-12T08:30:00Z"\n'
+                                    'author:\n'
+                                    '  name: "Guaq AI Research Team"\n'
+                                    '  role: "Career and Hiring Research"\n'
+                                    '  url: "https://jobs.guaqai.me"\n'
+                                    '  avatar_url: '
+                                    '"/assets/brand/wordmark-light.png"\n'
+                                    'category: "Market Intelligence"\n'
+                                    'tags:\n'
+                                    '  - "design-jobs"\n'
+                                    '  - "graphic-design"\n'
+                                    '  - "ui-ux"\n'
+                                    '  - "freshers"\n'
+                                    'reading_time_minutes: 4\n'
+                                    'featured: false\n'
+                                    'og_image: '
+                                    '"https://jobs.guaqai.me/assets/hero-product.jpg"\n'
+                                    'faqs:\n'
+                                    '  - question: "Are there design jobs for '
+                                    'freshers in India?"\n'
+                                    '    answer: "Yes. In the Employed index, '
+                                    '136 of the 655 design roles live on '
+                                    'employer career sites in India between 5 '
+                                    'November and 5 December 2026 were '
+                                    'entry-level (20.8%). Graphic designer was '
+                                    'the most common entry-level title (32 '
+                                    'roles)."\n'
+                                    '  - question: "Which design tools do '
+                                    'fresher jobs ask for?"\n'
+                                    '    answer: "In entry-level design '
+                                    'postings in the Employed index, '
+                                    'Illustrator was named in 45.6%, Photoshop '
+                                    'in 39.7%, After Effects in 24.3%, '
+                                    'Premiere Pro in 21.3% and Figma in '
+                                    '18.4%."\n'
+                                    '  - question: "Is UI/UX design hard to '
+                                    'enter as a fresher?"\n'
+                                    '    answer: "On employer career sites, '
+                                    'entry-level UI/UX roles are scarce: the '
+                                    'most common entry-level design titles in '
+                                    'the Employed index snapshot were graphic '
+                                    'and motion design, with only a handful of '
+                                    'UI/UX internships."\n'
+                                    'cross_links:\n'
+                                    '  - label: "Marketing and content jobs '
+                                    'for freshers"\n'
+                                    '    url: '
+                                    '"/blogs/marketing-content-jobs-for-freshers-india"\n'
+                                    '  - label: "Browse live design roles"\n'
+                                    '    url: "/feed"\n'
+                                    'data_sources:\n'
+                                    '  - "Employed index snapshot: India roles '
+                                    'live on employer career sites 5 November '
+                                    'to 5 December 2026 with designer, UX or '
+                                    'UI titles"\n'
+                                    '---\n'
+                                    '\n'
+                                    '**Most entry-level design jobs in India '
+                                    'are in graphic and motion design, not '
+                                    'UI/UX.** In the Employed index, 136 of '
+                                    'the 655 design roles live on employer '
+                                    'career sites between 5 November and 5 '
+                                    'December 2026 were entry-level (20.8%). '
+                                    'The most common entry-level titles were '
+                                    'graphic designer (32) and motion graphic '
+                                    'designer (14); UI/UX roles appeared only '
+                                    'as a few internships.\n'
+                                    '\n'
+                                    'Checked on 5 December 2026.\n'
+                                    '\n'
+                                    '## 1. What the postings ask for\n'
+                                    '\n'
+                                    '| Tool or skill named | Share of '
+                                    'entry-level design postings |\n'
+                                    '|---|---|\n'
+                                    '| Illustrator | 45.6% |\n'
+                                    '| Photoshop | 39.7% |\n'
+                                    '| Social media strategy | 37.5% |\n'
+                                    '| Typography | 30.9% |\n'
+                                    '| Animation | 25.0% |\n'
+                                    '| After Effects | 24.3% |\n'
+                                    '| Premiere Pro | 21.3% |\n'
+                                    '| Video editing | 20.6% |\n'
+                                    '| Figma | 18.4% |\n'
+                                    '\n'
+                                    'Source: Employed index, 136 entry-level '
+                                    'India design roles, live 5 November to 5 '
+                                    'December 2026.\n'
+                                    '\n'
+                                    'The list describes brand and social '
+                                    'design: static graphics, motion and short '
+                                    'video for marketing teams. Figma, the '
+                                    'core UI tool, appears in fewer than one '
+                                    'in five postings in the Employed index.\n'
+                                    '\n'
+                                    '## 2. The UI/UX gap\n'
+                                    '\n'
+                                    'Many students train in UI/UX, but '
+                                    'entry-level UI/UX roles on employer '
+                                    'career sites are few in the Employed '
+                                    'index. Product teams tend to hire '
+                                    'designers with shipped work (our '
+                                    'inference). A practical route is to start '
+                                    'in graphic or motion design, or a design '
+                                    'internship, while building a UI/UX case '
+                                    'study portfolio on the side.\n'
+                                    '\n'
+                                    '## 3. Where and who\n'
+                                    '\n'
+                                    'Bengaluru had 28 entry-level design roles '
+                                    'in the Employed index, Mumbai 22, '
+                                    'Gurugram 11 and Pune 8. Employers were '
+                                    'scattered: no single employer posted more '
+                                    'than five. Some "design" roles in the '
+                                    'Employed index are engineering design '
+                                    '(electrical or civil drafting), so read '
+                                    'the posting carefully.\n'
+                                    '\n'
+                                    'Degree asks are light: 47.8% of '
+                                    'entry-level design postings in the '
+                                    "Employed index stated a bachelor's "
+                                    'degree, 40.4% stated no degree level and '
+                                    '10.3% a diploma.\n'
+                                    '\n'
+                                    '## 4. How to get in\n'
+                                    '\n'
+                                    '1. **Build a focused portfolio**: eight '
+                                    'to twelve pieces for the role you want '
+                                    '(brand, social, motion or UI), not '
+                                    'everything you have made.\n'
+                                    '2. **Learn the Adobe basics** that most '
+                                    'postings name: Illustrator, Photoshop, '
+                                    'and After Effects for motion.\n'
+                                    '3. **Show results**, for example a social '
+                                    "campaign's reach, alongside the visuals.\n"
+                                    '4. **For UI/UX, publish one full case '
+                                    'study** from problem to tested design.\n'
+                                    '\n'
+                                    'Find live entry-level design roles from '
+                                    'employer career sites on '
+                                    '[Employed](https://jobs.guaqai.me/feed).\n'
+                                    '\n'
+                                    '### Limits\n'
+                                    '\n'
+                                    'Roles are grouped by title keywords '
+                                    '(designer, UX, UI), which include some '
+                                    'engineering design roles. Freelance and '
+                                    'agency work found through social media is '
+                                    'not covered by the roughly 5,000 employer '
+                                    'career sites the Employed index reads.\n',
   'qa-testing-jobs-for-freshers-india': '---\n'
                                         'title: "QA and Testing Jobs for '
                                         'Freshers in India: Is It Still a Good '
@@ -45102,9 +45539,33 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
 
 BLOG_INDEX_JSON = """{
   "version": "1.0",
-  "total_posts": 60,
-  "generated_at": "2026-12-12T03:30:00Z",
+  "total_posts": 61,
+  "generated_at": "2026-12-12T08:30:00Z",
   "posts": [
+    {
+      "slug": "design-jobs-for-freshers-india",
+      "title": "Design Jobs for Freshers in India: Graphic and Motion Design Lead, UX Is Rare",
+      "description": "136 entry-level design roles were live on employer career sites in India in the month to 5 December 2026. Graphic and motion design dominate; UI/UX entry roles are few.",
+      "published_at": "2026-12-12T08:30:00Z",
+      "updated_at": "2026-12-12T08:30:00Z",
+      "url": "https://jobs.guaqai.me/blogs/design-jobs-for-freshers-india",
+      "markdown_url": "https://jobs.guaqai.me/blogs/design-jobs-for-freshers-india.md",
+      "author": {
+        "name": "Guaq AI Research Team",
+        "role": "Career and Hiring Research",
+        "url": "https://jobs.guaqai.me",
+        "avatar_url": "/assets/brand/wordmark-light.png"
+      },
+      "category": "Market Intelligence",
+      "tags": [
+        "design-jobs",
+        "graphic-design",
+        "ui-ux",
+        "freshers"
+      ],
+      "word_count": 417,
+      "reading_time_minutes": 4
+    },
     {
       "slug": "qa-testing-jobs-for-freshers-india",
       "title": "QA and Testing Jobs for Freshers in India: Is It Still a Good Way In?",
@@ -46570,8 +47031,32 @@ BLOG_FEED_XML = """<?xml version="1.0" encoding="UTF-8"?>
     <link>https://jobs.guaqai.me/blogs</link>
     <description>Empirical analysis, ATS engineering audits, and tech hiring reports from Employed by Guaq AI.</description>
     <language>en</language>
-    <lastBuildDate>Sat, 12 Dec 2026 03:30:00 +0000</lastBuildDate>
+    <lastBuildDate>Sat, 12 Dec 2026 08:30:00 +0000</lastBuildDate>
     <atom:link href="https://jobs.guaqai.me/blogs/feed.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Design Jobs for Freshers in India: Graphic and Motion Design Lead, UX Is Rare</title>
+      <link>https://jobs.guaqai.me/blogs/design-jobs-for-freshers-india</link>
+      <guid isPermaLink="true">https://jobs.guaqai.me/blogs/design-jobs-for-freshers-india</guid>
+      <pubDate>Sat, 12 Dec 2026 08:30:00 +0000</pubDate>
+      <category>Market Intelligence</category>
+      <description>136 entry-level design roles were live on employer career sites in India in the month to 5 December 2026. Graphic and motion design dominate; UI/UX entry roles are few.</description>
+      <content:encoded><![CDATA[<p><strong>Most entry-level design jobs in India are in graphic and motion design, not UI/UX.</strong> In the Employed index, 136 of the 655 design roles live on employer career sites between 5 November and 5 December 2026 were entry-level (20.8%). The most common entry-level titles were graphic designer (32) and motion graphic designer (14); UI/UX roles appeared only as a few internships.</p>
+<p>Checked on 5 December 2026.</p>
+<h2 id="1-what-the-postings-ask-for" class="blog-heading"><a href="#1-what-the-postings-ask-for" class="heading-anchor" aria-hidden="true">#</a> 1. What the postings ask for</h2>
+<div class="table-wrap"><table class="reftable"><thead><tr><th>Tool or skill named</th><th>Share of entry-level design postings</th></tr></thead><tbody><tr><td>Illustrator</td><td>45.6%</td></tr><tr><td>Photoshop</td><td>39.7%</td></tr><tr><td>Social media strategy</td><td>37.5%</td></tr><tr><td>Typography</td><td>30.9%</td></tr><tr><td>Animation</td><td>25.0%</td></tr><tr><td>After Effects</td><td>24.3%</td></tr><tr><td>Premiere Pro</td><td>21.3%</td></tr><tr><td>Video editing</td><td>20.6%</td></tr><tr><td>Figma</td><td>18.4%</td></tr></tbody></table></div>
+<p>Source: Employed index, 136 entry-level India design roles, live 5 November to 5 December 2026.</p>
+<p>The list describes brand and social design: static graphics, motion and short video for marketing teams. Figma, the core UI tool, appears in fewer than one in five postings in the Employed index.</p>
+<h2 id="2-the-uiux-gap" class="blog-heading"><a href="#2-the-uiux-gap" class="heading-anchor" aria-hidden="true">#</a> 2. The UI/UX gap</h2>
+<p>Many students train in UI/UX, but entry-level UI/UX roles on employer career sites are few in the Employed index. Product teams tend to hire designers with shipped work (our inference). A practical route is to start in graphic or motion design, or a design internship, while building a UI/UX case study portfolio on the side.</p>
+<h2 id="3-where-and-who" class="blog-heading"><a href="#3-where-and-who" class="heading-anchor" aria-hidden="true">#</a> 3. Where and who</h2>
+<p>Bengaluru had 28 entry-level design roles in the Employed index, Mumbai 22, Gurugram 11 and Pune 8. Employers were scattered: no single employer posted more than five. Some &quot;design&quot; roles in the Employed index are engineering design (electrical or civil drafting), so read the posting carefully.</p>
+<p>Degree asks are light: 47.8% of entry-level design postings in the Employed index stated a bachelor&#x27;s degree, 40.4% stated no degree level and 10.3% a diploma.</p>
+<h2 id="4-how-to-get-in" class="blog-heading"><a href="#4-how-to-get-in" class="heading-anchor" aria-hidden="true">#</a> 4. How to get in</h2>
+<ol><li><strong>Build a focused portfolio</strong>: eight to twelve pieces for the role you want (brand, social, motion or UI), not everything you have made.</li><li><strong>Learn the Adobe basics</strong> that most postings name: Illustrator, Photoshop, and After Effects for motion.</li><li><strong>Show results</strong>, for example a social campaign&#x27;s reach, alongside the visuals.</li><li><strong>For UI/UX, publish one full case study</strong> from problem to tested design.</li></ol>
+<p>Find live entry-level design roles from employer career sites on <a href="https://jobs.guaqai.me/feed">Employed</a>.</p>
+<h3 id="limits" class="blog-heading"><a href="#limits" class="heading-anchor" aria-hidden="true">#</a> Limits</h3>
+<p>Roles are grouped by title keywords (designer, UX, UI), which include some engineering design roles. Freelance and agency work found through social media is not covered by the roughly 5,000 employer career sites the Employed index reads.</p>]]></content:encoded>
+    </item>
     <item>
       <title>QA and Testing Jobs for Freshers in India: Is It Still a Good Way In?</title>
       <link>https://jobs.guaqai.me/blogs/qa-testing-jobs-for-freshers-india</link>
