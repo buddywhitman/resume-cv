@@ -2,6 +2,28 @@
 
 Every production release, newest first. Generated from each promotion pull request (docs/releasing.md); edit the PR body, not this file.
 
+## [1.6.0] - 2026-12-12
+
+**Share a role, and your free ten always show**
+
+### Features
+
+- **Share any role.** — Every card and the detail pane have a share button beside Report. It copies the role's apply link and, on a phone, opens the share sheet with the same link.
+- **Map filters in a side panel.** — Near me and "What can I apply for?" now live in a collapsible left panel, as in desktop maps, instead of sitting on top of the zoom buttons.
+- **Digest notifications open your roles.** — A digest notice now has a See these roles button, and a tick over its icon marks it read.
+- **Roomier detail pane.** — Tighter padding, more space around each section, smaller report and close buttons, and a width you can drag.
+- **A friendlier 500 page** — , in the same voice as the 404.
+
+### Bug fixes
+
+- **Free accounts always see their ten roles.** — A free account could see "Nothing matches that yet" next to a count of hundreds when its day's roles had been spent elsewhere. The map now counts its own ten, and the feed moves on to the current list instead of showing nothing.
+- **The map no longer covers itself.** — Every pin stays clickable; once your map roles are used, the pin's roles are blurred behind one upgrade prompt rather than a second banner across the map.
+- **Account menu spacing** — and the theme and share icons now fill their row.
+- **Docs, help and B2B pages use the full width** — instead of a narrow text column, and the footer community icons no longer overflow on phones.
+- **Peer benchmark** — no longer fails with an internal error.
+- **Removing a seat** — after an invite was accepted now removes the member from the organisation as well.
+- **A failed payment notice** — no longer crashes the billing webhook.
+
 ## [1.5.0] - 2026-12-11
 
 **The hiring map, now visible to AI assistants**

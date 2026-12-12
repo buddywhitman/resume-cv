@@ -12,18 +12,24 @@ var CSS = ".jm{position:relative;width:100%;height:100%;min-height:380px;overflo
 ".jm-p.c{padding:0;justify-content:center;min-width:34px;height:34px;border-radius:50%;background:#14110F;color:#fff;border-color:#fff;box-shadow:0 0 0 2px #14110F}" +
 ".jm-p.co{padding:2px}.jm-p .lg{width:24px;height:24px;border-radius:50%;background:#fff;object-fit:contain;flex:none;margin-right:6px;display:grid;place-items:center;font-size:11px;border:1px solid #14110F33}" +
 ".jm-p.co .lg{margin:0}.jm-p .nm{font-weight:600;max-width:130px;overflow:hidden;text-overflow:ellipsis;margin-right:6px}.jm-p:hover{z-index:5;transform:translate(-50%,-50%) scale(1.06)}" +
-".jm-ctl{position:absolute;left:10px;top:10px;display:flex;flex-direction:column;gap:6px;z-index:6}.jm-ctl button{width:34px;height:34px;border:2px solid #14110F;background:#fff;font:700 16px system-ui;cursor:pointer;color:#14110F}" +
-".jm-ctl button.w{width:auto;padding:0 10px;font-size:12px}" +
-".jm-seg{background:#fff;border:2px solid #14110F;padding:8px 10px;max-width:238px;font:12px system-ui;color:#14110F}.jm-seg[hidden]{display:none}.jm-seg b{display:block;font-size:12px;margin:0 0 4px}.jm-seg .r{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}.jm-seg button{width:auto!important;height:26px!important;padding:0 8px!important;font:600 12px system-ui!important;border-width:1.5px!important}.jm-seg button[aria-pressed=true]{background:#14110F;color:#fff}.jm-seg p{margin:0;font-size:11px;color:#5b554f;line-height:1.35}" +
+".jm-side{position:absolute;left:0;top:0;bottom:0;width:min(300px,86%);background:var(--jm-surface,#fff);border-right:2px solid #14110F;z-index:7;display:flex;flex-direction:column;transition:transform .18s;font:13px/1.4 system-ui,sans-serif;color:var(--jm-ink,#14110F)}" +
+".jm-side.off{transform:translateX(-102%)}.jm-sh{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:2px solid #14110F}.jm-sh b{flex:1;font-size:15px}" +
+".jm-sh button,.jm-sidetab{border:2px solid #14110F;background:#fff;color:#14110F;font:700 12px system-ui;cursor:pointer;padding:4px 9px}" +
+".jm-sb{padding:12px 14px;overflow:auto;flex:1}.jm-sb h4{margin:14px 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#5b554f}.jm-sb h4:first-child{margin-top:0}" +
+".jm-sb .r{display:flex;flex-wrap:wrap;gap:6px}.jm-sb .r button,.jm-sb .near{border:1.5px solid #14110F;background:#fff;color:#14110F;font:600 12.5px system-ui;padding:6px 10px;cursor:pointer}" +
+".jm-sb .r button[aria-pressed=true]{background:#14110F;color:#fff}.jm-sb .near{width:100%;text-align:left;font-weight:700}.jm-sb p{margin:12px 0 0;font-size:12px;color:#5b554f;line-height:1.45}" +
+".jm-sidetab{position:absolute;left:10px;top:10px;z-index:6;box-shadow:2px 2px 0 #14110F;padding:8px 12px;font-size:13px}.jm-sidetab[hidden]{display:none}" +
+".jm.pan .maplibregl-ctrl-bottom-right{right:min(400px,100%)}" +
 ".jm-panel{position:absolute;right:0;top:0;bottom:0;width:min(400px,100%);background:var(--jm-surface,#fff);border-left:2px solid #14110F;display:flex;flex-direction:column;z-index:8;transform:translateX(102%);transition:transform .18s}" +
 ".jm-panel.on{transform:none}.jm-ph{display:flex;gap:10px;align-items:center;padding:12px 14px;border-bottom:2px solid #14110F}.jm-ph b{flex:1;font-size:15px}.jm-ph button{border:2px solid var(--jm-ink,#14110F);background:transparent;color:var(--jm-ink,#14110F);padding:4px 9px;font-weight:700;cursor:pointer}" +
 ".jm-pl{flex:1;overflow:auto;overscroll-behavior:contain}.jm-it{display:grid;grid-template-columns:34px 1fr auto;gap:4px 10px;padding:11px 14px;border-bottom:1px solid #14110F22;align-items:center}" +
 ".jm-it .lg{width:34px;height:34px;border-radius:6px;grid-row:span 2;object-fit:contain;background:#fff;display:grid;place-items:center;border:1px solid #14110F22}" +
 ".jm-it .t{font-weight:700}.jm-it .s{color:#6b665d;font-size:12px}.jm-it .a{grid-row:span 2;display:flex;gap:6px}.jm-it a,.jm-it button{border:2px solid #14110F;background:#c8ff2e;color:#14110F;padding:5px 10px;font-weight:700;text-decoration:none;cursor:pointer;font-size:12.5px}" +
 ".jm-it button{background:#fff}.jm-cta{padding:18px 14px;text-align:center}.jm-cta b{display:block;font-size:15px;margin-bottom:6px}.jm-cta a,.jm-cta button{display:inline-block;margin-top:10px;border:2px solid #14110F;background:#c8ff2e;color:#14110F;padding:8px 14px;font-weight:700;text-decoration:none;cursor:pointer}" +
+".jm-lock{position:relative;min-height:320px}.jm-blur{filter:blur(6px);opacity:.55;pointer-events:none;user-select:none}.jm-lock .jm-cta{position:absolute;left:12px;right:12px;top:24px;background:var(--jm-surface,#fff);border:2px solid #14110F;box-shadow:4px 4px 0 #14110F}" +
 ".jm-note{position:absolute;left:10px;bottom:8px;font-size:11px;background:#fffd;padding:2px 6px;z-index:4}" +
 ".jm-note.near{right:10px;bottom:34px;font-size:13px;padding:8px 10px;color:#14110F;background:#fff;border:1.5px solid #14110F}" +
-".jm-p .bd{margin-left:4px;font-size:11px;background:#14110F;color:#fff;border-radius:9px;padding:0 5px}.jm .maplibregl-ctrl-top-left{top:46px}" +
+".jm-p .bd{margin-left:4px;font-size:11px;background:#14110F;color:#fff;border-radius:9px;padding:0 5px}" +
 ".jm-dock{position:absolute;left:50%;bottom:14px;z-index:7;transform:translate(-50%,0);transition:transform .45s cubic-bezier(.2,.9,.25,1.15),opacity .3s ease}" +
 ".jm-dock.off{transform:translate(-50%,160%);opacity:0;pointer-events:none}" +
 ".jm-dock a,.jm-dock button{display:inline-block;border:2px solid #14110F;background:#c8ff2e;color:#14110F;padding:10px 18px;font-weight:800;font-size:14px;text-decoration:none;cursor:pointer;box-shadow:3px 3px 0 #14110F;white-space:nowrap}" +
@@ -60,24 +66,24 @@ function mount(host, opts){
   opts = opts || {}; addCss();
   var auth = opts.auth || { state: "anon" };
   host.innerHTML = '<div class="jm"><div class="jm-gl"></div>' +
-    '<div class="jm-ctl"><button class="w" data-near>Near me</button><button class="w" data-seg-open aria-expanded="false">What can I apply for?</button>' +
-    '<div class="jm-seg" hidden><b>How do you want to work?</b><div class="r" data-g="w"></div><b>How experienced are you?</b><div class="r" data-g="l"></div><p data-segn></p></div></div>' +
+    '<button class="jm-sidetab" data-side-toggle aria-expanded="false" hidden>\u2630 Filters</button>' +
+    '<aside class="jm-side" aria-label="Map filters"><div class="jm-sh"><b>Explore</b><button data-side-toggle aria-label="Hide the filters panel" title="Hide">\u2039</button></div>' +
+    '<div class="jm-sb"><h4>Where</h4><button class="near" data-near>\u25ce Near me</button>' +
+    '<h4>What can I apply for?</h4><div class="r" data-g="w"></div><h4>How experienced are you?</h4><div class="r" data-g="l"></div><p data-segn></p></div></aside>' +
     '<div class="jm-panel" role="dialog" aria-label="Roles here"><div class="jm-ph"><b></b><button data-x aria-label="Close">×</button></div><div class="jm-pl"></div></div><div class="jm-dock off"></div></div>';
   var root = host.firstChild, panel = root.querySelector(".jm-panel"), plist = panel.querySelector(".jm-pl"), ptitle = panel.querySelector("b");
   // The prompt along the bottom of the map. Paid: never. Signed out: one button, always.
-  // Free: nothing until their ten free roles are used up, then it slides up from the bottom.
+  // Free: nothing here; once their ten map roles are used the roles panel blurs and asks to upgrade.
   var dock = root.querySelector(".jm-dock");
   function showDock(kind){
     if (auth.state === "paid") return;
     if (kind === "signin") dock.innerHTML = '<a href="' + esc(opts.signinHref || "/feed?view=map") + '">Find roles for you \u2192</a>';
-    else if (kind === "upgrade") { dock.className = "jm-dock sheet off";
-      dock.innerHTML = '<div><b>You have used your 10 free roles for today.</b><br><span>Pro and Ultimate show every role at every pin; the free tier resets daily.</span></div><button data-upgrade>See plans</button>'; }
     else return;
     requestAnimationFrame(function(){ requestAnimationFrame(function(){ dock.classList.remove("off"); }); });
   }
-  function noteLeft(n){ if (n === 0 && auth.state === "free") showDock("upgrade"); }
+  function noteLeft(){}   // the upgrade prompt lives in the roles panel, never over the map
   if (auth.state === "anon") showDock("signin");
-  var cities = [], places = {}, loadingPlace = {}, markers = {}, map = null, ready = false, focus = opts.focus;
+  var panelSeq = 0, cities = [], places = {}, loadingPlace = {}, markers = {}, map = null, ready = false, focus = opts.focus;
   var api = { flyTo: function(lat, lng, z){ if (map) map.flyTo({ center: [lng, lat], zoom: z }); },
     // Fly to the busiest pin with this city name (a search suggestion picked while the map is showing).
     flyToName: function(name){
@@ -96,7 +102,7 @@ function mount(host, opts){
       attributionControl: { compact: true }, dragRotate: false, pitchWithRotate: false });
     map.touchZoomRotate.disableRotation();
     if (window.ResizeObserver) new ResizeObserver(function(){ map.resize(); }).observe(root);
-    map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-left");
+    map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "bottom-right");
     map.on("load", function(){
       ready = true;
       map.addSource("cities", { type: "geojson", data: fc([]), cluster: true, clusterRadius: 52, clusterMaxZoom: 9,
@@ -147,7 +153,13 @@ function mount(host, opts){
     map.getSource("cities").setData(fc(cities.filter(function(c){ return cn(c) > 0; }).map(function(c){
       return { type: "Feature", geometry: { type: "Point", coordinates: [c.lng, c.lat] }, properties: { k: c.k, n: cn(c) } }; })));
   }
-  var segBox = root.querySelector(".jm-seg");
+  // The filters live in a left panel, open on a wide screen and a tab on a narrow one, as in desktop maps.
+  var side = root.querySelector(".jm-side"), sideTab = root.querySelector(".jm-sidetab");
+  function sideSet(open){
+    side.classList.toggle("off", !open); sideTab.hidden = open; sideTab.setAttribute("aria-expanded", String(open));
+    if (open) segDraw();
+  }
+  sideSet(host.clientWidth >= 760);
   function segDraw(){
     [["w", WORKS], ["l", LEVELS]].forEach(function(g){
       root.querySelector('[data-g="' + g[0] + '"]').innerHTML = ["Any"].concat(g[1]).map(function(lbl, i){
@@ -160,7 +172,7 @@ function mount(host, opts){
   }
   function segApply(){
     segDraw(); if (map && ready) { setCities(); Object.keys(markers).forEach(function(id){ markers[id].remove(); delete markers[id]; }); refresh(); }
-    var b = root.querySelector("[data-seg-open]"); b.textContent = segOn() ? "Showing matches \u00b7 change" : "What can I apply for?";
+    sideTab.textContent = segOn() ? "\u2630 Filters \u00b7 on" : "\u2630 Filters";
   }
   var byKey = function(){ var o = {}; cities.forEach(function(c){ o[c.k] = c; }); return o; };
   var cityMap = null;
@@ -237,18 +249,19 @@ function mount(host, opts){
 
   // --- roles panel
   function openPanel(c, co, office, at){
-    panel.classList.add("on"); plist.innerHTML = ""; ptitle.textContent = (co ? co + " · " : "") + c.name;
-    var st = { off: 0, done: false, busy: false };
+    panel.classList.add("on"); root.classList.add("pan"); plist.innerHTML = ""; ptitle.textContent = (co ? co + " · " : "") + c.name;
+    var st = { off: 0, done: false, busy: false }, seq = (panelSeq = (panelSeq || 0) + 1);
     function more(){
       if (st.busy || st.done) return; st.busy = true;
       (opts.fetch || fetch)("/api/map/jobs?k=" + encodeURIComponent(c.k) + "&co=" + encodeURIComponent(co || "") + (at ? "&lat=" + at[1] + "&lng=" + at[0] : "") + "&offset=" + st.off, { credentials: "same-origin" })
         .then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
-          st.busy = false; if (!d) { st.done = true; return; }
+          st.busy = false; if (seq !== panelSeq) return;   // a newer pin was opened meanwhile
+          if (!d) { st.done = true; return; }
           d.jobs.forEach(function(j){ plist.insertAdjacentHTML("beforeend", item(j, c)); });
           st.off += d.jobs.length;
           if (d.total != null) ptitle.textContent = (co ? co + " · " : "") + c.name + " · " + d.total.toLocaleString();
           if (d.left != null) noteLeft(d.left);
-          if (d.gate || !d.more) { st.done = true; if (d.gate && auth.state !== "paid") plist.insertAdjacentHTML("beforeend", cta(d)); }
+          if (d.gate || !d.more) { st.done = true; if (d.gate && auth.state !== "paid") plist.insertAdjacentHTML("beforeend", cta(d, !st.off)); }
         }).catch(function(){ st.busy = false; });
     }
     plist.onscroll = function(){ if (plist.scrollTop + plist.clientHeight > plist.scrollHeight - 160) more(); };
@@ -263,15 +276,25 @@ function mount(host, opts){
       (auth.state !== "anon" ? '<button data-jmsave="' + j.id + '">' + (saved ? "Saved" : "Save") + '</button>' : "") + '</div>' +
       '<div class="s">' + esc(j.co) + ' · ' + esc(j.city) + ' · ' + esc(ago(j.mins)) + '</div></div>';
   }
-  function cta(d){
+  function lockRows(){
+    var h = "";
+    for (var i = 0; i < 5; i++) h += '<div class="jm-it" aria-hidden="true"><div class="lg"></div><div class="t">Role title held back</div><div class="a"><a>Apply</a></div><div class="s">Employer \u00b7 City \u00b7 today</div></div>';
+    return '<div class="jm-blur" aria-hidden="true">' + h + '</div>';
+  }
+  function cta(d, empty){
+    var c = ctaBody(d);
+    // Nothing from this pin could be shown: blur stand-in rows behind the prompt. Some shown:
+    // the prompt just closes the list.
+    return empty ? '<div class="jm-lock">' + lockRows() + c + '</div>' : c;
+  }
+  function ctaBody(d){
     if (d.gate === "signin") return '<div class="jm-cta"><b>Find roles for you →</b>Sign in and tell us what you look for; we show only roles you can apply to.<br><a href="' + esc(d.href || "/feed?view=map") + '">Sign in or create a profile</a></div>';
     return '<div class="jm-cta"><b>You have seen your 10 free roles for today</b>Pro and Ultimate show every role at every pin.<br><button data-upgrade>See plans</button></div>';
   }
   root.addEventListener("click", function(e){
-    if (e.target.closest("[data-x]")) { panel.classList.remove("on"); return; }
+    if (e.target.closest("[data-x]")) { panel.classList.remove("on"); root.classList.remove("pan"); return; }
     if (e.target.closest("[data-near]")) { locate(true); return; }
-    var so = e.target.closest("[data-seg-open]");
-    if (so) { segBox.hidden = !segBox.hidden; so.setAttribute("aria-expanded", String(!segBox.hidden)); segDraw(); return; }
+    if (e.target.closest("[data-side-toggle]")) { sideSet(side.classList.contains("off")); return; }
     var sv = e.target.closest("[data-sv]");
     if (sv) { var q = sv.getAttribute("data-sv").split(":"); seg[q[0]] = +q[1]; segApply(); return; }
     var s = e.target.closest("[data-jmsave]"); if (s && auth.save) { auth.save(+s.dataset.jmsave); s.textContent = "Saved"; }

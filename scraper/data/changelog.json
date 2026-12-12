@@ -2,6 +2,64 @@
  "schema": 1,
  "releases": [
   {
+   "version": "1.6.0",
+   "date": "2026-12-12",
+   "title": "Share a role, and your free ten always show",
+   "summary": "",
+   "features": [
+    {
+     "t": "Share any role.",
+     "d": "Every card and the detail pane have a share button beside Report. It copies the role's apply link and, on a phone, opens the share sheet with the same link."
+    },
+    {
+     "t": "Map filters in a side panel.",
+     "d": "Near me and \"What can I apply for?\" now live in a collapsible left panel, as in desktop maps, instead of sitting on top of the zoom buttons."
+    },
+    {
+     "t": "Digest notifications open your roles.",
+     "d": "A digest notice now has a See these roles button, and a tick over its icon marks it read."
+    },
+    {
+     "t": "Roomier detail pane.",
+     "d": "Tighter padding, more space around each section, smaller report and close buttons, and a width you can drag."
+    },
+    {
+     "t": "A friendlier 500 page",
+     "d": ", in the same voice as the 404."
+    }
+   ],
+   "fixes": [
+    {
+     "t": "Free accounts always see their ten roles.",
+     "d": "A free account could see \"Nothing matches that yet\" next to a count of hundreds when its day's roles had been spent elsewhere. The map now counts its own ten, and the feed moves on to the current list instead of showing nothing."
+    },
+    {
+     "t": "The map no longer covers itself.",
+     "d": "Every pin stays clickable; once your map roles are used, the pin's roles are blurred behind one upgrade prompt rather than a second banner across the map."
+    },
+    {
+     "t": "Account menu spacing",
+     "d": "and the theme and share icons now fill their row."
+    },
+    {
+     "t": "Docs, help and B2B pages use the full width",
+     "d": "instead of a narrow text column, and the footer community icons no longer overflow on phones."
+    },
+    {
+     "t": "Peer benchmark",
+     "d": "no longer fails with an internal error."
+    },
+    {
+     "t": "Removing a seat",
+     "d": "after an invite was accepted now removes the member from the organisation as well."
+    },
+    {
+     "t": "A failed payment notice",
+     "d": "no longer crashes the billing webhook."
+    }
+   ]
+  },
+  {
    "version": "1.5.0",
    "date": "2026-12-11",
    "title": "The hiring map, now visible to AI assistants",

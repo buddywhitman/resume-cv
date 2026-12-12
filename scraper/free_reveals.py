@@ -34,11 +34,15 @@ CREATE INDEX IF NOT EXISTS idx_free_reveals_seen ON free_reveals (first_seen);
 """
 
 
-def visitor_key(clerk_id: str, ip: str) -> str:
-    """`u:<id>` for a signed-in account, `a:<hash>` for an address. Never the raw address."""
+def visitor_key(clerk_id: str, ip: str, surface: str = "") -> str:
+    """`u:<id>` for a signed-in account, `a:<hash>` for an address. Never the raw address.
+
+    `surface` gives a surface its own ten (the map counts separately from the feed and the
+    swipe stack, so spending the map's ten never empties the feed). "" is the feed ledger."""
+    tag = ("|" + surface) if surface else ""
     if clerk_id and clerk_id.startswith("user_"):
-        return "u:" + clerk_id
-    return "a:" + hashlib.sha256(f"{_SALT}|{ip or 'unknown'}".encode("utf-8")).hexdigest()[:24]
+        return "u:" + clerk_id + tag
+    return "a:" + hashlib.sha256(f"{_SALT}|{ip or 'unknown'}{tag}".encode("utf-8")).hexdigest()[:24]
 
 
 def pick(candidates, held, cap=CAP):
@@ -85,11 +89,12 @@ def left(conn, visitor: str, cap: int = CAP) -> int:
     return max(0, cap - int(held))
 
 
-def admit_left(conn, visitor: str, candidates, cap: int = CAP):
+def admit_left(conn, visitor: str, candidates, cap: int = CAP, rotate: bool = False):
     """Run `pick` against the stored ledger and record what it newly let through.
 
     Returns (visible ids in candidate order, how many candidates were withheld, slots still
-    free after this call). Serialised per
+    free after this call). `rotate` (the feed, not the map) lets the ledger move to this list when it
+    would otherwise show nothing. Serialised per
     visitor with an advisory lock, so two tabs asking at once cannot both claim the last slot."""
     ids = [int(c) for c in candidates if c is not None]
     with conn.cursor() as cur:
@@ -102,6 +107,14 @@ def admit_left(conn, visitor: str, candidates, cap: int = CAP):
         cur.execute("SELECT job_id FROM free_reveals WHERE visitor = %s", (visitor,))
         held = {r[0] for r in cur.fetchall()}
         visible, fresh = pick(ids, held, cap)
+        if rotate and ids and not visible and held:
+            # The day's ten were spent on other roles (another view, the map, an earlier profile)
+            # and none of them is in this list: the visitor would see an empty page while the
+            # header counts hundreds of matches. A free account always sees its ten, so the
+            # ledger moves on to this list instead (the old ones leave it; the cap is unchanged).
+            cur.execute("DELETE FROM free_reveals WHERE visitor = %s", (visitor,))
+            held = set()
+            visible, fresh = pick(ids, held, cap)
         for jid in fresh:
             cur.execute("INSERT INTO free_reveals (visitor, job_id) VALUES (%s, %s) "
                         "ON CONFLICT DO NOTHING", (visitor, jid))

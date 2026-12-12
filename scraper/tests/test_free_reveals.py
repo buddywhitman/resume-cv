@@ -52,6 +52,8 @@ class _Cur:
     def __exit__(self, *a): return False
     def execute(self, sql, args=()):
         s = " ".join(sql.split())
+        if s.startswith("DELETE FROM free_reveals WHERE visitor = %s") and "first_seen" not in s:
+            self.db["held"].clear()
         if s.startswith("SELECT job_id"):
             self.rows = [(j,) for j in sorted(self.db["held"])]
         elif s.startswith("INSERT"):
@@ -78,6 +80,22 @@ class AdmitTests(unittest.TestCase):
         conn = _Conn(held=range(1, 11))
         vis, withheld = fr.admit(conn, "a:x", [1, 2, 99, 98])
         self.assertEqual((vis, withheld), ([1, 2], 2))
+
+    def test_feed_never_shows_a_free_account_nothing_while_it_has_matches(self):
+        conn = _Conn(held=range(1, 11))             # the day's ten went on other roles
+        vis, withheld, left = fr.admit_left(conn, "u:x", [101, 102, 103], rotate=True)
+        self.assertEqual(vis, [101, 102, 103])
+        self.assertLessEqual(len(conn.db["held"]), 10)
+
+    def test_without_rotate_the_map_stays_gated(self):
+        conn = _Conn(held=range(1, 11))
+        vis, withheld, left = fr.admit_left(conn, "u:x:map", [101, 102])
+        self.assertEqual((vis, left), ([], 0))
+
+    def test_rotate_keeps_what_is_still_in_the_list(self):
+        conn = _Conn(held=range(1, 11))
+        vis, _, _ = fr.admit_left(conn, "u:x", [3, 4, 101], rotate=True)
+        self.assertEqual(vis, [3, 4])               # still the same roles; no new ones let in
 
 
 if __name__ == "__main__":

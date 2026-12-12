@@ -51,8 +51,17 @@ class MapPromptOnlyWhenExhausted(unittest.TestCase):
     def test_gate_waits_for_an_empty_ledger(self):
         self.assertIn("if left == 0 and (len(rows) < seen", DASH)
 
-    def test_jobmap_never_prompts_paid_and_slides_up_for_free(self):
+    def test_jobmap_never_covers_the_map_and_blurs_the_pane_for_free(self):
         js = open(os.path.join(os.path.dirname(__file__), "..", "jobmap.js"), encoding="utf-8").read()
         self.assertIn('if (auth.state === "paid") return;', js)
-        self.assertIn('if (n === 0 && auth.state === "free") showDock("upgrade");', js)
+        # No upgrade bar over the map: every pin stays clickable; the prompt is in the roles panel.
+        self.assertNotIn('showDock("upgrade")', js)
+        self.assertIn("jm-lock", js)
+        self.assertIn("jm-blur", js)
         self.assertNotIn("d.soft", js)
+
+    def test_map_counts_its_own_ten(self):
+        self.assertIn('surface="map"', DASH)
+        import free_reveals as fr
+        self.assertNotEqual(fr.visitor_key("user_1", "1.1.1.1"), fr.visitor_key("user_1", "1.1.1.1", "map"))
+        self.assertNotEqual(fr.visitor_key("", "1.1.1.1"), fr.visitor_key("", "1.1.1.1", "map"))
