@@ -213,3 +213,15 @@ class CampusMergeTests(unittest.TestCase):
         from map_pins import campuses
         rows = [("Acme", "A", 12.90, 77.60), ("Acme", "B", 12.99, 77.70), ("Other", "A", 12.90, 77.60)]
         self.assertEqual(len(campuses(rows)), 3)
+
+
+class RoleCardsSayWhatIsNotStated(unittest.TestCase):
+    def test_cards_label_unknown_instead_of_hiding_it(self):
+        js = open(os.path.join(os.path.dirname(__file__), "..", "jobmap.js"), encoding="utf-8").read()
+        self.assertIn("Work type not stated", js)
+        self.assertIn("Level not stated", js)
+
+    def test_queries_return_the_work_arrangement(self):
+        import map_pins
+        self.assertIn("work_arrangement", map_pins.JOBS_SQL)
+        self.assertIn("work_arrangement", map_pins.OFFICE_JOBS_SQL)
