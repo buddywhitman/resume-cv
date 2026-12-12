@@ -6,7 +6,7 @@ cascade rows that select on click (only the checkbox deselects, a child selects 
 nested city chips under "Where do you want to work?"), the mobile-only separate "What are you
 studying?" screen, the CV path (no skip on the summary, blank rows asked for and nothing else,
 a row fixed in a one-screen detour, skills in the picker's spelling), the Profile tab's
-re-upload card, and the payout sheet's buttons.
+re-upload card, and the absence of a payout card.
 """
 import asyncio
 import subprocess
@@ -182,10 +182,8 @@ async def profile_checks(browser, errors):
     assert (await page.locator("#obCancel").inner_text()).strip() == "Cancel"
     await page.locator("#obCancel").click()
     await page.wait_for_selector("#pfReset", state="attached")
-    # Payout sheet: its Close button keeps one line.
-    await page.evaluate("document.querySelector('[data-editstep=payout]').click()")
-    box = await page.locator("[data-close=shPayout]").bounding_box()
-    assert box and box["height"] < 62 and box["width"] > 80, box
+    # No payout card any more: referrals are coins off the next subscription, nothing to collect.
+    assert await page.locator('[data-editstep="payout"]').count() == 0
     await page.close()
 
 
