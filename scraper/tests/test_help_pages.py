@@ -4,6 +4,7 @@ Pure functions and source assertions: no database, no server. The guides are pub
 must carry no customer data, and the signed-in payload must hold one audience's help only.
 """
 import json
+import os
 import pathlib
 import re
 import sys
@@ -194,3 +195,15 @@ class LlmsListsMap(unittest.TestCase):
         t = dashboard.llms_txt()
         self.assertIn("/map)", t)
         self.assertIn("/jobs)", t)
+
+
+class ShareButton(unittest.TestCase):
+    def test_cards_and_detail_share_the_go_link(self):
+        t = open(os.path.join(os.path.dirname(__file__), "..", "dashboard_template.html"), encoding="utf-8").read()
+        self.assertIn("data-share-job", t)
+        self.assertIn('"/go/" + id', t)
+        self.assertIn("navigator.share", t)
+        self.assertIn("navigator.clipboard.writeText", t)
+        # left of Report on the card and in the detail header
+        self.assertIn("saveBtn(j) + shareBtn(j) +", t)
+        self.assertIn('<div class="detail-close">\' + shareBtn(j)', t)
