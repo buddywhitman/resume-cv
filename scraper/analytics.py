@@ -97,13 +97,18 @@ AXIOM_ONLY_EVENTS = {e.strip() for e in os.getenv(
     "ANALYTICS_AXIOM_ONLY", "feed_served,filter_applied").split(",") if e.strip()}
 
 
-def capture(event: str, distinct_id: str, **properties) -> None:
+def capture(event: str, distinct_id: str, /, **properties) -> None:
     """Record one server-side event. Silent no-op when PostHog isn't configured. Also
-    mirrored to Axiom as a structured event when that is on."""
+    mirrored to Axiom as a structured event when that is on.
+
+    `event` and `distinct_id` are positional-only, so a property that happens to be named
+    `event` or `distinct_id` lands in **properties instead of raising TypeError. The Dodo
+    webhook passed event=<dodo event type> and every payment.failed delivery crashed with
+    "capture() got multiple values for argument 'event'" (Sentry PYTHON-5J, Dec 2026)."""
     try:
         import axiom_sink
-        axiom_sink.send_event("event", {"event": event, "distinct_id": str(distinct_id or "anonymous"),
-                                        **(properties or {})})
+        axiom_sink.send_event("event", {**(properties or {}), "event": event,
+                                        "distinct_id": str(distinct_id or "anonymous")})
     except Exception:
         pass
     if not _initialised or not _client or event in AXIOM_ONLY_EVENTS:
@@ -117,7 +122,7 @@ def capture(event: str, distinct_id: str, **properties) -> None:
         log.debug("PostHog capture(%s) failed: %s", event, e)
 
 
-def identify(distinct_id: str, **properties) -> None:
+def identify(distinct_id: str, /, **properties) -> None:
     """Attach durable properties to a person (plan, role, onboarding state).
 
     Server-resolved values only. The browser already calls posthog.identify() with what

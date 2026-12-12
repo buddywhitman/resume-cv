@@ -1,0 +1,53 @@
+"""analytics.capture() and identify() must accept any property name.
+
+The Dodo webhook passed event=<dodo event type> as a property, which collided with
+capture()'s own `event` parameter: every payment.failed delivery raised
+"capture() got multiple values for argument 'event'" (Sentry PYTHON-5J).
+"""
+import os
+import sys
+import unittest
+from pathlib import Path
+from unittest import mock
+
+os.environ.setdefault("SKIP_DB_POOL", "1")
+sys.path.insert(0, str(Path(__file__).parent.parent))
+import analytics  # noqa: E402
+
+
+class CaptureSignature(unittest.TestCase):
+    def test_property_named_event_does_not_raise(self):
+        client = mock.Mock()
+        with mock.patch.object(analytics, "_initialised", True), \
+                mock.patch.object(analytics, "_client", client):
+            analytics.capture("payment_failed", "user_1", event="payment.failed",
+                              distinct_id="ignored-property")
+        client.capture.assert_called_once()
+        args, kwargs = client.capture.call_args
+        self.assertEqual(args[0], "payment_failed")
+        self.assertEqual(kwargs["distinct_id"], "user_1")
+
+    def test_axiom_mirror_keeps_the_event_name(self):
+        sent = {}
+        fake = mock.Mock(send_event=lambda kind, payload: sent.update(payload))
+        with mock.patch.dict(sys.modules, {"axiom_sink": fake}), \
+                mock.patch.object(analytics, "_initialised", False):
+            analytics.capture("payment_failed", "user_1", event="payment.failed")
+        self.assertEqual(sent["event"], "payment_failed")
+        self.assertEqual(sent["distinct_id"], "user_1")
+
+    def test_identify_accepts_distinct_id_property(self):
+        client = mock.Mock()
+        with mock.patch.object(analytics, "_initialised", True), \
+                mock.patch.object(analytics, "_client", client):
+            analytics.identify("user_1", distinct_id="x", plan_tier="pro")
+        client.capture.assert_called_once()
+
+    def test_dodo_webhook_does_not_pass_event_kwarg(self):
+        src = (Path(analytics.__file__).parent / "dashboard.py").read_text()
+        i = src.index('analytics.capture("payment_failed"')
+        self.assertNotIn(" event=", src[i:i + 300])
+
+
+if __name__ == "__main__":
+    unittest.main()

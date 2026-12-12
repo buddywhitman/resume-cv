@@ -6,7 +6,7 @@ cascade rows that select on click (only the checkbox deselects, a child selects 
 nested city chips under "Where do you want to work?"), the mobile-only separate "What are you
 studying?" screen, the CV path (no skip on the summary, blank rows asked for and nothing else,
 a row fixed in a one-screen detour, skills in the picker's spelling), the Profile tab's
-re-upload card, and the absence of a payout card.
+re-upload card, and that the profile has no payout card.
 """
 import asyncio
 import subprocess
@@ -182,7 +182,8 @@ async def profile_checks(browser, errors):
     assert (await page.locator("#obCancel").inner_text()).strip() == "Cancel"
     await page.locator("#obCancel").click()
     await page.wait_for_selector("#pfReset", state="attached")
-    # No payout card any more: referrals are coins off the next subscription, nothing to collect.
+    # No payout card on the profile: referral rewards come off the next subscription at
+    # checkout, with no details to collect (#596 removed the card; this check clicked it).
     assert await page.locator('[data-editstep="payout"]').count() == 0
     await page.close()
 
@@ -211,7 +212,7 @@ async def main():
                     await cv_paths(browser, width, scheme, errors, tmp)
                     print(f"  [OK] CV path, {width}px {scheme}")
                 await profile_checks(browser, errors)
-                print("  [OK] profile re-upload card, payout sheet buttons")
+                print("  [OK] profile re-upload card, no payout card")
                 await browser.close()
         assert not errors, f"uncaught JS errors: {errors[:3]}"
         print("[OK] ONBOARDING FOLLOW-UPS E2E PASSED")

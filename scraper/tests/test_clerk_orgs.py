@@ -126,5 +126,54 @@ class DashboardWiring(unittest.TestCase):
         self.assertIn('deal_ref=body.get("deal_ref", "")', self.src)
 
 
+class RevokeAfterAccept(unittest.TestCase):
+    """Removing a seat whose invitation was already accepted must remove the Clerk membership,
+    not fail with organization_invitation_not_pending (Sentry PYTHON-2N / PYTHON-5M)."""
+
+    NOT_PENDING = ('{"errors":[{"message":"not pending",'
+                   '"code":"organization_invitation_not_pending"}]}')
+
+    def setUp(self):
+        self._key = clerk_orgs.CLERK_SECRET_KEY
+        clerk_orgs.CLERK_SECRET_KEY = "sk_test"
+        self.calls = []
+
+    def tearDown(self):
+        clerk_orgs.CLERK_SECRET_KEY = self._key
+
+    def fake(self, status, membership_rows=None):
+        def _call(method, path, body=None, quiet=()):
+            self.calls.append((method, path))
+            if path.endswith("/revoke"):
+                raise clerk_orgs.ClerkError(404, self.NOT_PENDING)
+            if method == "GET" and "/invitations/" in path:
+                return {"status": status, "email_address": "a@x.com"}
+            if method == "GET" and "/memberships" in path:
+                return {"data": membership_rows or []}
+            return {}
+        return _call
+
+    def test_accepted_invitation_removes_the_membership(self):
+        rows = [{"public_user_data": {"user_id": "user_9"}}]
+        with mock.patch.object(clerk_orgs, "_call", self.fake("accepted", rows)):
+            clerk_orgs.revoke_invitation("org_1", "orginv_1")
+        self.assertIn(("GET", "/organizations/org_1/memberships?email_address=a%40x.com"), self.calls)
+        self.assertEqual(self.calls[-1], ("DELETE", "/organizations/org_1/memberships/user_9"))
+
+    def test_revoked_or_expired_invitation_needs_nothing(self):
+        for status in ("revoked", "expired"):
+            self.calls.clear()
+            with mock.patch.object(clerk_orgs, "_call", self.fake(status)):
+                clerk_orgs.revoke_invitation("org_1", "orginv_1")
+            self.assertFalse(any(m == "DELETE" for m, _ in self.calls), status)
+
+    def test_other_errors_still_raise(self):
+        def boom(method, path, body=None, quiet=()):
+            raise clerk_orgs.ClerkError(500, "server error")
+        with mock.patch.object(clerk_orgs, "_call", boom):
+            with self.assertRaises(clerk_orgs.ClerkError):
+                clerk_orgs.revoke_invitation("org_1", "orginv_1")
+
+
 if __name__ == "__main__":
     unittest.main()

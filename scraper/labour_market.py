@@ -2517,7 +2517,7 @@ def lm_peers(ctx, conn, query):
             peers.append(e)
             seen.update(entity_codes(ctx, conn, p))
     if not given:
-        for c, shared, post, _r, ratio in similar_employers(ctx, codes, limit * 2):
+        for c, shared, post, _rank, ratio in similar_employers(ctx, codes, limit * 2):
             if len(peers) >= limit:
                 break
             name = ctx.ix.v_company.values[c]
