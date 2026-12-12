@@ -12887,7 +12887,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             _d.get("payment_method"), _d.get("charge_type"),
                             _d.get("error_code"), _d.get("error_message"))
                 analytics.capture("payment_failed", ident["clerk_id"] or ident["customer_id"] or "dodo",
-                                  event=ident["type"], error_code=_d.get("error_code"),
+                                  dodo_event=ident["type"], error_code=_d.get("error_code"),
                                   payment_method=_d.get("payment_method"),
                                   charge_type=_d.get("charge_type"),
                                   amount=_d.get("total_amount"), currency=_d.get("currency"))
