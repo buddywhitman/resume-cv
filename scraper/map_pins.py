@@ -379,7 +379,7 @@ def place(index: dict, key: str):
 
 JOBS_SQL = f"""
 SELECT id, title, company, location, role_type, COALESCE(posted_at, ''),
-       EXTRACT(EPOCH FROM (NOW() - COALESCE(last_seen_at, scraped_at)))::int / 60
+       EXTRACT(EPOCH FROM (NOW() - COALESCE(last_seen_at, scraped_at)))::int / 60, NULL, work_arrangement
 FROM jobs
 WHERE {job_hubs.LIVE_DIRECT} AND location = ANY(%s) {{co}}
 ORDER BY COALESCE(last_seen_at, scraped_at) DESC, id DESC
@@ -388,7 +388,7 @@ LIMIT %s OFFSET %s
 # One employer's roles in a city plus its country-wide ones, for filtering down to one office.
 OFFICE_JOBS_SQL = f"""
 SELECT id, title, company, location, role_type, COALESCE(posted_at, ''),
-       EXTRACT(EPOCH FROM (NOW() - COALESCE(last_seen_at, scraped_at)))::int / 60, location_scope
+       EXTRACT(EPOCH FROM (NOW() - COALESCE(last_seen_at, scraped_at)))::int / 60, location_scope, work_arrangement
 FROM jobs
 WHERE {job_hubs.LIVE_DIRECT} AND company = %s AND location IS NOT NULL AND location <> ''
   AND (location = ANY(%s) OR location_scope = %s)
@@ -441,4 +441,4 @@ def jobs(pool, index: dict, key: str, company: str = "", limit: int = 20, offset
     if company and at is not None:
         want = _pt4(at)
         rows = [r for r in rows if want in row_targets(index, r[2], r[3], r[7])][offset:offset + limit]
-    return [{"id": r[0], "role": r[1], "co": r[2], "city": r[3], "type": r[4], "mins": r[6]} for r in rows]
+    return [{"id": r[0], "role": r[1], "co": r[2], "city": r[3], "type": r[4], "mins": r[6], "arr": r[8] if len(r) > 8 else None} for r in rows]
