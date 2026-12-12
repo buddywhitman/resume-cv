@@ -6473,7 +6473,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
             return ([], 0) if with_left else []
         try:
             vis = free_reveals.visitor_key(clerk_id, self.get_client_ip(), surface)
-            ids, _, left = free_reveals.admit_left(conn, vis, [r.get(key) for r in rows])
+            ids, _, left = free_reveals.admit_left(conn, vis, [r.get(key) for r in rows],
+                                                    rotate=not surface)
             keep = set(ids)
             out = [r for r in rows if r.get(key) in keep]
             return (out, left) if with_left else out
