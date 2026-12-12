@@ -20,6 +20,7 @@ import asyncio
 import os
 import sys
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -41,7 +42,7 @@ def _job(n):
 
 class _Resp:
     def __init__(self, payload, status=200):
-        self.status_code, self._payload = status, payload
+        self.status_code, self._payload, self.headers = status, payload, {}
 
     def json(self):
         return self._payload
@@ -61,7 +62,8 @@ class _Client:
 
 def _scrape(pages):
     client = _Client(pages)
-    jobs = asyncio.run(S.WorkableScraper(client).scrape(TARGET))
+    with mock.patch.object(S.asyncio, "sleep", mock.AsyncMock()):   # 429 retries must not really wait
+        jobs = asyncio.run(S.WorkableScraper(client).scrape(TARGET))
     return jobs, client
 
 
@@ -119,7 +121,8 @@ class TestAFailureMidWalkKeepsWhatWasRead(unittest.TestCase):
         """None, not [] - an empty list would read as "this employer has no roles" and
         let the caller retire live postings."""
         client = _Client([_Resp({}, status=429)])
-        self.assertIsNone(asyncio.run(S.WorkableScraper(client).scrape(TARGET)))
+        with mock.patch.object(S.asyncio, "sleep", mock.AsyncMock()):
+            self.assertIsNone(asyncio.run(S.WorkableScraper(client).scrape(TARGET)))
 
     def test_a_later_page_failure_keeps_the_pages_already_in_hand(self):
         pages = [{"total": 30, "results": [_job(i) for i in range(10)], "nextPage": "c1"},

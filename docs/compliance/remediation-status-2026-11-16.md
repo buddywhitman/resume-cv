@@ -38,3 +38,10 @@ The code comment at `scraper.py` says Darwinbox's WAF and some Cloudflare-fronte
 
 1. RFC 9309 says a 5xx on robots.txt should mean disallow-all. We treat an unreadable robots.txt as no rules so one flaky fetch does not blank a vendor; revisit if a vendor objects.
 2. The standard-library `robotparser` does not understand `*` and `$` wildcards inside paths; such a rule may be read literally. Replace it with `protego` if that matters.
+
+## 2026-12-11 addendum: data.usajobs.gov added to ROBOTS_ALLOWLIST
+The `usajobs` target read 5,000 roles at peak and 75 on 2026-12-10: `crawl_policy` honoured robots.txt on
+`data.usajobs.gov` (`/api` disallowed to anonymous crawlers) and skipped the call, even though the call is OPM's
+documented Search API made with our registered `Authorization-Key` and a contact `User-Agent`
+(developer.usajobs.gov). The key is valid (HTTP 200 from the worker on 2026-12-11). The registered key and the
+published API terms are the grant for this endpoint, so the host is allowlisted; Crawl-delay is still honoured.

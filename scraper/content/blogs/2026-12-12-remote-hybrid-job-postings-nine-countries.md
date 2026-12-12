@@ -47,11 +47,11 @@ The Employed index sorts each posting as remote, hybrid, on-site or unspecified.
 
 ## 2. Where the remote share is higher
 
-Among the countries with a meaningful number of roles, the Employed index shows a higher remote share in Spain (15.9%, 1,109 of 6,988), Poland (15.7%, 1,157 of 7,357), Ireland (14.6%, 698 of 4,789) and the Netherlands (14.2%, 844 of 5,932). Canada was at 10.7% (2,678 of 24,933). The counts are small in the Irish and Dutch lists, so one large employer can move the share by a few points.
+Among the countries with a meaningful number of roles, the Employed index shows a higher remote share in Spain (15.9%, 1,109 of 6,988), Poland (15.7%, 1,157 of 7,357), Ireland (14.6%, 698 of 4,789) and the Netherlands (14.2%, 844 of 5,932). Canada is left out: a check on 11 December 2026 found US roles in California, listed as "CA - San Diego" and similar, counted under Canada, so the Canadian figures are not reliable yet. The counts are small in the Irish and Dutch lists, so one large employer can move the share by a few points.
 
 ## 3. Hybrid roles are a separate count
 
-The same snapshot records hybrid roles as counts, and they are not added to the remote figures above. The Employed index shows 17,374 hybrid roles in the US, 6,229 in the UK, 3,112 in Canada, 1,876 in Germany, 1,542 in Poland, 980 in Ireland, 706 in Spain, 520 in the Netherlands and 315 in France. A job seeker who wants a role with some office time should read the hybrid count as a separate filter, not as part of the remote share.
+The same snapshot records hybrid roles as counts, and they are not added to the remote figures above. The Employed index shows 17,374 hybrid roles in the US, 6,229 in the UK, 1,876 in Germany, 1,542 in Poland, 980 in Ireland, 706 in Spain, 520 in the Netherlands and 315 in France. A job seeker who wants a role with some office time should read the hybrid count as a separate filter, not as part of the remote share.
 
 ## 4. What a job seeker can do with this
 
@@ -62,4 +62,5 @@ Use the work-arrangement filter on the [Employed job feed](https://jobs.guaqai.m
 - The snapshot is from 7 December 2026. A live count for the United Kingdom taken on 10 December 2026 gave a different total from the snapshot, so the totals move. Quote the date with any figure.
 - The index covers roles on employer career sites and applicant-tracking systems that Employed reads. It is not a count of every job in each country.
 - A posting with no work arrangement stated is counted as unspecified, so the remote share can be understated for employers that do not state it.
+- Canadian counts are withheld until the California rows are separated out.
 - These are postings, not hiring. A remote role can be filled, withdrawn or closed without a notice.

@@ -30,7 +30,10 @@ BOT_UA = f"{BOT_NAME}/1.0 (+https://jobs.guaqai.me/bot; support@guaqai.me)"
 # Disallow. Add a host only with a dated record in docs/compliance/.
 #   api.smartrecruiters.com: approved by SmartRecruiters 2026-11-16 (founder-reported;
 #   attach the written confirmation to docs/compliance before relying on it).
-ROBOTS_ALLOWLIST = {"api.smartrecruiters.com"} | {
+#   data.usajobs.gov: OPM's documented keyed Search API (developer.usajobs.gov); its robots.txt
+#   disallows /api for anonymous crawlers, but the registered Authorization-Key plus the
+#   published API terms are the grant for this endpoint. Recorded 2026-12-11.
+ROBOTS_ALLOWLIST = {"api.smartrecruiters.com", "data.usajobs.gov"} | {
     h.strip().lower() for h in os.getenv("ROBOTS_ALLOWLIST_HOSTS", "").split(",") if h.strip()}
 
 # Max in-flight requests to one host from this process (12 targets can share a vendor host).
