@@ -5,11 +5,11 @@ Edit markdown source in scraper/content/blogs/*.md and run:
     python scraper/scripts/maintenance/build_blogs.py
 """
 
-BLOG_AS_OF = '2026-12-11T17:05:12Z'
+BLOG_AS_OF = '2026-12-12T05:13:42Z'
 
-BLOG_SCHEDULED = (('accenture-fresher-hiring-india', '2026-12-19T03:30:00Z'), ('bangalore-jobs-for-freshers', '2026-12-14T03:30:00Z'), ('banks-hiring-freshers-india-goldman-jpmorgan-citi-dbs', '2026-12-13T08:30:00Z'), ('big-four-fresher-jobs-india-ey-pwc', '2026-12-13T03:30:00Z'), ('capgemini-off-campus-hiring-freshers', '2026-12-19T08:30:00Z'), ('chennai-jobs-for-freshers', '2026-12-16T08:30:00Z'), ('cisco-india-fresher-jobs', '2026-12-21T03:30:00Z'), ('cognizant-genc-off-campus-hiring', '2026-12-18T08:30:00Z'), ('core-engineering-jobs-for-freshers-india', '2026-12-12T13:30:00Z'), ('cover-letter-india-freshers', '2026-12-20T03:30:00Z'), ('ctc-to-in-hand-salary-freshers-india', '2026-12-17T13:30:00Z'), ('delhi-ncr-jobs-for-freshers', '2026-12-14T13:30:00Z'), ('design-jobs-for-freshers-india', '2026-12-12T08:30:00Z'), ('do-entry-level-jobs-need-a-degree-india', '2026-12-16T13:30:00Z'), ('do-job-postings-specify-batch-year-india', '2026-12-17T03:30:00Z'), ('government-internships-india-niti-drdo', '2026-12-18T03:30:00Z'), ('how-to-check-job-posting-still-open', '2026-12-13T12:00:00Z'), ('hyderabad-jobs-for-freshers', '2026-12-14T08:30:00Z'), ('infosys-off-campus-hiring-2026', '2026-12-15T03:30:00Z'), ('job-posting-dates-posted-first-seen-last-seen', '2026-12-13T15:00:00Z'), ('most-common-entry-level-job-titles-india', '2026-12-20T08:30:00Z'), ('mumbai-jobs-for-freshers', '2026-12-15T13:30:00Z'), ('one-employer-dominates-job-posting-count', '2026-12-14T12:00:00Z'), ('pm-internship-scheme-should-you-join', '2026-12-15T08:30:00Z'), ('product-manager-jobs-for-freshers-india', '2026-12-19T13:30:00Z'), ('pune-jobs-for-freshers', '2026-12-16T03:30:00Z'), ('qa-testing-jobs-for-freshers-india', '2026-12-12T03:30:00Z'), ('questions-to-ask-labour-market-data-vendor', '2026-12-12T15:00:00Z'), ('remote-hybrid-job-postings-nine-countries', '2026-12-12T12:00:00Z'), ('sap-jobs-for-freshers-india', '2026-12-13T13:30:00Z'), ('summer-internships-2027-is-it-too-late', '2026-12-18T13:30:00Z'), ('swiggy-fresher-jobs-early-careers', '2026-12-20T13:30:00Z'), ('trainee-apprentice-graduate-engineer-trainee-jobs-india', '2026-12-17T08:30:00Z'))
+BLOG_SCHEDULED = (('accenture-fresher-hiring-india', '2026-12-19T03:30:00Z'), ('bangalore-jobs-for-freshers', '2026-12-14T03:30:00Z'), ('banks-hiring-freshers-india-goldman-jpmorgan-citi-dbs', '2026-12-13T08:30:00Z'), ('big-four-fresher-jobs-india-ey-pwc', '2026-12-13T03:30:00Z'), ('capgemini-off-campus-hiring-freshers', '2026-12-19T08:30:00Z'), ('chennai-jobs-for-freshers', '2026-12-16T08:30:00Z'), ('cisco-india-fresher-jobs', '2026-12-21T03:30:00Z'), ('cognizant-genc-off-campus-hiring', '2026-12-18T08:30:00Z'), ('core-engineering-jobs-for-freshers-india', '2026-12-12T13:30:00Z'), ('cover-letter-india-freshers', '2026-12-20T03:30:00Z'), ('ctc-to-in-hand-salary-freshers-india', '2026-12-17T13:30:00Z'), ('delhi-ncr-jobs-for-freshers', '2026-12-14T13:30:00Z'), ('design-jobs-for-freshers-india', '2026-12-12T08:30:00Z'), ('do-entry-level-jobs-need-a-degree-india', '2026-12-16T13:30:00Z'), ('do-job-postings-specify-batch-year-india', '2026-12-17T03:30:00Z'), ('government-internships-india-niti-drdo', '2026-12-18T03:30:00Z'), ('how-to-check-job-posting-still-open', '2026-12-13T12:00:00Z'), ('hyderabad-jobs-for-freshers', '2026-12-14T08:30:00Z'), ('infosys-off-campus-hiring-2026', '2026-12-15T03:30:00Z'), ('job-posting-dates-posted-first-seen-last-seen', '2026-12-13T15:00:00Z'), ('most-common-entry-level-job-titles-india', '2026-12-20T08:30:00Z'), ('mumbai-jobs-for-freshers', '2026-12-15T13:30:00Z'), ('one-employer-dominates-job-posting-count', '2026-12-14T12:00:00Z'), ('pm-internship-scheme-should-you-join', '2026-12-15T08:30:00Z'), ('product-manager-jobs-for-freshers-india', '2026-12-19T13:30:00Z'), ('pune-jobs-for-freshers', '2026-12-16T03:30:00Z'), ('questions-to-ask-labour-market-data-vendor', '2026-12-12T15:00:00Z'), ('remote-hybrid-job-postings-nine-countries', '2026-12-12T12:00:00Z'), ('sap-jobs-for-freshers-india', '2026-12-13T13:30:00Z'), ('summer-internships-2027-is-it-too-late', '2026-12-18T13:30:00Z'), ('swiggy-fresher-jobs-early-careers', '2026-12-20T13:30:00Z'), ('trainee-apprentice-graduate-engineer-trainee-jobs-india', '2026-12-17T08:30:00Z'), ('uk-graduate-jobs-largest-entry-level-employers', '2026-12-15T12:00:00Z'), ('us-entry-level-job-postings-what-the-tag-includes', '2026-12-14T15:00:00Z'))
 
-BLOG_SLUGS = ('job-posting-data-point-in-time-look-ahead-bias', 'cybersecurity-jobs-for-freshers-india', 'job-posting-duplicates-vacancy-counts', 'cloud-devops-jobs-for-freshers-india', 'data-science-ai-jobs-for-freshers-india', 'ontario-job-posting-rules-2026-pay-ai-canadian-experience', 'marketing-content-jobs-for-freshers-india', 'washington-job-posting-pay-range-rule', 'customer-support-jobs-for-freshers-india', 'sales-business-development-jobs-for-freshers-india', 'job-posting-data-curriculum-review', 'non-tech-jobs-for-freshers-india', 'eu-pay-transparency-directive-job-applicants', 'hr-jobs-for-freshers-india', 'how-old-are-live-job-postings-india', 'job-posting-data-same-store-index', 'internships-in-india-where-they-are', 'do-us-job-postings-show-salary', 'who-is-hiring-freshers-india-now', 'software-engineer-fresher-skills-india', 'data-analyst-jobs-for-freshers-india', 'work-from-home-jobs-for-freshers-india', 'entry-level-jobs-by-city-india', 'tcs-fresher-hiring-2027-batch-status', 'india-entry-level-hiring-snapshot-december-2026', 'why-entry-level-jobs-ask-for-experience-india', 'deloitte-usi-analyst-eligibility-freshers', 'amazon-india-sde-eligibility-freshers', 'ltimindtree-eligibility-branch-batch-degree-criteria', 'hcltech-eligibility-branch-batch-degree-criteria', 'capgemini-eligibility-branch-batch-degree-criteria', 'cognizant-eligibility-branch-batch-degree-criteria', 'accenture-eligibility-branch-batch-degree-criteria', 'wipro-eligibility-branch-batch-degree-criteria', 'infosys-eligibility-branch-batch-degree-criteria', 'tcs-eligibility-branch-batch-degree-criteria', 'cgpa-to-percentage-converter-indian-universities', 'bsc-it-mathematics-software-jobs-india', 'diploma-lateral-entry-btech-placement-eligibility', 'online-distance-degrees-validity-it-jobs-india', 'tech-jobs-without-coding-dsa-freshers-india', 'applying-for-full-time-jobs-before-graduation-india', 'foreign-students-nri-eligibility-indian-it-jobs', 'medical-fitness-requirements-indian-it-companies', 'aicte-ugc-degree-recognition-off-campus-jobs', 'mtech-freshers-off-campus-eligibility-rules', 'immediate-joiner-notice-period-freshers-explained', 'bca-bsc-cs-graduates-sde-eligibility-india', '10th-12th-percentage-criteria-it-companies-india', 'education-gap-rules-indian-it-companies', 'reapplication-cooldown-period-indian-it-companies', 'batch-year-eligibility-cutoffs-indian-tech-hiring', 'backlog-rules-off-campus-hiring-drives-india', 'tech-companies-all-branches-allowed-directory', 'tech-companies-no-cgpa-cutoff-freshers', 'non-cs-engineering-branches-software-jobs-eligibility', 'early-career-tech-hiring-trends-2026', 'best-job-portals-for-freshers-india', 'state-of-ats-ingestion-460k-jobs')
+BLOG_SLUGS = ('qa-testing-jobs-for-freshers-india', 'job-posting-data-point-in-time-look-ahead-bias', 'cybersecurity-jobs-for-freshers-india', 'job-posting-duplicates-vacancy-counts', 'cloud-devops-jobs-for-freshers-india', 'data-science-ai-jobs-for-freshers-india', 'ontario-job-posting-rules-2026-pay-ai-canadian-experience', 'marketing-content-jobs-for-freshers-india', 'washington-job-posting-pay-range-rule', 'customer-support-jobs-for-freshers-india', 'sales-business-development-jobs-for-freshers-india', 'job-posting-data-curriculum-review', 'non-tech-jobs-for-freshers-india', 'eu-pay-transparency-directive-job-applicants', 'hr-jobs-for-freshers-india', 'how-old-are-live-job-postings-india', 'job-posting-data-same-store-index', 'internships-in-india-where-they-are', 'do-us-job-postings-show-salary', 'who-is-hiring-freshers-india-now', 'software-engineer-fresher-skills-india', 'data-analyst-jobs-for-freshers-india', 'work-from-home-jobs-for-freshers-india', 'entry-level-jobs-by-city-india', 'tcs-fresher-hiring-2027-batch-status', 'india-entry-level-hiring-snapshot-december-2026', 'why-entry-level-jobs-ask-for-experience-india', 'deloitte-usi-analyst-eligibility-freshers', 'amazon-india-sde-eligibility-freshers', 'ltimindtree-eligibility-branch-batch-degree-criteria', 'hcltech-eligibility-branch-batch-degree-criteria', 'capgemini-eligibility-branch-batch-degree-criteria', 'cognizant-eligibility-branch-batch-degree-criteria', 'accenture-eligibility-branch-batch-degree-criteria', 'wipro-eligibility-branch-batch-degree-criteria', 'infosys-eligibility-branch-batch-degree-criteria', 'tcs-eligibility-branch-batch-degree-criteria', 'cgpa-to-percentage-converter-indian-universities', 'bsc-it-mathematics-software-jobs-india', 'diploma-lateral-entry-btech-placement-eligibility', 'online-distance-degrees-validity-it-jobs-india', 'tech-jobs-without-coding-dsa-freshers-india', 'applying-for-full-time-jobs-before-graduation-india', 'foreign-students-nri-eligibility-indian-it-jobs', 'medical-fitness-requirements-indian-it-companies', 'aicte-ugc-degree-recognition-off-campus-jobs', 'mtech-freshers-off-campus-eligibility-rules', 'immediate-joiner-notice-period-freshers-explained', 'bca-bsc-cs-graduates-sde-eligibility-india', '10th-12th-percentage-criteria-it-companies-india', 'education-gap-rules-indian-it-companies', 'reapplication-cooldown-period-indian-it-companies', 'batch-year-eligibility-cutoffs-indian-tech-hiring', 'backlog-rules-off-campus-hiring-drives-india', 'tech-companies-all-branches-allowed-directory', 'tech-companies-no-cgpa-cutoff-freshers', 'non-cs-engineering-branches-software-jobs-eligibility', 'early-career-tech-hiring-trends-2026', 'best-job-portals-for-freshers-india', 'state-of-ats-ingestion-460k-jobs')
 
 BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portals-for-freshers-india',
                                            'title': 'Best Job Portals for '
@@ -29330,26 +29330,311 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                      'on the extract being '
                                                      'used. Postings never '
                                                      'show hiring '
-                                                     'outcomes.</p>'}}
+                                                     'outcomes.</p>'},
+  'qa-testing-jobs-for-freshers-india': { 'slug': 'qa-testing-jobs-for-freshers-india',
+                                          'title': 'QA and Testing Jobs for '
+                                                   'Freshers in India: Is It '
+                                                   'Still a Good Way In?',
+                                          'description': '16.7% of live QA and '
+                                                         'testing roles on '
+                                                         'employer career '
+                                                         'sites in India are '
+                                                         'entry-level, more '
+                                                         'than software '
+                                                         "development's 12.8%. "
+                                                         'What they ask for, '
+                                                         'and where QA leads.',
+                                          'seo_title': 'QA and Testing Jobs '
+                                                       'for Freshers in India',
+                                          'seo_description': 'QA roles are '
+                                                             'more open to '
+                                                             'freshers than '
+                                                             'development: '
+                                                             '16.7% '
+                                                             'entry-level vs '
+                                                             '12.8%. Skills '
+                                                             'asked (Agile, '
+                                                             'Python, Java), '
+                                                             'employers and '
+                                                             'where QA leads.',
+                                          'published_at': '2026-12-12T03:30:00Z',
+                                          'updated_at': '2026-12-12T03:30:00Z',
+                                          'author': { 'name': 'Guaq AI '
+                                                              'Research Team',
+                                                      'role': 'Career and '
+                                                              'Hiring Research',
+                                                      'url': 'https://jobs.guaqai.me',
+                                                      'avatar_url': '/assets/brand/wordmark-light.png'},
+                                          'category': 'Market Intelligence',
+                                          'tags': [ 'qa-testing',
+                                                    'software-testing',
+                                                    'freshers',
+                                                    'skills'],
+                                          'reading_time_minutes': 4,
+                                          'word_count': 404,
+                                          'featured': False,
+                                          'og_image': 'https://jobs.guaqai.me/assets/hero-product.jpg',
+                                          'faqs': [ { 'question': 'Is QA a '
+                                                                  'good career '
+                                                                  'for '
+                                                                  'freshers in '
+                                                                  'India?',
+                                                      'answer': 'It is an '
+                                                                'easier door '
+                                                                'than '
+                                                                'development. '
+                                                                'In the '
+                                                                'Employed '
+                                                                'index, 16.7% '
+                                                                'of live QA '
+                                                                'and testing '
+                                                                'roles on '
+                                                                'employer '
+                                                                'career sites '
+                                                                'in India (99 '
+                                                                'of 593, 5 '
+                                                                'November to 5 '
+                                                                'December '
+                                                                '2026) were '
+                                                                'entry-level, '
+                                                                'against 12.8% '
+                                                                'of software '
+                                                                'development '
+                                                                'roles.'},
+                                                    { 'question': 'Do QA jobs '
+                                                                  'need '
+                                                                  'coding?',
+                                                      'answer': 'Increasingly, '
+                                                                'yes. In '
+                                                                'entry-level '
+                                                                'QA postings '
+                                                                'in the '
+                                                                'Employed '
+                                                                'index, Python '
+                                                                'was named in '
+                                                                '32.3% and '
+                                                                'Java in '
+                                                                '25.3%, '
+                                                                'alongside '
+                                                                'Agile or '
+                                                                'Scrum (38.4%) '
+                                                                'and quality '
+                                                                'assurance '
+                                                                'itself '
+                                                                '(23.2%).'},
+                                                    { 'question': 'Is QA a '
+                                                                  'dead end?',
+                                                      'answer': 'Not if it '
+                                                                'includes '
+                                                                'automation. '
+                                                                'Automation '
+                                                                'testing '
+                                                                'builds coding '
+                                                                'and pipeline '
+                                                                'skills that '
+                                                                'carry into '
+                                                                'SDET, '
+                                                                'development '
+                                                                'and DevOps '
+                                                                'roles. Purely '
+                                                                'manual '
+                                                                'testing with '
+                                                                'no automation '
+                                                                'is the '
+                                                                'narrower '
+                                                                'path.'}],
+                                          'cross_links': [ { 'label': 'Skills '
+                                                                      'in '
+                                                                      'entry-level '
+                                                                      'software '
+                                                                      'postings',
+                                                             'url': '/blogs/software-engineer-fresher-skills-india'},
+                                                           { 'label': 'Browse '
+                                                                      'live QA '
+                                                                      'roles',
+                                                             'url': '/feed'}],
+                                          'data_sources': [ { '"Employed index snapshot': 'India '
+                                                                                          'roles '
+                                                                                          'live '
+                                                                                          'on '
+                                                                                          'employer '
+                                                                                          'career '
+                                                                                          'sites '
+                                                                                          '5 '
+                                                                                          'November '
+                                                                                          'to '
+                                                                                          '5 '
+                                                                                          'December '
+                                                                                          '2026 '
+                                                                                          'with '
+                                                                                          'QA, '
+                                                                                          'quality '
+                                                                                          'assurance, '
+                                                                                          'test '
+                                                                                          'engineer '
+                                                                                          'or '
+                                                                                          'SDET '
+                                                                                          'titles"'}],
+                                          'toc': [ { 'id': '1-what-the-postings-ask-for',
+                                                     'text': '1. What the '
+                                                             'postings ask for',
+                                                     'level': 2},
+                                                   { 'id': '2-where-and-who',
+                                                     'text': '2. Where and who',
+                                                     'level': 2},
+                                                   { 'id': '3-does-qa-lead-anywhere',
+                                                     'text': '3. Does QA lead '
+                                                             'anywhere?',
+                                                     'level': 2},
+                                                   { 'id': '4-how-to-get-a-qa-role-as-a-fresher',
+                                                     'text': '4. How to get a '
+                                                             'QA role as a '
+                                                             'fresher',
+                                                     'level': 2},
+                                                   { 'id': 'limits',
+                                                     'text': 'Limits',
+                                                     'level': 3}],
+                                          'html': '<p><strong>QA and testing '
+                                                  'is a slightly easier way '
+                                                  'into tech than development, '
+                                                  'and automation is what '
+                                                  'keeps it from being a dead '
+                                                  'end.</strong> In the '
+                                                  'Employed index, 99 of the '
+                                                  '593 QA and testing roles '
+                                                  'live on employer career '
+                                                  'sites in India between 5 '
+                                                  'November and 5 December '
+                                                  '2026 were entry-level, a '
+                                                  '16.7% share against 12.8% '
+                                                  'for software development '
+                                                  'roles. And entry-level QA '
+                                                  'postings now ask for code: '
+                                                  'Python appeared in 32.3% '
+                                                  'and Java in 25.3%.</p>\n'
+                                                  '<p>Checked on 5 December '
+                                                  '2026.</p>\n'
+                                                  '<h2 '
+                                                  'id="1-what-the-postings-ask-for" '
+                                                  'class="blog-heading"><a '
+                                                  'href="#1-what-the-postings-ask-for" '
+                                                  'class="heading-anchor" '
+                                                  'aria-hidden="true">#</a> 1. '
+                                                  'What the postings ask '
+                                                  'for</h2>\n'
+                                                  '<div '
+                                                  'class="table-wrap"><table '
+                                                  'class="reftable"><thead><tr><th>Skill '
+                                                  'named</th><th>Share of '
+                                                  'entry-level QA '
+                                                  'postings</th></tr></thead><tbody><tr><td>Agile '
+                                                  'or '
+                                                  'Scrum</td><td>38.4%</td></tr><tr><td>Python</td><td>32.3%</td></tr><tr><td>Java</td><td>25.3%</td></tr><tr><td>Quality '
+                                                  'assurance</td><td>23.2%</td></tr><tr><td>Azure</td><td>22.2%</td></tr><tr><td>JavaScript</td><td>21.2%</td></tr><tr><td>Jira</td><td>18.2%</td></tr><tr><td>SQL</td><td>18.2%</td></tr><tr><td>CI/CD</td><td>17.2%</td></tr></tbody></table></div>\n'
+                                                  '<p>Source: Employed index, '
+                                                  '99 entry-level India QA and '
+                                                  'testing roles, live 5 '
+                                                  'November to 5 December '
+                                                  '2026.</p>\n'
+                                                  '<p>The mix tells you what '
+                                                  'QA work looks like now: '
+                                                  'working inside Agile teams, '
+                                                  'writing automated tests in '
+                                                  'Python, Java or JavaScript, '
+                                                  'tracking bugs in Jira and '
+                                                  'running tests in CI '
+                                                  'pipelines.</p>\n'
+                                                  '<h2 id="2-where-and-who" '
+                                                  'class="blog-heading"><a '
+                                                  'href="#2-where-and-who" '
+                                                  'class="heading-anchor" '
+                                                  'aria-hidden="true">#</a> 2. '
+                                                  'Where and who</h2>\n'
+                                                  '<p>Bengaluru had 38 of the '
+                                                  'entry-level QA roles in the '
+                                                  'Employed index, then '
+                                                  'Hyderabad (11) and Pune '
+                                                  '(10). GE Vernova (7) and '
+                                                  'DBS (6) posted the most. '
+                                                  'Not all are software: some '
+                                                  '&quot;quality '
+                                                  'assurance&quot; roles in '
+                                                  'the Employed index sit in '
+                                                  'manufacturing and pharma, '
+                                                  'so read the posting before '
+                                                  'applying.</p>\n'
+                                                  '<h2 '
+                                                  'id="3-does-qa-lead-anywhere" '
+                                                  'class="blog-heading"><a '
+                                                  'href="#3-does-qa-lead-anywhere" '
+                                                  'class="heading-anchor" '
+                                                  'aria-hidden="true">#</a> 3. '
+                                                  'Does QA lead '
+                                                  'anywhere?</h2>\n'
+                                                  '<p>The worry behind this '
+                                                  'question is real for '
+                                                  'manual-only testing. The '
+                                                  'postings suggest a way out '
+                                                  '(our inference): QA roles '
+                                                  'that include automation '
+                                                  'build the same coding, SQL '
+                                                  'and pipeline skills that '
+                                                  'development and DevOps '
+                                                  'roles ask for. QA '
+                                                  'automation engineers '
+                                                  'commonly move to SDET, '
+                                                  'development or DevOps '
+                                                  'roles.</p>\n'
+                                                  '<h2 '
+                                                  'id="4-how-to-get-a-qa-role-as-a-fresher" '
+                                                  'class="blog-heading"><a '
+                                                  'href="#4-how-to-get-a-qa-role-as-a-fresher" '
+                                                  'class="heading-anchor" '
+                                                  'aria-hidden="true">#</a> 4. '
+                                                  'How to get a QA role as a '
+                                                  'fresher</h2>\n'
+                                                  '<ol><li><strong>Learn one '
+                                                  'automation stack</strong>, '
+                                                  'for example Selenium or '
+                                                  'Playwright with Python or '
+                                                  'Java.</li><li><strong>Write '
+                                                  'tests for a real '
+                                                  'app</strong> and run them '
+                                                  'in a CI pipeline; put it on '
+                                                  'GitHub.</li><li><strong>Learn '
+                                                  'SQL</strong>, since testers '
+                                                  'verify data as well as '
+                                                  'screens.</li><li><strong>In '
+                                                  'interviews, show how you '
+                                                  'think about breaking '
+                                                  'things</strong>: edge '
+                                                  'cases, test plans and bug '
+                                                  'reports.</li></ol>\n'
+                                                  '<p>Find live entry-level QA '
+                                                  'and testing roles from '
+                                                  'employer career sites on <a '
+                                                  'href="https://jobs.guaqai.me/feed">Employed</a>.</p>\n'
+                                                  '<h3 id="limits" '
+                                                  'class="blog-heading"><a '
+                                                  'href="#limits" '
+                                                  'class="heading-anchor" '
+                                                  'aria-hidden="true">#</a> '
+                                                  'Limits</h3>\n'
+                                                  '<p>Roles are grouped by '
+                                                  'title keywords (QA, quality '
+                                                  'assurance, test engineer, '
+                                                  'SDET), which include some '
+                                                  'non-software quality roles. '
+                                                  'The entry-level sample is '
+                                                  'small (99). Counts cover '
+                                                  'the roughly 5,000 employer '
+                                                  'career sites the Employed '
+                                                  'index reads.</p>'}}
 
-BLOG_TAGS = { 'global': [ 'job-posting-data-point-in-time-look-ahead-bias',
-              'job-posting-duplicates-vacancy-counts',
-              'ontario-job-posting-rules-2026-pay-ai-canadian-experience',
-              'washington-job-posting-pay-range-rule',
-              'job-posting-data-curriculum-review',
-              'eu-pay-transparency-directive-job-applicants',
-              'job-posting-data-same-store-index',
-              'do-us-job-postings-show-salary'],
-  'labour-market-data': [ 'job-posting-data-point-in-time-look-ahead-bias',
-                          'job-posting-duplicates-vacancy-counts',
-                          'job-posting-data-curriculum-review'],
-  'point-in-time': ['job-posting-data-point-in-time-look-ahead-bias'],
-  'investors': [ 'job-posting-data-point-in-time-look-ahead-bias',
-                 'job-posting-data-same-store-index'],
-  'research-desks': [ 'job-posting-data-point-in-time-look-ahead-bias',
-                      'job-posting-duplicates-vacancy-counts'],
-  'cybersecurity': ['cybersecurity-jobs-for-freshers-india'],
-  'freshers': [ 'cybersecurity-jobs-for-freshers-india',
+BLOG_TAGS = { 'qa-testing': ['qa-testing-jobs-for-freshers-india'],
+  'software-testing': ['qa-testing-jobs-for-freshers-india'],
+  'freshers': [ 'qa-testing-jobs-for-freshers-india',
+                'cybersecurity-jobs-for-freshers-india',
                 'cloud-devops-jobs-for-freshers-india',
                 'data-science-ai-jobs-for-freshers-india',
                 'marketing-content-jobs-for-freshers-india',
@@ -29398,11 +29683,29 @@ BLOG_TAGS = { 'global': [ 'job-posting-data-point-in-time-look-ahead-bias',
                 'tech-companies-no-cgpa-cutoff-freshers',
                 'non-cs-engineering-branches-software-jobs-eligibility',
                 'best-job-portals-for-freshers-india'],
-  'soc-analyst': ['cybersecurity-jobs-for-freshers-india'],
-  'skills': [ 'cybersecurity-jobs-for-freshers-india',
+  'skills': [ 'qa-testing-jobs-for-freshers-india',
+              'cybersecurity-jobs-for-freshers-india',
               'cloud-devops-jobs-for-freshers-india',
               'software-engineer-fresher-skills-india',
               'data-analyst-jobs-for-freshers-india'],
+  'global': [ 'job-posting-data-point-in-time-look-ahead-bias',
+              'job-posting-duplicates-vacancy-counts',
+              'ontario-job-posting-rules-2026-pay-ai-canadian-experience',
+              'washington-job-posting-pay-range-rule',
+              'job-posting-data-curriculum-review',
+              'eu-pay-transparency-directive-job-applicants',
+              'job-posting-data-same-store-index',
+              'do-us-job-postings-show-salary'],
+  'labour-market-data': [ 'job-posting-data-point-in-time-look-ahead-bias',
+                          'job-posting-duplicates-vacancy-counts',
+                          'job-posting-data-curriculum-review'],
+  'point-in-time': ['job-posting-data-point-in-time-look-ahead-bias'],
+  'investors': [ 'job-posting-data-point-in-time-look-ahead-bias',
+                 'job-posting-data-same-store-index'],
+  'research-desks': [ 'job-posting-data-point-in-time-look-ahead-bias',
+                      'job-posting-duplicates-vacancy-counts'],
+  'cybersecurity': ['cybersecurity-jobs-for-freshers-india'],
+  'soc-analyst': ['cybersecurity-jobs-for-freshers-india'],
   'vacancy-counts': ['job-posting-duplicates-vacancy-counts'],
   'data-quality': ['job-posting-duplicates-vacancy-counts'],
   'cloud': ['cloud-devops-jobs-for-freshers-india'],
@@ -29584,7 +29887,8 @@ BLOG_TAGS = { 'global': [ 'job-posting-data-point-in-time-look-ahead-bias',
   'data-audit': ['state-of-ats-ingestion-460k-jobs'],
   'ingestion': ['state-of-ats-ingestion-460k-jobs']}
 
-BLOG_CATEGORIES = { 'Market Intelligence': [ 'job-posting-data-point-in-time-look-ahead-bias',
+BLOG_CATEGORIES = { 'Market Intelligence': [ 'qa-testing-jobs-for-freshers-india',
+                           'job-posting-data-point-in-time-look-ahead-bias',
                            'cybersecurity-jobs-for-freshers-india',
                            'job-posting-duplicates-vacancy-counts',
                            'cloud-devops-jobs-for-freshers-india',
@@ -44620,13 +44924,211 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                            'and any figure for one should be '
                                            'calculated on the extract being '
                                            'used. Postings never show hiring '
-                                           'outcomes.\n'}
+                                           'outcomes.\n',
+  'qa-testing-jobs-for-freshers-india': '---\n'
+                                        'title: "QA and Testing Jobs for '
+                                        'Freshers in India: Is It Still a Good '
+                                        'Way In?"\n'
+                                        'slug: '
+                                        '"qa-testing-jobs-for-freshers-india"\n'
+                                        'description: "16.7% of live QA and '
+                                        'testing roles on employer career '
+                                        'sites in India are entry-level, more '
+                                        "than software development's 12.8%. "
+                                        'What they ask for, and where QA '
+                                        'leads."\n'
+                                        'seo_title: "QA and Testing Jobs for '
+                                        'Freshers in India"\n'
+                                        'seo_description: "QA roles are more '
+                                        'open to freshers than development: '
+                                        '16.7% entry-level vs 12.8%. Skills '
+                                        'asked (Agile, Python, Java), '
+                                        'employers and where QA leads."\n'
+                                        'published_at: "2026-12-12T03:30:00Z"\n'
+                                        'updated_at: "2026-12-12T03:30:00Z"\n'
+                                        'author:\n'
+                                        '  name: "Guaq AI Research Team"\n'
+                                        '  role: "Career and Hiring Research"\n'
+                                        '  url: "https://jobs.guaqai.me"\n'
+                                        '  avatar_url: '
+                                        '"/assets/brand/wordmark-light.png"\n'
+                                        'category: "Market Intelligence"\n'
+                                        'tags:\n'
+                                        '  - "qa-testing"\n'
+                                        '  - "software-testing"\n'
+                                        '  - "freshers"\n'
+                                        '  - "skills"\n'
+                                        'reading_time_minutes: 4\n'
+                                        'featured: false\n'
+                                        'og_image: '
+                                        '"https://jobs.guaqai.me/assets/hero-product.jpg"\n'
+                                        'faqs:\n'
+                                        '  - question: "Is QA a good career '
+                                        'for freshers in India?"\n'
+                                        '    answer: "It is an easier door '
+                                        'than development. In the Employed '
+                                        'index, 16.7% of live QA and testing '
+                                        'roles on employer career sites in '
+                                        'India (99 of 593, 5 November to 5 '
+                                        'December 2026) were entry-level, '
+                                        'against 12.8% of software development '
+                                        'roles."\n'
+                                        '  - question: "Do QA jobs need '
+                                        'coding?"\n'
+                                        '    answer: "Increasingly, yes. In '
+                                        'entry-level QA postings in the '
+                                        'Employed index, Python was named in '
+                                        '32.3% and Java in 25.3%, alongside '
+                                        'Agile or Scrum (38.4%) and quality '
+                                        'assurance itself (23.2%)."\n'
+                                        '  - question: "Is QA a dead end?"\n'
+                                        '    answer: "Not if it includes '
+                                        'automation. Automation testing builds '
+                                        'coding and pipeline skills that carry '
+                                        'into SDET, development and DevOps '
+                                        'roles. Purely manual testing with no '
+                                        'automation is the narrower path."\n'
+                                        'cross_links:\n'
+                                        '  - label: "Skills in entry-level '
+                                        'software postings"\n'
+                                        '    url: '
+                                        '"/blogs/software-engineer-fresher-skills-india"\n'
+                                        '  - label: "Browse live QA roles"\n'
+                                        '    url: "/feed"\n'
+                                        'data_sources:\n'
+                                        '  - "Employed index snapshot: India '
+                                        'roles live on employer career sites 5 '
+                                        'November to 5 December 2026 with QA, '
+                                        'quality assurance, test engineer or '
+                                        'SDET titles"\n'
+                                        '---\n'
+                                        '\n'
+                                        '**QA and testing is a slightly easier '
+                                        'way into tech than development, and '
+                                        'automation is what keeps it from '
+                                        'being a dead end.** In the Employed '
+                                        'index, 99 of the 593 QA and testing '
+                                        'roles live on employer career sites '
+                                        'in India between 5 November and 5 '
+                                        'December 2026 were entry-level, a '
+                                        '16.7% share against 12.8% for '
+                                        'software development roles. And '
+                                        'entry-level QA postings now ask for '
+                                        'code: Python appeared in 32.3% and '
+                                        'Java in 25.3%.\n'
+                                        '\n'
+                                        'Checked on 5 December 2026.\n'
+                                        '\n'
+                                        '## 1. What the postings ask for\n'
+                                        '\n'
+                                        '| Skill named | Share of entry-level '
+                                        'QA postings |\n'
+                                        '|---|---|\n'
+                                        '| Agile or Scrum | 38.4% |\n'
+                                        '| Python | 32.3% |\n'
+                                        '| Java | 25.3% |\n'
+                                        '| Quality assurance | 23.2% |\n'
+                                        '| Azure | 22.2% |\n'
+                                        '| JavaScript | 21.2% |\n'
+                                        '| Jira | 18.2% |\n'
+                                        '| SQL | 18.2% |\n'
+                                        '| CI/CD | 17.2% |\n'
+                                        '\n'
+                                        'Source: Employed index, 99 '
+                                        'entry-level India QA and testing '
+                                        'roles, live 5 November to 5 December '
+                                        '2026.\n'
+                                        '\n'
+                                        'The mix tells you what QA work looks '
+                                        'like now: working inside Agile teams, '
+                                        'writing automated tests in Python, '
+                                        'Java or JavaScript, tracking bugs in '
+                                        'Jira and running tests in CI '
+                                        'pipelines.\n'
+                                        '\n'
+                                        '## 2. Where and who\n'
+                                        '\n'
+                                        'Bengaluru had 38 of the entry-level '
+                                        'QA roles in the Employed index, then '
+                                        'Hyderabad (11) and Pune (10). GE '
+                                        'Vernova (7) and DBS (6) posted the '
+                                        'most. Not all are software: some '
+                                        '"quality assurance" roles in the '
+                                        'Employed index sit in manufacturing '
+                                        'and pharma, so read the posting '
+                                        'before applying.\n'
+                                        '\n'
+                                        '## 3. Does QA lead anywhere?\n'
+                                        '\n'
+                                        'The worry behind this question is '
+                                        'real for manual-only testing. The '
+                                        'postings suggest a way out (our '
+                                        'inference): QA roles that include '
+                                        'automation build the same coding, SQL '
+                                        'and pipeline skills that development '
+                                        'and DevOps roles ask for. QA '
+                                        'automation engineers commonly move to '
+                                        'SDET, development or DevOps roles.\n'
+                                        '\n'
+                                        '## 4. How to get a QA role as a '
+                                        'fresher\n'
+                                        '\n'
+                                        '1. **Learn one automation stack**, '
+                                        'for example Selenium or Playwright '
+                                        'with Python or Java.\n'
+                                        '2. **Write tests for a real app** and '
+                                        'run them in a CI pipeline; put it on '
+                                        'GitHub.\n'
+                                        '3. **Learn SQL**, since testers '
+                                        'verify data as well as screens.\n'
+                                        '4. **In interviews, show how you '
+                                        'think about breaking things**: edge '
+                                        'cases, test plans and bug reports.\n'
+                                        '\n'
+                                        'Find live entry-level QA and testing '
+                                        'roles from employer career sites on '
+                                        '[Employed](https://jobs.guaqai.me/feed).\n'
+                                        '\n'
+                                        '### Limits\n'
+                                        '\n'
+                                        'Roles are grouped by title keywords '
+                                        '(QA, quality assurance, test '
+                                        'engineer, SDET), which include some '
+                                        'non-software quality roles. The '
+                                        'entry-level sample is small (99). '
+                                        'Counts cover the roughly 5,000 '
+                                        'employer career sites the Employed '
+                                        'index reads.\n'}
 
 BLOG_INDEX_JSON = """{
   "version": "1.0",
-  "total_posts": 59,
-  "generated_at": "2026-12-11T15:00:00Z",
+  "total_posts": 60,
+  "generated_at": "2026-12-12T03:30:00Z",
   "posts": [
+    {
+      "slug": "qa-testing-jobs-for-freshers-india",
+      "title": "QA and Testing Jobs for Freshers in India: Is It Still a Good Way In?",
+      "description": "16.7% of live QA and testing roles on employer career sites in India are entry-level, more than software development's 12.8%. What they ask for, and where QA leads.",
+      "published_at": "2026-12-12T03:30:00Z",
+      "updated_at": "2026-12-12T03:30:00Z",
+      "url": "https://jobs.guaqai.me/blogs/qa-testing-jobs-for-freshers-india",
+      "markdown_url": "https://jobs.guaqai.me/blogs/qa-testing-jobs-for-freshers-india.md",
+      "author": {
+        "name": "Guaq AI Research Team",
+        "role": "Career and Hiring Research",
+        "url": "https://jobs.guaqai.me",
+        "avatar_url": "/assets/brand/wordmark-light.png"
+      },
+      "category": "Market Intelligence",
+      "tags": [
+        "qa-testing",
+        "software-testing",
+        "freshers",
+        "skills"
+      ],
+      "word_count": 404,
+      "reading_time_minutes": 4
+    },
     {
       "slug": "job-posting-data-point-in-time-look-ahead-bias",
       "title": "Point-in-Time Job Posting Data: How to Avoid Look-Ahead Bias",
@@ -46068,8 +46570,31 @@ BLOG_FEED_XML = """<?xml version="1.0" encoding="UTF-8"?>
     <link>https://jobs.guaqai.me/blogs</link>
     <description>Empirical analysis, ATS engineering audits, and tech hiring reports from Employed by Guaq AI.</description>
     <language>en</language>
-    <lastBuildDate>Fri, 11 Dec 2026 15:00:00 +0000</lastBuildDate>
+    <lastBuildDate>Sat, 12 Dec 2026 03:30:00 +0000</lastBuildDate>
     <atom:link href="https://jobs.guaqai.me/blogs/feed.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>QA and Testing Jobs for Freshers in India: Is It Still a Good Way In?</title>
+      <link>https://jobs.guaqai.me/blogs/qa-testing-jobs-for-freshers-india</link>
+      <guid isPermaLink="true">https://jobs.guaqai.me/blogs/qa-testing-jobs-for-freshers-india</guid>
+      <pubDate>Sat, 12 Dec 2026 03:30:00 +0000</pubDate>
+      <category>Market Intelligence</category>
+      <description>16.7% of live QA and testing roles on employer career sites in India are entry-level, more than software development&#x27;s 12.8%. What they ask for, and where QA leads.</description>
+      <content:encoded><![CDATA[<p><strong>QA and testing is a slightly easier way into tech than development, and automation is what keeps it from being a dead end.</strong> In the Employed index, 99 of the 593 QA and testing roles live on employer career sites in India between 5 November and 5 December 2026 were entry-level, a 16.7% share against 12.8% for software development roles. And entry-level QA postings now ask for code: Python appeared in 32.3% and Java in 25.3%.</p>
+<p>Checked on 5 December 2026.</p>
+<h2 id="1-what-the-postings-ask-for" class="blog-heading"><a href="#1-what-the-postings-ask-for" class="heading-anchor" aria-hidden="true">#</a> 1. What the postings ask for</h2>
+<div class="table-wrap"><table class="reftable"><thead><tr><th>Skill named</th><th>Share of entry-level QA postings</th></tr></thead><tbody><tr><td>Agile or Scrum</td><td>38.4%</td></tr><tr><td>Python</td><td>32.3%</td></tr><tr><td>Java</td><td>25.3%</td></tr><tr><td>Quality assurance</td><td>23.2%</td></tr><tr><td>Azure</td><td>22.2%</td></tr><tr><td>JavaScript</td><td>21.2%</td></tr><tr><td>Jira</td><td>18.2%</td></tr><tr><td>SQL</td><td>18.2%</td></tr><tr><td>CI/CD</td><td>17.2%</td></tr></tbody></table></div>
+<p>Source: Employed index, 99 entry-level India QA and testing roles, live 5 November to 5 December 2026.</p>
+<p>The mix tells you what QA work looks like now: working inside Agile teams, writing automated tests in Python, Java or JavaScript, tracking bugs in Jira and running tests in CI pipelines.</p>
+<h2 id="2-where-and-who" class="blog-heading"><a href="#2-where-and-who" class="heading-anchor" aria-hidden="true">#</a> 2. Where and who</h2>
+<p>Bengaluru had 38 of the entry-level QA roles in the Employed index, then Hyderabad (11) and Pune (10). GE Vernova (7) and DBS (6) posted the most. Not all are software: some &quot;quality assurance&quot; roles in the Employed index sit in manufacturing and pharma, so read the posting before applying.</p>
+<h2 id="3-does-qa-lead-anywhere" class="blog-heading"><a href="#3-does-qa-lead-anywhere" class="heading-anchor" aria-hidden="true">#</a> 3. Does QA lead anywhere?</h2>
+<p>The worry behind this question is real for manual-only testing. The postings suggest a way out (our inference): QA roles that include automation build the same coding, SQL and pipeline skills that development and DevOps roles ask for. QA automation engineers commonly move to SDET, development or DevOps roles.</p>
+<h2 id="4-how-to-get-a-qa-role-as-a-fresher" class="blog-heading"><a href="#4-how-to-get-a-qa-role-as-a-fresher" class="heading-anchor" aria-hidden="true">#</a> 4. How to get a QA role as a fresher</h2>
+<ol><li><strong>Learn one automation stack</strong>, for example Selenium or Playwright with Python or Java.</li><li><strong>Write tests for a real app</strong> and run them in a CI pipeline; put it on GitHub.</li><li><strong>Learn SQL</strong>, since testers verify data as well as screens.</li><li><strong>In interviews, show how you think about breaking things</strong>: edge cases, test plans and bug reports.</li></ol>
+<p>Find live entry-level QA and testing roles from employer career sites on <a href="https://jobs.guaqai.me/feed">Employed</a>.</p>
+<h3 id="limits" class="blog-heading"><a href="#limits" class="heading-anchor" aria-hidden="true">#</a> Limits</h3>
+<p>Roles are grouped by title keywords (QA, quality assurance, test engineer, SDET), which include some non-software quality roles. The entry-level sample is small (99). Counts cover the roughly 5,000 employer career sites the Employed index reads.</p>]]></content:encoded>
+    </item>
     <item>
       <title>Point-in-Time Job Posting Data: How to Avoid Look-Ahead Bias</title>
       <link>https://jobs.guaqai.me/blogs/job-posting-data-point-in-time-look-ahead-bias</link>
