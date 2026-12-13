@@ -8,8 +8,8 @@
                                                      fold a PR body into the changelog files (the app reads the JSON)
 
 A subject is a squash-merge title: `feat(map): ...`, `fix: ...` (Conventional Commits), optionally
-ending `(#123)`. Bump: a `!` before the colon or BREAKING CHANGE -> major; any `feat` -> minor;
-anything else -> patch. Titles that are not conventional become "Improvements" (never a bug fix
+ending `(#123)`. Bump: always a minor (a `!` or BREAKING CHANGE is flagged, not a major; --allow-major,
+the owner's approval, makes it one). Titles that are not conventional become "Improvements" (never a bug fix
 or a feature by guess), and an agent rewrites the body before it merges (see the release-notes skill).
 """
 import argparse
@@ -57,18 +57,20 @@ def classify(subject: str):
     return "improvements", text, breaking
 
 
-def bump(prev: str, subjects) -> str:
-    major, minor, patch = parse_version(prev)
+def bump(prev: str, subjects, allow_major: bool = False) -> str:
+    """Every release is a minor (owner standing order, 2026-12-13): work accumulates on beta and
+    ships as infrequent minor releases, so the minor number is the one that is spent. A breaking
+    title is flagged in the notes but does not bump the major; a major needs the owner's approval
+    (`allow_major`, set only by a manual run of promote-beta.yml with `major` ticked)."""
+    major, minor, _patch = parse_version(prev)
     kinds = [classify(s) for s in subjects if s.strip()]
-    if any(b for _k, _t, b in kinds):
+    if allow_major and any(b for _k, _t, b in kinds):
         return f"{major + 1}.0.0"
-    if any(k == "features" for k, _t, _b in kinds):
-        return f"{major}.{minor + 1}.0"
-    return f"{major}.{minor}.{patch + 1}"
+    return f"{major}.{minor + 1}.0"
 
 
-def draft(prev: str, subjects, date: str = "") -> str:
-    version = bump(prev, subjects)
+def draft(prev: str, subjects, date: str = "", allow_major: bool = False) -> str:
+    version = bump(prev, subjects, allow_major)
     buckets = {k: [] for k in ("features", "fixes", "improvements", "internal")}
     for s in subjects:
         if s.strip():
@@ -165,6 +167,7 @@ def main(argv=None):
     ap.add_argument("--body")
     ap.add_argument("--json")
     ap.add_argument("--md")
+    ap.add_argument("--allow-major", action="store_true", help="owner-approved major bump")
     a = ap.parse_args(argv)
     try:
         if a.cmd == "apply":
@@ -173,7 +176,7 @@ def main(argv=None):
             print(f"v{e['version']}: {len(e.get('features', []))} features, {len(e.get('fixes', []))} fixes")
             return 0
         subjects = sys.stdin.read().splitlines()
-        print(bump(a.prev, subjects) if a.cmd == "next" else draft(a.prev, subjects, a.date), end="" if a.cmd == "draft" else "\n")
+        print(bump(a.prev, subjects, a.allow_major) if a.cmd == "next" else draft(a.prev, subjects, a.date, a.allow_major), end="" if a.cmd == "draft" else "\n")
         return 0
     except (ValueError, OSError) as e:
         print(f"release_notes: {e}", file=sys.stderr)
