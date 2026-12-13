@@ -2,9 +2,10 @@
 
 - Posting: https://ssctech.wd1.myworkdayjobs.com/en-US/ssctechnologies/job/Remote---Karnataka/Generative-AI-Developer---Engineer-Analyst_R46242
 - Location: Remote - Karnataka (remote)
-- Status: **tailored** · tier mass · score 79 · eligibility ok
+- Status: **closed** · tier mass · score 79 · eligibility ok
 - Deep prepared: no
 - Tracker id: `e18f2bff54` (state branch `jobhunt-state`, `applications/e18f2bff54/`)
+- Note: Workday page returned 'The page you are looking for doesn't exist' on 2026-12-13.
 - Eligibility reasons: ok: India-based: no work authorisation issue; ok: remote: available from 2026-12; ok: asks for 1 year(s) or fewer; ok: enterprise applicant system (workday): treated as an established employer
 
 ## What is in this folder
