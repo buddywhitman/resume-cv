@@ -940,10 +940,27 @@ pages are SEO pages and are not part of the product's free allowance.
 `scraper/hiring_index.py` builds one snapshot (same-store index series, movers, countries, cities, skills,
 vendor shares) from `intel.py` off the request path (see Static below) and renders `/index`, `/index.json` and `/index.md` from it. Commentary is deterministic text over the
 numbers; wording is "advertised roles", never layoffs or forecasts. No snapshot yet: 503 with Retry-After.
-Still to build: sub-pages (skills, vendors, sectors), frozen monthly issues, RSS, llms.txt section, `/intel` teaser.
 
 **Track record (`hiring_index_published`).** Each refresh writes the day's headline and every completed month's issue (at least 20 panel days) with `ON CONFLICT DO NOTHING`, so a published value is never rewritten. `/index/archive` lists them and `/index/<YYYY-MM>` is one frozen issue; the issue is computed from the index series alone (open, close, change, high, low), never from a later re-read. Not covered by a live DB test here: publish() is tested against a fake cursor.
 
 **Static, refreshed once a day.** Nothing on the index is computed per request. The snapshot is rebuilt once a day by the cache warmer, the first pass after `HIRING_INDEX_REFRESH_HOUR_UTC` (default 3, our quietest hour), and saved as the one overwritable row (`kind='snapshot'`) in `hiring_index_published`, so a restart serves it at once instead of rebuilding. Requests only read memory: the finished HTML of `/index`, `/index/archive` and each issue is built once per snapshot (`_ix_html`), and all `/index*` responses carry `Cache-Control: public, max-age=3600`. A cold process with no saved row answers 503 with Retry-After while one background build runs. `/intel` shows the teaser only when a snapshot is already in memory.
 
 **Section pages.** `/index/skills`, `/index/sectors` and `/index/vendors` (`hiring_index.render_section`) are built from the same cached snapshot as `/index`, so they add no database work. They are listed in the sitemap (`issue_urls`) and linked from the main page.
+
+**The market dashboard (2026-12-13).** `/index` is "the job market today": daily risers and fallers across every field we tag, for job seekers and as a shop window for `/intel`.
+
+- **Two kinds of measure**, labelled per row (`hiring_index.measure`):
+  - *Open roles, same employers* come from `intel.movers` on company_daily. They cover employers, countries, cities (country comes from `city_resolver`), role families (top of `category_path`), levels and stated-sponsorship employers.
+  - *Share of mentions* comes from `skill_trends`. It covers skills, and vendors within each of the 12 `vendors.CATEGORY_MEMBERS` stacks, stored as `stacks[cat][window] = {adopting, moving_away}`.
+  - *New postings* come from `flow_snapshot`. They cover every other tagged field: sub-role, work arrangement, employment type, education, industry domain, years-of-experience band and stated sponsorship. The count is by the employer's own `posted_at`: last 7 or 30 days against the window before it.
+- **`flow_snapshot`** is one scan of `jobs` with `GROUPING SETS` (overall, per country for the top 12, per level). It runs with a 120s statement timeout, once a day at the refresh hour on the edge node. `_flow_rows` drops thin moves (a 7-day floor of 15 roles, a 30-day floor of 40) and caps each scope.
+- **Where the rows go.** `board_rows` plus `_flow_rows` make one flat list, ranked by the size of the move, largest first. It is served at `/index/board.json` and memoised per snapshot like the HTML. Each compact row is `[kind, name, window, before, after, delta, pct, stack, country, scope_country, scope_level]`.
+- **The page.**
+  - KPI tiles, then a strip for strategy teams that links to `/intel`.
+  - A sticky tab bar with 12 views and a 7/30-day switch.
+  - An overview of 12 tiles, each showing its top three risers and fallers.
+  - One shared explorer table. Filters cover search, direction, type, stack, country, level and minimum size. Columns are sortable, rows load 50 at a time, and state lives in the URL hash so any view can be linked.
+  - The JS (`MK_JS`) lazily fetches `board.json`. The server-rendered HTML already carries the tiles, so the page reads without JS.
+- **Older snapshots.** A snapshot saved before these keys existed still renders: `stacks_view` falls back to the legacy `vendors` key as the 30-day stack view, and every new key is read with `.get`.
+- **Dark mode trap.** The landing CSS has a global `table{min-width:660px;color:var(--ink)}`. That rule made rows invisible in dark mode and pushed tables off a phone screen. `.ix-t` and `.mk-t` override it with `min-width:0` and `color:var(--text)`. Do not drop those overrides.
+- **Header theme toggle.** The site header has a theme toggle (`#legalThemeBtn`) to the left of Sign in. Hub pages follow the system theme when nothing is saved in `guaq.theme`.
