@@ -2,6 +2,23 @@
 
 Every production release, newest first. Generated from each promotion pull request (docs/releasing.md); edit the PR body, not this file.
 
+## [1.8.3] - 2026-12-13
+
+**Index: static page, rebuilt once a day at a low-traffic hour, saved ac**
+
+Released 2026-12-13. 1 new feature(s), 4 bug fix(es).
+
+### Features
+
+- **Index: static page, rebuilt once a day at a low-traffic hour, saved across restarts**
+
+### Bug fixes
+
+- **Accounts: merged accounts keep their tracker and followed companies**
+- **Mcp: keep revoked OAuth tokens revoked across a restart**
+- **Blog: the index reads more than 13,000 employer career sites, not about 5,000**
+- **Index: a cold snapshot never holds a request; 503 with Retry-After while it builds**
+
 ## [1.8.2] - 2026-12-13
 
 **Index: published track record, archive and frozen monthly issues**
