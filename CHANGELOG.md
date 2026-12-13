@@ -2,6 +2,29 @@
 
 Every production release, newest first. Generated from each promotion pull request (docs/releasing.md); edit the PR body, not this file.
 
+## [1.8.1] - 2026-12-13
+
+**Index: RSS feed and an llms.txt line for the Hiring Index**
+
+Released 2026-12-13. 3 new feature(s), 2 bug fix(es).
+
+### Features
+
+- **Index: RSS feed and an llms.txt line for the Hiring Index**
+- **Index: the Hiring Index at /index, with JSON and markdown twins**
+- **B2b: serve the hiring-intelligence page at /intel (canonical), keep /hiring-intelligence**
+
+### Bug fixes
+
+- **Billing: price Dodo-unlocalizable countries in USD at their tier; high income never in the cheapest tier**
+- **Targets: drop duplicate Amplitude board and stop repairs creating duplicates**
+
+### Under the hood
+
+- **Install commands point at the public Guaq-AI/employed-plugins mirror**
+- **Release: releases are patches (1.8.0 -> 1.8.1); a minor or major needs the owner's approval**
+- **Unit-tests run hosted by default; a self-hosted runner is opt-in via CI_SELF_HOSTED**
+
 ## [1.8.0] - 2026-12-13
 
 **Office pins for far more employers, and a renewal email**
