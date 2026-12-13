@@ -7,22 +7,25 @@ Production changes only by promotion: feature PRs merge into `beta`, and `main` 
 feature PR -> beta (full CI, beta site) -> release/next PR -> main (deploy only) -> tag vX.Y.Z + GitHub Release
 ```
 
-## Versioning (SemVer, decided by the PR titles)
+## Versioning (minor releases only)
 
-Titles of PRs squash-merged into `beta` are Conventional Commits: `feat(map): ...`, `fix(feed): ...`,
-`perf:`, `docs:`, `chore:`, `ci:`, `test:`, `refactor:`. The release bump is the highest of:
+Owner standing order, 2026-12-13: **every release is the next minor** (v1.7.0, v1.8.0, v1.9.0, ...). Work
+accumulates on `beta` and ships in infrequent minor releases; we are a long way from v2 (v2 is "all
+currently open issues closed"). There are no patch releases and no automatic majors.
 
-| In the release | Bump |
-|---|---|
-| `feat!:` / `fix!:` or `BREAKING CHANGE` in a title | major |
-| any `feat` | minor |
-| anything else | patch |
+Titles of PRs squash-merged into `beta` are still Conventional Commits (`feat(map): ...`, `fix(feed): ...`,
+`perf:`, `docs:`, `chore:`, `ci:`, `test:`, `refactor:`): they decide the notes' sections, not the number. A `!`
+or `BREAKING CHANGE` is called out as a **Breaking** first bullet but does not bump the major. A major
+needs the owner's approval: run `promote-beta.yml` by hand with `major` ticked.
 
 A title that is not conventional counts as an *Improvement*, never a feature or a bug fix by guess.
 
+Cadence: `promote-beta.yml` checks every Monday and opens or refreshes the release PR only when the last
+release is 14 days old or more. A manual run always opens it.
+
 ## What runs
 
-- `promote-beta.yml` (Mondays, or by hand): builds `release/next` = beta + main + one release commit,
+- `promote-beta.yml` (Mondays, every 14 days or more, or by hand): builds `release/next` = beta + main + one release commit,
   drafts the body, opens or refreshes the release PR. Never merges.
 - `release-notes.yml`: when the PR body is edited, folds it into `scraper/data/changelog.json` and
   `CHANGELOG.md` on `release/next`. A body that does not parse fails the check with the reason.

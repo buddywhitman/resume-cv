@@ -5,17 +5,25 @@ name: Promote beta to main
 # (beta + main + one release commit that records the version and its notes) and opens or
 # refreshes ONE pull request, release/next -> main. It never merges anything.
 #
-#   - version: SemVer from the squash-merge titles beta has and main lacks (Conventional
-#     Commits: feat -> minor, fix -> patch, `!` or BREAKING CHANGE -> major)
+#   - version: always the next MINOR (owner standing order, 2026-12-13): the work on beta
+#     accumulates into infrequent minor releases. A breaking title is flagged in the notes, not
+#     a major; a major needs the owner's approval: run this workflow by hand with `major` ticked.
+#   - cadence: a scheduled run opens the release PR only when the last release is 14 or more
+#     days old (a manual run always does), so releases stay infrequent
 #   - body: features first, then bug fixes (scripts/release/release_notes.py draft). While the
 #     body starts with `<!-- draft:auto -->` this run rewrites it; an agent or person who edits
 #     the body removes that line (see .claude/skills/release-notes/SKILL.md) and it is kept.
 #   - the release commit's `Tested-Beta-Sha:` trailer lets the push to main skip suites that
 #     already passed on beta (scripts/ci_already_tested.sh)
-# Weekly by default; run it by hand for an urgent fix.
+# Checked weekly, releases about every two weeks; run it by hand for an urgent fix.
 
 on:
   workflow_dispatch:
+    inputs:
+      major:
+        description: "Allow a MAJOR bump when a title is breaking. Only with the owner's approval."
+        type: boolean
+        default: false
   schedule:
     - cron: "17 5 * * 1"   # Mondays 05:17 UTC
 
@@ -59,6 +67,13 @@ jobs:
           git fetch -q origin main beta
           ahead=$(git rev-list --count origin/main..origin/beta)
           if [ "$ahead" = "0" ]; then echo "beta has nothing main lacks"; exit 0; fi
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            last=$(git show origin/main:scraper/data/changelog.json | python3 -c "import json,sys;print(json.load(sys.stdin)['releases'][0]['date'])" 2>/dev/null || echo 1970-01-01)
+            age=$(( ( $(date +%s) - $(date -d "$last" +%s) ) / 86400 ))
+            if [ "$age" -lt 14 ]; then echo "last release was $last ($age days ago): releases are every 14 days or more"; exit 0; fi
+          fi
+          MAJOR_FLAG=""
+          if [ "${{ inputs.major }}" = "true" ]; then MAJOR_FLAG="--allow-major"; fi
           beta_sha=$(git rev-parse origin/beta)
           git checkout -q -B release/next origin/beta
           git merge --no-edit -q origin/main -m "Merge main into release/next"
@@ -68,7 +83,7 @@ jobs:
           body=""
           if [ -n "$existing" ]; then body=$(gh api "repos/$REPO/pulls/$existing" --jq '.body // ""'); fi
           if [ -z "$body" ] || printf '%s' "$body" | grep -q '<!-- draft:auto -->'; then
-            { echo '<!-- draft:auto -->'; python3 scripts/release/release_notes.py draft --prev "$prev" < /tmp/subjects.txt; } > /tmp/body.md
+            { echo '<!-- draft:auto -->'; python3 scripts/release/release_notes.py draft --prev "$prev" $MAJOR_FLAG < /tmp/subjects.txt; } > /tmp/body.md
           else
             printf '%s\n' "$body" > /tmp/body.md
           fi
