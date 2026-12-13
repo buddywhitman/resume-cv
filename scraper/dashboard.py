@@ -8029,7 +8029,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
             return
 
         elif path in ("/index", "/index/", "/index.json", "/index.md", "/index/feed.xml"):
-            snap = hiring_index.get_snapshot(db_pool) if db_pool else None
+            snap = hiring_index.get_snapshot(db_pool, wait=False) if db_pool else None
             if snap is None:
                 self.send_response(503)
                 self.send_header("Retry-After", "300")
@@ -8056,7 +8056,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
             return
 
         elif path.startswith("/index/") and path not in ("/index/feed.xml",):
-            snap = hiring_index.get_snapshot(db_pool) if db_pool else None
+            snap = hiring_index.get_snapshot(db_pool, wait=False) if db_pool else None
             seg = path[len("/index/"):].rstrip("/")
             page = None
             if snap is not None:
