@@ -6,7 +6,9 @@ website, so an office can be tied to an employer by its domain, not only by its 
 straight from the public release on S3 on a hosted runner (.github/workflows/campus-extract.yml);
 never on the edge node.
 
-  python scripts/maintenance/extract_overture_places.py --country IN --scope india --out data/offices_ov_in.json.gz
+  python scripts/maintenance/extract_overture_places.py --country IN          # data/offices_ov_in.json.gz
+  python scripts/maintenance/extract_overture_places.py --country US,GB,DE    # one file per country
+  python scripts/maintenance/extract_overture_places.py --country ALL         # every country with a box
 
 A place is an employer's office when its name or brand starts with the employer's stem (the same rule as
 extract_osm_campuses.py), it is a workplace (is_workplace: a corporate office, B2B, technical or
@@ -191,34 +193,47 @@ def latest_release() -> str:
     return duckdb.connect().execute("SELECT latest FROM 'https://stac.overturemaps.org/catalog.json'").fetchone()[0]
 
 
+SCOPE_OF = {"IN": "india", "GB": "uk"}     # data/city_coords.json scopes; every other country is its ISO code
+
+
+def run_country(iso: str, source: str, release: str, targets, stems, labels, cities_path: str, out: str) -> dict:
+    scope = SCOPE_OF.get(iso, iso.lower())
+    t0 = time.time()
+    offices = collect(read_places(source, COUNTRY_BBOX[iso]), stems, labels,
+                      Cities(load_cities(scope, cities_path)), iso)
+    n = write_gz(out, {"source": "Overture Maps Foundation places (CDLA-Permissive 2.0)", "release": release,
+                       "country": scope, "at": time.strftime("%Y-%m-%d"), "offices": offices})
+    by = {}
+    for o in offices:
+        by[o["ev"]] = by.get(o["ev"], 0) + 1
+    print(f"{iso}: {len(offices)} offices for {len({o['company'] for o in offices})} employers {by} "
+          f"({n // 1024} KB raw), {time.time() - t0:.0f}s", flush=True)
+    return {"offices": len(offices), "employers": len({o["company"] for o in offices}), **by}
+
+
 def main(argv=None) -> int:
     root = os.path.dirname(os.path.dirname(HERE))
     ap = argparse.ArgumentParser()
-    ap.add_argument("--country", default="IN", help="ISO code with a box in fetch_osm_techparks.COUNTRY_BBOX")
-    ap.add_argument("--scope", default="india", help="location scope, as in data/city_coords.json")
+    ap.add_argument("--country", default="IN", help="ISO code(s), comma separated, each with a box in "
+                    "fetch_osm_techparks.COUNTRY_BBOX; ALL runs every country there")
+    ap.add_argument("--scope", default="", help="ignored (kept for old callers); the scope follows the country")
     ap.add_argument("--source", default="", help="parquet path or glob; default: the latest Overture release on S3")
     ap.add_argument("--targets", default=os.path.join(root, "targets.json"))
     ap.add_argument("--cities", default=os.path.join(root, "data", "city_coords.json"))
-    ap.add_argument("--out", default="data/offices_ov_in.json.gz")
+    ap.add_argument("--out", default="", help="output file for one country; default data/offices_ov_<iso>.json.gz")
     a = ap.parse_args(argv)
-    bbox = COUNTRY_BBOX[a.country.upper()]
-    release = ""
-    source = a.source
+    isos = sorted(COUNTRY_BBOX) if a.country.strip().upper() == "ALL" else \
+        [c.strip().upper() for c in a.country.split(",") if c.strip()]
+    release, source = "", a.source
     if not source:
         release = latest_release()
         source = f"s3://overturemaps-us-west-2/release/{release}/theme=places/type=place/*"
     targets = json.load(open(a.targets, encoding="utf-8"))
-    names = [t["name"] for t in targets if t.get("name")]
-    t0 = time.time()
-    offices = collect(read_places(source, bbox), build_stems(names), employer_labels(targets),
-                      Cities(load_cities(a.scope, a.cities)), a.country)
-    n = write_gz(a.out, {"source": "Overture Maps Foundation places (CDLA-Permissive 2.0)", "release": release,
-                         "country": a.scope, "at": time.strftime("%Y-%m-%d"), "offices": offices})
-    by = {}
-    for o in offices:
-        by[o["ev"]] = by.get(o["ev"], 0) + 1
-    print(f"{len(offices)} offices for {len({o['company'] for o in offices})} employers {by} "
-          f"({n // 1024} KB raw), {time.time() - t0:.0f}s")
+    stems = build_stems([t["name"] for t in targets if t.get("name")])
+    labels = employer_labels(targets)
+    for iso in isos:
+        out = a.out if (a.out and len(isos) == 1) else os.path.join(root, "data", f"offices_ov_{iso.lower()}.json.gz")
+        run_country(iso, source, release, targets, stems, labels, a.cities, out)
     return 0
 
 

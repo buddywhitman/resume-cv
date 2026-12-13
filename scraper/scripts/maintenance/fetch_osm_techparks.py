@@ -33,8 +33,21 @@ NAME_RE = (r"(tech|technology|software|it|info|science|research|business|knowled
 # Overpass servers (all three mirrors, 2026-12-11), so a country is fetched in bounding-box tiles instead.
 # The country area filter stays, so a tile that overlaps a neighbour never returns the neighbour's parks.
 # (south, west, north, east); a country absent here is fetched whole.
+# (south, west, north, east). Generous: callers also check the country (Overture's address, OSM's area).
+# The US box is the contiguous states only.
 COUNTRY_BBOX = {"IN": (6.5, 68.0, 35.7, 97.5), "GB": (49.8, -8.7, 60.9, 1.8),
-                "SG": (1.15, 103.6, 1.5, 104.1), "AE": (22.5, 51.5, 26.2, 56.5)}
+                "SG": (1.15, 103.6, 1.5, 104.1), "AE": (22.5, 51.5, 26.2, 56.5),
+                "US": (24.4, -125.0, 49.5, -66.9), "CA": (41.6, -141.0, 70.0, -52.6), "DE": (47.2, 5.8, 55.1, 15.1),
+                "FR": (41.3, -5.2, 51.1, 9.6), "NL": (50.7, 3.3, 53.6, 7.3), "IE": (51.4, -10.7, 55.5, -5.9),
+                "ES": (35.9, -9.4, 43.8, 4.4), "IT": (36.6, 6.6, 47.1, 18.6), "PL": (49.0, 14.1, 54.9, 24.2),
+                "SE": (55.3, 10.9, 69.1, 24.2), "CH": (45.8, 5.9, 47.9, 10.5), "AU": (-43.7, 113.1, -10.6, 153.7),
+                "NZ": (-47.3, 166.4, -34.4, 178.6), "JP": (24.2, 122.9, 45.6, 145.9), "KR": (33.1, 124.6, 38.7, 131.0),
+                "HK": (22.15, 113.8, 22.6, 114.45), "PH": (4.6, 116.9, 21.2, 126.6), "VN": (8.4, 102.1, 23.4, 109.5),
+                "ID": (-11.0, 95.0, 6.1, 141.0), "MY": (0.85, 99.6, 7.4, 119.3), "TH": (5.6, 97.3, 20.5, 105.6),
+                "BR": (-33.8, -74.0, 5.3, -34.8), "MX": (14.5, -118.4, 32.7, -86.7), "ZA": (-34.9, 16.4, -22.1, 32.9),
+                "NG": (4.2, 2.7, 13.9, 14.7), "KE": (-4.7, 33.9, 5.0, 41.9), "EG": (22.0, 24.7, 31.7, 36.9),
+                "IL": (29.5, 34.2, 33.4, 35.9), "SA": (16.3, 34.5, 32.2, 55.7), "QA": (24.4, 50.7, 26.2, 51.7),
+                "PK": (23.6, 60.8, 37.1, 77.8), "BD": (20.6, 88.0, 26.7, 92.7), "LK": (5.9, 79.5, 9.9, 81.9)}
 TILE_DEG = 3.0
 
 

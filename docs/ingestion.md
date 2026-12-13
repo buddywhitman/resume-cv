@@ -614,7 +614,14 @@ replaced by the name (placement matches labels inside location text, so a label 
 every Bengaluru posting onto one point). An employer's same-named places in more than six separate ~2 km
 cells of one city are a chain of outlets and are dropped; one campus's buildings share a cell or two.
 
-The country boxes live in `fetch_osm_techparks.COUNTRY_BBOX`; add a box before running another country.
+The country boxes live in `fetch_osm_techparks.COUNTRY_BBOX` (36 countries: India, the main job markets
+of North America, Europe, Asia-Pacific, the Middle East, Africa and Latin America; add a box before
+running another). `overture-offices.yml` runs the Overture pass alone for a list of countries or `ALL`
+and opens one data PR with a file per country.
+
+Measure before and after any office or park source with `scripts/audits/map_pin_precision.py`: per city,
+the share of roles on one named office, spread across several, at a district or park, and at the city
+point, read from the public map API. A good source moves roles out of "city" without inflating "spread".
 
 Next sources, in order (none of these are in yet):
 
