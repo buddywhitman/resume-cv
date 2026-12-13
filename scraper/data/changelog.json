@@ -2,6 +2,56 @@
  "schema": 1,
  "releases": [
   {
+   "version": "1.7.0",
+   "date": "2026-12-13",
+   "title": "Maps that know the building",
+   "summary": "",
+   "features": [
+    {
+     "t": "Pins land on the tech park a role names.",
+     "d": "A location such as \"Embassy Tech Village, Outer Ring Road\" now puts the role on that park, not on the city centre. Tech parks, IT parks, SEZs and industrial estates come from OpenStreetMap, and the same park name in two cities resolves to the one nearby."
+    },
+    {
+     "t": "Whole-country office extracts.",
+     "d": "New hosted-runner jobs read every office, campus and plant of a country from OpenStreetMap and from Overture Maps places, India first, then 35 more countries. An office counts only when it is a real workplace of the employer, never an ATM, branch, shop or franchise agent."
+    },
+    {
+     "t": "Offices from employers' own postings.",
+     "d": "Where a job board publishes a posting's street address and coordinates (SmartRecruiters does), that address becomes one of the employer's offices on the map."
+    },
+    {
+     "t": "No more pins on every campus.",
+     "d": "When an employer has more than six campuses in a city and a posting does not say which, the role shows at the city or district instead of being copied onto every building."
+    },
+    {
+     "t": "Entry-level maps for each city.",
+     "d": "Big cities now have their own entry-level map page, linked from the city page."
+    },
+    {
+     "t": "Role cards on the map say what they don't know.",
+     "d": "Each role shows its work type and level, or \"Work type not stated\" and \"Level not stated\" when the posting does not say."
+    },
+    {
+     "t": "Clearer buttons under public maps.",
+     "d": "\"Find roles for you\" and \"See the roles as a list\" are now two separate buttons, stacked on phones."
+    }
+   ],
+   "fixes": [
+    {
+     "t": "The map's sign-in button no longer covers the map credits.",
+     "d": ""
+    },
+    {
+     "t": "\"Warming up\" instead of an error",
+     "d": "right after an update: the app says to try again in a few seconds rather than showing a failure."
+    },
+    {
+     "t": "Quieter crawler logs.",
+     "d": "A site's robots.txt refusal is logged once per site, not once per page."
+    }
+   ]
+  },
+  {
    "version": "1.6.0",
    "date": "2026-12-12",
    "title": "Share a role, and your free ten always show",
