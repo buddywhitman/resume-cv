@@ -29,3 +29,11 @@ Hi <first name>, I read your <PR or issue>. I build agent systems for customers 
 
 **João Moura** (248 characters)
 Hi João, I was a Forward Deployed Engineer at DCPR AI and deployed a hospital voice agent. Applying to CrewAI's Bangalore FDE role. Honest gap: no titled solutions-engineering role. Who leads the India FDE team? Remote now, in office from May 2027.
+
+## Notes to engineer contacts, 2026-12-13 (DRAFT, nothing sent; each <=280 characters)
+
+**Lorenze Jay** (275 characters)
+Hi Lorenze, your flow and checkpoint work on conversational agents is close to the agents I deploy for customers (a hospital voice agent). Applying to CrewAI's Bangalore FDE role. Who leads the India FDE team? Honest gap: no titled solutions-engineering role. Grad July 2027.
+
+**Gabe Milani** (258 characters)
+Hi Gabe, your artifacts work (save_artifact, ArtifactCreatedEvent) is the layer I'd build customer deployments on. I was a Forward Deployed Engineer at DCPR AI. Applying to CrewAI's Bangalore FDE role. Who owns that team? Remote now, in office from May 2027.
