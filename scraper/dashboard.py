@@ -8028,7 +8028,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
             self.wfile.write(png)
             return
 
-        elif path in ("/index", "/index/", "/index.json", "/index.md"):
+        elif path in ("/index", "/index/", "/index.json", "/index.md", "/index/feed.xml"):
             snap = hiring_index.get_snapshot(db_pool) if db_pool else None
             if snap is None:
                 self.send_response(503)
@@ -8044,6 +8044,9 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 return
             if path == "/index.json":
                 self.send_text(hiring_index.to_json(snap), "application/json; charset=utf-8", max_age=1800)
+                return
+            if path == "/index/feed.xml":
+                self.send_text(hiring_index.to_rss(snap, PUBLIC_BASE_URL), "application/rss+xml; charset=utf-8", max_age=1800)
                 return
             if path == "/index.md":
                 self.send_text(hiring_index.to_markdown(snap), "text/markdown; charset=utf-8", max_age=1800)
@@ -13877,7 +13880,7 @@ def llms_txt() -> str:
     refresh_b2b_facts()
     return (LLMS_TXT.replace("{BLOG_LINES}", blog_lines).replace("{TRIAL_LINE}\n", trial)
             .replace("{B2B_SECTION}", b2b_pages.llms_section(PUBLIC_BASE_URL).rstrip("\n") + "\n"
-                     + help_pages.llms_lines(PUBLIC_BASE_URL)))
+                     + help_pages.llms_lines(PUBLIC_BASE_URL) + hiring_index.llms_lines(PUBLIC_BASE_URL)))
 
 
 def llms_full_markdown() -> str:
