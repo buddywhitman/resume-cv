@@ -78,7 +78,7 @@ class TestEnterpriseAndSignInButtonsMatch(unittest.TestCase):
 
 class TestDocsIsReachableWithoutDisturbingLayout(unittest.TestCase):
     def test_landing_nav_has_a_plain_docs_link_not_wedged_between_buttons(self):
-        i = TPL.index('<a href="#refer" class="n" data-i18n="nav_get_paid">Get paid</a>')
+        i = TPL.index('<a href="#refer" class="n" data-i18n="nav_get_paid">Earn coins</a>')
         j = TPL.index('<a href="/intel" class="n"', i)
         between = TPL[i:j]
         self.assertIn('href="/docs"', between)
@@ -104,7 +104,7 @@ class TestLangPickerSitsBeforeEnterpriseButton(unittest.TestCase):
         """The enterprise button now lives in the menu's CTA pair (see above), so the
         header row is links, Docs, then the language picker, then sign-in - and nothing
         button-like is wedged between the picker and sign-in."""
-        i = TPL.index('<a href="#refer" class="n" data-i18n="nav_get_paid">Get paid</a>')
+        i = TPL.index('<a href="#refer" class="n" data-i18n="nav_get_paid">Earn coins</a>')
         j = TPL.index('data-i18n="sign_in"', i)
         header = TPL[i:j]
         self.assertLess(header.index("/docs"), header.index('id="langPick"'))
