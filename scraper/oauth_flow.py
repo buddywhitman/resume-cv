@@ -35,7 +35,8 @@ log = logging.getLogger("job_scraper.oauth_flow")
 
 # In-memory, short-lived by design (see module docstring).
 _AUTH_CODES: dict[str, dict[str, Any]] = {}
-_REVOKED: dict[str, float] = {}      # token -> its expiry, so the set prunes itself
+_REVOKED: dict[str, float] = {}      # sha256(token) -> its expiry, so the set prunes itself
+_STORE = None                        # attach_store(pool): revocations outlive a restart
 _LOCK = threading.Lock()
 
 AUTH_CODE_TTL_SECONDS = 300            # 5 minutes
@@ -373,7 +374,7 @@ def _validate(token: str, prefix: str, kind: str) -> Optional[dict[str, Any]]:
     if not rec or rec.get("t") != kind or rec.get("exp", 0) <= time.time():
         return None
     with _LOCK:
-        if token in _REVOKED:
+        if _digest(token) in _REVOKED:
             return None
     return {"clerk_id": rec.get("sub", ""), "client_id": rec.get("cid", ""),
             "scope": rec.get("scope", DEFAULT_SCOPE), "issued_at": rec.get("iat", 0),
@@ -403,8 +404,64 @@ def revoke_oauth_token(token: str) -> bool:
     with _LOCK:
         for k in [k for k, exp in _REVOKED.items() if exp <= now]:
             _REVOKED.pop(k, None)
-        _REVOKED[token] = live["expires_at"]
+        _REVOKED[_digest(token)] = live["expires_at"]
+    _persist_revocation(_digest(token), live["expires_at"])
     return True
+
+
+REVOCATIONS_SQL = """
+CREATE TABLE IF NOT EXISTS oauth_revoked_tokens (
+    token_hash TEXT PRIMARY KEY,
+    expires_at TIMESTAMPTZ NOT NULL
+);
+"""
+
+
+def _digest(token: str) -> str:
+    return hashlib.sha256(token.encode()).hexdigest()
+
+
+def attach_store(pool) -> int:
+    """Remember revocations across restarts: only a hash of the token is stored, and only
+    until the token would have expired anyway. Returns how many were loaded. Never raises:
+    without a database the in-memory set still works for this process."""
+    global _STORE
+    try:
+        conn = pool.getconn()
+        try:
+            with conn.cursor() as cur:
+                cur.execute(REVOCATIONS_SQL)
+                cur.execute("DELETE FROM oauth_revoked_tokens WHERE expires_at <= NOW();")
+                cur.execute("SELECT token_hash, EXTRACT(EPOCH FROM expires_at) FROM oauth_revoked_tokens;")
+                rows = cur.fetchall()
+            conn.commit()
+        finally:
+            pool.putconn(conn)
+        with _LOCK:
+            for h, exp in rows:
+                _REVOKED[h] = float(exp)
+        _STORE = pool
+        return len(rows)
+    except Exception as e:      # noqa: BLE001
+        log.warning("oauth revocation store unavailable: %s", e)
+        return 0
+
+
+def _persist_revocation(token_hash: str, expires_at: float) -> None:
+    if _STORE is None:
+        return
+    try:
+        conn = _STORE.getconn()
+        try:
+            with conn.cursor() as cur:
+                cur.execute("INSERT INTO oauth_revoked_tokens (token_hash, expires_at) "
+                            "VALUES (%s, to_timestamp(%s)) ON CONFLICT (token_hash) DO NOTHING;",
+                            (token_hash, float(expires_at)))
+            conn.commit()
+        finally:
+            _STORE.putconn(conn)
+    except Exception as e:      # noqa: BLE001
+        log.warning("could not persist an oauth revocation: %s", e)
 
 
 # --------------------------------------------------------------------------------------

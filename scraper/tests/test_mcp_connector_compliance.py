@@ -388,6 +388,43 @@ class TestOAuthServer(unittest.TestCase):
         with self.assertRaises(ValueError):
             oauth_flow.refresh_access_token(tok["refresh_token"])
 
+    def test_revocation_is_saved_and_reloaded(self):
+        saved = {}
+
+        class Cur:
+            def __init__(s): s.rows = []
+            def __enter__(s): return s
+            def __exit__(s, *a): return False
+            def execute(s, sql, params=None):
+                if sql.lstrip().startswith("INSERT"):
+                    saved[params[0]] = params[1]
+                if sql.lstrip().startswith("SELECT"):
+                    s.rows = [(h, e) for h, e in saved.items()]
+            def fetchall(s): return s.rows
+
+        class Conn:
+            def cursor(s): return Cur()
+            def commit(s): pass
+
+        class Pool:
+            def getconn(s): return Conn()
+            def putconn(s, c): pass
+
+        code = oauth_flow.issue_auth_code("user_9", "cid", "https://x.example/cb")
+        tok = oauth_flow.exchange_auth_code(code, "cid", "https://x.example/cb")["access_token"]
+        old = oauth_flow._STORE
+        try:
+            oauth_flow._STORE = Pool()
+            self.assertTrue(oauth_flow.revoke_oauth_token(tok))
+            self.assertEqual(list(saved), [oauth_flow._digest(tok)])
+            oauth_flow._REVOKED.clear()                  # a restart
+            self.assertIsNotNone(oauth_flow.validate_oauth_token(tok))
+            self.assertEqual(oauth_flow.attach_store(Pool()), 1)
+            self.assertIsNone(oauth_flow.validate_oauth_token(tok))
+        finally:
+            oauth_flow._STORE = old
+            oauth_flow._REVOKED.clear()
+
     def test_dynamic_registration_pins_redirect_uris(self):
         reg = oauth_flow.register_client({"client_name": "Claude", "redirect_uris": ["https://claude.ai/api/mcp/auth_callback"]})
         self.assertEqual(reg["token_endpoint_auth_method"], "none")
