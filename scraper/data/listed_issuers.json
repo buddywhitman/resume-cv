@@ -5339,7 +5339,9 @@
    "exchange": "NASDAQ",
    "country": "US",
    "parent": null,
-   "aliases": [],
+   "aliases": [
+    "Skyworks"
+   ],
    "source": "S&P 500, 2026-10-14",
    "evidence": "careers.skyworksinc.com/job"
   },
@@ -56312,6 +56314,45 @@
    ],
    "source": "NSE Nifty 500, Nifty Smallcap 250, Nifty Total Market, 2026-12-08",
    "evidence": ""
+  },
+  {
+   "canonical": "jacobs solutions",
+   "name": "Jacobs Solutions",
+   "ticker": "J",
+   "exchange": "NYSE",
+   "country": "US",
+   "parent": null,
+   "aliases": [
+    "Jacobs"
+   ],
+   "source": "Nasdaq Trader symbol directory, 2026-12-13",
+   "evidence": "jacobs.jobs"
+  },
+  {
+   "canonical": "cerebras systems",
+   "name": "Cerebras Systems",
+   "ticker": "CBRS",
+   "exchange": "NASDAQ",
+   "country": "US",
+   "parent": null,
+   "aliases": [
+    "Cerebras"
+   ],
+   "source": "Nasdaq Trader symbol directory, 2026-12-13",
+   "evidence": "jobs.ashbyhq.com/cerebras"
+  },
+  {
+   "canonical": "unity software",
+   "name": "Unity Software",
+   "ticker": "U",
+   "exchange": "NYSE",
+   "country": "US",
+   "parent": null,
+   "aliases": [
+    "Unity"
+   ],
+   "source": "Nasdaq Trader symbol directory, 2026-12-13",
+   "evidence": "Unity board: 145 roles, Mountain View, Montreal, Copenhagen"
   }
  ],
  "rejected": {

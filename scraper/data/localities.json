@@ -3,6 +3,7 @@
   "max_km": 45,
   "areas": {
     "electronic city": [12.8452, 77.6602],
+    "electronics city": [12.8452, 77.6602],
     "jigani": [12.7819, 77.6350],
     "whitefield": [12.9698, 77.7500],
     "manyata": [13.0489, 77.6211],

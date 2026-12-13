@@ -17,6 +17,7 @@ pre-filter. Measured on a 38KB posting: 353ms before, 43ms after, strictly more 
 """
 import os
 import sys
+import re
 import time
 import unittest
 
@@ -67,13 +68,31 @@ class TestFullDescriptionIsScanned(unittest.TestCase):
         flaky guard gets muted, and this one is worth keeping.
         """
         n = 20
-        best = float("inf")
+        best = ref_best = float("inf")
+        text = (LONG_JD.lower() + " ") * 2
+        words = [re.compile(r"\b%s\b" % w) for w in (
+            "python", "java", "senior", "remote", "visa", "degree", "years", "kubernetes",
+            "aws", "london", "engineer", "manager")]
+
+        def reference():
+            # A fixed pure-Python regex and string workload, timed beside the tagger, so a slow
+            # runner (the edge node is about 3x slower than a laptop) scales both and a real
+            # regression still shows as a ratio.
+            return sum(len(p.findall(text)) for p in words) + sum(len(w) for w in text.split())
+
         for _ in range(3):
             start = time.perf_counter()
             for _ in range(n):
                 tag_job_hierarchical("Senior Software Engineer", "London", LONG_JD)
             best = min(best, (time.perf_counter() - start) / n * 1000)
-        self.assertLess(best, 150, f"tagging cost regressed to {best:.0f} ms/posting")
+            start = time.perf_counter()
+            for _ in range(n):
+                reference()
+            ref_best = min(ref_best, (time.perf_counter() - start) / n * 1000)
+        # 150 ms on a fast machine; elsewhere at most 20x the reference. Healthy code is about
+        # 10x the reference (56 ms vs 5.7 ms measured 2026-12-13), the 350 ms regression about 60x.
+        self.assertTrue(best < 150 or best / ref_best < 20,
+                        f"tagging cost regressed to {best:.0f} ms/posting ({best / ref_best:.0f}x the reference)")
 
 
 class TestScanWindows(unittest.TestCase):
