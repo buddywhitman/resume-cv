@@ -79,4 +79,4 @@ Find live entry-level design roles from employer career sites on [Employed](http
 
 ### Limits
 
-Roles are grouped by title keywords (designer, UX, UI), which include some engineering design roles. Freelance and agency work found through social media is not covered by the roughly 5,000 employer career sites the Employed index reads.
+Roles are grouped by title keywords (designer, UX, UI), which include some engineering design roles. Freelance and agency work found through social media is not covered by the more than 13,000 employer career sites the Employed index reads.

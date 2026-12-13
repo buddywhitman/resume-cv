@@ -24,7 +24,7 @@ faqs:
   - question: "Which skills do data analyst fresher jobs ask for most?"
     answer: "In entry-level analyst postings in the Employed index (5 November to 5 December 2026), SQL was named in 52.6%, Python in 39.6%, advanced Excel in 38.3%, Power BI in 35.1% and Tableau in 29.9%."
   - question: "How many data analyst jobs are there for freshers in India?"
-    answer: "The Employed index recorded 891 live India roles with analyst titles (data, business, MIS or reporting analyst) between 5 November and 5 December 2026, of which 154 (17.3%) were entry-level. It reads about 5,000 employer career sites, so this is a floor, not a national total."
+    answer: "The Employed index recorded 891 live India roles with analyst titles (data, business, MIS or reporting analyst) between 5 November and 5 December 2026, of which 154 (17.3%) were entry-level. It reads more than 13,000 employer career sites, so this is a floor, not a national total."
   - question: "Which city has the most data analyst fresher jobs?"
     answer: "Bengaluru, with 62 of the 154 entry-level analyst roles in the Employed index snapshot, followed by Pune and Mumbai with 17 each and Hyderabad with 16."
 cross_links:
@@ -89,6 +89,6 @@ Based on the skill pattern above (our inference, not an employer rule):
 
 ## 5. What this data does not tell you
 
-Salary is not covered here, because the Employed index records what postings state and most do not state pay. Title matching is approximate: some "business analyst" roles are closer to consulting or product work. And the Employed index covers about 5,000 employer career sites, so the true number of analyst openings in India is higher.
+Salary is not covered here, because the Employed index records what postings state and most do not state pay. Title matching is approximate: some "business analyst" roles are closer to consulting or product work. And the Employed index covers more than 13,000 employer career sites, so the true number of analyst openings in India is higher.
 
 Find live entry-level analyst roles on employer career sites, filtered by city, on [Employed](https://jobs.guaqai.me/feed).

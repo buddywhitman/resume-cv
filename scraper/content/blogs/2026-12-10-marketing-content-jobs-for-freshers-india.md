@@ -76,4 +76,4 @@ Find live entry-level marketing and content roles from employer career sites on 
 
 ### Limits
 
-Roles are grouped by title keywords (marketing, content, social media, SEO). Agencies and small brands that hire through social media posts are under-represented in the roughly 5,000 employer career sites the Employed index reads.
+Roles are grouped by title keywords (marketing, content, social media, SEO). Agencies and small brands that hire through social media posts are under-represented in the more than 13,000 employer career sites the Employed index reads.

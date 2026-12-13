@@ -86,4 +86,4 @@ Find entry-level product, analyst and design roles from employer career sites on
 
 ### Limits
 
-Product roles are matched by title in the Employed index, so roles titled differently (for example "business analyst, product") may be missed. The 34-role sample is small, so the skill shares can move a lot month to month. Counts cover the roughly 5,000 employer career sites the Employed index reads, not every employer in India.
+Product roles are matched by title in the Employed index, so roles titled differently (for example "business analyst, product") may be missed. The 34-role sample is small, so the skill shares can move a lot month to month. Counts cover the more than 13,000 employer career sites the Employed index reads, not every employer in India.

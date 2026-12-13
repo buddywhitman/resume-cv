@@ -82,4 +82,4 @@ Find live entry-level Bengaluru roles from employer career sites on [Employed](h
 
 ### Limits
 
-Bengaluru here includes locations written as Bangalore or Bengaluru. Counts cover the roughly 5,000 employer career sites the Employed index reads, not every employer in the city.
+Bengaluru here includes locations written as Bangalore or Bengaluru. Counts cover the more than 13,000 employer career sites the Employed index reads, not every employer in the city.

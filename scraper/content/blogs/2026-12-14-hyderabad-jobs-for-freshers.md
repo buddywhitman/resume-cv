@@ -79,4 +79,4 @@ Find live entry-level Hyderabad roles from employer career sites on [Employed](h
 
 ### Limits
 
-Hyderabad here includes Secunderabad. Counts cover the roughly 5,000 employer career sites the Employed index reads, not every employer in the city.
+Hyderabad here includes Secunderabad. Counts cover the more than 13,000 employer career sites the Employed index reads, not every employer in the city.

@@ -88,4 +88,4 @@ Browse live non-technical entry-level roles from employer career sites on [Emplo
 
 ### Limits
 
-Fields are Employed's domain tags, which are rule-based and not perfect. Counts cover the roughly 5,000 employer career sites the Employed index reads, not every employer in India.
+Fields are Employed's domain tags, which are rule-based and not perfect. Counts cover the more than 13,000 employer career sites the Employed index reads, not every employer in India.

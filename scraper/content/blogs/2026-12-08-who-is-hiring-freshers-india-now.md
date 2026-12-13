@@ -24,7 +24,7 @@ faqs:
   - question: "Which companies are hiring freshers in India right now?"
     answer: "In the Employed index (India roles live on employer career sites, 5 November to 5 December 2026), the employers with the most entry-level roles were HDB Financial Services (687), HDFC ERGO (391), Accenture (327), Accor hotels (315), EY (221), Hewlett Packard Enterprise (163) and PwC (143)."
   - question: "How many companies are hiring freshers in India?"
-    answer: "2,552 different employers had at least one entry-level India role live in the Employed index in the month to 5 December 2026, 51.6% of the 4,945 employers with any India role live. The index covers about 5,000 employer career sites."
+    answer: "2,552 different employers had at least one entry-level India role live in the Employed index in the month to 5 December 2026, 51.6% of the 4,945 employers with any India role live. The index covers more than 13,000 employer career sites."
   - question: "Are IT companies the biggest fresher recruiters?"
     answer: "Among employers that publish roles on their own career sites, no: the top of the Employed index list is led by a lender, an insurer, a hotel group and the Big Four. Mass IT recruiters that hire through batch drives, such as TCS, publish few individual postings and do not appear in these counts."
 cross_links:
@@ -93,4 +93,4 @@ You can browse live entry-level roles from these employers' own career sites, an
 
 ### Limits
 
-Counts are live postings, not hires, from the roughly 5,000 employer career sites the Employed index reads. An employer's count is never its total hiring. Employer names are grouped as they appear on their career sites, with obvious duplicates merged.
+Counts are live postings, not hires, from the more than 13,000 employer career sites the Employed index reads. An employer's count is never its total hiring. Employer names are grouped as they appear on their career sites, with obvious duplicates merged.

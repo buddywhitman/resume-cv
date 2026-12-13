@@ -82,4 +82,4 @@ Find live entry-level Mumbai roles from employer career sites on [Employed](http
 
 ### Limits
 
-Mumbai here includes Thane, Navi Mumbai and locations written as the Mumbai Metropolitan Region. Counts cover the roughly 5,000 employer career sites the Employed index reads.
+Mumbai here includes Thane, Navi Mumbai and locations written as the Mumbai Metropolitan Region. Counts cover the more than 13,000 employer career sites the Employed index reads.

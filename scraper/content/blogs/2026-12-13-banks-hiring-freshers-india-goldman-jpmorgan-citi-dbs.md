@@ -72,4 +72,4 @@ Find live entry-level roles at these banks, from their own career sites, on [Emp
 
 ### Limits
 
-Some skill fields in bank postings include boilerplate text, so only the clearest skills are quoted. Counts are live postings from the roughly 5,000 employer career sites the Employed index reads, not total hiring.
+Some skill fields in bank postings include boilerplate text, so only the clearest skills are quoted. Counts are live postings from the more than 13,000 employer career sites the Employed index reads, not total hiring.

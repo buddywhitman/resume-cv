@@ -5,7 +5,7 @@ Edit markdown source in scraper/content/blogs/*.md and run:
     python scraper/scripts/maintenance/build_blogs.py
 """
 
-BLOG_AS_OF = '2026-12-13T15:00:07Z'
+BLOG_AS_OF = '2026-12-13T15:27:40Z'
 
 BLOG_SCHEDULED = (('accenture-fresher-hiring-india', '2026-12-19T03:30:00Z'), ('bangalore-jobs-for-freshers', '2026-12-14T03:30:00Z'), ('capgemini-off-campus-hiring-freshers', '2026-12-19T08:30:00Z'), ('chennai-jobs-for-freshers', '2026-12-16T08:30:00Z'), ('cisco-india-fresher-jobs', '2026-12-21T03:30:00Z'), ('cognizant-genc-off-campus-hiring', '2026-12-18T08:30:00Z'), ('cover-letter-india-freshers', '2026-12-20T03:30:00Z'), ('ctc-to-in-hand-salary-freshers-india', '2026-12-17T13:30:00Z'), ('delhi-ncr-jobs-for-freshers', '2026-12-14T13:30:00Z'), ('do-entry-level-jobs-need-a-degree-india', '2026-12-16T13:30:00Z'), ('do-job-postings-specify-batch-year-india', '2026-12-17T03:30:00Z'), ('germany-entry-level-job-postings-apprenticeships-definition', '2026-12-16T12:00:00Z'), ('government-internships-india-niti-drdo', '2026-12-18T03:30:00Z'), ('hyderabad-jobs-for-freshers', '2026-12-14T08:30:00Z'), ('infosys-off-campus-hiring-2026', '2026-12-15T03:30:00Z'), ('is-indian-job-market-bad-freshers-2026', '2026-12-21T08:30:00Z'), ('most-common-entry-level-job-titles-india', '2026-12-20T08:30:00Z'), ('mumbai-jobs-for-freshers', '2026-12-15T13:30:00Z'), ('new-york-pay-transparency-job-postings-remote', '2026-12-15T15:00:00Z'), ('one-employer-dominates-job-posting-count', '2026-12-14T12:00:00Z'), ('pm-internship-scheme-should-you-join', '2026-12-15T08:30:00Z'), ('product-manager-jobs-for-freshers-india', '2026-12-19T13:30:00Z'), ('pune-jobs-for-freshers', '2026-12-16T03:30:00Z'), ('qualcomm-india-fresher-jobs-2027-campus-hire', '2026-12-21T13:30:00Z'), ('summer-internships-2027-is-it-too-late', '2026-12-18T13:30:00Z'), ('swiggy-fresher-jobs-early-careers', '2026-12-20T13:30:00Z'), ('trainee-apprentice-graduate-engineer-trainee-jobs-india', '2026-12-17T08:30:00Z'), ('uk-graduate-jobs-largest-entry-level-employers', '2026-12-15T12:00:00Z'), ('us-entry-level-job-postings-what-the-tag-includes', '2026-12-14T15:00:00Z'))
 
@@ -17668,7 +17668,7 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                                  'india-hiring',
                                                                  'entry-level'],
                                                        'reading_time_minutes': 6,
-                                                       'word_count': 996,
+                                                       'word_count': 997,
                                                        'featured': True,
                                                        'og_image': 'https://jobs.guaqai.me/assets/hero-product.jpg',
                                                        'faqs': [ { 'question': 'How '
@@ -17724,8 +17724,9 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                                              'It '
                                                                              'covers '
                                                                              'the '
-                                                                             'roughly '
-                                                                             '5,000 '
+                                                                             'more '
+                                                                             'than '
+                                                                             '13,000 '
                                                                              'employer '
                                                                              'career '
                                                                              'sites '
@@ -18349,7 +18350,8 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                                '<ul><li><strong>Coverage.</strong> '
                                                                'The Employed '
                                                                'index reads '
-                                                               'about 5,000 '
+                                                               'more than '
+                                                               '13,000 '
                                                                'employer '
                                                                'career sites. '
                                                                'Some large '
@@ -19704,7 +19706,7 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                       'skills',
                                                       'entry-level'],
                                             'reading_time_minutes': 5,
-                                            'word_count': 587,
+                                            'word_count': 588,
                                             'featured': False,
                                             'og_image': 'https://jobs.guaqai.me/assets/hero-product.jpg',
                                             'faqs': [ { 'question': 'Which '
@@ -19766,7 +19768,8 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                                   'were '
                                                                   'entry-level. '
                                                                   'It reads '
-                                                                  'about 5,000 '
+                                                                  'more than '
+                                                                  '13,000 '
                                                                   'employer '
                                                                   'career '
                                                                   'sites, so '
@@ -20069,7 +20072,7 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                     'closer to consulting or '
                                                     'product work. And the '
                                                     'Employed index covers '
-                                                    'about 5,000 employer '
+                                                    'more than 13,000 employer '
                                                     'career sites, so the true '
                                                     'number of analyst '
                                                     'openings in India is '
@@ -20117,7 +20120,7 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                 'delhi-ncr',
                                                 'entry-level'],
                                       'reading_time_minutes': 6,
-                                      'word_count': 813,
+                                      'word_count': 814,
                                       'featured': False,
                                       'og_image': 'https://jobs.guaqai.me/assets/hero-product.jpg',
                                       'faqs': [ { 'question': 'Which city is '
@@ -20463,12 +20466,12 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                               'Employed index name only '
                                               '&quot;India&quot; or a state, '
                                               'so they are not counted in any '
-                                              'city. Counts cover the roughly '
-                                              '5,000 employer career sites '
-                                              'Employed reads; some large mass '
-                                              'recruiters run fresher hiring '
-                                              'through drives instead of '
-                                              'postings and are '
+                                              'city. Counts cover the more '
+                                              'than 13,000 employer career '
+                                              'sites Employed reads; some '
+                                              'large mass recruiters run '
+                                              'fresher hiring through drives '
+                                              'instead of postings and are '
                                               'under-represented.</p>'},
   'work-from-home-jobs-for-freshers-india': { 'slug': 'work-from-home-jobs-for-freshers-india',
                                               'title': 'Work From Home Jobs '
@@ -20521,7 +20524,7 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                         'freshers',
                                                         'job-scams'],
                                               'reading_time_minutes': 5,
-                                              'word_count': 657,
+                                              'word_count': 658,
                                               'featured': False,
                                               'og_image': 'https://jobs.guaqai.me/assets/hero-product.jpg',
                                               'faqs': [ { 'question': 'Are '
@@ -20941,7 +20944,7 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                       'aria-hidden="true">#</a> '
                                                       'Limits</h3>\n'
                                                       '<p>The Employed index '
-                                                      'covers about 5,000 '
+                                                      'covers more than 13,000 '
                                                       'employer career sites, '
                                                       'not every remote '
                                                       'employer, and 80.3% of '
@@ -21284,7 +21287,7 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                      'freshers',
                                                      'cities'],
                                            'reading_time_minutes': 5,
-                                           'word_count': 485,
+                                           'word_count': 486,
                                            'featured': False,
                                            'og_image': 'https://jobs.guaqai.me/assets/hero-product.jpg',
                                            'faqs': [ { 'question': 'How many '
@@ -21305,8 +21308,8 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                                  'November and '
                                                                  '5 December '
                                                                  '2026. It '
-                                                                 'reads about '
-                                                                 '5,000 '
+                                                                 'reads more '
+                                                                 'than 13,000 '
                                                                  'employer '
                                                                  'career '
                                                                  'sites, so '
@@ -21586,10 +21589,10 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                    'marketplaces and college '
                                                    'placement portals are not '
                                                    'covered, and the Employed '
-                                                   'index reads about 5,000 '
-                                                   'employer career sites, so '
-                                                   'the true number of '
-                                                   'internships in India is '
+                                                   'index reads more than '
+                                                   '13,000 employer career '
+                                                   'sites, so the true number '
+                                                   'of internships in India is '
                                                    'much higher.</p>'},
   'job-posting-data-same-store-index': { 'slug': 'job-posting-data-same-store-index',
                                          'title': 'Job Posting Data for '
@@ -21925,7 +21928,7 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                         'freshers',
                                                         'tech-stack'],
                                               'reading_time_minutes': 5,
-                                              'word_count': 568,
+                                              'word_count': 569,
                                               'featured': False,
                                               'og_image': 'https://jobs.guaqai.me/assets/hero-product.jpg',
                                               'faqs': [ { 'question': 'Which '
@@ -22307,10 +22310,11 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                       'not separate them. The '
                                                       'category is '
                                                       'Employed&#x27;s tag. '
-                                                      'Coverage is the roughly '
-                                                      '5,000 employer career '
-                                                      'sites the Employed '
-                                                      'index reads.</p>'},
+                                                      'Coverage is the more '
+                                                      'than 13,000 employer '
+                                                      'career sites the '
+                                                      'Employed index '
+                                                      'reads.</p>'},
   'who-is-hiring-freshers-india-now': { 'slug': 'who-is-hiring-freshers-india-now',
                                         'title': 'Who Is Hiring Freshers in '
                                                  'India Right Now? The '
@@ -22352,7 +22356,7 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                   'hiring',
                                                   'entry-level'],
                                         'reading_time_minutes': 5,
-                                        'word_count': 609,
+                                        'word_count': 610,
                                         'featured': False,
                                         'og_image': 'https://jobs.guaqai.me/assets/hero-product.jpg',
                                         'faqs': [ { 'question': 'Which '
@@ -22403,9 +22407,9 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                               'with any India '
                                                               'role live. The '
                                                               'index covers '
-                                                              'about 5,000 '
-                                                              'employer career '
-                                                              'sites.'},
+                                                              'more than '
+                                                              '13,000 employer '
+                                                              'career sites.'},
                                                   { 'question': 'Are IT '
                                                                 'companies the '
                                                                 'biggest '
@@ -22640,8 +22644,8 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                 'aria-hidden="true">#</a> '
                                                 'Limits</h3>\n'
                                                 '<p>Counts are live postings, '
-                                                'not hires, from the roughly '
-                                                '5,000 employer career sites '
+                                                'not hires, from the more than '
+                                                '13,000 employer career sites '
                                                 'the Employed index reads. An '
                                                 'employer&#x27;s count is '
                                                 'never its total hiring. '
@@ -24069,7 +24073,7 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                   'bba',
                                                   'entry-level'],
                                         'reading_time_minutes': 5,
-                                        'word_count': 532,
+                                        'word_count': 533,
                                         'featured': False,
                                         'og_image': 'https://jobs.guaqai.me/assets/hero-product.jpg',
                                         'faqs': [ { 'question': 'Can B.Com, '
@@ -24371,8 +24375,8 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                 '<p>Fields are Employed&#x27;s '
                                                 'domain tags, which are '
                                                 'rule-based and not perfect. '
-                                                'Counts cover the roughly '
-                                                '5,000 employer career sites '
+                                                'Counts cover the more than '
+                                                '13,000 employer career sites '
                                                 'the Employed index reads, not '
                                                 'every employer in India.</p>'},
   'customer-support-jobs-for-freshers-india': { 'slug': 'customer-support-jobs-for-freshers-india',
@@ -24434,7 +24438,7 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                           'non-tech-jobs',
                                                           'entry-level'],
                                                 'reading_time_minutes': 4,
-                                                'word_count': 426,
+                                                'word_count': 427,
                                                 'featured': False,
                                                 'og_image': 'https://jobs.guaqai.me/assets/hero-product.jpg',
                                                 'faqs': [ { 'question': 'Is '
@@ -24775,13 +24779,13 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                         'support executive; '
                                                         'call centre; voice '
                                                         'process). Counts '
-                                                        'cover the roughly '
-                                                        '5,000 employer career '
-                                                        'sites the Employed '
-                                                        'index reads; many BPO '
-                                                        'employers hire '
-                                                        'through walk-ins and '
-                                                        'agencies and are '
+                                                        'cover the more than '
+                                                        '13,000 employer '
+                                                        'career sites the '
+                                                        'Employed index reads; '
+                                                        'many BPO employers '
+                                                        'hire through walk-ins '
+                                                        'and agencies and are '
                                                         'under-represented.</p>'},
   'marketing-content-jobs-for-freshers-india': { 'slug': 'marketing-content-jobs-for-freshers-india',
                                                  'title': 'Marketing and '
@@ -24848,7 +24852,7 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                            'freshers',
                                                            'internships'],
                                                  'reading_time_minutes': 4,
-                                                 'word_count': 397,
+                                                 'word_count': 398,
                                                  'featured': False,
                                                  'og_image': 'https://jobs.guaqai.me/assets/hero-product.jpg',
                                                  'faqs': [ { 'question': 'How '
@@ -25185,7 +25189,7 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                          'through social media '
                                                          'posts are '
                                                          'under-represented in '
-                                                         'the roughly 5,000 '
+                                                         'the more than 13,000 '
                                                          'employer career '
                                                          'sites the Employed '
                                                          'index reads.</p>'},
@@ -26380,7 +26384,7 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                                     'freshers',
                                                                     'non-tech-jobs'],
                                                           'reading_time_minutes': 5,
-                                                          'word_count': 450,
+                                                          'word_count': 451,
                                                           'featured': False,
                                                           'og_image': 'https://jobs.guaqai.me/assets/hero-product.jpg',
                                                           'faqs': [ { 'question': 'Are '
@@ -26887,8 +26891,8 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                                   'covered. '
                                                                   'Counts '
                                                                   'cover the '
-                                                                  'roughly '
-                                                                  '5,000 '
+                                                                  'more than '
+                                                                  '13,000 '
                                                                   'employer '
                                                                   'career '
                                                                   'sites the '
@@ -27452,7 +27456,7 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                       'freshers',
                                                       'skills'],
                                             'reading_time_minutes': 4,
-                                            'word_count': 374,
+                                            'word_count': 375,
                                             'featured': False,
                                             'og_image': 'https://jobs.guaqai.me/assets/hero-product.jpg',
                                             'faqs': [ { 'question': 'Can a '
@@ -27719,7 +27723,7 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                     'small (70), so shares can '
                                                     'move a lot from month to '
                                                     'month. Counts cover the '
-                                                    'roughly 5,000 employer '
+                                                    'more than 13,000 employer '
                                                     'career sites the Employed '
                                                     'index reads.</p>'},
   'cybersecurity-jobs-for-freshers-india': { 'slug': 'cybersecurity-jobs-for-freshers-india',
@@ -27773,7 +27777,7 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                        'soc-analyst',
                                                        'skills'],
                                              'reading_time_minutes': 4,
-                                             'word_count': 375,
+                                             'word_count': 376,
                                              'featured': False,
                                              'og_image': 'https://jobs.guaqai.me/assets/hero-product.jpg',
                                              'faqs': [ { 'question': 'Are '
@@ -28074,9 +28078,9 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                      'is small (86), so shares '
                                                      'can shift month to '
                                                      'month. Counts cover the '
-                                                     'roughly 5,000 employer '
-                                                     'career sites the '
-                                                     'Employed index '
+                                                     'more than 13,000 '
+                                                     'employer career sites '
+                                                     'the Employed index '
                                                      'reads.</p>'},
   'data-science-ai-jobs-for-freshers-india': { 'slug': 'data-science-ai-jobs-for-freshers-india',
                                                'title': 'Data Science and AI '
@@ -28135,7 +28139,7 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                          'machine-learning',
                                                          'freshers'],
                                                'reading_time_minutes': 5,
-                                               'word_count': 449,
+                                               'word_count': 450,
                                                'featured': False,
                                                'og_image': 'https://jobs.guaqai.me/assets/hero-product.jpg',
                                                'faqs': [ { 'question': 'Are '
@@ -28483,7 +28487,7 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                        'named in posting text, '
                                                        'as extracted by '
                                                        'Employed. Counts cover '
-                                                       'the roughly 5,000 '
+                                                       'the more than 13,000 '
                                                        'employer career sites '
                                                        'the Employed index '
                                                        'reads; AI '
@@ -29395,7 +29399,7 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                           'electrical',
                                                           'freshers'],
                                                 'reading_time_minutes': 4,
-                                                'word_count': 426,
+                                                'word_count': 427,
                                                 'featured': False,
                                                 'og_image': 'https://jobs.guaqai.me/assets/hero-product.jpg',
                                                 'faqs': [ { 'question': 'Are '
@@ -29761,7 +29765,7 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                         'recruit through GATE '
                                                         'or their own exams '
                                                         'are largely outside '
-                                                        'the roughly 5,000 '
+                                                        'the more than 13,000 '
                                                         'employer career sites '
                                                         'the Employed index '
                                                         'reads.</p>'},
@@ -29802,7 +29806,7 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                 'ui-ux',
                                                 'freshers'],
                                       'reading_time_minutes': 4,
-                                      'word_count': 417,
+                                      'word_count': 418,
                                       'featured': False,
                                       'og_image': 'https://jobs.guaqai.me/assets/hero-product.jpg',
                                       'faqs': [ { 'question': 'Are there '
@@ -30026,7 +30030,7 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                               'design roles. Freelance and '
                                               'agency work found through '
                                               'social media is not covered by '
-                                              'the roughly 5,000 employer '
+                                              'the more than 13,000 employer '
                                               'career sites the Employed index '
                                               'reads.</p>'},
   'qa-testing-jobs-for-freshers-india': { 'slug': 'qa-testing-jobs-for-freshers-india',
@@ -30069,7 +30073,7 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                     'freshers',
                                                     'skills'],
                                           'reading_time_minutes': 4,
-                                          'word_count': 404,
+                                          'word_count': 405,
                                           'featured': False,
                                           'og_image': 'https://jobs.guaqai.me/assets/hero-product.jpg',
                                           'faqs': [ { 'question': 'Is QA a '
@@ -30325,9 +30329,9 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                   'non-software quality roles. '
                                                   'The entry-level sample is '
                                                   'small (99). Counts cover '
-                                                  'the roughly 5,000 employer '
-                                                  'career sites the Employed '
-                                                  'index reads.</p>'},
+                                                  'the more than 13,000 '
+                                                  'employer career sites the '
+                                                  'Employed index reads.</p>'},
   'questions-to-ask-labour-market-data-vendor': { 'slug': 'questions-to-ask-labour-market-data-vendor',
                                                   'title': 'Questions to Ask a '
                                                            'Labour Market Data '
@@ -31526,7 +31530,7 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                                        'goldman-sachs',
                                                                        'companies'],
                                                              'reading_time_minutes': 5,
-                                                             'word_count': 424,
+                                                             'word_count': 425,
                                                              'featured': False,
                                                              'og_image': 'https://jobs.guaqai.me/assets/hero-product.jpg',
                                                              'faqs': [ { 'question': 'Does '
@@ -32065,8 +32069,9 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                                      'are live '
                                                                      'postings '
                                                                      'from the '
-                                                                     'roughly '
-                                                                     '5,000 '
+                                                                     'more '
+                                                                     'than '
+                                                                     '13,000 '
                                                                      'employer '
                                                                      'career '
                                                                      'sites '
@@ -32120,7 +32125,7 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                     'consulting',
                                                     'companies'],
                                           'reading_time_minutes': 5,
-                                          'word_count': 491,
+                                          'word_count': 492,
                                           'featured': False,
                                           'og_image': 'https://jobs.guaqai.me/assets/hero-product.jpg',
                                           'faqs': [ { 'question': 'Does EY '
@@ -32446,9 +32451,9 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                   'PwC entities listed under '
                                                   'that name. Counts are live '
                                                   'postings, not hires, from '
-                                                  'the roughly 5,000 employer '
-                                                  'career sites the Employed '
-                                                  'index reads.</p>'},
+                                                  'the more than 13,000 '
+                                                  'employer career sites the '
+                                                  'Employed index reads.</p>'},
   'how-the-employed-hiring-index-works': { 'slug': 'how-the-employed-hiring-index-works',
                                            'title': 'How the Employed Hiring '
                                                     'Index Works: Method, '
@@ -33730,7 +33735,7 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                              'freshers',
                                              'consulting'],
                                    'reading_time_minutes': 4,
-                                   'word_count': 419,
+                                   'word_count': 420,
                                    'featured': False,
                                    'og_image': 'https://jobs.guaqai.me/assets/hero-product.jpg',
                                    'faqs': [ { 'question': 'Can a fresher get '
@@ -33943,8 +33948,8 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                            '<p>Roles are grouped by title '
                                            '(SAP, ERP, Oracle Fusion or EBS). '
                                            'The entry-level sample is small '
-                                           '(68). Counts cover the roughly '
-                                           '5,000 employer career sites the '
+                                           '(68). Counts cover the more than '
+                                           '13,000 employer career sites the '
                                            'Employed index reads; many SAP '
                                            'partners that hire through '
                                            'referrals and agencies are not '
@@ -43056,10 +43061,10 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                                      'That is 18.7% of the '
                                                      '51,348 India roles live '
                                                      'in the same window. It '
-                                                     'covers the roughly 5,000 '
-                                                     'employer career sites '
-                                                     'Employed reads, not '
-                                                     'every employer in '
+                                                     'covers the more than '
+                                                     '13,000 employer career '
+                                                     'sites Employed reads, '
+                                                     'not every employer in '
                                                      'India."\n'
                                                      '  - question: "Which '
                                                      'city has the most '
@@ -43371,15 +43376,16 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                                      '\n'
                                                      '- **Coverage.** The '
                                                      'Employed index reads '
-                                                     'about 5,000 employer '
-                                                     'career sites. Some large '
-                                                     'Indian mass recruiters '
-                                                     'publish few roles there '
-                                                     'or run hiring through '
-                                                     'separate portals, so '
-                                                     'they are under-counted. '
-                                                     "A company's count in "
-                                                     'this report is never its '
+                                                     'more than 13,000 '
+                                                     'employer career sites. '
+                                                     'Some large Indian mass '
+                                                     'recruiters publish few '
+                                                     'roles there or run '
+                                                     'hiring through separate '
+                                                     'portals, so they are '
+                                                     'under-counted. A '
+                                                     "company's count in this "
+                                                     'report is never its '
                                                      'total hiring.\n'
                                                      '- **Hires.** A live '
                                                      'posting is an open role, '
@@ -44090,7 +44096,7 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                           'or reporting analyst) between 5 '
                                           'November and 5 December 2026, of '
                                           'which 154 (17.3%) were entry-level. '
-                                          'It reads about 5,000 employer '
+                                          'It reads more than 13,000 employer '
                                           'career sites, so this is a floor, '
                                           'not a national total."\n'
                                           '  - question: "Which city has the '
@@ -44257,10 +44263,10 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                           'approximate: some "business '
                                           'analyst" roles are closer to '
                                           'consulting or product work. And the '
-                                          'Employed index covers about 5,000 '
-                                          'employer career sites, so the true '
-                                          'number of analyst openings in India '
-                                          'is higher.\n'
+                                          'Employed index covers more than '
+                                          '13,000 employer career sites, so '
+                                          'the true number of analyst openings '
+                                          'in India is higher.\n'
                                           '\n'
                                           'Find live entry-level analyst roles '
                                           'on employer career sites, filtered '
@@ -44501,11 +44507,11 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                     '16.9% of India roles in the Employed '
                                     'index name only "India" or a state, so '
                                     'they are not counted in any city. Counts '
-                                    'cover the roughly 5,000 employer career '
-                                    'sites Employed reads; some large mass '
-                                    'recruiters run fresher hiring through '
-                                    'drives instead of postings and are '
-                                    'under-represented.\n',
+                                    'cover the more than 13,000 employer '
+                                    'career sites Employed reads; some large '
+                                    'mass recruiters run fresher hiring '
+                                    'through drives instead of postings and '
+                                    'are under-represented.\n',
   'work-from-home-jobs-for-freshers-india': '---\n'
                                             'title: "Work From Home Jobs for '
                                             'Freshers in India: How Many Are '
@@ -44753,14 +44759,15 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                             '\n'
                                             '### Limits\n'
                                             '\n'
-                                            'The Employed index covers about '
-                                            '5,000 employer career sites, not '
-                                            'every remote employer, and 80.3% '
-                                            'of entry-level postings do not '
-                                            'state an arrangement, so the true '
-                                            'remote share could be somewhat '
-                                            'higher than 3.4%. Freelance and '
-                                            'gig platforms are not covered.\n',
+                                            'The Employed index covers more '
+                                            'than 13,000 employer career '
+                                            'sites, not every remote employer, '
+                                            'and 80.3% of entry-level postings '
+                                            'do not state an arrangement, so '
+                                            'the true remote share could be '
+                                            'somewhat higher than 3.4%. '
+                                            'Freelance and gig platforms are '
+                                            'not covered.\n',
   'do-us-job-postings-show-salary': '---\n'
                                     'title: "Do US Job Postings Show Salary? '
                                     'What 330,714 Live Postings Show"\n'
@@ -44984,10 +44991,11 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                          'recorded 1,315 India internships '
                                          'live on employer career sites '
                                          'between 5 November and 5 December '
-                                         '2026. It reads about 5,000 employer '
-                                         'career sites, so internships posted '
-                                         'only on internship marketplaces or '
-                                         'college portals are not included."\n'
+                                         '2026. It reads more than 13,000 '
+                                         'employer career sites, so '
+                                         'internships posted only on '
+                                         'internship marketplaces or college '
+                                         'portals are not included."\n'
                                          '  - question: "Which city has the '
                                          'most internships in India?"\n'
                                          '    answer: "Bengaluru, with 319 of '
@@ -45138,10 +45146,10 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                          'excluded here. Internship '
                                          'marketplaces and college placement '
                                          'portals are not covered, and the '
-                                         'Employed index reads about 5,000 '
-                                         'employer career sites, so the true '
-                                         'number of internships in India is '
-                                         'much higher.\n',
+                                         'Employed index reads more than '
+                                         '13,000 employer career sites, so the '
+                                         'true number of internships in India '
+                                         'is much higher.\n',
   'job-posting-data-same-store-index': '---\n'
                                        'title: "Job Posting Data for '
                                        'Investors: Why a Raw Count Can '
@@ -45549,7 +45557,7 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                             'mentioned, and the extraction '
                                             'does not separate them. The '
                                             "category is Employed's tag. "
-                                            'Coverage is the roughly 5,000 '
+                                            'Coverage is the more than 13,000 '
                                             'employer career sites the '
                                             'Employed index reads.\n',
   'who-is-hiring-freshers-india-now': '---\n'
@@ -45607,7 +45615,7 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                       'live in the Employed index in the month '
                                       'to 5 December 2026, 51.6% of the 4,945 '
                                       'employers with any India role live. The '
-                                      'index covers about 5,000 employer '
+                                      'index covers more than 13,000 employer '
                                       'career sites."\n'
                                       '  - question: "Are IT companies the '
                                       'biggest fresher recruiters?"\n'
@@ -45763,9 +45771,9 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                       '### Limits\n'
                                       '\n'
                                       'Counts are live postings, not hires, '
-                                      'from the roughly 5,000 employer career '
-                                      'sites the Employed index reads. An '
-                                      "employer's count is never its total "
+                                      'from the more than 13,000 employer '
+                                      'career sites the Employed index reads. '
+                                      "An employer's count is never its total "
                                       'hiring. Employer names are grouped as '
                                       'they appear on their career sites, with '
                                       'obvious duplicates merged.\n',
@@ -46721,9 +46729,10 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                       '\n'
                                       "Fields are Employed's domain tags, "
                                       'which are rule-based and not perfect. '
-                                      'Counts cover the roughly 5,000 employer '
-                                      'career sites the Employed index reads, '
-                                      'not every employer in India.\n',
+                                      'Counts cover the more than 13,000 '
+                                      'employer career sites the Employed '
+                                      'index reads, not every employer in '
+                                      'India.\n',
   'customer-support-jobs-for-freshers-india': '---\n'
                                               'title: "Customer Support Jobs '
                                               'for Freshers in India: The Most '
@@ -46924,8 +46933,8 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                               'keywords (customer support, '
                                               'service or success; support '
                                               'executive; call centre; voice '
-                                              'process). Counts cover the '
-                                              'roughly 5,000 employer career '
+                                              'process). Counts cover the more '
+                                              'than 13,000 employer career '
                                               'sites the Employed index reads; '
                                               'many BPO employers hire through '
                                               'walk-ins and agencies and are '
@@ -47136,8 +47145,8 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                                'social media, SEO). Agencies '
                                                'and small brands that hire '
                                                'through social media posts are '
-                                               'under-represented in the '
-                                               'roughly 5,000 employer career '
+                                               'under-represented in the more '
+                                               'than 13,000 employer career '
                                                'sites the Employed index '
                                                'reads.\n',
   'ontario-job-posting-rules-2026-pay-ai-canadian-experience': '---\n'
@@ -48035,10 +48044,11 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                                         'Pay is rarely stated '
                                                         'in postings and is '
                                                         'not covered. Counts '
-                                                        'cover the roughly '
-                                                        '5,000 employer career '
-                                                        'sites the Employed '
-                                                        'index reads.\n',
+                                                        'cover the more than '
+                                                        '13,000 employer '
+                                                        'career sites the '
+                                                        'Employed index '
+                                                        'reads.\n',
   'washington-job-posting-pay-range-rule': '---\n'
                                            'title: "Washington Job Postings: '
                                            'What RCW 49.58.110 Requires for '
@@ -48489,8 +48499,8 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                           'reliability). The sample of '
                                           'entry-level roles is small (70), so '
                                           'shares can move a lot from month to '
-                                          'month. Counts cover the roughly '
-                                          '5,000 employer career sites the '
+                                          'month. Counts cover the more than '
+                                          '13,000 employer career sites the '
                                           'Employed index reads.\n',
   'cybersecurity-jobs-for-freshers-india': '---\n'
                                            'title: "Cybersecurity Jobs for '
@@ -48683,8 +48693,8 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                            'physical-security roles. The '
                                            'entry-level sample is small (86), '
                                            'so shares can shift month to '
-                                           'month. Counts cover the roughly '
-                                           '5,000 employer career sites the '
+                                           'month. Counts cover the more than '
+                                           '13,000 employer career sites the '
                                            'Employed index reads.\n',
   'data-science-ai-jobs-for-freshers-india': '---\n'
                                              'title: "Data Science and AI Jobs '
@@ -48897,8 +48907,8 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                              'machine learning, ML, AI). '
                                              'Skills are those named in '
                                              'posting text, as extracted by '
-                                             'Employed. Counts cover the '
-                                             'roughly 5,000 employer career '
+                                             'Employed. Counts cover the more '
+                                             'than 13,000 employer career '
                                              'sites the Employed index reads; '
                                              'AI data-annotation gig platforms '
                                              'are not covered.\n',
@@ -49523,9 +49533,10 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                               'keywords. Public sector '
                                               'undertakings that recruit '
                                               'through GATE or their own exams '
-                                              'are largely outside the roughly '
-                                              '5,000 employer career sites the '
-                                              'Employed index reads.\n',
+                                              'are largely outside the more '
+                                              'than 13,000 employer career '
+                                              'sites the Employed index '
+                                              'reads.\n',
   'design-jobs-for-freshers-india': '---\n'
                                     'title: "Design Jobs for Freshers in '
                                     'India: Graphic and Motion Design Lead, UX '
@@ -49692,8 +49703,9 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                     '(designer, UX, UI), which include some '
                                     'engineering design roles. Freelance and '
                                     'agency work found through social media is '
-                                    'not covered by the roughly 5,000 employer '
-                                    'career sites the Employed index reads.\n',
+                                    'not covered by the more than 13,000 '
+                                    'employer career sites the Employed index '
+                                    'reads.\n',
   'qa-testing-jobs-for-freshers-india': '---\n'
                                         'title: "QA and Testing Jobs for '
                                         'Freshers in India: Is It Still a Good '
@@ -49865,7 +49877,7 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                         'engineer, SDET), which include some '
                                         'non-software quality roles. The '
                                         'entry-level sample is small (99). '
-                                        'Counts cover the roughly 5,000 '
+                                        'Counts cover the more than 13,000 '
                                         'employer career sites the Employed '
                                         'index reads.\n',
   'questions-to-ask-labour-market-data-vendor': '---\n'
@@ -50723,8 +50735,8 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                                            'clearest skills '
                                                            'are quoted. Counts '
                                                            'are live postings '
-                                                           'from the roughly '
-                                                           '5,000 employer '
+                                                           'from the more than '
+                                                           '13,000 employer '
                                                            'career sites the '
                                                            'Employed index '
                                                            'reads, not total '
@@ -50933,8 +50945,8 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                         'words, so "PwC" includes PwC entities '
                                         'listed under that name. Counts are '
                                         'live postings, not hires, from the '
-                                        'roughly 5,000 employer career sites '
-                                        'the Employed index reads.\n',
+                                        'more than 13,000 employer career '
+                                        'sites the Employed index reads.\n',
   'how-the-employed-hiring-index-works': '---\n'
                                          'title: "How the Employed Hiring '
                                          'Index Works: Method, Limits and What '
@@ -51715,10 +51727,11 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                  '\n'
                                  'Roles are grouped by title (SAP, ERP, Oracle '
                                  'Fusion or EBS). The entry-level sample is '
-                                 'small (68). Counts cover the roughly 5,000 '
-                                 'employer career sites the Employed index '
-                                 'reads; many SAP partners that hire through '
-                                 'referrals and agencies are not included.\n'}
+                                 'small (68). Counts cover the more than '
+                                 '13,000 employer career sites the Employed '
+                                 'index reads; many SAP partners that hire '
+                                 'through referrals and agencies are not '
+                                 'included.\n'}
 
 BLOG_INDEX_JSON = """{
   "version": "1.0",
@@ -51794,7 +51807,7 @@ BLOG_INDEX_JSON = """{
         "freshers",
         "consulting"
       ],
-      "word_count": 419,
+      "word_count": 420,
       "reading_time_minutes": 4
     },
     {
@@ -51843,7 +51856,7 @@ BLOG_INDEX_JSON = """{
         "goldman-sachs",
         "companies"
       ],
-      "word_count": 424,
+      "word_count": 425,
       "reading_time_minutes": 5
     },
     {
@@ -51869,7 +51882,7 @@ BLOG_INDEX_JSON = """{
         "consulting",
         "companies"
       ],
-      "word_count": 491,
+      "word_count": 492,
       "reading_time_minutes": 5
     },
     {
@@ -51919,7 +51932,7 @@ BLOG_INDEX_JSON = """{
         "electrical",
         "freshers"
       ],
-      "word_count": 426,
+      "word_count": 427,
       "reading_time_minutes": 4
     },
     {
@@ -51968,7 +51981,7 @@ BLOG_INDEX_JSON = """{
         "ui-ux",
         "freshers"
       ],
-      "word_count": 417,
+      "word_count": 418,
       "reading_time_minutes": 4
     },
     {
@@ -51992,7 +52005,7 @@ BLOG_INDEX_JSON = """{
         "freshers",
         "skills"
       ],
-      "word_count": 404,
+      "word_count": 405,
       "reading_time_minutes": 4
     },
     {
@@ -52041,7 +52054,7 @@ BLOG_INDEX_JSON = """{
         "soc-analyst",
         "skills"
       ],
-      "word_count": 375,
+      "word_count": 376,
       "reading_time_minutes": 4
     },
     {
@@ -52090,7 +52103,7 @@ BLOG_INDEX_JSON = """{
         "freshers",
         "skills"
       ],
-      "word_count": 374,
+      "word_count": 375,
       "reading_time_minutes": 4
     },
     {
@@ -52114,7 +52127,7 @@ BLOG_INDEX_JSON = """{
         "machine-learning",
         "freshers"
       ],
-      "word_count": 449,
+      "word_count": 450,
       "reading_time_minutes": 5
     },
     {
@@ -52163,7 +52176,7 @@ BLOG_INDEX_JSON = """{
         "freshers",
         "internships"
       ],
-      "word_count": 397,
+      "word_count": 398,
       "reading_time_minutes": 4
     },
     {
@@ -52212,7 +52225,7 @@ BLOG_INDEX_JSON = """{
         "non-tech-jobs",
         "entry-level"
       ],
-      "word_count": 426,
+      "word_count": 427,
       "reading_time_minutes": 4
     },
     {
@@ -52236,7 +52249,7 @@ BLOG_INDEX_JSON = """{
         "freshers",
         "non-tech-jobs"
       ],
-      "word_count": 450,
+      "word_count": 451,
       "reading_time_minutes": 5
     },
     {
@@ -52286,7 +52299,7 @@ BLOG_INDEX_JSON = """{
         "bba",
         "entry-level"
       ],
-      "word_count": 532,
+      "word_count": 533,
       "reading_time_minutes": 5
     },
     {
@@ -52408,7 +52421,7 @@ BLOG_INDEX_JSON = """{
         "freshers",
         "cities"
       ],
-      "word_count": 485,
+      "word_count": 486,
       "reading_time_minutes": 5
     },
     {
@@ -52457,7 +52470,7 @@ BLOG_INDEX_JSON = """{
         "hiring",
         "entry-level"
       ],
-      "word_count": 609,
+      "word_count": 610,
       "reading_time_minutes": 5
     },
     {
@@ -52481,7 +52494,7 @@ BLOG_INDEX_JSON = """{
         "freshers",
         "tech-stack"
       ],
-      "word_count": 568,
+      "word_count": 569,
       "reading_time_minutes": 5
     },
     {
@@ -52505,7 +52518,7 @@ BLOG_INDEX_JSON = """{
         "skills",
         "entry-level"
       ],
-      "word_count": 587,
+      "word_count": 588,
       "reading_time_minutes": 5
     },
     {
@@ -52529,7 +52542,7 @@ BLOG_INDEX_JSON = """{
         "freshers",
         "job-scams"
       ],
-      "word_count": 657,
+      "word_count": 658,
       "reading_time_minutes": 5
     },
     {
@@ -52554,7 +52567,7 @@ BLOG_INDEX_JSON = """{
         "delhi-ncr",
         "entry-level"
       ],
-      "word_count": 813,
+      "word_count": 814,
       "reading_time_minutes": 6
     },
     {
@@ -52603,7 +52616,7 @@ BLOG_INDEX_JSON = """{
         "india-hiring",
         "entry-level"
       ],
-      "word_count": 996,
+      "word_count": 997,
       "reading_time_minutes": 6
     },
     {
@@ -53502,7 +53515,7 @@ BLOG_FEED_XML = """<?xml version="1.0" encoding="UTF-8"?>
 <ol><li><strong>Pick one module that matches your degree</strong>: FICO for commerce and finance, MM or SD for operations and supply chain, Basis or BTP for engineering.</li><li><strong>Learn the business process first</strong>, then the configuration; interviews test both.</li><li><strong>Target large IT services and consulting firms</strong>, which posted most entry-level SAP roles in the Employed index.</li><li><strong>Be careful with paid &quot;SAP placement&quot; courses</strong> that promise jobs; no employer requires a specific institute&#x27;s certificate in the entry-level postings reviewed here.</li></ol>
 <p>Find live entry-level SAP and ERP roles from employer career sites on <a href="https://jobs.guaqai.me/feed">Employed</a>.</p>
 <h3 id="limits" class="blog-heading"><a href="#limits" class="heading-anchor" aria-hidden="true">#</a> Limits</h3>
-<p>Roles are grouped by title (SAP, ERP, Oracle Fusion or EBS). The entry-level sample is small (68). Counts cover the roughly 5,000 employer career sites the Employed index reads; many SAP partners that hire through referrals and agencies are not included.</p>]]></content:encoded>
+<p>Roles are grouped by title (SAP, ERP, Oracle Fusion or EBS). The entry-level sample is small (68). Counts cover the more than 13,000 employer career sites the Employed index reads; many SAP partners that hire through referrals and agencies are not included.</p>]]></content:encoded>
     </item>
     <item>
       <title>How to Check a Job Posting Is Still Open Before You Apply</title>
@@ -53547,7 +53560,7 @@ BLOG_FEED_XML = """<?xml version="1.0" encoding="UTF-8"?>
 <ol><li><strong>Banks hire non-engineers too.</strong> Operations, KYC, fund servicing and consumer banking roles suit commerce and finance graduates.</li><li><strong>Tech roles favour Java and SQL</strong>, based on what the postings name.</li><li><strong>City matters.</strong> Each bank concentrates entry-level hiring in one or two cities, so check before applying.</li><li><strong>Apply on the bank&#x27;s own careers site</strong>, where these roles are posted, and set an alert for your city and team.</li></ol>
 <p>Find live entry-level roles at these banks, from their own career sites, on <a href="https://jobs.guaqai.me/feed">Employed</a>.</p>
 <h3 id="limits" class="blog-heading"><a href="#limits" class="heading-anchor" aria-hidden="true">#</a> Limits</h3>
-<p>Some skill fields in bank postings include boilerplate text, so only the clearest skills are quoted. Counts are live postings from the roughly 5,000 employer career sites the Employed index reads, not total hiring.</p>]]></content:encoded>
+<p>Some skill fields in bank postings include boilerplate text, so only the clearest skills are quoted. Counts are live postings from the more than 13,000 employer career sites the Employed index reads, not total hiring.</p>]]></content:encoded>
     </item>
     <item>
       <title>Big Four Fresher Jobs in India: What EY and PwC Are Posting Right Now</title>
@@ -53572,7 +53585,7 @@ BLOG_FEED_XML = """<?xml version="1.0" encoding="UTF-8"?>
 <ol><li><strong>Pick a practice</strong>: audit, tax, consulting, risk or technology. Postings are organised by practice, and so are interviews.</li><li><strong>Apply on the firm&#x27;s own careers site</strong>, and set a search alert for your city and practice.</li><li><strong>Prepare for aptitude and case-style questions</strong>, plus practice-specific basics (accounting for audit, Excel and SQL for consulting and data roles).</li><li><strong>Mind the city</strong>: EY&#x27;s entry-level roles in the Employed index are heavily in Delhi, PwC&#x27;s in Kolkata.</li></ol>
 <p>Find live entry-level EY and PwC roles from their career sites on <a href="https://jobs.guaqai.me/feed">Employed</a>.</p>
 <h3 id="limits" class="blog-heading"><a href="#limits" class="heading-anchor" aria-hidden="true">#</a> Limits</h3>
-<p>Employer names are matched as whole words, so &quot;PwC&quot; includes PwC entities listed under that name. Counts are live postings, not hires, from the roughly 5,000 employer career sites the Employed index reads.</p>]]></content:encoded>
+<p>Employer names are matched as whole words, so &quot;PwC&quot; includes PwC entities listed under that name. Counts are live postings, not hires, from the more than 13,000 employer career sites the Employed index reads.</p>]]></content:encoded>
     </item>
     <item>
       <title>Questions to Ask a Labour Market Data Vendor Before You Buy a Job-Posting Feed</title>
@@ -53625,7 +53638,7 @@ BLOG_FEED_XML = """<?xml version="1.0" encoding="UTF-8"?>
 <ol><li><strong>Get fluent in one design tool</strong> your discipline uses, with a project to show.</li><li><strong>Do an industrial training or internship</strong> at a plant or site; it is the most valued line on a core resume (our inference).</li><li><strong>Apply to infrastructure consultancies</strong> as well as manufacturers; they hire design engineers in large numbers.</li><li><strong>Watch PSU and graduate trainee notices</strong> separately; they recruit through their own exams and portals.</li></ol>
 <p>Find live entry-level core engineering roles from employer career sites on <a href="https://jobs.guaqai.me/feed">Employed</a>.</p>
 <h3 id="limits" class="blog-heading"><a href="#limits" class="heading-anchor" aria-hidden="true">#</a> Limits</h3>
-<p>Roles are grouped by title keywords. Public sector undertakings that recruit through GATE or their own exams are largely outside the roughly 5,000 employer career sites the Employed index reads.</p>]]></content:encoded>
+<p>Roles are grouped by title keywords. Public sector undertakings that recruit through GATE or their own exams are largely outside the more than 13,000 employer career sites the Employed index reads.</p>]]></content:encoded>
     </item>
     <item>
       <title>Remote and Hybrid Job Postings in Nine Countries: What the Employed Index Counts</title>
@@ -53669,7 +53682,7 @@ BLOG_FEED_XML = """<?xml version="1.0" encoding="UTF-8"?>
 <ol><li><strong>Build a focused portfolio</strong>: eight to twelve pieces for the role you want (brand, social, motion or UI), not everything you have made.</li><li><strong>Learn the Adobe basics</strong> that most postings name: Illustrator, Photoshop, and After Effects for motion.</li><li><strong>Show results</strong>, for example a social campaign&#x27;s reach, alongside the visuals.</li><li><strong>For UI/UX, publish one full case study</strong> from problem to tested design.</li></ol>
 <p>Find live entry-level design roles from employer career sites on <a href="https://jobs.guaqai.me/feed">Employed</a>.</p>
 <h3 id="limits" class="blog-heading"><a href="#limits" class="heading-anchor" aria-hidden="true">#</a> Limits</h3>
-<p>Roles are grouped by title keywords (designer, UX, UI), which include some engineering design roles. Freelance and agency work found through social media is not covered by the roughly 5,000 employer career sites the Employed index reads.</p>]]></content:encoded>
+<p>Roles are grouped by title keywords (designer, UX, UI), which include some engineering design roles. Freelance and agency work found through social media is not covered by the more than 13,000 employer career sites the Employed index reads.</p>]]></content:encoded>
     </item>
     <item>
       <title>QA and Testing Jobs for Freshers in India: Is It Still a Good Way In?</title>
@@ -53692,7 +53705,7 @@ BLOG_FEED_XML = """<?xml version="1.0" encoding="UTF-8"?>
 <ol><li><strong>Learn one automation stack</strong>, for example Selenium or Playwright with Python or Java.</li><li><strong>Write tests for a real app</strong> and run them in a CI pipeline; put it on GitHub.</li><li><strong>Learn SQL</strong>, since testers verify data as well as screens.</li><li><strong>In interviews, show how you think about breaking things</strong>: edge cases, test plans and bug reports.</li></ol>
 <p>Find live entry-level QA and testing roles from employer career sites on <a href="https://jobs.guaqai.me/feed">Employed</a>.</p>
 <h3 id="limits" class="blog-heading"><a href="#limits" class="heading-anchor" aria-hidden="true">#</a> Limits</h3>
-<p>Roles are grouped by title keywords (QA, quality assurance, test engineer, SDET), which include some non-software quality roles. The entry-level sample is small (99). Counts cover the roughly 5,000 employer career sites the Employed index reads.</p>]]></content:encoded>
+<p>Roles are grouped by title keywords (QA, quality assurance, test engineer, SDET), which include some non-software quality roles. The entry-level sample is small (99). Counts cover the more than 13,000 employer career sites the Employed index reads.</p>]]></content:encoded>
     </item>
     <item>
       <title>Point-in-Time Job Posting Data: How to Avoid Look-Ahead Bias</title>
@@ -53737,7 +53750,7 @@ BLOG_FEED_XML = """<?xml version="1.0" encoding="UTF-8"?>
 <ol><li><strong>Aim for a SOC or security operations role</strong> first; it matches the most common entry-level asks.</li><li><strong>Learn one SIEM tool&#x27;s basics</strong> through a vendor&#x27;s free training or a home lab.</li><li><strong>Build a small lab</strong>: collect logs, write a detection, document an incident you simulated.</li><li><strong>Add cloud security basics</strong> for Azure or AWS.</li></ol>
 <p>Find live entry-level cybersecurity roles from employer career sites on <a href="https://jobs.guaqai.me/feed">Employed</a>.</p>
 <h3 id="limits" class="blog-heading"><a href="#limits" class="heading-anchor" aria-hidden="true">#</a> Limits</h3>
-<p>Roles are grouped by title keywords (security, SOC analyst, cyber), which can include a few physical-security roles. The entry-level sample is small (86), so shares can shift month to month. Counts cover the roughly 5,000 employer career sites the Employed index reads.</p>]]></content:encoded>
+<p>Roles are grouped by title keywords (security, SOC analyst, cyber), which can include a few physical-security roles. The entry-level sample is small (86), so shares can shift month to month. Counts cover the more than 13,000 employer career sites the Employed index reads.</p>]]></content:encoded>
     </item>
     <item>
       <title>How Duplicate Postings Distort Vacancy Counts, and How to Test for Them</title>
@@ -53781,7 +53794,7 @@ BLOG_FEED_XML = """<?xml version="1.0" encoding="UTF-8"?>
 <ol><li><strong>Take the adjacent role</strong> and volunteer for the build pipeline and deployments.</li><li><strong>Run your own project in the cloud</strong>: a containerised app, deployed with a pipeline, described in your resume.</li><li><strong>Learn one cloud deeply</strong> rather than three shallowly; Azure and AWS each appear in 44.3% of entry-level postings in the Employed index.</li><li><strong>Pick up Terraform and Kubernetes basics</strong> once the above are solid.</li></ol>
 <p>Find the entry-level cloud and DevOps roles that do exist, from employer career sites, on <a href="https://jobs.guaqai.me/feed">Employed</a>.</p>
 <h3 id="limits" class="blog-heading"><a href="#limits" class="heading-anchor" aria-hidden="true">#</a> Limits</h3>
-<p>Roles are grouped by title keywords (DevOps, cloud, SRE, site reliability). The sample of entry-level roles is small (70), so shares can move a lot from month to month. Counts cover the roughly 5,000 employer career sites the Employed index reads.</p>]]></content:encoded>
+<p>Roles are grouped by title keywords (DevOps, cloud, SRE, site reliability). The sample of entry-level roles is small (70), so shares can move a lot from month to month. Counts cover the more than 13,000 employer career sites the Employed index reads.</p>]]></content:encoded>
     </item>
     <item>
       <title>Data Science and AI Jobs for Freshers in India: LLM Skills Now Appear in 45% of Postings</title>
@@ -53806,7 +53819,7 @@ BLOG_FEED_XML = """<?xml version="1.0" encoding="UTF-8"?>
 <ol><li><strong>Build one LLM application end to end</strong>: retrieval over your own documents, evaluation of answers, and a simple deployment.</li><li><strong>Keep Python and SQL strong</strong>, since they underpin almost everything on the list.</li><li><strong>Learn one cloud&#x27;s basics</strong> for deploying a model or an API.</li><li><strong>Consider the analyst route</strong> too: <a href="/blogs/data-analyst-jobs-for-freshers-india">data analyst roles</a> are a common entry into data science.</li></ol>
 <p>Find live entry-level AI and data science roles from employer career sites on <a href="https://jobs.guaqai.me/feed">Employed</a>.</p>
 <h3 id="limits" class="blog-heading"><a href="#limits" class="heading-anchor" aria-hidden="true">#</a> Limits</h3>
-<p>Roles are grouped by title keywords (data scientist, machine learning, ML, AI). Skills are those named in posting text, as extracted by Employed. Counts cover the roughly 5,000 employer career sites the Employed index reads; AI data-annotation gig platforms are not covered.</p>]]></content:encoded>
+<p>Roles are grouped by title keywords (data scientist, machine learning, ML, AI). Skills are those named in posting text, as extracted by Employed. Counts cover the more than 13,000 employer career sites the Employed index reads; AI data-annotation gig platforms are not covered.</p>]]></content:encoded>
     </item>
     <item>
       <title>Ontario Job Postings in 2026: Pay Ranges, AI Disclosure and Canadian Experience</title>
@@ -53857,7 +53870,7 @@ BLOG_FEED_XML = """<?xml version="1.0" encoding="UTF-8"?>
 <ol><li><strong>Build a small portfolio</strong>: three to five pieces of writing and one social account or campaign you ran, with simple numbers (reach, sign-ups).</li><li><strong>Learn SEO basics</strong>, since it is the second most-named skill.</li><li><strong>Take an internship with real output</strong>, and keep links to everything you publish.</li><li><strong>Avoid unpaid &quot;content&quot; gigs with no named employer</strong>; real internships sit on an employer&#x27;s careers page.</li></ol>
 <p>Find live entry-level marketing and content roles from employer career sites on <a href="https://jobs.guaqai.me/feed">Employed</a>.</p>
 <h3 id="limits" class="blog-heading"><a href="#limits" class="heading-anchor" aria-hidden="true">#</a> Limits</h3>
-<p>Roles are grouped by title keywords (marketing, content, social media, SEO). Agencies and small brands that hire through social media posts are under-represented in the roughly 5,000 employer career sites the Employed index reads.</p>]]></content:encoded>
+<p>Roles are grouped by title keywords (marketing, content, social media, SEO). Agencies and small brands that hire through social media posts are under-represented in the more than 13,000 employer career sites the Employed index reads.</p>]]></content:encoded>
     </item>
     <item>
       <title>Washington Job Postings: What RCW 49.58.110 Requires for Pay Ranges</title>
@@ -53909,7 +53922,7 @@ BLOG_FEED_XML = """<?xml version="1.0" encoding="UTF-8"?>
 <p>Some &quot;support&quot; offers are shift-based, including night shifts for global clients. Check the shift pattern and transport terms before accepting. And no genuine support employer charges a fee to hire you.</p>
 <p>Find live entry-level customer support roles from employer career sites on <a href="https://jobs.guaqai.me/feed">Employed</a>.</p>
 <h3 id="limits" class="blog-heading"><a href="#limits" class="heading-anchor" aria-hidden="true">#</a> Limits</h3>
-<p>Roles are grouped by title keywords (customer support, service or success; support executive; call centre; voice process). Counts cover the roughly 5,000 employer career sites the Employed index reads; many BPO employers hire through walk-ins and agencies and are under-represented.</p>]]></content:encoded>
+<p>Roles are grouped by title keywords (customer support, service or success; support executive; call centre; voice process). Counts cover the more than 13,000 employer career sites the Employed index reads; many BPO employers hire through walk-ins and agencies and are under-represented.</p>]]></content:encoded>
     </item>
     <item>
       <title>Sales and Business Development Jobs for Freshers in India: The Largest Entry-Level Pool</title>
@@ -53933,7 +53946,7 @@ BLOG_FEED_XML = """<?xml version="1.0" encoding="UTF-8"?>
 <ol><li><strong>Show a number.</strong> Any target you hit (event registrations, a college fest sponsorship, an internship pipeline) beats a generic &quot;good communication skills&quot; line.</li><li><strong>Learn a CRM.</strong> Free trials and training from CRM vendors are enough to talk about pipelines and stages confidently.</li><li><strong>Prepare a mock call.</strong> Interviews for these roles often include a role-play.</li><li><strong>Read the pay structure.</strong> Many sales offers mix fixed pay and incentives; ask what share is fixed and how targets are set.</li></ol>
 <p>Find live entry-level sales and BD roles from employer career sites on <a href="https://jobs.guaqai.me/feed">Employed</a>.</p>
 <h3 id="limits" class="blog-heading"><a href="#limits" class="heading-anchor" aria-hidden="true">#</a> Limits</h3>
-<p>Roles are grouped by title keywords (sales, business development, relationship manager, account executive). Pay is rarely stated in postings and is not covered. Counts cover the roughly 5,000 employer career sites the Employed index reads.</p>]]></content:encoded>
+<p>Roles are grouped by title keywords (sales, business development, relationship manager, account executive). Pay is rarely stated in postings and is not covered. Counts cover the more than 13,000 employer career sites the Employed index reads.</p>]]></content:encoded>
     </item>
     <item>
       <title>Using Job Posting Data in a Curriculum Review: A Practical Method</title>
@@ -53981,7 +53994,7 @@ BLOG_FEED_XML = """<?xml version="1.0" encoding="UTF-8"?>
 <ol><li><strong>Get fluent in Excel</strong>: lookups, pivot tables and clean formatting.</li><li><strong>Pick one path</strong> (sales, operations, finance, marketing or HR) and tailor your resume to it.</li><li><strong>Add one relevant internship or project</strong>, even a short one.</li><li><strong>Apply to large employers&#x27; own career sites</strong>, where the volume of entry-level roles is highest.</li></ol>
 <p>Browse live non-technical entry-level roles from employer career sites on <a href="https://jobs.guaqai.me/feed">Employed</a>.</p>
 <h3 id="limits" class="blog-heading"><a href="#limits" class="heading-anchor" aria-hidden="true">#</a> Limits</h3>
-<p>Fields are Employed&#x27;s domain tags, which are rule-based and not perfect. Counts cover the roughly 5,000 employer career sites the Employed index reads, not every employer in India.</p>]]></content:encoded>
+<p>Fields are Employed&#x27;s domain tags, which are rule-based and not perfect. Counts cover the more than 13,000 employer career sites the Employed index reads, not every employer in India.</p>]]></content:encoded>
     </item>
     <item>
       <title>EU Pay Transparency Directive: What Job Applicants Can Ask For</title>
@@ -54105,7 +54118,7 @@ BLOG_FEED_XML = """<?xml version="1.0" encoding="UTF-8"?>
 <ol><li><strong>Apply on the employer&#x27;s site, early.</strong> Internships tied to pre-placement offers often close weeks before the start date.</li><li><strong>Use the same standard as a job application.</strong> A one-page resume, two projects with outcomes, and a short note on why this team.</li><li><strong>Do not pay for an internship.</strong> No genuine employer charges a fee to offer one.</li><li><strong>Look beyond tech titles.</strong> Marketing, HR and operations internships in the Employed index are a large share of the total and see less competition from engineering students (our inference).</li></ol>
 <p>Employed lists live internships from employer career sites, filterable by city and field, on <a href="https://jobs.guaqai.me/feed">the live feed</a>.</p>
 <h3 id="limits" class="blog-heading"><a href="#limits" class="heading-anchor" aria-hidden="true">#</a> Limits</h3>
-<p>Internships here are roles that the Employed index tags with internship seniority, or with an internship employment type where the seniority is entry-level or the title says intern. An earlier version of this count included 289 senior engineering roles, mostly at Qualcomm, that carried an internship employment type by mistake; they are excluded here. Internship marketplaces and college placement portals are not covered, and the Employed index reads about 5,000 employer career sites, so the true number of internships in India is much higher.</p>]]></content:encoded>
+<p>Internships here are roles that the Employed index tags with internship seniority, or with an internship employment type where the seniority is entry-level or the title says intern. An earlier version of this count included 289 senior engineering roles, mostly at Qualcomm, that carried an internship employment type by mistake; they are excluded here. Internship marketplaces and college placement portals are not covered, and the Employed index reads more than 13,000 employer career sites, so the true number of internships in India is much higher.</p>]]></content:encoded>
     </item>
     <item>
       <title>Do US Job Postings Show Salary? What 330,714 Live Postings Show</title>
@@ -54155,7 +54168,7 @@ BLOG_FEED_XML = """<?xml version="1.0" encoding="UTF-8"?>
 <p>Mass IT recruiters such as TCS, Cognizant, Capgemini and Tech Mahindra fill most fresher roles through batch hiring drives with their own registration portals, not through individual postings. In the Employed index, TCS had only 6 live India roles in the month to 5 December 2026. These employers are major fresher recruiters; they simply do not show up in posting counts, so check their drive pages directly.</p>
 <p>You can browse live entry-level roles from these employers&#x27; own career sites, and follow the ones you care about, on <a href="https://jobs.guaqai.me/feed">Employed</a>.</p>
 <h3 id="limits" class="blog-heading"><a href="#limits" class="heading-anchor" aria-hidden="true">#</a> Limits</h3>
-<p>Counts are live postings, not hires, from the roughly 5,000 employer career sites the Employed index reads. An employer&#x27;s count is never its total hiring. Employer names are grouped as they appear on their career sites, with obvious duplicates merged.</p>]]></content:encoded>
+<p>Counts are live postings, not hires, from the more than 13,000 employer career sites the Employed index reads. An employer&#x27;s count is never its total hiring. Employer names are grouped as they appear on their career sites, with obvious duplicates merged.</p>]]></content:encoded>
     </item>
     <item>
       <title>What Entry-Level Software Jobs in India Ask For: Skills Ranked From 895 Live Postings</title>
@@ -54182,7 +54195,7 @@ BLOG_FEED_XML = """<?xml version="1.0" encoding="UTF-8"?>
 <ol><li>Pick Python or Java and build one complete project: an API, a database, tests.</li><li>Learn SQL properly; it is the most transferable skill on the list.</li><li>Add one deployment: a container or a cloud service with a basic pipeline.</li><li>Read each posting&#x27;s skills line before applying, and lead your resume with the ones you match.</li></ol>
 <p>Find live entry-level software roles from employer career sites, and the skills each one names, on <a href="https://jobs.guaqai.me/feed">Employed</a>.</p>
 <h3 id="limits" class="blog-heading"><a href="#limits" class="heading-anchor" aria-hidden="true">#</a> Limits</h3>
-<p>Skills are those named in the posting text, as extracted by Employed; a skill can be required, preferred or merely mentioned, and the extraction does not separate them. The category is Employed&#x27;s tag. Coverage is the roughly 5,000 employer career sites the Employed index reads.</p>]]></content:encoded>
+<p>Skills are those named in the posting text, as extracted by Employed; a skill can be required, preferred or merely mentioned, and the extraction does not separate them. The category is Employed&#x27;s tag. Coverage is the more than 13,000 employer career sites the Employed index reads.</p>]]></content:encoded>
     </item>
     <item>
       <title>Data Analyst Jobs for Freshers in India: Where They Are and the Skills They Ask For</title>
@@ -54208,7 +54221,7 @@ BLOG_FEED_XML = """<?xml version="1.0" encoding="UTF-8"?>
 <p>Based on the skill pattern above (our inference, not an employer rule):</p>
 <ol><li><strong>SQL you can show.</strong> A project on a public dataset with the queries in a repository, not just a certificate.</li><li><strong>One dashboard.</strong> A Power BI or Tableau dashboard built on that data, with a short write-up of what it shows.</li><li><strong>Excel beyond basics.</strong> Pivot tables, lookups and basic modelling, since 38.3% of entry-level analyst postings in the Employed index name advanced Excel.</li><li><strong>Business framing.</strong> One sentence per project on the decision it would inform. Many &quot;analyst&quot; postings sit in business or operations teams.</li></ol>
 <h2 id="5-what-this-data-does-not-tell-you" class="blog-heading"><a href="#5-what-this-data-does-not-tell-you" class="heading-anchor" aria-hidden="true">#</a> 5. What this data does not tell you</h2>
-<p>Salary is not covered here, because the Employed index records what postings state and most do not state pay. Title matching is approximate: some &quot;business analyst&quot; roles are closer to consulting or product work. And the Employed index covers about 5,000 employer career sites, so the true number of analyst openings in India is higher.</p>
+<p>Salary is not covered here, because the Employed index records what postings state and most do not state pay. Title matching is approximate: some &quot;business analyst&quot; roles are closer to consulting or product work. And the Employed index covers more than 13,000 employer career sites, so the true number of analyst openings in India is higher.</p>
 <p>Find live entry-level analyst roles on employer career sites, filtered by city, on <a href="https://jobs.guaqai.me/feed">Employed</a>.</p>]]></content:encoded>
     </item>
     <item>
@@ -54238,7 +54251,7 @@ BLOG_FEED_XML = """<?xml version="1.0" encoding="UTF-8"?>
 <ol><li>Build a year of office-based experience first; remote roles open up with experience (3.9% of all India roles in the Employed index are remote, against 3.4% at entry level).</li><li>Search employer career sites directly for &quot;remote&quot; alongside your role.</li><li>Never pay to get or keep a job.</li></ol>
 <p>Employed lists roles only from employer career sites, with the work arrangement the posting states. Filter for remote entry-level roles on <a href="https://jobs.guaqai.me/feed">the live feed</a>.</p>
 <h3 id="limits" class="blog-heading"><a href="#limits" class="heading-anchor" aria-hidden="true">#</a> Limits</h3>
-<p>The Employed index covers about 5,000 employer career sites, not every remote employer, and 80.3% of entry-level postings do not state an arrangement, so the true remote share could be somewhat higher than 3.4%. Freelance and gig platforms are not covered.</p>]]></content:encoded>
+<p>The Employed index covers more than 13,000 employer career sites, not every remote employer, and 80.3% of entry-level postings do not state an arrangement, so the true remote share could be somewhat higher than 3.4%. Freelance and gig platforms are not covered.</p>]]></content:encoded>
     </item>
     <item>
       <title>Which Indian City Has the Most Entry-Level Jobs? A City-by-City Breakdown</title>
@@ -54268,7 +54281,7 @@ BLOG_FEED_XML = """<?xml version="1.0" encoding="UTF-8"?>
 <ol><li>Pick a city by the role you want, not by headline size: software points to Bengaluru, Pune or Hyderabad; sales, finance and consulting point to Delhi NCR or Mumbai.</li><li>In a small market like Kolkata, check which employer is driving the count before relocating.</li><li>Expect to work from the office. Across all cities, only 3.4% of entry-level roles in the Employed index are marked remote.</li></ol>
 <p>Filter live entry-level roles by city on <a href="https://jobs.guaqai.me/feed">Employed</a>, which reads these employer career sites directly.</p>
 <h3 id="limits" class="blog-heading"><a href="#limits" class="heading-anchor" aria-hidden="true">#</a> Limits</h3>
-<p>16.9% of India roles in the Employed index name only &quot;India&quot; or a state, so they are not counted in any city. Counts cover the roughly 5,000 employer career sites Employed reads; some large mass recruiters run fresher hiring through drives instead of postings and are under-represented.</p>]]></content:encoded>
+<p>16.9% of India roles in the Employed index name only &quot;India&quot; or a state, so they are not counted in any city. Counts cover the more than 13,000 employer career sites Employed reads; some large mass recruiters run fresher hiring through drives instead of postings and are under-represented.</p>]]></content:encoded>
     </item>
     <item>
       <title>TCS Fresher Hiring for the 2027 Batch: What TCS Has Actually Opened (December 2026)</title>
@@ -54329,7 +54342,7 @@ BLOG_FEED_XML = """<?xml version="1.0" encoding="UTF-8"?>
 <h2 id="5-remote-entry-level-jobs-are-rare-on-employer-sites" class="blog-heading"><a href="#5-remote-entry-level-jobs-are-rare-on-employer-sites" class="heading-anchor" aria-hidden="true">#</a> 5. Remote entry-level jobs are rare on employer sites</h2>
 <p>Only 328 entry-level India roles in the Employed index, 3.4%, are marked remote. Another 351 (3.7%) are hybrid and 1,216 (12.7%) on-site; the remaining 80.3% do not say. If a &quot;work from home job for freshers&quot; reaches you through a message or a group and is not on the employer&#x27;s own careers page, treat that 3.4% figure as a reason for caution.</p>
 <h2 id="6-what-this-data-cannot-tell-you" class="blog-heading"><a href="#6-what-this-data-cannot-tell-you" class="heading-anchor" aria-hidden="true">#</a> 6. What this data cannot tell you</h2>
-<ul><li><strong>Coverage.</strong> The Employed index reads about 5,000 employer career sites. Some large Indian mass recruiters publish few roles there or run hiring through separate portals, so they are under-counted. A company&#x27;s count in this report is never its total hiring.</li><li><strong>Hires.</strong> A live posting is an open role, not a filled one.</li><li><strong>Trend.</strong> This is one snapshot. Employed will repeat it monthly so changes can be compared on the same method.</li></ul>
+<ul><li><strong>Coverage.</strong> The Employed index reads more than 13,000 employer career sites. Some large Indian mass recruiters publish few roles there or run hiring through separate portals, so they are under-counted. A company&#x27;s count in this report is never its total hiring.</li><li><strong>Hires.</strong> A live posting is an open role, not a filled one.</li><li><strong>Trend.</strong> This is one snapshot. Employed will repeat it monthly so changes can be compared on the same method.</li></ul>
 <h2 id="what-to-do-with-this" class="blog-heading"><a href="#what-to-do-with-this" class="heading-anchor" aria-hidden="true">#</a> What to do with this</h2>
 <p>Search where the openings are, not where the advice points: if you are open to sales, operations, finance or consulting, the entry-level pool in the Employed index is more than twice the size of the tech pool. You can filter the live roles by city, seniority and domain on <a href="https://jobs.guaqai.me/feed">Employed</a>, which reads these same employer career sites.</p>
 <h3 id="method" class="blog-heading"><a href="#method" class="heading-anchor" aria-hidden="true">#</a> Method</h3>

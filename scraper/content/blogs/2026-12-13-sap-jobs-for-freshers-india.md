@@ -68,4 +68,4 @@ Find live entry-level SAP and ERP roles from employer career sites on [Employed]
 
 ### Limits
 
-Roles are grouped by title (SAP, ERP, Oracle Fusion or EBS). The entry-level sample is small (68). Counts cover the roughly 5,000 employer career sites the Employed index reads; many SAP partners that hire through referrals and agencies are not included.
+Roles are grouped by title (SAP, ERP, Oracle Fusion or EBS). The entry-level sample is small (68). Counts cover the more than 13,000 employer career sites the Employed index reads; many SAP partners that hire through referrals and agencies are not included.
