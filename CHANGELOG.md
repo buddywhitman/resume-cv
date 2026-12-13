@@ -4,20 +4,23 @@ Every production release, newest first. Generated from each promotion pull reque
 
 ## [1.8.0] - 2026-12-13
 
-**Map: India office and park data with branch-network and homonym guards**
+**Office pins for far more employers, and a renewal email**
 
-Released 2026-12-13. 2 new feature(s), 0 bug fix(es).
+The job map now places many more roles at the employer's real office or tech park instead of the middle of the city, starting with India. A renewal that fails now tells you, with a link to fix your card.
 
 ### Features
 
-- **Map: India office and park data with branch-network and homonym guards**
-- **Billing: email the customer when a renewal fails or a subscription goes on hold**
+- **Map: more roles pinned to the real office.** — About 1,500 offices for 580 employers in India (from OpenStreetMap), 797 tech parks, SEZs and industrial estates, and offices for 6,500 employers in the US, UK, Germany, Canada, the Netherlands, France, Singapore, Ireland and the UAE. In a test over India's 25 largest cities, 17.6% of roles now land on an office (11.6% before) and 44.7% fall back to the city point (47.4% before).
+- **Map: suburbs and neighbourhoods.** — A posting that names Koramangala, Gachibowli, Andheri, Hinjewadi or Noida Sector 62 now lands there, from 20,691 India place names. A name that could mean two different places stays at the city.
+- **Map: head offices of private companies.** — For startups and private companies the maps miss, we now use the address the company itself filed: 157 US head offices from SEC filings, 55 UK registered offices, and 309 addresses from the global LEI register. An address is used only for a company's own premises, never a mailbox or a formation agent.
+- **Billing: a renewal email.** — When a renewal payment fails, you now get an email that says the date your paid access ends and links to your card. If the payment still fails and the subscription goes on hold, you get a second email saying what is paused and how to restore it.
 
 ### Under the hood
 
-- **Release: releases are minors only, every 14 days or more; a major needs the owner's approval**
-- **Choose the unit-test runner with the CI_RUNNER variable so tests can leave the edge node**
-- **Run unit tests on the edge runner while hosted minutes are out**
+- **Releases are the next minor only, at least 14 days apart. A major needs the owner's approval (`promote-beta.yml` `major` input).**
+- **`unit-tests` takes its runner from the repository variable `CI_RUNNER`, so CI can run on the laptop or a cloud machine instead of the edge node, which serves production.**
+- **The office, district and park data files were missing from both deploy manifests and are now listed.**
+- **Tests: the tagging-cost guard is scaled by a reference workload, so a slower runner no longer reads as a regression.**
 
 ## [1.7.0] - 2026-12-13
 
