@@ -41,6 +41,17 @@ def _safe(fn, default):
 
 
 # --------------------------------------------------------------------------- data
+def _adoption(rows: list) -> dict:
+    """Products (or skills) in one stack: those taking a bigger share of the stack's mentions
+    and those losing it, each ranked by the size of the move in share points."""
+    keep = ("skill", "share_now_pct", "share_then_pct", "share_change_pts", "share_index",
+            "mentions_now", "mentions_then")
+    slim = [{k: r.get(k) for k in keep} for r in rows]
+    up = sorted([r for r in slim if (r["share_change_pts"] or 0) > 0], key=lambda r: -r["share_change_pts"])
+    dn = sorted([r for r in slim if (r["share_change_pts"] or 0) < 0], key=lambda r: r["share_change_pts"])
+    return {"adopting": up[:8], "moving_away": dn[:8]}
+
+
 def build_snapshot(conn) -> dict | None:
     """Every number the page and its feeds show, from one consistent read."""
     ser = intel.series(conn, days=HISTORY_DAYS)
@@ -60,22 +71,32 @@ def build_snapshot(conn) -> dict | None:
         "chg": {str(w): change(w) for w in WINDOWS + (90,)},
         "series": [{"d": str(p["d"]), "index": p["index"], "level": p["level"]} for p in points],
         "method": ser.get("method"),
-        "companies_movers": {}, "sectors": {}, "countries": {}, "cities": {}, "skills": {}, "vendors": {},
+        "companies_movers": {}, "sectors": {}, "countries": {}, "cities": {}, "skills": {}, "vendors": {}, "stacks": {}, "roles": {}, "levels": {}, "visa_movers": {}, "visa_leaders": [],
     }
     for w in WINDOWS:
-        m = _safe(lambda: intel.movers(conn, days=w, group="company", min_base=25, limit=10), {})
+        m = _safe(lambda: intel.movers(conn, days=w, group="company", min_base=25, limit=60), {})
         snap["companies_movers"][str(w)] = {"surges": m.get("surges", []), "declines": m.get("declines", [])}
-        c = _safe(lambda: intel.movers(conn, kind="country", days=w, group="market", min_base=50, limit=10), {})
+        c = _safe(lambda: intel.movers(conn, kind="country", days=w, group="market", min_base=50, limit=30), {})
         snap["countries"][str(w)] = {"surges": c.get("surges", []), "declines": c.get("declines", [])}
-        ct = _safe(lambda: intel.movers(conn, kind="city", days=w, group="market", min_base=40, limit=10), {})
+        ct = _safe(lambda: intel.movers(conn, kind="city", days=w, group="market", min_base=40, limit=40), {})
         snap["cities"][str(w)] = {"surges": ct.get("surges", []), "declines": ct.get("declines", []),
                                   "appeared": ct.get("appeared", [])[:8]}
-        sk = _safe(lambda: intel.skill_trends(conn, days=w, limit=40, min_mentions=150), {})
+        fn = _safe(lambda: intel.movers(conn, kind="function", days=w, group="market", min_base=50, limit=30), {})
+        snap["roles"][str(w)] = {"surges": fn.get("surges", []), "declines": fn.get("declines", [])}
+        se = _safe(lambda: intel.movers(conn, kind="seniority", days=w, group="market", min_base=50, limit=12), {})
+        snap["levels"][str(w)] = {"surges": se.get("surges", []), "declines": se.get("declines", [])}
+        vi = _safe(lambda: intel.movers(conn, kind="visa", days=w, group="company", key="stated_yes",
+                                        min_base=10, limit=40), {})
+        snap["visa_movers"][str(w)] = {"surges": vi.get("surges", []), "declines": vi.get("declines", [])}
+        sk = _safe(lambda: intel.skill_trends(conn, days=w, limit=120, min_mentions=150), {})
         snap["skills"][str(w)] = {
-            "emerging": sorted(sk.get("emerging", []), key=lambda r: -r["share_change_pts"])[:12],
-            "declining": sorted(sk.get("declining", []), key=lambda r: r["share_change_pts"])[:12],
+            "emerging": sorted(sk.get("emerging", []), key=lambda r: -r["share_change_pts"])[:40],
+            "declining": sorted(sk.get("declining", []), key=lambda r: r["share_change_pts"])[:40],
             "new": sk.get("new", [])[:12]}
         snap["skills"][str(w)]["warning"] = sk.get("warning")
+    snap["flow"] = _safe(lambda: flow_snapshot(conn), [])
+    snap["visa_leaders"] = [r for r in (_safe(lambda: intel.visa(conn, group="company", min_roles=50, limit=40), {})
+                                        or {}).get("rows", []) if r.get("stated_yes")][:25]
     snap["sectors"] = (_safe(lambda: intel.sectors(conn, days=30), {}) or {}).get("rows", [])[:40]
     try:
         from vendors import CATEGORY_MEMBERS
@@ -83,6 +104,11 @@ def build_snapshot(conn) -> dict | None:
             v = _safe(lambda: intel.skill_trends(conn, days=30, category=cat, min_mentions=20), {})
             if v.get("vendors"):
                 snap["vendors"][cat] = v["vendors"][:6]
+        for cat in list(CATEGORY_MEMBERS):
+            snap["stacks"][cat] = {}
+            for w in WINDOWS:
+                v = _safe(lambda: intel.skill_trends(conn, days=w, category=cat, min_mentions=20), {})
+                snap["stacks"][cat][str(w)] = _adoption(v.get("vendors") or [])
     except Exception:
         pass
     snap["built_at"] = int(time.time())
@@ -298,6 +324,15 @@ def commentary(s: dict) -> list[str]:
     if sk.get("declining"):
         names = ", ".join(r["skill"] for r in sk["declining"][:3])
         out.append(f"Skills losing share: {names}.")
+    ro = (s.get("roles") or {}).get("30", {})
+    if ro.get("surges"):
+        t = max(ro["surges"], key=lambda r: r.get("delta") or 0)
+        out.append(f"{_role_name(t['key'])} roles grew the most over 30 days: {t['before']:,} to {t['after']:,} "
+                   f"({_signed(t.get('pct'))}).")
+    if ro.get("declines"):
+        t = min(ro["declines"], key=lambda r: r.get("delta") or 0)
+        out.append(f"{_role_name(t['key'])} roles fell the most: {t['before']:,} to {t['after']:,} "
+                   f"({_signed(t.get('pct'))}).")
     co = s["countries"].get("30", {})
     if co.get("surges"):
         out.append(f"{place(co['surges'][0]['key'])} saw the largest rise in advertised roles by country "
@@ -323,11 +358,12 @@ def _spark(points, w=640, h=140) -> str:
 def _mover_table(rows, label="Employer", key="group", names=False) -> str:
     if not rows:
         return '<p class="hub-meta">No qualifying moves in this window.</p>'
+    rows = sorted(rows, key=lambda r: -abs(r.get("delta") if r.get("delta") is not None else (r.get("after", 0) - r.get("before", 0))))
     body = "".join(
         f'<tr><td>{_e(place(r.get(key) or r.get("key")) if names else (r.get(key) or r.get("key")))}</td><td class="n">{r["before"]:,}</td>'
         f'<td class="n">{r["after"]:,}</td><td class="n">{_signed(r.get("pct"))}</td></tr>' for r in rows)
-    return (f'<table class="ix-t"><thead><tr><th>{label}</th><th class="n">Then</th><th class="n">Now</th>'
-            f'<th class="n">Change</th></tr></thead><tbody>{body}</tbody></table>')
+    return (f'<div class="ix-scroll"><table class="ix-t"><thead><tr><th>{label}</th><th class="n">Then</th><th class="n">Now</th>'
+            f'<th class="n">Change</th></tr></thead><tbody>{body}</tbody></table></div>')
 
 
 def _skill_table(rows) -> str:
@@ -336,60 +372,635 @@ def _skill_table(rows) -> str:
     body = "".join(
         f'<tr><td>{_e(r["skill"])}</td><td class="n">{r["share_now_pct"]:.2f}%</td>'
         f'<td class="n">{r["share_change_pts"]:+.2f} pts</td></tr>' for r in rows)
-    return ('<table class="ix-t"><thead><tr><th>Skill</th><th class="n">Share of mentions</th>'
-            f'<th class="n">Change</th></tr></thead><tbody>{body}</tbody></table>')
+    return ('<div class="ix-scroll"><table class="ix-t"><thead><tr><th>Skill</th><th class="n">Share of mentions</th>'
+            f'<th class="n">Change</th></tr></thead><tbody>{body}</tbody></table></div>')
 
 
 IX_CSS = """
+[hidden]{display:none!important}
+main.hub-doc{max-width:1400px;width:100%;box-sizing:border-box}
 .ix-chart{width:100%;height:auto;color:var(--accent,#0B5FFF)}
-.ix-t{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0 18px}
-.ix-t th,.ix-t td{padding:6px 8px;border-bottom:1px solid rgba(127,127,127,.3);text-align:left}
+.ix-scroll{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}
+.ix-t{width:100%;min-width:0;border-collapse:collapse;font-size:14px;margin:8px 0 18px;color:var(--text)}
+.ix-t th,.ix-t td{padding:7px 9px;border-bottom:1px solid var(--line,rgba(127,127,127,.35));text-align:left;color:var(--text);white-space:nowrap}
+.ix-t td:first-child{white-space:normal;min-width:160px}
 .ix-t .n{text-align:right;font-variant-numeric:tabular-nums}
-.ix-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+.ix-t th[data-s]{cursor:pointer;user-select:none}
+.ix-t th[data-s]:hover{text-decoration:underline}
+.ix-t th[aria-sort=ascending]::after{content:" \\25B2";font-size:10px}
+.ix-t th[aria-sort=descending]::after{content:" \\25BC";font-size:10px}
+.ix-up{color:var(--ix-up,#0a7d33)}.ix-dn{color:var(--ix-dn,#c4251c)}
+:root[data-theme=dark]{--ix-up:#5ee08a;--ix-dn:#ff7b72}
+.ix-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px}
+.ix-grid>*{min-width:0}
 .ix-tldr{border-left:4px solid currentColor;padding:6px 14px;margin:14px 0}
+.ix-ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:12px 0}
+.ix-ctl label{display:flex;flex-direction:column;font-size:12px;gap:3px;color:var(--text)}
+.ix-ctl input,.ix-ctl select{font:inherit;font-size:14px;padding:8px 10px;min-height:40px;border:2px solid var(--text);background:var(--surface,var(--bg));color:var(--text);border-radius:8px}
+.ix-ctl button{font:inherit;font-weight:700;padding:8px 14px;min-height:40px;border:2px solid var(--text);background:transparent;color:var(--text);border-radius:8px;cursor:pointer}
+.ix-count{font-size:13px;margin:4px 0 0}
+.ix-seg{display:inline-flex;gap:0;margin:14px 0 4px;border:2px solid var(--text);border-radius:10px;overflow:hidden}
+.ix-seg button{font:inherit;font-weight:700;padding:8px 18px;min-height:40px;border:0;background:transparent;color:var(--text);cursor:pointer}
+.ix-seg button[aria-pressed=true]{background:var(--text);color:var(--bg)}
+.ix-stacks{display:contents}
+.ix-stack{border:2px solid var(--text);border-radius:12px;padding:12px 14px;min-width:0}
+.ix-stack h3{margin:0 0 4px;font-size:17px}.ix-stack h4{margin:10px 0 2px;font-size:13px;text-transform:uppercase;letter-spacing:.04em}
+.ix-stack ol,.ix-cards ol{margin:0;padding:0;list-style:none}
+.ix-stack li{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px solid var(--line,rgba(127,127,127,.35));font-size:14px}
+.ix-stack li small{opacity:.75}
+.ix-jump{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+.ix-jump a{font-size:13px;font-weight:700;padding:6px 10px;border:2px solid var(--text);border-radius:999px;color:var(--text);text-decoration:none}
+.ix-cta{border:2px solid var(--text);border-radius:14px;padding:16px 18px;margin:28px 0;box-shadow:4px 4px 0 var(--text)}
+.ix-cta h2{margin-top:0}.ix-cta .btn{margin:4px 6px 4px 0;display:inline-block}
+.ix-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin:10px 0 6px}
+.ix-cards ol{margin:6px 0 0;padding:0;list-style:none}
+.ix-cards li{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line,rgba(127,127,127,.35))}
+.ix-cards li span:first-child{overflow-wrap:anywhere}
+"""
+
+
+def board_rows(s: dict) -> list:
+    """Every mover the snapshot holds as one flat list the page can filter and sort: employers,
+    countries, cities, skills and sectors, each with a window, a direction and before/after."""
+    rows = []
+
+    def add(kind, name, w, b, a, pct, d=None, extra=None):
+        if not name:
+            return
+        d = (a - b) if (d is None and a is not None and b is not None) else d
+        dirn = "up" if (pct or 0) > 0 else "down" if (pct or 0) < 0 else "flat"
+        rows.append({"kind": kind, "name": str(name), "w": int(w), "before": b, "after": a,
+                     "delta": d, "pct": pct, "dir": dirn, **(extra or {})})
+
+    for w in WINDOWS:
+        k = str(w)
+        for lst in ("surges", "declines"):
+            for r in (s.get("companies_movers", {}).get(k, {}) or {}).get(lst, []):
+                add("employer", r.get("group") or r.get("key"), w, r.get("before"), r.get("after"),
+                    r.get("pct"), r.get("delta"))
+            for r in (s.get("countries", {}).get(k, {}) or {}).get(lst, []):
+                add("country", place(r.get("key")), w, r.get("before"), r.get("after"), r.get("pct"), r.get("delta"),
+                    {"cc": str(r.get("key") or "")})
+            for r in (s.get("cities", {}).get(k, {}) or {}).get(lst, []):
+                nm = r.get("key") or r.get("group")
+                add("city", str(nm).title(), w, r.get("before"), r.get("after"),
+                    r.get("pct"), r.get("delta"), {"cc": _city_country(nm)})
+            for r in (s.get("roles", {}).get(k, {}) or {}).get(lst, []):
+                add("role", _role_name(r.get("key")), w, r.get("before"), r.get("after"), r.get("pct"), r.get("delta"))
+            for r in (s.get("levels", {}).get(k, {}) or {}).get(lst, []):
+                add("level", LEVEL_LABEL.get(r.get("key"), str(r.get("key"))), w, r.get("before"), r.get("after"),
+                    r.get("pct"), r.get("delta"))
+            for r in (s.get("visa_movers", {}).get(k, {}) or {}).get(lst, []):
+                add("visa", r.get("group"), w, r.get("before"), r.get("after"), r.get("pct"), r.get("delta"))
+        sk = s.get("skills", {}).get(k, {}) or {}
+        for r in list(sk.get("emerging", [])) + list(sk.get("declining", [])):
+            add("skill", r.get("skill"), w, r.get("mentions_then"), r.get("mentions_now"),
+                round((r.get("share_index") or 100) - 100, 1))
+    for cat, per in stacks_view(s).items():
+        for w, side in per.items():
+            for r in (side.get("adopting") or []) + (side.get("moving_away") or []):
+                add("vendor", r.get("skill"), int(w), r.get("mentions_then"), r.get("mentions_now"),
+                    round((r.get("share_index") or 100) - 100, 1), None, {"cat": cat})
+    for r in s.get("sectors") or []:
+        for w, key in ((7, "chg_7_pct"), (30, "chg_30_pct")):
+            if r.get(key) is not None:
+                add("sector", r.get("name"), w, None, int(r.get("open_roles") or 0), r[key], None)
+    rows.sort(key=lambda r: (-abs(r["delta"]) if r["delta"] is not None else 0, -abs(r.get("pct") or 0)))
+    seen, out = set(), []
+    for r in rows:
+        key = (r["kind"], r["name"], r["w"])
+        if key not in seen:
+            seen.add(key)
+            out.append(r)
+    return out
+
+
+STACK_LABEL = {"data_platform": "Data platforms", "data_eng": "Data engineering", "bi": "BI and analytics",
+               "database": "Databases", "infra": "Cloud and infrastructure", "observability": "Observability",
+               "security": "Security", "enterprise_app": "Enterprise apps", "ai_ml": "AI and ML",
+               "fintech": "Fintech", "eda": "Chip design (EDA)", "language": "Programming languages"}
+
+
+def stacks_view(s: dict) -> dict:
+    """{stack: {window: {adopting, moving_away}}}. Older saved snapshots only carry a 30-day
+    list per stack, so they show that window until the next daily build."""
+    if s.get("stacks"):
+        return s["stacks"]
+    out = {}
+    for cat, rows in (s.get("vendors") or {}).items():
+        out[cat] = {"30": _adoption(rows)}
+    return out
+
+
+LEVEL_LABEL = {"internship": "Internship", "new_grad": "New grad", "junior": "Junior", "mid": "Mid-level",
+               "senior": "Senior", "lead_exec": "Lead and executive", "founding_engineer": "Founding engineer",
+               "unclassified": "Unclassified"}
+ROLE_LABEL = {"data_ai": "Data and AI", "people": "People and HR", "trades": "Skilled trades",
+              "media": "Media and content", "unclassified": "Unclassified"}
+
+
+def _role_name(k) -> str:
+    k = str(k or "")
+    return ROLE_LABEL.get(k, k.replace("_", " ").capitalize())
+
+
+def _city_country(name: str) -> str:
+    try:
+        import city_resolver
+        return city_resolver.resolve(name).get("country") or ""
+    except Exception:
+        return ""
+
+
+KIND_LABEL = {"vendor": "Product", "skill": "Skill", "role": "Role family", "level": "Experience level",
+              "employer": "Employer", "visa": "Visa sponsor", "country": "Country", "city": "City", "sector": "Sector"}
+
+
+# --------------------------------------------------------------------------- new-postings flow
+# company_daily snapshots only six dimensions. Every other field the tagger writes (role
+# subfamily, work setup, employment type, education, industry, years of experience, stated
+# sponsorship) is measured as FLOW: postings dated by the employer in this window against the
+# window before, overall, per country and per experience level. One scan of the jobs posted in
+# the last 60 days, once a day at the refresh hour.
+FLOW_DIMS = {
+    "subrole": ("Role", "CASE WHEN category_path LIKE '%/%' THEN split_part(category_path, '/', 1) || '/' "
+                        "|| split_part(category_path, '/', 2) END"),
+    "arrangement": ("Work setup", "NULLIF(work_arrangement, '')"),
+    "employment": ("Employment type", "NULLIF(employment_type, '')"),
+    "education": ("Education asked", "NULLIF(education_req, '')"),
+    "domain": ("Industry", "NULLIF(industry_domain, '')"),
+    "experience": ("Years of experience", "CASE WHEN yoe_min IS NULL THEN NULL WHEN yoe_min <= 0 THEN '0 years' "
+                                          "WHEN yoe_min <= 2 THEN '1-2 years' WHEN yoe_min <= 5 THEN '3-5 years' "
+                                          "WHEN yoe_min <= 9 THEN '6-9 years' ELSE '10+ years' END"),
+    "sponsorship": ("Stated sponsorship", "CASE visa_supported WHEN TRUE THEN 'states it sponsors' "
+                                          "WHEN FALSE THEN 'states it does not sponsor' END"),
+}
+FLOW_TOP_COUNTRIES = 12
+
+
+def flow_snapshot(conn) -> list:
+    from signals import _POSTED_AT_TS
+    dims = ", ".join(f"('{k}', {expr})" for k, (_, expr) in FLOW_DIMS.items())
+    sql = f"""
+        WITH j AS (
+            SELECT ({_POSTED_AT_TS})::date AS d, category_path, work_arrangement, employment_type,
+                   education_req, industry_domain, yoe_min, visa_supported,
+                   COALESCE(NULLIF(location_scope, ''), 'unspecified') AS cc,
+                   COALESCE(role_type, 'unclassified') AS lv
+            FROM jobs
+            WHERE posted_at IS NOT NULL AND scraped_at >= now() - interval '75 days'
+        ), t AS (SELECT MAX(d) AS d1 FROM j WHERE d <= current_date)
+        SELECT x.dim, x.v, j.cc, j.lv,
+               COUNT(*) FILTER (WHERE j.d >  t.d1 - 7)                         AS n7,
+               COUNT(*) FILTER (WHERE j.d <= t.d1 - 7  AND j.d > t.d1 - 14)    AS p7,
+               COUNT(*) FILTER (WHERE j.d >  t.d1 - 30)                        AS n30,
+               COUNT(*) FILTER (WHERE j.d <= t.d1 - 30 AND j.d > t.d1 - 60)    AS p30,
+               GROUPING(j.cc) AS gcc, GROUPING(j.lv) AS glv
+        FROM j CROSS JOIN t CROSS JOIN LATERAL (VALUES {dims}) x(dim, v)
+        WHERE x.v IS NOT NULL AND j.d > t.d1 - 60 AND j.d <= t.d1
+        GROUP BY GROUPING SETS ((x.dim, x.v), (x.dim, x.v, j.cc), (x.dim, x.v, j.lv));
+    """
+    with conn.cursor() as cur:
+        cur.execute("SET LOCAL statement_timeout = '120s'")
+        cur.execute(sql)
+        raw = cur.fetchall()
+    conn.rollback()
+    # Only the biggest countries get a per-country breakdown, so the board stays readable.
+    vol: dict = {}
+    for dim, v, cc, lv, n7, p7, n30, p30, gcc, glv in raw:
+        if not gcc and glv and dim == "domain":
+            vol[cc] = vol.get(cc, 0) + n30 + p30
+    top = set([c for c, _ in sorted(vol.items(), key=lambda kv: -kv[1])
+               if c not in ("unspecified", "multiple")][:FLOW_TOP_COUNTRIES])
+    out = []
+    for dim, v, cc, lv, n7, p7, n30, p30, gcc, glv in raw:
+        scope_cc = None if gcc else cc
+        scope_lv = None if glv else lv
+        if scope_cc is not None and scope_cc not in top:
+            continue
+        out.append({"dim": dim, "v": str(v), "cc": scope_cc, "lv": scope_lv,
+                    "n7": int(n7), "p7": int(p7), "n30": int(n30), "p30": int(p30)})
+    return out
+
+
+def _flow_rows(flow: list) -> list:
+    """Flow records as board rows, keeping moves big enough to mean something and capping
+    each scope (overall, one country, one level) to its largest moves."""
+    picked: dict = {}
+    for r in flow or []:
+        for w, n, p, floor in ((7, r["n7"], r["p7"], 15), (30, r["n30"], r["p30"], 40)):
+            if max(n, p) < floor or n == p:
+                continue
+            key = (r["dim"], r["cc"], r["lv"], w)
+            picked.setdefault(key, []).append((r, w, n, p))
+    rows = []
+    for (dim, cc, lv, w), items in picked.items():
+        cap = 40 if cc is None and lv is None else 15
+        for r, w, n, p in sorted(items, key=lambda it: -abs(it[2] - it[3]))[:cap]:
+            rows.append({"kind": dim, "name": _flow_name(dim, r["v"]), "w": w, "before": p, "after": n,
+                         "delta": n - p, "pct": round((n / p - 1) * 100, 1) if p else None,
+                         "dir": "up" if n > p else "down", "bcc": cc or "", "blv": lv or ""})
+    return rows
+
+
+def _flow_name(dim: str, v: str) -> str:
+    if dim == "subrole":
+        a, _, b = v.partition("/")
+        return f"{_role_name(a)}: {b.replace('_', ' ')}"
+    return v.replace("_", " ").replace("-", " ").strip().capitalize()
+
+
+# --------------------------------------------------------------------------- the /index dashboard
+KIND_LABEL.update({"subrole": "Role", "arrangement": "Work setup", "employment": "Employment type",
+                   "education": "Education asked", "domain": "Industry", "experience": "Years of experience",
+                   "sponsorship": "Stated sponsorship"})
+FLOW_KINDS = set(FLOW_DIMS)
+SHARE_KINDS = {"skill", "vendor"}
+# One view per question a reader brings; "all" is the whole board.
+VIEWS = [("overview", "Overview", []),
+         ("tech", "Tech stacks", ["vendor"]),
+         ("skills", "Skills", ["skill"]),
+         ("roles", "Roles", ["subrole", "role"]),
+         ("experience", "Experience", ["level", "experience"]),
+         ("work", "Work setup", ["arrangement", "employment"]),
+         ("education", "Education", ["education"]),
+         ("locations", "Locations", ["country", "city"]),
+         ("employers", "Employers", ["employer"]),
+         ("visa", "Visa", ["visa", "sponsorship"]),
+         ("industries", "Industries", ["sector", "domain"]),
+         ("all", "All movers", list(KIND_LABEL))]
+
+
+def measure(kind: str) -> str:
+    if kind in FLOW_KINDS:
+        return "new postings"
+    if kind in SHARE_KINDS:
+        return "share of mentions"
+    if kind == "sector":
+        return "open roles"
+    return "open roles, same employers"
+
+
+def all_rows(s: dict) -> list:
+    return board_rows(s) + _flow_rows(s.get("flow") or [])
+
+
+def board_json(s: dict) -> str:
+    """The whole board as compact rows for the explorer: [kind, name, window, before, after,
+    delta, pct, stack, country, scope_country, scope_level]. Rebuilt with the snapshot."""
+    rows = all_rows(s)
+    ccs = {r.get("cc") for r in rows if r.get("cc")} | {r.get("bcc") for r in rows if r.get("bcc")}
+    return json.dumps({
+        "as_of": s["as_of"],
+        "kinds": {k: [KIND_LABEL[k], measure(k)] for k in KIND_LABEL},
+        "views": {v: kinds for v, _, kinds in VIEWS},
+        "stacks": STACK_LABEL, "levels": LEVEL_LABEL,
+        "places": {c: place(c) for c in sorted(ccs)},
+        "rows": [[r["kind"], r["name"], r["w"], r.get("before"), r.get("after"), r.get("delta"), r.get("pct"),
+                  r.get("cat", ""), r.get("cc", ""), r.get("bcc", ""), r.get("blv", "")] for r in rows],
+    }, separators=(",", ":"), default=str)
+
+
+def _fmt_n(v) -> str:
+    return "" if v is None else f"{int(v):,}"
+
+
+def _rank_val(r, by):
+    return r.get("pct") if by == "pct" else r.get("delta")
+
+
+def _mini(rows, up, by, top) -> str:
+    if not rows:
+        return '<li class="mk-none">Nothing qualifies in this window.</li>'
+    out = []
+    for r in rows:
+        v = _rank_val(r, by) or 0
+        width = max(4, round(abs(v) / top * 100)) if top else 4
+        val = _signed(r.get("pct")) if by == "pct" or r.get("delta") is None else f'{int(r["delta"]):+,}'
+        ctx = ""
+        if r.get("cat"):
+            ctx = f'<small>{_e(STACK_LABEL.get(r["cat"], r["cat"]))}</small>'
+        out.append(f'<li><span class="mk-n">{_e(r["name"])}{ctx}</span>'
+                   f'<span class="mk-v {"up" if up else "dn"}">{val}</span>'
+                   f'<span class="mk-b {"up" if up else "dn"}"><i style="width:{width}%"></i></span></li>')
+    return "".join(out)
+
+
+def _tile(view, title, rows, kinds, by="delta", note="") -> str:
+    blocks = []
+    for w in (7, 30):
+        pool = [r for r in rows if r["kind"] in kinds and r["w"] == w and not r.get("bcc") and not r.get("blv")
+                and _rank_val(r, by) is not None]
+        up = sorted([r for r in pool if _rank_val(r, by) > 0], key=lambda r: -_rank_val(r, by))[:3]
+        dn = sorted([r for r in pool if _rank_val(r, by) < 0], key=lambda r: _rank_val(r, by))[:3]
+        top = max([abs(_rank_val(r, by)) for r in up + dn] or [0])
+        blocks.append(f'<div data-sw="{w}"{"" if w == 7 else " hidden"}>'
+                      f'<h4 class="up">Rising</h4><ol>{_mini(up, True, by, top)}</ol>'
+                      f'<h4 class="dn">Falling</h4><ol>{_mini(dn, False, by, top)}</ol></div>')
+    return (f'<section class="mk-tile"><header><h3>{_e(title)}</h3>'
+            f'<button type="button" class="mk-more" data-go="{view}">See all</button></header>'
+            f'<p class="mk-note">{_e(note)}</p>{"".join(blocks)}</section>')
+
+
+def _stack_cards(s: dict) -> str:
+    out = []
+    for cat, per in stacks_view(s).items():
+        for w in ("7", "30"):
+            side = per.get(w)
+            if not side or not (side["adopting"] or side["moving_away"]):
+                continue
+
+            def lst(rows, up):
+                if not rows:
+                    return '<li class="mk-none">None clear the minimum volume.</li>'
+                top = max(abs(r["share_change_pts"]) for r in rows) or 1
+                return "".join(
+                    f'<li><span class="mk-n">{_e(r["skill"])}<small>{r["share_now_pct"]:.1f}% of the stack</small></span>'
+                    f'<span class="mk-v {"up" if up else "dn"}">{r["share_change_pts"]:+.2f} pts</span>'
+                    f'<span class="mk-b {"up" if up else "dn"}"><i style="width:{max(4, round(abs(r["share_change_pts"]) / top * 100))}%"></i></span></li>'
+                    for r in rows[:5])
+            out.append(f'<section class="mk-tile mk-stack" data-sw="{w}"{"" if w == "7" else " hidden"} data-c="{cat}">'
+                       f'<header><h3>{_e(STACK_LABEL.get(cat, cat))}</h3>'
+                       f'<button type="button" class="mk-more" data-go="tech" data-stack="{cat}">Filter</button></header>'
+                       f'<h4 class="up">Adopting</h4><ol>{lst(side["adopting"], True)}</ol>'
+                       f'<h4 class="dn">Moving away</h4><ol>{lst(side["moving_away"], False)}</ol></section>')
+    return f'<div class="mk-grid">{"".join(out)}</div>' if out else '<p class="mk-note">Stack data fills in with the next daily build.</p>'
+
+
+def _visa_leaders(rows) -> str:
+    if not rows:
+        return '<p class="mk-note">No employer states sponsorship on enough roles today.</p>'
+    body = "".join(
+        f'<tr><td>{_e(r.get("g"))}</td><td class="n">{int(r.get("roles") or 0):,}</td>'
+        f'<td class="n">{int(r.get("stated_yes") or 0):,}</td><td class="n">{r.get("stated_yes_pct", 0):.1f}%</td></tr>'
+        for r in sorted(rows, key=lambda r: -(r.get("stated_yes") or 0)))
+    return ('<div class="ix-scroll"><table class="ix-t"><thead><tr><th>Employer</th><th class="n">Open roles</th>'
+            '<th class="n">State they sponsor</th><th class="n">Share</th></tr></thead>'
+            f'<tbody>{body}</tbody></table></div>')
+
+
+MK_CSS = """
+.mk{--up:#0a7a35;--dn:#c0281f;--up-bg:rgba(10,122,53,.14);--dn-bg:rgba(192,40,31,.14);--chip:var(--surface-2,#F3EFE3)}
+:root[data-theme=dark] .mk{--up:#5fe08c;--dn:#ff8078;--up-bg:rgba(95,224,140,.16);--dn-bg:rgba(255,128,120,.16)}
+.mk h1{font-size:clamp(28px,4.4vw,46px);line-height:1.05;margin:6px 0 8px}
+.mk-eyebrow{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin:14px 0 0;color:var(--muted)}
+.mk-sub{font-size:17px;max-width:70ch;margin:0 0 14px;color:var(--muted)}
+.mk-kpis{display:grid;grid-template-columns:2fr repeat(4,1fr);gap:12px}
+.mk-kpi{border:var(--bd);background:var(--surface);border-radius:12px;padding:12px 14px;min-width:0}
+.mk-kpi b{display:block;font-family:'Bricolage Grotesque',sans-serif;font-size:28px;line-height:1.1}
+.mk-kpi span{font-size:12px;color:var(--muted)}
+.mk-kpi .ix-chart{height:56px;margin-top:4px}
+.mk-kpi b.up{color:var(--up)}.mk-kpi b.dn{color:var(--dn)}
+.mk-tldr{font-size:16px;margin:14px 0 0;max-width:90ch}
+.mk-b2b{font-size:13px;margin:8px 0 0;padding:8px 12px;border-left:4px solid var(--lime,#CCFF33);background:var(--surface-2);max-width:90ch}
+.mk-b2b a{color:inherit;font-weight:700}
+.mk-bar{position:sticky;top:var(--top-h,64px);z-index:20;background:var(--bg);border-bottom:var(--bd);
+  margin:18px -18px 0;padding:10px 18px;display:flex;gap:12px;align-items:center}
+.mk-tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0}
+.mk-tabs::-webkit-scrollbar{display:none}
+.mk-tabs button{font:inherit;font-size:14px;font-weight:700;white-space:nowrap;padding:8px 12px;border-radius:999px;
+  border:var(--bd);background:transparent;color:var(--text);cursor:pointer}
+.mk-tabs button[aria-selected=true]{background:var(--text);color:var(--bg);border-color:var(--text)}
+.mk-seg{display:inline-flex;border:2px solid var(--text);border-radius:10px;overflow:hidden;flex:none}
+.mk-seg button{font:inherit;font-size:13px;font-weight:700;padding:7px 12px;border:0;background:transparent;color:var(--text);cursor:pointer}
+.mk-seg button[aria-pressed=true]{background:var(--text);color:var(--bg)}
+.mk-panel{padding-top:16px}
+.mk-panel>h2{margin:8px 0 4px}
+.mk-lede{color:var(--muted);margin:0 0 12px;max-width:80ch}
+.mk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
+.mk-tile{border:var(--bd);background:var(--surface);border-radius:12px;padding:12px 14px;min-width:0}
+.mk-tile header{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.mk-tile h3{margin:0;font-size:16px}
+.mk-tile h4{margin:10px 0 4px;font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+.mk-tile h4.up{color:var(--up)}.mk-tile h4.dn{color:var(--dn)}
+.mk-note{font-size:12px;color:var(--muted);margin:2px 0 0}
+.mk-more{white-space:nowrap;flex:none;font:inherit;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;border:var(--bd);background:transparent;color:var(--text);cursor:pointer}
+.mk-tile ol{list-style:none;margin:0;padding:0}
+.mk-tile li{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"n v" "b b";gap:2px 10px;padding:5px 0}
+.mk-tile li+li{border-top:1px solid var(--line-soft)}
+.mk-n{grid-area:n;font-size:14px;overflow-wrap:anywhere}.mk-n small{display:block;font-size:11px;color:var(--muted)}
+.mk-v{grid-area:v;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mk-v.up{color:var(--up)}.mk-v.dn{color:var(--dn)}
+.mk-b{grid-area:b;height:4px;border-radius:4px;background:var(--chip)}.mk-b i{display:block;height:100%;border-radius:4px}
+.mk-b.up i{background:var(--up)}.mk-b.dn i{background:var(--dn)}
+.mk-none{color:var(--muted);font-size:13px}
+.mk-ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin:4px 0 8px}
+.mk-ctl label{display:flex;flex-direction:column;gap:3px;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.mk-ctl input,.mk-ctl select{font:inherit;font-size:14px;text-transform:none;letter-spacing:0;padding:7px 9px;min-height:38px;
+  border:var(--bd);background:var(--surface);color:var(--text);border-radius:8px;max-width:220px}
+.mk-ctl input[type=search]{width:220px}.mk-ctl input[type=number]{width:96px}
+.mk-ctl .mk-seg{align-self:end}
+.mk-btn{font:inherit;font-size:13px;font-weight:700;padding:8px 12px;min-height:38px;border-radius:8px;border:var(--bd);background:transparent;color:var(--text);cursor:pointer}
+.mk-morefilters{display:none}
+.mk-count{font-size:13px;color:var(--muted);margin:4px 0}
+.mk-t{width:100%;min-width:0;border-collapse:collapse;font-size:14px;color:var(--text)}
+.mk-t th{font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);text-align:left;padding:8px;border-bottom:2px solid var(--line);white-space:nowrap;position:sticky;top:0;background:var(--bg)}
+.mk-t th[data-s]{cursor:pointer}.mk-t th[aria-sort=ascending]::after{content:" \\25B2"}.mk-t th[aria-sort=descending]::after{content:" \\25BC"}
+.mk-t td{padding:7px 8px;border-bottom:1px solid var(--line-soft);vertical-align:middle}
+.mk-t td.n,.mk-t th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mk-t td.nm small{display:block;font-size:11px;color:var(--muted)}
+.mk-t td.up{color:var(--up);font-weight:700}.mk-t td.dn{color:var(--dn);font-weight:700}
+.mk-t .rk{color:var(--muted);width:2.5em}
+.mk-t .tag{font-size:11px;color:var(--muted)}
+.dv{display:grid;grid-template-columns:1fr 1fr;width:140px;height:10px;background:var(--chip);border-radius:5px;overflow:hidden}
+.dv i{display:block;height:100%}.dv .neg{justify-self:end;background:var(--dn)}.dv .pos{background:var(--up)}
+.mk-cta{border:2px solid var(--text);border-radius:14px;padding:16px 18px;margin:28px 0;box-shadow:4px 4px 0 var(--text)}
+.mk-cta h2{margin-top:0}.mk-cta .btn{margin:4px 6px 4px 0;display:inline-block}
+.mk.js [data-only]{display:none}
+.mk.js [data-only].on{display:block}
+@media(max-width:900px){.mk-kpis{grid-template-columns:repeat(2,1fr)}.mk-kpis .mk-kpi:first-child{grid-column:1/-1}
+  .mk-bar{margin:12px -12px 0;padding:8px 12px;flex-wrap:wrap}.mk-tabs{flex-basis:100%}}
+@media(max-width:640px){.mk-t .c-b,.mk-t .c-t,.mk-t .rk,.mk-t .c-a,.mk-t .c-bar{display:none}
+  .mk-ctl .mk-opt{display:none}.mk-ctl.open .mk-opt{display:flex}.mk-morefilters{display:inline-block}
+  .mk-ctl input[type=search]{width:100%}.mk-ctl label.mk-q{flex:1 1 100%}}
+"""
+
+MK_JS = r"""
+(function(){var root=document.getElementById('mk');if(!root)return;root.classList.add('js');
+function $(i){return document.getElementById(i)}
+var D=null,ROWS=[],shown=50;
+function def(){return {v:'overview',w:'7',q:'',k:'',dir:'',by:'d',min:0,c:'',cc:'',lv:'',s:'',desc:1}}
+var st=def();
+(location.hash.slice(1)||'').split('&').forEach(function(p){if(!p)return;var kv=p.split('='),k=decodeURIComponent(kv[0]),v=decodeURIComponent(kv[1]||'');
+ if(k in st)st[k]=(k==='min'||k==='desc')?(+v||0):v});
+function save(){var d=def(),out=[];for(var k in st)if(st[k]!==d[k])out.push(k+'='+encodeURIComponent(st[k]));
+ history.replaceState(null,'',out.length?'#'+out.join('&'):location.pathname+location.search)}
+function views(){return D?D.views:JSON.parse(root.dataset.views)}
+function kinds(){return views()[st.v]||[]}
+function fmt(n){return n===null||n===undefined?'':Math.round(n).toLocaleString('en')}
+function sg(n,pc){if(n===null||n===undefined)return '';var s=pc?(Math.round(n*10)/10).toFixed(1)+'%':fmt(Math.abs(n));return (n>0?'+':n<0?'−':'')+(pc?s.replace('-',''):s)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function chrome(){
+ [].forEach.call(root.querySelectorAll('.mk-tabs button'),function(b){b.setAttribute('aria-selected',b.dataset.view===st.v?'true':'false')});
+ [].forEach.call(root.querySelectorAll('.mk-seg[data-g=w] button'),function(b){b.setAttribute('aria-pressed',b.dataset.w===st.w?'true':'false')});
+ [].forEach.call(root.querySelectorAll('.mk-seg[data-g=dir] button'),function(b){b.setAttribute('aria-pressed',b.dataset.dir===st.dir?'true':'false')});
+ [].forEach.call(root.querySelectorAll('.mk-seg[data-g=by] button'),function(b){b.setAttribute('aria-pressed',b.dataset.by===st.by?'true':'false')});
+ [].forEach.call(root.querySelectorAll('[data-only]'),function(el){el.classList.toggle('on',el.dataset.only.split(' ').indexOf(st.v)>-1)});
+ [].forEach.call(root.querySelectorAll('[data-sw]'),function(el){el.hidden=el.dataset.sw!==st.w||(st.c&&el.dataset.c&&el.dataset.c!==st.c)});
+ var ks=kinds(),hasFlow=ks.some(function(k){return D&&D.kinds[k]&&D.kinds[k][1]==='new postings'}),
+     hasLoc=ks.indexOf('country')>-1||ks.indexOf('city')>-1;
+ $('fStackL').hidden=ks.indexOf('vendor')<0;$('fLevelL').hidden=!hasFlow;$('fCountryL').hidden=!(hasFlow||hasLoc);
+ $('fTypeL').hidden=ks.length<2;
+ if(D){var t=$('fType'),cur=st.k;t.innerHTML='<option value="">All types</option>'+ks.map(function(k){return '<option value="'+k+'">'+esc(D.kinds[k][0])+'</option>'}).join('');t.value=cur}
+ ['q','min','c','cc','lv'].forEach(function(k){var el=$('f'+{q:'Q',min:'Min',c:'Stack',cc:'Country',lv:'Level'}[k]);if(el&&document.activeElement!==el)el.value=st[k]||''});
+}
+function val(r){return st.by==='p'?r[6]:r[5]}
+function rows(){var ks=kinds(),q=st.q.toLowerCase(),out=[];
+ ROWS.forEach(function(r){var k=r[0];if(ks.indexOf(k)<0)return;if(st.k&&k!==st.k)return;if(String(r[2])!==st.w)return;
+  var v=r[5]!==null?r[5]:r[6];if(st.dir==='up'&&!(v>0))return;if(st.dir==='down'&&!(v<0))return;
+  if(q&&r[1].toLowerCase().indexOf(q)<0)return;if(st.min&&!(r[4]>=st.min))return;if(st.c&&r[7]!==st.c)return;
+  if(st.cc){if(!((r[8]===st.cc&&!r[9])||r[9]===st.cc))return}else if(r[9])return;
+  if(st.lv){if(r[10]!==st.lv)return}else if(r[10])return;
+  out.push(r)});
+ var f={n:1,t:0,b:3,a:4,d:5,p:6}[st.s];
+ out.sort(function(x,y){var a,b;
+  if(st.s==='n'||st.s==='t'){a=st.s==='n'?x[1]:D.kinds[x[0]][0];b=st.s==='n'?y[1]:D.kinds[y[0]][0];return st.desc?b.localeCompare(a):a.localeCompare(b)}
+  if(f){a=x[f];b=y[f]}else{a=val(x);b=val(y)}
+  if(a===null&&b===null)return 0;if(a===null)return 1;if(b===null)return -1;
+  if(!f||f===5||f===6){a=Math.abs(a);b=Math.abs(b)}
+  return st.desc?b-a:a-b});
+ return out}
+function ctx(r){var p=[];if(r[7])p.push(D.stacks[r[7]]||r[7]);if(r[0]==='city'&&r[8])p.push(D.places[r[8]]||r[8]);
+ if(r[9])p.push('in '+(D.places[r[9]]||r[9]));if(r[10])p.push(D.levels[r[10]]||r[10]);return p.join(' · ')}
+function table(){if(!D)return;var list=rows(),top=0;list.slice(0,shown).forEach(function(r){var v=val(r);if(v!==null)top=Math.max(top,Math.abs(v))});
+ var body=list.slice(0,shown).map(function(r,i){var v=val(r),w=top&&v!==null?Math.max(3,Math.round(Math.abs(v)/top*100)):0,
+  cls=(r[5]!==null?r[5]:r[6])>0?'up':'dn',c=ctx(r);
+  return '<tr><td class="n rk">'+(i+1)+'</td><td class="nm">'+esc(r[1])+(c?'<small>'+esc(c)+'</small>':'')+'</td>'+
+   '<td class="c-t">'+esc(D.kinds[r[0]][0])+'<br><span class="tag">'+esc(D.kinds[r[0]][1])+'</span></td>'+
+   '<td class="n c-b">'+fmt(r[3])+'</td><td class="n c-a">'+fmt(r[4])+'</td><td class="n '+cls+'">'+sg(r[5])+'</td>'+
+   '<td class="n '+cls+'">'+sg(r[6],1)+'</td><td class="c-bar"><div class="dv" aria-hidden="true"><i class="neg" style="width:'+(v<0?w:0)+'%"></i><i class="pos" style="width:'+(v>0?w:0)+'%"></i></div></td></tr>'}).join('');
+ $('mkBody').innerHTML=body||'<tr><td colspan="8" class="mk-none">Nothing matches these filters. Try another window, country or level.</td></tr>';
+ $('mkCount').textContent=list.length.toLocaleString('en')+' movers · '+(st.w==='7'?'last 7 days':'last 30 days')+' · ranked by '+(st.by==='p'?'% change':'size of change')+', largest first';
+ $('mkMore').hidden=list.length<=shown;
+ [].forEach.call(root.querySelectorAll('.mk-t th[data-s]'),function(th){th.removeAttribute('aria-sort');if(th.dataset.s===st.s)th.setAttribute('aria-sort',st.desc?'descending':'ascending')})}
+function run(){chrome();table();save()}
+function load(){if(D||st.v==='overview')return run();$('mkCount').textContent='Loading today’s board…';
+ fetch('/index/board.json').then(function(r){return r.json()}).then(function(d){D=d;ROWS=d.rows;
+  var cs=$('fCountry');cs.innerHTML='<option value="">All countries</option>'+Object.keys(d.places).sort(function(a,b){return d.places[a].localeCompare(d.places[b])}).map(function(c){return '<option value="'+c+'">'+esc(d.places[c])+'</option>'}).join('');
+  var ls=$('fLevel');ls.innerHTML='<option value="">All levels</option>'+Object.keys(d.levels).map(function(l){return '<option value="'+l+'">'+esc(d.levels[l])+'</option>'}).join('');
+  run()}).catch(function(){$('mkCount').textContent='Could not load the board. The same data is at /index.json.'})}
+function go(v){var w=st.w,by=st.by;st=def();st.v=v;st.w=w;st.by=by;shown=50;load();var bar=root.querySelector('.mk-bar');if(bar&&bar.getBoundingClientRect().top<0)bar.scrollIntoView()}
+root.addEventListener('click',function(e){var b=e.target.closest('button');if(!b||!root.contains(b))return;
+ if(b.dataset.view){go(b.dataset.view);return}
+ if(b.dataset.go){if(b.dataset.stack)st.c=b.dataset.stack;go(b.dataset.go);if(b.dataset.stack){st.c=b.dataset.stack;run()}return}
+ var g=b.parentNode&&b.parentNode.dataset&&b.parentNode.dataset.g;
+ if(g==='w'){st.w=b.dataset.w;shown=50;run();return}
+ if(g==='dir'){st.dir=b.dataset.dir;run();return}
+ if(g==='by'){st.by=b.dataset.by;st.s='';st.desc=1;run();return}
+ if(b.id==='mkMore'){shown+=50;table();return}
+ if(b.id==='mkReset'){var v=st.v,w=st.w;st=def();st.v=v;st.w=w;run();return}
+ if(b.id==='mkFilters'){var c=b.closest('.mk-ctl');c.classList.toggle('open');b.setAttribute('aria-expanded',c.classList.contains('open'))}});
+[['fQ','q'],['fMin','min'],['fType','k'],['fStack','c'],['fCountry','cc'],['fLevel','lv']].forEach(function(p){var el=$(p[0]);
+ el.addEventListener('input',function(){st[p[1]]=p[1]==='min'?(parseInt(el.value,10)||0):el.value;shown=50;run()})});
+[].forEach.call(root.querySelectorAll('.mk-t th[data-s]'),function(th){th.addEventListener('click',function(){var f=th.dataset.s;
+ if(st.s===f)st.desc=st.desc?0:1;else{st.s=f;st.desc=(f==='n'||f==='t')?0:1}table();save()})});
+load();})();
 """
 
 
 def render(s: dict, base_url: str) -> dict:
     url = f"{base_url}/index"
-    c7, c30 = s["chg"].get("7"), s["chg"].get("30")
+    c7, c30, c90 = s["chg"].get("7"), s["chg"].get("30"), s["chg"].get("90")
     lines = commentary(s)
-    title = job_hubs.fit_title("Hiring Index: advertised roles, daily")
+    title = job_hubs.fit_title("Job market today: daily movers and losers")
     desc = job_hubs.fit_description(
-        f"The Employed Hiring Index reads {s['index']:.1f} ({_signed(c30)} in 30 days), "
-        "built from live employer job boards.",
-        "Biggest movers, skills and countries, updated daily.")
-    tldr = lines[0] if lines else "Same-store index of advertised roles on employer career boards."
-    cm7, cm30 = s["companies_movers"]["7"], s["companies_movers"]["30"]
-    sk = s["skills"]["30"]
+        "The live job market today: which roles, skills, tech, places, employers and visa sponsors are rising "
+        f"and falling. Hiring Index {s['index']:.1f} ({_signed(c30)} in 30 days).",
+        "Updated daily from employer job boards.")
+    rows = all_rows(s)
+    views = {v: kinds for v, _, kinds in VIEWS}
+
+    def kpi(val, label, signed=True):
+        cls = "" if not signed or val is None else (" up" if val > 0 else " dn" if val < 0 else "")
+        return f'<div class="mk-kpi"><b class="{cls.strip()}">{_signed(val)}</b><span>{label}</span></div>'
+    tabs = "".join(f'<button type="button" role="tab" data-view="{v}" aria-selected="{"true" if v == "overview" else "false"}">{_e(l)}</button>'
+                   for v, l, _ in VIEWS)
+    tiles = "".join([
+        _tile("tech", "Tech being adopted and dropped", rows, ["vendor"], "pct", "Change in share of mentions within each stack."),
+        _tile("skills", "Skills", rows, ["skill"], "pct", "Change in share of all skill mentions."),
+        _tile("roles", "Roles", rows, ["subrole"], "delta", "New postings against the window before."),
+        _tile("experience", "Experience levels", rows, ["level"], "delta", "Open roles on the same employers."),
+        _tile("work", "Work setup and contract", rows, ["arrangement", "employment"], "delta", "New postings."),
+        _tile("locations", "Countries", rows, ["country"], "delta", "Open roles on the same employers."),
+        _tile("locations", "Cities", rows, ["city"], "delta", "Open roles on the same employers."),
+        _tile("employers", "Employers", rows, ["employer"], "delta", "Open roles; fewer is not a layoff."),
+        _tile("visa", "Visa sponsorship", rows, ["sponsorship", "visa"], "delta", "Only what postings state."),
+        _tile("education", "Education asked", rows, ["education"], "delta", "New postings."),
+        _tile("industries", "Industries", rows, ["domain", "sector"], "delta", "New postings and open roles."),
+        _tile("experience", "Years of experience asked", rows, ["experience"], "delta", "New postings."),
+    ])
+    level = s.get("level")
     body = f"""
-<nav class="hub-crumbs"><a href="/">Employed</a> / Hiring Index</nav>
-<h1>Hiring Index: what employers are advertising, daily</h1>
-<p class="ix-tldr"><b>As of {_e(s['as_of'])}:</b> {_e(tldr)}</p>
-<div class="hub-stats">
-<div class="hub-stat"><b>{s['index']:.1f}</b><span>Index (base 100)</span></div>
-<div class="hub-stat"><b>{_signed(c7)}</b><span>7 days</span></div>
-<div class="hub-stat"><b>{_signed(c30)}</b><span>30 days</span></div>
-<div class="hub-stat"><b>{_signed(s['chg'].get('90'))}</b><span>90 days</span></div>
+<div class="mk" id="mk" data-views='{_e(json.dumps(views))}'>
+<nav class="hub-crumbs"><a href="/">Employed</a> / Job market today</nav>
+<p class="mk-eyebrow">Live · updated daily · as of {_e(s['as_of'])}</p>
+<h1>The job market today</h1>
+<p class="mk-sub">Which roles, skills, tech, places, employers and visa sponsors are rising and falling, read every day from employers' own job boards.</p>
+<div class="mk-kpis">
+<div class="mk-kpi"><b>{s['index']:.1f}</b><span>Hiring Index, base 100{f" · {int(level):,} open roles on the same employers" if level else ""}</span>{_spark(s['series'][-90:], 640, 70)}</div>
+{kpi(c7, "7 days")}{kpi(c30, "30 days")}{kpi(c90, "90 days")}
+<div class="mk-kpi"><b>{len(rows):,}</b><span>movers tracked today</span></div>
 </div>
-{_spark(s['series'])}
+<p class="mk-tldr">{_e(lines[0] if lines else '')}</p>
+<p class="mk-b2b">For investors, recruiters and strategy teams: every number here is available per employer, peer set, ticker and market by <a href="/intel">API, MCP and daily datasets</a>, self-serve.</p>
+<div class="mk-bar"><div class="mk-tabs" role="tablist" aria-label="Views">{tabs}</div>
+<div class="mk-seg" data-g="w" role="group" aria-label="Window"><button type="button" data-w="7" aria-pressed="true">7 days</button><button type="button" data-w="30" aria-pressed="false">30 days</button></div></div>
+
+<section class="mk-panel" data-only="overview">
+<div class="mk-grid">{tiles}</div>
 <h2>What changed</h2>
 {''.join(f'<p class="hub-lede">{_e(x)}</p>' for x in lines)}
-<div class="ix-grid">
-<section><h2>Employers adding roles, 7 days</h2>{_mover_table(cm7['surges'])}</section>
-<section><h2>Employers advertising fewer, 7 days</h2>{_mover_table(cm7['declines'])}</section>
-<section><h2>Employers adding roles, 30 days</h2>{_mover_table(cm30['surges'])}</section>
-<section><h2>Employers advertising fewer, 30 days</h2>{_mover_table(cm30['declines'])}</section>
-<section><h2>Countries rising, 30 days</h2>{_mover_table(s['countries']['30']['surges'], 'Country', 'key', True)}</section>
-<section><h2>Countries falling, 30 days</h2>{_mover_table(s['countries']['30']['declines'], 'Country', 'key', True)}</section>
-<section><h2>Skills gaining share, 30 days</h2>{_skill_table(sk['emerging'])}</section>
-<section><h2>Skills losing share, 30 days</h2>{_skill_table(sk['declining'])}</section>
-</div>
+</section>
+
+<section class="mk-panel" data-only="tech"><h2>What companies are adopting and moving away from</h2>
+<p class="mk-lede">Each product's share of its stack's mentions in live job postings, on employers read on both dates.</p>{_stack_cards(s)}</section>
+<section class="mk-panel" data-only="skills"><h2>Skills employers ask for more and less</h2><p class="mk-lede">Change in each skill's share of all skill mentions, on employers read on both dates.</p></section>
+<section class="mk-panel" data-only="roles"><h2>Roles in vogue and going out of fashion</h2><p class="mk-lede">Role families by open roles on the same employers, and specific roles by new postings against the window before. Narrow by country or experience level.</p></section>
+<section class="mk-panel" data-only="experience"><h2>Experience levels</h2><p class="mk-lede">Seniority by open roles on the same employers, and years of experience asked by new postings.</p></section>
+<section class="mk-panel" data-only="work"><h2>Work setup and contract type</h2><p class="mk-lede">Remote, hybrid and on-site, and full-time, contract and internship postings, against the window before.</p></section>
+<section class="mk-panel" data-only="education"><h2>Education asked</h2><p class="mk-lede">The minimum education postings ask for, against the window before.</p></section>
+<section class="mk-panel" data-only="locations"><h2>Locations</h2><p class="mk-lede">Countries and cities by open roles on the same employers. Pick a country to see only its cities.</p></section>
+<section class="mk-panel" data-only="employers"><h2>Employers</h2><p class="mk-lede">Employers with at least 25 advertised roles at the start of the window. Fewer advertised roles is not a layoff.</p></section>
+<section class="mk-panel" data-only="visa"><h2>Visa sponsorship</h2><p class="mk-lede">Only what postings state. Inferred sponsorship is never counted here.</p>
+<h3>Employers stating sponsorship on the most roles today</h3>{_visa_leaders(s.get('visa_leaders') or [])}</section>
+<section class="mk-panel" data-only="industries"><h2>Industries</h2><p class="mk-lede">Sectors by open roles, and industries by new postings.</p></section>
+<section class="mk-panel" data-only="all"><h2>Every mover</h2><p class="mk-lede">Everything on this page in one list. Filter by type, country, level or stack.</p></section>
+
+<section class="mk-panel" data-only="tech skills roles experience work education locations employers visa industries all" id="mkExplorer">
+<form class="mk-ctl" onsubmit="return false">
+<label class="mk-q">Search<input id="fQ" type="search" placeholder="Filter by name" autocomplete="off"></label>
+<div class="mk-seg" data-g="dir" role="group" aria-label="Direction"><button type="button" data-dir="" aria-pressed="true">All</button><button type="button" data-dir="up" aria-pressed="false">Rising</button><button type="button" data-dir="down" aria-pressed="false">Falling</button></div>
+<button type="button" class="mk-btn mk-morefilters" id="mkFilters" aria-expanded="false">Filters</button>
+<label class="mk-opt" id="fTypeL">Type<select id="fType"><option value="">All types</option></select></label>
+<label class="mk-opt" id="fStackL">Stack<select id="fStack"><option value="">All stacks</option>{''.join(f'<option value="{c}">{_e(l)}</option>' for c, l in STACK_LABEL.items())}</select></label>
+<label class="mk-opt" id="fCountryL">Country<select id="fCountry"><option value="">All countries</option></select></label>
+<label class="mk-opt" id="fLevelL">Level<select id="fLevel"><option value="">All levels</option></select></label>
+<label class="mk-opt">Min now<input id="fMin" type="number" min="0" inputmode="numeric" placeholder="0"></label>
+<div class="mk-seg mk-opt" data-g="by" role="group" aria-label="Rank by"><button type="button" data-by="d" aria-pressed="true">By size</button><button type="button" data-by="p" aria-pressed="false">By %</button></div>
+<button type="button" class="mk-btn mk-opt" id="mkReset">Reset</button>
+</form>
+<p class="mk-count" id="mkCount" aria-live="polite"></p>
+<div class="ix-scroll"><table class="mk-t"><thead><tr><th class="n rk">#</th><th data-s="n">Name</th><th class="c-t" data-s="t">Type</th>
+<th class="n c-b" data-s="b">Then</th><th class="n c-a" data-s="a">Now</th><th class="n" data-s="d">Change</th><th class="n" data-s="p">%</th><th class="c-bar"><span class="sr-only">Change bar</span></th></tr></thead>
+<tbody id="mkBody"></tbody></table></div>
+<p><button type="button" class="mk-btn" id="mkMore" hidden>Show 50 more</button></p>
+<p class="mk-note">Need this for one employer, a peer set or a ticker, with history? <a href="/intel">Hiring intelligence</a> gives the same panel by API and MCP.</p>
+<noscript><p>The full board is at <a href="/index/board.json">/index/board.json</a>.</p></noscript>
+</section>
+
+<h2>The Hiring Index</h2>
+{_spark(s['series'])}
+<section class="mk-cta"><h2>Want this for your market, competitors or portfolio?</h2>
+<p>Everything here comes from the same daily panel behind Employed's hiring intelligence: per-employer series, peers, stacks, locations and visa signals, by API, MCP and bulk datasets. Try it yourself, no demo call needed.</p>
+<p><a class="btn primary" href="/intel">Explore hiring intelligence</a> <a class="btn" href="/docs">API docs</a> <a class="btn" href="/index/board.json">Today's board (JSON)</a></p></section>
 <h2>Method</h2>
-<p class="hub-lede">{_e(s.get('method') or '')} Counts are advertised roles on employers' own applicant-tracking
-systems, not headcount; a drop is fewer postings, never a layoff. Skill shares are of all skill mentions on employers
-read on both dates. The panel started on 2026-09-06; see <a href="/intel">hiring intelligence</a> for the API and datasets.</p>
-<p class="hub-meta">Data: <a href="/index.json">/index.json</a> · <a href="/index.md">/index.md</a> · <a href="/index/feed.xml">RSS</a> · <a href="/index/archive">Archive of monthly issues</a> · <a href="/index/skills">Skills</a> · <a href="/index/sectors">Sectors</a> · <a href="/index/vendors">Vendors</a>.</p>
+<p class="hub-lede">{_e(s.get('method') or '')} Open roles are advertised roles on the same employers on both dates, read from
+employers' own applicant-tracking systems; a drop is fewer postings, never a layoff. New postings count roles by the employer's
+own posted date in this window against the window before. Skill and product shares are of all mentions on employers read on both
+dates. Everything here is rebuilt once a day.</p>
+<p class="hub-meta">Data: <a href="/index.json">/index.json</a> · <a href="/index/board.json">/index/board.json</a> · <a href="/index.md">/index.md</a> · <a href="/index/feed.xml">RSS</a> · <a href="/index/archive">Monthly issues</a> · <a href="/index/skills">Skills</a> · <a href="/index/sectors">Sectors</a> · <a href="/index/vendors">Vendors</a>.</p>
+</div>
+<script>{MK_JS}</script>
 """
     faq = [("What is the Employed Hiring Index?",
             "A same-store index (base 100) of advertised roles on employers' career boards, refreshed daily."),
@@ -408,14 +1019,14 @@ read on both dates. The panel started on 2026-09-06; see <a href="/intel">hiring
             {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]},
     ]
     return {"title": title, "description": desc, "canonical": url, "jsonld": jsonld,
-            "body": f"<style>{IX_CSS}</style>" + body}
+            "body": f"<style>{IX_CSS}{MK_CSS}</style>" + body}
 
 
 def to_json(s: dict) -> str:
     return json.dumps({"as_of": s["as_of"], "index": s["index"], "change_pct": s["chg"],
                        "series": s["series"], "commentary": commentary(s),
                        "movers": s["companies_movers"], "countries": s["countries"],
-                       "skills": s["skills"], "method": s.get("method")}, default=str)
+                       "skills": s["skills"], "stacks": stacks_view(s), "flow": s.get("flow", []), "roles": s.get("roles", {}), "levels": s.get("levels", {}), "visa_movers": s.get("visa_movers", {}), "visa_leaders": s.get("visa_leaders", []), "board": board_rows(s), "method": s.get("method")}, default=str)
 
 
 def to_markdown(s: dict) -> str:
@@ -478,11 +1089,11 @@ def render_archive(s: dict, base_url: str) -> dict:
             '<p class="hub-lede">Each month is published once, after it ends, and never rewritten. '
             "Each day's headline is the value we published that day.</p>"
             "<h2>Monthly issues</h2>"
-            + (f'<table class="ix-t"><thead><tr><th>Month</th><th class="n">Open</th><th class="n">Close</th>'
+            + (f'<div class="ix-scroll"><table class="ix-t"><thead><tr><th>Month</th><th class="n">Open</th><th class="n">Close</th>'
                f'<th class="n">Change</th></tr></thead><tbody>{rows}</tbody></table>' if rows else
                '<p class="hub-meta">The first monthly issue is published when a full month of data exists.</p>')
             + "<h2>Daily headlines</h2>"
-            + (f'<table class="ix-t"><thead><tr><th>Date</th><th class="n">Index</th></tr></thead>'
+            + (f'<div class="ix-scroll"><table class="ix-t"><thead><tr><th>Date</th><th class="n">Index</th></tr></thead>'
                f"<tbody>{daily}</tbody></table>" if daily else ""))
     url = f"{base_url}/index/archive"
     return {"title": job_hubs.fit_title("Hiring Index archive: monthly issues"),
@@ -537,17 +1148,17 @@ def _sector_table(rows) -> str:
         f'<tr><td>{_e(r.get("name") or "")}</td><td class="n">{int(r.get("open_roles") or 0):,}</td>'
         f'<td class="n">{_signed(r.get("chg_7_pct"))}</td><td class="n">{_signed(r.get("chg_30_pct"))}</td></tr>'
         for r in rows)
-    return ('<table class="ix-t"><thead><tr><th>Sector</th><th class="n">Open roles</th>'
+    return ('<div class="ix-scroll"><table class="ix-t"><thead><tr><th>Sector</th><th class="n">Open roles</th>'
             '<th class="n">7 days</th><th class="n">30 days</th></tr></thead>'
-            f"<tbody>{body}</tbody></table>")
+            f"<tbody>{body}</tbody></table></div>")
 
 
 def _vendor_table(rows) -> str:
     body = "".join(
         f'<tr><td>{_e(r["skill"])}</td><td class="n">{r["share_now_pct"]:.1f}%</td>'
         f'<td class="n">{r["share_change_pts"]:+.2f} pts</td></tr>' for r in rows)
-    return ('<table class="ix-t"><thead><tr><th>Product</th><th class="n">Share of category</th>'
-            f'<th class="n">Change, 30 days</th></tr></thead><tbody>{body}</tbody></table>')
+    return ('<div class="ix-scroll"><table class="ix-t"><thead><tr><th>Product</th><th class="n">Share of category</th>'
+            f'<th class="n">Change, 30 days</th></tr></thead><tbody>{body}</tbody></table></div>')
 
 
 def render_section(s: dict, kind: str, base_url: str) -> dict | None:
