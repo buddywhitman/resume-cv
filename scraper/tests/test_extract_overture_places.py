@@ -18,17 +18,24 @@ LABELS = ov.employer_labels(TARGETS)
 CITIES = osm.Cities([("Bengaluru", 12.97, 77.59)])
 
 
+OFFICE = ["services_and_business", "corporate_or_business_office", "information_technology_company"]
+
+
 def place(**kw):
-    p = {"id": "x", "name": "", "brand": None, "websites": [], "hierarchy": [], "confidence": 0.9,
+    p = {"id": "x", "name": "", "brand": None, "websites": [], "hierarchy": OFFICE, "confidence": 0.9,
          "country": "IN", "lat": 12.95, "lng": 77.7}
     p.update(kw)
     return p
 
 
 class Rules(unittest.TestCase):
+    """Cases measured on the 2026-11-18 release around Bengaluru."""
+
     def test_site_labels(self):
         self.assertEqual(ov.site_label("https://careers.infosys.com/x"), "infosys")
         self.assertEqual(ov.site_label("www.tcs.co.in"), "tcs")
+        self.assertEqual(ov.site_label("https://bolt.earth/"), "")          # not Bolt
+        self.assertEqual(ov.site_label("https://school.cambridge.edu.in/"), "")
         self.assertIn("tcs", LABELS["Tata Consultancy Services"])
         self.assertNotIn("greenhouse", LABELS["Zeta"])          # an ATS host is not the employer's site
 
@@ -37,31 +44,51 @@ class Rules(unittest.TestCase):
                                         websites=["https://www.tcs.com"]), STEMS, LABELS),
                          ("Tata Consultancy Services", "site"))
 
-    def test_a_name_alone_is_never_enough(self):
-        self.assertIsNone(ov.match(place(name="Apple Medical Store", hierarchy=["retail", "pharmacy"]), STEMS, LABELS))
+    def test_a_one_word_employer_needs_more_than_its_name(self):
         self.assertIsNone(ov.match(place(name="Apple Fresh Juice"), STEMS, LABELS))
+        self.assertEqual(ov.match(place(name="Apple Hebbal", websites=["https://www.apple.com/in/"]), STEMS, LABELS),
+                         ("Apple", "site"))
 
-    def test_office_category_counts_but_consumer_category_does_not(self):
-        self.assertEqual(ov.match(place(name="Infosys DC", hierarchy=["business", "corporate_office"]), STEMS, LABELS),
-                         ("Infosys", "office"))
-        self.assertIsNone(ov.match(place(name="Infosys Canteen", hierarchy=["food_and_drink", "restaurant"]),
+    def test_a_two_word_employer_by_name_and_office_category(self):
+        self.assertEqual(ov.match(place(name="Tata Consultancy Services"), STEMS, LABELS),
+                         ("Tata Consultancy Services", "office"))
+
+    def test_outlets_branches_atms_and_agents_are_not_offices(self):
+        bank = ["services_and_business", "financial_service", "atm"]
+        self.assertIsNone(ov.match(place(name="Infosys ATM", hierarchy=bank, websites=["infosys.com"]), STEMS, LABELS))
+        self.assertIsNone(ov.match(place(name="Apple Store", hierarchy=["shopping", "specialty_store"],
+                                         websites=["apple.com"]), STEMS, LABELS))
+        self.assertIsNone(ov.match(place(name="Infosys Ltd. - Some Person", websites=["infosys.com"]), STEMS, LABELS))
+        self.assertIsNone(ov.match(place(name="Infosys Insurance Agent: Some Person", websites=["infosys.com"]),
                                    STEMS, LABELS))
 
     def test_a_warehouse_is_not_a_store(self):
-        self.assertEqual(ov.match(place(name="Infosys", hierarchy=["industrial", "storage_facility"]), STEMS, LABELS),
-                         ("Infosys", "office"))
+        self.assertTrue(ov.is_workplace(place(name="Infosys", hierarchy=[
+            "services_and_business", "b2b_service", "b2b_transportation_and_storage_service"])))
 
     def test_brand_and_confidence(self):
         self.assertEqual(ov.match(place(name="Apple", brand="Apple"), STEMS, LABELS), ("Apple", "brand"))
         self.assertIsNone(ov.match(place(name="Apple", brand="Apple", confidence=0.3), STEMS, LABELS))
 
     def test_collect_keeps_the_strongest_evidence_and_the_country(self):
-        rows = ov.collect([place(id="a", name="Infosys", hierarchy=["corporate_office"]),
-                           place(id="b", name="Infosys Ltd", websites=["infosys.com"]),
+        rows = ov.collect([place(id="a", name="Tata Consultancy Services"),
+                           place(id="b", name="Tata Consultancy Services Ltd", websites=["tcs.com"]),
                            place(id="c", name="Infosys", websites=["infosys.com"], country="US")],
                           STEMS, LABELS, CITIES, "IN")
         self.assertEqual(len(rows), 1)
         self.assertEqual((rows[0]["ev"], rows[0]["ov"], rows[0]["city"]), ("site", "b", "Bengaluru"))
+
+    def test_a_label_that_does_not_name_the_employer_is_replaced(self):
+        rows = ov.collect([place(name="Bangalore", brand="Apple")], STEMS, LABELS, CITIES, "IN")
+        self.assertEqual(rows[0]["label"], "Apple")
+
+    def test_a_same_named_chain_across_the_city_is_dropped(self):
+        chain = [place(id=str(i), name="Infosys Point", websites=["infosys.com"],
+                       lat=12.8 + i * 0.05, lng=77.5 + i * 0.05) for i in range(osm.OUTLET_CELLS + 2)]
+        self.assertEqual(ov.collect(chain, STEMS, LABELS, CITIES, "IN"), [])
+        campus = [place(id=str(i), name="Infosys Point", websites=["infosys.com"],
+                        lat=12.845 + i * 0.002, lng=77.66) for i in range(10)]
+        self.assertTrue(ov.collect(campus, STEMS, LABELS, CITIES, "IN"))
 
 
 @unittest.skipUnless(importlib.util.find_spec("duckdb"), "duckdb not installed")
@@ -71,7 +98,7 @@ class Parquet(unittest.TestCase):
         path = os.path.join(tempfile.mkdtemp(), "p.parquet")
         duckdb.sql(f"""COPY (SELECT 'id1' AS id, {{'primary': 'Infosys Mysore Campus'}} AS names,
             {{'names': {{'primary': NULL::VARCHAR}}}} AS brand, ['https://infosys.com'] AS websites,
-            {{'hierarchy': ['business', 'corporate_office'], 'primary': 'corporate_office'}} AS taxonomy,
+            {{'hierarchy': ['services_and_business', 'corporate_or_business_office'], 'primary': 'x'}} AS taxonomy,
             0.95 AS confidence, [{{'country': 'IN'}}] AS addresses,
             {{'xmin': 76.6, 'xmax': 76.6, 'ymin': 12.3, 'ymax': 12.3}} AS bbox
             UNION ALL SELECT 'id2', {{'primary': 'Elsewhere'}}, {{'names': {{'primary': NULL::VARCHAR}}}}, [],

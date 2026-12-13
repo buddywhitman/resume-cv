@@ -9,13 +9,15 @@ never on the edge node.
   python scripts/maintenance/extract_overture_places.py --country IN --scope india --out data/offices_ov_in.json.gz
 
 A place is an employer's office when its name or brand starts with the employer's stem (the same rule as
-extract_osm_campuses.py) AND one of these holds:
+extract_osm_campuses.py), it is a workplace (is_workplace: a corporate office, B2B, technical or
+professional service, never an ATM, branch, store, fuel pump, franchise agent or anything else
+consumer-facing) AND one of these holds:
   site   its website's registrable name is the employer's: its own careers site, its name run together
          ("tataconsultancyservices") or its initials ("tcs");
   brand  Overture's brand name for it starts with the employer's stem;
-  office its category path says office, corporate, industrial, factory, coworking, IT, software,
-         engineering, research or similar, and nothing consumer-facing.
-A name alone is never enough: "Apple Medical Store" is not Apple. Output rows carry which rule matched.
+  office the employer's stem has two words or more and the place lists no other website.
+A name alone is never enough for a one-word employer: "Apple Medical Store" is not Apple. Output rows
+carry which rule matched. Measured on Bengaluru before shipping; see docs/ingestion.md.
 """
 import argparse
 import json
@@ -28,18 +30,26 @@ from urllib.parse import urlparse
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(os.path.dirname(HERE)))
 from scripts.maintenance.extract_osm_campuses import (  # noqa: E402
-    Cities, build_stems, load_cities, norm, write_gz)
+    Cities, build_stems, drop_outlet_networks, load_cities, norm, safe_label, write_gz)
 from scripts.maintenance.fetch_osm_city_offices import stem  # noqa: E402
 from scripts.maintenance.fetch_osm_techparks import COUNTRY_BBOX  # noqa: E402
 
-OFFICE_WORDS = ("office", "corporate", "headquarter", "industrial", "factory", "manufactur", "coworking",
-                "information_technology", "software", "it_service", "engineering", "research", "laboratory",
-                "business_service", "professional_service", "consult", "bpo", "call_center", "data_center",
-                "warehouse", "logistics", "plant", "technology")
-# Whole words of the category path ("storage_facility" is not a "store").
+# A workplace, by Overture's category path. Measured on 95k Bengaluru places (2026-11-18 release): a
+# name and website alone also return ATMs, bank branches, fuel pumps, stores and franchise agents, so
+# every rule also needs the place to sit under services_and_business in one of these branches, and
+# nothing consumer-facing anywhere in its path.
+WORK_BRANCHES = {"corporate_or_business_office", "b2b_service", "technical_service", "professional_service",
+                 "telecommunications_service", "research_institute", "commercial_industrial"}
 CONSUMER_WORDS = {"restaurant", "cafe", "store", "shop", "retail", "atm", "fuel", "gas", "salon", "bar", "food",
                   "grocery", "pharmacy", "school", "hospital", "clinic", "hotel", "religious", "showroom",
-                  "dealer", "dealership", "repair", "outlet", "eatery", "bakery", "supermarket"}
+                  "dealer", "dealership", "repair", "outlet", "eatery", "bakery", "supermarket", "charging",
+                  "bank", "credit", "insurance", "agent", "broker", "rental", "lodging", "gym", "tutoring"}
+# A place name with one of these is an outlet, a franchise or a person, not the employer's own site
+# ("HDFC ERGO Insurance Agent: <name>", "Angel One Ltd. - <name>", "Samsung SmartPlaza - ABM").
+NAME_BLOCK = re.compile(r"\b(atm|store|shop|agent|agency|dealer|dealers|distributor|franchise|showroom|outlet|"
+                        r"branch|charging|station|pump|smart ?plaza|smart ?cafe|service (centre|center)|"
+                        r"exclusive|authori[sz]ed|reseller|stockist|kiosk|packers|movers)\b|:| - ", re.I)
+_SITE_TLDS = {"com", "in", "co", "io", "ai", "net", "org", "tech", "dev", "app", "global", "group"}
 MIN_CONFIDENCE = 0.6
 _ATS_HOSTS = ("greenhouse.io", "lever.co", "myworkdayjobs.com", "workday.com", "smartrecruiters.com",
               "ashbyhq.com", "icims.com", "successfactors.com", "successfactors.eu", "taleo.net", "darwinbox.in",
@@ -49,14 +59,15 @@ _ATS_HOSTS = ("greenhouse.io", "lever.co", "myworkdayjobs.com", "workday.com", "
 
 
 def site_label(url: str) -> str:
-    """'https://careers.infosys.com/x' -> 'infosys'; 'tcs.co.in' -> 'tcs'. '' when unreadable."""
+    """'https://careers.infosys.com/x' -> 'infosys'; 'tcs.co.in' -> 'tcs'. '' when unreadable or when the
+    domain is not a company's (an .edu, .gov or .ac domain, or an unusual TLD such as bolt.earth)."""
     host = urlparse(url if "//" in (url or "") else "//" + (url or "")).hostname or ""
     parts = [p for p in host.lower().split(".") if p and p != "www"]
     if len(parts) < 2:
         return ""
-    if len(parts) >= 3 and parts[-2] in ("co", "com", "net", "org", "ac", "gov", "edu") and len(parts[-1]) == 2:
-        return parts[-3]
-    return parts[-2]
+    if len(parts) >= 3 and len(parts[-1]) == 2 and parts[-2] in ("co", "com", "net", "org", "ac", "gov", "edu", "res", "nic"):
+        return parts[-3] if parts[-2] in ("co", "com", "net", "org") else ""
+    return parts[-2] if parts[-1] in _SITE_TLDS or len(parts[-1]) == 2 else ""
 
 
 def employer_labels(targets) -> dict:
@@ -92,23 +103,35 @@ def _starts(value: str, stems: dict):
     return None
 
 
+def is_workplace(place: dict) -> bool:
+    """Under services_and_business in a work branch, nothing consumer-facing in the path or the name."""
+    path = [x.lower() for x in (place.get("hierarchy") or [])]
+    if len(path) < 2 or path[0] != "services_and_business" or path[1] not in WORK_BRANCHES:
+        return False
+    if set(re.findall(r"[a-z]+", " ".join(path))) & CONSUMER_WORDS:
+        return False
+    return not NAME_BLOCK.search(place.get("name") or "")
+
+
 def match(place: dict, stems: dict, labels: dict):
     """(employer, rule) for one place, else None. place: {name, brand, websites, hierarchy, confidence}.
-    Pure, so it is testable without DuckDB."""
-    if (place.get("confidence") or 0) < MIN_CONFIDENCE:
+    Pure, so it is testable without DuckDB. Every rule needs is_workplace(); on top of that:
+      site   the website is the employer's;
+      brand  Overture's brand is the employer;
+      office the name alone, only for an employer whose stem has two words or more ("Tonbo Imaging"),
+             since one-word stems ("Quantum", "Third") collide with other businesses' names."""
+    if (place.get("confidence") or 0) < MIN_CONFIDENCE or not is_workplace(place):
         return None
     brand = place.get("brand") or ""
     company = _starts(place.get("name") or "", stems) or _starts(brand, stems)
     if not company:
         return None
-    sites = {site_label(w) for w in (place.get("websites") or []) if w}
+    sites = {site_label(w) for w in (place.get("websites") or []) if w} - {""}
     if sites & labels.get(company, set()):
         return company, "site"
     if brand and _starts(brand, stems) == company:
         return company, "brand"
-    path = " ".join(place.get("hierarchy") or []).lower()
-    words = set(re.findall(r"[a-z]+", path))
-    if any(w in path for w in OFFICE_WORDS) and not (words & CONSUMER_WORDS):
+    if len(norm(stem(company)).split()) >= 2 and not sites:
         return company, "office"
     return None
 
@@ -125,12 +148,12 @@ def collect(places, stems, labels, cities: Cities, country: str = ""):
         company, rule = m
         lat, lng = round(float(p["lat"]), 5), round(float(p["lng"]), 5)
         key = (company.lower(), round(lat, 3), round(lng, 3))
-        row = {"company": company, "label": (p.get("name") or company).strip(), "lat": lat, "lng": lng,
+        row = {"company": company, "label": safe_label((p.get("name") or company).strip(), company), "lat": lat, "lng": lng,
                "city": cities.near(lat, lng), "kind": "office", "ev": rule, "ov": p.get("id", "")}
         old = out.get(key)
         if old is None or ("site", "brand", "office").index(rule) < ("site", "brand", "office").index(old["ev"]):
             out[key] = row
-    return sorted(out.values(), key=lambda o: (o["company"].lower(), o["lat"], o["lng"]))
+    return sorted(drop_outlet_networks(list(out.values())), key=lambda o: (o["company"].lower(), o["lat"], o["lng"]))
 
 
 SQL = """
@@ -147,7 +170,11 @@ def read_places(source: str, bbox, batch: int = 100_000):
     import duckdb
     con = duckdb.connect()
     if source.startswith("s3://"):
-        con.execute("INSTALL httpfs; LOAD httpfs; SET s3_region='us-west-2';")
+        con.execute("INSTALL httpfs; LOAD httpfs;")
+        # The release is public: read it anonymously, so AWS credentials in the environment (a CI
+        # runner's, a proxy's) are never sent and never make the read fail.
+        con.execute("CREATE OR REPLACE SECRET overture (TYPE s3, KEY_ID '', SECRET '', REGION 'us-west-2', "
+                    "SCOPE 's3://overturemaps-us-west-2')")
     s, w, n, e = bbox
     cur = con.execute(SQL, [source, w, e, s, n, MIN_CONFIDENCE])
     cols = [d[0] for d in cur.description]
@@ -161,7 +188,7 @@ def read_places(source: str, bbox, batch: int = 100_000):
 
 def latest_release() -> str:
     import duckdb
-    return duckdb.sql("SELECT latest FROM 'https://stac.overturemaps.org/catalog.json'").fetchone()[0]
+    return duckdb.connect().execute("SELECT latest FROM 'https://stac.overturemaps.org/catalog.json'").fetchone()[0]
 
 
 def main(argv=None) -> int:
