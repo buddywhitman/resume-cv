@@ -594,12 +594,27 @@ Run it: dispatch `campus-extract.yml` with `region=asia/india scope=india code=i
 opens into beta. Other countries: `europe/united-kingdom uk gb`, `asia/singapore singapore sg`, and so on.
 
 `extract_overture_places.py` reads Overture Maps places (CDLA-Permissive 2.0, the latest release found
-through its STAC catalog) inside the country's box. A place whose name or brand starts with an employer's
-stem is that employer's only with more evidence: its website is the employer's (its own careers host, its
-name run together, or its initials: `site`), Overture's brand is the employer (`brand`), or its category
-path is office-like and has no consumer word such as store, restaurant or hotel (`office`). Each row keeps
-the rule in `ev`. A name alone is never enough ("Apple Medical Store" is not Apple). The country boxes
-live in `fetch_osm_techparks.COUNTRY_BBOX`; add a box before running another country.
+through its STAC catalog, read anonymously so no AWS credentials are sent) inside the country's box. A
+place whose name or brand starts with an employer's stem is that employer's office only when it is a
+workplace (under `services_and_business` in a corporate-office, B2B, technical or professional branch,
+with no consumer word such as ATM, bank, store, fuel, hotel or agent in its path or name) and one of:
+its website is the employer's (its own careers host, its name run together, or its initials: `site`),
+Overture's brand is the employer (`brand`), or the employer's stem has two words or more and the place
+lists no other website (`office`). Each row keeps the rule in `ev`.
+
+Measured on the 2026-11-18 release around Bengaluru (95,351 places with confidence 0.6 or more): name
+plus website alone gave 6,673 matches, nearly all ATMs, bank branches, fuel pumps, stores and franchise
+agents (some named after the agent, a person), plus collisions such as bolt.earth for Bolt. With the
+workplace rule, the label rule and the outlet-chain rule it gives 235 offices for 133 employers that read
+as real sites (Amazon at Bagmane Tech Park, Cisco Campus, Alstom Country HQ). Known residue: some fuel
+company points (Indian Oil) whose category says office.
+
+Both extractors share two guards. An office label that does not start with the employer's name is
+replaced by the name (placement matches labels inside location text, so a label "Bangalore" would pull
+every Bengaluru posting onto one point). An employer's same-named places in more than six separate ~2 km
+cells of one city are a chain of outlets and are dropped; one campus's buildings share a cell or two.
+
+The country boxes live in `fetch_osm_techparks.COUNTRY_BBOX`; add a box before running another country.
 
 Next sources, in order (none of these are in yet):
 

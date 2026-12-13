@@ -97,6 +97,29 @@ def employer_for(tags: dict, stems: dict):
     return None
 
 
+def safe_label(label: str, company: str) -> str:
+    """The office's label, or the employer's name when the label does not start with it. map_pins puts a
+    posting at an office whose label its location text contains, so a label such as "Bangalore" or
+    "Building 5" (an operator-matched object's own name) would pull unrelated postings onto it."""
+    if norm(label).startswith(norm(stem(company))):
+        return label
+    return company
+
+
+OUTLET_CELLS = 6      # one label in more separate ~2 km cells of a city than this is a chain of outlets
+
+
+def drop_outlet_networks(rows: list) -> list:
+    """Drop an employer's same-named places spread over more than OUTLET_CELLS separate spots of one
+    city: fuel pumps, branches and stores all called "Indian Oil Corporation Ltd.", not offices. One
+    campus's many buildings share a label too, but sit in one or two cells, so they stay."""
+    cells = {}
+    for r in rows:
+        k = (r["company"].lower(), norm(r["label"]), r.get("city") or "")
+        cells.setdefault(k, set()).add((round(r["lat"] / 0.02), round(r["lng"] / 0.02)))
+    return [r for r in rows if len(cells[(r["company"].lower(), norm(r["label"]), r.get("city") or "")]) <= OUTLET_CELLS]
+
+
 def kind_of(tags: dict):
     """'office' | 'works' | 'campus' | 'cowork' | None."""
     if tags.get("office") and tags["office"] not in ("government", "ngo", "association", "religion", "political_party"):
@@ -173,7 +196,7 @@ def collect(objects, stems: dict, cities: Cities, bbox=None):
         kind = kind_of(tags)
         company = employer_for(tags, stems) if kind else None
         if company:
-            label = (tags.get("name:en") or tags.get("name") or tags.get("operator") or company).strip()
+            label = safe_label((tags.get("name:en") or tags.get("name") or tags.get("operator") or company).strip(), company)
             ok = (company.lower(), kind, round(lat, 3), round(lng, 3))     # ~100 m
             offices.setdefault(ok, {"company": company, "label": label, "lat": lat, "lng": lng,
                                     "city": cities.near(lat, lng) or (tags.get("addr:city") or "").strip(),
@@ -185,7 +208,7 @@ def collect(objects, stems: dict, cities: Cities, bbox=None):
             parks.setdefault(pk, {"name": pname, "lat": lat, "lng": lng, "city": cities.near(lat, lng),
                                   "kind": "sez" if re.search(r"\bsez\b|special economic", pname, re.I) else "park",
                                   "osm": osm_id})
-    return list(offices.values()), list(parks.values())
+    return drop_outlet_networks(list(offices.values())), list(parks.values())
 
 
 def read_pbf(path: str):
