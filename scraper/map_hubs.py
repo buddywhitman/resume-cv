@@ -221,6 +221,10 @@ def resolve(path: str, index: dict) -> dict | None:
     field = ROOT_BY_SLUG.get(parts[1])
     if len(parts) == 2 and field:
         return {"kind": "cell", "scope": sc, "field": field} if (sc, field) in index["cell"] else None
+    if len(parts) == 3 and parts[2] == "entry-level" and (sc, parts[1]) in index["cities"]:
+        if index["cities"][(sc, parts[1])]["entry"] >= MAP_MIN_SPECIAL:
+            return {"kind": "centry", "scope": sc, "city": parts[1]}
+        return None
     if (sc, parts[1]) not in index["cities"]:
         to = index.get("aliases", {}).get((sc, parts[1]))
         if to and len(parts) <= 3:
@@ -250,6 +254,8 @@ def url_for(spec: dict) -> str:
     out = f"/map/{PLACES[spec['scope']][0]}"
     if spec.get("city"):
         out += f"/{spec['city']}"
+    if k == "centry":
+        return out + "/entry-level"
     if spec.get("field"):
         out += f"/{ROOTS[spec['field']][0]}"
     return out
@@ -262,6 +268,8 @@ def all_specs(index: dict) -> list:
     out += [{"kind": "cell", "scope": sc, "field": f} for (sc, f) in index["cell"]]
     out += [{"kind": "ccell", "scope": sc, "city": c, "field": f} for (sc, c, f) in index["ccell"]]
     out += [{"kind": k, "scope": sc} for k in ("visa", "entry") for sc in index[k]]
+    out += [{"kind": "centry", "scope": sc, "city": c} for (sc, c), v in index["cities"].items()
+            if v["entry"] >= MAP_MIN_SPECIAL]
     return out
 
 
@@ -276,7 +284,7 @@ def _bucket_for(spec: dict, index: dict) -> dict:
         return {"n": index["placed"], "seen": index["built_at"]}
     if k in ("country", "visa", "entry"):
         return index["countries"][spec["scope"]]
-    if k == "city":
+    if k in ("city", "centry"):
         return index["cities"][(spec["scope"], spec["city"])]
     if k == "cell":
         return index["cell"][(spec["scope"], spec["field"])]
@@ -374,7 +382,7 @@ def subject(spec: dict, index: dict) -> tuple[str, str]:
         what = f"{ROOTS[spec['field']][1]} jobs"
     if k == "visa":
         what = "Visa-sponsored jobs"
-    if k == "entry":
+    if k in ("entry", "centry"):
         what = "Entry-level jobs and internships"
     return what, where
 
@@ -390,6 +398,8 @@ def _crumbs(spec: dict, index: dict) -> list:
     if spec.get("city"):
         out.append((url_for({"kind": "city", "scope": sc, "city": spec["city"]}),
                     index["cities"][(sc, spec["city"])]["name"]))
+    if spec["kind"] == "centry":
+        out.append((url_for(spec), "Entry-level"))
     if spec.get("field"):
         out.append((url_for(spec), ROOTS[spec["field"]][1]))
     return out
@@ -401,6 +411,10 @@ def _dots(spec: dict, index: dict) -> list:
     out = []
     for (csc, slug), c in index["cities"].items():
         if sc and csc != sc:
+            continue
+        if k == "centry":
+            if slug == spec["city"]:
+                out.append((c["pt"][0], c["pt"][1], c["entry"], c["name"], url_for({"kind": "city", "scope": csc, "city": slug})))
             continue
         if f:
             cc = index["ccell"].get((csc, slug, f))
@@ -424,6 +438,8 @@ def _jobs_twin(spec: dict) -> str | None:
         return "/jobs"
     if k in ("visa", "entry"):
         return job_hubs.url_for({"kind": k, "scope": sc})
+    if k == "centry":
+        return job_hubs.url_for({"kind": "cell", "scope": sc, "field": "set:new-grad"})
     if k in ("country", "city"):
         return job_hubs.url_for({"kind": "place", "scope": sc})
     return job_hubs.url_for({"kind": "cell", "scope": sc, "field": spec["field"]})
@@ -449,7 +465,7 @@ def render(spec: dict, index: dict, base: str, jobs_index: dict | None = None, s
     what, where = subject(spec, index)
     b = _bucket_for(spec, index)
     k = spec["kind"]
-    n = b["n"] if k not in ("visa", "entry") else index[k][spec["scope"]]
+    n = b["n"] if k not in ("visa", "entry", "centry") else (b["entry"] if k == "centry" else index[k][spec["scope"]])
     ref = b.get("seen") or index["built_at"]
     as_of, month = f"{ref.day} {ref:%B %Y}", f"{ref:%B %Y}"
     url = base + url_for(spec)
@@ -555,6 +571,9 @@ def _related(spec: dict, index: dict) -> list:
         out.append((url_for({"kind": "entry", "scope": sc}), f"Entry-level · {PLACES[sc][1]}", index["entry"][sc]))
     if spec.get("city"):
         c = index["cities"][(sc, spec["city"])]
+        if k == "city" and c["entry"] >= MAP_MIN_SPECIAL:
+            out.append((url_for({"kind": "centry", "scope": sc, "city": spec["city"]}),
+                        f"Entry-level · {c['name']}", c["entry"]))
         out += [(url_for({"kind": "ccell", "scope": sc, "city": spec["city"], "field": f}),
                  f"{ROOTS[f][1]} · {c['name']}", index["ccell"][(sc, spec["city"], f)]["n"])
                 for f, _n in c["fields"] if f != spec.get("field") and (sc, spec["city"], f) in index["ccell"]][:12]
