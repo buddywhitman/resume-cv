@@ -195,7 +195,7 @@ LEGAL_PAGES = {
             ('h1', 'EmployedBot'),
             ('p', 'EmployedBot is the crawler that reads public job postings for Employed by Guaq AI (jobs.guaqai.me), operated by Guaq AI Private Limited.'),
             ('h2', 'How it identifies itself'),
-            ('p', 'Every request carries this User-Agent: EmployedBot/1.0 (+https://jobs.guaqai.me/bot; support@guaqai.me). It does not pretend to be a browser, and it does not use proxies, rotating IP addresses, CAPTCHA solvers or headless-detection evasion.'),
+            ('p', 'Requests to the job feeds and pages of employers carry this User-Agent: EmployedBot/1.0 (+https://jobs.guaqai.me/bot; support@guaqai.me). A minority of employer sites only show their jobs once a page has rendered in a browser; for those we use a headless browser, which applies an automation-masking plugin so the page loads normally, and which follows the same robots.txt and crawl-delay checks. We do not use proxies, rotating IP addresses or CAPTCHA solvers.'),
             ('h2', 'What it respects'),
             ('li', "robots.txt: it fetches each host's robots.txt (cached for 24 hours) and skips any path that is disallowed for EmployedBot or for all robots."),
             ('li', 'Crawl-delay: it spaces requests to a host at least that far apart.'),
