@@ -145,3 +145,20 @@ class IndexNow(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CityEntryLevel(unittest.TestCase):
+    def setUp(self):
+        self.ix = M.build_index(rows() + [("Bangalore, India", "india", "engineering", "Acme", 20, 0, 12, NOW)])
+
+    def test_a_city_with_enough_entry_level_roles_gets_its_own_map(self):
+        spec = M.resolve("/map/india/bangalore/entry-level", self.ix)
+        self.assertEqual(spec["kind"], "centry")
+        self.assertEqual(M.url_for(spec), "/map/india/bangalore/entry-level")
+        self.assertIn("/map/india/bangalore/entry-level", [u for u, _m in M.all_urls(self.ix)])
+        page = M.render(spec, self.ix, "https://jobs.example")
+        self.assertIn("Entry-level jobs and internships", page["title"])
+        self.assertIn("18 live entry-level", page["body"])
+
+    def test_a_city_below_the_threshold_has_no_such_page(self):
+        self.assertIsNone(M.resolve("/map/india/hyderabad/entry-level", self.ix))
