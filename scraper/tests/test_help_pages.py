@@ -207,3 +207,20 @@ class ShareButton(unittest.TestCase):
         # left of Report on the card and in the detail header
         self.assertIn("saveBtn(j) + shareBtn(j) +", t)
         self.assertIn('<div class="detail-close">\' + shareBtn(j)', t)
+
+
+class MapFunnelEvents(unittest.TestCase):
+    """The map reports the steps of the reel funnel; the campaign and creator ride along as
+    PostHog super properties (landing_utm_*), never the referral code."""
+
+    def test_map_emits_each_funnel_step(self):
+        here = os.path.dirname(__file__)
+        js = open(os.path.join(here, "..", "jobmap.js"), encoding="utf-8").read()
+        for name in ("map_view", "map_pin_open", "map_filter", "map_apply_click", "map_upgrade_click", "map_signin_click"):
+            self.assertIn(name, js)
+
+    def test_creator_utm_is_kept_and_the_host_passes_track(self):
+        here = os.path.dirname(__file__)
+        html = open(os.path.join(here, "..", "dashboard_template.html"), encoding="utf-8").read()
+        self.assertIn('"utm_campaign","utm_content"', html)
+        self.assertIn("track: function(n, p){ track(n, p); }", html)

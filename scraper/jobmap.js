@@ -64,6 +64,11 @@ function fmt(n){ return n >= 10000 ? Math.round(n / 1000) + "k" : n >= 1000 ? (n
 
 function mount(host, opts){
   opts = opts || {}; addCss();
+  // Funnel events for the host's analytics: view, pin, filter, apply, upgrade, sign-in. A host
+  // that does not pass `track` loses nothing; the campaign and creator ride on the host's
+  // super properties, never on anything here.
+  function ev(name, props){ try { if (opts.track) opts.track(name, props || {}); } catch (x) {} }
+  ev("map_view", { surface: "map" });
   var auth = opts.auth || { state: "anon" };
   host.innerHTML = '<div class="jm"><div class="jm-gl"></div>' +
     '<button class="jm-sidetab" data-side-toggle aria-expanded="false" hidden>\u2630 Filters</button>' +
@@ -171,7 +176,8 @@ function mount(host, opts){
       : "Pick what suits you and the map shows only the places with matching roles.";
   }
   function segApply(){
-    segDraw(); if (map && ready) { setCities(); Object.keys(markers).forEach(function(id){ markers[id].remove(); delete markers[id]; }); refresh(); }
+    segDraw(); if (segOn()) ev("map_filter", { work: seg.w, level: seg.l });
+    if (map && ready) { setCities(); Object.keys(markers).forEach(function(id){ markers[id].remove(); delete markers[id]; }); refresh(); }
     sideTab.textContent = segOn() ? "\u2630 Filters \u00b7 on" : "\u2630 Filters";
   }
   var byKey = function(){ var o = {}; cities.forEach(function(c){ o[c.k] = c; }); return o; };
@@ -249,6 +255,7 @@ function mount(host, opts){
 
   // --- roles panel
   function openPanel(c, co, office, at){
+    ev("map_pin_open", { place: c.k, employer: !!co });
     panel.classList.add("on"); root.classList.add("pan"); plist.innerHTML = ""; ptitle.textContent = (co ? co + " · " : "") + c.name;
     var st = { off: 0, done: false, busy: false }, seq = (panelSeq = (panelSeq || 0) + 1);
     function more(){
@@ -301,7 +308,10 @@ function mount(host, opts){
     var sv = e.target.closest("[data-sv]");
     if (sv) { var q = sv.getAttribute("data-sv").split(":"); seg[q[0]] = +q[1]; segApply(); return; }
     var s = e.target.closest("[data-jmsave]"); if (s && auth.save) { auth.save(+s.dataset.jmsave); s.textContent = "Saved"; }
+    if (e.target.closest("[data-upgrade]")) ev("map_upgrade_click", { tier: auth.state });
     if (e.target.closest("[data-upgrade]") && auth.upgrade) auth.upgrade();
+    var ap = e.target.closest('a[href^="/go/"]'); if (ap) ev("map_apply_click", { tier: auth.state });
+    if (e.target.closest(".jm-dock a, .jm-cta a")) ev("map_signin_click", {});
   });
 
   function nearNote(msg){
