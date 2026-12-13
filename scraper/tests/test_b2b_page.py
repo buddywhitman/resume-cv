@@ -1,4 +1,4 @@
-"""The public /hiring-intelligence page: renders, is in robots/sitemap/llms.txt, carries
+"""The public /intel page: renders, is in robots/sitemap/llms.txt, carries
 dated figures, and does not make claims the code cannot back (docs/compliance/)."""
 import os
 import re
@@ -23,7 +23,7 @@ class TestB2BPage(unittest.TestCase):
     def test_renders_in_site_shell_with_seo_basics(self):
         h = self.html
         self.assertIn('<main class="b2b" id="legal-main">', h)
-        self.assertIn('<link rel="canonical" href="%s/hiring-intelligence">' % dashboard.PUBLIC_BASE_URL, h)
+        self.assertIn('<link rel="canonical" href="%s/intel">' % dashboard.PUBLIC_BASE_URL, h)
         self.assertIn('"@type": "FAQPage"', h)
         self.assertIn("meta name=\"description\"", h)
         self.assertEqual(h.count("<h1>"), 1)
@@ -41,7 +41,7 @@ class TestB2BPage(unittest.TestCase):
         self.assertIn("tel:+919003037804", self.html)
         self.assertIn("mailto:hello@guaqai.me", tpl)
         self.assertIn("tel:+919003037804", tpl)
-        self.assertIn('href="/hiring-intelligence"', tpl)
+        self.assertIn('href="/intel"', tpl)
 
     def test_no_checkout_and_no_unbacked_claims(self):
         low = self.text.lower()
@@ -64,9 +64,9 @@ class TestB2BPage(unittest.TestCase):
             self.assertEqual(t["history"] == "30 days", ent["intel_history_days"] == 30, t["id"])
 
     def test_discovery_surfaces(self):
-        self.assertIn("/hiring-intelligence", dashboard.ROBOTS_TXT)
-        self.assertIn("/hiring-intelligence</loc>", dashboard.SITEMAP_XML)
-        self.assertIn("/hiring-intelligence", dashboard.llms_txt())
+        self.assertIn("/intel", dashboard.ROBOTS_TXT)
+        self.assertIn("/intel</loc>", dashboard.SITEMAP_XML)
+        self.assertIn("/intel", dashboard.llms_txt())
         self.assertIn("Hiring intelligence for research desks", dashboard.llms_txt())
 
     def test_no_friction_copy_and_no_s3_claim(self):

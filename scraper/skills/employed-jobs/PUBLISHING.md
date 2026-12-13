@@ -12,14 +12,13 @@ publish step**, unlike the npm package.
 
 ```bash
 # Claude Code / Claude.ai (via npx skills)
-npx skills add buddywhitman/resume-cv --skill employed-jobs
-npx skills add buddywhitman/resume-cv --skill hiring-intelligence   # B2B, organisation accounts
+npx skills add Guaq-AI/employed-plugins --skill employed-jobs
 
 # Codex
-npx agent-skills-cli add buddywhitman/resume-cv --agent codex --skill employed-jobs
+npx agent-skills-cli add Guaq-AI/employed-plugins --agent codex --skill employed-jobs
 
 # Claude Code (via native Plugin Marketplace)
-/plugin marketplace add buddywhitman/resume-cv
+/plugin marketplace add Guaq-AI/employed-plugins
 /plugin install employed@employed-marketplace
 
 # Antigravity (AGY)
@@ -39,7 +38,7 @@ This repo defines both:
 
 Users can add this repo as a marketplace in Claude Code:
 ```
-/plugin marketplace add buddywhitman/resume-cv
+/plugin marketplace add Guaq-AI/employed-plugins
 /plugin install employed@employed-marketplace
 ```
 Or test locally with:

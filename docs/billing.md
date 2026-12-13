@@ -35,6 +35,25 @@ percentage for, not just the ones we've verified) that also requires the account
 whole split. This is independent of PPP, so nothing here blocks turning PPP on later for
 a different product.
 
+**How the table is built** (`scripts/maintenance/build_localized_prices.py`, output
+`scraper/localized_prices.json`): the World Bank income group sets the tier (low = INR
+199/799 at the live rate, lower middle USD 6/25, upper middle USD 12/50, high USD 19/79).
+The product's low-tier list (India, Brazil, Nigeria, ...) puts developing economies in the
+INR 199 tier, but never a country the World Bank calls high income. Until 2026-12-13 Chile,
+Uruguay and Romania were in the cheapest tier for that reason. Dodo refuses some
+currencies for localized prices (PKR, KES, GHS, ARS, COP, UGX, ... listed in
+`DODO_REJECTED_LOCALIZED`). Those countries get a **USD** rule at their tier's amount
+(Pakistan and Kenya pay USD 2.15/8.63). Before that date they had no rule and paid the
+USD 19 base, about eight times India's price. A high-income country in that position
+needs no rule. A rebuild keeps any row whose tier and currency did not change, so prices
+do not drift with the exchange rate (`--refresh-fx` reprices everything).
+
+**Keeping Dodo in step:** the production deploy job runs `dodo_payments.py --setup
+--apply` inside the dashboard container whenever `localized_prices.json` or
+`dodo_payments.py` changed since the last sync (a stamp file on the edge node records the
+last synced hash). A sync error fails the deploy step loudly, because the page would then
+show a price checkout does not charge.
+
 - `create_checkout()` takes a **tier name**, never a product id or an amount: if the browser
   could name either, it could name a cheaper one.
 - The **Dodo** webhook is the only thing that may change `plan_tier` (the Clerk

@@ -70,12 +70,12 @@ Employed provides bundled connectors (Skills + CLI + MCP) ensuring frictionless,
 
 * **Claude Code Plugin Marketplace**:
   ```bash
-  /plugin marketplace add buddywhitman/resume-cv
+  /plugin marketplace add Guaq-AI/employed-plugins
   /plugin install employed@employed-marketplace
   ```
 * **Universal Agent Skills** (Claude Code, Codex, Cursor, Windsurf):
   ```bash
-  npx skills add buddywhitman/resume-cv --skill employed-jobs
+  npx skills add Guaq-AI/employed-plugins --skill employed-jobs
   ```
 * **Google Antigravity (AGY)**:
   Auto-discovered in `.agents/plugins/employed/` (or copy to `~/.gemini/config/plugins/employed` for global user scope).

@@ -797,6 +797,8 @@ runs before any `/api/intel/*` read and in `intel_api` for `/v1/intel/*`, and `/
 (`iaAudienceLoad`, `iaAudienceApply`, `iaHelpLoad`); the help layer is the separate script.
 
 ## B2B page and org tier enforcement (2026-11-16)
+
+**URL (2026-12-13):** the page is canonical at `/intel` (and `/intel/<audience>`). `/hiring-intelligence[/<audience>]` still answers 200 with the same page and a canonical tag pointing at `/intel`, so existing links keep working; `/b2b` and trailing-slash forms 301 to `/intel`. The market index will live at `/index`.
 - **`/hiring-intelligence`** (`scraper/b2b_pages.py`, rendered by `render_b2b_page` in `dashboard.py`): the public B2B page. Figures live in `b2b_pages.FACTS`/`DATASETS`/`VENDORS` and mirror `docs/gtm/metrics-ledger-*.md`; each is dated on the page, refresh both together. `/b2b` redirects to it. It is in `robots.txt`, `sitemap.xml` and `llms.txt` (`b2b_pages.llms_section`). It deliberately makes no statement about robots.txt handling, user agent or an availability figure (see `docs/compliance/`). Checkout is manual: the sales contact is the same email and phone as the landing page's Hiring intelligence card, which links here. `tests/test_b2b_page.py` pins the plan table to `organizations.TIERS`.
 - **Org tiers** (`organizations.TIERS`): `trial`, `research` (same entitlements as `team`, lower price), `team`, `enterprise`. A `trial` organisation works for `TRIAL_DAYS` (30) from creation or `trial_ends_at` (admin `POST /api/admin/orgs/extend-trial`); after that API keys and workspace seats get a 403 "trial ended" (`api_keys._refuse_expired_trial`, `DashboardHandler.intel_gate`). Trial seats in the web workspace are held to the same 30-day history as `/v1/intel` (`organizations.clamp_days`); previously only the API clamped it. Datasets and bulk export stay off for trial.
 
@@ -932,3 +934,11 @@ pages are SEO pages and are not part of the product's free allowance.
 
 **Map scope rule (specific first, general last).** A posting's roles appear at the most specific place the evidence supports, and only the general ones are shared: (1) the office its text names; (2) the employer's offices near a district it names; (3) every office the employer has in the named city; (4) for a posting that names only a country, or a place we cannot read, every office the employer has in that country (`map_pins._country_targets`, run after all specific placements; an office needs a placed city within 40 km to belong to a country). Clicking an office pin lists that building's roles plus the general ones, never another building's: `/api/map/jobs?k=&co=&lat=&lng=` filters with `map_pins.row_targets`, the same rule `build()` uses.
 
+
+## Hiring Index (`/index`, 2026-12-13)
+
+`scraper/hiring_index.py` builds one snapshot (same-store index series, movers, countries, cities, skills,
+vendor shares) from `intel.py` off the request path (3 h stale-while-refresh, warmed with the other public
+caches) and renders `/index`, `/index.json` and `/index.md` from it. Commentary is deterministic text over the
+numbers; wording is "advertised roles", never layoffs or forecasts. No snapshot yet: 503 with Retry-After.
+Still to build: sub-pages (skills, vendors, sectors), frozen monthly issues, RSS, llms.txt section, `/intel` teaser.

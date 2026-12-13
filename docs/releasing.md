@@ -7,16 +7,16 @@ Production changes only by promotion: feature PRs merge into `beta`, and `main` 
 feature PR -> beta (full CI, beta site) -> release/next PR -> main (deploy only) -> tag vX.Y.Z + GitHub Release
 ```
 
-## Versioning (minor releases only)
+## Versioning (patch releases only)
 
-Owner standing order, 2026-12-13: **every release is the next minor** (v1.7.0, v1.8.0, v1.9.0, ...). Work
-accumulates on `beta` and ships in infrequent minor releases; we are a long way from v2 (v2 is "all
-currently open issues closed"). There are no patch releases and no automatic majors.
+Owner standing order, 2026-12-13: **every release is the next patch** (v1.8.0, v1.8.1, v1.8.2, ...). Work
+accumulates on `beta` and ships in infrequent releases; we are a long way from v2 (v2 is "all
+currently open issues closed"). A minor or a major is never automatic.
 
 Titles of PRs squash-merged into `beta` are still Conventional Commits (`feat(map): ...`, `fix(feed): ...`,
 `perf:`, `docs:`, `chore:`, `ci:`, `test:`, `refactor:`): they decide the notes' sections, not the number. A `!`
-or `BREAKING CHANGE` is called out as a **Breaking** first bullet but does not bump the major. A major
-needs the owner's approval: run `promote-beta.yml` by hand with `major` ticked.
+or `BREAKING CHANGE` is called out as a **Breaking** first bullet but does not bump anything. A minor or a major
+needs the owner's approval: run `promote-beta.yml` by hand with `minor` or `major` ticked.
 
 A title that is not conventional counts as an *Improvement*, never a feature or a bug fix by guess.
 

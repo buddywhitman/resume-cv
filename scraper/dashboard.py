@@ -1411,6 +1411,7 @@ def _warm_public_caches_once():
     if db_pool:
         job_hubs.get_index(db_pool)
         map_hubs.get_index(db_pool)
+        hiring_index.get_snapshot(db_pool)
         map_pins.get_index(db_pool, lambda c: guess_logo_domain(c, ""))
 
 
@@ -7838,20 +7839,23 @@ class DashboardHandler(BaseHTTPRequestHandler):
             self.send_text(security_txt(), "text/plain; charset=utf-8", max_age=86400)
             return
 
-        # The B2B page. /b2b and the trailing-slash form redirect to the one canonical URL.
-        elif path in ("/hiring-intelligence", "/hiring-intelligence/", "/b2b", "/b2b/"):
-            if path != "/hiring-intelligence":
+        # The B2B page: /intel is canonical and /hiring-intelligence (its older URL, still linked
+        # from outside) serves the same page with a canonical tag pointing at /intel. /b2b and
+        # trailing-slash forms redirect to the canonical URL.
+        elif path in ("/intel", "/intel/", "/hiring-intelligence", "/hiring-intelligence/", "/b2b", "/b2b/"):
+            if path not in ("/intel", "/hiring-intelligence"):
                 self.send_response(301)
-                self.send_header("Location", "/hiring-intelligence")
+                self.send_header("Location", "/intel")
                 self.send_header("Content-Length", "0")
                 self.end_headers()
                 return
             self._cache_public = 600
             self.send_html(render_b2b_page())
-        elif path.rstrip("/").startswith("/hiring-intelligence/") and path.rstrip("/").split("/")[-1] in b2b_pages.AUDIENCES:
+        elif (path.rstrip("/").startswith(("/intel/", "/hiring-intelligence/"))
+              and path.rstrip("/").split("/")[-1] in b2b_pages.AUDIENCES):
             if path.endswith("/"):
                 self.send_response(301)
-                self.send_header("Location", path.rstrip("/"))
+                self.send_header("Location", "/intel/" + path.rstrip("/").split("/")[-1])
                 self.send_header("Content-Length", "0")
                 self.end_headers()
                 return
@@ -8022,6 +8026,33 @@ class DashboardHandler(BaseHTTPRequestHandler):
             self.close_connection = True
             self.end_headers()
             self.wfile.write(png)
+            return
+
+        elif path in ("/index", "/index/", "/index.json", "/index.md", "/index/feed.xml"):
+            snap = hiring_index.get_snapshot(db_pool) if db_pool else None
+            if snap is None:
+                self.send_response(503)
+                self.send_header("Retry-After", "300")
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return
+            if path == "/index/":
+                self.send_response(301)
+                self.send_header("Location", "/index")
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return
+            if path == "/index.json":
+                self.send_text(hiring_index.to_json(snap), "application/json; charset=utf-8", max_age=1800)
+                return
+            if path == "/index/feed.xml":
+                self.send_text(hiring_index.to_rss(snap, PUBLIC_BASE_URL), "application/rss+xml; charset=utf-8", max_age=1800)
+                return
+            if path == "/index.md":
+                self.send_text(hiring_index.to_markdown(snap), "text/markdown; charset=utf-8", max_age=1800)
+                return
+            self._cache_public = 1800
+            self.send_html(_hub_shell(hiring_index.render(snap, PUBLIC_BASE_URL)))
             return
 
         elif path == "/map" or path.startswith("/map/"):
@@ -13749,7 +13780,7 @@ INDEXNOW_KEY = os.getenv("INDEXNOW_KEY", "employed-indexnow-4a8b792c68f1418e9508
 # that is why it is generated, not written out by hand. (Cloudflare's managed AI-bot rule
 # still 403s ClaudeBot and GPTBot at the edge unless the WAF skip rule in
 # docs/mcp-connector.md is in place: robots.txt alone does not let them in.)
-_ROBOTS_ALLOW = ("/", "/bot", "/blogs/", "/jobs/", "/connectors", "/support", "/docs", "/hiring-intelligence", "/help",
+_ROBOTS_ALLOW = ("/", "/bot", "/blogs/", "/jobs/", "/connectors", "/support", "/docs", "/intel", "/hiring-intelligence", "/index", "/help",
                  "/llms.txt", "/llms-full.txt", "/.well-known/", "/assets/")
 _ROBOTS_DISALLOW = ("/api/", "/v1/", "/admin", "/onboarding/", "/feed", "/saved",
                     "/referrals", "/feedback", "/profile", "/settings", "/api-mcp", "/webhook/", "/api/webhooks/",
@@ -13849,7 +13880,7 @@ def llms_txt() -> str:
     refresh_b2b_facts()
     return (LLMS_TXT.replace("{BLOG_LINES}", blog_lines).replace("{TRIAL_LINE}\n", trial)
             .replace("{B2B_SECTION}", b2b_pages.llms_section(PUBLIC_BASE_URL).rstrip("\n") + "\n"
-                     + help_pages.llms_lines(PUBLIC_BASE_URL)))
+                     + help_pages.llms_lines(PUBLIC_BASE_URL) + hiring_index.llms_lines(PUBLIC_BASE_URL)))
 
 
 def llms_full_markdown() -> str:
@@ -13882,9 +13913,9 @@ def generate_sitemap_xml() -> str:
         f"  <url><loc>{PUBLIC_BASE_URL}/blogs</loc>"
         + (f"<lastmod>{_newest_post_day()}</lastmod>" if _newest_post_day() else "")
         + "<changefreq>daily</changefreq><priority>0.9</priority></url>",
-        f"  <url><loc>{PUBLIC_BASE_URL}/hiring-intelligence</loc><lastmod>{b2b_pages.FACTS['as_of']}</lastmod>"
+        f"  <url><loc>{PUBLIC_BASE_URL}/intel</loc><lastmod>{b2b_pages.FACTS['as_of']}</lastmod>"
         "<changefreq>weekly</changefreq><priority>0.8</priority></url>",
-        *(f"  <url><loc>{PUBLIC_BASE_URL}/hiring-intelligence/{s}</loc><lastmod>{b2b_pages.FACTS['as_of']}</lastmod>"
+        *(f"  <url><loc>{PUBLIC_BASE_URL}/intel/{s}</loc><lastmod>{b2b_pages.FACTS['as_of']}</lastmod>"
           "<changefreq>weekly</changefreq><priority>0.7</priority></url>" for s in b2b_pages.AUDIENCE_SLUGS),
         *(f"  <url><loc>{PUBLIC_BASE_URL}{p}</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>"
           for p in help_pages.sitemap_paths()),
@@ -13921,6 +13952,7 @@ SITEMAP_XML = generate_sitemap_xml()
 # --- public job-market hubs (job_hubs.py) -------------------------------------------------
 import job_hubs  # noqa: E402
 import map_hubs  # noqa: E402
+import hiring_index  # noqa: E402
 import map_pins  # noqa: E402
 job_hubs.INDEXNOW_TARGET.update(base=PUBLIC_BASE_URL, key=INDEXNOW_KEY)
 map_hubs.INDEXNOW_TARGET.update(base=PUBLIC_BASE_URL, key=INDEXNOW_KEY)
@@ -13933,6 +13965,9 @@ def sitemap_xml() -> str:
     if not index:
         return SITEMAP_XML
     urls = list(job_hubs.all_urls(index))
+    _snap = hiring_index._SNAP["data"]
+    if _snap:
+        urls.append(("/index", datetime.date.fromisoformat(_snap["as_of"])))
     maps = map_hubs.get_index(db_pool)
     if maps:
         urls += map_hubs.all_urls(maps)
