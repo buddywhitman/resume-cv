@@ -1,0 +1,50 @@
+name: Overture offices (manual lever)
+
+# Employer offices from Overture Maps places for many countries at once
+# (scraper/scripts/maintenance/extract_overture_places.py: DuckDB over the public S3 release, read
+# anonymously). Opens one pull request into beta with scraper/data/offices_ov_<iso>.json.gz per country.
+# NOT scheduled and never on the edge node. OpenStreetMap offices and parks per country come from
+# campus-extract.yml instead.
+
+on:
+  workflow_dispatch:
+    inputs:
+      countries:
+        description: "ISO codes, comma separated, or ALL (every country in fetch_osm_techparks.COUNTRY_BBOX)"
+        default: "ALL"
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: beta
+      - name: Tools
+        run: pip install -q duckdb
+      - name: Extract
+        working-directory: scraper
+        env:
+          COUNTRIES: ${{ inputs.countries }}
+        run: |
+          case "$COUNTRIES" in *[!A-Z,]*|"") echo "bad countries"; exit 1;; esac
+          python scripts/maintenance/extract_overture_places.py --country "$COUNTRIES"
+      - name: Open a PR into beta
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COUNTRIES: ${{ inputs.countries }}
+        run: |
+          git config user.name "github-actions"; git config user.email "actions@users.noreply.github.com"
+          git add scraper/data/offices_ov_*.json.gz
+          if git diff --cached --quiet; then echo "no change"; exit 0; fi
+          b="data/overture-offices-$(date +%Y%m%d-%H%M)"
+          git checkout -b "$b"
+          git commit -m "data(map): employer offices from Overture Maps places (${COUNTRIES})"
+          git push -u origin "$b"
+          gh pr create --base beta --head "$b" --title "data(map): employer offices from Overture Maps places (${COUNTRIES})" \
+            --body "Extracted by the Overture offices workflow. Overture Maps Foundation places, CDLA-Permissive 2.0."
