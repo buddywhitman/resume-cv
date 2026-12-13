@@ -128,7 +128,6 @@
 | [Sourcegraph](sourcegraph.md) |  | 1 | 0 |
 | [SPAN](span.md) | Series C | 1 | 0 |
 | [SpruceID](spruceid.md) |  | 2 | 0 |
-| [SS&C](ss-c.md) |  | 1 | 0 |
 | [StarTree](startree.md) | Series B | 2 | 0 |
 | [Stepful](stepful.md) | Series C | 1 | 0 |
 | [Stripe](stripe.md) |  | 2 | 0 |
