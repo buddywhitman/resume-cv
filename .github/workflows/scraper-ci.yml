@@ -68,7 +68,12 @@ jobs:
     #     (gh variable set CI_HOSTED --body true), for instance once the quota resets.
     #   - Dependabot pull requests stay hosted: they install bumped packages, and code from an
     #     update bot does not run on the box that serves production.
-    runs-on: ${{ (vars.CI_HOSTED == 'true' || github.actor == 'dependabot[bot]') && fromJSON('"ubuntu-latest"') || fromJSON('["self-hosted","edge-node"]') }}
+    #   - Which self-hosted runner: the repository variable CI_RUNNER, a JSON array of labels
+    #     (gh variable set CI_RUNNER --body '["self-hosted","ci"]'). Register the laptop or a cloud
+    #     machine with the label `ci` (docs/deployment/deploy-and-ci.md, "CI runner") and set it,
+    #     so no test run touches the edge node, which serves production. Unset, it falls back to the
+    #     edge node, niced to the lowest priority, so CI never stops for want of a runner.
+    runs-on: ${{ (vars.CI_HOSTED == 'true' || github.actor == 'dependabot[bot]') && fromJSON('"ubuntu-latest"') || fromJSON(vars.CI_RUNNER || '["self-hosted","edge-node"]') }}
     timeout-minutes: 10
     # Own checkout folder: the edge runner's shared workspace is also used by sparse checkouts
     # (see the deploy job), after which a full checkout into it was missing files.
@@ -154,7 +159,7 @@ jobs:
       - name: Fast unit tests (no server, no DB)
         if: steps.prior.outputs.tested != 'true'
         working-directory: ci-unit/scraper
-        run: nice -n 15 python tests/run_fast_tests.py -v
+        run: nice -n 19 python tests/run_fast_tests.py -v
 
   integration-tests:
     # GitHub Actions minutes (private repo, 80% of the monthly quota used by 2026-10-13: 188

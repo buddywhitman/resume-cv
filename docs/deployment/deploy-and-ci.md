@@ -58,6 +58,15 @@ non-`main` refs; see [ADR 028](../adr/028-ci-cd-parallelism-caching-and-concurre
   *(ADR 027: test runner consolidation; ADR 028: parallelism and caching, with the 2026-11-05
   minutes addendum.)*
 
+## CI runner
+
+`unit-tests` picks its runner from the repository variable `CI_RUNNER` (a JSON array of labels). Production-facing work stays on the edge node, which serves traffic on 8 GB of RAM, so CI belongs on another machine:
+
+1. On the laptop (or a cloud VM), open the repository's Settings, Actions, Runners, New self-hosted runner, and follow the steps there. Give it the extra label `ci` (`./config.sh --url ... --token ... --labels ci`), then run it as a service (`sudo ./svc.sh install && sudo ./svc.sh start`). It needs Python 3.11+ and `git`; Node and the virtualenv are fetched by the workflow.
+2. `gh variable set CI_RUNNER --body '["self-hosted","ci"]'`
+
+Until `CI_RUNNER` is set, the job falls back to the edge node at `nice -n 19` so CI does not stop. If the `ci` runner is offline, the job waits for it rather than falling back; unset the variable to return to the edge node, or set `CI_HOSTED=true` for a hosted runner. `deploy` and `deploy-beta` always run on the edge node: they deploy there.
+
 ## Actions minutes budget
 
 > **2026-12-13:** the 2,000 hosted minutes ran out. Every hosted job then failed with zero steps ("recent account payments have failed or your spending limit needs to be increased"), while self-hosted jobs such as `secret-scan.yml` kept running. `unit-tests` now runs on the edge node's runner by default (its own checkout folder `ci-unit`, a virtualenv cached per hash of the requirement files, `nice -n 15`): the suite is pure functions and takes about 45 s. Set the repository variable `CI_HOSTED` to `true` to put it back on a hosted runner (`gh variable set CI_HOSTED --body true`); Dependabot pull requests always run hosted. `integration-tests` and `browser-e2e` stay hosted (they need Postgres service containers and Chromium) and run only on pushes to `main`/`beta` or a `full-ci` label, so while the quota is out, production deploys go through a `workflow_dispatch` of Scraper CI with `deploy_only` (unit tests on the edge, then deploy) or `scripts/deploy_manual.sh`. Releases (`release.yml`, `promote-beta.yml`) are hosted too and wait for the reset.
