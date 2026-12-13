@@ -22,7 +22,7 @@ featured: true
 og_image: "https://jobs.guaqai.me/assets/hero-product.jpg"
 faqs:
   - question: "How many entry-level jobs are open in India right now?"
-    answer: "In the Employed index, 9,611 India roles tagged internship, new grad or junior were confirmed live on employer career sites between 5 November and 5 December 2026. That is 18.7% of the 51,348 India roles live in the same window. It covers the roughly 5,000 employer career sites Employed reads, not every employer in India."
+    answer: "In the Employed index, 9,611 India roles tagged internship, new grad or junior were confirmed live on employer career sites between 5 November and 5 December 2026. That is 18.7% of the 51,348 India roles live in the same window. It covers the more than 13,000 employer career sites Employed reads, not every employer in India."
   - question: "Which city has the most entry-level jobs in India?"
     answer: "Bengaluru, with 2,553 of the entry-level roles in the Employed index snapshot of 5 December 2026, followed by Delhi NCR with 1,528 and Mumbai with 1,017."
   - question: "Are most fresher jobs in IT?"
@@ -107,7 +107,7 @@ Only 328 entry-level India roles in the Employed index, 3.4%, are marked remote.
 
 ## 6. What this data cannot tell you
 
-- **Coverage.** The Employed index reads about 5,000 employer career sites. Some large Indian mass recruiters publish few roles there or run hiring through separate portals, so they are under-counted. A company's count in this report is never its total hiring.
+- **Coverage.** The Employed index reads more than 13,000 employer career sites. Some large Indian mass recruiters publish few roles there or run hiring through separate portals, so they are under-counted. A company's count in this report is never its total hiring.
 - **Hires.** A live posting is an open role, not a filled one.
 - **Trend.** This is one snapshot. Employed will repeat it monthly so changes can be compared on the same method.
 

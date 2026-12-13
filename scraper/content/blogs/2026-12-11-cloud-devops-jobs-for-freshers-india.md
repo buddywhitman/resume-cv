@@ -75,4 +75,4 @@ Find the entry-level cloud and DevOps roles that do exist, from employer career 
 
 ### Limits
 
-Roles are grouped by title keywords (DevOps, cloud, SRE, site reliability). The sample of entry-level roles is small (70), so shares can move a lot from month to month. Counts cover the roughly 5,000 employer career sites the Employed index reads.
+Roles are grouped by title keywords (DevOps, cloud, SRE, site reliability). The sample of entry-level roles is small (70), so shares can move a lot from month to month. Counts cover the more than 13,000 employer career sites the Employed index reads.

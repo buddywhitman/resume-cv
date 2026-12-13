@@ -77,4 +77,4 @@ Find live entry-level core engineering roles from employer career sites on [Empl
 
 ### Limits
 
-Roles are grouped by title keywords. Public sector undertakings that recruit through GATE or their own exams are largely outside the roughly 5,000 employer career sites the Employed index reads.
+Roles are grouped by title keywords. Public sector undertakings that recruit through GATE or their own exams are largely outside the more than 13,000 employer career sites the Employed index reads.

@@ -83,4 +83,4 @@ Find live trainee, apprenticeship and GET roles from employer career sites on [E
 
 ### Limits
 
-Public sector GET recruitment through GATE and government apprenticeship portals is outside the roughly 5,000 employer career sites the Employed index reads.
+Public sector GET recruitment through GATE and government apprenticeship portals is outside the more than 13,000 employer career sites the Employed index reads.

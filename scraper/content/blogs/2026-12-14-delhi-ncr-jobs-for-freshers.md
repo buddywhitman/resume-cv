@@ -87,4 +87,4 @@ Find live entry-level Delhi NCR roles from employer career sites on [Employed](h
 
 ### Limits
 
-NCR here is Delhi, New Delhi, Gurugram, Noida, Greater Noida, Ghaziabad and Faridabad as written in posting locations. Counts cover the roughly 5,000 employer career sites the Employed index reads.
+NCR here is Delhi, New Delhi, Gurugram, Noida, Greater Noida, Ghaziabad and Faridabad as written in posting locations. Counts cover the more than 13,000 employer career sites the Employed index reads.
