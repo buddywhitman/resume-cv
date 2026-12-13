@@ -85,4 +85,4 @@ Find live entry-level EY and PwC roles from their career sites on [Employed](htt
 
 ### Limits
 
-Employer names are matched as whole words, so "PwC" includes PwC entities listed under that name. Counts are live postings, not hires, from the roughly 5,000 employer career sites the Employed index reads.
+Employer names are matched as whole words, so "PwC" includes PwC entities listed under that name. Counts are live postings, not hires, from the more than 13,000 employer career sites the Employed index reads.

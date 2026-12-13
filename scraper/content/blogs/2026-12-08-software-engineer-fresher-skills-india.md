@@ -96,4 +96,4 @@ Find live entry-level software roles from employer career sites, and the skills 
 
 ### Limits
 
-Skills are those named in the posting text, as extracted by Employed; a skill can be required, preferred or merely mentioned, and the extraction does not separate them. The category is Employed's tag. Coverage is the roughly 5,000 employer career sites the Employed index reads.
+Skills are those named in the posting text, as extracted by Employed; a skill can be required, preferred or merely mentioned, and the extraction does not separate them. The category is Employed's tag. Coverage is the more than 13,000 employer career sites the Employed index reads.

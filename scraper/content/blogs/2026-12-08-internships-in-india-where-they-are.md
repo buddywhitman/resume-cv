@@ -22,7 +22,7 @@ featured: false
 og_image: "https://jobs.guaqai.me/assets/hero-product.jpg"
 faqs:
   - question: "How many internships are available in India right now?"
-    answer: "The Employed index recorded 1,315 India internships live on employer career sites between 5 November and 5 December 2026. It reads about 5,000 employer career sites, so internships posted only on internship marketplaces or college portals are not included."
+    answer: "The Employed index recorded 1,315 India internships live on employer career sites between 5 November and 5 December 2026. It reads more than 13,000 employer career sites, so internships posted only on internship marketplaces or college portals are not included."
   - question: "Which city has the most internships in India?"
     answer: "Bengaluru, with 319 of the 1,315 internships in the Employed index snapshot (24.3%), followed by Gurugram (133), Mumbai (129) and Hyderabad (76)."
   - question: "Are remote internships common in India?"
@@ -80,4 +80,4 @@ Employed lists live internships from employer career sites, filterable by city a
 
 ### Limits
 
-Internships here are roles that the Employed index tags with internship seniority, or with an internship employment type where the seniority is entry-level or the title says intern. An earlier version of this count included 289 senior engineering roles, mostly at Qualcomm, that carried an internship employment type by mistake; they are excluded here. Internship marketplaces and college placement portals are not covered, and the Employed index reads about 5,000 employer career sites, so the true number of internships in India is much higher.
+Internships here are roles that the Employed index tags with internship seniority, or with an internship employment type where the seniority is entry-level or the title says intern. An earlier version of this count included 289 senior engineering roles, mostly at Qualcomm, that carried an internship employment type by mistake; they are excluded here. Internship marketplaces and college placement portals are not covered, and the Employed index reads more than 13,000 employer career sites, so the true number of internships in India is much higher.

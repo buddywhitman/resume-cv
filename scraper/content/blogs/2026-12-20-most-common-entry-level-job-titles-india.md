@@ -91,4 +91,4 @@ You can filter live roles by batch year, degree and branch, and read each postin
 
 ### Limits
 
-The Employed index covers roles on the career sites it reads, about 5,000 employers, not every employer in India. Its counts are postings live over a month, not hires. Seniority is inferred by Employed's rule-based tagger for 27.6% of rows, so some roles may be tagged entry-level on uncertain evidence. Titles are as posted and can differ in wording across employers. The snapshot covers 5 November to 5 December 2026 only.
+The Employed index covers roles on the career sites it reads, more than 13,000 employers, not every employer in India. Its counts are postings live over a month, not hires. Seniority is inferred by Employed's rule-based tagger for 27.6% of rows, so some roles may be tagged entry-level on uncertain evidence. Titles are as posted and can differ in wording across employers. The snapshot covers 5 November to 5 December 2026 only.

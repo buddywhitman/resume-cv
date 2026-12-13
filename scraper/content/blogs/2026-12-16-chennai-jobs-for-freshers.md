@@ -79,4 +79,4 @@ Find live entry-level Chennai roles from employer career sites on [Employed](htt
 
 ### Limits
 
-Counts cover the roughly 5,000 employer career sites the Employed index reads, not every employer in Chennai.
+Counts cover the more than 13,000 employer career sites the Employed index reads, not every employer in Chennai.

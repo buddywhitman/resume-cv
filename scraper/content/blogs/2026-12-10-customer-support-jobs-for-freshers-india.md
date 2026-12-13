@@ -66,4 +66,4 @@ Find live entry-level customer support roles from employer career sites on [Empl
 
 ### Limits
 
-Roles are grouped by title keywords (customer support, service or success; support executive; call centre; voice process). Counts cover the roughly 5,000 employer career sites the Employed index reads; many BPO employers hire through walk-ins and agencies and are under-represented.
+Roles are grouped by title keywords (customer support, service or success; support executive; call centre; voice process). Counts cover the more than 13,000 employer career sites the Employed index reads; many BPO employers hire through walk-ins and agencies and are under-represented.

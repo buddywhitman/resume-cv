@@ -2,6 +2,36 @@
  "schema": 1,
  "releases": [
   {
+   "version": "1.8.3",
+   "date": "2026-12-13",
+   "title": "Index: static page, rebuilt once a day at a low-traffic hour, saved ac",
+   "summary": "Released 2026-12-13. 1 new feature(s), 4 bug fix(es).",
+   "features": [
+    {
+     "t": "Index: static page, rebuilt once a day at a low-traffic hour, saved across restarts",
+     "d": ""
+    }
+   ],
+   "fixes": [
+    {
+     "t": "Accounts: merged accounts keep their tracker and followed companies",
+     "d": ""
+    },
+    {
+     "t": "Mcp: keep revoked OAuth tokens revoked across a restart",
+     "d": ""
+    },
+    {
+     "t": "Blog: the index reads more than 13,000 employer career sites, not about 5,000",
+     "d": ""
+    },
+    {
+     "t": "Index: a cold snapshot never holds a request; 503 with Retry-After while it builds",
+     "d": ""
+    }
+   ]
+  },
+  {
    "version": "1.8.2",
    "date": "2026-12-13",
    "title": "Index: published track record, archive and frozen monthly issues",

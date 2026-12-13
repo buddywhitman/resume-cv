@@ -82,4 +82,4 @@ Find live entry-level AI and data science roles from employer career sites on [E
 
 ### Limits
 
-Roles are grouped by title keywords (data scientist, machine learning, ML, AI). Skills are those named in posting text, as extracted by Employed. Counts cover the roughly 5,000 employer career sites the Employed index reads; AI data-annotation gig platforms are not covered.
+Roles are grouped by title keywords (data scientist, machine learning, ML, AI). Skills are those named in posting text, as extracted by Employed. Counts cover the more than 13,000 employer career sites the Employed index reads; AI data-annotation gig platforms are not covered.

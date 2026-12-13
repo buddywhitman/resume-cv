@@ -111,6 +111,65 @@ class HiringIndexTests(unittest.TestCase):
         self.assertIsNone(hx.render_issue(s, "2026-09", "https://x"))
         self.assertEqual(hx.issue_urls(s), ["/index/archive", "/index/2026-11"])
 
+    def test_cold_snapshot_never_blocks_a_request(self):
+        import threading
+        gate = threading.Event()
+
+        class Pool:
+            def getconn(self):
+                gate.wait(5)
+                raise RuntimeError("no database in this test")
+
+            def putconn(self, c): pass
+
+        hx._SNAP["data"], hx._SNAP["at"] = None, 0.0
+        try:
+            self.assertIsNone(hx.get_snapshot(Pool(), wait=False))   # returns at once, build runs behind it
+            self.assertIsNone(hx.get_snapshot(Pool(), wait=False))   # a second hit does not start another
+        finally:
+            gate.set()
+            hx._lock.acquire(timeout=5)
+            hx._lock.release()
+
+    def test_refresh_is_due_once_a_day_after_the_low_traffic_hour(self):
+        import datetime as dt
+        hx.REFRESH_HOUR_UTC = 3
+        at = lambda d, h: dt.datetime(2026, 12, d, h, 0, tzinfo=dt.timezone.utc).timestamp()
+        built_yesterday_noon = {"built_at": at(12, 12)}
+        self.assertFalse(hx._due(built_yesterday_noon, now=at(13, 2)))   # before 03:00 UTC: still today's
+        self.assertTrue(hx._due(built_yesterday_noon, now=at(13, 4)))    # after 03:00 UTC: due
+        self.assertFalse(hx._due({"built_at": at(13, 3) + 60}, now=at(13, 23)))
+
+    def test_refresh_if_due_leaves_a_fresh_snapshot_alone(self):
+        import time as _t
+        class Boom:
+            def getconn(self): raise AssertionError("must not touch the database")
+        hx._SNAP["data"], hx._SNAP["at"] = {"built_at": _t.time()}, _t.time()
+        try:
+            hx.refresh_if_due(Boom())
+        finally:
+            hx._SNAP["data"], hx._SNAP["at"] = None, 0.0
+
+    def test_snapshot_survives_the_database_round_trip(self):
+        import decimal
+        s = snap()
+        s["companies_movers"]["7"]["surges"][0]["before"] = decimal.Decimal("100")
+        stored = []
+
+        class Cur:
+            def __enter__(self): return self
+            def __exit__(self, *a): pass
+            def execute(self, sql, params=None): stored.append(params[0])
+
+        class Conn:
+            def cursor(self): return Cur()
+            def commit(self): pass
+
+        hx._persist(Conn(), s)
+        back = __import__("json").loads(stored[0])
+        self.assertEqual(back["companies_movers"]["7"]["surges"][0]["before"], 100.0)
+        self.assertIn("Acme", " ".join(hx.commentary(back)))
+
 
 if __name__ == "__main__":
     unittest.main()

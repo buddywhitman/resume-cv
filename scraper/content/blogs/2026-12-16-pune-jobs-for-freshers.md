@@ -77,4 +77,4 @@ Find live entry-level Pune roles from employer career sites on [Employed](https:
 
 ### Limits
 
-Counts cover the roughly 5,000 employer career sites the Employed index reads, not every employer in Pune; many local and mid-sized IT firms post elsewhere.
+Counts cover the more than 13,000 employer career sites the Employed index reads, not every employer in Pune; many local and mid-sized IT firms post elsewhere.

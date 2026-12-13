@@ -76,4 +76,4 @@ Find live entry-level cybersecurity roles from employer career sites on [Employe
 
 ### Limits
 
-Roles are grouped by title keywords (security, SOC analyst, cyber), which can include a few physical-security roles. The entry-level sample is small (86), so shares can shift month to month. Counts cover the roughly 5,000 employer career sites the Employed index reads.
+Roles are grouped by title keywords (security, SOC analyst, cyber), which can include a few physical-security roles. The entry-level sample is small (86), so shares can shift month to month. Counts cover the more than 13,000 employer career sites the Employed index reads.

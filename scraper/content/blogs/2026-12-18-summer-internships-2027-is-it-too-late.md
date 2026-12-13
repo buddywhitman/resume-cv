@@ -75,4 +75,4 @@ See internships as employers publish them, filtered by city and field, on [Emplo
 
 ### Limits
 
-These figures cover internships on the roughly 5,000 employer career sites the Employed index reads, not internship marketplaces or college portals. Posting dates are as published by employers; 115 internships had none. The snapshot is one month, so it shows how recent postings are, not a full-year calendar.
+These figures cover internships on the more than 13,000 employer career sites the Employed index reads, not internship marketplaces or college portals. Posting dates are as published by employers; 115 internships had none. The snapshot is one month, so it shows how recent postings are, not a full-year calendar.

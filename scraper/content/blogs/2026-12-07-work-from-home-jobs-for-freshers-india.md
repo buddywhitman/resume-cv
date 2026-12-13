@@ -88,4 +88,4 @@ Employed lists roles only from employer career sites, with the work arrangement 
 
 ### Limits
 
-The Employed index covers about 5,000 employer career sites, not every remote employer, and 80.3% of entry-level postings do not state an arrangement, so the true remote share could be somewhat higher than 3.4%. Freelance and gig platforms are not covered.
+The Employed index covers more than 13,000 employer career sites, not every remote employer, and 80.3% of entry-level postings do not state an arrangement, so the true remote share could be somewhat higher than 3.4%. Freelance and gig platforms are not covered.

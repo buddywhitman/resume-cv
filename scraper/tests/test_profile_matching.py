@@ -399,6 +399,34 @@ class TestAccountMerging(unittest.TestCase):
         self.assertIsNone(D.merge_accounts_by_email(None, ""))
         self.assertIsNone(D.merge_accounts_by_email(None, "not-an-email"))
 
+    def test_merge_carries_the_tracker_and_followed_companies(self):
+        """Reads resolve to the canonical row, so anything left on a merged account would
+        silently vanish from the person's tracker."""
+        ran = []
+
+        class Cur:
+            def __init__(s): s.last = ""; s.n = 0
+            def __enter__(s): return s
+            def __exit__(s, *a): return False
+            def execute(s, sql, params=None):
+                s.last = sql; ran.append((sql, params))
+            def fetchall(s):
+                return [(1, "paid_u", "pro", True, True, None, 5, 1),
+                        (2, "free_u", "free", False, False, None, 0, 0)]
+            def fetchone(s): return (True,)
+
+        class Conn:
+            def cursor(s): return Cur()
+            def commit(s): pass
+
+        out = D.merge_accounts_by_email(Conn(), "a@b.co")
+        self.assertEqual(out["canonical"], "paid_u")
+        sqls = " ".join(q for q, _ in ran)
+        self.assertIn("UPDATE user_job_applications", sqls)
+        self.assertIn("UPDATE tracked_companies", sqls)
+        mv = next(p for q, p in ran if q.startswith("UPDATE user_job_applications"))
+        self.assertEqual(mv, (1, [2], 1))
+
     def test_the_paid_identity_is_canonical(self):
         """Pinned on the source. Dodo's subscription metadata names a specific clerk_id,
         so making the free identity canonical would leave the next renewal webhook

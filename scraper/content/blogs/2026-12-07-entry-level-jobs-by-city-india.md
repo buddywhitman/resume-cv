@@ -92,4 +92,4 @@ Filter live entry-level roles by city on [Employed](https://jobs.guaqai.me/feed)
 
 ### Limits
 
-16.9% of India roles in the Employed index name only "India" or a state, so they are not counted in any city. Counts cover the roughly 5,000 employer career sites Employed reads; some large mass recruiters run fresher hiring through drives instead of postings and are under-represented.
+16.9% of India roles in the Employed index name only "India" or a state, so they are not counted in any city. Counts cover the more than 13,000 employer career sites Employed reads; some large mass recruiters run fresher hiring through drives instead of postings and are under-represented.

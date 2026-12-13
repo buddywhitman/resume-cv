@@ -77,4 +77,4 @@ Find live entry-level QA and testing roles from employer career sites on [Employ
 
 ### Limits
 
-Roles are grouped by title keywords (QA, quality assurance, test engineer, SDET), which include some non-software quality roles. The entry-level sample is small (99). Counts cover the roughly 5,000 employer career sites the Employed index reads.
+Roles are grouped by title keywords (QA, quality assurance, test engineer, SDET), which include some non-software quality roles. The entry-level sample is small (99). Counts cover the more than 13,000 employer career sites the Employed index reads.
