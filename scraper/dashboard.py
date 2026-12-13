@@ -8052,7 +8052,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
             self.wfile.write(png)
             return
 
-        elif path in ("/index", "/index/", "/index.json", "/index.md", "/index/feed.xml"):
+        elif path in ("/index", "/index/", "/index.json", "/index.md", "/index/feed.xml", "/index/board.json"):
             snap = hiring_index.get_snapshot(db_pool, wait=False) if db_pool else None
             if snap is None:
                 self.send_response(503)
@@ -8069,6 +8069,13 @@ class DashboardHandler(BaseHTTPRequestHandler):
             if path == "/index.json":
                 self.send_text(hiring_index.to_json(snap), "application/json; charset=utf-8", max_age=3600)
                 return
+            if path == "/index/board.json":
+                k = ("board.json", snap.get("built_at"))
+                out = _IX_HTML.get(k)
+                if out is None:
+                    out = _IX_HTML[k] = hiring_index.board_json(snap)
+                self.send_text(out, "application/json; charset=utf-8", max_age=3600)
+                return
             if path == "/index/feed.xml":
                 self.send_text(hiring_index.to_rss(snap, PUBLIC_BASE_URL), "application/rss+xml; charset=utf-8", max_age=3600)
                 return
@@ -8079,7 +8086,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
             self.send_html(_ix_html("index", snap, lambda: hiring_index.render(snap, PUBLIC_BASE_URL)))
             return
 
-        elif path.startswith("/index/") and path not in ("/index/feed.xml",):
+        elif path.startswith("/index/") and path not in ("/index/feed.xml", "/index/board.json"):
             snap = hiring_index.get_snapshot(db_pool, wait=False) if db_pool else None
             seg = path[len("/index/"):].rstrip("/")
             html_out = None
@@ -13471,6 +13478,12 @@ _SITE_HEADER = _site_links(re.search(r'<header class="site-header">.*?</header>'
 # confused people (the page switched language, then showed English again).
 _SITE_HEADER = re.sub(r'<label class="sr-only" for="langPick">.*?</select>\s*</span>', '', _SITE_HEADER, flags=re.S)
 _SITE_HEADER = _SITE_HEADER.replace('<div class="menu-lang" id="menuLang"></div>', '')
+# Dark-mode toggle to the left of Sign in, on every site page (legal, hubs, index, blog).
+# _LEGAL_THEME_JS wires it up and keeps the choice in localStorage.
+_THEME_BTN = ('<button type="button" class="icon-btn" id="legalThemeBtn" aria-label="Switch to dark mode" '
+              'title="Dark mode" style="margin-right:8px"></button>')
+_SITE_HEADER = _SITE_HEADER.replace('<button onclick="openClerkAuth(\'sign-in\')" class="btn primary"',
+                                    _THEME_BTN + '<button onclick="openClerkAuth(\'sign-in\')" class="btn primary"', 1)
 _SITE_FOOTER = _site_links(re.search(r"<footer>.*?</footer>", _SITE_TEMPLATE, re.S).group(0))
 
 # Only the legal body needs styling beyond the site's own CSS.
@@ -13504,7 +13517,9 @@ _LEGAL_THEME_JS = """
   if(!btn) return;
   function dark(){return root.getAttribute("data-theme")==="dark"||
     (!root.hasAttribute("data-theme")&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);}
-  function label(){btn.textContent=dark()?"Light mode":"Dark mode";btn.setAttribute("aria-pressed",dark()?"true":"false");}
+  var MOON='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
+  var SUN='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+  function label(){var d=dark();btn.innerHTML=d?SUN:MOON;btn.setAttribute("aria-label",d?"Switch to light mode":"Switch to dark mode");btn.title=d?"Light mode":"Dark mode";btn.setAttribute("aria-pressed",d?"true":"false");}
   btn.addEventListener("click",function(){
     var next=dark()?"light":"dark";root.setAttribute("data-theme",next);
     try{localStorage.setItem("guaq.theme",next);}catch(e){}
@@ -13548,8 +13563,9 @@ DOCS_HTML = DOCS_HTML.replace("</head>", _GTM_HEAD + "\n</head>", 1)
 _GTM_BODY = ""
 
 _LEGAL_THEME_HEAD = (
-    '<script>(function(){try{var t=localStorage.getItem("guaq.theme");'
-    'if(t)document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>'
+    '<script>(function(){var t=null;try{t=localStorage.getItem("guaq.theme");}catch(e){}'
+    'if(!t)t=(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";'
+    'document.documentElement.setAttribute("data-theme",t);})();</script>'
 )
 
 
