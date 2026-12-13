@@ -726,7 +726,7 @@ address, 213 geocoded, 157 kept (NVIDIA and AMD in Santa Clara, Roku in San Jose
 Charlotte, GE HealthCare in Chicago, BlackLine in Woodland Hills). The first pass kept 153: Cerebras,
 Jacobs, Skyworks and Unity were left out by the one-word rule because `entities` had no US ticker for
 them ("Jacobs" is Jacobs Solutions, whose board is jacobs.jobs). They are now curated in
-`ticker_registry/build_registry.py` and `data/listed_issuers.json` and the run was re-checked. Still out:
+`ticker_registry/build_registry.py` and `data/listed_issuers.json` and the run was re-checked. Unity's old row in `startup_funding.json` (a 2009 Series A copied from Crunchbase, for a company listed since 2020) was removed, because `test_startup_funding` rightly refuses a listed issuer there. Still out:
 Logitech (its issuer row is the SIX listing, and EDGAR's address is not its head office) and Epiq (a
 filer last active in 2016).
 
