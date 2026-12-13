@@ -224,3 +224,22 @@ class MapFunnelEvents(unittest.TestCase):
         html = open(os.path.join(here, "..", "dashboard_template.html"), encoding="utf-8").read()
         self.assertIn('"utm_campaign","utm_content"', html)
         self.assertIn("track: function(n, p){ track(n, p); }", html)
+
+
+class SignedInFunnelStep(unittest.TestCase):
+    def test_sign_in_is_reported_once_per_session_and_pro_comes_from_the_webhook(self):
+        here = os.path.dirname(__file__)
+        html = open(os.path.join(here, "..", "dashboard_template.html"), encoding="utf-8").read()
+        self.assertIn('track("signed_in"', html)
+        self.assertIn("guaq.signedInSent", html)
+        py = open(os.path.join(here, "..", "dashboard.py"), encoding="utf-8").read()
+        self.assertIn('analytics.capture("plan_changed"', py)
+
+
+class MapCtaLayout(unittest.TestCase):
+    def test_the_two_map_links_are_separate_buttons_not_one_run_on_line(self):
+        here = os.path.dirname(__file__)
+        src = open(os.path.join(here, "..", "map_hubs.py"), encoding="utf-8").read()
+        self.assertIn('class="mh-cta"', src)
+        self.assertIn('class="mh-btn alt"', src)
+        self.assertNotIn('<p class="hub-cta"><a href="{_e(_feed_link(spec))}">', src)
