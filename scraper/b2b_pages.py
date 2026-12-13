@@ -1,4 +1,4 @@
-"""The public B2B page: /hiring-intelligence.
+"""The public B2B page: /intel (also served at the older /hiring-intelligence).
 
 Pure content, like connector_pages.py: dashboard.py wraps it in the site shell. Every number
 on the page comes from FACTS below, which mirrors docs/gtm/metrics-ledger-2026-12-09.md and
@@ -24,7 +24,7 @@ import public_numbers
 SALES_EMAIL = "hello@guaqai.me"
 SALES_PHONE_DISPLAY = "+91 90030 37804"
 SALES_PHONE_TEL = "+919003037804"
-SLUG = "hiring-intelligence"
+SLUG = "intel"   # canonical; /hiring-intelligence serves the same pages (canonical tag points here)
 
 # The headline counts and their date are public_numbers.SNAPSHOT, the one dated set every
 # static page cites; the panel figures below were measured on that same day.

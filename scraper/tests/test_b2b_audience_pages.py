@@ -1,4 +1,4 @@
-"""The four audience pages under /hiring-intelligence: render (no DB), JSON-LD parses,
+"""The four audience pages under /intel: render (no DB), JSON-LD parses,
 canonicals, internal links resolve, discovery surfaces list them, no unbacked claims."""
 import json
 import os
@@ -12,7 +12,7 @@ import b2b_pages  # noqa: E402
 import dashboard  # noqa: E402
 
 BASE = dashboard.PUBLIC_BASE_URL
-VALID = {"/hiring-intelligence"} | {f"/hiring-intelligence/{s}" for s in b2b_pages.AUDIENCE_SLUGS}
+VALID = {"/intel"} | {f"/intel/{s}" for s in b2b_pages.AUDIENCE_SLUGS}
 
 
 class TestAudiencePages(unittest.TestCase):
@@ -23,7 +23,7 @@ class TestAudiencePages(unittest.TestCase):
         for slug in b2b_pages.AUDIENCE_SLUGS:
             with self.subTest(slug=slug):
                 h = dashboard.render_b2b_page(slug)
-                self.assertIn(f'<link rel="canonical" href="{BASE}/hiring-intelligence/{slug}">', h)
+                self.assertIn(f'<link rel="canonical" href="{BASE}/intel/{slug}">', h)
                 self.assertIn('property="og:title"', h)
                 self.assertIn('name="description"', h)
                 self.assertEqual(h.count("<h1>"), 1)
@@ -37,11 +37,11 @@ class TestAudiencePages(unittest.TestCase):
                 types = {x["@type"] for x in lds}
                 self.assertTrue({"FAQPage", "BreadcrumbList"} <= types, types)
                 crumb = next(x for x in lds if x["@type"] == "BreadcrumbList")
-                self.assertEqual(crumb["itemListElement"][-1]["item"], f"{BASE}/hiring-intelligence/{slug}")
+                self.assertEqual(crumb["itemListElement"][-1]["item"], f"{BASE}/intel/{slug}")
                 for href in re.findall(r'href="(/[^"#]*)', h):
                     if href.startswith(("/assets", "/docs", "/blogs", "/jobs", "/app", "/connectors", "/support")) or href == "/":
                         continue
-                    if href.startswith("/hiring-intelligence"):
+                    if href.startswith("/intel"):
                         self.assertIn(href, VALID, href)
 
     def test_no_unbacked_claims(self):
@@ -52,16 +52,16 @@ class TestAudiencePages(unittest.TestCase):
 
     def test_hub_links_all_four(self):
         h = dashboard.render_b2b_page()
-        for p in VALID - {"/hiring-intelligence"}:
+        for p in VALID - {"/intel"}:
             self.assertIn(f'href="{p}"', h)
 
     def test_sitemap_llms_robots(self):
         site = dashboard.generate_sitemap_xml()
         txt = dashboard.llms_txt()
         for s in b2b_pages.AUDIENCE_SLUGS:
-            self.assertIn(f"{BASE}/hiring-intelligence/{s}</loc>", site)
-            self.assertIn(f"{BASE}/hiring-intelligence/{s}", txt)
-        self.assertIn("Allow: /hiring-intelligence", dashboard.ROBOTS_TXT)
+            self.assertIn(f"{BASE}/intel/{s}</loc>", site)
+            self.assertIn(f"{BASE}/intel/{s}", txt)
+        self.assertIn("Allow: /intel", dashboard.ROBOTS_TXT)
 
     def test_b2b_prices_are_not_public(self):
         """Owner decision 2026-12-09: no public B2B pricing or plans table."""
