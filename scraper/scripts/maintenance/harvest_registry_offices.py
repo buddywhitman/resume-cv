@@ -118,8 +118,8 @@ def filer_tickers(display: str) -> set:
 def candidates(company: str, hits) -> list:
     """CIKs of the EDGAR entities (from the keysTyped lookup) that carry the employer's US ticker (a
     listed employer: "Meta" and "Meta Platforms, Inc. (META, METAM)"); failing that, whose name equals
-    the employer's, less legal words; failing that, whose stem equals the employer's ("Cisco (Silicon
-    One)" and "Cisco Systems, Inc."). The city check and the one-filer rule in decide() keep the looser
+    the employer's, less legal words; failing that, whose stem of two words or more equals the
+    employer's ("Beta Technologies" and "Beta Technologies Holdings"). The city check and the one-filer rule in decide() keep the looser
     passes safe."""
     names = [(str(h["_id"]).zfill(10), (h.get("_source") or {}).get("entity", "")) for h in hits]
     tick = us_ticker(company)
@@ -129,8 +129,8 @@ def candidates(company: str, hits) -> list:
             return found
     for key in (name_key, stem_key, canonical_key):
         want = key(company)
-        if not want:
-            continue
+        if not want or (key is stem_key and len(want.split()) < 2):
+            continue        # a one-word stem ("Temporal Technologies" -> "temporal") is too common to trust
         found = [cik for cik, n in names if key(n) == want]
         if found:
             return found
@@ -215,6 +215,7 @@ REVIEWED_NOT = {
     ("ch", "03419641"): "Axon Group Limited, a UK IT consultancy, not Axon Enterprise",
     ("ch", "00814361"): "Vanguard Holdings Limited (1964), not The Vanguard Group",
     ("ch", "06262884"): "Reach Holdings Limited in Woking; no link to Reach plc found",
+    ("gleif", "2138006BYMEHE5XNVK08"): "Unity (Services) Limited, Knightsbridge; not Unity Technologies",
 }
 
 
@@ -373,9 +374,10 @@ def ch_scan(zip_path: str, wanted: dict) -> dict:
         for key in {nk, sk}:
             for employer in wanted.get(key, ()):
                 exact = nk == name_key(employer)
-                # A one-word brand ("Block", "Ramp") meets only a company of exactly that name: its stem
-                # is shared by too many unrelated companies ("Block Solutions Holdings Limited").
-                if (exact or len(name_key(employer).split()) > 1) and ch_ok(r):
+                # A brand whose stem is one word ("Block", "Ramp", "Temporal Technologies") meets only a
+                # company of exactly its name: the stem is shared by too many unrelated companies
+                # ("Block Solutions Holdings Limited", "Temporal Systems Limited").
+                if (exact or len(stem_key(employer).split()) > 1) and ch_ok(r):
                     found.setdefault(employer, {})[r["number"]] = (r, exact)
                     addr_keys.add(_address_key(r))
     counts = {}
@@ -448,6 +450,9 @@ _GLEIF_COLS = {
 }
 
 
+_COUNTRY_WORDS = {"india", "indian", "uk", "usa", "us", "america", "americas", "britain", "england"}
+
+
 def gleif_ok(r: dict) -> bool:
     return (r["status"] == "ACTIVE" and r["category"] in GLEIF_KEEP
             and not re.search(r"\b(trust|fund|gratuity|provident|superannuation|pension|welfare|employees)\b",
@@ -475,14 +480,23 @@ def gleif_scan(zip_path: str, wanted: dict, countries: set) -> dict:
                 nk, sk = name_key(r["name"]), stem_key(r["name"])
                 for key in {nk, sk}:
                     for employer in wanted.get(key, ()):
-                        if gleif_ok(r):
-                            found.setdefault(employer, {})[r["lei"]] = (r, nk == name_key(employer))
+                        ek = name_key(employer)
+                        exact = nk == ek
+                        # A brand whose stem is one word meets a longer name only when the extra words say which
+                        # country's arm it is ("Marvell Technology India Private Limited"), never on
+                        # a shared first word alone ("Axon Solutions Limited" is not Axon).
+                        if (exact or len(stem_key(employer).split()) > 1 or _COUNTRY_WORDS & set(nk.split())) \
+                                and gleif_ok(r):
+                            found.setdefault(employer, {})[r["lei"]] = (r, exact)
     out = {}
     for e, rs in found.items():
-        kept = [(lei, r, x) for lei, (r, x) in rs.items()]
-        if any(x for *_r, x in kept):
-            kept = [k for k in kept if k[2]]
-        out[e] = kept
+        # The exact name wins over a stem within each country: an exact US parent must not hide the
+        # employer's Indian subsidiary ("Marvell Technology India Private Limited").
+        for iso in {r["country"] for r, _x in rs.values()}:
+            kept = [(lei, r, x) for lei, (r, x) in rs.items() if r["country"] == iso]
+            if any(x for *_r, x in kept):
+                kept = [k for k in kept if k[2]]
+            out.setdefault(e, []).extend(kept)
     return out
 
 

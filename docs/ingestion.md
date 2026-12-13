@@ -694,12 +694,17 @@ file (`{companies: {employer: [[city, lat, lng, roles]]}}`, built from the map A
 |---|---|---|---|
 | `sec` | SEC EDGAR: `efts.sec.gov` company lookup, `data.sec.gov` submissions (business address) | US Census batch geocoder | `offices_sec.json.gz` |
 | `ch` | Companies House BasicCompanyData bulk file (OGL), streamed from the zip | postcodes.io (ONS Postcode Directory, OGL) | `offices_ch.json.gz` |
-| `gleif` | GLEIF LEI Golden Copy (CC0): legal and headquarters address of every LEI holder | a park or business district the address names; Census (US) or postcode (GB) | `offices_gleif.json.gz` |
+| `gleif` | GLEIF LEI Golden Copy (CC0): legal and headquarters address of every LEI holder | a tech park or estate the address names (India); Census (US) or postcode (GB) | `offices_gleif.json.gz` |
 
 The match rules, in order of strength: the employer's US ticker (from `entities`' reviewed issuer table)
-appears in the EDGAR filer's display name ("Meta" and "Meta Platforms, Inc. (META, METAM)"); else the
-filer's name equals the employer's less legal words ("Amazon.com" counts "com" as one); else their stems
-are equal ("Cisco (Silicon One)" and "Cisco Systems, Inc."); else `entities`' canonical names are equal.
+appears in the EDGAR filer's display name ("Meta" and "Meta Platforms, Inc. (META, METAM)", "Cisco
+(Silicon One)" and "CISCO SYSTEMS, INC. (CSCO)"); else the filer's name equals the employer's less legal
+words ("Amazon.com" counts "com" as one); else their stems are equal; else `entities`' canonical names are
+equal. A stem of one word ("Temporal Technologies" -> "temporal", "Axon") is never enough on its own: in
+review it matched "Temporal Systems Limited" (a virtual-office address), "Axon Solutions Limited" and
+"Block Solutions Holdings Limited". GLEIF lets it through only when the extra words name the country
+("Marvell Technology India Private Limited"), which is how India's subsidiaries are named. In GLEIF the
+exact name is preferred within each country, so an exact US parent does not hide the Indian arm.
 
 The address must be the company's own premises:
 
@@ -716,16 +721,31 @@ Then `decide` keeps a row only when exactly one candidate (copies within 0.5 km 
 `NEAR_KM` (40) of a city where the employer has `MIN_ROLES` (3) live roles or more. Each row keeps the
 registry id (`cik`, `ch`, `lei`) and no street address.
 
-Why Companies House is strict: the first run kept 83 rows, of which about 15 were homonyms, all micro or
+Companies House, 2026-12-13: 55 UK registered offices. Why it is strict: the first run kept 83 rows, of which about 15 were homonyms, all micro or
 small companies or stem-only matches of one-word brands ("Adobe Group Limited", a 2023 micro holding
 company; "Block Solutions Holdings Limited"; "Ramp Technologies Ltd"). The real ones (AbbVie in
 Maidenhead, Capital One in Nottingham, Medtronic in Watford, Raytheon Systems in Harlow, GE HealthCare in
 Amersham, Morgan Stanley in Canary Wharf) all file full or group accounts.
 
+GLEIF places an Indian address only when it names a tech park, SEZ or estate from the parks files
+(`map_pins.is_park`), never a district ("Whitefield", "Andheri"), whose centroid can be kilometres from
+the building. 2026-12-13, presence from beta: India 28 offices (Arista and Marvell at Global Technology
+Park, Infineon, Renesas and Dover at Bagmane, HERE at NESCO IT Park, PayPal at Futura IT Park, Stryker at
+Vatika Business Park, STMicroelectronics at Knowledge Park III), and 309 rows across India, the US and the
+UK. A review of 45 random US and UK rows found 2 wrong (Axon Solutions, Unity (Services) Limited), both
+now excluded by rule or by `REVIEWED_NOT`.
+
 Lease-deal news, coworking announcements and press releases were looked at and not used: none is a
 structured, per-company, per-address source, and reading them would mean extracting facts from prose.
 India's own register (MCA21) has registered offices for every company but is not reachable from the
 hosted runners; it can run from the laptop.
+
+Overture, other countries (2026-12-13, run from a cloud session while hosted minutes were exhausted):
+`offices_ov_gb` 1,017 offices for 519 employers (951 by the employer's own website), `offices_ov_sg` 148
+for 111 (139 by website). A sample of 30 UK rows: 27 read as the employer's real site (NVIDIA Reading,
+Vestas R&D in Cowes, Rolls-Royce's blade casting facility, Liebherr Sunderland Works); the rest are a few
+bank branches and shops, which are still that employer's workplaces, and one homonym through the `office`
+rule ("Five Star Solutions" and "Five Star Travel Holidays").
 
 The country boxes live in `fetch_osm_techparks.COUNTRY_BBOX` (36 countries: India, the main job markets
 of North America, Europe, Asia-Pacific, the Middle East, Africa and Latin America; add a box before

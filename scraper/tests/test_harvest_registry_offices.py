@@ -37,8 +37,13 @@ class Names(unittest.TestCase):
         self.assertEqual(h.candidates("Anthropic", funds), [])
 
     def test_a_board_name_variant_meets_the_legal_name_by_stem(self):
-        hits = [hit(858877, "CISCO SYSTEMS, INC."), hit(5, "Cisco Kid Holdings LP")]
-        self.assertEqual(h.candidates("Cisco (Silicon One)", hits), ["0000858877"])
+        hits = [hit(858877, "CISCO SYSTEMS, INC. (CSCO)"), hit(5, "Cisco Kid Holdings LP")]
+        self.assertEqual(h.candidates("Cisco (Silicon One)", hits), ["0000858877"])     # by ticker
+        hits = [hit(1, "Beta Technologies Holdings, Inc."), hit(2, "Beta Bionics, Inc.")]
+        self.assertEqual(h.candidates("Beta Technologies", hits), ["0000000001"])       # two-word stem
+
+    def test_a_one_word_stem_alone_finds_nothing(self):
+        self.assertEqual(h.candidates("Temporal Technologies", [hit(1, "Temporal Systems Inc")]), [])
 
     def test_dot_com_and_canonical_names(self):
         self.assertEqual(h.candidates("Amazon", [hit(1018724, "AMAZON COM INC (AMZN)"), hit(1, "Amazon Fund, LLC")]),
@@ -180,3 +185,30 @@ class Reviewed(unittest.TestCase):
     def test_a_reviewed_homonym_is_dropped(self):
         rows = [{"company": "Axon", "ev": "ch", "ch": "03419641"}, {"company": "AbbVie", "ev": "ch", "ch": "08004972"}]
         self.assertEqual([r["company"] for r in h.reviewed_out(rows)], ["AbbVie"])
+
+
+class GleifScan(unittest.TestCase):
+    def test_the_exact_name_wins_within_each_country_not_across_them(self):
+        import csv as _csv, io as _io, tempfile, zipfile
+        cols = list(h._GLEIF_COLS.values())
+
+        def row(lei, name, country):
+            r = dict.fromkeys(cols, "")
+            r.update({"LEI": lei, "Entity.LegalName": name, "Entity.EntityStatus": "ACTIVE",
+                      "Entity.EntityCategory": "GENERAL", "Entity.HeadquartersAddress.Country": country})
+            return [r[c] for c in cols]
+        buf = _io.StringIO()
+        w = _csv.writer(buf)
+        w.writerow(cols)
+        w.writerows([row("US1", "Marvell, Inc.", "US"), row("IN1", "Marvell Technology India Private Limited", "IN"),
+                     row("US2", "Marvell Technology Services LLC", "US"),
+                     row("IN2", "Marvell Employees Gratuity Trust", "IN"),
+                     row("GB1", "Axon Solutions Limited", "GB"), row("GB2", "Temporal Systems Limited", "GB")])
+        path = os.path.join(tempfile.mkdtemp(), "lei.zip")
+        with zipfile.ZipFile(path, "w") as z:
+            z.writestr("lei.csv", buf.getvalue())
+        found = h.gleif_scan(path, {"marvell": ["Marvell"], "axon": ["Axon"], "temporal": ["Temporal Technologies"]},
+                             {"US", "IN", "GB"})
+        self.assertNotIn("Temporal Technologies", found)
+        self.assertEqual(sorted(lei for lei, _r, _x in found["Marvell"]), ["IN1", "US1"])
+        self.assertNotIn("Axon", found)       # a one-word brand and a longer name with no country word
