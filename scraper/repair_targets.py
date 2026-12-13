@@ -279,6 +279,28 @@ _NOT_A_SLUG = {"v1", "v0", "api", "embed", "boards", "job_board", "posting-api",
                "companies", "accounts", "postings", "jobs", "static", "assets"}
 
 
+def drop_already_scraped(repairs, targets):
+    """Split repairs into (kept, covered). A repair is covered when its new board is
+    already read by a different target, or by an earlier repair in the same run.
+    `covered` holds (target, repair, id of the target already reading that board)."""
+    owner = {}
+    for t in targets:
+        k = board_key(t.get("scrape_url"))
+        if k and k not in owner:
+            owner[k] = t.get("id")
+    kept, covered = [], []
+    for t, r in repairs:
+        k = board_key(r.get("scrape_url"))
+        other = owner.get(k) if k else None
+        if other and other != t.get("id"):
+            covered.append((t, r, other))
+            continue
+        if k:
+            owner[k] = t.get("id")
+        kept.append((t, r))
+    return kept, covered
+
+
 def board_key(url):
     """(scrape_method, slug) naming the ATS board a URL points at, in either its human
     or its API form, or None. The one identity discovery and dedup both compare on -
@@ -808,6 +830,17 @@ def main():
             found = {i: r for i, r in found.items() if not r.get("redirected")}
         repairs += [(by_id[i], r) for i, r in found.items() if i not in placed]
         print(f"rendered detection added {len(found)}")
+
+    # A board another active target already scrapes is not a repair: rewriting this one
+    # onto it makes two targets read the same board, and every posting is stored twice
+    # (amplitude was moved onto the Ashby board amplitude-ashby already read, 2026-12-13,
+    # and the weekly maintenance commit broke the catalogue test on main). Report it; the
+    # broken target is redundant and prune_dead_targets retires it.
+    repairs, covered = drop_already_scraped(repairs, targets)
+    if covered:
+        print(f"\nheld back {len(covered)} repair(s) onto a board another target already scrapes:")
+        for t, r, other in covered:
+            print(f"   {t['id']:26} -> {r['scrape_method']} slug={r.get('slug')} (already read by {other})")
 
     print(f"repaired (real ATS board found and identity-checked): {len(repairs)}")
     print(f"still broken: {len(results) - len(repairs) - len(throttled)}")

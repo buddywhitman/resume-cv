@@ -10,12 +10,23 @@ Every country Dodo sells to gets its own currency and a PPP-adjusted price:
   * the USD target is converted into the country's currency at a live rate
     (open.er-api.com), then rounded to three significant figures, so 199 INR stays 199 INR;
   * the currency is the country's legal tender (CLDR, via Babel), restricted to the
-    currencies Dodo accepts. A country with no such currency is listed under "skipped" and
-    falls back to the USD base price.
+    currencies Dodo accepts. A country whose currency Dodo cannot localize (PKR, KES, GHS,
+    ARS, COP, ...) is priced in USD at its tier's amount instead of falling back to the
+    USD 19 base: before 2026-12-13 Pakistan, Kenya, Ghana, Argentina and Colombia paid
+    about eight times India's price this way. A high-income country in that position needs
+    no rule (its price is the base) and is listed under "skipped";
+  * the low-tier list never outranks the World Bank's "high income": Chile, Uruguay and
+    Romania sat in the cheapest tier until 2026-12-13 because the list predates their
+    reclassification;
+  * an existing row whose tier and currency are unchanged keeps its amount, so a rebuild
+    does not move every price with the exchange rate. Pass --refresh-fx to reprice all.
 
 Usage (network required; Babel is needed for currency data only at build time):
 
     python scripts/maintenance/build_localized_prices.py --countries countries.json
+
+With no --countries, the codes already in localized_prices.json (priced and skipped) are
+used, which is every country Dodo sold to when the file was last built.
 
 `countries.json` is Dodo's GET /checkout/supported_countries response (a list of ISO codes).
 The output is committed. dodo_payments.py reads it and never calls these services at runtime.
@@ -88,6 +99,21 @@ def sig3(x: float) -> float:
     return round(x, 2 - int(math.floor(math.log10(x))))
 
 
+def income_group(cc: str, income: dict):
+    """World Bank group, with the product's low-tier list applied below high income only.
+
+    The list is the product's choice for developing economies (India is "lower middle
+    income" but sells at INR 199). It must not pull a high-income economy down: Chile,
+    Uruguay and Romania were in the cheapest tier while the World Bank lists them as high
+    income."""
+    wb = INCOME_OVERRIDES.get(cc, income.get(cc))
+    if wb == "HIC":
+        return wb
+    if cc in LOW_TIER_COUNTRIES:
+        return "LIC"
+    return wb
+
+
 def currency_for(cc: str):
     """The first legal tender of the country that Dodo can charge in."""
     for code in get_territory_currencies(cc, tender=True):
@@ -98,12 +124,23 @@ def currency_for(cc: str):
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--countries", required=True, help="JSON list of ISO codes from Dodo")
+    ap.add_argument("--countries", help="JSON list of ISO codes from Dodo (default: the codes "
+                    "already in the output file)")
     ap.add_argument("--out", default=OUT)
+    ap.add_argument("--refresh-fx", action="store_true",
+                    help="reprice every country at today's rate, not only changed ones")
     args = ap.parse_args(argv)
 
-    with open(args.countries, encoding="utf-8") as f:
-        dodo_countries = sorted({c.upper() for c in json.load(f)})
+    previous, prev_doc = {}, {}
+    if os.path.exists(args.out):
+        with open(args.out, encoding="utf-8") as f:
+            prev_doc = json.load(f)
+        previous = prev_doc.get("countries", {})
+    if args.countries:
+        with open(args.countries, encoding="utf-8") as f:
+            dodo_countries = sorted({c.upper() for c in json.load(f)})
+    else:
+        dodo_countries = sorted(set(previous) | set(prev_doc.get("skipped", {})))
 
     fx_doc = _get("https://open.er-api.com/v6/latest/USD")
     if fx_doc.get("result") != "success":
@@ -119,16 +156,25 @@ def main(argv=None) -> int:
     for cc in dodo_countries:
         if not re.fullmatch(r"[A-Z]{2}", cc):
             continue
-        cur = currency_for(cc)
-        if cc in DODO_REJECTED_LOCALIZED:
-            skipped[cc] = "Dodo rejects this currency for localized prices; billed at the USD base"
-            continue
-        if cur is None or cur not in rates:
-            skipped[cc] = "no Dodo-supported local currency with a live rate"
-            continue
-        inc = "LIC" if cc in LOW_TIER_COUNTRIES else INCOME_OVERRIDES.get(cc, income.get(cc))
+        inc = income_group(cc, income)
         if inc is None:
             skipped[cc] = "no World Bank income group"
+            continue
+        cur = currency_for(cc)
+        why_usd = None
+        if cc in DODO_REJECTED_LOCALIZED:
+            why_usd = "Dodo rejects the local currency for localized prices"
+        elif cur is None or cur not in rates:
+            why_usd = "no Dodo-supported local currency with a live rate"
+        if why_usd:
+            if inc == "HIC":
+                skipped[cc] = why_usd + "; high income, so the USD base price is its price"
+                continue
+            cur = "USD"
+        old = previous.get(cc)
+        if (old and not args.refresh_fx and old.get("tier") == TIER_NAME[inc]
+                and old.get("currency") == cur):
+            countries[cc] = old
             continue
         if inc == "LIC":
             usd_pro, usd_ult = LOW_INR[0] / inr_per_usd, LOW_INR[1] / inr_per_usd
@@ -145,6 +191,8 @@ def main(argv=None) -> int:
             "pro": int(round(pro_major * 10 ** precision)),
             "ultimate": int(round(ult_major * 10 ** precision)),
         }
+        if why_usd:
+            countries[cc]["usd_fallback"] = why_usd
 
     doc = {
         "generated": datetime.date.today().isoformat(),
