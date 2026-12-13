@@ -68,7 +68,7 @@ class LiveFacts(unittest.TestCase):
             dashboard.refresh_b2b_facts(__import__("datetime").date(2026, 12, 9))
             dashboard.refresh_b2b_facts(__import__("datetime").date(2026, 12, 9))
             self.assertEqual(b.call_count, 1)
-            self.assertIn("<loc>%s/hiring-intelligence</loc><lastmod>2026-12-09</lastmod>" % dashboard.PUBLIC_BASE_URL,
+            self.assertIn("<loc>%s/intel</loc><lastmod>2026-12-09</lastmod>" % dashboard.PUBLIC_BASE_URL,
                           dashboard.generate_sitemap_xml())
 
     def test_database_error_is_not_cached_and_changes_nothing(self):
