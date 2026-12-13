@@ -39,6 +39,10 @@ class HiringIndexTests(unittest.TestCase):
         self.assertEqual(json.loads(hx.to_json(snap()))["as_of"], "2026-12-12")
         self.assertIn("Employed Hiring Index", hx.to_markdown(snap()))
 
+    def test_rss_and_llms(self):
+        self.assertIn("<rss", hx.to_rss(snap(), "https://x"))
+        self.assertIn("/index.md", hx.llms_lines("https://x"))
+
 
 if __name__ == "__main__":
     unittest.main()

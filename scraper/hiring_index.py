@@ -244,7 +244,7 @@ def render(s: dict, base_url: str) -> dict:
 <p class="hub-lede">{_e(s.get('method') or '')} Counts are advertised roles on employers' own applicant-tracking
 systems, not headcount; a drop is fewer postings, never a layoff. Skill shares are of all skill mentions on employers
 read on both dates. The panel started on 2026-09-06; see <a href="/intel">hiring intelligence</a> for the API and datasets.</p>
-<p class="hub-meta">Data: <a href="/index.json">/index.json</a> · <a href="/index.md">/index.md</a>.</p>
+<p class="hub-meta">Data: <a href="/index.json">/index.json</a> · <a href="/index.md">/index.md</a> · <a href="/index/feed.xml">RSS</a>.</p>
 """
     faq = [("What is the Employed Hiring Index?",
             "A same-store index (base 100) of advertised roles on employers' career boards, refreshed daily."),
@@ -280,3 +280,23 @@ def to_markdown(s: dict) -> str:
     out += [f"- {x}" for x in commentary(s)]
     out += ["", "Advertised roles on employer career boards; a drop is not a layoff.", s.get("method") or ""]
     return "\n".join(out) + "\n"
+
+
+def llms_lines(base_url: str) -> str:
+    return (f"- [Employed Hiring Index]({base_url}/index.md): daily same-store index of advertised roles "
+            f"on employer career boards, with movers, countries and skills ({base_url}/index.json)\n")
+
+
+def to_rss(s: dict, base_url: str) -> str:
+    """One item per build day is enough for a reader; the body is today's commentary."""
+    from email.utils import format_datetime
+    import datetime as _dt
+    d = _dt.datetime.fromisoformat(s["as_of"]).replace(tzinfo=_dt.timezone.utc)
+    items = (f"<item><title>Hiring Index {_e(s['as_of'])}: {s['index']:.1f}</title>"
+             f"<link>{base_url}/index</link><guid isPermaLink=\"false\">hiring-index-{_e(s['as_of'])}</guid>"
+             f"<pubDate>{format_datetime(d)}</pubDate>"
+             f"<description>{_e(' '.join(commentary(s)))}</description></item>")
+    return ('<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel>'
+            f"<title>Employed Hiring Index</title><link>{base_url}/index</link>"
+            "<description>Daily same-store index of advertised roles.</description>" + items +
+            "</channel></rss>")
