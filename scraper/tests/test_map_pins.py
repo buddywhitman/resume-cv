@@ -225,3 +225,72 @@ class RoleCardsSayWhatIsNotStated(unittest.TestCase):
         import map_pins
         self.assertIn("work_arrangement", map_pins.JOBS_SQL)
         self.assertIn("work_arrangement", map_pins.OFFICE_JOBS_SQL)
+
+
+class ParkGazetteerTests(unittest.TestCase):
+    """Tech parks and SEZs from the country extract: a posting that names one lands on it."""
+
+    def setUp(self):
+        self._saved = map_pins._LOCALITIES
+        names, max_km, longest = map_pins._localities()
+        names = dict(names)
+        names[("embassy", "tech", "village")] = [(12.93, 77.69)]
+        names[("mindspace",)] = [(17.44, 78.38), (19.17, 72.99)]   # Hyderabad and Navi Mumbai
+        map_pins._LOCALITIES = (names, max_km, max(longest, 3))
+
+    def tearDown(self):
+        map_pins._LOCALITIES = self._saved
+
+    def test_a_named_park_is_the_point(self):
+        hit = map_pins.locality_for("Embassy Tech Village, Outer Ring Road, Bengaluru", (12.97, 77.59))
+        self.assertEqual(hit, ("embassy tech village", [12.93, 77.69]))
+
+    def test_a_park_in_several_cities_resolves_to_the_nearest_copy(self):
+        self.assertEqual(map_pins.locality_for("Mindspace, Airoli", (19.07, 72.88))[1], [19.17, 72.99])
+        self.assertEqual(map_pins.locality_for("Mindspace", (17.385, 78.49))[1], [17.44, 78.38])
+
+    def test_a_park_far_from_the_city_is_ignored(self):
+        self.assertIsNone(map_pins.locality_for("Mindspace", (28.61, 77.21)))
+
+    def test_the_longest_name_wins(self):
+        hit = map_pins.locality_for("Electronic City Phase 2, Bengaluru", (12.97, 77.59))
+        self.assertTrue(hit[0].startswith("electronic city"))
+
+
+class SpreadCapTests(unittest.TestCase):
+    def test_an_employer_with_many_campuses_is_not_pinned_on_every_one_without_evidence(self):
+        off = [("Mega", f"Mega Block {i}", 12.80 + i * 0.03, 77.50 + i * 0.03) for i in range(map_pins.SPREAD_MAX + 2)]
+        r = map_pins.build([("Mega", "Bengaluru", "india", 5, "")], off)
+        pins = [p for c in r["by_city"].values() for p in c["pins"] if p["co"] == "Mega"]
+        self.assertEqual(len(pins), 1)
+        self.assertNotIn("office", pins[0])
+
+    def test_a_named_campus_is_still_used(self):
+        off = [("Mega", f"Mega Block {i}", 12.80 + i * 0.03, 77.50 + i * 0.03) for i in range(map_pins.SPREAD_MAX + 2)]
+        r = map_pins.build([("Mega", "Mega Block 3, Bengaluru", "india", 5, "")], off)
+        pins = [p for c in r["by_city"].values() for p in c["pins"] if p["co"] == "Mega"]
+        self.assertEqual([p["office"] for p in pins], ["Mega Block 3"])
+
+
+class CountryExtractFiles(unittest.TestCase):
+    def test_offices_and_parks_gz_are_read(self):
+        import gzip
+        import tempfile
+        from unittest import mock
+        d = tempfile.mkdtemp()
+        os.makedirs(os.path.join(d, "data"))
+        with gzip.open(os.path.join(d, "data", "offices_in.json.gz"), "wt") as f:
+            json.dump({"offices": [{"company": "Acme", "label": "Acme Pune", "lat": 18.5, "lng": 73.8}]}, f)
+        with gzip.open(os.path.join(d, "data", "parks_in.json.gz"), "wt") as f:
+            json.dump({"parks": [{"name": "Rajiv Gandhi Infotech Park", "lat": 18.59, "lng": 73.71},
+                                 {"name": "IT Park", "lat": 18.5, "lng": 73.8}]}, f)
+        saved = map_pins._LOCALITIES
+        try:
+            with mock.patch.object(map_pins, "__file__", os.path.join(d, "map_pins.py")):
+                map_pins._LOCALITIES = None
+                self.assertEqual(map_pins.osm_offices(), [("Acme", "Acme Pune", 18.5, 73.8)])
+                names = map_pins._localities()[0]
+                self.assertIn(("rajiv", "gandhi", "infotech", "park"), names)
+                self.assertNotIn(("it", "park"), names)            # generic words only
+        finally:
+            map_pins._LOCALITIES = saved
