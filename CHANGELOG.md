@@ -2,6 +2,23 @@
 
 Every production release, newest first. Generated from each promotion pull request (docs/releasing.md); edit the PR body, not this file.
 
+## [1.8.4] - 2026-12-13
+
+**Index: skills, sectors and vendors pages from the cached snapshot**
+
+Released 2026-12-13. 1 new feature(s), 4 bug fix(es).
+
+### Features
+
+- **Index: skills, sectors and vendors pages from the cached snapshot**
+
+### Bug fixes
+
+- **Legal: the EmployedBot page says a headless browser with automation masking is used for some sites**
+- **Referrals: the referral copy states what the code pays, in all 16 languages**
+- **Privacy: PostHog session replay starts only after the visitor accepts analytics**
+- **Index: log why a snapshot build fails, and retry it every few minutes instead of on every request**
+
 ## [1.8.3] - 2026-12-13
 
 **Index: static page, rebuilt once a day at a low-traffic hour, saved ac**

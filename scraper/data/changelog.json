@@ -2,6 +2,36 @@
  "schema": 1,
  "releases": [
   {
+   "version": "1.8.4",
+   "date": "2026-12-13",
+   "title": "Index: skills, sectors and vendors pages from the cached snapshot",
+   "summary": "Released 2026-12-13. 1 new feature(s), 4 bug fix(es).",
+   "features": [
+    {
+     "t": "Index: skills, sectors and vendors pages from the cached snapshot",
+     "d": ""
+    }
+   ],
+   "fixes": [
+    {
+     "t": "Legal: the EmployedBot page says a headless browser with automation masking is used for some sites",
+     "d": ""
+    },
+    {
+     "t": "Referrals: the referral copy states what the code pays, in all 16 languages",
+     "d": ""
+    },
+    {
+     "t": "Privacy: PostHog session replay starts only after the visitor accepts analytics",
+     "d": ""
+    },
+    {
+     "t": "Index: log why a snapshot build fails, and retry it every few minutes instead of on every request",
+     "d": ""
+    }
+   ]
+  },
+  {
    "version": "1.8.3",
    "date": "2026-12-13",
    "title": "Index: static page, rebuilt once a day at a low-traffic hour, saved ac",
