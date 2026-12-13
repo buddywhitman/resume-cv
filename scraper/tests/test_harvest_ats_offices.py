@@ -38,3 +38,17 @@ class Harvest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CoarseGeocodes(unittest.TestCase):
+    def row(self, company, street, lat, lng, city="Paris"):
+        return {"company": company, "label": f"{company} {street}", "lat": lat, "lng": lng, "city": city}
+
+    def test_a_city_centre_with_several_streets_and_a_street_that_is_the_city_are_dropped(self):
+        from scripts.maintenance.harvest_ats_offices import drop_coarse_geocodes
+        rows = [self.row("Talan", "14, rue Pergolese", 48.85661, 2.35222),
+                self.row("AccorCorpo", "82 rue Henri Farman", 48.85661, 2.35222),
+                self.row("Continental", "Taguig", 14.5722, 121.0239, city="Taguig"),
+                self.row("StepStone", "110 Southwark Street", 51.506, -0.0997, city="London"),
+                self.row("AJ Bell", "110 Southwark Street", 51.506, -0.0997, city="London")]
+        self.assertEqual([r["company"] for r in drop_coarse_geocodes(rows)], ["StepStone", "AJ Bell"])

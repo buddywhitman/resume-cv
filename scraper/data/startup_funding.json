@@ -1154,16 +1154,6 @@
    "funding_total_usd": null,
    "vendor_id": "toptal"
   },
-  "unity": {
-   "name": "Unity",
-   "target_id": "unity",
-   "domain": "unity.com",
-   "funding_stage": "Early-stage venture",
-   "last_round": "series_a",
-   "last_round_on": "2009-10-26",
-   "funding_total_usd": 5500000,
-   "vendor_id": "unity-03eb"
-  },
   "vapi": {
    "name": "Vapi",
    "target_id": "vapi",

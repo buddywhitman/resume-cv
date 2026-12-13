@@ -13,15 +13,17 @@ class Bump(unittest.TestCase):
     def test_a_feature_is_a_minor(self):
         self.assertEqual(r.bump("1.4.2", ["fix: a (#1)", "feat(map): b (#2)"]), "1.5.0")
 
-    def test_only_fixes_is_a_patch(self):
-        self.assertEqual(r.bump("1.4.2", ["fix: a", "docs: b", "chore: c"]), "1.4.3")
+    def test_only_fixes_is_still_a_minor(self):
+        self.assertEqual(r.bump("1.4.2", ["fix: a", "docs: b", "chore: c"]), "1.5.0")
 
-    def test_breaking_is_a_major(self):
-        self.assertEqual(r.bump("1.4.2", ["feat!: drop v0 api", "fix: a"]), "2.0.0")
-        self.assertEqual(r.bump("1.4.2", ["fix: a\n\nBREAKING CHANGE: x"]), "2.0.0")
+    def test_breaking_is_a_minor_unless_the_owner_approved_a_major(self):
+        self.assertEqual(r.bump("1.4.2", ["feat!: drop v0 api", "fix: a"]), "1.5.0")
+        self.assertEqual(r.bump("1.4.2", ["fix: a\n\nBREAKING CHANGE: x"]), "1.5.0")
+        self.assertEqual(r.bump("1.4.2", ["feat!: drop v0 api"], allow_major=True), "2.0.0")
+        self.assertEqual(r.bump("1.4.2", ["feat: a"], allow_major=True), "1.5.0")   # approval needs a breaking change
 
     def test_unconventional_titles_never_count_as_features(self):
-        self.assertEqual(r.bump("1.4.2", ["Map: real office pins"]), "1.4.3")
+        self.assertEqual(r.bump("1.4.2", ["Map: real office pins"]), "1.5.0")
 
 
 class Draft(unittest.TestCase):

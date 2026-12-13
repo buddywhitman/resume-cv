@@ -624,10 +624,169 @@ workplace rule, the label rule and the outlet-chain rule it gives 235 offices fo
 as real sites (Amazon at Bagmane Tech Park, Cisco Campus, Alstom Country HQ). Known residue: some fuel
 company points (Indian Oil) whose category says office.
 
-Both extractors share two guards. An office label that does not start with the employer's name is
-replaced by the name (placement matches labels inside location text, so a label "Bangalore" would pull
-every Bengaluru posting onto one point). An employer's same-named places in more than six separate ~2 km
-cells of one city are a chain of outlets and are dropped; one campus's buildings share a cell or two.
+Both extractors share these guards (`extract_osm_campuses.py`):
+
+- An office label that does not start with the employer's name is replaced by the name (placement
+  matches labels inside location text, so a label "Bangalore" would pull every Bengaluru posting onto
+  one point).
+- Outlet chains: a label found in more than `OUTLET_CELLS` (6) separate ~2 km spots within `OUTLET_KM`
+  (30 km) of one of them is a chain, and so is every spot of it within 30 km of such a one. Counted
+  around places, not per nearest town: a metro's outlets are filed under its suburbs (Anekal, Hoskote,
+  Yelahanka) and straddle any grid line. NoBroker's 47 "Nobroker" listing points were this.
+- National chains: one label in more than `CHAIN_REGIONS` (15) ~50 km regions is dropped.
+- Branch and dealer networks: an employer whose places, whatever their labels, cover more than 15
+  regions, or 8+ separate spots of which fewer than 65% lie within 25 km of a city of 1M+, keeps only
+  places whose label names an office (Regional Office, Bhavan, Terminal, Plant, Campus, R&D, ...).
+  Measured on India's 2026-11-18 Overture release: Hero MotoCorp 18% metro, Bajaj Finserv 20%,
+  Shriram Finance 29%, Panasonic 30% (dealers and gold-loan branches); IIFL 28 regions, Indian Oil 32;
+  Accenture, Infosys, Wipro, Cognizant 73-95% and at most 13 regions. Tata Motors keeps its plants and
+  regional offices, Indian Oil its terminals, depots and Bhavans.
+- City names come from `data/world_cities.json` (one name per point, the most populous known spelling),
+  never a transliteration from `city_coords.json`'s alternate names ("Baeng-Geollo").
+
+OSM-only rules (`build_stems`, `employer_for`, `collect`):
+
+- A one-word stem that `stem()` cut from a longer name ("Safe Software" -> "safe", "Beta Technologies"
+  -> "beta") matches only the whole name less legal words, so "Safe Express" is not Safe Software.
+- A one-word name that is an ordinary word in the country's own object names (`common_words`: found
+  mid-name at least half as often as first; tower 4.2, network 6.8, urban 2.0 against Infosys 0.03)
+  matches nothing.
+- A name whose rest is only a building designation ("Tower 19", "Block B") matches nothing.
+- Real-estate developers (`DEVELOPERS`: Prestige, Lodha, Brigade, Sobha, DLF, Embassy, RMZ, ...) name
+  the buildings other employers rent after themselves; their objects are not their offices. Their parks
+  reach the map through the park list.
+- Schools, showrooms, godowns, hostels, dark stores, petrol pumps, service centres (`NOT_AN_OFFICE`)
+  and brickworks/kilns are never an employer's office.
+
+Overture-only: the brand rule needs a stem of two words or more, and a place whose name continues after
+the employer's with a dealer word ("Panasonic India Karwa Enterprises", "Tata Motors VST Motors",
+"Bajaj Finserv- Kun Motorcycles") is a dealer (`is_dealer`).
+
+Known residue: homonyms of one-word employers that have no postings in the country ("Milan Plaza",
+"Next Coworks"). They are harmless on the map, which uses an employer's offices only for its own
+postings, and are left rather than guessed away.
+
+Joining postings to offices: `map_pins.employer_key()` keys both sides by `entities.resolve()`'s
+canonical name, so a board's "Qualcomm India (QNN/ADAS)", "The Cigna Group", "Jpmc" or "TCS" meets the
+offices of "Qualcomm", "Cigna", "JPMorgan Chase", "Tata Consultancy Services". Before, the join was the
+exact lowercase name.
+
+India, 2026-12-13 (OSM extract from openstreetmap.fr, Overture 2026-11-18): `offices_in` 1,499 offices
+for 583 employers and `parks_in` 797 parks; `offices_ov_in` 1,055 offices for 389 employers. Simulated on
+beta's 59,282 roles in India's top 25 cities (city-level location text only, so a lower bound): office
+11.6% -> 16.1%, spread 41.0% -> 37.3%, city point 47.4% -> 46.6%. Chennai 0% -> 17.6% office, Mumbai
+9.5% -> 16.3%, Coimbatore, Indore and Jaipur 0% -> 22-28%. Bengaluru's city share rises (27% -> 36%)
+because Amazon and Accenture now have more than `SPREAD_MAX` known campuses there, so a posting that
+names no locality stays at the city point rather than being spread over a partial list.
+
+### Suburbs and neighbourhoods (`data/districts_<code>.json.gz`)
+
+`extract_osm_campuses.py --districts` also writes every named `place=suburb`, `quarter` and
+`neighbourhood` node (one row per name per ~1 km, the bigger kind first). It leaves out a name shorter
+than 4 letters, a state, region or city spelling of the country ("Karnataka", "Bengaluru"), and a name
+made only of generic words ("Main Road", "Industrial Area"); a numbered "Sector 62" is kept, because
+Noida, Gurugram, Navi Mumbai and Chandigarh are addressed by sector. India, 2026-12-13: 20,691 names.
+
+`map_pins.locality_for` consults them last, after `localities.json` and the parks, through
+`_district_for`: a suburb counts only within `DISTRICT_KM` (25) of the city the text resolved to, and only
+when every copy of the name in that radius lies within `DISTRICT_SPREAD_KM` (3) of the others. "Gandhi
+Nagar" is in 42 places in India; two of them in one city leave the role at the city point. Checked on 36
+location strings in the style of India's boards: no hit on city-only text ("BANGALORE", "Bangalore HQ",
+"Bengaluru (Hybrid)", "Mumbai, Maharashtra"); hits on Koramangala, Gachibowli, Andheri, Hinjewadi,
+Sholinganallur, Airoli, Noida Sector 62 and Gurugram Sector 44, each at the right place.
+
+A suburb's centroid places a role in its part of the city; it is never used to place an office
+(`locality_for(..., districts=False)` in the registry harvest below).
+
+### Registered and head-office addresses (`harvest_registry_offices.py`)
+
+For employers that OSM and Overture do not know (startups, private companies), the public company
+registers give an address the company itself filed. One script, three sources, each run from a presence
+file (`{companies: {employer: [[city, lat, lng, roles]]}}`, built from the map API with `--from-map`):
+
+| Source | What it reads | Placed by | Output |
+|---|---|---|---|
+| `sec` | SEC EDGAR: `efts.sec.gov` company lookup, `data.sec.gov` submissions (business address) | US Census batch geocoder | `offices_sec.json.gz` |
+| `ch` | Companies House BasicCompanyData bulk file (OGL), streamed from the zip | postcodes.io (ONS Postcode Directory, OGL) | `offices_ch.json.gz` |
+| `gleif` | GLEIF LEI Golden Copy (CC0): legal and headquarters address of every LEI holder | a tech park or estate the address names (India); Census (US) or postcode (GB) | `offices_gleif.json.gz` |
+
+The match rules, in order of strength: the employer's US ticker (from `entities`' reviewed issuer table)
+appears in the EDGAR filer's display name ("Meta" and "Meta Platforms, Inc. (META, METAM)", "Cisco
+(Silicon One)" and "CISCO SYSTEMS, INC. (CSCO)"); else the filer's name equals the employer's less legal
+words ("Amazon.com" counts "com" as one); else their stems are equal; else `entities`' canonical names are
+equal. A stem of one word ("Temporal Technologies" -> "temporal", "Axon") is never enough on its own: in
+review it matched "Temporal Systems Limited" (a virtual-office address), "Axon Solutions Limited" and
+"Block Solutions Holdings Limited". GLEIF lets it through only when the extra words name the country
+("Marvell Technology India Private Limited"), which is how India's subsidiaries are named. In GLEIF the
+exact name is preferred within each country, so an exact US parent does not hide the Indian arm.
+
+The address must be the company's own premises:
+
+- SEC: an operating company with a US business address that is not an apartment or a mailbox (PMB, PO
+  box). A filer with no periodic or registration filing (a private company known only from a Form D)
+  must also name premises (suite, floor, building).
+- Companies House: active, files full, group or medium accounts, is not dormant, has no care-of or PO
+  box, and does not share its address with more than `CH_MASS` (10) active companies (a formation agent,
+  an accountant or a virtual office). A one-word brand meets only a company of exactly its name.
+- GLEIF: an active general or branch entity, never a fund, trust, gratuity, provident or pension
+  scheme, or a sole proprietor.
+
+Then `decide` keeps a row only when exactly one candidate (copies within 0.5 km count as one) lies within
+`NEAR_KM` (40) of a city where the employer has `MIN_ROLES` (3) live roles or more. Each row keeps the
+registry id (`cik`, `ch`, `lei`) and no street address.
+
+SEC, 2026-12-13: 2,681 employers looked up, 601 with a same-named filer, 241 with an operating US
+address, 213 geocoded, 157 kept (NVIDIA and AMD in Santa Clara, Roku in San Jose, F5 in Seattle, Truist in
+Charlotte, GE HealthCare in Chicago, BlackLine in Woodland Hills). The first pass kept 153: Cerebras,
+Jacobs, Skyworks and Unity were left out by the one-word rule because `entities` had no US ticker for
+them ("Jacobs" is Jacobs Solutions, whose board is jacobs.jobs). They are now curated in
+`ticker_registry/build_registry.py` and `data/listed_issuers.json` and the run was re-checked. Unity's old row in `startup_funding.json` (a 2009 Series A copied from Crunchbase, for a company listed since 2020) was removed, because `test_startup_funding` rightly refuses a listed issuer there. Still out:
+Logitech (its issuer row is the SIX listing, and EDGAR's address is not its head office) and Epiq (a
+filer last active in 2016).
+
+Companies House, 2026-12-13: 55 UK registered offices. Why it is strict: the first run kept 83 rows, of which about 15 were homonyms, all micro or
+small companies or stem-only matches of one-word brands ("Adobe Group Limited", a 2023 micro holding
+company; "Block Solutions Holdings Limited"; "Ramp Technologies Ltd"). The real ones (AbbVie in
+Maidenhead, Capital One in Nottingham, Medtronic in Watford, Raytheon Systems in Harlow, GE HealthCare in
+Amersham, Morgan Stanley in Canary Wharf) all file full or group accounts.
+
+GLEIF places an Indian address only when it names a tech park, SEZ or estate from the parks files
+(`map_pins.is_park`), never a district ("Whitefield", "Andheri"), whose centroid can be kilometres from
+the building. 2026-12-13, presence from beta: India 28 offices (Arista and Marvell at Global Technology
+Park, Infineon, Renesas and Dover at Bagmane, HERE at NESCO IT Park, PayPal at Futura IT Park, Stryker at
+Vatika Business Park, STMicroelectronics at Knowledge Park III), and 309 rows across India, the US and the
+UK. A review of 45 random US and UK rows found 2 wrong (Axon Solutions, Unity (Services) Limited), both
+now excluded by rule or by `REVIEWED_NOT`.
+
+Lease-deal news, coworking announcements and press releases were looked at and not used: none is a
+structured, per-company, per-address source, and reading them would mean extracting facts from prose.
+India's own register (MCA21) has registered offices for every company but is not reachable from the
+hosted runners; it can run from the laptop.
+
+Overture, all countries run so far (2026-12-13, from a cloud session while hosted minutes were exhausted,
+with the whole-name office rule below):
+
+| Country | Offices | Employers | By website | By brand | By name |
+|---|---|---|---|---|---|
+| India | 923 | 346 | 793 | 40 | 90 |
+| United States | 3,889 | 2,223 | 3,493 | 128 | 268 |
+| United Kingdom | 971 | 492 | 951 | 1 | 19 |
+| Germany | 787 | 403 | 770 | 12 | 5 |
+| Canada | 480 | 296 | 461 | 13 | 6 |
+| Netherlands | 363 | 204 | 356 | 3 | 4 |
+| France | 334 | 213 | 315 | 11 | 8 |
+| Singapore | 145 | 109 | 139 | 3 | 3 |
+| Ireland | 92 | 72 | 90 | 2 | 0 |
+| UAE | 54 | 50 | 48 | 2 | 4 |
+
+The `office` rule (name alone) now needs the place's name to be the employer's whole name, less legal
+words, followed only by office words (`names_the_employer`). Before, any place that started with a
+two-word stem passed, and a US sample of 20 such rows had 14 other businesses ("Red Hawk Midstream" for
+Red Hawk Technologies, "Royal Oaks Energy Services" for Royal Oaks, "Lone Star House of Quilts" for Lone
+Star Ag). After, a sample of 20 named the employer in every row; a few employers with generic names
+("Premier Property Management", "A & Associates") remain a homonym risk. UK sample, 30 rows: the real
+sites (NVIDIA Reading, Vestas R&D in Cowes, Rolls-Royce's blade casting facility) plus a few bank
+branches and shops, which are still that employer's workplaces.
 
 The country boxes live in `fetch_osm_techparks.COUNTRY_BBOX` (36 countries: India, the main job markets
 of North America, Europe, Asia-Pacific, the Middle East, Africa and Latin America; add a box before

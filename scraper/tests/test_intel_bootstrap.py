@@ -190,10 +190,12 @@ class FeedEntriesCannotCrowdTheCache(unittest.TestCase):
             d.set_cached_response(f"intel:overview:n={i}", {"i": i}, 600)
         for i in range(d.RESPONSE_CACHE_MAX + 50):
             d.set_cached_response(f"jobs_scored:{i}", [i], 600)
-        other = [k for k in d.RESPONSE_CACHE if not k.startswith("intel:")]
-        intel = [k for k in d.RESPONSE_CACHE if k.startswith("intel:")]
+        # Only the entries this test wrote: a background cache warm from an earlier test can add
+        # its own keys while the suite runs (it did on the slower edge runner, 2026-12-13).
+        other = [k for k in d.RESPONSE_CACHE if k.startswith("jobs_scored:")]
+        intel = [k for k in d.RESPONSE_CACHE if k.startswith("intel:overview:n=")]
         self.assertEqual(len(other), d.RESPONSE_CACHE_MAX)
-        self.assertEqual(len(intel), 10)
+        self.assertEqual(len(intel), 10, intel)
         self.assertIsNotNone(d.get_cached_response("intel:overview:n=0", 600))
         self.assertIsNone(d.get_cached_response("jobs_scored:0", 600))      # oldest feed out
 
