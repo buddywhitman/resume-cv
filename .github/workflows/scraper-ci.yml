@@ -59,8 +59,22 @@ jobs:
     # The promotion PR (release/next -> main) carries only what beta already tested, so it needs no
     # run of its own; the push after the merge re-checks that (scripts/ci_already_tested.sh).
     if: github.event_name != 'pull_request' || github.head_ref != 'release/next'
-    runs-on: ubuntu-latest
+    # Runs on the edge node's self-hosted runner by default (2026-12-13): the Free plan's 2,000
+    # hosted minutes ran out on 2026-12-13 and every hosted job then failed with zero steps
+    # ("recent account payments have failed or your spending limit needs to be increased"),
+    # while self-hosted jobs (secret-scan.yml) kept running. Self-hosted minutes are free, and
+    # this suite is pure functions: about 45 s, run under nice below.
+    #   - Set the repository variable CI_HOSTED to 'true' to go back to a hosted runner
+    #     (gh variable set CI_HOSTED --body true), for instance once the quota resets.
+    #   - Dependabot pull requests stay hosted: they install bumped packages, and code from an
+    #     update bot does not run on the box that serves production.
+    runs-on: ${{ (vars.CI_HOSTED == 'true' || github.actor == 'dependabot[bot]') && fromJSON('"ubuntu-latest"') || fromJSON('["self-hosted","edge-node"]') }}
     timeout-minutes: 10
+    # Own checkout folder: the edge runner's shared workspace is also used by sparse checkouts
+    # (see the deploy job), after which a full checkout into it was missing files.
+    defaults:
+      run:
+        working-directory: ci-unit
     permissions:
       contents: read
       actions: read
@@ -70,6 +84,8 @@ jobs:
       heavy: ${{ steps.prior.outputs.heavy }}
     steps:
       - uses: actions/checkout@v5
+        with:
+          path: ci-unit
 
       # Records what this run tests: a hash of every watched file as checked out (on a pull
       # request, GitHub's test merge into main). The push after the merge compares against it.
@@ -97,17 +113,39 @@ jobs:
         run: bash scripts/secret_scan.sh
 
       - uses: actions/setup-python@v6
-        if: steps.prior.outputs.tested != 'true'
+        if: steps.prior.outputs.tested != 'true' && runner.environment == 'github-hosted'
         with:
           python-version: "3.11"
           cache: "pip"
           cache-dependency-path: |
-            scraper/requirements.txt
-            scraper/requirements-dev.txt
+            ci-unit/scraper/requirements.txt
+            ci-unit/scraper/requirements-dev.txt
+
+      # The edge node has no setup-python tool cache: one virtualenv per hash of the requirement
+      # files, kept in the runner's tool cache and reused until they change. Older ones are removed.
+      - name: Python virtualenv (edge runner)
+        if: steps.prior.outputs.tested != 'true' && runner.environment == 'self-hosted'
+        run: |
+          set -euo pipefail
+          python3 --version
+          python3 -c 'import sys; assert sys.version_info >= (3, 11), "the suite needs Python 3.11+"'
+          base="${RUNNER_TOOL_CACHE:?}/scraper-ci-venv"
+          key="$(cat scraper/requirements.txt scraper/requirements-dev.txt | sha256sum | cut -c1-12)"
+          mkdir -p "$base"
+          [ -x "$base/$key/bin/python" ] || { rm -rf "${base:?}/$key"; python3 -m venv "$base/$key"; }
+          find "$base" -mindepth 1 -maxdepth 1 -type d ! -name "$key" -exec rm -rf {} +
+          echo "$base/$key/bin" >> "$GITHUB_PATH"
+
+      # The client-script tests need `node`, which the hosted image has and the edge node does not
+      # (they skipped there): fetch Node into the runner's tool cache.
+      - uses: actions/setup-node@v4
+        if: steps.prior.outputs.tested != 'true' && runner.environment == 'self-hosted'
+        with:
+          node-version: "20"
 
       - name: Install Python dependencies
         if: steps.prior.outputs.tested != 'true'
-        run: pip install -r scraper/requirements.txt -r scraper/requirements-dev.txt
+        run: pip install -q -r scraper/requirements.txt -r scraper/requirements-dev.txt
 
       - name: Fast syntax bytecode check
         if: steps.prior.outputs.tested != 'true'
@@ -115,8 +153,8 @@ jobs:
 
       - name: Fast unit tests (no server, no DB)
         if: steps.prior.outputs.tested != 'true'
-        working-directory: scraper
-        run: python tests/run_fast_tests.py -v
+        working-directory: ci-unit/scraper
+        run: nice -n 15 python tests/run_fast_tests.py -v
 
   integration-tests:
     # GitHub Actions minutes (private repo, 80% of the monthly quota used by 2026-10-13: 188
