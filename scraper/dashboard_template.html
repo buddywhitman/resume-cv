@@ -13,9 +13,9 @@ function ask(){var b=document.createElement('div');b.setAttribute('role','dialog
 var dk=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches,bg=dk?'#1b1916':'#FFF9EC',fg=dk?'#FFF9EC':'#14120f';
 b.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:2147483000;max-width:560px;max-height:45vh;overflow:auto;margin:0 auto;padding:10px 12px;background:'+bg+';color:'+fg+';border:2px solid '+fg+';border-radius:10px;box-shadow:4px 4px 0 '+fg+';font-size:14px;line-height:1.4;font-family:inherit;display:flex;gap:8px;flex-wrap:wrap;align-items:center;box-sizing:border-box';
 var bs='padding:7px 14px;font:inherit;font-weight:700;cursor:pointer;border-radius:8px;border:2px solid '+fg+';min-height:36px;';
-b.innerHTML='<span style="flex:1 1 260px">Can we use analytics (Google Tag Manager, Microsoft Clarity) to improve the site? <a href="/cookie-policy" style="color:inherit;text-decoration:underline">Details</a></span><span style="display:flex;gap:8px;margin-left:auto;flex:none"><button type="button" data-c="denied" style="'+bs+'background:'+bg+';color:'+fg+'">Decline</button><button type="button" data-c="granted" style="'+bs+'background:#CCFF33;color:#14120f">Accept</button></span>';
+b.innerHTML='<span style="flex:1 1 260px">Can we use analytics (Google Tag Manager, Microsoft Clarity) and record anonymised session replays (PostHog) to improve the site? <a href="/cookie-policy" style="color:inherit;text-decoration:underline">Details</a></span><span style="display:flex;gap:8px;margin-left:auto;flex:none"><button type="button" data-c="denied" style="'+bs+'background:'+bg+';color:'+fg+'">Decline</button><button type="button" data-c="granted" style="'+bs+'background:#CCFF33;color:#14120f">Accept</button></span>';
 var pad=document.body.style.paddingBottom;
-b.onclick=function(e){var c=e.target.getAttribute&&e.target.getAttribute('data-c');if(!c)return;try{localStorage.setItem(K,c)}catch(x){}b.remove();document.body.style.paddingBottom=pad;if(c==='granted')load()};
+b.onclick=function(e){var c=e.target.getAttribute&&e.target.getAttribute('data-c');if(!c)return;try{localStorage.setItem(K,c)}catch(x){}b.remove();document.body.style.paddingBottom=pad;if(c==='granted'){load();try{window.dispatchEvent(new Event('guaq:consent'))}catch(x){}}};
 document.body.appendChild(b);document.body.style.paddingBottom=(b.offsetHeight+24)+'px'}
 if(document.body)ask();else document.addEventListener('DOMContentLoaded',ask);})();</script>
 <!-- A browser that has signed in here before is almost always about to land in the app, so the
@@ -4534,6 +4534,7 @@ function schedulePostHog(){
   if (window.requestIdleCallback) window.requestIdleCallback(run, { timeout: 4000 });
   else setTimeout(run, 1500);
 }
+function replayConsented(){ try { return localStorage.getItem('guaq.consent') === 'granted'; } catch (e) { return false; } }
 function initPostHog(){
   (function(h,o){var p=h.posthog=h.posthog||[];p._i=[];p.init=function(k,c,n){
     var s=o.createElement("script");s.type="text/javascript";s.async=true;
@@ -4570,9 +4571,14 @@ function initPostHog(){
     enable_recording_console_log: true,
     mask_all_text: false,
     autocapture: { dom_event_allowlist: ["click"] },
+    // Replays record what a visitor does on screen, so they start only after the visitor
+    // accepts the analytics banner (docs/compliance/dpdp-gap-analysis: gate replay on consent).
+    // Event analytics stay on: the privacy policy discloses them.
+    disable_session_recording: !replayConsented(),
     session_recording: { maskAllInputs: true },
     loaded: function(ph){
       PH_READY = true;
+      window.addEventListener("guaq:consent", function(){ try { ph.set_config({ disable_session_recording: false }); ph.startSessionRecording(); } catch (e) {} });
       // The router rewrites the URL before this idle-time init, and PostHog only reads
       // utm_* from the URL it loads on, so landing attribution (blog and hub CTAs carry
       // utm_source=seo) was lost and those visits showed as direct or internal.
