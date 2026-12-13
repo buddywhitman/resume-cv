@@ -309,3 +309,12 @@ def to_rss(s: dict, base_url: str) -> str:
             f"<title>Employed Hiring Index</title><link>{base_url}/index</link>"
             "<description>Daily same-store index of advertised roles.</description>" + items +
             "</channel></rss>")
+
+
+def teaser(s: dict) -> str:
+    """A compact live block for /intel: the index, its changes and a sparkline, linking to /index."""
+    c7, c30 = s["chg"].get("7"), s["chg"].get("30")
+    return (f'<section class="hx-teaser"><h2>The Employed Hiring Index, today</h2>'
+            f'<p><b>{s["index"]:.1f}</b> (base 100) &middot; 7 days {_signed(c7)} &middot; 30 days {_signed(c30)} '
+            f'&middot; as of {_e(s["as_of"])}</p>{_spark(s["series"][-60:], 640, 90)}'
+            f'<p><a href="/index">Movers, countries, skills and commentary &rarr;</a></p></section>')
