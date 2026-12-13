@@ -86,6 +86,7 @@ import email_unsubscribe
 import notification_prefs
 import email_alerts
 import webhook_handlers
+import dunning
 from security_engine import verify_resend_webhook
 import public_api
 import resume_parser
@@ -12902,12 +12903,17 @@ class DashboardHandler(BaseHTTPRequestHandler):
             # (payment.succeeded / payment.failed / subscription.past_due). That gives a
             # per-event audit trail, and a retry is recognised by its webhook-id.
             _wid = self.headers.get("webhook-id", "") or ""
+            _first_delivery = False
             if _wid and db_pool:
                 _rc = db_pool.getconn()
                 try:
-                    webhook_handlers.record_event(_rc, "dodo", _wid, ident["type"])
+                    _first_delivery = webhook_handlers.record_event(_rc, "dodo", _wid, ident["type"])
                 finally:
                     db_pool.putconn(_rc)
+            # Dunning (#342): tell the customer a renewal failed, once per webhook-id so Dodo's
+            # retries of the same delivery are not mailed again. Never fails the webhook.
+            if _first_delivery and ident["type"] in dunning.EVENTS:
+                dunning.notify(ident, evt)
             if ident["type"] == "subscription.past_due" and db_pool and ident["subscription_id"]:
                 # Grace window open: access stays on. Record the deadline; on_hold revokes.
                 _pd = (evt.get("data") or {}).get("past_due_ends_at", "")

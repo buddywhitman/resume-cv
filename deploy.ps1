@@ -100,6 +100,7 @@ $Files = @(
     "referral_coins.py",
     "free_reveals.py",
     "user_notify.py",
+    "dunning.py",
     "account_deletion.py",
     "crawl_policy.py",
     "custom_site.py",
