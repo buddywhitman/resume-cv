@@ -2,6 +2,34 @@
  "schema": 1,
  "releases": [
   {
+   "version": "1.8.2",
+   "date": "2026-12-13",
+   "title": "Index: published track record, archive and frozen monthly issues",
+   "summary": "Released 2026-12-13. 2 new feature(s), 1 bug fix(es).",
+   "features": [
+    {
+     "t": "Index: published track record, archive and frozen monthly issues",
+     "d": ""
+    },
+    {
+     "t": "B2b: live Hiring Index teaser on /intel",
+     "d": ""
+    }
+   ],
+   "fixes": [
+    {
+     "t": "Index: country names, skills ranked by share points, 90-day change with a short panel",
+     "d": ""
+    }
+   ],
+   "internal": [
+    {
+     "t": "Blog: how the Employed Hiring Index works",
+     "d": ""
+    }
+   ]
+  },
+  {
    "version": "1.8.1",
    "date": "2026-12-13",
    "title": "Index: RSS feed and an llms.txt line for the Hiring Index",
