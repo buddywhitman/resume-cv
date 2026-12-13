@@ -109,7 +109,8 @@ class HiringIndexTests(unittest.TestCase):
         self.assertEqual(pg["body"].count("<h1"), 1)
         self.assertLessEqual(len(pg["title"]), 60)
         self.assertIsNone(hx.render_issue(s, "2026-09", "https://x"))
-        self.assertEqual(hx.issue_urls(s), ["/index/archive", "/index/2026-11"])
+        self.assertEqual(hx.issue_urls(s), ["/index/archive", "/index/skills", "/index/sectors",
+                                            "/index/vendors", "/index/2026-11"])
 
     def test_cold_snapshot_never_blocks_a_request(self):
         import threading
@@ -169,6 +170,23 @@ class HiringIndexTests(unittest.TestCase):
         back = __import__("json").loads(stored[0])
         self.assertEqual(back["companies_movers"]["7"]["surges"][0]["before"], 100.0)
         self.assertIn("Acme", " ".join(hx.commentary(back)))
+
+    def test_section_pages_render_from_the_snapshot_alone(self):
+        s = snap()
+        s["sectors"] = [{"name": "Software", "open_roles": 1200, "chg_7_pct": 1.5, "chg_30_pct": -2.0}]
+        s["vendors"] = {"cloud_platform": [{"skill": "aws", "share_now_pct": 40.0, "share_change_pts": 1.0}]}
+        for kind, needle in (("skills", "rust"), ("sectors", "Software"), ("vendors", "aws")):
+            page = hx.render_section(s, kind, "https://x.example")
+            self.assertIn(needle, page["body"], kind)
+            self.assertEqual(page["canonical"], f"https://x.example/index/{kind}")
+            self.assertLessEqual(len(page["title"]), 60)
+            self.assertTrue(25 <= len(page["description"]) <= 160)
+        self.assertIsNone(hx.render_section(s, "nonsense", "https://x.example"))
+
+    def test_sections_are_in_the_sitemap_list(self):
+        urls = hx.issue_urls(snap())
+        for x in hx.SECTIONS:
+            self.assertIn(f"/index/{x}", urls)
 
 
 if __name__ == "__main__":

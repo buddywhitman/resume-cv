@@ -13,9 +13,9 @@ function ask(){var b=document.createElement('div');b.setAttribute('role','dialog
 var dk=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches,bg=dk?'#1b1916':'#FFF9EC',fg=dk?'#FFF9EC':'#14120f';
 b.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:2147483000;max-width:560px;max-height:45vh;overflow:auto;margin:0 auto;padding:10px 12px;background:'+bg+';color:'+fg+';border:2px solid '+fg+';border-radius:10px;box-shadow:4px 4px 0 '+fg+';font-size:14px;line-height:1.4;font-family:inherit;display:flex;gap:8px;flex-wrap:wrap;align-items:center;box-sizing:border-box';
 var bs='padding:7px 14px;font:inherit;font-weight:700;cursor:pointer;border-radius:8px;border:2px solid '+fg+';min-height:36px;';
-b.innerHTML='<span style="flex:1 1 260px">Can we use analytics (Google Tag Manager, Microsoft Clarity) to improve the site? <a href="/cookie-policy" style="color:inherit;text-decoration:underline">Details</a></span><span style="display:flex;gap:8px;margin-left:auto;flex:none"><button type="button" data-c="denied" style="'+bs+'background:'+bg+';color:'+fg+'">Decline</button><button type="button" data-c="granted" style="'+bs+'background:#CCFF33;color:#14120f">Accept</button></span>';
+b.innerHTML='<span style="flex:1 1 260px">Can we use analytics (Google Tag Manager, Microsoft Clarity) and record anonymised session replays (PostHog) to improve the site? <a href="/cookie-policy" style="color:inherit;text-decoration:underline">Details</a></span><span style="display:flex;gap:8px;margin-left:auto;flex:none"><button type="button" data-c="denied" style="'+bs+'background:'+bg+';color:'+fg+'">Decline</button><button type="button" data-c="granted" style="'+bs+'background:#CCFF33;color:#14120f">Accept</button></span>';
 var pad=document.body.style.paddingBottom;
-b.onclick=function(e){var c=e.target.getAttribute&&e.target.getAttribute('data-c');if(!c)return;try{localStorage.setItem(K,c)}catch(x){}b.remove();document.body.style.paddingBottom=pad;if(c==='granted')load()};
+b.onclick=function(e){var c=e.target.getAttribute&&e.target.getAttribute('data-c');if(!c)return;try{localStorage.setItem(K,c)}catch(x){}b.remove();document.body.style.paddingBottom=pad;if(c==='granted'){load();try{window.dispatchEvent(new Event('guaq:consent'))}catch(x){}}};
 document.body.appendChild(b);document.body.style.paddingBottom=(b.offsetHeight+24)+'px'}
 if(document.body)ask();else document.addEventListener('DOMContentLoaded',ask);})();</script>
 <!-- A browser that has signed in here before is almost always about to land in the app, so the
@@ -2694,7 +2694,7 @@ body.map-view .filters-bar,body.map-view #appFilters,body.map-view #refreshFeedB
         <div class="ask" data-i18n="refer_ask">If we haven't convinced you yet</div>
         <h2 class="dsp lh"><span class="s"><span data-i18n="refer_h2_prefix">Get paid</span> <span class="hl" data-i18n="refer_h2_hl">while you search</span> <span data-i18n="refer_h2_suffix">for a job.</span></span></h2>
         <div class="copy">
-          <p class="lead"><span class="s" data-i18n="refer_copy1">Every person you bring on pays you.</span> <span class="s"><strong data-i18n="refer_copy1b">You keep 50% of everything a new user pays.</strong></span></p>
+          <p class="lead"><span class="s" data-i18n="refer_copy1">Every friend who subscribes earns you coins.</span> <span class="s"><strong data-i18n="refer_copy1b">Coins come off your next subscription payment, up to 25% off.</strong></span></p>
           <p class="lead"><span class="s" data-i18n="refer_copy2">Start sharing it in your class group, hostel group, and placement group.</span></p>
         </div>
       </div>
@@ -4534,6 +4534,7 @@ function schedulePostHog(){
   if (window.requestIdleCallback) window.requestIdleCallback(run, { timeout: 4000 });
   else setTimeout(run, 1500);
 }
+function replayConsented(){ try { return localStorage.getItem('guaq.consent') === 'granted'; } catch (e) { return false; } }
 function initPostHog(){
   (function(h,o){var p=h.posthog=h.posthog||[];p._i=[];p.init=function(k,c,n){
     var s=o.createElement("script");s.type="text/javascript";s.async=true;
@@ -4570,9 +4571,14 @@ function initPostHog(){
     enable_recording_console_log: true,
     mask_all_text: false,
     autocapture: { dom_event_allowlist: ["click"] },
+    // Replays record what a visitor does on screen, so they start only after the visitor
+    // accepts the analytics banner (docs/compliance/dpdp-gap-analysis: gate replay on consent).
+    // Event analytics stay on: the privacy policy discloses them.
+    disable_session_recording: !replayConsented(),
     session_recording: { maskAllInputs: true },
     loaded: function(ph){
       PH_READY = true;
+      window.addEventListener("guaq:consent", function(){ try { ph.set_config({ disable_session_recording: false }); ph.startSessionRecording(); } catch (e) {} });
       // The router rewrites the URL before this idle-time init, and PostHog only reads
       // utm_* from the URL it loads on, so landing attribution (blog and hub CTAs carry
       // utm_source=seo) was lost and those visits showed as direct or internal.
@@ -4920,8 +4926,8 @@ var I18N = {
     refer_h2_prefix: "Get paid",
     refer_h2_hl: "while you search",
     refer_h2_suffix: "for a job.",
-    refer_copy1: "Every person you bring on pays you.",
-    refer_copy1b: "You keep 50% of everything a new user pays.",
+    refer_copy1: "Every friend who subscribes earns you coins.",
+    refer_copy1b: "Coins come off your next subscription payment, up to 25% off.",
     refer_copy2: "Start sharing it in your class group, hostel group, and placement group.",
     bigstat_cap: "of everything a new user pays. Straight to you, every time.",
     refer_card1_title: "Grab your link",
@@ -5072,8 +5078,8 @@ var I18N = {
     refer_h2_prefix: "Soyez payé",
     refer_h2_hl: "pendant votre recherche",
     refer_h2_suffix: "un emploi.",
-    refer_copy1: "Chaque personne que vous amenez vous paie.",
-    refer_copy1b: "Vous conservez 50 % de tout ce qu'un nouvel utilisateur paie.",
+    refer_copy1: "Chaque ami qui s'abonne vous rapporte des pièces.",
+    refer_copy1b: "Les pièces viennent en déduction de votre prochain paiement d'abonnement, jusqu'à 25 %.",
     refer_copy2: "Commencez à le partager dans votre groupe de classe, de résidence et de placement.",
     bigstat_cap: "de tout ce qu'un nouvel utilisateur paie. Directement à vous, à chaque fois.",
     refer_card1_title: "Récupérez votre lien",
@@ -5224,8 +5230,8 @@ var I18N = {
     refer_h2_prefix: "Verdienen Sie Geld",
     refer_h2_hl: "während der Jobsuche",
     refer_h2_suffix: "für einen Job.",
-    refer_copy1: "Jede Person, die Sie mitbringen, zahlt Ihnen.",
-    refer_copy1b: "Sie behalten 50 % von allem, was ein neuer Nutzer zahlt.",
+    refer_copy1: "Jeder Freund, der ein Abo abschließt, bringt Ihnen Münzen.",
+    refer_copy1b: "Die Münzen werden von Ihrer nächsten Abozahlung abgezogen, bis zu 25 %.",
     refer_copy2: "Teilen Sie es in Ihrer Klassengruppe, Wohnheimgruppe und Vermittlungsgruppe.",
     bigstat_cap: "von allem, was ein neuer Nutzer zahlt. Direkt an Sie, jedes Mal.",
     refer_card1_title: "Holen Sie sich Ihren Link",
@@ -5376,8 +5382,8 @@ var I18N = {
     refer_h2_prefix: "Cobra",
     refer_h2_hl: "mientras buscas",
     refer_h2_suffix: "empleo.",
-    refer_copy1: "Cada persona que traigas te paga.",
-    refer_copy1b: "Te quedas con el 50% de todo lo que paga un nuevo usuario.",
+    refer_copy1: "Cada amigo que se suscribe te da monedas.",
+    refer_copy1b: "Las monedas se descuentan de tu próximo pago de suscripción, hasta un 25%.",
     refer_copy2: "Empieza a compartirlo en tu grupo de clase, de residencia y de colocación laboral.",
     bigstat_cap: "de todo lo que paga un nuevo usuario. Directo a ti, cada vez.",
     refer_card1_title: "Consigue tu enlace",
@@ -5528,8 +5534,8 @@ var I18N = {
     refer_h2_prefix: "Ganhe dinheiro",
     refer_h2_hl: "enquanto procura",
     refer_h2_suffix: "um emprego.",
-    refer_copy1: "Cada pessoa que você trouxer paga você.",
-    refer_copy1b: "Você fica com 50% de tudo que um novo usuário paga.",
+    refer_copy1: "Cada amigo que assina te dá moedas.",
+    refer_copy1b: "As moedas abatem seu próximo pagamento da assinatura, até 25%.",
     refer_copy2: "Comece a compartilhar no grupo da sua turma, do alojamento e de colocação.",
     bigstat_cap: "de tudo que um novo usuário paga. Direto para você, sempre.",
     refer_card1_title: "Pegue seu link",
@@ -5680,8 +5686,8 @@ var I18N = {
     refer_h2_prefix: "Guadagna",
     refer_h2_hl: "mentre cerchi",
     refer_h2_suffix: "un lavoro.",
-    refer_copy1: "Ogni persona che porti ti paga.",
-    refer_copy1b: "Tieni il 50% di tutto ciò che paga un nuovo utente.",
+    refer_copy1: "Ogni amico che si abbona ti fa guadagnare monete.",
+    refer_copy1b: "Le monete scalano dal tuo prossimo pagamento dell'abbonamento, fino al 25%.",
     refer_copy2: "Inizia a condividerlo nel tuo gruppo di classe, del dormitorio e di collocamento.",
     bigstat_cap: "di tutto ciò che paga un nuovo utente. Direttamente a te, ogni volta.",
     refer_card1_title: "Prendi il tuo link",
@@ -5832,8 +5838,8 @@ var I18N = {
     refer_h2_prefix: "Verdien geld",
     refer_h2_hl: "terwijl je zoekt",
     refer_h2_suffix: "naar een baan.",
-    refer_copy1: "Iedereen die je aanbrengt betaalt jou.",
-    refer_copy1b: "Je houdt 50% van alles wat een nieuwe gebruiker betaalt.",
+    refer_copy1: "Elke vriend die zich abonneert levert je munten op.",
+    refer_copy1b: "Munten gaan af van je volgende abonnementsbetaling, tot 25%.",
     refer_copy2: "Begin het te delen in je klasgroep, je studentenhuisgroep en je plaatsingsgroep.",
     bigstat_cap: "van alles wat een nieuwe gebruiker betaalt. Rechtstreeks naar jou, elke keer.",
     refer_card1_title: "Pak je link",
@@ -5984,8 +5990,8 @@ var I18N = {
     refer_h2_prefix: "報酬を得よう、",
     refer_h2_hl: "仕事を探している間に",
     refer_h2_suffix: "。",
-    refer_copy1: "あなたが紹介した人があなたに報酬を支払います。",
-    refer_copy1b: "新規ユーザーの支払いの50%はあなたのものです。",
+    refer_copy1: "登録した友達1人ごとにコインがもらえます。",
+    refer_copy1b: "コインは次回の購読料金から最大25%まで割り引かれます。",
     refer_copy2: "クラスグループ、寮のグループ、就職支援グループで共有を始めましょう。",
     bigstat_cap: "新規ユーザーが支払う金額の。毎回、あなたに直接。",
     refer_card1_title: "リンクを取得",
@@ -6136,8 +6142,8 @@ var I18N = {
     refer_h2_prefix: "获得报酬，",
     refer_h2_hl: "在你求职期间",
     refer_h2_suffix: "工作的同时。",
-    refer_copy1: "你带来的每个人都会付钱给你。",
-    refer_copy1b: "新用户支付的一切，你都能拿到50%。",
+    refer_copy1: "每位订阅的朋友都能为你赚取金币。",
+    refer_copy1b: "金币可抵扣你下一次订阅费用，最高减免25%。",
     refer_copy2: "开始在你的班级群、宿舍群和就业指导群里分享吧。",
     bigstat_cap: "新用户支付的一切。每次都直接归你所有。",
     refer_card1_title: "获取你的链接",
@@ -6288,8 +6294,8 @@ var I18N = {
     refer_h2_prefix: "보상을 받으세요",
     refer_h2_hl: "구직 활동 중에도",
     refer_h2_suffix: "일자리를",
-    refer_copy1: "당신이 데려온 모든 사람이 당신에게 보상을 지급합니다.",
-    refer_copy1b: "신규 사용자가 지불하는 금액의 50%를 가져가세요.",
+    refer_copy1: "친구가 구독할 때마다 코인을 받아요.",
+    refer_copy1b: "코인은 다음 구독 결제에서 최대 25%까지 차감돼요.",
     refer_copy2: "반 단체방, 기숙사 단체방, 취업 준비 단체방에 공유해보세요.",
     bigstat_cap: "신규 사용자가 지불하는 모든 금액의. 매번 바로 당신에게.",
     refer_card1_title: "링크 받기",
@@ -6440,8 +6446,8 @@ var I18N = {
     refer_h2_prefix: "Получайте деньги",
     refer_h2_hl: "пока ищете",
     refer_h2_suffix: "работу.",
-    refer_copy1: "Каждый приведённый вами человек платит вам.",
-    refer_copy1b: "Вы оставляете себе 50% от всего, что платит новый пользователь.",
+    refer_copy1: "Каждый друг, оформивший подписку, приносит вам монеты.",
+    refer_copy1b: "Монеты вычитаются из следующего платежа за подписку, до 25%.",
     refer_copy2: "Начните делиться им в своей учебной группе, общежитии и группе по трудоустройству.",
     bigstat_cap: "от всего, что платит новый пользователь. Прямо вам, каждый раз.",
     refer_card1_title: "Получите свою ссылку",
@@ -6592,8 +6598,8 @@ var I18N = {
     refer_h2_prefix: "احصل على أموال",
     refer_h2_hl: "أثناء بحثك",
     refer_h2_suffix: "عن وظيفة.",
-    refer_copy1: "كل شخص تجلبه يدفع لك.",
-    refer_copy1b: "تحتفظ بـ 50% من كل ما يدفعه المستخدم الجديد.",
+    refer_copy1: "كل صديق يشترك يمنحك عملات.",
+    refer_copy1b: "تُخصم العملات من دفعة اشتراكك التالية، بحد أقصى 25%.",
     refer_copy2: "ابدأ بمشاركته في مجموعة صفك، ومجموعة السكن، ومجموعة التوظيف.",
     bigstat_cap: "من كل ما يدفعه مستخدم جديد. مباشرة إليك، في كل مرة.",
     refer_card1_title: "احصل على رابطك",
@@ -6744,8 +6750,8 @@ var I18N = {
     refer_h2_prefix: "Dapatkan bayaran",
     refer_h2_hl: "selagi Anda mencari",
     refer_h2_suffix: "pekerjaan.",
-    refer_copy1: "Setiap orang yang Anda bawa membayar Anda.",
-    refer_copy1b: "Anda mendapat 50% dari semua yang dibayar pengguna baru.",
+    refer_copy1: "Setiap teman yang berlangganan memberimu koin.",
+    refer_copy1b: "Koin mengurangi pembayaran langgananmu berikutnya, hingga 25%.",
     refer_copy2: "Mulailah membagikannya di grup kelas, grup asrama, dan grup penempatan kerja Anda.",
     bigstat_cap: "dari semua yang dibayar pengguna baru. Langsung ke Anda, setiap saat.",
     refer_card1_title: "Ambil tautan Anda",
@@ -6896,8 +6902,8 @@ var I18N = {
     refer_h2_prefix: "Được trả tiền",
     refer_h2_hl: "trong khi tìm kiếm",
     refer_h2_suffix: "việc làm.",
-    refer_copy1: "Mỗi người bạn giới thiệu đều trả tiền cho bạn.",
-    refer_copy1b: "Bạn giữ 50% mọi khoản một người dùng mới trả.",
+    refer_copy1: "Mỗi người bạn đăng ký sẽ mang về cho bạn xu.",
+    refer_copy1b: "Xu được trừ vào lần thanh toán gói tiếp theo của bạn, tối đa 25%.",
     refer_copy2: "Hãy bắt đầu chia sẻ trong nhóm lớp, nhóm ký túc xá và nhóm việc làm của bạn.",
     bigstat_cap: "của mọi khoản một người dùng mới trả. Trực tiếp đến bạn, mỗi lần.",
     refer_card1_title: "Lấy liên kết của bạn",
@@ -7048,8 +7054,8 @@ var I18N = {
     refer_h2_prefix: "Para kazanın",
     refer_h2_hl: "iş ararken",
     refer_h2_suffix: "de bile.",
-    refer_copy1: "Getirdiğiniz her kişi size ödeme yapar.",
-    refer_copy1b: "Yeni bir kullanıcının ödediği her şeyin %50'sini siz alırsınız.",
+    refer_copy1: "Abone olan her arkadaş sana jeton kazandırır.",
+    refer_copy1b: "Jetonlar bir sonraki abonelik ödemenden düşer, en fazla %25.",
     refer_copy2: "Sınıf grubunuzda, yurt grubunuzda ve yerleştirme grubunuzda paylaşmaya başlayın.",
     bigstat_cap: "yeni bir kullanıcının ödediği her şeyin. Her seferinde doğrudan size.",
     refer_card1_title: "Bağlantınızı alın",
@@ -7200,8 +7206,8 @@ var I18N = {
     refer_h2_prefix: "Zarabiaj",
     refer_h2_hl: "w trakcie szukania",
     refer_h2_suffix: "pracy.",
-    refer_copy1: "Każda przyprowadzona przez ciebie osoba ci płaci.",
-    refer_copy1b: "Zatrzymujesz 50% wszystkiego, co płaci nowy użytkownik.",
+    refer_copy1: "Każdy znajomy, który wykupi subskrypcję, daje ci monety.",
+    refer_copy1b: "Monety obniżają następną płatność za subskrypcję, maksymalnie o 25%.",
     refer_copy2: "Zacznij udostępniać go w grupie klasowej, akademikowej i grupie ds. praktyk.",
     bigstat_cap: "wszystkiego, co płaci nowy użytkownik. Prosto do ciebie, za każdym razem.",
     refer_card1_title: "Zdobądź swój link",

@@ -12,12 +12,15 @@ from __future__ import annotations
 
 import html
 import json
+import logging
 import os
 import threading
 import time
 
 import intel
 import job_hubs
+
+log = logging.getLogger("job_scraper.hiring_index")
 
 REFRESH_HOUR_UTC = int(os.getenv("HIRING_INDEX_REFRESH_HOUR_UTC", "3"))
 HISTORY_DAYS = 90
@@ -184,9 +187,14 @@ def _load(conn) -> dict | None:
     return row[0] if isinstance(row[0], dict) else json.loads(row[0])
 
 
+_FAILED_AT = {"t": 0.0}
+RETRY_AFTER_S = 300      # a failed build is not retried by every request, only every few minutes
+
+
 def _load_or_build(pool, force: bool = False) -> None:
     """Fill the in-memory snapshot: from the database if it has one (serving it even when it is
     due), then rebuild if due. The caller holds _lock; it is released here."""
+    t0 = time.time()
     try:
         conn = pool.getconn()
         try:
@@ -194,21 +202,28 @@ def _load_or_build(pool, force: bool = False) -> None:
                 saved = _load(conn)
                 if saved:
                     _SNAP["data"], _SNAP["at"] = saved, time.time()
+                    log.info("hiring index: loaded the saved snapshot built %s", saved.get("as_of"))
                     if not _due(saved):
                         return
             snap = build_snapshot(conn)
             conn.rollback()
-            if snap:
+            if not snap:
+                log.warning("hiring index: no snapshot (the panel has fewer than 2 days)")
+                _FAILED_AT["t"] = time.time()
+            else:
                 try:
                     publish(conn, snap)
                     _persist(conn, snap)
-                except Exception:
+                except Exception as e:      # noqa: BLE001
                     conn.rollback()
+                    log.warning("hiring index: could not save the snapshot: %s", e)
                 _SNAP["data"], _SNAP["at"] = snap, time.time()
+                log.info("hiring index: built %s in %.1fs", snap.get("as_of"), time.time() - t0)
         finally:
             pool.putconn(conn)
-    except Exception:
-        pass
+    except Exception as e:      # noqa: BLE001
+        _FAILED_AT["t"] = time.time()
+        log.warning("hiring index: build failed after %.1fs: %s", time.time() - t0, e)
     finally:
         _lock.release()
 
@@ -221,6 +236,8 @@ def get_snapshot(pool, wait: bool = True) -> dict | None:
     if data is not None:
         return data
     if not wait:
+        if time.time() - _FAILED_AT["t"] < RETRY_AFTER_S:
+            return None
         if _lock.acquire(blocking=False):
             threading.Thread(target=_load_or_build, args=(pool,), daemon=True).start()
         return None
@@ -372,7 +389,7 @@ def render(s: dict, base_url: str) -> dict:
 <p class="hub-lede">{_e(s.get('method') or '')} Counts are advertised roles on employers' own applicant-tracking
 systems, not headcount; a drop is fewer postings, never a layoff. Skill shares are of all skill mentions on employers
 read on both dates. The panel started on 2026-09-06; see <a href="/intel">hiring intelligence</a> for the API and datasets.</p>
-<p class="hub-meta">Data: <a href="/index.json">/index.json</a> · <a href="/index.md">/index.md</a> · <a href="/index/feed.xml">RSS</a> · <a href="/index/archive">Archive of monthly issues</a>.</p>
+<p class="hub-meta">Data: <a href="/index.json">/index.json</a> · <a href="/index.md">/index.md</a> · <a href="/index/feed.xml">RSS</a> · <a href="/index/archive">Archive of monthly issues</a> · <a href="/index/skills">Skills</a> · <a href="/index/sectors">Sectors</a> · <a href="/index/vendors">Vendors</a>.</p>
 """
     faq = [("What is the Employed Hiring Index?",
             "A same-store index (base 100) of advertised roles on employers' career boards, refreshed daily."),
@@ -440,8 +457,11 @@ def teaser(s: dict) -> str:
 
 
 # --------------------------------------------------------------------------- archive pages
+SECTIONS = ("skills", "sectors", "vendors")
+
+
 def issue_urls(s: dict) -> list:
-    return ["/index/archive"] + [f"/index/{m}" for m in sorted((s.get("issues") or {}), reverse=True)]
+    return ["/index/archive"] + [f"/index/{x}" for x in SECTIONS] + [f"/index/{m}" for m in sorted((s.get("issues") or {}), reverse=True)]
 
 
 def render_archive(s: dict, base_url: str) -> dict:
@@ -507,3 +527,71 @@ def render_issue(s: dict, month: str, base_url: str) -> dict | None:
                            {"@type": "ListItem", "position": 1, "name": "Employed", "item": base_url + "/"},
                            {"@type": "ListItem", "position": 2, "name": "Hiring Index", "item": base_url + "/index"},
                            {"@type": "ListItem", "position": 3, "name": month, "item": url}]}]}
+
+
+# --------------------------------------------------------------------------- section pages
+def _sector_table(rows) -> str:
+    if not rows:
+        return '<p class="hub-meta">No sector data today.</p>'
+    body = "".join(
+        f'<tr><td>{_e(r.get("name") or "")}</td><td class="n">{int(r.get("open_roles") or 0):,}</td>'
+        f'<td class="n">{_signed(r.get("chg_7_pct"))}</td><td class="n">{_signed(r.get("chg_30_pct"))}</td></tr>'
+        for r in rows)
+    return ('<table class="ix-t"><thead><tr><th>Sector</th><th class="n">Open roles</th>'
+            '<th class="n">7 days</th><th class="n">30 days</th></tr></thead>'
+            f"<tbody>{body}</tbody></table>")
+
+
+def _vendor_table(rows) -> str:
+    body = "".join(
+        f'<tr><td>{_e(r["skill"])}</td><td class="n">{r["share_now_pct"]:.1f}%</td>'
+        f'<td class="n">{r["share_change_pts"]:+.2f} pts</td></tr>' for r in rows)
+    return ('<table class="ix-t"><thead><tr><th>Product</th><th class="n">Share of category</th>'
+            f'<th class="n">Change, 30 days</th></tr></thead><tbody>{body}</tbody></table>')
+
+
+def render_section(s: dict, kind: str, base_url: str) -> dict | None:
+    if kind not in SECTIONS:
+        return None
+    url = f"{base_url}/index/{kind}"
+    if kind == "skills":
+        h1 = "Skills employers are asking for more and less"
+        k7, k30 = s["skills"]["7"], s["skills"]["30"]
+        main = (f'<div class="ix-grid"><section><h2>Gaining share, 30 days</h2>{_skill_table(k30["emerging"])}</section>'
+                f'<section><h2>Losing share, 30 days</h2>{_skill_table(k30["declining"])}</section>'
+                f'<section><h2>Gaining share, 7 days</h2>{_skill_table(k7["emerging"])}</section>'
+                f'<section><h2>Losing share, 7 days</h2>{_skill_table(k7["declining"])}</section></div>'
+                f'<h2>Newly appearing in postings, 30 days</h2>{_skill_table(k30.get("new") or [])}')
+        lede = ("Share of all skill mentions in advertised roles, on the employers we read on both dates. "
+                "A rising share means employers are naming the skill more often relative to everything else.")
+        desc = job_hubs.fit_description("Which skills employers are asking for more and less, by share of mentions.",
+                                        "Daily from live job boards.")
+    elif kind == "sectors":
+        h1 = "Hiring by sector: where advertised roles are rising and falling"
+        main = (_sector_table(s.get("sectors") or [])
+                + '<p class="hub-meta">Same-store change in advertised roles. A sector whose employers are '
+                  "classified by a name or role-mix rule rather than a published index is marked inferred in the API.</p>")
+        lede = "Open roles and same-store change over 7 and 30 days for each sector."
+        desc = job_hubs.fit_description("Advertised roles by sector with 7 and 30 day same-store change.",
+                                        "Updated daily from employer career boards.")
+    else:
+        h1 = "Vendor and product share of hiring demand"
+        cats = s.get("vendors") or {}
+        main = "".join(f"<section><h2>{_e(c.replace('_', ' ').title())}</h2>{_vendor_table(v)}</section>"
+                       for c, v in cats.items()) or '<p class="hub-meta">No vendor categories clear the minimum volume today.</p>'
+        lede = ("How often job postings name each product within its category, and how that share moved over 30 days. "
+                "This is share of hiring demand, not of revenue.")
+        desc = job_hubs.fit_description("Which products employers name in job postings, by share within category.",
+                                        "30 day change, updated daily.")
+    nav = " · ".join(f'<a href="/index/{x}">{x.title()}</a>' for x in SECTIONS)
+    body = (f"<style>{IX_CSS}</style>"
+            '<nav class="hub-crumbs"><a href="/">Employed</a> / <a href="/index">Hiring Index</a> / '
+            f"{_e(kind.title())}</nav><h1>{_e(h1)}</h1>"
+            f'<p class="hub-lede">As of {_e(s["as_of"])}. {_e(lede)}</p>{main}'
+            f'<p class="hub-meta">More: {nav} · <a href="/index">Index</a> · <a href="/index.json">JSON</a></p>')
+    return {"title": job_hubs.fit_title(f"Hiring Index: {kind} trends"), "description": desc,
+            "canonical": url, "body": body,
+            "jsonld": [{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+                {"@type": "ListItem", "position": 1, "name": "Employed", "item": base_url + "/"},
+                {"@type": "ListItem", "position": 2, "name": "Hiring Index", "item": base_url + "/index"},
+                {"@type": "ListItem", "position": 3, "name": kind.title(), "item": url}]}]}
