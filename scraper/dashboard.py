@@ -8086,6 +8086,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
             if snap is not None:
                 if seg == "archive":
                     html_out = _ix_html("archive", snap, lambda: hiring_index.render_archive(snap, PUBLIC_BASE_URL))
+                elif seg in hiring_index.SECTIONS:
+                    html_out = _ix_html("section:" + seg, snap, lambda: hiring_index.render_section(snap, seg, PUBLIC_BASE_URL))
                 elif re.fullmatch(r"20\d\d-(0[1-9]|1[0-2])", seg) and seg in (snap.get("issues") or {}):
                     html_out = _ix_html("issue:" + seg, snap, lambda: hiring_index.render_issue(snap, seg, PUBLIC_BASE_URL))
             if html_out is None:
