@@ -131,5 +131,17 @@ class Conduct(unittest.TestCase):
         self.assertIn(cp.BOT_UA, text)
 
 
+class DisallowLogging(unittest.TestCase):
+    def test_a_blocked_host_warns_once_then_drops_to_debug(self):
+        import unittest.mock as m
+        cp._warned_hosts.clear()
+        with m.patch.object(cp.log, "warning") as w, m.patch.object(cp.log, "debug") as d:
+            cp._note_disallowed("https://blocked.example/a")
+            cp._note_disallowed("https://blocked.example/b")
+            cp._note_disallowed("https://other.example/a")
+        self.assertEqual(w.call_count, 2)
+        self.assertEqual(d.call_count, 1)
+
+
 if __name__ == "__main__":
     unittest.main()

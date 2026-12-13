@@ -159,10 +159,25 @@ def crawl_delay(url: str) -> float:
     return min(float(d), MAX_CRAWL_DELAY) if d else 0.0
 
 
+_warned_hosts: set = set()
+
+
+def _note_disallowed(url: str) -> None:
+    """One warning per host per process; every further skip is a debug line. A board whose
+    robots.txt shuts us out (LinkedIn, Y Combinator, Microsoft apply links) used to be the
+    largest steady source of warnings after rate limits, and buried the ones that matter."""
+    host = _origin(url)[1]
+    if host in _warned_hosts:
+        log.debug("robots.txt disallows %s; skipped", url)
+        return
+    _warned_hosts.add(host)
+    log.warning("robots.txt disallows %s; skipped (further skips on %s are logged at debug)", url, host)
+
+
 def check_sync(url: str) -> None:
     """Blocking check for urllib callers. Raises RobotsDisallowed; sleeps for Crawl-delay."""
     if not is_allowed(url):
-        log.warning("robots.txt disallows %s; skipped", url)
+        _note_disallowed(url)
         raise RobotsDisallowed(f"robots.txt disallows {url}")
     wait = _reserve(url)
     if wait:
@@ -185,7 +200,7 @@ def _reserve(url: str) -> float:
 async def check(url: str) -> None:
     # robots fetch is blocking urllib; run it off the loop (cache hits return immediately)
     if not await asyncio.to_thread(is_allowed, url):
-        log.warning("robots.txt disallows %s; skipped", url)
+        _note_disallowed(url)
         raise RobotsDisallowed(f"robots.txt disallows {url}")
     wait = await asyncio.to_thread(_reserve, url)
     if wait:
