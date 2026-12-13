@@ -62,6 +62,20 @@ class TestFilters(unittest.TestCase):
         self.assertIn("%bengaluru%", args)
         self.assertNotIn("=", where.split("ILIKE")[0].split("AND")[-1])
 
+    def test_city_synonyms_work_from_any_spelling(self):
+        """CITY_ALIASES is keyed on the canonical name. Asking for 'bangalore' used to
+        match only rows spelled Bangalore: 0 of NVIDIA's 121 'India, Bengaluru' roles."""
+        for asked, other in (("bangalore", "%bengaluru%"), ("Gurgaon", "%gurugram%"),
+                             ("calcutta", "%kolkata%"), ("bombay", "%mumbai%")):
+            _, args = public_api.build_where({"city": [asked]})
+            self.assertIn(other, args, asked)
+        def pats(city):
+            return [a for a in public_api.build_where({"city": city})[1]
+                    if isinstance(a, str) and a.startswith("%")]
+        both = pats(["bangalore", "bengaluru"])
+        self.assertEqual(len(both), len({a.lower() for a in both}))  # no duplicate clauses
+        self.assertEqual(pats(["Xyzville"]), ["%Xyzville%"])  # an unknown city filters as typed
+
     def test_visa_keeps_its_three_states_apart(self):
         """Returning inferred rows for `stated` would present a deduction as a fact."""
         stated, _ = public_api.build_where({"visa": "stated"})
