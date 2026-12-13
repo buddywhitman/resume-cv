@@ -170,11 +170,51 @@ class TestMultiCurrencyBandResolution(unittest.TestCase):
         path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "localized_prices.json")
         with open(path, encoding="utf-8") as f:
             table = json.load(f)["countries"]
-        # 154 after Dodo refused 35 currencies for localized prices; those billed at USD base.
-        self.assertGreaterEqual(len(table), 150, "the table covers most countries Dodo sells to")
+        # 184 since 2026-12-13: countries whose currency Dodo refuses are priced in USD.
+        self.assertGreaterEqual(len(table), 180, "the table covers most countries Dodo sells to")
         for cc in table:
             with self.subTest(cc=cc):
                 self.assertEqual(D.resolve_price_band(cc), cc.lower())
+
+    def test_countries_dodo_cannot_localize_are_priced_in_usd_at_their_tier(self):
+        """Dodo refuses PKR, KES, GHS, ARS, COP, ... for localized prices. Those countries
+        used to fall back to the USD 19 base, about eight times India's price (2026-12-13).
+        They now get a USD rule at their tier's amount."""
+        inr = D.PRICE_BANDS["in"]
+        for cc in ("PK", "KE", "GH", "AR", "CO", "UG", "UZ"):
+            with self.subTest(cc=cc):
+                band = D.PRICE_BANDS[D.resolve_price_band(cc)]
+                self.assertEqual(band["currency"], "USD")
+                self.assertEqual(band["tier"], "low")
+                # INR 199 is about USD 2.2; anything near the USD 19 base is the old bug.
+                self.assertLess(band["pro"], 400)
+                self.assertLess(band["ultimate"], 1500)
+                self.assertGreater(band["pro"], 0)
+        self.assertEqual(inr["currency"], "INR")
+
+    def test_high_income_countries_are_never_in_the_cheapest_tier(self):
+        """Chile, Uruguay and Romania were in the INR 199 tier although the World Bank
+        classes them as high income (2026-12-13)."""
+        for cc in ("CL", "UY", "RO"):
+            with self.subTest(cc=cc):
+                self.assertEqual(D.PRICE_BANDS[D.resolve_price_band(cc)]["tier"], "high")
+
+    def test_low_tier_list_never_outranks_high_income(self):
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                                        "scripts", "maintenance"))
+        try:
+            import importlib.util
+            spec = importlib.util.find_spec("babel")
+        except Exception:
+            spec = None
+        if spec is None:
+            self.skipTest("babel is a build-time dependency")
+        import build_localized_prices as B
+        self.assertEqual(B.income_group("CL", {"CL": "HIC"}), "HIC")
+        self.assertEqual(B.income_group("IN", {"IN": "LMC"}), "LIC")
+        self.assertEqual(B.income_group("BR", {"BR": "UMC"}), "LIC")
+        self.assertEqual(B.income_group("DE", {"DE": "HIC"}), "HIC")
+        self.assertIsNone(B.income_group("ZZ", {}))
 
     def test_a_country_with_no_entry_falls_back_to_high(self):
         self.assertEqual(D.resolve_price_band("ZZ"), "high")

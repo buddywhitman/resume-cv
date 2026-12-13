@@ -499,6 +499,26 @@ jobs:
           # the same either way - the fix is a rebuild, which the output spells out.)
           docker exec -i job-scraper-dashboard python - < scraper/deployment/check_image_deps.py
 
+      - name: Sync Dodo localized prices when the price table changed
+        run: |
+          # The page shows localized_prices.json; Dodo charges its own per-country rules.
+          # They must move together, or a customer is shown one price and charged another
+          # (docs/billing.md). Runs only when the table or the sync code differs from what
+          # was last synced; the stamp file records that, on the edge node. Idempotent:
+          # a re-run writes nothing that already matches.
+          set -euo pipefail
+          STAMP=~/guaq-ai/employed/.dodo-prices-synced
+          want=$(cat scraper/localized_prices.json scraper/dodo_payments.py | sha256sum | cut -d' ' -f1)
+          if [ -f "$STAMP" ] && [ "$(cat "$STAMP")" = "$want" ]; then
+            echo "Dodo prices already match this table"; exit 0
+          fi
+          if docker exec job-scraper-dashboard python dodo_payments.py --setup --apply; then
+            echo "$want" > "$STAMP"
+          else
+            echo "::error::Dodo price sync reported errors; checkout may charge a price the page does not show. Re-run: docker exec job-scraper-dashboard python dodo_payments.py --setup --apply"
+            exit 1
+          fi
+
   deploy-beta:
     # A push to `beta` that passed the same suites production's deploy waits for goes to the
     # beta container on port 8051 (docs/deployment/beta.md). Beta has its own database and no live
