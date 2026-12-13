@@ -37,6 +37,7 @@ $Files = @(
     "legal_pages.py",
     "job_hubs.py",
     "map_hubs.py",
+    "hiring_index.py",
     "map_pins.py",
     "jobmap.js",
     "blog_data.py",
