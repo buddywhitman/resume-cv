@@ -46,7 +46,7 @@ def build_snapshot(conn) -> dict | None:
     last = points[-1]
 
     def change(days):
-        base = next((p for p in reversed(points[:-1]) if _gap(p["d"], last["d"]) >= days), None)
+        base = next((p for p in reversed(points[:-1]) if _gap(p["d"], last["d"]) >= days - 7), None)
         if not base or not base["index"]:
             return None
         return round((last["index"] / base["index"] - 1) * 100, 2)
@@ -66,8 +66,11 @@ def build_snapshot(conn) -> dict | None:
         ct = _safe(lambda: intel.movers(conn, kind="city", days=w, group="market", min_base=40, limit=10), {})
         snap["cities"][str(w)] = {"surges": ct.get("surges", []), "declines": ct.get("declines", []),
                                   "appeared": ct.get("appeared", [])[:8]}
-        sk = _safe(lambda: intel.skill_trends(conn, days=w, limit=12, min_mentions=40), {})
-        snap["skills"][str(w)] = {k: sk.get(k, []) for k in ("emerging", "declining", "new")}
+        sk = _safe(lambda: intel.skill_trends(conn, days=w, limit=40, min_mentions=150), {})
+        snap["skills"][str(w)] = {
+            "emerging": sorted(sk.get("emerging", []), key=lambda r: -r["share_change_pts"])[:12],
+            "declining": sorted(sk.get("declining", []), key=lambda r: r["share_change_pts"])[:12],
+            "new": sk.get("new", [])[:12]}
         snap["skills"][str(w)]["warning"] = sk.get("warning")
     snap["sectors"] = (_safe(lambda: intel.sectors(conn, days=30), {}) or {}).get("rows", [])[:40]
     try:
@@ -124,6 +127,12 @@ def _signed(p) -> str:
     return "n/a" if p is None else f"{p:+.1f}%"
 
 
+def place(key) -> str:
+    """'us' -> 'United States'; anything that is not a known scope is shown as is."""
+    hit = job_hubs.PLACES.get(str(key or "").strip().lower())
+    return hit[1] if hit else str(key or "")
+
+
 def _name(r) -> str:
     return str(r.get("key") or r.get("group") or "").strip()
 
@@ -155,7 +164,7 @@ def commentary(s: dict) -> list[str]:
         out.append(f"Skills losing share: {names}.")
     co = s["countries"].get("30", {})
     if co.get("surges"):
-        out.append(f"{co['surges'][0]['key']} saw the largest rise in advertised roles by country "
+        out.append(f"{place(co['surges'][0]['key'])} saw the largest rise in advertised roles by country "
                    f"over 30 days ({_signed(co['surges'][0].get('pct'))}).")
     return out
 
@@ -175,11 +184,11 @@ def _spark(points, w=640, h=140) -> str:
             f'<text x="4" y="{h-2}" font-size="11" fill="currentColor">{lo:.1f}</text></svg>')
 
 
-def _mover_table(rows, label="Employer", key="group") -> str:
+def _mover_table(rows, label="Employer", key="group", names=False) -> str:
     if not rows:
         return '<p class="hub-meta">No qualifying moves in this window.</p>'
     body = "".join(
-        f'<tr><td>{_e(r.get(key) or r.get("key"))}</td><td class="n">{r["before"]:,}</td>'
+        f'<tr><td>{_e(place(r.get(key) or r.get("key")) if names else (r.get(key) or r.get("key")))}</td><td class="n">{r["before"]:,}</td>'
         f'<td class="n">{r["after"]:,}</td><td class="n">{_signed(r.get("pct"))}</td></tr>' for r in rows)
     return (f'<table class="ix-t"><thead><tr><th>{label}</th><th class="n">Then</th><th class="n">Now</th>'
             f'<th class="n">Change</th></tr></thead><tbody>{body}</tbody></table>')
@@ -235,8 +244,8 @@ def render(s: dict, base_url: str) -> dict:
 <section><h2>Employers advertising fewer, 7 days</h2>{_mover_table(cm7['declines'])}</section>
 <section><h2>Employers adding roles, 30 days</h2>{_mover_table(cm30['surges'])}</section>
 <section><h2>Employers advertising fewer, 30 days</h2>{_mover_table(cm30['declines'])}</section>
-<section><h2>Countries rising, 30 days</h2>{_mover_table(s['countries']['30']['surges'], 'Country', 'key')}</section>
-<section><h2>Countries falling, 30 days</h2>{_mover_table(s['countries']['30']['declines'], 'Country', 'key')}</section>
+<section><h2>Countries rising, 30 days</h2>{_mover_table(s['countries']['30']['surges'], 'Country', 'key', True)}</section>
+<section><h2>Countries falling, 30 days</h2>{_mover_table(s['countries']['30']['declines'], 'Country', 'key', True)}</section>
 <section><h2>Skills gaining share, 30 days</h2>{_skill_table(sk['emerging'])}</section>
 <section><h2>Skills losing share, 30 days</h2>{_skill_table(sk['declining'])}</section>
 </div>
