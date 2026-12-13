@@ -5,9 +5,9 @@ name: Promote beta to main
 # (beta + main + one release commit that records the version and its notes) and opens or
 # refreshes ONE pull request, release/next -> main. It never merges anything.
 #
-#   - version: always the next MINOR (owner standing order, 2026-12-13): the work on beta
-#     accumulates into infrequent minor releases. A breaking title is flagged in the notes, not
-#     a major; a major needs the owner's approval: run this workflow by hand with `major` ticked.
+#   - version: always the next PATCH (owner standing order, 2026-12-13): 1.8.0 -> 1.8.1 -> 1.8.2.
+#     A minor or a major needs the owner's approval: run this workflow by hand with `minor` or
+#     `major` ticked. A breaking title is flagged in the notes, never bumped on its own.
 #   - cadence: a scheduled run opens the release PR only when the last release is 14 or more
 #     days old (a manual run always does), so releases stay infrequent
 #   - body: features first, then bug fixes (scripts/release/release_notes.py draft). While the
@@ -20,6 +20,10 @@ name: Promote beta to main
 on:
   workflow_dispatch:
     inputs:
+      minor:
+        description: "Allow a MINOR bump (1.8.x -> 1.9.0). Only with the owner's approval."
+        type: boolean
+        default: false
       major:
         description: "Allow a MAJOR bump when a title is breaking. Only with the owner's approval."
         type: boolean
@@ -74,6 +78,7 @@ jobs:
           fi
           MAJOR_FLAG=""
           if [ "${{ inputs.major }}" = "true" ]; then MAJOR_FLAG="--allow-major"; fi
+          if [ "${{ inputs.minor }}" = "true" ]; then MAJOR_FLAG="$MAJOR_FLAG --allow-minor"; fi
           beta_sha=$(git rev-parse origin/beta)
           git checkout -q -B release/next origin/beta
           git merge --no-edit -q origin/main -m "Merge main into release/next"

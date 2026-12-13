@@ -10,27 +10,31 @@ import release_notes as r  # noqa: E402
 
 
 class Bump(unittest.TestCase):
-    def test_a_feature_is_a_minor(self):
-        self.assertEqual(r.bump("1.4.2", ["fix: a (#1)", "feat(map): b (#2)"]), "1.5.0")
+    def test_a_feature_is_a_patch(self):
+        self.assertEqual(r.bump("1.4.2", ["fix: a (#1)", "feat(map): b (#2)"]), "1.4.3")
+        self.assertEqual(r.bump("1.8.0", ["feat: a"]), "1.8.1")
 
-    def test_only_fixes_is_still_a_minor(self):
-        self.assertEqual(r.bump("1.4.2", ["fix: a", "docs: b", "chore: c"]), "1.5.0")
+    def test_only_fixes_is_a_patch(self):
+        self.assertEqual(r.bump("1.4.2", ["fix: a", "docs: b", "chore: c"]), "1.4.3")
 
-    def test_breaking_is_a_minor_unless_the_owner_approved_a_major(self):
-        self.assertEqual(r.bump("1.4.2", ["feat!: drop v0 api", "fix: a"]), "1.5.0")
-        self.assertEqual(r.bump("1.4.2", ["fix: a\n\nBREAKING CHANGE: x"]), "1.5.0")
+    def test_breaking_is_a_patch_unless_the_owner_approved_a_major(self):
+        self.assertEqual(r.bump("1.4.2", ["feat!: drop v0 api", "fix: a"]), "1.4.3")
+        self.assertEqual(r.bump("1.4.2", ["fix: a\n\nBREAKING CHANGE: x"]), "1.4.3")
         self.assertEqual(r.bump("1.4.2", ["feat!: drop v0 api"], allow_major=True), "2.0.0")
-        self.assertEqual(r.bump("1.4.2", ["feat: a"], allow_major=True), "1.5.0")   # approval needs a breaking change
+        self.assertEqual(r.bump("1.4.2", ["feat: a"], allow_major=True), "1.4.3")   # approval needs a breaking change
+
+    def test_a_minor_only_with_the_owner_approval(self):
+        self.assertEqual(r.bump("1.4.2", ["feat: a"], allow_minor=True), "1.5.0")
 
     def test_unconventional_titles_never_count_as_features(self):
-        self.assertEqual(r.bump("1.4.2", ["Map: real office pins"]), "1.5.0")
+        self.assertEqual(r.bump("1.4.2", ["Map: real office pins"]), "1.4.3")
 
 
 class Draft(unittest.TestCase):
     def test_features_come_before_bug_fixes_and_internal_last(self):
         body = r.draft("1.0.0", ["fix(map): count offices once (#5)", "feat(map): office pins (#4)",
                                  "ci: faster prod (#6)", "Tidy copy (#7)"], "2026-12-10")
-        self.assertTrue(body.startswith("# Employed v1.1.0 — Map: office pins"))
+        self.assertTrue(body.startswith("# Employed v1.0.1 — Map: office pins"))
         self.assertLess(body.index("## Features"), body.index("## Bug fixes"))
         self.assertLess(body.index("## Bug fixes"), body.index("## Improvements"))
         self.assertLess(body.index("## Improvements"), body.index("## Under the hood"))
@@ -38,7 +42,7 @@ class Draft(unittest.TestCase):
 
     def test_the_draft_parses_back(self):
         e = r.parse_body(r.draft("1.0.0", ["feat: a", "fix: b"], "2026-12-10"))
-        self.assertEqual((e["version"], len(e["features"]), len(e["fixes"])), ("1.1.0", 1, 1))
+        self.assertEqual((e["version"], len(e["features"]), len(e["fixes"])), ("1.0.1", 1, 1))
 
 
 class Body(unittest.TestCase):

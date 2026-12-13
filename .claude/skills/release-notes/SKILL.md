@@ -12,7 +12,7 @@ Process and automation: `docs/releasing.md`.
 
 `type(scope): what changed for a person` in the imperative, under 72 characters, no trailing period.
 Types: `feat` (new capability), `fix` (something was wrong), `perf`, `docs`, `chore`, `ci`, `test`, `refactor`.
-Add `!` for a breaking change (an API or contract users depend on); it is called out in the notes but never bumps the major (releases are minors only, a major needs the owner's approval). One PR, one user-visible change.
+Add `!` for a breaking change (an API or contract users depend on); it is called out in the notes but never bumps the major or minor (releases are minors only, a major needs the owner's approval). One PR, one user-visible change.
 Write what the user gets, not the file you edited: `fix(map): count same-named offices once`, not
 `fix: map_pins keyed by point`.
 
@@ -40,8 +40,8 @@ Write what the user gets, not the file you edited: `fix(map): count same-named o
 - Internal changes (CI, refactors, tests). Not shown in the app.
 ```
 
-3. Keep the version the draft computed. Releases are minors only and a major needs the owner's approval, so
-   never change the heading to a major.
+3. Keep the version the draft computed. Releases are patches only (1.8.0 -> 1.8.1) and a minor or major needs the owner's approval, so
+   never change the heading to a bigger bump.
 
 ## Tone and content rules
 
