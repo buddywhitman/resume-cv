@@ -2,6 +2,63 @@
 
 Every production release, newest first. Generated from each promotion pull request (docs/releasing.md); edit the PR body, not this file.
 
+## [1.8.4] - 2026-12-13
+
+**index section pages, and public claims that now match the code**
+
+Released 2026-12-13. 1 new feature, 4 bug fixes.
+
+### Features
+
+- **New Hiring Index section pages.** — `/index/skills` shows which skills employers are naming more and less (7 and 30 days, plus newly appearing ones), `/index/sectors` shows open roles and same-store change by sector, and `/index/vendors` shows each product's share of hiring demand within its category. They are built from the same daily snapshot as `/index`, so they add no database work, and each is in the sitemap and linked from the index.
+
+### Bug fixes
+
+- **The referral copy now says what we pay.** — The landing page promised "You keep 50% of everything a new user pays". Each friend who subscribes actually adds 99 coins in India or 1 elsewhere, taken off your next subscription payment, up to 25%. Fixed in all 16 languages.
+- **The EmployedBot page is accurate about the browser.** — It said we use no headless-detection evasion. For a minority of sites that only render jobs in a browser we use a headless browser with an automation-masking plugin, which follows the same robots.txt and crawl-delay checks. The page now says so.
+- **Session replay needs your consent.** — PostHog replay recorded every visitor from page load. It now starts only after you accept the analytics banner, which now mentions it. Event analytics are unchanged.
+- **The index logs why a build fails.** — After a failed snapshot build it waits 5 minutes before the next attempt instead of retrying on every request.
+
+### Under the hood
+
+- **Visitors who decline or have not answered the banner are no longer recorded, so replay volume will drop.**
+
+## [1.8.3] - 2026-12-13
+
+**Index: static page, rebuilt once a day at a low-traffic hour, saved ac**
+
+Released 2026-12-13. 1 new feature(s), 4 bug fix(es).
+
+### Features
+
+- **Index: static page, rebuilt once a day at a low-traffic hour, saved across restarts**
+
+### Bug fixes
+
+- **Accounts: merged accounts keep their tracker and followed companies**
+- **Mcp: keep revoked OAuth tokens revoked across a restart**
+- **Blog: the index reads more than 13,000 employer career sites, not about 5,000**
+- **Index: a cold snapshot never holds a request; 503 with Retry-After while it builds**
+
+## [1.8.2] - 2026-12-13
+
+**Index: published track record, archive and frozen monthly issues**
+
+Released 2026-12-13. 2 new feature(s), 1 bug fix(es).
+
+### Features
+
+- **Index: published track record, archive and frozen monthly issues**
+- **B2b: live Hiring Index teaser on /intel**
+
+### Bug fixes
+
+- **Index: country names, skills ranked by share points, 90-day change with a short panel**
+
+### Under the hood
+
+- **Blog: how the Employed Hiring Index works**
+
 ## [1.8.1] - 2026-12-13
 
 **Index: RSS feed and an llms.txt line for the Hiring Index**
