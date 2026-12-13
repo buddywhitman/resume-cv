@@ -2,6 +2,384 @@
  "schema": 1,
  "releases": [
   {
+   "version": "1.8.0",
+   "date": "2026-12-13",
+   "title": "Office pins for far more employers, and a renewal email",
+   "summary": "The job map now places many more roles at the employer's real office or tech park instead of the middle of the city, starting with India. A renewal that fails now tells you, with a link to fix your card.",
+   "features": [
+    {
+     "t": "Map: more roles pinned to the real office.",
+     "d": "About 1,500 offices for 580 employers in India (from OpenStreetMap), 797 tech parks, SEZs and industrial estates, and offices for about 4,000 employers in the US, UK, Germany, Canada, the Netherlands, France, Singapore, Ireland and the UAE. In a test over India's 25 largest cities, 17.6% of roles now land on an office (11.6% before) and 44.7% fall back to the city point (47.4% before)."
+    },
+    {
+     "t": "Map: suburbs and neighbourhoods.",
+     "d": "A posting that names Koramangala, Gachibowli, Andheri, Hinjewadi or Noida Sector 62 now lands there, from 20,691 India place names. A name that could mean two different places stays at the city."
+    },
+    {
+     "t": "Map: head offices of private companies.",
+     "d": "For startups and private companies the maps miss, we now use the address the company itself filed: 157 US head offices from SEC filings, 55 UK registered offices, and 309 addresses from the global LEI register. An address is used only for a company's own premises, never a mailbox or a formation agent."
+    },
+    {
+     "t": "Billing: a renewal email.",
+     "d": "When a renewal payment fails, you now get an email that says the date your paid access ends and links to your card. If the payment still fails and the subscription goes on hold, you get a second email saying what is paused and how to restore it."
+    }
+   ],
+   "internal": [
+    {
+     "t": "Releases are the next minor only, at least 14 days apart. A major needs the owner's approval (`promote-beta.yml` `major` input).",
+     "d": ""
+    },
+    {
+     "t": "`unit-tests` takes its runner from the repository variable `CI_RUNNER`, so CI can run on the laptop or a cloud machine instead of the edge node, which serves production.",
+     "d": ""
+    },
+    {
+     "t": "The office, district and park data files were missing from both deploy manifests and are now listed.",
+     "d": ""
+    },
+    {
+     "t": "Tests: the tagging-cost guard is scaled by a reference workload, so a slower runner no longer reads as a regression.",
+     "d": ""
+    }
+   ]
+  },
+  {
+   "version": "1.7.0",
+   "date": "2026-12-13",
+   "title": "Maps that know the building",
+   "summary": "",
+   "features": [
+    {
+     "t": "Pins land on the tech park a role names.",
+     "d": "A location such as \"Embassy Tech Village, Outer Ring Road\" now puts the role on that park, not on the city centre. Tech parks, IT parks, SEZs and industrial estates come from OpenStreetMap, and the same park name in two cities resolves to the one nearby."
+    },
+    {
+     "t": "Whole-country office extracts.",
+     "d": "New hosted-runner jobs read every office, campus and plant of a country from OpenStreetMap and from Overture Maps places, India first, then 35 more countries. An office counts only when it is a real workplace of the employer, never an ATM, branch, shop or franchise agent."
+    },
+    {
+     "t": "Offices from employers' own postings.",
+     "d": "Where a job board publishes a posting's street address and coordinates (SmartRecruiters does), that address becomes one of the employer's offices on the map."
+    },
+    {
+     "t": "No more pins on every campus.",
+     "d": "When an employer has more than six campuses in a city and a posting does not say which, the role shows at the city or district instead of being copied onto every building."
+    },
+    {
+     "t": "Entry-level maps for each city.",
+     "d": "Big cities now have their own entry-level map page, linked from the city page."
+    },
+    {
+     "t": "Role cards on the map say what they don't know.",
+     "d": "Each role shows its work type and level, or \"Work type not stated\" and \"Level not stated\" when the posting does not say."
+    },
+    {
+     "t": "Clearer buttons under public maps.",
+     "d": "\"Find roles for you\" and \"See the roles as a list\" are now two separate buttons, stacked on phones."
+    }
+   ],
+   "fixes": [
+    {
+     "t": "The map's sign-in button no longer covers the map credits.",
+     "d": ""
+    },
+    {
+     "t": "\"Warming up\" instead of an error",
+     "d": "right after an update: the app says to try again in a few seconds rather than showing a failure."
+    },
+    {
+     "t": "Quieter crawler logs.",
+     "d": "A site's robots.txt refusal is logged once per site, not once per page."
+    }
+   ]
+  },
+  {
+   "version": "1.6.0",
+   "date": "2026-12-12",
+   "title": "Share a role, and your free ten always show",
+   "summary": "",
+   "features": [
+    {
+     "t": "Share any role.",
+     "d": "Every card and the detail pane have a share button beside Report. It copies the role's apply link and, on a phone, opens the share sheet with the same link."
+    },
+    {
+     "t": "Map filters in a side panel.",
+     "d": "Near me and \"What can I apply for?\" now live in a collapsible left panel, as in desktop maps, instead of sitting on top of the zoom buttons."
+    },
+    {
+     "t": "Digest notifications open your roles.",
+     "d": "A digest notice now has a See these roles button, and a tick over its icon marks it read."
+    },
+    {
+     "t": "Roomier detail pane.",
+     "d": "Tighter padding, more space around each section, smaller report and close buttons, and a width you can drag."
+    },
+    {
+     "t": "A friendlier 500 page",
+     "d": ", in the same voice as the 404."
+    }
+   ],
+   "fixes": [
+    {
+     "t": "Free accounts always see their ten roles.",
+     "d": "A free account could see \"Nothing matches that yet\" next to a count of hundreds when its day's roles had been spent elsewhere. The map now counts its own ten, and the feed moves on to the current list instead of showing nothing."
+    },
+    {
+     "t": "The map no longer covers itself.",
+     "d": "Every pin stays clickable; once your map roles are used, the pin's roles are blurred behind one upgrade prompt rather than a second banner across the map."
+    },
+    {
+     "t": "Account menu spacing",
+     "d": "and the theme and share icons now fill their row."
+    },
+    {
+     "t": "Docs, help and B2B pages use the full width",
+     "d": "instead of a narrow text column, and the footer community icons no longer overflow on phones."
+    },
+    {
+     "t": "Peer benchmark",
+     "d": "no longer fails with an internal error."
+    },
+    {
+     "t": "Removing a seat",
+     "d": "after an invite was accepted now removes the member from the organisation as well."
+    },
+    {
+     "t": "A failed payment notice",
+     "d": "no longer crashes the billing webhook."
+    }
+   ]
+  },
+  {
+   "version": "1.5.0",
+   "date": "2026-12-11",
+   "title": "The hiring map, now visible to AI assistants",
+   "summary": "",
+   "features": [
+    {
+     "t": "The hiring map is listed for AI assistants.",
+     "d": "Assistants that read our index now find the live hiring map next to the job pages, with a note that postings which do not state work arrangement or level are left out, never guessed."
+    }
+   ],
+   "fixes": [
+    {
+     "t": "Intel header",
+     "d": "no longer clips the audience pills or overlaps the logo on desktop."
+    },
+    {
+     "t": "Release promotion",
+     "d": "keeps working when the stored release token cannot write to the repository."
+    }
+   ]
+  },
+  {
+   "version": "1.4.2",
+   "date": "2026-12-11",
+   "title": "Find what you can apply for, faster first loads",
+   "summary": "",
+   "features": [
+    {
+     "t": "What can I apply for? on the map.",
+     "d": "Pick how you want to work (on-site, hybrid, remote) and how experienced you are, and the map re-counts every city for you. Postings that do not state either are left out rather than guessed."
+    },
+    {
+     "t": "Print or save any intel view as a PDF brief.",
+     "d": "Every B2B view can be turned into a one-page brief without its controls, with the method notes expanded, ready to forward to a committee."
+    },
+    {
+     "t": "Coverage stated where you read the numbers.",
+     "d": "Each B2B view now says how many employer boards and live roles it is drawn from, with aggregator copies excluded."
+    },
+    {
+     "t": "Try an example portfolio, and example peers.",
+     "d": "The empty Portfolio board and Peer benchmark each offer a one-click example."
+    },
+    {
+     "t": "A dot on your avatar",
+     "d": "for unread notifications and new releases."
+    },
+    {
+     "t": "A skeleton while your dashboard loads",
+     "d": ", with a few honest one-liners, and a friendlier 404 page."
+    }
+   ],
+   "fixes": [
+    {
+     "t": "No more landing-page flash",
+     "d": "when you are already signed in, and no ghost language picker in the phone header. Sign in now sits next to the menu button on phones."
+    },
+    {
+     "t": "The \"by Guaq AI\" byline is back",
+     "d": "in the header above phone width."
+    },
+    {
+     "t": "Remove on a saved role clears the bookmark",
+     "d": "as well as the tracker entry."
+    },
+    {
+     "t": "Intel workspace no longer stalls on cold views.",
+     "d": "A view that has to be built from scratch waits at most 25 seconds, then asks you to retry while it finishes in the background."
+    }
+   ],
+   "internal": [
+    {
+     "t": "The tech-park fetch tries Overpass mirrors, uses a longer timeout and fails loudly instead of recording an empty result.",
+     "d": ""
+    },
+    {
+     "t": "Added the December production saturation write-up to the deployment docs.",
+     "d": ""
+    }
+   ]
+  },
+  {
+   "version": "1.4.1",
+   "date": "2026-12-11",
+   "title": "Saving a role is instant",
+   "summary": "",
+   "features": [
+    {
+     "t": "Saved roles appear immediately.",
+     "d": "Saving a job now updates your tracker the moment you tap, then confirms with the server in the background."
+    }
+   ],
+   "fixes": [
+    {
+     "t": "Hung requests no longer freeze the app.",
+     "d": "Network calls now time out after 45 seconds instead of waiting forever, and a failed save rolls back cleanly."
+    }
+   ],
+   "internal": [
+    {
+     "t": "Added a Cloudflare Logpush to R2 script and runbook for long-term request-log retention.",
+     "d": ""
+    }
+   ]
+  },
+  {
+   "version": "1.4.0",
+   "date": "2026-12-11",
+   "title": "Tracker, upgrade and plans buttons stop freezing the site",
+   "summary": "Buttons that open a sheet no longer lock the page, and the feed, account menu and cards are tidier.",
+   "features": [
+    {
+     "t": "Skip and report on cards",
+     "d": "on desktop each card has Save, Report and a close cross at the top right. Skip hides the role for this visit and the \"X of Y jobs\" count drops with it."
+    },
+    {
+     "t": "Account menu",
+     "d": "your profile, settings, what's new, notifications and docs sit in one dropdown, with dark mode and invite friends at its foot. On phones the profile entry expands inside the menu."
+    },
+    {
+     "t": "Newest and Best match beside the count",
+     "d": "the sort toggle sits right next to \"X of Y jobs\" on desktop."
+    },
+    {
+     "t": "Footer links",
+     "d": "Help and support, plus LinkedIn, Instagram, YouTube, Telegram, WhatsApp and Discord as icons."
+    }
+   ],
+   "fixes": [
+    {
+     "t": "Tracker, Upgrade and View plans froze the site",
+     "d": "the pop-up sheets were nested inside a hidden screen, so opening one blocked everything behind it. Fixed."
+    },
+    {
+     "t": "Newest roles now means newest",
+     "d": "the sort follows posting date, and the duplicate \"related roles\" banner is gone."
+    },
+    {
+     "t": "Free tier is 10 roles a day",
+     "d": "it was counted over 30 days."
+    },
+    {
+     "t": "Stale roles",
+     "d": "a role nobody has re-seen in 6 days no longer shows in the feed."
+    },
+    {
+     "t": "Plans sheet",
+     "d": "your current plan no longer repeats its own name in the card."
+    },
+    {
+     "t": "Map on desktop",
+     "d": "the grid and view names show correctly."
+    },
+    {
+     "t": "Slow B2B pages",
+     "d": "intel pages serve cached answers instead of waiting on slow queries."
+    }
+   ],
+   "internal": [
+    {
+     "t": "Zero-downtime reloads for the dashboard, blog publishing no longer restarts the container, and the liveness sweep plan job no longer fails on file permissions.",
+     "d": ""
+    }
+   ]
+  },
+  {
+   "version": "1.3.0",
+   "date": "2026-12-10",
+   "title": "A calmer header, denser cards, and a real changelog",
+   "summary": "A tidier navbar with room to search, cards that show more roles per screen, and a release history that goes back to July.",
+   "features": [
+    {
+     "t": "Account menu and a wider search",
+     "d": "the theme toggle, settings, what's new and language now live in a menu under your avatar. Search takes the freed space, shows `⌘K` or `Ctrl K`, and that shortcut focuses it from anywhere."
+    },
+    {
+     "t": "\"Use with AI\" is the upgrade button for free accounts",
+     "d": "it sits next to your avatar without the sparkle, and opens the plans sheet if you are on the free tier."
+    },
+    {
+     "t": "Quieter navigation",
+     "d": "a dark \"Use with AI\" pill, borderless tabs, and the \"by Guaq AI\" byline moved out of the bar."
+    },
+    {
+     "t": "Denser cards",
+     "d": "less padding, Save next to Apply, and plain facts (type, field) as middot-separated text. Only the match percentage, new, visa and pay badges keep a box."
+    },
+    {
+     "t": "Filter panel cleanup",
+     "d": "the long explainer is now a \"Matched to your profile · Edit\" pill, and the two longest section names are shorter (\"Visa & route\", \"Work mode\")."
+    },
+    {
+     "t": "Changelog timeline",
+     "d": "release notes are grouped by month with the latest release open, and history is filled in week by week back to July."
+    }
+   ],
+   "improvements": [
+    {
+     "t": "Map feels lighter",
+     "d": "marker rebuilds are throttled while you pan, and map pin data is cached for the tab."
+    }
+   ],
+   "internal": [
+    {
+     "t": "Browser suites updated for the avatar menu (profile, routing, onboarding).",
+     "d": ""
+    }
+   ]
+  },
+  {
+   "version": "1.2.1",
+   "date": "2026-12-10",
+   "title": "Faster recovery after updates",
+   "summary": "A hotfix: after each update the site could take minutes to answer and the feed showed \"Couldn't load jobs\". It now comes back as soon as the server starts.",
+   "fixes": [
+    {
+     "t": "Pages and the feed recover right after an update",
+     "d": "while the server warmed up, every visitor who opened a jobs or map page triggered the same slow rebuild again, one after another. Pages waited up to two and a half minutes and the feed could fail to load. The rebuild now runs once and everyone waiting gets its result."
+    }
+   ],
+   "internal": [
+    {
+     "t": "Regression test that a cold /jobs, /map and map-pins index is built exactly once under concurrent requests.",
+     "d": ""
+    }
+   ]
+  },
+  {
    "version": "1.2.0",
    "date": "2026-12-10",
    "title": "A phone-first feed, one pin per campus, and saved roles that stay saved",
@@ -119,7 +497,7 @@
    "version": "1.0.0",
    "date": "2026-12-09",
    "title": "Where the changelog begins",
-   "summary": "Employed by Guaq AI is live at jobs.guaqai.me. Every release since the first commit of the product (July 2026) is listed below, reconstructed from the git history, newest first.",
+   "summary": "Employed by Guaq AI is live at jobs.guaqai.me. Releases before this one were not itemised; from here every production release is listed, newest first.",
    "features": [
     {
      "t": "Live roles from employers' own boards",
@@ -132,1186 +510,6 @@
     {
      "t": "Job map",
      "d": "roles by city and company, with clustering."
-    }
-   ]
-  },
-  {
-   "version": "0.20.0",
-   "date": "2026-12-08",
-   "title": "Beta channel - preview container, own database, weekly promotion to…",
-   "summary": "8 changes shipped this week (2 features, 1 fixes). Reconstructed from the commit history.",
-   "features": [
-    {
-     "t": "Deploy: beta channel - preview container, own database, weekly promotion to main",
-     "d": ""
-    },
-    {
-     "t": "B2b: tag orgs with an audience, enforce it server-side, add per-audience help",
-     "d": ""
-    }
-   ],
-   "fixes": [
-    {
-     "t": "Audit: twin query grouped by a constant; strip legal suffixes from employer names",
-     "d": ""
-    }
-   ],
-   "improvements": [
-    {
-     "t": "Private/public markets rename, combobox pickers, search, portfolio mode, concept fix",
-     "d": ""
-    },
-    {
-     "t": "University outreach: abroad lists, visa-aware report, MAHE/Amity on hold",
-     "d": ""
-    },
-    {
-     "t": "Read every board daily; Bengaluru coverage audit and repairs",
-     "d": ""
-    }
-   ]
-  },
-  {
-   "version": "0.19.0",
-   "date": "2026-12-06",
-   "title": "Enterprise header, live day counts, more skill categories, root links…",
-   "summary": "32 changes shipped this week (7 features, 16 fixes). Reconstructed from the commit history.",
-   "features": [
-    {
-     "t": "B2b: enterprise header, live day counts, more skill categories, root links to /hiring-intelligence",
-     "d": ""
-    },
-    {
-     "t": "Gtm: wave 2 leads (government, VC/PE, markets, more universities and countries), day 1 sent",
-     "d": ""
-    },
-    {
-     "t": "Blog: cookieless server-side blog_view events; isolate deploy and issuer-size checkouts",
-     "d": ""
-    },
-    {
-     "t": "Email: batched application reminders within the shared Resend daily budget",
-     "d": ""
-    },
-    {
-     "t": "Email: weekly/monthly cadence and daily digest cap (Resend free tier)",
-     "d": ""
-    },
-    {
-     "t": "Intel: close persona known gaps; update API, CLI, MCP and docs",
-     "d": ""
-    },
-    {
-     "t": "Gtm: segment page links, touch 2-4 follow-ups, CRM export",
-     "d": ""
-    }
-   ],
-   "fixes": [
-    {
-     "t": "Feed: demote commission insurance agencies, reject directory pages, read ISO3/state remote strings",
-     "d": ""
-    },
-    {
-     "t": "Ci: blog publisher and secret scan get their own checkout; add blog watchdog; queue 6 posts",
-     "d": ""
-    },
-    {
-     "t": "Read robots.txt per RFC 9309; stop silent handler crashes and lost checkouts",
-     "d": ""
-    },
-    {
-     "t": "Targets: Dollar General on Oracle; fallback health keeps the API error",
-     "d": ""
-    },
-    {
-     "t": "Scraper: reconnect to Postgres after the server drops the connection",
-     "d": ""
-    },
-    {
-     "t": "Scraper: a local DNS outage no longer marks 1,770 targets as errors",
-     "d": ""
-    },
-    {
-     "t": "Stop jobsyn 429s retiring live listings; quieten expected errors",
-     "d": ""
-    },
-    {
-     "t": "Billing: explain plan-change 409 (payment still processing)",
-     "d": ""
-    }
-   ],
-   "improvements": [
-    {
-     "t": "Intel: load shedding, stale-while-rebuild, cached B2B pages; staff workspace link; directory .gitattributes fix",
-     "d": ""
-    },
-    {
-     "t": "EvidenceRank phase 0: stored descriptions, evidence layer, liveness, PersonaBench, Actions offload",
-     "d": ""
-    },
-    {
-     "t": "Read-only staleness and cross-board twin audit, run on the edge node",
-     "d": ""
-    },
-    {
-     "t": "B2B workspaces for universities, government and investors",
-     "d": ""
-    },
-    {
-     "t": "Intel: monthly issuer size refresh",
-     "d": ""
-    }
-   ]
-  },
-  {
-   "version": "0.18.0",
-   "date": "2026-11-29",
-   "title": "Funding stage for private employers from Crunchbase, verified by…",
-   "summary": "3 changes shipped this week (0 features, 0 fixes). Reconstructed from the commit history.",
-   "improvements": [
-    {
-     "t": "Funding stage for private employers from Crunchbase, verified by domain and name",
-     "d": ""
-    },
-    {
-     "t": "Fix stale issuer symbols, schedule the monthly issuer-size rebuild",
-     "d": ""
-    }
-   ]
-  },
-  {
-   "version": "0.17.0",
-   "date": "2026-11-19",
-   "title": "+evidence-mined catalogue terms from 40k real JDs (finance, law…",
-   "summary": "21 changes shipped this week (10 features, 9 fixes). Reconstructed from the commit history.",
-   "features": [
-    {
-     "t": "Skills: +evidence-mined catalogue terms from 40k real JDs (finance, law, people, data/AI, trades, design...)",
-     "d": ""
-    },
-    {
-     "t": "B2b: /hiring-intelligence page, enforced trial clock, outreach packs, compliance audits",
-     "d": ""
-    },
-    {
-     "t": "Coverage: geospatial category + GIS skills + quant/HFT and geospatial boards",
-     "d": ""
-    },
-    {
-     "t": "Hubs: worldwide specialty hub /jobs/geospatial-gis-surveying + country cells",
-     "d": ""
-    },
-    {
-     "t": "Intel: firm size taxonomy + hiring_intel on hosted MCP, plugin 1.3.0",
-     "d": ""
-    },
-    {
-     "t": "Hubs: /jobs/high-finance and /jobs/big-law employer-set hubs",
-     "d": ""
-    },
-    {
-     "t": "Hubs: country cells for the high-finance and big-law sets",
-     "d": ""
-    },
-    {
-     "t": "Hubs: /jobs/new-grad hub with country and field narrowing",
-     "d": ""
-    }
-   ],
-   "fixes": [
-    {
-     "t": "Ci: unblock main - export skips missing tables, no consent banner under e2e_bypass",
-     "d": ""
-    },
-    {
-     "t": "Geospatial: scope --geospatial backfill; keep UK project/quantity surveying civil",
-     "d": ""
-    },
-    {
-     "t": "Billing: Pro->Ultimate upgrade via hosted payment link; log failed payments",
-     "d": ""
-    },
-    {
-     "t": "Feed: dedupe identical postings; title-named country for bare Remote",
-     "d": ""
-    },
-    {
-     "t": "Feed: residence-bound remote, years slack, foreign-place ranking",
-     "d": ""
-    },
-    {
-     "t": "B2b: clamp company posting_flow weeks to the trial history cap",
-     "d": ""
-    },
-    {
-     "t": "Tighten title-country rule to bare Remote / empty location",
-     "d": ""
-    },
-    {
-     "t": "Hubs: GROUP BY the l3 column so the hub index builds",
-     "d": ""
-    }
-   ],
-   "improvements": [
-    {
-     "t": "Robots.txt, EmployedBot UA, no stealth, deletion/export, token storage, retention",
-     "d": ""
-    },
-    {
-     "t": "Job-hunt machine: discovery, eligibility gate, tailoring, routines",
-     "d": ""
-    }
-   ]
-  },
-  {
-   "version": "0.16.0",
-   "date": "2026-11-15",
-   "title": "Add boards found by web search (CW, AtkinsRealis, WSP, NPCI…",
-   "summary": "20 changes shipped this week (9 features, 8 fixes). Reconstructed from the commit history.",
-   "features": [
-    {
-     "t": "Targets: add boards found by web search (CW, AtkinsRealis, WSP, NPCI, Emergent, Mott MacDonald); liveramp to Ashby",
-     "d": ""
-    },
-    {
-     "t": "Targets: add Pramaana Labs (Ashby, 13 live roles) from the career-vault company list",
-     "d": ""
-    },
-    {
-     "t": "Intel: Skills & vendors and Data & API tabs, lifecycle card, dark-mode tables",
-     "d": ""
-    },
-    {
-     "t": "Intel: sectors and industries - sourced GICS/ICB/NSE plus labelled inference",
-     "d": ""
-    },
-    {
-     "t": "Datasets: bulk point-in-time Parquet panels at /v1/datasets, R2-ready",
-     "d": ""
-    },
-    {
-     "t": "Api: /v1/intel/* - the hiring-intelligence workspace over an API key",
-     "d": ""
-    },
-    {
-     "t": "Intel: hiring before earnings card; chain-link exported index",
-     "d": ""
-    },
-    {
-     "t": "Ingestion: Jobsyn (*.jobs) scraper + Jacobs",
-     "d": ""
-    }
-   ],
-   "fixes": [
-    {
-     "t": "Health: count-collapse floor 10 -> 50 so small-board hiring dips are not degraded",
-     "d": ""
-    },
-    {
-     "t": "Targets: 900s limit for 30 big API boards; drop 9 fabricated dead-host targets",
-     "d": ""
-    },
-    {
-     "t": "Targets: tokyo-electron reads its Workday board (tel/TEL-Careers, 38 roles)",
-     "d": ""
-    },
-    {
-     "t": "Feed: wait for saved profile before first feed request; target timeouts",
-     "d": ""
-    },
-    {
-     "t": "Feed: rank with the saved profile when the request carries no answers",
-     "d": ""
-    },
-    {
-     "t": "Targets: skip ubisoft careers-page target, covered by ubisoft2",
-     "d": ""
-    },
-    {
-     "t": "Seo: IndexNow key may only contain letters, digits and dashes",
-     "d": ""
-    },
-    {
-     "t": "Targets: repair dead-host targets instead of removing them",
-     "d": ""
-    }
-   ],
-   "improvements": [
-    {
-     "t": "Intel: memoise tagging breaks; warm the Skills tab's exact cache keys",
-     "d": ""
-    },
-    {
-     "t": "[ImgBot] Optimize images",
-     "d": ""
-    }
-   ]
-  },
-  {
-   "version": "0.15.0",
-   "date": "2026-11-05",
-   "title": "Add brand assets, certification notes, qualcomm systems doc and…",
-   "summary": "3 changes shipped this week (1 features, 1 fixes). Reconstructed from the commit history.",
-   "features": [
-    {
-     "t": "Add brand assets, certification notes, qualcomm systems doc and helper scripts; update sprint notes",
-     "d": ""
-    }
-   ],
-   "fixes": [
-    {
-     "t": "Survive a database outage without sending users back to onboarding",
-     "d": ""
-    }
-   ]
-  },
-  {
-   "version": "0.14.0",
-   "date": "2026-10-27",
-   "title": "Fix Microsoft 365 validation ticket 5883814 issues",
-   "summary": "1 changes shipped this week (0 features, 0 fixes). Reconstructed from the commit history.",
-   "improvements": [
-    {
-     "t": "Fix Microsoft 365 validation ticket 5883814 issues",
-     "d": ""
-    }
-   ]
-  },
-  {
-   "version": "0.12.0",
-   "date": "2026-10-18",
-   "title": "21 Zoho Recruit boards found by slug probe (ITC, OML, Qure.ai, STAGE…",
-   "summary": "83 changes shipped this week (31 features, 43 fixes). Reconstructed from the commit history.",
-   "features": [
-    {
-     "t": "Coverage: 21 Zoho Recruit boards found by slug probe (ITC, OML, Qure.ai, STAGE, Meril, Lemon Tree, ...)",
-     "d": ""
-    },
-    {
-     "t": "Intel: city resolver reads keys in their employer's context (Maldives atolls, Queenstown NZ vs MD)",
-     "d": ""
-    },
-    {
-     "t": "Connector: your Employed account in Claude/ChatGPT + annotations.title + capability-aware widget",
-     "d": ""
-    },
-    {
-     "t": "Api: 50-call free trial of the connector until 2026-11-12; AI crawlers welcomed on public pages",
-     "d": ""
-    },
-    {
-     "t": "Onboarding: follow-ups from #132 (hours/contract split, CV flow, row select, re-upload)",
-     "d": ""
-    },
-    {
-     "t": "Coverage: LinkedIn journalism/film/creator India target; test follows workday max_jobs",
-     "d": ""
-    },
-    {
-     "t": "Intel: lifecycle reports same-day closes so rotating feeds are not read as fast fills",
-     "d": ""
-    },
-    {
-     "t": "Intel: 694 tickers from reviewed index constituents; symbols unique across exchanges",
-     "d": ""
-    }
-   ],
-   "fixes": [
-    {
-     "t": "Intel: market_export suppresses collapsed chains and coverage-affected 28d changes, removes stale rows",
-     "d": ""
-    },
-    {
-     "t": "Ui: drop third-party exceptions from PostHog, make the profile-gate overlay opaque and contained",
-     "d": ""
-    },
-    {
-     "t": "Health: workday transport retries, site-level host drift, no fallback for lapsed JazzHR tenants",
-     "d": ""
-    },
-    {
-     "t": "OAuth registration guards, SEO on every public page, video watch pages, blog tags, CI minutes",
-     "d": ""
-    },
-    {
-     "t": "Mcp: hide account tools from connections without account scope; self-correcting market_signal",
-     "d": ""
-    },
-    {
-     "t": "Connector: OAuth connections see the person's org seat; profiles carry comparable shares",
-     "d": ""
-    },
-    {
-     "t": "Connector: server text describes, never directs; carousel screenshots on jobs.guaqai.me",
-     "d": ""
-    },
-    {
-     "t": "Oauth: require the canonical MAC encoding so a revoked token cannot return as a variant",
-     "d": ""
-    }
-   ],
-   "improvements": [
-    {
-     "t": "Intel: cache the workspace's aggregates for 5 min; whole weeks only in the flow chart",
-     "d": ""
-    },
-    {
-     "t": "Intel: city resolver by n-gram dictionary lookup, 240 ms -> 0.02 ms per key",
-     "d": ""
-    },
-    {
-     "t": "Feed: warm the public caches before the server accepts traffic",
-     "d": ""
-    }
-   ]
-  },
-  {
-   "version": "0.11.0",
-   "date": "2026-10-11",
-   "title": "Structured Axiom events for every log, analytics event and request…",
-   "summary": "118 changes shipped this week (46 features, 46 fixes). Reconstructed from the commit history.",
-   "features": [
-    {
-     "t": "Logs: structured Axiom events for every log, analytics event and request; resize handle on the shell",
-     "d": ""
-    },
-    {
-     "t": "Agents,ui: setup AGY/Claude/Codex/Copilot bundles, OAuth login flow, and profile button color styling",
-     "d": ""
-    },
-    {
-     "t": "India: 20 Workable boards from the India location search (50 proven; first 20 listed in the log)",
-     "d": ""
-    },
-    {
-     "t": "Ingestion: re-enable LinkedIn and Naukri under the 8-hour agreement; GTM and creator tagging",
-     "d": ""
-    },
-    {
-     "t": "Every city in the world for tagging and filters; referral contacts by level, stage, country",
-     "d": ""
-    },
-    {
-     "t": "Notifications: profile card to manage digest/updates per channel (email, Telegram, in-app)",
-     "d": ""
-    },
-    {
-     "t": "Blog,billing: automated SEO/GEO blogging infrastructure and upgrade modal active plan sync",
-     "d": ""
-    },
-    {
-     "t": "Email: v1.0 release campaign, styled with the platform palette; reusable campaign config",
-     "d": ""
-    }
-   ],
-   "fixes": [
-    {
-     "t": "Profile: relocate payout/notification cards into edit sheets; fix One Tap after sign-out; brand-accurate email headers",
-     "d": ""
-    },
-    {
-     "t": "Ingest: Teaching Vacancies fetches pages concurrently and keeps partial reads; NEOGOV flags partial reads",
-     "d": ""
-    },
-    {
-     "t": "Linkedin: targets take turns on the shared IP; back off on 429 instead of failing every keyword",
-     "d": ""
-    },
-    {
-     "t": "Dashboard: survive Postgres restarts, stop GET error paths crashing; request latency telemetry",
-     "d": ""
-    },
-    {
-     "t": "Billing: sync Dodo products to config: PPP off, tax inclusive, 20y period, localized prices",
-     "d": ""
-    },
-    {
-     "t": "Main's CI — em-dash replacement broke the YOE regex; CI manifest missing wordmark-dark.png",
-     "d": ""
-    },
-    {
-     "t": "Cards: Oracle tenant logos fall back to the employer; Full Time / Part Time / MNC labels",
-     "d": ""
-    },
-    {
-     "t": "Ci: wire postgres service to browser-e2e job and ensure dynamic i18n_core.js extraction",
-     "d": ""
-    }
-   ],
-   "improvements": [
-    {
-     "t": "fix+feat: referral codes/payouts/edit, plan-change UI, mandate ceiling, payout form, widen empty feeds, ops live signals",
-     "d": ""
-    },
-    {
-     "t": "Coverage defaults (education/work/visa/clearance), skills for every field, SR freshness prune",
-     "d": ""
-    },
-    {
-     "t": "Skip unchanged schema DDL at boot (no 90s deploy 502s); non-blocking fonts; load-test script",
-     "d": ""
-    },
-    {
-     "t": "Feed: warmed city tables no longer evicted; first feed after a build 2.5 s -> 0.22 s",
-     "d": ""
-    },
-    {
-     "t": "Feed: the employer index is built by the warm-up, not the first search; caching docs",
-     "d": ""
-    }
-   ]
-  },
-  {
-   "version": "0.10.0",
-   "date": "2026-09-30",
-   "title": "Npm/npx packaging for guaq-mcp + guaq CLI, with a GitHub-Release…",
-   "summary": "28 changes shipped this week (9 features, 12 fixes). Reconstructed from the commit history.",
-   "features": [
-    {
-     "t": "Mcp: npm/npx packaging for guaq-mcp + guaq CLI, with a GitHub-Release publish pipeline",
-     "d": ""
-    },
-    {
-     "t": "Landing: re-record the hero video — full view, slower, real onboarding+filters",
-     "d": ""
-    },
-    {
-     "t": "Billing: real EUR/GBP/CAD/AUD pricing bands + payment edge-case hardening",
-     "d": ""
-    },
-    {
-     "t": "Landing: hero video take 2 -- real signup, resume shortcut, varied pacing",
-     "d": ""
-    },
-    {
-     "t": "Dashboard: company-wise job alerts (core — email delivery deferred)",
-     "d": ""
-    },
-    {
-     "t": "Skills: package the CLI as an installable Claude/Codex Agent Skill",
-     "d": ""
-    },
-    {
-     "t": "Dashboard: tier CTA confetti/upgrade-dialog + localize new strings",
-     "d": ""
-    },
-    {
-     "t": "Landing: hero video v2 with fullscreen-sound playback control",
-     "d": ""
-    }
-   ],
-   "fixes": [
-    {
-     "t": "Dashboard: scroll-away filter/detail headers, posted-within labels, domestic cities, real logos, subscription CTA",
-     "d": ""
-    },
-    {
-     "t": "Tests: cut() concatenation could swallow the next segment into a trailing comment",
-     "d": ""
-    },
-    {
-     "t": "Tests: force the second hamburger-close click past a CI-only actionability stall",
-     "d": ""
-    },
-    {
-     "t": "Tests: skip fullscreen-engagement assertions where the environment lacks display",
-     "d": ""
-    },
-    {
-     "t": "Ingestion: split scraper into its own container so deploys stop killing it",
-     "d": ""
-    },
-    {
-     "t": "Tests: seed dev_admin's users row before exercising application tracking",
-     "d": ""
-    },
-    {
-     "t": "Tests: check real fullscreen engagement, not the static capability flag",
-     "d": ""
-    },
-    {
-     "t": "Ingestion: repair 25 targets whose ATS tenant slug/platform had moved",
-     "d": ""
-    }
-   ],
-   "improvements": [
-    {
-     "t": "Mcp: guaq-mcp -> employed-mcp, matching the product's actual brand name",
-     "d": ""
-    }
-   ]
-  },
-  {
-   "version": "0.9.0",
-   "date": "2026-09-27",
-   "title": "Per-site DOM extraction for Apple/Google/Meta; fix a URL-validity…",
-   "summary": "53 changes shipped this week (22 features, 29 fixes). Reconstructed from the commit history.",
-   "features": [
-    {
-     "t": "Ingest: per-site DOM extraction for Apple/Google/Meta; fix a URL-validity false positive",
-     "d": ""
-    },
-    {
-     "t": "Onboarding+ingest: Stage 5's last piece, nvidia/meta re-investigated, rate-limit backoff",
-     "d": ""
-    },
-    {
-     "t": "Onboarding: Stage 0 instrumentation and Stage 1 resume-shortcut, actually implemented",
-     "d": ""
-    },
-    {
-     "t": "Workable: let the board say who it is, instead of arguing that it must be",
-     "d": ""
-    },
-    {
-     "t": "Onboarding: a referral link skips the referral step, not just fills it",
-     "d": ""
-    },
-    {
-     "t": "Landing: pricing section, and the header/footer corrections asked for",
-     "d": ""
-    },
-    {
-     "t": "Onboarding: resume import fills the onboarding answers it can prove",
-     "d": ""
-    },
-    {
-     "t": "Profile: cards stop at six items instead of printing the whole list",
-     "d": ""
-    }
-   ],
-   "fixes": [
-    {
-     "t": "Onboarding+landing: session-URL cleanup, landing hamburger root cause, Clerk dev-key groundwork",
-     "d": ""
-    },
-    {
-     "t": "Ingest: Microsoft scraper actually paginates now; re-check nvidia/meta timeouts",
-     "d": ""
-    },
-    {
-     "t": "Ingest+landing: real boards for apple/google/meta, and the header corrections",
-     "d": ""
-    },
-    {
-     "t": "Theme: dark mode now persists, and OS dark-mode visitors get it by default",
-     "d": ""
-    },
-    {
-     "t": "Dashboard: a late Postgres no longer leaves the site permanently DB-less",
-     "d": ""
-    },
-    {
-     "t": "Onboarding: ticking a country no longer throws you into the next column",
-     "d": ""
-    },
-    {
-     "t": "Feed: the filters pane had no way to close it on half of desktop widths",
-     "d": ""
-    },
-    {
-     "t": "Ingest: amazon and microsoft were pointed at pages that never had jobs",
-     "d": ""
-    }
-   ]
-  },
-  {
-   "version": "0.8.0",
-   "date": "2026-09-14",
-   "title": "Track applications with status pipeline and per-stage remarks",
-   "summary": "15 changes shipped this week (9 features, 5 fixes). Reconstructed from the commit history.",
-   "features": [
-    {
-     "t": "Saved: track applications with status pipeline and per-stage remarks",
-     "d": ""
-    },
-    {
-     "t": "Onboarding: autosave every step, per-step URLs, back-button support",
-     "d": ""
-    },
-    {
-     "t": "Onboarding: Typeform-style auto-advance for single-click answers",
-     "d": ""
-    },
-    {
-     "t": "Onboarding: progressive disclosure for the engagement-type step",
-     "d": ""
-    },
-    {
-     "t": "Feed: compact Apply button beside the verified badge on cards",
-     "d": ""
-    },
-    {
-     "t": "Ux: reassuring copy, enterprise CTA rename, app header reorg",
-     "d": ""
-    },
-    {
-     "t": "Landing: replace hero mockup with a real product recording",
-     "d": ""
-    },
-    {
-     "t": "I18n: full-page translation for the consumer landing page",
-     "d": ""
-    }
-   ],
-   "fixes": [
-    {
-     "t": "Tests: repair pinning tests broken by this session's own template edits",
-     "d": ""
-    },
-    {
-     "t": "Sliders: make YOE/CGPA/Posted-within actually freely draggable",
-     "d": ""
-    },
-    {
-     "t": "Deploy: create each file's own subdirectory before copying it",
-     "d": ""
-    },
-    {
-     "t": "I18n: render real SVG flags instead of unreliable flag emoji",
-     "d": ""
-    },
-    {
-     "t": "Prod outage: lazy-import defusedxml to stop the crash-loop",
-     "d": ""
-    }
-   ]
-  },
-  {
-   "version": "0.7.0",
-   "date": "2026-09-13",
-   "title": "Account suspension/appeals, feed diagnostic, ops console accuracy…",
-   "summary": "58 changes shipped this week (20 features, 31 fixes). Reconstructed from the commit history.",
-   "features": [
-    {
-     "t": "Admin: account suspension/appeals, feed diagnostic, ops console accuracy; fix a real onboarding crash",
-     "d": ""
-    },
-    {
-     "t": "Panel: point-in-time market panel — the foundation the investment-signal product needs",
-     "d": ""
-    },
-    {
-     "t": "Scrapers: Taleo and BrassRing; residency refusals; aggregator filter; audit trail",
-     "d": ""
-    },
-    {
-     "t": "Feed: three eligibility routes — ask how someone could take a job, stop assuming",
-     "d": ""
-    },
-    {
-     "t": "Scrapers: reach India's largest IT employers — TCS, Infosys, HCLTech, Cognizant",
-     "d": ""
-    },
-    {
-     "t": "Feed: progressive loading, and an enterprise entry point in the landing header",
-     "d": ""
-    },
-    {
-     "t": "Signals: vendor share-of-wallet taxonomy and the cross-sectional signal layer",
-     "d": ""
-    },
-    {
-     "t": "Entities: company strings -> issuers and tickers, 48% of postings joinable",
-     "d": ""
-    }
-   ],
-   "fixes": [
-    {
-     "t": "App: a hung Clerk.load() presented as \"no jobs match you\" — plus the metric that would have caught it",
-     "d": ""
-    },
-    {
-     "t": "Rbac: signing in as the owner landed on onboarding — platform roles, and a guarded intel workspace",
-     "d": ""
-    },
-    {
-     "t": "Targets: Oliver Wyman was a mis-resolved Lever slug; its parent group's board recovers 1,927 roles",
-     "d": ""
-    },
-    {
-     "t": "I18n: move the language select into the collapsing nav; stop the filter suite going quiet",
-     "d": ""
-    },
-    {
-     "t": "Intel: company drill-down 500'd for every input; workspace now reachable and tested",
-     "d": ""
-    },
-    {
-     "t": "Feed: 'abroad, sponsors a visa' returned 0, and remote-in-a-country read as global",
-     "d": ""
-    },
-    {
-     "t": "Ui: header layout, and real keyboard navigation with focus that survives a render",
-     "d": ""
-    },
-    {
-     "t": "Tagging: Go was the #1 in-demand skill because \\bgo\\b matches the English verb",
-     "d": ""
-    }
-   ],
-   "improvements": [
-    {
-     "t": "Trigram search indexes, leak-proof DB pool, and 14 orphaned test modules into CI",
-     "d": ""
-    },
-    {
-     "t": "Runner: detect a GitHub runner that is alive but has stopped accepting jobs",
-     "d": ""
-    }
-   ]
-  },
-  {
-   "version": "0.6.0",
-   "date": "2026-09-06",
-   "title": "Real URLs per screen, cool-only palette, filter controls where…",
-   "summary": "24 changes shipped this week (6 features, 18 fixes). Reconstructed from the commit history.",
-   "features": [
-    {
-     "t": "App: real URLs per screen, cool-only palette, filter controls where filtering happens",
-     "d": ""
-    },
-    {
-     "t": "Usajobs: real USAJOBS Search API integration, one feed for all US federal agencies",
-     "d": ""
-    },
-    {
-     "t": "Onboarding: popularity-sorted cards, an exhaustive skills cascade, Manage Alerts",
-     "d": ""
-    },
-    {
-     "t": "Taxonomy: curriculum-board nesting for teaching, and real sources for it",
-     "d": ""
-    },
-    {
-     "t": "Targets: add UK/EU/Canada/Australia/India national job portals",
-     "d": ""
-    },
-    {
-     "t": "Targets: add 13 major Indian PSUs (Maharatna/Navratna)",
-     "d": ""
-    }
-   ],
-   "fixes": [
-    {
-     "t": "Tagging: title beats benefits boilerplate for employment_type, dedupe jpmc/raytheon targets",
-     "d": ""
-    },
-    {
-     "t": "Deploy: mount the app directory instead of docker cp, and stop requirements.txt drifting",
-     "d": ""
-    },
-    {
-     "t": "Targets: production verify_targets run — 42 removed, one bad migration reverted",
-     "d": ""
-    },
-    {
-     "t": "Targets: repair hal/orf/ecole/georgia/uiuc/ntro with user-identified real orgs",
-     "d": ""
-    },
-    {
-     "t": "Ui: a mobile-only control was showing on every screen, and night mode glowed",
-     "d": ""
-    },
-    {
-     "t": "Stats: remove hardcoded fallback numbers from /api/stats/live, add caching",
-     "d": ""
-    },
-    {
-     "t": "Targets: repair 8 more fabricated research-govt URLs, dedupe ifri-france",
-     "d": ""
-    },
-    {
-     "t": "Targets: repair arm/ad/fi/ni, confirms a documented-but-unfixed mismatch",
-     "d": ""
-    }
-   ]
-  },
-  {
-   "version": "0.5.0",
-   "date": "2026-08-30",
-   "title": "Ask every endpoint whether it still exists, and refuse to delete on a…",
-   "summary": "76 changes shipped this week (24 features, 32 fixes). Reconstructed from the commit history.",
-   "features": [
-    {
-     "t": "Targets: ask every endpoint whether it still exists, and refuse to delete on a dev DB",
-     "d": ""
-    },
-    {
-     "t": "Scrape: implement SAP SuccessFactors, declared for nine employers, never written",
-     "d": ""
-    },
-    {
-     "t": "Api: profile-driven eligibility, category filtering, real paywall, Dodo billing",
-     "d": ""
-    },
-    {
-     "t": "Inference: sponsorship as a probability, because postings almost never state it",
-     "d": ""
-    },
-    {
-     "t": "Taxonomy: nested job categories, a cross-employer seniority map, campus boards",
-     "d": ""
-    },
-    {
-     "t": "Coverage: 96 new MNC targets across industries and geographies, 29,596 roles",
-     "d": ""
-    },
-    {
-     "t": "Extraction: scan the whole job description, and fetch it where sources don't",
-     "d": ""
-    },
-    {
-     "t": "Sentry, PostHog, Dodo products, account merging; make the backfill resumable",
-     "d": ""
-    }
-   ],
-   "fixes": [
-    {
-     "t": "Deploy: ship target_resolver.py and targets.json — neither ever reached production",
-     "d": ""
-    },
-    {
-     "t": "Scrape: Workday paginated forever and every large tenant timed out with zero rows",
-     "d": ""
-    },
-    {
-     "t": "Retag: a title-only pass must fill gaps, never overwrite what a description found",
-     "d": ""
-    },
-    {
-     "t": "Ingest: block talent-community pages and press releases; repair corrupted regexes",
-     "d": ""
-    },
-    {
-     "t": "Coverage: the LinkedIn scraper was hardcoded too, and two fabricated aggregators",
-     "d": ""
-    },
-    {
-     "t": "Ingest: a role id in the query string is a specific posting, not a landing page",
-     "d": ""
-    },
-    {
-     "t": "Close the region-restricted remote leak and a split-refusal visa false positive",
-     "d": ""
-    },
-    {
-     "t": "Filters: push field/location/city into SQL — chips reached 0.6% of the corpus",
-     "d": ""
-    }
-   ],
-   "improvements": [
-    {
-     "t": "perf+feat: gate every domain matcher on derived literals; rewrite YOE extraction",
-     "d": ""
-    },
-    {
-     "t": "Targets: route 41 major employers off dead careers pages onto their real ATS",
-     "d": ""
-    },
-    {
-     "t": "Targets: repair 14 more employers by detection, and bound Phenom pagination",
-     "d": ""
-    },
-    {
-     "t": "Targets: Barclays, Stellantis and UPenn Workday sites, found by search",
-     "d": ""
-    },
-    {
-     "t": "Targets: recover the Phenom refNum for 7 employers producing nothing",
-     "d": ""
-    }
-   ]
-  },
-  {
-   "version": "0.4.0",
-   "date": "2026-08-23",
-   "title": "Real new-grad tier, title-position domain ties, live Workday…",
-   "summary": "27 changes shipped this week (6 features, 16 fixes). Reconstructed from the commit history.",
-   "features": [
-    {
-     "t": "Classify: real new-grad tier, title-position domain ties, live Workday verification",
-     "d": ""
-    },
-    {
-     "t": "Ingest: per-target health tracking, description-driven tagging, jsonb insert fix",
-     "d": ""
-    },
-    {
-     "t": "Ingest: classify at ingest, and stop asking upstream only for entry-level roles",
-     "d": ""
-    },
-    {
-     "t": "Coverage: repair broken targets by routing them to the ATS they actually use",
-     "d": ""
-    },
-    {
-     "t": "Self-healing: act on target_health, and run the self-improving skill loop",
-     "d": ""
-    },
-    {
-     "t": "Coverage: discover company boards from job URLs we already ingested",
-     "d": ""
-    }
-   ],
-   "fixes": [
-    {
-     "t": "Dockerfile installs from requirements.txt (was silently missing PyJWT/rapidfuzz)",
-     "d": ""
-    },
-    {
-     "t": "Retag: Json-adapt certifications in the backfill UPDATE too; de-flake feed audit",
-     "d": ""
-    },
-    {
-     "t": "String dataclass annotation broke module import under a synthetic module name",
-     "d": ""
-    },
-    {
-     "t": "Eligibility: surface the signals the tagger extracted and the API threw away",
-     "d": ""
-    },
-    {
-     "t": "Wire up two sold-but-unreachable features; revive dead scraper integrations",
-     "d": ""
-    },
-    {
-     "t": "Scrape: SmartRecruiters truncated every large employer at exactly 100 roles",
-     "d": ""
-    },
-    {
-     "t": "Sync Clerk Billing to Postgres via webhook, fix responsive header/CTA bugs",
-     "d": ""
-    },
-    {
-     "t": "Feed: 65% of listings were not jobs, and 19.5k real ones were unreachable",
-     "d": ""
-    }
-   ],
-   "improvements": [
-    {
-     "t": "Target pruner - two thirds of targets.json points at domains that never existed",
-     "d": ""
-    },
-    {
-     "t": "security+debt: real auth, honest B2B data, consolidated schema/classification",
-     "d": ""
-    },
-    {
-     "t": "Scrape: run targets concurrently - a full pass took 7h against an 8h cron",
-     "d": ""
-    },
-    {
-     "t": "Targets: 4,962 mostly-fabricated -> 2,143 verified",
-     "d": ""
-    }
-   ]
-  },
-  {
-   "version": "0.3.0",
-   "date": "2026-08-06",
-   "title": "Ingest 35+ global non-tech MNC targets across Banking, Consulting…",
-   "summary": "52 changes shipped this week (33 features, 12 fixes). Reconstructed from the commit history.",
-   "features": [
-    {
-     "t": "Targets: ingest 35+ global non-tech MNC targets across Banking, Consulting, Pharma, Law, Creative, FMCG & Industrial Ops",
-     "d": ""
-    },
-    {
-     "t": "Targets: scale global company target registry to nearly 5,000 targets (4,939 total companies) across all 8 sectors",
-     "d": ""
-    },
-    {
-     "t": "Security: implement DRM watermark anti-piracy, anti-VPN PPP verification, and max 2 device session limit enforcement",
-     "d": ""
-    },
-    {
-     "t": "Ingestion: add hybrid parameterizer with deterministic regex rules and zero-cost Groq LLaMA3 fallback",
-     "d": ""
-    },
-    {
-     "t": "Tagger: add hierarchical progressive parameterization engine with tech stack extraction and confidence scoring",
-     "d": ""
-    },
-    {
-     "t": "Aggregator: add multi-source job board aggregation engine for Remotive, RemoteOK, HN, and global job feeds",
-     "d": ""
-    },
-    {
-     "t": "Ats: add parallel HTML signature scanner to auto-detect hidden ATS endpoints across custom corporate portals",
-     "d": ""
-    },
-    {
-     "t": "I18n: add Top 100 Global Economies country classification engine and 50+ Language Auto-Translation widget",
-     "d": ""
-    }
-   ],
-   "fixes": [
-    {
-     "t": "Audit: primary domain classification, multi-market location scope, and 100% mathematical breakdown consistency",
-     "d": ""
-    },
-    {
-     "t": "Http: implement do_HEAD in DashboardHandler to resolve Nginx 502 Bad Gateway upstream health probe failures",
-     "d": ""
-    },
-    {
-     "t": "Cache: enforce Cache-Control no-store headers across all dashboard HTML and API endpoints",
-     "d": ""
-    },
-    {
-     "t": "Db: add missing fuzzy_exists method to DB class in scraper.py to fix insertion failure",
-     "d": ""
-    },
-    {
-     "t": "Http: restore send_html method name in DashboardHandler to resolve AttributeError",
-     "d": ""
-    },
-    {
-     "t": "Phenom: return None on missing ref_num to enable Playwright HTML fallback",
-     "d": ""
-    },
-    {
-     "t": "Http: send valid 200 headers for do_HEAD requests in DashboardHandler",
-     "d": ""
-    },
-    {
-     "t": "Noise: filter out non-job navigation links and add DB noise cleaner",
-     "d": ""
-    }
-   ],
-   "improvements": [
-    {
-     "t": "docs & feat: add referral contact dorking, Levels.fyi compensation benchmarking, and update platform vision docs",
-     "d": ""
-    },
-    {
-     "t": "Scraper: optimize RedditScraper headers and detail fetching to prevent 403 blocks",
-     "d": ""
-    }
-   ]
-  },
-  {
-   "version": "0.2.0",
-   "date": "2026-07-27",
-   "title": "Fix false-positive YOE and PhD regex exclusions for intern roles",
-   "summary": "1 changes shipped this week (0 features, 1 fixes). Reconstructed from the commit history.",
-   "fixes": [
-    {
-     "t": "Scraper: fix false-positive YOE and PhD regex exclusions for intern roles",
-     "d": ""
-    }
-   ]
-  },
-  {
-   "version": "0.1.0",
-   "date": "2026-07-26",
-   "title": "Multi-threaded dashboard, zombie process reaper, 45s hard timeouts…",
-   "summary": "1 changes shipped this week (1 features, 0 fixes). Reconstructed from the commit history.",
-   "features": [
-    {
-     "t": "Multi-threaded dashboard, zombie process reaper, 45s hard timeouts, and comprehensive documentation",
-     "d": ""
     }
    ]
   }

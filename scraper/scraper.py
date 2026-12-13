@@ -208,10 +208,7 @@ WORKDAY_PAGE_CONCURRENCY = int(os.getenv("WORKDAY_PAGE_CONCURRENCY", "8"))
 # a laptop on another IP got 200 for the same tenants), so the whole vendor is throttled per
 # IP. Fewer in flight and a longer shared pause after a 429 trade run time for complete reads.
 WORKDAY_GLOBAL_CONCURRENCY = int(os.getenv("WORKDAY_GLOBAL_CONCURRENCY", "4"))
-# How long a 429 from any tenant pauses the others.
-WORKDAY_SHARED_COOLDOWN_MAX = 15.0
 _workday_gates: dict = {}
-_workday_cool_until = 0.0
 
 
 def workday_gate() -> asyncio.Semaphore:
@@ -219,16 +216,74 @@ def workday_gate() -> asyncio.Semaphore:
                                      asyncio.Semaphore(WORKDAY_GLOBAL_CONCURRENCY))
 
 
+class AdaptivePacer:
+    """Adaptive (AIMD) spacing between request STARTS to one throttled vendor.
+
+    Vendors such as Workday, Workable and Oracle throttle per IP, so the sustainable rate is
+    whatever the IP tolerates right now, not a constant. Each 429 widens the gap by half and
+    each success narrows it by 2%, so the rate settles just under the limit instead of
+    swinging between a burst and a long pause. One instance per vendor, shared by every
+    tenant on it."""
+
+    def __init__(self, floor: float, start: float = 0.5, ceiling: float = 8.0, cool_max: float = 15.0):
+        self.floor, self.ceiling, self.cool_max = floor, ceiling, cool_max
+        self.interval, self.next_at, self.cool_until = max(start, floor), 0.0, 0.0
+
+    def cool_down(self, seconds: float) -> None:
+        self.cool_until = max(self.cool_until, time.monotonic() + min(seconds, self.cool_max))
+
+    async def wait(self) -> None:
+        left = self.cool_until - time.monotonic()
+        if left > 0:
+            await asyncio.sleep(left)
+        # Reserve the next slot synchronously (no await between read and write) so
+        # concurrent callers queue one `interval` apart.
+        now = time.monotonic()
+        slot = max(now, self.next_at)
+        self.next_at = slot + self.interval
+        if slot > now:
+            await asyncio.sleep(slot - now)
+
+    def feedback(self, throttled: bool) -> None:
+        self.interval = (min(self.interval * 1.5, self.ceiling) if throttled
+                         else max(self.interval * 0.98, self.floor))
+
+
+async def paced_send(pacer: AdaptivePacer, send, retries: int = 3):
+    """`send()` -> httpx.Response, spaced by `pacer`; a 429 is retried with Retry-After (or
+    2/6/14s growing waits, capped at 20s) and returned as-is once the retries are spent."""
+    for attempt in range(retries + 1):
+        await pacer.wait()
+        r = await send()
+        pacer.feedback(r.status_code == 429)
+        if r.status_code != 429 or attempt == retries:
+            return r
+        wait = 2.0 * (2 ** attempt) + 2.0 * attempt
+        try:
+            wait = max(wait, float(r.headers.get("Retry-After", wait)))
+        except (TypeError, ValueError):
+            pass
+        await asyncio.sleep(min(wait, 20.0))
+
+
+WORKDAY_MIN_INTERVAL = float(os.getenv("WORKDAY_MIN_INTERVAL", "0.25"))
+# How long a 429 from any tenant pauses the others.
+WORKDAY_SHARED_COOLDOWN_MAX = 15.0
+WORKDAY_PACER = AdaptivePacer(WORKDAY_MIN_INTERVAL, cool_max=WORKDAY_SHARED_COOLDOWN_MAX)
+WORKABLE_PACER = AdaptivePacer(float(os.getenv("WORKABLE_MIN_INTERVAL", "0.5")), start=1.0)
+ORACLE_PACER = AdaptivePacer(float(os.getenv("ORACLE_MIN_INTERVAL", "0.5")), start=1.0)
+
+
 def workday_cool_down(seconds: float) -> None:
-    global _workday_cool_until
-    _workday_cool_until = max(_workday_cool_until,
-                              time.monotonic() + min(seconds, WORKDAY_SHARED_COOLDOWN_MAX))
+    WORKDAY_PACER.cool_down(seconds)
 
 
 async def workday_pace() -> None:
-    left = _workday_cool_until - time.monotonic()
-    if left > 0:
-        await asyncio.sleep(left)
+    await WORKDAY_PACER.wait()
+
+
+def workday_feedback(throttled: bool) -> None:
+    WORKDAY_PACER.feedback(throttled)
 
 
 # Where warning lines go for the target currently being scraped. A ContextVar rather
@@ -2815,6 +2870,7 @@ class WorkdayScraper:
                 async with workday_gate():
                     r = await self.client.post(
                         api_url, json=payload, headers=headers, timeout=REQUEST_TIMEOUT)
+                workday_feedback(r.status_code == 429)
                 if r.status_code in (403, 429):
                     if r.status_code == 429:
                         workday_cool_down(5.0 * (_retried + 1))
@@ -2918,6 +2974,13 @@ class WorkdayScraper:
             offsets = list(range(limit, wanted, limit))
             if not offsets:
                 continue
+            # Resume cursor: pages a previous run could not read (429, time budget) go first.
+            # Without it the same tail of a big board lost the race every run and was never
+            # read; with it each run advances, so a board too big for one budget converges.
+            state_key = f"workday:{target['id']}"
+            owed = set(custom_site_reader.load_state(state_key).get("failed", []))
+            offsets.sort(key=lambda o: (o not in owed, o))
+            failed: set[int] = set()
 
             # Workday caps `limit` at 20 (50 and 100 return HTTP 400 - measured), so deep
             # coverage is unavoidably many requests: 1,200 roles is 60 of them. Sequentially
@@ -2930,11 +2993,18 @@ class WorkdayScraper:
 
             async def one(off: int):
                 async with sem:
-                    return await fetch_page(off)
+                    page = await fetch_page(off)
+                    if not page:
+                        failed.add(off)
+                    return page
 
             for page in await asyncio.gather(*(one(o) for o in offsets)):
                 if page:
                     collect(page.get("jobPostings") or [])
+            try:
+                custom_site_reader.save_state(state_key, {"failed": sorted(failed)})
+            except OSError:
+                pass
 
         return jobs
 
@@ -5041,7 +5111,8 @@ class WorkableScraper:
         total = None
         while True:
             body = dict(payload, token=token) if token else payload
-            r = await self.client.post(api_url, json=body, headers=headers, timeout=10)
+            r = await paced_send(WORKABLE_PACER, lambda: self.client.post(
+                api_url, json=body, headers=headers, timeout=10))
             if r.status_code != 200:
                 if not results:
                     log.warning(
@@ -5051,6 +5122,7 @@ class WorkableScraper:
                 # throw the board away, only stop it short and say so.
                 log.warning(f"[workable:{target['id']}] page {seen_pages + 1} returned "
                             f"{r.status_code}, keeping {len(results)} roles already read")
+                mark_read_incomplete(f"workable page {seen_pages + 1} returned {r.status_code}")
                 break
 
             data = r.json()
@@ -6386,13 +6458,15 @@ class OracleCloudHCMScraper:
         page_size = 100
         while True:
             page_url = f"{api_url},limit={page_size},offset={offset}"
-            r = await self.client.get(page_url, headers=headers, timeout=REQUEST_TIMEOUT)
+            r = await paced_send(ORACLE_PACER, lambda: self.client.get(
+                page_url, headers=headers, timeout=REQUEST_TIMEOUT))
             if r.status_code != 200:
                 log.warning(f"[oracle] rate limited/forbidden ({r.status_code}) on {page_url}")
                 # A failure on the first page means we got nothing; on a later page keep
                 # the rows already collected rather than discarding a partial scrape.
                 if offset == 0:
                     return None
+                mark_read_incomplete(f"oracle page at offset {offset} returned {r.status_code}")
                 break
 
             items = r.json().get("items") or []
@@ -6411,7 +6485,6 @@ class OracleCloudHCMScraper:
                 break
             if total and offset >= total:
                 break
-            await asyncio.sleep(0.3)
 
         jobs: list[JobPosting] = []
 
