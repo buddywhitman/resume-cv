@@ -12,12 +12,15 @@ from __future__ import annotations
 
 import html
 import json
+import logging
 import os
 import threading
 import time
 
 import intel
 import job_hubs
+
+log = logging.getLogger("job_scraper.hiring_index")
 
 REFRESH_HOUR_UTC = int(os.getenv("HIRING_INDEX_REFRESH_HOUR_UTC", "3"))
 HISTORY_DAYS = 90
@@ -184,9 +187,14 @@ def _load(conn) -> dict | None:
     return row[0] if isinstance(row[0], dict) else json.loads(row[0])
 
 
+_FAILED_AT = {"t": 0.0}
+RETRY_AFTER_S = 300      # a failed build is not retried by every request, only every few minutes
+
+
 def _load_or_build(pool, force: bool = False) -> None:
     """Fill the in-memory snapshot: from the database if it has one (serving it even when it is
     due), then rebuild if due. The caller holds _lock; it is released here."""
+    t0 = time.time()
     try:
         conn = pool.getconn()
         try:
@@ -194,21 +202,28 @@ def _load_or_build(pool, force: bool = False) -> None:
                 saved = _load(conn)
                 if saved:
                     _SNAP["data"], _SNAP["at"] = saved, time.time()
+                    log.info("hiring index: loaded the saved snapshot built %s", saved.get("as_of"))
                     if not _due(saved):
                         return
             snap = build_snapshot(conn)
             conn.rollback()
-            if snap:
+            if not snap:
+                log.warning("hiring index: no snapshot (the panel has fewer than 2 days)")
+                _FAILED_AT["t"] = time.time()
+            else:
                 try:
                     publish(conn, snap)
                     _persist(conn, snap)
-                except Exception:
+                except Exception as e:      # noqa: BLE001
                     conn.rollback()
+                    log.warning("hiring index: could not save the snapshot: %s", e)
                 _SNAP["data"], _SNAP["at"] = snap, time.time()
+                log.info("hiring index: built %s in %.1fs", snap.get("as_of"), time.time() - t0)
         finally:
             pool.putconn(conn)
-    except Exception:
-        pass
+    except Exception as e:      # noqa: BLE001
+        _FAILED_AT["t"] = time.time()
+        log.warning("hiring index: build failed after %.1fs: %s", time.time() - t0, e)
     finally:
         _lock.release()
 
@@ -221,6 +236,8 @@ def get_snapshot(pool, wait: bool = True) -> dict | None:
     if data is not None:
         return data
     if not wait:
+        if time.time() - _FAILED_AT["t"] < RETRY_AFTER_S:
+            return None
         if _lock.acquire(blocking=False):
             threading.Thread(target=_load_or_build, args=(pool,), daemon=True).start()
         return None
