@@ -45,6 +45,7 @@ GROUP BY 1, 2, 3, 6, 7
 OFFICES_SQL = "SELECT company, label, lat, lng FROM company_offices"
 
 _LOCALITIES = None
+_PARK_KEYS = set()      # the names in _LOCALITIES that came from a parks file (a building cluster)
 
 # "What can I apply for?": every city carries its role counts split by how the work is done and by
 # experience level, so the map re-counts itself in the browser from the one shared payload (no query
@@ -94,10 +95,19 @@ def _localities():
                         w = tuple(_words(p.get("name", "")))
                         if len(w) >= 2 and any(x not in _PARK_GENERIC for x in w):
                             names.setdefault(w, []).append((float(p["lat"]), float(p["lng"])))
+                            _PARK_KEYS.add(w)
             except Exception:
                 continue
         _LOCALITIES = (names, max_km, max((len(k) for k in names), default=0))
     return _LOCALITIES
+
+
+def is_park(name: str) -> bool:
+    """True when a name locality_for() returned is a tech park, SEZ or estate from the parks files: a
+    cluster of buildings, unlike a district's centroid ("Whitefield"), which can be kilometres away from
+    any one office in it."""
+    _localities()
+    return tuple(_words(name)) in _PARK_KEYS
 
 
 def _km(a, b) -> float:
@@ -106,10 +116,56 @@ def _km(a, b) -> float:
     return 6371.0 * math.hypot(dlat, dlng)
 
 
-def locality_for(text: str, city_pt):
+DISTRICT_KM = 25        # a suburb belongs to the city the text resolved to when this close to its point
+DISTRICT_SPREAD_KM = 3  # copies of one suburb name further apart than this within a city: ambiguous
+_DISTRICTS = None
+
+
+def _districts():
+    """({name words: [(lat, lng), ...]}, longest name in words): the named suburbs, quarters and
+    neighbourhoods of data/districts_*.json.gz (extract_osm_campuses.py --districts). Names that are
+    a city, a state or only generic words were left out when the file was built."""
+    global _DISTRICTS
+    if _DISTRICTS is None:
+        import glob
+        names = {}
+        for path in sorted(glob.glob(os.path.join(os.path.dirname(__file__), "data", "districts_*.json.gz"))):
+            try:
+                with gzip.open(path, "rt", encoding="utf-8") as f:
+                    for d in json.load(f).get("districts", []):
+                        w = tuple(_words(d.get("name", "")))
+                        if w:
+                            names.setdefault(w, []).append((float(d["lat"]), float(d["lng"])))
+            except Exception:
+                continue
+        _DISTRICTS = (names, max((len(k) for k in names), default=0))
+    return _DISTRICTS
+
+
+def _district_for(words: list, city_pt):
+    """The suburb the words name in the city at city_pt, when exactly one place of that name (copies
+    within DISTRICT_SPREAD_KM count as one) lies within DISTRICT_KM. "Gandhi Nagar" exists in 42
+    places in India; two of them in one city leave the role at the city point."""
+    names, longest = _districts()
+    for n in range(min(longest, len(words)), 0, -1):
+        for i in range(len(words) - n + 1):
+            pts = [p for p in names.get(tuple(words[i:i + n]), ()) if _km(city_pt, p) <= DISTRICT_KM]
+            if not pts:
+                continue
+            if all(_km(p, q) <= DISTRICT_SPREAD_KM for p in pts for q in pts):
+                lat = sum(p[0] for p in pts) / len(pts)
+                lng = sum(p[1] for p in pts) / len(pts)
+                return " ".join(words[i:i + n]), [round(lat, 5), round(lng, 5)]
+    return None
+
+
+def locality_for(text: str, city_pt, districts: bool = True):
     """(area name, [lat, lng]) when the location text names a known business district or tech park
     that is near the city it resolved to, else None. The longest name wins ("electronic city phase 2"
-    over "electronic city"); a name that exists in several cities resolves to the copy nearest the city."""
+    over "electronic city"); a name that exists in several cities resolves to the copy nearest the city.
+    The curated districts and the parks come first; an OSM suburb or neighbourhood only when neither
+    names anything (_district_for), and only when districts is true: a suburb's centroid places a role
+    in its part of the city but is too coarse to stand for one building."""
     names, max_km, longest = _localities()
     words = _words(text)
     for n in range(min(longest, len(words)), 0, -1):
@@ -120,7 +176,7 @@ def locality_for(text: str, city_pt):
             best = min(pts, key=lambda p: _km(city_pt, p))
             if _km(city_pt, best) <= max_km:
                 return " ".join(words[i:i + n]), list(best)
-    return None
+    return _district_for(words, city_pt) if districts else None
 
 
 OFFICE_CITY_KM = 40      # an office belongs to a city when it is this close to the city's point

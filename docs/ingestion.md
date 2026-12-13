@@ -665,6 +665,68 @@ beta's 59,282 roles in India's top 25 cities (city-level location text only, so 
 because Amazon and Accenture now have more than `SPREAD_MAX` known campuses there, so a posting that
 names no locality stays at the city point rather than being spread over a partial list.
 
+### Suburbs and neighbourhoods (`data/districts_<code>.json.gz`)
+
+`extract_osm_campuses.py --districts` also writes every named `place=suburb`, `quarter` and
+`neighbourhood` node (one row per name per ~1 km, the bigger kind first). It leaves out a name shorter
+than 4 letters, a state, region or city spelling of the country ("Karnataka", "Bengaluru"), and a name
+made only of generic words ("Main Road", "Industrial Area"); a numbered "Sector 62" is kept, because
+Noida, Gurugram, Navi Mumbai and Chandigarh are addressed by sector. India, 2026-12-13: 20,691 names.
+
+`map_pins.locality_for` consults them last, after `localities.json` and the parks, through
+`_district_for`: a suburb counts only within `DISTRICT_KM` (25) of the city the text resolved to, and only
+when every copy of the name in that radius lies within `DISTRICT_SPREAD_KM` (3) of the others. "Gandhi
+Nagar" is in 42 places in India; two of them in one city leave the role at the city point. Checked on 36
+location strings in the style of India's boards: no hit on city-only text ("BANGALORE", "Bangalore HQ",
+"Bengaluru (Hybrid)", "Mumbai, Maharashtra"); hits on Koramangala, Gachibowli, Andheri, Hinjewadi,
+Sholinganallur, Airoli, Noida Sector 62 and Gurugram Sector 44, each at the right place.
+
+A suburb's centroid places a role in its part of the city; it is never used to place an office
+(`locality_for(..., districts=False)` in the registry harvest below).
+
+### Registered and head-office addresses (`harvest_registry_offices.py`)
+
+For employers that OSM and Overture do not know (startups, private companies), the public company
+registers give an address the company itself filed. One script, three sources, each run from a presence
+file (`{companies: {employer: [[city, lat, lng, roles]]}}`, built from the map API with `--from-map`):
+
+| Source | What it reads | Placed by | Output |
+|---|---|---|---|
+| `sec` | SEC EDGAR: `efts.sec.gov` company lookup, `data.sec.gov` submissions (business address) | US Census batch geocoder | `offices_sec.json.gz` |
+| `ch` | Companies House BasicCompanyData bulk file (OGL), streamed from the zip | postcodes.io (ONS Postcode Directory, OGL) | `offices_ch.json.gz` |
+| `gleif` | GLEIF LEI Golden Copy (CC0): legal and headquarters address of every LEI holder | a park or business district the address names; Census (US) or postcode (GB) | `offices_gleif.json.gz` |
+
+The match rules, in order of strength: the employer's US ticker (from `entities`' reviewed issuer table)
+appears in the EDGAR filer's display name ("Meta" and "Meta Platforms, Inc. (META, METAM)"); else the
+filer's name equals the employer's less legal words ("Amazon.com" counts "com" as one); else their stems
+are equal ("Cisco (Silicon One)" and "Cisco Systems, Inc."); else `entities`' canonical names are equal.
+
+The address must be the company's own premises:
+
+- SEC: an operating company with a US business address that is not an apartment or a mailbox (PMB, PO
+  box). A filer with no periodic or registration filing (a private company known only from a Form D)
+  must also name premises (suite, floor, building).
+- Companies House: active, files full, group or medium accounts, is not dormant, has no care-of or PO
+  box, and does not share its address with more than `CH_MASS` (10) active companies (a formation agent,
+  an accountant or a virtual office). A one-word brand meets only a company of exactly its name.
+- GLEIF: an active general or branch entity, never a fund, trust, gratuity, provident or pension
+  scheme, or a sole proprietor.
+
+Then `decide` keeps a row only when exactly one candidate (copies within 0.5 km count as one) lies within
+`NEAR_KM` (40) of a city where the employer has `MIN_ROLES` (3) live roles or more. Each row keeps the
+registry id (`cik`, `ch`, `lei`) and no street address.
+
+Why Companies House is strict: the first run kept 83 rows, of which about 15 were homonyms, all micro or
+small companies or stem-only matches of one-word brands ("Adobe Group Limited", a 2023 micro holding
+company; "Block Solutions Holdings Limited"; "Ramp Technologies Ltd"). The real ones (AbbVie in
+Maidenhead, Capital One in Nottingham, Medtronic in Watford, Raytheon Systems in Harlow, GE HealthCare in
+Amersham, Morgan Stanley in Canary Wharf) all file full or group accounts.
+
+Lease-deal news, coworking announcements and press releases were looked at and not used: none is a
+structured, per-company, per-address source, and reading them would mean extracting facts from prose.
+India's own register (MCA21) has registered offices for every company but is not reachable from the
+hosted runners; it can run from the laptop.
+
 The country boxes live in `fetch_osm_techparks.COUNTRY_BBOX` (36 countries: India, the main job markets
 of North America, Europe, Asia-Pacific, the Middle East, Africa and Latin America; add a box before
 running another). `overture-offices.yml` runs the Overture pass alone for a list of countries or `ALL`

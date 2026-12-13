@@ -351,6 +351,60 @@ def collect(objects, stems: dict, cities: Cities, bbox=None):
     return drop_outlet_networks(list(offices.values()), cities), list(parks.values())
 
 
+# --- districts: suburbs, quarters and neighbourhoods -----------------------------------------------
+
+DISTRICT_PLACES = {"suburb": 1, "quarter": 2, "neighbourhood": 3}    # bigger first when names collide
+DISTRICT_GENERIC = {"nagar", "colony", "road", "layout", "sector", "phase", "block", "stage", "main", "cross",
+                    "east", "west", "north", "south", "new", "old", "extension", "area", "town", "city",
+                    "village", "market", "bazaar", "station", "camp", "gate", "park", "estate", "industrial",
+                    "the", "of", "and", "street", "circle", "chowk", "bus", "stand", "railway", "office",
+                    "remote", "hybrid", "onsite", "head", "quarters", "centre", "center"}
+REGION_NAMES = {
+    "india": {"india", "andhra pradesh", "arunachal pradesh", "assam", "bihar", "chhattisgarh", "goa", "gujarat",
+              "haryana", "himachal pradesh", "jharkhand", "karnataka", "kerala", "madhya pradesh", "maharashtra",
+              "manipur", "meghalaya", "mizoram", "nagaland", "odisha", "orissa", "punjab", "rajasthan", "sikkim",
+              "tamil nadu", "telangana", "tripura", "uttar pradesh", "uttarakhand", "west bengal",
+              "andaman and nicobar", "chandigarh", "dadra and nagar haveli", "daman and diu", "delhi", "ncr",
+              "jammu and kashmir", "ladakh", "lakshadweep", "puducherry", "pondicherry", "ka", "mh", "tn",
+              "ts", "ap", "up", "hr", "dl", "wb", "gj", "rj", "kl"},
+}
+
+
+def is_district(tags: dict):
+    """(name, rank) for a named suburb, quarter or neighbourhood node, else None."""
+    rank = DISTRICT_PLACES.get(tags.get("place", ""))
+    name = (tags.get("name:en") or tags.get("name") or "").strip()
+    return (name, rank) if rank and name else None
+
+
+def districts(objects, cities, country: str, city_names=()) -> list:
+    """Named districts a posting's location text may give ("Koramangala", "Sector 62"), for
+    map_pins.locality_for: area-level points, never buildings. Left out: a name made only of generic
+    words ("Main Road", "Industrial Area"; a numbered "Sector 62" is kept), shorter than 4 letters, or equal to a city, state or country
+    name (a neighbourhood called "Karnataka" must not catch every "Bengaluru, Karnataka" posting).
+    One row per name per ~1 km."""
+    bad = set(REGION_NAMES.get(country, ())) | {norm(n) for n in city_names}
+    out = {}
+    for osm_id, tags, pt in objects:
+        d = is_district(tags)
+        if not d or pt is None:
+            continue
+        name, rank = d
+        n = norm(name)
+        words = n.split()
+        sector = re.fullmatch(r"sector \d{1,3}[a-z]?", n)      # Noida's, Gurugram's and Navi Mumbai's grid
+        if not sector and (len(n.replace(" ", "")) < 4 or n in bad
+                           or all(w in DISTRICT_GENERIC or w.isdigit() for w in words) or not re.search(r"[a-z]", n)):
+            continue
+        lat, lng = round(pt[0], 5), round(pt[1], 5)
+        k = (n, round(lat, 2), round(lng, 2))
+        if k not in out or rank < out[k]["rank"]:
+            out[k] = {"name": name, "lat": lat, "lng": lng, "city": cities.near(lat, lng), "rank": rank,
+                      "osm": osm_id}
+    return sorted(({k: v for k, v in r.items() if k != "rank"} for r in out.values()),
+                  key=lambda r: (norm(r["name"]), r["lat"]))
+
+
 def read_pbf(path: str):
     """Yield (osm id, tags, (lat, lng)) for every named node and closed or open way. Needs pyosmium."""
     import osmium
@@ -360,7 +414,7 @@ def read_pbf(path: str):
           .with_filter(osmium.filter.KeyFilter(*NAME_KEYS)))
     for o in fp:
         tags = {t.k: t.v for t in o.tags}
-        if not (kind_of(tags) or is_park(tags)):
+        if not (kind_of(tags) or is_park(tags) or is_district(tags)):
             continue
         if o.is_node():
             loc = o.location
@@ -413,6 +467,7 @@ def main(argv=None) -> int:
     ap.add_argument("--cities", default=os.path.join(os.path.dirname(os.path.dirname(HERE)), "data", "city_coords.json"))
     ap.add_argument("--offices", default="data/offices_in.json.gz")
     ap.add_argument("--parks", default="data/parks_in.json.gz")
+    ap.add_argument("--districts", default="", help="also write named suburbs/neighbourhoods here")
     a = ap.parse_args(argv)
     names = [t.get("name", "") for t in json.load(open(a.targets, encoding="utf-8")) if t.get("name")]
     cities = Cities(load_cities(a.country, a.cities))
@@ -428,6 +483,15 @@ def main(argv=None) -> int:
     b2 = write_gz(a.parks, {"source": src, "country": a.country, "at": today, "parks": parks})
     print(f"{len(offices)} offices for {len({o['company'] for o in offices})} employers ({b1 // 1024} KB raw), "
           f"{len(parks)} parks ({b2 // 1024} KB raw), {time.time() - t0:.0f}s")
+    if a.districts:
+        try:
+            spellings = [k.split("|", 1)[1] for k in json.load(open(a.cities, encoding="utf-8"))["places"]
+                         if k.split("|", 1)[0] == a.country]
+        except Exception:
+            spellings = []
+        ds = districts(objects, cities, a.country, spellings)
+        b3 = write_gz(a.districts, {"source": src, "country": a.country, "at": today, "districts": ds})
+        print(f"{len(ds)} districts ({b3 // 1024} KB raw)")
     return 0
 
 
