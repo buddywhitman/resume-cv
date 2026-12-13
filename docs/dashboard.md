@@ -418,9 +418,15 @@ twin (the listing layer, so the two sets never duplicate each other's content) a
 - **Discovery:** every page is in `/sitemap.xml` with its real lastmod and goes to IndexNow
   once a day from production only (`job_hubs._indexnow_enabled`); the shared footer links
   `/map` under Platform ("Job map", 16 languages).
-- **Known limits:** the land bitmap is 2 degrees per cell, so country frames are stylised
-  rather than geographic; a finer bitmap for country pages is a follow-up. Creator/reel
-  attribution rides on UTM parameters on the shared link (`utm_source=instagram&utm_campaign=<reel>&utm_content=<creator>`),
+- **Land:** `data/land_mask.json`, Natural Earth 1:50m coastlines (public domain) rasterised
+  offline by `scripts/maintenance/build_land_mask.py` at 2 and 0.5 degrees. Frames up to
+  120 degrees wide (`FINE_MAX_W`: countries, cities) draw the 0.5-degree grid clipped to the
+  frame, a few KB of path; the world map draws the 2-degree grid. Rings are unwrapped across
+  the antimeridian and Antarctica is closed through the pole; a cell holding a coastline
+  vertex counts as land, so city-states are not lost between cell centres. The share image
+  uses the same runs. `/api/map/land` serves the 2-degree grid; `geo.land(fine=True)` is
+  the other.
+- **Known limits:** creator/reel attribution rides on UTM parameters on the shared link (`utm_source=instagram&utm_campaign=<reel>&utm_content=<creator>`),
   which PostHog and GTM already read; the canonical tag strips them for search.
 
 ### The interactive map (`/map` pages and the feed's Map view)

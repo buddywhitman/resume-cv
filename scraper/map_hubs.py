@@ -292,33 +292,59 @@ def _bucket_for(spec: dict, index: dict) -> dict:
 
 
 # --- the map ------------------------------------------------------------------------------
-_LAND_PATH = None
+FINE_MAX_W = 120          # frames up to this many degrees wide draw 0.5-degree land, wider 2
+_RUNS: dict = {}
 
 
-def land_path() -> str:
-    """The land bitmap as one SVG path, horizontal runs merged (a few KB, not 16k squares)."""
-    global _LAND_PATH
-    if _LAND_PATH is None:
+def _land_runs(fine: bool = False) -> list:
+    """(x0, y, length, deg) runs of the land bitmap, in degrees from 180W / 90N."""
+    if fine not in _RUNS:
         import base64
-        d = geo.land()
-        if not d.get("land"):
-            _LAND_PATH = ""
-            return _LAND_PATH
-        bits, w, h, deg = base64.b64decode(d["land"]), d["land_w"], d["land_h"], d["land_deg"]
-        on = lambda i: (bits[i >> 3] >> (i & 7)) & 1   # noqa: E731
-        out = []
-        for y in range(h):
-            x = 0
-            while x < w:
-                if on(y * w + x):
-                    x0 = x
-                    while x < w and on(y * w + x):
+        d = geo.land(fine)
+        runs = []
+        if d.get("land"):
+            bits, w, h, deg = base64.b64decode(d["land"]), d["land_w"], d["land_h"], d["land_deg"]
+            for y in range(h):
+                x = 0
+                while x < w:
+                    if (bits[(y * w + x) >> 3] >> ((y * w + x) & 7)) & 1:
+                        x0 = x
+                        while x < w and (bits[(y * w + x) >> 3] >> ((y * w + x) & 7)) & 1:
+                            x += 1
+                        runs.append((x0 * deg, y * deg, (x - x0) * deg, deg))
+                    else:
                         x += 1
-                    out.append(f"M{x0 * deg} {y * deg}h{(x - x0) * deg}v{deg}h-{(x - x0) * deg}z")
-                else:
-                    x += 1
-        _LAND_PATH = "".join(out)
-    return _LAND_PATH
+        _RUNS[fine] = runs
+    return _RUNS[fine]
+
+
+def _frame_runs(vb: tuple) -> list:
+    """The land runs inside a frame (x0, y0, w, h in map degrees), cut at cell edges: a
+    country frame gets the fine grid and only its own part of the world, so the page carries
+    a few KB of land, not the whole planet at four times the detail."""
+    x0, y0, w, h = vb
+    runs = _land_runs(w <= FINE_MAX_W)
+    if w > FINE_MAX_W and x0 <= 0 and x0 + w >= 360:
+        return runs
+    out = []
+    for rx, ry, ln, deg in runs:
+        if ry + deg < y0 or ry > y0 + h:
+            continue
+        a = max(rx, (x0 // deg) * deg)
+        b = min(rx + ln, -(-(x0 + w) // deg) * deg)
+        if b > a:
+            out.append((a, ry, b - a, deg))
+    return out
+
+
+def land_path(vb: tuple = (0, 0, 360, 180)) -> tuple:
+    """(path, deg): the frame's land as one SVG path, horizontal runs merged."""
+    runs = _frame_runs(vb)
+    deg = runs[0][3] if runs else 2
+
+    def n(v):
+        return f"{v:g}"
+    return "".join(f"M{n(x)} {n(y)}h{n(ln)}v{n(d)}h-{n(ln)}z" for x, y, ln, d in runs), deg
 
 
 def _view_box(points: list) -> tuple:
@@ -345,6 +371,7 @@ def map_svg(dots: list, title: str, focus=None) -> str:
         x0, y0, w, h = vb
         vb = (x0 - 14, y0 - 9, w + 28, h + 18)
     scale = vb[2] / 360
+    land, deg = land_path(vb)
     top = max((d[2] for d in dots), default=1) or 1
     circles, labels, boxes = [], [], []
     for i, (lat, lng, n, label, href) in enumerate(sorted(dots, key=lambda d: -d[2])):
@@ -362,9 +389,9 @@ def map_svg(dots: list, title: str, focus=None) -> str:
                 labels.append(f'<text x="{round(lx, 2)}" y="{round(ly, 2)}" font-size="{fs}">{_e(label)}</text>')
     return (f'<svg class="mh-svg" viewBox="{" ".join(str(v) for v in vb)}" role="img" '
             f'aria-label="{_e(title)}" preserveAspectRatio="xMidYMid meet">'
-            '<defs><pattern id="mapdots" width="2" height="2" patternUnits="userSpaceOnUse">'
-            '<circle cx="1" cy="1" r="0.55"/></pattern></defs>'
-            f'<path class="mh-land" d="{land_path()}"/>'
+            f'<defs><pattern id="mapdots" width="{deg:g}" height="{deg:g}" patternUnits="userSpaceOnUse">'
+            f'<circle cx="{deg / 2:g}" cy="{deg / 2:g}" r="{0.275 * deg:g}"/></pattern></defs>'
+            f'<path class="mh-land" d="{land}"/>'
             f'<g class="mh-dots">{"".join(circles)}</g><g class="mh-labels">{"".join(labels)}</g></svg>')
 
 
@@ -619,31 +646,8 @@ MAP_CSS = """
 # no text, since the preview card already prints og:title under it.
 OG_W, OG_H = 1200, 630
 _BG, _LAND, _DOT, _RING, _BAR = (b"\xff\xf9\xec", b"\xd8\xd0\xbc", b"\x14\x11\x0f", b"\xcc\xff\x33", b"\x14\x11\x0f")
-_RUNS = None
 _PNG_CACHE: dict = {}
 PNG_CACHE_MAX = 400
-
-
-def _land_runs() -> list:
-    """(x0, y, length, deg) runs of the land bitmap, in degrees from 180W / 90N."""
-    global _RUNS
-    if _RUNS is None:
-        import base64
-        d = geo.land()
-        _RUNS = []
-        if d.get("land"):
-            bits, w, h, deg = base64.b64decode(d["land"]), d["land_w"], d["land_h"], d["land_deg"]
-            for y in range(h):
-                x = 0
-                while x < w:
-                    if (bits[(y * w + x) >> 3] >> ((y * w + x) & 7)) & 1:
-                        x0 = x
-                        while x < w and (bits[(y * w + x) >> 3] >> ((y * w + x) & 7)) & 1:
-                            x += 1
-                        _RUNS.append((x0 * deg, y * deg, (x - x0) * deg, deg))
-                    else:
-                        x += 1
-    return _RUNS
 
 
 def map_png(dots: list, focus=None) -> bytes:
@@ -677,7 +681,7 @@ def map_png(dots: list, focus=None) -> bytes:
 
     # Land as a grid of dots, one per bitmap cell: reads as a deliberate dotted map at any
     # zoom, where filled cells would turn into blocks on a country page.
-    for x0, y0, ln, deg in _land_runs():
+    for x0, y0, ln, deg in _frame_runs((vx, vy, vw, vh)):
         cy = oy + (y0 + deg / 2 - vy) * s
         if cy < -deg * s or cy > ih + deg * s:
             continue

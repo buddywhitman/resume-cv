@@ -106,7 +106,7 @@ Each row is an issue labelled `decision`. The recommendation is what ships if no
 
 **Considerations:**
 - `/jobs` and `/map` stay complementary. `/jobs` is the listing layer; `/map` is the visual, shareable layer and links to its twin. They must never carry the same list of roles, or they compete for the same query.
-- **Next pages:** new-grad and entry-level by city (`/map/<country>/<city>` × persona); a finer land bitmap for country frames (0.5°, built offline by `build_city_coords.py`); hreflang only once pages are translated (today they are English-only, on purpose).
+- **Next pages:** new-grad and entry-level by city (`/map/<country>/<city>/entry-level`, shipped); a finer land bitmap for country frames (0.5° Natural Earth, `build_land_mask.py`, shipped); hreflang only once pages are translated (today they are English-only, on purpose).
 - **IndexNow** submits only from the production database. Bing feeds ChatGPT search and Copilot, so `/llms.txt` should list `/map` and `/jobs` roots.
 - **Measure:** Search Console and Bing Webmaster impressions per hub family, `seo_audit.py` clean on every release, and the share-image click-through from DMs (UTM).
 
