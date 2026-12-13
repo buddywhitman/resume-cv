@@ -5,11 +5,11 @@ Edit markdown source in scraper/content/blogs/*.md and run:
     python scraper/scripts/maintenance/build_blogs.py
 """
 
-BLOG_AS_OF = '2026-12-13T01:06:28Z'
+BLOG_AS_OF = '2026-12-13T05:21:04Z'
 
-BLOG_SCHEDULED = (('accenture-fresher-hiring-india', '2026-12-19T03:30:00Z'), ('bangalore-jobs-for-freshers', '2026-12-14T03:30:00Z'), ('banks-hiring-freshers-india-goldman-jpmorgan-citi-dbs', '2026-12-13T08:30:00Z'), ('big-four-fresher-jobs-india-ey-pwc', '2026-12-13T03:30:00Z'), ('capgemini-off-campus-hiring-freshers', '2026-12-19T08:30:00Z'), ('chennai-jobs-for-freshers', '2026-12-16T08:30:00Z'), ('cisco-india-fresher-jobs', '2026-12-21T03:30:00Z'), ('cognizant-genc-off-campus-hiring', '2026-12-18T08:30:00Z'), ('cover-letter-india-freshers', '2026-12-20T03:30:00Z'), ('ctc-to-in-hand-salary-freshers-india', '2026-12-17T13:30:00Z'), ('delhi-ncr-jobs-for-freshers', '2026-12-14T13:30:00Z'), ('do-entry-level-jobs-need-a-degree-india', '2026-12-16T13:30:00Z'), ('do-job-postings-specify-batch-year-india', '2026-12-17T03:30:00Z'), ('government-internships-india-niti-drdo', '2026-12-18T03:30:00Z'), ('how-to-check-job-posting-still-open', '2026-12-13T12:00:00Z'), ('hyderabad-jobs-for-freshers', '2026-12-14T08:30:00Z'), ('infosys-off-campus-hiring-2026', '2026-12-15T03:30:00Z'), ('job-posting-dates-posted-first-seen-last-seen', '2026-12-13T15:00:00Z'), ('most-common-entry-level-job-titles-india', '2026-12-20T08:30:00Z'), ('mumbai-jobs-for-freshers', '2026-12-15T13:30:00Z'), ('one-employer-dominates-job-posting-count', '2026-12-14T12:00:00Z'), ('pm-internship-scheme-should-you-join', '2026-12-15T08:30:00Z'), ('product-manager-jobs-for-freshers-india', '2026-12-19T13:30:00Z'), ('pune-jobs-for-freshers', '2026-12-16T03:30:00Z'), ('sap-jobs-for-freshers-india', '2026-12-13T13:30:00Z'), ('summer-internships-2027-is-it-too-late', '2026-12-18T13:30:00Z'), ('swiggy-fresher-jobs-early-careers', '2026-12-20T13:30:00Z'), ('trainee-apprentice-graduate-engineer-trainee-jobs-india', '2026-12-17T08:30:00Z'), ('uk-graduate-jobs-largest-entry-level-employers', '2026-12-15T12:00:00Z'), ('us-entry-level-job-postings-what-the-tag-includes', '2026-12-14T15:00:00Z'))
+BLOG_SCHEDULED = (('accenture-fresher-hiring-india', '2026-12-19T03:30:00Z'), ('bangalore-jobs-for-freshers', '2026-12-14T03:30:00Z'), ('banks-hiring-freshers-india-goldman-jpmorgan-citi-dbs', '2026-12-13T08:30:00Z'), ('capgemini-off-campus-hiring-freshers', '2026-12-19T08:30:00Z'), ('chennai-jobs-for-freshers', '2026-12-16T08:30:00Z'), ('cisco-india-fresher-jobs', '2026-12-21T03:30:00Z'), ('cognizant-genc-off-campus-hiring', '2026-12-18T08:30:00Z'), ('cover-letter-india-freshers', '2026-12-20T03:30:00Z'), ('ctc-to-in-hand-salary-freshers-india', '2026-12-17T13:30:00Z'), ('delhi-ncr-jobs-for-freshers', '2026-12-14T13:30:00Z'), ('do-entry-level-jobs-need-a-degree-india', '2026-12-16T13:30:00Z'), ('do-job-postings-specify-batch-year-india', '2026-12-17T03:30:00Z'), ('germany-entry-level-job-postings-apprenticeships-definition', '2026-12-16T12:00:00Z'), ('government-internships-india-niti-drdo', '2026-12-18T03:30:00Z'), ('how-to-check-job-posting-still-open', '2026-12-13T12:00:00Z'), ('hyderabad-jobs-for-freshers', '2026-12-14T08:30:00Z'), ('infosys-off-campus-hiring-2026', '2026-12-15T03:30:00Z'), ('is-indian-job-market-bad-freshers-2026', '2026-12-21T08:30:00Z'), ('job-posting-dates-posted-first-seen-last-seen', '2026-12-13T15:00:00Z'), ('most-common-entry-level-job-titles-india', '2026-12-20T08:30:00Z'), ('mumbai-jobs-for-freshers', '2026-12-15T13:30:00Z'), ('new-york-pay-transparency-job-postings-remote', '2026-12-15T15:00:00Z'), ('one-employer-dominates-job-posting-count', '2026-12-14T12:00:00Z'), ('pm-internship-scheme-should-you-join', '2026-12-15T08:30:00Z'), ('product-manager-jobs-for-freshers-india', '2026-12-19T13:30:00Z'), ('pune-jobs-for-freshers', '2026-12-16T03:30:00Z'), ('qualcomm-india-fresher-jobs-2027-campus-hire', '2026-12-21T13:30:00Z'), ('sap-jobs-for-freshers-india', '2026-12-13T13:30:00Z'), ('summer-internships-2027-is-it-too-late', '2026-12-18T13:30:00Z'), ('swiggy-fresher-jobs-early-careers', '2026-12-20T13:30:00Z'), ('trainee-apprentice-graduate-engineer-trainee-jobs-india', '2026-12-17T08:30:00Z'), ('uk-graduate-jobs-largest-entry-level-employers', '2026-12-15T12:00:00Z'), ('us-entry-level-job-postings-what-the-tag-includes', '2026-12-14T15:00:00Z'))
 
-BLOG_SLUGS = ('questions-to-ask-labour-market-data-vendor', 'core-engineering-jobs-for-freshers-india', 'remote-hybrid-job-postings-nine-countries', 'design-jobs-for-freshers-india', 'qa-testing-jobs-for-freshers-india', 'job-posting-data-point-in-time-look-ahead-bias', 'cybersecurity-jobs-for-freshers-india', 'job-posting-duplicates-vacancy-counts', 'cloud-devops-jobs-for-freshers-india', 'data-science-ai-jobs-for-freshers-india', 'ontario-job-posting-rules-2026-pay-ai-canadian-experience', 'marketing-content-jobs-for-freshers-india', 'washington-job-posting-pay-range-rule', 'customer-support-jobs-for-freshers-india', 'sales-business-development-jobs-for-freshers-india', 'job-posting-data-curriculum-review', 'non-tech-jobs-for-freshers-india', 'eu-pay-transparency-directive-job-applicants', 'hr-jobs-for-freshers-india', 'how-old-are-live-job-postings-india', 'job-posting-data-same-store-index', 'internships-in-india-where-they-are', 'do-us-job-postings-show-salary', 'who-is-hiring-freshers-india-now', 'software-engineer-fresher-skills-india', 'data-analyst-jobs-for-freshers-india', 'work-from-home-jobs-for-freshers-india', 'entry-level-jobs-by-city-india', 'tcs-fresher-hiring-2027-batch-status', 'india-entry-level-hiring-snapshot-december-2026', 'why-entry-level-jobs-ask-for-experience-india', 'deloitte-usi-analyst-eligibility-freshers', 'amazon-india-sde-eligibility-freshers', 'ltimindtree-eligibility-branch-batch-degree-criteria', 'hcltech-eligibility-branch-batch-degree-criteria', 'capgemini-eligibility-branch-batch-degree-criteria', 'cognizant-eligibility-branch-batch-degree-criteria', 'accenture-eligibility-branch-batch-degree-criteria', 'wipro-eligibility-branch-batch-degree-criteria', 'infosys-eligibility-branch-batch-degree-criteria', 'tcs-eligibility-branch-batch-degree-criteria', 'cgpa-to-percentage-converter-indian-universities', 'bsc-it-mathematics-software-jobs-india', 'diploma-lateral-entry-btech-placement-eligibility', 'online-distance-degrees-validity-it-jobs-india', 'tech-jobs-without-coding-dsa-freshers-india', 'applying-for-full-time-jobs-before-graduation-india', 'foreign-students-nri-eligibility-indian-it-jobs', 'medical-fitness-requirements-indian-it-companies', 'aicte-ugc-degree-recognition-off-campus-jobs', 'mtech-freshers-off-campus-eligibility-rules', 'immediate-joiner-notice-period-freshers-explained', 'bca-bsc-cs-graduates-sde-eligibility-india', '10th-12th-percentage-criteria-it-companies-india', 'education-gap-rules-indian-it-companies', 'reapplication-cooldown-period-indian-it-companies', 'batch-year-eligibility-cutoffs-indian-tech-hiring', 'backlog-rules-off-campus-hiring-drives-india', 'tech-companies-all-branches-allowed-directory', 'tech-companies-no-cgpa-cutoff-freshers', 'non-cs-engineering-branches-software-jobs-eligibility', 'early-career-tech-hiring-trends-2026', 'best-job-portals-for-freshers-india', 'state-of-ats-ingestion-460k-jobs')
+BLOG_SLUGS = ('big-four-fresher-jobs-india-ey-pwc', 'questions-to-ask-labour-market-data-vendor', 'core-engineering-jobs-for-freshers-india', 'remote-hybrid-job-postings-nine-countries', 'design-jobs-for-freshers-india', 'qa-testing-jobs-for-freshers-india', 'job-posting-data-point-in-time-look-ahead-bias', 'cybersecurity-jobs-for-freshers-india', 'job-posting-duplicates-vacancy-counts', 'cloud-devops-jobs-for-freshers-india', 'data-science-ai-jobs-for-freshers-india', 'ontario-job-posting-rules-2026-pay-ai-canadian-experience', 'marketing-content-jobs-for-freshers-india', 'washington-job-posting-pay-range-rule', 'customer-support-jobs-for-freshers-india', 'sales-business-development-jobs-for-freshers-india', 'job-posting-data-curriculum-review', 'non-tech-jobs-for-freshers-india', 'eu-pay-transparency-directive-job-applicants', 'hr-jobs-for-freshers-india', 'how-old-are-live-job-postings-india', 'job-posting-data-same-store-index', 'internships-in-india-where-they-are', 'do-us-job-postings-show-salary', 'who-is-hiring-freshers-india-now', 'software-engineer-fresher-skills-india', 'data-analyst-jobs-for-freshers-india', 'work-from-home-jobs-for-freshers-india', 'entry-level-jobs-by-city-india', 'tcs-fresher-hiring-2027-batch-status', 'india-entry-level-hiring-snapshot-december-2026', 'why-entry-level-jobs-ask-for-experience-india', 'deloitte-usi-analyst-eligibility-freshers', 'amazon-india-sde-eligibility-freshers', 'ltimindtree-eligibility-branch-batch-degree-criteria', 'hcltech-eligibility-branch-batch-degree-criteria', 'capgemini-eligibility-branch-batch-degree-criteria', 'cognizant-eligibility-branch-batch-degree-criteria', 'accenture-eligibility-branch-batch-degree-criteria', 'wipro-eligibility-branch-batch-degree-criteria', 'infosys-eligibility-branch-batch-degree-criteria', 'tcs-eligibility-branch-batch-degree-criteria', 'cgpa-to-percentage-converter-indian-universities', 'bsc-it-mathematics-software-jobs-india', 'diploma-lateral-entry-btech-placement-eligibility', 'online-distance-degrees-validity-it-jobs-india', 'tech-jobs-without-coding-dsa-freshers-india', 'applying-for-full-time-jobs-before-graduation-india', 'foreign-students-nri-eligibility-indian-it-jobs', 'medical-fitness-requirements-indian-it-companies', 'aicte-ugc-degree-recognition-off-campus-jobs', 'mtech-freshers-off-campus-eligibility-rules', 'immediate-joiner-notice-period-freshers-explained', 'bca-bsc-cs-graduates-sde-eligibility-india', '10th-12th-percentage-criteria-it-companies-india', 'education-gap-rules-indian-it-companies', 'reapplication-cooldown-period-indian-it-companies', 'batch-year-eligibility-cutoffs-indian-tech-hiring', 'backlog-rules-off-campus-hiring-drives-india', 'tech-companies-all-branches-allowed-directory', 'tech-companies-no-cgpa-cutoff-freshers', 'non-cs-engineering-branches-software-jobs-eligibility', 'early-career-tech-hiring-trends-2026', 'best-job-portals-for-freshers-india', 'state-of-ats-ingestion-460k-jobs')
 
 BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portals-for-freshers-india',
                                            'title': 'Best Job Portals for '
@@ -31427,33 +31427,385 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                          'role can be filled, '
                                                          'withdrawn or closed '
                                                          'without a '
-                                                         'notice.</li></ul>'}}
+                                                         'notice.</li></ul>'},
+  'big-four-fresher-jobs-india-ey-pwc': { 'slug': 'big-four-fresher-jobs-india-ey-pwc',
+                                          'title': 'Big Four Fresher Jobs in '
+                                                   'India: What EY and PwC Are '
+                                                   'Posting Right Now',
+                                          'description': 'EY had 221 and PwC '
+                                                         '152 entry-level '
+                                                         'India roles live on '
+                                                         'their career sites '
+                                                         'in the month to 5 '
+                                                         'December 2026. Which '
+                                                         'roles, which cities, '
+                                                         'and why Deloitte and '
+                                                         'KPMG barely show up.',
+                                          'seo_title': 'EY and PwC Fresher '
+                                                       'Jobs in India '
+                                                       '(December 2026)',
+                                          'seo_description': 'EY had 221 and '
+                                                             'PwC 152 '
+                                                             'entry-level '
+                                                             'India roles live '
+                                                             'on their career '
+                                                             'sites. The '
+                                                             'titles, cities '
+                                                             'and practices '
+                                                             'hiring, and how '
+                                                             'to apply to the '
+                                                             'Big Four.',
+                                          'published_at': '2026-12-13T03:30:00Z',
+                                          'updated_at': '2026-12-13T03:30:00Z',
+                                          'author': { 'name': 'Guaq AI '
+                                                              'Research Team',
+                                                      'role': 'Career and '
+                                                              'Hiring Research',
+                                                      'url': 'https://jobs.guaqai.me',
+                                                      'avatar_url': '/assets/brand/wordmark-light.png'},
+                                          'category': 'Market Intelligence',
+                                          'tags': [ 'big-four',
+                                                    'ey',
+                                                    'pwc',
+                                                    'freshers',
+                                                    'consulting',
+                                                    'companies'],
+                                          'reading_time_minutes': 5,
+                                          'word_count': 491,
+                                          'featured': False,
+                                          'og_image': 'https://jobs.guaqai.me/assets/hero-product.jpg',
+                                          'faqs': [ { 'question': 'Does EY '
+                                                                  'hire '
+                                                                  'freshers in '
+                                                                  'India?',
+                                                      'answer': 'Yes. In the '
+                                                                'Employed '
+                                                                'index, EY had '
+                                                                '221 '
+                                                                'entry-level '
+                                                                'India roles '
+                                                                'live on its '
+                                                                'careers site '
+                                                                'between 5 '
+                                                                'November and '
+                                                                '5 December '
+                                                                '2026, 40.6% '
+                                                                'of its 545 '
+                                                                'live India '
+                                                                'roles. Most '
+                                                                'were '
+                                                                'consulting '
+                                                                'roles titled '
+                                                                'project '
+                                                                'consultant, '
+                                                                'consultant or '
+                                                                'associate '
+                                                                'consultant, '
+                                                                'and 149 were '
+                                                                'in Delhi.'},
+                                                    { 'question': 'Does PwC '
+                                                                  'hire '
+                                                                  'freshers in '
+                                                                  'India?',
+                                                      'answer': 'Yes. PwC had '
+                                                                '152 '
+                                                                'entry-level '
+                                                                'India roles '
+                                                                'live in the '
+                                                                'Employed '
+                                                                'index in the '
+                                                                'same window, '
+                                                                '26.0% of its '
+                                                                '584. The most '
+                                                                'common title '
+                                                                'was '
+                                                                'associate, '
+                                                                'and Kolkata '
+                                                                'had the most '
+                                                                '(46).'},
+                                                    { 'question': "Why can't I "
+                                                                  'find '
+                                                                  'Deloitte or '
+                                                                  'KPMG '
+                                                                  'fresher '
+                                                                  'jobs '
+                                                                  'online?',
+                                                      'answer': 'In the '
+                                                                'Employed '
+                                                                'index, '
+                                                                'Deloitte had '
+                                                                'only 16 and '
+                                                                'KPMG 3 live '
+                                                                'India roles '
+                                                                'in the same '
+                                                                'window, which '
+                                                                'suggests most '
+                                                                'of their '
+                                                                'fresher '
+                                                                'hiring runs '
+                                                                'through '
+                                                                'campus and '
+                                                                'separate '
+                                                                'portals '
+                                                                'rather than '
+                                                                'individual '
+                                                                'postings the '
+                                                                'index reads. '
+                                                                'Check their '
+                                                                'own careers '
+                                                                'sites '
+                                                                'directly.'}],
+                                          'cross_links': [ { 'label': 'Who is '
+                                                                      'hiring '
+                                                                      'freshers '
+                                                                      'in '
+                                                                      'India '
+                                                                      'right '
+                                                                      'now?',
+                                                             'url': '/blogs/who-is-hiring-freshers-india-now'},
+                                                           { 'label': 'Browse '
+                                                                      'live '
+                                                                      'consulting '
+                                                                      'roles',
+                                                             'url': '/feed'}],
+                                          'data_sources': [ { '"Employed index snapshot': 'India '
+                                                                                          'roles '
+                                                                                          'live '
+                                                                                          'on '
+                                                                                          'employer '
+                                                                                          'career '
+                                                                                          'sites '
+                                                                                          '5 '
+                                                                                          'November '
+                                                                                          'to '
+                                                                                          '5 '
+                                                                                          'December '
+                                                                                          '2026; '
+                                                                                          'employer '
+                                                                                          'names '
+                                                                                          'matched '
+                                                                                          'as '
+                                                                                          'whole '
+                                                                                          'words '
+                                                                                          '(EY, '
+                                                                                          'PwC, '
+                                                                                          'Deloitte, '
+                                                                                          'KPMG)"'}],
+                                          'toc': [ { 'id': '1-ey-consulting-roles-concentrated-in-delhi',
+                                                     'text': '1. EY: '
+                                                             'consulting '
+                                                             'roles, '
+                                                             'concentrated in '
+                                                             'Delhi',
+                                                     'level': 2},
+                                                   { 'id': '2-pwc-associates-with-kolkata-leading',
+                                                     'text': '2. PwC: '
+                                                             'associates, with '
+                                                             'Kolkata leading',
+                                                     'level': 2},
+                                                   { 'id': '3-deloitte-and-kpmg-look-beyond-job-postings',
+                                                     'text': '3. Deloitte and '
+                                                             'KPMG: look '
+                                                             'beyond job '
+                                                             'postings',
+                                                     'level': 2},
+                                                   { 'id': '4-how-to-apply-to-the-big-four-as-a-fresher',
+                                                     'text': '4. How to apply '
+                                                             'to the Big Four '
+                                                             'as a fresher',
+                                                     'level': 2},
+                                                   { 'id': 'limits',
+                                                     'text': 'Limits',
+                                                     'level': 3}],
+                                          'html': '<p><strong>EY and PwC are '
+                                                  'two of the largest '
+                                                  'entry-level recruiters on '
+                                                  'employer career sites in '
+                                                  'India right now.</strong> '
+                                                  'In the Employed index, EY '
+                                                  'had 221 entry-level India '
+                                                  'roles live between 5 '
+                                                  'November and 5 December '
+                                                  '2026 and PwC had 152, '
+                                                  'mostly in consulting and '
+                                                  'advisory. Deloitte and '
+                                                  'KPMG, by contrast, had only '
+                                                  '16 and 3 live India roles '
+                                                  'of any level in the '
+                                                  'Employed index, so their '
+                                                  'fresher hiring is mostly '
+                                                  'happening somewhere other '
+                                                  'than individual job '
+                                                  'postings.</p>\n'
+                                                  '<p>Checked on 5 December '
+                                                  '2026.</p>\n'
+                                                  '<h2 '
+                                                  'id="1-ey-consulting-roles-concentrated-in-delhi" '
+                                                  'class="blog-heading"><a '
+                                                  'href="#1-ey-consulting-roles-concentrated-in-delhi" '
+                                                  'class="heading-anchor" '
+                                                  'aria-hidden="true">#</a> 1. '
+                                                  'EY: consulting roles, '
+                                                  'concentrated in Delhi</h2>\n'
+                                                  '<div '
+                                                  'class="table-wrap"><table '
+                                                  'class="reftable"><thead><tr><th>EY, '
+                                                  'India</th><th>Value</th></tr></thead><tbody><tr><td>Live '
+                                                  'India '
+                                                  'roles</td><td>545</td></tr><tr><td>Entry-level</td><td>221 '
+                                                  '(40.6%)</td></tr><tr><td>Top '
+                                                  'entry-level '
+                                                  'titles</td><td>project '
+                                                  'consultant 130, consultant '
+                                                  '24, associate consultant '
+                                                  '15</td></tr><tr><td>Top '
+                                                  'entry-level '
+                                                  'city</td><td>Delhi 149, '
+                                                  'then Mumbai 19 and '
+                                                  'Bengaluru '
+                                                  '17</td></tr><tr><td>Main '
+                                                  'category</td><td>business/consulting '
+                                                  '174</td></tr></tbody></table></div>\n'
+                                                  '<p>Source: Employed index, '
+                                                  'EY India roles live 5 '
+                                                  'November to 5 December '
+                                                  '2026.</p>\n'
+                                                  '<p>A 40.6% entry-level '
+                                                  'share is very high for any '
+                                                  'employer in the Employed '
+                                                  'index. EY&#x27;s '
+                                                  'entry-level postings '
+                                                  'cluster in Delhi and in '
+                                                  'consulting, with smaller '
+                                                  'groups in compliance, tax '
+                                                  'and data. &quot;Project '
+                                                  'consultant&quot; is the '
+                                                  'dominant title; read each '
+                                                  'posting for the practice '
+                                                  '(for example technology '
+                                                  'consulting or risk) because '
+                                                  'the title alone does not '
+                                                  'say.</p>\n'
+                                                  '<h2 '
+                                                  'id="2-pwc-associates-with-kolkata-leading" '
+                                                  'class="blog-heading"><a '
+                                                  'href="#2-pwc-associates-with-kolkata-leading" '
+                                                  'class="heading-anchor" '
+                                                  'aria-hidden="true">#</a> 2. '
+                                                  'PwC: associates, with '
+                                                  'Kolkata leading</h2>\n'
+                                                  '<div '
+                                                  'class="table-wrap"><table '
+                                                  'class="reftable"><thead><tr><th>PwC, '
+                                                  'India</th><th>Value</th></tr></thead><tbody><tr><td>Live '
+                                                  'India '
+                                                  'roles</td><td>584</td></tr><tr><td>Entry-level</td><td>152 '
+                                                  '(26.0%)</td></tr><tr><td>Top '
+                                                  'entry-level '
+                                                  'title</td><td>associate '
+                                                  '78</td></tr><tr><td>Top '
+                                                  'entry-level '
+                                                  'cities</td><td>Kolkata 46, '
+                                                  'Bengaluru 28, Gurugram 28, '
+                                                  'Mumbai '
+                                                  '26</td></tr><tr><td>Main '
+                                                  'categories</td><td>business/consulting '
+                                                  '65, legal/compliance '
+                                                  '13</td></tr></tbody></table></div>\n'
+                                                  '<p>Source: Employed index, '
+                                                  'PwC India roles live 5 '
+                                                  'November to 5 December '
+                                                  '2026.</p>\n'
+                                                  '<p>PwC&#x27;s entry-level '
+                                                  'postings in the Employed '
+                                                  'index are mostly '
+                                                  '&quot;associate&quot; roles '
+                                                  'in advisory, with Kolkata '
+                                                  'the single largest city. '
+                                                  'Skills named include '
+                                                  'accounting (19.7%), SAP '
+                                                  '(17.1%) and SQL (13.8%), '
+                                                  'reflecting a mix of '
+                                                  'audit-adjacent and '
+                                                  'technology consulting '
+                                                  'work.</p>\n'
+                                                  '<h2 '
+                                                  'id="3-deloitte-and-kpmg-look-beyond-job-postings" '
+                                                  'class="blog-heading"><a '
+                                                  'href="#3-deloitte-and-kpmg-look-beyond-job-postings" '
+                                                  'class="heading-anchor" '
+                                                  'aria-hidden="true">#</a> 3. '
+                                                  'Deloitte and KPMG: look '
+                                                  'beyond job postings</h2>\n'
+                                                  '<p>Deloitte (16 live India '
+                                                  'roles) and KPMG (3) barely '
+                                                  'register in the Employed '
+                                                  'index. That is a statement '
+                                                  'about where their hiring is '
+                                                  'visible, not about whether '
+                                                  'they hire freshers. Check '
+                                                  'their own careers and '
+                                                  'campus pages directly, and '
+                                                  'watch for off-campus drive '
+                                                  'notices.</p>\n'
+                                                  '<h2 '
+                                                  'id="4-how-to-apply-to-the-big-four-as-a-fresher" '
+                                                  'class="blog-heading"><a '
+                                                  'href="#4-how-to-apply-to-the-big-four-as-a-fresher" '
+                                                  'class="heading-anchor" '
+                                                  'aria-hidden="true">#</a> 4. '
+                                                  'How to apply to the Big '
+                                                  'Four as a fresher</h2>\n'
+                                                  '<ol><li><strong>Pick a '
+                                                  'practice</strong>: audit, '
+                                                  'tax, consulting, risk or '
+                                                  'technology. Postings are '
+                                                  'organised by practice, and '
+                                                  'so are '
+                                                  'interviews.</li><li><strong>Apply '
+                                                  'on the firm&#x27;s own '
+                                                  'careers site</strong>, and '
+                                                  'set a search alert for your '
+                                                  'city and '
+                                                  'practice.</li><li><strong>Prepare '
+                                                  'for aptitude and case-style '
+                                                  'questions</strong>, plus '
+                                                  'practice-specific basics '
+                                                  '(accounting for audit, '
+                                                  'Excel and SQL for '
+                                                  'consulting and data '
+                                                  'roles).</li><li><strong>Mind '
+                                                  'the city</strong>: '
+                                                  'EY&#x27;s entry-level roles '
+                                                  'in the Employed index are '
+                                                  'heavily in Delhi, '
+                                                  'PwC&#x27;s in '
+                                                  'Kolkata.</li></ol>\n'
+                                                  '<p>Find live entry-level EY '
+                                                  'and PwC roles from their '
+                                                  'career sites on <a '
+                                                  'href="https://jobs.guaqai.me/feed">Employed</a>.</p>\n'
+                                                  '<h3 id="limits" '
+                                                  'class="blog-heading"><a '
+                                                  'href="#limits" '
+                                                  'class="heading-anchor" '
+                                                  'aria-hidden="true">#</a> '
+                                                  'Limits</h3>\n'
+                                                  '<p>Employer names are '
+                                                  'matched as whole words, so '
+                                                  '&quot;PwC&quot; includes '
+                                                  'PwC entities listed under '
+                                                  'that name. Counts are live '
+                                                  'postings, not hires, from '
+                                                  'the roughly 5,000 employer '
+                                                  'career sites the Employed '
+                                                  'index reads.</p>'}}
 
-BLOG_TAGS = { 'global': [ 'questions-to-ask-labour-market-data-vendor',
-              'remote-hybrid-job-postings-nine-countries',
-              'job-posting-data-point-in-time-look-ahead-bias',
-              'job-posting-duplicates-vacancy-counts',
-              'ontario-job-posting-rules-2026-pay-ai-canadian-experience',
-              'washington-job-posting-pay-range-rule',
-              'job-posting-data-curriculum-review',
-              'eu-pay-transparency-directive-job-applicants',
-              'job-posting-data-same-store-index',
-              'do-us-job-postings-show-salary'],
-  'labour-market-data': [ 'questions-to-ask-labour-market-data-vendor',
-                          'remote-hybrid-job-postings-nine-countries',
-                          'job-posting-data-point-in-time-look-ahead-bias',
-                          'job-posting-duplicates-vacancy-counts',
-                          'job-posting-data-curriculum-review'],
-  'data-vendors': ['questions-to-ask-labour-market-data-vendor'],
-  'research-desks': [ 'questions-to-ask-labour-market-data-vendor',
-                      'job-posting-data-point-in-time-look-ahead-bias',
-                      'job-posting-duplicates-vacancy-counts'],
-  'procurement': ['questions-to-ask-labour-market-data-vendor'],
-  'core-engineering': ['core-engineering-jobs-for-freshers-india'],
-  'mechanical': ['core-engineering-jobs-for-freshers-india'],
-  'civil': ['core-engineering-jobs-for-freshers-india'],
-  'electrical': ['core-engineering-jobs-for-freshers-india'],
-  'freshers': [ 'core-engineering-jobs-for-freshers-india',
+BLOG_TAGS = { 'big-four': ['big-four-fresher-jobs-india-ey-pwc'],
+  'ey': ['big-four-fresher-jobs-india-ey-pwc'],
+  'pwc': ['big-four-fresher-jobs-india-ey-pwc'],
+  'freshers': [ 'big-four-fresher-jobs-india-ey-pwc',
+                'core-engineering-jobs-for-freshers-india',
                 'design-jobs-for-freshers-india',
                 'qa-testing-jobs-for-freshers-india',
                 'cybersecurity-jobs-for-freshers-india',
@@ -31505,6 +31857,45 @@ BLOG_TAGS = { 'global': [ 'questions-to-ask-labour-market-data-vendor',
                 'tech-companies-no-cgpa-cutoff-freshers',
                 'non-cs-engineering-branches-software-jobs-eligibility',
                 'best-job-portals-for-freshers-india'],
+  'consulting': ['big-four-fresher-jobs-india-ey-pwc'],
+  'companies': [ 'big-four-fresher-jobs-india-ey-pwc',
+                 'who-is-hiring-freshers-india-now',
+                 'tcs-fresher-hiring-2027-batch-status',
+                 'deloitte-usi-analyst-eligibility-freshers',
+                 'amazon-india-sde-eligibility-freshers',
+                 'ltimindtree-eligibility-branch-batch-degree-criteria',
+                 'hcltech-eligibility-branch-batch-degree-criteria',
+                 'capgemini-eligibility-branch-batch-degree-criteria',
+                 'cognizant-eligibility-branch-batch-degree-criteria',
+                 'accenture-eligibility-branch-batch-degree-criteria',
+                 'wipro-eligibility-branch-batch-degree-criteria',
+                 'infosys-eligibility-branch-batch-degree-criteria',
+                 'tcs-eligibility-branch-batch-degree-criteria',
+                 'tech-companies-all-branches-allowed-directory'],
+  'global': [ 'questions-to-ask-labour-market-data-vendor',
+              'remote-hybrid-job-postings-nine-countries',
+              'job-posting-data-point-in-time-look-ahead-bias',
+              'job-posting-duplicates-vacancy-counts',
+              'ontario-job-posting-rules-2026-pay-ai-canadian-experience',
+              'washington-job-posting-pay-range-rule',
+              'job-posting-data-curriculum-review',
+              'eu-pay-transparency-directive-job-applicants',
+              'job-posting-data-same-store-index',
+              'do-us-job-postings-show-salary'],
+  'labour-market-data': [ 'questions-to-ask-labour-market-data-vendor',
+                          'remote-hybrid-job-postings-nine-countries',
+                          'job-posting-data-point-in-time-look-ahead-bias',
+                          'job-posting-duplicates-vacancy-counts',
+                          'job-posting-data-curriculum-review'],
+  'data-vendors': ['questions-to-ask-labour-market-data-vendor'],
+  'research-desks': [ 'questions-to-ask-labour-market-data-vendor',
+                      'job-posting-data-point-in-time-look-ahead-bias',
+                      'job-posting-duplicates-vacancy-counts'],
+  'procurement': ['questions-to-ask-labour-market-data-vendor'],
+  'core-engineering': ['core-engineering-jobs-for-freshers-india'],
+  'mechanical': ['core-engineering-jobs-for-freshers-india'],
+  'civil': ['core-engineering-jobs-for-freshers-india'],
+  'electrical': ['core-engineering-jobs-for-freshers-india'],
   'remote-jobs': [ 'remote-hybrid-job-postings-nine-countries',
                    'work-from-home-jobs-for-freshers-india'],
   'hybrid-work': ['remote-hybrid-job-postings-nine-countries'],
@@ -31586,19 +31977,6 @@ BLOG_TAGS = { 'global': [ 'questions-to-ask-labour-market-data-vendor',
   'students': ['internships-in-india-where-they-are'],
   'cities': [ 'internships-in-india-where-they-are',
               'entry-level-jobs-by-city-india'],
-  'companies': [ 'who-is-hiring-freshers-india-now',
-                 'tcs-fresher-hiring-2027-batch-status',
-                 'deloitte-usi-analyst-eligibility-freshers',
-                 'amazon-india-sde-eligibility-freshers',
-                 'ltimindtree-eligibility-branch-batch-degree-criteria',
-                 'hcltech-eligibility-branch-batch-degree-criteria',
-                 'capgemini-eligibility-branch-batch-degree-criteria',
-                 'cognizant-eligibility-branch-batch-degree-criteria',
-                 'accenture-eligibility-branch-batch-degree-criteria',
-                 'wipro-eligibility-branch-batch-degree-criteria',
-                 'infosys-eligibility-branch-batch-degree-criteria',
-                 'tcs-eligibility-branch-batch-degree-criteria',
-                 'tech-companies-all-branches-allowed-directory'],
   'hiring': ['who-is-hiring-freshers-india-now'],
   'software-engineering': ['software-engineer-fresher-skills-india'],
   'tech-stack': ['software-engineer-fresher-skills-india'],
@@ -31704,7 +32082,8 @@ BLOG_TAGS = { 'global': [ 'questions-to-ask-labour-market-data-vendor',
   'data-audit': ['state-of-ats-ingestion-460k-jobs'],
   'ingestion': ['state-of-ats-ingestion-460k-jobs']}
 
-BLOG_CATEGORIES = { 'Market Intelligence': [ 'questions-to-ask-labour-market-data-vendor',
+BLOG_CATEGORIES = { 'Market Intelligence': [ 'big-four-fresher-jobs-india-ey-pwc',
+                           'questions-to-ask-labour-market-data-vendor',
                            'core-engineering-jobs-for-freshers-india',
                            'design-jobs-for-freshers-india',
                            'qa-testing-jobs-for-freshers-india',
@@ -47832,13 +48211,245 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                                '- These are postings, not '
                                                'hiring. A remote role can be '
                                                'filled, withdrawn or closed '
-                                               'without a notice.\n'}
+                                               'without a notice.\n',
+  'big-four-fresher-jobs-india-ey-pwc': '---\n'
+                                        'title: "Big Four Fresher Jobs in '
+                                        'India: What EY and PwC Are Posting '
+                                        'Right Now"\n'
+                                        'slug: '
+                                        '"big-four-fresher-jobs-india-ey-pwc"\n'
+                                        'description: "EY had 221 and PwC 152 '
+                                        'entry-level India roles live on their '
+                                        'career sites in the month to 5 '
+                                        'December 2026. Which roles, which '
+                                        'cities, and why Deloitte and KPMG '
+                                        'barely show up."\n'
+                                        'seo_title: "EY and PwC Fresher Jobs '
+                                        'in India (December 2026)"\n'
+                                        'seo_description: "EY had 221 and PwC '
+                                        '152 entry-level India roles live on '
+                                        'their career sites. The titles, '
+                                        'cities and practices hiring, and how '
+                                        'to apply to the Big Four."\n'
+                                        'published_at: "2026-12-13T03:30:00Z"\n'
+                                        'updated_at: "2026-12-13T03:30:00Z"\n'
+                                        'author:\n'
+                                        '  name: "Guaq AI Research Team"\n'
+                                        '  role: "Career and Hiring Research"\n'
+                                        '  url: "https://jobs.guaqai.me"\n'
+                                        '  avatar_url: '
+                                        '"/assets/brand/wordmark-light.png"\n'
+                                        'category: "Market Intelligence"\n'
+                                        'tags:\n'
+                                        '  - "big-four"\n'
+                                        '  - "ey"\n'
+                                        '  - "pwc"\n'
+                                        '  - "freshers"\n'
+                                        '  - "consulting"\n'
+                                        '  - "companies"\n'
+                                        'reading_time_minutes: 5\n'
+                                        'featured: false\n'
+                                        'og_image: '
+                                        '"https://jobs.guaqai.me/assets/hero-product.jpg"\n'
+                                        'faqs:\n'
+                                        '  - question: "Does EY hire freshers '
+                                        'in India?"\n'
+                                        '    answer: "Yes. In the Employed '
+                                        'index, EY had 221 entry-level India '
+                                        'roles live on its careers site '
+                                        'between 5 November and 5 December '
+                                        '2026, 40.6% of its 545 live India '
+                                        'roles. Most were consulting roles '
+                                        'titled project consultant, consultant '
+                                        'or associate consultant, and 149 were '
+                                        'in Delhi."\n'
+                                        '  - question: "Does PwC hire freshers '
+                                        'in India?"\n'
+                                        '    answer: "Yes. PwC had 152 '
+                                        'entry-level India roles live in the '
+                                        'Employed index in the same window, '
+                                        '26.0% of its 584. The most common '
+                                        'title was associate, and Kolkata had '
+                                        'the most (46)."\n'
+                                        '  - question: "Why can\'t I find '
+                                        'Deloitte or KPMG fresher jobs '
+                                        'online?"\n'
+                                        '    answer: "In the Employed index, '
+                                        'Deloitte had only 16 and KPMG 3 live '
+                                        'India roles in the same window, which '
+                                        'suggests most of their fresher hiring '
+                                        'runs through campus and separate '
+                                        'portals rather than individual '
+                                        'postings the index reads. Check their '
+                                        'own careers sites directly."\n'
+                                        'cross_links:\n'
+                                        '  - label: "Who is hiring freshers in '
+                                        'India right now?"\n'
+                                        '    url: '
+                                        '"/blogs/who-is-hiring-freshers-india-now"\n'
+                                        '  - label: "Browse live consulting '
+                                        'roles"\n'
+                                        '    url: "/feed"\n'
+                                        'data_sources:\n'
+                                        '  - "Employed index snapshot: India '
+                                        'roles live on employer career sites 5 '
+                                        'November to 5 December 2026; employer '
+                                        'names matched as whole words (EY, '
+                                        'PwC, Deloitte, KPMG)"\n'
+                                        '---\n'
+                                        '\n'
+                                        '**EY and PwC are two of the largest '
+                                        'entry-level recruiters on employer '
+                                        'career sites in India right now.** In '
+                                        'the Employed index, EY had 221 '
+                                        'entry-level India roles live between '
+                                        '5 November and 5 December 2026 and '
+                                        'PwC had 152, mostly in consulting and '
+                                        'advisory. Deloitte and KPMG, by '
+                                        'contrast, had only 16 and 3 live '
+                                        'India roles of any level in the '
+                                        'Employed index, so their fresher '
+                                        'hiring is mostly happening somewhere '
+                                        'other than individual job postings.\n'
+                                        '\n'
+                                        'Checked on 5 December 2026.\n'
+                                        '\n'
+                                        '## 1. EY: consulting roles, '
+                                        'concentrated in Delhi\n'
+                                        '\n'
+                                        '| EY, India | Value |\n'
+                                        '|---|---|\n'
+                                        '| Live India roles | 545 |\n'
+                                        '| Entry-level | 221 (40.6%) |\n'
+                                        '| Top entry-level titles | project '
+                                        'consultant 130, consultant 24, '
+                                        'associate consultant 15 |\n'
+                                        '| Top entry-level city | Delhi 149, '
+                                        'then Mumbai 19 and Bengaluru 17 |\n'
+                                        '| Main category | business/consulting '
+                                        '174 |\n'
+                                        '\n'
+                                        'Source: Employed index, EY India '
+                                        'roles live 5 November to 5 December '
+                                        '2026.\n'
+                                        '\n'
+                                        'A 40.6% entry-level share is very '
+                                        'high for any employer in the Employed '
+                                        "index. EY's entry-level postings "
+                                        'cluster in Delhi and in consulting, '
+                                        'with smaller groups in compliance, '
+                                        'tax and data. "Project consultant" is '
+                                        'the dominant title; read each posting '
+                                        'for the practice (for example '
+                                        'technology consulting or risk) '
+                                        'because the title alone does not '
+                                        'say.\n'
+                                        '\n'
+                                        '## 2. PwC: associates, with Kolkata '
+                                        'leading\n'
+                                        '\n'
+                                        '| PwC, India | Value |\n'
+                                        '|---|---|\n'
+                                        '| Live India roles | 584 |\n'
+                                        '| Entry-level | 152 (26.0%) |\n'
+                                        '| Top entry-level title | associate '
+                                        '78 |\n'
+                                        '| Top entry-level cities | Kolkata '
+                                        '46, Bengaluru 28, Gurugram 28, Mumbai '
+                                        '26 |\n'
+                                        '| Main categories | '
+                                        'business/consulting 65, '
+                                        'legal/compliance 13 |\n'
+                                        '\n'
+                                        'Source: Employed index, PwC India '
+                                        'roles live 5 November to 5 December '
+                                        '2026.\n'
+                                        '\n'
+                                        "PwC's entry-level postings in the "
+                                        'Employed index are mostly "associate" '
+                                        'roles in advisory, with Kolkata the '
+                                        'single largest city. Skills named '
+                                        'include accounting (19.7%), SAP '
+                                        '(17.1%) and SQL (13.8%), reflecting a '
+                                        'mix of audit-adjacent and technology '
+                                        'consulting work.\n'
+                                        '\n'
+                                        '## 3. Deloitte and KPMG: look beyond '
+                                        'job postings\n'
+                                        '\n'
+                                        'Deloitte (16 live India roles) and '
+                                        'KPMG (3) barely register in the '
+                                        'Employed index. That is a statement '
+                                        'about where their hiring is visible, '
+                                        'not about whether they hire freshers. '
+                                        'Check their own careers and campus '
+                                        'pages directly, and watch for '
+                                        'off-campus drive notices.\n'
+                                        '\n'
+                                        '## 4. How to apply to the Big Four as '
+                                        'a fresher\n'
+                                        '\n'
+                                        '1. **Pick a practice**: audit, tax, '
+                                        'consulting, risk or technology. '
+                                        'Postings are organised by practice, '
+                                        'and so are interviews.\n'
+                                        "2. **Apply on the firm's own careers "
+                                        'site**, and set a search alert for '
+                                        'your city and practice.\n'
+                                        '3. **Prepare for aptitude and '
+                                        'case-style questions**, plus '
+                                        'practice-specific basics (accounting '
+                                        'for audit, Excel and SQL for '
+                                        'consulting and data roles).\n'
+                                        "4. **Mind the city**: EY's "
+                                        'entry-level roles in the Employed '
+                                        "index are heavily in Delhi, PwC's in "
+                                        'Kolkata.\n'
+                                        '\n'
+                                        'Find live entry-level EY and PwC '
+                                        'roles from their career sites on '
+                                        '[Employed](https://jobs.guaqai.me/feed).\n'
+                                        '\n'
+                                        '### Limits\n'
+                                        '\n'
+                                        'Employer names are matched as whole '
+                                        'words, so "PwC" includes PwC entities '
+                                        'listed under that name. Counts are '
+                                        'live postings, not hires, from the '
+                                        'roughly 5,000 employer career sites '
+                                        'the Employed index reads.\n'}
 
 BLOG_INDEX_JSON = """{
   "version": "1.0",
-  "total_posts": 64,
-  "generated_at": "2026-12-12T15:00:00Z",
+  "total_posts": 65,
+  "generated_at": "2026-12-13T03:30:00Z",
   "posts": [
+    {
+      "slug": "big-four-fresher-jobs-india-ey-pwc",
+      "title": "Big Four Fresher Jobs in India: What EY and PwC Are Posting Right Now",
+      "description": "EY had 221 and PwC 152 entry-level India roles live on their career sites in the month to 5 December 2026. Which roles, which cities, and why Deloitte and KPMG barely show up.",
+      "published_at": "2026-12-13T03:30:00Z",
+      "updated_at": "2026-12-13T03:30:00Z",
+      "url": "https://jobs.guaqai.me/blogs/big-four-fresher-jobs-india-ey-pwc",
+      "markdown_url": "https://jobs.guaqai.me/blogs/big-four-fresher-jobs-india-ey-pwc.md",
+      "author": {
+        "name": "Guaq AI Research Team",
+        "role": "Career and Hiring Research",
+        "url": "https://jobs.guaqai.me",
+        "avatar_url": "/assets/brand/wordmark-light.png"
+      },
+      "category": "Market Intelligence",
+      "tags": [
+        "big-four",
+        "ey",
+        "pwc",
+        "freshers",
+        "consulting",
+        "companies"
+      ],
+      "word_count": 491,
+      "reading_time_minutes": 5
+    },
     {
       "slug": "questions-to-ask-labour-market-data-vendor",
       "title": "Questions to Ask a Labour Market Data Vendor Before You Buy a Job-Posting Feed",
@@ -49403,8 +50014,33 @@ BLOG_FEED_XML = """<?xml version="1.0" encoding="UTF-8"?>
     <link>https://jobs.guaqai.me/blogs</link>
     <description>Empirical analysis, ATS engineering audits, and tech hiring reports from Employed by Guaq AI.</description>
     <language>en</language>
-    <lastBuildDate>Sat, 12 Dec 2026 15:00:00 +0000</lastBuildDate>
+    <lastBuildDate>Sun, 13 Dec 2026 03:30:00 +0000</lastBuildDate>
     <atom:link href="https://jobs.guaqai.me/blogs/feed.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Big Four Fresher Jobs in India: What EY and PwC Are Posting Right Now</title>
+      <link>https://jobs.guaqai.me/blogs/big-four-fresher-jobs-india-ey-pwc</link>
+      <guid isPermaLink="true">https://jobs.guaqai.me/blogs/big-four-fresher-jobs-india-ey-pwc</guid>
+      <pubDate>Sun, 13 Dec 2026 03:30:00 +0000</pubDate>
+      <category>Market Intelligence</category>
+      <description>EY had 221 and PwC 152 entry-level India roles live on their career sites in the month to 5 December 2026. Which roles, which cities, and why Deloitte and KPMG barely show up.</description>
+      <content:encoded><![CDATA[<p><strong>EY and PwC are two of the largest entry-level recruiters on employer career sites in India right now.</strong> In the Employed index, EY had 221 entry-level India roles live between 5 November and 5 December 2026 and PwC had 152, mostly in consulting and advisory. Deloitte and KPMG, by contrast, had only 16 and 3 live India roles of any level in the Employed index, so their fresher hiring is mostly happening somewhere other than individual job postings.</p>
+<p>Checked on 5 December 2026.</p>
+<h2 id="1-ey-consulting-roles-concentrated-in-delhi" class="blog-heading"><a href="#1-ey-consulting-roles-concentrated-in-delhi" class="heading-anchor" aria-hidden="true">#</a> 1. EY: consulting roles, concentrated in Delhi</h2>
+<div class="table-wrap"><table class="reftable"><thead><tr><th>EY, India</th><th>Value</th></tr></thead><tbody><tr><td>Live India roles</td><td>545</td></tr><tr><td>Entry-level</td><td>221 (40.6%)</td></tr><tr><td>Top entry-level titles</td><td>project consultant 130, consultant 24, associate consultant 15</td></tr><tr><td>Top entry-level city</td><td>Delhi 149, then Mumbai 19 and Bengaluru 17</td></tr><tr><td>Main category</td><td>business/consulting 174</td></tr></tbody></table></div>
+<p>Source: Employed index, EY India roles live 5 November to 5 December 2026.</p>
+<p>A 40.6% entry-level share is very high for any employer in the Employed index. EY&#x27;s entry-level postings cluster in Delhi and in consulting, with smaller groups in compliance, tax and data. &quot;Project consultant&quot; is the dominant title; read each posting for the practice (for example technology consulting or risk) because the title alone does not say.</p>
+<h2 id="2-pwc-associates-with-kolkata-leading" class="blog-heading"><a href="#2-pwc-associates-with-kolkata-leading" class="heading-anchor" aria-hidden="true">#</a> 2. PwC: associates, with Kolkata leading</h2>
+<div class="table-wrap"><table class="reftable"><thead><tr><th>PwC, India</th><th>Value</th></tr></thead><tbody><tr><td>Live India roles</td><td>584</td></tr><tr><td>Entry-level</td><td>152 (26.0%)</td></tr><tr><td>Top entry-level title</td><td>associate 78</td></tr><tr><td>Top entry-level cities</td><td>Kolkata 46, Bengaluru 28, Gurugram 28, Mumbai 26</td></tr><tr><td>Main categories</td><td>business/consulting 65, legal/compliance 13</td></tr></tbody></table></div>
+<p>Source: Employed index, PwC India roles live 5 November to 5 December 2026.</p>
+<p>PwC&#x27;s entry-level postings in the Employed index are mostly &quot;associate&quot; roles in advisory, with Kolkata the single largest city. Skills named include accounting (19.7%), SAP (17.1%) and SQL (13.8%), reflecting a mix of audit-adjacent and technology consulting work.</p>
+<h2 id="3-deloitte-and-kpmg-look-beyond-job-postings" class="blog-heading"><a href="#3-deloitte-and-kpmg-look-beyond-job-postings" class="heading-anchor" aria-hidden="true">#</a> 3. Deloitte and KPMG: look beyond job postings</h2>
+<p>Deloitte (16 live India roles) and KPMG (3) barely register in the Employed index. That is a statement about where their hiring is visible, not about whether they hire freshers. Check their own careers and campus pages directly, and watch for off-campus drive notices.</p>
+<h2 id="4-how-to-apply-to-the-big-four-as-a-fresher" class="blog-heading"><a href="#4-how-to-apply-to-the-big-four-as-a-fresher" class="heading-anchor" aria-hidden="true">#</a> 4. How to apply to the Big Four as a fresher</h2>
+<ol><li><strong>Pick a practice</strong>: audit, tax, consulting, risk or technology. Postings are organised by practice, and so are interviews.</li><li><strong>Apply on the firm&#x27;s own careers site</strong>, and set a search alert for your city and practice.</li><li><strong>Prepare for aptitude and case-style questions</strong>, plus practice-specific basics (accounting for audit, Excel and SQL for consulting and data roles).</li><li><strong>Mind the city</strong>: EY&#x27;s entry-level roles in the Employed index are heavily in Delhi, PwC&#x27;s in Kolkata.</li></ol>
+<p>Find live entry-level EY and PwC roles from their career sites on <a href="https://jobs.guaqai.me/feed">Employed</a>.</p>
+<h3 id="limits" class="blog-heading"><a href="#limits" class="heading-anchor" aria-hidden="true">#</a> Limits</h3>
+<p>Employer names are matched as whole words, so &quot;PwC&quot; includes PwC entities listed under that name. Counts are live postings, not hires, from the roughly 5,000 employer career sites the Employed index reads.</p>]]></content:encoded>
+    </item>
     <item>
       <title>Questions to Ask a Labour Market Data Vendor Before You Buy a Job-Posting Feed</title>
       <link>https://jobs.guaqai.me/blogs/questions-to-ask-labour-market-data-vendor</link>
