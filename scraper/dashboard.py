@@ -13697,16 +13697,21 @@ def refresh_b2b_facts(today=None):
 def render_b2b_page(audience=None):
     """The B2B page, rendered once per audience per day (its day counts move daily)."""
     refresh_b2b_facts()
-    return _render_b2b_page(audience, datetime.date.today())
+    snap = hiring_index._SNAP["data"]
+    return _render_b2b_page(audience, datetime.date.today(), snap["as_of"] if snap and not audience else None)
 
 
 @functools.lru_cache(maxsize=16)
-def _render_b2b_page(audience, today):
+def _render_b2b_page(audience, today, ix_asof=None):
     """/hiring-intelligence (and /hiring-intelligence/<audience>): b2b_pages.py in the site shell, full width."""
     if audience:
         title, description, body, ld = b2b_pages.audience_page(audience, PUBLIC_BASE_URL)
     else:
         title, description, body, ld = b2b_pages.page(PUBLIC_BASE_URL)
+        snap = hiring_index._SNAP["data"]
+        if ix_asof and snap and snap["as_of"] == ix_asof:
+            # At the top of the page, above the hero.
+            body = body.replace('<div class="b2b-wrap">', '<div class="b2b-wrap">' + hiring_index.teaser(snap), 1)
     slug = b2b_pages.SLUG + ("/" + audience if audience else "")
     return _render_site_page(slug, title, description, body, jsonld=ld,
                              wide=True, extra_css=b2b_pages.PAGE_CSS, default_light=True,

@@ -50,6 +50,11 @@ class HiringIndexTests(unittest.TestCase):
             {**snap(), "countries": {"7": snap()["countries"]["7"], "30": {"surges": [{"key": "us", "before": 5, "after": 6, "pct": 20.0}], "declines": []}}},
             "https://x")["body"])
 
+    def test_teaser_links_to_the_index(self):
+        h = hx.teaser(snap())
+        self.assertIn('href="/index"', h)
+        self.assertIn("101.2", h)
+
 
 if __name__ == "__main__":
     unittest.main()
