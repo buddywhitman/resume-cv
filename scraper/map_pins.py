@@ -60,18 +60,42 @@ def segment(arrangement, role_type) -> tuple:
     return w, (LEVEL_OF.get(r, 2) if r else 3)
 
 
+def _words(text: str) -> list:
+    return re.findall(r"[a-z0-9]+", (text or "").lower())
+
+
+_PARK_GENERIC = {"industrial", "area", "estate", "park", "zone", "tech", "technology", "it", "business", "sez",
+                 "software", "the", "of", "and", "phase", "sector", "road", "city", "hub", "centre", "center",
+                 "corporate", "special", "economic", "export", "processing", "cyber", "bio", "info"}
+
+
 def _localities():
-    """data/localities.json: ([(name, (lat, lng))], max_km). Longest names first so
-    "electronic city phase 2" cannot lose to a shorter area."""
+    """({name words: [(lat, lng), ...]}, max_km, longest name in words). The named business districts
+    of data/localities.json plus the tech parks, SEZs and industrial estates of data/parks_*.json.gz
+    (scripts/maintenance/extract_osm_campuses.py). A park name needs two words with at least one that
+    is not generic ("Tech Park" alone names nothing), and one name may sit in several cities."""
     global _LOCALITIES
     if _LOCALITIES is None:
+        names, max_km = {}, 45.0
         try:
             with open(os.path.join(os.path.dirname(__file__), "data", "localities.json"), encoding="utf-8") as f:
                 d = json.load(f)
-            areas = sorted(((k, tuple(v)) for k, v in d["areas"].items()), key=lambda kv: -len(kv[0]))
-            _LOCALITIES = (areas, float(d.get("max_km", 45)))
+            max_km = float(d.get("max_km", 45))
+            for k, v in d["areas"].items():
+                names.setdefault(tuple(_words(k)), []).append(tuple(v))
         except Exception:
-            _LOCALITIES = ([], 0.0)
+            pass
+        import glob
+        for path in sorted(glob.glob(os.path.join(os.path.dirname(__file__), "data", "parks_*.json.gz"))):
+            try:
+                with gzip.open(path, "rt", encoding="utf-8") as f:
+                    for p in json.load(f).get("parks", []):
+                        w = tuple(_words(p.get("name", "")))
+                        if len(w) >= 2 and any(x not in _PARK_GENERIC for x in w):
+                            names.setdefault(w, []).append((float(p["lat"]), float(p["lng"])))
+            except Exception:
+                continue
+        _LOCALITIES = (names, max_km, max((len(k) for k in names), default=0))
     return _LOCALITIES
 
 
@@ -82,13 +106,19 @@ def _km(a, b) -> float:
 
 
 def locality_for(text: str, city_pt):
-    """(area name, [lat, lng]) when the location text names a known business district that is
-    near the city it resolved to, else None."""
-    areas, max_km = _localities()
-    low = (text or "").lower()
-    for name, pt in areas:
-        if re.search(r"(?<![a-z])" + re.escape(name) + r"(?![a-z])", low) and _km(city_pt, pt) <= max_km:
-            return name, list(pt)
+    """(area name, [lat, lng]) when the location text names a known business district or tech park
+    that is near the city it resolved to, else None. The longest name wins ("electronic city phase 2"
+    over "electronic city"); a name that exists in several cities resolves to the copy nearest the city."""
+    names, max_km, longest = _localities()
+    words = _words(text)
+    for n in range(min(longest, len(words)), 0, -1):
+        for i in range(len(words) - n + 1):
+            pts = names.get(tuple(words[i:i + n]))
+            if not pts:
+                continue
+            best = min(pts, key=lambda p: _km(city_pt, p))
+            if _km(city_pt, best) <= max_km:
+                return " ".join(words[i:i + n]), list(best)
     return None
 
 
@@ -97,20 +127,31 @@ OFFICE_AREA_KM = 6       # ...and to a named district when this close to the dis
 
 
 def osm_offices():
-    """data/offices_osm.json (scripts/maintenance/fetch_osm_city_offices.py): (company, label, lat, lng)
-    rows from OpenStreetMap, used alongside the company_offices table."""
+    """(company, label, lat, lng) rows from OpenStreetMap, used alongside the company_offices table:
+    data/offices_osm.json (per-city Overpass, scripts/maintenance/fetch_osm_city_offices.py) and
+    data/offices_*.json.gz (whole-country extracts, scripts/maintenance/extract_osm_campuses.py)."""
+    import glob
+    here = os.path.join(os.path.dirname(__file__), "data")
+    out = []
     try:
-        with open(os.path.join(os.path.dirname(__file__), "data", "offices_osm.json"), encoding="utf-8") as f:
-            d = json.load(f)
-        return [(o["company"], o["label"], o["lat"], o["lng"]) for o in d.get("offices", [])]
+        with open(os.path.join(here, "offices_osm.json"), encoding="utf-8") as f:
+            out += [(o["company"], o["label"], o["lat"], o["lng"]) for o in json.load(f).get("offices", [])]
     except Exception:
-        return []
+        pass
+    for path in sorted(glob.glob(os.path.join(here, "offices_*.json.gz"))):
+        try:
+            with gzip.open(path, "rt", encoding="utf-8") as f:
+                out += [(o["company"], o["label"], o["lat"], o["lng"]) for o in json.load(f).get("offices", [])]
+        except Exception:
+            continue
+    return out
 
 
 _INDEX: dict = {"data": None, "at": 0.0}
 _lock = threading.Lock()
 
 
+SPREAD_MAX = 6      # an employer with more campuses than this in one city: a posting with no evidence is "somewhere in the city", not a pin on every one
 CAMPUS_KM = 1.2     # one employer's buildings this close are one campus, so one pin
 
 
@@ -158,7 +199,8 @@ def _targets(by_company, company, part, loc, pt):
     1. an office whose label the location text names ("Microsoft Research, Lavelle Road");
     2. the employer's offices near a district the text names ("Whitefield");
     3. every office the employer has in this city (we cannot tell which team sits where, so each
-       of its real buildings shows the roles that are not tied to another building);
+       of its real buildings shows the roles that are not tied to another building), but only up
+       to SPREAD_MAX campuses: past that a pin on each would be a guess repeated, not evidence;
     4. the named district, else the city itself.
     Returns [(office label or None, [lat, lng], area or None)]."""
     low = part.lower()
@@ -171,7 +213,7 @@ def _targets(by_company, company, part, loc, pt):
         if loc_hit and near:
             targets = [(original, list(opt), None) for lab, opt, original in near
                        if _km(loc_hit[1], opt) <= OFFICE_AREA_KM]
-    if not targets and near:
+    if not targets and near and len(near) <= SPREAD_MAX:
         targets = [(original, list(opt), None) for lab, opt, original in near]
     if not targets:
         targets = [(None, loc_hit[1], loc_hit[0]) if loc_hit else (None, pt, None)]
@@ -379,7 +421,7 @@ def place(index: dict, key: str):
 
 JOBS_SQL = f"""
 SELECT id, title, company, location, role_type, COALESCE(posted_at, ''),
-       EXTRACT(EPOCH FROM (NOW() - COALESCE(last_seen_at, scraped_at)))::int / 60
+       EXTRACT(EPOCH FROM (NOW() - COALESCE(last_seen_at, scraped_at)))::int / 60, NULL, work_arrangement
 FROM jobs
 WHERE {job_hubs.LIVE_DIRECT} AND location = ANY(%s) {{co}}
 ORDER BY COALESCE(last_seen_at, scraped_at) DESC, id DESC
@@ -388,7 +430,7 @@ LIMIT %s OFFSET %s
 # One employer's roles in a city plus its country-wide ones, for filtering down to one office.
 OFFICE_JOBS_SQL = f"""
 SELECT id, title, company, location, role_type, COALESCE(posted_at, ''),
-       EXTRACT(EPOCH FROM (NOW() - COALESCE(last_seen_at, scraped_at)))::int / 60, location_scope
+       EXTRACT(EPOCH FROM (NOW() - COALESCE(last_seen_at, scraped_at)))::int / 60, location_scope, work_arrangement
 FROM jobs
 WHERE {job_hubs.LIVE_DIRECT} AND company = %s AND location IS NOT NULL AND location <> ''
   AND (location = ANY(%s) OR location_scope = %s)
@@ -441,4 +483,4 @@ def jobs(pool, index: dict, key: str, company: str = "", limit: int = 20, offset
     if company and at is not None:
         want = _pt4(at)
         rows = [r for r in rows if want in row_targets(index, r[2], r[3], r[7])][offset:offset + limit]
-    return [{"id": r[0], "role": r[1], "co": r[2], "city": r[3], "type": r[4], "mins": r[6]} for r in rows]
+    return [{"id": r[0], "role": r[1], "co": r[2], "city": r[3], "type": r[4], "mins": r[6], "arr": r[8] if len(r) > 8 else None} for r in rows]

@@ -4578,7 +4578,7 @@ function initPostHog(){
       // utm_source=seo) was lost and those visits showed as direct or internal.
       try {
         var q = new URLSearchParams(LANDING_QS), lp = {};
-        ["utm_source","utm_medium","utm_campaign"].forEach(function(k){ if (q.get(k)) lp["landing_" + k] = q.get(k).slice(0, 64); });
+        ["utm_source","utm_medium","utm_campaign","utm_content"].forEach(function(k){ if (q.get(k)) lp["landing_" + k] = q.get(k).slice(0, 64); });
         if (Object.keys(lp).length) { ph.register_once(lp); ph.setPersonProperties({}, lp); }
       } catch (e) {}
       var q = PH_PENDING; PH_PENDING = [];
@@ -8990,6 +8990,7 @@ function mountAppMap(){
     if (!window.JobMap || !$("jmApp")) return;
     var signedIn = !!(window.Clerk && Clerk.user) || !!state.user;
     window._jmApi = JobMap.mount($("jmApp"), { geolocate: true, fetch: authFetch, signinHref: "/feed?view=map",
+      track: function(n, p){ track(n, p); },
       auth: { state: isPaidPlan() ? "paid" : (signedIn ? "free" : "anon"),
         saved: function(id){ return !!state.saved[id]; },
         save: function(id){ if (!state.saved[id]) { state.saved[id] = true; state.savedOrder.unshift(id); persistBookmark(id, true); $("savedN").textContent = state.savedOrder.length; toast("Saved to your list"); } },
@@ -20258,6 +20259,15 @@ async function bootApp(){
             state.role = prof.platform_role || "member";
             state.isStaff = (state.role === "admin" || state.role === "analyst");
             identify(clerkId, { plan: state.planTier, onboarded: state.onboarded });
+            // The sign-in step of the reel funnel (map_view > map_pin_open > map_filter >
+            // map_apply_click > signed_in > plan_changed). Once per browser session, so a
+            // refresh is not a second sign-in; the creator rides on landing_utm_content.
+            try {
+              if (!sessionStorage.getItem("guaq.signedInSent")) {
+                sessionStorage.setItem("guaq.signedInSent", "1");
+                track("signed_in", { plan: state.planTier, onboarded: state.onboarded });
+              }
+            } catch (e) {}
             state.coins = prof.coins || 0;
             loadPayout();
             loadNotificationPrefs();

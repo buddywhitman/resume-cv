@@ -30,7 +30,7 @@ var CSS = ".jm{position:relative;width:100%;height:100%;min-height:380px;overflo
 ".jm-note{position:absolute;left:10px;bottom:8px;font-size:11px;background:#fffd;padding:2px 6px;z-index:4}" +
 ".jm-note.near{right:10px;bottom:34px;font-size:13px;padding:8px 10px;color:#14110F;background:#fff;border:1.5px solid #14110F}" +
 ".jm-p .bd{margin-left:4px;font-size:11px;background:#14110F;color:#fff;border-radius:9px;padding:0 5px}" +
-".jm-dock{position:absolute;left:50%;bottom:14px;z-index:7;transform:translate(-50%,0);transition:transform .45s cubic-bezier(.2,.9,.25,1.15),opacity .3s ease}" +
+".jm-dock{position:absolute;left:50%;bottom:40px;z-index:7;transform:translate(-50%,0);transition:transform .45s cubic-bezier(.2,.9,.25,1.15),opacity .3s ease}" +
 ".jm-dock.off{transform:translate(-50%,160%);opacity:0;pointer-events:none}" +
 ".jm-dock a,.jm-dock button{display:inline-block;border:2px solid #14110F;background:#c8ff2e;color:#14110F;padding:10px 18px;font-weight:800;font-size:14px;text-decoration:none;cursor:pointer;box-shadow:3px 3px 0 #14110F;white-space:nowrap}" +
 ".jm-dock.sheet{left:0;right:0;bottom:0;transform:none;background:#fff;border-top:2px solid #14110F;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;box-shadow:0 -8px 24px rgba(0,0,0,.18)}" +
@@ -64,6 +64,11 @@ function fmt(n){ return n >= 10000 ? Math.round(n / 1000) + "k" : n >= 1000 ? (n
 
 function mount(host, opts){
   opts = opts || {}; addCss();
+  // Funnel events for the host's analytics: view, pin, filter, apply, upgrade, sign-in. A host
+  // that does not pass `track` loses nothing; the campaign and creator ride on the host's
+  // super properties, never on anything here.
+  function ev(name, props){ try { if (opts.track) opts.track(name, props || {}); } catch (x) {} }
+  ev("map_view", { surface: "map" });
   var auth = opts.auth || { state: "anon" };
   host.innerHTML = '<div class="jm"><div class="jm-gl"></div>' +
     '<button class="jm-sidetab" data-side-toggle aria-expanded="false" hidden>\u2630 Filters</button>' +
@@ -171,7 +176,8 @@ function mount(host, opts){
       : "Pick what suits you and the map shows only the places with matching roles.";
   }
   function segApply(){
-    segDraw(); if (map && ready) { setCities(); Object.keys(markers).forEach(function(id){ markers[id].remove(); delete markers[id]; }); refresh(); }
+    segDraw(); if (segOn()) ev("map_filter", { work: seg.w, level: seg.l });
+    if (map && ready) { setCities(); Object.keys(markers).forEach(function(id){ markers[id].remove(); delete markers[id]; }); refresh(); }
     sideTab.textContent = segOn() ? "\u2630 Filters \u00b7 on" : "\u2630 Filters";
   }
   var byKey = function(){ var o = {}; cities.forEach(function(c){ o[c.k] = c; }); return o; };
@@ -249,6 +255,7 @@ function mount(host, opts){
 
   // --- roles panel
   function openPanel(c, co, office, at){
+    ev("map_pin_open", { place: c.k, employer: !!co });
     panel.classList.add("on"); root.classList.add("pan"); plist.innerHTML = ""; ptitle.textContent = (co ? co + " · " : "") + c.name;
     var st = { off: 0, done: false, busy: false }, seq = (panelSeq = (panelSeq || 0) + 1);
     function more(){
@@ -274,8 +281,11 @@ function mount(host, opts){
     return '<div class="jm-it">' + logo(j.co, top[1] || (pin && pin.logo)) +
       '<div class="t">' + esc(j.role) + '</div><div class="a"><a href="/go/' + j.id + '" target="_blank" rel="noopener nofollow">Apply ↗</a>' +
       (auth.state !== "anon" ? '<button data-jmsave="' + j.id + '">' + (saved ? "Saved" : "Save") + '</button>' : "") + '</div>' +
-      '<div class="s">' + esc(j.co) + ' · ' + esc(j.city) + ' · ' + esc(ago(j.mins)) + '</div></div>';
+      '<div class="s">' + esc(j.co) + ' · ' + esc(j.city) + ' · ' + esc(ago(j.mins)) + '</div>' +
+      '<div class="s">' + esc(ARR[j.arr] || "Work type not stated") + ' · ' + esc(LVL[j.type] || "Level not stated") + '</div></div>';
   }
+  var ARR = {onsite: "On-site", hybrid: "Hybrid", remote: "Remote"};
+  var LVL = {internship: "Internship", intern: "Internship", new_grad: "New grad", junior: "Junior", mid: "Mid level", senior: "Senior", lead: "Lead", staff: "Staff", principal: "Principal", manager: "Manager", director: "Director", executive: "Executive"};
   function lockRows(){
     var h = "";
     for (var i = 0; i < 5; i++) h += '<div class="jm-it" aria-hidden="true"><div class="lg"></div><div class="t">Role title held back</div><div class="a"><a>Apply</a></div><div class="s">Employer \u00b7 City \u00b7 today</div></div>';
@@ -298,7 +308,10 @@ function mount(host, opts){
     var sv = e.target.closest("[data-sv]");
     if (sv) { var q = sv.getAttribute("data-sv").split(":"); seg[q[0]] = +q[1]; segApply(); return; }
     var s = e.target.closest("[data-jmsave]"); if (s && auth.save) { auth.save(+s.dataset.jmsave); s.textContent = "Saved"; }
+    if (e.target.closest("[data-upgrade]")) ev("map_upgrade_click", { tier: auth.state });
     if (e.target.closest("[data-upgrade]") && auth.upgrade) auth.upgrade();
+    var ap = e.target.closest('a[href^="/go/"]'); if (ap) ev("map_apply_click", { tier: auth.state });
+    if (e.target.closest(".jm-dock a, .jm-cta a")) ev("map_signin_click", {});
   });
 
   function nearNote(msg){

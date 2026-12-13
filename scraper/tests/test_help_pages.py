@@ -207,3 +207,46 @@ class ShareButton(unittest.TestCase):
         # left of Report on the card and in the detail header
         self.assertIn("saveBtn(j) + shareBtn(j) +", t)
         self.assertIn('<div class="detail-close">\' + shareBtn(j)', t)
+
+
+class MapFunnelEvents(unittest.TestCase):
+    """The map reports the steps of the reel funnel; the campaign and creator ride along as
+    PostHog super properties (landing_utm_*), never the referral code."""
+
+    def test_map_emits_each_funnel_step(self):
+        here = os.path.dirname(__file__)
+        js = open(os.path.join(here, "..", "jobmap.js"), encoding="utf-8").read()
+        for name in ("map_view", "map_pin_open", "map_filter", "map_apply_click", "map_upgrade_click", "map_signin_click"):
+            self.assertIn(name, js)
+
+    def test_creator_utm_is_kept_and_the_host_passes_track(self):
+        here = os.path.dirname(__file__)
+        html = open(os.path.join(here, "..", "dashboard_template.html"), encoding="utf-8").read()
+        self.assertIn('"utm_campaign","utm_content"', html)
+        self.assertIn("track: function(n, p){ track(n, p); }", html)
+
+
+class SignedInFunnelStep(unittest.TestCase):
+    def test_sign_in_is_reported_once_per_session_and_pro_comes_from_the_webhook(self):
+        here = os.path.dirname(__file__)
+        html = open(os.path.join(here, "..", "dashboard_template.html"), encoding="utf-8").read()
+        self.assertIn('track("signed_in"', html)
+        self.assertIn("guaq.signedInSent", html)
+        py = open(os.path.join(here, "..", "dashboard.py"), encoding="utf-8").read()
+        self.assertIn('analytics.capture("plan_changed"', py)
+
+
+class MapCtaLayout(unittest.TestCase):
+    def test_the_two_map_links_are_separate_buttons_not_one_run_on_line(self):
+        here = os.path.dirname(__file__)
+        src = open(os.path.join(here, "..", "map_hubs.py"), encoding="utf-8").read()
+        self.assertIn('class="mh-cta"', src)
+        self.assertIn('class="mh-btn alt"', src)
+        self.assertNotIn('<p class="hub-cta"><a href="{_e(_feed_link(spec))}">', src)
+
+
+class MapDockClearsAttribution(unittest.TestCase):
+    def test_the_sign_in_button_sits_above_the_map_credit(self):
+        here = os.path.dirname(__file__)
+        js = open(os.path.join(here, "..", "jobmap.js"), encoding="utf-8").read()
+        self.assertIn(".jm-dock{position:absolute;left:50%;bottom:40px;", js)

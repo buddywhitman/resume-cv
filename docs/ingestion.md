@@ -572,21 +572,86 @@ verified, 130 added. 20,616 pages carried no ATS link, 3,579 answered 403/429 (l
 TCS iBegin: the reader (#481) is live but the host answers 403 to every request from the edge since 2026-12-09 evening,
 including plain curl; left alone, re-test later.
 
-## Tech parks and SEZs on the map (plan, 2026-12-10)
+## Offices, campuses and tech parks on the map (2026-12-13)
 
-Employers sit in parks (Manyata, Bagmane, Hinjewadi, Technopark), not on street addresses, so the map
-should show the park as a place a person can search and fly to. Sources, in the order to use them:
+Goal: every employer's real buildings, and every tech park, SEZ and industrial estate a posting can name,
+India first, then the world. Only facts with a public source; a posting that gives no evidence of where
+it sits is shown "somewhere in <city or district>", never on a guessed building.
 
-1. **OpenStreetMap** (`scripts/maintenance/fetch_osm_techparks.py`, run by the manual
-   `techparks-fetch.yml` workflow on a hosted runner, output `scraper/data/techparks_osm.json`, ODbL). Free,
-   global, names plus centre points. Overpass is not reachable from the agent sandbox and must never run on
-   the edge node. Not yet run: trigger the workflow with `countries=IN` first, review the PR it opens.
-2. **Government lists**, for India: the SEZ list at sezindia.gov.in and STPI centre lists at stpi.in.
-   Both publish names and states, not coordinates; geocode once with OSM Nominatim (one request a second)
-   and keep the result in a reviewed JSON, never at request time.
-3. **Leasing news** is a signal for what to add, not a data source: read it, then confirm in OSM.
-4. **Google Places** only for gaps after 1 to 3 (Bengaluru about $0 to 100, all major cities $2 to 3k, all
-   of it $10k+; check Google's current price sheet before committing budget).
+Where a posting's pin goes (`map_pins._targets`, most specific first):
 
-Then: `map_pins.py` reads `techparks_osm.json` and adds a "park" pin layer; a search for a park name flies
-there (`jobmap.js` `flyToName` already handles city names). Employer pins inside a park radius cluster under it.
+1. an office whose label the location text names ("Microsoft Research, Lavelle Road");
+2. the employer's offices near a district or park the text names (`locality_for`: `data/localities.json`
+   plus every `data/parks_*.json.gz`, looked up by word n-grams, longest name first, the copy nearest the
+   resolved city, within `max_km`; a park name made only of generic words such as "IT Park" is ignored);
+3. every campus the employer has in the city, but only up to `SPREAD_MAX` (6): an employer with more
+   campuses than that and no evidence goes to step 4 instead of repeating the roles on every building;
+4. the named district or park, else the city point.
+
+Sources of office points (all read by `map_pins.osm_offices()` next to the `company_offices` table, then
+merged into campuses within `CAMPUS_KM`):
+
+| File | Script | Where it runs | Coverage |
+|---|---|---|---|
+| `data/offices_osm.json` | `fetch_osm_city_offices.py` (Overpass) | hosted runner | top 300 employers x 27 cities |
+| `data/offices_<code>.json.gz`, `data/parks_<code>.json.gz` | `extract_osm_campuses.py` (pyosmium) | `campus-extract.yml`, hosted runner | a whole country |
+| `data/offices_ats.json.gz` | `harvest_ats_offices.py` (SmartRecruiters posting addresses) | `ats-offices.yml`, hosted runner | every SmartRecruiters employer, worldwide |
+| `data/offices_ov_<code>.json.gz` | `extract_overture_places.py` (DuckDB on the S3 release) | same workflow, `iso` input | a whole country |
+
+`extract_osm_campuses.py` reads a Geofabrik extract (the workflow pre-filters it with `osmium tags-filter`
+so the node cache stays small): an office, office/commercial/industrial building, commercial or industrial
+landuse, works or coworking space whose name, operator or brand starts with a `targets.json` employer's
+stem and then a word break is that employer's office (generic one-word stems such as "Global" never
+match). Named tech/IT/business parks, SEZs, STPI centres and industrial estates go to the park list. A way
+is placed at the mean of its nodes; relations are skipped. ODbL: OpenStreetMap contributors.
+
+Run it: dispatch `campus-extract.yml` with `region=asia/india scope=india code=in`, review the data PR it
+opens into beta. Other countries: `europe/united-kingdom uk gb`, `asia/singapore singapore sg`, and so on.
+
+`extract_overture_places.py` reads Overture Maps places (CDLA-Permissive 2.0, the latest release found
+through its STAC catalog, read anonymously so no AWS credentials are sent) inside the country's box. A
+place whose name or brand starts with an employer's stem is that employer's office only when it is a
+workplace (under `services_and_business` in a corporate-office, B2B, technical or professional branch,
+with no consumer word such as ATM, bank, store, fuel, hotel or agent in its path or name) and one of:
+its website is the employer's (its own careers host, its name run together, or its initials: `site`),
+Overture's brand is the employer (`brand`), or the employer's stem has two words or more and the place
+lists no other website (`office`). Each row keeps the rule in `ev`.
+
+Measured on the 2026-11-18 release around Bengaluru (95,351 places with confidence 0.6 or more): name
+plus website alone gave 6,673 matches, nearly all ATMs, bank branches, fuel pumps, stores and franchise
+agents (some named after the agent, a person), plus collisions such as bolt.earth for Bolt. With the
+workplace rule, the label rule and the outlet-chain rule it gives 235 offices for 133 employers that read
+as real sites (Amazon at Bagmane Tech Park, Cisco Campus, Alstom Country HQ). Known residue: some fuel
+company points (Indian Oil) whose category says office.
+
+Both extractors share two guards. An office label that does not start with the employer's name is
+replaced by the name (placement matches labels inside location text, so a label "Bangalore" would pull
+every Bengaluru posting onto one point). An employer's same-named places in more than six separate ~2 km
+cells of one city are a chain of outlets and are dropped; one campus's buildings share a cell or two.
+
+The country boxes live in `fetch_osm_techparks.COUNTRY_BBOX` (36 countries: India, the main job markets
+of North America, Europe, Asia-Pacific, the Middle East, Africa and Latin America; add a box before
+running another). `overture-offices.yml` runs the Overture pass alone for a list of countries or `ALL`
+and opens one data PR with a file per country.
+
+`harvest_ats_offices.py` keeps each distinct street address with coordinates that an employer's own
+SmartRecruiters postings publish (a point with no street is the board's geocode of the city centre and is
+dropped, as are remote postings, (0, 0) and points outside the posting's country). This is the employer's
+own statement of where the job sits, so it outranks both map datasets. Other boards that publish posting
+coordinates can be added as functions next to `fetch_sr`.
+
+Measure before and after any office or park source with `scripts/audits/map_pin_precision.py`: per city,
+the share of roles on one named office, spread across several, at a district or park, and at the city
+point, read from the public map API. A good source moves roles out of "city" without inflating "spread".
+
+Next sources, in order (none of these are in yet):
+
+2. **Wikidata** (CC0): headquarters (P159) and facility coordinates (P625) for listed and large employers.
+3. **Postings that carry coordinates** (some ATS APIs and JSON-LD `jobLocation.geo`): the most specific
+   evidence there is, per posting.
+4. **Government lists** for India: SEZs (sezindia.gov.in) and STPI centres (stpi.in) publish names and
+   states, not coordinates; geocode once and keep a reviewed JSON, never at request time.
+5. **Google Places** only for the gaps left after 1 to 4, after a budget decision.
+
+The older Overpass tech-park fetch (`fetch_osm_techparks.py`, `techparks-fetch.yml`, output
+`data/techparks_osm.json`) is superseded by the park list above for any country with an extract.

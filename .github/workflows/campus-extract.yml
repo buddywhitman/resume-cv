@@ -1,0 +1,89 @@
+name: Campus extract (manual lever)
+
+# Every named office, campus, plant and tech park of one country, from a Geofabrik OpenStreetMap
+# extract, read locally with pyosmium (scraper/scripts/maintenance/extract_osm_campuses.py). Opens a
+# pull request into beta with scraper/data/offices_<code>.json.gz and parks_<code>.json.gz, which
+# map_pins.py reads, plus offices_ov_<code>.json.gz from Overture Maps places (extract_overture_places.py,
+# DuckDB over the public S3 release). NOT scheduled and never on the edge node: the download is a few GB.
+
+on:
+  workflow_dispatch:
+    inputs:
+      region:
+        description: "Geofabrik path, e.g. asia/india, europe/united-kingdom, asia/singapore"
+        default: "asia/india"
+      scope:
+        description: "Location scope as in data/city_coords.json, e.g. india, uk, singapore"
+        default: "india"
+      code:
+        description: "Short code for the file names, e.g. in, gb, sg"
+        default: "in"
+      iso:
+        description: "ISO code for the Overture places pass (needs a box in fetch_osm_techparks.COUNTRY_BBOX); empty skips it"
+        default: "IN"
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: beta
+      - name: Tools
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq osmium-tool
+          pip install -q osmium duckdb
+      - name: Download
+        env:
+          REGION: ${{ inputs.region }}
+        run: |
+          case "$REGION" in *[!a-z0-9/-]*|"") echo "bad region"; exit 1;; esac
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/src.osm.pbf" "https://download.geofabrik.de/${REGION}-latest.osm.pbf"
+          ls -lh "$RUNNER_TEMP/src.osm.pbf"
+      - name: Keep only offices, works, commercial and industrial land, coworking and places
+        run: |
+          osmium tags-filter "$RUNNER_TEMP/src.osm.pbf" \
+            nw/office nw/building=office,offices,commercial,industrial nw/landuse=commercial,industrial \
+            nw/man_made=works nw/industrial nw/amenity=coworking_space nw/place \
+            -o "$RUNNER_TEMP/small.osm.pbf" --overwrite
+          rm -f "$RUNNER_TEMP/src.osm.pbf"; ls -lh "$RUNNER_TEMP/small.osm.pbf"
+      - name: Extract
+        working-directory: scraper
+        env:
+          SCOPE: ${{ inputs.scope }}
+          CODE: ${{ inputs.code }}
+        run: |
+          case "$CODE" in *[!a-z]*|"") echo "bad code"; exit 1;; esac
+          python scripts/maintenance/extract_osm_campuses.py --pbf "$RUNNER_TEMP/small.osm.pbf" --country "$SCOPE" \
+            --offices "data/offices_${CODE}.json.gz" --parks "data/parks_${CODE}.json.gz"
+      - name: Overture places
+        if: ${{ inputs.iso != '' }}
+        working-directory: scraper
+        env:
+          SCOPE: ${{ inputs.scope }}
+          CODE: ${{ inputs.code }}
+          ISO: ${{ inputs.iso }}
+        run: |
+          case "$ISO" in *[!A-Z]*) echo "bad iso"; exit 1;; esac
+          python scripts/maintenance/extract_overture_places.py --country "$ISO" --scope "$SCOPE" \
+            --out "data/offices_ov_${CODE}.json.gz"
+      - name: Open a PR into beta
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CODE: ${{ inputs.code }}
+          REGION: ${{ inputs.region }}
+        run: |
+          git config user.name "github-actions"; git config user.email "actions@users.noreply.github.com"
+          for f in offices parks offices_ov; do if [ -f "scraper/data/${f}_${CODE}.json.gz" ]; then git add "scraper/data/${f}_${CODE}.json.gz"; fi; done
+          if git diff --cached --quiet; then echo "no change"; exit 0; fi
+          b="data/campuses-${CODE}-$(date +%Y%m%d-%H%M)"
+          git checkout -b "$b"
+          git commit -m "data(map): offices and tech parks from OpenStreetMap (${REGION})"
+          git push -u origin "$b"
+          gh pr create --base beta --head "$b" --title "data(map): offices and tech parks from OpenStreetMap (${REGION})" \
+            --body "Extracted by the Campus extract workflow: offices and parks from the Geofabrik ${REGION} extract (ODbL, OpenStreetMap contributors) and offices from Overture Maps places (CDLA-Permissive 2.0)."

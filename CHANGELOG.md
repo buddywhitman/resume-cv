@@ -2,6 +2,26 @@
 
 Every production release, newest first. Generated from each promotion pull request (docs/releasing.md); edit the PR body, not this file.
 
+## [1.7.0] - 2026-12-13
+
+**Maps that know the building**
+
+### Features
+
+- **Pins land on the tech park a role names.** — A location such as "Embassy Tech Village, Outer Ring Road" now puts the role on that park, not on the city centre. Tech parks, IT parks, SEZs and industrial estates come from OpenStreetMap, and the same park name in two cities resolves to the one nearby.
+- **Whole-country office extracts.** — New hosted-runner jobs read every office, campus and plant of a country from OpenStreetMap and from Overture Maps places, India first, then 35 more countries. An office counts only when it is a real workplace of the employer, never an ATM, branch, shop or franchise agent.
+- **Offices from employers' own postings.** — Where a job board publishes a posting's street address and coordinates (SmartRecruiters does), that address becomes one of the employer's offices on the map.
+- **No more pins on every campus.** — When an employer has more than six campuses in a city and a posting does not say which, the role shows at the city or district instead of being copied onto every building.
+- **Entry-level maps for each city.** — Big cities now have their own entry-level map page, linked from the city page.
+- **Role cards on the map say what they don't know.** — Each role shows its work type and level, or "Work type not stated" and "Level not stated" when the posting does not say.
+- **Clearer buttons under public maps.** — "Find roles for you" and "See the roles as a list" are now two separate buttons, stacked on phones.
+
+### Bug fixes
+
+- **The map's sign-in button no longer covers the map credits.**
+- **"Warming up" instead of an error** — right after an update: the app says to try again in a few seconds rather than showing a failure.
+- **Quieter crawler logs.** — A site's robots.txt refusal is logged once per site, not once per page.
+
 ## [1.6.0] - 2026-12-12
 
 **Share a role, and your free ten always show**

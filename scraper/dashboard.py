@@ -7129,8 +7129,11 @@ class DashboardHandler(BaseHTTPRequestHandler):
             expected = status == 503 and data["error"] in ("index_not_ready", "Busy")
             (log.warning if expected else log.error)("HTTP %s on %s %s [ref %s]: %s", status, self.command,
                       self.path.split("?")[0], ref, data["error"][:500])
-            data = dict(data, error="Something went wrong on our side. Please try again.",
+            data = dict(data, error=("We just updated and are warming up. Try again in a few seconds."
+                                     if expected else "Something went wrong on our side. Please try again."),
                         ref=ref)
+            if expected:
+                self._retry_after = 15
         body_bytes = json.dumps(data, ensure_ascii=False,
                                 default=self._json_default).encode("utf-8")
         use_gzip = self.supports_gzip() and len(body_bytes) > 512
@@ -7157,6 +7160,9 @@ class DashboardHandler(BaseHTTPRequestHandler):
         if icache:
             self.send_header("X-Intel-Cache", icache)
             _intel_tls.state = None
+        if getattr(self, "_retry_after", None):
+            self.send_header("Retry-After", str(self._retry_after))
+            self._retry_after = None
         if cache_control and status == 200:
             self.send_header("Cache-Control", cache_control)
         else:
