@@ -136,6 +136,13 @@ jobs:
           find "$base" -mindepth 1 -maxdepth 1 -type d ! -name "$key" -exec rm -rf {} +
           echo "$base/$key/bin" >> "$GITHUB_PATH"
 
+      # The client-script tests need `node`, which the hosted image has and the edge node does not
+      # (they skipped there): fetch Node into the runner's tool cache.
+      - uses: actions/setup-node@v4
+        if: steps.prior.outputs.tested != 'true' && runner.environment == 'self-hosted'
+        with:
+          node-version: "20"
+
       - name: Install Python dependencies
         if: steps.prior.outputs.tested != 'true'
         run: pip install -q -r scraper/requirements.txt -r scraper/requirements-dev.txt
