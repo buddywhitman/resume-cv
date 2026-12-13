@@ -243,3 +243,10 @@ class MapCtaLayout(unittest.TestCase):
         self.assertIn('class="mh-cta"', src)
         self.assertIn('class="mh-btn alt"', src)
         self.assertNotIn('<p class="hub-cta"><a href="{_e(_feed_link(spec))}">', src)
+
+
+class MapDockClearsAttribution(unittest.TestCase):
+    def test_the_sign_in_button_sits_above_the_map_credit(self):
+        here = os.path.dirname(__file__)
+        js = open(os.path.join(here, "..", "jobmap.js"), encoding="utf-8").read()
+        self.assertIn(".jm-dock{position:absolute;left:50%;bottom:40px;", js)
