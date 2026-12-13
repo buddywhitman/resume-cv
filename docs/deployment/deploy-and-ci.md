@@ -117,3 +117,10 @@ with `DASHBOARD_HANDOFF=0/1`) that owns the listening socket and runs `dashboard
 - Two workers overlap for about a minute, so the container limit is 3 GB (the deploy applies it with
   `docker update --memory 3g --memory-swap 3584m`; `docker-compose.yml` carries the same value).
   Check the host has the headroom (`free -m`) if the deploy log shows OOM kills during a handoff.
+
+## Running CI without Actions minutes (December 2026)
+
+- **Any machine or cloud session that opens a PR:** `bash scripts/ci_local.sh`. Runs secret scan, unit, integration and browser suites against a throwaway Postgres (Docker, or your own `DATABASE_URL`) and posts the `local-ci` commit status. Deploy without Actions: `scripts/deploy_manual.sh`.
+- **Laptop runner:** repository variable `CI_RUNNER='["self-hosted","ci"]'` sends unit, integration and browser jobs to the `laptop-wsl` runner (WSL Ubuntu, Windows task "GitHub runner (WSL, resume-cv)", `~/actions-runner`). Delete the variable to go back to hosted runners. If the laptop is off, jobs wait.
+- **The repository is public.** `~/actions-runner/guard.sh` (job-started hook) refuses pull requests from forks on that runner. The edge-node runner has no such guard.
+

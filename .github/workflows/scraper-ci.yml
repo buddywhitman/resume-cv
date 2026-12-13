@@ -59,7 +59,7 @@ jobs:
     # The promotion PR (release/next -> main) carries only what beta already tested, so it needs no
     # run of its own; the push after the merge re-checks that (scripts/ci_already_tested.sh).
     if: github.event_name != 'pull_request' || github.head_ref != 'release/next'
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(vars.CI_RUNNER || '"ubuntu-latest"') }}
     timeout-minutes: 10
     permissions:
       contents: read
@@ -128,7 +128,7 @@ jobs:
     if: >-
       (github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'full-ci'))
       && !inputs.deploy_only && needs.unit-tests.outputs.heavy != 'skip'
-    runs-on: ubuntu-22.04
+    runs-on: ${{ fromJSON(vars.CI_RUNNER || '"ubuntu-latest"') }}
     # Normally ~2 billed minutes; a hung server-spawning suite must not burn the default 360.
     timeout-minutes: 20
     services:
@@ -229,7 +229,7 @@ jobs:
           || contains(toJSON(github.event.commits.*.added), 'scraper/assets/')
           || contains(toJSON(github.event.commits.*.added), 'scraper/tests/')
           || contains(toJSON(github.event.commits.*.removed), 'scraper/'))
-    runs-on: ubuntu-22.04
+    runs-on: ${{ fromJSON(vars.CI_RUNNER || '"ubuntu-latest"') }}
     # Normally ~5 billed minutes; a hung Playwright page must not burn the default 360.
     timeout-minutes: 20
 
@@ -284,7 +284,7 @@ jobs:
 
       - name: Install Playwright Chromium
         if: steps.playwright-cache.outputs.cache-hit != 'true'
-        run: playwright install --with-deps chromium
+        run: playwright install ${{ runner.environment == 'github-hosted' && '--with-deps' || '' }} chromium
 
       - name: Browser E2E suites (real Playwright clicks against the app shell)
         working-directory: scraper
