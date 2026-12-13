@@ -139,6 +139,7 @@ $Files = @(
     "data/world_cities.json",
     "data/programmes.json",
     "data/city_coords.json",
+    "data/land_mask.json",
     "data/localities.json",
     "data/offices_osm.json",
     "data/districts_in.json.gz",
