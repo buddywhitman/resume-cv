@@ -2,6 +2,23 @@
 
 Every production release, newest first. Generated from each promotion pull request (docs/releasing.md); edit the PR body, not this file.
 
+## [1.8.0] - 2026-12-13
+
+**Map: India office and park data with branch-network and homonym guards**
+
+Released 2026-12-13. 2 new feature(s), 0 bug fix(es).
+
+### Features
+
+- **Map: India office and park data with branch-network and homonym guards**
+- **Billing: email the customer when a renewal fails or a subscription goes on hold**
+
+### Under the hood
+
+- **Release: releases are minors only, every 14 days or more; a major needs the owner's approval**
+- **Choose the unit-test runner with the CI_RUNNER variable so tests can leave the edge node**
+- **Run unit tests on the edge runner while hosted minutes are out**
+
 ## [1.7.0] - 2026-12-13
 
 **Maps that know the building**
