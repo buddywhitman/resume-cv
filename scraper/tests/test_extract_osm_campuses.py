@@ -97,6 +97,19 @@ class PbfReader(unittest.TestCase):
         self.assertAlmostEqual(pbf["w100"][0], 12.9905, places=6)   # closed ring: first node once
 
 
+class CityNames(unittest.TestCase):
+    def test_a_point_is_named_by_its_known_spelling_not_a_transliteration(self):
+        d = tempfile.mkdtemp()
+        json.dump({"places": {"india|baeng-geollo": [12.97, 77.59], "india|bengaluru": [12.97, 77.59],
+                              "india|bangalore": [12.97, 77.59], "india|gu er gang": [28.46, 77.03]}},
+                  open(os.path.join(d, "city_coords.json"), "w"))
+        json.dump({"cities": {"bengaluru": ["india", "Bengaluru", 8443675], "bangalore": ["india", "Bangalore", 100]}},
+                  open(os.path.join(d, "world_cities.json"), "w"))
+        rows = dict(((la, lo), n) for n, la, lo, _pop in x.load_cities("india", os.path.join(d, "city_coords.json")))
+        self.assertEqual(rows[(12.97, 77.59)], "Bengaluru")
+        self.assertEqual(rows[(28.46, 77.03)], "Gu Er Gang")        # no known spelling: kept, not dropped
+
+
 class Output(unittest.TestCase):
     def test_main_writes_gzip_json_in_the_map_shape(self):
         d = tempfile.mkdtemp()
@@ -115,3 +128,27 @@ class Output(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Districts(unittest.TestCase):
+    def objs(self, *rows):
+        return [(f"n{i}", {"place": place, "name": name}, pt) for i, (name, place, pt) in enumerate(rows)]
+
+    def test_named_suburbs_are_kept_and_generic_or_region_names_are_not(self):
+        rows = x.districts(self.objs(("Koramangala", "suburb", (12.935, 77.62)),
+                                     ("Sector 62", "suburb", (28.62, 77.36)),
+                                     ("Main Road", "neighbourhood", (12.9, 77.6)),
+                                     ("Karnataka", "neighbourhood", (12.9, 77.6)),
+                                     ("Bengaluru", "suburb", (12.97, 77.59)),
+                                     ("BTM", "quarter", (12.91, 77.61)),
+                                     ("Old Town", "village", (12.9, 77.6))),
+                           CITIES, "india", city_names=["Bengaluru"])
+        self.assertEqual([r["name"] for r in rows], ["Koramangala", "Sector 62"])
+        self.assertEqual(rows[0]["city"], "Bengaluru")
+
+    def test_one_row_per_name_and_place_the_bigger_kind_first(self):
+        rows = x.districts(self.objs(("Jayanagar", "neighbourhood", (12.9251, 77.5831)),
+                                     ("Jayanagar", "suburb", (12.9252, 77.5832)),
+                                     ("Jayanagar", "suburb", (17.4, 78.4))), CITIES, "india")
+        self.assertEqual(len(rows), 2)
+        self.assertEqual(rows[0]["lat"], 12.9252)

@@ -85,6 +85,31 @@ def offices_from_postings(company: str, company_id: str, postings) -> list:
     return list(seen.values())
 
 
+def _street_key(row: dict) -> str:
+    street = row["label"][len(row["company"]):] if row["label"].startswith(row["company"]) else row["label"]
+    return " ".join(re.findall(r"[a-z0-9]+", street.lower()))
+
+
+def drop_coarse_geocodes(rows: list) -> list:
+    """Drop rows whose point is the board's geocode of something bigger than a building, although a
+    street was given: a "street" that is only the city's name ("Continental Taguig"), and every row at a
+    point that carries two or more different streets (the 2026-12-13 run put "14, rue Pergolese", "73 rue
+    Anatole France" and "82 rue Henri Farman" of three employers on Paris's centre, 48.8566, 2.3522).
+    Several employers at one point with one street are a shared building or a mall and stay."""
+    streets = {}
+    for r in rows:
+        streets.setdefault((round(r["lat"], 4), round(r["lng"], 4)), set()).add(_street_key(r))
+    out = []
+    for r in rows:
+        city = " ".join(re.findall(r"[a-z0-9]+", (r.get("city") or "").lower()))
+        if city and _street_key(r) == city:
+            continue
+        if len(streets[(round(r["lat"], 4), round(r["lng"], 4))]) > 1:
+            continue
+        out.append(r)
+    return out
+
+
 def fetch_sr(company_id: str):
     out = []
     for page in range(MAX_PAGES):
@@ -124,7 +149,7 @@ def main(argv=None) -> int:
         rows += found
         if found:
             print(f"[{i + 1}/{len(targets)}] {t['name']}: {len(found)} addresses", flush=True)
-    rows = sorted(drop_outlet_networks(rows), key=lambda o: (o["company"].lower(), o["lat"], o["lng"]))
+    rows = sorted(drop_outlet_networks(drop_coarse_geocodes(rows)), key=lambda o: (o["company"].lower(), o["lat"], o["lng"]))
     n = write_gz(a.out, {"source": "SmartRecruiters posting locations (employer-published)",
                          "at": time.strftime("%Y-%m-%d"), "offices": rows})
     print(f"{len(rows)} offices for {len({o['company'] for o in rows})} employers from {len(done)} boards "

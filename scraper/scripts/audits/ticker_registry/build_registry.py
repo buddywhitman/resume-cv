@@ -299,6 +299,14 @@ CURATED = [
     (["Google / DeepMind India"], "alphabet", "GOOGL", "NASDAQ", None),
     (["Microsoft Research India"], "microsoft", "MSFT", "NASDAQ", None),
     (["Doosan"], "doosan bobcat", "241560", "KRX", None),
+    # 2026-12-13: found by the SEC office harvest, which only accepts a one-word employer name when
+    # entities knows its US ticker. Boards checked: jacobs.jobs (Jacobs Solutions), jobs.ashbyhq.com/cerebras
+    # (Sunnyvale), Unity's 145 roles (Mountain View, Montreal, Copenhagen: the game engine company).
+    # Logitech stays out: its issuer row is the SIX listing (LOGN) and EDGAR's address is not its HQ.
+    (["Skyworks"], "skyworks solutions", "SWKS", "NASDAQ", None),
+    (["Jacobs"], "jacobs solutions", "J", "NYSE", None),
+    (["Cerebras"], "cerebras systems", "CBRS", "NASDAQ", None),
+    (["Unity"], "unity software", "U", "NYSE", None),
 ]
 
 for strings, canon, tk, ex, parent in CURATED:
