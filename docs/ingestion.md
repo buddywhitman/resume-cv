@@ -740,12 +740,30 @@ structured, per-company, per-address source, and reading them would mean extract
 India's own register (MCA21) has registered offices for every company but is not reachable from the
 hosted runners; it can run from the laptop.
 
-Overture, other countries (2026-12-13, run from a cloud session while hosted minutes were exhausted):
-`offices_ov_gb` 1,017 offices for 519 employers (951 by the employer's own website), `offices_ov_sg` 148
-for 111 (139 by website). A sample of 30 UK rows: 27 read as the employer's real site (NVIDIA Reading,
-Vestas R&D in Cowes, Rolls-Royce's blade casting facility, Liebherr Sunderland Works); the rest are a few
-bank branches and shops, which are still that employer's workplaces, and one homonym through the `office`
-rule ("Five Star Solutions" and "Five Star Travel Holidays").
+Overture, all countries run so far (2026-12-13, from a cloud session while hosted minutes were exhausted,
+with the whole-name office rule below):
+
+| Country | Offices | Employers | By website | By brand | By name |
+|---|---|---|---|---|---|
+| India | 923 | 346 | 793 | 40 | 90 |
+| United States | 3,889 | 2,223 | 3,493 | 128 | 268 |
+| United Kingdom | 971 | 492 | 951 | 1 | 19 |
+| Germany | 787 | 403 | 770 | 12 | 5 |
+| Canada | 480 | 296 | 461 | 13 | 6 |
+| Netherlands | 363 | 204 | 356 | 3 | 4 |
+| France | 334 | 213 | 315 | 11 | 8 |
+| Singapore | 145 | 109 | 139 | 3 | 3 |
+| Ireland | 92 | 72 | 90 | 2 | 0 |
+| UAE | 54 | 50 | 48 | 2 | 4 |
+
+The `office` rule (name alone) now needs the place's name to be the employer's whole name, less legal
+words, followed only by office words (`names_the_employer`). Before, any place that started with a
+two-word stem passed, and a US sample of 20 such rows had 14 other businesses ("Red Hawk Midstream" for
+Red Hawk Technologies, "Royal Oaks Energy Services" for Royal Oaks, "Lone Star House of Quilts" for Lone
+Star Ag). After, a sample of 20 named the employer in every row; a few employers with generic names
+("Premier Property Management", "A & Associates") remain a homonym risk. UK sample, 30 rows: the real
+sites (NVIDIA Reading, Vestas R&D in Cowes, Rolls-Royce's blade casting facility) plus a few bank
+branches and shops, which are still that employer's workplaces.
 
 The country boxes live in `fetch_osm_techparks.COUNTRY_BBOX` (36 countries: India, the main job markets
 of North America, Europe, Asia-Pacific, the Middle East, Africa and Latin America; add a box before
