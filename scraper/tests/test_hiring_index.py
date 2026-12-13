@@ -43,6 +43,13 @@ class HiringIndexTests(unittest.TestCase):
         self.assertIn("<rss", hx.to_rss(snap(), "https://x"))
         self.assertIn("/index.md", hx.llms_lines("https://x"))
 
+    def test_country_scope_is_named(self):
+        self.assertEqual(hx.place("us"), "United States")
+        self.assertEqual(hx.place("Atlantis"), "Atlantis")
+        self.assertIn("United States", hx.render(
+            {**snap(), "countries": {"7": snap()["countries"]["7"], "30": {"surges": [{"key": "us", "before": 5, "after": 6, "pct": 20.0}], "declines": []}}},
+            "https://x")["body"])
+
 
 if __name__ == "__main__":
     unittest.main()
