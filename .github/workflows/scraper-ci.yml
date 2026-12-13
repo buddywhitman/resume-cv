@@ -182,7 +182,7 @@ jobs:
           POSTGRES_PASSWORD: postgres
           POSTGRES_DB: job_alerts
         ports:
-          - 5432:5432
+          - 55432:5432   # 5432 is often taken on a self-hosted machine
         options: >-
           --health-cmd pg_isready
           --health-interval 10s
@@ -190,7 +190,7 @@ jobs:
           --health-retries 5
 
     env:
-      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/job_alerts
+      DATABASE_URL: postgresql://postgres:postgres@localhost:55432/job_alerts
       ENABLE_DEV_BYPASS: "true"
 
     steps:
@@ -284,7 +284,7 @@ jobs:
           POSTGRES_PASSWORD: postgres
           POSTGRES_DB: job_alerts
         ports:
-          - 5432:5432
+          - 55432:5432   # 5432 is often taken on a self-hosted machine
         options: >-
           --health-cmd pg_isready
           --health-interval 10s
@@ -292,7 +292,7 @@ jobs:
           --health-retries 5
 
     env:
-      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/job_alerts
+      DATABASE_URL: postgresql://postgres:postgres@localhost:55432/job_alerts
       ENABLE_DEV_BYPASS: "true"
 
     steps:
