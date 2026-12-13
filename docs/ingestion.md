@@ -721,6 +721,13 @@ Then `decide` keeps a row only when exactly one candidate (copies within 0.5 km 
 `NEAR_KM` (40) of a city where the employer has `MIN_ROLES` (3) live roles or more. Each row keeps the
 registry id (`cik`, `ch`, `lei`) and no street address.
 
+SEC, 2026-12-13: 2,681 employers looked up, 601 with a same-named filer, 241 with an operating US
+address, 213 geocoded, 153 kept (NVIDIA and AMD in Santa Clara, Roku in San Jose, F5 in Seattle, Truist in
+Charlotte, GE HealthCare in Chicago, BlackLine in Woodland Hills). Six more were found but left out under
+the one-word rule, because the issuer table has no US ticker for them (Cerebras, Jacobs, Logitech,
+Skyworks and Unity are right, and Epiq is a filer last active in 2016). Adding those tickers to
+`data/listed_issuers.json` would bring the first five back.
+
 Companies House, 2026-12-13: 55 UK registered offices. Why it is strict: the first run kept 83 rows, of which about 15 were homonyms, all micro or
 small companies or stem-only matches of one-word brands ("Adobe Group Limited", a 2023 micro holding
 company; "Block Solutions Holdings Limited"; "Ramp Technologies Ltd"). The real ones (AbbVie in
