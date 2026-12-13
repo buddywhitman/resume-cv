@@ -1,0 +1,282 @@
+"""The Employed Hiring Index: a public, daily-refreshed market page at /index.
+
+Built from the same company_daily panel and intel.py functions the B2B portal uses, so a
+number here is never different from the one a customer sees. Everything is same-store (only
+employers read on both dates), says "advertised roles" and never "layoffs" or "predicts",
+and carries its method. Commentary is deterministic text over the numbers, no LLM.
+
+The snapshot is built off the request path (get_snapshot, stale-while-refresh) and the page
+renders from it, so a crawler never waits on an aggregation.
+"""
+from __future__ import annotations
+
+import html
+import json
+import threading
+import time
+
+import intel
+import job_hubs
+
+SNAPSHOT_TTL_S = 3 * 3600
+HISTORY_DAYS = 90
+WINDOWS = (7, 30)
+_SNAP = {"data": None, "at": 0.0}
+_lock = threading.Lock()
+
+
+def _e(s) -> str:
+    return html.escape(str(s if s is not None else ""), quote=True)
+
+
+def _safe(fn, default):
+    try:
+        return fn()
+    except Exception:
+        return default
+
+
+# --------------------------------------------------------------------------- data
+def build_snapshot(conn) -> dict | None:
+    """Every number the page and its feeds show, from one consistent read."""
+    ser = intel.series(conn, days=HISTORY_DAYS)
+    points = ser.get("series") or []
+    if len(points) < 2:
+        return None
+    last = points[-1]
+
+    def change(days):
+        base = next((p for p in reversed(points[:-1]) if _gap(p["d"], last["d"]) >= days), None)
+        if not base or not base["index"]:
+            return None
+        return round((last["index"] / base["index"] - 1) * 100, 2)
+
+    snap = {
+        "as_of": str(last["d"]), "index": last["index"], "level": last["level"],
+        "chg": {str(w): change(w) for w in WINDOWS + (90,)},
+        "series": [{"d": str(p["d"]), "index": p["index"], "level": p["level"]} for p in points],
+        "method": ser.get("method"),
+        "companies_movers": {}, "sectors": {}, "countries": {}, "cities": {}, "skills": {}, "vendors": {},
+    }
+    for w in WINDOWS:
+        m = _safe(lambda: intel.movers(conn, days=w, group="company", min_base=25, limit=10), {})
+        snap["companies_movers"][str(w)] = {"surges": m.get("surges", []), "declines": m.get("declines", [])}
+        c = _safe(lambda: intel.movers(conn, kind="country", days=w, group="market", min_base=50, limit=10), {})
+        snap["countries"][str(w)] = {"surges": c.get("surges", []), "declines": c.get("declines", [])}
+        ct = _safe(lambda: intel.movers(conn, kind="city", days=w, group="market", min_base=40, limit=10), {})
+        snap["cities"][str(w)] = {"surges": ct.get("surges", []), "declines": ct.get("declines", []),
+                                  "appeared": ct.get("appeared", [])[:8]}
+        sk = _safe(lambda: intel.skill_trends(conn, days=w, limit=12, min_mentions=40), {})
+        snap["skills"][str(w)] = {k: sk.get(k, []) for k in ("emerging", "declining", "new")}
+        snap["skills"][str(w)]["warning"] = sk.get("warning")
+    snap["sectors"] = (_safe(lambda: intel.sectors(conn, days=30), {}) or {}).get("rows", [])[:40]
+    try:
+        from vendors import CATEGORY_MEMBERS
+        for cat in list(CATEGORY_MEMBERS)[:12]:
+            v = _safe(lambda: intel.skill_trends(conn, days=30, category=cat, min_mentions=20), {})
+            if v.get("vendors"):
+                snap["vendors"][cat] = v["vendors"][:6]
+    except Exception:
+        pass
+    snap["built_at"] = int(time.time())
+    return snap
+
+
+def _gap(d0, d1) -> int:
+    from datetime import date
+    a = d0 if isinstance(d0, date) else date.fromisoformat(str(d0))
+    b = d1 if isinstance(d1, date) else date.fromisoformat(str(d1))
+    return (b - a).days
+
+
+def get_snapshot(pool) -> dict | None:
+    data, age = _SNAP["data"], time.time() - _SNAP["at"]
+    if data is not None and age < SNAPSHOT_TTL_S:
+        return data
+    if _lock.acquire(blocking=data is None):
+        if _SNAP["data"] is not None and time.time() - _SNAP["at"] < SNAPSHOT_TTL_S:
+            _lock.release()
+            return _SNAP["data"]
+
+        def refresh():
+            try:
+                conn = pool.getconn()
+                try:
+                    snap = build_snapshot(conn)
+                    conn.rollback()
+                finally:
+                    pool.putconn(conn)
+                if snap:
+                    _SNAP["data"], _SNAP["at"] = snap, time.time()
+            except Exception:
+                pass
+            finally:
+                _lock.release()
+        if data is None:
+            refresh()
+        else:
+            threading.Thread(target=refresh, daemon=True).start()
+    return _SNAP["data"]
+
+
+# --------------------------------------------------------------------------- commentary
+def _signed(p) -> str:
+    return "n/a" if p is None else f"{p:+.1f}%"
+
+
+def _name(r) -> str:
+    return str(r.get("key") or r.get("group") or "").strip()
+
+
+def commentary(s: dict) -> list[str]:
+    """Plain sentences over the numbers. Advertised roles, never layoffs; no forecasts."""
+    out = []
+    c7, c30 = s["chg"].get("7"), s["chg"].get("30")
+    if c7 is not None:
+        tone = "rose" if c7 > 0.2 else "fell" if c7 < -0.2 else "was flat"
+        out.append(f"Advertised roles on the same employers {tone} over the last 7 days "
+                   f"({_signed(c7)}) and moved {_signed(c30)} over 30 days. The index reads "
+                   f"{s['index']:.1f} against a base of 100.")
+    cm = s["companies_movers"].get("7", {})
+    if cm.get("surges"):
+        t = cm["surges"][0]
+        out.append(f"{t['group']} added the most advertised roles by weight: {t['before']:,} to "
+                   f"{t['after']:,} ({_signed(t.get('pct'))}).")
+    if cm.get("declines"):
+        t = cm["declines"][0]
+        out.append(f"{t['group']} advertised the fewest: {t['before']:,} to {t['after']:,} "
+                   f"({_signed(t.get('pct'))}). A lower count of advertised roles is not a layoff.")
+    sk = s["skills"].get("30", {})
+    if sk.get("emerging"):
+        names = ", ".join(r["skill"] for r in sk["emerging"][:3])
+        out.append(f"Skills gaining share of job-post mentions over 30 days: {names}.")
+    if sk.get("declining"):
+        names = ", ".join(r["skill"] for r in sk["declining"][:3])
+        out.append(f"Skills losing share: {names}.")
+    co = s["countries"].get("30", {})
+    if co.get("surges"):
+        out.append(f"{co['surges'][0]['key']} saw the largest rise in advertised roles by country "
+                   f"over 30 days ({_signed(co['surges'][0].get('pct'))}).")
+    return out
+
+
+# --------------------------------------------------------------------------- rendering
+def _spark(points, w=640, h=140) -> str:
+    vals = [p["index"] for p in points]
+    lo, hi = min(vals), max(vals)
+    span = (hi - lo) or 1.0
+    xs = [i * (w - 8) / max(len(vals) - 1, 1) + 4 for i in range(len(vals))]
+    ys = [h - 14 - (v - lo) / span * (h - 28) for v in vals]
+    pts = " ".join(f"{x:.1f},{y:.1f}" for x, y in zip(xs, ys))
+    return (f'<svg class="ix-chart" viewBox="0 0 {w} {h}" role="img" aria-label="Hiring index, last '
+            f'{len(vals)} days: {vals[0]:.1f} to {vals[-1]:.1f}"><polyline points="{pts}" fill="none" '
+            f'stroke="currentColor" stroke-width="2.5"/>'
+            f'<text x="4" y="12" font-size="11" fill="currentColor">{hi:.1f}</text>'
+            f'<text x="4" y="{h-2}" font-size="11" fill="currentColor">{lo:.1f}</text></svg>')
+
+
+def _mover_table(rows, label="Employer", key="group") -> str:
+    if not rows:
+        return '<p class="hub-meta">No qualifying moves in this window.</p>'
+    body = "".join(
+        f'<tr><td>{_e(r.get(key) or r.get("key"))}</td><td class="n">{r["before"]:,}</td>'
+        f'<td class="n">{r["after"]:,}</td><td class="n">{_signed(r.get("pct"))}</td></tr>' for r in rows)
+    return (f'<table class="ix-t"><thead><tr><th>{label}</th><th class="n">Then</th><th class="n">Now</th>'
+            f'<th class="n">Change</th></tr></thead><tbody>{body}</tbody></table>')
+
+
+def _skill_table(rows) -> str:
+    if not rows:
+        return '<p class="hub-meta">Nothing clears the minimum volume today.</p>'
+    body = "".join(
+        f'<tr><td>{_e(r["skill"])}</td><td class="n">{r["share_now_pct"]:.2f}%</td>'
+        f'<td class="n">{r["share_change_pts"]:+.2f} pts</td></tr>' for r in rows)
+    return ('<table class="ix-t"><thead><tr><th>Skill</th><th class="n">Share of mentions</th>'
+            f'<th class="n">Change</th></tr></thead><tbody>{body}</tbody></table>')
+
+
+IX_CSS = """
+.ix-chart{width:100%;height:auto;color:var(--accent,#0B5FFF)}
+.ix-t{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0 18px}
+.ix-t th,.ix-t td{padding:6px 8px;border-bottom:1px solid rgba(127,127,127,.3);text-align:left}
+.ix-t .n{text-align:right;font-variant-numeric:tabular-nums}
+.ix-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+.ix-tldr{border-left:4px solid currentColor;padding:6px 14px;margin:14px 0}
+"""
+
+
+def render(s: dict, base_url: str) -> dict:
+    url = f"{base_url}/index"
+    c7, c30 = s["chg"].get("7"), s["chg"].get("30")
+    lines = commentary(s)
+    title = job_hubs.fit_title("Hiring Index: advertised roles, daily")
+    desc = job_hubs.fit_description(
+        f"The Employed Hiring Index reads {s['index']:.1f} ({_signed(c30)} in 30 days), "
+        "built from live employer job boards.",
+        "Biggest movers, skills and countries, updated daily.")
+    tldr = lines[0] if lines else "Same-store index of advertised roles on employer career boards."
+    cm7, cm30 = s["companies_movers"]["7"], s["companies_movers"]["30"]
+    sk = s["skills"]["30"]
+    body = f"""
+<nav class="hub-crumbs"><a href="/">Employed</a> / Hiring Index</nav>
+<h1>Hiring Index: what employers are advertising, daily</h1>
+<p class="ix-tldr"><b>As of {_e(s['as_of'])}:</b> {_e(tldr)}</p>
+<div class="hub-stats">
+<div class="hub-stat"><b>{s['index']:.1f}</b><span>Index (base 100)</span></div>
+<div class="hub-stat"><b>{_signed(c7)}</b><span>7 days</span></div>
+<div class="hub-stat"><b>{_signed(c30)}</b><span>30 days</span></div>
+<div class="hub-stat"><b>{_signed(s['chg'].get('90'))}</b><span>90 days</span></div>
+</div>
+{_spark(s['series'])}
+<h2>What changed</h2>
+{''.join(f'<p class="hub-lede">{_e(x)}</p>' for x in lines)}
+<div class="ix-grid">
+<section><h2>Employers adding roles, 7 days</h2>{_mover_table(cm7['surges'])}</section>
+<section><h2>Employers advertising fewer, 7 days</h2>{_mover_table(cm7['declines'])}</section>
+<section><h2>Employers adding roles, 30 days</h2>{_mover_table(cm30['surges'])}</section>
+<section><h2>Employers advertising fewer, 30 days</h2>{_mover_table(cm30['declines'])}</section>
+<section><h2>Countries rising, 30 days</h2>{_mover_table(s['countries']['30']['surges'], 'Country', 'key')}</section>
+<section><h2>Countries falling, 30 days</h2>{_mover_table(s['countries']['30']['declines'], 'Country', 'key')}</section>
+<section><h2>Skills gaining share, 30 days</h2>{_skill_table(sk['emerging'])}</section>
+<section><h2>Skills losing share, 30 days</h2>{_skill_table(sk['declining'])}</section>
+</div>
+<h2>Method</h2>
+<p class="hub-lede">{_e(s.get('method') or '')} Counts are advertised roles on employers' own applicant-tracking
+systems, not headcount; a drop is fewer postings, never a layoff. Skill shares are of all skill mentions on employers
+read on both dates. The panel started on 2026-09-06; see <a href="/intel">hiring intelligence</a> for the API and datasets.</p>
+<p class="hub-meta">Data: <a href="/index.json">/index.json</a> · <a href="/index.md">/index.md</a>.</p>
+"""
+    faq = [("What is the Employed Hiring Index?",
+            "A same-store index (base 100) of advertised roles on employers' career boards, refreshed daily."),
+           ("Does a falling index mean layoffs?",
+            "No. It counts advertised roles. A lower count means fewer postings, which is not a headcount measure.")]
+    jsonld = [
+        {"@context": "https://schema.org", "@type": "Dataset", "name": "Employed Hiring Index",
+         "description": desc, "url": url, "dateModified": s["as_of"],
+         "creator": {"@type": "Organization", "name": "Employed by Guaq AI"},
+         "distribution": [{"@type": "DataDownload", "encodingFormat": "application/json",
+                           "contentUrl": f"{base_url}/index.json"}]},
+        {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "Employed", "item": base_url + "/"},
+            {"@type": "ListItem", "position": 2, "name": "Hiring Index", "item": url}]},
+        {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+            {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]},
+    ]
+    return {"title": title, "description": desc, "canonical": url, "jsonld": jsonld,
+            "body": f"<style>{IX_CSS}</style>" + body}
+
+
+def to_json(s: dict) -> str:
+    return json.dumps({"as_of": s["as_of"], "index": s["index"], "change_pct": s["chg"],
+                       "series": s["series"], "commentary": commentary(s),
+                       "movers": s["companies_movers"], "countries": s["countries"],
+                       "skills": s["skills"], "method": s.get("method")}, default=str)
+
+
+def to_markdown(s: dict) -> str:
+    out = [f"# Employed Hiring Index ({s['as_of']})", "",
+           f"Index {s['index']:.1f} (base 100). 7d {_signed(s['chg'].get('7'))}, "
+           f"30d {_signed(s['chg'].get('30'))}, 90d {_signed(s['chg'].get('90'))}.", ""]
+    out += [f"- {x}" for x in commentary(s)]
+    out += ["", "Advertised roles on employer career boards; a drop is not a layoff.", s.get("method") or ""]
+    return "\n".join(out) + "\n"
