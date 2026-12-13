@@ -2,6 +2,50 @@
  "schema": 1,
  "releases": [
   {
+   "version": "1.8.1",
+   "date": "2026-12-13",
+   "title": "Index: RSS feed and an llms.txt line for the Hiring Index",
+   "summary": "Released 2026-12-13. 3 new feature(s), 2 bug fix(es).",
+   "features": [
+    {
+     "t": "Index: RSS feed and an llms.txt line for the Hiring Index",
+     "d": ""
+    },
+    {
+     "t": "Index: the Hiring Index at /index, with JSON and markdown twins",
+     "d": ""
+    },
+    {
+     "t": "B2b: serve the hiring-intelligence page at /intel (canonical), keep /hiring-intelligence",
+     "d": ""
+    }
+   ],
+   "fixes": [
+    {
+     "t": "Billing: price Dodo-unlocalizable countries in USD at their tier; high income never in the cheapest tier",
+     "d": ""
+    },
+    {
+     "t": "Targets: drop duplicate Amplitude board and stop repairs creating duplicates",
+     "d": ""
+    }
+   ],
+   "internal": [
+    {
+     "t": "Install commands point at the public Guaq-AI/employed-plugins mirror",
+     "d": ""
+    },
+    {
+     "t": "Release: releases are patches (1.8.0 -> 1.8.1); a minor or major needs the owner's approval",
+     "d": ""
+    },
+    {
+     "t": "Unit-tests run hosted by default; a self-hosted runner is opt-in via CI_SELF_HOSTED",
+     "d": ""
+    }
+   ]
+  },
+  {
    "version": "1.8.0",
    "date": "2026-12-13",
    "title": "Office pins for far more employers, and a renewal email",
