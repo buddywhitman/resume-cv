@@ -139,34 +139,45 @@ def publish(conn, snap: dict) -> None:
     snap["daily"] = [(r[1], (r[2] if isinstance(r[2], dict) else json.loads(r[2]))) for r in rows if r[0] == "daily"][:60]
 
 
-def get_snapshot(pool) -> dict | None:
+def _refresh(pool) -> None:
+    """Build, publish and store a snapshot. The caller holds _lock; it is released here."""
+    try:
+        conn = pool.getconn()
+        try:
+            snap = build_snapshot(conn)
+            conn.rollback()
+            if snap:
+                try:
+                    publish(conn, snap)
+                except Exception:
+                    conn.rollback()
+        finally:
+            pool.putconn(conn)
+        if snap:
+            _SNAP["data"], _SNAP["at"] = snap, time.time()
+    except Exception:
+        pass
+    finally:
+        _lock.release()
+
+
+def get_snapshot(pool, wait: bool = True) -> dict | None:
+    """The cached snapshot. wait=False (request handlers) never blocks on a cold build: it starts
+    one in the background and returns None, so a crawler right after a restart gets a 503 with
+    Retry-After instead of a hung request."""
     data, age = _SNAP["data"], time.time() - _SNAP["at"]
     if data is not None and age < SNAPSHOT_TTL_S:
         return data
+    if data is None and not wait:
+        if _lock.acquire(blocking=False):
+            threading.Thread(target=_refresh, args=(pool,), daemon=True).start()
+        return None
     if _lock.acquire(blocking=data is None):
         if _SNAP["data"] is not None and time.time() - _SNAP["at"] < SNAPSHOT_TTL_S:
             _lock.release()
             return _SNAP["data"]
 
-        def refresh():
-            try:
-                conn = pool.getconn()
-                try:
-                    snap = build_snapshot(conn)
-                    conn.rollback()
-                    if snap:
-                        try:
-                            publish(conn, snap)
-                        except Exception:
-                            conn.rollback()
-                finally:
-                    pool.putconn(conn)
-                if snap:
-                    _SNAP["data"], _SNAP["at"] = snap, time.time()
-            except Exception:
-                pass
-            finally:
-                _lock.release()
+        refresh = lambda: _refresh(pool)
         if data is None:
             refresh()
         else:

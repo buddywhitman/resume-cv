@@ -111,6 +111,26 @@ class HiringIndexTests(unittest.TestCase):
         self.assertIsNone(hx.render_issue(s, "2026-09", "https://x"))
         self.assertEqual(hx.issue_urls(s), ["/index/archive", "/index/2026-11"])
 
+    def test_cold_snapshot_never_blocks_a_request(self):
+        import threading
+        gate = threading.Event()
+
+        class Pool:
+            def getconn(self):
+                gate.wait(5)
+                raise RuntimeError("no database in this test")
+
+            def putconn(self, c): pass
+
+        hx._SNAP["data"], hx._SNAP["at"] = None, 0.0
+        try:
+            self.assertIsNone(hx.get_snapshot(Pool(), wait=False))   # returns at once, build runs behind it
+            self.assertIsNone(hx.get_snapshot(Pool(), wait=False))   # a second hit does not start another
+        finally:
+            gate.set()
+            hx._lock.acquire(timeout=5)
+            hx._lock.release()
+
 
 if __name__ == "__main__":
     unittest.main()
