@@ -2,6 +2,31 @@
 
 Every production release, newest first. Generated from each promotion pull request (docs/releasing.md); edit the PR body, not this file.
 
+## [1.8.5] - 2026-12-13
+
+**Index: live job market dashboard of daily movers across every tagged f**
+
+Released 2026-12-13. 1 new feature(s), 2 bug fix(es).
+
+### Features
+
+- **Index: live job market dashboard of daily movers across every tagged field**
+
+### Bug fixes
+
+- **Api: city filter finds every spelling, from any spelling, without widening areas**
+- **Landing: referral copy says coins and up to 25% off, not cash or 50%**
+
+### Improvements
+
+- **Blog: VLSI jobs, visa sponsorship in postings, NVIDIA India, Kolkata and Ahmedabad**
+- **Blog: Micron India jobs guide (Sanand and Hyderabad)**
+
+### Under the hood
+
+- **Index: the market dashboard: measures, flow snapshot, board.json, dark-mode trap**
+- **Ingestion: refresh the India graduate-employer gap list**
+
 ## [1.8.4] - 2026-12-13
 
 **index section pages, and public claims that now match the code**

@@ -2,6 +2,48 @@
  "schema": 1,
  "releases": [
   {
+   "version": "1.8.5",
+   "date": "2026-12-13",
+   "title": "Index: live job market dashboard of daily movers across every tagged f",
+   "summary": "Released 2026-12-13. 1 new feature(s), 2 bug fix(es).",
+   "features": [
+    {
+     "t": "Index: live job market dashboard of daily movers across every tagged field",
+     "d": ""
+    }
+   ],
+   "fixes": [
+    {
+     "t": "Api: city filter finds every spelling, from any spelling, without widening areas",
+     "d": ""
+    },
+    {
+     "t": "Landing: referral copy says coins and up to 25% off, not cash or 50%",
+     "d": ""
+    }
+   ],
+   "improvements": [
+    {
+     "t": "Blog: VLSI jobs, visa sponsorship in postings, NVIDIA India, Kolkata and Ahmedabad",
+     "d": ""
+    },
+    {
+     "t": "Blog: Micron India jobs guide (Sanand and Hyderabad)",
+     "d": ""
+    }
+   ],
+   "internal": [
+    {
+     "t": "Index: the market dashboard: measures, flow snapshot, board.json, dark-mode trap",
+     "d": ""
+    },
+    {
+     "t": "Ingestion: refresh the India graduate-employer gap list",
+     "d": ""
+    }
+   ]
+  },
+  {
    "version": "1.8.4",
    "date": "2026-12-13",
    "title": "index section pages, and public claims that now match the code",
