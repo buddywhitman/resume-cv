@@ -130,3 +130,12 @@ At checkout `dashboard._reserve_coin_discount` turns free coins into a single-us
 capped at 25% of that payment by `referral_coins.plan`. The coins are only reserved (`coin_redemptions`, `pending`, 120 min);
 the activating webhook flips the row to `redeemed` exactly once and subtracts them. If Dodo refuses the code, checkout runs
 at full price. Cash payout details (`referral_payouts.py`) remain only for rewards earned before the change.
+
+## Dunning email (2026-12-13, #342)
+
+On `subscription.past_due` (a renewal failed; access stays until `past_due_ends_at`) and
+`subscription.on_hold` (the grace window ended; paid access is paused), `dunning.py` emails the
+customer at the address on the Dodo event, with a 24-hour customer-portal link to change the card
+(or a pointer to Plan settings if the portal call fails). It sends only for a webhook-id the
+`webhook_events` table had not seen, so Dodo's redeliveries do not repeat it, and a failed send is
+logged, never a 500. Dodo's own retries of the charge are unchanged.

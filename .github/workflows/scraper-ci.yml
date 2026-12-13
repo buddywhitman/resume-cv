@@ -59,8 +59,27 @@ jobs:
     # The promotion PR (release/next -> main) carries only what beta already tested, so it needs no
     # run of its own; the push after the merge re-checks that (scripts/ci_already_tested.sh).
     if: github.event_name != 'pull_request' || github.head_ref != 'release/next'
-    runs-on: ${{ fromJSON(vars.CI_RUNNER || '"ubuntu-latest"') }}
+    # Runs on the edge node's self-hosted runner by default (2026-12-13): the Free plan's 2,000
+    # hosted minutes ran out on 2026-12-13 and every hosted job then failed with zero steps
+    # ("recent account payments have failed or your spending limit needs to be increased"),
+    # while self-hosted jobs (secret-scan.yml) kept running. Self-hosted minutes are free, and
+    # this suite is pure functions: about 45 s, run under nice below.
+    #   - Set the repository variable CI_HOSTED to 'true' to go back to a hosted runner
+    #     (gh variable set CI_HOSTED --body true), for instance once the quota resets.
+    #   - Dependabot pull requests stay hosted: they install bumped packages, and code from an
+    #     update bot does not run on the box that serves production.
+    #   - Which self-hosted runner: the repository variable CI_RUNNER, a JSON array of labels
+    #     (gh variable set CI_RUNNER --body '["self-hosted","ci"]'). Register the laptop or a cloud
+    #     machine with the label `ci` (docs/deployment/deploy-and-ci.md, "CI runner") and set it,
+    #     so no test run touches the edge node, which serves production. Unset, it falls back to the
+    #     edge node, niced to the lowest priority, so CI never stops for want of a runner.
+    runs-on: ${{ (vars.CI_HOSTED == 'true' || github.actor == 'dependabot[bot]') && fromJSON('"ubuntu-latest"') || fromJSON(vars.CI_RUNNER || '["self-hosted","edge-node"]') }}
     timeout-minutes: 10
+    # Own checkout folder: the edge runner's shared workspace is also used by sparse checkouts
+    # (see the deploy job), after which a full checkout into it was missing files.
+    defaults:
+      run:
+        working-directory: ci-unit
     permissions:
       contents: read
       actions: read
@@ -70,6 +89,8 @@ jobs:
       heavy: ${{ steps.prior.outputs.heavy }}
     steps:
       - uses: actions/checkout@v5
+        with:
+          path: ci-unit
 
       # Records what this run tests: a hash of every watched file as checked out (on a pull
       # request, GitHub's test merge into main). The push after the merge compares against it.
@@ -97,17 +118,39 @@ jobs:
         run: bash scripts/secret_scan.sh
 
       - uses: actions/setup-python@v6
-        if: steps.prior.outputs.tested != 'true'
+        if: steps.prior.outputs.tested != 'true' && runner.environment == 'github-hosted'
         with:
           python-version: "3.11"
           cache: "pip"
           cache-dependency-path: |
-            scraper/requirements.txt
-            scraper/requirements-dev.txt
+            ci-unit/scraper/requirements.txt
+            ci-unit/scraper/requirements-dev.txt
+
+      # The edge node has no setup-python tool cache: one virtualenv per hash of the requirement
+      # files, kept in the runner's tool cache and reused until they change. Older ones are removed.
+      - name: Python virtualenv (edge runner)
+        if: steps.prior.outputs.tested != 'true' && runner.environment == 'self-hosted'
+        run: |
+          set -euo pipefail
+          python3 --version
+          python3 -c 'import sys; assert sys.version_info >= (3, 11), "the suite needs Python 3.11+"'
+          base="${RUNNER_TOOL_CACHE:?}/scraper-ci-venv"
+          key="$(cat scraper/requirements.txt scraper/requirements-dev.txt | sha256sum | cut -c1-12)"
+          mkdir -p "$base"
+          [ -x "$base/$key/bin/python" ] || { rm -rf "${base:?}/$key"; python3 -m venv "$base/$key"; }
+          find "$base" -mindepth 1 -maxdepth 1 -type d ! -name "$key" -exec rm -rf {} +
+          echo "$base/$key/bin" >> "$GITHUB_PATH"
+
+      # The client-script tests need `node`, which the hosted image has and the edge node does not
+      # (they skipped there): fetch Node into the runner's tool cache.
+      - uses: actions/setup-node@v4
+        if: steps.prior.outputs.tested != 'true' && runner.environment == 'self-hosted'
+        with:
+          node-version: "20"
 
       - name: Install Python dependencies
         if: steps.prior.outputs.tested != 'true'
-        run: pip install -r scraper/requirements.txt -r scraper/requirements-dev.txt
+        run: pip install -q -r scraper/requirements.txt -r scraper/requirements-dev.txt
 
       - name: Fast syntax bytecode check
         if: steps.prior.outputs.tested != 'true'
@@ -115,8 +158,8 @@ jobs:
 
       - name: Fast unit tests (no server, no DB)
         if: steps.prior.outputs.tested != 'true'
-        working-directory: scraper
-        run: python tests/run_fast_tests.py -v
+        working-directory: ci-unit/scraper
+        run: nice -n 19 python tests/run_fast_tests.py -v
 
   integration-tests:
     # GitHub Actions minutes (private repo, 80% of the monthly quota used by 2026-10-13: 188
@@ -128,7 +171,7 @@ jobs:
     if: >-
       (github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'full-ci'))
       && !inputs.deploy_only && needs.unit-tests.outputs.heavy != 'skip'
-    runs-on: ${{ fromJSON(vars.CI_RUNNER || '"ubuntu-latest"') }}
+    runs-on: ${{ (vars.CI_HOSTED == 'true' || github.actor == 'dependabot[bot]') && 'ubuntu-22.04' || fromJSON(vars.CI_RUNNER || '"ubuntu-22.04"') }}
     # Normally ~2 billed minutes; a hung server-spawning suite must not burn the default 360.
     timeout-minutes: 20
     services:
@@ -229,7 +272,7 @@ jobs:
           || contains(toJSON(github.event.commits.*.added), 'scraper/assets/')
           || contains(toJSON(github.event.commits.*.added), 'scraper/tests/')
           || contains(toJSON(github.event.commits.*.removed), 'scraper/'))
-    runs-on: ${{ fromJSON(vars.CI_RUNNER || '"ubuntu-latest"') }}
+    runs-on: ${{ (vars.CI_HOSTED == 'true' || github.actor == 'dependabot[bot]') && 'ubuntu-22.04' || fromJSON(vars.CI_RUNNER || '"ubuntu-22.04"') }}
     # Normally ~5 billed minutes; a hung Playwright page must not burn the default 360.
     timeout-minutes: 20
 
@@ -332,7 +375,7 @@ jobs:
           NEW="$DEST.new"      # staged copy of this commit's files
           PREV="$DEST.prev"    # the live versions they replace - the rollback source
           # Kept in sync with deploy.ps1 by scraper/tests/test_deploy_manifest.py.
-          FILES="referral_coins.py free_reveals.py jobmap.js map_hubs.py map_pins.py hiring_signals.py dashboard.py freshness.py public_numbers.py geo.py dashboard_template.html employer_pilot.py employer_workspace.html employer_workspace.js hierarchical_tagger.py taxonomy.py inference.py compensation.py compensation_eu.py suitability_scorer.py sector_adapters.py security_engine.py risk_engine.py dodo_payments.py localized_prices.json skill_catalogue.json legal_pages.py job_hubs.py blog_data.py email_alerts.py webhook_handlers.py reconcile_subscriptions.py clerk_orgs.py telemetry.py analytics.py scraper.py db_schema.py target_resolver.py skill_syncer.py company_alerts.py clerk_oauth.py axiom_sink.py ops_integrations.py ops_progress.py feed_relax.py feed_search.py feed_index.py handoff.py refresh_postings.py role_alerts.py referral_payouts.py user_notify.py account_deletion.py crawl_policy.py custom_site.py niche_ats.py secret_box.py retention.py data_export.py digest.py digest_runner.py channel_poster.py reminder_email.py campaign_email.py send_campaign.py email_unsubscribe.py notification_prefs.py email_campaigns/v1-0-release.json data/world_cities.json data/city_coords.json data/localities.json data/offices_osm.json data/changelog.json data/listed_issuers.json data/issuer_sectors.json data/issuer_size.json data/startup_funding.json referral_finder.py telegram_bot.py targets.json purge_junk_listings.py retag_jobs.py target_health_report.py repair_targets.py prune_dead_targets.py discover_targets.py discover_ats_tenants.py dedupe_by_url.py backfill_descriptions.py discover_campus_boards.py merge_accounts.py probe_employer_boards.py verify_targets.py market_panel.py market_export.py datasets.py intel_alerts.py city_resolver.py signals.py intel.py labour_market.py vendors.py device_manager.py entities.py organizations.py api_keys.py public_api.py guaq_client.py guaq_cli.py guaq_mcp.py mcp_transport.py oauth_flow.py resume_parser.py assets/hero-product.jpg assets/hero-demo.mp4 assets/hero-poster.jpg assets/connector-demo.mp4 assets/connector-demo-poster.jpg assets/connector-1-job-search.png assets/connector-2-employer-profile.png assets/connector-3-internships.png assets/connector-4-job-detail.png assets/brand/wordmark-light.png assets/brand/wordmark-dark.png assets/brand/apple-touch-icon-180.png requirements.txt apply_tracking.py mcp_widget.py connector_pages.py b2b_pages.py audience_access.py help_content.py help_pages.py assets/brand/icon.svg assets/brand/icon-512.png assets/brand/icon-192.png assets/brand/logo-square.svg assets/brand/logo-square-512.png assets/brand/logo-square-1024.png deployment/docker-compose.yml description_store.py liveness.py research_ledger.py evidence/__init__.py evidence/atoms.py evidence/boilerplate.py evidence/cues.py evidence/reconcile.py evidence/variants.py evidence/zones.py personabench/__init__.py personabench/grid.py personabench/oracle.py personabench/metrics.py personabench/labels.py personabench/run.py personabench/sample.py personabench/RUBRIC.md openapi.json lm_jd.py lm_search.py lm_pf.py coverage_requests.py labour_market_edu.py programmes.py syllabus_parser.py data/programmes.json coverage_worker.py targets_edit.py discover_site_boards.py"
+          FILES="referral_coins.py free_reveals.py jobmap.js map_hubs.py map_pins.py hiring_signals.py dashboard.py freshness.py public_numbers.py geo.py dashboard_template.html employer_pilot.py employer_workspace.html employer_workspace.js hierarchical_tagger.py taxonomy.py inference.py compensation.py compensation_eu.py suitability_scorer.py sector_adapters.py security_engine.py risk_engine.py dodo_payments.py localized_prices.json skill_catalogue.json legal_pages.py job_hubs.py blog_data.py email_alerts.py webhook_handlers.py reconcile_subscriptions.py clerk_orgs.py telemetry.py analytics.py scraper.py db_schema.py target_resolver.py skill_syncer.py company_alerts.py clerk_oauth.py axiom_sink.py ops_integrations.py ops_progress.py feed_relax.py feed_search.py feed_index.py handoff.py refresh_postings.py role_alerts.py referral_payouts.py user_notify.py dunning.py account_deletion.py crawl_policy.py custom_site.py niche_ats.py secret_box.py retention.py data_export.py digest.py digest_runner.py channel_poster.py reminder_email.py campaign_email.py send_campaign.py email_unsubscribe.py notification_prefs.py email_campaigns/v1-0-release.json data/world_cities.json data/city_coords.json data/localities.json data/offices_osm.json data/districts_in.json.gz data/parks_in.json.gz data/offices_in.json.gz data/offices_ats.json.gz data/offices_sec.json.gz data/offices_ch.json.gz data/offices_gleif.json.gz data/offices_ov_in.json.gz data/offices_ov_us.json.gz data/offices_ov_gb.json.gz data/offices_ov_de.json.gz data/offices_ov_ca.json.gz data/offices_ov_nl.json.gz data/offices_ov_fr.json.gz data/offices_ov_sg.json.gz data/offices_ov_ie.json.gz data/offices_ov_ae.json.gz data/changelog.json data/listed_issuers.json data/issuer_sectors.json data/issuer_size.json data/startup_funding.json referral_finder.py telegram_bot.py targets.json purge_junk_listings.py retag_jobs.py target_health_report.py repair_targets.py prune_dead_targets.py discover_targets.py discover_ats_tenants.py dedupe_by_url.py backfill_descriptions.py discover_campus_boards.py merge_accounts.py probe_employer_boards.py verify_targets.py market_panel.py market_export.py datasets.py intel_alerts.py city_resolver.py signals.py intel.py labour_market.py vendors.py device_manager.py entities.py organizations.py api_keys.py public_api.py guaq_client.py guaq_cli.py guaq_mcp.py mcp_transport.py oauth_flow.py resume_parser.py assets/hero-product.jpg assets/hero-demo.mp4 assets/hero-poster.jpg assets/connector-demo.mp4 assets/connector-demo-poster.jpg assets/connector-1-job-search.png assets/connector-2-employer-profile.png assets/connector-3-internships.png assets/connector-4-job-detail.png assets/brand/wordmark-light.png assets/brand/wordmark-dark.png assets/brand/apple-touch-icon-180.png requirements.txt apply_tracking.py mcp_widget.py connector_pages.py b2b_pages.py audience_access.py help_content.py help_pages.py assets/brand/icon.svg assets/brand/icon-512.png assets/brand/icon-192.png assets/brand/logo-square.svg assets/brand/logo-square-512.png assets/brand/logo-square-1024.png deployment/docker-compose.yml description_store.py liveness.py research_ledger.py evidence/__init__.py evidence/atoms.py evidence/boilerplate.py evidence/cues.py evidence/reconcile.py evidence/variants.py evidence/zones.py personabench/__init__.py personabench/grid.py personabench/oracle.py personabench/metrics.py personabench/labels.py personabench/run.py personabench/sample.py personabench/RUBRIC.md openapi.json lm_jd.py lm_search.py lm_pf.py coverage_requests.py labour_market_edu.py programmes.py syllabus_parser.py data/programmes.json coverage_worker.py targets_edit.py discover_site_boards.py"
           # No `docker cp`: the compose file bind-mounts the whole scraper directory at
           # /app, so files landing on the host disk ARE the deploy (docker cp onto a mount
           # fails with "device or resource busy", and wrote into a layer `docker rm`

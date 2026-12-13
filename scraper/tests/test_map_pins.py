@@ -35,6 +35,16 @@ class TestBuild(unittest.TestCase):
         # Microsoft office in the city (here the one), not to a pin at the city centre.
         self.assertEqual({(p.get("office"), p["n"]) for p in pins}, {("Lavelle Road", 7)})
 
+    def test_a_board_name_variant_finds_the_employers_offices(self):
+        # The board says "Qualcomm India (QNN/ADAS)", the office source "Qualcomm": entities.resolve()
+        # gives both the one canonical name, so the role sits on the building.
+        r = map_pins.build([("Qualcomm India (QNN/ADAS)", "Bengaluru, Karnataka", "india", 4, "")],
+                           [("Qualcomm", "Qualcomm Bengaluru", 12.93, 77.69)])
+        pins = r["by_city"][next(iter(r["by_city"]))]["pins"]
+        self.assertEqual([p.get("office") for p in pins], ["Qualcomm Bengaluru"])
+        self.assertEqual(map_pins.employer_key("Jpmc"), map_pins.employer_key("JPMorgan Chase"))
+        self.assertNotEqual(map_pins.employer_key("Tata Motors"), map_pins.employer_key("Tata Consultancy Services"))
+
     def test_pins_payload_is_compact_and_has_no_job_text(self):
         d = idx([("Acme", "London, UK", "uk", 3, "tech")])
         self.assertNotIn(b"locs", d["pins"])
@@ -255,6 +265,42 @@ class ParkGazetteerTests(unittest.TestCase):
     def test_the_longest_name_wins(self):
         hit = map_pins.locality_for("Electronic City Phase 2, Bengaluru", (12.97, 77.59))
         self.assertTrue(hit[0].startswith("electronic city"))
+
+
+class DistrictGazetteerTests(unittest.TestCase):
+    """OSM suburbs and neighbourhoods: the last place a posting's text can name before the city point."""
+
+    def setUp(self):
+        self._saved = map_pins._DISTRICTS
+        map_pins._DISTRICTS = ({
+            ("jayanagar",): [(12.925, 77.583)],
+            ("gandhi", "nagar"): [(12.98, 77.57), (13.05, 77.62), (17.40, 78.48)],   # two in Bengaluru
+            ("sector", "62"): [(28.621, 77.364), (28.621, 77.3645)],                 # one place, two nodes
+            ("embassy", "tech", "village"): [(10.0, 70.0)],                          # a park's name too
+        }, 3)
+
+    def tearDown(self):
+        map_pins._DISTRICTS = self._saved
+
+    def test_a_suburb_in_the_city_is_the_point(self):
+        self.assertEqual(map_pins.locality_for("Jayanagar, Bengaluru", (12.97, 77.59)),
+                         ("jayanagar", [12.925, 77.583]))
+
+    def test_two_copies_at_one_place_are_one_point(self):
+        name, pt = map_pins.locality_for("Noida Sector 62", (28.5355, 77.391))
+        self.assertEqual(name, "sector 62")
+        self.assertAlmostEqual(pt[1], 77.36425, places=4)
+
+    def test_a_name_twice_in_one_city_is_ambiguous(self):
+        self.assertIsNone(map_pins.locality_for("Gandhi Nagar, Bengaluru", (12.97, 77.59)))
+        self.assertEqual(map_pins.locality_for("Gandhi Nagar, Hyderabad", (17.385, 78.49))[1], [17.4, 78.48])
+
+    def test_a_suburb_of_another_city_is_ignored(self):
+        self.assertIsNone(map_pins.locality_for("Jayanagar", (28.61, 77.21)))
+
+    def test_a_curated_district_or_park_comes_first(self):
+        hit = map_pins.locality_for("Whitefield, Jayanagar", (12.97, 77.59))
+        self.assertEqual(hit[0], "whitefield")
 
 
 class SpreadCapTests(unittest.TestCase):

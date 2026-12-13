@@ -53,6 +53,13 @@ class Rules(unittest.TestCase):
         self.assertEqual(ov.match(place(name="Tata Consultancy Services"), STEMS, LABELS),
                          ("Tata Consultancy Services", "office"))
 
+    def test_the_office_rule_needs_the_whole_name(self):
+        self.assertTrue(ov.names_the_employer("Refresh Of Cleveland Llc", "Refresh of Cleveland LLC"))
+        self.assertTrue(ov.names_the_employer("T-Mobile Corporate Office", "T Mobile"))
+        self.assertFalse(ov.names_the_employer("Red Hawk Midstream", "Red Hawk Technologies"))
+        self.assertFalse(ov.names_the_employer("Royal Oaks Energy Services", "Royal Oaks"))
+        self.assertIsNone(ov.match(place(name="Tata Consultancy Services Canteen"), STEMS, LABELS))
+
     def test_outlets_branches_atms_and_agents_are_not_offices(self):
         bank = ["services_and_business", "financial_service", "atm"]
         self.assertIsNone(ov.match(place(name="Infosys ATM", hierarchy=bank, websites=["infosys.com"]), STEMS, LABELS))
@@ -67,8 +74,16 @@ class Rules(unittest.TestCase):
             "services_and_business", "b2b_service", "b2b_transportation_and_storage_service"])))
 
     def test_brand_and_confidence(self):
-        self.assertEqual(ov.match(place(name="Apple", brand="Apple"), STEMS, LABELS), ("Apple", "brand"))
-        self.assertIsNone(ov.match(place(name="Apple", brand="Apple", confidence=0.3), STEMS, LABELS))
+        tcs = "Tata Consultancy Services"
+        self.assertEqual(ov.match(place(name=tcs, brand=tcs, websites=["https://example.org"]), STEMS, LABELS),
+                         (tcs, "brand"))
+        self.assertIsNone(ov.match(place(name=tcs, brand=tcs, confidence=0.3), STEMS, LABELS))
+
+    def test_a_one_word_brand_alone_is_not_enough(self):
+        self.assertIsNone(ov.match(place(name="Apple", brand="Apple"), STEMS, LABELS))     # a dealer as often
+
+    def test_dealer_showrooms_are_not_offices(self):
+        self.assertIsNone(ov.match(place(name="Tata Consultancy Services Arena", websites=["tcs.com"]), STEMS, LABELS))
 
     def test_collect_keeps_the_strongest_evidence_and_the_country(self):
         rows = ov.collect([place(id="a", name="Tata Consultancy Services"),
@@ -79,8 +94,38 @@ class Rules(unittest.TestCase):
         self.assertEqual((rows[0]["ev"], rows[0]["ov"], rows[0]["city"]), ("site", "b", "Bengaluru"))
 
     def test_a_label_that_does_not_name_the_employer_is_replaced(self):
-        rows = ov.collect([place(name="Bangalore", brand="Apple")], STEMS, LABELS, CITIES, "IN")
-        self.assertEqual(rows[0]["label"], "Apple")
+        rows = ov.collect([place(name="Bangalore", brand="Tata Consultancy Services", websites=["tcs.com"])],
+                          STEMS, LABELS, CITIES, "IN")
+        self.assertEqual(rows[0]["label"], "Tata Consultancy Services")
+
+    def test_a_dealer_named_after_the_employer_is_not_its_office(self):
+        self.assertTrue(ov.is_dealer("Tata Motors VST Motors", "Tata Motors"))
+        self.assertTrue(ov.is_dealer("Panasonic India Karwa Enterprises", "Panasonic"))
+        self.assertTrue(ov.is_dealer("Bajaj Finserv- Kun Motorcycles Private Limited", "Bajaj Finserv"))
+        self.assertFalse(ov.is_dealer("Tata Motors Limited", "Tata Motors"))
+        self.assertFalse(ov.is_dealer("Ericsson India Pvt. Ltd.", "Ericsson"))
+
+    def test_a_branch_network_keeps_only_its_named_offices(self):
+        towns = osm.Cities([("Metro", 20.0, 78.0, 5_000_000)] + [(f"T{i}", 10.0 + i, 75.0, 50_000) for i in range(9)])
+        rows = [{"company": "Hero", "label": "Hero", "city": f"T{i}", "lat": 10.0 + i, "lng": 75.0} for i in range(9)]
+        rows.append({"company": "Hero", "label": "Hero Regional Office", "city": "T0", "lat": 10.01, "lng": 75.0})
+        kept = osm.drop_outlet_networks(rows, towns)
+        self.assertEqual([r["label"] for r in kept], ["Hero Regional Office"])
+        offices = [{"company": "Acme", "label": "Acme", "city": "Metro", "lat": 20.0 + i / 100, "lng": 78.0}
+                   for i in range(9)]
+        self.assertEqual(len(osm.drop_outlet_networks(offices, towns)), 9)      # a metro employer stays
+        plant = [{"company": "Hero", "label": "Hero", "city": "T0", "lat": 10.0 + i / 1000, "lng": 75.0}
+                 for i in range(12)]
+        self.assertEqual(len(osm.drop_outlet_networks(plant, towns)), 12)       # one town campus stays
+
+    def test_a_same_named_chain_across_the_country_is_dropped(self):
+        def row(i, lng):
+            return {"company": "Indian Oil", "label": "Indian Oil Corporation Ltd", "city": f"c{i}",
+                    "lat": 8.0 + i, "lng": lng}
+        pumps = [row(i, 72.0 + (i % 5) * 2) for i in range(osm.CHAIN_REGIONS + 3)]
+        self.assertEqual(osm.drop_outlet_networks(pumps), [])
+        offices = [row(i, 75.0) for i in range(8)]                # a handful of cities: real offices
+        self.assertEqual(len(osm.drop_outlet_networks(offices)), 8)
 
     def test_a_same_named_chain_across_the_city_is_dropped(self):
         chain = [place(id=str(i), name="Infosys Point", websites=["infosys.com"],
