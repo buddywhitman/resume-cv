@@ -8055,6 +8055,22 @@ class DashboardHandler(BaseHTTPRequestHandler):
             self.send_html(_hub_shell(hiring_index.render(snap, PUBLIC_BASE_URL)))
             return
 
+        elif path.startswith("/index/") and path not in ("/index/feed.xml",):
+            snap = hiring_index.get_snapshot(db_pool) if db_pool else None
+            seg = path[len("/index/"):].rstrip("/")
+            page = None
+            if snap is not None:
+                if seg == "archive":
+                    page = hiring_index.render_archive(snap, PUBLIC_BASE_URL)
+                elif re.fullmatch(r"20\d\d-(0[1-9]|1[0-2])", seg):
+                    page = hiring_index.render_issue(snap, seg, PUBLIC_BASE_URL)
+            if page is None:
+                self.send_html(render_hub_404(), status=404)
+                return
+            self._cache_public = 1800
+            self.send_html(_hub_shell(page))
+            return
+
         elif path == "/map" or path.startswith("/map/"):
             page = render_map_hub(path.rstrip("/") or "/map")
             if page is None:
@@ -13972,7 +13988,8 @@ def sitemap_xml() -> str:
     urls = list(job_hubs.all_urls(index))
     _snap = hiring_index._SNAP["data"]
     if _snap:
-        urls.append(("/index", datetime.date.fromisoformat(_snap["as_of"])))
+        _d = datetime.date.fromisoformat(_snap["as_of"])
+        urls += [("/index", _d)] + [(u, _d) for u in hiring_index.issue_urls(_snap)]
     maps = map_hubs.get_index(db_pool)
     if maps:
         urls += map_hubs.all_urls(maps)

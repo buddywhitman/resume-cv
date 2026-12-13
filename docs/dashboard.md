@@ -942,3 +942,5 @@ vendor shares) from `intel.py` off the request path (3 h stale-while-refresh, wa
 caches) and renders `/index`, `/index.json` and `/index.md` from it. Commentary is deterministic text over the
 numbers; wording is "advertised roles", never layoffs or forecasts. No snapshot yet: 503 with Retry-After.
 Still to build: sub-pages (skills, vendors, sectors), frozen monthly issues, RSS, llms.txt section, `/intel` teaser.
+
+**Track record (`hiring_index_published`).** Each refresh writes the day's headline and every completed month's issue (at least 20 panel days) with `ON CONFLICT DO NOTHING`, so a published value is never rewritten. `/index/archive` lists them and `/index/<YYYY-MM>` is one frozen issue; the issue is computed from the index series alone (open, close, change, high, low), never from a later re-read. Not covered by a live DB test here: publish() is tested against a fake cursor.

@@ -465,9 +465,22 @@ CREATE TABLE IF NOT EXISTS research_ledger (
 CREATE INDEX IF NOT EXISTS idx_research_ledger_kind ON research_ledger (kind, at DESC);
 """
 
+# The Hiring Index track record (hiring_index.py): what was published on a day, and the issue
+# for a completed month, written once and never rewritten (ON CONFLICT DO NOTHING).
+HIRING_INDEX_SQL = """
+CREATE TABLE IF NOT EXISTS hiring_index_published (
+    kind         TEXT NOT NULL,          -- 'daily' | 'month'
+    key          TEXT NOT NULL,          -- '2026-12-13' | '2026-11'
+    payload      JSONB NOT NULL,
+    published_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    PRIMARY KEY (kind, key)
+);
+"""
+
 # Full jobs-table setup in one shot (CREATE + migrations + indexes) for callers that
 # just want everything applied in one cursor.execute().
 JOBS_FULL_SCHEMA_SQL = (
     JOBS_TABLE_SQL + JOBS_TABLE_MIGRATIONS_SQL + JOBS_INDEXES_SQL + TARGET_HEALTH_TABLE_SQL
     + MARKET_PANEL_SQL + OPS_PROGRESS_SQL + JOB_DESCRIPTIONS_SQL + JOB_LIVENESS_SQL + RESEARCH_LEDGER_SQL
+    + HIRING_INDEX_SQL
 )

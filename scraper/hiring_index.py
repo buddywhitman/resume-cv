@@ -92,6 +92,53 @@ def _gap(d0, d1) -> int:
     return (b - a).days
 
 
+MIN_MONTH_DAYS = 20
+
+
+def month_issue(series: list, month: str) -> dict | None:
+    """The frozen issue for a completed month ('2026-11') from the index series alone: opening
+    and closing value, change, high and low, and the days we have. None under MIN_MONTH_DAYS."""
+    days = [p for p in series if str(p["d"]).startswith(month)]
+    if len(days) < MIN_MONTH_DAYS:
+        return None
+    prior = [p for p in series if str(p["d"]) < month + "-01"]
+    base = (prior[-1] if prior else days[0])["index"]
+    close = days[-1]["index"]
+    hi = max(days, key=lambda p: p["index"])
+    lo = min(days, key=lambda p: p["index"])
+    chg = round((close / base - 1) * 100, 2) if base else None
+    word = "rose" if chg is not None and chg > 0.2 else "fell" if chg is not None and chg < -0.2 else "was flat"
+    return {"month": month, "days": len(days), "open": base, "close": close, "change_pct": chg,
+            "high": {"d": str(hi["d"]), "index": hi["index"]}, "low": {"d": str(lo["d"]), "index": lo["index"]},
+            "commentary": (f"Advertised roles on the same employers {word} in {month} ({_signed(chg)}): the "
+                           f"index went from {base:.1f} to {close:.1f}, between a low of {lo['index']:.1f} on "
+                           f"{lo['d']} and a high of {hi['index']:.1f} on {hi['d']}. {len(days)} days of data."),
+            "series": [{"d": str(p["d"]), "index": p["index"]} for p in days]}
+
+
+def publish(conn, snap: dict) -> None:
+    """Write today's headline and every completed month's issue, once each (never rewritten),
+    then load the published record back into the snapshot."""
+    import datetime as _dt
+    this_month = snap["as_of"][:7]
+    months = sorted({str(p["d"])[:7] for p in snap["series"]} - {this_month})
+    with conn.cursor() as cur:
+        cur.execute("INSERT INTO hiring_index_published (kind, key, payload) VALUES ('daily', %s, %s) "
+                    "ON CONFLICT DO NOTHING;",
+                    (snap["as_of"], json.dumps({"as_of": snap["as_of"], "index": snap["index"],
+                                                "change_pct": snap["chg"], "commentary": commentary(snap)})))
+        for m in months:
+            issue = month_issue(snap["series"], m)
+            if issue:
+                cur.execute("INSERT INTO hiring_index_published (kind, key, payload) VALUES ('month', %s, %s) "
+                            "ON CONFLICT DO NOTHING;", (m, json.dumps(issue)))
+        cur.execute("SELECT kind, key, payload FROM hiring_index_published ORDER BY key DESC;")
+        rows = cur.fetchall()
+    conn.commit()
+    snap["issues"] = {r[1]: (r[2] if isinstance(r[2], dict) else json.loads(r[2])) for r in rows if r[0] == "month"}
+    snap["daily"] = [(r[1], (r[2] if isinstance(r[2], dict) else json.loads(r[2]))) for r in rows if r[0] == "daily"][:60]
+
+
 def get_snapshot(pool) -> dict | None:
     data, age = _SNAP["data"], time.time() - _SNAP["at"]
     if data is not None and age < SNAPSHOT_TTL_S:
@@ -107,6 +154,11 @@ def get_snapshot(pool) -> dict | None:
                 try:
                     snap = build_snapshot(conn)
                     conn.rollback()
+                    if snap:
+                        try:
+                            publish(conn, snap)
+                        except Exception:
+                            conn.rollback()
                 finally:
                     pool.putconn(conn)
                 if snap:
@@ -253,7 +305,7 @@ def render(s: dict, base_url: str) -> dict:
 <p class="hub-lede">{_e(s.get('method') or '')} Counts are advertised roles on employers' own applicant-tracking
 systems, not headcount; a drop is fewer postings, never a layoff. Skill shares are of all skill mentions on employers
 read on both dates. The panel started on 2026-09-06; see <a href="/intel">hiring intelligence</a> for the API and datasets.</p>
-<p class="hub-meta">Data: <a href="/index.json">/index.json</a> · <a href="/index.md">/index.md</a> · <a href="/index/feed.xml">RSS</a>.</p>
+<p class="hub-meta">Data: <a href="/index.json">/index.json</a> · <a href="/index.md">/index.md</a> · <a href="/index/feed.xml">RSS</a> · <a href="/index/archive">Archive of monthly issues</a>.</p>
 """
     faq = [("What is the Employed Hiring Index?",
             "A same-store index (base 100) of advertised roles on employers' career boards, refreshed daily."),
@@ -318,3 +370,73 @@ def teaser(s: dict) -> str:
             f'<p><b>{s["index"]:.1f}</b> (base 100) &middot; 7 days {_signed(c7)} &middot; 30 days {_signed(c30)} '
             f'&middot; as of {_e(s["as_of"])}</p>{_spark(s["series"][-60:], 640, 90)}'
             f'<p><a href="/index">Movers, countries, skills and commentary &rarr;</a></p></section>')
+
+
+# --------------------------------------------------------------------------- archive pages
+def issue_urls(s: dict) -> list:
+    return ["/index/archive"] + [f"/index/{m}" for m in sorted((s.get("issues") or {}), reverse=True)]
+
+
+def render_archive(s: dict, base_url: str) -> dict:
+    issues = s.get("issues") or {}
+    rows = "".join(
+        f'<tr><td><a href="/index/{_e(m)}">{_e(m)}</a></td><td class="n">{i["open"]:.1f}</td>'
+        f'<td class="n">{i["close"]:.1f}</td><td class="n">{_signed(i.get("change_pct"))}</td></tr>'
+        for m, i in sorted(issues.items(), reverse=True))
+    daily = "".join(
+        f'<tr><td>{_e(d)}</td><td class="n">{p["index"]:.1f}</td></tr>' for d, p in (s.get("daily") or []))
+    body = (f"<style>{IX_CSS}</style>"
+            '<nav class="hub-crumbs"><a href="/">Employed</a> / <a href="/index">Hiring Index</a> / Archive</nav>'
+            "<h1>Hiring Index archive: every published issue</h1>"
+            '<p class="hub-lede">Each month is published once, after it ends, and never rewritten. '
+            "Each day's headline is the value we published that day.</p>"
+            "<h2>Monthly issues</h2>"
+            + (f'<table class="ix-t"><thead><tr><th>Month</th><th class="n">Open</th><th class="n">Close</th>'
+               f'<th class="n">Change</th></tr></thead><tbody>{rows}</tbody></table>' if rows else
+               '<p class="hub-meta">The first monthly issue is published when a full month of data exists.</p>')
+            + "<h2>Daily headlines</h2>"
+            + (f'<table class="ix-t"><thead><tr><th>Date</th><th class="n">Index</th></tr></thead>'
+               f"<tbody>{daily}</tbody></table>" if daily else ""))
+    url = f"{base_url}/index/archive"
+    return {"title": job_hubs.fit_title("Hiring Index archive: monthly issues"),
+            "description": job_hubs.fit_description(
+                "Every published issue of the Employed Hiring Index, one per month, never rewritten.",
+                "Daily headline values included."),
+            "canonical": url, "body": body,
+            "jsonld": [{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+                {"@type": "ListItem", "position": 1, "name": "Employed", "item": base_url + "/"},
+                {"@type": "ListItem", "position": 2, "name": "Hiring Index", "item": base_url + "/index"},
+                {"@type": "ListItem", "position": 3, "name": "Archive", "item": url}]}]}
+
+
+def render_issue(s: dict, month: str, base_url: str) -> dict | None:
+    i = (s.get("issues") or {}).get(month)
+    if not i:
+        return None
+    url = f"{base_url}/index/{month}"
+    body = (f"<style>{IX_CSS}</style>"
+            f'<nav class="hub-crumbs"><a href="/">Employed</a> / <a href="/index">Hiring Index</a> / '
+            f'<a href="/index/archive">Archive</a> / {_e(month)}</nav>'
+            f"<h1>Hiring Index, {_e(month)}: advertised roles {_signed(i.get('change_pct'))}</h1>"
+            f'<p class="ix-tldr">{_e(i["commentary"])}</p>'
+            f'<div class="hub-stats"><div class="hub-stat"><b>{i["open"]:.1f}</b><span>Open</span></div>'
+            f'<div class="hub-stat"><b>{i["close"]:.1f}</b><span>Close</span></div>'
+            f'<div class="hub-stat"><b>{i["high"]["index"]:.1f}</b><span>High, {_e(i["high"]["d"])}</span></div>'
+            f'<div class="hub-stat"><b>{i["low"]["index"]:.1f}</b><span>Low, {_e(i["low"]["d"])}</span></div></div>'
+            f"{_spark(i['series'])}"
+            '<p class="hub-lede">This issue was published once after the month ended and is not revised. '
+            'It counts advertised roles on the same employers, not headcount; a fall is not a layoff. '
+            'See <a href="/blogs/how-the-employed-hiring-index-works">how the index works</a>.</p>')
+    return {"title": job_hubs.fit_title(f"Hiring Index {month}: monthly issue"),
+            "description": job_hubs.fit_description(
+                f"Employed Hiring Index for {month}: {_signed(i.get('change_pct'))}, from {i['open']:.1f} to "
+                f"{i['close']:.1f}.", "Same-store advertised roles on employer career boards."),
+            "canonical": url, "body": body,
+            "jsonld": [{"@context": "https://schema.org", "@type": "Article",
+                        "headline": f"Employed Hiring Index, {month}", "url": url,
+                        "datePublished": i["series"][-1]["d"],
+                        "author": {"@type": "Organization", "name": "Employed by Guaq AI"}},
+                       {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+                           {"@type": "ListItem", "position": 1, "name": "Employed", "item": base_url + "/"},
+                           {"@type": "ListItem", "position": 2, "name": "Hiring Index", "item": base_url + "/index"},
+                           {"@type": "ListItem", "position": 3, "name": month, "item": url}]}]}
