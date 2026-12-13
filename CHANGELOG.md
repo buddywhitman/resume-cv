@@ -2,6 +2,25 @@
 
 Every production release, newest first. Generated from each promotion pull request (docs/releasing.md); edit the PR body, not this file.
 
+## [1.8.2] - 2026-12-13
+
+**Index: published track record, archive and frozen monthly issues**
+
+Released 2026-12-13. 2 new feature(s), 1 bug fix(es).
+
+### Features
+
+- **Index: published track record, archive and frozen monthly issues**
+- **B2b: live Hiring Index teaser on /intel**
+
+### Bug fixes
+
+- **Index: country names, skills ranked by share points, 90-day change with a short panel**
+
+### Under the hood
+
+- **Blog: how the Employed Hiring Index works**
+
 ## [1.8.1] - 2026-12-13
 
 **Index: RSS feed and an llms.txt line for the Hiring Index**
