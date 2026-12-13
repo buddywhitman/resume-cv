@@ -722,11 +722,13 @@ Then `decide` keeps a row only when exactly one candidate (copies within 0.5 km 
 registry id (`cik`, `ch`, `lei`) and no street address.
 
 SEC, 2026-12-13: 2,681 employers looked up, 601 with a same-named filer, 241 with an operating US
-address, 213 geocoded, 153 kept (NVIDIA and AMD in Santa Clara, Roku in San Jose, F5 in Seattle, Truist in
-Charlotte, GE HealthCare in Chicago, BlackLine in Woodland Hills). Six more were found but left out under
-the one-word rule, because the issuer table has no US ticker for them (Cerebras, Jacobs, Logitech,
-Skyworks and Unity are right, and Epiq is a filer last active in 2016). Adding those tickers to
-`data/listed_issuers.json` would bring the first five back.
+address, 213 geocoded, 157 kept (NVIDIA and AMD in Santa Clara, Roku in San Jose, F5 in Seattle, Truist in
+Charlotte, GE HealthCare in Chicago, BlackLine in Woodland Hills). The first pass kept 153: Cerebras,
+Jacobs, Skyworks and Unity were left out by the one-word rule because `entities` had no US ticker for
+them ("Jacobs" is Jacobs Solutions, whose board is jacobs.jobs). They are now curated in
+`ticker_registry/build_registry.py` and `data/listed_issuers.json` and the run was re-checked. Still out:
+Logitech (its issuer row is the SIX listing, and EDGAR's address is not its head office) and Epiq (a
+filer last active in 2016).
 
 Companies House, 2026-12-13: 55 UK registered offices. Why it is strict: the first run kept 83 rows, of which about 15 were homonyms, all micro or
 small companies or stem-only matches of one-word brands ("Adobe Group Limited", a 2023 micro holding
