@@ -75,3 +75,12 @@ Edge facts that shaped the frontend:
 - **Containers and processes**: the dashboard container cannot see its siblings, so `ops/edge-node/bin/ops_stats_tick.sh` runs on the edge host (cron every minute, samples every 15s) and upserts `docker stats` plus the worker's process list into `ops_resources`. It is NOT deployed by `deploy.ps1`: copy it to `~/ops_stats_tick.sh` on the host and add `* * * * * /home/buddywhitman/ops_stats_tick.sh >/dev/null 2>&1`. Without it the panel says "no samples yet".
 - **Retags and backfills**: only the re-read coverage (`refreshed_at`) and description coverage are measured from the database (cached 60s); retag runs are shown as running processes with elapsed time, not as a percentage, because `retag_jobs.py` does not report progress.
 - New top-level module `ops_progress.py` is in `deploy.ps1` and the CI deploy list; tables are in `db_schema.OPS_PROGRESS_SQL`.
+
+## Reel funnel (map)
+
+Events, in order: `map_view`, `map_pin_open`, `map_filter`, `map_apply_click`, `map_upgrade_click`
+(from `jobmap.js` through the host's `track`), `signed_in` (the dashboard, once per browser
+session) and `plan_changed` with `direction=upgrade` (the Dodo webhook, server side, the only
+place that knows money changed hands). The campaign and creator are the person properties
+`landing_utm_campaign` and `landing_utm_content`, set once from the landing URL, so break the funnel
+down by those. The referral code is never used for attribution.

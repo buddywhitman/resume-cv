@@ -522,7 +522,7 @@ def render(spec: dict, index: dict, base: str, jobs_index: dict | None = None, s
     if twin and jobs_index is not None and twin != "/jobs":
         if job_hubs.resolve(twin, jobs_index) is None:
             twin = None
-    twin_html = f'<a href="{_e(twin)}">See the roles as a list →</a> ' if twin else ""
+    twin_html = f'<a class="mh-btn alt" href="{_e(twin)}">See the roles as a list</a>' if twin else ""
     note = ("Roles that are remote, offered in several cities, or whose location names no city we can "
             "place unambiguously are not drawn on the map")
     note += f" ({unplaced:,} in {PLACES[spec['scope']][1]})." if unplaced else "."
@@ -539,7 +539,7 @@ def render(spec: dict, index: dict, base: str, jobs_index: dict | None = None, s
 <p class="hub-lede">{_e(lede)}</p>
 <figure class="mh-fig"><div id="jmhost" class="mh-live" data-lat="{live[0]}" data-lng="{live[1]}" data-z="{live[2]}">{svg}</div><figcaption>{_e(note)}</figcaption></figure>{live_js}
 <div class="hub-stats">{stat_html}</div>
-<p class="hub-cta"><a href="{_e(_feed_link(spec))}">Find roles for you →</a> {twin_html}</p>
+<div class="mh-cta"><a class="mh-btn" href="{_e(_feed_link(spec))}">Find roles for you →</a>{twin_html}</div>
 <p class="mh-share">Share this map: <a href="{_e(url)}">{_e(url.split('://', 1)[-1])}</a></p>
 <h2>{list_h2}</h2>
 <ul class="hub-links">{places_html}</ul>
@@ -597,7 +597,12 @@ MAP_CSS = """
 .mh-dots a:hover circle,.mh-dots a:focus circle{fill:#4B3FFF;fill-opacity:1}
 .mh-labels text{fill:#14110F;font-family:inherit;font-weight:700;paint-order:stroke;stroke:#fff;stroke-width:.4px}
 .mh-fig figcaption{font-size:12px;opacity:.8;padding:6px 10px;border-top:1px solid var(--line-soft,#E0DACB)}
-.mh-share{font-size:14px}
+.mh-share{font-size:14px;margin:6px 0 0;overflow-wrap:anywhere}
+.mh-cta{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 10px}
+.mh-btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 18px;border:2px solid var(--line,#14110F);background:var(--lime,#CCFF33);color:#14110F;font-weight:800;text-decoration:none;box-shadow:3px 3px 0 var(--line,#14110F)}
+.mh-btn.alt{background:var(--surface,#fff);color:var(--text,#14110F);font-weight:700}
+.mh-btn:hover,.mh-btn:focus-visible{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--line,#14110F)}
+@media (max-width:560px){.mh-cta{flex-direction:column}.mh-btn{width:100%}}
 .mh-live{height:min(72vh,640px);min-height:420px;position:relative;--jm-bg:#dfe8ec;--jm-land:#faf7ee;--jm-coast:#b9b19a;--jm-line:var(--line,#14110F);--jm-ink:var(--text,#14110F)}
 .mh-live>svg{position:absolute;inset:0;width:100%;height:100%;max-height:none}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .mh-dots circle{fill:#CCFF33;stroke:#14110F}

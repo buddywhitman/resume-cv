@@ -20259,6 +20259,15 @@ async function bootApp(){
             state.role = prof.platform_role || "member";
             state.isStaff = (state.role === "admin" || state.role === "analyst");
             identify(clerkId, { plan: state.planTier, onboarded: state.onboarded });
+            // The sign-in step of the reel funnel (map_view > map_pin_open > map_filter >
+            // map_apply_click > signed_in > plan_changed). Once per browser session, so a
+            // refresh is not a second sign-in; the creator rides on landing_utm_content.
+            try {
+              if (!sessionStorage.getItem("guaq.signedInSent")) {
+                sessionStorage.setItem("guaq.signedInSent", "1");
+                track("signed_in", { plan: state.planTier, onboarded: state.onboarded });
+              }
+            } catch (e) {}
             state.coins = prof.coins || 0;
             loadPayout();
             loadNotificationPrefs();
