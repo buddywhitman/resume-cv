@@ -5,11 +5,11 @@ Edit markdown source in scraper/content/blogs/*.md and run:
     python scraper/scripts/maintenance/build_blogs.py
 """
 
-BLOG_AS_OF = '2026-12-13T05:21:04Z'
+BLOG_AS_OF = '2026-12-13T14:33:17Z'
 
-BLOG_SCHEDULED = (('accenture-fresher-hiring-india', '2026-12-19T03:30:00Z'), ('bangalore-jobs-for-freshers', '2026-12-14T03:30:00Z'), ('banks-hiring-freshers-india-goldman-jpmorgan-citi-dbs', '2026-12-13T08:30:00Z'), ('capgemini-off-campus-hiring-freshers', '2026-12-19T08:30:00Z'), ('chennai-jobs-for-freshers', '2026-12-16T08:30:00Z'), ('cisco-india-fresher-jobs', '2026-12-21T03:30:00Z'), ('cognizant-genc-off-campus-hiring', '2026-12-18T08:30:00Z'), ('cover-letter-india-freshers', '2026-12-20T03:30:00Z'), ('ctc-to-in-hand-salary-freshers-india', '2026-12-17T13:30:00Z'), ('delhi-ncr-jobs-for-freshers', '2026-12-14T13:30:00Z'), ('do-entry-level-jobs-need-a-degree-india', '2026-12-16T13:30:00Z'), ('do-job-postings-specify-batch-year-india', '2026-12-17T03:30:00Z'), ('germany-entry-level-job-postings-apprenticeships-definition', '2026-12-16T12:00:00Z'), ('government-internships-india-niti-drdo', '2026-12-18T03:30:00Z'), ('how-to-check-job-posting-still-open', '2026-12-13T12:00:00Z'), ('hyderabad-jobs-for-freshers', '2026-12-14T08:30:00Z'), ('infosys-off-campus-hiring-2026', '2026-12-15T03:30:00Z'), ('is-indian-job-market-bad-freshers-2026', '2026-12-21T08:30:00Z'), ('job-posting-dates-posted-first-seen-last-seen', '2026-12-13T15:00:00Z'), ('most-common-entry-level-job-titles-india', '2026-12-20T08:30:00Z'), ('mumbai-jobs-for-freshers', '2026-12-15T13:30:00Z'), ('new-york-pay-transparency-job-postings-remote', '2026-12-15T15:00:00Z'), ('one-employer-dominates-job-posting-count', '2026-12-14T12:00:00Z'), ('pm-internship-scheme-should-you-join', '2026-12-15T08:30:00Z'), ('product-manager-jobs-for-freshers-india', '2026-12-19T13:30:00Z'), ('pune-jobs-for-freshers', '2026-12-16T03:30:00Z'), ('qualcomm-india-fresher-jobs-2027-campus-hire', '2026-12-21T13:30:00Z'), ('sap-jobs-for-freshers-india', '2026-12-13T13:30:00Z'), ('summer-internships-2027-is-it-too-late', '2026-12-18T13:30:00Z'), ('swiggy-fresher-jobs-early-careers', '2026-12-20T13:30:00Z'), ('trainee-apprentice-graduate-engineer-trainee-jobs-india', '2026-12-17T08:30:00Z'), ('uk-graduate-jobs-largest-entry-level-employers', '2026-12-15T12:00:00Z'), ('us-entry-level-job-postings-what-the-tag-includes', '2026-12-14T15:00:00Z'))
+BLOG_SCHEDULED = (('accenture-fresher-hiring-india', '2026-12-19T03:30:00Z'), ('bangalore-jobs-for-freshers', '2026-12-14T03:30:00Z'), ('capgemini-off-campus-hiring-freshers', '2026-12-19T08:30:00Z'), ('chennai-jobs-for-freshers', '2026-12-16T08:30:00Z'), ('cisco-india-fresher-jobs', '2026-12-21T03:30:00Z'), ('cognizant-genc-off-campus-hiring', '2026-12-18T08:30:00Z'), ('cover-letter-india-freshers', '2026-12-20T03:30:00Z'), ('ctc-to-in-hand-salary-freshers-india', '2026-12-17T13:30:00Z'), ('delhi-ncr-jobs-for-freshers', '2026-12-14T13:30:00Z'), ('do-entry-level-jobs-need-a-degree-india', '2026-12-16T13:30:00Z'), ('do-job-postings-specify-batch-year-india', '2026-12-17T03:30:00Z'), ('germany-entry-level-job-postings-apprenticeships-definition', '2026-12-16T12:00:00Z'), ('government-internships-india-niti-drdo', '2026-12-18T03:30:00Z'), ('hyderabad-jobs-for-freshers', '2026-12-14T08:30:00Z'), ('infosys-off-campus-hiring-2026', '2026-12-15T03:30:00Z'), ('is-indian-job-market-bad-freshers-2026', '2026-12-21T08:30:00Z'), ('job-posting-dates-posted-first-seen-last-seen', '2026-12-13T15:00:00Z'), ('most-common-entry-level-job-titles-india', '2026-12-20T08:30:00Z'), ('mumbai-jobs-for-freshers', '2026-12-15T13:30:00Z'), ('new-york-pay-transparency-job-postings-remote', '2026-12-15T15:00:00Z'), ('one-employer-dominates-job-posting-count', '2026-12-14T12:00:00Z'), ('pm-internship-scheme-should-you-join', '2026-12-15T08:30:00Z'), ('product-manager-jobs-for-freshers-india', '2026-12-19T13:30:00Z'), ('pune-jobs-for-freshers', '2026-12-16T03:30:00Z'), ('qualcomm-india-fresher-jobs-2027-campus-hire', '2026-12-21T13:30:00Z'), ('summer-internships-2027-is-it-too-late', '2026-12-18T13:30:00Z'), ('swiggy-fresher-jobs-early-careers', '2026-12-20T13:30:00Z'), ('trainee-apprentice-graduate-engineer-trainee-jobs-india', '2026-12-17T08:30:00Z'), ('uk-graduate-jobs-largest-entry-level-employers', '2026-12-15T12:00:00Z'), ('us-entry-level-job-postings-what-the-tag-includes', '2026-12-14T15:00:00Z'))
 
-BLOG_SLUGS = ('big-four-fresher-jobs-india-ey-pwc', 'questions-to-ask-labour-market-data-vendor', 'core-engineering-jobs-for-freshers-india', 'remote-hybrid-job-postings-nine-countries', 'design-jobs-for-freshers-india', 'qa-testing-jobs-for-freshers-india', 'job-posting-data-point-in-time-look-ahead-bias', 'cybersecurity-jobs-for-freshers-india', 'job-posting-duplicates-vacancy-counts', 'cloud-devops-jobs-for-freshers-india', 'data-science-ai-jobs-for-freshers-india', 'ontario-job-posting-rules-2026-pay-ai-canadian-experience', 'marketing-content-jobs-for-freshers-india', 'washington-job-posting-pay-range-rule', 'customer-support-jobs-for-freshers-india', 'sales-business-development-jobs-for-freshers-india', 'job-posting-data-curriculum-review', 'non-tech-jobs-for-freshers-india', 'eu-pay-transparency-directive-job-applicants', 'hr-jobs-for-freshers-india', 'how-old-are-live-job-postings-india', 'job-posting-data-same-store-index', 'internships-in-india-where-they-are', 'do-us-job-postings-show-salary', 'who-is-hiring-freshers-india-now', 'software-engineer-fresher-skills-india', 'data-analyst-jobs-for-freshers-india', 'work-from-home-jobs-for-freshers-india', 'entry-level-jobs-by-city-india', 'tcs-fresher-hiring-2027-batch-status', 'india-entry-level-hiring-snapshot-december-2026', 'why-entry-level-jobs-ask-for-experience-india', 'deloitte-usi-analyst-eligibility-freshers', 'amazon-india-sde-eligibility-freshers', 'ltimindtree-eligibility-branch-batch-degree-criteria', 'hcltech-eligibility-branch-batch-degree-criteria', 'capgemini-eligibility-branch-batch-degree-criteria', 'cognizant-eligibility-branch-batch-degree-criteria', 'accenture-eligibility-branch-batch-degree-criteria', 'wipro-eligibility-branch-batch-degree-criteria', 'infosys-eligibility-branch-batch-degree-criteria', 'tcs-eligibility-branch-batch-degree-criteria', 'cgpa-to-percentage-converter-indian-universities', 'bsc-it-mathematics-software-jobs-india', 'diploma-lateral-entry-btech-placement-eligibility', 'online-distance-degrees-validity-it-jobs-india', 'tech-jobs-without-coding-dsa-freshers-india', 'applying-for-full-time-jobs-before-graduation-india', 'foreign-students-nri-eligibility-indian-it-jobs', 'medical-fitness-requirements-indian-it-companies', 'aicte-ugc-degree-recognition-off-campus-jobs', 'mtech-freshers-off-campus-eligibility-rules', 'immediate-joiner-notice-period-freshers-explained', 'bca-bsc-cs-graduates-sde-eligibility-india', '10th-12th-percentage-criteria-it-companies-india', 'education-gap-rules-indian-it-companies', 'reapplication-cooldown-period-indian-it-companies', 'batch-year-eligibility-cutoffs-indian-tech-hiring', 'backlog-rules-off-campus-hiring-drives-india', 'tech-companies-all-branches-allowed-directory', 'tech-companies-no-cgpa-cutoff-freshers', 'non-cs-engineering-branches-software-jobs-eligibility', 'early-career-tech-hiring-trends-2026', 'best-job-portals-for-freshers-india', 'state-of-ats-ingestion-460k-jobs')
+BLOG_SLUGS = ('sap-jobs-for-freshers-india', 'how-to-check-job-posting-still-open', 'banks-hiring-freshers-india-goldman-jpmorgan-citi-dbs', 'big-four-fresher-jobs-india-ey-pwc', 'questions-to-ask-labour-market-data-vendor', 'core-engineering-jobs-for-freshers-india', 'remote-hybrid-job-postings-nine-countries', 'design-jobs-for-freshers-india', 'qa-testing-jobs-for-freshers-india', 'job-posting-data-point-in-time-look-ahead-bias', 'cybersecurity-jobs-for-freshers-india', 'job-posting-duplicates-vacancy-counts', 'cloud-devops-jobs-for-freshers-india', 'data-science-ai-jobs-for-freshers-india', 'ontario-job-posting-rules-2026-pay-ai-canadian-experience', 'marketing-content-jobs-for-freshers-india', 'washington-job-posting-pay-range-rule', 'customer-support-jobs-for-freshers-india', 'sales-business-development-jobs-for-freshers-india', 'job-posting-data-curriculum-review', 'non-tech-jobs-for-freshers-india', 'eu-pay-transparency-directive-job-applicants', 'hr-jobs-for-freshers-india', 'how-old-are-live-job-postings-india', 'job-posting-data-same-store-index', 'internships-in-india-where-they-are', 'do-us-job-postings-show-salary', 'who-is-hiring-freshers-india-now', 'software-engineer-fresher-skills-india', 'data-analyst-jobs-for-freshers-india', 'work-from-home-jobs-for-freshers-india', 'entry-level-jobs-by-city-india', 'tcs-fresher-hiring-2027-batch-status', 'india-entry-level-hiring-snapshot-december-2026', 'why-entry-level-jobs-ask-for-experience-india', 'deloitte-usi-analyst-eligibility-freshers', 'amazon-india-sde-eligibility-freshers', 'ltimindtree-eligibility-branch-batch-degree-criteria', 'hcltech-eligibility-branch-batch-degree-criteria', 'capgemini-eligibility-branch-batch-degree-criteria', 'cognizant-eligibility-branch-batch-degree-criteria', 'accenture-eligibility-branch-batch-degree-criteria', 'wipro-eligibility-branch-batch-degree-criteria', 'infosys-eligibility-branch-batch-degree-criteria', 'tcs-eligibility-branch-batch-degree-criteria', 'cgpa-to-percentage-converter-indian-universities', 'bsc-it-mathematics-software-jobs-india', 'diploma-lateral-entry-btech-placement-eligibility', 'online-distance-degrees-validity-it-jobs-india', 'tech-jobs-without-coding-dsa-freshers-india', 'applying-for-full-time-jobs-before-graduation-india', 'foreign-students-nri-eligibility-indian-it-jobs', 'medical-fitness-requirements-indian-it-companies', 'aicte-ugc-degree-recognition-off-campus-jobs', 'mtech-freshers-off-campus-eligibility-rules', 'immediate-joiner-notice-period-freshers-explained', 'bca-bsc-cs-graduates-sde-eligibility-india', '10th-12th-percentage-criteria-it-companies-india', 'education-gap-rules-indian-it-companies', 'reapplication-cooldown-period-indian-it-companies', 'batch-year-eligibility-cutoffs-indian-tech-hiring', 'backlog-rules-off-campus-hiring-drives-india', 'tech-companies-all-branches-allowed-directory', 'tech-companies-no-cgpa-cutoff-freshers', 'non-cs-engineering-branches-software-jobs-eligibility', 'early-career-tech-hiring-trends-2026', 'best-job-portals-for-freshers-india', 'state-of-ats-ingestion-460k-jobs')
 
 BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portals-for-freshers-india',
                                            'title': 'Best Job Portals for '
@@ -31428,6 +31428,655 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                          'withdrawn or closed '
                                                          'without a '
                                                          'notice.</li></ul>'},
+  'banks-hiring-freshers-india-goldman-jpmorgan-citi-dbs': { 'slug': 'banks-hiring-freshers-india-goldman-jpmorgan-citi-dbs',
+                                                             'title': 'Global '
+                                                                      'Banks '
+                                                                      'Hiring '
+                                                                      'Freshers '
+                                                                      'in '
+                                                                      'India: '
+                                                                      'Goldman '
+                                                                      'Sachs, '
+                                                                      'JPMorgan, '
+                                                                      'Citi '
+                                                                      'and DBS '
+                                                                      'Compared',
+                                                             'description': 'Goldman '
+                                                                            'Sachs '
+                                                                            'had '
+                                                                            '80 '
+                                                                            'entry-level '
+                                                                            'India '
+                                                                            'roles '
+                                                                            'live '
+                                                                            'on '
+                                                                            'its '
+                                                                            'careers '
+                                                                            'site '
+                                                                            'in '
+                                                                            'the '
+                                                                            'month '
+                                                                            'to '
+                                                                            '5 '
+                                                                            'December '
+                                                                            '2026, '
+                                                                            '47.9% '
+                                                                            'of '
+                                                                            'its '
+                                                                            'India '
+                                                                            'postings. '
+                                                                            'How '
+                                                                            'four '
+                                                                            'global '
+                                                                            'banks '
+                                                                            'compare '
+                                                                            'for '
+                                                                            'freshers.',
+                                                             'seo_title': 'Banks '
+                                                                          'Hiring '
+                                                                          'Freshers '
+                                                                          'in '
+                                                                          'India: '
+                                                                          'Goldman, '
+                                                                          'JPM, '
+                                                                          'Citi, '
+                                                                          'DBS',
+                                                             'seo_description': 'Entry-level '
+                                                                                'India '
+                                                                                'roles '
+                                                                                'at '
+                                                                                'Goldman '
+                                                                                'Sachs '
+                                                                                '(80), '
+                                                                                'DBS '
+                                                                                '(86), '
+                                                                                'Citi '
+                                                                                '(61) '
+                                                                                'and '
+                                                                                'JPMorgan '
+                                                                                'Chase '
+                                                                                '(58): '
+                                                                                'cities, '
+                                                                                'teams '
+                                                                                'and '
+                                                                                'titles, '
+                                                                                'from '
+                                                                                'the '
+                                                                                "banks' "
+                                                                                'own '
+                                                                                'career '
+                                                                                'sites.',
+                                                             'published_at': '2026-12-13T08:30:00Z',
+                                                             'updated_at': '2026-12-13T08:30:00Z',
+                                                             'author': { 'name': 'Guaq '
+                                                                                 'AI '
+                                                                                 'Research '
+                                                                                 'Team',
+                                                                         'role': 'Career '
+                                                                                 'and '
+                                                                                 'Hiring '
+                                                                                 'Research',
+                                                                         'url': 'https://jobs.guaqai.me',
+                                                                         'avatar_url': '/assets/brand/wordmark-light.png'},
+                                                             'category': 'Market '
+                                                                         'Intelligence',
+                                                             'tags': [ 'banking',
+                                                                       'gcc',
+                                                                       'freshers',
+                                                                       'goldman-sachs',
+                                                                       'companies'],
+                                                             'reading_time_minutes': 5,
+                                                             'word_count': 424,
+                                                             'featured': False,
+                                                             'og_image': 'https://jobs.guaqai.me/assets/hero-product.jpg',
+                                                             'faqs': [ { 'question': 'Does '
+                                                                                     'Goldman '
+                                                                                     'Sachs '
+                                                                                     'hire '
+                                                                                     'freshers '
+                                                                                     'in '
+                                                                                     'India?',
+                                                                         'answer': 'Yes. '
+                                                                                   'In '
+                                                                                   'the '
+                                                                                   'Employed '
+                                                                                   'index, '
+                                                                                   'Goldman '
+                                                                                   'Sachs '
+                                                                                   'had '
+                                                                                   '80 '
+                                                                                   'entry-level '
+                                                                                   'India '
+                                                                                   'roles '
+                                                                                   'live '
+                                                                                   'on '
+                                                                                   'its '
+                                                                                   'careers '
+                                                                                   'site '
+                                                                                   'between '
+                                                                                   '5 '
+                                                                                   'November '
+                                                                                   'and '
+                                                                                   '5 '
+                                                                                   'December '
+                                                                                   '2026, '
+                                                                                   '47.9% '
+                                                                                   'of '
+                                                                                   'its '
+                                                                                   '167 '
+                                                                                   'live '
+                                                                                   'India '
+                                                                                   'roles, '
+                                                                                   'mostly '
+                                                                                   'in '
+                                                                                   'Bengaluru '
+                                                                                   '(65).'},
+                                                                       { 'question': 'Which '
+                                                                                     'global '
+                                                                                     'bank '
+                                                                                     'has '
+                                                                                     'the '
+                                                                                     'most '
+                                                                                     'fresher '
+                                                                                     'jobs '
+                                                                                     'in '
+                                                                                     'India?',
+                                                                         'answer': 'In '
+                                                                                   'the '
+                                                                                   'Employed '
+                                                                                   'index '
+                                                                                   'snapshot, '
+                                                                                   'DBS '
+                                                                                   'had '
+                                                                                   '86 '
+                                                                                   'entry-level '
+                                                                                   'India '
+                                                                                   'roles, '
+                                                                                   'Goldman '
+                                                                                   'Sachs '
+                                                                                   '80, '
+                                                                                   'Citi '
+                                                                                   '61 '
+                                                                                   'and '
+                                                                                   'JPMorgan '
+                                                                                   'Chase '
+                                                                                   '58. '
+                                                                                   'Goldman '
+                                                                                   'Sachs '
+                                                                                   'had '
+                                                                                   'the '
+                                                                                   'highest '
+                                                                                   'entry-level '
+                                                                                   'share '
+                                                                                   'of '
+                                                                                   'its '
+                                                                                   'India '
+                                                                                   'postings '
+                                                                                   '(47.9%).'},
+                                                                       { 'question': 'What '
+                                                                                     'roles '
+                                                                                     'do '
+                                                                                     'banks '
+                                                                                     'hire '
+                                                                                     'freshers '
+                                                                                     'for '
+                                                                                     'in '
+                                                                                     'India?',
+                                                                         'answer': 'A '
+                                                                                   'mix '
+                                                                                   'of '
+                                                                                   'technology, '
+                                                                                   'operations '
+                                                                                   'and '
+                                                                                   'finance. '
+                                                                                   'Goldman '
+                                                                                   "Sachs' "
+                                                                                   'entry-level '
+                                                                                   'India '
+                                                                                   'roles '
+                                                                                   'in '
+                                                                                   'the '
+                                                                                   'Employed '
+                                                                                   'index '
+                                                                                   'were '
+                                                                                   'led '
+                                                                                   'by '
+                                                                                   'asset '
+                                                                                   'and '
+                                                                                   'wealth '
+                                                                                   'management '
+                                                                                   'and '
+                                                                                   'software '
+                                                                                   'engineering; '
+                                                                                   "Citi's "
+                                                                                   'by '
+                                                                                   'KYC '
+                                                                                   'and '
+                                                                                   'operations '
+                                                                                   'analyst '
+                                                                                   'roles; '
+                                                                                   "DBS's "
+                                                                                   'by '
+                                                                                   'consumer '
+                                                                                   'banking '
+                                                                                   'roles; '
+                                                                                   "JPMorgan's "
+                                                                                   'by '
+                                                                                   'associate, '
+                                                                                   'fund '
+                                                                                   'servicing '
+                                                                                   'and '
+                                                                                   'credit '
+                                                                                   'risk '
+                                                                                   'roles.'}],
+                                                             'cross_links': [ { 'label': 'Who '
+                                                                                         'is '
+                                                                                         'hiring '
+                                                                                         'freshers '
+                                                                                         'in '
+                                                                                         'India '
+                                                                                         'right '
+                                                                                         'now?',
+                                                                                'url': '/blogs/who-is-hiring-freshers-india-now'},
+                                                                              { 'label': 'Browse '
+                                                                                         'live '
+                                                                                         'banking '
+                                                                                         'roles',
+                                                                                'url': '/feed'}],
+                                                             'data_sources': [ { '"Employed index snapshot': 'India '
+                                                                                                             'roles '
+                                                                                                             'live '
+                                                                                                             'on '
+                                                                                                             'employer '
+                                                                                                             'career '
+                                                                                                             'sites '
+                                                                                                             '5 '
+                                                                                                             'November '
+                                                                                                             'to '
+                                                                                                             '5 '
+                                                                                                             'December '
+                                                                                                             '2026; '
+                                                                                                             'employer '
+                                                                                                             'names '
+                                                                                                             'matched '
+                                                                                                             'as '
+                                                                                                             'whole '
+                                                                                                             'words"'}],
+                                                             'toc': [ { 'id': '1-side-by-side',
+                                                                        'text': '1. '
+                                                                                'Side '
+                                                                                'by '
+                                                                                'side',
+                                                                        'level': 2},
+                                                                      { 'id': '2-what-each-one-hires-freshers-for',
+                                                                        'text': '2. '
+                                                                                'What '
+                                                                                'each '
+                                                                                'one '
+                                                                                'hires '
+                                                                                'freshers '
+                                                                                'for',
+                                                                        'level': 2},
+                                                                      { 'id': '3-how-to-read-this-as-a-fresher',
+                                                                        'text': '3. '
+                                                                                'How '
+                                                                                'to '
+                                                                                'read '
+                                                                                'this '
+                                                                                'as '
+                                                                                'a '
+                                                                                'fresher',
+                                                                        'level': 2},
+                                                                      { 'id': 'limits',
+                                                                        'text': 'Limits',
+                                                                        'level': 3}],
+                                                             'html': '<p><strong>Global '
+                                                                     'banks '
+                                                                     'are a '
+                                                                     'strong, '
+                                                                     'under-discussed '
+                                                                     'source '
+                                                                     'of '
+                                                                     'fresher '
+                                                                     'jobs in '
+                                                                     'India, '
+                                                                     'and '
+                                                                     'Goldman '
+                                                                     'Sachs is '
+                                                                     'the most '
+                                                                     'open of '
+                                                                     'the four '
+                                                                     'compared '
+                                                                     'here.</strong> '
+                                                                     'In the '
+                                                                     'Employed '
+                                                                     'index, '
+                                                                     'Goldman '
+                                                                     'Sachs '
+                                                                     'had 80 '
+                                                                     'entry-level '
+                                                                     'India '
+                                                                     'roles '
+                                                                     'live on '
+                                                                     'its '
+                                                                     'careers '
+                                                                     'site '
+                                                                     'between '
+                                                                     '5 '
+                                                                     'November '
+                                                                     'and 5 '
+                                                                     'December '
+                                                                     '2026, '
+                                                                     '47.9% of '
+                                                                     'all its '
+                                                                     'live '
+                                                                     'India '
+                                                                     'roles. '
+                                                                     'DBS had '
+                                                                     '86 '
+                                                                     'entry-level '
+                                                                     'roles, '
+                                                                     'Citi 61 '
+                                                                     'and '
+                                                                     'JPMorgan '
+                                                                     'Chase '
+                                                                     '58.</p>\n'
+                                                                     '<p>These '
+                                                                     'banks '
+                                                                     'run '
+                                                                     'large '
+                                                                     'technology '
+                                                                     'and '
+                                                                     'operations '
+                                                                     'centres '
+                                                                     'in '
+                                                                     'India, '
+                                                                     'and '
+                                                                     'their '
+                                                                     'careers '
+                                                                     'sites '
+                                                                     'post '
+                                                                     'entry-level '
+                                                                     'roles '
+                                                                     'continuously '
+                                                                     'rather '
+                                                                     'than '
+                                                                     'only '
+                                                                     'through '
+                                                                     'campus '
+                                                                     'drives.</p>\n'
+                                                                     '<p>Checked '
+                                                                     'on 5 '
+                                                                     'December '
+                                                                     '2026.</p>\n'
+                                                                     '<h2 '
+                                                                     'id="1-side-by-side" '
+                                                                     'class="blog-heading"><a '
+                                                                     'href="#1-side-by-side" '
+                                                                     'class="heading-anchor" '
+                                                                     'aria-hidden="true">#</a> '
+                                                                     '1. Side '
+                                                                     'by '
+                                                                     'side</h2>\n'
+                                                                     '<div '
+                                                                     'class="table-wrap"><table '
+                                                                     'class="reftable"><thead><tr><th>Bank</th><th>Live '
+                                                                     'India '
+                                                                     'roles</th><th>Entry-level</th><th>Entry '
+                                                                     'share</th><th>Main '
+                                                                     'entry-level '
+                                                                     'cities</th></tr></thead><tbody><tr><td>DBS</td><td>394</td><td>86</td><td>21.8%</td><td>Hyderabad '
+                                                                     '22, '
+                                                                     'Mumbai '
+                                                                     '11, '
+                                                                     'Chennai '
+                                                                     '11</td></tr><tr><td>Goldman '
+                                                                     'Sachs</td><td>167</td><td>80</td><td>47.9%</td><td>Bengaluru '
+                                                                     '65, '
+                                                                     'Hyderabad '
+                                                                     '13</td></tr><tr><td>Citi</td><td>470</td><td>61</td><td>13.0%</td><td>Pune '
+                                                                     '30, '
+                                                                     'Mumbai '
+                                                                     '19</td></tr><tr><td>JPMorgan '
+                                                                     'Chase</td><td>229</td><td>58</td><td>25.3%</td><td>Mumbai '
+                                                                     '31, '
+                                                                     'Bengaluru '
+                                                                     '25</td></tr></tbody></table></div>\n'
+                                                                     '<p>Source: '
+                                                                     'Employed '
+                                                                     'index, '
+                                                                     'India '
+                                                                     'roles '
+                                                                     'live 5 '
+                                                                     'November '
+                                                                     'to 5 '
+                                                                     'December '
+                                                                     '2026; '
+                                                                     'employer '
+                                                                     'names '
+                                                                     'matched '
+                                                                     'as whole '
+                                                                     'words.</p>\n'
+                                                                     '<h2 '
+                                                                     'id="2-what-each-one-hires-freshers-for" '
+                                                                     'class="blog-heading"><a '
+                                                                     'href="#2-what-each-one-hires-freshers-for" '
+                                                                     'class="heading-anchor" '
+                                                                     'aria-hidden="true">#</a> '
+                                                                     '2. What '
+                                                                     'each one '
+                                                                     'hires '
+                                                                     'freshers '
+                                                                     'for</h2>\n'
+                                                                     '<ul><li><strong>Goldman '
+                                                                     'Sachs</strong> '
+                                                                     '(Bengaluru-led): '
+                                                                     'asset '
+                                                                     'and '
+                                                                     'wealth '
+                                                                     'management, '
+                                                                     'global '
+                                                                     'banking '
+                                                                     'and '
+                                                                     'markets '
+                                                                     'operations, '
+                                                                     'controllers, '
+                                                                     'and '
+                                                                     'software '
+                                                                     'engineering. '
+                                                                     'Advanced '
+                                                                     'Excel '
+                                                                     '(33.8%) '
+                                                                     'and Java '
+                                                                     '(27.5%) '
+                                                                     'were '
+                                                                     'among '
+                                                                     'the '
+                                                                     'skills '
+                                                                     'named in '
+                                                                     'its '
+                                                                     'entry-level '
+                                                                     'postings '
+                                                                     'in the '
+                                                                     'Employed '
+                                                                     'index.</li><li><strong>Citi</strong> '
+                                                                     '(Pune-led): '
+                                                                     'KYC '
+                                                                     'operations '
+                                                                     'analysts, '
+                                                                     'operations '
+                                                                     'support, '
+                                                                     'applications '
+                                                                     'support '
+                                                                     'and '
+                                                                     'fraud '
+                                                                     'operations, '
+                                                                     'plus a '
+                                                                     '&quot;young '
+                                                                     'apprentice&quot; '
+                                                                     'track. '
+                                                                     'SQL '
+                                                                     '(24.6%) '
+                                                                     'and Java '
+                                                                     '(21.3%) '
+                                                                     'were the '
+                                                                     'most-named '
+                                                                     'technical '
+                                                                     'skills '
+                                                                     'in its '
+                                                                     'entry-level '
+                                                                     'postings '
+                                                                     'in the '
+                                                                     'Employed '
+                                                                     'index.</li><li><strong>DBS</strong> '
+                                                                     '(spread '
+                                                                     'across '
+                                                                     'Hyderabad, '
+                                                                     'Mumbai '
+                                                                     'and '
+                                                                     'Chennai): '
+                                                                     'consumer '
+                                                                     'banking '
+                                                                     'roles '
+                                                                     'such as '
+                                                                     'customer '
+                                                                     'service '
+                                                                     'officer, '
+                                                                     'personal '
+                                                                     'banker '
+                                                                     'and '
+                                                                     'relationship '
+                                                                     'manager, '
+                                                                     'alongside '
+                                                                     'finance '
+                                                                     'and some '
+                                                                     'engineering '
+                                                                     'roles.</li><li><strong>JPMorgan '
+                                                                     'Chase</strong> '
+                                                                     '(Mumbai '
+                                                                     'and '
+                                                                     'Bengaluru): '
+                                                                     'associate '
+                                                                     'roles in '
+                                                                     'fund '
+                                                                     'servicing, '
+                                                                     'wholesale '
+                                                                     'credit '
+                                                                     'risk and '
+                                                                     'markets '
+                                                                     'operations.</li></ul>\n'
+                                                                     '<h2 '
+                                                                     'id="3-how-to-read-this-as-a-fresher" '
+                                                                     'class="blog-heading"><a '
+                                                                     'href="#3-how-to-read-this-as-a-fresher" '
+                                                                     'class="heading-anchor" '
+                                                                     'aria-hidden="true">#</a> '
+                                                                     '3. How '
+                                                                     'to read '
+                                                                     'this as '
+                                                                     'a '
+                                                                     'fresher</h2>\n'
+                                                                     '<ol><li><strong>Banks '
+                                                                     'hire '
+                                                                     'non-engineers '
+                                                                     'too.</strong> '
+                                                                     'Operations, '
+                                                                     'KYC, '
+                                                                     'fund '
+                                                                     'servicing '
+                                                                     'and '
+                                                                     'consumer '
+                                                                     'banking '
+                                                                     'roles '
+                                                                     'suit '
+                                                                     'commerce '
+                                                                     'and '
+                                                                     'finance '
+                                                                     'graduates.</li><li><strong>Tech '
+                                                                     'roles '
+                                                                     'favour '
+                                                                     'Java and '
+                                                                     'SQL</strong>, '
+                                                                     'based on '
+                                                                     'what the '
+                                                                     'postings '
+                                                                     'name.</li><li><strong>City '
+                                                                     'matters.</strong> '
+                                                                     'Each '
+                                                                     'bank '
+                                                                     'concentrates '
+                                                                     'entry-level '
+                                                                     'hiring '
+                                                                     'in one '
+                                                                     'or two '
+                                                                     'cities, '
+                                                                     'so check '
+                                                                     'before '
+                                                                     'applying.</li><li><strong>Apply '
+                                                                     'on the '
+                                                                     'bank&#x27;s '
+                                                                     'own '
+                                                                     'careers '
+                                                                     'site</strong>, '
+                                                                     'where '
+                                                                     'these '
+                                                                     'roles '
+                                                                     'are '
+                                                                     'posted, '
+                                                                     'and set '
+                                                                     'an alert '
+                                                                     'for your '
+                                                                     'city and '
+                                                                     'team.</li></ol>\n'
+                                                                     '<p>Find '
+                                                                     'live '
+                                                                     'entry-level '
+                                                                     'roles at '
+                                                                     'these '
+                                                                     'banks, '
+                                                                     'from '
+                                                                     'their '
+                                                                     'own '
+                                                                     'career '
+                                                                     'sites, '
+                                                                     'on <a '
+                                                                     'href="https://jobs.guaqai.me/feed">Employed</a>.</p>\n'
+                                                                     '<h3 '
+                                                                     'id="limits" '
+                                                                     'class="blog-heading"><a '
+                                                                     'href="#limits" '
+                                                                     'class="heading-anchor" '
+                                                                     'aria-hidden="true">#</a> '
+                                                                     'Limits</h3>\n'
+                                                                     '<p>Some '
+                                                                     'skill '
+                                                                     'fields '
+                                                                     'in bank '
+                                                                     'postings '
+                                                                     'include '
+                                                                     'boilerplate '
+                                                                     'text, so '
+                                                                     'only the '
+                                                                     'clearest '
+                                                                     'skills '
+                                                                     'are '
+                                                                     'quoted. '
+                                                                     'Counts '
+                                                                     'are live '
+                                                                     'postings '
+                                                                     'from the '
+                                                                     'roughly '
+                                                                     '5,000 '
+                                                                     'employer '
+                                                                     'career '
+                                                                     'sites '
+                                                                     'the '
+                                                                     'Employed '
+                                                                     'index '
+                                                                     'reads, '
+                                                                     'not '
+                                                                     'total '
+                                                                     'hiring.</p>'},
   'big-four-fresher-jobs-india-ey-pwc': { 'slug': 'big-four-fresher-jobs-india-ey-pwc',
                                           'title': 'Big Four Fresher Jobs in '
                                                    'India: What EY and PwC Are '
@@ -31799,12 +32448,633 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                   'postings, not hires, from '
                                                   'the roughly 5,000 employer '
                                                   'career sites the Employed '
-                                                  'index reads.</p>'}}
+                                                  'index reads.</p>'},
+  'how-to-check-job-posting-still-open': { 'slug': 'how-to-check-job-posting-still-open',
+                                           'title': 'How to Check a Job '
+                                                    'Posting Is Still Open '
+                                                    'Before You Apply',
+                                           'description': 'Five checks that '
+                                                          'take two minutes '
+                                                          'and tell you '
+                                                          'whether a job '
+                                                          'posting is still '
+                                                          'taking '
+                                                          'applications, using '
+                                                          "the employer's own "
+                                                          'careers page and '
+                                                          "the posting's own "
+                                                          'data.',
+                                           'seo_title': 'How to Check a Job '
+                                                        'Posting Is Still Open',
+                                           'seo_description': 'Five quick '
+                                                              'checks to see '
+                                                              'whether a job '
+                                                              'posting is '
+                                                              'still taking '
+                                                              'applications: '
+                                                              "the employer's "
+                                                              'own page, '
+                                                              'closed wording, '
+                                                              'the expiry date '
+                                                              'and reposts.',
+                                           'published_at': '2026-12-13T12:00:00Z',
+                                           'updated_at': '2026-12-13T12:00:00Z',
+                                           'author': { 'name': 'Guaq AI '
+                                                               'Research Team',
+                                                       'role': 'Career and '
+                                                               'Hiring '
+                                                               'Research',
+                                                       'url': 'https://jobs.guaqai.me',
+                                                       'avatar_url': '/assets/brand/wordmark-light.png'},
+                                           'category': 'Career & Hiring',
+                                           'tags': [ 'global',
+                                                     'job-seekers',
+                                                     'job-search',
+                                                     'applications'],
+                                           'reading_time_minutes': 4,
+                                           'word_count': 526,
+                                           'featured': False,
+                                           'og_image': 'https://jobs.guaqai.me/assets/hero-product.jpg',
+                                           'faqs': [ { 'question': 'Does an '
+                                                                   'old '
+                                                                   'posting '
+                                                                   'date mean '
+                                                                   'the job is '
+                                                                   'closed?',
+                                                       'answer': 'No. Some '
+                                                                 'employers '
+                                                                 'keep a '
+                                                                 'posting open '
+                                                                 'for months '
+                                                                 'because they '
+                                                                 'hire for the '
+                                                                 'same role '
+                                                                 'all year. '
+                                                                 'Check '
+                                                                 'whether the '
+                                                                 "employer's "
+                                                                 'own page '
+                                                                 'still '
+                                                                 'accepts '
+                                                                 'applications '
+                                                                 'rather than '
+                                                                 'judging by '
+                                                                 'the date '
+                                                                 'alone.'},
+                                                     { 'question': 'Where can '
+                                                                   'I see a '
+                                                                   'job '
+                                                                   "posting's "
+                                                                   'expiry '
+                                                                   'date?',
+                                                       'answer': 'Many careers '
+                                                                 'pages '
+                                                                 'include '
+                                                                 'structured '
+                                                                 'data for '
+                                                                 'search '
+                                                                 'engines, and '
+                                                                 'some fill in '
+                                                                 'a '
+                                                                 'validThrough '
+                                                                 'date, which '
+                                                                 "Google's "
+                                                                 'documentation '
+                                                                 'describes as '
+                                                                 'the date the '
+                                                                 'posting will '
+                                                                 'expire. If '
+                                                                 'the date has '
+                                                                 'passed, the '
+                                                                 'posting '
+                                                                 'should be '
+                                                                 'treated as '
+                                                                 'closed.'},
+                                                     { 'question': 'Is a job '
+                                                                   'on a job '
+                                                                   'board '
+                                                                   'still open '
+                                                                   'if it is '
+                                                                   'gone from '
+                                                                   'the '
+                                                                   "employer's "
+                                                                   'site?',
+                                                       'answer': 'Usually not. '
+                                                                 'The '
+                                                                 "employer's "
+                                                                 'own careers '
+                                                                 'page or '
+                                                                 'applicant '
+                                                                 'tracking '
+                                                                 'system is '
+                                                                 'where the '
+                                                                 'role is '
+                                                                 'managed, so '
+                                                                 'if the '
+                                                                 'posting is '
+                                                                 'gone there, '
+                                                                 'a copy '
+                                                                 'elsewhere is '
+                                                                 'most likely '
+                                                                 'out of '
+                                                                 'date.'}],
+                                           'cross_links': [ { 'label': 'How '
+                                                                       'duplicate '
+                                                                       'postings '
+                                                                       'distort '
+                                                                       'vacancy '
+                                                                       'counts',
+                                                              'url': '/blogs/job-posting-duplicates-vacancy-counts'}],
+                                           'data_sources': [ 'Google Search '
+                                                             'Central, job '
+                                                             'posting '
+                                                             'structured data '
+                                                             'documentation '
+                                                             '(developers.google.com), '
+                                                             'read 11 December '
+                                                             '2026.',
+                                                             'Schema.org '
+                                                             'JobPosting type '
+                                                             'definition '
+                                                             '(schema.org/JobPosting), '
+                                                             'read 11 December '
+                                                             '2026.'],
+                                           'toc': [ { 'id': '1-go-to-the-employers-own-page',
+                                                      'text': '1. Go to the '
+                                                              "employer's own "
+                                                              'page',
+                                                      'level': 2},
+                                                    { 'id': '2-look-for-an-apply-button-not-just-the-description',
+                                                      'text': '2. Look for an '
+                                                              'apply button, '
+                                                              'not just the '
+                                                              'description',
+                                                      'level': 2},
+                                                    { 'id': '3-check-the-expiry-date-in-the-page-data',
+                                                      'text': '3. Check the '
+                                                              'expiry date in '
+                                                              'the page data',
+                                                      'level': 2},
+                                                    { 'id': '4-read-the-posted-date-with-care',
+                                                      'text': '4. Read the '
+                                                              'posted date '
+                                                              'with care',
+                                                      'level': 2},
+                                                    { 'id': '5-compare-the-requisition-number',
+                                                      'text': '5. Compare the '
+                                                              'requisition '
+                                                              'number',
+                                                      'level': 2},
+                                                    { 'id': 'how-employed-handles-this',
+                                                      'text': 'How Employed '
+                                                              'handles this',
+                                                      'level': 2},
+                                                    { 'id': 'limits',
+                                                      'text': 'Limits',
+                                                      'level': 2}],
+                                           'html': '<p><strong>To check that a '
+                                                   'job is still open, find '
+                                                   'the posting on the '
+                                                   'employer&#x27;s own '
+                                                   'careers page, not a copy '
+                                                   'on a job board, and '
+                                                   'confirm it still shows an '
+                                                   'apply button.</strong> If '
+                                                   'the page is gone, shows '
+                                                   'closed wording, or carries '
+                                                   'an expiry date in the '
+                                                   'past, move on. These '
+                                                   'checks take about two '
+                                                   'minutes and save the hour '
+                                                   'a full application '
+                                                   'costs.</p>\n'
+                                                   '<p>Checked on 11 December '
+                                                   '2026.</p>\n'
+                                                   '<h2 '
+                                                   'id="1-go-to-the-employers-own-page" '
+                                                   'class="blog-heading"><a '
+                                                   'href="#1-go-to-the-employers-own-page" '
+                                                   'class="heading-anchor" '
+                                                   'aria-hidden="true">#</a> '
+                                                   '1. Go to the '
+                                                   'employer&#x27;s own '
+                                                   'page</h2>\n'
+                                                   '<p>Job boards copy '
+                                                   'postings and do not always '
+                                                   'remove them when the '
+                                                   'employer does. Search the '
+                                                   'employer&#x27;s careers '
+                                                   'site for the job title or '
+                                                   'the requisition number. '
+                                                   'Many large employers run '
+                                                   'their careers pages on an '
+                                                   'applicant tracking system, '
+                                                   'so the link may end in a '
+                                                   'vendor&#x27;s domain such '
+                                                   'as myworkdayjobs.com or '
+                                                   'smartrecruiters.com. That '
+                                                   'is still the '
+                                                   'employer&#x27;s own '
+                                                   'system. If the role is not '
+                                                   'on the employer&#x27;s '
+                                                   'site, treat the copy you '
+                                                   'found as out of date.</p>\n'
+                                                   '<h2 '
+                                                   'id="2-look-for-an-apply-button-not-just-the-description" '
+                                                   'class="blog-heading"><a '
+                                                   'href="#2-look-for-an-apply-button-not-just-the-description" '
+                                                   'class="heading-anchor" '
+                                                   'aria-hidden="true">#</a> '
+                                                   '2. Look for an apply '
+                                                   'button, not just the '
+                                                   'description</h2>\n'
+                                                   '<p>A posting page can stay '
+                                                   'online after the role '
+                                                   'closes. Read the top and '
+                                                   'bottom of the page for '
+                                                   'wording such as &quot;no '
+                                                   'longer accepting '
+                                                   'applications&quot; or '
+                                                   '&quot;this position has '
+                                                   'been filled&quot;. A page '
+                                                   'that has the description '
+                                                   'but no working apply '
+                                                   'button is usually '
+                                                   'closed.</p>\n'
+                                                   '<h2 '
+                                                   'id="3-check-the-expiry-date-in-the-page-data" '
+                                                   'class="blog-heading"><a '
+                                                   'href="#3-check-the-expiry-date-in-the-page-data" '
+                                                   'class="heading-anchor" '
+                                                   'aria-hidden="true">#</a> '
+                                                   '3. Check the expiry date '
+                                                   'in the page data</h2>\n'
+                                                   '<p>Careers pages often '
+                                                   'include structured data so '
+                                                   'search engines can show '
+                                                   'the job. <a '
+                                                   'href="https://developers.google.com/search/docs/appearance/structured-data/job-posting">Google&#x27;s '
+                                                   'job posting '
+                                                   'documentation</a> '
+                                                   'describes '
+                                                   '<code>validThrough</code> '
+                                                   'as the date the posting '
+                                                   'will expire, and tells '
+                                                   'sites to set it to a past '
+                                                   'date, return a 404 or 410 '
+                                                   'error, or remove the data '
+                                                   'once a job is no longer '
+                                                   'open. To see it, open the '
+                                                   'page source in your '
+                                                   'browser and search for '
+                                                   '&quot;validThrough&quot;. '
+                                                   'The <a '
+                                                   'href="https://schema.org/JobPosting">schema.org '
+                                                   'definition</a> treats '
+                                                   '<code>datePosted</code> as '
+                                                   'the publication date of '
+                                                   'the listing.</p>\n'
+                                                   '<h2 '
+                                                   'id="4-read-the-posted-date-with-care" '
+                                                   'class="blog-heading"><a '
+                                                   'href="#4-read-the-posted-date-with-care" '
+                                                   'class="heading-anchor" '
+                                                   'aria-hidden="true">#</a> '
+                                                   '4. Read the posted date '
+                                                   'with care</h2>\n'
+                                                   '<p>A recent date can be a '
+                                                   'repost of an older role, '
+                                                   'and an old date can belong '
+                                                   'to a role an employer '
+                                                   'hires for all year. The '
+                                                   'date tells you when the '
+                                                   'listing was published, not '
+                                                   'whether anyone is still '
+                                                   'reading applications. Use '
+                                                   'it together with the first '
+                                                   'two checks, not on its '
+                                                   'own.</p>\n'
+                                                   '<h2 '
+                                                   'id="5-compare-the-requisition-number" '
+                                                   'class="blog-heading"><a '
+                                                   'href="#5-compare-the-requisition-number" '
+                                                   'class="heading-anchor" '
+                                                   'aria-hidden="true">#</a> '
+                                                   '5. Compare the requisition '
+                                                   'number</h2>\n'
+                                                   '<p>If you see the same '
+                                                   'title twice on the '
+                                                   'employer&#x27;s site, '
+                                                   'compare the requisition or '
+                                                   'job ID. Two IDs can mean '
+                                                   'two openings, or one role '
+                                                   'posted in two locations. '
+                                                   'If the one you saved has '
+                                                   'disappeared and a new ID '
+                                                   'has appeared, apply to the '
+                                                   'live one.</p>\n'
+                                                   '<h2 '
+                                                   'id="how-employed-handles-this" '
+                                                   'class="blog-heading"><a '
+                                                   'href="#how-employed-handles-this" '
+                                                   'class="heading-anchor" '
+                                                   'aria-hidden="true">#</a> '
+                                                   'How Employed handles '
+                                                   'this</h2>\n'
+                                                   '<p>Employed reads postings '
+                                                   'from employers&#x27; own '
+                                                   'careers pages and '
+                                                   'applicant tracking '
+                                                   'systems, and when you '
+                                                   'click Apply on a role it '
+                                                   'has not re-confirmed '
+                                                   'recently, it checks the '
+                                                   'employer&#x27;s page first '
+                                                   'and hides the role if it '
+                                                   'has been taken down. You '
+                                                   'can browse roles this way '
+                                                   'on the <a '
+                                                   'href="https://jobs.guaqai.me/feed">Employed '
+                                                   'job feed</a>.</p>\n'
+                                                   '<h2 id="limits" '
+                                                   'class="blog-heading"><a '
+                                                   'href="#limits" '
+                                                   'class="heading-anchor" '
+                                                   'aria-hidden="true">#</a> '
+                                                   'Limits</h2>\n'
+                                                   '<p>These checks tell you '
+                                                   'whether a posting is open, '
+                                                   'not whether the employer '
+                                                   'is actively hiring for it '
+                                                   'or how many people have '
+                                                   'applied. Some careers '
+                                                   'pages do not include '
+                                                   'structured data at all, '
+                                                   'and a missing '
+                                                   '<code>validThrough</code> '
+                                                   'date tells you nothing on '
+                                                   'its own. An employer can '
+                                                   'also close a role without '
+                                                   'updating its page.</p>'},
+  'sap-jobs-for-freshers-india': { 'slug': 'sap-jobs-for-freshers-india',
+                                   'title': 'SAP Jobs for Freshers in India: '
+                                            'Who Hires Junior SAP Consultants, '
+                                            'and How to Start',
+                                   'description': '68 entry-level SAP and ERP '
+                                                  'roles were live on employer '
+                                                  'career sites in India in '
+                                                  'the month to 5 December '
+                                                  '2026, all junior roles and '
+                                                  'none internships. Infosys '
+                                                  'and PwC posted most of '
+                                                  'them.',
+                                   'seo_title': 'SAP Jobs for Freshers in '
+                                                'India (2026 Data)',
+                                   'seo_description': '68 entry-level SAP and '
+                                                      'ERP roles live in '
+                                                      'India, led by Infosys '
+                                                      'and PwC. Modules named '
+                                                      '(FICO, MDG, BTP, '
+                                                      'Basis), cities, and the '
+                                                      'realistic way in.',
+                                   'published_at': '2026-12-13T13:30:00Z',
+                                   'updated_at': '2026-12-13T13:30:00Z',
+                                   'author': { 'name': 'Guaq AI Research Team',
+                                               'role': 'Career and Hiring '
+                                                       'Research',
+                                               'url': 'https://jobs.guaqai.me',
+                                               'avatar_url': '/assets/brand/wordmark-light.png'},
+                                   'category': 'Market Intelligence',
+                                   'tags': [ 'sap',
+                                             'erp',
+                                             'freshers',
+                                             'consulting'],
+                                   'reading_time_minutes': 4,
+                                   'word_count': 419,
+                                   'featured': False,
+                                   'og_image': 'https://jobs.guaqai.me/assets/hero-product.jpg',
+                                   'faqs': [ { 'question': 'Can a fresher get '
+                                                           'an SAP job in '
+                                                           'India?',
+                                               'answer': 'Yes, mainly as a '
+                                                         'junior or associate '
+                                                         'consultant at a '
+                                                         'large consulting or '
+                                                         'IT services firm. In '
+                                                         'the Employed index, '
+                                                         '68 of the 661 SAP '
+                                                         'and ERP roles live '
+                                                         'on employer career '
+                                                         'sites in India '
+                                                         'between 5 November '
+                                                         'and 5 December 2026 '
+                                                         'were entry-level '
+                                                         '(10.3%), all tagged '
+                                                         'junior, with no '
+                                                         'internships.'},
+                                             { 'question': 'Which companies '
+                                                           'hire SAP freshers '
+                                                           'in India?',
+                                               'answer': 'In the Employed '
+                                                         'index snapshot, '
+                                                         'Infosys had the most '
+                                                         'entry-level SAP and '
+                                                         'ERP roles (29), '
+                                                         'followed by PwC '
+                                                         '(21). Together they '
+                                                         'posted most of the '
+                                                         'entry-level roles.'},
+                                             { 'question': 'Which SAP module '
+                                                           'is best for '
+                                                           'freshers?',
+                                               'answer': 'There is no single '
+                                                         'answer, but FICO '
+                                                         '(finance) is the '
+                                                         'module named most '
+                                                         'often in entry-level '
+                                                         'SAP postings in the '
+                                                         'Employed index '
+                                                         '(11.8%), and it '
+                                                         'suits commerce and '
+                                                         'finance graduates. '
+                                                         'Entry-level titles '
+                                                         'also named MDG, BTP, '
+                                                         'TM, Basis and CPI.'}],
+                                   'cross_links': [ { 'label': 'Big Four '
+                                                               'fresher jobs: '
+                                                               'EY and PwC',
+                                                      'url': '/blogs/big-four-fresher-jobs-india-ey-pwc'},
+                                                    { 'label': 'Browse live '
+                                                               'SAP roles',
+                                                      'url': '/feed'}],
+                                   'data_sources': [ { '"Employed index snapshot': 'India '
+                                                                                   'roles '
+                                                                                   'live '
+                                                                                   'on '
+                                                                                   'employer '
+                                                                                   'career '
+                                                                                   'sites '
+                                                                                   '5 '
+                                                                                   'November '
+                                                                                   'to '
+                                                                                   '5 '
+                                                                                   'December '
+                                                                                   '2026 '
+                                                                                   'with '
+                                                                                   'SAP, '
+                                                                                   'ERP '
+                                                                                   'or '
+                                                                                   'Oracle '
+                                                                                   'Fusion/EBS '
+                                                                                   'titles"'},
+                                                     { '"Google Trends, India, past 30 days to 5 December 2026': 'related '
+                                                                                                                 'queries '
+                                                                                                                 'for '
+                                                                                                                 "'fresher "
+                                                                                                                 'jobs\'"'}],
+                                   'toc': [ { 'id': '1-what-the-roles-are',
+                                              'text': '1. What the roles are',
+                                              'level': 2},
+                                            { 'id': '2-what-they-ask-for',
+                                              'text': '2. What they ask for',
+                                              'level': 2},
+                                            { 'id': '3-where',
+                                              'text': '3. Where',
+                                              'level': 2},
+                                            { 'id': '4-the-realistic-route-in',
+                                              'text': '4. The realistic route '
+                                                      'in',
+                                              'level': 2},
+                                            { 'id': 'limits',
+                                              'text': 'Limits',
+                                              'level': 3}],
+                                   'html': '<p><strong>Entry-level SAP jobs '
+                                           'exist in India, but they are '
+                                           'junior consultant roles at a few '
+                                           'large firms, not '
+                                           'internships.</strong> In the '
+                                           'Employed index, 68 of the 661 SAP '
+                                           'and ERP roles live on employer '
+                                           'career sites between 5 November '
+                                           'and 5 December 2026 were '
+                                           'entry-level (10.3%). Every one was '
+                                           'tagged junior, and Infosys (29) '
+                                           'and PwC (21) posted most of '
+                                           'them.</p>\n'
+                                           '<p>Interest is rising: &quot;sap '
+                                           'mm fresher jobs&quot; was among '
+                                           'the fastest-rising related '
+                                           'searches for &quot;fresher '
+                                           'jobs&quot; in India on <a '
+                                           'href="https://trends.google.com/trends/explore?date=today%201-m&amp;geo=IN&amp;q=fresher%20jobs">Google '
+                                           'Trends</a> over the past 30 '
+                                           'days.</p>\n'
+                                           '<p>Checked on 5 December '
+                                           '2026.</p>\n'
+                                           '<h2 id="1-what-the-roles-are" '
+                                           'class="blog-heading"><a '
+                                           'href="#1-what-the-roles-are" '
+                                           'class="heading-anchor" '
+                                           'aria-hidden="true">#</a> 1. What '
+                                           'the roles are</h2>\n'
+                                           '<p>Entry-level SAP titles in the '
+                                           'Employed index were mostly '
+                                           'associate and module consultant '
+                                           'roles: SAP MDG, BTP, TM, Basis and '
+                                           'CPI consultants, Oracle Fusion HCM '
+                                           'consultants and business '
+                                           'application consulting. These are '
+                                           'implementation and support roles '
+                                           'inside client projects.</p>\n'
+                                           '<h2 id="2-what-they-ask-for" '
+                                           'class="blog-heading"><a '
+                                           'href="#2-what-they-ask-for" '
+                                           'class="heading-anchor" '
+                                           'aria-hidden="true">#</a> 2. What '
+                                           'they ask for</h2>\n'
+                                           '<p>SAP itself was named in 45.6% '
+                                           'of entry-level SAP and ERP '
+                                           'postings in the Employed index, '
+                                           'FICO in 11.8% and accounting in '
+                                           '8.8%. In practice, entry-level SAP '
+                                           'hiring looks for one module plus '
+                                           'the business process behind it '
+                                           '(our inference): finance and '
+                                           'accounting for FICO, procurement '
+                                           'and inventory for MM, supply chain '
+                                           'for TM.</p>\n'
+                                           '<p>Degrees asked: 79.4% of these '
+                                           'postings in the Employed index '
+                                           'stated a bachelor&#x27;s degree '
+                                           'and 8.8% a master&#x27;s.</p>\n'
+                                           '<h2 id="3-where" '
+                                           'class="blog-heading"><a '
+                                           'href="#3-where" '
+                                           'class="heading-anchor" '
+                                           'aria-hidden="true">#</a> 3. '
+                                           'Where</h2>\n'
+                                           '<p>Bengaluru had 26 of the '
+                                           'entry-level SAP roles in the '
+                                           'Employed index, Kolkata 14, '
+                                           'Hyderabad 9 and Pune 6. '
+                                           'Kolkata&#x27;s share is high '
+                                           'relative to its size; PwC, one of '
+                                           'the two largest entry-level SAP '
+                                           'posters, also has Kolkata as its '
+                                           'biggest entry-level city in the '
+                                           'Employed index.</p>\n'
+                                           '<h2 id="4-the-realistic-route-in" '
+                                           'class="blog-heading"><a '
+                                           'href="#4-the-realistic-route-in" '
+                                           'class="heading-anchor" '
+                                           'aria-hidden="true">#</a> 4. The '
+                                           'realistic route in</h2>\n'
+                                           '<ol><li><strong>Pick one module '
+                                           'that matches your degree</strong>: '
+                                           'FICO for commerce and finance, MM '
+                                           'or SD for operations and supply '
+                                           'chain, Basis or BTP for '
+                                           'engineering.</li><li><strong>Learn '
+                                           'the business process '
+                                           'first</strong>, then the '
+                                           'configuration; interviews test '
+                                           'both.</li><li><strong>Target large '
+                                           'IT services and consulting '
+                                           'firms</strong>, which posted most '
+                                           'entry-level SAP roles in the '
+                                           'Employed index.</li><li><strong>Be '
+                                           'careful with paid &quot;SAP '
+                                           'placement&quot; courses</strong> '
+                                           'that promise jobs; no employer '
+                                           'requires a specific '
+                                           'institute&#x27;s certificate in '
+                                           'the entry-level postings reviewed '
+                                           'here.</li></ol>\n'
+                                           '<p>Find live entry-level SAP and '
+                                           'ERP roles from employer career '
+                                           'sites on <a '
+                                           'href="https://jobs.guaqai.me/feed">Employed</a>.</p>\n'
+                                           '<h3 id="limits" '
+                                           'class="blog-heading"><a '
+                                           'href="#limits" '
+                                           'class="heading-anchor" '
+                                           'aria-hidden="true">#</a> '
+                                           'Limits</h3>\n'
+                                           '<p>Roles are grouped by title '
+                                           '(SAP, ERP, Oracle Fusion or EBS). '
+                                           'The entry-level sample is small '
+                                           '(68). Counts cover the roughly '
+                                           '5,000 employer career sites the '
+                                           'Employed index reads; many SAP '
+                                           'partners that hire through '
+                                           'referrals and agencies are not '
+                                           'included.</p>'}}
 
-BLOG_TAGS = { 'big-four': ['big-four-fresher-jobs-india-ey-pwc'],
-  'ey': ['big-four-fresher-jobs-india-ey-pwc'],
-  'pwc': ['big-four-fresher-jobs-india-ey-pwc'],
-  'freshers': [ 'big-four-fresher-jobs-india-ey-pwc',
+BLOG_TAGS = { 'sap': ['sap-jobs-for-freshers-india'],
+  'erp': ['sap-jobs-for-freshers-india'],
+  'freshers': [ 'sap-jobs-for-freshers-india',
+                'banks-hiring-freshers-india-goldman-jpmorgan-citi-dbs',
+                'big-four-fresher-jobs-india-ey-pwc',
                 'core-engineering-jobs-for-freshers-india',
                 'design-jobs-for-freshers-india',
                 'qa-testing-jobs-for-freshers-india',
@@ -31857,8 +33127,35 @@ BLOG_TAGS = { 'big-four': ['big-four-fresher-jobs-india-ey-pwc'],
                 'tech-companies-no-cgpa-cutoff-freshers',
                 'non-cs-engineering-branches-software-jobs-eligibility',
                 'best-job-portals-for-freshers-india'],
-  'consulting': ['big-four-fresher-jobs-india-ey-pwc'],
-  'companies': [ 'big-four-fresher-jobs-india-ey-pwc',
+  'consulting': [ 'sap-jobs-for-freshers-india',
+                  'big-four-fresher-jobs-india-ey-pwc'],
+  'global': [ 'how-to-check-job-posting-still-open',
+              'questions-to-ask-labour-market-data-vendor',
+              'remote-hybrid-job-postings-nine-countries',
+              'job-posting-data-point-in-time-look-ahead-bias',
+              'job-posting-duplicates-vacancy-counts',
+              'ontario-job-posting-rules-2026-pay-ai-canadian-experience',
+              'washington-job-posting-pay-range-rule',
+              'job-posting-data-curriculum-review',
+              'eu-pay-transparency-directive-job-applicants',
+              'job-posting-data-same-store-index',
+              'do-us-job-postings-show-salary'],
+  'job-seekers': [ 'how-to-check-job-posting-still-open',
+                   'remote-hybrid-job-postings-nine-countries'],
+  'job-search': [ 'how-to-check-job-posting-still-open',
+                  'eu-pay-transparency-directive-job-applicants',
+                  'how-old-are-live-job-postings-india',
+                  'do-us-job-postings-show-salary',
+                  'why-entry-level-jobs-ask-for-experience-india',
+                  'best-job-portals-for-freshers-india'],
+  'applications': [ 'how-to-check-job-posting-still-open',
+                    'how-old-are-live-job-postings-india',
+                    'immediate-joiner-notice-period-freshers-explained'],
+  'banking': ['banks-hiring-freshers-india-goldman-jpmorgan-citi-dbs'],
+  'gcc': ['banks-hiring-freshers-india-goldman-jpmorgan-citi-dbs'],
+  'goldman-sachs': ['banks-hiring-freshers-india-goldman-jpmorgan-citi-dbs'],
+  'companies': [ 'banks-hiring-freshers-india-goldman-jpmorgan-citi-dbs',
+                 'big-four-fresher-jobs-india-ey-pwc',
                  'who-is-hiring-freshers-india-now',
                  'tcs-fresher-hiring-2027-batch-status',
                  'deloitte-usi-analyst-eligibility-freshers',
@@ -31872,16 +33169,9 @@ BLOG_TAGS = { 'big-four': ['big-four-fresher-jobs-india-ey-pwc'],
                  'infosys-eligibility-branch-batch-degree-criteria',
                  'tcs-eligibility-branch-batch-degree-criteria',
                  'tech-companies-all-branches-allowed-directory'],
-  'global': [ 'questions-to-ask-labour-market-data-vendor',
-              'remote-hybrid-job-postings-nine-countries',
-              'job-posting-data-point-in-time-look-ahead-bias',
-              'job-posting-duplicates-vacancy-counts',
-              'ontario-job-posting-rules-2026-pay-ai-canadian-experience',
-              'washington-job-posting-pay-range-rule',
-              'job-posting-data-curriculum-review',
-              'eu-pay-transparency-directive-job-applicants',
-              'job-posting-data-same-store-index',
-              'do-us-job-postings-show-salary'],
+  'big-four': ['big-four-fresher-jobs-india-ey-pwc'],
+  'ey': ['big-four-fresher-jobs-india-ey-pwc'],
+  'pwc': ['big-four-fresher-jobs-india-ey-pwc'],
   'labour-market-data': [ 'questions-to-ask-labour-market-data-vendor',
                           'remote-hybrid-job-postings-nine-countries',
                           'job-posting-data-point-in-time-look-ahead-bias',
@@ -31899,7 +33189,6 @@ BLOG_TAGS = { 'big-four': ['big-four-fresher-jobs-india-ey-pwc'],
   'remote-jobs': [ 'remote-hybrid-job-postings-nine-countries',
                    'work-from-home-jobs-for-freshers-india'],
   'hybrid-work': ['remote-hybrid-job-postings-nine-countries'],
-  'job-seekers': ['remote-hybrid-job-postings-nine-countries'],
   'design-jobs': ['design-jobs-for-freshers-india'],
   'graphic-design': ['design-jobs-for-freshers-india'],
   'ui-ux': ['design-jobs-for-freshers-india'],
@@ -31961,16 +33250,9 @@ BLOG_TAGS = { 'big-four': ['big-four-fresher-jobs-india-ey-pwc'],
   'europe-jobs': ['eu-pay-transparency-directive-job-applicants'],
   'salary': [ 'eu-pay-transparency-directive-job-applicants',
               'do-us-job-postings-show-salary'],
-  'job-search': [ 'eu-pay-transparency-directive-job-applicants',
-                  'how-old-are-live-job-postings-india',
-                  'do-us-job-postings-show-salary',
-                  'why-entry-level-jobs-ask-for-experience-india',
-                  'best-job-portals-for-freshers-india'],
   'hr-jobs': ['hr-jobs-for-freshers-india'],
   'recruitment': ['hr-jobs-for-freshers-india'],
   'ghost-jobs': ['how-old-are-live-job-postings-india'],
-  'applications': [ 'how-old-are-live-job-postings-india',
-                    'immediate-joiner-notice-period-freshers-explained'],
   'alternative-data': ['job-posting-data-same-store-index'],
   'hiring-signals': ['job-posting-data-same-store-index'],
   'job-posting-data': ['job-posting-data-same-store-index'],
@@ -32082,7 +33364,9 @@ BLOG_TAGS = { 'big-four': ['big-four-fresher-jobs-india-ey-pwc'],
   'data-audit': ['state-of-ats-ingestion-460k-jobs'],
   'ingestion': ['state-of-ats-ingestion-460k-jobs']}
 
-BLOG_CATEGORIES = { 'Market Intelligence': [ 'big-four-fresher-jobs-india-ey-pwc',
+BLOG_CATEGORIES = { 'Market Intelligence': [ 'sap-jobs-for-freshers-india',
+                           'banks-hiring-freshers-india-goldman-jpmorgan-citi-dbs',
+                           'big-four-fresher-jobs-india-ey-pwc',
                            'questions-to-ask-labour-market-data-vendor',
                            'core-engineering-jobs-for-freshers-india',
                            'design-jobs-for-freshers-india',
@@ -32104,7 +33388,8 @@ BLOG_CATEGORIES = { 'Market Intelligence': [ 'big-four-fresher-jobs-india-ey-pwc
                            'software-engineer-fresher-skills-india',
                            'data-analyst-jobs-for-freshers-india',
                            'entry-level-jobs-by-city-india'],
-  'Career & Hiring': [ 'remote-hybrid-job-postings-nine-countries',
+  'Career & Hiring': [ 'how-to-check-job-posting-still-open',
+                       'remote-hybrid-job-postings-nine-countries',
                        'ontario-job-posting-rules-2026-pay-ai-canadian-experience',
                        'washington-job-posting-pay-range-rule',
                        'eu-pay-transparency-directive-job-applicants',
@@ -48212,6 +49497,348 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                                'hiring. A remote role can be '
                                                'filled, withdrawn or closed '
                                                'without a notice.\n',
+  'banks-hiring-freshers-india-goldman-jpmorgan-citi-dbs': '---\n'
+                                                           'title: "Global '
+                                                           'Banks Hiring '
+                                                           'Freshers in India: '
+                                                           'Goldman Sachs, '
+                                                           'JPMorgan, Citi and '
+                                                           'DBS Compared"\n'
+                                                           'slug: '
+                                                           '"banks-hiring-freshers-india-goldman-jpmorgan-citi-dbs"\n'
+                                                           'description: '
+                                                           '"Goldman Sachs had '
+                                                           '80 entry-level '
+                                                           'India roles live '
+                                                           'on its careers '
+                                                           'site in the month '
+                                                           'to 5 December '
+                                                           '2026, 47.9% of its '
+                                                           'India postings. '
+                                                           'How four global '
+                                                           'banks compare for '
+                                                           'freshers."\n'
+                                                           'seo_title: "Banks '
+                                                           'Hiring Freshers in '
+                                                           'India: Goldman, '
+                                                           'JPM, Citi, DBS"\n'
+                                                           'seo_description: '
+                                                           '"Entry-level India '
+                                                           'roles at Goldman '
+                                                           'Sachs (80), DBS '
+                                                           '(86), Citi (61) '
+                                                           'and JPMorgan Chase '
+                                                           '(58): cities, '
+                                                           'teams and titles, '
+                                                           "from the banks' "
+                                                           'own career '
+                                                           'sites."\n'
+                                                           'published_at: '
+                                                           '"2026-12-13T08:30:00Z"\n'
+                                                           'updated_at: '
+                                                           '"2026-12-13T08:30:00Z"\n'
+                                                           'author:\n'
+                                                           '  name: "Guaq AI '
+                                                           'Research Team"\n'
+                                                           '  role: "Career '
+                                                           'and Hiring '
+                                                           'Research"\n'
+                                                           '  url: '
+                                                           '"https://jobs.guaqai.me"\n'
+                                                           '  avatar_url: '
+                                                           '"/assets/brand/wordmark-light.png"\n'
+                                                           'category: "Market '
+                                                           'Intelligence"\n'
+                                                           'tags:\n'
+                                                           '  - "banking"\n'
+                                                           '  - "gcc"\n'
+                                                           '  - "freshers"\n'
+                                                           '  - '
+                                                           '"goldman-sachs"\n'
+                                                           '  - "companies"\n'
+                                                           'reading_time_minutes: '
+                                                           '5\n'
+                                                           'featured: false\n'
+                                                           'og_image: '
+                                                           '"https://jobs.guaqai.me/assets/hero-product.jpg"\n'
+                                                           'faqs:\n'
+                                                           '  - question: '
+                                                           '"Does Goldman '
+                                                           'Sachs hire '
+                                                           'freshers in '
+                                                           'India?"\n'
+                                                           '    answer: "Yes. '
+                                                           'In the Employed '
+                                                           'index, Goldman '
+                                                           'Sachs had 80 '
+                                                           'entry-level India '
+                                                           'roles live on its '
+                                                           'careers site '
+                                                           'between 5 November '
+                                                           'and 5 December '
+                                                           '2026, 47.9% of its '
+                                                           '167 live India '
+                                                           'roles, mostly in '
+                                                           'Bengaluru (65)."\n'
+                                                           '  - question: '
+                                                           '"Which global bank '
+                                                           'has the most '
+                                                           'fresher jobs in '
+                                                           'India?"\n'
+                                                           '    answer: "In '
+                                                           'the Employed index '
+                                                           'snapshot, DBS had '
+                                                           '86 entry-level '
+                                                           'India roles, '
+                                                           'Goldman Sachs 80, '
+                                                           'Citi 61 and '
+                                                           'JPMorgan Chase 58. '
+                                                           'Goldman Sachs had '
+                                                           'the highest '
+                                                           'entry-level share '
+                                                           'of its India '
+                                                           'postings '
+                                                           '(47.9%)."\n'
+                                                           '  - question: '
+                                                           '"What roles do '
+                                                           'banks hire '
+                                                           'freshers for in '
+                                                           'India?"\n'
+                                                           '    answer: "A mix '
+                                                           'of technology, '
+                                                           'operations and '
+                                                           'finance. Goldman '
+                                                           "Sachs' entry-level "
+                                                           'India roles in the '
+                                                           'Employed index '
+                                                           'were led by asset '
+                                                           'and wealth '
+                                                           'management and '
+                                                           'software '
+                                                           'engineering; '
+                                                           "Citi's by KYC and "
+                                                           'operations analyst '
+                                                           "roles; DBS's by "
+                                                           'consumer banking '
+                                                           "roles; JPMorgan's "
+                                                           'by associate, fund '
+                                                           'servicing and '
+                                                           'credit risk '
+                                                           'roles."\n'
+                                                           'cross_links:\n'
+                                                           '  - label: "Who is '
+                                                           'hiring freshers in '
+                                                           'India right now?"\n'
+                                                           '    url: '
+                                                           '"/blogs/who-is-hiring-freshers-india-now"\n'
+                                                           '  - label: "Browse '
+                                                           'live banking '
+                                                           'roles"\n'
+                                                           '    url: "/feed"\n'
+                                                           'data_sources:\n'
+                                                           '  - "Employed '
+                                                           'index snapshot: '
+                                                           'India roles live '
+                                                           'on employer career '
+                                                           'sites 5 November '
+                                                           'to 5 December '
+                                                           '2026; employer '
+                                                           'names matched as '
+                                                           'whole words"\n'
+                                                           '---\n'
+                                                           '\n'
+                                                           '**Global banks are '
+                                                           'a strong, '
+                                                           'under-discussed '
+                                                           'source of fresher '
+                                                           'jobs in India, and '
+                                                           'Goldman Sachs is '
+                                                           'the most open of '
+                                                           'the four compared '
+                                                           'here.** In the '
+                                                           'Employed index, '
+                                                           'Goldman Sachs had '
+                                                           '80 entry-level '
+                                                           'India roles live '
+                                                           'on its careers '
+                                                           'site between 5 '
+                                                           'November and 5 '
+                                                           'December 2026, '
+                                                           '47.9% of all its '
+                                                           'live India roles. '
+                                                           'DBS had 86 '
+                                                           'entry-level roles, '
+                                                           'Citi 61 and '
+                                                           'JPMorgan Chase '
+                                                           '58.\n'
+                                                           '\n'
+                                                           'These banks run '
+                                                           'large technology '
+                                                           'and operations '
+                                                           'centres in India, '
+                                                           'and their careers '
+                                                           'sites post '
+                                                           'entry-level roles '
+                                                           'continuously '
+                                                           'rather than only '
+                                                           'through campus '
+                                                           'drives.\n'
+                                                           '\n'
+                                                           'Checked on 5 '
+                                                           'December 2026.\n'
+                                                           '\n'
+                                                           '## 1. Side by '
+                                                           'side\n'
+                                                           '\n'
+                                                           '| Bank | Live '
+                                                           'India roles | '
+                                                           'Entry-level | '
+                                                           'Entry share | Main '
+                                                           'entry-level cities '
+                                                           '|\n'
+                                                           '|---|---|---|---|---|\n'
+                                                           '| DBS | 394 | 86 | '
+                                                           '21.8% | Hyderabad '
+                                                           '22, Mumbai 11, '
+                                                           'Chennai 11 |\n'
+                                                           '| Goldman Sachs | '
+                                                           '167 | 80 | 47.9% | '
+                                                           'Bengaluru 65, '
+                                                           'Hyderabad 13 |\n'
+                                                           '| Citi | 470 | 61 '
+                                                           '| 13.0% | Pune 30, '
+                                                           'Mumbai 19 |\n'
+                                                           '| JPMorgan Chase | '
+                                                           '229 | 58 | 25.3% | '
+                                                           'Mumbai 31, '
+                                                           'Bengaluru 25 |\n'
+                                                           '\n'
+                                                           'Source: Employed '
+                                                           'index, India roles '
+                                                           'live 5 November to '
+                                                           '5 December 2026; '
+                                                           'employer names '
+                                                           'matched as whole '
+                                                           'words.\n'
+                                                           '\n'
+                                                           '## 2. What each '
+                                                           'one hires freshers '
+                                                           'for\n'
+                                                           '\n'
+                                                           '- **Goldman '
+                                                           'Sachs** '
+                                                           '(Bengaluru-led): '
+                                                           'asset and wealth '
+                                                           'management, global '
+                                                           'banking and '
+                                                           'markets '
+                                                           'operations, '
+                                                           'controllers, and '
+                                                           'software '
+                                                           'engineering. '
+                                                           'Advanced Excel '
+                                                           '(33.8%) and Java '
+                                                           '(27.5%) were among '
+                                                           'the skills named '
+                                                           'in its entry-level '
+                                                           'postings in the '
+                                                           'Employed index.\n'
+                                                           '- **Citi** '
+                                                           '(Pune-led): KYC '
+                                                           'operations '
+                                                           'analysts, '
+                                                           'operations '
+                                                           'support, '
+                                                           'applications '
+                                                           'support and fraud '
+                                                           'operations, plus a '
+                                                           '"young apprentice" '
+                                                           'track. SQL (24.6%) '
+                                                           'and Java (21.3%) '
+                                                           'were the '
+                                                           'most-named '
+                                                           'technical skills '
+                                                           'in its entry-level '
+                                                           'postings in the '
+                                                           'Employed index.\n'
+                                                           '- **DBS** (spread '
+                                                           'across Hyderabad, '
+                                                           'Mumbai and '
+                                                           'Chennai): consumer '
+                                                           'banking roles such '
+                                                           'as customer '
+                                                           'service officer, '
+                                                           'personal banker '
+                                                           'and relationship '
+                                                           'manager, alongside '
+                                                           'finance and some '
+                                                           'engineering '
+                                                           'roles.\n'
+                                                           '- **JPMorgan '
+                                                           'Chase** (Mumbai '
+                                                           'and Bengaluru): '
+                                                           'associate roles in '
+                                                           'fund servicing, '
+                                                           'wholesale credit '
+                                                           'risk and markets '
+                                                           'operations.\n'
+                                                           '\n'
+                                                           '## 3. How to read '
+                                                           'this as a fresher\n'
+                                                           '\n'
+                                                           '1. **Banks hire '
+                                                           'non-engineers '
+                                                           'too.** Operations, '
+                                                           'KYC, fund '
+                                                           'servicing and '
+                                                           'consumer banking '
+                                                           'roles suit '
+                                                           'commerce and '
+                                                           'finance '
+                                                           'graduates.\n'
+                                                           '2. **Tech roles '
+                                                           'favour Java and '
+                                                           'SQL**, based on '
+                                                           'what the postings '
+                                                           'name.\n'
+                                                           '3. **City '
+                                                           'matters.** Each '
+                                                           'bank concentrates '
+                                                           'entry-level hiring '
+                                                           'in one or two '
+                                                           'cities, so check '
+                                                           'before applying.\n'
+                                                           '4. **Apply on the '
+                                                           "bank's own careers "
+                                                           'site**, where '
+                                                           'these roles are '
+                                                           'posted, and set an '
+                                                           'alert for your '
+                                                           'city and team.\n'
+                                                           '\n'
+                                                           'Find live '
+                                                           'entry-level roles '
+                                                           'at these banks, '
+                                                           'from their own '
+                                                           'career sites, on '
+                                                           '[Employed](https://jobs.guaqai.me/feed).\n'
+                                                           '\n'
+                                                           '### Limits\n'
+                                                           '\n'
+                                                           'Some skill fields '
+                                                           'in bank postings '
+                                                           'include '
+                                                           'boilerplate text, '
+                                                           'so only the '
+                                                           'clearest skills '
+                                                           'are quoted. Counts '
+                                                           'are live postings '
+                                                           'from the roughly '
+                                                           '5,000 employer '
+                                                           'career sites the '
+                                                           'Employed index '
+                                                           'reads, not total '
+                                                           'hiring.\n',
   'big-four-fresher-jobs-india-ey-pwc': '---\n'
                                         'title: "Big Four Fresher Jobs in '
                                         'India: What EY and PwC Are Posting '
@@ -48417,13 +50044,442 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                         'listed under that name. Counts are '
                                         'live postings, not hires, from the '
                                         'roughly 5,000 employer career sites '
-                                        'the Employed index reads.\n'}
+                                        'the Employed index reads.\n',
+  'how-to-check-job-posting-still-open': '---\n'
+                                         'title: "How to Check a Job Posting '
+                                         'Is Still Open Before You Apply"\n'
+                                         'slug: '
+                                         '"how-to-check-job-posting-still-open"\n'
+                                         'description: "Five checks that take '
+                                         'two minutes and tell you whether a '
+                                         'job posting is still taking '
+                                         "applications, using the employer's "
+                                         "own careers page and the posting's "
+                                         'own data."\n'
+                                         'seo_title: "How to Check a Job '
+                                         'Posting Is Still Open"\n'
+                                         'seo_description: "Five quick checks '
+                                         'to see whether a job posting is '
+                                         'still taking applications: the '
+                                         "employer's own page, closed wording, "
+                                         'the expiry date and reposts."\n'
+                                         'published_at: '
+                                         '"2026-12-13T12:00:00Z"\n'
+                                         'updated_at: "2026-12-13T12:00:00Z"\n'
+                                         'author:\n'
+                                         '  name: "Guaq AI Research Team"\n'
+                                         '  role: "Career and Hiring '
+                                         'Research"\n'
+                                         '  url: "https://jobs.guaqai.me"\n'
+                                         '  avatar_url: '
+                                         '"/assets/brand/wordmark-light.png"\n'
+                                         'category: "Career & Hiring"\n'
+                                         'tags:\n'
+                                         '  - "global"\n'
+                                         '  - "job-seekers"\n'
+                                         '  - "job-search"\n'
+                                         '  - "applications"\n'
+                                         'reading_time_minutes: 4\n'
+                                         'featured: false\n'
+                                         'og_image: '
+                                         '"https://jobs.guaqai.me/assets/hero-product.jpg"\n'
+                                         'faqs:\n'
+                                         '  - question: "Does an old posting '
+                                         'date mean the job is closed?"\n'
+                                         '    answer: "No. Some employers keep '
+                                         'a posting open for months because '
+                                         'they hire for the same role all '
+                                         "year. Check whether the employer's "
+                                         'own page still accepts applications '
+                                         'rather than judging by the date '
+                                         'alone."\n'
+                                         '  - question: "Where can I see a job '
+                                         'posting\'s expiry date?"\n'
+                                         '    answer: "Many careers pages '
+                                         'include structured data for search '
+                                         'engines, and some fill in a '
+                                         "validThrough date, which Google's "
+                                         'documentation describes as the date '
+                                         'the posting will expire. If the date '
+                                         'has passed, the posting should be '
+                                         'treated as closed."\n'
+                                         '  - question: "Is a job on a job '
+                                         'board still open if it is gone from '
+                                         'the employer\'s site?"\n'
+                                         '    answer: "Usually not. The '
+                                         "employer's own careers page or "
+                                         'applicant tracking system is where '
+                                         'the role is managed, so if the '
+                                         'posting is gone there, a copy '
+                                         'elsewhere is most likely out of '
+                                         'date."\n'
+                                         'data_sources:\n'
+                                         '  - "Google Search Central, job '
+                                         'posting structured data '
+                                         'documentation '
+                                         '(developers.google.com), read 11 '
+                                         'December 2026."\n'
+                                         '  - "Schema.org JobPosting type '
+                                         'definition (schema.org/JobPosting), '
+                                         'read 11 December 2026."\n'
+                                         'cross_links:\n'
+                                         '  - label: "How duplicate postings '
+                                         'distort vacancy counts"\n'
+                                         '    url: '
+                                         '"/blogs/job-posting-duplicates-vacancy-counts"\n'
+                                         '---\n'
+                                         '\n'
+                                         '**To check that a job is still open, '
+                                         "find the posting on the employer's "
+                                         'own careers page, not a copy on a '
+                                         'job board, and confirm it still '
+                                         'shows an apply button.** If the page '
+                                         'is gone, shows closed wording, or '
+                                         'carries an expiry date in the past, '
+                                         'move on. These checks take about two '
+                                         'minutes and save the hour a full '
+                                         'application costs.\n'
+                                         '\n'
+                                         'Checked on 11 December 2026.\n'
+                                         '\n'
+                                         "## 1. Go to the employer's own page\n"
+                                         '\n'
+                                         'Job boards copy postings and do not '
+                                         'always remove them when the employer '
+                                         "does. Search the employer's careers "
+                                         'site for the job title or the '
+                                         'requisition number. Many large '
+                                         'employers run their careers pages on '
+                                         'an applicant tracking system, so the '
+                                         "link may end in a vendor's domain "
+                                         'such as myworkdayjobs.com or '
+                                         'smartrecruiters.com. That is still '
+                                         "the employer's own system. If the "
+                                         "role is not on the employer's site, "
+                                         'treat the copy you found as out of '
+                                         'date.\n'
+                                         '\n'
+                                         '## 2. Look for an apply button, not '
+                                         'just the description\n'
+                                         '\n'
+                                         'A posting page can stay online after '
+                                         'the role closes. Read the top and '
+                                         'bottom of the page for wording such '
+                                         'as "no longer accepting '
+                                         'applications" or "this position has '
+                                         'been filled". A page that has the '
+                                         'description but no working apply '
+                                         'button is usually closed.\n'
+                                         '\n'
+                                         '## 3. Check the expiry date in the '
+                                         'page data\n'
+                                         '\n'
+                                         'Careers pages often include '
+                                         'structured data so search engines '
+                                         "can show the job. [Google's job "
+                                         'posting '
+                                         'documentation](https://developers.google.com/search/docs/appearance/structured-data/job-posting) '
+                                         'describes `validThrough` as the date '
+                                         'the posting will expire, and tells '
+                                         'sites to set it to a past date, '
+                                         'return a 404 or 410 error, or remove '
+                                         'the data once a job is no longer '
+                                         'open. To see it, open the page '
+                                         'source in your browser and search '
+                                         'for "validThrough". The [schema.org '
+                                         'definition](https://schema.org/JobPosting) '
+                                         'treats `datePosted` as the '
+                                         'publication date of the listing.\n'
+                                         '\n'
+                                         '## 4. Read the posted date with '
+                                         'care\n'
+                                         '\n'
+                                         'A recent date can be a repost of an '
+                                         'older role, and an old date can '
+                                         'belong to a role an employer hires '
+                                         'for all year. The date tells you '
+                                         'when the listing was published, not '
+                                         'whether anyone is still reading '
+                                         'applications. Use it together with '
+                                         'the first two checks, not on its '
+                                         'own.\n'
+                                         '\n'
+                                         '## 5. Compare the requisition '
+                                         'number\n'
+                                         '\n'
+                                         'If you see the same title twice on '
+                                         "the employer's site, compare the "
+                                         'requisition or job ID. Two IDs can '
+                                         'mean two openings, or one role '
+                                         'posted in two locations. If the one '
+                                         'you saved has disappeared and a new '
+                                         'ID has appeared, apply to the live '
+                                         'one.\n'
+                                         '\n'
+                                         '## How Employed handles this\n'
+                                         '\n'
+                                         'Employed reads postings from '
+                                         "employers' own careers pages and "
+                                         'applicant tracking systems, and when '
+                                         'you click Apply on a role it has not '
+                                         're-confirmed recently, it checks the '
+                                         "employer's page first and hides the "
+                                         'role if it has been taken down. You '
+                                         'can browse roles this way on the '
+                                         '[Employed job '
+                                         'feed](https://jobs.guaqai.me/feed).\n'
+                                         '\n'
+                                         '## Limits\n'
+                                         '\n'
+                                         'These checks tell you whether a '
+                                         'posting is open, not whether the '
+                                         'employer is actively hiring for it '
+                                         'or how many people have applied. '
+                                         'Some careers pages do not include '
+                                         'structured data at all, and a '
+                                         'missing `validThrough` date tells '
+                                         'you nothing on its own. An employer '
+                                         'can also close a role without '
+                                         'updating its page.\n',
+  'sap-jobs-for-freshers-india': '---\n'
+                                 'title: "SAP Jobs for Freshers in India: Who '
+                                 'Hires Junior SAP Consultants, and How to '
+                                 'Start"\n'
+                                 'slug: "sap-jobs-for-freshers-india"\n'
+                                 'description: "68 entry-level SAP and ERP '
+                                 'roles were live on employer career sites in '
+                                 'India in the month to 5 December 2026, all '
+                                 'junior roles and none internships. Infosys '
+                                 'and PwC posted most of them."\n'
+                                 'seo_title: "SAP Jobs for Freshers in India '
+                                 '(2026 Data)"\n'
+                                 'seo_description: "68 entry-level SAP and ERP '
+                                 'roles live in India, led by Infosys and PwC. '
+                                 'Modules named (FICO, MDG, BTP, Basis), '
+                                 'cities, and the realistic way in."\n'
+                                 'published_at: "2026-12-13T13:30:00Z"\n'
+                                 'updated_at: "2026-12-13T13:30:00Z"\n'
+                                 'author:\n'
+                                 '  name: "Guaq AI Research Team"\n'
+                                 '  role: "Career and Hiring Research"\n'
+                                 '  url: "https://jobs.guaqai.me"\n'
+                                 '  avatar_url: '
+                                 '"/assets/brand/wordmark-light.png"\n'
+                                 'category: "Market Intelligence"\n'
+                                 'tags:\n'
+                                 '  - "sap"\n'
+                                 '  - "erp"\n'
+                                 '  - "freshers"\n'
+                                 '  - "consulting"\n'
+                                 'reading_time_minutes: 4\n'
+                                 'featured: false\n'
+                                 'og_image: '
+                                 '"https://jobs.guaqai.me/assets/hero-product.jpg"\n'
+                                 'faqs:\n'
+                                 '  - question: "Can a fresher get an SAP job '
+                                 'in India?"\n'
+                                 '    answer: "Yes, mainly as a junior or '
+                                 'associate consultant at a large consulting '
+                                 'or IT services firm. In the Employed index, '
+                                 '68 of the 661 SAP and ERP roles live on '
+                                 'employer career sites in India between 5 '
+                                 'November and 5 December 2026 were '
+                                 'entry-level (10.3%), all tagged junior, with '
+                                 'no internships."\n'
+                                 '  - question: "Which companies hire SAP '
+                                 'freshers in India?"\n'
+                                 '    answer: "In the Employed index snapshot, '
+                                 'Infosys had the most entry-level SAP and ERP '
+                                 'roles (29), followed by PwC (21). Together '
+                                 'they posted most of the entry-level roles."\n'
+                                 '  - question: "Which SAP module is best for '
+                                 'freshers?"\n'
+                                 '    answer: "There is no single answer, but '
+                                 'FICO (finance) is the module named most '
+                                 'often in entry-level SAP postings in the '
+                                 'Employed index (11.8%), and it suits '
+                                 'commerce and finance graduates. Entry-level '
+                                 'titles also named MDG, BTP, TM, Basis and '
+                                 'CPI."\n'
+                                 'cross_links:\n'
+                                 '  - label: "Big Four fresher jobs: EY and '
+                                 'PwC"\n'
+                                 '    url: '
+                                 '"/blogs/big-four-fresher-jobs-india-ey-pwc"\n'
+                                 '  - label: "Browse live SAP roles"\n'
+                                 '    url: "/feed"\n'
+                                 'data_sources:\n'
+                                 '  - "Employed index snapshot: India roles '
+                                 'live on employer career sites 5 November to '
+                                 '5 December 2026 with SAP, ERP or Oracle '
+                                 'Fusion/EBS titles"\n'
+                                 '  - "Google Trends, India, past 30 days to 5 '
+                                 "December 2026: related queries for 'fresher "
+                                 'jobs\'"\n'
+                                 '---\n'
+                                 '\n'
+                                 '**Entry-level SAP jobs exist in India, but '
+                                 'they are junior consultant roles at a few '
+                                 'large firms, not internships.** In the '
+                                 'Employed index, 68 of the 661 SAP and ERP '
+                                 'roles live on employer career sites between '
+                                 '5 November and 5 December 2026 were '
+                                 'entry-level (10.3%). Every one was tagged '
+                                 'junior, and Infosys (29) and PwC (21) posted '
+                                 'most of them.\n'
+                                 '\n'
+                                 'Interest is rising: "sap mm fresher jobs" '
+                                 'was among the fastest-rising related '
+                                 'searches for "fresher jobs" in India on '
+                                 '[Google '
+                                 'Trends](https://trends.google.com/trends/explore?date=today%201-m&geo=IN&q=fresher%20jobs) '
+                                 'over the past 30 days.\n'
+                                 '\n'
+                                 'Checked on 5 December 2026.\n'
+                                 '\n'
+                                 '## 1. What the roles are\n'
+                                 '\n'
+                                 'Entry-level SAP titles in the Employed index '
+                                 'were mostly associate and module consultant '
+                                 'roles: SAP MDG, BTP, TM, Basis and CPI '
+                                 'consultants, Oracle Fusion HCM consultants '
+                                 'and business application consulting. These '
+                                 'are implementation and support roles inside '
+                                 'client projects.\n'
+                                 '\n'
+                                 '## 2. What they ask for\n'
+                                 '\n'
+                                 'SAP itself was named in 45.6% of entry-level '
+                                 'SAP and ERP postings in the Employed index, '
+                                 'FICO in 11.8% and accounting in 8.8%. In '
+                                 'practice, entry-level SAP hiring looks for '
+                                 'one module plus the business process behind '
+                                 'it (our inference): finance and accounting '
+                                 'for FICO, procurement and inventory for MM, '
+                                 'supply chain for TM.\n'
+                                 '\n'
+                                 'Degrees asked: 79.4% of these postings in '
+                                 "the Employed index stated a bachelor's "
+                                 "degree and 8.8% a master's.\n"
+                                 '\n'
+                                 '## 3. Where\n'
+                                 '\n'
+                                 'Bengaluru had 26 of the entry-level SAP '
+                                 'roles in the Employed index, Kolkata 14, '
+                                 "Hyderabad 9 and Pune 6. Kolkata's share is "
+                                 'high relative to its size; PwC, one of the '
+                                 'two largest entry-level SAP posters, also '
+                                 'has Kolkata as its biggest entry-level city '
+                                 'in the Employed index.\n'
+                                 '\n'
+                                 '## 4. The realistic route in\n'
+                                 '\n'
+                                 '1. **Pick one module that matches your '
+                                 'degree**: FICO for commerce and finance, MM '
+                                 'or SD for operations and supply chain, Basis '
+                                 'or BTP for engineering.\n'
+                                 '2. **Learn the business process first**, '
+                                 'then the configuration; interviews test '
+                                 'both.\n'
+                                 '3. **Target large IT services and consulting '
+                                 'firms**, which posted most entry-level SAP '
+                                 'roles in the Employed index.\n'
+                                 '4. **Be careful with paid "SAP placement" '
+                                 'courses** that promise jobs; no employer '
+                                 "requires a specific institute's certificate "
+                                 'in the entry-level postings reviewed here.\n'
+                                 '\n'
+                                 'Find live entry-level SAP and ERP roles from '
+                                 'employer career sites on '
+                                 '[Employed](https://jobs.guaqai.me/feed).\n'
+                                 '\n'
+                                 '### Limits\n'
+                                 '\n'
+                                 'Roles are grouped by title (SAP, ERP, Oracle '
+                                 'Fusion or EBS). The entry-level sample is '
+                                 'small (68). Counts cover the roughly 5,000 '
+                                 'employer career sites the Employed index '
+                                 'reads; many SAP partners that hire through '
+                                 'referrals and agencies are not included.\n'}
 
 BLOG_INDEX_JSON = """{
   "version": "1.0",
-  "total_posts": 65,
-  "generated_at": "2026-12-13T03:30:00Z",
+  "total_posts": 68,
+  "generated_at": "2026-12-13T13:30:00Z",
   "posts": [
+    {
+      "slug": "sap-jobs-for-freshers-india",
+      "title": "SAP Jobs for Freshers in India: Who Hires Junior SAP Consultants, and How to Start",
+      "description": "68 entry-level SAP and ERP roles were live on employer career sites in India in the month to 5 December 2026, all junior roles and none internships. Infosys and PwC posted most of them.",
+      "published_at": "2026-12-13T13:30:00Z",
+      "updated_at": "2026-12-13T13:30:00Z",
+      "url": "https://jobs.guaqai.me/blogs/sap-jobs-for-freshers-india",
+      "markdown_url": "https://jobs.guaqai.me/blogs/sap-jobs-for-freshers-india.md",
+      "author": {
+        "name": "Guaq AI Research Team",
+        "role": "Career and Hiring Research",
+        "url": "https://jobs.guaqai.me",
+        "avatar_url": "/assets/brand/wordmark-light.png"
+      },
+      "category": "Market Intelligence",
+      "tags": [
+        "sap",
+        "erp",
+        "freshers",
+        "consulting"
+      ],
+      "word_count": 419,
+      "reading_time_minutes": 4
+    },
+    {
+      "slug": "how-to-check-job-posting-still-open",
+      "title": "How to Check a Job Posting Is Still Open Before You Apply",
+      "description": "Five checks that take two minutes and tell you whether a job posting is still taking applications, using the employer's own careers page and the posting's own data.",
+      "published_at": "2026-12-13T12:00:00Z",
+      "updated_at": "2026-12-13T12:00:00Z",
+      "url": "https://jobs.guaqai.me/blogs/how-to-check-job-posting-still-open",
+      "markdown_url": "https://jobs.guaqai.me/blogs/how-to-check-job-posting-still-open.md",
+      "author": {
+        "name": "Guaq AI Research Team",
+        "role": "Career and Hiring Research",
+        "url": "https://jobs.guaqai.me",
+        "avatar_url": "/assets/brand/wordmark-light.png"
+      },
+      "category": "Career & Hiring",
+      "tags": [
+        "global",
+        "job-seekers",
+        "job-search",
+        "applications"
+      ],
+      "word_count": 526,
+      "reading_time_minutes": 4
+    },
+    {
+      "slug": "banks-hiring-freshers-india-goldman-jpmorgan-citi-dbs",
+      "title": "Global Banks Hiring Freshers in India: Goldman Sachs, JPMorgan, Citi and DBS Compared",
+      "description": "Goldman Sachs had 80 entry-level India roles live on its careers site in the month to 5 December 2026, 47.9% of its India postings. How four global banks compare for freshers.",
+      "published_at": "2026-12-13T08:30:00Z",
+      "updated_at": "2026-12-13T08:30:00Z",
+      "url": "https://jobs.guaqai.me/blogs/banks-hiring-freshers-india-goldman-jpmorgan-citi-dbs",
+      "markdown_url": "https://jobs.guaqai.me/blogs/banks-hiring-freshers-india-goldman-jpmorgan-citi-dbs.md",
+      "author": {
+        "name": "Guaq AI Research Team",
+        "role": "Career and Hiring Research",
+        "url": "https://jobs.guaqai.me",
+        "avatar_url": "/assets/brand/wordmark-light.png"
+      },
+      "category": "Market Intelligence",
+      "tags": [
+        "banking",
+        "gcc",
+        "freshers",
+        "goldman-sachs",
+        "companies"
+      ],
+      "word_count": 424,
+      "reading_time_minutes": 5
+    },
     {
       "slug": "big-four-fresher-jobs-india-ey-pwc",
       "title": "Big Four Fresher Jobs in India: What EY and PwC Are Posting Right Now",
@@ -50014,8 +52070,76 @@ BLOG_FEED_XML = """<?xml version="1.0" encoding="UTF-8"?>
     <link>https://jobs.guaqai.me/blogs</link>
     <description>Empirical analysis, ATS engineering audits, and tech hiring reports from Employed by Guaq AI.</description>
     <language>en</language>
-    <lastBuildDate>Sun, 13 Dec 2026 03:30:00 +0000</lastBuildDate>
+    <lastBuildDate>Sun, 13 Dec 2026 13:30:00 +0000</lastBuildDate>
     <atom:link href="https://jobs.guaqai.me/blogs/feed.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>SAP Jobs for Freshers in India: Who Hires Junior SAP Consultants, and How to Start</title>
+      <link>https://jobs.guaqai.me/blogs/sap-jobs-for-freshers-india</link>
+      <guid isPermaLink="true">https://jobs.guaqai.me/blogs/sap-jobs-for-freshers-india</guid>
+      <pubDate>Sun, 13 Dec 2026 13:30:00 +0000</pubDate>
+      <category>Market Intelligence</category>
+      <description>68 entry-level SAP and ERP roles were live on employer career sites in India in the month to 5 December 2026, all junior roles and none internships. Infosys and PwC posted most of them.</description>
+      <content:encoded><![CDATA[<p><strong>Entry-level SAP jobs exist in India, but they are junior consultant roles at a few large firms, not internships.</strong> In the Employed index, 68 of the 661 SAP and ERP roles live on employer career sites between 5 November and 5 December 2026 were entry-level (10.3%). Every one was tagged junior, and Infosys (29) and PwC (21) posted most of them.</p>
+<p>Interest is rising: &quot;sap mm fresher jobs&quot; was among the fastest-rising related searches for &quot;fresher jobs&quot; in India on <a href="https://trends.google.com/trends/explore?date=today%201-m&amp;geo=IN&amp;q=fresher%20jobs">Google Trends</a> over the past 30 days.</p>
+<p>Checked on 5 December 2026.</p>
+<h2 id="1-what-the-roles-are" class="blog-heading"><a href="#1-what-the-roles-are" class="heading-anchor" aria-hidden="true">#</a> 1. What the roles are</h2>
+<p>Entry-level SAP titles in the Employed index were mostly associate and module consultant roles: SAP MDG, BTP, TM, Basis and CPI consultants, Oracle Fusion HCM consultants and business application consulting. These are implementation and support roles inside client projects.</p>
+<h2 id="2-what-they-ask-for" class="blog-heading"><a href="#2-what-they-ask-for" class="heading-anchor" aria-hidden="true">#</a> 2. What they ask for</h2>
+<p>SAP itself was named in 45.6% of entry-level SAP and ERP postings in the Employed index, FICO in 11.8% and accounting in 8.8%. In practice, entry-level SAP hiring looks for one module plus the business process behind it (our inference): finance and accounting for FICO, procurement and inventory for MM, supply chain for TM.</p>
+<p>Degrees asked: 79.4% of these postings in the Employed index stated a bachelor&#x27;s degree and 8.8% a master&#x27;s.</p>
+<h2 id="3-where" class="blog-heading"><a href="#3-where" class="heading-anchor" aria-hidden="true">#</a> 3. Where</h2>
+<p>Bengaluru had 26 of the entry-level SAP roles in the Employed index, Kolkata 14, Hyderabad 9 and Pune 6. Kolkata&#x27;s share is high relative to its size; PwC, one of the two largest entry-level SAP posters, also has Kolkata as its biggest entry-level city in the Employed index.</p>
+<h2 id="4-the-realistic-route-in" class="blog-heading"><a href="#4-the-realistic-route-in" class="heading-anchor" aria-hidden="true">#</a> 4. The realistic route in</h2>
+<ol><li><strong>Pick one module that matches your degree</strong>: FICO for commerce and finance, MM or SD for operations and supply chain, Basis or BTP for engineering.</li><li><strong>Learn the business process first</strong>, then the configuration; interviews test both.</li><li><strong>Target large IT services and consulting firms</strong>, which posted most entry-level SAP roles in the Employed index.</li><li><strong>Be careful with paid &quot;SAP placement&quot; courses</strong> that promise jobs; no employer requires a specific institute&#x27;s certificate in the entry-level postings reviewed here.</li></ol>
+<p>Find live entry-level SAP and ERP roles from employer career sites on <a href="https://jobs.guaqai.me/feed">Employed</a>.</p>
+<h3 id="limits" class="blog-heading"><a href="#limits" class="heading-anchor" aria-hidden="true">#</a> Limits</h3>
+<p>Roles are grouped by title (SAP, ERP, Oracle Fusion or EBS). The entry-level sample is small (68). Counts cover the roughly 5,000 employer career sites the Employed index reads; many SAP partners that hire through referrals and agencies are not included.</p>]]></content:encoded>
+    </item>
+    <item>
+      <title>How to Check a Job Posting Is Still Open Before You Apply</title>
+      <link>https://jobs.guaqai.me/blogs/how-to-check-job-posting-still-open</link>
+      <guid isPermaLink="true">https://jobs.guaqai.me/blogs/how-to-check-job-posting-still-open</guid>
+      <pubDate>Sun, 13 Dec 2026 12:00:00 +0000</pubDate>
+      <category>Career &amp; Hiring</category>
+      <description>Five checks that take two minutes and tell you whether a job posting is still taking applications, using the employer&#x27;s own careers page and the posting&#x27;s own data.</description>
+      <content:encoded><![CDATA[<p><strong>To check that a job is still open, find the posting on the employer&#x27;s own careers page, not a copy on a job board, and confirm it still shows an apply button.</strong> If the page is gone, shows closed wording, or carries an expiry date in the past, move on. These checks take about two minutes and save the hour a full application costs.</p>
+<p>Checked on 11 December 2026.</p>
+<h2 id="1-go-to-the-employers-own-page" class="blog-heading"><a href="#1-go-to-the-employers-own-page" class="heading-anchor" aria-hidden="true">#</a> 1. Go to the employer&#x27;s own page</h2>
+<p>Job boards copy postings and do not always remove them when the employer does. Search the employer&#x27;s careers site for the job title or the requisition number. Many large employers run their careers pages on an applicant tracking system, so the link may end in a vendor&#x27;s domain such as myworkdayjobs.com or smartrecruiters.com. That is still the employer&#x27;s own system. If the role is not on the employer&#x27;s site, treat the copy you found as out of date.</p>
+<h2 id="2-look-for-an-apply-button-not-just-the-description" class="blog-heading"><a href="#2-look-for-an-apply-button-not-just-the-description" class="heading-anchor" aria-hidden="true">#</a> 2. Look for an apply button, not just the description</h2>
+<p>A posting page can stay online after the role closes. Read the top and bottom of the page for wording such as &quot;no longer accepting applications&quot; or &quot;this position has been filled&quot;. A page that has the description but no working apply button is usually closed.</p>
+<h2 id="3-check-the-expiry-date-in-the-page-data" class="blog-heading"><a href="#3-check-the-expiry-date-in-the-page-data" class="heading-anchor" aria-hidden="true">#</a> 3. Check the expiry date in the page data</h2>
+<p>Careers pages often include structured data so search engines can show the job. <a href="https://developers.google.com/search/docs/appearance/structured-data/job-posting">Google&#x27;s job posting documentation</a> describes <code>validThrough</code> as the date the posting will expire, and tells sites to set it to a past date, return a 404 or 410 error, or remove the data once a job is no longer open. To see it, open the page source in your browser and search for &quot;validThrough&quot;. The <a href="https://schema.org/JobPosting">schema.org definition</a> treats <code>datePosted</code> as the publication date of the listing.</p>
+<h2 id="4-read-the-posted-date-with-care" class="blog-heading"><a href="#4-read-the-posted-date-with-care" class="heading-anchor" aria-hidden="true">#</a> 4. Read the posted date with care</h2>
+<p>A recent date can be a repost of an older role, and an old date can belong to a role an employer hires for all year. The date tells you when the listing was published, not whether anyone is still reading applications. Use it together with the first two checks, not on its own.</p>
+<h2 id="5-compare-the-requisition-number" class="blog-heading"><a href="#5-compare-the-requisition-number" class="heading-anchor" aria-hidden="true">#</a> 5. Compare the requisition number</h2>
+<p>If you see the same title twice on the employer&#x27;s site, compare the requisition or job ID. Two IDs can mean two openings, or one role posted in two locations. If the one you saved has disappeared and a new ID has appeared, apply to the live one.</p>
+<h2 id="how-employed-handles-this" class="blog-heading"><a href="#how-employed-handles-this" class="heading-anchor" aria-hidden="true">#</a> How Employed handles this</h2>
+<p>Employed reads postings from employers&#x27; own careers pages and applicant tracking systems, and when you click Apply on a role it has not re-confirmed recently, it checks the employer&#x27;s page first and hides the role if it has been taken down. You can browse roles this way on the <a href="https://jobs.guaqai.me/feed">Employed job feed</a>.</p>
+<h2 id="limits" class="blog-heading"><a href="#limits" class="heading-anchor" aria-hidden="true">#</a> Limits</h2>
+<p>These checks tell you whether a posting is open, not whether the employer is actively hiring for it or how many people have applied. Some careers pages do not include structured data at all, and a missing <code>validThrough</code> date tells you nothing on its own. An employer can also close a role without updating its page.</p>]]></content:encoded>
+    </item>
+    <item>
+      <title>Global Banks Hiring Freshers in India: Goldman Sachs, JPMorgan, Citi and DBS Compared</title>
+      <link>https://jobs.guaqai.me/blogs/banks-hiring-freshers-india-goldman-jpmorgan-citi-dbs</link>
+      <guid isPermaLink="true">https://jobs.guaqai.me/blogs/banks-hiring-freshers-india-goldman-jpmorgan-citi-dbs</guid>
+      <pubDate>Sun, 13 Dec 2026 08:30:00 +0000</pubDate>
+      <category>Market Intelligence</category>
+      <description>Goldman Sachs had 80 entry-level India roles live on its careers site in the month to 5 December 2026, 47.9% of its India postings. How four global banks compare for freshers.</description>
+      <content:encoded><![CDATA[<p><strong>Global banks are a strong, under-discussed source of fresher jobs in India, and Goldman Sachs is the most open of the four compared here.</strong> In the Employed index, Goldman Sachs had 80 entry-level India roles live on its careers site between 5 November and 5 December 2026, 47.9% of all its live India roles. DBS had 86 entry-level roles, Citi 61 and JPMorgan Chase 58.</p>
+<p>These banks run large technology and operations centres in India, and their careers sites post entry-level roles continuously rather than only through campus drives.</p>
+<p>Checked on 5 December 2026.</p>
+<h2 id="1-side-by-side" class="blog-heading"><a href="#1-side-by-side" class="heading-anchor" aria-hidden="true">#</a> 1. Side by side</h2>
+<div class="table-wrap"><table class="reftable"><thead><tr><th>Bank</th><th>Live India roles</th><th>Entry-level</th><th>Entry share</th><th>Main entry-level cities</th></tr></thead><tbody><tr><td>DBS</td><td>394</td><td>86</td><td>21.8%</td><td>Hyderabad 22, Mumbai 11, Chennai 11</td></tr><tr><td>Goldman Sachs</td><td>167</td><td>80</td><td>47.9%</td><td>Bengaluru 65, Hyderabad 13</td></tr><tr><td>Citi</td><td>470</td><td>61</td><td>13.0%</td><td>Pune 30, Mumbai 19</td></tr><tr><td>JPMorgan Chase</td><td>229</td><td>58</td><td>25.3%</td><td>Mumbai 31, Bengaluru 25</td></tr></tbody></table></div>
+<p>Source: Employed index, India roles live 5 November to 5 December 2026; employer names matched as whole words.</p>
+<h2 id="2-what-each-one-hires-freshers-for" class="blog-heading"><a href="#2-what-each-one-hires-freshers-for" class="heading-anchor" aria-hidden="true">#</a> 2. What each one hires freshers for</h2>
+<ul><li><strong>Goldman Sachs</strong> (Bengaluru-led): asset and wealth management, global banking and markets operations, controllers, and software engineering. Advanced Excel (33.8%) and Java (27.5%) were among the skills named in its entry-level postings in the Employed index.</li><li><strong>Citi</strong> (Pune-led): KYC operations analysts, operations support, applications support and fraud operations, plus a &quot;young apprentice&quot; track. SQL (24.6%) and Java (21.3%) were the most-named technical skills in its entry-level postings in the Employed index.</li><li><strong>DBS</strong> (spread across Hyderabad, Mumbai and Chennai): consumer banking roles such as customer service officer, personal banker and relationship manager, alongside finance and some engineering roles.</li><li><strong>JPMorgan Chase</strong> (Mumbai and Bengaluru): associate roles in fund servicing, wholesale credit risk and markets operations.</li></ul>
+<h2 id="3-how-to-read-this-as-a-fresher" class="blog-heading"><a href="#3-how-to-read-this-as-a-fresher" class="heading-anchor" aria-hidden="true">#</a> 3. How to read this as a fresher</h2>
+<ol><li><strong>Banks hire non-engineers too.</strong> Operations, KYC, fund servicing and consumer banking roles suit commerce and finance graduates.</li><li><strong>Tech roles favour Java and SQL</strong>, based on what the postings name.</li><li><strong>City matters.</strong> Each bank concentrates entry-level hiring in one or two cities, so check before applying.</li><li><strong>Apply on the bank&#x27;s own careers site</strong>, where these roles are posted, and set an alert for your city and team.</li></ol>
+<p>Find live entry-level roles at these banks, from their own career sites, on <a href="https://jobs.guaqai.me/feed">Employed</a>.</p>
+<h3 id="limits" class="blog-heading"><a href="#limits" class="heading-anchor" aria-hidden="true">#</a> Limits</h3>
+<p>Some skill fields in bank postings include boilerplate text, so only the clearest skills are quoted. Counts are live postings from the roughly 5,000 employer career sites the Employed index reads, not total hiring.</p>]]></content:encoded>
+    </item>
     <item>
       <title>Big Four Fresher Jobs in India: What EY and PwC Are Posting Right Now</title>
       <link>https://jobs.guaqai.me/blogs/big-four-fresher-jobs-india-ey-pwc</link>
