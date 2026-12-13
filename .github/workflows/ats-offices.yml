@@ -1,0 +1,37 @@
+name: ATS offices (manual lever)
+
+# Employer offices from the street addresses and coordinates applicant-tracking systems publish with
+# postings (scraper/scripts/maintenance/harvest_ats_offices.py; SmartRecruiters today). Opens a pull
+# request into beta with scraper/data/offices_ats.json.gz. NOT scheduled and never on the edge node.
+
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  harvest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: beta
+      - name: Harvest
+        working-directory: scraper
+        run: python scripts/maintenance/harvest_ats_offices.py --out data/offices_ats.json.gz
+      - name: Open a PR into beta
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions"; git config user.email "actions@users.noreply.github.com"
+          git add scraper/data/offices_ats.json.gz
+          if git diff --cached --quiet; then echo "no change"; exit 0; fi
+          b="data/ats-offices-$(date +%Y%m%d-%H%M)"
+          git checkout -b "$b"
+          git commit -m "data(map): employer offices from posting addresses"
+          git push -u origin "$b"
+          gh pr create --base beta --head "$b" --title "data(map): employer offices from posting addresses" \
+            --body "Harvested by the ATS offices workflow from employer-published posting addresses and coordinates."

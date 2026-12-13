@@ -581,6 +581,7 @@ merged into campuses within `CAMPUS_KM`):
 |---|---|---|---|
 | `data/offices_osm.json` | `fetch_osm_city_offices.py` (Overpass) | hosted runner | top 300 employers x 27 cities |
 | `data/offices_<code>.json.gz`, `data/parks_<code>.json.gz` | `extract_osm_campuses.py` (pyosmium) | `campus-extract.yml`, hosted runner | a whole country |
+| `data/offices_ats.json.gz` | `harvest_ats_offices.py` (SmartRecruiters posting addresses) | `ats-offices.yml`, hosted runner | every SmartRecruiters employer, worldwide |
 | `data/offices_ov_<code>.json.gz` | `extract_overture_places.py` (DuckDB on the S3 release) | same workflow, `iso` input | a whole country |
 
 `extract_osm_campuses.py` reads a Geofabrik extract (the workflow pre-filters it with `osmium tags-filter`
@@ -618,6 +619,12 @@ The country boxes live in `fetch_osm_techparks.COUNTRY_BBOX` (36 countries: Indi
 of North America, Europe, Asia-Pacific, the Middle East, Africa and Latin America; add a box before
 running another). `overture-offices.yml` runs the Overture pass alone for a list of countries or `ALL`
 and opens one data PR with a file per country.
+
+`harvest_ats_offices.py` keeps each distinct street address with coordinates that an employer's own
+SmartRecruiters postings publish (a point with no street is the board's geocode of the city centre and is
+dropped, as are remote postings, (0, 0) and points outside the posting's country). This is the employer's
+own statement of where the job sits, so it outranks both map datasets. Other boards that publish posting
+coordinates can be added as functions next to `fetch_sr`.
 
 Measure before and after any office or park source with `scripts/audits/map_pin_precision.py`: per city,
 the share of roles on one named office, spread across several, at a district or park, and at the city
