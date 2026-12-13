@@ -16,7 +16,7 @@ professional service, never an ATM, branch, store, fuel pump, franchise agent or
 consumer-facing) AND one of these holds:
   site   its website's registrable name is the employer's: its own careers site, its name run together
          ("tataconsultancyservices") or its initials ("tcs");
-  brand  Overture's brand name for it starts with the employer's stem;
+  brand  Overture's brand name for it starts with the employer's stem, and the stem has two words or more;
   office the employer's stem has two words or more and the place lists no other website.
 A name alone is never enough for a one-word employer: "Apple Medical Store" is not Apple. Output rows
 carry which rule matched. Measured on Bengaluru before shipping; see docs/ingestion.md.
@@ -50,7 +50,13 @@ CONSUMER_WORDS = {"restaurant", "cafe", "store", "shop", "retail", "atm", "fuel"
 # ("HDFC ERGO Insurance Agent: <name>", "Angel One Ltd. - <name>", "Samsung SmartPlaza - ABM").
 NAME_BLOCK = re.compile(r"\b(atm|store|shop|agent|agency|dealer|dealers|distributor|franchise|showroom|outlet|"
                         r"branch|charging|station|pump|smart ?plaza|smart ?cafe|service (centre|center)|"
-                        r"exclusive|authori[sz]ed|reseller|stockist|kiosk|packers|movers)\b|:| - ", re.I)
+                        r"exclusive|authori[sz]ed|reseller|stockist|kiosk|packers|movers|arena|nexa|workshop)\b|:| - ", re.I)
+# Words that, after the employer's own name, make a place a dealer's or franchisee's shop: "Panasonic India
+# Karwa Enterprises", "Tata Motors VST Motors", "Bajaj Finserv- Kun Motorcycles". Matched only in what
+# follows the employer's name, since "Tata Motors" itself says "motors".
+DEALER_WORDS = re.compile(r"\b(enterprises?|motors?|motorcycles?|automobiles?|autos?|automotive|electronics|"
+                          r"electricals|agencies|traders?|trading|sales|udyog|cools|furniture|partner|bros|"
+                          r"brothers|gold loan|express|broadband|relationship|wheels|cars|marketing|associates)\b", re.I)
 _SITE_TLDS = {"com", "in", "co", "io", "ai", "net", "org", "tech", "dev", "app", "global", "group"}
 MIN_CONFIDENCE = 0.6
 _ATS_HOSTS = ("greenhouse.io", "lever.co", "myworkdayjobs.com", "workday.com", "smartrecruiters.com",
@@ -131,11 +137,21 @@ def match(place: dict, stems: dict, labels: dict):
     sites = {site_label(w) for w in (place.get("websites") or []) if w} - {""}
     if sites & labels.get(company, set()):
         return company, "site"
-    if brand and _starts(brand, stems) == company:
-        return company, "brand"
-    if len(norm(stem(company)).split()) >= 2 and not sites:
+    two_words = len(norm(stem(company)).split()) >= 2
+    if brand and _starts(brand, stems) == company and two_words:
+        return company, "brand"     # a one-word brand alone ("Honda") is a dealer as often as an office
+    if two_words and not sites:
         return company, "office"
     return None
+
+
+def is_dealer(name: str, company: str) -> bool:
+    """Whether what a place's name says after the employer's name marks it a dealer or franchisee."""
+    n, c = norm(name), norm(company)
+    for lead in (c, norm(stem(company))):
+        if lead and n.startswith(lead):
+            return bool(DEALER_WORDS.search(n[len(lead):]))
+    return False
 
 
 def collect(places, stems, labels, cities: Cities, country: str = ""):
@@ -148,6 +164,8 @@ def collect(places, stems, labels, cities: Cities, country: str = ""):
         if not m:
             continue
         company, rule = m
+        if is_dealer(p.get("name") or "", company):
+            continue
         lat, lng = round(float(p["lat"]), 5), round(float(p["lng"]), 5)
         key = (company.lower(), round(lat, 3), round(lng, 3))
         row = {"company": company, "label": safe_label((p.get("name") or company).strip(), company), "lat": lat, "lng": lng,
@@ -155,7 +173,7 @@ def collect(places, stems, labels, cities: Cities, country: str = ""):
         old = out.get(key)
         if old is None or ("site", "brand", "office").index(rule) < ("site", "brand", "office").index(old["ev"]):
             out[key] = row
-    return sorted(drop_outlet_networks(list(out.values())), key=lambda o: (o["company"].lower(), o["lat"], o["lng"]))
+    return sorted(drop_outlet_networks(list(out.values()), cities), key=lambda o: (o["company"].lower(), o["lat"], o["lng"]))
 
 
 SQL = """

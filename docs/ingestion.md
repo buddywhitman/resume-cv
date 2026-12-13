@@ -610,10 +610,60 @@ workplace rule, the label rule and the outlet-chain rule it gives 235 offices fo
 as real sites (Amazon at Bagmane Tech Park, Cisco Campus, Alstom Country HQ). Known residue: some fuel
 company points (Indian Oil) whose category says office.
 
-Both extractors share two guards. An office label that does not start with the employer's name is
-replaced by the name (placement matches labels inside location text, so a label "Bangalore" would pull
-every Bengaluru posting onto one point). An employer's same-named places in more than six separate ~2 km
-cells of one city are a chain of outlets and are dropped; one campus's buildings share a cell or two.
+Both extractors share these guards (`extract_osm_campuses.py`):
+
+- An office label that does not start with the employer's name is replaced by the name (placement
+  matches labels inside location text, so a label "Bangalore" would pull every Bengaluru posting onto
+  one point).
+- Outlet chains: a label found in more than `OUTLET_CELLS` (6) separate ~2 km spots within `OUTLET_KM`
+  (30 km) of one of them is a chain, and so is every spot of it within 30 km of such a one. Counted
+  around places, not per nearest town: a metro's outlets are filed under its suburbs (Anekal, Hoskote,
+  Yelahanka) and straddle any grid line. NoBroker's 47 "Nobroker" listing points were this.
+- National chains: one label in more than `CHAIN_REGIONS` (15) ~50 km regions is dropped.
+- Branch and dealer networks: an employer whose places, whatever their labels, cover more than 15
+  regions, or 8+ separate spots of which fewer than 65% lie within 25 km of a city of 1M+, keeps only
+  places whose label names an office (Regional Office, Bhavan, Terminal, Plant, Campus, R&D, ...).
+  Measured on India's 2026-11-18 Overture release: Hero MotoCorp 18% metro, Bajaj Finserv 20%,
+  Shriram Finance 29%, Panasonic 30% (dealers and gold-loan branches); IIFL 28 regions, Indian Oil 32;
+  Accenture, Infosys, Wipro, Cognizant 73-95% and at most 13 regions. Tata Motors keeps its plants and
+  regional offices, Indian Oil its terminals, depots and Bhavans.
+- City names come from `data/world_cities.json` (one name per point, the most populous known spelling),
+  never a transliteration from `city_coords.json`'s alternate names ("Baeng-Geollo").
+
+OSM-only rules (`build_stems`, `employer_for`, `collect`):
+
+- A one-word stem that `stem()` cut from a longer name ("Safe Software" -> "safe", "Beta Technologies"
+  -> "beta") matches only the whole name less legal words, so "Safe Express" is not Safe Software.
+- A one-word name that is an ordinary word in the country's own object names (`common_words`: found
+  mid-name at least half as often as first; tower 4.2, network 6.8, urban 2.0 against Infosys 0.03)
+  matches nothing.
+- A name whose rest is only a building designation ("Tower 19", "Block B") matches nothing.
+- Real-estate developers (`DEVELOPERS`: Prestige, Lodha, Brigade, Sobha, DLF, Embassy, RMZ, ...) name
+  the buildings other employers rent after themselves; their objects are not their offices. Their parks
+  reach the map through the park list.
+- Schools, showrooms, godowns, hostels, dark stores, petrol pumps, service centres (`NOT_AN_OFFICE`)
+  and brickworks/kilns are never an employer's office.
+
+Overture-only: the brand rule needs a stem of two words or more, and a place whose name continues after
+the employer's with a dealer word ("Panasonic India Karwa Enterprises", "Tata Motors VST Motors",
+"Bajaj Finserv- Kun Motorcycles") is a dealer (`is_dealer`).
+
+Known residue: homonyms of one-word employers that have no postings in the country ("Milan Plaza",
+"Next Coworks"). They are harmless on the map, which uses an employer's offices only for its own
+postings, and are left rather than guessed away.
+
+Joining postings to offices: `map_pins.employer_key()` keys both sides by `entities.resolve()`'s
+canonical name, so a board's "Qualcomm India (QNN/ADAS)", "The Cigna Group", "Jpmc" or "TCS" meets the
+offices of "Qualcomm", "Cigna", "JPMorgan Chase", "Tata Consultancy Services". Before, the join was the
+exact lowercase name.
+
+India, 2026-12-13 (OSM extract from openstreetmap.fr, Overture 2026-11-18): `offices_in` 1,499 offices
+for 583 employers and `parks_in` 797 parks; `offices_ov_in` 1,055 offices for 389 employers. Simulated on
+beta's 59,282 roles in India's top 25 cities (city-level location text only, so a lower bound): office
+11.6% -> 16.1%, spread 41.0% -> 37.3%, city point 47.4% -> 46.6%. Chennai 0% -> 17.6% office, Mumbai
+9.5% -> 16.3%, Coimbatore, Indore and Jaipur 0% -> 22-28%. Bengaluru's city share rises (27% -> 36%)
+because Amazon and Accenture now have more than `SPREAD_MAX` known campuses there, so a posting that
+names no locality stays at the city point rather than being spread over a partial list.
 
 The country boxes live in `fetch_osm_techparks.COUNTRY_BBOX` (36 countries: India, the main job markets
 of North America, Europe, Asia-Pacific, the Middle East, Africa and Latin America; add a box before

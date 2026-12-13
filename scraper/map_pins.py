@@ -28,6 +28,7 @@ from collections import Counter, defaultdict
 
 import geo
 import job_hubs
+from functools import lru_cache
 
 INDEX_TTL_S = 6 * 3600
 LOGO_TOP = 3
@@ -155,6 +156,19 @@ SPREAD_MAX = 6      # an employer with more campuses than this in one city: a po
 CAMPUS_KM = 1.2     # one employer's buildings this close are one campus, so one pin
 
 
+@lru_cache(maxsize=65536)
+def employer_key(company: str) -> str:
+    """The key that joins a posting's employer to its offices. A board names its employer one way
+    ("Qualcomm India (QNN/ADAS)", "The Cigna Group", "Jpmc") and an office source another ("Qualcomm",
+    "Cigna", "JPMorgan Chase"); entities.resolve() maps both to one canonical name through the reviewed
+    alias table, and leaves an unknown name merely normalised, never guessed."""
+    try:
+        import entities
+        return entities.resolve(company or "").get("canonical") or (company or "").lower()
+    except Exception:
+        return (company or "").lower()
+
+
 def campuses(offices):
     """Merge each employer's offices that sit within CAMPUS_KM of each other (single link) into one
     campus. Pin = the member with the most neighbours inside 0.6 km, i.e. the heart of the
@@ -164,7 +178,7 @@ def campuses(offices):
     groups = defaultdict(list)
     for company, label, lat, lng in offices:
         if label:
-            groups[(company or "").lower()].append((company, label, float(lat), float(lng)))
+            groups[employer_key(company)].append((company, label, float(lat), float(lng)))
     out = []
     for rows in groups.values():
         parent = list(range(len(rows)))
@@ -204,7 +218,7 @@ def _targets(by_company, company, part, loc, pt):
     4. the named district, else the city itself.
     Returns [(office label or None, [lat, lng], area or None)]."""
     low = part.lower()
-    near = [(lab, opt, original) for lab, opt, original in by_company.get((company or "").lower(), ())
+    near = [(lab, opt, original) for lab, opt, original in by_company.get(employer_key(company), ())
             if _km(pt, opt) <= OFFICE_CITY_KM]
     targets = [(original, list(opt), None) for lab, opt, original in near if lab in low][:1]
     loc_hit = None
@@ -249,7 +263,7 @@ def _country_targets(by_company, homes, company, scope):
     scope = (scope or "").lower()
     if scope in _ANY_SCOPE:
         return []
-    return [(orig, list(opt), None) for _lab, opt, orig in by_company.get((company or "").lower(), ())
+    return [(orig, list(opt), None) for _lab, opt, orig in by_company.get(employer_key(company), ())
             if homes.get(opt, ("",))[0] == scope]
 
 
@@ -260,7 +274,7 @@ def build(rows, offices=(), logo_for=None) -> dict:
     by_company = defaultdict(list)
     for company, label, lat, lng in campuses(offices):
         if label:
-            by_company[(company or "").lower()].append((label.lower(), (float(lat), float(lng)), label))
+            by_company[employer_key(company)].append((label.lower(), (float(lat), float(lng)), label))
     cities, name_votes, cache, pending = {}, defaultdict(Counter), {}, []
     for row in rows:
         company, loc, sc, n, domain = row[:5]
@@ -302,7 +316,7 @@ def build(rows, offices=(), logo_for=None) -> dict:
     homes = _office_homes(by_company, cities)
     wide = {}
     for company, sc, n, sg in pending:
-        key = ((company or "").lower(), (sc or "").lower())
+        key = (employer_key(company), (sc or "").lower())
         if key not in wide:
             wide[key] = (company, _country_targets(by_company, homes, company, sc), Counter())
         wide[key][2]["n"] += n

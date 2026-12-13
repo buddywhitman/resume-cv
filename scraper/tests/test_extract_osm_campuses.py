@@ -97,6 +97,19 @@ class PbfReader(unittest.TestCase):
         self.assertAlmostEqual(pbf["w100"][0], 12.9905, places=6)   # closed ring: first node once
 
 
+class CityNames(unittest.TestCase):
+    def test_a_point_is_named_by_its_known_spelling_not_a_transliteration(self):
+        d = tempfile.mkdtemp()
+        json.dump({"places": {"india|baeng-geollo": [12.97, 77.59], "india|bengaluru": [12.97, 77.59],
+                              "india|bangalore": [12.97, 77.59], "india|gu er gang": [28.46, 77.03]}},
+                  open(os.path.join(d, "city_coords.json"), "w"))
+        json.dump({"cities": {"bengaluru": ["india", "Bengaluru", 8443675], "bangalore": ["india", "Bangalore", 100]}},
+                  open(os.path.join(d, "world_cities.json"), "w"))
+        rows = dict(((la, lo), n) for n, la, lo, _pop in x.load_cities("india", os.path.join(d, "city_coords.json")))
+        self.assertEqual(rows[(12.97, 77.59)], "Bengaluru")
+        self.assertEqual(rows[(28.46, 77.03)], "Gu Er Gang")        # no known spelling: kept, not dropped
+
+
 class Output(unittest.TestCase):
     def test_main_writes_gzip_json_in_the_map_shape(self):
         d = tempfile.mkdtemp()

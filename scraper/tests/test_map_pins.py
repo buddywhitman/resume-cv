@@ -35,6 +35,16 @@ class TestBuild(unittest.TestCase):
         # Microsoft office in the city (here the one), not to a pin at the city centre.
         self.assertEqual({(p.get("office"), p["n"]) for p in pins}, {("Lavelle Road", 7)})
 
+    def test_a_board_name_variant_finds_the_employers_offices(self):
+        # The board says "Qualcomm India (QNN/ADAS)", the office source "Qualcomm": entities.resolve()
+        # gives both the one canonical name, so the role sits on the building.
+        r = map_pins.build([("Qualcomm India (QNN/ADAS)", "Bengaluru, Karnataka", "india", 4, "")],
+                           [("Qualcomm", "Qualcomm Bengaluru", 12.93, 77.69)])
+        pins = r["by_city"][next(iter(r["by_city"]))]["pins"]
+        self.assertEqual([p.get("office") for p in pins], ["Qualcomm Bengaluru"])
+        self.assertEqual(map_pins.employer_key("Jpmc"), map_pins.employer_key("JPMorgan Chase"))
+        self.assertNotEqual(map_pins.employer_key("Tata Motors"), map_pins.employer_key("Tata Consultancy Services"))
+
     def test_pins_payload_is_compact_and_has_no_job_text(self):
         d = idx([("Acme", "London, UK", "uk", 3, "tech")])
         self.assertNotIn(b"locs", d["pins"])
