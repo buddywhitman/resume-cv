@@ -1,6 +1,6 @@
 # Apply queue
 
-Updated 2026-12-13 14:16 UTC. 207 ready · 6 applied · 8 held. Open the résumé, open the posting, apply. Then tell the Job Hunt session `applied <id>`.
+Updated 2026-12-13 14:17 UTC. 206 ready · 6 applied · 8 held. Open the résumé, open the posting, apply. Then tell the Job Hunt session `applied <id>`.
 
 ## Reach out first, then apply (research and messages written) (39)
 
@@ -55,7 +55,7 @@ Updated 2026-12-13 14:16 UTC. 207 ready · 6 applied · 8 held. Open the résum�
 | 73 | OpenAI | Software Engineer, Infrastructure Security | US - Remote | [apply](https://jobs.ashbyhq.com/openai/98ad9beb-4f91-496c-bd16-ac0b2a8d5bb2) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/194f48e76b/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/194f48e76b/answers.json) | `194f48e76b` |
 | 72 | Qualcomm | Voice AI Systems Engineer | Hyderabad, India | [apply](https://unstop.com/jobs/voice-ai-systems-engineer-qualcomm-1805102) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/b8bb57033e/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/b8bb57033e/answers.json) | `b8bb57033e` |
 
-## Mass tier (164)
+## Mass tier (163)
 
 | Score | Company | Role | Where | Links | Id |
 |---|---|---|---|---|---|
@@ -67,7 +67,6 @@ Updated 2026-12-13 14:16 UTC. 207 ready · 6 applied · 8 held. Open the résum�
 | 79 | StarTree | Software Engineer SRE | India | [apply](https://job-boards.greenhouse.io/startree/jobs/6147925004) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/a39709741e/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/a39709741e/answers.json) | `a39709741e` |
 | 79 | Finn | Forward Deployed Engineer | Bangalore Urban (Remote) | [apply](https://wellfound.com/jobs/4637063-forward-deployed-engineer) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/36790d443e/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/36790d443e/answers.json) | `36790d443e` |
 | 79 | Collabora | Linux Kernel Consultant (Remote/Anywhere) | Remote | [apply](https://jobs.lever.co/collabora/fb757480-1900-48c6-b903-2db192408c63) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/08e3c7e37e/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/08e3c7e37e/answers.json) | `08e3c7e37e` |
-| 79 | SS&C | Generative AI Developer / Engineer/Analyst | Remote - Karnataka | [apply](https://ssctech.wd1.myworkdayjobs.com/en-US/ssctechnologies/job/Remote---Karnataka/Generative-AI-Developer---Engineer-Analyst_R46242) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/e18f2bff54/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/e18f2bff54/answers.json) | `e18f2bff54` |
 | 79 | Tavus | Multimodal AI Model Optimization Research Engineer | Remote | [apply](https://jobs.ashbyhq.com/tavus/08ba99c2-3cc2-4d7f-8c4c-b16a1900a88d) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/904df7b30f/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/904df7b30f/answers.json) | `904df7b30f` |
 | 79 | CynLr | Solutions Engineering | Bengaluru | [apply](https://jobs.ashbyhq.com/cynlr/691a208a-1c8d-43df-b29f-af86d8a1bce8) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/f6a35ba00c/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/f6a35ba00c/answers.json) | `f6a35ba00c` |
 | 79 | Vitalize | Solutions Engineer, UKG | Remote | [apply](https://jobs.ashbyhq.com/vitalize/e6ff80cf-2096-462a-a47d-4a6de616c1a6) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/b5ffc9f09c/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/b5ffc9f09c/answers.json) | `b5ffc9f09c` |
@@ -228,11 +227,11 @@ Updated 2026-12-13 14:16 UTC. 207 ready · 6 applied · 8 held. Open the résum�
 
 ```
 {
- "skipped": 1432,
- "closed": 102,
+ "skipped": 1433,
+ "closed": 103,
  "overflow": 143,
- "tailored": 207,
- "needs_check": 83,
+ "tailored": 206,
+ "needs_check": 90,
  "applied": 6,
  "held": 8,
  "scored": 2,
