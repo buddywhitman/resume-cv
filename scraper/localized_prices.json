@@ -1,7 +1,7 @@
 {
- "generated": "2026-10-06",
+ "generated": "2026-12-13",
  "fx_source": "open.er-api.com",
- "fx_time": "Tue, 06 Oct 2026 00:02:31 +0000",
+ "fx_time": "Sun, 13 Dec 2026 00:02:32 +0000",
  "income_source": "World Bank incomeLevel",
  "usd_targets_per_month": {
   "low": "INR 199/799 at the live rate",
@@ -46,6 +46,22 @@
    "precision": 2,
    "pro": 74800,
    "ultimate": 300000
+  },
+  "AO": {
+   "currency": "USD",
+   "tier": "lower_middle",
+   "precision": 2,
+   "pro": 600,
+   "ultimate": 2500,
+   "usd_fallback": "Dodo rejects the local currency for localized prices"
+  },
+  "AR": {
+   "currency": "USD",
+   "tier": "low",
+   "precision": 2,
+   "pro": 215,
+   "ultimate": 863,
+   "usd_fallback": "Dodo rejects the local currency for localized prices"
   },
   "AS": {
    "currency": "USD",
@@ -217,10 +233,10 @@
   },
   "CL": {
    "currency": "CLP",
-   "tier": "low",
+   "tier": "high",
    "precision": 0,
-   "pro": 2040,
-   "ultimate": 8200
+   "pro": 19700,
+   "ultimate": 81800
   },
   "CM": {
    "currency": "XAF",
@@ -236,12 +252,28 @@
    "pro": 8060,
    "ultimate": 33600
   },
+  "CO": {
+   "currency": "USD",
+   "tier": "low",
+   "precision": 2,
+   "pro": 215,
+   "ultimate": 863,
+   "usd_fallback": "Dodo rejects the local currency for localized prices"
+  },
   "CR": {
    "currency": "CRC",
    "tier": "high",
    "precision": 2,
    "pro": 871000,
    "ultimate": 3620000
+  },
+  "CV": {
+   "currency": "USD",
+   "tier": "upper_middle",
+   "precision": 2,
+   "pro": 1200,
+   "ultimate": 5000,
+   "usd_fallback": "Dodo rejects the local currency for localized prices"
   },
   "CY": {
    "currency": "EUR",
@@ -278,12 +310,28 @@
    "pro": 12700,
    "ultimate": 52700
   },
+  "DM": {
+   "currency": "USD",
+   "tier": "upper_middle",
+   "precision": 2,
+   "pro": 1200,
+   "ultimate": 5000,
+   "usd_fallback": "Dodo rejects the local currency for localized prices"
+  },
   "DO": {
    "currency": "DOP",
    "tier": "upper_middle",
    "precision": 2,
    "pro": 72000,
    "ultimate": 300000
+  },
+  "DZ": {
+   "currency": "USD",
+   "tier": "low",
+   "precision": 2,
+   "pro": 215,
+   "ultimate": 863,
+   "usd_fallback": "Dodo rejects the local currency for localized prices"
   },
   "EC": {
    "currency": "USD",
@@ -305,6 +353,14 @@
    "precision": 2,
    "pro": 10800,
    "ultimate": 43500
+  },
+  "ER": {
+   "currency": "USD",
+   "tier": "low",
+   "precision": 2,
+   "pro": 215,
+   "ultimate": 863,
+   "usd_fallback": "no Dodo-supported local currency with a live rate"
   },
   "ES": {
    "currency": "EUR",
@@ -369,12 +425,28 @@
    "pro": 1440,
    "ultimate": 5980
   },
+  "GD": {
+   "currency": "USD",
+   "tier": "upper_middle",
+   "precision": 2,
+   "pro": 1200,
+   "ultimate": 5000,
+   "usd_fallback": "Dodo rejects the local currency for localized prices"
+  },
   "GE": {
    "currency": "GEL",
    "tier": "low",
    "precision": 2,
    "pro": 537,
    "ultimate": 2160
+  },
+  "GH": {
+   "currency": "USD",
+   "tier": "low",
+   "precision": 2,
+   "pro": 215,
+   "ultimate": 863,
+   "usd_fallback": "Dodo rejects the local currency for localized prices"
   },
   "GL": {
    "currency": "DKK",
@@ -516,6 +588,14 @@
    "pro": 1700,
    "ultimate": 7050
   },
+  "JM": {
+   "currency": "USD",
+   "tier": "upper_middle",
+   "precision": 2,
+   "pro": 1200,
+   "ultimate": 5000,
+   "usd_fallback": "Dodo rejects the local currency for localized prices"
+  },
   "JO": {
    "currency": "JOD",
    "tier": "low",
@@ -529,6 +609,30 @@
    "precision": 0,
    "pro": 3000,
    "ultimate": 12500
+  },
+  "KE": {
+   "currency": "USD",
+   "tier": "low",
+   "precision": 2,
+   "pro": 215,
+   "ultimate": 863,
+   "usd_fallback": "Dodo rejects the local currency for localized prices"
+  },
+  "KG": {
+   "currency": "USD",
+   "tier": "lower_middle",
+   "precision": 2,
+   "pro": 600,
+   "ultimate": 2500,
+   "usd_fallback": "Dodo rejects the local currency for localized prices"
+  },
+  "KH": {
+   "currency": "USD",
+   "tier": "low",
+   "precision": 2,
+   "pro": 215,
+   "ultimate": 863,
+   "usd_fallback": "Dodo rejects the local currency for localized prices"
   },
   "KI": {
    "currency": "AUD",
@@ -564,6 +668,30 @@
    "precision": 2,
    "pro": 94200,
    "ultimate": 378000
+  },
+  "LA": {
+   "currency": "USD",
+   "tier": "lower_middle",
+   "precision": 2,
+   "pro": 600,
+   "ultimate": 2500,
+   "usd_fallback": "Dodo rejects the local currency for localized prices"
+  },
+  "LB": {
+   "currency": "USD",
+   "tier": "low",
+   "precision": 2,
+   "pro": 215,
+   "ultimate": 863,
+   "usd_fallback": "Dodo rejects the local currency for localized prices"
+  },
+  "LC": {
+   "currency": "USD",
+   "tier": "upper_middle",
+   "precision": 2,
+   "pro": 1200,
+   "ultimate": 5000,
+   "usd_fallback": "Dodo rejects the local currency for localized prices"
   },
   "LI": {
    "currency": "CHF",
@@ -628,6 +756,14 @@
    "pro": 1700,
    "ultimate": 7050
   },
+  "MD": {
+   "currency": "USD",
+   "tier": "low",
+   "precision": 2,
+   "pro": 215,
+   "ultimate": 863,
+   "usd_fallback": "Dodo rejects the local currency for localized prices"
+  },
   "ME": {
    "currency": "EUR",
    "tier": "upper_middle",
@@ -663,6 +799,14 @@
    "pro": 11200,
    "ultimate": 45000
   },
+  "MN": {
+   "currency": "USD",
+   "tier": "low",
+   "precision": 2,
+   "pro": 215,
+   "ultimate": 863,
+   "usd_fallback": "Dodo rejects the local currency for localized prices"
+  },
   "MO": {
    "currency": "MOP",
    "tier": "high",
@@ -676,6 +820,14 @@
    "precision": 2,
    "pro": 1900,
    "ultimate": 7900
+  },
+  "MR": {
+   "currency": "USD",
+   "tier": "lower_middle",
+   "precision": 2,
+   "pro": 600,
+   "ultimate": 2500,
+   "usd_fallback": "Dodo rejects the local currency for localized prices"
   },
   "MT": {
    "currency": "EUR",
@@ -719,6 +871,14 @@
    "pro": 844,
    "ultimate": 3390
   },
+  "MZ": {
+   "currency": "USD",
+   "tier": "low",
+   "precision": 2,
+   "pro": 215,
+   "ultimate": 863,
+   "usd_fallback": "Dodo rejects the local currency for localized prices"
+  },
   "NA": {
    "currency": "ZAR",
    "tier": "lower_middle",
@@ -746,6 +906,14 @@
    "precision": 2,
    "pro": 275000,
    "ultimate": 1100000
+  },
+  "NI": {
+   "currency": "USD",
+   "tier": "lower_middle",
+   "precision": 2,
+   "pro": 600,
+   "ultimate": 2500,
+   "usd_fallback": "Dodo rejects the local currency for localized prices"
   },
   "NL": {
    "currency": "EUR",
@@ -817,6 +985,14 @@
    "pro": 12900,
    "ultimate": 51900
   },
+  "PK": {
+   "currency": "USD",
+   "tier": "low",
+   "precision": 2,
+   "pro": 215,
+   "ultimate": 863,
+   "usd_fallback": "Dodo rejects the local currency for localized prices"
+  },
   "PL": {
    "currency": "PLN",
    "tier": "high",
@@ -861,10 +1037,10 @@
   },
   "RO": {
    "currency": "RON",
-   "tier": "low",
+   "tier": "high",
    "precision": 2,
-   "pro": 983,
-   "ultimate": 3950
+   "pro": 9380,
+   "ultimate": 39000
   },
   "RS": {
    "currency": "RSD",
@@ -929,6 +1105,14 @@
    "pro": 1700,
    "ultimate": 7050
   },
+  "SL": {
+   "currency": "USD",
+   "tier": "low",
+   "precision": 2,
+   "pro": 215,
+   "ultimate": 863,
+   "usd_fallback": "Dodo rejects the local currency for localized prices"
+  },
   "SM": {
    "currency": "EUR",
    "tier": "high",
@@ -942,6 +1126,22 @@
    "precision": 0,
    "pro": 3510,
    "ultimate": 14600
+  },
+  "SR": {
+   "currency": "USD",
+   "tier": "upper_middle",
+   "precision": 2,
+   "pro": 1200,
+   "ultimate": 5000,
+   "usd_fallback": "Dodo rejects the local currency for localized prices"
+  },
+  "ST": {
+   "currency": "USD",
+   "tier": "lower_middle",
+   "precision": 2,
+   "pro": 600,
+   "ultimate": 2500,
+   "usd_fallback": "Dodo rejects the local currency for localized prices"
   },
   "SV": {
    "currency": "USD",
@@ -985,12 +1185,28 @@
    "pro": 6960,
    "ultimate": 27900
   },
+  "TJ": {
+   "currency": "USD",
+   "tier": "lower_middle",
+   "precision": 2,
+   "pro": 600,
+   "ultimate": 2500,
+   "usd_fallback": "no Dodo-supported local currency with a live rate"
+  },
   "TL": {
    "currency": "USD",
    "tier": "lower_middle",
    "precision": 2,
    "pro": 600,
    "ultimate": 2500
+  },
+  "TM": {
+   "currency": "USD",
+   "tier": "upper_middle",
+   "precision": 2,
+   "pro": 1200,
+   "ultimate": 5000,
+   "usd_fallback": "no Dodo-supported local currency with a live rate"
   },
   "TN": {
    "currency": "TND",
@@ -1034,6 +1250,14 @@
    "pro": 545000,
    "ultimate": 2190000
   },
+  "UG": {
+   "currency": "USD",
+   "tier": "low",
+   "precision": 2,
+   "pro": 215,
+   "ultimate": 863,
+   "usd_fallback": "Dodo rejects the local currency for localized prices"
+  },
   "US": {
    "currency": "USD",
    "tier": "high",
@@ -1043,10 +1267,26 @@
   },
   "UY": {
    "currency": "UYU",
+   "tier": "high",
+   "precision": 2,
+   "pro": 78600,
+   "ultimate": 327000
+  },
+  "UZ": {
+   "currency": "USD",
    "tier": "low",
    "precision": 2,
-   "pro": 8340,
-   "ultimate": 33500
+   "pro": 215,
+   "ultimate": 863,
+   "usd_fallback": "Dodo rejects the local currency for localized prices"
+  },
+  "VC": {
+   "currency": "USD",
+   "tier": "upper_middle",
+   "precision": 2,
+   "pro": 1200,
+   "ultimate": 5000,
+   "usd_fallback": "Dodo rejects the local currency for localized prices"
   },
   "VG": {
    "currency": "USD",
@@ -1099,77 +1339,47 @@
   }
  },
  "skipped": {
-  "AG": "Dodo rejects XCD for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
+  "AG": "Dodo rejects the local currency for localized prices; high income, so the USD base price is its price",
   "AI": "no World Bank income group",
-  "AO": "Dodo rejects AOA for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
-  "AR": "Dodo rejects ARS for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
   "AX": "no World Bank income group",
-  "BB": "Dodo rejects BBD for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
-  "BG": "Dodo rejects BGN for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
+  "BB": "Dodo rejects the local currency for localized prices; high income, so the USD base price is its price",
+  "BG": "Dodo rejects the local currency for localized prices; high income, so the USD base price is its price",
   "BL": "no World Bank income group",
   "BQ": "no World Bank income group",
   "BV": "no World Bank income group",
   "CC": "no World Bank income group",
   "CK": "no World Bank income group",
-  "CO": "Dodo rejects COP for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
-  "CV": "Dodo rejects CVE for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
-  "CW": "no Dodo-supported local currency with a live rate",
+  "CW": "no Dodo-supported local currency with a live rate; high income, so the USD base price is its price",
   "CX": "no World Bank income group",
-  "DM": "Dodo rejects XCD for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
-  "DZ": "Dodo rejects DZD for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
   "EH": "no World Bank income group",
-  "ER": "no Dodo-supported local currency with a live rate",
   "FK": "no World Bank income group",
-  "GD": "Dodo rejects XCD for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
   "GF": "no World Bank income group",
   "GG": "no World Bank income group",
-  "GH": "Dodo rejects GHS for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
-  "GI": "Dodo rejects GIP for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
+  "GI": "Dodo rejects the local currency for localized prices; high income, so the USD base price is its price",
   "GP": "no World Bank income group",
   "GS": "no World Bank income group",
   "HM": "no World Bank income group",
   "IO": "no World Bank income group",
-  "IS": "no Dodo-supported local currency with a live rate",
+  "IS": "no Dodo-supported local currency with a live rate; high income, so the USD base price is its price",
   "JE": "no World Bank income group",
-  "JM": "Dodo rejects JMD for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
-  "KE": "Dodo rejects KES for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
-  "KG": "Dodo rejects KGS for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
-  "KH": "Dodo rejects KHR for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
-  "KN": "Dodo rejects XCD for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
-  "KY": "Dodo rejects KYD for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
-  "LA": "Dodo rejects LAK for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
-  "LB": "Dodo rejects LBP for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
-  "LC": "Dodo rejects XCD for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
-  "MD": "Dodo rejects MDL for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
-  "MN": "Dodo rejects MNT for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
+  "KN": "Dodo rejects the local currency for localized prices; high income, so the USD base price is its price",
+  "KY": "Dodo rejects the local currency for localized prices; high income, so the USD base price is its price",
   "MQ": "no World Bank income group",
-  "MR": "Dodo rejects MRU for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
   "MS": "no World Bank income group",
-  "MZ": "Dodo rejects MZN for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
   "NF": "no World Bank income group",
-  "NI": "Dodo rejects NIO for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
   "NU": "no World Bank income group",
-  "PA": "Dodo rejects PAB for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
-  "PK": "Dodo rejects PKR for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
+  "PA": "Dodo rejects the local currency for localized prices; high income, so the USD base price is its price",
   "PM": "no World Bank income group",
   "PN": "no World Bank income group",
   "RE": "no World Bank income group",
   "SH": "no World Bank income group",
   "SJ": "no World Bank income group",
-  "SL": "Dodo rejects SLE for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
-  "SR": "Dodo rejects SRD for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
-  "ST": "Dodo rejects STN for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
-  "SX": "no Dodo-supported local currency with a live rate",
+  "SX": "no Dodo-supported local currency with a live rate; high income, so the USD base price is its price",
   "TF": "no World Bank income group",
-  "TJ": "no Dodo-supported local currency with a live rate",
   "TK": "no World Bank income group",
-  "TM": "no Dodo-supported local currency with a live rate",
-  "TT": "Dodo rejects TTD for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
-  "UG": "Dodo rejects UGX for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
+  "TT": "Dodo rejects the local currency for localized prices; high income, so the USD base price is its price",
   "UM": "no World Bank income group",
-  "UZ": "Dodo rejects UZS for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
   "VA": "no World Bank income group",
-  "VC": "Dodo rejects XCD for localized prices (UNSUPPORTED_CURRENCY); billed at the USD base price",
   "WF": "no World Bank income group",
   "YT": "no World Bank income group"
  }
