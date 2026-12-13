@@ -1,0 +1,39 @@
+{
+ "ats": "ashby",
+ "company": "Bjakcareer",
+ "dedupe_key": "bjakcareerproductengineeraiinvesting",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": true,
+  "needs": [
+   "stage"
+  ],
+  "reasons": [
+   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more",
+   "stretch: remote listed for 'austria' with no residency or authorisation requirement: apply as a contractor through your Indian company"
+  ],
+  "remote": true,
+  "verdict": "unknown"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-12-13T14:17:27Z",
+ "history": [],
+ "id": "596f78be7a",
+ "location": "Austria",
+ "location_scope": "abroad",
+ "posted_at": "2026-12-08",
+ "reasons": [
+  "role family: full-stack / product engineering (+32)",
+  "seniority None, yoe_min None (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)"
+ ],
+ "score": 61,
+ "source": "board:ashby",
+ "status": "needs_check",
+ "tier": "mass",
+ "title": "Product Engineer - AI Investing",
+ "track": "full-stack",
+ "updated_at": "2026-12-13T14:17:27Z",
+ "url": "https://jobs.ashbyhq.com/bjakcareer/3e4763e1-337f-4378-9159-5d038815b569",
+ "work_mode": "hybrid"
+}

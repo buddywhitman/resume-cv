@@ -247,6 +247,13 @@
   "source": "https://www.finsmes.com/2026/11/braid-raises-38m-in-series-a-funding.html",
   "stage": "Series A"
  },
+ "Brain Co": {
+  "checked": "2026-12-13",
+  "kind": "startup",
+  "raised_musd": 150.0,
+  "source": "https://dealroom.co/news/180078-brain-co-lands-150m-series-b-at-1b-valuation-to-scale-ai-agents/",
+  "stage": "Series B"
+ },
  "Bree": {
   "checked": "2026-11-17",
   "kind": "startup",
@@ -1612,6 +1619,12 @@
   "kind": "established",
   "source": "posting text: \"nyse: ci\"",
   "stage": "Public"
+ },
+ "The Global Talent Co": {
+  "checked": "2026-12-13",
+  "kind": "established",
+  "source": "posting text: \"25,000+ professionals\"",
+  "stage": "Established"
  },
  "Thermo Fisher Scientific": {
   "checked": "2026-11-15",

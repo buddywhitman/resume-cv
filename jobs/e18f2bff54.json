@@ -24,6 +24,11 @@
    "at": "2026-11-14T11:13:58Z",
    "from": "scored",
    "to": "tailored"
+  },
+  {
+   "at": "2026-12-13T14:17:46Z",
+   "from": "tailored",
+   "to": "closed"
   }
  ],
  "hold_reason": "",
@@ -31,6 +36,7 @@
  "jd_match": null,
  "location": "Remote - Karnataka",
  "location_scope": "remote",
+ "note": "Workday page returned 'The page you are looking for doesn't exist' on 2026-12-13.",
  "packet": "applications/e18f2bff54",
  "posted_at": "2026-11-11",
  "reasons": [
@@ -42,7 +48,7 @@
  "role_type": "junior",
  "score": 79,
  "source": "employed",
- "status": "tailored",
+ "status": "closed",
  "tech_stack": [
   "python",
   "java",
@@ -54,7 +60,7 @@
  "tier": "mass",
  "title": "Generative AI Developer / Engineer/Analyst",
  "track": "ai-eng",
- "updated_at": "2026-12-06T08:59:19Z",
+ "updated_at": "2026-12-13T14:17:46Z",
  "url": "https://ssctech.wd1.myworkdayjobs.com/en-US/ssctechnologies/job/Remote---Karnataka/Generative-AI-Developer---Engineer-Analyst_R46242",
  "visa_likelihood": 0.248,
  "work_mode": "remote",

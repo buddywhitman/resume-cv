@@ -1,0 +1,38 @@
+{
+ "ats": "ashby",
+ "company": "Bjakcareer",
+ "dedupe_key": "bjakcareerappliedaiengineeraifinanceagent",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [
+   "stage"
+  ],
+  "reasons": [
+   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more"
+  ],
+  "remote": true,
+  "verdict": "unknown"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-12-13T14:17:20Z",
+ "history": [],
+ "id": "e555d8d84e",
+ "location": "India",
+ "location_scope": "india",
+ "posted_at": "2026-12-07",
+ "reasons": [
+  "role family: AI / agent engineering (+22)",
+  "seniority None, yoe_min None (+16)",
+  "location: India on-site, not Bengaluru (+13)"
+ ],
+ "score": 59,
+ "source": "board:ashby",
+ "status": "needs_check",
+ "tier": "mass",
+ "title": "Applied AI Engineer - AI Finance Agent",
+ "track": "ai-eng",
+ "updated_at": "2026-12-13T14:17:20Z",
+ "url": "https://jobs.ashbyhq.com/bjakcareer/e8406b78-3cb3-436c-8a22-6e1d44cf8816",
+ "work_mode": "hybrid"
+}

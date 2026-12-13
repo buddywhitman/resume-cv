@@ -1,0 +1,39 @@
+{
+ "ats": "ashby",
+ "company": "Bjakcareer",
+ "dedupe_key": "bjakcareerproductengineeraineobank",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": true,
+  "needs": [
+   "stage"
+  ],
+  "reasons": [
+   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more",
+   "stretch: remote listed for 'austria' with no residency or authorisation requirement: apply as a contractor through your Indian company"
+  ],
+  "remote": true,
+  "verdict": "unknown"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-12-13T14:17:28Z",
+ "history": [],
+ "id": "9760697d88",
+ "location": "Austria",
+ "location_scope": "abroad",
+ "posted_at": "2026-12-08",
+ "reasons": [
+  "role family: full-stack / product engineering (+32)",
+  "seniority None, yoe_min None (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)"
+ ],
+ "score": 61,
+ "source": "board:ashby",
+ "status": "needs_check",
+ "tier": "mass",
+ "title": "Product Engineer - AI Neobank",
+ "track": "full-stack",
+ "updated_at": "2026-12-13T14:17:28Z",
+ "url": "https://jobs.ashbyhq.com/bjakcareer/f9a4a69b-9e2a-4872-9433-dc3b06389bf4",
+ "work_mode": "hybrid"
+}
