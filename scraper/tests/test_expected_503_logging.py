@@ -35,5 +35,36 @@ class Expected503(unittest.TestCase):
         self.assertEqual(send({"error": "database unavailable"}, 503), (1, 0))
 
 
+class WarmingAnswer(unittest.TestCase):
+    def test_warming_503_says_when_to_retry_and_reads_as_an_update(self):
+        h = D.DashboardHandler.__new__(D.DashboardHandler)
+        h.command, h.path = "GET", "/api/intel/lm_meta"
+        h.headers, h.wfile = {}, io.BytesIO()
+        sent = []
+        h.send_response = lambda *a, **k: None
+        h.send_header = lambda k, v: sent.append((k, v))
+        h.end_headers = lambda: None
+        try:
+            h.send_json({"error": "index_not_ready"}, 503)
+        except AttributeError:
+            pass
+        self.assertIn(("Retry-After", "15"), sent)
+        self.assertIn(b"warming up", h.wfile.getvalue())
+
+    def test_a_real_failure_has_no_retry_after(self):
+        h = D.DashboardHandler.__new__(D.DashboardHandler)
+        h.command, h.path = "GET", "/api/x"
+        h.headers, h.wfile = {}, io.BytesIO()
+        sent = []
+        h.send_response = lambda *a, **k: None
+        h.send_header = lambda k, v: sent.append((k, v))
+        h.end_headers = lambda: None
+        try:
+            h.send_json({"error": "boom"}, 500)
+        except AttributeError:
+            pass
+        self.assertNotIn("Retry-After", [k for k, _ in sent])
+
+
 if __name__ == "__main__":
     unittest.main()
