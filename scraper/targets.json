@@ -1371,9 +1371,10 @@
     ],
     "ats": "greenhouse",
     "careers_url": "https://boards-api.greenhouse.io/v1/boards/amplitude/jobs?content=true",
-    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/amplitude/jobs?content=true",
-    "scrape_method": "greenhouse_api",
-    "discovered_from": "mnc_expansion_3"
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/amplitude",
+    "scrape_method": "ashby_api",
+    "discovered_from": "mnc_expansion_3",
+    "repaired_from": "greenhouse_api"
   },
   {
     "id": "amwell",
@@ -11024,10 +11025,11 @@
     ],
     "ats": "lever",
     "careers_url": "https://jobs.lever.co/harmony",
-    "scrape_url": "https://api.lever.co/v0/postings/harmony?mode=json",
-    "scrape_method": "lever_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/harmony",
+    "scrape_method": "ashby_api",
     "lever_slug": "harmony",
-    "relax_location": true
+    "relax_location": true,
+    "repaired_from": "lever_api"
   },
   {
     "id": "harness",
@@ -11432,9 +11434,10 @@
     ],
     "ats": "greenhouse",
     "careers_url": "https://boards.greenhouse.io/hightouch",
-    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/hightouch/jobs?content=true",
-    "scrape_method": "greenhouse_api",
-    "greenhouse_id": "hightouch"
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/hightouch",
+    "scrape_method": "ashby_api",
+    "greenhouse_id": "hightouch",
+    "repaired_from": "greenhouse_api"
   },
   {
     "id": "hike",
@@ -23149,8 +23152,9 @@
     ],
     "ats": "custom",
     "careers_url": "https://stanford.referrals.selectminds.com/latest-jobs",
-    "scrape_url": "https://stanford.referrals.selectminds.com/latest-jobs",
-    "scrape_method": "playwright_html"
+    "scrape_url": "https://api.lever.co/v0/postings/stanford?mode=json",
+    "scrape_method": "lever_api",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "starbucks",
@@ -200824,7 +200828,7 @@
   },
   {
     "id": "qu-becor-m-dia",
-    "name": "Québecor Média",
+    "name": "Qu\u00e9becor M\u00e9dia",
     "ats": "smartrecruiters",
     "scrape_method": "smartrecruiters_api",
     "scrape_url": "https://api.smartrecruiters.com/v1/companies/videotron/postings",
@@ -201578,7 +201582,7 @@
   },
   {
     "id": "don-t-nod",
-    "name": "Don’t Nod",
+    "name": "Don\u2019t Nod",
     "ats": "smartrecruiters",
     "scrape_method": "smartrecruiters_api",
     "scrape_url": "https://api.smartrecruiters.com/v1/companies/dontnod/postings",
@@ -202157,5 +202161,265 @@
     ],
     "discovered_from": "wikidata_startup_careers_page",
     "discovered_roles": 53
+  },
+  {
+    "id": "goodwinprocter-external-careers",
+    "name": "Goodwin",
+    "scrape_method": "workday_api",
+    "scrape_url": "https://goodwinprocter.wd5.myworkdayjobs.com/wday/cxs/goodwinprocter/External_Careers/jobs",
+    "careers_url": "https://goodwinprocter.wd5.myworkdayjobs.com/en-US/External_Careers",
+    "tier": 3,
+    "track": "general",
+    "discovered_from": "ingested_job_urls"
+  },
+  {
+    "id": "childrensnational-cn-careers",
+    "name": "Children's National Hospital",
+    "scrape_method": "workday_api",
+    "scrape_url": "https://childrensnational.wd108.myworkdayjobs.com/wday/cxs/childrensnational/cn_careers/jobs",
+    "careers_url": "https://childrensnational.wd108.myworkdayjobs.com/en-US/cn_careers",
+    "tier": 3,
+    "track": "general",
+    "discovered_from": "ingested_job_urls"
+  },
+  {
+    "id": "idt",
+    "name": "IDT Belarus",
+    "scrape_method": "lever_api",
+    "scrape_url": "https://api.lever.co/v0/postings/idt?mode=json",
+    "careers_url": "https://api.lever.co/v0/postings/idt?mode=json",
+    "tier": 3,
+    "track": "general",
+    "discovered_from": "ingested_job_urls"
+  },
+  {
+    "id": "truelogic",
+    "name": "Truelogic",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/truelogic",
+    "careers_url": "https://api.ashbyhq.com/posting-api/job-board/truelogic",
+    "tier": 3,
+    "track": "general",
+    "discovered_from": "ingested_job_urls"
+  },
+  {
+    "id": "woven-by-toyota",
+    "name": "Woven by Toyota",
+    "scrape_method": "lever_api",
+    "scrape_url": "https://api.lever.co/v0/postings/woven-by-toyota?mode=json",
+    "careers_url": "https://api.lever.co/v0/postings/woven-by-toyota?mode=json",
+    "tier": 3,
+    "track": "general",
+    "discovered_from": "ingested_job_urls"
+  },
+  {
+    "id": "triumph-arcade",
+    "name": "Triumph Arcade",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/triumph-arcade",
+    "careers_url": "https://api.ashbyhq.com/posting-api/job-board/triumph-arcade",
+    "tier": 3,
+    "track": "general",
+    "discovered_from": "ingested_job_urls"
+  },
+  {
+    "id": "eset-eset-external",
+    "name": "ESET",
+    "scrape_method": "workday_api",
+    "scrape_url": "https://eset.wd3.myworkdayjobs.com/wday/cxs/eset/eset_external/jobs",
+    "careers_url": "https://eset.wd3.myworkdayjobs.com/en-US/eset_external",
+    "tier": 3,
+    "track": "general",
+    "discovered_from": "ingested_job_urls"
+  },
+  {
+    "id": "varsitybrands-externalcareersite",
+    "name": "Varsity Brands",
+    "scrape_method": "workday_api",
+    "scrape_url": "https://varsitybrands.wd503.myworkdayjobs.com/wday/cxs/varsitybrands/externalcareersite/jobs",
+    "careers_url": "https://varsitybrands.wd503.myworkdayjobs.com/en-US/externalcareersite",
+    "tier": 3,
+    "track": "general",
+    "discovered_from": "ingested_job_urls"
+  },
+  {
+    "id": "nngroup-wdexternal",
+    "name": "NN Group",
+    "scrape_method": "workday_api",
+    "scrape_url": "https://nngroup.wd3.myworkdayjobs.com/wday/cxs/nngroup/wdexternal/jobs",
+    "careers_url": "https://nngroup.wd3.myworkdayjobs.com/en-US/wdexternal",
+    "tier": 3,
+    "track": "general",
+    "discovered_from": "ingested_job_urls"
+  },
+  {
+    "id": "applaudostudios",
+    "name": "Applaudo Studios",
+    "scrape_method": "smartrecruiters_api",
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/applaudostudios/postings",
+    "careers_url": "https://api.smartrecruiters.com/v1/companies/applaudostudios/postings",
+    "tier": 3,
+    "track": "general",
+    "discovered_from": "ingested_job_urls"
+  },
+  {
+    "id": "netlight",
+    "name": "Netlight",
+    "scrape_method": "lever_api",
+    "scrape_url": "https://api.lever.co/v0/postings/netlight?mode=json",
+    "careers_url": "https://api.lever.co/v0/postings/netlight?mode=json",
+    "tier": 3,
+    "track": "general",
+    "discovered_from": "ingested_job_urls"
+  },
+  {
+    "id": "ledcor-ledcor-external",
+    "name": "Ledcor",
+    "scrape_method": "workday_api",
+    "scrape_url": "https://ledcor.wd3.myworkdayjobs.com/wday/cxs/ledcor/ledcor_external/jobs",
+    "careers_url": "https://ledcor.wd3.myworkdayjobs.com/en-US/ledcor_external",
+    "tier": 3,
+    "track": "general",
+    "discovered_from": "ingested_job_urls"
+  },
+  {
+    "id": "mwinternshipprogram",
+    "name": "Marshall Wace Internship Programmes",
+    "scrape_method": "greenhouse_api",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/mwinternshipprogram/jobs?content=true",
+    "careers_url": "https://boards-api.greenhouse.io/v1/boards/mwinternshipprogram/jobs?content=true",
+    "tier": 3,
+    "track": "general",
+    "discovered_from": "ingested_job_urls"
+  },
+  {
+    "id": "engelhart",
+    "name": "Engelhart",
+    "scrape_method": "greenhouse_api",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/engelhart/jobs?content=true",
+    "careers_url": "https://boards-api.greenhouse.io/v1/boards/engelhart/jobs?content=true",
+    "tier": 3,
+    "track": "general",
+    "discovered_from": "ingested_job_urls"
+  },
+  {
+    "id": "mckesson-external-careers",
+    "name": "McKesson",
+    "scrape_method": "workday_api",
+    "scrape_url": "https://mckesson.wd3.myworkdayjobs.com/wday/cxs/mckesson/external_careers/jobs",
+    "careers_url": "https://mckesson.wd3.myworkdayjobs.com/en-US/external_careers",
+    "tier": 3,
+    "track": "general",
+    "discovered_from": "ingested_job_urls"
+  },
+  {
+    "id": "kronospan",
+    "name": "Kronospan",
+    "scrape_method": "smartrecruiters_api",
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/kronospan/postings",
+    "careers_url": "https://api.smartrecruiters.com/v1/companies/kronospan/postings",
+    "tier": 3,
+    "track": "general",
+    "discovered_from": "ingested_job_urls"
+  },
+  {
+    "id": "rbc-externalprivatepostingstudents",
+    "name": "Royal Bank of Canada",
+    "scrape_method": "workday_api",
+    "scrape_url": "https://rbc.wd3.myworkdayjobs.com/wday/cxs/rbc/externalprivatepostingstudents/jobs",
+    "careers_url": "https://rbc.wd3.myworkdayjobs.com/en-US/externalprivatepostingstudents",
+    "tier": 3,
+    "track": "general",
+    "discovered_from": "ingested_job_urls"
+  },
+  {
+    "id": "boomilp",
+    "name": "Boomi",
+    "scrape_method": "greenhouse_api",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/boomilp/jobs?content=true",
+    "careers_url": "https://boards-api.greenhouse.io/v1/boards/boomilp/jobs?content=true",
+    "tier": 3,
+    "track": "general",
+    "discovered_from": "ingested_job_urls"
+  },
+  {
+    "id": "myview-paradox-careers",
+    "name": "Loblaw Companies",
+    "scrape_method": "workday_api",
+    "scrape_url": "https://myview.wd3.myworkdayjobs.com/wday/cxs/myview/paradox_careers/jobs",
+    "careers_url": "https://myview.wd3.myworkdayjobs.com/en-US/paradox_careers",
+    "tier": 3,
+    "track": "general",
+    "discovered_from": "ingested_job_urls"
+  },
+  {
+    "id": "racetrac-ssc",
+    "name": "RaceTrac",
+    "scrape_method": "workday_api",
+    "scrape_url": "https://racetrac.wd5.myworkdayjobs.com/wday/cxs/racetrac/ssc/jobs",
+    "careers_url": "https://racetrac.wd5.myworkdayjobs.com/en-US/ssc",
+    "tier": 3,
+    "track": "general",
+    "discovered_from": "ingested_job_urls"
+  },
+  {
+    "id": "lighting-jobs-and-careers",
+    "name": "Signify",
+    "scrape_method": "workday_api",
+    "scrape_url": "https://lighting.wd3.myworkdayjobs.com/wday/cxs/lighting/jobs-and-careers/jobs",
+    "careers_url": "https://lighting.wd3.myworkdayjobs.com/en-US/jobs-and-careers",
+    "tier": 3,
+    "track": "general",
+    "discovered_from": "ingested_job_urls"
+  },
+  {
+    "id": "ayvens-sg-ayvens",
+    "name": "Ayvens",
+    "scrape_method": "workday_api",
+    "scrape_url": "https://ayvens.wd3.myworkdayjobs.com/wday/cxs/ayvens/sg-ayvens/jobs",
+    "careers_url": "https://ayvens.wd3.myworkdayjobs.com/en-US/sg-ayvens",
+    "tier": 3,
+    "track": "general",
+    "discovered_from": "ingested_job_urls"
+  },
+  {
+    "id": "boccard",
+    "name": "BOCCARD",
+    "scrape_method": "smartrecruiters_api",
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/boccard/postings",
+    "careers_url": "https://api.smartrecruiters.com/v1/companies/boccard/postings",
+    "tier": 3,
+    "track": "general",
+    "discovered_from": "ingested_job_urls"
+  },
+  {
+    "id": "yourhandoff",
+    "name": "Handoff",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/yourhandoff",
+    "careers_url": "https://api.ashbyhq.com/posting-api/job-board/yourhandoff",
+    "tier": 3,
+    "track": "general",
+    "discovered_from": "ingested_job_urls"
+  },
+  {
+    "id": "neara",
+    "name": "Neara",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/neara",
+    "careers_url": "https://api.ashbyhq.com/posting-api/job-board/neara",
+    "tier": 3,
+    "track": "general",
+    "discovered_from": "ingested_job_urls"
+  },
+  {
+    "id": "wmg",
+    "name": "Warner Music Group",
+    "scrape_method": "lever_api",
+    "scrape_url": "https://api.lever.co/v0/postings/wmg?mode=json",
+    "careers_url": "https://api.lever.co/v0/postings/wmg?mode=json",
+    "tier": 3,
+    "track": "general",
+    "discovered_from": "ingested_job_urls"
   }
 ]

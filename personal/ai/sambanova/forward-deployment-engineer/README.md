@@ -2,9 +2,10 @@
 
 - Posting: https://sambanova.ai/sambanova-available-positions?gh_jid=6115612004
 - Location: Bengaluru, Karnataka, India (india)
-- Status: **tailored** · tier skip · score 94 · eligibility stretch
+- Status: **skipped** · tier skip · score 94 · eligibility stretch
 - Deep prepared: no
 - Tracker id: `78b748f349` (state branch `jobhunt-state`, `applications/78b748f349/`)
+- Note: Posting (read via Greenhouse API 2026-12-11) asks 5+ years; limit is 2. The 94 score came from a careers-page shell.
 - Eligibility reasons: stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that
 
 ## What is in this folder
