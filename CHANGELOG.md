@@ -4,20 +4,24 @@ Every production release, newest first. Generated from each promotion pull reque
 
 ## [1.8.4] - 2026-12-13
 
-**Index: skills, sectors and vendors pages from the cached snapshot**
+**index section pages, and public claims that now match the code**
 
-Released 2026-12-13. 1 new feature(s), 4 bug fix(es).
+Released 2026-12-13. 1 new feature, 4 bug fixes.
 
 ### Features
 
-- **Index: skills, sectors and vendors pages from the cached snapshot**
+- **New Hiring Index section pages.** — `/index/skills` shows which skills employers are naming more and less (7 and 30 days, plus newly appearing ones), `/index/sectors` shows open roles and same-store change by sector, and `/index/vendors` shows each product's share of hiring demand within its category. They are built from the same daily snapshot as `/index`, so they add no database work, and each is in the sitemap and linked from the index.
 
 ### Bug fixes
 
-- **Legal: the EmployedBot page says a headless browser with automation masking is used for some sites**
-- **Referrals: the referral copy states what the code pays, in all 16 languages**
-- **Privacy: PostHog session replay starts only after the visitor accepts analytics**
-- **Index: log why a snapshot build fails, and retry it every few minutes instead of on every request**
+- **The referral copy now says what we pay.** — The landing page promised "You keep 50% of everything a new user pays". Each friend who subscribes actually adds 99 coins in India or 1 elsewhere, taken off your next subscription payment, up to 25%. Fixed in all 16 languages.
+- **The EmployedBot page is accurate about the browser.** — It said we use no headless-detection evasion. For a minority of sites that only render jobs in a browser we use a headless browser with an automation-masking plugin, which follows the same robots.txt and crawl-delay checks. The page now says so.
+- **Session replay needs your consent.** — PostHog replay recorded every visitor from page load. It now starts only after you accept the analytics banner, which now mentions it. Event analytics are unchanged.
+- **The index logs why a build fails.** — After a failed snapshot build it waits 5 minutes before the next attempt instead of retrying on every request.
+
+### Under the hood
+
+- **Visitors who decline or have not answered the banner are no longer recorded, so replay volume will drop.**
 
 ## [1.8.3] - 2026-12-13
 
