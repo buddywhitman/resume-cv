@@ -59,6 +59,8 @@ import taxonomy
 import inference
 from evidence import VERSION as EVIDENCE_VERSION, reconcile as evidence_reconcile
 from evidence import variants as evidence_variants
+from evidence import boilerplate as evidence_boilerplate
+from evidence.reconcile import boilerplate_pass as evidence_boilerplate_pass
 import description_store
 import compensation
 import telemetry
@@ -9369,6 +9371,23 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
                             await backfill_descriptions(gh.client, jobs, existing_fps, target)
                         except Exception as bf_e:
                             log.debug(f"description backfill skipped for {target['id']}: {bf_e}")
+
+                    # EvidenceRank: the sentences this employer repeats across most of the
+                    # board are its boilerplate (evidence/boilerplate.py). A requirement stated
+                    # only there is recorded in the evidence trace as a would-be preference;
+                    # EVIDENCE_BOILERPLATE=on applies it, off skips the pass. Shadow by
+                    # default until PersonaBench has measured it (docs/evidencerank.md).
+                    _bp_mode = os.environ.get("EVIDENCE_BOILERPLATE", "shadow")
+                    if _bp_mode != "off":
+                        try:
+                            _bp = evidence_boilerplate.batch(
+                                [j.description for j in jobs if (j.description or "").strip()])
+                            for job in (jobs if _bp else []):
+                                _bp_out = evidence_boilerplate_pass(job, _bp, apply=_bp_mode == "on")
+                                if _bp_out and job.evidence_trace:
+                                    job.evidence_trace["boilerplate"] = _bp_out
+                        except Exception as bp_e:
+                            log.debug(f"boilerplate pass skipped for {target['id']}: {bp_e}")
 
                     # How many live roles this employer's board returns is the best size
                     # proxy available, it is free (the scrape already counted them), and

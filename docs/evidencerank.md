@@ -15,7 +15,7 @@ Publication plan, pre-registration and the experiment ledger: [research/README.m
 | phase | what | status |
 |---|---|---|
 | 0 | store descriptions (`job_descriptions`), evidence trace per posting, PersonaBench baseline | **shipped in this change** |
-| 1 | zones + employer-contrastive boilerplate + one-pass automaton reproducing today's tags; turn on negation/modality | zones, cues, negation/modality for education/years/entry, typo rescue **shipped**; automaton + boilerplate wiring next |
+| 1 | zones + employer-contrastive boilerplate + one-pass automaton reproducing today's tags; turn on negation/modality | zones, cues, negation/modality for education/years/entry, typo rescue **shipped**; boilerplate **wired in shadow** (trace only, see below); automaton next |
 | 2 | gold sets by active learning, label model, calibration; top-k + epistemic type per field | not started |
 | 3 | GA2M intent ranker on IPS-weighted `apply_events`, interleaving | not started |
 | 4 | JobGraph propagation + self-healing rule ledger, nightly | not started |
@@ -43,6 +43,18 @@ Publication plan, pre-registration and the experiment ledger: [research/README.m
   taxonomy vocabulary (edit distance 1, 2 for long words, unique match only) and re-classified.
 
 The trace (`atoms`, policies, `changes`) is stored in `job_descriptions.evidence`.
+
+* **Boilerplate, per board** (`boilerplate.py` + `reconcile.boilerplate_pass`, run in
+  `scraper.py` after the description backfill): the sentences an employer repeats in at least
+  30% of the board's postings (5 postings minimum) are its boilerplate. When the education or
+  years gate the tagger stored is stated only there, and the title names neither, the gate
+  would become a preference (`education` / `experience` + `seniority` markers; the stored
+  values never change). **Shadow by default:** the trace gets
+  `boilerplate: {share, would: [...]}` and nothing else changes, because an employer-wide rule
+  can be real ("all roles require a degree"). `EVIDENCE_BOILERPLATE=on` applies it
+  (`applied: [...]`), `off` skips the pass. Turn it on only after PersonaBench shows Leak@50
+  holds with the would-be changes applied; `job_descriptions.evidence->'boilerplate'` is
+  the set to measure.
 
 Measured on the probes from the blueprint: "degree is not required" now stores `high_school`
 (was `bachelors`, a stated gate); "3-5 yrs preferred but new grads encouraged" stores
