@@ -3094,6 +3094,26 @@ def merge_accounts_by_email(conn, email: str) -> dict | None:
                 cur.execute("UPDATE user_preferences SET user_id = %s WHERE user_id = %s;",
                             (winner[0], donor[0]))
 
+        # The tracker and followed companies belong to the person too. Reads resolve to the
+        # canonical row, so anything left on a merged one would silently vanish. Where both
+        # accounts tracked the same role, the canonical account's row stands.
+        loser_ids = [r[0] for r in losers]
+        loser_clerks = [r[1] for r in losers]
+        cur.execute("UPDATE user_job_applications a SET user_id = %s"
+                    " WHERE a.user_id = ANY(%s)"
+                    "   AND NOT EXISTS (SELECT 1 FROM user_job_applications w"
+                    "                   WHERE w.user_id = %s AND w.job_id = a.job_id);",
+                    (winner[0], loser_ids, winner[0]))
+        cur.execute("DELETE FROM user_job_applications WHERE user_id = ANY(%s);", (loser_ids,))
+        cur.execute("SELECT to_regclass('tracked_companies') IS NOT NULL;")
+        if cur.fetchone()[0]:
+          cur.execute("UPDATE tracked_companies t SET clerk_id = %s"
+                    " WHERE t.clerk_id = ANY(%s)"
+                      "   AND NOT EXISTS (SELECT 1 FROM tracked_companies w"
+                      "                   WHERE w.clerk_id = %s AND w.company = t.company);",
+                      (winner[1], loser_clerks, winner[1]))
+          cur.execute("DELETE FROM tracked_companies WHERE clerk_id = ANY(%s);", (loser_clerks,))
+
         cur.execute("UPDATE users SET plan_tier = %s, is_pro = %s, coins = %s,"
                     " friends_joined = %s WHERE id = %s;",
                     (tier, tier in ("pro", "ultimate"), coins, friends, winner[0]))
