@@ -2,6 +2,33 @@
 
 Every production release, newest first. Generated from each promotion pull request (docs/releasing.md); edit the PR body, not this file.
 
+## [1.8.5] - 2026-12-13
+
+**The job market today, on one public page**
+
+The Hiring Index page now shows what is rising and falling across the whole job market each day. City search now finds a place under any of its spellings.
+
+### Features
+
+- **The job market today** — The index page shows the day's biggest risers and fallers across roles, skills, tech stacks, locations, experience levels, employers, work setup, education, industries and stated visa sponsorship. Each comes over the last 7 or 30 days, ranked by the size of the move. Tabs split the page by topic. An explorer table can be filtered by country, level, stack and direction and sorted by any column, and a view's link reopens it as you left it.
+- **Light and dark mode on public pages** — A theme switch sits next to Sign in. Pages follow your device's setting until you pick one.
+
+### Bug fixes
+
+- **Rows looked empty in dark mode** — The index tables used dark text on a dark background and ran off the side of phone screens. They are now readable in both themes at any width.
+- **City search missed other spellings** — In the API, CLI and AI tools, searching "Bangalore" missed every role listed as "Bengaluru": for one employer it found none of 121. In the feed, searching a nearby area such as Noida or Thane used to return its whole region. Other spellings and former names (Bombay, Calcutta, Gurgaon) now find the city, and nearby areas stay separate.
+- **Referral copy** — The landing page promised cash and up to 50% off. Referrals earn coins worth up to 25% off your next payment, and the page now says so.
+
+### Improvements
+
+- **Five new guides** — VLSI and chip design jobs for freshers in India, how often postings state visa sponsorship (US, UK, Canada, Germany), NVIDIA India, Micron India, and Kolkata and Ahmedabad jobs for freshers.
+
+### Under the hood
+
+- **Index: daily `flow_snapshot` (one grouped scan, 120s cap), `/index/board.json`, `docs/dashboard.md` section.**
+- **`taxonomy.city_spellings` is the one rule for city aliases (API, scorer, dashboard feed engine).**
+- **Ingestion docs: refreshed the India graduate-employer gap list.**
+
 ## [1.8.4] - 2026-12-13
 
 **index section pages, and public claims that now match the code**

@@ -191,3 +191,64 @@ class HiringIndexTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class MarketDashboardTests(unittest.TestCase):
+    """The /index dashboard: every tagged field, both windows, from the daily snapshot."""
+
+    def full(self):
+        s = snap()
+        s["roles"] = {"7": {"surges": [{"key": "data_ai", "before": 100, "after": 140, "delta": 40, "pct": 40.0}],
+                            "declines": [{"key": "sales", "before": 300, "after": 200, "delta": -100, "pct": -33.3}]}}
+        s["levels"] = {"7": {"surges": [{"key": "new_grad", "before": 50, "after": 90, "delta": 40, "pct": 80.0}],
+                             "declines": []}}
+        s["visa_movers"] = {"7": {"surges": [{"group": "Acme", "key": "stated_yes", "before": 10, "after": 30,
+                                              "delta": 20, "pct": 200.0}], "declines": []}}
+        s["stacks"] = {"bi": {"7": {"adopting": [{"skill": "power bi", "share_now_pct": 30.0, "share_change_pts": 2.0,
+                                                  "share_index": 107.0, "mentions_now": 300, "mentions_then": 280}],
+                                    "moving_away": []}}}
+        s["flow"] = [
+            {"dim": "arrangement", "v": "remote", "cc": None, "lv": None, "n7": 120, "p7": 80, "n30": 400, "p30": 500},
+            {"dim": "arrangement", "v": "remote", "cc": "india", "lv": None, "n7": 30, "p7": 10, "n30": 0, "p30": 0},
+            {"dim": "subrole", "v": "engineering/software", "cc": None, "lv": "junior", "n7": 5, "p7": 4, "n30": 0, "p30": 0},
+        ]
+        return s
+
+    def test_every_dimension_reaches_the_board(self):
+        kinds = {r["kind"] for r in hx.all_rows(self.full())}
+        for k in ("employer", "country", "skill", "role", "level", "visa", "vendor", "arrangement"):
+            self.assertIn(k, kinds)
+
+    def test_flow_rows_keep_scope_and_drop_thin_moves(self):
+        rows = hx._flow_rows(self.full()["flow"])
+        remote = [r for r in rows if r["name"] == "Remote" and r["w"] == 7]
+        self.assertEqual({r["bcc"] for r in remote}, {"", "india"})
+        self.assertFalse([r for r in rows if r["kind"] == "subrole"], "a move of 4 to 5 is below the floor")
+        self.assertTrue(any(r["w"] == 30 and r["delta"] == -100 for r in rows))
+
+    def test_board_rows_are_largest_move_first(self):
+        d = [abs(r["delta"]) for r in hx.board_rows(self.full()) if r["delta"] is not None]
+        self.assertEqual(d, sorted(d, reverse=True))
+
+    def test_board_json_shape(self):
+        import json
+        b = json.loads(hx.board_json(self.full()))
+        self.assertTrue(b["rows"] and all(len(r) == 11 for r in b["rows"]))
+        self.assertIn("roles", b["views"])
+        self.assertIn("india", b["places"])
+
+    def test_page_has_views_and_overrides_the_site_table_rule(self):
+        body = hx.render(self.full(), "https://x")["body"]
+        for v in ("overview", "tech", "roles", "visa", "all"):
+            self.assertIn(f'data-view="{v}"', body)
+        # The site's global table{min-width:660px;color:var(--ink)} made rows invisible in dark
+        # mode and pushed tables off a phone screen.
+        self.assertIn(".mk-t{width:100%;min-width:0", body)
+        self.assertIn(".ix-t{width:100%;min-width:0", body)
+        self.assertIn("/intel", body)
+
+    def test_old_snapshot_still_renders(self):
+        s = snap()
+        s["vendors"] = {"bi": [{"skill": "tableau", "share_now_pct": 20.0, "share_change_pts": -1.0, "share_index": 95.0}]}
+        self.assertIn("30", hx.stacks_view(s)["bi"])
+        self.assertIn("<h1", hx.render(s, "https://x")["body"])

@@ -2628,14 +2628,68 @@ CITY_TO_SCOPE = {c.lower(): scope
                  for scope, cities in CITIES_BY_COUNTRY.items() for c in cities}
 
 
-def city_patterns(city: str) -> list[str]:
-    """ILIKE patterns covering every spelling of one city card."""
+# A spelling (or former name) of a city maps back to it; a neighbouring area never does.
+# CITY_ALIASES groups both kinds under one canonical key - "mumbai" holds "bombay" and also
+# "thane" - and the forward direction (pick Mumbai, see Thane) is intended. The reverse is
+# only right for spellings: "bangalore" is Bengaluru, but "thane", "noida", "palo alto" or
+# "secunderabad" are not their whole region, and widening them filled a Noida search with
+# every Gurugram role. Look-alike spellings are detected; renames that share few letters
+# with the current name are listed.
+_CITY_RENAMES = {
+    "bombay", "madras", "calcutta", "trivandrum", "vizag", "baroda", "trichy", "saigon",
+    "hcmc", "nyc", "den haag", "köln", "koeln", "cdmx", "ciudad de méxico", "praha",
+    "københavn", "moskva", "nur-sultan", "port elizabeth", "ciudad de panamá", "makkah",
+    "東京", "cluj",
+}
+_CITY_NOT_SPELLINGS = {"secunderabad", "south san francisco", "arlington", "cambridgeshire",
+                       "navi mumbai"}
+_CITY_SPELLING_OF: dict = {}
+
+
+def _city_spelling_index() -> dict:
+    if not _CITY_SPELLING_OF:
+        import difflib
+        import unicodedata
+
+        def fold(x):
+            return "".join(c for c in unicodedata.normalize("NFKD", x)
+                           if not unicodedata.combining(c)).lower()
+
+        keys = {str(k).lower() for k in CITY_ALIASES}
+        cities = {c.lower() for cs in CITIES_BY_COUNTRY.values() for c in cs}
+        for canonical, variants in CITY_ALIASES.items():
+            k = str(canonical).lower()
+            for v in variants:
+                v = str(v).strip().lower()
+                if v == k or v in keys or v in cities or "," in v or v in _CITY_NOT_SPELLINGS:
+                    continue
+                if v in _CITY_RENAMES or difflib.SequenceMatcher(None, fold(v), fold(k)).ratio() >= 0.6:
+                    _CITY_SPELLING_OF.setdefault(v, k)
+        _CITY_SPELLING_OF.setdefault("", "")  # built, even if empty
+    return _CITY_SPELLING_OF
+
+
+def city_spellings(city: str) -> list[str]:
+    """Every spelling of a city, whichever spelling was asked for, the asked one first.
+
+    CITY_ALIASES is keyed on the canonical name, so a plain .get() only worked when the
+    caller already said "bengaluru". "bangalore" - what onboarding stores and most people
+    type - matched only the rows spelled Bangalore: 456 of 728 India chip-design roles on
+    13 Dec 2026 in the /v1 API, and none of NVIDIA's 121 "India, Bengaluru" roles. A
+    spelling now behaves exactly like the canonical name; a neighbouring area stays itself."""
     key = (city or "").strip().lower()
     if not key:
         return []
+    canonical = key if key in CITY_ALIASES else _city_spelling_index().get(key)
+    group = [str(v).lower() for v in CITY_ALIASES.get(canonical, [])] if canonical else []
+    return list(dict.fromkeys([key] + ([canonical] if canonical else []) + group))
+
+
+def city_patterns(city: str) -> list[str]:
+    """ILIKE patterns covering every spelling of one city card."""
     # The bare name too: callers match within the city's own country, which is what keeps
     # "Cambridge" (UK) off Cambridge, Massachusetts; the aliases add other spellings.
-    return [f"%{v}%" for v in dict.fromkeys([key] + CITY_ALIASES.get(key, []))]
+    return [f"%{v}%" for v in city_spellings(city)]
 
 
 # ---------------------------------------------------------------------------

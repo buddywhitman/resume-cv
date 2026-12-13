@@ -152,16 +152,16 @@ HiringThing 19,924 (4,184), Phenom 19,514 (17), JobSyn 16,569 (3), Ashby 14,041 
     `workday_api` is `mismethod`: reclassified to `playwright_html`, never deleted, because the page is
     usually still a real careers page.
 - **India's largest graduate employers are not on any ATS we can read, and that is a known, measured gap.**
-  Cognizant, Mphasis, Coforge, Hexaware, Virtusa, Zensar, Cyient and Tech Mahindra are absent from
-  `targets.json` entirely; TCS, Infosys, Capgemini and LTIMindtree are configured but point at marketing
-  pages. Together they hire graduates in the tens of thousands, which is most of the "there are only N
+  Mphasis, Coforge, Virtusa and Cyient are absent from `targets.json` entirely (Hexaware and Zensar are
+  configured as `oracle`, Cognizant and Tech Mahindra as `custom`, re-checked 2026-12-13); TCS, Infosys, Capgemini
+  and LTIMindtree are configured but point at marketing pages. Together they hire graduates in the tens of thousands, which is most of the "there are only N
   new-grad roles in Hyderabad" gap. Three approaches were tried and **all failed, so don't repeat them**:
   (1) HTML fingerprinting the careers page - every one is a JS shell that names no ATS; (2) the Phenom
   `refNum`-in-page trick - no `refNum` on any of them; (3) probing each known ATS API endpoint
   (SuccessFactors `/search/`, iCIMS `/api/jobs`, Eightfold `/api/apply/v2/jobs`, SmartRecruiters, Oracle
-  CX) against their careers hosts - nothing answered. Only two were placeable at all: Mphasis is Phenom
-  (careers.mphasis.com) and Virtusa is on Taleo (`virtusa.taleo.net/careersection/`, and there is no Taleo
-  scraper here). The rest run bespoke portals - TCS iBegin/NextStep, Infosys's own career portal,
+  CX) against their careers hosts - nothing answered. Only one was placeable at all: Virtusa is on Taleo (`virtusa.taleo.net/careersection/`, and there is no Taleo
+  scraper here). Mphasis was listed here as Phenom, but careers.mphasis.com is a custom site with no `refNum`
+  and no Phenom markers (checked 2026-12-13), so it needs a per-site scraper like the rest. The rest run bespoke portals - TCS iBegin/NextStep, Infosys's own career portal,
   Cognizant's - which need a per-site Playwright scraper each. That is real work, not a config fix.
 - **Do not widen ATS/domain guessing to more TLDs.** Tried and reverted: probing `.se/.ca/.cn/.co.in/...`
   for a company stem matches unrelated organisations that share a short name - `drdo.se`, `dor.se`, `cpp.se`,
