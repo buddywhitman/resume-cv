@@ -581,6 +581,7 @@ merged into campuses within `CAMPUS_KM`):
 |---|---|---|---|
 | `data/offices_osm.json` | `fetch_osm_city_offices.py` (Overpass) | hosted runner | top 300 employers x 27 cities |
 | `data/offices_<code>.json.gz`, `data/parks_<code>.json.gz` | `extract_osm_campuses.py` (pyosmium) | `campus-extract.yml`, hosted runner | a whole country |
+| `data/offices_ov_<code>.json.gz` | `extract_overture_places.py` (DuckDB on the S3 release) | same workflow, `iso` input | a whole country |
 
 `extract_osm_campuses.py` reads a Geofabrik extract (the workflow pre-filters it with `osmium tags-filter`
 so the node cache stays small): an office, office/commercial/industrial building, commercial or industrial
@@ -592,11 +593,16 @@ is placed at the mean of its nodes; relations are skipped. ODbL: OpenStreetMap c
 Run it: dispatch `campus-extract.yml` with `region=asia/india scope=india code=in`, review the data PR it
 opens into beta. Other countries: `europe/united-kingdom uk gb`, `asia/singapore singapore sg`, and so on.
 
+`extract_overture_places.py` reads Overture Maps places (CDLA-Permissive 2.0, the latest release found
+through its STAC catalog) inside the country's box. A place whose name or brand starts with an employer's
+stem is that employer's only with more evidence: its website is the employer's (its own careers host, its
+name run together, or its initials: `site`), Overture's brand is the employer (`brand`), or its category
+path is office-like and has no consumer word such as store, restaurant or hotel (`office`). Each row keeps
+the rule in `ev`. A name alone is never enough ("Apple Medical Store" is not Apple). The country boxes
+live in `fetch_osm_techparks.COUNTRY_BBOX`; add a box before running another country.
+
 Next sources, in order (none of these are in yet):
 
-1. **Overture Maps places** (CDLA-Permissive 2.0, monthly GeoParquet on S3/Azure, read with DuckDB on a
-   hosted runner): tens of millions of business places with categories, brand and website; match on the
-   employer's website domain as well as the name, which OSM cannot do.
 2. **Wikidata** (CC0): headquarters (P159) and facility coordinates (P625) for listed and large employers.
 3. **Postings that carry coordinates** (some ATS APIs and JSON-LD `jobLocation.geo`): the most specific
    evidence there is, per posting.
