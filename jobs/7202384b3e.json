@@ -4,21 +4,22 @@
  "dedupe_key": "elasticseniorsoftwaredeveloperstorageenginedatabaseinternalselasticsearch",
  "elig": {
   "checked_with_jd": true,
-  "contractor_route": false,
+  "contractor_route": null,
   "needs": [],
   "reasons": [
-   "ok: remote and open to contractors or hires outside its home region",
-   "ok: remote: available from 2026-12",
-   "ok: established employer (established): the startup funding rule does not apply"
+   "no: on-site abroad with no stated visa sponsorship",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
   ],
-  "remote": true,
-  "verdict": "ok"
+  "remote": false,
+  "verdict": "no"
  },
  "first_seen": "2026-12-11T14:17:10Z",
  "history": [],
+ "hold_reason": "not eligible: on-site abroad with no stated visa sponsorship",
  "id": "7202384b3e",
  "location": "Canada",
  "location_scope": "abroad",
+ "packet": "applications/7202384b3e",
  "posted_at": "2026-12-07",
  "reasons": [
   "role family: systems / backend / distributed (+20)",
@@ -27,11 +28,12 @@
  ],
  "score": 58,
  "source": "board:greenhouse",
- "status": "scored",
- "tier": "mass",
+ "status": "skipped",
+ "tier": "skip",
+ "tier_before_gate": "mass",
  "title": "Senior Software Developer - Storage Engine, Database Internals - Elasticsearch",
  "track": "backend",
- "updated_at": "2026-12-11T14:19:29Z",
+ "updated_at": "2026-12-13T02:17:34Z",
  "url": "https://jobs.elastic.co/jobs?gh_jid=8418949&gh_jid=8418949",
  "work_mode": null
 }
