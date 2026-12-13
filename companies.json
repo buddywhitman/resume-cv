@@ -1097,6 +1097,12 @@
   "source": "posting text: \"listed on nasdaq\"",
   "stage": "Public"
  },
+ "Netic": {
+  "checked": "2026-12-13",
+  "kind": "startup",
+  "source": "posting text: \", and dylan field who led our series b, we helped our customers book hundreds of thousands\"",
+  "stage": "Series B"
+ },
  "Netskope": {
   "checked": "2026-11-14",
   "kind": "established",

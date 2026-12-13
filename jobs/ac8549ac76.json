@@ -1,0 +1,37 @@
+{
+ "ats": "ashby",
+ "company": "Composio",
+ "dedupe_key": "composioforwarddeployedengineernewgrad",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "no: in-office in the United States: a work visa for a new graduate without a US degree depends on the H-1B lottery (config eligibility.abroad_onsite.exclude)"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
+ "first_seen": "2026-12-13T02:17:59Z",
+ "history": [],
+ "id": "ac8549ac76",
+ "location": "sf",
+ "location_scope": "abroad",
+ "reasons": [
+  "role family: forward deployed / solutions (+35)",
+  "seniority new_grad, yoe_min None (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "deep target: Composio (+15)"
+ ],
+ "role_type": "new_grad",
+ "score": 88,
+ "source": "web",
+ "status": "skipped",
+ "tier": "skip",
+ "tier_before_gate": "deep",
+ "title": "Forward Deployed Engineer (New Grad)",
+ "track": "forward-deployed",
+ "updated_at": "2026-12-13T02:17:59Z",
+ "url": "https://jobs.ashbyhq.com/composio/f83a19a0-8188-4100-9dd5-b259efb342e6",
+ "work_mode": null
+}

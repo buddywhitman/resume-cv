@@ -71,3 +71,5 @@ Each line is a candidate for scraper/targets.json.
 - Huzzle · `workable:huzzle` · not in the catalogue
 - Digitals · `workable:digitals` · not in the catalogue
 - Gramian · `workable:gramian` · not in the catalogue
+- Netic · `ashby:netic` · not in the catalogue
+- Interplay · `ashby:interplay` · not in the catalogue

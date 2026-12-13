@@ -1,0 +1,36 @@
+{
+ "ats": "ashby",
+ "company": "LiteLLM",
+ "dedupe_key": "litellmforwarddeployedengineernewgrad",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "no: in-office in the United States: a work visa for a new graduate without a US degree depends on the H-1B lottery (config eligibility.abroad_onsite.exclude)"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
+ "first_seen": "2026-12-13T02:17:59Z",
+ "history": [],
+ "id": "5d2a999e9b",
+ "location": "San Francisco",
+ "location_scope": "abroad",
+ "reasons": [
+  "role family: forward deployed / solutions (+35)",
+  "seniority new_grad, yoe_min None (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)"
+ ],
+ "role_type": "new_grad",
+ "score": 73,
+ "source": "web",
+ "status": "skipped",
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "Forward Deployed Engineer (New Grad)",
+ "track": "forward-deployed",
+ "updated_at": "2026-12-13T02:17:59Z",
+ "url": "https://jobs.ashbyhq.com/litellm/769df1b5-70bb-40fe-b2e2-ef052eb3afa3",
+ "work_mode": null
+}

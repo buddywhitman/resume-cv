@@ -1,31 +1,43 @@
 # crewAIInc/crewAI 
-From public commit history, 2026-12-08. A person's recent commit subjects are the line of work to open a message with.
+From public commit history, 2026-12-13. A person's recent commit subjects are the line of work to open a message with.
 
-- **iris-clawd · crewai.com**: 31 commits here, last 2026-12-04 · iris@crewai.com
-  - fix(deps): require transformers>=5.17.0 (GHSA-x9r9-c232-4q39)
-  - fix: bump semver to >=3.1.3 (GHSA-3qgw-g8j9-rcg4)
-  - fix(deps): bump dnspython and opentelemetry to patched versions
-  - fix(deps): raise soupsieve floor to 4.0 for CVE-2026-126190
-- **alex-clawd · crewai.com**: 30 commits here, last 2026-07-26 · alex@crewai.com
-  - fix(openai): recover from the GPT-5.6 tools + reasoning_effort 400
-  - fix(openai): make tool calling work on the Responses API path
-  - fix(openai): route responses-only models instead of failing with 404
-  - Emit skill usage events at runtime for observability
-- **Gabe Milani · crewai.com**: 15 commits here, last 2026-11-25 · gabriel@crewai.com
+- **João Moura**: 194 commits here, last 2026-12-10
+  - fix: read_file returns text for Word, Excel and mislabelled text files
+  - fix: give a standalone Agent read_file for files its model can't take
+  - feat(tools): read a base url for serper, brave, serply and tavily from the environment
+  - [docs-freeze] docs: snapshot and changelog for v1.15.50
+- **Vidit Ostwal · https://github.com/Vidit-Ostwal**: 87 commits here, last 2026-12-12
+  - [docs-freeze] docs: snapshot and changelog for v1.15.52
+  - feat: bump versions to 1.15.52
+  - chore: update litellm model catalog for v1.15.52
+  - fix(deps): bump filelock floor to 4.3.0 for GHSA advisories
+- **Lorenze Jay · https://github.com/lorenzejay**: 48 commits here, last 2026-12-11
+  - fix(flow): start a new conversation session from its own state
+  - fix(checkpoint): consistent snapshots and conversational checkpoint support
+  - ci: ignore unpatched orjson advisories PYSEC-2026-4403/4405/4406
+  - feat(agent): graduate conversational agents and agent projects from experimental
+- **Kiko0301**: 37 commits here, last 2026-12-12
+  - fix(cli): treat a non-UTF-8 eval config as absent, not fatal
+  - fix(crewai-core): treat non-UTF-8 eval token file as no evaluation pending
+  - fix(crewai-tools): separate Serply query string with a question mark
+  - fix(crewai-core): treat non-UTF-8 user data file as corrupt, not fatal
+- **Gabe Milani · crewai.com**: 13 commits here, last 2026-11-25 · gabriel@crewai.com
   - fix(artifacts): refuse hidden files in save_artifact
   - feat(artifacts): name the flow method on ArtifactCreatedEvent
   - fix(flow): hide artifact fields when the artifacts skill section is skipped
   - docs(artifacts): attach with url, link people with share_url (AGE-817)
-- **Matt Aitchison · crewai.com**: 9 commits here, last 2026-10-15 · matt.aitchison@crewai.com
-  - fix(mcp): name tools from IP-addressed MCP servers so providers accept them
-  - feat(storage): pluggable default backends for memory, knowledge, rag, flow
-  - feat(lock_store): make locking backend overridable
-  - ci: pin third-party actions to commit SHAs
-- **Tiago Freire · crewai.com**: 6 commits here, last 2026-07-01 · tiago.freire@crewai.com
-  - fix: include aiobotocore in the bedrock extra
-  - docs: remove {" "} JSX expressions breaking <Steps> render
-  - Docs: `inputs.id` → `restoreFromStateId` migration guide
-  - feat(flow): add `restore_from_state_id` kickoff parameter
-- **Ossama Alami · crewai.com**: 2 commits here, last 2026-07-26 · oa@crewai.com
-  - docs(llms): refresh model availability guidance
-  - docs(readme): improve open source positioning
+- **Wilson_Jiang · https://github.com/Wilson0511**: 12 commits here, last 2026-10-27
+  - fix(files): run the provider listing off the loop in acleanup_provider_files
+  - fix(crew): drop checkpoint resume state when copying a crew
+  - fix(files): honor an injected aioboto3 session in BedrockFileUploader
+  - fix: private memories without a source no longer leak to every recall
+- **iris-clawd · crewai.com**: 7 commits here, last 2026-12-04 · iris@crewai.com
+  - fix(deps): require transformers>=5.17.0 (GHSA-x9r9-c232-4q39)
+  - fix: bump semver to >=3.1.3 (GHSA-3qgw-g8j9-rcg4)
+  - fix(deps): bump dnspython and opentelemetry to patched versions
+  - fix(deps): raise soupsieve floor to 4.0 for CVE-2026-126190
+- **T Mohan Aditya**: 6 commits here, last 2026-11-19
+  - fix(flow): resolve inline agent and crew action refs relative to the flow file
+  - fix(task): store output_json values as JSON so dates don't break .json and output_file
+  - fix(crew): save task outputs that hold urls and other pydantic types
+  - fix(project): load json crew and agent files saved with a utf-8 bom
