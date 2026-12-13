@@ -1411,6 +1411,9 @@ def _warm_public_caches_once():
     if db_pool:
         job_hubs.get_index(db_pool)
         map_hubs.get_index(db_pool)
+        import oauth_flow
+        if not getattr(oauth_flow, "_STORE", None):
+            oauth_flow.attach_store(db_pool)     # revoked tokens stay revoked across a deploy
         hiring_index.get_snapshot(db_pool)
         hiring_index.refresh_if_due(db_pool)   # once a day, after the low-traffic hour
         map_pins.get_index(db_pool, lambda c: guess_logo_domain(c, ""))
