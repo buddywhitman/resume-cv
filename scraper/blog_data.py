@@ -5,11 +5,11 @@ Edit markdown source in scraper/content/blogs/*.md and run:
     python scraper/scripts/maintenance/build_blogs.py
 """
 
-BLOG_AS_OF = '2026-12-13T14:33:17Z'
+BLOG_AS_OF = '2026-12-13T15:00:07Z'
 
-BLOG_SCHEDULED = (('accenture-fresher-hiring-india', '2026-12-19T03:30:00Z'), ('bangalore-jobs-for-freshers', '2026-12-14T03:30:00Z'), ('capgemini-off-campus-hiring-freshers', '2026-12-19T08:30:00Z'), ('chennai-jobs-for-freshers', '2026-12-16T08:30:00Z'), ('cisco-india-fresher-jobs', '2026-12-21T03:30:00Z'), ('cognizant-genc-off-campus-hiring', '2026-12-18T08:30:00Z'), ('cover-letter-india-freshers', '2026-12-20T03:30:00Z'), ('ctc-to-in-hand-salary-freshers-india', '2026-12-17T13:30:00Z'), ('delhi-ncr-jobs-for-freshers', '2026-12-14T13:30:00Z'), ('do-entry-level-jobs-need-a-degree-india', '2026-12-16T13:30:00Z'), ('do-job-postings-specify-batch-year-india', '2026-12-17T03:30:00Z'), ('germany-entry-level-job-postings-apprenticeships-definition', '2026-12-16T12:00:00Z'), ('government-internships-india-niti-drdo', '2026-12-18T03:30:00Z'), ('hyderabad-jobs-for-freshers', '2026-12-14T08:30:00Z'), ('infosys-off-campus-hiring-2026', '2026-12-15T03:30:00Z'), ('is-indian-job-market-bad-freshers-2026', '2026-12-21T08:30:00Z'), ('job-posting-dates-posted-first-seen-last-seen', '2026-12-13T15:00:00Z'), ('most-common-entry-level-job-titles-india', '2026-12-20T08:30:00Z'), ('mumbai-jobs-for-freshers', '2026-12-15T13:30:00Z'), ('new-york-pay-transparency-job-postings-remote', '2026-12-15T15:00:00Z'), ('one-employer-dominates-job-posting-count', '2026-12-14T12:00:00Z'), ('pm-internship-scheme-should-you-join', '2026-12-15T08:30:00Z'), ('product-manager-jobs-for-freshers-india', '2026-12-19T13:30:00Z'), ('pune-jobs-for-freshers', '2026-12-16T03:30:00Z'), ('qualcomm-india-fresher-jobs-2027-campus-hire', '2026-12-21T13:30:00Z'), ('summer-internships-2027-is-it-too-late', '2026-12-18T13:30:00Z'), ('swiggy-fresher-jobs-early-careers', '2026-12-20T13:30:00Z'), ('trainee-apprentice-graduate-engineer-trainee-jobs-india', '2026-12-17T08:30:00Z'), ('uk-graduate-jobs-largest-entry-level-employers', '2026-12-15T12:00:00Z'), ('us-entry-level-job-postings-what-the-tag-includes', '2026-12-14T15:00:00Z'))
+BLOG_SCHEDULED = (('accenture-fresher-hiring-india', '2026-12-19T03:30:00Z'), ('bangalore-jobs-for-freshers', '2026-12-14T03:30:00Z'), ('capgemini-off-campus-hiring-freshers', '2026-12-19T08:30:00Z'), ('chennai-jobs-for-freshers', '2026-12-16T08:30:00Z'), ('cisco-india-fresher-jobs', '2026-12-21T03:30:00Z'), ('cognizant-genc-off-campus-hiring', '2026-12-18T08:30:00Z'), ('cover-letter-india-freshers', '2026-12-20T03:30:00Z'), ('ctc-to-in-hand-salary-freshers-india', '2026-12-17T13:30:00Z'), ('delhi-ncr-jobs-for-freshers', '2026-12-14T13:30:00Z'), ('do-entry-level-jobs-need-a-degree-india', '2026-12-16T13:30:00Z'), ('do-job-postings-specify-batch-year-india', '2026-12-17T03:30:00Z'), ('germany-entry-level-job-postings-apprenticeships-definition', '2026-12-16T12:00:00Z'), ('government-internships-india-niti-drdo', '2026-12-18T03:30:00Z'), ('hyderabad-jobs-for-freshers', '2026-12-14T08:30:00Z'), ('infosys-off-campus-hiring-2026', '2026-12-15T03:30:00Z'), ('is-indian-job-market-bad-freshers-2026', '2026-12-21T08:30:00Z'), ('most-common-entry-level-job-titles-india', '2026-12-20T08:30:00Z'), ('mumbai-jobs-for-freshers', '2026-12-15T13:30:00Z'), ('new-york-pay-transparency-job-postings-remote', '2026-12-15T15:00:00Z'), ('one-employer-dominates-job-posting-count', '2026-12-14T12:00:00Z'), ('pm-internship-scheme-should-you-join', '2026-12-15T08:30:00Z'), ('product-manager-jobs-for-freshers-india', '2026-12-19T13:30:00Z'), ('pune-jobs-for-freshers', '2026-12-16T03:30:00Z'), ('qualcomm-india-fresher-jobs-2027-campus-hire', '2026-12-21T13:30:00Z'), ('summer-internships-2027-is-it-too-late', '2026-12-18T13:30:00Z'), ('swiggy-fresher-jobs-early-careers', '2026-12-20T13:30:00Z'), ('trainee-apprentice-graduate-engineer-trainee-jobs-india', '2026-12-17T08:30:00Z'), ('uk-graduate-jobs-largest-entry-level-employers', '2026-12-15T12:00:00Z'), ('us-entry-level-job-postings-what-the-tag-includes', '2026-12-14T15:00:00Z'))
 
-BLOG_SLUGS = ('sap-jobs-for-freshers-india', 'how-to-check-job-posting-still-open', 'banks-hiring-freshers-india-goldman-jpmorgan-citi-dbs', 'big-four-fresher-jobs-india-ey-pwc', 'questions-to-ask-labour-market-data-vendor', 'core-engineering-jobs-for-freshers-india', 'remote-hybrid-job-postings-nine-countries', 'design-jobs-for-freshers-india', 'qa-testing-jobs-for-freshers-india', 'job-posting-data-point-in-time-look-ahead-bias', 'cybersecurity-jobs-for-freshers-india', 'job-posting-duplicates-vacancy-counts', 'cloud-devops-jobs-for-freshers-india', 'data-science-ai-jobs-for-freshers-india', 'ontario-job-posting-rules-2026-pay-ai-canadian-experience', 'marketing-content-jobs-for-freshers-india', 'washington-job-posting-pay-range-rule', 'customer-support-jobs-for-freshers-india', 'sales-business-development-jobs-for-freshers-india', 'job-posting-data-curriculum-review', 'non-tech-jobs-for-freshers-india', 'eu-pay-transparency-directive-job-applicants', 'hr-jobs-for-freshers-india', 'how-old-are-live-job-postings-india', 'job-posting-data-same-store-index', 'internships-in-india-where-they-are', 'do-us-job-postings-show-salary', 'who-is-hiring-freshers-india-now', 'software-engineer-fresher-skills-india', 'data-analyst-jobs-for-freshers-india', 'work-from-home-jobs-for-freshers-india', 'entry-level-jobs-by-city-india', 'tcs-fresher-hiring-2027-batch-status', 'india-entry-level-hiring-snapshot-december-2026', 'why-entry-level-jobs-ask-for-experience-india', 'deloitte-usi-analyst-eligibility-freshers', 'amazon-india-sde-eligibility-freshers', 'ltimindtree-eligibility-branch-batch-degree-criteria', 'hcltech-eligibility-branch-batch-degree-criteria', 'capgemini-eligibility-branch-batch-degree-criteria', 'cognizant-eligibility-branch-batch-degree-criteria', 'accenture-eligibility-branch-batch-degree-criteria', 'wipro-eligibility-branch-batch-degree-criteria', 'infosys-eligibility-branch-batch-degree-criteria', 'tcs-eligibility-branch-batch-degree-criteria', 'cgpa-to-percentage-converter-indian-universities', 'bsc-it-mathematics-software-jobs-india', 'diploma-lateral-entry-btech-placement-eligibility', 'online-distance-degrees-validity-it-jobs-india', 'tech-jobs-without-coding-dsa-freshers-india', 'applying-for-full-time-jobs-before-graduation-india', 'foreign-students-nri-eligibility-indian-it-jobs', 'medical-fitness-requirements-indian-it-companies', 'aicte-ugc-degree-recognition-off-campus-jobs', 'mtech-freshers-off-campus-eligibility-rules', 'immediate-joiner-notice-period-freshers-explained', 'bca-bsc-cs-graduates-sde-eligibility-india', '10th-12th-percentage-criteria-it-companies-india', 'education-gap-rules-indian-it-companies', 'reapplication-cooldown-period-indian-it-companies', 'batch-year-eligibility-cutoffs-indian-tech-hiring', 'backlog-rules-off-campus-hiring-drives-india', 'tech-companies-all-branches-allowed-directory', 'tech-companies-no-cgpa-cutoff-freshers', 'non-cs-engineering-branches-software-jobs-eligibility', 'early-career-tech-hiring-trends-2026', 'best-job-portals-for-freshers-india', 'state-of-ats-ingestion-460k-jobs')
+BLOG_SLUGS = ('how-the-employed-hiring-index-works', 'job-posting-dates-posted-first-seen-last-seen', 'sap-jobs-for-freshers-india', 'how-to-check-job-posting-still-open', 'banks-hiring-freshers-india-goldman-jpmorgan-citi-dbs', 'big-four-fresher-jobs-india-ey-pwc', 'questions-to-ask-labour-market-data-vendor', 'core-engineering-jobs-for-freshers-india', 'remote-hybrid-job-postings-nine-countries', 'design-jobs-for-freshers-india', 'qa-testing-jobs-for-freshers-india', 'job-posting-data-point-in-time-look-ahead-bias', 'cybersecurity-jobs-for-freshers-india', 'job-posting-duplicates-vacancy-counts', 'cloud-devops-jobs-for-freshers-india', 'data-science-ai-jobs-for-freshers-india', 'ontario-job-posting-rules-2026-pay-ai-canadian-experience', 'marketing-content-jobs-for-freshers-india', 'washington-job-posting-pay-range-rule', 'customer-support-jobs-for-freshers-india', 'sales-business-development-jobs-for-freshers-india', 'job-posting-data-curriculum-review', 'non-tech-jobs-for-freshers-india', 'eu-pay-transparency-directive-job-applicants', 'hr-jobs-for-freshers-india', 'how-old-are-live-job-postings-india', 'job-posting-data-same-store-index', 'internships-in-india-where-they-are', 'do-us-job-postings-show-salary', 'who-is-hiring-freshers-india-now', 'software-engineer-fresher-skills-india', 'data-analyst-jobs-for-freshers-india', 'work-from-home-jobs-for-freshers-india', 'entry-level-jobs-by-city-india', 'tcs-fresher-hiring-2027-batch-status', 'india-entry-level-hiring-snapshot-december-2026', 'why-entry-level-jobs-ask-for-experience-india', 'deloitte-usi-analyst-eligibility-freshers', 'amazon-india-sde-eligibility-freshers', 'ltimindtree-eligibility-branch-batch-degree-criteria', 'hcltech-eligibility-branch-batch-degree-criteria', 'capgemini-eligibility-branch-batch-degree-criteria', 'cognizant-eligibility-branch-batch-degree-criteria', 'accenture-eligibility-branch-batch-degree-criteria', 'wipro-eligibility-branch-batch-degree-criteria', 'infosys-eligibility-branch-batch-degree-criteria', 'tcs-eligibility-branch-batch-degree-criteria', 'cgpa-to-percentage-converter-indian-universities', 'bsc-it-mathematics-software-jobs-india', 'diploma-lateral-entry-btech-placement-eligibility', 'online-distance-degrees-validity-it-jobs-india', 'tech-jobs-without-coding-dsa-freshers-india', 'applying-for-full-time-jobs-before-graduation-india', 'foreign-students-nri-eligibility-indian-it-jobs', 'medical-fitness-requirements-indian-it-companies', 'aicte-ugc-degree-recognition-off-campus-jobs', 'mtech-freshers-off-campus-eligibility-rules', 'immediate-joiner-notice-period-freshers-explained', 'bca-bsc-cs-graduates-sde-eligibility-india', '10th-12th-percentage-criteria-it-companies-india', 'education-gap-rules-indian-it-companies', 'reapplication-cooldown-period-indian-it-companies', 'batch-year-eligibility-cutoffs-indian-tech-hiring', 'backlog-rules-off-campus-hiring-drives-india', 'tech-companies-all-branches-allowed-directory', 'tech-companies-no-cgpa-cutoff-freshers', 'non-cs-engineering-branches-software-jobs-eligibility', 'early-career-tech-hiring-trends-2026', 'best-job-portals-for-freshers-india', 'state-of-ats-ingestion-460k-jobs')
 
 BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portals-for-freshers-india',
                                            'title': 'Best Job Portals for '
@@ -32449,6 +32449,290 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                   'the roughly 5,000 employer '
                                                   'career sites the Employed '
                                                   'index reads.</p>'},
+  'how-the-employed-hiring-index-works': { 'slug': 'how-the-employed-hiring-index-works',
+                                           'title': 'How the Employed Hiring '
+                                                    'Index Works: Method, '
+                                                    'Limits and What It Does '
+                                                    'Not Say',
+                                           'description': 'The Employed Hiring '
+                                                          'Index is a '
+                                                          'same-store index of '
+                                                          'advertised roles on '
+                                                          "employers' own "
+                                                          'career boards. How '
+                                                          'it is built, what '
+                                                          'it leaves out, and '
+                                                          'why a fall is not a '
+                                                          'layoff.',
+                                           'seo_title': 'How the Employed '
+                                                        'Hiring Index Works: '
+                                                        'Method and Limits',
+                                           'seo_description': 'Method behind '
+                                                              'the Employed '
+                                                              'Hiring Index: '
+                                                              'same-store '
+                                                              'chaining, '
+                                                              'new-board and '
+                                                              'coverage-step '
+                                                              'exclusions, '
+                                                              'skill shares, '
+                                                              'and the limits '
+                                                              'of '
+                                                              'advertised-role '
+                                                              'data.',
+                                           'published_at': '2026-12-13T15:00:00Z',
+                                           'updated_at': '2026-12-13T15:00:00Z',
+                                           'author': { 'name': 'Guaq AI '
+                                                               'Research Team',
+                                                       'role': 'Career and '
+                                                               'Hiring '
+                                                               'Research',
+                                                       'url': 'https://jobs.guaqai.me',
+                                                       'avatar_url': '/assets/brand/wordmark-light.png'},
+                                           'category': 'Market Intelligence',
+                                           'tags': [ 'hiring-index',
+                                                     'methodology',
+                                                     'labour-market',
+                                                     'alternative-data'],
+                                           'reading_time_minutes': 5,
+                                           'word_count': 371,
+                                           'featured': False,
+                                           'og_image': 'https://jobs.guaqai.me/assets/hero-product.jpg',
+                                           'faqs': [ { 'question': 'What does '
+                                                                   'the '
+                                                                   'Employed '
+                                                                   'Hiring '
+                                                                   'Index '
+                                                                   'measure?',
+                                                       'answer': 'The number '
+                                                                 'of roles '
+                                                                 'employers '
+                                                                 'advertise on '
+                                                                 'their own '
+                                                                 'applicant-tracking '
+                                                                 'systems, '
+                                                                 'compared '
+                                                                 'with the '
+                                                                 'same '
+                                                                 'employers on '
+                                                                 'an earlier '
+                                                                 'date. It is '
+                                                                 'an index '
+                                                                 'with a base '
+                                                                 'of 100 on '
+                                                                 'the first '
+                                                                 'day of the '
+                                                                 'panel.'},
+                                                     { 'question': 'Does a '
+                                                                   'falling '
+                                                                   'index mean '
+                                                                   'layoffs?',
+                                                       'answer': 'No. It '
+                                                                 'counts '
+                                                                 'advertised '
+                                                                 'roles. Fewer '
+                                                                 'postings can '
+                                                                 'mean fewer '
+                                                                 'openings, '
+                                                                 'filled '
+                                                                 'roles, a '
+                                                                 'paused '
+                                                                 'search or a '
+                                                                 'board that '
+                                                                 'changed. It '
+                                                                 'is not a '
+                                                                 'measure of '
+                                                                 'headcount.'},
+                                                     { 'question': 'Why is the '
+                                                                   'index '
+                                                                   'same-store?',
+                                                       'answer': 'Only '
+                                                                 'employers '
+                                                                 'read on both '
+                                                                 'dates are '
+                                                                 'compared. '
+                                                                 'Adding a new '
+                                                                 'employer '
+                                                                 'board would '
+                                                                 'otherwise '
+                                                                 'look like '
+                                                                 'hiring, so a '
+                                                                 "company's "
+                                                                 'change on '
+                                                                 'the day its '
+                                                                 'board first '
+                                                                 'produced '
+                                                                 'postings is '
+                                                                 'left out.'}],
+                                           'cross_links': [ { 'label': 'The '
+                                                                       'Hiring '
+                                                                       'Index',
+                                                              'url': '/index'},
+                                                            { 'label': 'Hiring '
+                                                                       'intelligence',
+                                                              'url': '/intel'}],
+                                           'data_sources': [ 'Employed daily '
+                                                             'panel of '
+                                                             'employer career '
+                                                             'boards, read '
+                                                             'from each '
+                                                             "employer's own "
+                                                             'applicant-tracking '
+                                                             'system, from 6 '
+                                                             'September 2026.'],
+                                           'toc': [ { 'id': '1-what-is-counted',
+                                                      'text': '1. What is '
+                                                              'counted',
+                                                      'level': 2},
+                                                    { 'id': '2-same-store-not-total',
+                                                      'text': '2. Same-store, '
+                                                              'not total',
+                                                      'level': 2},
+                                                    { 'id': '3-skills-are-shares-not-counts',
+                                                      'text': '3. Skills are '
+                                                              'shares, not '
+                                                              'counts',
+                                                      'level': 2},
+                                                    { 'id': '4-what-it-does-not-say',
+                                                      'text': '4. What it does '
+                                                              'not say',
+                                                      'level': 2},
+                                                    { 'id': '5-using-the-data',
+                                                      'text': '5. Using the '
+                                                              'data',
+                                                      'level': 2}],
+                                           'html': '<p><strong>The Employed '
+                                                   'Hiring Index is a '
+                                                   'same-store index of '
+                                                   'advertised roles on '
+                                                   'employers&#x27; own career '
+                                                   'boards, with a base of '
+                                                   '100.</strong> It is '
+                                                   'refreshed daily and '
+                                                   'published at <a '
+                                                   'href="/index">/index</a>, '
+                                                   'with the data at <a '
+                                                   'href="/index.json">/index.json</a>. '
+                                                   'This page explains how it '
+                                                   'is built and what it '
+                                                   'cannot tell you.</p>\n'
+                                                   '<h2 id="1-what-is-counted" '
+                                                   'class="blog-heading"><a '
+                                                   'href="#1-what-is-counted" '
+                                                   'class="heading-anchor" '
+                                                   'aria-hidden="true">#</a> '
+                                                   '1. What is counted</h2>\n'
+                                                   '<p>Each day the panel '
+                                                   'reads employers&#x27; own '
+                                                   'applicant-tracking systems '
+                                                   'and records how many roles '
+                                                   'each employer has open, '
+                                                   'and what those roles name: '
+                                                   'the function, the '
+                                                   'seniority, the country and '
+                                                   'city, and the skills in '
+                                                   'the posting. The panel '
+                                                   'began on 6 September 2026. '
+                                                   'Reposts on job aggregators '
+                                                   'are not counted.</p>\n'
+                                                   '<h2 '
+                                                   'id="2-same-store-not-total" '
+                                                   'class="blog-heading"><a '
+                                                   'href="#2-same-store-not-total" '
+                                                   'class="heading-anchor" '
+                                                   'aria-hidden="true">#</a> '
+                                                   '2. Same-store, not '
+                                                   'total</h2>\n'
+                                                   '<p>A simple total goes up '
+                                                   'whenever we add an '
+                                                   'employer. So the index '
+                                                   'only compares employers we '
+                                                   'read successfully on both '
+                                                   'dates. Two further things '
+                                                   'are left out of the chain, '
+                                                   'because they are our '
+                                                   'reading of a board '
+                                                   'changing rather than an '
+                                                   'employer hiring:</p>\n'
+                                                   '<ul><li>an employer&#x27;s '
+                                                   'change on the day one of '
+                                                   'its boards first produced '
+                                                   'postings;</li><li>an '
+                                                   'overnight change that '
+                                                   'doubles or halves an '
+                                                   'employer&#x27;s open roles '
+                                                   'with enough roles moving '
+                                                   'to matter.</li></ul>\n'
+                                                   '<p>Each day&#x27;s change '
+                                                   'is chained onto the '
+                                                   'previous index value. The '
+                                                   'method note on every page '
+                                                   'states the '
+                                                   'thresholds.</p>\n'
+                                                   '<h2 '
+                                                   'id="3-skills-are-shares-not-counts" '
+                                                   'class="blog-heading"><a '
+                                                   'href="#3-skills-are-shares-not-counts" '
+                                                   'class="heading-anchor" '
+                                                   'aria-hidden="true">#</a> '
+                                                   '3. Skills are shares, not '
+                                                   'counts</h2>\n'
+                                                   '<p>Skill trends use each '
+                                                   'skill&#x27;s share of all '
+                                                   'skill mentions on '
+                                                   'employers read on both '
+                                                   'days, not raw counts. When '
+                                                   'we improve how '
+                                                   'descriptions are read, '
+                                                   'mentions rise everywhere '
+                                                   'and the shares cancel it '
+                                                   'out. Skills the tagger '
+                                                   'learned inside the window '
+                                                   'are left out of both the '
+                                                   'rows and the total, and no '
+                                                   'window crosses a known '
+                                                   'change in tagging.</p>\n'
+                                                   '<h2 '
+                                                   'id="4-what-it-does-not-say" '
+                                                   'class="blog-heading"><a '
+                                                   'href="#4-what-it-does-not-say" '
+                                                   'class="heading-anchor" '
+                                                   'aria-hidden="true">#</a> '
+                                                   '4. What it does not '
+                                                   'say</h2>\n'
+                                                   '<ul><li>It does not say '
+                                                   'anything about layoffs. A '
+                                                   'lower count of advertised '
+                                                   'roles is not a headcount '
+                                                   'figure.</li><li>It covers '
+                                                   'employers with a public '
+                                                   'applicant-tracking board. '
+                                                   'Employers that hire '
+                                                   'without one are not in '
+                                                   'it.</li><li>Advertised '
+                                                   'roles are demand for '
+                                                   'hires, not hires '
+                                                   'made.</li><li>A few weeks '
+                                                   'of history is not a cycle. '
+                                                   'Treat early moves as '
+                                                   'descriptive.</li></ul>\n'
+                                                   '<h2 id="5-using-the-data" '
+                                                   'class="blog-heading"><a '
+                                                   'href="#5-using-the-data" '
+                                                   'class="heading-anchor" '
+                                                   'aria-hidden="true">#</a> '
+                                                   '5. Using the data</h2>\n'
+                                                   '<p>The index, movers, '
+                                                   'countries and skills are '
+                                                   'at <a '
+                                                   'href="/index">/index</a> '
+                                                   'and as JSON and markdown. '
+                                                   'Research desks and '
+                                                   'institutions can get the '
+                                                   'underlying daily panel by '
+                                                   'API and as Parquet through '
+                                                   '<a href="/intel">hiring '
+                                                   'intelligence</a>.</p>'},
   'how-to-check-job-posting-still-open': { 'slug': 'how-to-check-job-posting-still-open',
                                            'title': 'How to Check a Job '
                                                     'Posting Is Still Open '
@@ -32816,6 +33100,602 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                    'its own. An employer can '
                                                    'also close a role without '
                                                    'updating its page.</p>'},
+  'job-posting-dates-posted-first-seen-last-seen': { 'slug': 'job-posting-dates-posted-first-seen-last-seen',
+                                                     'title': 'Posted, First '
+                                                              'Seen, Last '
+                                                              'Seen: Which '
+                                                              'Date to Use in '
+                                                              'Job Posting '
+                                                              'Data',
+                                                     'description': 'Job '
+                                                                    'posting '
+                                                                    'datasets '
+                                                                    'carry '
+                                                                    'three '
+                                                                    'different '
+                                                                    'dates. '
+                                                                    'What each '
+                                                                    'one '
+                                                                    'measures, '
+                                                                    'which '
+                                                                    'question '
+                                                                    'each '
+                                                                    'answers, '
+                                                                    'and how '
+                                                                    'mixing '
+                                                                    'them up '
+                                                                    'produces '
+                                                                    'wrong '
+                                                                    'trends.',
+                                                     'seo_title': 'Posted vs '
+                                                                  'First-Seen '
+                                                                  'Dates in '
+                                                                  'Job Posting '
+                                                                  'Data',
+                                                     'seo_description': 'What '
+                                                                        'the '
+                                                                        'posted, '
+                                                                        'first-seen '
+                                                                        'and '
+                                                                        'last-seen '
+                                                                        'dates '
+                                                                        'in '
+                                                                        'job '
+                                                                        'posting '
+                                                                        'data '
+                                                                        'measure, '
+                                                                        'which '
+                                                                        'to '
+                                                                        'use '
+                                                                        'for '
+                                                                        'flows '
+                                                                        'and '
+                                                                        'stocks, '
+                                                                        'and '
+                                                                        'the '
+                                                                        'errors '
+                                                                        'mixing '
+                                                                        'them '
+                                                                        'causes.',
+                                                     'published_at': '2026-12-13T15:00:00Z',
+                                                     'updated_at': '2026-12-13T15:00:00Z',
+                                                     'author': { 'name': 'Guaq '
+                                                                         'AI '
+                                                                         'Research '
+                                                                         'Team',
+                                                                 'role': 'Career '
+                                                                         'and '
+                                                                         'Hiring '
+                                                                         'Research',
+                                                                 'url': 'https://jobs.guaqai.me',
+                                                                 'avatar_url': '/assets/brand/wordmark-light.png'},
+                                                     'category': 'Market '
+                                                                 'Intelligence',
+                                                     'tags': [ 'global',
+                                                               'labour-market-data',
+                                                               'data-quality',
+                                                               'research-desks'],
+                                                     'reading_time_minutes': 5,
+                                                     'word_count': 566,
+                                                     'featured': False,
+                                                     'og_image': 'https://jobs.guaqai.me/assets/hero-product.jpg',
+                                                     'faqs': [ { 'question': 'Which '
+                                                                             'date '
+                                                                             'should '
+                                                                             'I '
+                                                                             'use '
+                                                                             'to '
+                                                                             'count '
+                                                                             'new '
+                                                                             'job '
+                                                                             'postings '
+                                                                             'in '
+                                                                             'a '
+                                                                             'month?',
+                                                                 'answer': 'The '
+                                                                           'first-seen '
+                                                                           'date, '
+                                                                           'for '
+                                                                           'a '
+                                                                           'source '
+                                                                           'collected '
+                                                                           'on '
+                                                                           'a '
+                                                                           'steady '
+                                                                           'schedule. '
+                                                                           'The '
+                                                                           "employer's "
+                                                                           'posted '
+                                                                           'date '
+                                                                           'can '
+                                                                           'be '
+                                                                           'missing, '
+                                                                           'reset '
+                                                                           'by '
+                                                                           'reposts '
+                                                                           'or '
+                                                                           'set '
+                                                                           'in '
+                                                                           'the '
+                                                                           'past, '
+                                                                           'so '
+                                                                           'counts '
+                                                                           'built '
+                                                                           'on '
+                                                                           'it '
+                                                                           'shift '
+                                                                           'after '
+                                                                           'the '
+                                                                           'fact.'},
+                                                               { 'question': 'Which '
+                                                                             'date '
+                                                                             'tells '
+                                                                             'me '
+                                                                             'whether '
+                                                                             'a '
+                                                                             'posting '
+                                                                             'is '
+                                                                             'still '
+                                                                             'open?',
+                                                                 'answer': 'The '
+                                                                           'last-seen '
+                                                                           'date: '
+                                                                           'the '
+                                                                           'most '
+                                                                           'recent '
+                                                                           'time '
+                                                                           'the '
+                                                                           'posting '
+                                                                           'was '
+                                                                           'confirmed '
+                                                                           'on '
+                                                                           'the '
+                                                                           "employer's "
+                                                                           'page. '
+                                                                           'A '
+                                                                           'posting '
+                                                                           'is '
+                                                                           'part '
+                                                                           'of '
+                                                                           'the '
+                                                                           'live '
+                                                                           'stock '
+                                                                           'on '
+                                                                           'a '
+                                                                           'given '
+                                                                           'day '
+                                                                           'if '
+                                                                           'it '
+                                                                           'was '
+                                                                           'first '
+                                                                           'seen '
+                                                                           'on '
+                                                                           'or '
+                                                                           'before '
+                                                                           'that '
+                                                                           'day '
+                                                                           'and '
+                                                                           'last '
+                                                                           'seen '
+                                                                           'on '
+                                                                           'or '
+                                                                           'after '
+                                                                           'it.'},
+                                                               { 'question': 'Is '
+                                                                             'the '
+                                                                             'posted '
+                                                                             'date '
+                                                                             'useless?',
+                                                                 'answer': 'No. '
+                                                                           'It '
+                                                                           'is '
+                                                                           'the '
+                                                                           "employer's "
+                                                                           'own '
+                                                                           'statement '
+                                                                           'of '
+                                                                           'when '
+                                                                           'the '
+                                                                           'listing '
+                                                                           'was '
+                                                                           'published, '
+                                                                           'and '
+                                                                           'it '
+                                                                           'is '
+                                                                           'the '
+                                                                           'right '
+                                                                           'field '
+                                                                           'for '
+                                                                           'questions '
+                                                                           'about '
+                                                                           'how '
+                                                                           'long '
+                                                                           'employers '
+                                                                           'keep '
+                                                                           'roles '
+                                                                           'open. '
+                                                                           'It '
+                                                                           'needs '
+                                                                           'checking '
+                                                                           'for '
+                                                                           'missing '
+                                                                           'values '
+                                                                           'and '
+                                                                           'reposts '
+                                                                           'before '
+                                                                           'use.'}],
+                                                     'cross_links': [ { 'label': 'Point-in-time '
+                                                                                 'job '
+                                                                                 'posting '
+                                                                                 'data '
+                                                                                 'and '
+                                                                                 'look-ahead '
+                                                                                 'bias',
+                                                                        'url': '/blogs/job-posting-data-point-in-time-look-ahead-bias'},
+                                                                      { 'label': 'How '
+                                                                                 'duplicate '
+                                                                                 'postings '
+                                                                                 'distort '
+                                                                                 'vacancy '
+                                                                                 'counts',
+                                                                        'url': '/blogs/job-posting-duplicates-vacancy-counts'}],
+                                                     'data_sources': [ 'Google '
+                                                                       'Search '
+                                                                       'Central, '
+                                                                       'job '
+                                                                       'posting '
+                                                                       'structured '
+                                                                       'data '
+                                                                       'documentation '
+                                                                       '(developers.google.com), '
+                                                                       'read '
+                                                                       '11 '
+                                                                       'December '
+                                                                       '2026.',
+                                                                       'Employed '
+                                                                       'posting '
+                                                                       'record '
+                                                                       'for a '
+                                                                       'UK '
+                                                                       'role '
+                                                                       '(posted, '
+                                                                       'collected '
+                                                                       'and '
+                                                                       'last-seen '
+                                                                       'fields), '
+                                                                       'read '
+                                                                       '11 '
+                                                                       'December '
+                                                                       '2026.'],
+                                                     'toc': [ { 'id': '1-what-each-date-measures',
+                                                                'text': '1. '
+                                                                        'What '
+                                                                        'each '
+                                                                        'date '
+                                                                        'measures',
+                                                                'level': 2},
+                                                              { 'id': '2-a-real-record-with-all-three',
+                                                                'text': '2. A '
+                                                                        'real '
+                                                                        'record, '
+                                                                        'with '
+                                                                        'all '
+                                                                        'three',
+                                                                'level': 2},
+                                                              { 'id': '3-flows-stocks-and-duration-need-different-dates',
+                                                                'text': '3. '
+                                                                        'Flows, '
+                                                                        'stocks '
+                                                                        'and '
+                                                                        'duration '
+                                                                        'need '
+                                                                        'different '
+                                                                        'dates',
+                                                                'level': 2},
+                                                              { 'id': '4-three-errors-to-test-for',
+                                                                'text': '4. '
+                                                                        'Three '
+                                                                        'errors '
+                                                                        'to '
+                                                                        'test '
+                                                                        'for',
+                                                                'level': 2},
+                                                              { 'id': '5-what-to-ask-any-data-supplier',
+                                                                'text': '5. '
+                                                                        'What '
+                                                                        'to '
+                                                                        'ask '
+                                                                        'any '
+                                                                        'data '
+                                                                        'supplier',
+                                                                'level': 2},
+                                                              { 'id': 'limits',
+                                                                'text': 'Limits',
+                                                                'level': 2}],
+                                                     'html': '<p><strong>Job '
+                                                             'posting data '
+                                                             'usually carries '
+                                                             'three dates: the '
+                                                             'date the '
+                                                             'employer says it '
+                                                             'posted the role, '
+                                                             'the date the '
+                                                             'collector first '
+                                                             'saw it, and the '
+                                                             'date the '
+                                                             'collector last '
+                                                             'confirmed it '
+                                                             'live.</strong> '
+                                                             'Use first-seen '
+                                                             'dates to count '
+                                                             'new postings, '
+                                                             'first-seen and '
+                                                             'last-seen '
+                                                             'together to '
+                                                             'count the live '
+                                                             'stock on a given '
+                                                             'day, and the '
+                                                             'posted date only '
+                                                             'for questions '
+                                                             'about the '
+                                                             'employer&#x27;s '
+                                                             'own behaviour. '
+                                                             'Mixing them is a '
+                                                             'common source of '
+                                                             'trends that '
+                                                             'change after '
+                                                             'publication.</p>\n'
+                                                             '<p>Checked on 11 '
+                                                             'December '
+                                                             '2026.</p>\n'
+                                                             '<h2 '
+                                                             'id="1-what-each-date-measures" '
+                                                             'class="blog-heading"><a '
+                                                             'href="#1-what-each-date-measures" '
+                                                             'class="heading-anchor" '
+                                                             'aria-hidden="true">#</a> '
+                                                             '1. What each '
+                                                             'date '
+                                                             'measures</h2>\n'
+                                                             '<ul><li><strong>Posted '
+                                                             'date.</strong> '
+                                                             'The '
+                                                             'employer&#x27;s '
+                                                             'own statement of '
+                                                             'when it '
+                                                             'published the '
+                                                             'listing. <a '
+                                                             'href="https://developers.google.com/search/docs/appearance/structured-data/job-posting">Google&#x27;s '
+                                                             'job posting '
+                                                             'documentation</a> '
+                                                             'defines '
+                                                             '<code>datePosted</code> '
+                                                             'as the original '
+                                                             'date the '
+                                                             'employer posted '
+                                                             'the job. It is '
+                                                             'set by the '
+                                                             'employer and can '
+                                                             'be missing, '
+                                                             'wrong or '
+                                                             'reset.</li><li><strong>First-seen '
+                                                             'date.</strong> '
+                                                             'When the '
+                                                             'collector first '
+                                                             'found the '
+                                                             'posting on the '
+                                                             'source. It '
+                                                             'depends on how '
+                                                             'often the source '
+                                                             'is '
+                                                             'read.</li><li><strong>Last-seen '
+                                                             'date.</strong> '
+                                                             'The most recent '
+                                                             'time the '
+                                                             'collector '
+                                                             'confirmed the '
+                                                             'posting was '
+                                                             'still on the '
+                                                             'source. It moves '
+                                                             'forward while '
+                                                             'the role stays '
+                                                             'open.</li></ul>\n'
+                                                             '<h2 '
+                                                             'id="2-a-real-record-with-all-three" '
+                                                             'class="blog-heading"><a '
+                                                             'href="#2-a-real-record-with-all-three" '
+                                                             'class="heading-anchor" '
+                                                             'aria-hidden="true">#</a> '
+                                                             '2. A real '
+                                                             'record, with all '
+                                                             'three</h2>\n'
+                                                             '<p>One UK '
+                                                             'hospitality '
+                                                             'posting in the '
+                                                             'Employed index, '
+                                                             'a head chef role '
+                                                             'on a pub '
+                                                             'group&#x27;s '
+                                                             'applicant '
+                                                             'tracking system, '
+                                                             'carried a posted '
+                                                             'date of 9 '
+                                                             'December 2026, a '
+                                                             'collection time '
+                                                             'on 10 December '
+                                                             '2026 and a '
+                                                             'last-seen time '
+                                                             'on 11 December '
+                                                             '2026. Here the '
+                                                             'gap between '
+                                                             'posting and '
+                                                             'collection is '
+                                                             'about a day. For '
+                                                             'a newly added '
+                                                             'employer board, '
+                                                             'the first-seen '
+                                                             'date of every '
+                                                             'existing posting '
+                                                             'is the day the '
+                                                             'board was added, '
+                                                             'so first-seen '
+                                                             'counts jump that '
+                                                             'day for reasons '
+                                                             'that have '
+                                                             'nothing to do '
+                                                             'with '
+                                                             'hiring.</p>\n'
+                                                             '<h2 '
+                                                             'id="3-flows-stocks-and-duration-need-different-dates" '
+                                                             'class="blog-heading"><a '
+                                                             'href="#3-flows-stocks-and-duration-need-different-dates" '
+                                                             'class="heading-anchor" '
+                                                             'aria-hidden="true">#</a> '
+                                                             '3. Flows, stocks '
+                                                             'and duration '
+                                                             'need different '
+                                                             'dates</h2>\n'
+                                                             '<ol><li><strong>New '
+                                                             'postings in a '
+                                                             'period (a '
+                                                             'flow).</strong> '
+                                                             'Count by '
+                                                             'first-seen date, '
+                                                             'and exclude '
+                                                             'boards added '
+                                                             'during the '
+                                                             'period, or '
+                                                             'report them '
+                                                             'separately.</li><li><strong>Live '
+                                                             'postings on a '
+                                                             'day (a '
+                                                             'stock).</strong> '
+                                                             'Count postings '
+                                                             'first seen on or '
+                                                             'before the day '
+                                                             'and last seen on '
+                                                             'or after '
+                                                             'it.</li><li><strong>How '
+                                                             'long roles stay '
+                                                             'open (a '
+                                                             'duration).</strong> '
+                                                             'Use last-seen '
+                                                             'minus '
+                                                             'first-seen. Use '
+                                                             'posted date only '
+                                                             'if you have '
+                                                             'checked how '
+                                                             'often it is '
+                                                             'reset.</li></ol>\n'
+                                                             '<h2 '
+                                                             'id="4-three-errors-to-test-for" '
+                                                             'class="blog-heading"><a '
+                                                             'href="#4-three-errors-to-test-for" '
+                                                             'class="heading-anchor" '
+                                                             'aria-hidden="true">#</a> '
+                                                             '4. Three errors '
+                                                             'to test '
+                                                             'for</h2>\n'
+                                                             '<ul><li><strong>Reposts.</strong> '
+                                                             'An employer '
+                                                             'closes a role '
+                                                             'and posts it '
+                                                             'again with a new '
+                                                             'date. '
+                                                             'Posted-date '
+                                                             'counts then show '
+                                                             'a fresh opening '
+                                                             'that is not '
+                                                             'new.</li><li><strong>Back-dated '
+                                                             'or missing '
+                                                             'posted '
+                                                             'dates.</strong> '
+                                                             'Some boards do '
+                                                             'not publish a '
+                                                             'date, so a '
+                                                             'posted-date '
+                                                             'series silently '
+                                                             'drops '
+                                                             'them.</li><li><strong>Revisions.</strong> '
+                                                             'A posted-date '
+                                                             'series for last '
+                                                             'month keeps '
+                                                             'changing as '
+                                                             'late-collected '
+                                                             'postings with '
+                                                             'older dates '
+                                                             'arrive. A '
+                                                             'first-seen '
+                                                             'series does not, '
+                                                             'which is the '
+                                                             'point of a <a '
+                                                             'href="/blogs/job-posting-data-point-in-time-look-ahead-bias">point-in-time '
+                                                             'dataset</a>.</li></ul>\n'
+                                                             '<h2 '
+                                                             'id="5-what-to-ask-any-data-supplier" '
+                                                             'class="blog-heading"><a '
+                                                             'href="#5-what-to-ask-any-data-supplier" '
+                                                             'class="heading-anchor" '
+                                                             'aria-hidden="true">#</a> '
+                                                             '5. What to ask '
+                                                             'any data '
+                                                             'supplier</h2>\n'
+                                                             '<p>Ask which of '
+                                                             'the three dates '
+                                                             'each field '
+                                                             'holds, how often '
+                                                             'each source is '
+                                                             'read, and '
+                                                             'whether boards '
+                                                             'added during a '
+                                                             'period are '
+                                                             'flagged. '
+                                                             'Employed&#x27;s '
+                                                             'records carry a '
+                                                             'posted date '
+                                                             'where the '
+                                                             'employer gives '
+                                                             'one, a '
+                                                             'collection time '
+                                                             'and a last-seen '
+                                                             'time for '
+                                                             'postings it '
+                                                             'reads from '
+                                                             'employers&#x27; '
+                                                             'own careers '
+                                                             'pages, available '
+                                                             'through its <a '
+                                                             'href="https://jobs.guaqai.me/hiring-intelligence">hiring '
+                                                             'intelligence '
+                                                             'service</a>.</p>\n'
+                                                             '<h2 id="limits" '
+                                                             'class="blog-heading"><a '
+                                                             'href="#limits" '
+                                                             'class="heading-anchor" '
+                                                             'aria-hidden="true">#</a> '
+                                                             'Limits</h2>\n'
+                                                             '<p>The record '
+                                                             'above is one '
+                                                             'example chosen '
+                                                             'to show the '
+                                                             'three fields, '
+                                                             'not a '
+                                                             'measurement of '
+                                                             'typical gaps. '
+                                                             'First-seen dates '
+                                                             'are only as fine '
+                                                             'as the '
+                                                             'collection '
+                                                             'schedule, and '
+                                                             'last-seen dates '
+                                                             'can lag a '
+                                                             'closure until '
+                                                             'the next read of '
+                                                             'the board. None '
+                                                             'of these dates '
+                                                             'shows when, or '
+                                                             'whether, a hire '
+                                                             'was made.</p>'},
   'sap-jobs-for-freshers-india': { 'slug': 'sap-jobs-for-freshers-india',
                                    'title': 'SAP Jobs for Freshers in India: '
                                             'Who Hires Junior SAP Consultants, '
@@ -33070,7 +33950,36 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                            'referrals and agencies are not '
                                            'included.</p>'}}
 
-BLOG_TAGS = { 'sap': ['sap-jobs-for-freshers-india'],
+BLOG_TAGS = { 'hiring-index': ['how-the-employed-hiring-index-works'],
+  'methodology': ['how-the-employed-hiring-index-works'],
+  'labour-market': ['how-the-employed-hiring-index-works'],
+  'alternative-data': [ 'how-the-employed-hiring-index-works',
+                        'job-posting-data-same-store-index'],
+  'global': [ 'job-posting-dates-posted-first-seen-last-seen',
+              'how-to-check-job-posting-still-open',
+              'questions-to-ask-labour-market-data-vendor',
+              'remote-hybrid-job-postings-nine-countries',
+              'job-posting-data-point-in-time-look-ahead-bias',
+              'job-posting-duplicates-vacancy-counts',
+              'ontario-job-posting-rules-2026-pay-ai-canadian-experience',
+              'washington-job-posting-pay-range-rule',
+              'job-posting-data-curriculum-review',
+              'eu-pay-transparency-directive-job-applicants',
+              'job-posting-data-same-store-index',
+              'do-us-job-postings-show-salary'],
+  'labour-market-data': [ 'job-posting-dates-posted-first-seen-last-seen',
+                          'questions-to-ask-labour-market-data-vendor',
+                          'remote-hybrid-job-postings-nine-countries',
+                          'job-posting-data-point-in-time-look-ahead-bias',
+                          'job-posting-duplicates-vacancy-counts',
+                          'job-posting-data-curriculum-review'],
+  'data-quality': [ 'job-posting-dates-posted-first-seen-last-seen',
+                    'job-posting-duplicates-vacancy-counts'],
+  'research-desks': [ 'job-posting-dates-posted-first-seen-last-seen',
+                      'questions-to-ask-labour-market-data-vendor',
+                      'job-posting-data-point-in-time-look-ahead-bias',
+                      'job-posting-duplicates-vacancy-counts'],
+  'sap': ['sap-jobs-for-freshers-india'],
   'erp': ['sap-jobs-for-freshers-india'],
   'freshers': [ 'sap-jobs-for-freshers-india',
                 'banks-hiring-freshers-india-goldman-jpmorgan-citi-dbs',
@@ -33129,17 +34038,6 @@ BLOG_TAGS = { 'sap': ['sap-jobs-for-freshers-india'],
                 'best-job-portals-for-freshers-india'],
   'consulting': [ 'sap-jobs-for-freshers-india',
                   'big-four-fresher-jobs-india-ey-pwc'],
-  'global': [ 'how-to-check-job-posting-still-open',
-              'questions-to-ask-labour-market-data-vendor',
-              'remote-hybrid-job-postings-nine-countries',
-              'job-posting-data-point-in-time-look-ahead-bias',
-              'job-posting-duplicates-vacancy-counts',
-              'ontario-job-posting-rules-2026-pay-ai-canadian-experience',
-              'washington-job-posting-pay-range-rule',
-              'job-posting-data-curriculum-review',
-              'eu-pay-transparency-directive-job-applicants',
-              'job-posting-data-same-store-index',
-              'do-us-job-postings-show-salary'],
   'job-seekers': [ 'how-to-check-job-posting-still-open',
                    'remote-hybrid-job-postings-nine-countries'],
   'job-search': [ 'how-to-check-job-posting-still-open',
@@ -33172,15 +34070,7 @@ BLOG_TAGS = { 'sap': ['sap-jobs-for-freshers-india'],
   'big-four': ['big-four-fresher-jobs-india-ey-pwc'],
   'ey': ['big-four-fresher-jobs-india-ey-pwc'],
   'pwc': ['big-four-fresher-jobs-india-ey-pwc'],
-  'labour-market-data': [ 'questions-to-ask-labour-market-data-vendor',
-                          'remote-hybrid-job-postings-nine-countries',
-                          'job-posting-data-point-in-time-look-ahead-bias',
-                          'job-posting-duplicates-vacancy-counts',
-                          'job-posting-data-curriculum-review'],
   'data-vendors': ['questions-to-ask-labour-market-data-vendor'],
-  'research-desks': [ 'questions-to-ask-labour-market-data-vendor',
-                      'job-posting-data-point-in-time-look-ahead-bias',
-                      'job-posting-duplicates-vacancy-counts'],
   'procurement': ['questions-to-ask-labour-market-data-vendor'],
   'core-engineering': ['core-engineering-jobs-for-freshers-india'],
   'mechanical': ['core-engineering-jobs-for-freshers-india'],
@@ -33205,7 +34095,6 @@ BLOG_TAGS = { 'sap': ['sap-jobs-for-freshers-india'],
   'cybersecurity': ['cybersecurity-jobs-for-freshers-india'],
   'soc-analyst': ['cybersecurity-jobs-for-freshers-india'],
   'vacancy-counts': ['job-posting-duplicates-vacancy-counts'],
-  'data-quality': ['job-posting-duplicates-vacancy-counts'],
   'cloud': ['cloud-devops-jobs-for-freshers-india'],
   'devops': ['cloud-devops-jobs-for-freshers-india'],
   'data-science': ['data-science-ai-jobs-for-freshers-india'],
@@ -33253,7 +34142,6 @@ BLOG_TAGS = { 'sap': ['sap-jobs-for-freshers-india'],
   'hr-jobs': ['hr-jobs-for-freshers-india'],
   'recruitment': ['hr-jobs-for-freshers-india'],
   'ghost-jobs': ['how-old-are-live-job-postings-india'],
-  'alternative-data': ['job-posting-data-same-store-index'],
   'hiring-signals': ['job-posting-data-same-store-index'],
   'job-posting-data': ['job-posting-data-same-store-index'],
   'students': ['internships-in-india-where-they-are'],
@@ -33364,7 +34252,9 @@ BLOG_TAGS = { 'sap': ['sap-jobs-for-freshers-india'],
   'data-audit': ['state-of-ats-ingestion-460k-jobs'],
   'ingestion': ['state-of-ats-ingestion-460k-jobs']}
 
-BLOG_CATEGORIES = { 'Market Intelligence': [ 'sap-jobs-for-freshers-india',
+BLOG_CATEGORIES = { 'Market Intelligence': [ 'how-the-employed-hiring-index-works',
+                           'job-posting-dates-posted-first-seen-last-seen',
+                           'sap-jobs-for-freshers-india',
                            'banks-hiring-freshers-india-goldman-jpmorgan-citi-dbs',
                            'big-four-fresher-jobs-india-ey-pwc',
                            'questions-to-ask-labour-market-data-vendor',
@@ -50045,6 +50935,167 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                         'live postings, not hires, from the '
                                         'roughly 5,000 employer career sites '
                                         'the Employed index reads.\n',
+  'how-the-employed-hiring-index-works': '---\n'
+                                         'title: "How the Employed Hiring '
+                                         'Index Works: Method, Limits and What '
+                                         'It Does Not Say"\n'
+                                         'slug: '
+                                         '"how-the-employed-hiring-index-works"\n'
+                                         'description: "The Employed Hiring '
+                                         'Index is a same-store index of '
+                                         "advertised roles on employers' own "
+                                         'career boards. How it is built, what '
+                                         'it leaves out, and why a fall is not '
+                                         'a layoff."\n'
+                                         'seo_title: "How the Employed Hiring '
+                                         'Index Works: Method and Limits"\n'
+                                         'seo_description: "Method behind the '
+                                         'Employed Hiring Index: same-store '
+                                         'chaining, new-board and '
+                                         'coverage-step exclusions, skill '
+                                         'shares, and the limits of '
+                                         'advertised-role data."\n'
+                                         'published_at: '
+                                         '"2026-12-13T15:00:00Z"\n'
+                                         'updated_at: "2026-12-13T15:00:00Z"\n'
+                                         'author:\n'
+                                         '  name: "Guaq AI Research Team"\n'
+                                         '  role: "Career and Hiring '
+                                         'Research"\n'
+                                         '  url: "https://jobs.guaqai.me"\n'
+                                         '  avatar_url: '
+                                         '"/assets/brand/wordmark-light.png"\n'
+                                         'category: "Market Intelligence"\n'
+                                         'tags:\n'
+                                         '  - "hiring-index"\n'
+                                         '  - "methodology"\n'
+                                         '  - "labour-market"\n'
+                                         '  - "alternative-data"\n'
+                                         'reading_time_minutes: 5\n'
+                                         'featured: false\n'
+                                         'og_image: '
+                                         '"https://jobs.guaqai.me/assets/hero-product.jpg"\n'
+                                         'faqs:\n'
+                                         '  - question: "What does the '
+                                         'Employed Hiring Index measure?"\n'
+                                         '    answer: "The number of roles '
+                                         'employers advertise on their own '
+                                         'applicant-tracking systems, compared '
+                                         'with the same employers on an '
+                                         'earlier date. It is an index with a '
+                                         'base of 100 on the first day of the '
+                                         'panel."\n'
+                                         '  - question: "Does a falling index '
+                                         'mean layoffs?"\n'
+                                         '    answer: "No. It counts '
+                                         'advertised roles. Fewer postings can '
+                                         'mean fewer openings, filled roles, a '
+                                         'paused search or a board that '
+                                         'changed. It is not a measure of '
+                                         'headcount."\n'
+                                         '  - question: "Why is the index '
+                                         'same-store?"\n'
+                                         '    answer: "Only employers read on '
+                                         'both dates are compared. Adding a '
+                                         'new employer board would otherwise '
+                                         "look like hiring, so a company's "
+                                         'change on the day its board first '
+                                         'produced postings is left out."\n'
+                                         'data_sources:\n'
+                                         '  - "Employed daily panel of '
+                                         'employer career boards, read from '
+                                         "each employer's own "
+                                         'applicant-tracking system, from 6 '
+                                         'September 2026."\n'
+                                         'cross_links:\n'
+                                         '  - label: "The Hiring Index"\n'
+                                         '    url: "/index"\n'
+                                         '  - label: "Hiring intelligence"\n'
+                                         '    url: "/intel"\n'
+                                         '---\n'
+                                         '\n'
+                                         '**The Employed Hiring Index is a '
+                                         'same-store index of advertised roles '
+                                         "on employers' own career boards, "
+                                         'with a base of 100.** It is '
+                                         'refreshed daily and published at '
+                                         '[/index](/index), with the data at '
+                                         '[/index.json](/index.json). This '
+                                         'page explains how it is built and '
+                                         'what it cannot tell you.\n'
+                                         '\n'
+                                         '## 1. What is counted\n'
+                                         '\n'
+                                         "Each day the panel reads employers' "
+                                         'own applicant-tracking systems and '
+                                         'records how many roles each employer '
+                                         'has open, and what those roles name: '
+                                         'the function, the seniority, the '
+                                         'country and city, and the skills in '
+                                         'the posting. The panel began on 6 '
+                                         'September 2026. Reposts on job '
+                                         'aggregators are not counted.\n'
+                                         '\n'
+                                         '## 2. Same-store, not total\n'
+                                         '\n'
+                                         'A simple total goes up whenever we '
+                                         'add an employer. So the index only '
+                                         'compares employers we read '
+                                         'successfully on both dates. Two '
+                                         'further things are left out of the '
+                                         'chain, because they are our reading '
+                                         'of a board changing rather than an '
+                                         'employer hiring:\n'
+                                         '\n'
+                                         "- an employer's change on the day "
+                                         'one of its boards first produced '
+                                         'postings;\n'
+                                         '- an overnight change that doubles '
+                                         "or halves an employer's open roles "
+                                         'with enough roles moving to matter.\n'
+                                         '\n'
+                                         "Each day's change is chained onto "
+                                         'the previous index value. The method '
+                                         'note on every page states the '
+                                         'thresholds.\n'
+                                         '\n'
+                                         '## 3. Skills are shares, not counts\n'
+                                         '\n'
+                                         "Skill trends use each skill's share "
+                                         'of all skill mentions on employers '
+                                         'read on both days, not raw counts. '
+                                         'When we improve how descriptions are '
+                                         'read, mentions rise everywhere and '
+                                         'the shares cancel it out. Skills the '
+                                         'tagger learned inside the window are '
+                                         'left out of both the rows and the '
+                                         'total, and no window crosses a known '
+                                         'change in tagging.\n'
+                                         '\n'
+                                         '## 4. What it does not say\n'
+                                         '\n'
+                                         '- It does not say anything about '
+                                         'layoffs. A lower count of advertised '
+                                         'roles is not a headcount figure.\n'
+                                         '- It covers employers with a public '
+                                         'applicant-tracking board. Employers '
+                                         'that hire without one are not in '
+                                         'it.\n'
+                                         '- Advertised roles are demand for '
+                                         'hires, not hires made.\n'
+                                         '- A few weeks of history is not a '
+                                         'cycle. Treat early moves as '
+                                         'descriptive.\n'
+                                         '\n'
+                                         '## 5. Using the data\n'
+                                         '\n'
+                                         'The index, movers, countries and '
+                                         'skills are at [/index](/index) and '
+                                         'as JSON and markdown. Research desks '
+                                         'and institutions can get the '
+                                         'underlying daily panel by API and as '
+                                         'Parquet through [hiring '
+                                         'intelligence](/intel).\n',
   'how-to-check-job-posting-still-open': '---\n'
                                          'title: "How to Check a Job Posting '
                                          'Is Still Open Before You Apply"\n'
@@ -50241,6 +51292,273 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                          'you nothing on its own. An employer '
                                          'can also close a role without '
                                          'updating its page.\n',
+  'job-posting-dates-posted-first-seen-last-seen': '---\n'
+                                                   'title: "Posted, First '
+                                                   'Seen, Last Seen: Which '
+                                                   'Date to Use in Job Posting '
+                                                   'Data"\n'
+                                                   'slug: '
+                                                   '"job-posting-dates-posted-first-seen-last-seen"\n'
+                                                   'description: "Job posting '
+                                                   'datasets carry three '
+                                                   'different dates. What each '
+                                                   'one measures, which '
+                                                   'question each answers, and '
+                                                   'how mixing them up '
+                                                   'produces wrong trends."\n'
+                                                   'seo_title: "Posted vs '
+                                                   'First-Seen Dates in Job '
+                                                   'Posting Data"\n'
+                                                   'seo_description: "What the '
+                                                   'posted, first-seen and '
+                                                   'last-seen dates in job '
+                                                   'posting data measure, '
+                                                   'which to use for flows and '
+                                                   'stocks, and the errors '
+                                                   'mixing them causes."\n'
+                                                   'published_at: '
+                                                   '"2026-12-13T15:00:00Z"\n'
+                                                   'updated_at: '
+                                                   '"2026-12-13T15:00:00Z"\n'
+                                                   'author:\n'
+                                                   '  name: "Guaq AI Research '
+                                                   'Team"\n'
+                                                   '  role: "Career and Hiring '
+                                                   'Research"\n'
+                                                   '  url: '
+                                                   '"https://jobs.guaqai.me"\n'
+                                                   '  avatar_url: '
+                                                   '"/assets/brand/wordmark-light.png"\n'
+                                                   'category: "Market '
+                                                   'Intelligence"\n'
+                                                   'tags:\n'
+                                                   '  - "global"\n'
+                                                   '  - "labour-market-data"\n'
+                                                   '  - "data-quality"\n'
+                                                   '  - "research-desks"\n'
+                                                   'reading_time_minutes: 5\n'
+                                                   'featured: false\n'
+                                                   'og_image: '
+                                                   '"https://jobs.guaqai.me/assets/hero-product.jpg"\n'
+                                                   'faqs:\n'
+                                                   '  - question: "Which date '
+                                                   'should I use to count new '
+                                                   'job postings in a month?"\n'
+                                                   '    answer: "The '
+                                                   'first-seen date, for a '
+                                                   'source collected on a '
+                                                   'steady schedule. The '
+                                                   "employer's posted date can "
+                                                   'be missing, reset by '
+                                                   'reposts or set in the '
+                                                   'past, so counts built on '
+                                                   'it shift after the fact."\n'
+                                                   '  - question: "Which date '
+                                                   'tells me whether a posting '
+                                                   'is still open?"\n'
+                                                   '    answer: "The last-seen '
+                                                   'date: the most recent time '
+                                                   'the posting was confirmed '
+                                                   "on the employer's page. A "
+                                                   'posting is part of the '
+                                                   'live stock on a given day '
+                                                   'if it was first seen on or '
+                                                   'before that day and last '
+                                                   'seen on or after it."\n'
+                                                   '  - question: "Is the '
+                                                   'posted date useless?"\n'
+                                                   '    answer: "No. It is the '
+                                                   "employer's own statement "
+                                                   'of when the listing was '
+                                                   'published, and it is the '
+                                                   'right field for questions '
+                                                   'about how long employers '
+                                                   'keep roles open. It needs '
+                                                   'checking for missing '
+                                                   'values and reposts before '
+                                                   'use."\n'
+                                                   'data_sources:\n'
+                                                   '  - "Google Search '
+                                                   'Central, job posting '
+                                                   'structured data '
+                                                   'documentation '
+                                                   '(developers.google.com), '
+                                                   'read 11 December 2026."\n'
+                                                   '  - "Employed posting '
+                                                   'record for a UK role '
+                                                   '(posted, collected and '
+                                                   'last-seen fields), read 11 '
+                                                   'December 2026."\n'
+                                                   'cross_links:\n'
+                                                   '  - label: "Point-in-time '
+                                                   'job posting data and '
+                                                   'look-ahead bias"\n'
+                                                   '    url: '
+                                                   '"/blogs/job-posting-data-point-in-time-look-ahead-bias"\n'
+                                                   '  - label: "How duplicate '
+                                                   'postings distort vacancy '
+                                                   'counts"\n'
+                                                   '    url: '
+                                                   '"/blogs/job-posting-duplicates-vacancy-counts"\n'
+                                                   '---\n'
+                                                   '\n'
+                                                   '**Job posting data usually '
+                                                   'carries three dates: the '
+                                                   'date the employer says it '
+                                                   'posted the role, the date '
+                                                   'the collector first saw '
+                                                   'it, and the date the '
+                                                   'collector last confirmed '
+                                                   'it live.** Use first-seen '
+                                                   'dates to count new '
+                                                   'postings, first-seen and '
+                                                   'last-seen together to '
+                                                   'count the live stock on a '
+                                                   'given day, and the posted '
+                                                   'date only for questions '
+                                                   "about the employer's own "
+                                                   'behaviour. Mixing them is '
+                                                   'a common source of trends '
+                                                   'that change after '
+                                                   'publication.\n'
+                                                   '\n'
+                                                   'Checked on 11 December '
+                                                   '2026.\n'
+                                                   '\n'
+                                                   '## 1. What each date '
+                                                   'measures\n'
+                                                   '\n'
+                                                   '- **Posted date.** The '
+                                                   "employer's own statement "
+                                                   'of when it published the '
+                                                   "listing. [Google's job "
+                                                   'posting '
+                                                   'documentation](https://developers.google.com/search/docs/appearance/structured-data/job-posting) '
+                                                   'defines `datePosted` as '
+                                                   'the original date the '
+                                                   'employer posted the job. '
+                                                   'It is set by the employer '
+                                                   'and can be missing, wrong '
+                                                   'or reset.\n'
+                                                   '- **First-seen date.** '
+                                                   'When the collector first '
+                                                   'found the posting on the '
+                                                   'source. It depends on how '
+                                                   'often the source is read.\n'
+                                                   '- **Last-seen date.** The '
+                                                   'most recent time the '
+                                                   'collector confirmed the '
+                                                   'posting was still on the '
+                                                   'source. It moves forward '
+                                                   'while the role stays '
+                                                   'open.\n'
+                                                   '\n'
+                                                   '## 2. A real record, with '
+                                                   'all three\n'
+                                                   '\n'
+                                                   'One UK hospitality posting '
+                                                   'in the Employed index, a '
+                                                   'head chef role on a pub '
+                                                   "group's applicant tracking "
+                                                   'system, carried a posted '
+                                                   'date of 9 December 2026, a '
+                                                   'collection time on 10 '
+                                                   'December 2026 and a '
+                                                   'last-seen time on 11 '
+                                                   'December 2026. Here the '
+                                                   'gap between posting and '
+                                                   'collection is about a day. '
+                                                   'For a newly added employer '
+                                                   'board, the first-seen date '
+                                                   'of every existing posting '
+                                                   'is the day the board was '
+                                                   'added, so first-seen '
+                                                   'counts jump that day for '
+                                                   'reasons that have nothing '
+                                                   'to do with hiring.\n'
+                                                   '\n'
+                                                   '## 3. Flows, stocks and '
+                                                   'duration need different '
+                                                   'dates\n'
+                                                   '\n'
+                                                   '1. **New postings in a '
+                                                   'period (a flow).** Count '
+                                                   'by first-seen date, and '
+                                                   'exclude boards added '
+                                                   'during the period, or '
+                                                   'report them separately.\n'
+                                                   '2. **Live postings on a '
+                                                   'day (a stock).** Count '
+                                                   'postings first seen on or '
+                                                   'before the day and last '
+                                                   'seen on or after it.\n'
+                                                   '3. **How long roles stay '
+                                                   'open (a duration).** Use '
+                                                   'last-seen minus '
+                                                   'first-seen. Use posted '
+                                                   'date only if you have '
+                                                   'checked how often it is '
+                                                   'reset.\n'
+                                                   '\n'
+                                                   '## 4. Three errors to test '
+                                                   'for\n'
+                                                   '\n'
+                                                   '- **Reposts.** An employer '
+                                                   'closes a role and posts it '
+                                                   'again with a new date. '
+                                                   'Posted-date counts then '
+                                                   'show a fresh opening that '
+                                                   'is not new.\n'
+                                                   '- **Back-dated or missing '
+                                                   'posted dates.** Some '
+                                                   'boards do not publish a '
+                                                   'date, so a posted-date '
+                                                   'series silently drops '
+                                                   'them.\n'
+                                                   '- **Revisions.** A '
+                                                   'posted-date series for '
+                                                   'last month keeps changing '
+                                                   'as late-collected postings '
+                                                   'with older dates arrive. A '
+                                                   'first-seen series does '
+                                                   'not, which is the point of '
+                                                   'a [point-in-time '
+                                                   'dataset](/blogs/job-posting-data-point-in-time-look-ahead-bias).\n'
+                                                   '\n'
+                                                   '## 5. What to ask any data '
+                                                   'supplier\n'
+                                                   '\n'
+                                                   'Ask which of the three '
+                                                   'dates each field holds, '
+                                                   'how often each source is '
+                                                   'read, and whether boards '
+                                                   'added during a period are '
+                                                   "flagged. Employed's "
+                                                   'records carry a posted '
+                                                   'date where the employer '
+                                                   'gives one, a collection '
+                                                   'time and a last-seen time '
+                                                   'for postings it reads from '
+                                                   "employers' own careers "
+                                                   'pages, available through '
+                                                   'its [hiring intelligence '
+                                                   'service](https://jobs.guaqai.me/hiring-intelligence).\n'
+                                                   '\n'
+                                                   '## Limits\n'
+                                                   '\n'
+                                                   'The record above is one '
+                                                   'example chosen to show the '
+                                                   'three fields, not a '
+                                                   'measurement of typical '
+                                                   'gaps. First-seen dates are '
+                                                   'only as fine as the '
+                                                   'collection schedule, and '
+                                                   'last-seen dates can lag a '
+                                                   'closure until the next '
+                                                   'read of the board. None of '
+                                                   'these dates shows when, or '
+                                                   'whether, a hire was '
+                                                   'made.\n',
   'sap-jobs-for-freshers-india': '---\n'
                                  'title: "SAP Jobs for Freshers in India: Who '
                                  'Hires Junior SAP Consultants, and How to '
@@ -50404,9 +51722,57 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
 
 BLOG_INDEX_JSON = """{
   "version": "1.0",
-  "total_posts": 68,
-  "generated_at": "2026-12-13T13:30:00Z",
+  "total_posts": 70,
+  "generated_at": "2026-12-13T15:00:00Z",
   "posts": [
+    {
+      "slug": "how-the-employed-hiring-index-works",
+      "title": "How the Employed Hiring Index Works: Method, Limits and What It Does Not Say",
+      "description": "The Employed Hiring Index is a same-store index of advertised roles on employers' own career boards. How it is built, what it leaves out, and why a fall is not a layoff.",
+      "published_at": "2026-12-13T15:00:00Z",
+      "updated_at": "2026-12-13T15:00:00Z",
+      "url": "https://jobs.guaqai.me/blogs/how-the-employed-hiring-index-works",
+      "markdown_url": "https://jobs.guaqai.me/blogs/how-the-employed-hiring-index-works.md",
+      "author": {
+        "name": "Guaq AI Research Team",
+        "role": "Career and Hiring Research",
+        "url": "https://jobs.guaqai.me",
+        "avatar_url": "/assets/brand/wordmark-light.png"
+      },
+      "category": "Market Intelligence",
+      "tags": [
+        "hiring-index",
+        "methodology",
+        "labour-market",
+        "alternative-data"
+      ],
+      "word_count": 371,
+      "reading_time_minutes": 5
+    },
+    {
+      "slug": "job-posting-dates-posted-first-seen-last-seen",
+      "title": "Posted, First Seen, Last Seen: Which Date to Use in Job Posting Data",
+      "description": "Job posting datasets carry three different dates. What each one measures, which question each answers, and how mixing them up produces wrong trends.",
+      "published_at": "2026-12-13T15:00:00Z",
+      "updated_at": "2026-12-13T15:00:00Z",
+      "url": "https://jobs.guaqai.me/blogs/job-posting-dates-posted-first-seen-last-seen",
+      "markdown_url": "https://jobs.guaqai.me/blogs/job-posting-dates-posted-first-seen-last-seen.md",
+      "author": {
+        "name": "Guaq AI Research Team",
+        "role": "Career and Hiring Research",
+        "url": "https://jobs.guaqai.me",
+        "avatar_url": "/assets/brand/wordmark-light.png"
+      },
+      "category": "Market Intelligence",
+      "tags": [
+        "global",
+        "labour-market-data",
+        "data-quality",
+        "research-desks"
+      ],
+      "word_count": 566,
+      "reading_time_minutes": 5
+    },
     {
       "slug": "sap-jobs-for-freshers-india",
       "title": "SAP Jobs for Freshers in India: Who Hires Junior SAP Consultants, and How to Start",
@@ -52070,8 +53436,51 @@ BLOG_FEED_XML = """<?xml version="1.0" encoding="UTF-8"?>
     <link>https://jobs.guaqai.me/blogs</link>
     <description>Empirical analysis, ATS engineering audits, and tech hiring reports from Employed by Guaq AI.</description>
     <language>en</language>
-    <lastBuildDate>Sun, 13 Dec 2026 13:30:00 +0000</lastBuildDate>
+    <lastBuildDate>Sun, 13 Dec 2026 15:00:00 +0000</lastBuildDate>
     <atom:link href="https://jobs.guaqai.me/blogs/feed.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>How the Employed Hiring Index Works: Method, Limits and What It Does Not Say</title>
+      <link>https://jobs.guaqai.me/blogs/how-the-employed-hiring-index-works</link>
+      <guid isPermaLink="true">https://jobs.guaqai.me/blogs/how-the-employed-hiring-index-works</guid>
+      <pubDate>Sun, 13 Dec 2026 15:00:00 +0000</pubDate>
+      <category>Market Intelligence</category>
+      <description>The Employed Hiring Index is a same-store index of advertised roles on employers&#x27; own career boards. How it is built, what it leaves out, and why a fall is not a layoff.</description>
+      <content:encoded><![CDATA[<p><strong>The Employed Hiring Index is a same-store index of advertised roles on employers&#x27; own career boards, with a base of 100.</strong> It is refreshed daily and published at <a href="/index">/index</a>, with the data at <a href="/index.json">/index.json</a>. This page explains how it is built and what it cannot tell you.</p>
+<h2 id="1-what-is-counted" class="blog-heading"><a href="#1-what-is-counted" class="heading-anchor" aria-hidden="true">#</a> 1. What is counted</h2>
+<p>Each day the panel reads employers&#x27; own applicant-tracking systems and records how many roles each employer has open, and what those roles name: the function, the seniority, the country and city, and the skills in the posting. The panel began on 6 September 2026. Reposts on job aggregators are not counted.</p>
+<h2 id="2-same-store-not-total" class="blog-heading"><a href="#2-same-store-not-total" class="heading-anchor" aria-hidden="true">#</a> 2. Same-store, not total</h2>
+<p>A simple total goes up whenever we add an employer. So the index only compares employers we read successfully on both dates. Two further things are left out of the chain, because they are our reading of a board changing rather than an employer hiring:</p>
+<ul><li>an employer&#x27;s change on the day one of its boards first produced postings;</li><li>an overnight change that doubles or halves an employer&#x27;s open roles with enough roles moving to matter.</li></ul>
+<p>Each day&#x27;s change is chained onto the previous index value. The method note on every page states the thresholds.</p>
+<h2 id="3-skills-are-shares-not-counts" class="blog-heading"><a href="#3-skills-are-shares-not-counts" class="heading-anchor" aria-hidden="true">#</a> 3. Skills are shares, not counts</h2>
+<p>Skill trends use each skill&#x27;s share of all skill mentions on employers read on both days, not raw counts. When we improve how descriptions are read, mentions rise everywhere and the shares cancel it out. Skills the tagger learned inside the window are left out of both the rows and the total, and no window crosses a known change in tagging.</p>
+<h2 id="4-what-it-does-not-say" class="blog-heading"><a href="#4-what-it-does-not-say" class="heading-anchor" aria-hidden="true">#</a> 4. What it does not say</h2>
+<ul><li>It does not say anything about layoffs. A lower count of advertised roles is not a headcount figure.</li><li>It covers employers with a public applicant-tracking board. Employers that hire without one are not in it.</li><li>Advertised roles are demand for hires, not hires made.</li><li>A few weeks of history is not a cycle. Treat early moves as descriptive.</li></ul>
+<h2 id="5-using-the-data" class="blog-heading"><a href="#5-using-the-data" class="heading-anchor" aria-hidden="true">#</a> 5. Using the data</h2>
+<p>The index, movers, countries and skills are at <a href="/index">/index</a> and as JSON and markdown. Research desks and institutions can get the underlying daily panel by API and as Parquet through <a href="/intel">hiring intelligence</a>.</p>]]></content:encoded>
+    </item>
+    <item>
+      <title>Posted, First Seen, Last Seen: Which Date to Use in Job Posting Data</title>
+      <link>https://jobs.guaqai.me/blogs/job-posting-dates-posted-first-seen-last-seen</link>
+      <guid isPermaLink="true">https://jobs.guaqai.me/blogs/job-posting-dates-posted-first-seen-last-seen</guid>
+      <pubDate>Sun, 13 Dec 2026 15:00:00 +0000</pubDate>
+      <category>Market Intelligence</category>
+      <description>Job posting datasets carry three different dates. What each one measures, which question each answers, and how mixing them up produces wrong trends.</description>
+      <content:encoded><![CDATA[<p><strong>Job posting data usually carries three dates: the date the employer says it posted the role, the date the collector first saw it, and the date the collector last confirmed it live.</strong> Use first-seen dates to count new postings, first-seen and last-seen together to count the live stock on a given day, and the posted date only for questions about the employer&#x27;s own behaviour. Mixing them is a common source of trends that change after publication.</p>
+<p>Checked on 11 December 2026.</p>
+<h2 id="1-what-each-date-measures" class="blog-heading"><a href="#1-what-each-date-measures" class="heading-anchor" aria-hidden="true">#</a> 1. What each date measures</h2>
+<ul><li><strong>Posted date.</strong> The employer&#x27;s own statement of when it published the listing. <a href="https://developers.google.com/search/docs/appearance/structured-data/job-posting">Google&#x27;s job posting documentation</a> defines <code>datePosted</code> as the original date the employer posted the job. It is set by the employer and can be missing, wrong or reset.</li><li><strong>First-seen date.</strong> When the collector first found the posting on the source. It depends on how often the source is read.</li><li><strong>Last-seen date.</strong> The most recent time the collector confirmed the posting was still on the source. It moves forward while the role stays open.</li></ul>
+<h2 id="2-a-real-record-with-all-three" class="blog-heading"><a href="#2-a-real-record-with-all-three" class="heading-anchor" aria-hidden="true">#</a> 2. A real record, with all three</h2>
+<p>One UK hospitality posting in the Employed index, a head chef role on a pub group&#x27;s applicant tracking system, carried a posted date of 9 December 2026, a collection time on 10 December 2026 and a last-seen time on 11 December 2026. Here the gap between posting and collection is about a day. For a newly added employer board, the first-seen date of every existing posting is the day the board was added, so first-seen counts jump that day for reasons that have nothing to do with hiring.</p>
+<h2 id="3-flows-stocks-and-duration-need-different-dates" class="blog-heading"><a href="#3-flows-stocks-and-duration-need-different-dates" class="heading-anchor" aria-hidden="true">#</a> 3. Flows, stocks and duration need different dates</h2>
+<ol><li><strong>New postings in a period (a flow).</strong> Count by first-seen date, and exclude boards added during the period, or report them separately.</li><li><strong>Live postings on a day (a stock).</strong> Count postings first seen on or before the day and last seen on or after it.</li><li><strong>How long roles stay open (a duration).</strong> Use last-seen minus first-seen. Use posted date only if you have checked how often it is reset.</li></ol>
+<h2 id="4-three-errors-to-test-for" class="blog-heading"><a href="#4-three-errors-to-test-for" class="heading-anchor" aria-hidden="true">#</a> 4. Three errors to test for</h2>
+<ul><li><strong>Reposts.</strong> An employer closes a role and posts it again with a new date. Posted-date counts then show a fresh opening that is not new.</li><li><strong>Back-dated or missing posted dates.</strong> Some boards do not publish a date, so a posted-date series silently drops them.</li><li><strong>Revisions.</strong> A posted-date series for last month keeps changing as late-collected postings with older dates arrive. A first-seen series does not, which is the point of a <a href="/blogs/job-posting-data-point-in-time-look-ahead-bias">point-in-time dataset</a>.</li></ul>
+<h2 id="5-what-to-ask-any-data-supplier" class="blog-heading"><a href="#5-what-to-ask-any-data-supplier" class="heading-anchor" aria-hidden="true">#</a> 5. What to ask any data supplier</h2>
+<p>Ask which of the three dates each field holds, how often each source is read, and whether boards added during a period are flagged. Employed&#x27;s records carry a posted date where the employer gives one, a collection time and a last-seen time for postings it reads from employers&#x27; own careers pages, available through its <a href="https://jobs.guaqai.me/hiring-intelligence">hiring intelligence service</a>.</p>
+<h2 id="limits" class="blog-heading"><a href="#limits" class="heading-anchor" aria-hidden="true">#</a> Limits</h2>
+<p>The record above is one example chosen to show the three fields, not a measurement of typical gaps. First-seen dates are only as fine as the collection schedule, and last-seen dates can lag a closure until the next read of the board. None of these dates shows when, or whether, a hire was made.</p>]]></content:encoded>
+    </item>
     <item>
       <title>SAP Jobs for Freshers in India: Who Hires Junior SAP Consultants, and How to Start</title>
       <link>https://jobs.guaqai.me/blogs/sap-jobs-for-freshers-india</link>

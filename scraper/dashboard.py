@@ -8055,6 +8055,22 @@ class DashboardHandler(BaseHTTPRequestHandler):
             self.send_html(_hub_shell(hiring_index.render(snap, PUBLIC_BASE_URL)))
             return
 
+        elif path.startswith("/index/") and path not in ("/index/feed.xml",):
+            snap = hiring_index.get_snapshot(db_pool) if db_pool else None
+            seg = path[len("/index/"):].rstrip("/")
+            page = None
+            if snap is not None:
+                if seg == "archive":
+                    page = hiring_index.render_archive(snap, PUBLIC_BASE_URL)
+                elif re.fullmatch(r"20\d\d-(0[1-9]|1[0-2])", seg):
+                    page = hiring_index.render_issue(snap, seg, PUBLIC_BASE_URL)
+            if page is None:
+                self.send_html(render_hub_404(), status=404)
+                return
+            self._cache_public = 1800
+            self.send_html(_hub_shell(page))
+            return
+
         elif path == "/map" or path.startswith("/map/"):
             page = render_map_hub(path.rstrip("/") or "/map")
             if page is None:
@@ -13697,16 +13713,21 @@ def refresh_b2b_facts(today=None):
 def render_b2b_page(audience=None):
     """The B2B page, rendered once per audience per day (its day counts move daily)."""
     refresh_b2b_facts()
-    return _render_b2b_page(audience, datetime.date.today())
+    snap = hiring_index._SNAP["data"]
+    return _render_b2b_page(audience, datetime.date.today(), snap["as_of"] if snap and not audience else None)
 
 
 @functools.lru_cache(maxsize=16)
-def _render_b2b_page(audience, today):
+def _render_b2b_page(audience, today, ix_asof=None):
     """/hiring-intelligence (and /hiring-intelligence/<audience>): b2b_pages.py in the site shell, full width."""
     if audience:
         title, description, body, ld = b2b_pages.audience_page(audience, PUBLIC_BASE_URL)
     else:
         title, description, body, ld = b2b_pages.page(PUBLIC_BASE_URL)
+        snap = hiring_index._SNAP["data"]
+        if ix_asof and snap and snap["as_of"] == ix_asof:
+            # At the top of the page, above the hero.
+            body = body.replace('<div class="b2b-wrap">', '<div class="b2b-wrap">' + hiring_index.teaser(snap), 1)
     slug = b2b_pages.SLUG + ("/" + audience if audience else "")
     return _render_site_page(slug, title, description, body, jsonld=ld,
                              wide=True, extra_css=b2b_pages.PAGE_CSS, default_light=True,
@@ -13967,7 +13988,8 @@ def sitemap_xml() -> str:
     urls = list(job_hubs.all_urls(index))
     _snap = hiring_index._SNAP["data"]
     if _snap:
-        urls.append(("/index", datetime.date.fromisoformat(_snap["as_of"])))
+        _d = datetime.date.fromisoformat(_snap["as_of"])
+        urls += [("/index", _d)] + [(u, _d) for u in hiring_index.issue_urls(_snap)]
     maps = map_hubs.get_index(db_pool)
     if maps:
         urls += map_hubs.all_urls(maps)
