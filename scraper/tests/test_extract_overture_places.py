@@ -53,6 +53,13 @@ class Rules(unittest.TestCase):
         self.assertEqual(ov.match(place(name="Tata Consultancy Services"), STEMS, LABELS),
                          ("Tata Consultancy Services", "office"))
 
+    def test_the_office_rule_needs_the_whole_name(self):
+        self.assertTrue(ov.names_the_employer("Refresh Of Cleveland Llc", "Refresh of Cleveland LLC"))
+        self.assertTrue(ov.names_the_employer("T-Mobile Corporate Office", "T Mobile"))
+        self.assertFalse(ov.names_the_employer("Red Hawk Midstream", "Red Hawk Technologies"))
+        self.assertFalse(ov.names_the_employer("Royal Oaks Energy Services", "Royal Oaks"))
+        self.assertIsNone(ov.match(place(name="Tata Consultancy Services Canteen"), STEMS, LABELS))
+
     def test_outlets_branches_atms_and_agents_are_not_offices(self):
         bank = ["services_and_business", "financial_service", "atm"]
         self.assertIsNone(ov.match(place(name="Infosys ATM", hierarchy=bank, websites=["infosys.com"]), STEMS, LABELS))

@@ -32,7 +32,7 @@ from urllib.parse import urlparse
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(os.path.dirname(HERE)))
 from scripts.maintenance.extract_osm_campuses import (  # noqa: E402
-    Cities, build_stems, drop_outlet_networks, load_cities, norm, safe_label, write_gz)
+    LEGAL_WORDS, Cities, build_stems, drop_outlet_networks, load_cities, norm, safe_label, write_gz)
 from scripts.maintenance.fetch_osm_city_offices import stem  # noqa: E402
 from scripts.maintenance.fetch_osm_techparks import COUNTRY_BBOX  # noqa: E402
 
@@ -121,13 +121,31 @@ def is_workplace(place: dict) -> bool:
     return not NAME_BLOCK.search(place.get("name") or "")
 
 
+# What may follow the employer's whole name in a place that the office rule accepts on its name alone.
+OFFICE_REST = {"office", "offices", "headquarters", "hq", "corporate", "campus", "head", "regional", "global",
+               "center", "centre", "india", "usa", "us", "uk", "america", "north", "canada", "singapore",
+               "inc", "llc", "ltd", "pvt"}
+
+
+def names_the_employer(name: str, company: str) -> bool:
+    """The place's name is the employer's whole name, less legal words, followed by nothing but office
+    words ("Refresh of Cleveland LLC", "T-Mobile Corporate Office"). In the US, the office rule taking
+    any place that only started with a two-word stem kept "Red Hawk Midstream" for Red Hawk
+    Technologies, "Royal Oaks Energy Services" for Royal Oaks and "Lone Star House of Quilts" for Lone
+    Star Ag: 14 of a sample of 20 were other businesses."""
+    n = [w for w in norm(name).split() if w not in LEGAL_WORDS]
+    c = [w for w in norm(company).split() if w not in LEGAL_WORDS]
+    return bool(c) and n[:len(c)] == c and set(n[len(c):]) <= OFFICE_REST
+
+
 def match(place: dict, stems: dict, labels: dict):
     """(employer, rule) for one place, else None. place: {name, brand, websites, hierarchy, confidence}.
     Pure, so it is testable without DuckDB. Every rule needs is_workplace(); on top of that:
       site   the website is the employer's;
       brand  Overture's brand is the employer;
       office the name alone, only for an employer whose stem has two words or more ("Tonbo Imaging"),
-             since one-word stems ("Quantum", "Third") collide with other businesses' names."""
+             since one-word stems ("Quantum", "Third") collide with other businesses' names, and only
+             when the name is the employer's whole name and office words (names_the_employer)."""
     if (place.get("confidence") or 0) < MIN_CONFIDENCE or not is_workplace(place):
         return None
     brand = place.get("brand") or ""
@@ -140,7 +158,7 @@ def match(place: dict, stems: dict, labels: dict):
     two_words = len(norm(stem(company)).split()) >= 2
     if brand and _starts(brand, stems) == company and two_words:
         return company, "brand"     # a one-word brand alone ("Honda") is a dealer as often as an office
-    if two_words and not sites:
+    if two_words and not sites and names_the_employer(place.get("name") or "", company):
         return company, "office"
     return None
 
