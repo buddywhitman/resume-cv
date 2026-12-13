@@ -1412,6 +1412,7 @@ def _warm_public_caches_once():
         job_hubs.get_index(db_pool)
         map_hubs.get_index(db_pool)
         hiring_index.get_snapshot(db_pool)
+        hiring_index.refresh_if_due(db_pool)   # once a day, after the low-traffic hour
         map_pins.get_index(db_pool, lambda c: guess_logo_domain(c, ""))
 
 
@@ -8043,32 +8044,32 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 self.end_headers()
                 return
             if path == "/index.json":
-                self.send_text(hiring_index.to_json(snap), "application/json; charset=utf-8", max_age=1800)
+                self.send_text(hiring_index.to_json(snap), "application/json; charset=utf-8", max_age=3600)
                 return
             if path == "/index/feed.xml":
-                self.send_text(hiring_index.to_rss(snap, PUBLIC_BASE_URL), "application/rss+xml; charset=utf-8", max_age=1800)
+                self.send_text(hiring_index.to_rss(snap, PUBLIC_BASE_URL), "application/rss+xml; charset=utf-8", max_age=3600)
                 return
             if path == "/index.md":
-                self.send_text(hiring_index.to_markdown(snap), "text/markdown; charset=utf-8", max_age=1800)
+                self.send_text(hiring_index.to_markdown(snap), "text/markdown; charset=utf-8", max_age=3600)
                 return
-            self._cache_public = 1800
-            self.send_html(_hub_shell(hiring_index.render(snap, PUBLIC_BASE_URL)))
+            self._cache_public = 3600
+            self.send_html(_ix_html("index", snap, lambda: hiring_index.render(snap, PUBLIC_BASE_URL)))
             return
 
         elif path.startswith("/index/") and path not in ("/index/feed.xml",):
             snap = hiring_index.get_snapshot(db_pool, wait=False) if db_pool else None
             seg = path[len("/index/"):].rstrip("/")
-            page = None
+            html_out = None
             if snap is not None:
                 if seg == "archive":
-                    page = hiring_index.render_archive(snap, PUBLIC_BASE_URL)
-                elif re.fullmatch(r"20\d\d-(0[1-9]|1[0-2])", seg):
-                    page = hiring_index.render_issue(snap, seg, PUBLIC_BASE_URL)
-            if page is None:
+                    html_out = _ix_html("archive", snap, lambda: hiring_index.render_archive(snap, PUBLIC_BASE_URL))
+                elif re.fullmatch(r"20\d\d-(0[1-9]|1[0-2])", seg) and seg in (snap.get("issues") or {}):
+                    html_out = _ix_html("issue:" + seg, snap, lambda: hiring_index.render_issue(snap, seg, PUBLIC_BASE_URL))
+            if html_out is None:
                 self.send_html(render_hub_404(), status=404)
                 return
-            self._cache_public = 1800
-            self.send_html(_hub_shell(page))
+            self._cache_public = 3600
+            self.send_html(html_out)
             return
 
         elif path == "/map" or path.startswith("/map/"):
@@ -13999,6 +14000,21 @@ def sitemap_xml() -> str:
         + "<changefreq>daily</changefreq></url>\n"
         for u, m in urls)
     return SITEMAP_XML.replace("</urlset>", extra + "</urlset>")
+
+
+_IX_HTML: dict = {}
+
+
+def _ix_html(key: str, snap: dict, build) -> str:
+    """The finished HTML of an index page, built once per snapshot: the page changes once a day,
+    so every request after the first is a dict lookup."""
+    k = (key, snap.get("built_at"))
+    hit = _IX_HTML.get(k)
+    if hit is None:
+        if len(_IX_HTML) > 64:
+            _IX_HTML.clear()
+        hit = _IX_HTML[k] = _hub_shell(build())
+    return hit
 
 
 def _hub_shell(page: dict) -> str:

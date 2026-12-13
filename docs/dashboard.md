@@ -938,9 +938,10 @@ pages are SEO pages and are not part of the product's free allowance.
 ## Hiring Index (`/index`, 2026-12-13)
 
 `scraper/hiring_index.py` builds one snapshot (same-store index series, movers, countries, cities, skills,
-vendor shares) from `intel.py` off the request path (3 h stale-while-refresh, warmed with the other public
-caches) and renders `/index`, `/index.json` and `/index.md` from it. Commentary is deterministic text over the
+vendor shares) from `intel.py` off the request path (see Static below) and renders `/index`, `/index.json` and `/index.md` from it. Commentary is deterministic text over the
 numbers; wording is "advertised roles", never layoffs or forecasts. No snapshot yet: 503 with Retry-After.
 Still to build: sub-pages (skills, vendors, sectors), frozen monthly issues, RSS, llms.txt section, `/intel` teaser.
 
 **Track record (`hiring_index_published`).** Each refresh writes the day's headline and every completed month's issue (at least 20 panel days) with `ON CONFLICT DO NOTHING`, so a published value is never rewritten. `/index/archive` lists them and `/index/<YYYY-MM>` is one frozen issue; the issue is computed from the index series alone (open, close, change, high, low), never from a later re-read. Not covered by a live DB test here: publish() is tested against a fake cursor.
+
+**Static, refreshed once a day.** Nothing on the index is computed per request. The snapshot is rebuilt once a day by the cache warmer, the first pass after `HIRING_INDEX_REFRESH_HOUR_UTC` (default 3, our quietest hour), and saved as the one overwritable row (`kind='snapshot'`) in `hiring_index_published`, so a restart serves it at once instead of rebuilding. Requests only read memory: the finished HTML of `/index`, `/index/archive` and each issue is built once per snapshot (`_ix_html`), and all `/index*` responses carry `Cache-Control: public, max-age=3600`. A cold process with no saved row answers 503 with Retry-After while one background build runs. `/intel` shows the teaser only when a snapshot is already in memory.

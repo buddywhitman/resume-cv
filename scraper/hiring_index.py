@@ -12,13 +12,14 @@ from __future__ import annotations
 
 import html
 import json
+import os
 import threading
 import time
 
 import intel
 import job_hubs
 
-SNAPSHOT_TTL_S = 3 * 3600
+REFRESH_HOUR_UTC = int(os.getenv("HIRING_INDEX_REFRESH_HOUR_UTC", "3"))
 HISTORY_DAYS = 90
 WINDOWS = (7, 30)
 _SNAP = {"data": None, "at": 0.0}
@@ -139,22 +140,73 @@ def publish(conn, snap: dict) -> None:
     snap["daily"] = [(r[1], (r[2] if isinstance(r[2], dict) else json.loads(r[2]))) for r in rows if r[0] == "daily"][:60]
 
 
-def _refresh(pool) -> None:
-    """Build, publish and store a snapshot. The caller holds _lock; it is released here."""
+def _jsonable(o):
+    import decimal
+    import datetime as _dt
+    if isinstance(o, decimal.Decimal):
+        return float(o)
+    if isinstance(o, (_dt.date, _dt.datetime)):
+        return o.isoformat()
+    return str(o)
+
+
+def _refresh_moment(now: float | None = None) -> float:
+    """The most recent REFRESH_HOUR_UTC o'clock, as epoch seconds: the page changes once a day,
+    at this hour, when traffic is lowest."""
+    import datetime as _dt
+    n = _dt.datetime.fromtimestamp(now or time.time(), tz=_dt.timezone.utc)
+    m = n.replace(hour=REFRESH_HOUR_UTC, minute=0, second=0, microsecond=0)
+    if m > n:
+        m -= _dt.timedelta(days=1)
+    return m.timestamp()
+
+
+def _due(snap: dict, now: float | None = None) -> bool:
+    return snap.get("built_at", 0) < _refresh_moment(now)
+
+
+def _persist(conn, snap: dict) -> None:
+    """The latest snapshot, kept in the database so a restart serves it at once instead of
+    rebuilding. The one row that is overwritten; daily and month rows never are."""
+    with conn.cursor() as cur:
+        cur.execute("INSERT INTO hiring_index_published (kind, key, payload) VALUES ('snapshot', 'latest', %s) "
+                    "ON CONFLICT (kind, key) DO UPDATE SET payload = EXCLUDED.payload, published_at = NOW();",
+                    (json.dumps(snap, default=_jsonable),))
+    conn.commit()
+
+
+def _load(conn) -> dict | None:
+    with conn.cursor() as cur:
+        cur.execute("SELECT payload FROM hiring_index_published WHERE kind = 'snapshot' AND key = 'latest';")
+        row = cur.fetchone()
+    if not row:
+        return None
+    return row[0] if isinstance(row[0], dict) else json.loads(row[0])
+
+
+def _load_or_build(pool, force: bool = False) -> None:
+    """Fill the in-memory snapshot: from the database if it has one (serving it even when it is
+    due), then rebuild if due. The caller holds _lock; it is released here."""
     try:
         conn = pool.getconn()
         try:
+            if not force:
+                saved = _load(conn)
+                if saved:
+                    _SNAP["data"], _SNAP["at"] = saved, time.time()
+                    if not _due(saved):
+                        return
             snap = build_snapshot(conn)
             conn.rollback()
             if snap:
                 try:
                     publish(conn, snap)
+                    _persist(conn, snap)
                 except Exception:
                     conn.rollback()
+                _SNAP["data"], _SNAP["at"] = snap, time.time()
         finally:
             pool.putconn(conn)
-        if snap:
-            _SNAP["data"], _SNAP["at"] = snap, time.time()
     except Exception:
         pass
     finally:
@@ -162,27 +214,31 @@ def _refresh(pool) -> None:
 
 
 def get_snapshot(pool, wait: bool = True) -> dict | None:
-    """The cached snapshot. wait=False (request handlers) never blocks on a cold build: it starts
-    one in the background and returns None, so a crawler right after a restart gets a 503 with
-    Retry-After instead of a hung request."""
-    data, age = _SNAP["data"], time.time() - _SNAP["at"]
-    if data is not None and age < SNAPSHOT_TTL_S:
+    """The in-memory snapshot. Never refreshes it (refresh_if_due does, once a day, from the cache
+    warmer). Cold: wait=False (request handlers) starts a background load and returns None, so
+    a request right after a restart gets a 503 with Retry-After instead of hanging."""
+    data = _SNAP["data"]
+    if data is not None:
         return data
-    if data is None and not wait:
+    if not wait:
         if _lock.acquire(blocking=False):
-            threading.Thread(target=_refresh, args=(pool,), daemon=True).start()
+            threading.Thread(target=_load_or_build, args=(pool,), daemon=True).start()
         return None
-    if _lock.acquire(blocking=data is None):
-        if _SNAP["data"] is not None and time.time() - _SNAP["at"] < SNAPSHOT_TTL_S:
-            _lock.release()
-            return _SNAP["data"]
-
-        refresh = lambda: _refresh(pool)
-        if data is None:
-            refresh()
+    if _lock.acquire(blocking=True):
+        if _SNAP["data"] is None:
+            _load_or_build(pool)
         else:
-            threading.Thread(target=refresh, daemon=True).start()
+            _lock.release()
     return _SNAP["data"]
+
+
+def refresh_if_due(pool) -> None:
+    """Rebuild once a day after REFRESH_HOUR_UTC. Called from the cache warmer, never a request."""
+    data = _SNAP["data"]
+    if data is not None and not _due(data):
+        return
+    if _lock.acquire(blocking=False):
+        _load_or_build(pool, force=data is not None)
 
 
 # --------------------------------------------------------------------------- commentary
