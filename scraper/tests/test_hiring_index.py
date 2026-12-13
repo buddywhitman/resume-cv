@@ -55,6 +55,62 @@ class HiringIndexTests(unittest.TestCase):
         self.assertIn('href="/index"', h)
         self.assertIn("101.2", h)
 
+    def _series(self, months):
+        out = []
+        v = 100.0
+        for m, n in months:
+            for d in range(1, n + 1):
+                v += 0.1
+                out.append({"d": f"{m}-{d:02d}", "index": round(v, 2), "level": 1000})
+        return out
+
+    def test_month_issue_needs_a_full_enough_month(self):
+        s = self._series([("2026-10", 25), ("2026-11", 10)])
+        self.assertIsNotNone(hx.month_issue(s, "2026-10"))
+        self.assertIsNone(hx.month_issue(s, "2026-11"))
+
+    def test_month_issue_uses_prior_close_as_base(self):
+        s = self._series([("2026-10", 25), ("2026-11", 25)])
+        i = hx.month_issue(s, "2026-11")
+        self.assertEqual(i["open"], s[24]["index"])
+        self.assertEqual(i["close"], s[-1]["index"])
+        self.assertGreater(i["change_pct"], 0)
+
+    def test_publish_writes_once_and_loads_back(self):
+        calls = []
+
+        class Cur:
+            def __enter__(self): return self
+            def __exit__(self, *a): pass
+            def execute(self, sql, params=None): calls.append((sql, params))
+            def fetchall(self):
+                return [("month", "2026-10", {"month": "2026-10"}), ("daily", "2026-12-12", {"index": 1})]
+
+        class Conn:
+            def cursor(self): return Cur()
+            def commit(self): calls.append(("commit", None))
+
+        s = snap()
+        s["series"] = self._series([("2026-10", 25), ("2026-12", 12)])
+        s["as_of"] = "2026-12-12"
+        hx.publish(Conn(), s)
+        inserts = [c for c in calls if c[0].startswith("INSERT")]
+        self.assertTrue(all("ON CONFLICT DO NOTHING" in c[0] for c in inserts))
+        self.assertEqual(len(inserts), 2)   # today's headline + October (December is still running)
+        self.assertIn("2026-10", s["issues"])
+
+    def test_archive_and_issue_pages(self):
+        s = snap()
+        s["series"] = self._series([("2026-10", 25), ("2026-11", 25)])
+        s["issues"] = {"2026-11": hx.month_issue(s["series"], "2026-11")}
+        s["daily"] = [("2026-12-12", {"index": 101.2})]
+        self.assertIn("/index/2026-11", hx.render_archive(s, "https://x")["body"])
+        pg = hx.render_issue(s, "2026-11", "https://x")
+        self.assertEqual(pg["body"].count("<h1"), 1)
+        self.assertLessEqual(len(pg["title"]), 60)
+        self.assertIsNone(hx.render_issue(s, "2026-09", "https://x"))
+        self.assertEqual(hx.issue_urls(s), ["/index/archive", "/index/2026-11"])
+
 
 if __name__ == "__main__":
     unittest.main()
