@@ -342,6 +342,20 @@ robots.txt is matched per RFC 9309 (`crawl_policy.Robots9309`: longest rule wins
 
 Workday tenants share one request gate (`WORKDAY_GLOBAL_CONCURRENCY`) and a short common cooldown after a 429; a read that runs out of time ends as partial.
 
+**429 strategy (2026-12-11).** Prod on 2026-12-11: 204 Workday boards `degraded`, 86,569 roles read against a
+192,716 peak; Workable 44 degraded, Oracle 4. Those boards are throttled per IP, not blocked, so the fix is
+pacing and resumption, not negotiation.
+- `AdaptivePacer` (scraper.py): AIMD gap between request starts, one instance per vendor (`WORKDAY_PACER`,
+  `WORKABLE_PACER`, `ORACLE_PACER`) shared by all tenants. A 429 widens the gap 1.5x (cap 8 s), a success narrows it
+  2% (floor `WORKDAY_MIN_INTERVAL` 0.25 s, `WORKABLE_MIN_INTERVAL`/`ORACLE_MIN_INTERVAL` 0.5 s). `paced_send` retries
+  a 429 with growing waits (2/6/14 s) or `Retry-After`, capped at 20 s.
+- Resume cursor: the Workday offsets that failed (429, time budget) are saved in `custom_site_state/workday_<id>.json`
+  and read first next run. Before this the same tail of a big board lost the race every run and was never read.
+- Workable and Oracle now call `mark_read_incomplete` when a later page fails, so a short read can no longer purge.
+- Probe from the edge (CVS tenant, no concurrent load of ours): 429s arrive in bursts even at a 3 s gap and carry no
+  `Retry-After`, so the limit is shared IP state; the pacer finds the tolerated rate instead of guessing it.
+- Measure the effect with the `target_health` degraded/peak counts after two full scrape cycles.
+
 All ingestion requests go through `scraper/crawl_policy.py`: the `EmployedBot/1.0 (+https://jobs.guaqai.me/bot; support@guaqai.me)` User-Agent (`BOT_UA`, never a browser string), a per-host robots.txt check with 24h cache and logged skips, and Crawl-delay spacing. It hooks the shared httpx client, `crawl_policy.goto` replaces `page.goto`, and urllib POSTs call `check_sync`. Vendors with written permission are listed in `ROBOTS_ALLOWLIST` (SmartRecruiters). New scrapers must use the shared client or call these helpers; `tests/test_crawl_policy.py` fails on a Chrome-style UA or on `page.goto` in `scraper.py`. playwright-stealth is kept on the Playwright flows by founder decision and is disclosed in the DDQ; do not claim "no bot-detection evasion". Detail and open items: `docs/compliance/remediation-status-2026-11-16.md`.
 
 

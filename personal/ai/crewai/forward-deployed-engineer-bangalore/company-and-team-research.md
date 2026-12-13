@@ -24,3 +24,7 @@ Full-time, remote from Bengaluru, supporting India and nearby APAC with overlap 
 
 ## Named contacts (public sources, 2026-12-08; verify name, title and team on LinkedIn before sending)
 - **João Moura**: co-founder and CEO of CrewAI (public). Source: crewai.com, 2026 coverage
+
+## Named contacts, added 2026-12-13 (public sources; verify name, title and team on LinkedIn before sending)
+- **Lorenze Jay**: CrewAI engineer; 48 recent commits (conversational agents, checkpoints, flows); GitHub lorenzejay. Source: github.com/crewAIInc/crewAI commits
+- **Gabe Milani**: CrewAI engineer; 13 commits on artifacts and flows; gabriel@crewai.com is published on his commits. Source: github.com/crewAIInc/crewAI commits
