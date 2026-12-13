@@ -29,13 +29,39 @@ NAME_RE = (r"(tech|technology|software|it|info|science|research|business|knowled
            r"|cyber ?(city|park|tower|towers|hub)|special economic zone|\bSEZ\b|tidel|\bstpi\b")
 
 
-def query_for(country: str) -> str:
+# A whole-country name-regex scan over every landuse, office and place object times out on the public
+# Overpass servers (all three mirrors, 2026-12-11), so a country is fetched in bounding-box tiles instead.
+# The country area filter stays, so a tile that overlaps a neighbour never returns the neighbour's parks.
+# (south, west, north, east); a country absent here is fetched whole.
+COUNTRY_BBOX = {"IN": (6.5, 68.0, 35.7, 97.5), "GB": (49.8, -8.7, 60.9, 1.8),
+                "SG": (1.15, 103.6, 1.5, 104.1), "AE": (22.5, 51.5, 26.2, 56.5)}
+TILE_DEG = 3.0
+
+
+def tiles_for(country: str, step: float = TILE_DEG) -> list:
+    """[(south, west, north, east), ...] covering the country's box, or [None] to fetch it whole. Pure."""
+    box = COUNTRY_BBOX.get(country.upper())
+    if not box:
+        return [None]
+    s, w, n, e = box
+    out, la = [], s
+    while la < n:
+        lo = w
+        while lo < e:
+            out.append((round(la, 3), round(lo, 3), round(min(la + step, n), 3), round(min(lo + step, e), 3)))
+            lo += step
+        la += step
+    return out
+
+
+def query_for(country: str, bbox=None) -> str:
     cc = re.sub(r"[^A-Za-z]", "", country).upper()[:2]
-    return ('[out:json][timeout:300][maxsize:1073741824];'
+    box = "(%s,%s,%s,%s)" % tuple(bbox) if bbox else ""
+    return ('[out:json][timeout:120][maxsize:536870912];'
             f'area["ISO3166-1"="{cc}"][admin_level=2]->.a;('
-            f'nwr(area.a)["landuse"~"^(commercial|industrial)$"]["name"~"{NAME_RE}",i];'
-            f'nwr(area.a)["office"]["name"~"{NAME_RE}",i];'
-            f'nwr(area.a)["place"]["name"~"{NAME_RE}",i];'
+            f'nwr(area.a){box}["landuse"~"^(commercial|industrial)$"]["name"~"{NAME_RE}",i];'
+            f'nwr(area.a){box}["office"]["name"~"{NAME_RE}",i];'
+            f'nwr(area.a){box}["place"]["name"~"{NAME_RE}",i];'
             ');out center 3000;')
 
 
@@ -59,18 +85,18 @@ def parse_elements(country: str, data: dict) -> list:
     return out
 
 
-def fetch(country: str, url: str = OVERPASS) -> dict:
-    req = urllib.request.Request(url, data=urllib.parse.urlencode({"data": query_for(country)}).encode(),
+def fetch(country: str, url: str = OVERPASS, bbox=None) -> dict:
+    req = urllib.request.Request(url, data=urllib.parse.urlencode({"data": query_for(country, bbox)}).encode(),
                                  headers={"User-Agent": UA})
-    with urllib.request.urlopen(req, timeout=330) as r:
+    with urllib.request.urlopen(req, timeout=150) as r:
         data = json.load(r)
     # Overpass answers 200 with an empty element list and a "remark" when the query timed out or ran out
     # of memory. That is a failure, not "no parks": never record it as a country with zero rows.
     remark = str(data.get("remark") or "")
     if remark and re.search(r"error|timed out|out of memory|runtime", remark, re.I):
         raise RuntimeError(f"overpass remark: {remark[:200]}")
-    if not data.get("elements"):
-        raise RuntimeError("overpass returned no elements")
+    if not data.get("elements") and bbox is None:
+        raise RuntimeError("overpass returned no elements")   # a whole country with no park is a failure; an empty tile is just sea
     return data
 
 
@@ -86,30 +112,47 @@ def main(argv=None) -> int:
         for c in countries:
             print(query_for(c))
         return 0
-    doc = {"source": "OpenStreetMap contributors (ODbL)", "countries": {}, "parks": []}
+    doc = {"source": "OpenStreetMap contributors (ODbL)", "countries": {}, "parks": [], "tiles": {}}
     if os.path.exists(a.out):
         doc = json.load(open(a.out))
+    doc.setdefault("tiles", {})
     failed = []
     for c in countries:
         if c in doc["countries"] and not a.redo:
             print(f"{c}: already fetched, skipping")
             continue
-        for attempt in range(len(MIRRORS) * 2):
-            url = MIRRORS[attempt % len(MIRRORS)]
-            try:
-                rows = parse_elements(c, fetch(c, url))
-                break
-            except Exception as e:
-                print(f"{c}: attempt {attempt + 1} ({url}) failed: {e}", file=sys.stderr)
-                time.sleep(15 * (attempt + 1))
-        else:
+        if a.redo:
+            doc["tiles"][c] = []
+        done = doc["tiles"].setdefault(c, [])
+        todo = tiles_for(c)
+        bad = 0
+        for tile in todo:
+            tkey = ",".join(map(str, tile)) if tile else "all"
+            if tkey in done:
+                continue
+            for attempt in range(len(MIRRORS) * 2):
+                url = MIRRORS[attempt % len(MIRRORS)]
+                try:
+                    rows = parse_elements(c, fetch(c, url, tile))
+                    break
+                except Exception as e:
+                    print(f"{c} {tkey}: attempt {attempt + 1} ({url}) failed: {e}", file=sys.stderr)
+                    time.sleep(8 * (attempt % len(MIRRORS) + 1))
+            else:
+                bad += 1
+                continue
+            have = {(p["name"].lower(), round(p["lat"], 2), round(p["lng"], 2)) for p in doc["parks"] if p["country"] == c}
+            doc["parks"] += [r for r in rows if (r["name"].lower(), round(r["lat"], 2), round(r["lng"], 2)) not in have]
+            done.append(tkey)
+            json.dump(doc, open(a.out, "w"), ensure_ascii=False, indent=1)   # resumable tile by tile
+            print(f"{c} {tkey}: {len(rows)} parks")
+            time.sleep(5)
+        if bad:
             failed.append(c)
             continue
-        doc["parks"] = [p for p in doc["parks"] if p["country"] != c] + rows
-        doc["countries"][c] = {"n": len(rows), "at": time.strftime("%Y-%m-%d")}
+        doc["countries"][c] = {"n": sum(1 for p in doc["parks"] if p["country"] == c), "at": time.strftime("%Y-%m-%d")}
         json.dump(doc, open(a.out, "w"), ensure_ascii=False, indent=1)
-        print(f"{c}: {len(rows)} parks")
-        time.sleep(10)
+        print(f"{c}: {doc['countries'][c]['n']} parks")
     if failed:
         print(f"FAILED: {','.join(failed)}", file=sys.stderr)
         return 1

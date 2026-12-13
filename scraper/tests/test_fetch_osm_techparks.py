@@ -23,3 +23,22 @@ class TechParks(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Tiling(unittest.TestCase):
+    def test_a_country_is_covered_by_tiles_that_stay_inside_its_box(self):
+        t = f.tiles_for("IN")
+        self.assertGreater(len(t), 20)
+        self.assertTrue(all(6.5 <= s < n <= 35.7 and 68.0 <= w < e <= 97.5 for s, w, n, e in t))
+        self.assertEqual(min(x[0] for x in t), 6.5)
+        self.assertEqual(max(x[2] for x in t), 35.7)
+        self.assertEqual(max(x[3] for x in t), 97.5)
+
+    def test_an_unlisted_country_is_fetched_whole(self):
+        self.assertEqual(f.tiles_for("ZZ"), [None])
+
+    def test_the_tile_goes_into_every_clause_but_keeps_the_country_area(self):
+        q = f.query_for("IN", (12.0, 77.0, 15.0, 80.0))
+        self.assertEqual(q.count("(12.0,77.0,15.0,80.0)"), 3)
+        self.assertIn('area["ISO3166-1"="IN"]', q)
+        self.assertNotIn("(None", f.query_for("IN"))
