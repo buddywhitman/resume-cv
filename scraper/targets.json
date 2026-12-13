@@ -173808,16 +173808,6 @@
     "discovered_from": "ingested_job_urls"
   },
   {
-    "id": "amplitude-ashby",
-    "name": "Amplitude",
-    "scrape_method": "ashby_api",
-    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/amplitude",
-    "careers_url": "https://api.ashbyhq.com/posting-api/job-board/amplitude",
-    "tier": 3,
-    "track": "general",
-    "discovered_from": "ingested_job_urls"
-  },
-  {
     "id": "wshgroup",
     "name": "WSH Group",
     "scrape_method": "smartrecruiters_api",
