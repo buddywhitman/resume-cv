@@ -4387,13 +4387,15 @@ def _build_city_options() -> dict:
 # `%bangalore%` that matches none of the rows spelled "Bengaluru". On the live index that
 # is ~3,050 rows silently invisible to anyone filtering on the city they actually live in.
 #
-# Built once at import: every variant becomes a key pointing at the whole group.
+# Built once at import: every name in the alias table becomes a key. A spelling ("Bombay")
+# reaches the canonical group; a neighbouring area ("Thane", "Noida") stays itself - see
+# taxonomy.city_spellings for why the old fully-symmetric map was wrong.
 _CITY_VARIANTS = {}
 for _canonical, _variants in CITY_SYNONYMS.items():
-    _group = sorted({str(_canonical).lower(), *(str(v).lower() for v in _variants)})
-    for _v in _group:
-        _CITY_VARIANTS.setdefault(_v, set()).update(_group)
-_CITY_VARIANTS = {k: sorted(v) for k, v in _CITY_VARIANTS.items()}
+    for _v in [_canonical, *_variants]:
+        _k = str(_v).strip().lower()
+        if _k and _k not in _CITY_VARIANTS:
+            _CITY_VARIANTS[_k] = sorted(taxonomy.city_spellings(_k))
 
 
 def city_like_patterns(cities) -> list[str]:

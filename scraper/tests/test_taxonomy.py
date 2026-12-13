@@ -335,6 +335,23 @@ class TestVocabularyIntegrity(unittest.TestCase):
         self.assertEqual(tx.city_patterns("smalltown"), ["%smalltown%"])
         self.assertIn("%cochin%", tx.city_patterns("kochi"))
 
+    def test_a_spelling_reaches_its_city_but_a_neighbour_does_not(self):
+        """CITY_ALIASES is keyed on the canonical name. 'bangalore' used to miss every
+        'Bengaluru' row in the /v1 API; and the dashboard's fully symmetric fix widened
+        'noida' to every Delhi NCR role. A spelling behaves like the canonical name, a
+        neighbouring area stays itself."""
+        for spelling, city in (("bangalore", "bengaluru"), ("bombay", "mumbai"),
+                               ("calcutta", "kolkata"), ("gurgaon", "gurugram"),
+                               ("münchen", "munich"), ("madras", "chennai")):
+            self.assertEqual(set(tx.city_spellings(spelling)), set(tx.city_spellings(city)),
+                             spelling)
+        for area in ("thane", "noida", "palo alto", "secunderabad", "navi mumbai"):
+            self.assertEqual(tx.city_spellings(area)[0], area)
+            self.assertNotIn("mumbai" if area != "noida" else "delhi",
+                             tx.city_spellings(area)[1:], area)
+        self.assertNotIn("delhi", tx.city_spellings("gurgaon"))
+        self.assertIn("%thane%", tx.city_patterns("mumbai"))  # forward stays wide on purpose
+
 
 class TestPerformanceBudget(unittest.TestCase):
     def test_classification_is_cheap_enough_for_the_ingest_path(self):

@@ -173,10 +173,11 @@ def build_where(params: dict) -> tuple[str, list]:
     if cities:
         # Substring plus synonyms, never equality: `location` is free scraped text, and
         # "Bangalore" equals 613 rows while being a substring of 4,510 - another 3,050
-        # spell it "Bengaluru".
+        # spell it "Bengaluru". city_spellings works from any spelling, not just the
+        # canonical key (asking for "bangalore" used to miss every "Bengaluru" row).
         clauses, seen = [], set()
         for c in cities:
-            for alias in [c] + list(taxonomy.CITY_ALIASES.get(c.lower(), [])):
+            for alias in [c] + taxonomy.city_spellings(c):
                 if alias.lower() in seen:
                     continue
                 seen.add(alias.lower())
