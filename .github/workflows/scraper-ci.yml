@@ -59,21 +59,15 @@ jobs:
     # The promotion PR (release/next -> main) carries only what beta already tested, so it needs no
     # run of its own; the push after the merge re-checks that (scripts/ci_already_tested.sh).
     if: github.event_name != 'pull_request' || github.head_ref != 'release/next'
-    # Runs on the edge node's self-hosted runner by default (2026-12-13): the Free plan's 2,000
-    # hosted minutes ran out on 2026-12-13 and every hosted job then failed with zero steps
-    # ("recent account payments have failed or your spending limit needs to be increased"),
-    # while self-hosted jobs (secret-scan.yml) kept running. Self-hosted minutes are free, and
-    # this suite is pure functions: about 45 s, run under nice below.
-    #   - Set the repository variable CI_HOSTED to 'true' to go back to a hosted runner
-    #     (gh variable set CI_HOSTED --body true), for instance once the quota resets.
-    #   - Dependabot pull requests stay hosted: they install bumped packages, and code from an
-    #     update bot does not run on the box that serves production.
-    #   - Which self-hosted runner: the repository variable CI_RUNNER, a JSON array of labels
-    #     (gh variable set CI_RUNNER --body '["self-hosted","ci"]'). Register the laptop or a cloud
-    #     machine with the label `ci` (docs/deployment/deploy-and-ci.md, "CI runner") and set it,
-    #     so no test run touches the edge node, which serves production. Unset, it falls back to the
-    #     edge node, niced to the lowest priority, so CI never stops for want of a runner.
-    runs-on: ${{ (vars.CI_HOSTED == 'true' || github.actor == 'dependabot[bot]') && fromJSON('"ubuntu-latest"') || fromJSON(vars.CI_RUNNER || '["self-hosted","edge-node"]') }}
+    # Hosted by default (2026-12-13). The repository is public, so hosted minutes are free, and a
+    # hosted runner is always there: when the laptop runner slept, every run queued for 40 minutes
+    # and nothing could merge. Opt in to a self-hosted runner with the repository variable
+    # CI_SELF_HOSTED='true' (gh variable set CI_SELF_HOSTED --body true); then CI_RUNNER, a JSON
+    # array of labels (gh variable set CI_RUNNER --body '["self-hosted","ci"]'), picks which one,
+    # and unset it falls back to the edge node, niced to the lowest priority. Keep the edge node
+    # out of it: it serves production. Dependabot always stays hosted (code from an update bot
+    # does not run on a machine that holds credentials). Setup: docs/deployment/deploy-and-ci.md.
+    runs-on: ${{ (vars.CI_SELF_HOSTED != 'true' || github.actor == 'dependabot[bot]') && fromJSON('"ubuntu-latest"') || fromJSON(vars.CI_RUNNER || '["self-hosted","edge-node"]') }}
     timeout-minutes: 10
     # Own checkout folder: the edge runner's shared workspace is also used by sparse checkouts
     # (see the deploy job), after which a full checkout into it was missing files.

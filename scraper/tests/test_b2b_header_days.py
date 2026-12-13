@@ -1,4 +1,4 @@
-"""/hiring-intelligence: enterprise header, live day counts, and the root page's links to it."""
+"""/intel: enterprise header, live day counts, and the root page's links to it."""
 import datetime
 import sys
 import unittest
@@ -36,7 +36,7 @@ class Pages(unittest.TestCase):
     def test_header_has_only_enterprise_links(self):
         h = b.header_html('<a class="logo" href="/">E</a>')
         for slug in b.AUDIENCES:
-            self.assertIn(f'href="/hiring-intelligence/{slug}"', h)
+            self.assertIn(f'href="/intel/{slug}"', h)
         for consumer in ("#what", "#boards", "#refer", "Get paid", "Job boards"):
             self.assertNotIn(consumer, h)
         self.assertIn('id="bBurger"', h)
@@ -52,8 +52,8 @@ class Pages(unittest.TestCase):
 class RootLinks(unittest.TestCase):
     def test_hiring_intel_entry_points_go_to_the_b2b_page(self):
         self.assertNotIn('href="#enterprise"', TPL)
-        self.assertGreaterEqual(TPL.count('href="/hiring-intelligence" class="n" data-i18n="for_enterprise"'), 1)
-        self.assertIn('<a href="/hiring-intelligence" class="btn" data-i18n="for_enterprise">', TPL)
+        self.assertGreaterEqual(TPL.count('href="/intel" class="n" data-i18n="for_enterprise"'), 1)
+        self.assertIn('<a href="/intel" class="btn" data-i18n="for_enterprise">', TPL)
 
 
 if __name__ == "__main__":
