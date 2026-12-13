@@ -1,0 +1,40 @@
+{
+ "ats": "ashby",
+ "company": "Voleon",
+ "dedupe_key": "voleonsoftwareengineerfinopsautomationengineering",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": true,
+  "needs": [
+   "stage"
+  ],
+  "reasons": [
+   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more",
+   "stretch: remote listed for 'canada' with no residency or authorisation requirement: apply as a contractor through your Indian company",
+   "stretch: asks for up to 2 years (- 2+ years of backend and/or data engineering experience)"
+  ],
+  "remote": true,
+  "verdict": "unknown"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-12-13T14:15:38Z",
+ "history": [],
+ "id": "b6c58bf819",
+ "location": "Remote, Canada",
+ "location_scope": "remote",
+ "posted_at": "2026-12-10",
+ "reasons": [
+  "role family: systems / backend / distributed (+20)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, listed for canada: open through the contractor route unless the description closes it (+14)"
+ ],
+ "score": 58,
+ "source": "board:ashby",
+ "status": "needs_check",
+ "tier": "mass",
+ "title": "Software Engineer, FinOps Automation Engineering",
+ "track": "backend",
+ "updated_at": "2026-12-13T14:16:57Z",
+ "url": "https://jobs.ashbyhq.com/voleon/b1fbc357-5aa5-4e82-a967-1c1ed778ba58",
+ "work_mode": "remote"
+}

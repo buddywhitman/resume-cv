@@ -1,0 +1,38 @@
+{
+ "ats": "lever",
+ "company": "MasterBorn",
+ "dedupe_key": "masterbornmiddlebackenddeveloperpython",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": false,
+  "needs": [
+   "stage"
+  ],
+  "reasons": [
+   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more",
+   "stretch: asks for up to 2 years (- 2+ years of professional experience in Python development)"
+  ],
+  "remote": true,
+  "verdict": "unknown"
+ },
+ "employment_type": "Full-Time",
+ "first_seen": "2026-12-13T14:16:54Z",
+ "history": [],
+ "id": "4874a2dbbc",
+ "location": "Remote",
+ "location_scope": "remote",
+ "reasons": [
+  "role family: systems / backend / distributed (+20)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, open to India (+20)"
+ ],
+ "score": 64,
+ "source": "board:lever",
+ "status": "needs_check",
+ "tier": "mass",
+ "title": "Middle Backend Developer (Python)",
+ "track": "backend",
+ "updated_at": "2026-12-13T14:16:57Z",
+ "url": "https://jobs.lever.co/masterborn-2/3454b308-4463-4900-a96c-3d293df598c9",
+ "work_mode": "remote"
+}

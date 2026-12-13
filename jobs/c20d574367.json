@@ -1,0 +1,40 @@
+{
+ "ats": "ashby",
+ "company": "The Exploration Company",
+ "dedupe_key": "theexplorationcompanyfpgaengineer",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [
+   "stage"
+  ],
+  "reasons": [
+   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more",
+   "stretch: on-site abroad; the posting offers visa sponsorship or relocation",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "unknown"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-12-13T14:15:04Z",
+ "history": [],
+ "id": "c20d574367",
+ "location": "Munich, Germany",
+ "location_scope": "abroad",
+ "posted_at": "2026-12-10",
+ "reasons": [
+  "role family: embedded / firmware / silicon software (+26)",
+  "seniority None, yoe_min None (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)"
+ ],
+ "score": 55,
+ "source": "board:ashby",
+ "status": "needs_check",
+ "tier": "mass",
+ "title": "FPGA Engineer",
+ "track": "embedded",
+ "updated_at": "2026-12-13T14:16:57Z",
+ "url": "https://jobs.ashbyhq.com/the-exploration-company/d26b68d9-d4e4-4375-a2f6-82a2aad8383e",
+ "work_mode": null
+}
