@@ -437,6 +437,66 @@ def _build_stats_live():
              "numbers": numbers}, ok)
 
 
+# The landing page's product shot is one real posting, not a mockup (design brief P2): a
+# role first seen this week, re-confirmed on the employer's own board in the last day, that
+# states visa sponsorship and has enough extracted requirements to fill "What the posting
+# asks for". Picked from the newest rows through idx_jobs_active_scraped, never a full scan.
+def _landing_sample_sql() -> str:
+    return (
+    "SELECT " + ", ".join(CARD_COLUMNS) + " FROM ("
+    "  SELECT * FROM jobs WHERE is_active AND scraped_at >= NOW() - INTERVAL '7 days'"
+    "  ORDER BY scraped_at DESC LIMIT 4000) j "
+    "WHERE closed_at IS NULL AND NOT COALESCE(is_aggregator, FALSE) AND visa_supported IS TRUE"
+    " AND last_seen_at >= NOW() - INTERVAL '24 hours'"
+    " AND education_req IS NOT NULL AND education_req NOT IN ('', 'unspecified')"
+    " AND cardinality(tech_stack) >= 3 AND location IS NOT NULL AND category_path IS NOT NULL"
+    " AND char_length(title) BETWEEN 8 AND 60 "
+    "ORDER BY last_seen_at DESC LIMIT 60")
+
+
+def _landing_sample_score(card: dict) -> tuple:
+    """Prefer the posting with the most stated facts; ties go to the freshest check."""
+    facts = sum(bool(x) for x in (card.get("salary"), card.get("yoe_min"), card.get("seniority"),
+                                  card.get("category_name"), card.get("posted_known")))
+    return (facts, min(len(card.get("tech_stack") or []), 6), -(card.get("checked_mins") or 0))
+
+
+def _landing_card(card: dict) -> dict:
+    """The public fields only: no match score (there is no profile to match), no tracker state."""
+    drop = {"match", "asks", "reviewed", "applied", "tier", "rank", "exact", "band", "why"}
+    return {k: v for k, v in card.items() if k not in drop}
+
+
+def _build_landing_sample():
+    """(payload, ok). An empty payload when nothing qualifies: the page then hides the shot."""
+    if not db_pool:
+        return {"job": None}, False
+    try:
+        conn = db_pool.getconn()
+        try:
+            with conn.cursor() as cur:
+                cur.execute(_landing_sample_sql())
+                rows = cur.fetchall()
+            conn.rollback()
+        finally:
+            db_pool.putconn(conn)
+    except Exception as e:
+        log.warning(f"landing sample read failed: {e}")
+        return {"job": None}, False
+    now_ts = datetime.datetime.now(datetime.timezone.utc)
+    prefs = scoring_prefs("")
+    cards = []
+    for row in rows:
+        try:
+            cards.append(_card(row, {"rank": 0, "tier": 0, "exact": None, "band": None, "why": ""},
+                               prefs, ELIGIBILITY_ROUTES, "", now_ts))
+        except Exception as e:
+            log.debug(f"landing sample row skipped: {e}")
+    if not cards:
+        return {"job": None}, True
+    return {"job": _landing_card(max(cards, key=_landing_sample_score))}, True
+
+
 def _build_taxonomy_payload():
     """The /api/taxonomy body. Module level so the cache warmer can rebuild it off the request path."""
     return {
@@ -1421,6 +1481,10 @@ def _warm_public_caches_once():
             set_cached_response("stats_live", payload, ttl_seconds=900)
     with _single_flight("taxonomy_payload"):
         set_cached_response("taxonomy_payload", _build_taxonomy_payload(), ttl_seconds=900)
+    with _single_flight("landing_sample"):
+        payload, ok = _build_landing_sample()
+        if ok:
+            set_cached_response("landing_sample", payload, ttl_seconds=3600)
     # The public hub indexes (/jobs, /map): built here after a restart, so the first crawler
     # or reel visitor never waits on a cold aggregation. Fresh ones return at once.
     if db_pool:
@@ -8212,6 +8276,18 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     # A failed read is returned (as absent, not as a number) but never cached.
                     if ok:
                         set_cached_response("stats_live", cached, ttl_seconds=900)
+            self.send_json(cached, cache_control=_PUBLIC_CACHE)
+            return
+
+        elif path == "/api/landing/sample":
+            cached = get_cached_response("landing_sample", ttl_seconds=3600)
+            if cached is None:
+                with _single_flight("landing_sample"):
+                    cached = get_cached_response("landing_sample", ttl_seconds=3600)
+                    if cached is None:
+                        cached, ok = _build_landing_sample()
+                        if ok:
+                            set_cached_response("landing_sample", cached, ttl_seconds=3600)
             self.send_json(cached, cache_control=_PUBLIC_CACHE)
             return
 

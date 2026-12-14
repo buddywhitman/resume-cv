@@ -569,8 +569,24 @@ html.had-session #bootSkel{display:block}
 section.q{border-bottom:var(--bd);padding:86px 0}
 .sec-turq{background:var(--turq);color:var(--ink)}
 .sec-lime{background:var(--lime);color:var(--ink)}
-.intro{text-align:center}
-.intro .copy{max-width:66ch;margin:32px auto 0}
+/* Design brief P2: one bold hero, then paper. Left-aligned text reads as a page, not a
+   poster; the saturated turquoise, lime and flame fields that used to alternate here are
+   gone, so the hero is the one moment of colour before the product shot. */
+.intro{text-align:left}
+.intro .copy{max-width:66ch;margin:28px 0 0}
+.intro .dsp{max-width:22ch}
+.q-cta{margin-top:40px}
+.proof{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;margin-top:46px;align-items:start}
+.proof[hidden]{display:none}
+.proof-k{font-family:'Hanken Grotesk',system-ui,sans-serif;font-weight:700;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:12px}
+.lp-shot .card{cursor:default;margin:0;box-shadow:var(--sh-lg)}
+.lp-shot .card .head{padding-right:0}
+.lp-shot .verified-row .btn{text-decoration:none}
+.lp-asks{border:var(--bd);background:var(--surface);padding:6px 18px 14px;box-shadow:var(--sh)}
+.lp-asks .sec-h{display:none}
+.lp-asks .facts{margin-top:14px}
+.proof-note{font-size:13px;color:var(--muted);margin:12px 0 0;max-width:52ch}
+@media (max-width:860px){.proof{grid-template-columns:1fr}}
 .q-tag{display:inline-block;font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-weight:700;font-size:12.5px;letter-spacing:.1em;text-transform:uppercase;border:var(--bd);padding:7px 13px;background:var(--cream);color:var(--ink);box-shadow:3px 3px 0 var(--ink);margin-bottom:24px}
 .trio{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:46px}
 /* turq/violet-mix/lime are fixed brand accents, not theme-aware - they look the same in
@@ -578,18 +594,18 @@ section.q{border-bottom:var(--bd);padding:86px 0}
    not an inherited var(--text), which flips to cream in dark mode and reads as
    near-invisible white-on-lime (docs/landing.jpg). .trio.plain overrides both properties
    right below for its own theme-aware surface, so this never leaks into that case. */
-.trio .card:nth-child(1){background:var(--turq);color:var(--ink)}
+.trio .card{background:var(--surface);color:var(--text);box-shadow:none}
 /* Same fix as .stepcard:nth-child(2) - see that rule's comment. Cream text on full-
    strength violet passed contrast but read as "not black like its siblings"; lightening
    the card instead keeps ink text consistent across all three. */
-.trio .card:nth-child(2){background:color-mix(in srgb, var(--violet) 38%, var(--cream) 62%);color:var(--ink)}
-.trio .card:nth-child(3){background:var(--lime);color:var(--ink)}
+
 /* Its enclosing section is .sec-lime (background:var(--lime);color:var(--ink)) - ink
    text is correct against a lime background, but wrong the moment this card swaps to
    var(--surface), which (unlike lime) DOES flip dark in dark mode. Without this, the
    card inherited --ink from the section and rendered near-black text on the near-black
    dark-mode surface - unreadable (docs/landing.png). */
 .trio.plain .card{background:var(--surface);color:var(--text)}
+.counts[hidden]{display:none}
 .counts{display:grid;grid-template-columns:repeat(3,1fr);margin-top:52px;border:var(--bd);box-shadow:var(--sh-lg);background:var(--cream);color:var(--ink)}
 .counts>div{padding:24px 22px;border-right:2px solid var(--ink)}
 .counts>div:last-child{border-right:0}
@@ -607,10 +623,10 @@ section.q{border-bottom:var(--bd);padding:86px 0}
 .clean{display:flex;flex-direction:column;gap:11px}
 .clean .row{border:2.5px solid var(--ink);padding:12px 13px;background:var(--cream);font-size:15px;font-weight:700;display:flex;justify-content:space-between;align-items:center}
 .clean .row .tick{font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:12px;font-weight:700;background:var(--lime);color:var(--ink);border:2px solid var(--ink);padding:2px 7px}
-.chips{display:flex;flex-wrap:wrap;gap:14px;margin-top:38px;justify-content:center}
+.chips{display:flex;flex-wrap:wrap;gap:14px;margin-top:38px;justify-content:flex-start}
 .chip{border:var(--bd);box-shadow:var(--sh);background:var(--cream);color:var(--ink);padding:13px 18px;font-weight:800;font-size:17px;display:flex;align-items:center;gap:11px}
 .chip .v{font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:13px;font-weight:700;background:var(--lime);color:var(--ink);border:2px solid var(--ink);padding:2px 8px}
-.bigstat{display:flex;align-items:center;justify-content:center;gap:28px;flex-wrap:wrap;margin-top:44px;text-align:left;border:var(--bd);box-shadow:var(--sh-lg);background:var(--cream);color:var(--ink);padding:28px 30px}
+.bigstat{display:flex;align-items:center;justify-content:flex-start;gap:28px;flex-wrap:wrap;margin-top:44px;text-align:left;border:var(--bd);box-shadow:var(--sh-lg);background:var(--cream);color:var(--ink);padding:28px 30px}
 .bigstat .pct{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(58px,10vw,118px);line-height:.9;letter-spacing:-.04em}
 .bigstat .cap{font-weight:700;font-size:19px;max-width:33ch}
 .tl{margin-top:42px;border:var(--bd);box-shadow:var(--sh-lg);background:var(--cream);color:var(--ink)}
@@ -627,10 +643,10 @@ thead th.mine{background:var(--lime)}
 tbody th{font-weight:700;width:28%}
 td.mine{background:rgba(204,255,51,.4);font-weight:800}
 td.them{color:#5B564D;font-weight:600}
-.cta{background:var(--flame);color:var(--ink);padding:104px 0;text-align:center;border-bottom:var(--bd)}
-.cta h2{font-size:clamp(27px,4.4vw,54px);margin:0 auto}
-.cta p{margin:26px auto 0;font-size:20px;font-weight:600;max-width:52ch}
-.cta .btn{margin-top:36px;background:var(--cream);color:var(--ink)}
+.cta{padding:88px 0;text-align:left;border-bottom:var(--bd)}
+.cta h2{font-size:clamp(27px,4.4vw,54px);margin:0;max-width:22ch}
+.cta p{margin:22px 0 0;font-size:20px;font-weight:600;max-width:52ch}
+.cta .btn{margin-top:32px}
 footer{background:var(--ink);color:var(--cream);padding:58px 0 32px}
 .f-top{display:flex;justify-content:space-between;gap:34px;flex-wrap:wrap;align-items:flex-start}
 /* Three columns, industry-standard footer shape: a heading and a stack of links per
@@ -2505,6 +2521,10 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
    checkbox. A plain glyph; and a stale row gets no tick at all (see verifiedLine()). */
 .verified .tick{width:auto;height:auto;border:0;background:none;color:var(--text);font-size:12px}
 .verified.stale{border-style:solid;color:var(--muted)}
+/* Design brief F6: the tick stays on the line it belongs to. With wrap on, a sentence too
+   long for one line dropped below the tick as a separate flex row; now the sentence wraps
+   inside its own item. */
+.verified{flex-wrap:nowrap;align-items:baseline}
 /* Refresh in the header duplicated the feed's own refresh control (the filter pane's
    footer on desktop, the icon beside Filters on mobile) and sat among the tabs looking
    like a sixth screen. Kept in the DOM for its tests; never shown. */
@@ -2697,6 +2717,21 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
         </div>
       </div>
 
+      <!-- The product shot is one real posting from the live index (/api/landing/sample),
+           drawn with the feed's own card markup, beside the requirements read out of it.
+           Hidden unless the call returns a posting: no mockup stands in for it. -->
+      <div class="proof" id="landingProof" hidden>
+        <div class="proof-col">
+          <div class="proof-k" data-i18n="proof_card_k">A role in the feed right now</div>
+          <div class="lp-shot" id="lpCard"></div>
+        </div>
+        <div class="proof-col">
+          <div class="proof-k" data-i18n="proof_asks_k">What the posting asks for</div>
+          <div class="lp-asks" id="lpAsks"></div>
+          <p class="proof-note" data-i18n="proof_note">Read from the posting itself. Anything we deduced rather than read is marked "estimated".</p>
+        </div>
+      </div>
+
       <div class="trio">
         <div class="card">
           <div class="k" style="font-size:13px">01</div>
@@ -2715,7 +2750,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
         </div>
       </div>
 
-      <div class="counts">
+      <div class="counts" id="landingCounts" hidden>
         <!-- Each tile stays hidden until its live figure arrives and is non-zero. The third
              tile ("0 reposts, ghost jobs and AI slop") was a promise no index can keep, so
              it is gone rather than softened. -->
@@ -2729,13 +2764,13 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
         </div>
       </div>
 
-      <div style="text-align:center;margin-top:44px">
+      <div class="q-cta">
         <button onclick="openClerkAuth('sign-up')" class="btn primary big" data-i18n="cta_primary">Get started ↗</button>
       </div>
     </div>
   </section>
 
-  <section class="q sec-turq" id="boards">
+  <section class="q" id="boards">
     <div class="wrap">
       <div class="intro">
         <div class="q-tag" data-i18n="boards_tag">Fair question</div>
@@ -2795,7 +2830,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
     </div>
   </section>
 
-  <section class="q sec-lime" id="refer">
+  <section class="q" id="refer">
     <div class="wrap">
       <div class="intro">
         <div class="q-tag" data-i18n="refer_tag">Still deciding?</div>
@@ -2818,8 +2853,8 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
         <div class="card"><div class="k">03</div><h3 data-i18n="refer_card3_title">Earn coins</h3><p data-i18n="refer_card3_desc">Each friend who subscribes earns you coins off your next payment, up to 25% off.</p></div>
       </div>
 
-      <div style="text-align:center;margin-top:44px">
-        <button onclick="openClerkAuth('sign-up')" class="btn cream big" data-i18n="refer_cta">Get my referral link ↗</button>
+      <div class="q-cta">
+        <button onclick="openClerkAuth('sign-up')" class="btn primary big" data-i18n="refer_cta">Get my referral link ↗</button>
       </div>
     </div>
   </section>
@@ -2848,7 +2883,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
     <div class="wrap">
       <h2 class="dsp lh"><span class="s"><span data-i18n="cta2_h2_prefix">We will find the</span> <span class="hl" data-i18n="filters_h2_hl">exact job</span> <span data-i18n="cta2_h2_suffix">made for you.</span></span></h2>
       <p><span class="s" data-i18n="cta2_copy">Every listing on the internet. Filtered to the few that actually fit you.</span></p>
-      <button onclick="openClerkAuth('sign-up')" class="btn big" style="margin-top:34px" data-i18n="cta_primary">Get started ↗</button>
+      <button onclick="openClerkAuth('sign-up')" class="btn primary big" data-i18n="cta_primary">Get started ↗</button>
     </div>
   </section>
 
@@ -5003,6 +5038,9 @@ var I18N = {
     nav_seekers: "For job seekers",
     nav_orgs: "For organisations",
     nav_employers: "For employers",
+    proof_card_k: "A role in the feed right now",
+    proof_asks_k: "What the posting asks for",
+    proof_note: "Read from the posting itself. Anything we deduced rather than read is marked \"estimated\".",
     nav_what: "What we do",
     nav_boards: "Job boards",
     nav_get_paid: "Earn coins",
@@ -5159,6 +5197,9 @@ var I18N = {
     nav_seekers: "Candidats",
     nav_orgs: "Organisations",
     nav_employers: "Employeurs",
+    proof_card_k: "Une offre du fil en ce moment",
+    proof_asks_k: "Ce que l'offre demande",
+    proof_note: "Lu dans l'offre elle-même. Ce que nous avons déduit plutôt que lu est marqué « estimé ».",
     nav_what: "Ce que nous faisons",
     nav_boards: "Sites d'emploi",
     nav_get_paid: "Earn coins",
@@ -5315,6 +5356,9 @@ var I18N = {
     nav_seekers: "Für Jobsuchende",
     nav_orgs: "Für Organisationen",
     nav_employers: "Für Arbeitgeber",
+    proof_card_k: "Eine Stelle, gerade im Feed",
+    proof_asks_k: "Was die Ausschreibung verlangt",
+    proof_note: "Aus der Ausschreibung selbst gelesen. Was wir abgeleitet statt gelesen haben, ist als „geschätzt“ markiert.",
     nav_what: "Was wir tun",
     nav_boards: "Jobbörsen",
     nav_get_paid: "Earn coins",
@@ -5471,6 +5515,9 @@ var I18N = {
     nav_seekers: "Para candidatos",
     nav_orgs: "Para organizaciones",
     nav_employers: "Para empleadores",
+    proof_card_k: "Un puesto del feed ahora mismo",
+    proof_asks_k: "Lo que pide la oferta",
+    proof_note: "Leído de la propia oferta. Lo que dedujimos en lugar de leer se marca como «estimado».",
     nav_what: "Qué hacemos",
     nav_boards: "Portales de empleo",
     nav_get_paid: "Earn coins",
@@ -5627,6 +5674,9 @@ var I18N = {
     nav_seekers: "Para candidatos",
     nav_orgs: "Para organizações",
     nav_employers: "Para empregadores",
+    proof_card_k: "Uma vaga no feed agora",
+    proof_asks_k: "O que a vaga pede",
+    proof_note: "Lido da própria vaga. O que deduzimos em vez de ler aparece como «estimado».",
     nav_what: "O que fazemos",
     nav_boards: "Portais de emprego",
     nav_get_paid: "Earn coins",
@@ -5783,6 +5833,9 @@ var I18N = {
     nav_seekers: "Per chi cerca lavoro",
     nav_orgs: "Per le organizzazioni",
     nav_employers: "Per i datori di lavoro",
+    proof_card_k: "Un ruolo nel feed in questo momento",
+    proof_asks_k: "Cosa chiede l'annuncio",
+    proof_note: "Letto dall'annuncio stesso. Ciò che abbiamo dedotto invece di leggere è segnato come «stimato».",
     nav_what: "Cosa facciamo",
     nav_boards: "Portali di lavoro",
     nav_get_paid: "Earn coins",
@@ -5939,6 +5992,9 @@ var I18N = {
     nav_seekers: "Voor werkzoekenden",
     nav_orgs: "Voor organisaties",
     nav_employers: "Voor werkgevers",
+    proof_card_k: "Een vacature uit de feed, nu",
+    proof_asks_k: "Wat de vacature vraagt",
+    proof_note: "Uit de vacature zelf gelezen. Wat we afleidden in plaats van lazen, staat als ‘geschat’.",
     nav_what: "Wat we doen",
     nav_boards: "Vacaturesites",
     nav_get_paid: "Earn coins",
@@ -6095,6 +6151,9 @@ var I18N = {
     nav_seekers: "求職者の方へ",
     nav_orgs: "組織の方へ",
     nav_employers: "採用企業の方へ",
+    proof_card_k: "今フィードにある求人",
+    proof_asks_k: "求人が求めていること",
+    proof_note: "求人そのものから読み取った内容です。読み取りではなく推定したものには「推定」と表示します。",
     nav_what: "私たちの役割",
     nav_boards: "求人サイト",
     nav_get_paid: "Earn coins",
@@ -6251,6 +6310,9 @@ var I18N = {
     nav_seekers: "求职者",
     nav_orgs: "机构用户",
     nav_employers: "招聘方",
+    proof_card_k: "信息流中的一个真实职位",
+    proof_asks_k: "职位要求",
+    proof_note: "从职位原文中读取。凡是推断而非读取的内容都标为“估计”。",
     nav_what: "我们的服务",
     nav_boards: "招聘网站对比",
     nav_get_paid: "Earn coins",
@@ -6407,6 +6469,9 @@ var I18N = {
     nav_seekers: "구직자용",
     nav_orgs: "기관용",
     nav_employers: "채용 기업용",
+    proof_card_k: "지금 피드에 있는 공고",
+    proof_asks_k: "공고가 요구하는 것",
+    proof_note: "공고 원문에서 읽은 내용입니다. 읽지 않고 추정한 항목은 '추정'으로 표시합니다.",
     nav_what: "우리가 하는 일",
     nav_boards: "채용 사이트",
     nav_get_paid: "Earn coins",
@@ -6563,6 +6628,9 @@ var I18N = {
     nav_seekers: "Соискателям",
     nav_orgs: "Организациям",
     nav_employers: "Работодателям",
+    proof_card_k: "Вакансия из ленты прямо сейчас",
+    proof_asks_k: "Что требуется в вакансии",
+    proof_note: "Взято из самой вакансии. То, что мы вывели, а не прочитали, помечено как «оценка».",
     nav_what: "Что мы делаем",
     nav_boards: "Джоб-сайты",
     nav_get_paid: "Earn coins",
@@ -6719,6 +6787,9 @@ var I18N = {
     nav_seekers: "للباحثين عن عمل",
     nav_orgs: "للمؤسسات",
     nav_employers: "لأصحاب العمل",
+    proof_card_k: "وظيفة في الموجز الآن",
+    proof_asks_k: "ما يطلبه الإعلان",
+    proof_note: "مقروء من الإعلان نفسه. ما استنتجناه بدلًا من قراءته مُعلَّم بكلمة «تقديري».",
     nav_what: "ماذا نفعل",
     nav_boards: "مواقع الوظائف",
     nav_get_paid: "Earn coins",
@@ -6875,6 +6946,9 @@ var I18N = {
     nav_seekers: "Untuk pencari kerja",
     nav_orgs: "Untuk organisasi",
     nav_employers: "Untuk pemberi kerja",
+    proof_card_k: "Lowongan di feed saat ini",
+    proof_asks_k: "Yang diminta lowongan",
+    proof_note: "Dibaca dari lowongan itu sendiri. Yang kami simpulkan, bukan baca, ditandai \"perkiraan\".",
     nav_what: "Apa yang kami lakukan",
     nav_boards: "Situs lowongan",
     nav_get_paid: "Earn coins",
@@ -7031,6 +7105,9 @@ var I18N = {
     nav_seekers: "Cho người tìm việc",
     nav_orgs: "Cho tổ chức",
     nav_employers: "Cho nhà tuyển dụng",
+    proof_card_k: "Một vị trí trong bảng tin lúc này",
+    proof_asks_k: "Tin tuyển dụng yêu cầu gì",
+    proof_note: "Đọc từ chính tin tuyển dụng. Điều chúng tôi suy luận thay vì đọc được được đánh dấu \"ước tính\".",
     nav_what: "Chúng tôi làm gì",
     nav_boards: "Trang tuyển dụng",
     nav_get_paid: "Earn coins",
@@ -7187,6 +7264,9 @@ var I18N = {
     nav_seekers: "İş arayanlar için",
     nav_orgs: "Kurumlar için",
     nav_employers: "İşverenler için",
+    proof_card_k: "Şu an akıştaki bir ilan",
+    proof_asks_k: "İlanın istedikleri",
+    proof_note: "İlanın kendisinden okundu. Okumak yerine çıkardıklarımız \"tahmini\" olarak işaretli.",
     nav_what: "Ne yapıyoruz",
     nav_boards: "İş ilanı siteleri",
     nav_get_paid: "Earn coins",
@@ -7343,6 +7423,9 @@ var I18N = {
     nav_seekers: "Dla szukających pracy",
     nav_orgs: "Dla organizacji",
     nav_employers: "Dla pracodawców",
+    proof_card_k: "Oferta z feedu w tej chwili",
+    proof_asks_k: "Czego wymaga ogłoszenie",
+    proof_note: "Odczytane z samego ogłoszenia. To, co wywnioskowaliśmy zamiast odczytać, jest oznaczone jako „szacunek”.",
     nav_what: "Co robimy",
     nav_boards: "Portale z ofertami pracy",
     nav_get_paid: "Earn coins",
@@ -14314,7 +14397,7 @@ function applyDailyCountText(){
     var dtxt = fmtCount(checked);
     each(document.querySelectorAll(".live-dailycount"), function(el){ el.textContent = el.classList.contains("hl") ? dtxt + " " + t("jobs", "jobs") : dtxt; });
     var sc = $("stat-scraped");
-    if (sc) { sc.textContent = dtxt; sc.parentNode.style.display = ""; }
+    if (sc) { sc.textContent = dtxt; sc.parentNode.style.display = ""; if ($("landingCounts")) $("landingCounts").hidden = false; }
     ["heroEyebrow", "whatCount"].forEach(function(id){ var el = $(id); if (el) el.style.display = ""; });
     // The visible count is the section heading now; drop the stand-in that kept the
     // outline h1 > h2 > h3 while the count was still hidden.
@@ -14322,7 +14405,7 @@ function applyDailyCountText(){
   }
   if (boards > 0) {
     var st = $("stat-targets");
-    if (st) { st.textContent = fmtCount(boards); st.parentNode.style.display = ""; }
+    if (st) { st.textContent = fmtCount(boards); st.parentNode.style.display = ""; if ($("landingCounts")) $("landingCounts").hidden = false; }
     each(document.querySelectorAll(".live-targetcount"), function(el){ el.textContent = fmtCount(boards); });
   }
   if (jobs > 0) each(document.querySelectorAll(".live-jobcount"), function(el){ el.textContent = fmtCount(jobs); });
@@ -14330,6 +14413,53 @@ function applyDailyCountText(){
   // ship "42,000+" and "4,000+" in the markup and keep them whenever the read failed.
   if (jobs > 0 && boards > 0) each(document.querySelectorAll(".live-only"), function(el){ el.style.display = ""; });
   if (boards > 0) renderSourcesMarquee();
+}
+
+// Design brief P2: the landing page's product shot is a real posting from the live index,
+// drawn with the feed card's own markup, and beside it the requirements read out of that
+// posting (detailFacts, the same block the detail pane shows). Fetched only when the
+// section scrolls near, so the app views and a bounce off the hero never ask for it. A
+// failed or empty read leaves the block hidden: no mockup stands in for a real role.
+function landingSampleCard(j){
+  var pay = fmtPay(j.salary);
+  return '<article class="card" aria-label="' + esc(j.role + (j.co ? " at " + j.co : "")) + '">' +
+    '<div class="head">' + logoTile(j) +
+      '<div class="t"><div class="role">' + esc(j.role) + '</div>' +
+      '<div class="co">' + coLine(j) + '</div></div></div>' +
+    '<div class="badges">' +
+      '<span class="b' + (isFresh(j) ? ' fresh' : '') + '" title="' + esc(postedOn(j)) + '">' + esc(agoLabel(j)) + '</span>' +
+      '<span class="b plain">' + esc(kindLabel(j.kind)) + '</span>' +
+      (j.visa === true ? '<span class="b visa">SPONSORS VISA</span>' : '') +
+      (primaryCategory(j) ? '<span class="fact">' + esc(primaryCategory(j)) + '</span>' : '') +
+      (pay ? '<span class="fact pay" title="Stated in the posting">' + esc(pay) + '</span>' : '') +
+    '</div>' +
+    '<div class="verified-row">' + verifiedLine(j) +
+      '<a class="btn primary" href="' + esc(j.url) + '" target="_blank" rel="nofollow noopener">' +
+        esc(t("apply")) + '<span class="out">↗</span></a></div>' +
+  '</article>';
+}
+function renderLandingSample(j){
+  var box = $("landingProof"), cardEl = $("lpCard"), asks = $("lpAsks");
+  if (!box || !cardEl || !asks || !j || !j.role || !/^https?:\/\//.test(String(j.url || ""))) return;
+  var facts = "";
+  try { facts = detailFacts(j); } catch (e) { facts = ""; }
+  if (!facts || facts.indexOf("kvlist") < 0) return;
+  cardEl.innerHTML = landingSampleCard(j);
+  asks.innerHTML = facts;
+  box.hidden = false;
+}
+function fetchLandingSample(){
+  var sec = $("what");
+  if (!sec || !$("landingProof")) return;
+  var go = function(){
+    fetch("/api/landing/sample").then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(d){ if (d && d.job) renderLandingSample(d.job); }).catch(function(){});
+  };
+  if (!("IntersectionObserver" in window)) { go(); return; }
+  var io = new IntersectionObserver(function(entries){
+    if (entries.some(function(e){ return e.isIntersecting; })) { io.disconnect(); go(); }
+  }, { rootMargin: "600px 0px" });
+  io.observe(sec);
 }
 
 function fetchLiveLandingStats(){
@@ -20489,6 +20619,7 @@ function handleUpgradeReturn(){
 // so window.Clerk is exactly as available here as it was under `load`.
 async function bootApp(){
   fetchLiveLandingStats();
+  fetchLandingSample();
 
   // Keep the Field chips in sync with whatever domains the server actually classifies
   // jobs into. Non-fatal: the seeded FIELDS list above stays in use if this fails.
