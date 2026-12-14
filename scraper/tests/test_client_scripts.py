@@ -75,6 +75,9 @@ class TestClientScripts(unittest.TestCase):
     def test_cascade_selection(self):
         self._run_js_test("cascade_selection.test.js")
 
+    def test_signout_to(self):
+        self._run_js_test("signout_to.test.js")
+
     def test_city_scopes(self):
         self._run_js_test("city_scopes.test.js")
 

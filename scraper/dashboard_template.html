@@ -7892,6 +7892,22 @@ function openAuthFromUrl(){
 // account instead of being sent to the ops console. Read once; the workspace rewrites the URL.
 var STAFF_INTEL = typeof location !== "undefined" && new URLSearchParams(location.search).get("view") === "intel";
 
+// Sign out and leave, whatever Clerk says. signOut() rejects with "You are signed out"
+// when the session already expired (PostHog, /settings, Android and iOS), and its success
+// callback then never runs, so the button looked dead. The destination is ours either way,
+// and a stalled request still leaves after 4 s.
+function signOutTo(url){
+  var left = false;
+  function leave(){ if (!left) { left = true; window.location.href = url || "/"; } }
+  try {
+    // The callback form keeps Clerk from navigating on its own (no afterSignOutUrl is
+    // configured); the rejection handler covers the expired-session case it never calls.
+    var p = window.Clerk && Clerk.signOut ? Clerk.signOut(leave) : (leave(), null);
+    if (p && typeof p.then === "function") p.then(null, leave);
+  } catch (e) { leave(); }
+  setTimeout(leave, 4000);
+}
+
 window.openClerkAuth = function(mode){
   if (!window.Clerk) {
     // Clerk's script is deferred, so an early click can land before it exists. Retry once
@@ -10402,7 +10418,7 @@ function renderAccountPanel(){
 
   var mgr = $("btnManageAccount"), out = $("btnSignOut"), others = $("btnSignOutOthers");
   if (mgr) mgr.onclick = function(){ Clerk.openUserProfile(); };
-  if (out) out.onclick = function(){ (setHadSession(false), Clerk.signOut(function(){ window.location.href = "/"; })); };
+  if (out) out.onclick = function(){ (setHadSession(false), signOutTo("/")); };
   var dExport = $("btnExportData"), dAcc = $("btnDeleteAccount");
   if (dExport) dExport.onclick = function(){
     dExport.disabled = true;
@@ -10420,7 +10436,7 @@ function renderAccountPanel(){
       toast(d.clerk_deleted === false
         ? "Your account is deleted here. Write to support to finish removing your sign-in."
         : "Your account is deleted.");
-      Clerk.signOut(function(){ window.location.href = "/"; });
+      signOutTo("/");
     });
   };
 
@@ -14274,7 +14290,7 @@ window.signalSessionExpired = function(){
     // destination ourselves removes the ambiguity instead of trusting a default.
     try {
       if (window.Clerk && Clerk.signOut) {
-        (setHadSession(false), Clerk.signOut(function(){ window.location.href = "/"; }));
+        (setHadSession(false), signOutTo("/"));
         return;
       }
     } catch (er) {}
@@ -14334,7 +14350,7 @@ window.showSuspended = function(susp, email){
     // destination ourselves removes the ambiguity instead of trusting a default.
     try {
       if (window.Clerk && Clerk.signOut) {
-        (setHadSession(false), Clerk.signOut(function(){ window.location.href = "/"; }));
+        (setHadSession(false), signOutTo("/"));
         return;
       }
     } catch (er) {}
