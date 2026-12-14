@@ -826,6 +826,26 @@ def growth_map(conn, days: int) -> dict:
         return hit
 
 
+def well_read_since(conn) -> Optional[_dt.date]:
+    """First panel day that read at least 40% of today's employers (the rule growth_map and the
+    latest-day banner use). Earlier days are our coverage starting, not hiring. None without a DB."""
+    if conn is None:
+        return None
+    try:
+        with conn.cursor() as cur:
+            cur.execute("""SELECT MIN(snapshot_date) FROM panel_coverage WHERE companies_observed >= 0.4 *
+                           (SELECT MAX(companies_observed) FROM panel_coverage WHERE snapshot_date > CURRENT_DATE - 14);""")
+            d = cur.fetchone()[0]
+        conn.commit()
+        return d
+    except Exception:
+        try:
+            conn.rollback()
+        except Exception:
+            pass
+        return None
+
+
 def growth_for(g: dict, names, min_base: int = 10):
     """(fraction | None, flag | None) for the employer names, same-store, exclusions honoured."""
     if not g.get("since"):
@@ -2000,6 +2020,10 @@ def lm_flow(ctx, conn, query):
     # plotted week: summing in a city we started reading later would draw a step as hiring.
     cities = set(filt.get("city", ())) | ({k for k, _ in series} if by == "city" else set())
     start = max([flow.first_valid] + [flow.city_start(x) for x in cities])
+    wr = well_read_since(conn)
+    if wr:          # and never before the first week that starts on a well-read panel day
+        start = max(start, next((i for i, w in enumerate(flow.weeks) if w >= wr), start))
+    start = min(start, c)
     lo = max(0, c - weeks_n, start)
     out = []
     for key, vec in series:
@@ -2019,7 +2043,8 @@ def lm_flow(ctx, conn, query):
             "method": "Weekly count of postings first seen by us (not posted-on). Aggregators and the first 7 days "
                       "of any careers board new to us are left out, so coverage growth is not read as hiring. "
                       "Forecasts are labelled, carry an interval and are shown with the history they extend. "
-                      "History starts at the first week our corpus was read at scale (history_starts); the "
+                      "History starts at the first week our corpus was read at scale and the daily panel read at least 40% "
+                      "of today's employers (history_starts); the "
                       "weeks before it are our coverage starting, not hiring. With cities the same rule is applied "
                       "to each city's own volume; excluded_new_board_roles counts all places."}
 

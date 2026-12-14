@@ -476,6 +476,15 @@ class TestFlowAndForecast(unittest.TestCase):
             r = lm.lm_flow(None, None, q(by="country", forecast="0", region="x", city="london"))
             self.assertEqual(r["unsupported_filters"], [])             # city is a flow dimension now
             self.assertEqual(r["filters"]["city"], ["london"])
+            real = lm.well_read_since
+            lm.well_read_since = lambda conn: f.weeks[20]       # panel only well read from week 20
+            try:
+                r = lm.lm_flow(None, None, q(forecast="0"))
+            finally:
+                lm.well_read_since = real
+            self.assertEqual(r["history_starts"], f.weeks[20].isoformat())
+            self.assertEqual(r["weeks"][0], f.weeks[20].isoformat())
+            self.assertIsNone(lm.well_read_since(None))
         finally:
             lm._FLOW.update(flow=None, at=0.0)
 
