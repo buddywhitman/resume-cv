@@ -37,3 +37,7 @@ Public figures: co-founders Narayan Subramaniam (CEO) and Niraj Rajmohan (CTO). 
 - Niraj Rajmohan: co-founder and CTO of Ultraviolette (named in the press coverage of Vinayak Bhat's promotion: https://www.autocarpro.in/news/ultraviolette-promotes-vinayak-bhat-to-chief-product-officer--122109).
 - Vinayak Bhat: Chief Product Officer (same source; interview: https://www.electrive.com/2026/10/10/it-is-easier-to-come-down-ultraviolette-automotives-vinayak-bhat-makes-the-case-for-a-top-down-strategy/).
 - No power-electronics or electronics-systems lead is named publicly; these are senior fallbacks for a startup of this size. An engineer on the team (LinkedIn search "Ultraviolette power electronics") is the better first note.
+
+## Named contacts added 2026-12-14 (public sources; verify name, title and team on LinkedIn before sending)
+- **Narayan Subramaniam**: co-founder and CEO of Ultraviolette; interviews with Autocar Pro and EVO India. Source: autocarpro.in interview with Narayan Subramaniam
+- **Vinayak Bhat**: Ultraviolette Chief Product Officer; electrive interview (Oct 2026). Source: electrive.com/2026/10/10 interview

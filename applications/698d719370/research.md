@@ -35,3 +35,7 @@ Graduating July 2027. In-office in Bengaluru. Ask whether a July 2027 start work
 
 ## Named contacts searched 2026-12-06
 No name found for Sarvam API team (no lead or blog author named in public sources; the careers pages list roles only). Use the LinkedIn search strings above; do not guess names.
+
+## Named contacts added 2026-12-14 (public sources; verify name, title and team on LinkedIn before sending)
+- **Pratyush Kumar**: co-founder and CEO of Sarvam AI (Business Today, Feb 2026). Source: businesstoday.in Sarvam founders story (Feb 2026)
+- **Vivek Raghavan**: co-founder of Sarvam AI (Business Today, Feb 2026). Source: businesstoday.in Sarvam founders story (Feb 2026)
