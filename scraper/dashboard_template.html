@@ -1732,7 +1732,10 @@ body.map-view .filters-bar,body.map-view #appFilters,body.map-view #refreshFeedB
 .meter i{display:block;height:100%;background:var(--lime)}
 .ob .meter{margin:12px 0 30px}
 .ob h2{font-size:34px;line-height:1.12}
-.ob .why{margin-top:14px;border:2px dashed var(--line);background:var(--surface);padding:12px;font-size:14px}
+.ob .why{margin:10px 0 0;font-size:15px;line-height:1.45;color:var(--muted);max-width:60ch}
+.ob .why-more{margin-top:4px;font-size:14px;color:var(--muted);max-width:60ch}
+.ob .why-more summary{cursor:pointer;font-weight:600;color:var(--text);text-decoration:underline;text-underline-offset:3px;width:max-content;min-height:24px}
+.ob .why-more p{margin:6px 0 0;line-height:1.45}
 .ob .block{margin-top:26px}
 .ob input[type=text]{width:100%;border:var(--bd);background:var(--surface);padding:13px;font-weight:700}
 .ob .foot{display:flex;gap:12px;align-items:center;position:sticky;bottom:0;z-index:3;margin-top:14px;background:var(--bg);padding:8px 0 calc(8px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line-soft)}
@@ -12330,6 +12333,19 @@ window.addEventListener("beforeunload", function(){
 });
 // Said on every question screen (and beside "Let me fix something"): the profile is the
 // permanent, broad answer and the feed filters are where it gets narrowed for a while.
+// Design brief O4: an explanation is plain muted text under the question, one sentence,
+// not a dashed box (dashed means "estimate" everywhere else in the app). The rest of the
+// reasoning sits behind a "Why we ask" toggle. Steps whose second sentence is the point -
+// the CV read-back, the privacy note on the CV upload, the referral code and the
+// "somewhere you cannot work yet" choice - keep the whole text.
+var OB_WHY_WHOLE = ["confirm", "resume", "referral", "routes"];
+function obWhyHTML(why, k){
+  if (!why) return "";
+  var m = OB_WHY_WHOLE.indexOf(k) === -1 && /^([^<]+?[.?!])\s+(?=[A-Z\u201c"])([\s\S]+)$/.exec(why);
+  if (!m) return '<p class="why">' + why + '</p>';
+  return '<p class="why">' + m[1] + '</p>' +
+    '<details class="why-more"><summary>Why we ask</summary><p>' + m[2] + '</p></details>';
+}
 var OB_SELECT_HINT = "Select everything you are remotely interested in; you can narrow it in the feed filters later.";
 function renderOnboard(){
   var S = steps(), i = Math.min(state.ob.i, S.length - 1), k = S[i].k, p = state.profile;
@@ -12352,7 +12368,7 @@ function renderOnboard(){
       '<div class="meter"><i style="width:' + Math.round((i + 1) / S.length * 100) + '%"></i></div>') +
       (state.ob.banner && editing1 ? '<div class="notice-bar ob-banner" role="status"><span>' + esc(state.ob.banner) + '</span></div>' : '') +
       '<h2 id="obTitle" tabindex="-1">' + q + '</h2>' +
-      (why ? '<div class="why"><span class="s">' + why + '</span></div>' : '') +
+      obWhyHTML(why, k) +
       (["resume", "referral", "confirm"].indexOf(k) === -1
         ? '<div class="ob-select-hint hint">' + OB_SELECT_HINT + '</div>' : '') +
       // Live match count (docs/onboarding-friction.md, Stage 3) - fed by the same
