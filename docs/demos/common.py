@@ -68,7 +68,7 @@ def sign_in(browser, persona, ticket, *, video_dir=None, size=(1920, 1146), sche
     ctx.close()
     kw2 = dict(kw, storage_state=state)
     if video_dir:
-        kw2.update(record_video_dir=str(video_dir), record_video_size={"width": size[0] * (2 if mobile else 1), "height": size[1] * (2 if mobile else 1)})
+        kw2.update(record_video_dir=str(video_dir), record_video_size={"width": size[0], "height": size[1]})
     ctx = browser.new_context(**kw2)
     ctx.add_init_script(CURSOR_JS)
     if cache:
