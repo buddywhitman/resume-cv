@@ -1943,6 +1943,16 @@ body.map-view .filters-bar,body.map-view #appFilters,body.map-view #refreshFeedB
 .ia-nav .tab[aria-current="true"]{background:var(--lime-soft,#eaffb0)}
 #view-org .nav{gap:8px;min-width:0}
 #intelScreen > section[hidden]{display:none}
+/* Design brief I4: reserve each Overview panel's loaded height so nothing jumps as data lands
+   (measured CLS 0.42 with the panels unreserved). Heights are the rendered sizes at 1440px. */
+#iaOvIndex{min-height:277px}
+#intelCoverage{min-height:47px}
+#iaOvIndexNote{min-height:20px}
+#iaOvMovers{min-height:445px}
+.intel-flow > .intel-wait{display:block;aspect-ratio:640/150}
+@media (max-width:640px){#iaOvMovers{min-height:0}#intelCoverage{min-height:112px}#intelSubtitle{min-height:50px}}
+/* The workspace switcher is built by script; hold its row so the header does not grow under the reader. */
+@media (max-width:900px){#iaPersonas{order:9;flex:1 1 100%;min-height:40px}}
 /* Design brief I1: the audience choice inline above the data, not a modal. */
 .ia-audstrip{border:1px solid var(--line-soft);background:var(--surface);padding:16px 18px;margin:0 0 18px}
 .ia-audstrip-h{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
@@ -3005,7 +3015,7 @@ body.map-view .filters-bar,body.map-view #appFilters,body.map-view #refreshFeedB
     <!-- Coverage banner. A hiring series that cannot distinguish "they stopped hiring"
          from "we did not crawl them" is worse than no series, so the panel's own
          coverage is shown on the page rather than buried. -->
-    <div id="intelCoverage" class="card" style="padding:12px 16px; margin:16px 0; font-size:13px; display:none;"></div>
+    <div id="intelCoverage" class="card" style="padding:12px 16px; margin:16px 0; font-size:13px;"><b>Panel coverage:</b> <span style="opacity:.7">checking…</span></div>
 
     <div class="grid2" style="margin:16px 0 24px;">
       <div class="pf"><div><span class="k">Live postings</span><div class="v" id="intelPool">–</div></div></div>
@@ -14415,6 +14425,7 @@ function loadIntelOverview(){
   }).catch(function(){
     $("intelSubtitle").textContent = intelFailText(null);
     intelNote("intelMarket", intelFailText(null), loadIntelOverview);
+    var cv = $("intelCoverage"); if (cv) cv.innerHTML = "<b>Panel coverage:</b> <span style='opacity:.7'>could not be read just now, so treat every series below as unmeasured.</span>";
   });
 }
 function loadVendors(cat){
