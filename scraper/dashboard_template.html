@@ -2140,7 +2140,6 @@ body.map-view .filters-bar,body.map-view #appFilters,body.map-view #refreshFeedB
 #intel-workspace-picker[hidden]{display:none}
 #intel-workspace-picker select{max-width:190px;min-height:32px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text);font:inherit;font-size:13px;padding:2px 6px}
 #view-org [class*="cl-organization"]{color:var(--text) !important}
-@media (max-width:600px){#intel-workspace-picker{font-size:0;gap:0}#intel-workspace-picker select{max-width:130px}}
 .ia-head .ia-pv{float:right;margin:0 0 8px 12px !important;font-size:13px}
 .ia-skg{margin:0 0 6px}
 @media (max-width:900px){.ia-filtbtn{display:inline-block}}
@@ -2183,13 +2182,24 @@ body.map-view .filters-bar,body.map-view #appFilters,body.map-view #refreshFeedB
 .ia-showall{display:flex;justify-content:center;margin:8px 0 0}
 .ia-icon-svg,.ia-burger svg{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .ia-burger svg{width:22px;height:22px}
+.ia-hdrburger{display:none}
 .ia-mb-n{display:inline-grid;place-items:center;min-width:20px;height:20px;margin-left:6px;padding:0 5px;border-radius:999px;background:var(--text);color:var(--bg);font-size:12px}
 @media (max-width:900px){
   #view-org{--ia-hh:0px}
   #view-org header.site-header{position:static}
   #intelScreen.ia-shell{padding:0 14px 28px !important}
-  .ia-tourbtn{display:none}
-  #iaPersonas{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .ia-tourbtn,#view-org .nav > #iaPersonas,#view-org .nav > #intel-workspace-picker,#iaBurger{display:none !important}
+  #view-org .nav{flex-wrap:nowrap}
+  #view-org .logo-by,#view-org .logo span[style]{display:none}
+  .ia-hdrburger{display:grid !important;place-items:center;flex:none;width:44px;height:44px;margin-left:8px;padding:0;border:var(--bd,2px solid var(--line));background:var(--surface);color:var(--text);box-shadow:var(--sh,3px 3px 0 var(--line))}
+  .ia-hdrburger svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+  .ia-draud{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 4px 4px}
+  .ia-draud .ia-pbtn{min-height:44px}
+  #iaDrWs #intel-workspace-picker{display:flex;flex-direction:column;align-items:stretch;gap:4px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 4px 14px}
+  #iaDrWs #intel-workspace-picker[hidden]{display:none}
+  #iaDrWs #clerk-org-switcher-b2b{margin:0 4px 14px !important}
+  #iaDrWs [class*="cl-"]{color:var(--text) !important}
+  #iaDrWs #intel-workspace-picker select{max-width:none;min-height:44px;font-size:15px;text-transform:none;letter-spacing:0}
   .ia-mbar{display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:60;background:var(--bg);margin:0 -14px 12px;padding:8px 14px;border-bottom:1px solid var(--surface-2)}
   .ia-burger{width:44px;height:44px;flex:none}
   .ia-mb-cur{flex:1 1 auto;min-width:0;font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -2911,6 +2921,7 @@ body.map-view .filters-bar,body.map-view #appFilters,body.map-view #refreshFeedB
       <label id="intel-workspace-picker" hidden>Workspace <select aria-label="Switch workspace"></select></label>
       <div id="clerk-org-switcher-b2b" style="margin-left:8px;"></div>
       <div id="clerk-user-button-b2b" style="margin-left:8px;"></div>
+      <button type="button" class="hamburger-btn ia-hdrburger" id="iaHdrBurger" aria-label="Open menu" aria-expanded="false" aria-controls="iaDrawer" aria-haspopup="dialog"><svg viewBox="0 0 24 24" class="ico-burger" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     </div>
   </header>
   <div class="screen on ia-shell" id="intelScreen">
@@ -2924,8 +2935,8 @@ body.map-view .filters-bar,body.map-view #appFilters,body.map-view #refreshFeedB
     </div>
     <div class="ia-scrim" id="iaScrim"></div>
     <aside class="ia-drawer" id="iaDrawer" role="dialog" aria-modal="true" aria-label="Sections">
-      <div class="ia-dr-head"><b>Sections</b><button type="button" class="icon-btn ia-burger" id="iaDrClose" aria-label="Close sections menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-      <div class="ia-dr-body" id="iaDrawerNav"></div>
+      <div class="ia-dr-head"><b>Menu</b><button type="button" class="icon-btn ia-burger" id="iaDrClose" aria-label="Close sections menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <div class="ia-dr-body"><div id="iaDrWs"></div><div id="iaDrAud"></div><div id="iaDrawerNav"></div></div>
     </aside>
     <div id="iaFilters" role="group" aria-label="Filters" hidden></div>
     <section data-itab="overview">
@@ -16374,6 +16385,12 @@ function iaBuildChrome(){
     nav.innerHTML = P.groups.map(function(g){ return grp(g[0], g[1]); }).join("") + grp("Explore", IA_TOOLS.slice(0, -2)) + grp("Account", IA_TOOLS.slice(-2));
     nav.querySelectorAll("button").forEach(function(b){ b.onclick = function(){ iaShow(b.getAttribute("data-itab")); }; });
   }
+  var da = $("iaDrAud");
+  if (da) {
+    da.innerHTML = IA.locked ? "" : "<div class='ia-sgrp' role='group' aria-label='Audience'><div class='ia-sh'>Audience</div><div class='ia-draud'>" + Object.keys(IA_PERSONAS).map(function(k){
+      return "<button type='button' class='ia-pbtn' data-p='" + k + "' aria-pressed='" + (k === IA.persona) + "'>" + esc(IA_PERSONAS[k].short) + "</button>"; }).join("") + "</div></div>";
+    da.querySelectorAll("button").forEach(function(b){ b.onclick = function(){ iaLayer($("iaDrawer"), false); iaSetPersona(b.getAttribute("data-p")); }; });
+  }
   var dn = $("iaDrawerNav");
   if (dn) {
     dn.innerHTML = P.groups.map(function(g){ return grp(g[0], g[1]); }).join("") + grp("Explore", IA_TOOLS.slice(0, -2)) + grp("Account", IA_TOOLS.slice(-2)) +
@@ -16531,6 +16548,14 @@ function iaLayer(el, open, opener){
     var b = $("iaBurger"), d = $("iaDrawer"), sc = $("iaScrim"), fb = $("iaFiltBtn");
     if (!b || b._w) return; b._w = 1;
     b.onclick = function(){ iaLayer(d, !d.classList.contains("ia-on"), b); };
+    var hb = $("iaHdrBurger"); if (hb) hb.onclick = function(){ iaLayer(d, !d.classList.contains("ia-on"), hb); };
+    // On a phone the header holds only the logo, account and this menu: the workspace picker
+    // and the audience switcher live in the drawer, not as a dropdown and a scrolling pill row.
+    var mq = window.matchMedia("(max-width:900px)"), wp = $("intel-workspace-picker"), os = $("clerk-org-switcher-b2b"), home = $("clerk-user-button-b2b");
+    function place(){
+      [wp, os].forEach(function(el){ if (!el) return; if (mq.matches) $("iaDrWs").appendChild(el); else if (home) home.parentNode.insertBefore(el, home); });
+    }
+    place(); if (mq.addEventListener) mq.addEventListener("change", place);
     $("iaDrClose").onclick = function(){ iaLayer(d, false); };
     d.addEventListener("click", function(e){ if (e.target.closest("[data-itab]")) iaLayer(d, false); });
     sc.onclick = function(){ if (IA._layer) iaLayer(IA._layer.el, false); };
@@ -18612,6 +18637,12 @@ function loadIntelWorkspacePicker(){
         select.add(option);
       });
     });
+    // No org in the URL: show the workspace for the audience on screen, not a "Choose" prompt,
+    // when exactly one of the person's workspaces matches it.
+    if (!scope.org) {
+      var mine = [].filter.call(select.options, function(o){ return o.value && o.value.indexOf("workspace=" + IA.persona + "&") >= 0 || o.value.indexOf("workspace=" + IA.persona + "#") >= 0; });
+      if (mine.length === 1) { mine[0].selected = true; select.options[0].hidden = true; }
+    }
     picker.hidden = select.options.length < 2;
     select.onchange = function(){ if (select.value) location.assign(select.value); };
   }).catch(function(){}).finally(function(){ delete picker.dataset.loading; });

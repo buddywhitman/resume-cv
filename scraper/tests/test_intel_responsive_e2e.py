@@ -66,7 +66,7 @@ async def new_page(browser, width, scheme, persona, height=None):
 
 async def go(page, tab, mobile=False):
     if mobile:
-        await page.click("#iaBurger")
+        await page.click("#iaHdrBurger")
         await page.click(f"#iaDrawer [data-itab='{tab}']")
     else:
         await page.click(f"#iaNav [data-itab='{tab}']")
@@ -154,7 +154,7 @@ async def main():
                     ctx, page, errors = await new_page(browser, width, scheme, "vc")
                     assert not await page.locator("#iaNav").is_visible()
                     assert await page.locator("#iaNavSel").count() == 0, "the tab dropdown is gone"
-                    burger = page.locator("#iaBurger")
+                    burger = page.locator("#iaHdrBurger")
                     assert await burger.is_visible()
                     bb = await burger.bounding_box()
                     assert bb["width"] >= 44 and bb["height"] >= 44, bb
@@ -171,7 +171,7 @@ async def main():
                     assert items and min(items) >= 44, items
                     await page.keyboard.press("Escape")
                     await page.wait_for_function("() => !document.getElementById('iaDrawer').classList.contains('ia-on')")
-                    assert await page.evaluate("() => document.activeElement && document.activeElement.id") == "iaBurger", "focus did not return to the menu button"
+                    assert await page.evaluate("() => document.activeElement && document.activeElement.id") == "iaHdrBurger", "focus did not return to the menu button"
                     # Backdrop closes it as well.
                     await burger.click()
                     await page.wait_for_selector("#iaDrawer.ia-on")
@@ -219,7 +219,7 @@ async def main():
                     if width == 375:
                         await go(page, "vc_home", mobile=True)
                         await page.screenshot(path=str(SHOTS / f"mobile_375_{scheme}_vc_home.png"))
-                        await page.click("#iaBurger")
+                        await page.click("#iaHdrBurger")
                         await page.wait_for_selector("#iaDrawer.ia-on")
                         await page.wait_for_timeout(300)
                         await page.screenshot(path=str(SHOTS / f"mobile_375_{scheme}_drawer.png"))

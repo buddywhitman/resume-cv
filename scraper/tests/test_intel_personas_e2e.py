@@ -186,17 +186,22 @@ async def main():
             # ---- Mobile 375, dark: section select, no overflow -------------------------------
             ctx, page, errors = await new_page(browser, width=375, scheme="dark", persona="vc")
             await page.goto(URL, wait_until="networkidle")
-            await page.wait_for_selector("#iaBurger", state="attached", timeout=15000)
+            await page.wait_for_selector("#iaHdrBurger", state="attached", timeout=15000)
             assert not await page.locator("#iaNav").is_visible()
-            assert await page.locator("#iaBurger").is_visible()
+            assert await page.locator("#iaHdrBurger").is_visible()
             for tab in TABS["vc"] + ["settings"]:
-                await page.click("#iaBurger")
+                await page.click("#iaHdrBurger")
                 await page.click(f"#iaDrawer [data-itab='{tab}']")
                 await settle(page, tab)
                 over = await page.evaluate("() => document.documentElement.scrollWidth - document.documentElement.clientWidth")
                 assert over <= 2, f"mobile {tab}: overflows by {over}px"
+            # Phone header: logo, account and the menu only; audience and workspace are in the drawer.
+            assert not await page.locator("#iaPersonas").is_visible()
+            await page.click("#iaHdrBurger")
+            assert await page.locator("#iaDrAud [data-p='vc'][aria-pressed='true']").is_visible()
+            await page.keyboard.press("Escape")
             # The header tour button is hidden on phones; the drawer carries it.
-            await page.click("#iaBurger")
+            await page.click("#iaHdrBurger")
             await page.click("#iaDrTour")
             await page.wait_for_selector("#iaTourPop")
             box = await page.locator("#iaTourPop").bounding_box()
