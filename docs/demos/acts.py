@@ -175,7 +175,7 @@ def mobile_steps(key, tabs):
     """Short phone segment: open the drawer, switch tab, open filters, dark."""
     from engine import Step
     def drawer(pg, label):
-        click(pg, pg.locator("#iaBurger").first, 900)
+        click(pg, pg.locator("#iaHdrBurger").first, 900)
         click(pg, pg.locator("#iaDrawer .ia-sitem", has_text=re.compile(rf"^\s*{re.escape(label)}\s*$")).first, 1500)
     return [
         Step("m-open", prep=open_home(key, 2500)),
