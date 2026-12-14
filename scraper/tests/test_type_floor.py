@@ -31,8 +31,8 @@ class TypeFloor(unittest.TestCase):
         self.assertEqual(offenders, [])
 
     def test_job_badges_are_12px(self):
-        self.assertRegex(TPL, r"\n\.b\{font-size:12px;")
-        self.assertRegex(TPL, r"\n\.fact\{font-size:12px;")
+        self.assertRegex(TPL, r"\n\.b\{font-size:var\(--fs-12\);")
+        self.assertRegex(TPL, r"\n\.fact\{font-size:var\(--fs-12\);")
 
     def test_programmatic_heading_focus_draws_no_ring(self):
         self.assertIn('h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:none;box-shadow:none}', TPL)

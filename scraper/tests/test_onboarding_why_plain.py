@@ -21,7 +21,7 @@ class TestWhyIsPlainText(unittest.TestCase):
         self.assertNotIn("dashed", rule)
         self.assertNotIn("border", rule)
         self.assertIn("color:var(--muted)", rule)
-        self.assertIn("font-size:15px", rule)
+        self.assertIn("font-size:var(--fs-15)", rule)
 
     def test_head_renders_through_the_splitter(self):
         i = TPL.index("function head(q, why){")

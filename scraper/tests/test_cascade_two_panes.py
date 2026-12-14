@@ -43,7 +43,7 @@ class TestCascadeFillsTheColumn(unittest.TestCase):
 
 class TestNothingBelowTwelvePixels(unittest.TestCase):
     def test_hint_is_at_least_12px(self):
-        self.assertIn("font-size:12px", _rule("\n.hint"))
+        self.assertIn("font-size:var(--fs-12)", _rule("\n.hint"))
 
 
 if __name__ == "__main__":
