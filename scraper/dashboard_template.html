@@ -1963,20 +1963,35 @@ body.map-view .filters-bar,body.map-view #appFilters,body.map-view #refreshFeedB
 #intelScreen.ia-shell > *{grid-column:2;min-width:0}
 #intelScreen.ia-shell > #iaNav{grid-column:1;grid-row:1 / span 80;position:static;align-self:start}
 .ia-side{display:flex;flex-direction:column;gap:14px;padding-right:4px}
-.ia-sh{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 4px 10px}
+.ia-sh{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 4px 10px}
 .ia-sitem{display:block;width:100%;text-align:left;padding:8px 10px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--text);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
 .ia-sitem:hover{background:var(--surface-2)}
 .ia-sitem[aria-current="true"]{background:var(--lime-soft,#eaffb0);border-color:var(--line);color:var(--ink,var(--text))}
 :root[data-theme="dark"] .ia-sitem[aria-current="true"]{color:var(--text)}
-.ia-sitem:focus-visible,.ia-pbtn:focus-visible,.ia-dd summary:focus-visible,.ia-btn:focus-visible,.ia-card button:focus-visible{outline:2px solid var(--ia-s1,#2a78d6);outline-offset:2px}
-.ia-pbar{display:flex;gap:6px;flex:0 1 auto;min-width:0;overflow-x:auto;scrollbar-width:thin;align-items:center;padding:2px}
-.ia-pbtn{white-space:nowrap;padding:7px 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--text);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
-.ia-pbtn[aria-pressed="true"]{background:var(--text);color:var(--bg);border-color:var(--text)}
+.ia-sitem:focus-visible,.ia-dd summary:focus-visible,.ia-btn:focus-visible,.ia-card button:focus-visible{outline:2px solid var(--ia-s1,#2a78d6);outline-offset:2px}
+.ia-ws{position:relative;flex:0 1 auto;min-width:0}
+.ia-ws-btn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--text);font:inherit;font-size:14px;cursor:pointer;white-space:nowrap;max-width:100%}
+.ia-ws-btn b{font-weight:700;overflow:hidden;text-overflow:ellipsis}
+.ia-ws-k{color:var(--muted)}
+.ia-ws-btn svg{width:16px;height:16px;flex:none;transition:transform .15s}
+.ia-ws-btn[aria-expanded="true"] svg{transform:rotate(180deg)}
+.ia-ws-menu{position:absolute;top:calc(100% + 6px);left:0;z-index:80;width:min(340px,calc(100vw - 28px));background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:6px;box-shadow:0 8px 24px rgba(0,0,0,.12);display:flex;flex-direction:column;gap:2px}
+.ia-ws-menu[hidden]{display:none}
+.ia-ws-opt{display:block;text-align:left;padding:9px 10px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--text);font:inherit;cursor:pointer}
+.ia-ws-opt b{display:block;font-size:14px}.ia-ws-opt span{display:block;font-size:12px;color:var(--muted);line-height:1.4}
+.ia-ws-opt:hover{background:var(--surface-2)}
+.ia-ws-opt[aria-pressed="true"]{background:var(--lime-soft,#eaffb0);border-color:var(--line);color:var(--ink,var(--text))}
+.ia-ws-opt[aria-pressed="true"] span{color:var(--ink,var(--text))}
+.ia-ws-btn:focus-visible,.ia-ws-opt:focus-visible{outline:2px solid var(--ia-s1,#2a78d6);outline-offset:2px}
+.ia-side-more > summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:6px;margin:0 0 4px;padding:4px 10px;border-radius:6px}
+.ia-side-more > summary::-webkit-details-marker{display:none}
+.ia-side-more > summary::after{content:"";width:6px;height:6px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);margin-left:2px}
+.ia-side-more[open] > summary::after{transform:rotate(45deg)}
+.ia-side-more > summary:focus-visible{outline:2px solid var(--ia-s1,#2a78d6);outline-offset:2px}
 .ia-tourbtn{flex:none;white-space:nowrap}
 /* Header fit (desktop): the audience pills never shrink or scroll; drop the "by Guaq AI" tag first, then wrap the pills to their own row */
-@media (min-width:901px){#view-org .logo{flex:none}#view-org .ia-pbar{flex:0 0 auto;overflow:visible}}
+@media (min-width:901px){#view-org .logo{flex:none}#view-org .ia-ws{flex:0 0 auto}}
 @media (min-width:901px) and (max-width:1560px){#view-org .logo-by{display:none}}
-@media (min-width:901px) and (max-width:1360px){#view-org .nav{flex-wrap:wrap;row-gap:6px}#view-org .ia-pbar{order:9;flex:1 1 100%}.ia-tourbtn{order:8}}
 #iaFilters{position:sticky;top:var(--ia-hh,64px);z-index:25;background:var(--bg);padding:8px 0 10px;margin:0 0 10px;border-bottom:1px solid var(--surface-2);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 #iaFilters[hidden]{display:none}
 #iaFilters .ia-fl{font-size:12px;font-weight:700;color:var(--muted);margin-right:2px}
@@ -2078,8 +2093,6 @@ body.map-view .filters-bar,body.map-view #appFilters,body.map-view #refreshFeedB
   #intelScreen.ia-shell{display:block;padding:14px !important}
   #intelScreen.ia-shell > #iaNav{display:none}
   #view-org .nav{flex-wrap:wrap;row-gap:6px}
-  #iaPersonas{order:9;flex:1 1 100%;flex-wrap:wrap;overflow-x:visible}
-  .ia-tourbtn{order:8}
   .ia-hb{grid-template-columns:minmax(70px,38%) minmax(0,1fr) auto}
   .ia-kpi b{font-size:22px}
 }
@@ -2241,7 +2254,6 @@ body.map-view .filters-bar,body.map-view #appFilters,body.map-view #refreshFeedB
   #view-org header.site-header{position:static}
   #intelScreen.ia-shell{padding:0 14px 28px !important}
   .ia-tourbtn{display:none}
-  #iaPersonas{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch}
   .ia-mbar{display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:60;background:var(--bg);margin:0 -14px 12px;padding:8px 14px;border-bottom:1px solid var(--surface-2)}
   .ia-burger{width:44px;height:44px;flex:none}
   .ia-mb-cur{flex:1 1 auto;min-width:0;font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -2954,7 +2966,7 @@ body.map-view .filters-bar,body.map-view #appFilters,body.map-view #refreshFeedB
   <header class="site-header">
     <div class="nav">
       <a href="#" class="logo" aria-label="Employed by Guaq AI"><span class="emp-box">E</span><span class="emp-text">mployed</span> <span class="logo-by">by Guaq AI</span><span style="margin-left:8px;font-size:12px;background:var(--ink);color:var(--bg);padding:2px 6px;border-radius:4px; font-weight: bold; border: 1px solid var(--ink);">FOR ORGS</span></a>
-      <div class="ia-pbar" id="iaPersonas" role="group" aria-label="Audience"></div>
+      <div class="ia-ws" id="iaPersonas" role="group" aria-label="Workspace"></div>
       <button type="button" class="ia-btn ia-tourbtn" id="iaTourBtn">Take the tour</button>
       <div style="flex:1"></div>
       <label id="intel-workspace-picker" hidden>Workspace <select aria-label="Switch workspace"></select></label>
@@ -16135,6 +16147,14 @@ var IA_LEVELS = [["entry", "Entry (intern, new grad, junior)"], ["mid", "Mid"], 
 IA.persona = "quant"; IA.f = {}; IA.tp = {}; IA.metaP = null;
 window.iaShow = iaShow; window.iaTour = iaTour; window.iaWizard = iaWizard;   // test and Settings hooks
 
+// An audience's own pages in the order its tour visits them, then any the tour skips.
+function iaAudienceTabs(p){
+  var P = IA_PERSONAS[p]; if (!P) return [];
+  var all = [].concat.apply([], P.groups.map(function(g){ return g[1]; })), out = [];
+  (IA_TOURS[p] || []).forEach(function(st){ if (st.tab && all.indexOf(st.tab) >= 0 && out.indexOf(st.tab) < 0) out.push(st.tab); });
+  all.forEach(function(t){ if (out.indexOf(t) < 0) out.push(t); });
+  return out;
+}
 function iaTabLabel(id){ var t = IA_TABS.filter(function(x){ return x[0] === id; })[0]; return t ? t[1] : id; }
 function iaPersonaOf(tab){
   for (var p in IA_PERSONAS) if (IA_PERSONAS[p].groups.some(function(g){ return g[1].indexOf(tab) >= 0; })) return p;
@@ -16571,24 +16591,52 @@ function iaBuildChrome(){
   iaLegacyLoad();
   var pb = $("iaPersonas");
   if (pb) {
+    // Design brief I2: one switcher, "Workspace: Public markets", instead of four pills whose
+    // effect on the sidebar nothing explained. The options keep data-p / aria-pressed.
     pb.hidden = !!IA.locked;
-    pb.innerHTML = Object.keys(IA_PERSONAS).map(function(k){
-      return "<button type='button' class='ia-pbtn' data-p='" + k + "' aria-pressed='" + (k === IA.persona) + "'>" + esc(IA_PERSONAS[k].short) + "</button>";
-    }).join("");
-    pb.querySelectorAll("button").forEach(function(b){ b.onclick = function(){ iaSetPersona(b.getAttribute("data-p")); }; });
+    pb.className = "ia-ws";
+    pb.setAttribute("role", "group"); pb.setAttribute("aria-label", "Workspace");
+    pb.innerHTML = "<button type='button' class='ia-ws-btn' id='iaWsBtn' aria-expanded='false' aria-controls='iaWsMenu'>" +
+      "<span class='ia-ws-k'>Workspace:</span> <b>" + esc(IA_PERSONAS[IA.persona].short) + "</b>" + IA_CHEV_SVG + "</button>" +
+      "<div class='ia-ws-menu' id='iaWsMenu' hidden>" + Object.keys(IA_PERSONAS).map(function(k){
+        return "<button type='button' class='ia-ws-opt' data-p='" + k + "' aria-pressed='" + (k === IA.persona) + "'><b>" + esc(IA_PERSONAS[k].short) + "</b><span>" + esc(IA_AUD_SHORT[k]) + "</span></button>";
+      }).join("") + "</div>";
+    var wb = $("iaWsBtn"), wm = $("iaWsMenu");
+    function wsOpen(on){
+      wm.hidden = !on; wb.setAttribute("aria-expanded", String(on));
+      if (on) { var cur = wm.querySelector("[aria-pressed='true']") || wm.querySelector("button"); if (cur) cur.focus(); }
+    }
+    wb.onclick = function(e){ e.stopPropagation(); wsOpen(wm.hidden); };
+    wm.addEventListener("keydown", function(e){
+      var opts = Array.prototype.slice.call(wm.querySelectorAll("button")), i = opts.indexOf(document.activeElement);
+      if (e.key === "Escape") { e.preventDefault(); wsOpen(false); wb.focus(); }
+      else if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); var n = opts[(i + (e.key === "ArrowDown" ? 1 : opts.length - 1)) % opts.length]; if (n) n.focus(); }
+    });
+    pb.querySelectorAll(".ia-ws-opt").forEach(function(b){ b.onclick = function(){ wsOpen(false); iaSetPersona(b.getAttribute("data-p")); var w = $("iaWsBtn"); if (w) w.focus(); }; });
+    if (!iaBuildChrome.docClose) {
+      iaBuildChrome.docClose = true;
+      document.addEventListener("click", function(e){ var m = $("iaWsMenu"); if (m && !m.hidden && !e.target.closest("#iaPersonas")) { m.hidden = true; var w = $("iaWsBtn"); if (w) w.setAttribute("aria-expanded", "false"); } });
+    }
   }
   var P = IA_PERSONAS[IA.persona], nav = $("iaNav");
+  function item(t){ return "<button type='button' class='ia-sitem' data-itab='" + t + "' aria-current='" + (t === IA.tab) + "'>" + esc(iaTabLabel(t)) + "</button>"; }
   function grp(label, tabs){
-    return "<div class='ia-sgrp' role='group' aria-label='" + esc(label) + "'><div class='ia-sh'>" + esc(label) + "</div>" + tabs.map(function(t){
-      return "<button type='button' class='ia-sitem' data-itab='" + t + "' aria-current='" + (t === IA.tab) + "'>" + esc(iaTabLabel(t)) + "</button>"; }).join("") + "</div>";
+    return "<div class='ia-sgrp' role='group' aria-label='" + esc(label) + "'><div class='ia-sh'>" + esc(label) + "</div>" + tabs.map(item).join("") + "</div>";
+  }
+  // Only this audience's pages, in the order its tour walks them; the tools every audience
+  // shares sit in a collapsed group under them (open when one of them is the current page).
+  function sideHTML(){
+    var own = iaAudienceTabs(IA.persona), toolOn = IA_TOOLS.indexOf(IA.tab) >= 0;
+    return "<div class='ia-sgrp' role='group' aria-label='" + esc(P.short) + " pages'>" + own.map(item).join("") + "</div>" +
+      "<details class='ia-sgrp ia-side-more'" + (toolOn ? " open" : "") + "><summary class='ia-sh'>More tools</summary>" + IA_TOOLS.map(item).join("") + "</details>";
   }
   if (nav) {
-    nav.innerHTML = P.groups.map(function(g){ return grp(g[0], g[1]); }).join("") + grp("Tools", IA_TOOLS);
+    nav.innerHTML = sideHTML();
     nav.querySelectorAll("button").forEach(function(b){ b.onclick = function(){ iaShow(b.getAttribute("data-itab")); }; });
   }
   var dn = $("iaDrawerNav");
   if (dn) {
-    dn.innerHTML = P.groups.map(function(g){ return grp(g[0], g[1]); }).join("") + grp("Tools", IA_TOOLS) +
+    dn.innerHTML = sideHTML() +
       "<div class='ia-sgrp'><button type='button' class='ia-sitem' id='iaDrTour'>Take the tour</button></div>";
     dn.querySelectorAll("[data-itab]").forEach(function(b){ b.onclick = function(){ iaShow(b.getAttribute("data-itab")); }; });
     $("iaDrTour").onclick = function(){ iaLayer($("iaDrawer"), false); var t = $("iaTourBtn"); if (t) t.click(); };
@@ -16686,7 +16734,12 @@ function iaCcInit(){
   root._ccObs.observe(root, { childList: true, subtree: true });
   iaEnhanceAll();
 }
-function iaCurTab(tab){ var c = $("iaCurTab"); if (c) c.textContent = iaTabLabel(tab); var dn = $("iaDrawerNav"); if (dn) dn.querySelectorAll("[data-itab]").forEach(function(b){ b.setAttribute("aria-current", b.getAttribute("data-itab") === tab ? "true" : "false"); }); }
+function iaCurTab(tab){
+  var c = $("iaCurTab"); if (c) c.textContent = iaTabLabel(tab);
+  var dn = $("iaDrawerNav"); if (dn) dn.querySelectorAll("[data-itab]").forEach(function(b){ b.setAttribute("aria-current", b.getAttribute("data-itab") === tab ? "true" : "false"); });
+  // A shared tool reached by link or Back still shows where you are: unfold "More tools".
+  if (IA_TOOLS.indexOf(tab) >= 0) document.querySelectorAll("#iaNav .ia-side-more, #iaDrawerNav .ia-side-more").forEach(function(d){ d.open = true; });
+}
 // The sticky header's height, so the sticky filter bar sits right under it.
 function iaMeasure(){
   var h = document.querySelector("#view-org header.site-header"), v = $("view-org");
@@ -17030,8 +17083,8 @@ function iaWizard(opt){
 // inside the card, Escape to close, every step announced to screen readers.
 var IA_TOURS = {
   edu: [
-    { sel: "#iaPersonas", title: "Pick your audience", body: "Switch between Universities, Government, Private markets (VC, PE, angels) and Public markets (funds, quant, research) here. Each has its own pages, and your filters are remembered per audience." },
-    { sel: "#iaNav|#iaBurger", title: "Pages for your job", body: "Entry-level market, programmes and employers are grouped on the left. Tools (role explorer, geography, visa, data and API, settings) are shared by every audience." },
+    { sel: "#iaPersonas", title: "Your workspace", body: "Switch between Universities, Government, Private markets (VC, PE, angels) and Public markets (funds, quant, research) here. Each has its own pages, and your filters are remembered per workspace." },
+    { sel: "#iaNav|#iaBurger", title: "Pages for your job", body: "The left lists this workspace's pages in the order of this tour. Tools every workspace shares (role explorer, geography, visa, news, data and API, settings) are under More tools." },
     { sel: "#iaFilters", title: "Filters shape every page", body: "Region, function, level, education and sector apply to every number on the page and are saved with a shareable link." },
     { tab: "edu_home", sel: "[data-itab='edu_home'] [data-tour='kpis']", title: "What the market asks of graduates", body: "Entry-level roles now, by function and degree level, with the skills that are rising and the employers hiring most." },
     { tab: "edu_catalogue", sel: "[data-itab='edu_catalogue'] [data-tour='upload']", title: "Read your brochures and syllabi", body: "Drop a PDF, DOCX or TXT. We read the programmes, courses and the skills they teach, you review and fix them, and only what you confirm is saved. The file itself is never stored." },
@@ -17045,7 +17098,7 @@ var IA_TOURS = {
     { sel: "[data-tour='how']", title: "How every number is measured", body: "Each page explains its method: first-seen is not posted-on, change is same-store, and inferred values are labelled." }
   ],
   gov: [
-    { sel: "#iaPersonas", title: "Pick your audience", body: "Government pages are tuned for regions, foreign employers and clusters. Switch audience here at any time." },
+    { sel: "#iaPersonas", title: "Your workspace", body: "Government pages are tuned for regions, foreign employers and clusters. Switch audience here at any time." },
     { sel: "#iaNav|#iaBurger", title: "Region, attraction, outlook", body: "Start with the region scorecard, compare peers, then use foreign employers, the cluster planner and the forecast." },
     { tab: "gov_home", sel: "[data-itab='gov_home'] [data-tour='region']", title: "Choose a region", body: "Any country or city. The scorecard shows hiring volume, how experienced it is, sector mix and top employers." },
     { tab: "gov_home", sel: "[data-itab='gov_home'] [data-tour='kpis']", title: "Sourced versus inferred", body: "Foreign-employer share is shown twice, once from company records (sourced) and once from where postings sit (inferred), never blended." },
@@ -17054,7 +17107,7 @@ var IA_TOURS = {
     { tab: "gov_forecast", sel: "[data-itab='gov_forecast'] [data-tour='fc']", title: "A labelled forecast", body: "The shaded band is an 80% interval on an extrapolation of weekly first-seen counts. The method and caveats are written under the chart." }
   ],
   vc: [
-    { sel: "#iaPersonas", title: "Pick your audience", body: "Private-markets pages follow your portfolio and thesis. Switch audience here at any time." },
+    { sel: "#iaPersonas", title: "Your workspace", body: "Private-markets pages follow your portfolio and thesis. Switch audience here at any time." },
     { sel: "#iaNav|#iaBurger", title: "Portfolio and deal flow", body: "The board and peer benchmark follow your companies; the screener, thesis map and radar find new ones." },
     { tab: "vc_home", sel: "[data-itab='vc_home'] [data-tour='portfolio']", title: "Your portfolio board", body: "Add companies here. Each card shows open roles, 30 and 90 day same-store change, function mix and where it ranks among peers." },
     { tab: "vc_screener", sel: "[data-itab='vc_screener'] [data-tour='table']", title: "Screen private companies", body: "Ranked by same-store hiring growth. Add any row to your portfolio or watchlist." },
@@ -17062,8 +17115,8 @@ var IA_TOURS = {
     { tab: "vc_radar", sel: "[data-itab='vc_radar'] [data-tour='radar']", title: "Threats and entrants", body: "New employers hiring for your core tech, shrinking companies, and competitors who overlap your portfolio's skills." }
   ],
   quant: [
-    { sel: "#iaPersonas", title: "Pick your audience", body: "Public markets keeps the original workspace. The other audiences have their own pages." },
-    { sel: "#iaNav|#iaBurger", title: "Your tabs", body: "Overview, watchlist, compare, movers, sectors and skills, plus the shared Tools." },
+    { sel: "#iaPersonas", title: "Your workspace", body: "Switch workspace here. Universities, Government and Private markets each have their own pages." },
+    { sel: "#iaNav|#iaBurger", title: "Your pages", body: "Overview, watchlist, screener, compare, movers, sectors and skills. The tools every workspace shares are under More tools." },
     { tab: "overview", sel: "[data-itab='overview'] [data-iacard='ov-index']", title: "Same-store hiring index", body: "Change is measured only over employers read on both days, then chained, so coverage growth never reads as hiring." },
     { tab: "data", sel: "[data-itab='data']", title: "Datasets and API", body: "Export panels and use the API with your key from Data & API." }
   ]
