@@ -81,7 +81,7 @@ def tombstone(cur, user_id: int, clerk_id: str) -> None:
     """Replace the identity on the user row. Foreign keys from payments and referrals still resolve."""
     delete_data(cur, user_id, clerk_id)
     cur.execute("""
-        UPDATE users SET clerk_id = %s, email = NULL, name = 'Deleted account',
+        UPDATE users SET clerk_id = %s, email = NULL, verified_email = NULL, name = 'Deleted account',
             is_pro = FALSE, plan_tier = 'free', is_suspended = FALSE,
             suspension_reason = NULL, appeal_text = NULL, referral_code = NULL
         WHERE id = %s;
