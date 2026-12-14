@@ -33,6 +33,8 @@ function tick(ms) {
 }
 const toasts = [];
 global.toast = (m) => toasts.push(m);
+// tl() translates for the current language; English here.
+global.tl = (s) => s;
 // Names the Clerk dialog once it mounts; there is no DOM here, so it is a no-op.
 global.labelClerkDialog = () => {};
 global.window = global;
