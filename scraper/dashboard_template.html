@@ -2036,6 +2036,9 @@ body.map-view .filters-bar,body.map-view #appFilters,body.map-view #refreshFeedB
 .ia-btn{padding:7px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
 .ia-btn.primary{background:var(--text);color:var(--bg);border-color:var(--text)}
 .ia-btn:disabled{opacity:.45;cursor:default}
+.ia-viewbox{margin:0 0 12px}
+.ia-viewbox>summary{display:inline-block;cursor:pointer;font-size:13px;font-weight:600;color:var(--muted);padding:4px 0}
+.ia-viewbox>.ia-views{margin-top:6px}
 .ia-views{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin:-4px 0 14px;padding:10px 12px;border:1px dashed var(--line-soft,rgba(20,17,15,.3));border-radius:10px}
 .ia-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px;align-items:center}
 .ia-chip{display:inline-flex;align-items:center;gap:6px;padding:4px 6px 4px 10px;border:1px solid var(--line);border-radius:999px;font-size:13px;background:var(--surface)}
@@ -14769,7 +14772,10 @@ function iaAddToWatchlist(key){
 // Saved views: a name, a tab and that tab's parameters. Applied by re-opening the tab
 // with the parameters filled in.
 function iaViewBar(tab, getParams, apply){
-  var bar = document.createElement("div");
+  var box = document.createElement("details"), bar = document.createElement("div");
+  box.className = "ia-viewbox";
+  box.innerHTML = "<summary>Saved views</summary>";
+  box.appendChild(bar);
   bar.className = "ia-views";
   function draw(){
     var views = (iaS("saved_views") || []).filter(function(v){ return v.tab === tab; });
@@ -14803,7 +14809,7 @@ function iaViewBar(tab, getParams, apply){
     };
   }
   draw();
-  return bar;
+  return box;
 }
 
 // Combobox: type to search, pick an option and it is applied at once (no Add button).
@@ -16355,12 +16361,12 @@ function iaBuildChrome(){
       return "<button type='button' class='ia-sitem' data-itab='" + t + "' aria-current='" + (t === IA.tab) + "'>" + esc(iaTabLabel(t)) + "</button>"; }).join("") + "</div>";
   }
   if (nav) {
-    nav.innerHTML = P.groups.map(function(g){ return grp(g[0], g[1]); }).join("") + grp("Tools", IA_TOOLS);
+    nav.innerHTML = P.groups.map(function(g){ return grp(g[0], g[1]); }).join("") + grp("Explore", IA_TOOLS.slice(0, -2)) + grp("Account", IA_TOOLS.slice(-2));
     nav.querySelectorAll("button").forEach(function(b){ b.onclick = function(){ iaShow(b.getAttribute("data-itab")); }; });
   }
   var dn = $("iaDrawerNav");
   if (dn) {
-    dn.innerHTML = P.groups.map(function(g){ return grp(g[0], g[1]); }).join("") + grp("Tools", IA_TOOLS) +
+    dn.innerHTML = P.groups.map(function(g){ return grp(g[0], g[1]); }).join("") + grp("Explore", IA_TOOLS.slice(0, -2)) + grp("Account", IA_TOOLS.slice(-2)) +
       "<div class='ia-sgrp'><button type='button' class='ia-sitem' id='iaDrTour'>Take the tour</button></div>";
     dn.querySelectorAll("[data-itab]").forEach(function(b){ b.onclick = function(){ iaShow(b.getAttribute("data-itab")); }; });
     $("iaDrTour").onclick = function(){ iaLayer($("iaDrawer"), false); var t = $("iaTourBtn"); if (t) t.click(); };
