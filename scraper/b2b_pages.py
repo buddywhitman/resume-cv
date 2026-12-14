@@ -546,12 +546,17 @@ ENTRY_LINKS = (("seekers", "For job seekers", "/"), ("orgs", "For organisations"
 SEEKER_LINKS = (("Job boards", "/#boards"), ("Earn coins", "/#refer"), ("Docs", "/docs"))
 
 
+# Outside the f-strings below: a backslash inside an f-string expression is a SyntaxError
+# before Python 3.12, and CI runs 3.11.
+_CUR = ' aria-current="page"'
+
+
 def subnav_html(current: str = "") -> str:
     """The hiring-intelligence section nav, a second header row on those pages only."""
     links = [("Overview", f"/{SLUG}")] + [(a["slug"].title(), f"/{SLUG}/{a['slug']}") for a in AUDIENCES.values()] + [
         ("Skills", f"/{SLUG}#skills"), ("API docs", "/docs"), ("Employers", "/employers")]
     items = "".join(
-        f'<a href="{h}"{" aria-current=\"page\"" if h == current else ""}>{_e(t)}</a>' for t, h in links)
+        f'<a href="{h}"{_CUR if h == current else ""}>{_e(t)}</a>' for t, h in links)
     return (f'<nav class="b-sub" aria-label="Hiring intelligence"><div class="wrap">{items}'
             f'<a class="b-sub-cta" href="/{SLUG}#contact">Get in touch</a></div></nav>')
 
@@ -561,7 +566,7 @@ def header_html(logo: str, active: str = "", subnav: str = "", extra_actions: st
     current section), `subnav` a second row (subnav_html), `extra_actions` controls placed
     before Sign in (the site pages' theme toggle)."""
     entries = "".join(
-        f'<a href="{h}" class="n n-entry" data-entry="{k}"{" aria-current=\"page\"" if k == active else ""}>{_e(t)}</a>'
+        f'<a href="{h}" class="n n-entry" data-entry="{k}"{_CUR if k == active else ""}>{_e(t)}</a>'
         for k, t, h in ENTRY_LINKS)
     rest = "".join(f'<a href="{h}" class="n">{_e(t)}</a>' for t, h in SEEKER_LINKS)
     primary = (f'<a class="btn primary" href="/{SLUG}#contact">Get in touch</a>' if active == "orgs"
