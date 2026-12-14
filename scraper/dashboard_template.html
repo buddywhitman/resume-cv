@@ -7607,6 +7607,11 @@ var UI_PHRASES = {"Use with AI":["Utiliser avec l'IA","Mit KI nutzen","Usar con 
   "Role title held back":["Intitulé masqué", "Titel zurückgehalten", "Título oculto", "Título oculto", "Titolo nascosto", "Titel verborgen", "職種名は非表示", "职位名称已隐藏", "직무명 숨김", "Название скрыто", "عنوان الوظيفة مخفي", "Judul disembunyikan", "Tên vị trí bị ẩn", "Başlık gizlendi", "Tytuł ukryty"],
   "Sign in or create a profile":["Se connecter ou créer un profil", "Anmelden oder Profil erstellen", "Inicia sesión o crea un perfil", "Entre ou crie um perfil", "Accedi o crea un profilo", "Inloggen of profiel maken", "サインインまたはプロフィール作成", "登录或创建档案", "로그인 또는 프로필 만들기", "Войдите или создайте профиль", "سجّل الدخول أو أنشئ ملفاً", "Masuk atau buat profil", "Đăng nhập hoặc tạo hồ sơ", "Giriş yap veya profil oluştur", "Zaloguj się lub utwórz profil"],
   "See plans":["Voir les offres", "Tarife ansehen", "Ver planes", "Ver planos", "Vedi i piani", "Bekijk abonnementen", "プランを見る", "查看套餐", "요금제 보기", "Смотреть тарифы", "عرض الخطط", "Lihat paket", "Xem các gói", "Planları gör", "Zobacz plany"],
+  "Stated in the posting":["Indiqué dans l'annonce", "Im Inserat angegeben", "Indicado en la oferta", "Informado na vaga", "Indicato nell'annuncio", "Vermeld in de vacature", "求人票に記載", "职位中已注明", "공고에 명시됨", "Указано в вакансии", "مذكور في الإعلان", "Tertera di lowongan", "Nêu trong tin tuyển dụng", "İlanda belirtilmiş", "Podano w ofercie"],
+  "Docs and automation":["Docs et automatisation", "Doku und Automatisierung", "Documentación y automatización", "Documentação e automação", "Documentazione e automazione", "Documentatie en automatisering", "ドキュメントと自動化", "文档与自动化", "문서 및 자동화", "Документация и автоматизация", "الوثائق والأتمتة", "Dokumen dan otomatisasi", "Tài liệu và tự động hóa", "Dokümanlar ve otomasyon", "Dokumentacja i automatyzacja"],
+  "Telegram community":["Communauté Telegram", "Telegram-Community", "Comunidad de Telegram", "Comunidade no Telegram", "Community Telegram", "Telegram-community", "Telegramコミュニティ", "Telegram 社区", "텔레그램 커뮤니티", "Сообщество в Telegram", "مجتمع تيليجرام", "Komunitas Telegram", "Cộng đồng Telegram", "Telegram topluluğu", "Społeczność Telegram"],
+  "Eight at most on one chart.":["Huit au maximum sur un graphique.", "Höchstens acht in einem Diagramm.", "Máximo ocho en un gráfico.", "No máximo oito em um gráfico.", "Al massimo otto in un grafico.", "Maximaal acht in één grafiek.", "1つのグラフに最大8件までです。", "一张图表最多 8 项。", "한 차트에 최대 8개까지입니다.", "На одном графике не более восьми.", "ثمانية كحد أقصى في المخطط الواحد.", "Maksimal delapan dalam satu grafik.", "Tối đa tám mục trên một biểu đồ.", "Bir grafikte en fazla sekiz.", "Maksymalnie osiem na jednym wykresie."],
+  "Eight at most.":["Huit au maximum.", "Höchstens acht.", "Máximo ocho.", "No máximo oito.", "Al massimo otto.", "Maximaal acht.", "最大8件までです。", "最多 8 项。", "최대 8개까지입니다.", "Не более восьми.", "ثمانية كحد أقصى.", "Maksimal delapan.", "Tối đa tám mục.", "En fazla sekiz.", "Maksymalnie osiem."],
   "Check for new roles":["Rechercher de nouvelles offres", "Nach neuen Stellen suchen", "Buscar nuevas ofertas", "Buscar novas vagas", "Cerca nuove offerte", "Zoek nieuwe vacatures", "新着求人を確認", "查看新职位", "새 공고 확인", "Проверить новые вакансии", "ابحث عن وظائف جديدة", "Cek lowongan baru", "Kiểm tra vị trí mới", "Yeni ilanları kontrol et", "Sprawdź nowe oferty"],
   "Mark as read":["Marquer comme lu", "Als gelesen markieren", "Marcar como leído", "Marcar como lido", "Segna come letto", "Markeren als gelezen", "既読にする", "标记为已读", "읽음으로 표시", "Отметить прочитанным", "وضع علامة مقروء", "Tandai dibaca", "Đánh dấu đã đọc", "Okundu işaretle", "Oznacz jako przeczytane"],
   "Search jobs":["Rechercher des offres", "Stellen suchen", "Buscar ofertas", "Buscar vagas", "Cerca offerte", "Vacatures zoeken", "求人を検索", "搜索职位", "공고 검색", "Поиск вакансий", "ابحث عن وظائف", "Cari lowongan", "Tìm việc", "İş ara", "Szukaj ofert"],
@@ -9278,9 +9283,9 @@ function card(j){
       (j.visa === true ? '<span class="b visa">SPONSORS VISA</span>'
         : (j.visa_odds >= 0.6 ? '<span class="b likely" title="' + esc(visaWhy(j)) + '">LIKELY SPONSORS</span>' : '')) +
       '<span class="fact">' + esc(primaryCategory(j)) + '</span>' +
-      (fmtPay(j.salary) ? '<span class="fact pay" title="Stated in the posting">' +
+      (fmtPay(j.salary) ? '<span class="fact pay" title="' + esc(tl("Stated in the posting")) + '">' +
                           esc(fmtPay(j.salary)) + '</span>' : '') +
-      (PAY_KIND_LABEL[j.pay_kind] ? '<span class="fact paykind" title="Stated in the posting">' +
+      (PAY_KIND_LABEL[j.pay_kind] ? '<span class="fact paykind" title="' + esc(tl("Stated in the posting")) + '">' +
                           esc(PAY_KIND_LABEL[j.pay_kind]) + '</span>' : '') +
       '</div>' +
     '<div class="verified-row">' + verifiedLine(j) +
@@ -9406,7 +9411,7 @@ function rowHTML(j){
     '<div class="jr-loc">' + place + '</div>' +
     '<div class="jr-age' + (fresh ? ' fresh' : '') + '" title="' + esc(agoLabel(j)) + '">' + esc(ago(j.mins)) + '</div>' +
     '<div class="jr-match">' + esc(String(j.match)) + '%</div>' +
-    '<div class="jr-pay"' + (pay ? ' title="Stated in the posting"' : '') + '>' + esc(pay || "") + '</div>' +
+    '<div class="jr-pay"' + (pay ? ' title="' + esc(tl("Stated in the posting")) + '"' : '') + '>' + esc(pay || "") + '</div>' +
     '<div class="jr-act">' + saveBtn(j) +
       '<button class="btn primary sm" data-apply="' + j.id + '">' + esc(t("apply")) + '<span class="out">↗</span></button>' +
       '<button class="btn sm card-details" data-detail="' + j.id + '">' + esc(t("details")) + '</button>' +
@@ -14504,7 +14509,7 @@ function landingSampleCard(j){
       '<span class="b plain">' + esc(kindLabel(j.kind)) + '</span>' +
       (j.visa === true ? '<span class="b visa">SPONSORS VISA</span>' : '') +
       (primaryCategory(j) ? '<span class="fact">' + esc(primaryCategory(j)) + '</span>' : '') +
-      (pay ? '<span class="fact pay" title="Stated in the posting">' + esc(pay) + '</span>' : '') +
+      (pay ? '<span class="fact pay" title="' + esc(tl("Stated in the posting")) + '">' + esc(pay) + '</span>' : '') +
     '</div>' +
     '<div class="verified-row">' + verifiedLine(j) +
       '<a class="btn primary" href="' + esc(j.url) + '" target="_blank" rel="nofollow noopener">' +
@@ -15709,7 +15714,7 @@ function iaRenderCompare(){
     iaEarnings();
     var ent = iaEntityInput("Search a ticker or company", function(k){
       if (IA.compare.indexOf(k) >= 0) return;
-      if (IA.compare.length >= 8) { toast("Eight at most on one chart."); return; }
+      if (IA.compare.length >= 8) { toast(tl("Eight at most on one chart.")); return; }
       IA.compare.push(k); load();
     }); $("iaCmpEnt").appendChild(ent);
     $("iaCmpDays").value = String(iaS("window_days") || 30);
@@ -15868,7 +15873,7 @@ function iaRenderSkills(){
     IA.skillScope = IA.skillScope || [];
     var ent = iaEntityInput("Ticker, sector or employer", function(k){
       if (!k || IA.skillScope.indexOf(k) >= 0) return;
-      if (IA.skillScope.length >= 8) { toast("Eight at most."); return; }
+      if (IA.skillScope.length >= 8) { toast(tl("Eight at most.")); return; }
       IA.skillScope.push(k); load(); explorer();
     }); $("iaSkEnt").appendChild(ent);
     $("iaSkClear").onclick = function(){ IA.skillScope = []; load(); explorer(); };
@@ -15878,7 +15883,7 @@ function iaRenderSkills(){
       onPick: function(it){
         var v = String(it.v).trim().toLowerCase(); if (!v) return;
         if (IA.skillPick.indexOf(v) < 0) {
-          if (IA.skillPick.length >= 8) { toast("Eight at most on one chart."); return; }
+          if (IA.skillPick.length >= 8) { toast(tl("Eight at most on one chart.")); return; }
           IA.skillPick.push(v);
         }
         explorer();
