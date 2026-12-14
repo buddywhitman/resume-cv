@@ -1865,6 +1865,14 @@ body.map-view .filters-bar,body.map-view #appFilters,body.map-view #refreshFeedB
 .pricegrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-top:16px}
 
 /* Changelog: a scrollable list of releases, each opening its notes. */
+/* Clerk's sign-in modal. Clerk focuses its own container when it opens, and the site-wide
+   focus ring then drew a 3px violet frame round the whole card: a programmatic focus,
+   not a keyboard one, so it gets no ring. Clerk draws input and social-button borders as
+   faint box-shadows that its appearance elements do not override; these rules give them
+   the site's 1.5px ink rule and keep a visible violet ring for keyboard focus. */
+.cl-modalContent:focus,.cl-modalContent:focus-visible{outline:none}
+.cl-formFieldInput,.cl-socialButtonsIconButton,.cl-socialButtonsBlockButton{box-shadow:none!important;border:1.5px solid var(--line)!important}
+.cl-formFieldInput:focus-visible,.cl-socialButtonsIconButton:focus-visible,.cl-socialButtonsBlockButton:focus-visible,.cl-formButtonPrimary:focus-visible{outline:3px solid var(--violet);outline-offset:2px}
 .cl-btn{position:relative}
 .cl-dot{position:absolute;top:5px;right:5px;width:9px;height:9px;border-radius:50%;background:var(--magenta,#D12B8F);border:2px solid var(--surface)}
 #profileBtn{position:relative}
@@ -8036,6 +8044,53 @@ function signOutTo(url){
   setTimeout(leave, 4000);
 }
 
+// Clerk's sign-in and account screens in the site's own system: Hanken Grotesk, the violet
+// primary, square corners and the 1.5px ink rule, with no drop shadow or tinted frame
+// around the card. The colours are the page's CSS variables, so dark mode follows the
+// site's theme toggle rather than Clerk's own. Providers are not listed here: Clerk shows
+// exactly the ones enabled on the instance (Google, GitHub, LinkedIn and Microsoft in
+// production on 2026-12-14; Apple off).
+var CLERK_APPEARANCE = {
+  variables: {
+    fontFamily: "'Hanken Grotesk', system-ui, sans-serif",
+    fontFamilyButtons: "'Hanken Grotesk', system-ui, sans-serif",
+    fontSize: "0.9375rem",
+    borderRadius: "0",
+    colorPrimary: "#6C3BF4",
+    colorPrimaryForeground: "#FFFFFF",
+    colorBackground: "var(--surface)",
+    colorForeground: "var(--text)",
+    colorMutedForeground: "var(--muted)",
+    colorInput: "var(--surface)",
+    colorInputForeground: "var(--text)",
+    colorBorder: "var(--line)",
+    colorNeutral: "var(--text)",
+    colorRing: "#6C3BF4",
+    colorShadow: "transparent",
+    colorModalBackdrop: "rgba(20,17,15,.55)"
+  },
+  elements: {
+    cardBox: { boxShadow: "none", border: "1.5px solid var(--line)", outline: "none" },
+    card: { boxShadow: "none" },
+    footer: { background: "var(--surface-2)", borderTop: "1.5px solid var(--line)" },
+    formButtonPrimary: { fontWeight: 800, boxShadow: "none", border: "1.5px solid var(--line)" },
+    headerTitle: { fontWeight: 800 }
+  }
+};
+
+// Clerk's modal is a role=dialog with no accessible name, so a screen reader announces
+// only "dialog". Name it after its own heading once it mounts (it renders a frame or two
+// after openSignIn), falling back to a plain label if the heading is not there yet.
+function labelClerkDialog(tries){
+  tries = tries || 0;
+  var dlg = document.querySelector(".cl-modalBackdrop [role=dialog], .cl-modalContent[role=dialog]");
+  if (!dlg) { if (tries < 40) setTimeout(function(){ labelClerkDialog(tries + 1); }, 100); return; }
+  if (dlg.getAttribute("aria-label") || dlg.getAttribute("aria-labelledby")) return;
+  var h = dlg.querySelector(".cl-headerTitle");
+  if (h) { if (!h.id) h.id = "clerkDialogTitle"; dlg.setAttribute("aria-labelledby", h.id); }
+  else dlg.setAttribute("aria-label", "Sign in to Employed");
+}
+
 window.openClerkAuth = function(mode, _t0){
   // Clerk's script is deferred and its UI loads in chunks after that, so an early tap can
   // land before `window.Clerk` exists, or after it exists but before `Clerk.loaded`.
@@ -8058,6 +8113,7 @@ window.openClerkAuth = function(mode, _t0){
   // so someone without an account is never dead-ended on a sign-in form, and someone who
   // already has one is never asked to create a second. Passing an unknown option is
   // harmless on older clerk-js, which just ignores it and shows the sign-in view.
+  labelClerkDialog();
   try { Clerk.openSignIn({ withSignUp: true }); }
   catch (e) {
     try { if (mode === 'sign-up') Clerk.openSignUp(); else Clerk.openSignIn(); }
@@ -20498,7 +20554,7 @@ async function bootApp(){
 
   try {
     if (window.Clerk) {
-      var loadOpts = {};
+      var loadOpts = { appearance: CLERK_APPEARANCE };
       if (window.__internal_ClerkUICtor) {
         loadOpts.ui = { ClerkUI: window.__internal_ClerkUICtor };
       }
