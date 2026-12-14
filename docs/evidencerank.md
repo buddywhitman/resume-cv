@@ -16,7 +16,7 @@ Publication plan, pre-registration and the experiment ledger: [research/README.m
 |---|---|---|
 | 0 | store descriptions (`job_descriptions`), evidence trace per posting, PersonaBench baseline | **shipped in this change** |
 | 1 | zones + employer-contrastive boilerplate + one-pass automaton reproducing today's tags; turn on negation/modality | zones, cues, negation/modality for education/years/entry, typo rescue **shipped**; boilerplate **wired in shadow** (trace only, see below); automaton next |
-| 2 | gold sets by active learning, label model, calibration; top-k + epistemic type per field | not started |
+| 2 | gold sets by active learning, label model, calibration; top-k + epistemic type per field | **started**: category top-3, margin and basis (`title` / `description`) are stored in the trace (`evidence/confidence.py`); gold sets, label model and calibration not started |
 | 3 | GA2M intent ranker on IPS-weighted `apply_events`, interleaving | not started |
 | 4 | JobGraph propagation + self-healing rule ledger, nightly | not started |
 
