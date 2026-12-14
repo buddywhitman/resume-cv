@@ -1644,6 +1644,13 @@ body.map-view .filters-bar,body.map-view #appFilters,body.map-view #refreshFeedB
    it nowhere - worse, it made each card compete with the one button inside it. Here the
    offset belongs to the buttons alone. */
 #s-profile .pf,#s-profile .premiumband{box-shadow:none}
+/* Design brief O5: completeness line above the profile grid, and unset answers as one button. */
+.pf-meter{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:14px 0 12px;font-size:15px;color:var(--text)}
+.pf-meter-bar{flex:1 1 160px;max-width:260px;height:8px;border:1px solid var(--line-soft);background:var(--surface)}
+.pf-meter-bar i{display:block;height:100%;background:var(--lime)}
+#s-profile .pf.pf-add{justify-content:flex-start;gap:8px;width:100%;min-height:56px;font:inherit;font-weight:700;color:var(--text);cursor:pointer;text-align:left;background:var(--bg)}
+#s-profile .pf.pf-add:hover{background:var(--surface-2)}
+.pf-add-plus{font-size:18px;line-height:1}
 /* Every card action is the same control at the same size, so the right-hand edge reads as
    one line down the grid instead of a ragged one. The Plan card's upgrade button was a
    size larger than the Edit buttons beside it and nearly filled its own card; it keeps the
@@ -3415,7 +3422,20 @@ body.map-view .filters-bar,body.map-view #appFilters,body.map-view #refreshFeedB
       <div class="sec-h" style="font-size:22px" data-tl="Your profile">Your profile</div>
       <p class="sub"><span class="s" data-tl="This is who you are, and it feeds your suitability match score.">This is who you are, and it feeds your suitability match score.</span></p>
 
-      <div class="premiumband">
+      <!-- Design brief O5: how much of the profile the feed is using, before the grid. -->
+      <p class="pf-meter" id="pfMeter" role="status"></p>
+      <div class="grid2" id="pfRows"></div>
+      <div class="grid2" style="margin-top:16px">
+        <div class="pf"><div><span class="k" data-tl="Plan">Plan</span><div class="v" id="planLabel">Free preview</div></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">
+            <button class="btn premium" id="pfUpgrade">★ Upgrade</button>
+          </div></div>
+        <div class="pf"><div><span class="k" data-tl="Setup">Setup</span><div class="v" data-tl="Change your answers">Change your answers</div></div>
+          <button class="btn warning" id="pfReset" data-tl="Redo onboarding">Redo onboarding</button></div>
+      </div>
+
+      <!-- Design brief O5: the upsell comes after the profile, not before it. -->
+      <div class="premiumband" style="margin-top:16px">
         <div>
           <span class="k">Go further</span>
           <div class="sec-h" id="pfBandTitle" style="margin:6px 0 8px;font-size:20px">See every role that matches you</div>
@@ -3430,16 +3450,6 @@ body.map-view .filters-bar,body.map-view #appFilters,body.map-view #refreshFeedB
              ones, so naming a fourth tier here sold something nobody could buy. The
              purple treatment stays; only the phantom name goes. -->
         <button class="btn premium" id="pfUpgradeBanner">★ Upgrade</button>
-      </div>
-
-      <div class="grid2" id="pfRows"></div>
-      <div class="grid2" style="margin-top:16px">
-        <div class="pf"><div><span class="k" data-tl="Plan">Plan</span><div class="v" id="planLabel">Free preview</div></div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">
-            <button class="btn premium" id="pfUpgrade">★ Upgrade</button>
-          </div></div>
-        <div class="pf"><div><span class="k" data-tl="Setup">Setup</span><div class="v" data-tl="Change your answers">Change your answers</div></div>
-          <button class="btn warning" id="pfReset" data-tl="Redo onboarding">Redo onboarding</button></div>
       </div>
 
       <!-- Company-wise alerts (company_alerts.py). Same "Pro/Ultimate, upgrade CTA
@@ -11355,7 +11365,41 @@ function renderProfile(){
     // with no details to collect and nothing for anyone to approve.
   );
 
+  // Design brief O5: ordered by how much each answer changes the feed - the hard filters
+  // first (field, where you may work, where you want to), then level, then the ranking
+  // signals - so the answers that matter most are the ones read first.
+  var PF_ADD_LABEL = {
+    categories: "Add the kind of work you want", workauth: "Add where you can work",
+    location: "Add where you want to work", grad: "Add when you graduate",
+    leadership: "Add whether you want to build or lead", skills: "Add your skills",
+    employment: "Add full-time, internship or contract", education: "Add your education",
+    routes: "Add how you would work abroad"
+  };
+  var PF_IMPACT = ["categories", "workauth", "location", "stage", "grad", "exp", "leadership",
+                   "skills", "employment", "education", "routes", "resume"];
+  rows = rows.filter(function(r){ return r[0] || r[1] === "Working abroad"; });
+  rows.sort(function(a, b){
+    var ia = PF_IMPACT.indexOf(a[0]), ib = PF_IMPACT.indexOf(b[0]);
+    return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+  });
+  var unsetVal = function(v){ return v === tl("Not set") || v === "Not set" || v === "Not answered yet" || /^Not set( · |$)/.test(v); };
+  var answerable = rows.filter(function(r){ return r[0] && r[0] !== "resume"; });
+  var used = answerable.filter(function(r){ return !unsetVal(r[2]); }).length;
+  var meter = $("pfMeter");
+  if (meter) {
+    meter.innerHTML = '<span>Your feed uses <b>' + used + ' of ' + answerable.length + '</b> answers.' +
+      (used < answerable.length ? ' Each one you add makes it more exact.' : '') + '</span>' +
+      '<span class="pf-meter-bar" aria-hidden="true"><i style="width:' +
+      Math.round(used / Math.max(1, answerable.length) * 100) + '%"></i></span>';
+  }
+
   $("pfRows").innerHTML = rows.map(function(r){
+    // An unset answer is one button that names what it adds ("Add work authorisation"),
+    // not "Not set" plus a small Edit link in the corner (design brief O5).
+    if (r[0] && r[0] !== "resume" && unsetVal(r[2])) {
+      return '<button class="pf pf-add" data-editstep="' + esc(r[0]) + '">' +
+        '<span class="pf-add-plus" aria-hidden="true">+</span> ' + esc(PF_ADD_LABEL[r[0]] || ("Add " + tl(r[1]).toLowerCase())) + '</button>';
+    }
     // Editing reopens the onboarding at that question. Every one of these already has a
     // proper editor there - the cascading pickers, the graduation selects, the experience
     // slider - and the prompt() dialogs this replaces posted a *partial* payload that
