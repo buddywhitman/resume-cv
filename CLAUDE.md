@@ -49,7 +49,7 @@ python scripts/maintenance/review.py --mark 37
 
 # Tests - run from scraper/, either as "tests.xxx" (cwd=scraper/) or "scraper.tests.xxx" (cwd=repo root) both work.
 # Fast unit tests (pure-function, regex, taxonomy, scoring, mock-based API tests - 0 DB dependency):
-python tests/run_fast_tests.py                    # runs all ~1,950 unit tests across 145 modules in ~25s
+python tests/run_fast_tests.py                    # runs all ~3,560 unit tests across 299 modules in ~50s
 python tests/run_fast_tests.py -v                 # verbose output
 python tests/run_fast_tests.py <name>             # filter by module name (e.g. tagger, scorer, auth)
 python tests/run_fast_tests.py --list             # list all covered unit modules

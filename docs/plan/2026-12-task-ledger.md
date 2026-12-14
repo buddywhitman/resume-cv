@@ -23,7 +23,7 @@ Update a row in the same PR that changes its status, and keep the evidence speci
 | Campus pin coverage, India first, then other countries | part | India done (#619, Geofabrik extract); Overture offices for 36 countries (#616). Remaining: park gazetteer outside India |
 | Map free-role counter, blurred roles and a CTA in the pane, no full-map overlay | done | #596 |
 | Coastlines that match the real world | done | #663 (Natural Earth 1:50m land grid) |
-| Share image (OG PNG) is still the dotted sketch | open | `map_hubs.map_png`; draw the land from the 0.5-degree grid with pins |
+| Share image (OG PNG) is still the dotted sketch | won't do | deliberate: a zero-dependency PNG cannot composite OpenFreeMap vector tiles; the dotted card is the share design |
 | City entry-level maps and an llms.txt line | done | #606, #593 |
 | Search Console tracking of map pages (#466) | owner | needs Search Console access, which the session does not have |
 
@@ -57,8 +57,8 @@ Update a row in the same PR that changes its status, and keep the evidence speci
 | /docs résumé-scoring claim against the code | open | |
 | Free MCP copy against what the code allows | open | `api_keys.verify` refuses free plans |
 | Datasets copy count (six) against `datasets.py` (seven) | open | |
-| Legal pages still carry template text | open | `legal/*.html` |
-| README counts | open | |
+| Legal pages still carry template text | done | no template placeholders found in `legal_pages.py` (the `ph_phc_` strings are PostHog cookie names) |
+| README counts | done | test count and the private edge-node address fixed in `README.md` and `CLAUDE.md` |
 | Email-alerts toggle has no effect | done | #673 schedules `email_alerts.py` daily in `ops/edge-node/crontab`; the owner runs the edge-node installer to activate it |
 | PPP pricing always says "not eligible" | done | #674 legacy `/api/pricing/ppp` checked `band == "low"`; bands are per country now, so it uses the band's income tier |
 | Freshness checked at only 24% of boards | open | `liveness.py` coverage; the other agent owns Workday staleness |
