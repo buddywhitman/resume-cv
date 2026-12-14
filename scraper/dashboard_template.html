@@ -7892,20 +7892,38 @@ function openAuthFromUrl(){
 // account instead of being sent to the ops console. Read once; the workspace rewrites the URL.
 var STAFF_INTEL = typeof location !== "undefined" && new URLSearchParams(location.search).get("view") === "intel";
 
-window.openClerkAuth = function(mode){
-  if (!window.Clerk) {
-    // Clerk's script is deferred, so an early click can land before it exists. Retry once
-    // rather than telling the user to wait and doing nothing about it.
-    setTimeout(function(){ if (window.Clerk) window.openClerkAuth(mode); }, 700);
+window.openClerkAuth = function(mode, _t0){
+  // Clerk's script is deferred and its UI loads in chunks after that, so an early tap can
+  // land before `window.Clerk` exists, or after it exists but before `Clerk.loaded`.
+  // Opening the form then throws "ClerkJS components are not ready yet" and the tap did
+  // nothing (PostHog, Android and Windows, from Instagram links). Wait for it instead,
+  // say so if the wait is noticeable, and say what to do if it never comes.
+  var t0 = _t0 || Date.now(), waited = Date.now() - t0;
+  if (!window.Clerk || window.Clerk.loaded === false) {
+    if (waited > 12000) {
+      toast("Sign-in could not load. Check your connection and reload the page.");
+      return;
+    }
+    if (waited > 800 && !window.__authWaitShown) { window.__authWaitShown = true; toast("Opening sign-in\u2026"); }
+    setTimeout(function(){ window.openClerkAuth(mode, t0); }, 200);
     return;
   }
+  window.__authWaitShown = false;
   // Always the combined flow. Whichever entry point the user came through, Clerk asks for
   // an identifier first and routes an address it has never seen straight into sign-up -
   // so someone without an account is never dead-ended on a sign-in form, and someone who
   // already has one is never asked to create a second. Passing an unknown option is
   // harmless on older clerk-js, which just ignores it and shows the sign-in view.
   try { Clerk.openSignIn({ withSignUp: true }); }
-  catch (e) { if (mode === 'sign-up') Clerk.openSignUp(); else Clerk.openSignIn(); }
+  catch (e) {
+    try { if (mode === 'sign-up') Clerk.openSignUp(); else Clerk.openSignIn(); }
+    catch (e2) {
+      // A UI chunk that failed to download (ChunkLoadError) lands here: retry while the
+      // clock allows, then tell the person rather than leaving a dead button.
+      if (waited < 12000) setTimeout(function(){ window.openClerkAuth(mode, t0); }, 600);
+      else toast("Sign-in could not load. Check your connection and reload the page.");
+    }
+  }
 };
 
 /* ── Range Components ───────────────────────────────── */
