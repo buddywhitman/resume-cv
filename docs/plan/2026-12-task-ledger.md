@@ -53,9 +53,9 @@ Update a row in the same PR that changes its status, and keep the evidence speci
 | PostHog replay only after consent | done | #651 |
 | Merged accounts keep their tracker | done | #646 |
 | Revoked OAuth tokens stay revoked across restarts | done | #645 |
-| Ultimate copy names employees: check the claim against `referral_finder.py` | open | |
+| Ultimate copy names employees: check the claim against `referral_finder.py` | done | `PLAN_FEATURES` says "Referral contacts at the company"; no claim of named employees |
 | /docs résumé-scoring claim against the code | open | |
-| Free MCP copy against what the code allows | open | `api_keys.verify` refuses free plans |
+| Free MCP copy against what the code allows | done | connector copy is conditional on `api_keys.free_trial_active()`; free is otherwise API-less, as `verify` enforces |
 | Datasets copy count (six) against `datasets.py` (seven) | done | `b2b_pages.py` says seven; `tests/test_datasets_copy_count.py` pins it to `len(datasets.DATASETS)` |
 | Legal pages still carry template text | done | no template placeholders found in `legal_pages.py` (the `ph_phc_` strings are PostHog cookie names) |
 | README counts | done | test count and the private edge-node address fixed in `README.md` and `CLAUDE.md` |
@@ -73,9 +73,9 @@ Update a row in the same PR that changes its status, and keep the evidence speci
 | Unsalted SHA-256 admin password hash | done | #672 PBKDF2-HMAC-SHA256, 200k rounds, salted |
 | Generated admin password written to the log | done | #672 no longer logged (stderr only on a TTY) |
 | Dev-only secret fallbacks (`dev-only-apply-secret`) | done | #672 random per-process fallback in `oauth_flow.py`, `apply_tracking.py`, `email_unsubscribe.py` |
-| Payout bank details stored in plain text and included in the export email | open | `referral_payout_details`; encrypt at rest, mask in exports |
-| Account deletion leaves the email somewhere | open | `account_deletion.py` table list |
-| Two-device limit not enforced | to verify | `device_manager.authorize` is called at `dashboard.py` device route; confirm every session goes through it |
+| Payout bank details stored in plain text and included in the export email | done | #676 sealed at rest, masked in the export email; owner sets `SECRETS_ENC_KEY` |
+| Account deletion leaves the email somewhere | done | #677 `verified_email` cleared in the tombstone |
+| Two-device limit not enforced | part | #678 authorize now runs before the device is recorded; the client still ignores `device_authorized` (product decision) |
 
 ## Hiring Index and intelligence
 
