@@ -2,10 +2,10 @@
 
 - Posting: https://job-boards.greenhouse.io/tensordyne/jobs/8886436002
 - Location: Munich, Germany (abroad)
-- Status: **tailored** · tier deep · score 88 · eligibility stretch
+- Status: **closed** · tier deep · score 88 · eligibility stretch
 - Deep prepared: no
 - Tracker id: `390fe595fc` (state branch `jobhunt-state`, `applications/390fe595fc/`)
-- Note: requires current enrollment in a master's programme (candidate is B.Tech); Munich working-student role. Parser gap: master's-only rule not detected
+- Note: Posting gone upstream (greenhouse HTTP 404), swept 2026-12-14.
 - Eligibility reasons: stretch: remote listed for 'munich  germany' with no residency or authorisation requirement: apply as a contractor through your Indian company
 
 ## What is in this folder

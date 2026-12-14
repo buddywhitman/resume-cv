@@ -2,9 +2,10 @@
 
 - Posting: https://jobs.ashbyhq.com/keplar/9da9bb8e-d7f1-4247-b6da-8392ebc852bd
 - Location: Remote (Waterloo, Toronto) (remote)
-- Status: **tailored** · tier mass · score 58 · eligibility stretch
+- Status: **closed** · tier mass · score 58 · eligibility stretch
 - Deep prepared: no
 - Tracker id: `ebd0571f06` (state branch `jobhunt-state`, `applications/ebd0571f06/`)
+- Note: Posting gone upstream (ashby posting id absent from a readable board), swept 2026-12-14.
 - Eligibility reasons: stretch: remote listed for 'waterloo  toronto' with no residency or authorisation requirement: apply as a contractor through your Indian company
 
 ## What is in this folder

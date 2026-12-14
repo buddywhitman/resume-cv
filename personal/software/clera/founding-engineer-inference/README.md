@@ -2,9 +2,10 @@
 
 - Posting: https://jobs.ashbyhq.com/Clera/e184cb2e-8a13-4335-a948-e9bbe6e8d78f
 - Location: remote (remote)
-- Status: **tailored** · tier mass · score 79 · eligibility ok
+- Status: **closed** · tier mass · score 79 · eligibility ok
 - Deep prepared: no
 - Tracker id: `161ad70190` (state branch `jobhunt-state`, `applications/161ad70190/`)
+- Note: Posting gone upstream (ashby posting id absent from a readable board), swept 2026-12-14.
 - Eligibility reasons: ok: remote with no country restriction in the listing; ok: remote: available from 2026-12; ok: posting states pay of about 308.0 LPA ($200,000 to $350,000 annually, depending on experie), at or above the 12 LPA floor
 
 ## What is in this folder

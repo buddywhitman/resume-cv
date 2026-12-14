@@ -2,9 +2,10 @@
 
 - Posting: https://job-boards.greenhouse.io/gitlab/jobs/8890971002
 - Location: Bangalore, India (india)
-- Status: **tailored** · tier mass · score 70 · eligibility stretch
+- Status: **closed** · tier mass · score 70 · eligibility stretch
 - Deep prepared: no
 - Tracker id: `e5da86e347` (state branch `jobhunt-state`, `applications/e5da86e347/`)
+- Note: Posting gone upstream (greenhouse HTTP 404), swept 2026-12-14.
 - Eligibility reasons: stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that
 
 ## What is in this folder

@@ -2,9 +2,10 @@
 
 - Posting: https://jobs.ashbyhq.com/quora/40659fe7-545e-4b08-b6d7-2567b18b9ed3
 - Location: Remote - Multiple Locations (remote)
-- Status: **tailored** · tier mass · score 69 · eligibility stretch
+- Status: **closed** · tier mass · score 69 · eligibility stretch
 - Deep prepared: no
 - Tracker id: `b0be61ccb9` (state branch `jobhunt-state`, `applications/b0be61ccb9/`)
+- Note: Posting gone upstream (ashby posting id absent from a readable board), swept 2026-12-14.
 - Eligibility reasons: stretch: remote listed for 'multiple locations' with no residency or authorisation requirement: apply as a contractor through your Indian company
 
 ## What is in this folder
