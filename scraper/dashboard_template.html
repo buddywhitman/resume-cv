@@ -1077,7 +1077,7 @@ body.detail-open{overflow:hidden}
 .ob-fixrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:14px}
 .ob-fixrow .skip{margin:0}
 .ob-fixrow .hint{flex:1 1 220px;margin:0}
-.ob-select-hint{margin:6px 0 0}
+.ob-select-hint{margin:6px 0 0;font-size:13px}
 
 /* ── In-app Notifications ────────────────────────────── */
 .notif-card{display:grid;grid-template-columns:40px 1fr;gap:4px 14px;background:var(--surface);border:var(--bd);box-shadow:var(--sh);margin-bottom:12px;padding:16px;position:relative;cursor:default}
@@ -1194,7 +1194,7 @@ body.detail-open{overflow:hidden}
 .niche-lock>.fgroup{opacity:.4;filter:grayscale(1);pointer-events:none;user-select:none}
 .feed-upgrade{margin-top:16px;padding:20px;border:var(--bd);border-radius:0;background:color-mix(in srgb,var(--surface) 80%,transparent);box-shadow:var(--sh)}
 .niche-veil{position:absolute;inset:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:8px;padding:12px;background:color-mix(in srgb,var(--bg) 62%,transparent)}
-.hint{font-size:11px;color:var(--muted);line-height:1.45;margin-top:8px}
+.hint{font-size:12px;color:var(--muted);line-height:1.45;margin-top:8px}
 /* Literal pagination under the feed: full width, first/last and five either side. */
 .pager{display:flex;flex-direction:column;gap:10px;margin:18px 0 6px;width:100%}
 .pg-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;width:100%}
@@ -1778,8 +1778,14 @@ body.map-view .filters-bar,body.map-view #appFilters,body.map-view #refreshFeedB
          background-color:var(--bg);
          background-size:28px 100%, 28px 100%, 5px 100%, 5px 100%;
          background-position:left center, right center, left center, right center;}
-.casc-col{flex:0 0 236px;min-width:236px;border:var(--bd);background:var(--surface);
+.casc-col{flex:1 1 220px;min-width:220px;border:var(--bd);background:var(--surface);
           box-shadow:var(--sh);max-height:52vh;overflow-y:auto}
+/* The placeholder second pane (Cascade.render, design brief O3): same frame as a column,
+   no fill and no shadow so it reads as "not open yet", never as a choice (no dash either:
+   a dashed border means "estimate" in this app). */
+.casc-ph{flex:1 1 220px;min-width:220px;border:1px solid var(--line-soft);max-height:52vh;color:var(--muted)}
+.casc-ph .casc-head{background:transparent;border-bottom:1px solid var(--line-soft)}
+.casc-ph p{margin:0;padding:14px 12px;font-size:14px;line-height:1.45}
 .casc-head{position:sticky;top:0;background:var(--surface-2);border-bottom:2px solid var(--line);
            padding:9px 12px;font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:10.5px;
            text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700;z-index:1}
@@ -1839,6 +1845,7 @@ body.map-view .filters-bar,body.map-view #appFilters,body.map-view #refreshFeedB
   /* One column at a time on a phone: 236px columns side by side would each be a sliver.
      The cascade still scrolls, and opening a card scrolls the new column into view. */
   .casc-col{flex:0 0 82vw;min-width:82vw;max-height:46vh}
+  .casc-ph{display:none}
 }
 /* Month/year graduation picker */
 .gradrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
@@ -3824,6 +3831,20 @@ Cascade.prototype.render = function(){
                 (kids ? '<span class="casc-more" aria-hidden="true">›</span>' : '') +
                 '</button>';
             }).join("") + '</div>';
+  }
+  // Design brief O3: on a laptop the tree was one 236px column with two thirds of the
+  // question's width empty beside it. Until an area is opened, the second pane says what
+  // it is for, so the step reads as "area, then roles" and fills the column. CSS hides it
+  // on a phone, where columns are shown one at a time. Not a .casc-col, so keyboard
+  // navigation and the per-column scroll restore never see it.
+  if (!this.open.length && (this.nodesAt(0) || []).some(function(n){ return (n.children || []).length; })) {
+    var nextHead = this.headings[1] || "More specific";
+    // A nav node (a continent on the work-authorisation step) has no tick, so only say
+    // that ticking a top-level row counts where every top-level row can be ticked.
+    var tickable = !(this.nodesAt(0) || []).some(function(n){ return n.nav && !n.group; });
+    html += '<div class="casc-ph" aria-hidden="true"><div class="casc-head">' + esc(nextHead) + '</div>' +
+      '<p>Open one on the left with <span aria-hidden="true">›</span> to choose within it.' +
+      (tickable ? ' Ticking it on its own already counts.' : '') + '</p></div>';
   }
   // The specialities under EVERY chosen area, not just the one column happens to be
   // open on. `this.open` is a single path, so picking Design and then Engineering left
