@@ -171,5 +171,15 @@ class TestItNeverSuspendsTheAccount(unittest.TestCase):
         self.assertIn("risk_engine.stable_device_id(comps)", dash[i:i + 900])
 
 
+class AuthorizeRunsBeforeTouch(unittest.TestCase):
+    def test_security_device_route_authorizes_before_recording_the_device(self):
+        # touch_device inserts the device row and authorize() treats a known device as
+        # allowed, so recording first made the limit unreachable.
+        src = (ROOT / "dashboard.py").read_text(encoding="utf-8")
+        route = src[src.index('risk_engine.stable_device_id(comps)\n            if not device_id'):]
+        route = route[:route.index('"device_authorized"')]
+        self.assertLess(route.index("device_manager.authorize("), route.index("risk_engine.touch_device("))
+
+
 if __name__ == "__main__":
     unittest.main()

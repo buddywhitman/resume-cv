@@ -12776,7 +12776,23 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 self.send_json({"error": "no usable fingerprint components"}, 400)
                 return
             try:
+                # Seat limit. Refuses THIS DEVICE and nothing else - the account keeps
+                # working everywhere it already worked, and the user clears it themselves
+                # by revoking a device they no longer use. The predecessor suspended the
+                # whole account on a third device, which cost paying customers their
+                # access for buying a laptop.
+                #
+                # Asked BEFORE the device is recorded. touch_device inserts the row, and
+                # authorize() waves through any device it already knows, so recording
+                # first made every device "known" and the limit could never refuse one.
+                auth = {"allowed": True, "reason": "unchecked", "devices": [], "limit": device_manager.DEVICE_LIMIT}
                 if db_pool and clerk_id != "dev_admin":
+                    _c = db_pool.getconn()
+                    try:
+                        auth = device_manager.authorize(_c, clerk_id, device_id)
+                    finally:
+                        db_pool.putconn(_c)
+                if db_pool and clerk_id != "dev_admin" and auth.get("allowed", True):
                     conn = db_pool.getconn()
                     try:
                         risk_engine.touch_device(
@@ -12785,18 +12801,6 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             self.get_client_ip(), _ASN_CACHE.get(self.get_client_ip(), ""))
                     finally:
                         db_pool.putconn(conn)
-                # Seat limit. Refuses THIS DEVICE and nothing else - the account keeps
-                # working everywhere it already worked, and the user clears it themselves
-                # by revoking a device they no longer use. The predecessor suspended the
-                # whole account on a third device, which cost paying customers their
-                # access for buying a laptop.
-                auth = {"allowed": True, "reason": "unchecked", "devices": [], "limit": device_manager.DEVICE_LIMIT}
-                if db_pool and clerk_id != "dev_admin":
-                    _c = db_pool.getconn()
-                    try:
-                        auth = device_manager.authorize(_c, clerk_id, device_id)
-                    finally:
-                        db_pool.putconn(_c)
                 self.send_json({"device_id": device_id,
                                 "device_authorized": auth.get("allowed", True),
                                 "device_limit": auth.get("limit"),
