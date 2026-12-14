@@ -99,17 +99,29 @@ function mount(host, opts){
       map.flyTo({ center: [best.lng, best.lat], zoom: 10 }); return true;
     }, destroy: function(){ if (map) map.remove(); host.innerHTML = ""; } };
 
-  loadMapLibre().then(init).catch(function(){ root.insertAdjacentHTML("beforeend", '<div class="jm-note">The map could not load.</div>'); });
+  loadMapLibre().then(init).catch(failed);
+  function failed(){
+    // No WebGL or the map library was blocked: say so plainly and offer the list instead.
+    root.querySelector(".jm-gl").innerHTML = '<div style="position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px">' +
+      '<div><b style="display:block;font-size:15px;margin-bottom:6px">The street map could not load in this browser.</b>' +
+      '<a href="' + esc(opts.listHref || "/jobs") + '" style="font-weight:700;color:inherit">See the roles as a list \u2192</a></div></div>';
+  }
 
   function init(){
-    map = new maplibregl.Map({ container: root.querySelector(".jm-gl"), style: STYLE,
-      center: focus ? [focus.lng, focus.lat] : [10, 25], zoom: focus ? focus.z : 1.6, minZoom: 1, maxZoom: 18,
-      attributionControl: { compact: true }, dragRotate: false, pitchWithRotate: false });
+    if (typeof maplibregl.supported === "function" && !maplibregl.supported()) { failed(); return; }
+    try {
+      map = new maplibregl.Map({ container: root.querySelector(".jm-gl"), style: STYLE,
+        center: focus ? [focus.lng, focus.lat] : [10, 25], zoom: focus ? focus.z : 1.6, minZoom: 1, maxZoom: 18,
+        attributionControl: { compact: true }, dragRotate: false, pitchWithRotate: false });
+    } catch (x) { map = null; failed(); return; }
     map.touchZoomRotate.disableRotation();
     if (window.ResizeObserver) new ResizeObserver(function(){ map.resize(); }).observe(root);
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "bottom-right");
     map.on("load", function(){
       ready = true;
+      // The compact attribution opens expanded until the first drag; on a phone it covers the
+      // bottom of the map and the sign-in button. Start it folded (the (i) still opens it).
+      root.querySelectorAll(".maplibregl-ctrl-attrib").forEach(function(a){ a.classList.remove("maplibregl-compact-show"); a.removeAttribute("open"); });
       map.addSource("cities", { type: "geojson", data: fc([]), cluster: true, clusterRadius: 52, clusterMaxZoom: 9,
         clusterProperties: { sum: ["+", ["get", "n"]] } });
       // "w" is a pin's share of its roles: a company with three offices in a city shows all of its
@@ -158,13 +170,16 @@ function mount(host, opts){
     map.getSource("cities").setData(fc(cities.filter(function(c){ return cn(c) > 0; }).map(function(c){
       return { type: "Feature", geometry: { type: "Point", coordinates: [c.lng, c.lat] }, properties: { k: c.k, n: cn(c) } }; })));
   }
-  // The filters live in a left panel, open on a wide screen and a tab on a narrow one, as in desktop maps.
+  // The filters live in a left panel that starts folded into a "Filters" tab, so the map has the
+  // whole box (the street names are what people navigate by). Opening or closing it is remembered.
   var side = root.querySelector(".jm-side"), sideTab = root.querySelector(".jm-sidetab");
-  function sideSet(open){
+  function sideSet(open, remember){
     side.classList.toggle("off", !open); sideTab.hidden = open; sideTab.setAttribute("aria-expanded", String(open));
     if (open) segDraw();
+    if (remember) try { localStorage.setItem("jm.side", open ? "1" : "0"); } catch (x) {}
   }
-  sideSet(host.clientWidth >= 760);
+  var sidePref = null; try { sidePref = localStorage.getItem("jm.side"); } catch (x) {}
+  sideSet(sidePref === "1" && host.clientWidth >= 760);
   function segDraw(){
     [["w", WORKS], ["l", LEVELS]].forEach(function(g){
       root.querySelector('[data-g="' + g[0] + '"]').innerHTML = ["Any"].concat(g[1]).map(function(lbl, i){
@@ -304,7 +319,7 @@ function mount(host, opts){
   root.addEventListener("click", function(e){
     if (e.target.closest("[data-x]")) { panel.classList.remove("on"); root.classList.remove("pan"); return; }
     if (e.target.closest("[data-near]")) { locate(true); return; }
-    if (e.target.closest("[data-side-toggle]")) { sideSet(side.classList.contains("off")); return; }
+    if (e.target.closest("[data-side-toggle]")) { sideSet(side.classList.contains("off"), true); return; }
     var sv = e.target.closest("[data-sv]");
     if (sv) { var q = sv.getAttribute("data-sv").split(":"); seg[q[0]] = +q[1]; segApply(); return; }
     var s = e.target.closest("[data-jmsave]"); if (s && auth.save) { auth.save(+s.dataset.jmsave); s.textContent = "Saved"; }
