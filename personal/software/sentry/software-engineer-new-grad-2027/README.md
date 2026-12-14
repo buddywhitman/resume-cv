@@ -2,9 +2,10 @@
 
 - Posting: https://jobs.ashbyhq.com/sentry/f345b525-b2e9-4dc1-bec1-85fb4c3b3cf2
 - Location: Vienna, Austria (hybrid)
-- Status: **tailored** · tier mass · score 58 · eligibility stretch
+- Status: **closed** · tier mass · score 58 · eligibility stretch
 - Deep prepared: no
 - Tracker id: `80429dff6e` (state branch `jobhunt-state`, `applications/80429dff6e/`)
+- Note: Posting gone upstream (ashby posting id absent from a readable board), swept 2026-12-14.
 - Eligibility reasons: stretch: on-site abroad; the posting offers visa sponsorship or relocation
 
 ## What is in this folder

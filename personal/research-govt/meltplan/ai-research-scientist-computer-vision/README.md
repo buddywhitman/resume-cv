@@ -2,9 +2,10 @@
 
 - Posting: https://job-boards.greenhouse.io/meltplan/jobs/4245005009
 - Location: Bengaluru, India (india)
-- Status: **tailored** · tier mass · score 74 · eligibility stretch
+- Status: **closed** · tier mass · score 74 · eligibility stretch
 - Deep prepared: no
 - Tracker id: `f67e6df22c` (state branch `jobhunt-state`, `applications/f67e6df22c/`)
+- Note: Posting gone upstream (greenhouse HTTP 404), swept 2026-12-14.
 - Eligibility reasons: stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that
 
 ## What is in this folder

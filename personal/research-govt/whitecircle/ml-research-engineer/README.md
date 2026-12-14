@@ -2,9 +2,10 @@
 
 - Posting: https://jobs.ashbyhq.com/whitecircle/49c8b015-2d99-4173-b9a7-b4a0a0316eff
 - Location: Paris (hybrid)
-- Status: **tailored** · tier mass · score 59 · eligibility stretch
+- Status: **closed** · tier mass · score 59 · eligibility stretch
 - Deep prepared: no
 - Tracker id: `ce24ee054c` (state branch `jobhunt-state`, `applications/ce24ee054c/`)
+- Note: Posting gone upstream (ashby posting id absent from a readable board), swept 2026-12-14.
 - Eligibility reasons: stretch: on-site abroad; the posting offers visa sponsorship or relocation; stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that
 
 ## What is in this folder

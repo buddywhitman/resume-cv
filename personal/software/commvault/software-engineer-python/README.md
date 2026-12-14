@@ -2,9 +2,10 @@
 
 - Posting: https://job-boards.greenhouse.io/commvault/jobs/5440365008
 - Location: Bangalore, India; Hyderbad, India; Pune, India (india)
-- Status: **tailored** · tier mass · score 64 · eligibility stretch
+- Status: **closed** · tier mass · score 64 · eligibility stretch
 - Deep prepared: no
 - Tracker id: `893ee8edfa` (state branch `jobhunt-state`, `applications/893ee8edfa/`)
+- Note: Posting gone upstream (greenhouse HTTP 404), swept 2026-12-14.
 - Eligibility reasons: stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that
 
 ## What is in this folder

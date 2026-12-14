@@ -2,9 +2,10 @@
 
 - Posting: https://jobs.ashbyhq.com/aiprise/41af4efa-a550-484e-afde-a9f5f3807eca
 - Location: Bengaluru (unspecified)
-- Status: **tailored** · tier mass · score 92 · eligibility stretch
+- Status: **closed** · tier mass · score 92 · eligibility stretch
 - Deep prepared: no
 - Tracker id: `7a6ab73255` (state branch `jobhunt-state`, `applications/7a6ab73255/`)
+- Note: Posting gone upstream (ashby posting id absent from a readable board), swept 2026-12-14.
 - Eligibility reasons: stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that; stretch: asks for up to 2 years (- 0-2 years of professional experience building and shipping production software)
 
 ## What is in this folder

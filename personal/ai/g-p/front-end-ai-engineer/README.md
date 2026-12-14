@@ -2,9 +2,10 @@
 
 - Posting: https://job-boards.greenhouse.io/globalizationpartners/jobs/7979219003
 - Location: United States (Remote-First) (remote)
-- Status: **tailored** · tier mass · score 60 · eligibility stretch
+- Status: **closed** · tier mass · score 60 · eligibility stretch
 - Deep prepared: no
 - Tracker id: `ad11f1d547` (state branch `jobhunt-state`, `applications/ad11f1d547/`)
+- Note: Posting gone upstream (greenhouse HTTP 404), swept 2026-12-14.
 - Eligibility reasons: stretch: remote listed for 'united states    first' with no residency or authorisation requirement: apply as a contractor through your Indian company
 
 ## What is in this folder
