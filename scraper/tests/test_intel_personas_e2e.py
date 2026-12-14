@@ -92,19 +92,21 @@ async def main():
         async with async_playwright() as p:
             browser = await p.chromium.launch(headless=True)
 
-            # ---- First visit: wizard -> persona saved -> tour -------------------------------
+            # ---- First visit: inline audience row (design brief I1, no modal) -> questions -> tour
             ctx, page, errors = await new_page(browser)
             await page.goto(URL, wait_until="networkidle")
-            await page.wait_for_selector("#iaWiz", timeout=15000)
-            assert await page.locator("#iaWiz [role=dialog][aria-modal=true]").count() == 1
-            await page.click(".ia-audc[data-p='edu']")
-            await page.click("#iaWizNext")
+            await page.wait_for_selector("#iaAudStrip", timeout=15000)
+            assert await page.locator("#iaWiz").count() == 0, "the audience choice must not be a modal"
+            await page.click("#iaAudStrip .ia-audc[data-p='edu']")
+            await page.wait_for_selector("#iaAudStrip .ia-audc[data-p='edu'][aria-checked='true']")
+            assert await page.locator("#iaPersonas [data-p='edu'][aria-pressed='true']").count() == 1
+            await page.click("#iaAudQs")
             await page.wait_for_selector("#iaWizQ .ia-chipfield", timeout=15000)
             await page.click("#iaWizDone")
             await page.wait_for_selector("#iaTourPop", timeout=15000)
             assert await page.locator("#iaWiz").count() == 0
             assert await page.locator("#iaPersonas [data-p='edu'][aria-pressed='true']").count() == 1
-            print("  [OK] wizard: audience chosen, questions answered, tour auto-started")
+            print("  [OK] inline audience row: chosen, questions answered, tour auto-started")
 
             # Tour: focus stays inside, Next/Back work, Escape closes and restores state.
             for _ in range(3):
@@ -125,6 +127,7 @@ async def main():
             await page.reload(wait_until="networkidle")
             await page.wait_for_selector("#iaNav .ia-sitem", timeout=15000)
             assert await page.locator("#iaWiz").count() == 0
+            assert await page.locator("#iaAudStrip").count() == 0, "a chosen audience is not asked again"
             assert await page.locator("#iaPersonas [data-p='edu'][aria-pressed='true']").count() == 1
             print("  [OK] audience survives reload")
 
