@@ -9583,7 +9583,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
             table = dodo_payments.pricing_table(band)
             plans = {p["tier"]: p["amount"] for p in table["plans"]}
             self.send_json({
-                "eligible_for_ppp": band == "low",
+                "eligible_for_ppp": dodo_payments.PRICE_BANDS.get(band, {}).get("tier", "high") != "high",
                 "country": self.client_country() or "",
                 "currency": table["currency"],
                 "pro_monthly": plans.get("pro"),
