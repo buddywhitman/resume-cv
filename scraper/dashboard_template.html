@@ -2445,6 +2445,7 @@ body.map-view .filters-bar,body.map-view #appFilters,body.map-view #refreshFeedB
   footer .f-col a.soc{padding:0;display:inline-flex}
   #s-profile .grid2>.pf .btn{min-width:0}
 }
+.app-main{display:contents}
 </style>
 </head>
 <body>
@@ -3195,6 +3196,10 @@ body.map-view .filters-bar,body.map-view #appFilters,body.map-view #refreshFeedB
        activation after checkout. Empty (and hidden by CSS) otherwise. -->
   <div id="appNotice" role="status" aria-live="polite"></div>
 
+  <!-- One <main> per screen set (axe landmark-one-main), with display:contents so the
+       screens stay laid out exactly as before. The h1 names the current screen; go() sets it. -->
+  <main id="appMain" class="app-main" aria-labelledby="appH1">
+  <h1 id="appH1" class="sr-only">Your feed</h1>
   <!-- Screen: Feed -->
   <div class="screen on" id="s-feed">
     <!-- One row, two controls. Refresh used to be a full-width "Refresh" tab buried in
@@ -3410,6 +3415,7 @@ body.map-view .filters-bar,body.map-view #appFilters,body.map-view #refreshFeedB
       <div class="pf" style="display:block;margin-top:16px" id="companyAlertsPanel"></div>
     </div>
   </div>
+  </main>
 </div>
 
 <div class="sheet" id="shChangelog" role="dialog" aria-modal="true" aria-labelledby="clH">
@@ -14047,6 +14053,17 @@ function screenForPath(p){
 }
 // `replace` is for the initial load and for popstate, where pushing would add an entry
 // for a navigation the user did not make - and, on Back, would trap them in a loop.
+// Each screen gets its own document title and h1 (axe page-has-heading-one, and a
+// tab or history entry that says where it leads). Labels match the nav.
+var SCREEN_TITLES = {feed: "Your feed", saved: "Tracker", refer: "Invite friends",
+  feedback: "Feedback", notifications: "Notifications", profile: "Profile",
+  settings: "Settings", api: "API and MCP"};
+function setScreenTitle(s){
+  var label = SCREEN_TITLES[s] || SCREEN_TITLES.feed;
+  try { document.title = label + " · Employed"; } catch (e) {}
+  var h = document.getElementById("appH1");
+  if (h) h.textContent = label;
+}
 function go(s, opts){
   if (s !== "feed") document.body.classList.remove("map-view");
   var histMode = (opts && opts.history) || "push";
@@ -14058,6 +14075,7 @@ function go(s, opts){
     } catch (e) { /* file:// and other opaque origins reject this; navigation still works */ }
   }
   state.screen = s;
+  setScreenTitle(s);
   ["feed", "saved", "refer", "feedback", "notifications", "profile", "settings", "api"].forEach(function(x){
     var el = $("s-" + x);
     if (el) el.classList.toggle("on", x === s);
