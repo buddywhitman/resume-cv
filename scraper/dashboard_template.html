@@ -1213,9 +1213,9 @@ body.detail-open{overflow:hidden}
 .niche-veil{position:absolute;inset:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:8px;padding:12px;background:color-mix(in srgb,var(--bg) 62%,transparent)}
 .hint{font-size:12px;color:var(--muted);line-height:1.45;margin-top:8px}
 /* Literal pagination under the feed: full width, first/last and five either side. */
-.pager{display:flex;flex-direction:column;gap:10px;margin:18px 0 6px;width:100%}
+.pager{display:flex;flex-direction:column;gap:10px;margin:18px 0 6px;width:100%;box-sizing:border-box;max-width:100%}
 .pg-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;width:100%}
-.pg-row .pg{flex:1 1 auto;min-width:40px;padding:8px 10px;border:1px solid var(--line-soft);background:var(--surface);color:var(--text);font-variant-numeric:tabular-nums;font-size:13px;border-radius:8px;cursor:pointer}
+.pg-row .pg{flex:0 1 auto;min-width:40px;padding:8px 10px;border:1px solid var(--line-soft);background:var(--surface);color:var(--text);font-variant-numeric:tabular-nums;font-size:13px;border-radius:8px;cursor:pointer}
 .pg-row .pg.on{background:var(--text);color:var(--bg);border-color:var(--text);font-weight:700}
 .pg-row .pg[disabled]{opacity:.45;cursor:default}
 .pg-gap{color:var(--muted);padding:0 2px}
@@ -1540,6 +1540,7 @@ article.card:not(.jrow) .actions{margin-top:8px}
 .jrow .jr-act .card-details{display:none}
 #list.as-table .feed-similar,#list.as-table .feed-band,#list.as-table .feed-more,#list.as-table .pager,
 #list.as-table .feed-upgrade{margin:12px}
+#list.as-table .pager{width:auto}
 
 .jrow .jr-co{display:flex;align-items:center;gap:8px;min-width:0}
 .jrow .jr-co .co-tile{width:20px;height:20px;flex:none;font-size:10px;border-radius:4px}
@@ -1592,7 +1593,8 @@ body.map-view .filters-bar,body.map-view #appFilters,body.map-view #refreshFeedB
 .swipe-card .sw-head{display:flex;gap:13px;align-items:flex-start}
 .swipe-card .sw-head .role{font-size:22px;line-height:1.15}
 .swipe-card .sw-tag{position:sticky;top:0;float:right;font-weight:800;letter-spacing:.06em;padding:4px 10px;border:2px solid currentColor;opacity:0;pointer-events:none;transform:rotate(6deg);background:var(--surface);z-index:2}
-.swipe-card .sw-tag.like{color:#2F7CF6;float:none;position:absolute;left:50%;top:14px;transform:translateX(-50%) rotate(-3deg);z-index:2;background:var(--surface)}
+.swipe-card .sw-tag.like{color:#2F7CF6;float:none;position:absolute;left:50%;top:auto;bottom:16px;transform:translateX(-50%) rotate(-3deg);z-index:2;background:var(--surface)}
+.swipe-card .sw-tag.refs{color:#7A4DF5;left:50%;right:auto;transform:translateX(-50%) rotate(3deg)}
 .swipe-card .sw-grip{width:44px;height:5px;border-radius:3px;background:var(--line);margin:-6px auto 12px;touch-action:none}
 .swipe-card.open{overflow-y:auto;touch-action:pan-y}
 .swipe-card .sw-head .role{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
@@ -1622,6 +1624,7 @@ body.map-view .filters-bar,body.map-view #appFilters,body.map-view #refreshFeedB
 @keyframes swPop{0%{transform:translate(0,0) scale(.3) rotate(0);opacity:1}70%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1.1) rotate(var(--r));opacity:0}}
 @media (prefers-reduced-motion:reduce){.swipe-card.enter{animation:none}.sw-burst{display:none}}
 .swipe-card .sw-tag{position:absolute;float:none;top:16px;z-index:3;background:var(--surface);pointer-events:none}
+.swipe-card .sw-tag.like{top:auto;bottom:16px}
 .swipe-card .sw-tag.save{color:#0a8f5b;left:14px;transform:rotate(-6deg)}.swipe-card .sw-tag.skip{color:#c0392b;right:14px;transform:rotate(6deg)}
 .swipe-bar{flex:none;display:grid;grid-template-columns:52px 1fr 52px;gap:8px;margin-top:8px}
 .swipe-bar .btn{min-height:48px}
@@ -9193,9 +9196,9 @@ function matchBadge(j){
 function card(j){
   var fresh = isFresh(j);
   return '<article class="card" data-job="' + j.id + '"' + (state.sel === j.id ? ' aria-current="true"' : "") + '>' +
-    '<div class="card-ctl">' + saveBtn(j) + shareBtn(j) +
+    '<div class="card-ctl">' + saveBtn(j) +
       '<button type="button" class="btn sm report-btn" data-report-job="' + j.id + '" aria-label="Report role" title="Report role">' +
-        '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg><span class="cc-lbl">Report</span></button>' +
+        '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg><span class="cc-lbl">Report</span></button>' + shareBtn(j) +
       '<button type="button" class="btn sm cc-x" data-skip-job="' + j.id + '" aria-label="Skip this role" title="Skip: hide it from this feed for now"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' +
     '</div>' +
     '<div class="head">' + logoTile(j) +
@@ -9386,7 +9389,8 @@ function mountAppMap(){
       auth: { state: isPaidPlan() ? "paid" : (signedIn ? "free" : "anon"),
         saved: function(id){ return !!state.saved[id]; },
         save: function(id){ if (!state.saved[id]) { state.saved[id] = true; state.savedOrder.unshift(id); persistBookmark(id, true); $("savedN").textContent = state.savedOrder.length; toast("Saved to your list"); } },
-        upgrade: function(){ renderPricing(); $("shPay").classList.add("on"); } } });
+        upgrade: function(){ renderPricing(); $("shPay").classList.add("on"); } },
+      report: function(id){ openReportRole(id); }, share: function(id){ shareJob(id); } });
     JM_ROOT = $("jmApp").firstChild;
   }
   if (window.JobMap) return go();
@@ -9414,7 +9418,7 @@ function swipeHTML(list){
   return '<div class="swipe" id="swipe">' +
     '<div class="swipe-stage" id="swipeStage"><article class="swipe-card' + (state.swipeMore ? ' open' : '') + '" data-job="' + j.id + '">' +
       '<span class="sw-tag skip">' + esc(t("swipe_skip")) + '</span><span class="sw-tag save">' + esc(t("save_btn")) + '</span>' +
-      '<span class="sw-tag like">\u2605 ' + esc(t("swipe_super")) + '</span><div class="sw-grip" aria-hidden="true"></div>' +
+      '<span class="sw-tag like">' + esc(t("apply")) + ' \u2197</span><span class="sw-tag refs">' + esc(t("swipe_refs", "Get referrals")) + '</span><div class="sw-grip" aria-hidden="true"></div>' +
       '<div class="sw-head">' + logoTile(j, 54) + '<div style="flex:1;min-width:0"><div class="role">' + esc(swipeRole(j.role)) + '</div><div class="co">' + coLine(j) + '</div></div>' + saveBtn(j) + '</div>' +
       '<div class="badges">' +
         (fresh ? '<span class="b fresh">' + esc(t("b_new")) + ' · ' + esc(agoLabel(j)) + '</span>' : '<span class="b">' + esc(agoLabel(j)) + '</span>') +
@@ -9520,7 +9524,7 @@ function wireSwipe(){
   var stage = $("swipeStage");
   if (!stage) return;
   var el = stage.firstElementChild, tagS = el.querySelector(".sw-tag.save"), tagK = el.querySelector(".sw-tag.skip"),
-      tagL = el.querySelector(".sw-tag.like");
+      tagL = el.querySelector(".sw-tag.like"), tagR = el.querySelector(".sw-tag.refs");
   if (state.swipeEnter) {   // the next card springs in from slightly below and smaller
     state.swipeEnter = false;
     if (!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) el.classList.add("enter");
@@ -9550,11 +9554,13 @@ function wireSwipe(){
       if (tagS) tagS.style.opacity = dx > 0 ? k : 0;
       if (tagK) tagK.style.opacity = dx < 0 ? k : 0;
       if (tagL) tagL.style.opacity = 0;
+      if (tagR) tagR.style.opacity = 0;
     } else if (mode === "v") {
       dy = my;
       var kv = Math.min(Math.abs(dy) / 80, 1);
       el.style.transform = "translateY(" + dy + "px) scale(" + (1 - kv * 0.04) + ")";
       if (tagL) tagL.style.opacity = dy < 0 ? kv : 0;
+      if (tagR) tagR.style.opacity = dy > 0 ? kv : 0;
       if (tagK) tagK.style.opacity = 0;
       if (tagS) tagS.style.opacity = 0;
     }
@@ -9562,7 +9568,7 @@ function wireSwipe(){
   var dragged = false;
   function reset(){
     el.classList.add("snap"); el.style.transform = "";
-    if (tagS) tagS.style.opacity = 0; if (tagK) tagK.style.opacity = 0; if (tagL) tagL.style.opacity = 0;
+    if (tagS) tagS.style.opacity = 0; if (tagK) tagK.style.opacity = 0; if (tagL) tagL.style.opacity = 0; if (tagR) tagR.style.opacity = 0;
   }
   function end(e){
     if (x0 == null || (e && e.pointerId !== id)) return;
@@ -9706,7 +9712,9 @@ function renderList(){
   // elements, and the observer is an ADDITION to them rather than the only way through.
   var remaining = list.length - state.shown;
   if (pagedLayout()) {
-    html += pagerHTML();
+    // A free account has one page (the upgrade card above is its end), so a pager would only offer
+    // "Previous / 1 / Next" over a total it cannot reach.
+    if (state.paid) html += pagerHTML();
   // More pages on the server count as more to show: the sentinel is what fetches them.
   } else if (remaining > 0 || state.hasMore) {
     html += '<div class="feed-more" id="feedMore">' +
