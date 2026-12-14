@@ -70,8 +70,12 @@ class ApiCache:
 
     def serve(self, route, k):
         lst = self.d.get(k)
-        if not lst:
-            return route.continue_()
+        if not lst:                        # not warmed: live answer, still with the overlay's fixes
+            try:
+                resp = route.fetch(timeout=120000)
+            except Exception:
+                return route.continue_()
+            return route.fulfill(response=resp, body=overlay.api_fix(route.request.url, resp.body()))
         i = self.cur.get(k, 0)
         self.cur[k] = i + 1
         e = lst[min(i, len(lst) - 1)]

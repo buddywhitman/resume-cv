@@ -62,7 +62,7 @@ STEPS = [
     "Five honest limits. First, hiring moves over weeks. It is not intraday, and it is not a forecast of earnings. "
     "Second, the daily panel is about eighty days deep, so trends are short. "
     "Third, coverage is a share of employer boards, and the overview states it. "
-    "Fourth, Indian coverage is thinner than United States coverage. India shows about fifty thousand live postings against about two hundred fifty thousand in the United States, because fewer Indian employers publish on boards we can read. "
+    "Fourth, Indian coverage is thinner than United States coverage. India shows about forty-five thousand live postings against about two hundred fifty thousand in the United States, because fewer Indian employers publish on boards we can read. "
     "Fifth, sectors, headquarters and visa are shown as stated or sourced, and anything inferred is labelled. This is data, not investment advice.")
 
 SCENE = dict(

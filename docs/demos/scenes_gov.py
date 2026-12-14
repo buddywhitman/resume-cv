@@ -19,10 +19,10 @@ STEPS = [
          cap="Cite any figure", show=tryit(cite_first)),
     Step("compare", prep=both(tab("Compare regions"), tryit(lambda pg: add_regions(pg, ["Bengaluru", "New York", "London", "Singapore"])), tryit(lambda pg: click(pg, vis(pg, "Compare", exact=True), 8000))), chapter="2. For the sector desk and SEZ authorities: benchmark competing regions", stories=("G3", "G9"),
          say="For a sector desk or an S E Z authority, the next question is how the region compares. Compare regions sets two to six regions side by side. Here are Bengaluru, New York, London and Singapore. "
-             "Bengaluru has about twenty thousand open roles, and sixty-one percent of them ask for experienced people. New York is at fifty-one percent, London forty-eight, Singapore forty-three.",
+             "Bengaluru has about twenty-two thousand open roles, and sixty percent of them ask for experienced people. New York is at fifty-one percent, London forty-eight, Singapore forty-three.",
          cap="Bengaluru, New York, London, Singapore", focus=lambda pg: holder(pg, "Side by side", "Open roles", "Experienced share"), zoom=0,
-         facts=["Bengaluru", "Experienced share", "61%"], cut="Compare your region with the ones you compete against.", cutcap="Compare regions"),
-    Step("compare2", say="The foreign share depends on the label. Sourced, ninety-two percent in Bengaluru. Inferred, sixty-three percent. Both are shown, so you can see how much rests on judgement. "
+         facts=["Bengaluru", "Experienced share", "60%"], cut="Compare your region with the ones you compete against.", cutcap="Compare regions"),
+    Step("compare2", say="The foreign share depends on the label. Sourced, ninety-one percent in Bengaluru. Inferred, sixty percent. Both are shown, so you can see how much rests on judgement. "
          "Download the table as C S V for a briefing note.", cap="Foreign share: sourced and inferred", show=tryit(lambda pg: scroll(pg, 400))),
     Step("compare3", say="Below the table are weekly hiring lines for each city. They start in early October, the first week our daily panel read the market at scale. Earlier weeks were our coverage growing, so they are not drawn. "
          "Weeks in which a board was new to us are left out, so growth in coverage is not read as growth in hiring.", cap="Weekly first-seen roles",
