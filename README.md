@@ -19,14 +19,14 @@ This repository is the central hub for the **Employed by GuaqAI** platform (jobs
     *   **Rate Limiting**: Sliding window in-memory rate limiter (120 req/min public, 15 req/min sensitive).
 
 ### Database Schema & Credentials
-*   **Database Engine**: PostgreSQL (running locally via Docker or on edge-node `192.168.1.200`).
+*   **Database Engine**: PostgreSQL (running locally via Docker or on the edge node).
 *   **Connection URL Format**: `postgresql://admin:admin@localhost/job_alerts` (Note: adjust host/credentials based on local vs edge-node deployment).
 *   **Core Tables**:
     *   `jobs` (`id`, `title`, `company`, `location`, `url`, `is_active`, `suitability_score`, `applied`, `reviewed`, `created_at`).
     *   *(Future)* `users`, `tickets` for the dashboard settings and support portals.
 
 ### Deployment Details
-*   **Edge-Node Architecture**: Hosted on a remote server (`192.168.1.200` exposed on `:8050`).
+*   **Edge-Node Architecture**: Hosted on a remote edge node, serving the dashboard on `:8050`.
 *   **Sync Logic**: We use `docker cp` to hot-swap Python logic into the running containers without needing full image rebuilds during rapid iteration.
 *   **Healthchecks**: Docker `HEALTHCHECK` relies on the `/` endpoint of `dashboard.py`.
 
@@ -48,7 +48,7 @@ python scraper/dashboard.py --port 8050
 
 ### Testing & Verification
 ```bash
-# Fast unit tests (no DB/server required, ~1,950 tests in ~25s):
+# Fast unit tests (no DB/server required, ~3,560 tests in ~50s):
 python scraper/tests/run_fast_tests.py
 
 # DB & API integration tests (requires PostgreSQL):
