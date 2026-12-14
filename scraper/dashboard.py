@@ -1528,6 +1528,19 @@ APP_JS_MIN_BYTES = 50_000
 _INLINE_SCRIPT_RE = re.compile(r"<script>(.*?)</script>", re.S)
 
 
+_STYLE_BLOCK_RE = re.compile(r"(<style[^>]*>)(.*?)(</style>)", re.S)
+_CSS_COMMENT_RE = re.compile(r"/\*.*?\*/", re.S)
+
+
+def _strip_style_comments(html: str) -> str:
+    """Drop CSS comments from the shell's inline <style> blocks before serving.
+
+    The stylesheet carries long design-history comments (~54KB of its ~210KB) that every first
+    visit downloaded inside the HTML. They stay in src/app.css for people; the browser never needs
+    them. The stylesheet has no string containing "/*", which test_html_etag checks."""
+    return _STYLE_BLOCK_RE.sub(lambda m: m.group(1) + _CSS_COMMENT_RE.sub("", m.group(2)) + m.group(3), html)
+
+
 def _externalize_app_script(html: str) -> str:
     big = max(_INLINE_SCRIPT_RE.finditer(html), key=lambda m: len(m.group(1)), default=None)
     if big is None or len(big.group(1)) < APP_JS_MIN_BYTES:
@@ -1678,7 +1691,7 @@ def get_dashboard_html() -> str:
         html = (html.replace("__CLERK_PUBLISHABLE_KEY__", CLERK_PUBLISHABLE_KEY)
                     .replace("__CLERK_FRONTEND_API__", CLERK_FRONTEND_API)
                     .replace("__PUBLIC_BASE_URL__", PUBLIC_BASE_URL))
-        html = _externalize_app_script(html)
+        html = _externalize_app_script(_strip_style_comments(html))
         set_cached_response("dashboard_html", html, ttl_seconds=60)
         return html
     return "<h1>PotentiallyEmployed Dashboard Loading...</h1>"
