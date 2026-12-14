@@ -12605,7 +12605,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                                   "organisation seat.", "upgrade_required": True,
                          "tier": (ent or {}).get("tier", "free")}, 403)
                     return
-                if len(api_keys.list_keys(conn, clerk_id, org_key)) >= 10:
+                if api_keys.active_key_count(conn, clerk_id, org_key) >= 10:
                     self.send_json({"error": "You already have 10 keys. Revoke one first."},
                                    400)
                     return

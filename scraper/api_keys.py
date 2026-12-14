@@ -163,6 +163,12 @@ def list_keys(conn, clerk_id: str = "", org_key: str = "") -> list[dict]:
         return [dict(zip(cols, r)) for r in cur.fetchall()]
 
 
+def active_key_count(conn, clerk_id: str = "", org_key: str = "") -> int:
+    """Keys that still answer. The 10-key cap counts these, not revoked ones: counting
+    revoked keys locked out anyone who had ever rotated ten times."""
+    return sum(1 for k in list_keys(conn, clerk_id, org_key) if not k.get("revoked_at"))
+
+
 def revoke(conn, key_id: int, clerk_id: str = "", org_key: str = "") -> bool:
     """Revocation is scoped to the owner: knowing a key's row id is not authorisation."""
     with conn.cursor() as cur:
@@ -185,10 +191,11 @@ def entitlements_for(conn, clerk_id: str = "", org_key: str = "") -> Optional[di
     if org_key:
         with conn.cursor() as cur:
             cur.execute("SELECT tier, created_at, trial_ends_at, audience FROM organizations "
-                        "WHERE org_key = %s AND is_active;", (org_key,))
+                        "WHERE org_key = %s AND is_active AND NOT COALESCE(suspended, FALSE);",
+                        (org_key,))
             row = cur.fetchone()
         if not row:
-            return None                       # org deactivated - the key stops answering
+            return None                       # org deactivated or suspended - the key stops answering
         tier = row[0]
         ent = dict(orgs.TIERS.get(tier, orgs.TIERS["trial"]))
         ent.update(ORG_EXTRAS)
@@ -298,6 +305,7 @@ def verify(conn, raw_key: str) -> dict:
             cur.execute("""
                 SELECT 1 FROM organization_members m JOIN organizations o ON o.id = m.org_id
                 WHERE o.org_key = %s AND m.is_active AND o.is_active
+                  AND NOT COALESCE(o.suspended, FALSE) AND NOT COALESCE(m.suspended, FALSE)
                   AND (m.clerk_id = %s OR %s IS NULL) LIMIT 1;
             """, (org_key, clerk_id, clerk_id))
             if not cur.fetchone():
