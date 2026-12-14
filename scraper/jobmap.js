@@ -75,13 +75,13 @@ function mount(host, opts){
   // super properties, never on anything here.
   function ev(name, props){ try { if (opts.track) opts.track(name, props || {}); } catch (x) {} }
   ev("map_view", { surface: "map" });
-  var auth = opts.auth || { state: "anon" };
+  var auth = opts.auth || { state: "anon" }, T = opts.tl || function(x){ return x; };
   host.innerHTML = '<div class="jm"><div class="jm-gl"></div>' +
     '<button class="jm-sidetab" data-side-toggle aria-expanded="false" hidden>\u2630 Filters</button>' +
-    '<aside class="jm-side" aria-label="Map filters"><div class="jm-sh"><b>Explore</b><button data-side-toggle aria-label="Hide the filters panel" title="Hide">\u2039</button></div>' +
-    '<div class="jm-sb"><h4>Where</h4><button class="near" data-near>\u25ce Near me</button>' +
-    '<h4>What can I apply for?</h4><div class="r" data-g="w"></div><h4>How experienced are you?</h4><div class="r" data-g="l"></div><p data-segn></p></div></aside>' +
-    '<div class="jm-panel" role="dialog" aria-label="Roles here"><div class="jm-ph"><b></b><button data-x aria-label="Close">×</button></div><div class="jm-pl"></div></div><div class="jm-dock off"></div></div>';
+    '<aside class="jm-side" aria-label="' + esc(T("Map filters")) + '"><div class="jm-sh"><b>' + esc(T("Explore")) + '</b><button data-side-toggle aria-label="' + esc(T("Hide the filters panel")) + '" title="' + esc(T("Hide the filters panel")) + '">\u2039</button></div>' +
+    '<div class="jm-sb"><h4>' + esc(T("Where")) + '</h4><button class="near" data-near>\u25ce ' + esc(T("Near me")) + '</button>' +
+    '<h4>' + esc(T("What can I apply for?")) + '</h4><div class="r" data-g="w"></div><h4>' + esc(T("How experienced are you?")) + '</h4><div class="r" data-g="l"></div><p data-segn></p></div></aside>' +
+    '<div class="jm-panel" role="dialog" aria-label="' + esc(T("Roles here")) + '"><div class="jm-ph"><b></b><button data-x aria-label="' + esc(T("Close")) + '">×</button></div><div class="jm-pl"></div></div><div class="jm-dock off"></div></div>';
   var root = host.firstChild, panel = root.querySelector(".jm-panel"), plist = panel.querySelector(".jm-pl"), ptitle = panel.querySelector("b");
   // The prompt along the bottom of the map. Paid: never. Signed out: one button, always.
   // Free: nothing here; once their ten map roles are used the roles panel blurs and asks to upgrade.
@@ -191,18 +191,18 @@ function mount(host, opts){
   sideSet(sidePref === "1" && host.clientWidth >= 760);
   function segDraw(){
     [["w", WORKS], ["l", LEVELS]].forEach(function(g){
-      root.querySelector('[data-g="' + g[0] + '"]').innerHTML = ["Any"].concat(g[1]).map(function(lbl, i){
+      root.querySelector('[data-g="' + g[0] + '"]').innerHTML = ["Any"].concat(g[1]).map(function(lbl, i){ lbl = T(lbl);
         return '<button type="button" data-sv="' + g[0] + ':' + (i - 1) + '" aria-pressed="' + (seg[g[0]] === i - 1) + '">' + lbl + '</button>'; }).join("");
     });
     var tot = 0; cities.forEach(function(c){ tot += cn(c); });
     root.querySelector("[data-segn]").textContent = segOn()
-      ? tot.toLocaleString() + " roles match. Postings that do not say their work type or level are left out. Zoom in for the full list in each city."
-      : "Pick what suits you and the map shows only the places with matching roles.";
+      ? tot.toLocaleString() + " " + T("roles match. Postings that do not say their work type or level are left out. Zoom in for the full list in each city.")
+      : T("Pick what suits you and the map shows only the places with matching roles.");
   }
   function segApply(){
     segDraw(); if (segOn()) ev("map_filter", { work: seg.w, level: seg.l });
     if (map && ready) { setCities(); Object.keys(markers).forEach(function(id){ markers[id].remove(); delete markers[id]; }); refresh(); }
-    sideTab.textContent = segOn() ? "\u2630 Filters \u00b7 on" : "\u2630 Filters";
+    sideTab.textContent = segOn() ? "\u2630 " + T("Filters") + " \u00b7 on" : "\u2630 " + T("Filters");
   }
   var byKey = function(){ var o = {}; cities.forEach(function(c){ o[c.k] = c; }); return o; };
   var cityMap = null;
@@ -301,7 +301,7 @@ function mount(host, opts){
   }
   function skel(){ var h = ""; for (var i = 0; i < 6; i++) h += '<div class="jm-sk" aria-hidden="true"><i></i><i></i><i></i><i></i></div>'; return h; }
   var IC_FLAG = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>';
-  var IC_SHARE = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"/></svg>';
+  var IC_SHARE = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg>';
   function shareRole(id, j){
     var url = location.origin + "/go/" + id, data = { title: (j && j.role || "Job") + (j && j.co ? " at " + j.co : ""), url: url };
     if (opts.share) { opts.share(id); return; }
@@ -313,18 +313,18 @@ function mount(host, opts){
     var top = (c.top || []).filter(function(t){ return t[0] === j.co; })[0] || [];
     var saved = auth.saved && auth.saved(j.id);
     return '<div class="jm-it">' + logo(j.co, top[1] || (pin && pin.logo)) +
-      '<div class="t">' + esc(j.role) + '</div><div class="a"><a href="/go/' + j.id + '" target="_blank" rel="noopener nofollow">Apply ↗</a>' +
-      (auth.state !== "anon" ? '<button data-jmsave="' + j.id + '">' + (saved ? "Saved" : "Save") + '</button>' : "") +
-      (opts.report ? '<button class="ic" data-jmreport="' + j.id + '" aria-label="Report role" title="Report role">' + IC_FLAG + '</button>' : "") +
-      '<button class="ic" data-jmshare="' + j.id + '" aria-label="Share this role" title="Copy the apply link / share">' + IC_SHARE + '</button></div>' +
+      '<div class="t">' + esc(j.role) + '</div><div class="a"><a href="/go/' + j.id + '" target="_blank" rel="noopener nofollow">' + esc(T("Apply")) + ' ↗</a>' +
+      (auth.state !== "anon" ? '<button data-jmsave="' + j.id + '">' + esc(T(saved ? "Saved" : "Save")) + '</button>' : "") +
+      (opts.report ? '<button class="ic" data-jmreport="' + j.id + '" aria-label="' + esc(T("Report role")) + '" title="' + esc(T("Report role")) + '">' + IC_FLAG + '</button>' : "") +
+      '<button class="ic" data-jmshare="' + j.id + '" aria-label="' + esc(T("Share this role")) + '" title="' + esc(T("Copy the apply link / share")) + '">' + IC_SHARE + '</button></div>' +
       '<div class="s">' + esc(j.co) + ' · ' + esc(j.city) + ' · ' + esc(ago(j.mins)) + '</div>' +
-      '<div class="s s2">' + esc(ARR[j.arr] || "Work type not stated") + ' · ' + esc(LVL[j.type] || "Level not stated") + '</div></div>';
+      '<div class="s s2">' + esc(T(ARR[j.arr] || "Work type not stated")) + ' · ' + esc(T(LVL[j.type] || "Level not stated")) + '</div></div>';
   }
   var ARR = {onsite: "On-site", hybrid: "Hybrid", remote: "Remote"};
   var LVL = {internship: "Internship", intern: "Internship", new_grad: "New grad", junior: "Junior", mid: "Mid level", senior: "Senior", lead: "Lead", staff: "Staff", principal: "Principal", manager: "Manager", director: "Director", executive: "Executive"};
   function lockRows(){
     var h = "";
-    for (var i = 0; i < 5; i++) h += '<div class="jm-it" aria-hidden="true"><div class="lg"></div><div class="t">Role title held back</div><div class="a"><a>Apply</a></div><div class="s">Employer \u00b7 City \u00b7 today</div></div>';
+    for (var i = 0; i < 5; i++) h += '<div class="jm-it" aria-hidden="true"><div class="lg"></div><div class="t">' + esc(T("Role title held back")) + '</div><div class="a"><a>Apply</a></div><div class="s">Employer \u00b7 City \u00b7 today</div></div>';
     return '<div class="jm-blur" aria-hidden="true">' + h + '</div>';
   }
   function cta(d, empty){
@@ -334,8 +334,8 @@ function mount(host, opts){
     return empty ? '<div class="jm-lock">' + lockRows() + c + '</div>' : c;
   }
   function ctaBody(d){
-    if (d.gate === "signin") return '<div class="jm-cta"><b>Find roles for you →</b>Sign in and tell us what you look for; we show only roles you can apply to.<br><a href="' + esc(d.href || "/feed?view=map") + '">Sign in or create a profile</a></div>';
-    return '<div class="jm-cta"><b>You have seen your 10 free roles for today</b>Pro and Ultimate show every role at every pin.<br><button data-upgrade>See plans</button></div>';
+    if (d.gate === "signin") return '<div class="jm-cta"><b>' + esc(T("Find roles for you →")) + '</b>' + esc(T("Sign in and tell us what you look for; we show only roles you can apply to.")) + '<br><a href="' + esc(d.href || "/feed?view=map") + '">' + esc(T("Sign in or create a profile")) + '</a></div>';
+    return '<div class="jm-cta"><b>' + esc(T("You have seen your 10 free roles for today")) + '</b>' + esc(T("Pro and Ultimate show every role at every pin.")) + '<br><button data-upgrade>' + esc(T("See plans")) + '</button></div>';
   }
   root.addEventListener("click", function(e){
     if (e.target.closest("[data-x]")) { panel.classList.remove("on"); root.classList.remove("pan"); return; }
@@ -345,7 +345,7 @@ function mount(host, opts){
     if (sv) { var q = sv.getAttribute("data-sv").split(":"); seg[q[0]] = +q[1]; segApply(); return; }
     var rp = e.target.closest("[data-jmreport]"); if (rp) { var rid = +rp.dataset.jmreport; if (opts.report) opts.report(rid); return; }
     var sh = e.target.closest("[data-jmshare]"); if (sh) { shareRole(+sh.dataset.jmshare); return; }
-    var s = e.target.closest("[data-jmsave]"); if (s && auth.save) { auth.save(+s.dataset.jmsave); s.textContent = "Saved"; }
+    var s = e.target.closest("[data-jmsave]"); if (s && auth.save) { auth.save(+s.dataset.jmsave); s.textContent = T("Saved"); }
     if (e.target.closest("[data-upgrade]")) ev("map_upgrade_click", { tier: auth.state });
     if (e.target.closest("[data-upgrade]") && auth.upgrade) auth.upgrade();
     var ap = e.target.closest('a[href^="/go/"]'); if (ap) ev("map_apply_click", { tier: auth.state });
@@ -369,7 +369,7 @@ function mount(host, opts){
         else if (p.state === "denied") nearNote("Location is turned off for this site. Turn it on in your browser's site settings, then tap Near me again.");
       }).catch(function(){});
     }
-    var done = function(){ if (btn) { btn.disabled = false; btn.textContent = "Near me"; } };
+    var done = function(){ if (btn) { btn.disabled = false; btn.textContent = T("Near me"); } };
     navigator.geolocation.getCurrentPosition(function(p){
       done(); try { localStorage.removeItem("jm_geo"); } catch (x) {}
       map.flyTo({ center: [p.coords.longitude, p.coords.latitude], zoom: 9 });
