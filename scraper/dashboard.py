@@ -7451,6 +7451,13 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 # nothing downstream depends on this being logged as an error.
                 if not raw.strip():
                     return {}
+                # A form post is not a broken JSON body. RFC 6749 requires the OAuth token
+                # and revoke endpoints to take application/x-www-form-urlencoded, and every
+                # connector does: those callers read self._raw_body as a form when this
+                # returns {}. Trying JSON first logged a warning on every token exchange.
+                ctype = (self.headers.get("Content-Type") or "").split(";")[0].strip().lower()
+                if ctype == "application/x-www-form-urlencoded":
+                    return {}
                 return _strip_nuls(json.loads(raw.decode("utf-8")))
         except Exception as exc:
             # Request bodies can contain credentials and applicant data.
