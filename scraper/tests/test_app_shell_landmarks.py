@@ -8,8 +8,13 @@ SRC = (pathlib.Path(__file__).resolve().parent.parent / "dashboard_template.html
 
 class AppShellLandmarks(unittest.TestCase):
     def test_one_main_wraps_every_screen(self):
-        self.assertEqual(SRC.count("<main "), 1)
-        start, end = SRC.index('<main id="appMain"'), SRC.index("</main>")
+        # One <main> per view: the landing page's and the app shell's. Only one view is
+        # displayed at a time, so a page never exposes two main landmarks.
+        app = SRC[SRC.index('<div id="view-app"'):]
+        self.assertEqual(app.count("<main "), 1)
+        self.assertEqual(SRC.count("<main "), 2)
+        start = SRC.index('<main id="appMain"')
+        end = SRC.index("</main>", start)
         for screen in ("feed", "saved", "refer", "feedback", "notifications", "settings", "api", "profile"):
             i = SRC.index(f'id="s-{screen}"')
             self.assertTrue(start < i < end, f"s-{screen} is outside <main>")
