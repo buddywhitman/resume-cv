@@ -995,4 +995,7 @@ This is what the tokens work needed: stylelint can run on a real `.css` file, `n
 (never redefined by a theme, so swapping a literal for one cannot change dark mode) and the type scale
 `--fs-11 ... --fs-24` plus four display sizes. `tests/test_design_tokens.py` is a ratchet: raw hex, raw
 `font-size: Npx` and inline `style=` counts may only fall. Raw font sizes are at 0, raw hex fell from 163
-to 33, inline styles (321) are the remaining target (under 40).
+to 33, inline `style=` attributes fell from 321 to 127: repeated and one-off styles became `u-*` utility classes at the end of
+`app.css`. `display` stays inline on purpose (the script toggles it and reads `style.display === "block"`), and utilities on
+properties the script writes through `el.style` are not `!important`, so those writes still win. The served HTML also drops
+CSS comments (`dashboard._strip_style_comments`, ~54KB), which keep living in `src/app.css`.

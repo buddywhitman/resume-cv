@@ -21,8 +21,8 @@ class TestProfileCompleteness(unittest.TestCase):
 
     def test_upsell_comes_after_the_profile(self):
         screen = TPL[TPL.index('<div class="screen" id="s-profile">'):]
-        self.assertLess(screen.index('id="pfRows"'), screen.index('<div class="premiumband"'))
-        self.assertLess(screen.index('id="pfReset"'), screen.index('<div class="premiumband"'))
+        self.assertLess(screen.index('id="pfRows"'), screen.index('<div class="premiumband'))
+        self.assertLess(screen.index('id="pfReset"'), screen.index('<div class="premiumband'))
 
     def test_hard_filters_lead_the_grid(self):
         body = _render_profile()

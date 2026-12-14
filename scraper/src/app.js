@@ -707,7 +707,7 @@ function renderNotifPrefsCard(){
   if (!box || !state.notifPrefs) return;
   var rows = NOTIF_CHANNELS.map(function(ch){
     var hint = ch[0] === "telegram" && !state.telegramConnected
-      ? '<div class="hint" style="margin-top:2px">Connect Telegram below to use this</div>' : "";
+      ? '<div class="hint u-mt2">Connect Telegram below to use this</div>' : "";
     var cells = NOTIF_CATEGORIES.filter(function(cat){
       return !NOTIF_ONLY[cat[0]] || NOTIF_ONLY[cat[0]].indexOf(ch[0]) > -1;
     }).map(function(cat){
@@ -716,12 +716,12 @@ function renderNotifPrefsCard(){
         '<input type="checkbox" class="notifPrefBox" data-channel="' + ch[0] + '" data-category="' + cat[0] + '"' +
         (on ? ' checked' : '') + '> ' + esc(cat[1]) + '</label>';
     }).join("");
-    return '<div style="padding:8px 0;border-bottom:1px dashed var(--line-soft)">' +
-      '<div style="font-weight:700;margin-bottom:4px">' + esc(ch[1]) + '</div>' +
+    return '<div class="u-d9cbef5">' +
+      '<div class="u-fw700-mb4">' + esc(ch[1]) + '</div>' +
       '<div style="display:flex;gap:18px;flex-wrap:wrap">' + cells + '</div>' + hint + '</div>';
   }).join("");
   box.innerHTML =
-    '<p class="sub" style="margin:6px 0 10px"><span class="s">Account, billing, sign-in and security ' +
+    '<p class="sub u-m6-0-10"><span class="s">Account, billing, sign-in and security ' +
     'messages always go through - only digests, product updates and new-role alerts are optional.</span></p>' +
     rows + '<span class="s" id="notifPrefStatus" aria-live="polite" style="display:block;margin-top:8px"></span>';
   box.querySelectorAll(".notifPrefBox").forEach(function(box2){
@@ -771,7 +771,7 @@ function renderPayoutCard(){
   var pay = state.payout || {};
   var inIndia = pay.country === "IN" || (!state.payoutSet && (state.profile.location_countries || []).map(function(c){ return String(c).toUpperCase(); }).indexOf("IN") > -1);
   var summary = state.payoutSet
-    ? '<p class="sub" style="margin:0 0 10px"><span class="s">Saved: ' + esc(payoutSummary(pay)) + '</span></p>'
+    ? '<p class="sub u-m0-0-10"><span class="s">Saved: ' + esc(payoutSummary(pay)) + '</span></p>'
     : '';
   var opt = function(v, l, sel){ return '<option value="' + v + '"' + (sel ? ' selected' : '') + '>' + l + '</option>'; };
   var method = pay.method === "bank" ? "bank" : "paypal";
@@ -779,7 +779,7 @@ function renderPayoutCard(){
     ? "Referrals now pay out as coins on your next payment. Add payout details only if you earned a cash reward before this change."
     : "Referrals now pay out as coins on your next payment. Add payout details only if you earned a cash reward before this change.";
   box.innerHTML =
-    '<p class="sub" style="margin:6px 0 10px"><span class="s">' + esc(rewardCopy) + '</span></p>' + summary +
+    '<p class="sub u-m6-0-10"><span class="s">' + esc(rewardCopy) + '</span></p>' + summary +
     '<div class="po-form">' +
       '<label>Country<span class="po-sel"><select id="poCountry">' +
         opt("IN", "India", inIndia) +
@@ -5072,7 +5072,7 @@ function renderFilters(){
     '</div>' +
     '<button class="btn primary wide" id="luckyBtn" aria-pressed="' + (state.lucky ? "true" : "false") + '" ' +
       'style="margin-top:6px">' + (state.lucky ? "Feeling lucky: on (click to turn off)" : "I’m feeling lucky") + '</button>' +
-    (isPhone() ? '<p class="hint" style="margin:6px 0 0">The roles nobody with your profile would think to look at, that you can still apply to: unrelated fields first. A new shuffle every day. Turn it off for your best matches.</p>' : '') +
+    (isPhone() ? '<p class="hint u-m6-0-0">The roles nobody with your profile would think to look at, that you can still apply to: unrelated fields first. A new shuffle every day. Turn it off for your best matches.</p>' : '') +
   '</div>';
 
   el.innerHTML = html;
@@ -5335,7 +5335,7 @@ function renderLayoutCard(){
   var paged = pagedLayout();
   el.innerHTML = '<div><span class="k">Feed layout</span>' +
     '<div class="v">' + (paged ? "Numbered pages, " + state.pageSize + " per page" : "Infinite scroll") + '</div>' +
-    '<div class="opts" style="margin-top:8px" data-kbd-group="opts">' +
+    '<div class="opts u-mt8" data-kbd-group="opts">' +
       '<button class="opt sm" data-layout="scroll" aria-pressed="' + !paged + '">Infinite scroll</button>' +
       '<button class="opt sm" data-layout="pages" aria-pressed="' + paged + '">Pages</button>' +
     '</div><div class="hint">Pages lets you pick how many roles a page shows and jump to any page. Saved to your account, so it holds on every device.</div></div>';
@@ -5794,13 +5794,13 @@ function swipeHTML(list){
     '<div class="swipe-stage" id="swipeStage"><article class="swipe-card' + (state.swipeMore ? ' open' : '') + '" data-job="' + j.id + '">' +
       '<span class="sw-tag skip">' + esc(t("swipe_skip")) + '</span><span class="sw-tag save">' + esc(t("save_btn")) + '</span>' +
       '<span class="sw-tag like">' + esc(t("apply")) + ' \u2197</span><span class="sw-tag refs">' + esc(tl("Get referrals")) + '</span><div class="sw-grip" aria-hidden="true"></div>' +
-      '<div class="sw-head">' + logoTile(j, 54) + '<div style="flex:1;min-width:0"><div class="role">' + esc(swipeRole(j.role)) + '</div><div class="co">' + coLine(j) + '</div></div>' + saveBtn(j) + '</div>' +
+      '<div class="sw-head">' + logoTile(j, 54) + '<div class="u-flex1-minw0"><div class="role">' + esc(swipeRole(j.role)) + '</div><div class="co">' + coLine(j) + '</div></div>' + saveBtn(j) + '</div>' +
       '<div class="badges">' +
         (fresh ? '<span class="b fresh">' + esc(t("b_new")) + ' · ' + esc(agoLabel(j)) + '</span>' : '<span class="b">' + esc(agoLabel(j)) + '</span>') +
         matchBadge(j) +
         '<span class="fact">' + esc(primaryCategory(j)) + '</span><span class="fact">' + esc(kindLabel(j.kind)) + '</span></div>' +
       '<div class="sw-peek"><div class="kvlist">' + swipePeek(j) + '</div></div>' +
-      '<div class="sw-extra">' + (swipeRole(j.role) !== j.role ? '<div class="s" style="margin:10px 0">' + esc(j.role) + '</div>' : '') + verifiedLine(j) + detailFacts(j) + '</div>' +
+      '<div class="sw-extra">' + (swipeRole(j.role) !== j.role ? '<div class="s u-m10-0">' + esc(j.role) + '</div>' : '') + verifiedLine(j) + detailFacts(j) + '</div>' +
       '<button type="button" class="sw-more" data-swmore="1">' + esc(state.swipeMore ? t('swipe_less') : t('swipe_more')) + '</button>' +
     '</article></div>' +
     '<div class="swipe-bar"><button type="button" class="btn sw-b-skip" data-swipe="skip" aria-label="' + esc(t("swipe_skip")) + '" title="' + esc(t("swipe_skip")) + '">' + ico('<path d="M6 6l12 12M18 6L6 18"/>') + '</button>' +
@@ -5994,7 +5994,7 @@ function renderList(){
   if (state.loadError && !RAW_JOBS.length) {
     $("count").textContent = "";
     box.innerHTML = '<div class="empty feed-error" role="alert"><div class="big">' + esc(t("load_failed")) +
-      '</div><p style="margin-bottom:14px"><span class="s">' + esc(state.loadError) + '</span></p>' +
+      '</div><p class="u-mb14"><span class="s">' + esc(state.loadError) + '</span></p>' +
       '<button class="btn primary" id="feedRetry">' + esc(t("retry")) + '</button></div>';
     $("feedRetry").onclick = function(){ fetchBackendJobs(); };
     return;
@@ -6074,7 +6074,7 @@ function renderList(){
   if (!state.paid && hidden > 0 && state.shown >= list.length) {
     html += '<div class="feed-upgrade" role="region" aria-label="Upgrade for more roles">' +
       '<div class="big">' + hidden.toLocaleString() + ' more roles match you.</div>' +
-      '<p style="margin-bottom:14px"><span class="s">Free shows the first ' +
+      '<p class="u-mb14"><span class="s">Free shows the first ' +
       (state.freeRows || 10) + ', ranked best-match first. Pro and Ultimate show every role ' +
       'you are eligible for.</span></p>' +
       '<button type="button" class="btn premium" data-pay="1">★ See all ' +
@@ -6104,16 +6104,16 @@ function renderList(){
   if (view === "map") html = mapHTML(list);
   else if (view === "swipe") html = swipeHTML(list);
   if (state.searchCorrected && state.q) {
-    html = '<div class="notice-bar" role="status" style="margin-bottom:16px"><span>Showing results for <b>' +
+    html = '<div class="notice-bar u-mb16" role="status"><span>Showing results for <b>' +
       esc(state.searchCorrected) + '</b>, not ' + esc(state.q) + '.</span></div>' + html;
   }
   if (state.freshIgnored) {
-    html = '<div class="notice-bar" role="status" style="margin-bottom:16px"><span>None of these ' +
+    html = '<div class="notice-bar u-mb16" role="status"><span>None of these ' +
       'was posted inside your “Posted within” window, so it is set aside until one is.</span></div>' + html;
   }
   // The last refresh failed but earlier results are still good: keep them, and say so.
   if (state.loadError) {
-    html = '<div class="notice-bar warn" role="alert" style="margin-bottom:16px">' +
+    html = '<div class="notice-bar warn u-mb16" role="alert">' +
       '<span>' + esc(t("load_failed")) + ' - ' + esc(state.loadError) + '</span>' +
       '<button class="btn sm" id="feedRetry">' + esc(t("retry")) + '</button></div>' + html;
   }
@@ -6352,7 +6352,7 @@ function renderPricing(){
   var box = $("pricingBox");
   if (!box) return;
   if (!PRICING || !PRICING.plans) {
-    box.innerHTML = '<div style="padding:24px;text-align:center;font-size:14px;color:var(--dim)">Loading pricing plans…</div>';
+    box.innerHTML = '<div class="u-p24-tacenter-fs14-cvar---dim">Loading pricing plans…</div>';
     return;
   }
   // The plan is known once /api/user/profile or /api/jobs has answered.
@@ -6365,7 +6365,7 @@ function renderPricing(){
       badge +
       // The current card's badge already names the plan, so the plan-name row is skipped there.
       (isCurrent ? '' : '<span class="k">' + esc(tierName(pl.tier)) + '</span>') +
-      '<div class="price">' + esc(pl.display) + (pl.tier === "free" ? "" : '<span style="font-size:14px"> /mo</span>') + '</div>' +
+      '<div class="price">' + esc(pl.display) + (pl.tier === "free" ? "" : '<span class="u-fs14"> /mo</span>') + '</div>' +
       '<ul>' + pl.features.map(function(ft){
         return '<li><span class="m">✓</span>' + esc(ft) + '</li>'; }).join("") + '</ul>' +
       (pl.tier === "free" || isCurrent
@@ -6598,7 +6598,7 @@ function appCard(a){
     : '<div class="visit-report-grp">' + repBtn + '</div>';
   var body = a.status === "visited"
     ? '<div class="block app-status-update">' +
-        '<p class="hint" style="margin:0 0 9px">You opened this one. Did you actually apply?</p>' +
+        '<p class="hint u-m0-0-9">You opened this one. Did you actually apply?</p>' +
         '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
           '<button class="btn primary sm" data-app-applied="' + a.job_id + '">Yes, I applied</button>' +
           '<button class="btn sm" data-app-notapplied="' + a.job_id + '">No, I didn\'t</button>' +
@@ -6661,8 +6661,8 @@ function renderSaved(){
     return;
   }
   $("savedList").innerHTML =
-    (appsHtml ? '<div class="sec-h" style="font-size:16px;margin:4px 0 10px">Applications</div>' + appsHtml : '') +
-    (bookmarksHtml ? '<div class="sec-h" style="font-size:16px;margin:22px 0 10px">Saved</div>' + bookmarksHtml : '');
+    (appsHtml ? '<div class="sec-h u-fs16-m4-0-10">Applications</div>' + appsHtml : '') +
+    (bookmarksHtml ? '<div class="sec-h u-fs16-m22-0-10">Saved</div>' + bookmarksHtml : '');
 }
 
 /* What the tagger actually pulled out of the posting text, which is what the old
@@ -6770,18 +6770,18 @@ function detailFacts(j){
 
   var html = "";
   if (rows.length) {
-    html += '<div class="sec-h" style="font-size:18px;margin-top:28px">What the posting asks for</div>' +
+    html += '<div class="sec-h u-fs18-mt28">What the posting asks for</div>' +
             '<div class="kvlist">' + rows.join("") + '</div>';
   }
   if (j.tech_stack && j.tech_stack.length) {
-    html += '<div class="sec-h" style="font-size:18px;margin-top:28px">Skills named in the posting</div>' +
+    html += '<div class="sec-h u-fs18-mt28">Skills named in the posting</div>' +
             '<div class="facts">' + j.tech_stack.map(function(t){
               return '<span class="fact">' + esc(t) + '</span>'; }).join("") + '</div>';
   }
   if (!html) {
     /* Honest empty state. The alternative - inventing a paragraph - is what used to be
        here, and is the thing being fixed. */
-    html = '<p class="sub" style="margin-top:20px"><span class="s">We have not read this ' +
+    html = '<p class="sub u-mt20"><span class="s">We have not read this ' +
            'posting in full yet, so there are no extracted requirements to show. Open it ' +
            'on the career page for the details.</span></p>';
   }
@@ -6842,13 +6842,13 @@ function renderDetail(){
     // benefit - but nothing ever called it, so the feature was unreachable and the promise
     // unkeepable. Loaded on demand: it is a per-job lookup, not something to fetch for
     // every card in the list.
-    '<div class="sec-h" style="font-size:18px;margin-top:32px">Get referred</div>' +
+    '<div class="sec-h u-fs18-mt32">Get referred</div>' +
     '<p class="sub"><span class="s">Find people at ' + esc(j.co) + ' who can refer you, plus a first message you can send them.</span></p>' +
     // Paid (Ultimate; the endpoint answers 402 otherwise): say so on the button, before the
     // click, not in an upgrade sheet after it (design brief T8).
     '<div id="refBox"><button class="btn wide" data-refer="' + j.id + '">Find referral contacts' +
       (state.planTier === "ultimate" ? '' : ' <span class="plan-badge" aria-label="Ultimate plan">Ultimate</span>') + '</button>' +
-      (state.planTier === "ultimate" ? '' : '<p class="sub" style="margin-top:6px"><span class="s">Included in Ultimate: named employees, why each one fits, and a first message.</span></p>') + '</div>' +
+      (state.planTier === "ultimate" ? '' : '<p class="sub u-mt6"><span class="s">Included in Ultimate: named employees, why each one fits, and a first message.</span></p>') + '</div>' +
     '</div>';
 }
 
@@ -6869,8 +6869,8 @@ function renderReferralContacts(jobId){
       // sheet sells this exact capability.
       if (d && d.upgrade_required) {
         box2.innerHTML = '<div class="pf" style="display:block">' +
-          '<div class="v" style="font-size:15px">Referral contacts are an Ultimate feature.</div>' +
-          '<p class="sub" style="margin:6px 0 10px"><span class="s">We find people at this company who can refer you, and write the opening message.</span></p>' +
+          '<div class="v u-fs15">Referral contacts are an Ultimate feature.</div>' +
+          '<p class="sub u-m6-0-10"><span class="s">We find people at this company who can refer you, and write the opening message.</span></p>' +
           '<button class="btn primary" data-pay="1">See plans</button></div>';
         return;
       }
@@ -6881,8 +6881,8 @@ function renderReferralContacts(jobId){
       }
       box2.innerHTML = data.contacts.map(function(c){
         return '<div class="pf" style="display:block"><div class="k">' + esc(c.category) + '</div>' +
-          '<div class="v" style="font-size:15px">' + esc(c.target_role || "") + '</div>' +
-          '<p class="sub" style="margin:6px 0 10px">' + esc(c.description || "") + '</p>' +
+          '<div class="v u-fs15">' + esc(c.target_role || "") + '</div>' +
+          '<p class="sub u-m6-0-10">' + esc(c.description || "") + '</p>' +
           '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
             (c.linkedin_url ? '<a class="btn sm" target="_blank" rel="noopener" href="' + esc(c.linkedin_url) + '">LinkedIn<span class="out">↗</span></a>' : '') +
             (c.google_dork_url ? '<a class="btn sm" target="_blank" rel="noopener" href="' + esc(c.google_dork_url) + '">Google<span class="out">↗</span></a>' : '') +
@@ -7008,7 +7008,7 @@ function renderTelegramPanel(){
 
   var html = '<span class="k">Telegram alerts</span>';
   if (connected && !editing) {
-    html += '<p class="sub" style="margin:6px 0 10px">' +
+    html += '<p class="sub u-m6-0-10">' +
       '<span class="s">Connected to Telegram chat <b>' + esc(tg.chat_id) + '</b>.</span> ' +
       '<span class="s">' + (tg.enabled
         ? "Alerts are switched on. Instant notifications for new matches will be delivered to your chat."
@@ -7021,7 +7021,7 @@ function renderTelegramPanel(){
         '<button class="btn danger" id="tgDisconnect">Disconnect</button>' +
       '</div>';
   } else {
-    html += '<p class="sub" style="margin:6px 0 10px">' +
+    html += '<p class="sub u-m6-0-10">' +
       '<span class="s">Message <b>@userinfobot</b> on Telegram to get your chat ID, ' +
       'then open our bot and press <b>Start</b> - Telegram only lets a bot message ' +
       'someone who has started it first. Paste the ID below.</span></p>' +
@@ -7033,7 +7033,7 @@ function renderTelegramPanel(){
         (connected ? '<button class="btn" id="tgCancelEdit">Cancel</button>' : '') +
       '</div>';
   }
-  html += '<div class="sub" id="tgStatus" style="margin-top:8px"></div>';
+  html += '<div class="sub u-mt8" id="tgStatus"></div>';
   box.innerHTML = html;
 }
 
@@ -7310,7 +7310,7 @@ function loadDevices(){
 function loadApiKeys(){
   var box = $("apiPanel");
   if (!box) return;
-  box.innerHTML = '<span class="k">API access</span><p class="sub" style="margin:6px 0">' +
+  box.innerHTML = '<span class="k">API access</span><p class="sub u-m6-0">' +
                   '<span class="s">Loading…</span></p>';
   authFetch("/api/user/api-keys?clerk_id=" + encodeURIComponent(state.clerkId || "") +
             "&email=" + encodeURIComponent(state.email || ""))
@@ -7331,7 +7331,7 @@ function renderApiKeys(d, justCreated){
   if (allowed) { box.onclick = null; box.style.cursor = ""; }
 
   if (!allowed) {
-    html += '<p class="sub" style="margin:6px 0 10px"><span class="s">🔒 API keys, the CLI ' +
+    html += '<p class="sub u-m6-0-10"><span class="s">🔒 API keys, the CLI ' +
       'and the Claude / ChatGPT connector are part of Pro and Ultimate.</span></p>' +
       '<button class="btn premium" id="apiUpgrade">★ Upgrade to unlock</button>';
     box.innerHTML = html;
@@ -7355,13 +7355,13 @@ function renderApiKeys(d, justCreated){
   var quota = quotaVal === null ? "unlimited" :
               Number(quotaVal).toLocaleString() + (trial ? " free trial calls" : " calls/day");
   if (trial) {
-    html += '<p class="sub" style="margin:6px 0 10px"><span class="s"><b>Free trial:</b> ' +
+    html += '<p class="sub u-m6-0-10"><span class="s"><b>Free trial:</b> ' +
       esc(Number(quotaVal).toLocaleString()) + ' calls in total to try the API, the CLI and ' +
       'the Claude / ChatGPT connector' + (trialEnds ? ', until ' + esc(trialEnds) : '') +
       '.</span> <span class="s">Pro and Ultimate keep it going every day.</span></p>' +
-      '<button class="btn premium sm" id="apiUpgrade" style="margin-bottom:10px">★ Upgrade</button>';
+      '<button class="btn premium sm u-mb10" id="apiUpgrade">★ Upgrade</button>';
   }
-  html += '<p class="sub" style="margin:6px 0 10px">' +
+  html += '<p class="sub u-m6-0-10">' +
     '<span class="s">' + esc(quota) + (ent.bulk_export ? ", bulk export" : "") +
     (ent.signals ? ", market signals" : "") + '.</span> ' +
     '<span class="s">Docs at <a href="/v1" target="_blank" rel="noopener">/v1</a>.</span></p>';
@@ -7370,12 +7370,12 @@ function renderApiKeys(d, justCreated){
   if (quotaVal !== null && quotaVal > 0) {
     var pct = Math.min(100, Math.round((usedToday / quotaVal) * 100));
     var fillStyle = 'width:' + pct + '%;' + (pct >= 90 ? 'background:var(--bad, #ff5555);' : (pct >= 75 ? 'background:var(--warn, #f5a623);' : ''));
-    html += '<div style="margin:10px 0 14px;padding:12px;border:var(--bd);border-radius:8px;background:var(--surface-2)">' +
+    html += '<div class="u-43c4466">' +
       '<div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;margin-bottom:6px">' +
         '<span>' + (trial ? 'Trial calls used' : 'Daily API Usage') + '</span>' +
         '<span>' + esc(Number(usedToday).toLocaleString() + ' / ' + Number(quotaVal).toLocaleString() + ' calls (' + pct + '%)') + '</span>' +
       '</div>' +
-      '<div class="meter" style="height:10px;border-radius:4px;overflow:hidden;margin:0">' +
+      '<div class="meter u-h10-br4-ovhidden-m0">' +
         '<i style="' + fillStyle + 'transition:width .3s"></i>' +
       '</div>' +
       '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px;font-size:12px;color:var(--muted)">' +
@@ -7384,12 +7384,12 @@ function renderApiKeys(d, justCreated){
       '</div>' +
     '</div>';
   } else if (quotaVal === null) {
-    html += '<div style="margin:10px 0 14px;padding:12px;border:var(--bd);border-radius:8px;background:var(--surface-2)">' +
+    html += '<div class="u-43c4466">' +
       '<div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700">' +
         '<span>Daily API Usage</span>' +
         '<span>' + esc(Number(usedToday).toLocaleString() + ' calls (unlimited)') + '</span>' +
       '</div>' +
-      '<div style="margin-top:6px;font-size:12px;color:var(--muted);text-align:right">' +
+      '<div class="u-mt6-fs12-cvar---muted-taright">' +
         '<span>Resets daily at 00:00 UTC</span>' +
       '</div>' +
     '</div>';
@@ -7400,11 +7400,11 @@ function renderApiKeys(d, justCreated){
     // one they will not copy.
     html += '<div style="border:var(--bd);background:var(--surface);padding:10px;' +
       'margin-bottom:10px;border-radius:8px">' +
-      '<div class="s" style="margin-bottom:6px"><b>Copy this now - it is not shown ' +
+      '<div class="s u-mb6"><b>Copy this now - it is not shown ' +
       'again.</b></div>' +
-      '<code id="apiNewKey" style="word-break:break-all;font-size:13px">' +
+      '<code id="apiNewKey" class="u-03854bf">' +
       esc(justCreated.key) + '</code>' +
-      '<div style="margin-top:8px"><button class="btn sm" id="apiCopy">Copy</button></div>' +
+      '<div class="u-mt8"><button class="btn sm" id="apiCopy">Copy</button></div>' +
       '</div>';
   }
 
@@ -7430,7 +7430,7 @@ function renderApiKeys(d, justCreated){
     'style="flex:1;min-width:170px;border:var(--bd);background:var(--surface);' +
     'padding:9px 12px;font-weight:600">' +
     '<button class="btn primary" id="apiCreate">Create key</button></div>' +
-    '<div class="sub" id="apiStatus" style="margin-top:8px"></div>';
+    '<div class="sub u-mt8" id="apiStatus"></div>';
   box.innerHTML = html;
 
   var trialUp = $("apiUpgrade");
@@ -7542,7 +7542,7 @@ function apiKeyAction(payload){
 function loadCompanyAlerts(){
   var box = $("companyAlertsPanel");
   if (!box) return;
-  box.innerHTML = '<span class="k">Interested in</span><p class="sub" style="margin:6px 0">' +
+  box.innerHTML = '<span class="k">Interested in</span><p class="sub u-m6-0">' +
                   '<span class="s">Loading…</span></p>';
   authFetch("/api/user/company-alerts?clerk_id=" + encodeURIComponent(state.clerkId || "") +
             "&email=" + encodeURIComponent(state.email || ""))
@@ -7558,7 +7558,7 @@ function renderCompanyAlerts(d){
   var html = '<span class="k">Interested in</span>';
 
   if (!d.entitled) {
-    html += '<p class="sub" style="margin:6px 0 10px"><span class="s">Track specific ' +
+    html += '<p class="sub u-m6-0-10"><span class="s">Track specific ' +
       'companies and get a notification the moment they post a role - on Pro and ' +
       'Ultimate.</span> <span class="s">Roles already open at a company you track jump ' +
       'to the top of your feed the moment you add them.</span></p>' +
@@ -7569,7 +7569,7 @@ function renderCompanyAlerts(d){
     return;
   }
 
-  html += '<p class="sub" style="margin:6px 0 10px"><span class="s">Track up to ' +
+  html += '<p class="sub u-m6-0-10"><span class="s">Track up to ' +
     d.max_tracked + ' companies. After every scan (about every 8 hours) new roles there reach ' +
     'you by email, Telegram and the Notifications tab, whichever you have on under ' +
     'Notifications; roles already open jump to the top of your feed right away.</span></p>';
@@ -7593,24 +7593,24 @@ function renderCompanyAlerts(d){
         var active = !selFields.length || selFields.indexOf(fld.value) > -1;
         return '<button class="opt sm" data-comp-field="' + esc(comp) + '" data-field="' + esc(fld.value) + '" aria-pressed="' + (active ? 'true' : 'false') + '" style="font-size:12px;padding:3px 8px">' + esc(fld.label) + '</button>';
       }).join("") || '<span class="s">No open roles here right now: you will hear about any field.</span>';
-      return '<div style="border:var(--bd);border-radius:9px;padding:9px 12px;background:var(--surface)">' +
+      return '<div class="u-9f5a660">' +
         '<div style="display:flex;justify-content:space-between;align-items:center">' +
-          '<b style="font-size:14.5px">' + esc(comp) + '</b>' +
+          '<b class="u-fs14">' + esc(comp) + '</b>' +
           '<button class="ca-x" data-untrack-company="' + esc(comp) + '" title="Stop tracking" aria-label="Stop tracking ' + esc(comp) + '">✕</button>' +
         '</div>' +
-        '<div style="font-size:12px;color:var(--muted);margin-top:6px">Alerts for these fields (tap one to leave it out):</div>' +
-        '<div class="opts" data-kbd-group="opts" style="margin-top:4px;gap:5px">' + fieldChips + '</div>' +
+        '<div class="u-fs12-cvar---muted-mt6">Alerts for these fields (tap one to leave it out):</div>' +
+        '<div class="opts u-mt4-gap5" data-kbd-group="opts">' + fieldChips + '</div>' +
       '</div>';
     }).join("") : '<span class="sub"><span class="s">Not tracking anyone yet.</span></span>') +
     '</div>';
 
-  html += '<div style="position:relative;margin-top:10px">' +
+  html += '<div class="u-posrelative-mt10">' +
     '<input id="companyAlertsSearch" placeholder="Search companies in the index…" ' +
     'autocomplete="off" style="width:100%;border:var(--bd);background:var(--surface);' +
     'padding:9px 12px;font-weight:600">' +
     '<div id="companyAlertsResults" class="opts" data-kbd-group="opts" ' +
     'style="margin-top:8px"></div></div>' +
-    '<div class="sub" id="companyAlertsStatus" style="margin-top:8px"></div>';
+    '<div class="sub u-mt8" id="companyAlertsStatus"></div>';
   box.innerHTML = html;
 
   box.querySelectorAll("[data-comp-field]").forEach(function(b){
@@ -7710,8 +7710,8 @@ function renderNotifications(d){
   var notifs = d.notifications || [];
   state.currentNotifications = notifs;
   if (!notifs.length) {
-    box.innerHTML = '<div class="empty"><div class="big" style="font-size:18px;margin-bottom:6px">Nothing here yet</div>' +
-      '<p class="sub" style="margin:0"><span class="s">Follow companies from your profile to get an alert when they open a new role.</span></p>' +
+    box.innerHTML = '<div class="empty"><div class="big u-fs18-mb6">Nothing here yet</div>' +
+      '<p class="sub u-m0"><span class="s">Follow companies from your profile to get an alert when they open a new role.</span></p>' +
       '<p class="empty-act"><a class="btn primary" data-go="profile" href="/profile">Follow companies</a></p></div>';
     return;
   }
@@ -7828,7 +7828,7 @@ function renderSupportPanel(tickets, openId){
   var box = $("supportPanel");
   if (!box) return;
   var html = '<span class="k">Support</span>' +
-    '<p class="sub" style="margin:6px 0 10px"><span class="s">Something wrong, or a ' +
+    '<p class="sub u-m6-0-10"><span class="s">Something wrong, or a ' +
     'question about your account?</span> <span class="s">Raise it here and track the ' +
     'reply - or email <a href="mailto:support@guaqai.me">support@guaqai.me</a> ' +
     'directly.</span></p>';
@@ -7844,9 +7844,9 @@ function renderSupportPanel(tickets, openId){
       }).join("")
     : '<p class="sub"><span class="s">No tickets yet.</span></p>';
 
-  html += '<div id="ticketOpenBox" style="margin-top:10px"></div>';
+  html += '<div id="ticketOpenBox" class="u-mt10"></div>';
 
-  html += '<div class="sect" style="margin-top:12px;font-weight:700;font-size:13px">' +
+  html += '<div class="sect u-mt12-fw700-fs13">' +
     'New ticket</div>' +
     '<div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">' +
     '<input id="tkSubject" placeholder="What\'s this about?" ' +
@@ -7860,7 +7860,7 @@ function renderSupportPanel(tickets, openId){
       '<input id="tkPhone" type="tel" placeholder="Phone (optional)" ' +
         'style="flex:1;min-width:140px;border:var(--bd);background:var(--surface);padding:9px 12px">' +
     '</div>' +
-    '<button class="btn primary" id="tkCreate" style="align-self:flex-start">Submit ticket</button>' +
+    '<button class="btn primary u-ec24a77" id="tkCreate">Submit ticket</button>' +
     '<div class="sub" id="tkStatus"></div>' +
     '</div>';
 
@@ -7902,14 +7902,14 @@ function openMyTicket(id){
     .then(function(t){
       if (t.error) { box.innerHTML = '<span class="s">' + esc(t.error) + '</span>'; return; }
       var thread = (t.replies || []).map(function(r){
-        return '<div style="margin-top:8px"><b class="s">' +
+        return '<div class="u-mt8"><b class="s">' +
           (r.author === "admin" ? "Support" : "You") + '</b> ' +
-          '<span class="s" style="opacity:.65">' +
+          '<span class="s u-op_65">' +
           esc(String(r.created_at||"").slice(0,16).replace("T"," ")) + '</span>' +
-          '<div class="sub" style="margin-top:2px"><span class="s">' + esc(r.message) + '</span></div></div>';
+          '<div class="sub u-mt2"><span class="s">' + esc(r.message) + '</span></div></div>';
       }).join("");
       box.innerHTML =
-        '<div style="border:var(--bd);border-radius:9px;padding:10px;background:var(--surface-2)">' +
+        '<div class="u-a0ccf73">' +
         '<div class="sub"><span class="s">' + esc(t.message) + '</span></div>' +
         thread +
         '<textarea id="tkReplyMsg" rows="2" placeholder="Reply…" style="width:100%;margin-top:10px;' +
@@ -9126,9 +9126,9 @@ function renderOnboard(){
         "We can pre-fill some of what follows - skills, field, education, experience - " +
         "by reading it. We read it with simple rules on our own servers - no AI model sees " +
         "your résumé - and you can still change anything it gets wrong. Totally optional.") +
-      '<div class="block" style="text-align:center">' +
+      '<div class="block u-tacenter">' +
       (ri ?
-        '<div class="hint" style="margin-bottom:12px">' +
+        '<div class="hint u-mb12">' +
           '✓ Imported from <strong>' + esc(ri.filename) + '</strong> - pre-filled ' + ri.count +
           ' answer' + (ri.count === 1 ? "" : "s") + '. You can still change any of them.' +
         '</div>' +
@@ -9136,12 +9136,12 @@ function renderOnboard(){
       :
         '<input type="file" id="obResumeFile" accept=".pdf,.docx,.txt,.tex,.zip" style="display:none">' +
         '<button class="btn primary" id="obResumePick" type="button">Choose a file</button>' +
-        '<div class="hint" style="margin-top:8px">PDF, DOCX, TXT, LaTeX (.tex), or a LinkedIn data-export .zip</div>' +
-        '<div class="hint" style="margin-top:16px">Or a public Google Doc link (shared as "Anyone with the link can view"):</div>' +
+        '<div class="hint u-mt8">PDF, DOCX, TXT, LaTeX (.tex), or a LinkedIn data-export .zip</div>' +
+        '<div class="hint u-mt16">Or a public Google Doc link (shared as "Anyone with the link can view"):</div>' +
         '<input type="text" id="obResumeGdoc" class="field" placeholder="https://docs.google.com/document/d/…" ' +
           'style="max-width:420px;margin:6px auto 0;display:block">' +
-        '<button class="btn" id="obResumeGdocGo" type="button" style="margin-top:8px">Import from link</button>' +
-        '<div id="obResumeStatus" class="hint" style="margin-top:12px;min-height:1.2em"></div>'
+        '<button class="btn u-mt8" id="obResumeGdocGo" type="button">Import from link</button>' +
+        '<div id="obResumeStatus" class="hint u-317d148"></div>'
       ) +
       '</div>';
   }
@@ -9185,7 +9185,7 @@ function renderOnboard(){
         return '<button class="opt" data-pick="education" data-val="' + esc(o[0]) + '" aria-pressed="' + (p.education === o[0]) + '">' + esc(o[1]) + '</button>';
       }).join("") + '</div>' +
       (p.education ?
-        '<div class="block" style="margin-top:12px"><span class="k">Where are you with it?</span><div class="opts" data-kbd-group="opts">' +
+        '<div class="block u-mt12"><span class="k">Where are you with it?</span><div class="opts" data-kbd-group="opts">' +
         sortByPopularity([["pursuing", studying ? "Currently pursuing" : "Currently pursuing"],
          ["completed", "Already completed"]], "education_status", function(o){ return o[0]; }).map(function(o){
           var on = (p.education_status || (studying ? "pursuing" : "completed")) === o[0];
@@ -9198,7 +9198,7 @@ function renderOnboard(){
       (p.education ?
         '<div class="block"><span class="k">Field of study</span>' +
         '<div class="cascade" id="fosCascade"></div><div class="casc-narrow-wrap" id="fosCascadeNarrow"></div><div class="casc-picked" id="fosCascadePicked"></div>' +
-        '<div class="opts" data-kbd-group="opts" style="margin-top:10px">' + otherChips("field_of_study") + '</div>' +
+        '<div class="opts u-mt10" data-kbd-group="opts">' + otherChips("field_of_study") + '</div>' +
         '<div class="hint">Not here? Type it. No list of fields of study is complete, and being asked to pick the nearest wrong one is worse than telling us yours.</div></div>'
         : '');
   }
@@ -9245,7 +9245,7 @@ function renderOnboard(){
       body = head("Tell us where you're starting.",
           "One screen answers the two things everything else depends on - the rest is optional and can wait.") +
         stagePickerBody() +
-        (p.stage ? '<div class="block" style="margin-top:16px"><span class="k">' +
+        (p.stage ? '<div class="block u-mt16"><span class="k">' +
           (p.stage === "in_college" ? "What are you studying?" : "What is your highest education, and in what?") +
           '</span>' + eduPickerBody() + '</div>' : '') +
         (p.stage ? (p.stage === "in_college"
@@ -16419,7 +16419,7 @@ document.addEventListener("click", function(e){
   }
   if (b.dataset.other) {
     var ok = b.dataset.other, box = document.querySelector('[data-otherbox="' + ok + '"]');
-    box.innerHTML = '<input type="text" id="otherIn" placeholder="Type and hit enter" style="border:2.5px solid var(--line);background:var(--surface);padding:6px 10px;font-weight:700;width:180px;margin-left:6px">';
+    box.innerHTML = '<input type="text" id="otherIn" placeholder="Type and hit enter" class="u-e7e8625">';
     var inp = $("otherIn");
     inp.focus();
     inp.addEventListener("keydown", function(ev){
@@ -16665,7 +16665,7 @@ document.addEventListener("click", function(e){
         '<label class="s" style="display:block;text-align:left">Your code (4 to 24 letters, numbers, - or _)' +
         '<input id="codeInput" class="po-form-input" value="' + esc(cur) + '" maxlength="24" autocapitalize="none" spellcheck="false" ' +
         'style="display:block;width:100%;margin-top:6px;height:40px;padding:0 12px;border:1.5px solid var(--ink);border-radius:9px;background:var(--surface);color:var(--text);font:inherit;box-sizing:border-box"></label>' +
-        '<p class="s" id="codeMsg" style="margin:8px 0;min-height:18px" aria-live="polite">Your old link stops working once you save.</p>' +
+        '<p class="s u-348c6a3" id="codeMsg" aria-live="polite">Your old link stops working once you save.</p>' +
         '<div style="display:flex;gap:8px"><button class="btn primary" id="saveCode">Save</button><button class="btn" id="cancelCode">Cancel</button></div>';
       $("codeInput").focus();
       break;
