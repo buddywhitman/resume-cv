@@ -1,0 +1,226 @@
+{
+ "title": "Fullstack Engineer, Source Code: Repository Services (Ruby) ",
+ "company": "GitLab",
+ "titles_shown": {
+  "exp-guaq": {
+   "shown": "Chief Technology Officer",
+   "official": "Chief Technology Officer",
+   "why": "function not covered by this entry"
+  },
+  "exp-fettle": {
+   "shown": "Founding Engineer",
+   "official": "Founding Engineer",
+   "why": "function not covered by this entry"
+  },
+  "exp-teachafy": {
+   "shown": "Machine Learning Engineer",
+   "official": "Machine Learning Engineer",
+   "why": "function not covered by this entry"
+  }
+ },
+ "tracks": [
+  "full-stack",
+  "ai-eng",
+  "founding-eng"
+ ],
+ "pages": 1,
+ "fill": 0.999,
+ "keywords": {
+  "jd_keywords_evidenced": [
+   "PostgreSQL",
+   "Go",
+   "PostgreSQL",
+   "gRPC",
+   "Docker",
+   "CI/CD",
+   "concurrency",
+   "profiling",
+   "code review",
+   "caching",
+   "queues",
+   "Kubernetes",
+   "Observability",
+   "testing",
+   "debugging",
+   "security",
+   "compliance"
+  ],
+  "on_page": [
+   "PostgreSQL",
+   "Go",
+   "PostgreSQL",
+   "gRPC",
+   "Docker",
+   "CI/CD",
+   "concurrency",
+   "profiling",
+   "code review",
+   "caching",
+   "queues",
+   "Kubernetes",
+   "Observability",
+   "testing",
+   "debugging",
+   "security",
+   "compliance"
+  ],
+  "missing_with_evidence": [],
+  "jd_keywords_without_evidence": [
+   "Rust",
+   "Ruby",
+   "Helm",
+   "on-call"
+  ],
+  "coverage": 1.0,
+  "jd_match": 0.81
+ },
+ "bullets": [
+  {
+   "id": "exp-guaq.01",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.41",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.13",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.23",
+   "entry": "exp-guaq",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.20",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.03",
+   "entry": "exp-fettle",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.05",
+   "entry": "exp-fettle",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.08",
+   "entry": "exp-fettle",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.02",
+   "entry": "exp-teachafy",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.01",
+   "entry": "exp-teachafy",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "proj-hft.01",
+   "entry": "proj-hft",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "oss.01",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "oss.02",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  }
+ ],
+ "claims_allowed": [
+  "ship",
+  "ship-labelled",
+  "stretch"
+ ],
+ "section_order": [
+  "experience",
+  "open_source",
+  "projects",
+  "skills",
+  "education",
+  "publications"
+ ],
+ "context_warnings": [],
+ "jd_terms": {
+  "shared_on_page": [
+   "code review",
+   "unit integration",
+   "postgresql schema",
+   "source",
+   "code",
+   "services",
+   "security",
+   "production",
+   "review",
+   "management",
+   "api",
+   "kubernetes"
+  ],
+  "in_kb_not_on_page": [
+   "growth",
+   "law",
+   "recruitment",
+   "media",
+   "time",
+   "features",
+   "policy",
+   "hiring",
+   "full-time",
+   "paid",
+   "call",
+   "infrastructure",
+   "employees",
+   "acquisition",
+   "member",
+   "plan"
+  ],
+  "repeated_in_jd_not_in_kb": [
+   "security performance",
+   "written communication",
+   "source code repository",
+   "repository services ruby",
+   "remote asynchronous environment",
+   "recruiting process",
+   "ownership model requires",
+   "operational risk",
+   "minimal guidance",
+   "meet every single",
+   "fullstack engineer source",
+   "fortune media",
+   "features and improvements",
+   "delivery and follow-up",
+   "code repository services"
+  ]
+ },
+ "gate": {
+  "passed": true,
+  "problems": []
+ }
+}

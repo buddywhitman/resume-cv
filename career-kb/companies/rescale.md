@@ -4,4 +4,5 @@
 
 ## Roles worked
 
+- [Intern - Software Engineer, Agent Platform](../../personal/software/rescale/intern-software-engineer-agent-platform/README.md) · tailored · deep
 - [Software Engineer, Money Team](../../personal/software/rescale/software-engineer-money-team/README.md) · tailored · deep

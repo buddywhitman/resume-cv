@@ -2,7 +2,7 @@
 
 | Company | Stage | Roles | Deep-prepared |
 |---|---|---|---|
-| [AiPrise](aiprise.md) | Series A | 1 | 0 |
+| [AiPrise](aiprise.md) | Series A | 2 | 0 |
 | [Anthropic](anthropic.md) |  | 3 | 0 |
 | [Anybotics](anybotics.md) | Series B | 1 | 0 |
 | [Anyscale](anyscale.md) |  | 1 | 1 |
@@ -36,10 +36,10 @@
 | [CynLr](cynlr.md) |  | 2 | 0 |
 | [Databricks](databricks.md) |  | 2 | 0 |
 | [Deepgram](deepgram.md) |  | 1 | 0 |
-| [DeepIntent](deepintent.md) | Late stage | 1 | 0 |
+| [DeepIntent](deepintent.md) | Late stage | 2 | 0 |
 | [Descript](descript.md) | Series B | 1 | 0 |
 | [Dremio](dremio.md) | Series E | 1 | 0 |
-| [ElevenLabs](elevenlabs.md) |  | 2 | 1 |
+| [ElevenLabs](elevenlabs.md) | Series C | 3 | 1 |
 | [Ema](ema.md) |  | 2 | 0 |
 | [Enterpret](enterpret.md) |  | 1 | 0 |
 | [Esri](esri.md) |  | 1 | 0 |
@@ -51,7 +51,7 @@
 | [G-P](g-p.md) |  | 1 | 0 |
 | [GE HealthCare](ge-healthcare.md) | Established | 1 | 0 |
 | [GE Vernova](ge-vernova.md) | Public | 1 | 0 |
-| [GitLab](gitlab.md) |  | 1 | 0 |
+| [GitLab](gitlab.md) |  | 2 | 0 |
 | [Google](google.md) |  | 2 | 1 |
 | [Greenhouse](greenhouse.md) | Late stage | 1 | 0 |
 | [HackerRank Careers](hackerrank-careers.md) | Series D | 1 | 0 |
@@ -99,9 +99,9 @@
 | [Quora](quora.md) |  | 1 | 0 |
 | [Ramp](ramp.md) |  | 2 | 0 |
 | [Realm](realm.md) | Public | 2 | 0 |
-| [Reddit](reddit.md) |  | 1 | 0 |
+| [Reddit](reddit.md) |  | 2 | 0 |
 | [Render](render.md) | Series C | 2 | 0 |
-| [Rescale](rescale.md) | Series D | 1 | 0 |
+| [Rescale](rescale.md) | Series D | 2 | 0 |
 | [Roboflow](roboflow.md) |  | 2 | 0 |
 | [Rox-Data-Corp](rox-data-corp.md) |  | 1 | 1 |
 | [Rubrik](rubrik.md) | Public | 2 | 0 |
