@@ -2005,6 +2005,14 @@ body.map-view .filters-bar,body.map-view #appFilters,body.map-view #refreshFeedB
 #iaFilters{position:sticky;top:var(--ia-hh,64px);z-index:25;background:var(--bg);padding:8px 0 10px;margin:0 0 10px;border-bottom:1px solid var(--surface-2);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 #iaFilters[hidden]{display:none}
 #iaFilters .ia-fl{font-size:12px;font-weight:700;color:var(--muted);margin-right:2px}
+#intelScreen .ia-f[hidden]{display:none}
+#iaFilters .ia-bx{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-left:auto}
+#iaFilters .ia-bwin{flex-direction:row;align-items:center;gap:6px;font-weight:700}
+#iaFilters .ia-bwin select{min-height:32px;border-radius:999px;padding:0 10px}
+#iaFilters .ia-vp{width:min(420px,calc(100vw - 32px));right:0;left:auto;padding:12px}
+#iaFilters .ia-vp .ia-views{display:flex;flex-direction:column;align-items:stretch;gap:8px;margin:0;padding:0;border:0}
+#iaFilters .ia-vp .ia-f{align-items:stretch;text-align:left}
+@media (max-width:900px){#iaFilters .ia-bx{margin-left:0;flex-direction:column;align-items:stretch}#iaFilters .ia-bwin{flex-direction:column;align-items:stretch}#iaFilters .ia-bwin select{min-height:44px;border-radius:12px}}
 .ia-dd{position:relative}
 .ia-dd summary{list-style:none;cursor:pointer;padding:6px 11px;border:1px solid var(--line);border-radius:999px;background:var(--surface);font-size:13px;font-weight:600;white-space:nowrap;max-width:240px;overflow:hidden;text-overflow:ellipsis}
 .ia-dd summary::-webkit-details-marker{display:none}
@@ -15047,6 +15055,7 @@ function iaAddToWatchlist(key){
 function iaViewBar(tab, getParams, apply){
   var bar = document.createElement("div");
   bar.className = "ia-views";
+  IA.views = IA.views || {}; IA.views[tab] = bar;   // shown in the shared bar by iaBarExtras
   function draw(){
     var views = (iaS("saved_views") || []).filter(function(v){ return v.tab === tab; });
     bar.innerHTML = "<label class='ia-f'><span>Saved views</span><select class='ia-vsel'><option value=''>" +
@@ -15079,7 +15088,8 @@ function iaViewBar(tab, getParams, apply){
     };
   }
   draw();
-  return bar;
+  if (IA.tab === tab) setTimeout(iaBarExtras, 0);   // registered after the bar was built
+  return document.createDocumentFragment();
 }
 
 // Combobox: type to search, pick an option and it is applied at once (no Add button).
@@ -15205,8 +15215,47 @@ function iaShow(tab, opt){
              geography: iaRenderGeography, visa: iaRenderVisa, roles: iaRenderRoles, news: iaRenderNews,
              settings: iaRenderSettings }[tab];
   if (fn) fn();
+  iaBarExtras();
   iaLayer(IA._layer && IA._layer.el, false);
   window.scrollTo(0, 0);
+}
+// Design brief I4: the time window and saved views repeated on most tabs, in different orders
+// and widths. They now live once, in the bar under the workspace header, and persist across
+// tabs. A tab's own window select stays in its markup as the value holder its loaders read,
+// hidden; the bar drives it. Each tab keeps only the controls that are its own.
+var IA_WIN_SEL = { compare: "iaCmpDays", sectors: "iaSeDays", skills: "iaSkDays", geography: "iaGeoDays" };
+function iaWinGet(){ var v = 0; try { v = Number(localStorage.getItem("guaq.ia.win")) || 0; } catch (e) {} return v || Number(iaS("window_days")) || 30; }
+function iaWinPut(v){ try { localStorage.setItem("guaq.ia.win", String(v)); } catch (e) {} }
+function iaBarExtras(){
+  var bar = $("iaFilters"); if (!bar) return;
+  var old = bar.querySelector(".ia-bx"); if (old) old.remove();
+  var tab = IA.tab, sel = IA_WIN_SEL[tab] ? $(IA_WIN_SEL[tab]) : null, views = (IA.views || {})[tab];
+  if (!sel && !views) return;
+  var box = document.createElement("div"); box.className = "ia-bx"; box.setAttribute("role", "group"); box.setAttribute("aria-label", "View settings");
+  var h = "";
+  if (sel) {
+    var lab = sel.closest("label"); if (lab) lab.hidden = true;
+    var allowed = Array.prototype.map.call(sel.options, function(o){ return Number(o.value || o.textContent); });
+    var want = iaWinGet(), v = allowed.filter(function(x){ return x <= want; }).pop() || allowed[0];
+    h += "<label class='ia-f ia-bwin'><span>Window</span><select id='iaBarWin'>" + allowed.map(function(d){ return "<option value='" + d + "'" + (d === v ? " selected" : "") + ">" + d + " days</option>"; }).join("") + "</select></label>";
+    if (String(sel.value) !== String(v)) { sel.value = String(v); sel.dispatchEvent(new Event("change")); }
+  }
+  if (views) {
+    var n = (iaS("saved_views") || []).filter(function(x){ return x.tab === tab; }).length;
+    h += "<details class='ia-dd ia-vdd'><summary>Saved views" + (n ? " (" + n + ")" : "") + "</summary><div class='ia-ddp ia-vp'></div></details>";
+  }
+  box.innerHTML = h;
+  var foot = bar.querySelector(".ia-sheet-foot");
+  bar.insertBefore(box, foot || null);
+  bar.hidden = false;
+  var fb = $("iaFiltBtn"); if (fb) fb.hidden = false;
+  var bw = $("iaBarWin");
+  if (bw) bw.onchange = function(){ iaWinPut(Number(bw.value)); sel.value = bw.value; sel.dispatchEvent(new Event("change")); };
+  if (views) {
+    box.querySelector(".ia-vp").appendChild(views);
+    // Applying a saved view sets the tab's window directly; show it in the bar.
+    views.addEventListener("change", function(){ setTimeout(function(){ if (bw && sel) bw.value = sel.value; }, 0); });
+  }
 }
 
 function iaRenderOverview(){
@@ -16889,7 +16938,13 @@ function iaBuildFilters(){
   var bar = $("iaFilters"); if (!bar) return;
   var vis = iaTabFilters(IA.tab);
   bar.hidden = !vis.length;
-  if (!vis.length) { bar.innerHTML = ""; return; }
+  if (!vis.length) {
+    // No audience filters on this tab; iaBarExtras may still put the window and saved views here.
+    bar.innerHTML = "<div class='ia-sheet-head'><b>View settings</b><button type='button' class='icon-btn ia-burger' id='iaFClose' aria-label='Close'>" + IA_X_SVG + "</button></div>" +
+      "<div class='ia-sheet-foot'><button type='button' class='ia-btn ia-primary' id='iaFApply'>Done</button></div>";
+    $("iaFClose").onclick = $("iaFApply").onclick = function(){ iaLayer(bar, false); };
+    return;
+  }
   bar.innerHTML = "<div class='ia-sheet-head'><b>Filters</b><button type='button' class='icon-btn ia-burger' id='iaFClose' aria-label='Close filters'>" + IA_X_SVG + "</button></div><span class='ia-fl'>Filters</span>" + vis.map(function(k){
     return "<details class='ia-dd" + ((IA.f[k] || []).length ? " on" : "") + "' data-k='" + k + "'><summary aria-label='" + esc(IA_FLABEL[k] + " filter") + "'>" + esc(iaFilterSummary(k)) + "</summary><div class='ia-ddp'></div></details>";
   }).join("") + "<button type='button' class='ia-btn' id='iaFClear'>Clear</button><div class='ia-sheet-foot'><button type='button' class='ia-btn' id='iaFReset'>Reset</button><button type='button' class='ia-btn ia-primary' id='iaFApply'>Done</button></div>";
