@@ -525,10 +525,10 @@ def render(spec: dict, data: dict, index: dict, base: str) -> dict:
         names = ", ".join(f"{c} ({k})" for c, k in data["top"][:5])
         faq.append((f"Which employers are hiring the most?", f"By open roles: {names}."))
 
-    stats = [("Open roles", f"{n:,}"), ("Employers", f"{data['companies']:,}"),
-             ("State visa sponsorship", f"{data['visa_yes']:,}"), ("Remote", f"{data['remote']:,}"),
-             ("Entry-level", f"{data['entry']:,}"), ("Show pay", f"{data['paid']:,}")]
-    stat_html = "".join(f'<div class="hub-stat"><b>{_e(v)}</b><span>{_e(k)}</span></div>' for k, v in stats)
+    # Design brief P3: six tiles repeated the sentence above them and "Show pay" read as a button.
+    # Three, written as phrases; visa, remote and entry-level counts stay in the lede and the FAQ.
+    stats = [(f"{n:,}", "open roles"), (f"{data['companies']:,}", "employers"), (f"{data['paid']:,}", "show pay")]
+    stat_html = stat_tiles(stats)
 
     items = []
     for (t, co, loc, link, when, wa, visa, lo, hi, curcy, per, rt) in data["rows"]:
@@ -683,9 +683,9 @@ HUB_CSS = """
 .hub-doc h2{margin:30px 0 10px;font-size:22px}.hub-doc h3{font-size:16px;margin:16px 0 4px}
 .hub-crumbs{font-size:13px;opacity:.8}.hub-crumbs a{color:inherit}
 .hub-lede{font-size:16px;line-height:1.55;max-width:70ch}
-.hub-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:18px 0}
-.hub-stat{border:2px solid var(--line,#14110F);padding:10px 12px;background:var(--surface,#fff)}
-.hub-stat b{display:block;font-size:22px}.hub-stat span{font-size:12px;opacity:.8}
+.hub-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:18px 0}
+.hub-stat{margin:0;border:1.5px solid var(--line,#14110F);padding:10px 12px;background:var(--surface,#fff);font-size:15px}
+.hub-stat b{font-size:22px;margin-right:4px}
 .hub-cta a{font-weight:700}
 .hub-list{padding-left:20px}.hub-job{margin:0 0 12px}.hub-job a{font-weight:600}
 .hub-co,.hub-tags{display:block;font-size:13px;opacity:.85}
@@ -694,7 +694,19 @@ HUB_CSS = """
 .hub-place p a{display:inline-block;margin:0 12px 6px 0;font-size:14px}
 .hub-meta{font-size:12px;opacity:.75;margin-top:28px}
 @media (max-width:640px){.hub-links{columns:1}}
+/* Design brief P3: 994 links on the jobs hub were under 24px tall. Dense link lists get 32px rows on touch. */
+@media (pointer:coarse){
+.hub-links li{display:flex;align-items:center;gap:6px;min-height:32px;break-inside:avoid}
+.hub-links a,.hub-place p a,.hub-crumbs a{display:inline-flex;align-items:center;min-height:32px}
+.hub-place p a{margin:0 14px 4px 0}
+.hub-job a,.hub-cta a{display:inline-block;padding:6px 0}
+}
 """
+
+
+def stat_tiles(stats: list) -> str:
+    """(number, phrase) pairs as tiles that read as one phrase: "3,896 show pay"."""
+    return "".join(f'<p class="hub-stat"><b>{_e(v)}</b> {_e(k)}</p>' for v, k in stats)
 
 
 def jsonld_tags(blocks: list) -> str:

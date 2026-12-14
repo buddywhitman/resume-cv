@@ -159,3 +159,21 @@ class NewGradHub(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestStatTilesArePhrases(unittest.TestCase):
+    """Design brief P3: three tiles written as phrases, and 32px link rows on touch."""
+
+    def test_three_phrase_tiles(self):
+        page = H.render({"kind": "cell", "scope": "india", "field": "engineering/software"}, DATA, INDEX,
+                        "https://jobs.guaqai.me")["body"]
+        tiles = __import__("re").findall(r'<p class="hub-stat"><b>([^<]+)</b> ([^<]+)</p>', page)
+        self.assertEqual([t[1] for t in tiles], ["open roles", "employers", "show pay"])
+        self.assertEqual(tiles[2][0], f"{DATA['paid']:,}")
+        self.assertNotIn(">Show pay<", page)
+
+    def test_dense_links_are_32px_on_touch(self):
+        css = H.HUB_CSS
+        i = css.index("@media (pointer:coarse){")
+        block = css[i:css.index("\n}\n", i)]
+        self.assertIn(".hub-links a,.hub-place p a,.hub-crumbs a{display:inline-flex;align-items:center;min-height:32px}", block)
