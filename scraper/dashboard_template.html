@@ -4692,7 +4692,10 @@ function initPostHog(){
       return ev;
     },
     defaults: "2026-05-30",
-    persistence: "localStorage+cookie",
+    // No cookie and nothing past the tab until the visitor accepts the analytics banner
+    // (design brief: PostHog loaded before any consent answer). sessionStorage keeps one
+    // visit's events joined up; accepting switches to the default below without a reload.
+    persistence: replayConsented() ? "localStorage+cookie" : "sessionStorage",
     capture_pageview: true,
     capture_pageleave: true,
     // $web_vitals (LCP, INP, CLS, FCP per page, reported on page hide). A hand-rolled
@@ -4709,7 +4712,7 @@ function initPostHog(){
     session_recording: { maskAllInputs: true },
     loaded: function(ph){
       PH_READY = true;
-      window.addEventListener("guaq:consent", function(){ try { ph.set_config({ disable_session_recording: false }); ph.startSessionRecording(); } catch (e) {} });
+      window.addEventListener("guaq:consent", function(){ try { ph.set_config({ persistence: "localStorage+cookie", disable_session_recording: false }); ph.startSessionRecording(); } catch (e) {} });
       // The router rewrites the URL before this idle-time init, and PostHog only reads
       // utm_* from the URL it loads on, so landing attribution (blog and hub CTAs carry
       // utm_source=seo) was lost and those visits showed as direct or internal.
