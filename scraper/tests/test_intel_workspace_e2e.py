@@ -53,6 +53,9 @@ async def main():
             await page.wait_for_timeout(2500)
             cov = (await page.locator("#intelCoverage").inner_text()).strip()
             assert cov, "coverage banner rendered empty - gaps would read as real declines"
+            # The banner holds its place with "checking…" while loading (design brief I4, no
+            # layout shift); that placeholder must have been replaced by a real statement.
+            assert "checking" not in cov, f"coverage banner never left its loading state: {cov!r}"
             print(f"  [OK] coverage stated to the reader: {cov[:80]}")
 
             # The endpoint must not 500. It did: every ROUND()/AVG() column comes back
