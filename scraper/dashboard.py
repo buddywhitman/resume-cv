@@ -41,7 +41,7 @@ from sector_adapters import (
     SECTOR_DOMAINS,
     get_all_supported_domains,
 )
-from suitability_scorer import score_job_match, extract_resume_skills, KIND_ROLE_MAP, EMPLOYMENT_TYPE_ROLE_MAP, wanted_role_types
+from suitability_scorer import score_job_match, asks_met, extract_resume_skills, KIND_ROLE_MAP, EMPLOYMENT_TYPE_ROLE_MAP, wanted_role_types
 from security_engine import (verify_ppp_eligibility, admin_manage_user,
                              verify_clerk_session_token, verify_clerk_webhook,
                              verify_dodo_webhook)
@@ -5357,6 +5357,8 @@ def _card(row, meta: dict, user_prefs: dict, routes, resume_text: str, now_ts) -
         born = scraped_at if scraped_at.tzinfo else scraped_at.replace(tzinfo=datetime.timezone.utc)
     job_meta["age_days"] = max(0, (now_ts - born).days)
     suitability = score_job_match(resume_text, title, "", tracks, job_meta, user_prefs)
+    # The card says "Meets 3 of 4 asks" (design brief F3); `match` stays for sorting.
+    asks = asks_met(job_meta, user_prefs)
 
     # Age is the employer's clock when we know it, ours only when we don't.
     #
@@ -5462,6 +5464,7 @@ def _card(row, meta: dict, user_prefs: dict, routes, resume_text: str, now_ts) -
         "geo": geo.job_geo(location, m_loc),
         "mode": mode,
         "match": suitability,
+        "asks": asks,
         "mins": mins_ago,
         # True when `mins` is measured from the employer's own posting date. False
         # means we only know when we first saw it, and the card says so.
