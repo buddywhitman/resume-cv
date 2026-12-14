@@ -1736,7 +1736,12 @@ body.map-view .filters-bar,body.map-view #appFilters,body.map-view #refreshFeedB
    renderOnboard for why: the cascade-based steps (categories/location/skills) and
    education put the real footer below the fold at a common laptop viewport, with no
    visible sign a first-time visitor can skip or go back until they scroll. */
-.ob .foot-top{margin-top:14px;margin-bottom:22px;padding-bottom:14px;border-bottom:1px dashed var(--line-soft)}
+.ob .foot{position:sticky;bottom:0;z-index:3;background:var(--bg);padding:12px 0 calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line-soft)}
+.ob .foot .ob-match{order:9;flex-basis:100%;font-size:15px;font-weight:600;color:var(--text)}
+@media (min-width:700px){.ob .foot .ob-match{flex-basis:auto;order:0;margin-left:auto}}
+.ob .ob-match.bump{animation:obBump .6s ease}
+@keyframes obBump{0%{background:var(--lime-soft)}100%{background:transparent}}
+@media (prefers-reduced-motion:reduce){.ob .ob-match.bump{animation:none}}
 .skip{font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);text-decoration:underline;margin-left:auto}
 .pathpick{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:26px}
 @media (max-width:640px){.pathpick{grid-template-columns:1fr}}
@@ -12305,27 +12310,6 @@ window.addEventListener("beforeunload", function(){
   var S = steps(), k = S[Math.min(state.ob.i, S.length - 1)].k;
   track("onboarding_abandoned", { step: k, index: state.ob.i, total: S.length });
 });
-// The duplicate top nav row (.foot-top, see footRow() below) exists so Back/Next/Skip
-// are reachable without scrolling on tall steps - but rendering it unconditionally
-// meant two identical button rows stacked on every step, including short ones ("looks
-// ridiculous... even on PC"). Whether it's needed is a runtime fact (does this step's
-// content fit the viewport), not something a media query can know, so this measures it
-// after every render and on resize.
-// ponytail: content-scrollHeight vs. window.innerHeight is an approximation of "the
-// bottom row needs scrolling to reach", not a real occlusion test - upgrade to an
-// IntersectionObserver on the bottom .foot row if a real layout ever fools this.
-function refreshFootTopVisibility(){
-  var wrap = $("obBody");
-  var top = wrap && wrap.querySelector(".foot-top");
-  if (!wrap || !top) return;
-  top.style.display = "";
-  var needsDup = wrap.scrollHeight > window.innerHeight;
-  top.style.display = needsDup ? "" : "none";
-}
-window.addEventListener("resize", function(){
-  var wrap = $("obWrap");
-  if (wrap && wrap.classList.contains("on")) refreshFootTopVisibility();
-});
 // Said on every question screen (and beside "Let me fix something"): the profile is the
 // permanent, broad answer and the feed filters are where it gets narrowed for a while.
 var OB_SELECT_HINT = "Select everything you are remotely interested in; you can narrow it in the feed filters later.";
@@ -12347,7 +12331,7 @@ function renderOnboard(){
     // sequence, so no step label or meter.
     var editing1 = !!state.ob.editOnly || !!state.ob.detour;
     return (editing1 ? '' : '<div class="step">' + label + '</div>' +
-      '<div class="meter"><i style="width:' + Math.round(i / S.length * 100) + '%"></i></div>') +
+      '<div class="meter"><i style="width:' + Math.round((i + 1) / S.length * 100) + '%"></i></div>') +
       (state.ob.banner && editing1 ? '<div class="notice-bar ob-banner" role="status"><span>' + esc(state.ob.banner) + '</span></div>' : '') +
       '<h2 id="obTitle" tabindex="-1">' + q + '</h2>' +
       (why ? '<div class="why"><span class="s">' + why + '</span></div>' : '') +
@@ -12359,8 +12343,7 @@ function renderOnboard(){
       // stale number land after a newer answer. Left out of "resume"/"referral"/
       // "confirm" - a résumé upload and a referral code do not change the SQL-side
       // filters this counts, and "confirm" already IS the summary of what changed.
-      (["resume", "referral", "confirm"].indexOf(k) === -1
-        ? '<div class="ob-match hint" id="obMatchCount" aria-live="polite">Loading matches…</div>' : '');
+      "";
   }
   var body = "";
   if (k === "confirm") {
@@ -12757,22 +12740,19 @@ function renderOnboard(){
       (showSkip ? '<button class="skip" id="obSkip' + (idSuffix ? "Top" : "") + '" data-obact="skip">' + skipLabel + '</button>' : '') +
       (showJobsNow ? '<button class="btn jobsnow' + idSuffix + '" id="obJobsNow' + (idSuffix ? "Top" : "") + '" data-obact="jobsnow">Show me jobs now</button>' : '') + '</div>';
   }
-  body += footRow("foot", "");
+  // The live count sits beside Next (design brief O1): it is the most motivating thing on the
+  // screen and was set at ~10px under the explanation. Same element id, so the debounced
+  // fetch below fills it wherever it is. Not on resume/referral/confirm - those answers do
+  // not change what it counts.
+  var countHTML = (!editing && ["resume", "referral", "confirm"].indexOf(k) === -1)
+    ? '<span class="ob-match" id="obMatchCount" aria-live="polite">Loading matches…</span>' : "";
+  body += footRow("foot", "").replace(/<\/div>$/, countHTML + "</div>");
 
-  // A second copy of Back/Next/Skip at the TOP of the step, right under the progress
-  // bar - reported live: for the cascade-based steps (categories/location/skills) and
-  // the education step, the real footer sits below the fold at a common 1280x800
-  // viewport, so a first-time visitor has no visible sign they can skip or go back
-  // until they scroll. Rather than shrink or reflow those cascades (a bigger, riskier
-  // change for a UI already carefully tuned across several tester reports), this adds
-  // the redundant top row the request itself named as the alternative fix. Always
-  // rendered, not just on the tall screens, so the control's POSITION is consistent
-  // across the whole wizard rather than shifting depending on content height. Distinct
-  // ids (the "Top" suffix) rather than the same id twice - two elements sharing one id
-  // is invalid HTML and getElementById would only ever find the first one.
-  var topBar = footRow("foot foot-top", " sm");
+  // One action bar, sticky at the bottom of every step (design brief O2). It replaces a
+  // second copy of these buttons drawn at the top of tall steps, which existed only
+  // because the real footer fell below the fold; a sticky bar is never below the fold.
 
-  $("obBody").innerHTML = topBar + body;
+  $("obBody").innerHTML = body;
   // wireRanges() fires its onChange once immediately on setup, with the value the slider
   // was already seeded to - not just on a real drag. Re-rendering unconditionally on
   // that call recreates the same range element, which fires the same setup-time
@@ -12824,7 +12804,6 @@ function renderOnboard(){
   // before that runs undercounts a genuinely tall step's real height, so the duplicate
   // top row stayed hidden on exactly the steps it exists for (found by instrumenting
   // the actual scrollHeight the old call site saw vs. this one on the "skills" step).
-  refreshFootTopVisibility();
   if ($("obMatchCount")) scheduleObMatchCount(); else { clearTimeout(_obCountTimer); if (_obCountCtl) try { _obCountCtl.abort(); } catch (e) {} }
 }
 
@@ -12899,6 +12878,9 @@ function fetchObMatchCount(){
       state.ob._lastMatchCount = n;
       elNow.textContent = n.toLocaleString() + " role" + (n === 1 ? "" : "s") +
         (grew ? ", better ranked" : shrank ? ", narrowed down" : " match you so far");
+      if (grew || shrank) {
+        elNow.classList.remove("bump"); void elNow.offsetWidth; elNow.classList.add("bump");
+      }
     })
     .catch(function(){ /* an aborted or failed request leaves "Updating…" up rather
       than a wrong number - never worse than no count, per docs/onboarding-friction.md */ });
