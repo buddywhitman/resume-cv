@@ -12188,7 +12188,8 @@ function applyContext(j){
     band: similar ? (j.band || 0) : null, rank: idx > -1 ? idx + 1 : null, match: j.match,
     exact_total: state.exactTotal, feed_total: state.totalCount,
     rendered_exact: renderedExact, rendered_similar: renderedSimilar,
-    searched: !!(state.q || "").trim(), filtered: !isDefaultFeed()
+    searched: !!(state.q || "").trim(), filtered: !isDefaultFeed(),
+    swap_k: state.swapK || null
   };
 }
 function tzOffsetMin(){
@@ -14611,6 +14612,7 @@ function applyFeedResponse(data, askedQ, t0, fromCache, fromSnapshot){
   state.totalCount = data.total_count || RAW_JOBS.length;
   var before = state.exactTotal;
   // How many exact matches lead the feed (null: nothing to match, e.g. signed out).
+  state.swapK = (data.page || 0) === 0 ? (data.swap_k || null) : state.swapK;
   state.exactTotal = typeof data.exact_total === "number" ? data.exact_total : null;
   if (before != null && state.exactTotal != null && before !== state.exactTotal) state.prevExact = before;
   else if (state.exactTotal == null) state.prevExact = null;

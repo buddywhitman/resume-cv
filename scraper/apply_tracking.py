@@ -173,6 +173,7 @@ def normalise(payload: dict) -> dict:
         "searched": bool(payload.get("searched")),
         "filtered": bool(payload.get("filtered")),
         "tz_offset_min": _int(payload.get("tz_offset_min"), -840, 840),
+        "swap_k": _int(payload.get("swap_k"), 2, 5),
     }
 
 
@@ -199,12 +200,12 @@ def record(cur, clerk_id: str, ev: dict, now: datetime | None = None) -> int | N
     cur.execute("""
         INSERT INTO apply_events (clerk_id, job_id, surface, section, band, rank, match,
                                   exact_total, feed_total, rendered_exact, rendered_similar,
-                                  searched, filtered, tz_offset_min, local_hour, local_dow, created_at)
-        VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) RETURNING id;
+                                  searched, filtered, tz_offset_min, local_hour, local_dow, created_at, swap_k)
+        VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) RETURNING id;
     """, (clerk_id or None, ev["job_id"], ev["surface"], ev.get("section"), ev.get("band"),
           ev.get("rank"), ev.get("match"), ev.get("exact_total"), ev.get("feed_total"),
           ev.get("rendered_exact"), ev.get("rendered_similar"), ev.get("searched"),
-          ev.get("filtered"), off, hour, dow, now))
+          ev.get("filtered"), off, hour, dow, now, ev.get("swap_k")))
     return cur.fetchone()[0]
 
 
