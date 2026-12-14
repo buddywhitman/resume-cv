@@ -1,0 +1,48 @@
+{
+ "ats": "generic",
+ "company": "Google",
+ "contacts": 2,
+ "coverage": 1.0,
+ "dedupe_key": "googlesoftwareengineersecurityprivacygooglecareers",
+ "deep_ready": true,
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "stretch"
+ },
+ "first_seen": "2026-12-14T11:59:53Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-12-14T12:00:16Z",
+   "from": "skipped",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "c4badbd9de",
+ "jd_match": 0.769,
+ "location": "Hyderabad, Telangana, India",
+ "location_scope": "abroad",
+ "note": "Owner asked to tailor 2026-12-14. Posting: Early (1 yr), Hyderabad, GBO. Intake read empty location as abroad.",
+ "packet": "applications/c4badbd9de",
+ "reasons": [
+  "role family: systems / backend / distributed (+20)",
+  "seniority None, yoe_min None (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)"
+ ],
+ "score": 49,
+ "source": "owner",
+ "status": "tailored",
+ "tier": "skip",
+ "title": "Software Engineer, Security/Privacy",
+ "track": "backend",
+ "updated_at": "2026-12-14T12:02:08Z",
+ "url": "https://www.google.com/about/careers/applications/jobs/results/142947946210435782",
+ "work_mode": null
+}
