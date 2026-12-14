@@ -56,6 +56,30 @@ def _short_history(o, days):
             _short_history(x, days)
 
 
+def _fix(url, d):
+    """Apply one fix to one decoded answer `d` for the API path in `url`; mutate in place."""
+    today = datetime.date.today()
+    if not isinstance(d, dict):
+        return
+    if "visa_series" in url and isinstance(d.get("series"), list):
+        d["series"] = [r for r in d["series"] if VISA_RETAG <= str(r.get("d"))[:10] < today.isoformat()]
+        d.update(retag_days=[VISA_RETAG], valid_from=VISA_RETAG, note="Visa tagging changed on " + VISA_RETAG +
+                 ", so the line starts there; earlier days used different rules and are not comparable.")
+    elif "lm_radar" in url and isinstance(d.get("entrants"), list):
+        # ponytail: approximates PR #691's new_board exclusion, which needs the server's board history;
+        # a theme entrant with hundreds of first-seen roles in one window is a board we just started reading.
+        d["entrants"] = [e for e in d["entrants"] if (e.get("matching_roles") or 0) < 300]
+    elif isinstance(d.get("weeks"), list) and "history_starts" in d:      # lm_flow: history from the first well-read week
+        k = next((i for i, w in enumerate(d["weeks"]) if w >= WELL_READ), 0)
+        if k:
+            d["weeks"] = d["weeks"][k:]
+            d["history_starts"] = max(d["history_starts"], d["weeks"][0])
+            for s in d.get("series") or []:
+                s["values"] = (s.get("values") or [])[k:]
+    elif (today - datetime.timedelta(days=90)).isoformat() < WELL_READ:
+        _short_history(d, 90)
+
+
 def api_fix(url, body):
     if not os.environ.get("DEMO_OVERLAY") or "/intel/" not in url:
         return body
@@ -63,21 +87,10 @@ def api_fix(url, body):
         d = json.loads(body)
     except Exception:
         return body
-    today = datetime.date.today()
-    if "/visa_series" in url and isinstance(d.get("series"), list):
-        d["series"] = [r for r in d["series"] if VISA_RETAG <= str(r.get("d"))[:10] < today.isoformat()]
-        d.update(retag_days=[VISA_RETAG], valid_from=VISA_RETAG, note="Visa tagging changed on " + VISA_RETAG +
-                 ", so the line starts there; earlier days used different rules and are not comparable.")
-    elif isinstance(d.get("weeks"), list) and "history_starts" in d:      # lm_flow: history from the first well-read week
-        k = next((i for i, w in enumerate(d["weeks"]) if w >= WELL_READ), len(d["weeks"]))
-        if not k:
-            return body
-        d["weeks"] = d["weeks"][k:]
-        d["history_starts"] = max(d["history_starts"], d["weeks"][0] if d["weeks"] else WELL_READ)
-        for s in d.get("series") or []:
-            s["values"] = (s.get("values") or [])[k:]
-    elif (today - datetime.timedelta(days=90)).isoformat() < WELL_READ:
-        _short_history(d, 90)
+    if "/intel/batch" in url and isinstance(d.get("items"), dict):
+        for k, it in d["items"].items():          # batched calls: key is "lm_flow?level=entry&..."
+            if isinstance(it, dict):
+                _fix(k, it.get("data"))
     else:
-        return body
+        _fix(url, d)
     return json.dumps(d).encode()
