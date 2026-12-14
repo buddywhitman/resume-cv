@@ -2019,8 +2019,9 @@ body.map-view .filters-bar,body.map-view #appFilters,body.map-view #refreshFeedB
 .ia-how{margin:12px 0 0;font-size:12px;color:var(--muted)}
 .ia-how summary{cursor:pointer;font-weight:600}
 .ia-how p{margin:6px 0 0;max-width:760px;line-height:1.5}
-.ia-empty{padding:18px;border:1px dashed var(--line);border-radius:10px;font-size:13px;color:var(--muted);line-height:1.5}
-.ia-empty b{color:var(--text)}
+.ia-empty{padding:14px 16px;border:1px solid var(--line-soft,var(--line));border-radius:10px;font-size:13px;color:var(--muted);line-height:1.5;background:var(--surface)}
+.ia-empty b{display:block;color:var(--text);font-size:14px}
+.ia-empty span{display:block;margin-top:2px}
 .ia-hb{display:grid;grid-template-columns:minmax(80px,32%) minmax(0,1fr) auto;gap:4px 10px;align-items:center;font-size:13px;padding:3px 0}
 .ia-hb .l{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ia-hb .t{height:10px;border-radius:5px;background:var(--ia-grid);overflow:hidden}
@@ -14807,6 +14808,27 @@ function iaSortBar(shown, sortKey, dir, n){
     shown.map(function(c){ return "<option value='" + esc(c.key) + "'" + (sortKey === c.key ? " selected" : "") + ">" + esc(c.label || iaNice(c.key)) + "</option>"; }).join("") +
     "</select></label><button type='button' class='ia-btn ia-sortdir' aria-label='Reverse sort order'>" + (dir > 0 ? "Ascending" : "Descending") + "</button></div>";
 }
+// One empty state for tables and charts: why it is empty, then when it fills.
+// opts.empty: why (the caller knows best). opts.fills: when, in words. opts.win: a response
+// with as_of / since (a windowed comparison); with as_of but no since, only one daily snapshot
+// exists yet, so the date the comparison becomes possible is known and is said.
+function iaDayAfter(iso, n){
+  var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || "")); if (!m) return "";
+  var d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3] + (n == null ? 1 : n)));
+  return d.getUTCDate() + " " + ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][d.getUTCMonth()];
+}
+function iaWhen(win){
+  if (!win || !win.as_of) return "";
+  if (!win.since) return "Needs two daily snapshots. The first was taken " + iaDayAfter(win.as_of, 0) + ", so this fills on " + iaDayAfter(win.as_of, 1) + ".";
+  return "Compares " + iaDayAfter(win.since, 0) + " with " + iaDayAfter(win.as_of, 0) + ". The next snapshot is taken on " + iaDayAfter(win.as_of, 1) + ".";
+}
+function iaEmptyState(o){
+  o = o || {};
+  var why = o.empty || "Nothing matches these filters.";
+  // The generic hint only goes with the generic reason; a caller's own reason stands alone.
+  var when = o.fills || iaWhen(o.win) || (o.empty ? "" : "Widen the filters above to see more.");
+  return "<div class='ia-empty' role='status'><b>" + esc(why) + "</b>" + (when ? "<span>" + esc(when) + "</span>" : "") + "</div>";
+}
 function iaTable(el, cols, rows, opts){
   opts = opts || {};
   var sortKey = opts.sortKey || null, dir = -1, expanded = !!opts.all, lim = opts.limit || 15;
@@ -14822,6 +14844,9 @@ function iaTable(el, cols, rows, opts){
         return (x > y ? 1 : -1) * dir;
       });
     }
+    // Design brief I3: headers above "Nothing matches" and a Download CSV button read as broken.
+    // An empty table is one block that says why it is empty and when it fills; no headers, no export.
+    if (!data.length) { el.innerHTML = iaEmptyState(opts); return; }
     var h = iaSortBar(shown, sortKey, dir, data.length) + "<div class='ia-tablewrap' tabindex='0'><table class='ia-table'><thead><tr>" + shown.map(function(c){
       return "<th data-k='" + esc(c.key) + "'" + (c.num ? " class='num'" : "") + " tabindex='0' aria-sort='" +
         (sortKey === c.key ? (dir > 0 ? "ascending" : "descending") : "none") + "'>" +
@@ -14832,7 +14857,7 @@ function iaTable(el, cols, rows, opts){
         var v = c.fmt ? c.fmt(r) : esc(r[c.key] == null ? "–" : String(r[c.key]));
         return "<td" + (c.num ? " class='num'" : "") + ">" + v + "</td>";
       }).join("") + "</tr>";
-    }).join("") : "<tr><td colspan='" + shown.length + "' class='intel-note'>" + esc(opts.empty || "Nothing matches.") + "</td></tr>") +
+    }).join("") : "") +
       "</tbody></table></div>";
     if (!opts.all && data.length > lim + 3) h += "<div class='ia-showall'><button type='button' class='ia-btn ia-showall-btn' aria-expanded='" + expanded + "'>" + (expanded ? "Show first " + lim : "Show all " + data.length) + "</button></div>";
     if (opts.csv) h += "<button type='button' class='ia-btn ia-csv'>Download CSV</button>";
@@ -14861,7 +14886,7 @@ function iaTable(el, cols, rows, opts){
 function iaLine(el, series, opts){
   opts = opts || {};
   series = (series || []).filter(function(s){ return s.points && s.points.length; });
-  if (!series.length) { el.innerHTML = "<div class='intel-note'>" + esc(opts.empty || "No data in this window yet.") + "</div>"; return; }
+  if (!series.length) { el.innerHTML = iaEmptyState({ empty: opts.empty || "No data in this window yet.", win: opts.win, fills: opts.fills }); return; }
   var dates = [];
   series.forEach(function(s){ s.points.forEach(function(p){ if (dates.indexOf(p.d) < 0) dates.push(p.d); }); });
   dates.sort();
@@ -15207,7 +15232,7 @@ function iaRenderOverview(){
       { key: "after", label: d.as_of, num: true, fmt: function(r){ return iaFmt(r.after); } },
       { key: "delta", label: "Change", num: true, fmt: function(r){ return iaDiv(r.delta, max) + " " + (r.delta > 0 ? "+" : "") + iaFmt(r.delta); } },
       { key: "pct", label: "%", num: true, fmt: function(r){ return iaPct(r.pct); } }
-    ], rows, { sortKey: "delta", csv: "country_movers" });
+    ], rows, { sortKey: "delta", csv: "country_movers", empty: "No country moved above the minimum in this window.", win: d });
   }).catch(function(e){ iaErr(mv, e); });
 }
 
@@ -15519,8 +15544,8 @@ function iaRenderSkills(){
         { key: "mentions_now", label: "Mentions", num: true, fmt: function(r){ return iaFmt(r.mentions_now); } }
       ];
       var tag = d.since ? "skills_" + d.since + "_" + d.as_of : "skills";
-      iaTable(up, cols, d.emerging || [], { sortKey: "share_index", csv: tag + "_emerging", empty: "Nothing rose by enough to show.", onRow: pick });
-      iaTable(dn, cols, d.declining || [], { csv: tag + "_declining", empty: "Nothing fell by enough to show.", onRow: pick });
+      iaTable(up, cols, d.emerging || [], { sortKey: "share_index", csv: tag + "_emerging", empty: "Nothing rose by enough to show.", win: d, onRow: pick });
+      iaTable(dn, cols, d.declining || [], { csv: tag + "_declining", empty: "Nothing fell by enough to show.", win: d, onRow: pick });
       iaTable(nw, [cols[0], cols[1], cols[4]], d["new"] || [], { sortKey: "mentions_now", csv: tag + "_new", empty: "No new skills with enough mentions.", onRow: pick });
       if ((d.vocabulary_added || []).length) nw.insertAdjacentHTML("beforeend", "<p class='sub ia-small'>Left out because nobody was tagged with them at the start of the window (our tagger learned the word, so this is not demand): " + esc(d.vocabulary_added.slice(0, 40).join(", ")) + (d.vocabulary_added.length > 40 ? " and " + (d.vocabulary_added.length - 40) + " more" : "") + ".</p>");
       up.insertAdjacentHTML("beforeend", "<p class='sub ia-small'>" + esc((d.since || "–") + " to " + (d.as_of || "–") + ". " + (d.excluded_new_boards || 0) + " new careers boards left out. ") + esc(d.note || "") + "</p>");
@@ -15781,10 +15806,10 @@ function loadMovers(){
     ];
     var pfx = { ticker: "T:", sector: "S:", industry: "I:" }[group] || "";
     var onRow = group === "market" ? null : function(r){ IA.compare = [pfx + r.group]; IA.built.compareLoaded = false; iaShow("compare"); };
-    iaTable(up, cols, d.surges || [], { csv: "surges_" + kind + "_" + group, onRow: onRow, empty: "No surges above the minimum in this window." });
-    iaTable(dn, cols, d.declines || [], { csv: "declines_" + kind + "_" + group, onRow: onRow, empty: "No declines above the minimum in this window." });
-    iaTable($("iaMvNew"), cols.slice(0, 3), d.appeared || [], { csv: "appeared_" + kind, onRow: onRow, empty: "Nothing new above the minimum." });
-    iaTable($("iaMvGone"), cols.slice(0, 3), d.disappeared || [], { csv: "disappeared_" + kind, onRow: onRow, empty: "Nothing vanished above the minimum." });
+    iaTable(up, cols, d.surges || [], { csv: "surges_" + kind + "_" + group, onRow: onRow, empty: "No surges above the minimum in this window.", win: d });
+    iaTable(dn, cols, d.declines || [], { csv: "declines_" + kind + "_" + group, onRow: onRow, empty: "No declines above the minimum in this window.", win: d });
+    iaTable($("iaMvNew"), cols.slice(0, 3), d.appeared || [], { csv: "appeared_" + kind, onRow: onRow, empty: "Nothing new above the minimum.", win: d });
+    iaTable($("iaMvGone"), cols.slice(0, 3), d.disappeared || [], { csv: "disappeared_" + kind, onRow: onRow, empty: "Nothing vanished above the minimum.", win: d });
     var thr = iaS("surge_threshold_pct") || 25;
     var hot = (d.surges || []).filter(function(r){ return r.pct !== null && r.pct >= thr; }).length;
     $("iaMvNote").textContent = (d.note || "") + " " + hot + " surges at or above your " + thr + "% alert threshold." +
@@ -15825,9 +15850,9 @@ function loadGeo(){
       { key: "delta", label: "Change", num: true, fmt: function(r){ return iaDiv(r.delta, max) + " " + (r.delta > 0 ? "+" : "") + iaFmt(r.delta); } },
       { key: "pct", label: "%", num: true, fmt: function(r){ return iaPct(r.pct); } }
     ];
-    iaTable(t, cols, rows, { sortKey: "after", csv: "geography_" + level, empty: "No changed locations in this window." });
-    iaTable(n, cols.slice(0, 3), d.new_locations || [], { csv: "new_locations", empty: "None." });
-    iaTable(g, cols.slice(0, 3), d.exited_locations || [], { csv: "exited_locations", empty: "None." });
+    iaTable(t, cols, rows, { sortKey: "after", csv: "geography_" + level, empty: "No changed locations in this window.", win: d });
+    iaTable(n, cols.slice(0, 3), d.new_locations || [], { csv: "new_locations", empty: "No new locations in this window.", win: d });
+    iaTable(g, cols.slice(0, 3), d.exited_locations || [], { csv: "exited_locations", empty: "No location dropped out in this window.", win: d });
   }).catch(function(err){ iaErr(t, err, loadGeo); n.innerHTML = ""; g.innerHTML = ""; });
 }
 
@@ -16313,7 +16338,7 @@ var IA_HOW = {
   fc: "A forecast is an extrapolation of the weekly first-seen counts shown beside it, with an 80% interval. It assumes the recent pattern continues and cannot see policy, funding or shocks."
 };
 function iaSkel(n){ var h = ""; for (var i = 0; i < (n || 4); i++) h += "<i></i>"; return "<div class='ia-skel' role='status' aria-label='Loading'>" + h + "</div>"; }
-function iaEmpty(title, body){ return "<div class='ia-empty'><b>" + esc(title) + "</b><br>" + esc(body || "") + "</div>"; }
+function iaEmpty(title, body){ return "<div class='ia-empty'><b>" + esc(title) + "</b>" + (body ? "<span>" + esc(body) + "</span>" : "") + "</div>"; }
 // The denominator, visible where the numbers are read (not folded into the disclosure): how many
 // employer boards and live roles every table below is drawn from. One cached public read, filled
 // into every strip on the page, and left empty (the strip stays hidden) when the read fails.
@@ -16397,7 +16422,8 @@ function iaGauge(frac, label){
 function iaHeat(el, rowKeys, colKeys, get, o){
   o = o || {};
   var max = 0; rowKeys.forEach(function(r){ colKeys.forEach(function(c){ var v = get(r, c); if (v > max) max = v; }); });
-  var h = "<div class='ia-tablewrap' tabindex='0'><table class='ia-table ia-heat'><thead><tr><th>" + esc(o.corner || "") + "</th>" + colKeys.map(function(c){ return "<th class='num'>" + esc(o.cl ? o.cl(c) : iaNice(c)) + "</th>"; }).join("") + "</tr></thead><tbody>";
+  if (!rowKeys.length || !colKeys.length) { el.innerHTML = iaEmptyState(o); return; }
+  var h = "<div class='ia-tablewrap' tabindex='0'><table class='ia-table ia-heat'><thead><tr><th scope='col'>" + (o.corner ? esc(o.corner) : "<span class='sr-only'>Row</span>") + "</th>" + colKeys.map(function(c){ return "<th class='num'>" + esc(o.cl ? o.cl(c) : iaNice(c)) + "</th>"; }).join("") + "</tr></thead><tbody>";
   rowKeys.forEach(function(r){
     h += "<tr><td><b>" + esc(o.rl ? o.rl(r) : iaNice(r)) + "</b></td>" + colKeys.map(function(c){
       var v = get(r, c), a = max ? Math.round(v / max * 55) : 0;
@@ -17242,6 +17268,7 @@ function iaHqCol(){
     fmt: function(r){ var h = iaHq(r); return h ? esc(iaNice(h.v)) + (h.s ? "<span class='ia-tag src'>sourced</span>" : "<span class='ia-tag inf warn'>inferred</span>") : "–"; } };
 }
 function iaCsvBtn(host, name, cols, rows){
+  if (!rows || !rows.length) return;
   var b = document.createElement("button"); b.type = "button"; b.className = "ia-btn ia-csv"; b.textContent = "Download CSV";
   b.onclick = function(){ iaCsv(name, cols, rows); }; host.appendChild(b);
 }
