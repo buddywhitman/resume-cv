@@ -165,7 +165,7 @@ jobs:
     if: >-
       (github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'full-ci'))
       && !inputs.deploy_only && needs.unit-tests.outputs.heavy != 'skip'
-    runs-on: ubuntu-22.04
+    runs-on: ${{ (vars.CI_HOSTED == 'true' || github.actor == 'dependabot[bot]') && 'ubuntu-22.04' || fromJSON(vars.CI_RUNNER || '"ubuntu-22.04"') }}
     # Normally ~2 billed minutes; a hung server-spawning suite must not burn the default 360.
     timeout-minutes: 20
     services:
@@ -176,7 +176,7 @@ jobs:
           POSTGRES_PASSWORD: postgres
           POSTGRES_DB: job_alerts
         ports:
-          - 5432:5432
+          - 55432:5432   # 5432 is often taken on a self-hosted machine
         options: >-
           --health-cmd pg_isready
           --health-interval 10s
@@ -184,7 +184,7 @@ jobs:
           --health-retries 5
 
     env:
-      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/job_alerts
+      DATABASE_URL: postgresql://postgres:postgres@localhost:55432/job_alerts
       ENABLE_DEV_BYPASS: "true"
 
     steps:
@@ -266,7 +266,7 @@ jobs:
           || contains(toJSON(github.event.commits.*.added), 'scraper/assets/')
           || contains(toJSON(github.event.commits.*.added), 'scraper/tests/')
           || contains(toJSON(github.event.commits.*.removed), 'scraper/'))
-    runs-on: ubuntu-22.04
+    runs-on: ${{ (vars.CI_HOSTED == 'true' || github.actor == 'dependabot[bot]') && 'ubuntu-22.04' || fromJSON(vars.CI_RUNNER || '"ubuntu-22.04"') }}
     # Normally ~5 billed minutes; a hung Playwright page must not burn the default 360.
     timeout-minutes: 20
 
@@ -278,7 +278,7 @@ jobs:
           POSTGRES_PASSWORD: postgres
           POSTGRES_DB: job_alerts
         ports:
-          - 5432:5432
+          - 55432:5432   # 5432 is often taken on a self-hosted machine
         options: >-
           --health-cmd pg_isready
           --health-interval 10s
@@ -286,7 +286,7 @@ jobs:
           --health-retries 5
 
     env:
-      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/job_alerts
+      DATABASE_URL: postgresql://postgres:postgres@localhost:55432/job_alerts
       ENABLE_DEV_BYPASS: "true"
 
     steps:
@@ -320,8 +320,8 @@ jobs:
           key: ${{ runner.os }}-playwright-${{ env.PLAYWRIGHT_VERSION }}
 
       - name: Install Playwright Chromium
-        if: steps.playwright-cache.outputs.cache-hit != 'true'
-        run: playwright install --with-deps chromium
+        if: steps.playwright-cache.outputs.cache-hit != 'true' || runner.environment != 'github-hosted'
+        run: playwright install ${{ runner.environment == 'github-hosted' && '--with-deps' || '' }} chromium
 
       - name: Browser E2E suites (real Playwright clicks against the app shell)
         working-directory: scraper
