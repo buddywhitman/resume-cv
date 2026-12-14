@@ -560,11 +560,16 @@ def render(spec: dict, index: dict, base: str, jobs_index: dict | None = None, s
                "if(!h||!window.JobMap)return;var la=h.dataset.lat,ln=h.dataset.lng;"
                "JobMap.mount(h,{focus:la?{lat:+la,lng:+ln,z:+h.dataset.z}:null,geolocate:!la,auth:{state:'anon'}});});"
                "</script>") if script_url else ""
+    # With the interactive map coming, the box shows a quiet placeholder until the street map is
+    # drawn; the dotted sketch is for visitors without JavaScript only (and crawlers), never a
+    # stand-in someone tries to zoom.
+    host_html = (f'<div class="mh-skel" role="status"><span>Loading the street map…</span></div><noscript>{svg}</noscript>'
+                 if script_url else svg)
     body = f"""
 <nav class="hub-crumbs">{' › '.join(f'<a href="{_e(u)}">{_e(lbl)}</a>' for u, lbl in _crumbs(spec, index))}</nav>
 <h1>{_e(h1)}</h1>
 <p class="hub-lede">{_e(lede)}</p>
-<figure class="mh-fig"><div id="jmhost" class="mh-live" data-lat="{live[0]}" data-lng="{live[1]}" data-z="{live[2]}">{svg}</div><figcaption>{_e(note)}</figcaption></figure>{live_js}
+<figure class="mh-fig"><div id="jmhost" class="mh-live" data-lat="{live[0]}" data-lng="{live[1]}" data-z="{live[2]}">{host_html}</div><figcaption>{_e(note)}</figcaption></figure>{live_js}
 <div class="hub-stats">{stat_html}</div>
 <div class="mh-cta"><a class="mh-btn" href="{_e(_feed_link(spec))}">Find roles for you →</a>{twin_html}</div>
 <p class="mh-share">Share this map: <a href="{_e(url)}">{_e(url.split('://', 1)[-1])}</a></p>
@@ -631,7 +636,10 @@ MAP_CSS = """
 .mh-btn:hover,.mh-btn:focus-visible{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--line,#14110F)}
 @media (max-width:560px){.mh-cta{flex-direction:column}.mh-btn{width:100%}}
 .mh-live{height:min(72vh,640px);min-height:420px;position:relative;--jm-bg:#dfe8ec;--jm-land:#faf7ee;--jm-coast:#b9b19a;--jm-line:var(--line,#14110F);--jm-ink:var(--text,#14110F)}
-.mh-live>svg{position:absolute;inset:0;width:100%;height:100%;max-height:none}
+.mh-live>svg,.mh-live>noscript>svg{position:absolute;inset:0;width:100%;height:100%;max-height:none}
+.mh-skel{position:absolute;inset:0;display:grid;place-items:center;border:2px solid var(--line,#14110F);background:linear-gradient(100deg,var(--jm-bg) 30%,var(--jm-land) 50%,var(--jm-bg) 70%) 0 0/300% 100%;animation:mhsk 1.6s linear infinite}
+.mh-skel span{font:600 13px system-ui,sans-serif;color:var(--muted,#5b554f);background:var(--bg,#FFF9EC);padding:6px 10px;border:1.5px solid var(--line,#14110F)}
+@keyframes mhsk{to{background-position:-300% 0}}@media (prefers-reduced-motion:reduce){.mh-skel{animation:none}}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .mh-dots circle{fill:#CCFF33;stroke:#14110F}
  :root:not([data-theme=light]) .mh-labels text{fill:#F5F1E6;stroke:#14110F}}
 :root[data-theme=dark] .mh-dots circle{fill:#CCFF33;stroke:#14110F}
