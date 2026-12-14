@@ -59,6 +59,13 @@ Beta does not use production's Clerk secret. Two ways in:
 
 - Open feature PRs **against `beta`**. A PR runs the unit tests (about 1 hosted minute); a merge runs the
   full suites and deploys beta (about 10 hosted minutes; the deploy itself runs free on the edge node).
+- **Auto-merge.** The `Beta` ruleset requires one check, `ci-gate` (`.github/workflows/pr-gate.yml`). It runs on every
+  PR: when the PR touches a path Scraper CI watches it waits for `unit-tests` (and the heavy suites when the
+  `full-ci` label runs them) and fails if any failed; otherwise it passes at once. A required check is what lets
+  GitHub arm auto-merge: with none, every PR counts as mergeable the moment it opens and GitHub refuses with
+  "Pull request is in unstable status". Arm it with `gh api -X PUT repos/<owner>/<repo>/pulls/<n>/ccr/auto_merge
+  -f merge_method=squash` (or the PR page's button). Do not require `unit-tests` directly: Scraper CI is
+  path-filtered, so a docs-only PR would never get that check and would wait forever.
 - Check the change on beta. Then merge the **Promote beta to main** PR (opened every Monday, or run the
   workflow by hand). That merge is the only thing that deploys production.
 - An urgent production fix: branch from `main`, PR into `main`, then merge `main` back into `beta`.

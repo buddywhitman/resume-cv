@@ -1,0 +1,57 @@
+name: PR gate
+
+# The one check the beta and main rulesets require, so GitHub auto-merge has something to wait
+# for. Without a required check every PR counts as mergeable the moment it opens, and GitHub
+# refuses to arm auto-merge ("Pull request is in unstable status").
+#
+# Scraper CI is path-filtered, so a docs-only PR never gets a unit-tests run; requiring
+# unit-tests directly would leave those PRs blocked forever. This job runs on every PR: when the
+# PR touches a path Scraper CI watches, it waits for that run's jobs on the head commit and passes
+# only if none failed; otherwise it passes at once. Runs hosted (public repo: free minutes) and
+# never checks out the PR's code, so it executes nothing from the branch.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, labeled]
+    branches: [beta, main]
+
+concurrency:
+  group: pr-gate-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  checks: read
+  pull-requests: read
+  contents: read
+
+jobs:
+  ci-gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Wait for Scraper CI when it applies
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+          HEAD_REF: ${{ github.head_ref }}
+        run: |
+          set -euo pipefail
+          # The promotion PR (release/next) carries what beta already tested; Scraper CI skips it.
+          if [ "$HEAD_REF" = "release/next" ]; then echo "promotion PR: nothing to wait for"; exit 0; fi
+          # Same watched paths as scraper-ci.yml's pull_request filter.
+          files=$(gh api --paginate "repos/$REPO/pulls/$PR/files?per_page=100" --jq '.[].filename')
+          watched=$(printf '%s\n' "$files" | grep -E '^(scraper/|deploy\.ps1$|scripts/(deploy_manual|secret_scan|ci_already_tested)\.sh$|\.github/workflows/scraper-ci\.yml$)' | grep -vE '^scraper/.*\.md$' || true)
+          if [ -z "$watched" ]; then echo "no path Scraper CI watches changed: pass"; exit 0; fi
+          echo "Scraper CI applies; waiting for its jobs on $SHA"
+          for i in $(seq 1 160); do
+            runs=$(gh api "repos/$REPO/commits/$SHA/check-runs?per_page=100" \
+              --jq '[.check_runs[] | select(.app.slug=="github-actions" and (.name=="unit-tests" or .name=="integration-tests" or (.name|startswith("browser"))))]')
+            n=$(jq 'length' <<<"$runs")
+            pending=$(jq '[.[]|select(.status!="completed")]|length' <<<"$runs")
+            bad=$(jq -r '[.[]|select(.status=="completed" and (.conclusion|IN("success","skipped","neutral")|not))|"\(.name)=\(.conclusion)"]|join(" ")' <<<"$runs")
+            if [ -n "$bad" ]; then echo "::error::Scraper CI failed: $bad"; exit 1; fi
+            if [ "$n" -gt 0 ] && [ "$pending" -eq 0 ]; then echo "Scraper CI passed ($n jobs)"; exit 0; fi
+            sleep 15
+          done
+          echo "::error::Scraper CI did not finish within 40 minutes"; exit 1
