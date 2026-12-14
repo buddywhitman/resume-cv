@@ -2,6 +2,7 @@
  "ats": "generic",
  "category_path": "engineering/software/fullstack",
  "company": "AiPrise",
+ "coverage": 1.0,
  "dedupe_key": "aiprisesoftwareengineerifullstackfrontendfocused",
  "elig": {
   "checked_with_jd": true,
@@ -15,10 +16,20 @@
  },
  "employment_type": "full_time",
  "first_seen": "2026-11-14T22:25:12Z",
- "history": [],
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-12-14T02:16:49Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
  "id": "f2c1bd345a",
+ "jd_match": 1.0,
  "location": "Bangalore, India",
  "location_scope": "india",
+ "packet": "applications/f2c1bd345a",
  "posted_at": "2026-11-13",
  "reasons": [
   "role family: full-stack / product engineering (+32)",
@@ -28,12 +39,12 @@
  "role_type": "junior",
  "score": 85,
  "source": "employed",
- "status": "overflow",
+ "status": "tailored",
  "tech_stack": [],
  "tier": "mass",
  "title": "Software Engineer I, Full Stack (Frontend Focused)",
  "track": "full-stack",
- "updated_at": "2026-12-04T02:31:44Z",
+ "updated_at": "2026-12-14T02:16:49Z",
  "url": "https://unstop.com/jobs/software-engineer-i-full-stack-frontend-focused-aiprise-1807656",
  "visa_likelihood": 0.028,
  "work_mode": "unspecified",

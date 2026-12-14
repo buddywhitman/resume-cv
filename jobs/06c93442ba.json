@@ -1,6 +1,7 @@
 {
  "ats": "greenhouse",
  "company": "Reddit",
+ "coverage": 1.0,
  "dedupe_key": "redditfullstacksoftwareengineersignals",
  "elig": {
   "checked_with_jd": true,
@@ -15,10 +16,20 @@
   "verdict": "ok"
  },
  "first_seen": "2026-12-04T02:18:27Z",
- "history": [],
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-12-14T02:16:54Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
  "id": "06c93442ba",
+ "jd_match": 1.0,
  "location": "Remote - United States",
  "location_scope": "remote",
+ "packet": "applications/06c93442ba",
  "posted_at": "2026-12-02",
  "reasons": [
   "role family: full-stack / product engineering (+32)",
@@ -27,11 +38,11 @@
  ],
  "score": 70,
  "source": "board:greenhouse",
- "status": "overflow",
+ "status": "tailored",
  "tier": "mass",
  "title": "Full-Stack Software Engineer, Signals",
  "track": "full-stack",
- "updated_at": "2026-12-04T02:32:17Z",
+ "updated_at": "2026-12-14T02:16:54Z",
  "url": "https://job-boards.greenhouse.io/reddit/jobs/8415139",
  "work_mode": "remote"
 }

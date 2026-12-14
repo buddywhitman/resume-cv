@@ -1,6 +1,6 @@
 # Apply queue
 
-Updated 2026-12-14 01:39 UTC. 183 ready · 6 applied · 4 held. Open the résumé, open the posting, apply. Then tell the Job Hunt session `applied <id>`.
+Updated 2026-12-14 02:16 UTC. 187 ready · 6 applied · 4 held. Open the résumé, open the posting, apply. Then tell the Job Hunt session `applied <id>`.
 
 ## Reach out first, then apply (research and messages written) (36)
 
@@ -52,10 +52,11 @@ Updated 2026-12-14 01:39 UTC. 183 ready · 6 applied · 4 held. Open the résum�
 | 73 | OpenAI | Software Engineer, Infrastructure Security | US - Remote | [apply](https://jobs.ashbyhq.com/openai/98ad9beb-4f91-496c-bd16-ac0b2a8d5bb2) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/194f48e76b/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/194f48e76b/answers.json) | `194f48e76b` |
 | 72 | Qualcomm | Voice AI Systems Engineer | Hyderabad, India | [apply](https://unstop.com/jobs/voice-ai-systems-engineer-qualcomm-1805102) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/b8bb57033e/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/b8bb57033e/answers.json) | `b8bb57033e` |
 
-## Mass tier (143)
+## Mass tier (147)
 
 | Score | Company | Role | Where | Links | Id |
 |---|---|---|---|---|---|
+| 85 | AiPrise | Software Engineer I, Full Stack (Frontend Focused) | Bangalore, India | [apply](https://unstop.com/jobs/software-engineer-i-full-stack-frontend-focused-aiprise-1807656) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/f2c1bd345a/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/f2c1bd345a/answers.json) | `f2c1bd345a` |
 | 85 | Citi | Full Stack Java and Angular Developer | Chennai, Tamil Nadu, India | [apply](https://in.linkedin.com/jobs/view/full-stack-java-and-angular-developer-at-citi-4489580875) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/4487e20027/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/4487e20027/answers.json) | `4487e20027` |
 | 83 | Cisco | Software Engineer – Full Stack | Bangalore, India | [apply](https://cisco.wd5.myworkdayjobs.com/en-US/Cisco_Careers/job/Bangalore-India/Software-Engineer---Full-Stack_2029300) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/be4a879e56/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/be4a879e56/answers.json) | `be4a879e56` |
 | 80 | BuildQ | Founding Engineer | REMOTE (PT to ET overlap preferred) (contractor) | [apply](https://news.ycombinator.com/item?id=50396245) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/d641adbf70/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/d641adbf70/answers.json) | `d641adbf70` |
@@ -104,12 +105,14 @@ Updated 2026-12-14 01:39 UTC. 183 ready · 6 applied · 4 held. Open the résum�
 | 71 | GE HealthCare | Embedded Software Engineer (m/f/d) | Munster | [apply](https://gehc.wd5.myworkdayjobs.com/en-US/gehc_externalsite/job/Munster/Embedded-Software-Engineer--m-f-d-_R4048326-1) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/b04d86c2fe/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/b04d86c2fe/answers.json) | `b04d86c2fe` |
 | 71 | ClickHouse | Data Platform Engineer | The Netherlands (Remote) | [apply](https://jobs.ashbyhq.com/clickhouse/6d2d05da-c1f4-4ff6-9d02-a30306940857) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/0f3cdb26e3/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/0f3cdb26e3/answers.json) | `0f3cdb26e3` |
 | 70 | Collabora | Embedded Linux Consultant Engineer (Remote/Anywhere) | Remote | [apply](https://jobs.lever.co/collabora/1d10fee4-5504-4abb-a623-276c926aad03) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/be53a8b95a/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/be53a8b95a/answers.json) | `be53a8b95a` |
+| 70 | GitLab | Fullstack Engineer, Source Code: Repository Services (Ruby)  | Remote, Canada (contractor) | [apply](https://job-boards.greenhouse.io/gitlab/jobs/8922427002) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/1c9a6792f6/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/1c9a6792f6/answers.json) | `1c9a6792f6` |
 | 70 | SPAN | Device - Software Engineer (Firmware) | Bengaluru | [apply](https://jobs.ashbyhq.com/span/49e95a7b-944e-4b4c-8a25-2187c092a75d) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/4fcb7fd827/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/4fcb7fd827/answers.json) | `4fcb7fd827` |
 | 70 | CynLr | Software Engineering Roles | Bengaluru | [apply](https://jobs.ashbyhq.com/cynlr/770171cb-9407-4903-b87a-99f39b620710) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/3e4021e71b/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/3e4021e71b/answers.json) | `3e4021e71b` |
 | 70 | Hewlett Packard Enterprise | Embedded Software Engineer | Bangalore, India | [apply](https://unstop.com/jobs/embedded-software-engineer-hewlett-packard-enterprise-1795183) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/30e74c82b3/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/30e74c82b3/answers.json) | `30e74c82b3` |
 | 70 | Constructor | Full Stack Engineer: Retail Media | Remote - EMEA (contractor) | [apply](https://jobs.ashbyhq.com/constructor/815739c5-aba3-4b08-af02-57e0057a46b0) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/e29e1ef408/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/e29e1ef408/answers.json) | `e29e1ef408` |
 | 70 | Stepful | Founding Clinical Coordinator, Radiography | Remote, United States (contractor) | [apply](https://jobs.ashbyhq.com/Stepful/bc19e3fe-34fb-4c0b-ae35-1ff8b8679dad) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/c60ccb7f34/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/c60ccb7f34/answers.json) | `c60ccb7f34` |
 | 70 | Bosch India (RBEI) | MS/EHS: Embedded Software Engineer [CCS]_2026 | bangalore, , India | [apply](https://jobs.smartrecruiters.com/BoschGroup/744000161025665) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/ecec4f1208/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/ecec4f1208/answers.json) | `ecec4f1208` |
+| 70 | Reddit | Full-Stack Software Engineer, Signals | Remote - United States | [apply](https://job-boards.greenhouse.io/reddit/jobs/8415139) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/06c93442ba/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/06c93442ba/answers.json) | `06c93442ba` |
 | 70 | SpruceID | Full-Stack Software Engineer (New Grad) – Remote | United States | [apply](https://jobs.ashbyhq.com/spruceid/3d182b7f-482e-45b2-8668-f04f0b5fda8e) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/ca483dfc64/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/ca483dfc64/answers.json) | `ca483dfc64` |
 | 70 | Caterpillar | Connectivity & Digital Platform Engineer (MWM Digital) | Bangalore, Karnataka | [apply](https://cat.wd5.myworkdayjobs.com/en-US/CaterpillarCareers/job/Bangalore-Karnataka/Connectivity---Digital-Platform-Engineer--MWM-Digital-_R0000404253) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/00c2cfc22f/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/00c2cfc22f/answers.json) | `00c2cfc22f` |
 | 70 | Finni Health | Full-Stack Software Developer 2 | US Remote (contractor) | [apply](https://jobs.ashbyhq.com/finni-health/0718d2d7-b3f6-4057-a053-459962ddf523) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/16465cdbf2/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/16465cdbf2/answers.json) | `16465cdbf2` |
@@ -192,6 +195,7 @@ Updated 2026-12-14 01:39 UTC. 183 ready · 6 applied · 4 held. Open the résum�
 | 57 | NK Securities Research | Software Developer Platform | Gurugram, Haryana, India | [apply](https://job-boards.eu.greenhouse.io/nksecuritiesresearch/jobs/4519747101) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/7ff3de1e78/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/7ff3de1e78/answers.json) | `7ff3de1e78` |
 | 57 | ION Group | Software Developer, 2027 Leadership Development Program, ION Group, India | Noida | [apply](https://jobs.lever.co/ion/6f66cbb4-c882-4234-b84e-68baea56e1ea) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/306ac37c91/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/306ac37c91/answers.json) | `306ac37c91` |
 | 57 | Upstart | Applied Scientist | United States | Remote | [apply](https://careers.upstart.com/jobs?gh_jid=8360595) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/c97e48b1a9/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/c97e48b1a9/answers.json) | `c97e48b1a9` |
+| 57 | DeepIntent |  Software Engineer - Data | Pune, India  | [apply](https://job-boards.greenhouse.io/deepintent/jobs/5987259004) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/2e2b938ec1/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/2e2b938ec1/answers.json) | `2e2b938ec1` |
 | 55 | CERN | Machine Learning Engineer (TE-DPS-AIM-2026-223-LD) | Geneva, GENEVA, Switzerland | [apply](https://jobs.smartrecruiters.com/CERN/744000161227765) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/e616917d47/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/e616917d47/answers.json) | `e616917d47` |
 | 55 | ICEYE | Manufacturing Engineer (Electronics) | Espoo | [apply](https://jobs.ashbyhq.com/iceye/cd035996-66ce-478b-beb9-d42a69293946) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/af1b5269b7/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/af1b5269b7/answers.json) | `af1b5269b7` |
 | 55 | Anybotics | Field Deployment Technician, Industrial Robotics (Remote) | San Francisco, California (contractor) | [apply](https://jobs.lever.co/anybotics/21610dea-72a2-4771-8fb9-0d9c00b7b3dd) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/7a9fcb712b/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/7a9fcb712b/answers.json) | `7a9fcb712b` |
@@ -206,12 +210,12 @@ Updated 2026-12-14 01:39 UTC. 183 ready · 6 applied · 4 held. Open the résum�
 {
  "skipped": 1433,
  "closed": 140,
- "overflow": 133,
- "tailored": 183,
+ "overflow": 128,
+ "tailored": 187,
  "needs_check": 90,
  "applied": 6,
  "held": 4,
- "scored": 2,
+ "scored": 5,
  "watch": 1
 }
 ```

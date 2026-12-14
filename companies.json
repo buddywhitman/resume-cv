@@ -667,6 +667,12 @@
   "source": "https://theaiinsider.tech/2026/10/28/general-compute-secures-100m-series-a-for-inference-focused-neocloud-at-800m-valuation/",
   "stage": "Series A"
  },
+ "General Proximity": {
+  "checked": "2026-12-14",
+  "kind": "startup",
+  "source": "posting text: \"seed-stage\"",
+  "stage": "Seed"
+ },
  "Genesis AI": {
   "checked": "2026-11-19",
   "kind": "startup",
@@ -717,6 +723,12 @@
   "raised_musd": 500.0,
   "source": "https://www.businesswire.com/news/home/20210114005773/en/TPG-Growth-and-The-Rise-Fund-Make-Major-Investment-in-Greenhouse-Software",
   "stage": "Late stage"
+ },
+ "Gridware": {
+  "checked": "2026-12-14",
+  "kind": "established",
+  "source": "posting text: \"220,000 staff\"",
+  "stage": "Established"
  },
  "GuidePoint Security": {
   "checked": "2026-11-17",
@@ -910,6 +922,12 @@
   "kind": "startup",
   "source": "posting text: \"- a position cemented by our series c, led by sc ventures. today we run a full spectrum o\"",
   "stage": "Series C"
+ },
+ "Kingdom": {
+  "checked": "2026-12-14",
+  "kind": "startup",
+  "source": "posting text: \"raised nearly $40m\"",
+  "stage": "Raised $40M"
  },
  "Kivo Health": {
   "checked": "2026-12-10",

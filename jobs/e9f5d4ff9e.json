@@ -1,0 +1,38 @@
+{
+ "ats": "zoho_recruit",
+ "company": "Ultraviolette",
+ "dedupe_key": "ultraviolettesoftwareengineerrust",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
+   "stretch: asks for up to 2 years (2+ years of backend software development experience)"
+  ],
+  "remote": false,
+  "verdict": "stretch"
+ },
+ "employment_type": "Full time",
+ "first_seen": "2026-12-14T02:14:58Z",
+ "history": [],
+ "id": "e9f5d4ff9e",
+ "location": "Bangalore, Karnataka, India",
+ "location_scope": "india",
+ "posted_at": "12/13/2026",
+ "reasons": [
+  "role family: systems / backend / distributed (+20)",
+  "seniority None, yoe_min None (+16)",
+  "location: Bengaluru on-site (+20)",
+  "deep target: Ultraviolette (+15)"
+ ],
+ "score": 79,
+ "source": "board:zoho_recruit",
+ "status": "overflow",
+ "tier": "deep",
+ "title": "Software Engineer - Rust",
+ "track": "backend",
+ "updated_at": "2026-12-14T02:16:40Z",
+ "url": "https://ultraviolette.zohorecruit.in/jobs/Careers/89246000010457210/Software-Engineer-Rust",
+ "work_mode": null
+}

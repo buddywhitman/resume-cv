@@ -1,0 +1,38 @@
+{
+ "ats": "ashby",
+ "company": "Rescale",
+ "dedupe_key": "rescaleinternsoftwareengineeragentplatform",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": true,
+  "needs": [],
+  "reasons": [
+   "stretch: remote listed for 'united states' with no residency or authorisation requirement: apply as a contractor through your Indian company"
+  ],
+  "remote": true,
+  "verdict": "stretch"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-12-14T02:15:51Z",
+ "history": [],
+ "id": "eaa22bb1ca",
+ "location": "Remote (United States)",
+ "location_scope": "remote",
+ "posted_at": "2026-12-11",
+ "reasons": [
+  "role family: AI / agent engineering (+22)",
+  "seniority internship, yoe_min None (+25)",
+  "location: remote, listed for united states: open through the contractor route unless the description closes it (+14)",
+  "deep target: Scale AI (+15)"
+ ],
+ "role_type": "internship",
+ "score": 84,
+ "source": "board:ashby",
+ "status": "scored",
+ "tier": "deep",
+ "title": "Intern - Software Engineer, Agent Platform",
+ "track": "ai-eng",
+ "updated_at": "2026-12-14T02:15:52Z",
+ "url": "https://jobs.ashbyhq.com/rescale/e8cc3cce-efc0-4d25-82a1-da198842248f",
+ "work_mode": "remote"
+}
