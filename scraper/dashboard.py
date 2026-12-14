@@ -13511,19 +13511,17 @@ def _site_links(markup: str) -> str:
 
 _SITE_CSS = "\n".join(re.findall(r"<style[^>]*>(.*?)</style>", _SITE_TEMPLATE, re.S))
 _SITE_FONTS = re.search(r'<link href="https://fonts\.googleapis\.com[^>]*>', _SITE_TEMPLATE)
-_SITE_HEADER = _site_links(re.search(r'<header class="site-header">.*?</header>',
-                                     _SITE_TEMPLATE, re.S).group(0)
-                           .replace('class="wrap nav collapsed"', 'class="wrap nav"'))
-# Legal pages carry no language picker: the legal copy is English only, so a picker there only
-# confused people (the page switched language, then showed English again).
-_SITE_HEADER = re.sub(r'<label class="sr-only" for="langPick">.*?</select>\s*</span>', '', _SITE_HEADER, flags=re.S)
-_SITE_HEADER = _SITE_HEADER.replace('<div class="menu-lang" id="menuLang"></div>', '')
+# One header for every public page outside the app (design brief P1), built by
+# b2b_pages.header_html around the landing page's own logo. The hiring-intelligence pages
+# use the same header with their entry point marked current and a section sub-nav.
+# Legal pages carry no language picker: the legal copy is English only.
+_SITE_LOGO = _site_links(re.search(r'<a href="#" class="logo".*?</a>', _SITE_TEMPLATE, re.S).group(0))
 # Dark-mode toggle to the left of Sign in, on every site page (legal, hubs, index, blog).
 # _LEGAL_THEME_JS wires it up and keeps the choice in localStorage.
 _THEME_BTN = ('<button type="button" class="icon-btn" id="legalThemeBtn" aria-label="Switch to dark mode" '
-              'title="Dark mode" style="margin-right:8px"></button>')
-_SITE_HEADER = _SITE_HEADER.replace('<button onclick="openClerkAuth(\'sign-in\')" class="btn primary"',
-                                    _THEME_BTN + '<button onclick="openClerkAuth(\'sign-in\')" class="btn primary"', 1)
+              'title="Dark mode"></button>')
+_SITE_HEADER = b2b_pages.header_html(_SITE_LOGO, extra_actions=_THEME_BTN)
+_SITE_CSS = _SITE_CSS + "\n" + b2b_pages.HEADER_CSS
 _SITE_FOOTER = _site_links(re.search(r"<footer>.*?</footer>", _SITE_TEMPLATE, re.S).group(0))
 
 # Only the legal body needs styling beyond the site's own CSS.
@@ -13753,7 +13751,12 @@ def render_watch_page(slug: str) -> str:
     return _render_site_page(slug, w["title"], w["description"], body, jsonld=jsonld)
 
 
-_B2B_HEADER = b2b_pages.header_html(re.search(r'<a [^>]*class="logo".*?</a>', _SITE_HEADER, re.S).group(0))
+def _b2b_header(current):
+    return b2b_pages.header_html(_SITE_LOGO, active="orgs", subnav=b2b_pages.subnav_html(current),
+                                 extra_actions=_THEME_BTN)
+
+
+_B2B_HEADER = _b2b_header("")
 
 
 _b2b_live_day = None
@@ -13813,7 +13816,7 @@ def _render_b2b_page(audience, today, ix_asof=None):
     slug = b2b_pages.SLUG + ("/" + audience if audience else "")
     return _render_site_page(slug, title, description, body, jsonld=ld,
                              wide=True, extra_css=b2b_pages.PAGE_CSS, default_light=True,
-                             header=_B2B_HEADER)
+                             header=_b2b_header("/" + slug))
 
 
 def render_help_page(which=""):
