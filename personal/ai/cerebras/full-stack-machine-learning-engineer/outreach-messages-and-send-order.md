@@ -21,3 +21,8 @@ Hi <first name>, following up on my note about the Full Stack ML role. I can sen
 
 **Lakshmi Ramachandran, first note** (276 characters)
 Hi Lakshmi, I contributed FlowPrefill to vLLM (P99 TTFT -21%) and a Triton speculative-drafting kernel to SGLang. Applying for Full Stack ML Engineer in Bengaluru. I have not used MLIR yet. Who on the model bring-up team would you suggest I ask about it? Graduating July 2027.
+
+## Notes to added contacts, 2026-12-14 (DRAFT, nothing sent; each <=280 characters)
+
+**Sean Lie** (255 characters)
+Hi Sean, I contribute inference work to vLLM and SGLang and wrote a fused Triton kernel. Applying to Full Stack Machine Learning Engineer in Bangalore. Honest gap: no MLIR or LLVM work. Who leads the Bangalore ML team? Remote now, in office from May 2027.

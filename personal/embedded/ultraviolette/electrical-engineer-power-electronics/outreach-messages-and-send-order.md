@@ -21,3 +21,11 @@ Hi <first name>, following up on my note about the Power Electronics role (UV-20
 
 **Niraj Rajmohan, CTO (only if no team engineer is found)** (275 characters)
 Hi Niraj, I led electronics for MIT Manipal's solar car: STM32H7 ECU with 40+ CAN drivers, a custom BMS and 4 km telemetry, 8 ESVC awards. Applying for Electrical Engineer, Power Electronics at Ultraviolette. I have not designed multi-kW converters yet. Graduating July 2027.
+
+## Notes to added contacts, 2026-12-14 (DRAFT, nothing sent; each <=280 characters)
+
+**Narayan Subramaniam** (276 characters)
+Hi Narayan, I was Electronics Head of Team SolarMobil (GLV electronics, BMS, telemetry; IEEE VTC 2026 paper). Applying to Electrical Engineer, Power Electronics at Ultraviolette. Honest gap: no production motor-drive design yet. Who leads electronics? Bengaluru from May 2027.
+
+**Vinayak Bhat** (278 characters)
+Hi Vinayak, your electrive interview on top-down strategy resonated. I led electronics (BMS, telemetry, GLV) for a solar race car and co-authored an IEEE VTC 2026 paper. Applying to Electrical Engineer, Power Electronics. Who owns that hire? Remote now, Bengaluru from May 2027.

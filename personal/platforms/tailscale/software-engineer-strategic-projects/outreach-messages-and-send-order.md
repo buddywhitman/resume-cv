@@ -21,3 +21,11 @@ Hi <first name>, following up on my note about Strategic Projects. I can send th
 
 **Remy Guercio, first note** (268 characters)
 Hi Remy, I shipped an OAuth 2.1 MCP server used from Claude and ChatGPT and closed a reported consent-phishing hole in its authorization flow, so Aperture's identity-linked agent governance is close to my work. Applying to Strategic Projects. No Go yet. Who is hiring?
+
+## Notes to added contacts, 2026-12-14 (DRAFT, nothing sent; each <=280 characters)
+
+**James Tucker** (263 characters)
+Hi James, your ssh teardown and netstack queue fixes are the prototype-to-production work I want. I shipped an OAuth 2.1 MCP server and closed a consent-phishing hole in it. Applying to Strategic Projects. No Go yet. Is hiring from India possible? Grad July 2027.
+
+**Mike Shaver** (266 characters)
+Hi Mike, I read 'Tailscale SSH: findings and fixes'. I closed a reported OAuth consent-phishing vector in my own MCP server, so the response story rang true. Applying to Strategic Projects; no Go yet. Who should I talk to about the role? India-based, grad July 2027.

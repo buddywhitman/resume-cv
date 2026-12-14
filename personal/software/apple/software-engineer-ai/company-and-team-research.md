@@ -22,3 +22,6 @@ In-office; Bengaluru or Hyderabad; permanent job. Both fit the owner's rule (Ind
 
 ## people (public sources, searched twice on 2026-12-06)
 - No named person found for AiDP in Bengaluru or Hyderabad: Apple publishes no team pages and the searches returned only job postings. Not contacts: Yael Garten (director, AI/ML engineering, 2022 Fortune talk, a different Apple group), Nicholas Mehr (Apple engineer, Databricks Data+AI Summit speaker, asset delivery and ML integration), Amar Subramanya (VP of AI, not IS&T). Do not write to them for this role. Apple does not publish team pages. Search LinkedIn: "Apple AI & Data Platforms Bengaluru", "Apple IS&T Bengaluru engineering manager", and MIT Manipal alumni at Apple in Bengaluru or Hyderabad for a referral (Apple's referral route is employee-submitted).
+
+## Named contacts, 2026-12-14
+Apple Software Engineer: AI: still no public name after four searches (Apple careers pages describe the AI data-foundations and platform teams but name nobody; no engineering blog or paper tied to this requisition). Apple does not publish team rosters. Route: LinkedIn search "Apple" "AI platform" OR "data foundations" with school Manipal, Bengaluru or Hyderabad; Apple Machine Learning Research authors for the Apple Intelligence data pipeline.

@@ -35,3 +35,6 @@ Not stated. York's recruiters ask for CTC first. Do not name a figure until you 
 
 ## Named contacts (2026-12-08)
 York Solutions: the recruiter who wrote to the owner is the only person; no name is on file in the packet. Owner: add the recruiter's name from the message. The end client is Target; no Target engineer is publicly tied to this requisition.
+
+## Named contacts, 2026-12-14
+York Solutions: unchanged, the recruiter who wrote to the owner is the only person; no end-client engineer is public.

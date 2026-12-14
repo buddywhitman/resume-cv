@@ -21,3 +21,11 @@ Hi <first name>, following up on my note about the Project Engineer role. Happy 
 
 **Niraj Rajmohan, CTO (only if no team engineer is found)** (277 characters)
 Hi Niraj, I led electronics for MIT Manipal's solar car: STM32H7 ECU with 40+ CAN drivers, a custom BMS and 4 km telemetry, 8 ESVC awards. Applying for Project Engineer, Electronics Systems at Ultraviolette. Which subsystem would a new engineer own first? Graduating July 2027.
+
+## Notes to added contacts, 2026-12-14 (DRAFT, nothing sent; each <=280 characters)
+
+**Narayan Subramaniam** (256 characters)
+Hi Narayan, I was Electronics Head of Team SolarMobil (BMS, telemetry, GLV; IEEE VTC 2026 paper) and ran a ~40-person build. Applying to Project Engineer, Electronics Systems. No production NPI yet. Who leads that hire? Remote now, Bengaluru from May 2027.
+
+**Vinayak Bhat** (257 characters)
+Hi Vinayak, I coordinated electronics across a 5-subsystem student team (BMS, telemetry, driver display). Applying to Project Engineer, Electronics Systems at Ultraviolette. Gap: no production NPI yet. Who owns the hire? Remote now, Bengaluru from May 2027.

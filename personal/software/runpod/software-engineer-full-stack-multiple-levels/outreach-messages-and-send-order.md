@@ -21,3 +21,11 @@ Hi <first name>, following up on my note about the Full-Stack role. I can send a
 
 **An SDK engineer, once chosen from the repo** (236 characters)
 Hi <first name>, I built Employed's public API, Python client, CLI and MCP server alone, so Runpod's SDK work is close to mine. Applying for Full-Stack. No Go yet. I'm in India: do you hire there or via contractor? Graduating July 2027.
+
+## Notes to added contacts, 2026-12-14 (DRAFT, nothing sent; each <=280 characters)
+
+**Dean Quiñanola** (255 characters)
+Hi Dean, your runpod-python perf work (shared aiohttp sessions, lazy imports) is the SDK craft I like; I built a Python client, CLI and OAuth MCP server. Applying to Software Engineer (Full-Stack). No Kafka or gRPC yet. Who is hiring? India-based, remote.
+
+**Ezekiel Wotring** (256 characters)
+Hi Ezekiel, your CLI work (templates, datacenters, apps) matches the developer tooling I ship (npm CLI, MCP server, 471 API tests). Applying to Software Engineer (Full-Stack). Gaps: no gRPC or Kafka. Who leads the team? India-based, remote, grad July 2027.

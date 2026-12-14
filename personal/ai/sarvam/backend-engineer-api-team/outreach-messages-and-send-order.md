@@ -16,3 +16,11 @@ Pulkit
 
 ## Day-5 follow-up (<=50 words)
 Hi <first name>, following up on my note about the API team role. Happy to share a short write-up of how I cut the voice agent's first response from ~4 s to under 800 ms. Is a July 2027 start workable?
+
+## Notes to added contacts, 2026-12-14 (DRAFT, nothing sent; each <=280 characters)
+
+**Pratyush Kumar** (246 characters)
+Hi Pratyush, I built a public API, Python client, CLI and OAuth 2.1 MCP server used from Claude and ChatGPT. Applying to Backend Engineer, API Team in Bengaluru. Gaps: no Kafka, gRPC or ClickHouse. Who leads the API team? In office from May 2027.
+
+**Vivek Raghavan** (258 characters)
+Hi Vivek, Sarvam's model APIs are the platform work I want: I run a 616K-posting API service with auth, rate gates and 2,690 tests. Applying to Backend Engineer, API Team. Honest gaps: no Kafka or gRPC. Who owns the hire? Remote now, Bengaluru from May 2027.
