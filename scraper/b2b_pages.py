@@ -742,7 +742,7 @@ AUDIENCES = {
             ("Ticker hiring features", "Chained same-store index, 7 and 28 day change and knowledge_ts per ticker, joinable to a price panel without look-ahead.", "Tickers and series"),
             ("Same-store series", "A board we add or repair is excluded from the chain, so a coverage change never reads as a hiring surge. Raw counts are labelled raw.", "Same-store index"),
             ("Movers, sectors and visa breaks", "Biggest changes by sector, industry and size band; stated visa-sponsorship shifts only, never inferred.", "Movers, sectors"),
-            ("Daily Parquet datasets", "Six Hive-partitioned datasets with a sha256 catalog, readable from pandas, DuckDB, Polars or Spark.", "Datasets"),
+            ("Daily Parquet datasets", "Seven Hive-partitioned datasets with a sha256 catalog, readable from pandas, DuckDB, Polars or Spark.", "Datasets"),
             ("API, client, CLI and MCP", "Every workspace view is an endpoint under /v1/intel on an organisation API key.", "Data and API"),
         ],
         "faq": [

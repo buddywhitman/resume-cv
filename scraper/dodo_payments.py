@@ -177,7 +177,7 @@ def available_intervals() -> list:
 PLAN_FEATURES = {
     "free": ["Your top 10 matches, ranked for you", "Eligibility filters",
              "Save and track applications"],
-    "pro": ["Every role you're eligible for - no 15-match cap",
+    "pro": ["Every role you're eligible for - no 10-match cap",
             "Alerts for any company, not just your list - notified the moment they post",
             "API access (500 calls a day)", "Everything in Free"],
     "ultimate": ["Everything in Pro", "Referral contacts at the company, for any role",
