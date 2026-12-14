@@ -59,8 +59,8 @@ Update a row in the same PR that changes its status, and keep the evidence speci
 | Datasets copy count (six) against `datasets.py` (seven) | open | |
 | Legal pages still carry template text | open | `legal/*.html` |
 | README counts | open | |
-| Email-alerts toggle has no effect | open | `email_alerts.py`, settings toggle |
-| PPP pricing always says "not eligible" | open | pricing modal; check against `dodo_payments` price bands |
+| Email-alerts toggle has no effect | done | #673 schedules `email_alerts.py` daily in `ops/edge-node/crontab`; the owner runs the edge-node installer to activate it |
+| PPP pricing always says "not eligible" | done | #674 legacy `/api/pricing/ppp` checked `band == "low"`; bands are per country now, so it uses the band's income tier |
 | Freshness checked at only 24% of boards | open | `liveness.py` coverage; the other agent owns Workday staleness |
 | Root landing revamp with named products | part | proposal in `docs/plan/landing-revamp-2026-12.md`; not built |
 
@@ -70,9 +70,9 @@ Update a row in the same PR that changes its status, and keep the evidence speci
 |---|---|---|
 | Revoked API keys count toward the 10-key limit | done | `api_keys.active_key_count`; `tests/test_api_key_limits.py` |
 | A suspended organisation's API keys and seats still work | done | `api_keys.verify` and `entitlements_for` refuse `suspended`; `tests/test_api_key_limits.py` |
-| Unsalted SHA-256 admin password hash | open | `dashboard.py` `ADMIN_PASSWORD_HASH` |
-| Generated admin password written to the log | open | `dashboard.py` near `ADMIN_PASSWORD` |
-| Dev-only secret fallbacks (`dev-only-apply-secret`) | open | `apply_tracking.py`; refuse in production |
+| Unsalted SHA-256 admin password hash | done | #672 PBKDF2-HMAC-SHA256, 200k rounds, salted |
+| Generated admin password written to the log | done | #672 no longer logged (stderr only on a TTY) |
+| Dev-only secret fallbacks (`dev-only-apply-secret`) | done | #672 random per-process fallback in `oauth_flow.py`, `apply_tracking.py`, `email_unsubscribe.py` |
 | Payout bank details stored in plain text and included in the export email | open | `referral_payout_details`; encrypt at rest, mask in exports |
 | Account deletion leaves the email somewhere | open | `account_deletion.py` table list |
 | Two-device limit not enforced | to verify | `device_manager.authorize` is called at `dashboard.py` device route; confirm every session goes through it |
@@ -100,11 +100,11 @@ Update a row in the same PR that changes its status, and keep the evidence speci
 
 | Item | Status | Evidence / what remains |
 |---|---|---|
-| Resolve every Sentry issue | open | |
+| Resolve every Sentry issue | done | all six unresolved issues resolved or ignored with notes; uptime monitor on /healthz (two more need a seat) |
 | PostHog: replays, consent, masking, funnels | part | consent #651 |
-| Microsoft Clarity | to verify | is it loaded at all? the privacy policy mentions it |
-| Google Analytics | to verify | `gtag` in `dashboard_template.html` |
-| Axiom: monitors for 5xx, snapshot build failures, scrape gaps | open | |
+| Microsoft Clarity | done | loads with GTM only after consent (`_GTM_HEAD`); data review still open |
+| Google Analytics | done | loads via GTM `GTM-N7Z3FWL4` only after consent |
+| Axiom: monitors for 5xx, snapshot build failures, scrape gaps | done | 3 monitors added: hiring index build, billing webhook, worker killed; 6 existing |
 
 ## EvidenceRank and PersonaBench (docs/evidencerank.md)
 
