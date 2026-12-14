@@ -1949,6 +1949,21 @@ body.map-view .filters-bar,body.map-view #appFilters,body.map-view #refreshFeedB
 .ia-nav .tab[aria-current="true"]{background:var(--lime-soft,#eaffb0)}
 #view-org .nav{gap:8px;min-width:0}
 #intelScreen > section[hidden]{display:none}
+/* Design brief I1: the audience choice inline above the data, not a modal. */
+.ia-audstrip{border:1px solid var(--line-soft);background:var(--surface);padding:16px 18px;margin:0 0 18px}
+.ia-audstrip-h{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.ia-audstrip-h h2{font-size:20px;margin:0}
+.ia-audstrip .sub{margin:4px 0 12px}
+.ia-aud.ia-aud-inline{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0}
+.ia-aud-inline .ia-audc{padding:10px 12px;border-width:1px}
+.ia-aud-inline .ia-audc b{font-size:15px;margin-bottom:2px}
+@media (max-width:1100px){.ia-aud.ia-aud-inline{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.ia-aud.ia-aud-inline{grid-template-columns:1fr}}
+.ia-aud-inline .ia-audc[aria-checked="true"]{background:var(--lime);color:var(--ink);border-color:var(--ink);box-shadow:none}
+.ia-aud-inline .ia-audc[aria-checked="true"] span{color:var(--ink)}
+.ia-audstrip-next{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 0}
+.ia-linkbtn{all:unset;cursor:pointer;text-decoration:underline;text-underline-offset:3px;font-size:14px;color:var(--text);min-height:24px}
+.ia-linkbtn:focus-visible{outline:2px solid var(--violet);outline-offset:2px}
 /* ---- B2B persona workspaces (edu / gov / vc / markets) ---------------------------------- */
 #intelScreen.ia-shell{display:grid;grid-template-columns:216px minmax(0,1fr);column-gap:28px;align-content:start}
 #intelScreen.ia-shell > *{grid-column:2;min-width:0}
@@ -16845,10 +16860,66 @@ function iaProgrammePicker(values){
   eduCatalogue().then(function(c){ f.suggest(eduCatOptions(c, "", "")); }).catch(function(){ f.appendChild(Object.assign(document.createElement("span"), { className: "ia-small sub", textContent: "The programme list could not load. You can add programmes later under My programmes." })); });
   return f;
 }
+// Design brief I1: the audience choice used to be a modal that stood between a buyer and
+// the data on every tab until answered (and its first card looked selected while Continue
+// stayed disabled). It is now an inline row of four cards above the data, pre-selected from
+// the audience page the visitor came from (/intel/<audience>), shown as a filled card. The
+// two follow-up questions stay optional, one click away, in the existing wizard.
+// One line per card in the inline row; the full blurb stays in the wizard and the tour.
+var IA_AUD_SHORT = {
+  edu: "Graduate demand by place, field and degree; syllabus gaps.",
+  gov: "Your region against its peers; who to approach; demand forecast.",
+  vc: "Portfolio hiring against peers; private companies breaking out.",
+  quant: "Listed tickers, same-store hiring index, movers and the API."
+};
+var IA_AUD_FROM_SLUG = { universities: "edu", government: "gov", investors: "vc", markets: "quant" };
+function iaAudienceFromReferrer(){
+  try {
+    var m = /\/(?:intel|hiring-intelligence)\/(universities|government|investors|markets)\b/.exec(new URL(document.referrer).pathname);
+    return m ? IA_AUD_FROM_SLUG[m[1]] : "";
+  } catch (e) { return ""; }
+}
+function iaAudienceStrip(){
+  var sc = $("intelScreen"); if (!sc || $("iaAudStrip")) return;
+  var pre = iaAudienceFromReferrer();
+  var el = document.createElement("section");
+  el.id = "iaAudStrip"; el.className = "ia-audstrip"; el.setAttribute("aria-labelledby", "iaAudT");
+  var anchorEl = $("iaFilters");
+  sc.insertBefore(el, anchorEl ? anchorEl.nextSibling : sc.firstChild);
+  function draw(chosen){
+    el.innerHTML = "<div class='ia-audstrip-h'><h2 id='iaAudT'>Who is this workspace for?</h2>" +
+      "<button type='button' class='ia-linkbtn' id='iaAudSkip'>" + (chosen ? "Done" : "Not now") + "</button></div>" +
+      "<p class='sub'>It sets the pages, filters and tour you see first. You can switch any time from the header.</p>" +
+      "<div class='ia-aud ia-aud-inline' role='radiogroup' aria-labelledby='iaAudT'>" + ["edu", "gov", "vc", "quant"].map(function(k){
+        var on = chosen ? chosen === k : pre === k;
+        return "<button type='button' class='ia-audc' role='radio' aria-checked='" + on + "' data-p='" + k + "'><b>" +
+          esc(IA_PERSONAS[k].name) + "</b><span>" + esc(IA_AUD_SHORT[k]) + "</span></button>";
+      }).join("") + "</div>" +
+      (chosen ? "<p class='ia-audstrip-next'><button type='button' class='ia-btn primary' id='iaAudQs'>Pre-fill my filters (two questions)</button> " +
+        "<button type='button' class='ia-btn' id='iaAudTour'>Take the tour</button></p>" : "");
+    el.querySelectorAll(".ia-audc").forEach(function(b){
+      b.onclick = function(){
+        var k = b.getAttribute("data-p");
+        iaSetPersona(k);
+        draw(k);
+        var n = el.querySelector("[data-p='" + k + "']"); if (n) n.focus();
+      };
+    });
+    $("iaAudSkip").onclick = function(){
+      try { localStorage.setItem("guaq.ia.wizskip", "1"); } catch (e) {}
+      el.remove();
+    };
+    if (chosen) {
+      $("iaAudQs").onclick = function(){ el.remove(); iaWizard({ persona: chosen, step: 1 }); };
+      $("iaAudTour").onclick = function(){ el.remove(); iaTour(chosen, true); };
+    }
+  }
+  draw("");
+}
 function iaWizard(opt){
   if ($("iaWiz")) return;
   opt = opt || {};
-  var st = { step: 0, persona: opt.persona || iaS("persona") || null }, opener = document.activeElement;
+  var st = { step: opt.step && opt.persona ? opt.step : 0, persona: opt.persona || iaS("persona") || null }, opener = document.activeElement;
   var ov = document.createElement("div");
   ov.className = "ia-ov"; ov.id = "iaWiz";
   ov.innerHTML = "<div class='ia-wiz' role='dialog' aria-modal='true' aria-labelledby='iaWizT'><div id='iaWizB'></div></div>";
@@ -18875,7 +18946,7 @@ function iaInit(){
     var start = h && h.tab ? h.tab : ok(remembered) ? remembered : ok(iaS("default_tab")) ? iaS("default_tab") : IA_PERSONAS[IA.persona].home;
     iaShow(start, { nopush: true, keepTp: true });
     var skipped = false; try { skipped = localStorage.getItem("guaq.ia.wizskip") === "1"; } catch (e) {}
-    if (!pers && !skipped) iaWizard();
+    if (!pers && !skipped) iaAudienceStrip();
   });
 }
 
