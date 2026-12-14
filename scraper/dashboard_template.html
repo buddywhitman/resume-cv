@@ -1344,6 +1344,7 @@ body.detail-open{overflow:hidden}
 @keyframes sh{0%,100%{opacity:1}50%{opacity:.42}}
 .empty{border:2px dashed var(--line);background:var(--surface);padding:28px 22px;text-align:center}
 .empty .big{font-size:19px;margin-bottom:8px}
+.empty .empty-act{margin:14px 0 0;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 .list-head{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
 /* Pushed to the far right of the row, away from the count and the filters-collapse
    button - sorting is a separate decision from either of those and reads better as its
@@ -9057,7 +9058,8 @@ function swipeHTML(list){
   gone -= list.length;               // swiped or saved already: they count as done, not as new cards
   var i = Math.min(state.swipeIdx || 0, list.length);
   if (i >= list.length) {
-    return '<div class="empty swipe-done"><div class="big">' + esc(t("swipe_done")) + '</div></div>';
+    return '<div class="empty swipe-done"><div class="big">' + esc(t("swipe_done")) + '</div>' +
+      '<p class="empty-act"><a class="btn primary" data-go="saved" href="/saved">See what you saved</a></p></div>';
   }
   var j = list[i], fresh = isFresh(j);
   // The whole role, expanded: no Apply on the card itself, the bar underneath owns Skip / Save / Apply.
@@ -9308,10 +9310,11 @@ function renderList(){
       // The free ten were already shown for other filters today, so nothing new can appear here.
       box.innerHTML = '<div class="empty"><div class="big">Your free roles for today are on another view.</div>' +
         '<p><span class="s">Free accounts see ten roles a day, and these filters match none of them. Clear the filters to see them again, or upgrade to see every match.</span></p>' +
-        '<p><button class="btn" id="clearF">Clear filters</button> <button class="btn primary" data-pay="1">See plans</button></p></div>';
+        '<p><button class="btn" id="clearF2">Clear filters</button> <button class="btn primary" data-pay="1">See plans</button></p></div>';
       return;
     }
-    box.innerHTML = '<div class="empty"><div class="big">' + esc(t("nothing_matches")) + '</div><p><span class="s">' + esc(t("loosen_filter")) + '</span></p></div>';
+    box.innerHTML = '<div class="empty"><div class="big">' + esc(t("nothing_matches")) + '</div><p><span class="s">' + esc(t("loosen_filter")) + '</span></p>' +
+      '<p class="empty-act"><button class="btn primary" id="clearF2">Clear filters</button> <a class="btn" data-go="profile" href="/profile">Edit profile</a></p></div>';
     return;
   }
 
@@ -9925,7 +9928,8 @@ function renderSaved(){
   var bookmarksHtml = bookmarkOnly.map(card).join("");
 
   if (!appsHtml && !bookmarksHtml) {
-    $("savedList").innerHTML = '<div class="empty"><div class="big">Nothing tracked yet.</div><p><span class="s">Save a role, or apply to one, and it lands here with its progress.</span></p></div>';
+    $("savedList").innerHTML = '<div class="empty"><div class="big">Nothing tracked yet.</div><p><span class="s">Save a role, or apply to one, and it lands here with its progress.</span></p>' +
+      '<p class="empty-act"><a class="btn primary" data-go="feed" href="/feed">Browse your feed</a></p></div>';
     return;
   }
   $("savedList").innerHTML =
@@ -10970,7 +10974,8 @@ function renderNotifications(d){
   state.currentNotifications = notifs;
   if (!notifs.length) {
     box.innerHTML = '<div class="empty"><div class="big" style="font-size:18px;margin-bottom:6px">Nothing here yet</div>' +
-      '<p class="sub" style="margin:0"><span class="s">Track companies from Profile → Interested in to receive alerts when new roles open.</span></p></div>';
+      '<p class="sub" style="margin:0"><span class="s">Follow companies from your profile to get an alert when they open a new role.</span></p>' +
+      '<p class="empty-act"><a class="btn primary" data-go="profile" href="/profile">Follow companies</a></p></div>';
     return;
   }
   box.innerHTML = notifs.map(function(n){
@@ -19546,6 +19551,7 @@ document.addEventListener("click", function(e){
       state.lucky = !state.lucky;
       renderFilters(); renderList(); scheduleFilterRefetch(); break;
     case "clearF":
+    case "clearF2":  // the same action from an empty feed; its own id, the pane's is in the DOM too
       // Rebuilt wholesale rather than cleared key by key, which is why this broke the
       // moment a key was added: `auth` was replaced by `routes`, this literal kept the
       // dead key and dropped the live one, and `f.routes.length` then threw inside
