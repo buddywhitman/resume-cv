@@ -529,7 +529,40 @@ def row_targets(index: dict, company: str, location: str, scope: str) -> set:
     return out
 
 
+_JOBS_CACHE = {}          # (key, company, limit, offset, at) -> (expires, rows); the rows are public
+_JOBS_LOCKS = {}
+_JOBS_TTL_S = 300
+_JOBS_MAX = 600
+_jobs_guard = threading.Lock()
+
+
 def jobs(pool, index: dict, key: str, company: str = "", limit: int = 20, offset: int = 0, at=None):
+    """Cached five minutes and single-flight per pin: a viral link sends hundreds of people to the
+    same few pins, and each used to run its own query (the office query reads up to 3,000 rows).
+    The free-tier gate is applied by the caller after this, so the cache holds no per-visitor data."""
+    ck = (key, company, int(limit), int(offset), _pt4(at) if at is not None else None)
+    now = time.time()
+    hit = _JOBS_CACHE.get(ck)
+    if hit and hit[0] > now:
+        return hit[1]
+    with _jobs_guard:
+        lk = _JOBS_LOCKS.setdefault(ck, threading.Lock())
+    with lk:
+        hit = _JOBS_CACHE.get(ck)
+        if hit and hit[0] > time.time():
+            return hit[1]
+        out = _jobs_uncached(pool, index, key, company, limit, offset, at)
+        if out is not None:
+            with _jobs_guard:
+                if len(_JOBS_CACHE) >= _JOBS_MAX:
+                    for k in sorted(_JOBS_CACHE, key=lambda x: _JOBS_CACHE[x][0])[:_JOBS_MAX // 4]:
+                        _JOBS_CACHE.pop(k, None)
+                        _JOBS_LOCKS.pop(k, None)
+                _JOBS_CACHE[ck] = (time.time() + _JOBS_TTL_S, out)
+        return out
+
+
+def _jobs_uncached(pool, index: dict, key: str, company: str = "", limit: int = 20, offset: int = 0, at=None):
     """The roles at one city (optionally one employer, optionally one office pin `at` = (lat, lng)).
     At an office pin: the roles tied to that building plus the general ones (city or country
     only), never another building's. Rows for the client to draw as cards."""

@@ -22,9 +22,15 @@ var CSS = ".jm{position:relative;width:100%;height:100%;min-height:380px;overflo
 ".jm.pan .maplibregl-ctrl-bottom-right{right:min(400px,100%)}" +
 ".jm-panel{position:absolute;right:0;top:0;bottom:0;width:min(400px,100%);background:var(--jm-surface,#fff);border-left:2px solid #14110F;display:flex;flex-direction:column;z-index:8;transform:translateX(102%);transition:transform .18s}" +
 ".jm-panel.on{transform:none}.jm-ph{display:flex;gap:10px;align-items:center;padding:12px 14px;border-bottom:2px solid #14110F}.jm-ph b{flex:1;font-size:15px}.jm-ph button{border:2px solid var(--jm-ink,#14110F);background:transparent;color:var(--jm-ink,#14110F);padding:4px 9px;font-weight:700;cursor:pointer}" +
-".jm-pl{flex:1;overflow:auto;overscroll-behavior:contain}.jm-it{display:grid;grid-template-columns:34px 1fr auto;gap:4px 10px;padding:11px 14px;border-bottom:1px solid #14110F22;align-items:center}" +
-".jm-it .lg{width:34px;height:34px;border-radius:6px;grid-row:span 2;object-fit:contain;background:#fff;display:grid;place-items:center;border:1px solid #14110F22}" +
-".jm-it .t{font-weight:700}.jm-it .s{color:#6b665d;font-size:12px}.jm-it .a{grid-row:span 2;display:flex;gap:6px}.jm-it a,.jm-it button{border:2px solid #14110F;background:#c8ff2e;color:#14110F;padding:5px 10px;font-weight:700;text-decoration:none;cursor:pointer;font-size:12.5px}" +
+".jm-pl{flex:1;overflow:auto;overscroll-behavior:contain;container-type:inline-size}" +
+".jm-it{display:grid;grid-template-columns:34px minmax(0,1fr);grid-template-areas:'lg t' 'lg s' 'lg s2' 'a a';gap:3px 10px;padding:11px 14px;border-bottom:1px solid #14110F22;align-items:start}" +
+".jm-it .lg{grid-area:lg;width:34px;height:34px;border-radius:6px;object-fit:contain;background:#fff;display:grid;place-items:center;border:1px solid #14110F22}" +
+".jm-it .t{grid-area:t;font-weight:700;overflow-wrap:anywhere}.jm-it .s{grid-area:s;color:#6b665d;font-size:12px;overflow-wrap:anywhere}.jm-it .s2{grid-area:s2}" +
+".jm-it .a{grid-area:a;display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.jm-it a,.jm-it button{border:2px solid #14110F;background:#c8ff2e;color:#14110F;padding:5px 10px;font-weight:700;text-decoration:none;cursor:pointer;font-size:12.5px;min-height:32px;display:inline-flex;align-items:center;gap:5px}" +
+".jm-it .ic{padding:5px 8px;background:#fff}.jm-it .ic svg{display:block}" +
+".jm-sk{display:grid;grid-template-columns:34px 1fr;gap:6px 10px;padding:12px 14px;border-bottom:1px solid #14110F22}.jm-sk i{display:block;background:linear-gradient(90deg,#14110F14 25%,#14110F26 50%,#14110F14 75%);background-size:200% 100%;animation:jmsk 1.1s linear infinite;border-radius:4px;height:12px}" +
+".jm-sk i:first-child{grid-row:span 3;width:34px;height:34px;border-radius:6px}.jm-sk i:nth-child(2){width:70%;height:14px}.jm-sk i:nth-child(3){width:50%}.jm-sk i:nth-child(4){width:35%}@keyframes jmsk{to{background-position:-200% 0}}" +
+"@media (prefers-reduced-motion:reduce){.jm-sk i{animation:none}}" +
 ".jm-it button{background:#fff}.jm-cta{padding:18px 14px;text-align:center}.jm-cta b{display:block;font-size:15px;margin-bottom:6px}.jm-cta a,.jm-cta button{display:inline-block;margin-top:10px;border:2px solid #14110F;background:#c8ff2e;color:#14110F;padding:8px 14px;font-weight:700;text-decoration:none;cursor:pointer}" +
 ".jm-lock{position:relative;min-height:320px}.jm-blur{filter:blur(6px);opacity:.55;pointer-events:none;user-select:none}.jm-lock .jm-cta{position:absolute;left:12px;right:12px;top:24px;background:var(--jm-surface,#fff);border:2px solid #14110F;box-shadow:4px 4px 0 #14110F}" +
 ".jm-note{position:absolute;left:10px;bottom:8px;font-size:11px;background:#fffd;padding:2px 6px;z-index:4}" +
@@ -99,6 +105,9 @@ function mount(host, opts){
       map.flyTo({ center: [best.lng, best.lat], zoom: 10 }); return true;
     }, destroy: function(){ if (map) map.remove(); host.innerHTML = ""; } };
 
+  // The pins (and, when nothing sets the start, the IP position) are fetched now, in parallel with the
+  // map library and the style, instead of after the map has loaded: the three used to run one after another.
+  var pinsP = cachedJSON("/api/map/pins", 15 * 60e3).catch(function(){ return null; });
   loadMapLibre().then(init).catch(failed);
   function failed(){
     // No WebGL or the map library was blocked: say so plainly and offer the list instead.
@@ -132,8 +141,8 @@ function mount(host, opts){
       ["cities", "cos"].forEach(function(id){
         map.addLayer({ id: id + "-q", type: "circle", source: id, paint: { "circle-radius": 1, "circle-opacity": 0 } });
       });
-      map.on("render", refresh); map.on("moveend", moved);
-      cachedJSON("/api/map/pins", 15 * 60e3).then(function(d){
+      map.on("move", refresh); map.on("idle", refresh); map.on("moveend", moved);   // not "render": that fires every frame while tiles stream in
+      pinsP.then(function(d){
         cities = (d && d.cities) || []; setCities(); refresh(); moved();
         if (!focus) startPosition();
       });
@@ -271,13 +280,14 @@ function mount(host, opts){
   // --- roles panel
   function openPanel(c, co, office, at){
     ev("map_pin_open", { place: c.k, employer: !!co });
-    panel.classList.add("on"); root.classList.add("pan"); plist.innerHTML = ""; ptitle.textContent = (co ? co + " · " : "") + c.name;
+    panel.classList.add("on"); root.classList.add("pan"); plist.innerHTML = skel(); plist.setAttribute("aria-busy","true"); ptitle.textContent = (co ? co + " · " : "") + c.name;
     var st = { off: 0, done: false, busy: false }, seq = (panelSeq = (panelSeq || 0) + 1);
     function more(){
       if (st.busy || st.done) return; st.busy = true;
       (opts.fetch || fetch)("/api/map/jobs?k=" + encodeURIComponent(c.k) + "&co=" + encodeURIComponent(co || "") + (at ? "&lat=" + at[1] + "&lng=" + at[0] : "") + "&offset=" + st.off, { credentials: "same-origin" })
         .then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
           st.busy = false; if (seq !== panelSeq) return;   // a newer pin was opened meanwhile
+          var sk = plist.querySelectorAll(".jm-sk"); for (var q = 0; q < sk.length; q++) sk[q].remove(); plist.removeAttribute("aria-busy");
           if (!d) { st.done = true; return; }
           d.jobs.forEach(function(j){ plist.insertAdjacentHTML("beforeend", item(j, c)); });
           st.off += d.jobs.length;
@@ -289,15 +299,26 @@ function mount(host, opts){
     plist.onscroll = function(){ if (plist.scrollTop + plist.clientHeight > plist.scrollHeight - 160) more(); };
     more();
   }
+  function skel(){ var h = ""; for (var i = 0; i < 6; i++) h += '<div class="jm-sk" aria-hidden="true"><i></i><i></i><i></i><i></i></div>'; return h; }
+  var IC_FLAG = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>';
+  var IC_SHARE = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"/></svg>';
+  function shareRole(id, j){
+    var url = location.origin + "/go/" + id, data = { title: (j && j.role || "Job") + (j && j.co ? " at " + j.co : ""), url: url };
+    if (opts.share) { opts.share(id); return; }
+    if (navigator.share) { navigator.share(data).catch(function(){}); return; }
+    try { navigator.clipboard.writeText(url); } catch (x) {}
+  }
   function item(j, c){
     var pin = places[c.k] && places[c.k].pins.filter(function(p){ return p.co === j.co; })[0];
     var top = (c.top || []).filter(function(t){ return t[0] === j.co; })[0] || [];
     var saved = auth.saved && auth.saved(j.id);
     return '<div class="jm-it">' + logo(j.co, top[1] || (pin && pin.logo)) +
       '<div class="t">' + esc(j.role) + '</div><div class="a"><a href="/go/' + j.id + '" target="_blank" rel="noopener nofollow">Apply ↗</a>' +
-      (auth.state !== "anon" ? '<button data-jmsave="' + j.id + '">' + (saved ? "Saved" : "Save") + '</button>' : "") + '</div>' +
+      (auth.state !== "anon" ? '<button data-jmsave="' + j.id + '">' + (saved ? "Saved" : "Save") + '</button>' : "") +
+      (opts.report ? '<button class="ic" data-jmreport="' + j.id + '" aria-label="Report role" title="Report role">' + IC_FLAG + '</button>' : "") +
+      '<button class="ic" data-jmshare="' + j.id + '" aria-label="Share this role" title="Copy the apply link / share">' + IC_SHARE + '</button></div>' +
       '<div class="s">' + esc(j.co) + ' · ' + esc(j.city) + ' · ' + esc(ago(j.mins)) + '</div>' +
-      '<div class="s">' + esc(ARR[j.arr] || "Work type not stated") + ' · ' + esc(LVL[j.type] || "Level not stated") + '</div></div>';
+      '<div class="s s2">' + esc(ARR[j.arr] || "Work type not stated") + ' · ' + esc(LVL[j.type] || "Level not stated") + '</div></div>';
   }
   var ARR = {onsite: "On-site", hybrid: "Hybrid", remote: "Remote"};
   var LVL = {internship: "Internship", intern: "Internship", new_grad: "New grad", junior: "Junior", mid: "Mid level", senior: "Senior", lead: "Lead", staff: "Staff", principal: "Principal", manager: "Manager", director: "Director", executive: "Executive"};
@@ -322,6 +343,8 @@ function mount(host, opts){
     if (e.target.closest("[data-side-toggle]")) { sideSet(side.classList.contains("off"), true); return; }
     var sv = e.target.closest("[data-sv]");
     if (sv) { var q = sv.getAttribute("data-sv").split(":"); seg[q[0]] = +q[1]; segApply(); return; }
+    var rp = e.target.closest("[data-jmreport]"); if (rp) { var rid = +rp.dataset.jmreport; if (opts.report) opts.report(rid); return; }
+    var sh = e.target.closest("[data-jmshare]"); if (sh) { shareRole(+sh.dataset.jmshare); return; }
     var s = e.target.closest("[data-jmsave]"); if (s && auth.save) { auth.save(+s.dataset.jmsave); s.textContent = "Saved"; }
     if (e.target.closest("[data-upgrade]")) ev("map_upgrade_click", { tier: auth.state });
     if (e.target.closest("[data-upgrade]") && auth.upgrade) auth.upgrade();

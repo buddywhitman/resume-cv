@@ -204,8 +204,8 @@ class ShareButton(unittest.TestCase):
         self.assertIn('"/go/" + id', t)
         self.assertIn("navigator.share", t)
         self.assertIn("navigator.clipboard.writeText", t)
-        # left of Report on the card and in the detail header
-        self.assertIn("saveBtn(j) + shareBtn(j) +", t)
+        # Report sits left of Share on the card; Share leads the detail header
+        self.assertIn("</button>' + shareBtn(j) +", t)
         self.assertIn('<div class="detail-close">\' + shareBtn(j)', t)
 
 
