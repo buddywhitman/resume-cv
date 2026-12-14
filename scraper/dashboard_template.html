@@ -2576,12 +2576,14 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
            sticky header three rows tall. Same treatment the app shell already gives its
            tabs: collapse into a menu, keep the row to one line. -->
       <nav class="links" id="landingLinks">
-        <a href="#what" class="n" data-i18n="nav_what">What we do</a>
+        <!-- One header for the whole public site (design brief P1): two entry points first,
+             then the job-seeker sections. Hiring-intelligence pages wear this same header
+             with their own section sub-nav underneath (b2b_pages.subnav_html). -->
+        <a href="#what" class="n n-entry" data-entry="seekers" data-i18n="nav_seekers">For job seekers</a>
+        <a href="/intel" class="n n-entry" data-entry="orgs" data-i18n="nav_orgs">For organisations</a>
         <a href="#boards" class="n" data-i18n="nav_boards">Job boards</a>
         <a href="#refer" class="n" data-i18n="nav_get_paid">Earn coins</a>
         <a href="/docs" class="n" data-i18n="docs_link">Docs</a>
-        <a href="/employers" class="n">For Employers</a>
-        <a href="/intel" class="n" data-i18n="for_enterprise">Hiring intel</a>
         <a href="#pricing" class="n" data-i18n="nav_pricing" data-needs-pricing style="display:none">Pricing</a>
         <!-- Only rendered in the open, full-viewport state (see .links.open .menu-cta
              CSS) - two adjacent buttons anchored to the bottom of the panel, not a
@@ -2590,8 +2592,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
              header row cannot. -->
         <div class="menu-lang" id="menuLang"></div>
         <div class="menu-cta">
-          <a href="/employers" class="btn">For Employers</a>
-          <a href="/intel" class="btn" data-i18n="for_enterprise">Hiring intel</a>
+          <a href="/intel" class="btn" data-i18n="nav_orgs">For organisations</a>
           <button onclick="openClerkAuth('sign-up')" class="btn primary" data-i18n="cta_primary">Get started ↗</button>
         </div>
       </nav>
@@ -2944,6 +2945,10 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
           <a href="#refer" data-i18n="nav_get_paid">Earn coins</a>
           <a href="#pricing" data-i18n="nav_pricing" data-needs-pricing style="display:none">Pricing</a>
           <a href="/docs" data-i18n="docs_link">Docs</a>
+          <a href="/intel" data-i18n="nav_orgs">For organisations</a>
+          <!-- The employer workspace: no longer a header link (design brief P1 keeps two
+               entry points there); it is in the hiring-intel sub-nav and here. -->
+          <a href="/employers" data-i18n="nav_employers">For employers</a>
           <!-- Crawlable link into the public job hubs (job_hubs.py); the footer is shared
                with the docs, legal and blog pages, so every public page links in. -->
           <a href="/jobs" data-i18n="footer_jobs_by_country">Jobs by country</a>
@@ -4992,6 +4997,9 @@ var I18N = {
     direct_only: "Directly from the employer",
     sign_in: "Sign in", sign_out: "Sign out", upgrade_cta: "Upgrade",
     for_enterprise: "Hiring intel",
+    nav_seekers: "For job seekers",
+    nav_orgs: "For organisations",
+    nav_employers: "For employers",
     nav_what: "What we do",
     nav_boards: "Job boards",
     nav_get_paid: "Earn coins",
@@ -5145,6 +5153,9 @@ var I18N = {
     direct_only: "Directement auprès de l’employeur",
     sign_in: "Se connecter", sign_out: "Se déconnecter", upgrade_cta: "Passer au niveau supérieur",
     for_enterprise: "Intel recrutement",
+    nav_seekers: "Candidats",
+    nav_orgs: "Organisations",
+    nav_employers: "Employeurs",
     nav_what: "Ce que nous faisons",
     nav_boards: "Sites d'emploi",
     nav_get_paid: "Earn coins",
@@ -5298,6 +5309,9 @@ var I18N = {
     direct_only: "Direkt vom Arbeitgeber",
     sign_in: "Anmelden", sign_out: "Abmelden", upgrade_cta: "Upgrade",
     for_enterprise: "Hiring-Intel",
+    nav_seekers: "Für Jobsuchende",
+    nav_orgs: "Für Organisationen",
+    nav_employers: "Für Arbeitgeber",
     nav_what: "Was wir tun",
     nav_boards: "Jobbörsen",
     nav_get_paid: "Earn coins",
@@ -5451,6 +5465,9 @@ var I18N = {
     direct_only: "Directo del empleador",
     sign_in: "Iniciar sesión", sign_out: "Cerrar sesión", upgrade_cta: "Mejorar plan",
     for_enterprise: "Intel de talento",
+    nav_seekers: "Para candidatos",
+    nav_orgs: "Para organizaciones",
+    nav_employers: "Para empleadores",
     nav_what: "Qué hacemos",
     nav_boards: "Portales de empleo",
     nav_get_paid: "Earn coins",
@@ -5604,6 +5621,9 @@ var I18N = {
     direct_only: "Direto do empregador",
     sign_in: "Entrar", sign_out: "Sair", upgrade_cta: "Fazer upgrade",
     for_enterprise: "Intel de talento",
+    nav_seekers: "Para candidatos",
+    nav_orgs: "Para organizações",
+    nav_employers: "Para empregadores",
     nav_what: "O que fazemos",
     nav_boards: "Portais de emprego",
     nav_get_paid: "Earn coins",
@@ -5757,6 +5777,9 @@ var I18N = {
     direct_only: "Direttamente dal datore di lavoro",
     sign_in: "Accedi", sign_out: "Esci", upgrade_cta: "Esegui l'upgrade",
     for_enterprise: "Intel assunzioni",
+    nav_seekers: "Per chi cerca lavoro",
+    nav_orgs: "Per le organizzazioni",
+    nav_employers: "Per i datori di lavoro",
     nav_what: "Cosa facciamo",
     nav_boards: "Portali di lavoro",
     nav_get_paid: "Earn coins",
@@ -5910,6 +5933,9 @@ var I18N = {
     direct_only: "Rechtstreeks van de werkgever",
     sign_in: "Inloggen", sign_out: "Uitloggen", upgrade_cta: "Upgraden",
     for_enterprise: "Hiring-intel",
+    nav_seekers: "Voor werkzoekenden",
+    nav_orgs: "Voor organisaties",
+    nav_employers: "Voor werkgevers",
     nav_what: "Wat we doen",
     nav_boards: "Vacaturesites",
     nav_get_paid: "Earn coins",
@@ -6063,6 +6089,9 @@ var I18N = {
     direct_only: "企業の公式採用ページのみ",
     sign_in: "ログイン", sign_out: "ログアウト", upgrade_cta: "アップグレード",
     for_enterprise: "採用インテル",
+    nav_seekers: "求職者の方へ",
+    nav_orgs: "組織の方へ",
+    nav_employers: "採用企業の方へ",
     nav_what: "私たちの役割",
     nav_boards: "求人サイト",
     nav_get_paid: "Earn coins",
@@ -6216,6 +6245,9 @@ var I18N = {
     direct_only: "仅雇主官方渠道",
     sign_in: "登录", sign_out: "退出登录", upgrade_cta: "升级",
     for_enterprise: "招聘情报",
+    nav_seekers: "求职者",
+    nav_orgs: "机构用户",
+    nav_employers: "招聘方",
     nav_what: "我们的服务",
     nav_boards: "招聘网站对比",
     nav_get_paid: "Earn coins",
@@ -6369,6 +6401,9 @@ var I18N = {
     direct_only: "기업 공식 채용만",
     sign_in: "로그인", sign_out: "로그아웃", upgrade_cta: "업그레이드",
     for_enterprise: "채용 인텔",
+    nav_seekers: "구직자용",
+    nav_orgs: "기관용",
+    nav_employers: "채용 기업용",
     nav_what: "우리가 하는 일",
     nav_boards: "채용 사이트",
     nav_get_paid: "Earn coins",
@@ -6522,6 +6557,9 @@ var I18N = {
     direct_only: "Только напрямую от работодателя",
     sign_in: "Войти", sign_out: "Выйти", upgrade_cta: "Улучшить план",
     for_enterprise: "Хайринг-аналитика",
+    nav_seekers: "Соискателям",
+    nav_orgs: "Организациям",
+    nav_employers: "Работодателям",
     nav_what: "Что мы делаем",
     nav_boards: "Джоб-сайты",
     nav_get_paid: "Earn coins",
@@ -6675,6 +6713,9 @@ var I18N = {
     direct_only: "من صاحب العمل مباشرة",
     sign_in: "تسجيل الدخول", sign_out: "تسجيل الخروج", upgrade_cta: "الترقية",
     for_enterprise: "ذكاء التوظيف",
+    nav_seekers: "للباحثين عن عمل",
+    nav_orgs: "للمؤسسات",
+    nav_employers: "لأصحاب العمل",
     nav_what: "ماذا نفعل",
     nav_boards: "مواقع الوظائف",
     nav_get_paid: "Earn coins",
@@ -6828,6 +6869,9 @@ var I18N = {
     direct_only: "Langsung dari perusahaan",
     sign_in: "Masuk", sign_out: "Keluar", upgrade_cta: "Upgrade",
     for_enterprise: "Intel rekrutmen",
+    nav_seekers: "Untuk pencari kerja",
+    nav_orgs: "Untuk organisasi",
+    nav_employers: "Untuk pemberi kerja",
     nav_what: "Apa yang kami lakukan",
     nav_boards: "Situs lowongan",
     nav_get_paid: "Earn coins",
@@ -6981,6 +7025,9 @@ var I18N = {
     direct_only: "Trực tiếp từ nhà tuyển dụng",
     sign_in: "Đăng nhập", sign_out: "Đăng xuất", upgrade_cta: "Nâng cấp",
     for_enterprise: "Intel tuyển dụng",
+    nav_seekers: "Cho người tìm việc",
+    nav_orgs: "Cho tổ chức",
+    nav_employers: "Cho nhà tuyển dụng",
     nav_what: "Chúng tôi làm gì",
     nav_boards: "Trang tuyển dụng",
     nav_get_paid: "Earn coins",
@@ -7134,6 +7181,9 @@ var I18N = {
     direct_only: "Doğrudan işverenden",
     sign_in: "Giriş yap", sign_out: "Çıkış yap", upgrade_cta: "Yükselt",
     for_enterprise: "İşe alım İstihbaratı",
+    nav_seekers: "İş arayanlar için",
+    nav_orgs: "Kurumlar için",
+    nav_employers: "İşverenler için",
     nav_what: "Ne yapıyoruz",
     nav_boards: "İş ilanı siteleri",
     nav_get_paid: "Earn coins",
@@ -7287,6 +7337,9 @@ var I18N = {
     direct_only: "Bezpośrednio od pracodawcy",
     sign_in: "Zaloguj się", sign_out: "Wyloguj się", upgrade_cta: "Ulepsz plan",
     for_enterprise: "Hiring intel",
+    nav_seekers: "Dla szukających pracy",
+    nav_orgs: "Dla organizacji",
+    nav_employers: "Dla pracodawców",
     nav_what: "Co robimy",
     nav_boards: "Portale z ofertami pracy",
     nav_get_paid: "Earn coins",
