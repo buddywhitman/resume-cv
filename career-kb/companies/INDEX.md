@@ -52,7 +52,7 @@
 | [GE HealthCare](ge-healthcare.md) | Established | 1 | 0 |
 | [GE Vernova](ge-vernova.md) | Public | 1 | 0 |
 | [GitLab](gitlab.md) |  | 2 | 0 |
-| [Google](google.md) |  | 2 | 1 |
+| [Google](google.md) |  | 3 | 2 |
 | [Greenhouse](greenhouse.md) | Late stage | 1 | 0 |
 | [HackerRank Careers](hackerrank-careers.md) | Series D | 1 | 0 |
 | [Harvey](harvey.md) |  | 1 | 1 |
