@@ -1292,9 +1292,26 @@ def co_roles(ctx) -> np.ndarray:
         return hit
 
 
-def entrants(ctx, rows: np.ndarray, days: int = 90) -> list:
+def new_board_codes(ctx, conn, days: int) -> set:
+    """Company codes whose roles jumped because we started reading a new board for them in the
+    window (intel's new_board / coverage_step rule). Their 'first' roles are our coverage, so an
+    employer whose new board we just started reading must never show as a new entrant."""
+    if conn is None:
+        return set()
+    names = set()
+    for d in sorted({days, 30}):
+        g = growth_window(conn, {}, d)
+        names |= set((g or {}).get("excl") or ())
+    if not names:
+        return set()
+    vals = ctx.ix.v_company.values
+    return {i for i, n in enumerate(vals) if n in names}
+
+
+def entrants(ctx, rows: np.ndarray, days: int = 90, exclude: Optional[set] = None) -> list:
     """[(company code, roles in `rows`, first seen ts)] for employers first appearing in `rows`
-    within `days` that were in the index before (a brand-new employer is a new board)."""
+    within `days` that were in the index before (a brand-new employer is a new board), leaving
+    out `exclude` (new_board_codes: an existing employer whose new board we just started reading)."""
     if not len(rows):
         return []
     co = ctx.ix.company[rows].astype(np.int64)
@@ -1306,7 +1323,7 @@ def entrants(ctx, rows: np.ndarray, days: int = 90) -> list:
     cnt = np.diff(np.concatenate((starts, [len(cs)])))
     comp = cs[starts]
     ok = (first >= ctx.now - days * 86400) & (ctx.cofirst[comp] <= ctx.now - (days + GRACE_DAYS) * 86400)
-    out = [(int(c), int(n), int(f)) for c, n, f in zip(comp[ok], cnt[ok], first[ok])]
+    out = [(int(c), int(n), int(f)) for c, n, f in zip(comp[ok], cnt[ok], first[ok]) if not exclude or int(c) not in exclude]
     out.sort(key=lambda t: -t[1])
     return out
 
@@ -2093,7 +2110,7 @@ def scorecard(ctx, conn, query: dict, limit: int, regions: list, market_total: i
     if not region_countries and total:       # a city: its dominant country
         top = top_counts(cc[rows], ck, 1)
         region_countries = {top[0][0]} if top else set()
-    ent = entrants(ctx, rows)
+    ent = entrants(ctx, rows, exclude=new_board_codes(ctx, conn, 90))
     codes, _ = csr_take(ctx, rows)
     sv = ctx.ix.v_skill.values
     sal = []
@@ -2216,7 +2233,7 @@ def lm_fdi(ctx, conn, query):
             r.pop(k, None)
         foreign_inferred.append(r)
     ent_rows = []
-    for c, n, f in entrants(ctx, rows)[:limit]:
+    for c, n, f in entrants(ctx, rows, exclude=new_board_codes(ctx, conn, 90))[:limit]:
         ent_rows.append({"company": ctx.ix.v_company.values[c], "roles": n, "first_seen_in_region": _day(f),
                          "roles_elsewhere": int(co_roles(ctx)[c]) - n, "hq": hq_obj(ctx, c)})
     peers = _region_list(_list(query, "peers"))[:LIMITS["regions"]] if _list(query, "peers") else auto_peers(ctx, rcountries)
@@ -2715,7 +2732,7 @@ def lm_radar(ctx, conn, query):
     names = ix.v_company.values
     allr = co_roles(ctx)
     ent_rows = []
-    for c, n, f in entrants(ctx, mrows, 30)[:limit]:
+    for c, n, f in entrants(ctx, mrows, 30, exclude=new_board_codes(ctx, conn, 30))[:limit]:
         if pmask[c]:
             continue
         ent_rows.append({"company": names[c], "matching_roles": n, "first_seen": _day(f), "roles": int(allr[c]),
