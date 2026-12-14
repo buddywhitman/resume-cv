@@ -17,10 +17,13 @@ class DetailActions(unittest.TestCase):
         self.assertIn("@media (min-width:1301px){article.card:not(.jrow) .verified-row .btn.primary[data-apply]{display:none}}", TPL)
 
     def test_visa_estimate_has_no_internal_basis_key(self):
-        i = TPL.index('rows.push(factRow("Visa sponsorship",\n')
+        i = TPL.index('else if (j.visa_odds != null && j.visa_odds >= 0.5)')
         block = TPL[i:i + 600]
         self.assertNotIn('" \\u2014 " + j.visa_basis', block)
         self.assertIn("VISA_BASIS[j.visa_basis]", block)
+        # One short line on a phone; the reason is the tooltip, not three lines of prose.
+        self.assertIn('"Likely \\u00b7 " + Math.round(j.visa_odds * 100) + "%", true,', block)
+        self.assertNotIn("Likely, not stated (estimate", TPL)
 
     def test_sentence_facts_wrap(self):
         self.assertIn(".kvrow .kvv{white-space:normal}", TPL)

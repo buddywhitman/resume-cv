@@ -1467,6 +1467,10 @@ body.detail-open{overflow:hidden}
 @media (min-width:1101px){.kbd-hint{display:inline-block}}
 .fpanel-pill{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:6px 10px;border-radius:999px;background:var(--lime-soft);font-size:12px;font-weight:700}
 .fpanel-pill .linkish{all:unset;cursor:pointer;text-decoration:underline;font-weight:800}
+.fnudge{margin:10px 0 4px;padding:10px 12px;border:1px solid var(--line-soft);background:var(--surface);font-size:13px;display:flex;flex-direction:column;gap:8px}
+.fnudge-act{display:flex;gap:12px;align-items:center}
+.fnudge .linkish{all:unset;cursor:pointer;text-decoration:underline;color:var(--muted)}
+.fnudge .linkish:focus-visible{outline:2px solid var(--violet);outline-offset:2px}
 .fset{margin:4px 0 2px;font-size:13px}
 .fset-v{color:var(--muted)}
 .fset .linkish{all:unset;cursor:pointer;text-decoration:underline;font-weight:700;color:var(--text)}
@@ -8313,6 +8317,7 @@ function renderFilters(){
     '<div class="hint">' + (f.routes.length ? 'Showing only roles you could take this way.'
                                             : 'All the ways your profile says you could take a role.') + '</div>';
   state._offered.routes = myRoutes.slice();
+  routeInner += inlineNudgeHTML("routes");
   if (!authCountries().length) {
     html += overlayGroup("routes", t("routes_head"), routeInner,
       "Tell us where you can already work, so the feed only shows roles you can take.",
@@ -10027,8 +10032,8 @@ function fmtPay(comp){
 
 var EDU_LABEL = { high_school:"High school", diploma:"Diploma", bachelors:"Bachelor's",
                   masters:"Master's", phd:"PhD", mba:"MBA", jd:"JD", md:"MD" };
-function factRow(k, v, inferred){
-  return '<div class="kvrow"><span class="kvk">' + esc(k) + '</span><span class="kvv">' +
+function factRow(k, v, inferred, why){
+  return '<div class="kvrow"><span class="kvk">' + esc(k) + '</span><span class="kvv"' + (why ? ' title="' + esc(why) + '"' : '') + '>' +
          esc(v) + (inferred ? ' <span class="b soft" title="Deduced from the posting, not stated in it">estimated</span>' : '') +
          '</span></div>';
 }
@@ -10085,11 +10090,10 @@ function detailFacts(j){
   if (j.visa === true)       rows.push(factRow("Visa sponsorship", "Stated: sponsors", false));
   else if (j.visa === false) rows.push(factRow("Visa sponsorship", "Stated: does not sponsor", false));
   else if (j.visa_odds != null && j.visa_odds >= 0.5)
-    rows.push(factRow("Visa sponsorship",
-                      // Plain words, not the internal basis key (design brief F4: "Likely (60%)
-                      // — hub" leaked a term only this codebase uses).
-                      "Likely, not stated (estimate: " + Math.round(j.visa_odds * 100) + "%). " +
-                      (VISA_BASIS[j.visa_basis] || "Estimated from where this role is and what it is."), true));
+    // Short on purpose: a sentence here took three lines of a phone screen. The reason the
+    // estimate rests on (VISA_BASIS, plain words, never the internal key) is the tooltip.
+    rows.push(factRow("Visa sponsorship", "Likely \u00b7 " + Math.round(j.visa_odds * 100) + "%", true,
+                      VISA_BASIS[j.visa_basis] || "Estimated from where this role is and what it is."));
 
   var html = "";
   if (rows.length) {
@@ -11423,10 +11427,29 @@ function applyNudgePreference(mutate, successMsg){
     fetchBackendJobs({ silent: true });
   }).catch(function(){ toast("Could not save that - try again from your profile."); });
 }
+// Nudges that belong to one filter group are drawn inside it rather than as a banner over
+// the list (design brief F6: "make it an inline suggestion in the Visa filter group").
+var INLINE_NUDGES = { visa_routes: "routes" };
+function inlineNudgeHTML(groupId){
+  var n = state.nudge;
+  if (!n || INLINE_NUDGES[n.id] !== groupId) return "";
+  return '<div class="fnudge" role="status"><span>' + esc(n.text) + '</span>' +
+    '<span class="fnudge-act"><button type="button" class="btn sm" data-nudge-accept="' + esc(n.id) + '">Yes, add it</button>' +
+    '<button type="button" class="linkish" data-nudge-dismiss="' + esc(n.id) + '">No thanks</button></span></div>';
+}
 function renderNudgeBanner(){
   var el = $("feedNudge");
   if (!el) return;
   var n = state.nudge;
+  // Inline only once the group has chips to sit under: with no work countries set, that
+  // section is "Not set · Add where I can work", and the nudge stays a banner.
+  var inlineId = n && INLINE_NUDGES[n.id] && authCountries().length ? n.id : null;
+  if (state._inlineNudge !== inlineId) {
+    state._inlineNudge = inlineId;
+    if (inlineId) state.open[INLINE_NUDGES[inlineId]] = true;   // show it where it lives
+    try { renderFilters(); } catch (e) {}
+  }
+  if (inlineId) n = null;
   if (!n) { el.style.display = "none"; el.innerHTML = ""; return; }
   el.style.display = "flex";
   el.innerHTML = '<span class="txt">' + esc(n.text) + '</span>' +
@@ -11513,7 +11536,7 @@ function checkVisaNudge(j){
   if (nudgesDismissed().visa_routes) return;
   if ((state.profile.routes || []).indexOf("sponsored") > -1) return;   // already asked for this
   showNudge("visa_routes",
-    "This role sponsors a visa. Want us to filter for sponsorship-only roles like it?",
+    "The role you opened sponsors a visa. Also show roles abroad that sponsor one?",
     function(){
       applyNudgePreference(function(p){
         var r = (p.routes || []).slice();
