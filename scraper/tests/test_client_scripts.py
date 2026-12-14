@@ -78,6 +78,9 @@ class TestClientScripts(unittest.TestCase):
     def test_signout_to(self):
         self._run_js_test("signout_to.test.js")
 
+    def test_clerk_auth_wait(self):
+        self._run_js_test("clerk_auth_wait.test.js")
+
     def test_city_scopes(self):
         self._run_js_test("city_scopes.test.js")
 

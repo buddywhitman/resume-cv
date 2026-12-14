@@ -95,6 +95,19 @@ class Render(unittest.TestCase):
             for block in page["jsonld"]:
                 json.loads(json.dumps(block))
 
+    def test_the_dotted_sketch_is_only_for_visitors_without_javascript(self):
+        # With the street map coming, the box holds a loading placeholder; the dotted SVG would
+        # otherwise be what people try to zoom on a slow connection.
+        page = M.render(M.resolve("/map/india", self.ix), self.ix, "https://jobs.example", script_url="/jobmap.js")
+        body = page["body"]
+        self.assertIn('class="mh-skel"', body)
+        self.assertIn('<noscript><svg class="mh-svg"', body)
+
+    def test_the_filters_panel_starts_folded(self):
+        js = open(os.path.join(os.path.dirname(__file__), "..", "jobmap.js"), encoding="utf-8").read()
+        self.assertIn('sideSet(sidePref === "1" && host.clientWidth >= 760);', js)
+        self.assertNotIn("sideSet(host.clientWidth >= 760)", js)
+
     def test_country_page_says_what_it_could_not_place(self):
         page = M.render(M.resolve("/map/india", self.ix), self.ix, "https://jobs.example")
         self.assertIn("(7 in India)", page["body"])
