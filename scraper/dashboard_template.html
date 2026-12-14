@@ -1727,18 +1727,12 @@ body.map-view .filters-bar,body.map-view #appFilters,body.map-view #refreshFeedB
 .fb-report-btn:hover{background:var(--surface);border-color:var(--ink)}
 .fb-report-btn svg{width:13px;height:13px;display:block}
 
-.votes{display:flex;flex-direction:column;align-items:center;gap:5px;flex:none;width:52px}
-.vbtn{width:44px;height:30px;border:2px solid var(--line);background:var(--surface-2);color:var(--text);display:grid;place-items:center;font-size:12px;font-weight:800}
-.vbtn[aria-pressed="true"]{background:var(--lime);color:var(--ink);border-color:var(--ink)}
-/* This rule used to restate the lime above it, so an upvote and a downvote looked
-   identical once cast: the only way to tell which way you had voted was to count the
-   score. --flame is the palette's one warm accent (see the CTA slide) and this is the
-   second place it earns: a vote against something is the one signal here that is not
-   agreement, and hue is how that reads at a glance. The glyph still differs for anyone
-   who cannot use the colour, and aria-pressed carries it to a screen reader. */
-.vbtn.down[aria-pressed="true"]{background:var(--flame)}
+.vbtn.vup{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:56px;height:36px;padding:0 10px;
+  border:2px solid var(--line);background:var(--surface-2);color:var(--text);font-size:13px;font-weight:800;cursor:pointer}
+.vbtn.vup:hover{border-color:var(--ink)}
+.vbtn.vup[aria-pressed="true"]{background:var(--lime);color:var(--ink);border-color:var(--ink)}
 .score{font-weight:700;font-size:15px}
-.tagline{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-top:8px;display:block}
+.tagline{font-size:12px;color:var(--muted);margin-top:8px;display:block}
 .premiumband{display:flex;justify-content:space-between;align-items:center;gap:22px;flex-wrap:wrap;border:var(--bd);background:var(--surface);padding:22px;box-shadow:var(--sh-lg);margin-bottom:20px}
 
 /* ── Guided Onboarding Modal ─────────────────────────── */
@@ -2487,7 +2481,6 @@ body.map-view .filters-bar,body.map-view #appFilters,body.map-view #refreshFeedB
    vote buttons, an 18px "+2 more" and 22px footer links on a phone. 40px floor. */
 @media (max-width:900px){
   .opt,.savebtn{min-height:40px}
-  .vbtn{height:40px}
   .pf-more{min-height:40px;display:inline-flex;align-items:center;padding:0 4px}
   .f-col{gap:0}
   footer .f-col a{padding:10px 0;display:inline-block}
@@ -10306,14 +10299,19 @@ function renderFeedback(){
   $("fbKind").innerHTML = ["Feature request", "Feedback", "Bug"].map(function(k){
     return '<button class="opt sm" data-fbkind="' + k + '" aria-pressed="' + (state.fbKind === k) + '">' + k + '</button>';
   }).join("");
-  var sorted = IDEAS.slice().sort(function(a, b){ return (b.up - b.down) - (a.up - a.down); });
+  // Design brief A3: one 36px upvote toggle with the count inside, sorted by votes. The
+  // up and down arrows were ~20px boxes with the score between them, and every request
+  // carried "0 up · 0 down" in uppercase. The server still accepts "down"; the UI no
+  // longer asks for it, so a request is ranked by how many people want it.
+  var sorted = IDEAS.slice().sort(function(a, b){ return (b.up - a.up) || ((b.id || 0) - (a.id || 0)); });
   $("ideas").innerHTML = sorted.map(function(i){
-    return '<div class="idea"><div class="votes">' +
-      '<button class="vbtn" data-vote="up" data-id="' + i.id + '" aria-pressed="' + (i.v === 1) + '" aria-label="Upvote">▲</button>' +
-      '<span class="score">' + (i.up - i.down) + '</span>' +
-      '<button class="vbtn down" data-vote="down" data-id="' + i.id + '" aria-pressed="' + (i.v === -1) + '" aria-label="Downvote">▼</button>' +
-      '</div><div class="body"><h4>' + esc(i.t) + '</h4><p>' + esc(i.d) + '</p>' +
-      '<span class="tagline">' + esc(i.tag) + ' · ' + i.up + ' up · ' + i.down + ' down</span></div>' +
+    var on = i.v === 1;
+    return '<div class="idea">' +
+      '<button class="vbtn vup" data-vote="up" data-id="' + i.id + '" aria-pressed="' + on + '" ' +
+        'aria-label="' + (on ? "Remove your vote" : "Vote for this") + ' (' + i.up + (i.up === 1 ? " vote" : " votes") + ')">' +
+        '<span aria-hidden="true">▲</span><span class="score">' + i.up + '</span></button>' +
+      '<div class="body"><h4>' + esc(i.t) + '</h4><p>' + esc(i.d) + '</p>' +
+      (i.tag ? '<span class="tagline">' + esc(i.tag) + '</span>' : '') + '</div>' +
       '<div class="idea-actions">' +
         '<button class="btn sm icon-sq fb-report-btn" data-report-fb="' + i.id + '" title="Report feedback" aria-label="Report feedback">' +
           '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path><line x1="4" y1="22" x2="4" y2="15"></line></svg>' +
