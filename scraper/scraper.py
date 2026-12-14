@@ -60,6 +60,7 @@ import inference
 from evidence import VERSION as EVIDENCE_VERSION, reconcile as evidence_reconcile
 from evidence import variants as evidence_variants
 from evidence import boilerplate as evidence_boilerplate
+from evidence import confidence as evidence_confidence
 from evidence.reconcile import boilerplate_pass as evidence_boilerplate_pass
 import description_store
 import compensation
@@ -1853,7 +1854,9 @@ class JobPosting:
             if desc:
                 ev = evidence_reconcile(self)
                 self.evidence_trace = {"v": EVIDENCE_VERSION, **ev.trace(),
-                                       "changes": getattr(ev, "changes", [])}
+                                       "changes": getattr(ev, "changes", []),
+                                       "category": evidence_confidence.category_confidence(
+                                           self.title or "", desc)}
         except Exception as e:
             log.debug(f"evidence pass failed for {self.title!r}: {e}")
 

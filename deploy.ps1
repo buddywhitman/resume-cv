@@ -112,6 +112,7 @@ $Files = @(
     "evidence/__init__.py",
     "evidence/atoms.py",
     "evidence/boilerplate.py",
+    "evidence/confidence.py",
     "evidence/cues.py",
     "evidence/reconcile.py",
     "evidence/variants.py",
