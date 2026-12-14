@@ -94,9 +94,16 @@ _REGISTRATIONS: dict[str, list[float]] = {}
 # Signing
 # --------------------------------------------------------------------------------------
 
+# With no secret configured, sign with a random per-process key rather than a constant
+# checked into source: a known fallback would let anyone forge tokens against an
+# unconfigured deployment. Tokens then stop verifying at restart, which is the safe way
+# to fail.
+_EPHEMERAL_SECRET = os.urandom(32)
+
+
 def _secret() -> bytes:
     return (os.getenv("OAUTH_SIGNING_SECRET") or os.getenv("ADMIN_PASSWORD") or "").encode("utf-8") \
-        or b"dev-only-oauth-secret"
+        or _EPHEMERAL_SECRET
 
 
 def _b64(raw: bytes) -> str:

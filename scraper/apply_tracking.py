@@ -89,9 +89,14 @@ CREATE TABLE IF NOT EXISTS feed_daily (
 # ---------------------------------------------------------------------------------------
 # Signed redirect links (email / Telegram)
 # ---------------------------------------------------------------------------------------
+# Random per process when nothing is configured, never a constant in source: a known
+# fallback would let anyone sign apply links. Links then stop verifying at restart.
+_EPHEMERAL_SECRET = os.urandom(32)
+
+
 def _secret() -> bytes:
     return (os.getenv("APPLY_LINK_SECRET") or os.getenv("EMAIL_UNSUB_SECRET")
-            or os.getenv("ADMIN_PASSWORD") or "dev-only-apply-secret").encode("utf-8")
+            or os.getenv("ADMIN_PASSWORD") or "").encode("utf-8") or _EPHEMERAL_SECRET
 
 
 def sign(clerk_id: str, job_id, surface: str) -> str:
