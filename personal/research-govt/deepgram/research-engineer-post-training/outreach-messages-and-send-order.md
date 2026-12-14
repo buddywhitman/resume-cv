@@ -21,3 +21,11 @@ Hi <first name>, following up on my note about Post-Training. I can send a short
 
 **Andrew Seagraves, first note** (280 characters)
 Hi Andrew, your point that fine-tuning on a small curated corpus fixes customer vocabulary matches what I hit running a trilingual hospital voice agent (Soniox, Cartesia, LiveKit; 4 s to under 800 ms). Applying for Post-Training. I'm in India: do you hire there or via contractor?
+
+## Notes to added contacts, 2026-12-14 (DRAFT, nothing sent; each <=280 characters)
+
+**Sam McKennoch** (250 characters)
+Hi Sam, I contribute to vLLM and SGLang and ran GRPO rollouts on synthetic data. Applying to Research Engineer, Post-Training at Deepgram. Honest gap: no speech-model post-training at scale yet. Who leads that team? India-based, graduating July 2027.
+
+**Josh Gevirtz** (251 characters)
+Hi Josh, your post on streaming STT inference with custom kernels is close to my work: a fused Triton kernel in SGLang (1.6-3.2x faster than PyTorch). Applying to Research Engineer, Post-Training. Gap: no speech models yet. Who is hiring? India-based.

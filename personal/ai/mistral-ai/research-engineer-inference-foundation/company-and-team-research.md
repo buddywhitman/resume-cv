@@ -24,3 +24,7 @@ Core of Mistral's inference stack: engine and orchestrator feature work and tuni
 
 ## Named contacts (public sources, found 2026-12-06; verify the name and title on LinkedIn before sending)
 - Nicolò Lucchesi: led Mistral Large 4 support in vLLM together with the Mistral Inference team, per the vLLM day-0 post (https://vllm.ai/blog/2026-10-29-mistral-large-4, Acknowledgement section). The best public name for this team; the post does not give his title or city, so confirm both on LinkedIn or GitHub.
+
+## Named contacts added 2026-12-14 (public sources; verify name, title and team on LinkedIn before sending)
+- **Julien Denize**: Mistral engineer; GitHub juliendenize; maintains mistral-common and mistral-inference. Source: github.com/mistralai/mistral-inference commits
+- **Nicolas Faurie**: Mistral engineer; mistral.ai address published on commits to mistralai/client-python (SSE streaming fixes, Jul 2026). Source: github.com/mistralai/client-python commits

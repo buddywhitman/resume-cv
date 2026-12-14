@@ -21,3 +21,7 @@ Find where voice models fall short, set targets, design evaluations that show wh
 
 ## Named contacts (public sources, found 2026-12-06; verify the name and title on LinkedIn before sending)
 - Andrew Seagraves: VP of Research at Deepgram, quoted on fine-tuning and customer vocabulary in an interview republished on Agora's blog (https://www.agora.io/en/blog/from-dark-matter-to-voice-ai-deepgrams-journey-to-speech-recognition). The post-training hiring manager is not named in any public source I found. Deepgram's leadership page says the CTO leads research and engineering (https://deepgram.com/company/leadership); read the CTO's name there, I did not copy it.
+
+## Named contacts added 2026-12-14 (public sources; verify name, title and team on LinkedIn before sending)
+- **Sam McKennoch**: Research Manager at Deepgram, per his Deepgram author page. Source: deepgram.com/authors/sam-mckennoch
+- **Josh Gevirtz**: credited on Deepgram's streaming STT custom-kernels post (name as shown on the post; verify the spelling). Source: blog.deepgram.com (streaming STT inference through custom kernels)
