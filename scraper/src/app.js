@@ -3907,6 +3907,31 @@ var UI_PHRASES = {"Use with AI":["Utiliser avec l'IA","Mit KI nutzen","Usar con 
   "Refreshed live from all ATS sources.":["Actualisé en direct depuis toutes les sources.", "Live von allen Quellen aktualisiert.", "Actualizado en vivo desde todas las fuentes.", "Atualizado ao vivo de todas as fontes.", "Aggiornato in tempo reale da tutte le fonti.", "Live vernieuwd vanuit alle bronnen.", "すべてのソースからリアルタイムで更新しました。", "已从所有来源实时刷新。", "모든 소스에서 실시간으로 새로고침했습니다.", "Обновлено в реальном времени из всех источников.", "تم التحديث مباشرة من جميع المصادر.", "Diperbarui langsung dari semua sumber.", "Đã làm mới trực tiếp từ mọi nguồn.", "Tüm kaynaklardan canlı yenilendi.", "Odświeżono na żywo ze wszystkich źródeł."],
   "Referral contacts are an Ultimate feature":["Les contacts de parrainage sont une fonction Ultimate", "Empfehlungskontakte sind eine Ultimate-Funktion", "Los contactos de referidos son una función Ultimate", "Contatos de indicação são um recurso Ultimate", "I contatti per referral sono una funzione Ultimate", "Verwijzingscontacten zijn een Ultimate-functie", "紹介コンタクトは Ultimate の機能です", "推荐联系人是 Ultimate 功能", "추천 연락처는 Ultimate 기능입니다", "Контакты для рекомендаций — функция Ultimate", "جهات الإحالة ميزة Ultimate", "Kontak referral adalah fitur Ultimate", "Liên hệ giới thiệu là tính năng Ultimate", "Referans kişileri bir Ultimate özelliğidir", "Kontakty polecające to funkcja Ultimate"],
   "Allow pop-ups to print the report.":["Autorisez les pop-ups pour imprimer le rapport.", "Erlauben Sie Pop-ups, um den Bericht zu drucken.", "Permite las ventanas emergentes para imprimir el informe.", "Permita pop-ups para imprimir o relatório.", "Consenti i pop-up per stampare il report.", "Sta pop-ups toe om het rapport af te drukken.", "レポートを印刷するにはポップアップを許可してください。", "请允许弹出窗口以打印报告。", "보고서를 인쇄하려면 팝업을 허용하세요.", "Разрешите всплывающие окна, чтобы распечатать отчёт.", "اسمح بالنوافذ المنبثقة لطباعة التقرير.", "Izinkan pop-up untuk mencetak laporan.", "Hãy cho phép cửa sổ bật lên để in báo cáo.", "Raporu yazdırmak için açılır pencerelere izin verin.", "Zezwól na wyskakujące okna, aby wydrukować raport."],
+  "Concept saved":["Concept enregistré", "Konzept gespeichert", "Concepto guardado", "Conceito salvo", "Concetto salvato", "Concept opgeslagen", "コンセプトを保存しました", "概念已保存", "개념을 저장했습니다", "Понятие сохранено", "تم حفظ المفهوم", "Konsep tersimpan", "Đã lưu khái niệm", "Kavram kaydedildi", "Pojęcie zapisane"],
+  "Could not reach the server. Try again.":["Impossible de joindre le serveur. Réessayez.", "Server nicht erreichbar. Versuchen Sie es erneut.", "No se pudo conectar con el servidor. Inténtalo de nuevo.", "Não foi possível acessar o servidor. Tente novamente.", "Impossibile raggiungere il server. Riprova.", "Kan de server niet bereiken. Probeer het opnieuw.", "サーバーに接続できませんでした。もう一度お試しください。", "无法连接服务器，请重试。", "서버에 연결하지 못했습니다. 다시 시도하세요.", "Не удалось связаться с сервером. Повторите попытку.", "تعذر الوصول إلى الخادم. حاول مرة أخرى.", "Tidak dapat menghubungi server. Coba lagi.", "Không kết nối được máy chủ. Hãy thử lại.", "Sunucuya ulaşılamadı. Tekrar deneyin.", "Nie udało się połączyć z serwerem. Spróbuj ponownie."],
+  "Could not revoke the key.":["Impossible de révoquer la clé.", "Der Schlüssel konnte nicht widerrufen werden.", "No se pudo revocar la clave.", "Não foi possível revogar a chave.", "Impossibile revocare la chiave.", "Kon de sleutel niet intrekken.", "キーを取り消せませんでした。", "无法撤销密钥。", "키를 폐기하지 못했습니다.", "Не удалось отозвать ключ.", "تعذر إلغاء المفتاح.", "Tidak dapat mencabut kunci.", "Không thu hồi được khóa.", "Anahtar iptal edilemedi.", "Nie udało się unieważnić klucza."],
+  "Could not sign out that device":["Impossible de déconnecter cet appareil", "Dieses Gerät konnte nicht abgemeldet werden", "No se pudo cerrar la sesión de ese dispositivo", "Não foi possível desconectar esse dispositivo", "Impossibile scollegare quel dispositivo", "Kon dat apparaat niet afmelden", "そのデバイスをサインアウトできませんでした", "无法让该设备退出登录", "해당 기기에서 로그아웃하지 못했습니다", "Не удалось завершить сеанс на этом устройстве", "تعذر تسجيل خروج هذا الجهاز", "Tidak dapat mengeluarkan perangkat itu", "Không đăng xuất được thiết bị đó", "Bu cihazın oturumu kapatılamadı", "Nie udało się wylogować tego urządzenia"],
+  "Give the concept a name and at least one keyword.":["Donnez un nom au concept et au moins un mot-clé.", "Geben Sie dem Konzept einen Namen und mindestens ein Stichwort.", "Ponle nombre al concepto y al menos una palabra clave.", "Dê um nome ao conceito e pelo menos uma palavra-chave.", "Dai un nome al concetto e almeno una parola chiave.", "Geef het concept een naam en minstens één trefwoord.", "コンセプトに名前とキーワードを1つ以上付けてください。", "请为概念命名并至少添加一个关键词。", "개념 이름과 키워드를 하나 이상 입력하세요.", "Дайте понятию название и хотя бы одно ключевое слово.", "أعطِ المفهوم اسمًا وكلمة مفتاحية واحدة على الأقل.", "Beri nama konsep dan setidaknya satu kata kunci.", "Hãy đặt tên cho khái niệm và ít nhất một từ khóa.", "Kavrama bir ad ve en az bir anahtar kelime verin.", "Nadaj pojęciu nazwę i co najmniej jedno słowo kluczowe."],
+  "Keep at least one field, or remove the company.":["Gardez au moins un champ, ou retirez l'entreprise.", "Behalten Sie mindestens ein Feld oder entfernen Sie das Unternehmen.", "Conserva al menos un campo o elimina la empresa.", "Mantenha pelo menos um campo ou remova a empresa.", "Mantieni almeno un campo o rimuovi l'azienda.", "Houd minstens één veld of verwijder het bedrijf.", "少なくとも1つの項目を残すか、企業を削除してください。", "请至少保留一个字段，或移除该公司。", "필드를 하나 이상 유지하거나 회사를 삭제하세요.", "Оставьте хотя бы одно поле или удалите компанию.", "أبقِ حقلًا واحدًا على الأقل أو أزل الشركة.", "Pertahankan setidaknya satu kolom, atau hapus perusahaan.", "Giữ ít nhất một trường, hoặc xóa công ty.", "En az bir alan bırakın ya da şirketi kaldırın.", "Zostaw co najmniej jedno pole albo usuń firmę."],
+  "Key revoked.":["Clé révoquée.", "Schlüssel widerrufen.", "Clave revocada.", "Chave revogada.", "Chiave revocata.", "Sleutel ingetrokken.", "キーを取り消しました。", "密钥已撤销。", "키를 폐기했습니다.", "Ключ отозван.", "تم إلغاء المفتاح.", "Kunci dicabut.", "Đã thu hồi khóa.", "Anahtar iptal edildi.", "Klucz unieważniony."],
+  "Lists hold 30 names.":["Une liste contient 30 noms.", "Listen fassen 30 Namen.", "Las listas admiten 30 nombres.", "As listas comportam 30 nomes.", "Le liste contengono 30 nomi.", "Lijsten bevatten 30 namen.", "リストは30件までです。", "列表最多 30 个名称。", "목록에는 30개까지 담을 수 있습니다.", "В списке до 30 названий.", "تتسع القوائم لـ 30 اسمًا.", "Daftar memuat 30 nama.", "Danh sách chứa tối đa 30 tên.", "Listeler 30 ad alır.", "Listy mieszczą 30 nazw."],
+  "No other devices are signed in":["Aucun autre appareil n'est connecté", "Keine anderen Geräte angemeldet", "No hay otros dispositivos conectados", "Nenhum outro dispositivo conectado", "Nessun altro dispositivo connesso", "Geen andere apparaten aangemeld", "他にサインインしているデバイスはありません", "没有其他已登录的设备", "로그인된 다른 기기가 없습니다", "Других устройств со входом нет", "لا توجد أجهزة أخرى مسجلة الدخول", "Tidak ada perangkat lain yang masuk", "Không có thiết bị nào khác đang đăng nhập", "Oturum açık başka cihaz yok", "Brak innych zalogowanych urządzeń"],
+  "Paste a Google Doc link first.":["Collez d'abord un lien Google Docs.", "Fügen Sie zuerst einen Google-Docs-Link ein.", "Primero pega un enlace de Google Docs.", "Cole primeiro um link do Google Docs.", "Incolla prima un link di Google Docs.", "Plak eerst een Google Docs-link.", "先に Google ドキュメントのリンクを貼り付けてください。", "请先粘贴 Google 文档链接。", "먼저 Google 문서 링크를 붙여넣으세요.", "Сначала вставьте ссылку на Google Документ.", "الصق رابط مستند Google أولًا.", "Tempel tautan Google Doc terlebih dahulu.", "Hãy dán liên kết Google Docs trước.", "Önce bir Google Dokümanlar bağlantısı yapıştırın.", "Najpierw wklej link do Dokumentu Google."],
+  "Paste or upload at least one company name.":["Collez ou importez au moins un nom d'entreprise.", "Fügen Sie mindestens einen Firmennamen ein oder laden Sie ihn hoch.", "Pega o sube al menos un nombre de empresa.", "Cole ou envie pelo menos um nome de empresa.", "Incolla o carica almeno un nome di azienda.", "Plak of upload minstens één bedrijfsnaam.", "企業名を1つ以上貼り付けるかアップロードしてください。", "请粘贴或上传至少一个公司名称。", "회사 이름을 하나 이상 붙여넣거나 업로드하세요.", "Вставьте или загрузите хотя бы одно название компании.", "الصق أو ارفع اسم شركة واحدًا على الأقل.", "Tempel atau unggah setidaknya satu nama perusahaan.", "Hãy dán hoặc tải lên ít nhất một tên công ty.", "En az bir şirket adı yapıştırın veya yükleyin.", "Wklej lub prześlij co najmniej jedną nazwę firmy."],
+  "Payment didn't go through - no charge was made. You can try again from Pricing.":["Le paiement n'a pas abouti, aucun montant n'a été débité. Vous pouvez réessayer depuis Tarifs.", "Die Zahlung ist fehlgeschlagen, es wurde nichts abgebucht. Sie können es unter Preise erneut versuchen.", "El pago no se completó y no se hizo ningún cargo. Puedes intentarlo de nuevo desde Precios.", "O pagamento não foi concluído e nada foi cobrado. Você pode tentar novamente em Preços.", "Il pagamento non è andato a buon fine, nessun addebito. Puoi riprovare da Prezzi.", "De betaling is niet gelukt; er is niets afgeschreven. Probeer het opnieuw via Prijzen.", "お支払いは完了せず、請求も発生していません。料金ページから再度お試しください。", "付款未成功，未产生任何扣款。你可以在“价格”页重试。", "결제가 완료되지 않았으며 청구되지 않았습니다. 요금제에서 다시 시도할 수 있습니다.", "Платёж не прошёл, деньги не списаны. Попробуйте снова на странице тарифов.", "لم تتم عملية الدفع ولم يتم خصم أي مبلغ. يمكنك المحاولة مرة أخرى من صفحة الأسعار.", "Pembayaran tidak berhasil dan tidak ada tagihan. Anda bisa mencoba lagi dari Harga.", "Thanh toán không thành công và chưa bị trừ tiền. Bạn có thể thử lại từ trang Bảng giá.", "Ödeme gerçekleşmedi, ücret alınmadı. Fiyatlandırma sayfasından tekrar deneyebilirsiniz.", "Płatność nie przeszła i nic nie pobrano. Możesz spróbować ponownie w Cenniku."],
+  "Please type your feedback first.":["Saisissez d'abord votre avis.", "Bitte geben Sie zuerst Ihr Feedback ein.", "Escribe primero tu comentario.", "Digite seu comentário primeiro.", "Scrivi prima il tuo feedback.", "Typ eerst je feedback.", "先にフィードバックを入力してください。", "请先输入你的反馈。", "먼저 의견을 입력하세요.", "Сначала введите отзыв.", "يرجى كتابة ملاحظاتك أولًا.", "Ketik masukan Anda terlebih dahulu.", "Hãy nhập phản hồi của bạn trước.", "Lütfen önce geri bildiriminizi yazın.", "Najpierw wpisz swoją opinię."],
+  "Posted! Community can upvote it now.":["Publié ! La communauté peut maintenant voter.", "Veröffentlicht! Die Community kann jetzt abstimmen.", "¡Publicado! La comunidad ya puede votarlo.", "Publicado! A comunidade já pode votar.", "Pubblicato! La community ora può votarlo.", "Geplaatst! De community kan er nu op stemmen.", "投稿しました。コミュニティが投票できます。", "已发布！社区现在可以为它投票。", "게시했습니다! 이제 커뮤니티가 추천할 수 있습니다.", "Опубликовано! Сообщество уже может голосовать.", "تم النشر! يمكن للمجتمع التصويت الآن.", "Terkirim! Komunitas kini bisa memberi suara.", "Đã đăng! Cộng đồng có thể bình chọn ngay.", "Yayınlandı! Topluluk artık oy verebilir.", "Opublikowano! Społeczność może już głosować."],
+  "Select the text and copy it.":["Sélectionnez le texte et copiez-le.", "Markieren Sie den Text und kopieren Sie ihn.", "Selecciona el texto y cópialo.", "Selecione o texto e copie.", "Seleziona il testo e copialo.", "Selecteer de tekst en kopieer hem.", "テキストを選択してコピーしてください。", "请选中文字并复制。", "텍스트를 선택해 복사하세요.", "Выделите текст и скопируйте его.", "حدد النص وانسخه.", "Pilih teks lalu salin.", "Hãy chọn văn bản và sao chép.", "Metni seçip kopyalayın.", "Zaznacz tekst i skopiuj go."],
+  "Session list unavailable":["Liste des sessions indisponible", "Sitzungsliste nicht verfügbar", "Lista de sesiones no disponible", "Lista de sessões indisponível", "Elenco sessioni non disponibile", "Sessielijst niet beschikbaar", "セッション一覧を表示できません", "会话列表不可用", "세션 목록을 사용할 수 없습니다", "Список сеансов недоступен", "قائمة الجلسات غير متاحة", "Daftar sesi tidak tersedia", "Không có danh sách phiên", "Oturum listesi kullanılamıyor", "Lista sesji niedostępna"],
+  "Six concepts at most.":["Six concepts au maximum.", "Höchstens sechs Konzepte.", "Máximo seis conceptos.", "No máximo seis conceitos.", "Al massimo sei concetti.", "Maximaal zes concepten.", "コンセプトは最大6件です。", "最多 6 个概念。", "개념은 최대 6개입니다.", "Не более шести понятий.", "ستة مفاهيم كحد أقصى.", "Maksimal enam konsep.", "Tối đa sáu khái niệm.", "En fazla altı kavram.", "Maksymalnie sześć pojęć."],
+  "Six programmes at most.":["Six programmes au maximum.", "Höchstens sechs Programme.", "Máximo seis programas.", "No máximo seis programas.", "Al massimo sei programmi.", "Maximaal zes programma's.", "プログラムは最大6件です。", "最多 6 个项目。", "프로그램은 최대 6개입니다.", "Не более шести программ.", "ستة برامج كحد أقصى.", "Maksimal enam program.", "Tối đa sáu chương trình.", "En fazla altı program.", "Maksymalnie sześć programów."],
+  "Starter comparison: the five tickers with most open roles. Replace them with your own.":["Comparaison de départ : les cinq tickers avec le plus d'offres. Remplacez-les par les vôtres.", "Start-Vergleich: die fünf Ticker mit den meisten offenen Stellen. Ersetzen Sie sie durch Ihre eigenen.", "Comparación inicial: los cinco tickers con más vacantes. Sustitúyelos por los tuyos.", "Comparação inicial: os cinco tickers com mais vagas. Substitua pelos seus.", "Confronto iniziale: i cinque ticker con più posizioni aperte. Sostituiscili con i tuoi.", "Startvergelijking: de vijf tickers met de meeste vacatures. Vervang ze door je eigen.", "初期比較：求人数が最も多い5銘柄です。ご自身の銘柄に置き換えてください。", "初始对比：开放职位最多的五个代码。请替换为你自己的。", "기본 비교: 채용 공고가 가장 많은 5개 종목입니다. 원하는 종목으로 바꾸세요.", "Стартовое сравнение: пять тикеров с наибольшим числом вакансий. Замените их своими.", "مقارنة مبدئية: الرموز الخمسة الأكثر وظائف مفتوحة. استبدلها برموزك.", "Perbandingan awal: lima ticker dengan lowongan terbanyak. Ganti dengan milik Anda.", "So sánh ban đầu: năm mã có nhiều vị trí mở nhất. Hãy thay bằng mã của bạn.", "Başlangıç karşılaştırması: en çok açık ilanı olan beş sembol. Kendi sembollerinizle değiştirin.", "Porównanie startowe: pięć tickerów z największą liczbą ofert. Zastąp je własnymi."],
+  "Still confirming your payment - refresh in a minute if it doesn't show up.":["Paiement toujours en cours de confirmation. Actualisez dans une minute s'il n'apparaît pas.", "Die Zahlung wird noch bestätigt. Laden Sie in einer Minute neu, falls sie nicht erscheint.", "Seguimos confirmando tu pago. Actualiza en un minuto si no aparece.", "Ainda confirmando seu pagamento. Atualize em um minuto se não aparecer.", "Stiamo ancora confermando il pagamento. Aggiorna tra un minuto se non compare.", "Je betaling wordt nog bevestigd. Vernieuw over een minuut als hij niet verschijnt.", "お支払いを確認中です。表示されない場合は1分後に再読み込みしてください。", "仍在确认付款。如未显示，请一分钟后刷新。", "결제를 확인하는 중입니다. 표시되지 않으면 1분 후 새로고침하세요.", "Платёж ещё подтверждается. Обновите страницу через минуту, если он не появится.", "ما زلنا نؤكد الدفع. حدّث الصفحة بعد دقيقة إن لم يظهر.", "Masih mengonfirmasi pembayaran. Muat ulang dalam semenit jika belum muncul.", "Vẫn đang xác nhận thanh toán. Hãy tải lại sau một phút nếu chưa thấy.", "Ödemeniz hâlâ doğrulanıyor. Görünmezse bir dakika sonra yenileyin.", "Wciąż potwierdzamy płatność. Odśwież za minutę, jeśli się nie pojawi."],
+  "That file is too large (2 MB at most).":["Ce fichier est trop volumineux (2 Mo maximum).", "Die Datei ist zu groß (höchstens 2 MB).", "El archivo es demasiado grande (máximo 2 MB).", "O arquivo é grande demais (no máximo 2 MB).", "Il file è troppo grande (massimo 2 MB).", "Dat bestand is te groot (maximaal 2 MB).", "ファイルが大きすぎます（最大 2 MB）。", "文件过大（最多 2 MB）。", "파일이 너무 큽니다(최대 2MB).", "Файл слишком большой (не более 2 МБ).", "الملف كبير جدًا (2 ميغابايت كحد أقصى).", "Berkas terlalu besar (maksimal 2 MB).", "Tệp quá lớn (tối đa 2 MB).", "Dosya çok büyük (en fazla 2 MB).", "Plik jest za duży (maksymalnie 2 MB)."],
+  "Thesis saved. The radar uses it too.":["Thèse enregistrée. Le radar l'utilise aussi.", "These gespeichert. Der Radar nutzt sie ebenfalls.", "Tesis guardada. El radar también la usa.", "Tese salva. O radar também a usa.", "Tesi salvata. Anche il radar la usa.", "These opgeslagen. De radar gebruikt hem ook.", "投資仮説を保存しました。レーダーにも使われます。", "投资论点已保存，雷达也会使用它。", "투자 논지를 저장했습니다. 레이더에도 사용됩니다.", "Тезис сохранён. Радар тоже его использует.", "تم حفظ الأطروحة. يستخدمها الرادار أيضًا.", "Tesis tersimpan. Radar juga memakainya.", "Đã lưu luận điểm. Radar cũng dùng nó.", "Tez kaydedildi. Radar da bunu kullanır.", "Teza zapisana. Radar też z niej korzysta."],
+  "Units saved":["Unités enregistrées", "Einheiten gespeichert", "Unidades guardadas", "Unidades salvas", "Unità salvate", "Eenheden opgeslagen", "単元を保存しました", "单元已保存", "단원을 저장했습니다", "Модули сохранены", "تم حفظ الوحدات", "Unit tersimpan", "Đã lưu học phần", "Üniteler kaydedildi", "Moduły zapisane"],
+  "Updated alert fields.":["Champs d'alerte mis à jour.", "Benachrichtigungsfelder aktualisiert.", "Campos de alerta actualizados.", "Campos de alerta atualizados.", "Campi dell'avviso aggiornati.", "Meldingsvelden bijgewerkt.", "アラート項目を更新しました。", "提醒字段已更新。", "알림 항목을 업데이트했습니다.", "Поля оповещения обновлены.", "تم تحديث حقول التنبيه.", "Kolom peringatan diperbarui.", "Đã cập nhật các trường cảnh báo.", "Uyarı alanları güncellendi.", "Zaktualizowano pola alertu."],
+  "You can pick an audience any time in Settings.":["Vous pouvez choisir une audience à tout moment dans les Paramètres.", "Sie können jederzeit in den Einstellungen eine Zielgruppe wählen.", "Puedes elegir un público en cualquier momento en Ajustes.", "Você pode escolher um público a qualquer momento em Configurações.", "Puoi scegliere un pubblico in qualsiasi momento nelle Impostazioni.", "Je kunt altijd een doelgroep kiezen in Instellingen.", "対象はいつでも設定で選べます。", "你可以随时在设置中选择受众。", "설정에서 언제든지 대상을 선택할 수 있습니다.", "Аудиторию можно выбрать в любой момент в настройках.", "يمكنك اختيار جمهور في أي وقت من الإعدادات.", "Anda dapat memilih audiens kapan saja di Pengaturan.", "Bạn có thể chọn đối tượng bất cứ lúc nào trong Cài đặt.", "Hedef kitleyi istediğiniz zaman Ayarlar'dan seçebilirsiniz.", "Odbiorców możesz wybrać w dowolnej chwili w Ustawieniach."],
   "Check for new roles":["Rechercher de nouvelles offres", "Nach neuen Stellen suchen", "Buscar nuevas ofertas", "Buscar novas vagas", "Cerca nuove offerte", "Zoek nieuwe vacatures", "新着求人を確認", "查看新职位", "새 공고 확인", "Проверить новые вакансии", "ابحث عن وظائف جديدة", "Cek lowongan baru", "Kiểm tra vị trí mới", "Yeni ilanları kontrol et", "Sprawdź nowe oferty"],
   "Mark as read":["Marquer comme lu", "Als gelesen markieren", "Marcar como leído", "Marcar como lido", "Segna come letto", "Markeren als gelezen", "既読にする", "标记为已读", "읽음으로 표시", "Отметить прочитанным", "وضع علامة مقروء", "Tandai dibaca", "Đánh dấu đã đọc", "Okundu işaretle", "Oznacz jako przeczytane"],
   "Search jobs":["Rechercher des offres", "Stellen suchen", "Buscar ofertas", "Buscar vagas", "Cerca offerte", "Vacatures zoeken", "求人を検索", "搜索职位", "공고 검색", "Поиск вакансий", "ابحث عن وظائف", "Cari lowongan", "Tìm việc", "İş ara", "Szukaj ofert"],
@@ -4631,7 +4656,7 @@ window.openClerkAuth = function(mode, _t0){
       toast(tl("Sign-in could not load. Check your connection and reload the page."));
       return;
     }
-    if (waited > 800 && !window.__authWaitShown) { window.__authWaitShown = true; toast("Opening sign-in\u2026"); }
+    if (waited > 800 && !window.__authWaitShown) { window.__authWaitShown = true; toast(tl("Opening sign-in\u2026")); }
     setTimeout(function(){ window.openClerkAuth(mode, t0); }, 200);
     return;
   }
@@ -6504,7 +6529,7 @@ function handleCheckoutReturn(clerkId){
   // the same toast/poll for a visit that already resolved one way or the other.
   history.replaceState({}, "", location.pathname);
   if (status === "failed" || status === "expired") {
-    toast("Payment didn't go through - no charge was made. You can try again from Pricing.");
+    toast(tl("Payment didn't go through - no charge was made. You can try again from Pricing."));
     return;
   }
   toast(tl("Confirming your payment…"));
@@ -6522,7 +6547,7 @@ function handleCheckoutReturn(clerkId){
           return;
         }
         if (++attempts < MAX_ATTEMPTS) setTimeout(poll, INTERVAL_MS);
-        else toast("Still confirming your payment - refresh in a minute if it doesn't show up.");
+        else toast(tl("Still confirming your payment - refresh in a minute if it doesn't show up."));
       })
       // A dropped connection mid-poll (disconnect, flaky network) is not a failure -
       // it just means this attempt didn't get an answer. Keep polling on the same
@@ -7207,12 +7232,12 @@ function renderAccountPanel(){
 
   if (others) {
     others.onclick = function(){
-      if (!Clerk.user.getSessions) { toast("Session list unavailable"); return; }
+      if (!Clerk.user.getSessions) { toast(tl("Session list unavailable")); return; }
       others.disabled = true;
       Clerk.user.getSessions().then(function(sessions){
         var current = Clerk.session ? Clerk.session.id : null;
         var stale = sessions.filter(function(s){ return s.id !== current; });
-        if (!stale.length) { toast("No other devices are signed in"); others.disabled = false; return; }
+        if (!stale.length) { toast(tl("No other devices are signed in")); others.disabled = false; return; }
         return Promise.all(stale.map(function(s){ return s.revoke(); })).then(function(){
           toast("Signed out " + stale.length + " other device" + (stale.length > 1 ? "s" : ""));
           loadDevices();
@@ -7276,7 +7301,7 @@ document.addEventListener("click", function(e){
     body: JSON.stringify({ clerk_id: cid, device_id: btn.getAttribute("data-revoke-device") })
   }).then(function(r){ return r.json(); })
     .then(function(){ toast(tl("Device signed out")); loadDeviceSlots(); })
-    .catch(function(){ toast("Could not sign out that device"); btn.disabled = false; });
+    .catch(function(){ toast(tl("Could not sign out that device")); btn.disabled = false; });
 });
 
 function loadDevices(){
@@ -7622,7 +7647,7 @@ function renderCompanyAlerts(d){
       var on = (curItem.fields && curItem.fields.length) ? curItem.fields.slice() : all.slice();
       var idx = on.indexOf(fld);
       if (idx > -1) {
-        if (on.length === 1) { toast("Keep at least one field, or remove the company."); return; }
+        if (on.length === 1) { toast(tl("Keep at least one field, or remove the company.")); return; }
         on.splice(idx, 1);
       } else on.push(fld);
       // Everything back on is the same as not narrowing at all.
@@ -7790,7 +7815,7 @@ function companyAlertsAction(payload){
       loadCompanyAlerts();
       if (payload.track) toast("Now tracking " + payload.track + ".");
       else if (payload.untrack) toast(tl("Stopped tracking."));
-      else toast("Updated alert fields.");
+      else toast(tl("Updated alert fields."));
     })
     .catch(function(){ if (st) st.textContent = "Request failed."; });
 }
@@ -9736,7 +9761,7 @@ function wireResumeUpload(){
   var gdocBtn = $("obResumeGdocGo");
   if (gdocBtn) gdocBtn.onclick = function(){
     var url = ($("obResumeGdoc").value || "").trim();
-    if (!url) { toast("Paste a Google Doc link first."); return; }
+    if (!url) { toast(tl("Paste a Google Doc link first.")); return; }
     submitResumeImport({ google_doc_url: url }, "Google Doc");
   };
 }
@@ -12037,7 +12062,7 @@ function iaRenderCompare(){
     if (!IA.compare.length && !IA.cmpSeeded && (IA.tickers || []).length) {       // never an empty page: start from the five biggest tickers
       IA.cmpSeeded = true;
       IA.compare = IA.tickers.slice().sort(function(a, b){ return (b.open_roles || 0) - (a.open_roles || 0); }).slice(0, 5).map(function(t){ return "T:" + t.ticker; });
-      toast("Starter comparison: the five tickers with most open roles. Replace them with your own.");
+      toast(tl("Starter comparison: the five tickers with most open roles. Replace them with your own."));
     }
     var chips = $("iaCmpChips"), dim = $("iaCmpDim").value, key = $("iaCmpKey").value.trim().toLowerCase();
     $("iaCmpKey").disabled = dim === "total";
@@ -12333,7 +12358,7 @@ function iaRenderData(){
     $("iaDaCode").innerHTML = "<div class='ia-codewrap'><pre class='ia-code' tabindex='0'><code>" + esc(SNIP[l]) + "</code></pre><button type='button' class='ia-btn ia-copy'>Copy</button></div>";
     $("iaDaCode").querySelector(".ia-copy").onclick = function(){
       var t = SNIP[l];
-      (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function(){ toast(tl("Copied.")); }, function(){ toast("Select the text and copy it."); });
+      (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function(){ toast(tl("Copied.")); }, function(){ toast(tl("Select the text and copy it.")); });
     };
   }
   $("iaDaLang").innerHTML = langs.map(function(x){ return "<button type='button' class='ia-btn ia-tog' data-l='" + x[0] + "' aria-pressed='false'>" + esc(x[1]) + "</button>"; }).join("");
@@ -12411,8 +12436,8 @@ function iaDataKeys(){
           if (!confirm("Revoke this key? Anything using it stops working at once.")) return;
           authFetch("/api/user/api-keys", { method: "POST", headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ clerk_id: state.clerkId || "", email: state.email || "", revoke: b.getAttribute("data-id") }) })
-            .then(function(r){ return r.json(); }).then(function(){ toast("Key revoked."); iaDataKeys(); })
-            .catch(function(){ toast("Could not revoke the key."); });
+            .then(function(r){ return r.json(); }).then(function(){ toast(tl("Key revoked.")); iaDataKeys(); })
+            .catch(function(){ toast(tl("Could not revoke the key.")); });
         };
       });
     }).catch(function(e){ iaErr(box, e, iaDataKeys); });
@@ -13285,7 +13310,7 @@ function iaRegionParams(v){ v = String(v || ""); if (v.indexOf("city:") === 0) r
 function iaListHas(key, v){ return (iaPrefs()[key] || []).indexOf(v) >= 0; }
 function iaListToggle(key, item){
   var cur = (iaPrefs()[key] || []).slice(), i = cur.indexOf(item);
-  if (i >= 0) cur.splice(i, 1); else if (cur.length < 30) cur.push(item); else { toast("Lists hold 30 names."); return Promise.resolve(cur); }
+  if (i >= 0) cur.splice(i, 1); else if (cur.length < 30) cur.push(item); else { toast(tl("Lists hold 30 names.")); return Promise.resolve(cur); }
   var o = {}; o[key] = cur; return iaSetPrefs(o, true).then(function(){ toast(i >= 0 ? "Removed from list" : "Added to list"); return cur; });
 }
 
@@ -13719,7 +13744,7 @@ function iaWizard(opt){
     else if (!box.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
   }
   document.addEventListener("keydown", trap, true);
-  function skip(){ try { localStorage.setItem("guaq.ia.wizskip", "1"); } catch (e) {} close(); if (!opt.reopen) toast("You can pick an audience any time in Settings."); }
+  function skip(){ try { localStorage.setItem("guaq.ia.wizskip", "1"); } catch (e) {} close(); if (!opt.reopen) toast(tl("You can pick an audience any time in Settings.")); }
   function draw(){
     if (st.step === 0) {
       body.innerHTML = "<h2 id='iaWizT'>Who is this workspace for?</h2><p class='sub'>Pick the audience closest to yours. It sets the pages, filters and tour you see first, and you can switch any time.</p>" +
@@ -14195,7 +14220,7 @@ iaTab("edu_concepts", function(sec){
       "<button type='button' class='ia-btn' id='ecSaveConcept'>Save concept</button><button type='button' class='ia-btn primary' id='ecGo'>Compare</button></div><div id='ecPrev' role='status' aria-live='polite'><p class='sub ia-small'>Type keywords to see how each one is matched, how many live roles it finds, and sample roles, before you save.</p></div><p class='sub ia-small'>Pick two to six. A concept matches a role when any of its keywords is a skill tag on the role (read from its description) or a whole word of its title. Saved concepts follow your account.</p>";
     $("ecSel").querySelectorAll(".ecp").forEach(function(b){ b.onclick = function(){
       var id = b.getAttribute("data-id"), i = picked.indexOf(id);
-      if (i >= 0) picked.splice(i, 1); else if (picked.length < 6) picked.push(id); else toast("Six concepts at most.");
+      if (i >= 0) picked.splice(i, 1); else if (picked.length < 6) picked.push(id); else toast(tl("Six concepts at most."));
       drawSel(); run();
     }; });
     $("ecSel").querySelectorAll(".ecdel").forEach(function(b){ b.onclick = function(){
@@ -14204,10 +14229,10 @@ iaTab("edu_concepts", function(sec){
     }; });
     $("ecSaveConcept").onclick = function(){
       var n = $("ecName").value.trim(), kw = $("ecKw").value.split(/[,\n]/).map(function(x){ return x.trim(); }).filter(Boolean);
-      if (!n || !kw.length) { toast("Give the concept a name and at least one keyword."); return; }
+      if (!n || !kw.length) { toast(tl("Give the concept a name and at least one keyword.")); return; }
       var cs = custom().filter(function(c){ return c.name !== n; }); cs.push({ name: n, keywords: kw.slice(0, 20) });
       if (picked.indexOf("u:" + n) < 0 && picked.length < 6) picked.push("u:" + n);
-      iaSaveX({ concepts: cs }, true).then(function(){ toast("Concept saved"); drawSel(); run(); });
+      iaSaveX({ concepts: cs }, true).then(function(){ toast(tl("Concept saved")); drawSel(); run(); });
     };
     $("ecGo").onclick = run;
     var ptm;
@@ -14735,7 +14760,7 @@ iaTab("edu_compare", function(sec){
     host.innerHTML = "<div class='ia-chips' id='ecmChips'>" + (picked.map(function(id, i){ return "<span class='ia-chip'>" + esc(lbl[id] || iaNice(id)) + "<button type='button' data-i='" + i + "' aria-label='Remove " + esc(lbl[id] || id) + "'>\u00d7</button></span>"; }).join("") || "<span class='sub ia-small'>None chosen yet</span>") + "</div><div id='ecmPk'></div>";
     host.querySelectorAll("#ecmChips button").forEach(function(b){ b.onclick = function(){ picked.splice(Number(b.getAttribute("data-i")), 1); drawPick(); runP(); }; });
     $("ecmPk").appendChild(iaCombo({ label: "Add a programme", placeholder: "Choose to add it", options: progOptions(), limit: 200, disabled: function(v){ return picked.indexOf(v) >= 0; },
-      onPick: function(it){ if (picked.length >= 6) { toast("Six programmes at most."); return; } picked.push(it.v); drawPick(); runP(); } }));
+      onPick: function(it){ if (picked.length >= 6) { toast(tl("Six programmes at most.")); return; } picked.push(it.v); drawPick(); runP(); } }));
   }
   function runP(){
     iaTPset({ cp: picked.join("~") });
@@ -14777,7 +14802,7 @@ iaTab("edu_compare", function(sec){
         onPick: function(it){ if (u.programmes.length < 40) { u.programmes.push(it.v); drawUnits(); } } }));
     });
     $("cuAdd").onclick = function(){ unitDraft.push({ label: "Unit " + (unitDraft.length + 1), cities: [], programmes: [] }); drawUnits(); };
-    $("cuSave").onclick = function(){ iaSaveX({ edu_units: unitDraft }, true).then(function(){ toast("Units saved"); }); };
+    $("cuSave").onclick = function(){ iaSaveX({ edu_units: unitDraft }, true).then(function(){ toast(tl("Units saved")); }); };
     $("cuRun").onclick = runU;
     if (!$("ecmOutU").innerHTML) runU();
   }
@@ -15223,7 +15248,7 @@ function iaConceptBuilder(host, o){
   if (o.initial && o.initial.name) nm.value = o.initial.name;
   nm.oninput = iaDebounce(refresh, 400);
   host.querySelector(".cbSave").onclick = function(){
-    var kws = field.get(); if (!nm.value.trim() || !kws.length) { toast("Give the concept a name and at least one keyword."); return; }
+    var kws = field.get(); if (!nm.value.trim() || !kws.length) { toast(tl("Give the concept a name and at least one keyword.")); return; }
     if (o.onSave) o.onSave(nm.value.trim(), kws);
   };
   refresh();
@@ -15416,13 +15441,13 @@ iaTab("vc_home", function(sec){
   }
   $("vhRead").onclick = function(){
     var list = iaParseList($("vhTa").value);
-    if (!list.length) { toast("Paste or upload at least one company name."); return; }
+    if (!list.length) { toast(tl("Paste or upload at least one company name.")); return; }
     if (list.length > 500) toast("Using the first 500 of " + list.length + " names.");
     $("vhTa").value = ""; addNames(list.slice(0, 500));
   };
   $("vhFile").onchange = function(){
     var f = this.files && this.files[0]; if (!f) return;
-    if (f.size > 2e6) { toast("That file is too large (2 MB at most)."); return; }
+    if (f.size > 2e6) { toast(tl("That file is too large (2 MB at most).")); return; }
     var rd = new FileReader(); rd.onload = function(){ $("vhTa").value = String(rd.result || ""); $("vhPaste").open = true; toast("Loaded " + iaParseList($("vhTa").value).length + " names. Press Match these names."); }; rd.readAsText(f);
     this.value = "";
   };
@@ -15578,7 +15603,7 @@ iaTab("vc_map", function(sec){
     });
   }
   $("vmGo").onclick = run;
-  $("vmSave").onclick = function(){ iaSetPrefs({ thesis: field.get() }, true).then(function(){ toast("Thesis saved. The radar uses it too."); }); };
+  $("vmSave").onclick = function(){ iaSetPrefs({ thesis: field.get() }, true).then(function(){ toast(tl("Thesis saved. The radar uses it too.")); }); };
   return function(){
     if (!field) {
       var init = iaTP("kw", "") ? iaTP("kw").split("|") : (iaPrefs().thesis || []);
@@ -16691,7 +16716,7 @@ document.addEventListener("click", function(e){
       break;
     case "fbSend":
       var txt = ($("fbText").value || "").trim();
-      if (!txt) { toast("Please type your feedback first."); return; }
+      if (!txt) { toast(tl("Please type your feedback first.")); return; }
       var newIdea = {
         id: Date.now(),
         t: txt.split(/[.!?]/)[0].slice(0, 70),
@@ -16715,9 +16740,9 @@ document.addEventListener("click", function(e){
         IDEAS.unshift(newIdea);
         $("fbText").value = "";
         renderFeedback();
-        toast("Posted! Community can upvote it now.");
+        toast(tl("Posted! Community can upvote it now."));
         fetchFeedbackIdeas();
-      }).catch(function(){ toast("Could not reach the server. Try again."); })
+      }).catch(function(){ toast(tl("Could not reach the server. Try again.")); })
         .then(function(){ b.disabled = false; });
       break;
   }
