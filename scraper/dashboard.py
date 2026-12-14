@@ -188,15 +188,30 @@ SUPPORT_EMAIL = os.getenv("SUPPORT_EMAIL", "support@guaqai.me")
 ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD")
 if not ADMIN_PASSWORD:
     # No hardcoded fallback password - a known default checked into source is a
-    # standing vulnerability. Generate one per-process-start and log it once instead;
-    # set ADMIN_PASSWORD explicitly for a stable password across restarts.
+    # standing vulnerability. Generate one per process start so admin login is simply
+    # unusable until ADMIN_PASSWORD is set. The value is never written to the log: logs
+    # are shipped to Axiom and read by more people than should hold the admin password.
+    # A developer at a terminal gets it on stderr instead.
     ADMIN_PASSWORD = secrets.token_urlsafe(18)
-    log.warning(
-        "ADMIN_PASSWORD not set - generated a one-time admin password for this run: %s "
-        "(set ADMIN_PASSWORD in the environment for a stable password across restarts)",
-        ADMIN_PASSWORD,
-    )
-ADMIN_PASSWORD_HASH = hashlib.sha256(ADMIN_PASSWORD.encode("utf-8")).hexdigest()
+    log.warning("ADMIN_PASSWORD is not set - admin login is disabled for this run "
+                "(set ADMIN_PASSWORD in the environment to enable it)")
+    try:
+        if sys.stderr.isatty():
+            sys.stderr.write("[dev] one-time admin password for this run: %s\n" % ADMIN_PASSWORD)
+    except Exception:
+        pass
+
+
+def admin_password_hash(password: str) -> str:
+    """PBKDF2-HMAC-SHA256 with a per-deployment salt. This is what admin_users stores and
+    what the login compares, so a copy of that table (or a backup of it) no longer yields
+    the password to a table of unsalted SHA-256 hashes. The 200k iterations cost ~60 ms,
+    and admin login is already rate-limited."""
+    salt = ("guaq-admin|" + (ADMIN_EMAIL or "admin")).encode("utf-8")
+    return hashlib.pbkdf2_hmac("sha256", (password or "").encode("utf-8"), salt, 200_000).hex()
+
+
+ADMIN_PASSWORD_HASH = admin_password_hash(ADMIN_PASSWORD)
 
 # --- Admin session cookie -----------------------------------------------------------
 # HTTP Basic Auth cannot be logged out of, and that is not a UI bug to work around - it
@@ -7060,7 +7075,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 email, _, password = decoded.partition(":")
                 if (email.strip().lower() == (ADMIN_EMAIL or "").strip().lower()
                         and hmac.compare_digest(
-                            hashlib.sha256(password.encode("utf-8")).hexdigest(),
+                            admin_password_hash(password),
                             ADMIN_PASSWORD_HASH)):
                     return True
             except Exception:
@@ -10828,7 +10843,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
             password = form.get("password", [""])[0] or ""
             ok = (email.lower() == (ADMIN_EMAIL or "").strip().lower()
                   and hmac.compare_digest(
-                      hashlib.sha256(password.encode("utf-8")).hexdigest(),
+                      admin_password_hash(password),
                       ADMIN_PASSWORD_HASH))
             if not ok:
                 # Same message for a wrong address and a wrong password: which of the two

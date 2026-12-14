@@ -67,7 +67,7 @@ class TestEmployerBrowser(unittest.TestCase):
         self.enterContext(patch.multiple(
             dashboard,
             ADMIN_EMAIL=OPS_EMAIL,
-            ADMIN_PASSWORD_HASH=hashlib.sha256(OPS_PASSWORD.encode()).hexdigest(),
+            ADMIN_PASSWORD_HASH=dashboard.admin_password_hash(OPS_PASSWORD),
         ))
         control = connect(dsn)
         self.addCleanup(control.close)
