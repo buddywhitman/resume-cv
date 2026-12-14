@@ -5,3 +5,4 @@
 ## Roles worked
 
 - [Site Reliability Engineer](../../personal/platforms/deepintent/site-reliability-engineer/README.md) · tailored · mass
+- [ Software Engineer - Data](../../personal/platforms/deepintent/software-engineer-data/README.md) · tailored · mass
