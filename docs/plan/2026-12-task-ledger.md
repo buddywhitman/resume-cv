@@ -17,9 +17,11 @@ the code on `beta`, not against memory. Merged PRs are named; an open item says 
 | I1 to I4 intel workspace | done | intel |
 | Landing third-party scripts after first paint | decided against | PostHog already idles in after paint, hero video loads lazily; Clerk is the sign-in path and One Tap, so delaying it risks sign-in for a small request-count win |
 | Copy and voice rules | done | `docs/voice.md`, `tests/test_copy_voice.py` (#719) |
-| Tokens (`src/tokens.css`, stylelint, hex 100 to 24, inline styles 320 to under 40) | open | blocked on `docs/restructure.md` slice 6 (CSS and JS out of the template); a codemod over the single-file template now would be reviewed twice |
+| Slice 6: CSS and JS out of the template | done | `src/shell.html`, `src/app.css`, `src/app.js`, `src/tokens.css`; template generated (#723) |
+| Tokens: type scale, colour constants, ratchet | done | raw font px 0, raw hex 163 to 35, inline styles 321 to 127 (#724, #728); under 40 is blocked by `display` toggles the script reads |
+| a11y: axe WCAG A/AA on six screens, light and dark, 1280 and 390 | done | one contrast fix, then clean (#731) |
 | Swipe stamps, map pane loading state, report and share, pager | done | #716 |
-| Translations for card, map and swipe text | done, partial site coverage | #717 |
+| Translations | done for cards, map, swipe, static title/aria text and every toast | #717, #721, #722, #725, #732; public `/map` SEO pages stay English like the rest of the public pages |
 
 ## EvidenceRank
 
@@ -27,9 +29,9 @@ the code on `beta`, not against memory. Merged PRs are named; an open item says 
 |---|---|
 | 0 descriptions stored, evidence trace, PersonaBench baseline | done |
 | 1 zones, negation and modality, typo rescue, boilerplate (shadow) | done; boilerplate stays shadow until PersonaBench shows Leak@50 holds |
-| 2 top-k and confidence per field | started: category top-3, margin and basis in the trace (#718); gold sets, label model, calibration, epistemic type per field open |
-| 3 GA2M intent ranker on apply events | not started |
-| 4 JobGraph and self-healing rule ledger | not started |
+| 2 top-k and confidence per field | methods done: top-3 and margin (#718), epistemic type per field, isotonic calibration, active-learning sampler (#726); gold labels and a label model need people |
+| 3 GA2M intent ranker on apply events | method done (#727); needs a randomised interleave to measure position bias, because impressions are not logged |
+| 4 JobGraph and self-healing rule ledger | methods done (#730); nightly job waits on gold labels |
 
 ## Owner actions
 
