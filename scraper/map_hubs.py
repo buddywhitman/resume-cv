@@ -517,11 +517,10 @@ def render(spec: dict, index: dict, base: str, jobs_index: dict | None = None, s
         f"{b.get('visa', 0):,} state visa sponsorship; {b.get('entry', 0):,} are entry-level.",
         f"Updated {as_of}.")
 
-    stats = [("On this map", f"{n:,}")]
-    if k != "root":
-        stats += [("State visa sponsorship", f"{b.get('visa', 0):,}"), ("Entry-level", f"{b.get('entry', 0):,}"),
-                  ("Employers", f"{b.get('companies', 0):,}")]
-    stat_html = "".join(f'<div class="hub-stat"><b>{_e(v)}</b><span>{_e(kk)}</span></div>' for kk, v in stats)
+    stats = [(f"{n:,}", "on this map")]
+    if k != "root":   # three phrase tiles, as on the /jobs pages (design brief P3)
+        stats += [(f"{b.get('companies', 0):,}", "employers"), (f"{b.get('visa', 0):,}", "state visa sponsorship")]
+    stat_html = job_hubs.stat_tiles(stats)
 
     # City / country list: the crawlable twin of the dots.
     if k == "root":
