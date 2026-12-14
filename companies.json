@@ -533,6 +533,12 @@
   "source": "https://www.israeldefense.co.il/en/node/72772",
   "stage": "Series A"
  },
+ "ElevenLabs": {
+  "checked": "2026-12-14",
+  "kind": "startup",
+  "source": "https://jobs.ashbyhq.com/ElevenLabs/35813150-a851-4821-b732-a037b4e6c4fe",
+  "stage": "Series C"
+ },
  "Elire": {
   "checked": "2026-11-14",
   "kind": "established",
@@ -834,6 +840,13 @@
   "raised_musd": 12.0,
   "source": "https://yourstory.com/2026/11/startup-news-and-updates-daily-roundup-november-19-2026",
   "stage": "Series B"
+ },
+ "Inco AI": {
+  "checked": "2026-12-14",
+  "kind": "startup",
+  "raised_musd": 45.0,
+  "source": "https://letsdatascience.com/news/inco-ai-raises-45m-seed-to-tune-ai-inference-with-agents-e2d85afd",
+  "stage": "Seed"
  },
  "Infisical": {
   "checked": "2026-12-10",

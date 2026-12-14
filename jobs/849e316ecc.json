@@ -1,6 +1,7 @@
 {
  "ats": "ashby",
  "company": "ElevenLabs",
+ "coverage": 1.0,
  "dedupe_key": "elevenlabsfullstackengineerbackendleaningcreativeagents",
  "elig": {
   "checked_with_jd": true,
@@ -16,10 +17,20 @@
  },
  "employment_type": "FullTime",
  "first_seen": "2026-11-12T07:00:19Z",
- "history": [],
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-12-14T02:17:32Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
  "id": "849e316ecc",
+ "jd_match": 1.0,
  "location": "Remote",
  "location_scope": "remote",
+ "packet": "applications/849e316ecc",
  "posted_at": "2026-10-07",
  "reasons": [
   "role family: full-stack / product engineering (+32)",
@@ -29,11 +40,11 @@
  ],
  "score": 91,
  "source": "board:ashby",
- "status": "scored",
+ "status": "tailored",
  "tier": "deep",
  "title": "Full-Stack Engineer (Backend Leaning) - Creative Agents ",
  "track": "full-stack",
- "updated_at": "2026-12-14T02:14:58Z",
+ "updated_at": "2026-12-14T02:18:15Z",
  "url": "https://jobs.ashbyhq.com/ElevenLabs/35813150-a851-4821-b732-a037b4e6c4fe",
  "work_mode": "remote"
 }

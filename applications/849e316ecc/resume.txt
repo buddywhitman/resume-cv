@@ -1,0 +1,61 @@
+                                                         Pulkit Kumar
++91 90030 37804 | pulkit.talks@gmail.com | buddywhitman.vercel.app | linkedin.com/in/buddywhitman | github.com/buddywhitman
+          Full-Stack Engineer · production agents, evals and MCP; shipped a 616K-posting AI product end to end
+      Bengaluru, India (IST, UTC+5:30) · Remote (India, overlaps European time zones); full-time from July 2027, earlier part-time if useful.
+Built and shipped Employed end to end without a spec: a 24/7 ingestion pipeline over about 5,000 employer boards, a Next.js multi-
+tenant app, an OAuth 2.1 MCP server and CLI used from Claude and ChatGPT, evaluation suites that caught real failures, and a launch
+that reached 188 sign-ups and 127 completed onboardings in 19 days.
+EXPERIENCE
+Chief Technology Officer (Full-Stack Engineer)                                                                         Jul 2026 - Present
+Guaq AI                                                                                                                     Bengaluru, IN
+  Founded and solo-built a B2C + B2B SaaS covering product, pricing, payments, growth (SEO/GEO, agent marketplaces) and
+  operations, documented in 30 architecture decision records.
+  Shipped a remote MCP server with OAuth 2.1 (PKCE, dynamic client registration, stateless HMAC tokens, OpenID discovery) and a
+  result widget, distributed to Claude, ChatGPT, Copilot, Cursor, Gemini and the MCP Registry, plus an npm CLI with 620 monthly
+  downloads.
+  Built a multi-tenant ticketing platform as a Turborepo monorepo (NestJS API, Next.js web, Expo mobile gate scanner) on
+  Prisma/Postgres (65 models) with BullMQ and 471 API tests.
+  Shipped the bag-design tool on Next.js + Supabase with an inventory admin (LLM-parsed Excel import), async queue polling, PDF spec
+  export, image-to-3D (Tripo3D), and Jest + Playwright tests on costing invariants.
+Founding Engineer                                                                                                    Jan 2026 - Jun 2026
+Fettle                                                                                                                     Hyderabad, IN
+  Shipped the React/TanStack Query dashboard (campaigns, transcripts with inline audio, escalations, department analytics) with
+  GitHub Actions build-and-deploy.
+  Shipped Sprint 3 of a corporate-wellness platform (24-model Django API + React admin): schema and security refactor, video CMS
+  with S3 uploads, bookings, notifications and HR analytics.
+  Wrote crash-safe call concurrency: per-call Redis TTL locks (SET NX EX 600) counted as live keys, replacing a counter that leaked slots
+  whenever a SIP call failed before its room existed. This ended "stalled campaign" deadlocks.
+  Took a hospital voice agent from a managed-platform prototype to a self-hosted trilingual production stack in four months, cutting
+  first-response latency from ~4 s to under 800 ms and CPU by 30% on a 4 GB host.
+Full-Stack Engineer                                                                                                  Jul 2024 - Dec 2024
+DCPR AI                                                                                                                     Bengaluru, IN
+  Benchmarked a client's fashion image-search system I built on 2,010 auto-generated, corpus-grounded queries (P@5 0.817 against a
+  0.888 ceiling, R@5 0.913), with weight ablations, a backbone comparison and latency profiling.
+  Replaced a sequential n8n workflow with a page-parallel Python worker (6.5× throughput on the same corpus) that scales near-
+  linearly across replicas (2.61× at 3) with exactly-once delivery under Redis or file locks.
+PROJECTS
+Self-hosted Linux infrastructure (homelab)
+  Built a two-node SLURM + OpenMPI 5.0.7 cluster with CUDA-aware MPI (an RTX 3070 Ti node under WSL2 plus a bare-metal Linux
+  node) and verified it end to end with GPU device-buffer MPI tests.
+SKILLS
+ML / AI: MCP, Agents, experimentation, speech, OpenAI API, AI agents, LiveKit Agents, PyTorch, SGLang, vLLM
+Practices: security, prototyping, testing, unit testing, architecture decision records, Agile, mentoring
+Infra & Cloud: monitoring, observability, CI/CD, Linux, Docker, Git, AWS, Cloudflare, GCP, Kubernetes (K8s)
+Languages: Python, TypeScript, Bash, C, C++, LaTeX, SQL, Verilog
+Frontend: React, room, Core Web Vitals, Tailwind CSS
+EDUCATION
+Manipal Institute of Technology (MAHE), Manipal                                                            Jul 2023 - Jul 2027 (expected)
+B.Tech, Electrical & Electronics Engineering (graduating July 2027); Minor in Data Science (MAHE × Johns Hopkins BSPH)
+PUBLICATIONS, PATENTS & HONOURS
+  IEEE VTC 2026 (first author): Physics-Informed Stochastic Receding Horizon Control for Energy Management in Solar Racing
+  Scientific Reports (Springer Nature) 2026: Multimodal Emotion-Adaptive Biofeedback System · Applied Psychophysiology and
+  Biofeedback (Springer Nature) 2026: pilot RCT on autonomic regulation and stress (co-author)
+  AISTATS 2027 submission, first author (causal inference, under review)
+  3 Indian provisional patents · Finalist (top 30 of 13K+ teams), Emergent x YC VibeCon 2026 · 8 awards, ESVC 2025-26 (Best Engineering
+  Design twice)
+OPEN SOURCE
+  Contributed FlowPrefill to vLLM's v1 scheduler: CUDA-event sub-chunk prefill preemption with a starvation bound found during
+  benchmarking, cutting P99 TTFT 21% (991 → 779 ms) and mean TTFT 8.5% on Qwen3-1.7B at zero added host syncs.
+  Contributed P-EAGLE parallel speculative drafting to SGLang: a fused Triton kernel that builds all K draft inputs in one launch (1.6-3.2x
+  faster than the PyTorch reference) plus host-sync-free dynamic speculation length.
+
