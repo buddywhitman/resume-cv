@@ -122,8 +122,8 @@ h3{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(
 .btn.admin:hover{background:var(--cream);border-color:var(--ink)}
 :root[data-theme="dark"] .btn.admin{background:#2a2520;color:var(--text);border-color:var(--muted)}
 :root[data-theme="dark"] .btn.admin:hover{background:var(--surface-2);border-color:var(--text)}
-.btn.warning{background:var(--c-amber);color:var(--c-white);border-color:var(--c-amber-dk);font-weight:600}
-.btn.warning:hover{background:var(--c-amber-dk);border-color:var(--c-amber-xdk)}
+.btn.warning{background:var(--c-amber-dk);color:var(--c-white);border-color:var(--c-amber-xdk);font-weight:600}  /* amber-dk under white text is 5:1; plain amber was 3.2:1 (axe) */
+.btn.warning:hover{background:var(--c-amber-xdk);border-color:var(--c-amber-xdk)}
 :root[data-theme="dark"] .btn.warning{background:var(--c-amber-dk);color:#fef3c7;border-color:var(--c-amber)}
 :root[data-theme="dark"] .btn.warning:hover{background:var(--c-amber-xdk);border-color:#f59e0b}
 /* The header's subscription CTA (renderTierCta() sets its label/confetti). Hidden by
