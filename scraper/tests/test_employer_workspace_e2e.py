@@ -309,6 +309,7 @@ class TestEmployerBrowser(unittest.TestCase):
                 headers=headers, data={"settings": {"persona": workspace}},
             )
             self.assertEqual(settings.status, 200, settings.text())
+            recruiter.get_by_role("button", name="Open menu", exact=True).click()  # phone: picker lives in the menu
             picker = recruiter.get_by_role("combobox", name="Switch workspace")
             expect(picker).to_be_visible()
             self.assertEqual(parse_qs(urlsplit(recruiter.url).query),
