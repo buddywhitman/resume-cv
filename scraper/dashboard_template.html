@@ -1936,14 +1936,11 @@ body.map-view .filters-bar,body.map-view #appFilters,body.map-view #refreshFeedB
 @media (prefers-reduced-motion:reduce){.ia-skel i{animation:none}}
 .ia-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px;margin:0 0 18px}
 .ia-kpi{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:12px 14px;min-width:0}
-.ia-kpi .k{display:block;font-size:12px;font-weight:600;color:var(--muted);padding-right:38px}
-.ia-kpi{position:relative}
-.ia-cite{position:absolute;top:8px;right:8px;font-family:inherit;font-size:11px;font-weight:600;line-height:1;color:var(--muted);background:none;border:1px solid var(--line);border-radius:6px;padding:4px 6px;cursor:pointer;opacity:0;transition:opacity .15s}
+.ia-kpi .k{display:block;font-size:12px;font-weight:600;color:var(--muted)}
+.ia-cite{display:inline-block;margin-top:8px;font-family:inherit;font-size:11px;font-weight:600;line-height:1;color:var(--muted);background:none;border:1px solid var(--line);border-radius:6px;padding:4px 6px;cursor:pointer;opacity:0;transition:opacity .15s}
 .ia-kpi:hover .ia-cite,.ia-cite:focus-visible,.ia-cite.ia-cited{opacity:1}
-@media (hover:none){.ia-cite{opacity:1;position:static;display:inline-block;margin-top:8px}.ia-kpi .k{padding-right:0}}
-.ia-sent{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin:0 0 10px}
-.ia-sent b{font-size:20px;font-variant-numeric:tabular-nums}
-.ia-sent .up{color:var(--good,#1a7f37)}.ia-sent .down{color:var(--bad,#c0392b)}
+@media (hover:none),(max-width:900px){.ia-cite{opacity:1}}
+@media (max-width:600px){.ia-ccbar .ia-pv{display:none}.ia-kpis{grid-template-columns:1fr 1fr;gap:8px}.ia-kpi{padding:10px 12px}.ia-kpi b{font-size:22px}}
 .ia-kpi b{display:block;font-size:26px;letter-spacing:-.5px;line-height:1.15;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .ia-kpi small{display:block;font-size:11px;color:var(--muted);margin-top:2px}
 .ia-cover:empty{display:none}.ia-cover{margin:14px 0 6px}
@@ -2146,9 +2143,8 @@ body.map-view .filters-bar,body.map-view #appFilters,body.map-view #refreshFeedB
 #intel-workspace-picker{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--muted)}
 #intel-workspace-picker[hidden]{display:none}
 #intel-workspace-picker select{max-width:190px;min-height:32px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text);font:inherit;font-size:13px;padding:2px 6px}
-#view-org [class*="cl-organization"]{color:var(--text) !important}
-.ia-head .ia-pv{float:right;margin:0 0 8px 12px !important;font-size:13px}
-.ia-head::after{content:"";display:table;clear:both}
+#view-org [class*="cl-organization"],#clerk-org-switcher-b2b [class*="cl-"]{color:var(--text) !important}
+.ia-ccbar .ia-pv{margin-left:8px}
 .ia-skg{margin:0 0 6px}
 @media (max-width:900px){.ia-filtbtn{display:inline-block}}
 @media (max-width:700px){
@@ -16339,10 +16335,10 @@ function iaTab(id, build){
     var sec = iaSec(id); if (!sec) return;
     if (!sec._load) {
       sec._load = build(sec);
-      var head = sec.querySelector(".ia-head");
-      if (head && id !== "edu_report" && !head.querySelector("[data-ia-pv]")) {
-        head.insertAdjacentHTML("beforeend", "<button type='button' class='ia-btn ia-pv' data-ia-pv style='margin-top:8px'>Print or save as PDF</button>");
-        head.querySelector("[data-ia-pv]").onclick = function(){ iaPrintView(sec, id); };
+      if (sec.querySelector(".ia-head") && id !== "edu_report" && !sec.querySelector("[data-ia-pv]")) {
+        var tb = iaToolbar(sec);
+        tb.insertAdjacentHTML("beforeend", "<button type='button' class='ia-btn ia-pv' data-ia-pv>Print or save as PDF</button>");
+        tb.querySelector("[data-ia-pv]").onclick = function(){ iaPrintView(sec, id); };
       }
     }
     sec._load();
@@ -16484,17 +16480,23 @@ function iaEnhanceDetails(d){
   d.addEventListener("toggle", function(){ var cur = iaCcState(); cur[key] = d.open ? 1 : 0; try { localStorage.setItem(IA_CC_KEY, JSON.stringify(cur)); } catch (e) {} });
   d._ccSet = function(open){ d.open = open; };
 }
+// One toolbar row under the page heading: Collapse all, Expand all, Print. Created by whichever asks first.
+function iaToolbar(sec){
+  var bar = sec.querySelector(".ia-ccbar"); if (bar) return bar;
+  bar = document.createElement("div"); bar.className = "ia-ccbar";
+  var head = sec.querySelector(".ia-head");
+  if (head && head.parentNode === sec) sec.insertBefore(bar, head.nextSibling); else sec.insertBefore(bar, sec.firstChild);
+  return bar;
+}
 function iaCcBar(sec){
   var cards = sec.querySelectorAll(".ia-cc, details.ia-collapse[data-cid]");
-  if (cards.length < 3 || sec.querySelector(".ia-ccbar")) return;
-  var bar = document.createElement("div"); bar.className = "ia-ccbar";
-  bar.innerHTML = "<button type='button' class='ia-btn' data-all='0'>Collapse all</button><button type='button' class='ia-btn' data-all='1'>Expand all</button>";
-  bar.querySelectorAll("button").forEach(function(b){ b.onclick = function(){
+  if (cards.length < 3 || sec.querySelector(".ia-ccbar [data-all]")) return;
+  var bar = iaToolbar(sec);
+  bar.insertAdjacentHTML("afterbegin", "<button type='button' class='ia-btn' data-all='0'>Collapse all</button><button type='button' class='ia-btn' data-all='1'>Expand all</button>");
+  bar.querySelectorAll("[data-all]").forEach(function(b){ b.onclick = function(){
     var open = b.getAttribute("data-all") === "1";
     sec.querySelectorAll(".ia-cc, details.ia-collapse[data-cid]").forEach(function(c){ if (c._ccSet) c._ccSet(open, true); });
   }; });
-  var head = sec.querySelector(".ia-head");
-  if (head && head.parentNode === sec) sec.insertBefore(bar, head.nextSibling); else sec.insertBefore(bar, sec.firstChild);
 }
 var iaCcPending = false;
 function iaEnhanceAll(){
@@ -17058,10 +17060,9 @@ iaTab("edu_home", function(sec){
       var a = v.slice(n - 4).reduce(function(x, y){ return x + y; }, 0), b = v.slice(n - 8, n - 4).reduce(function(x, y){ return x + y; }, 0);
       var ch = b ? (a - b) / b : null, dir = ch == null ? "" : ch > 0.03 ? "up" : ch < -0.03 ? "down" : "";
       var word = ch == null ? "" : dir === "up" ? "more than" : dir === "down" ? "fewer than" : "about the same as";
-      var fig = iaN(a) + " entry-level roles first seen in the last four weeks to " + (d.weeks || [])[n - 1] + (ch == null ? "" : ", " + (ch >= 0 ? "+" : "") + iaPc(ch) + " on the four weeks before");
-      el.innerHTML = "<div class='ia-sent'><b>" + iaN(a) + "</b><span>entry-level roles first seen in the last four weeks</span>" +
-        (ch == null ? "" : "<b class='" + dir + "'>" + (ch >= 0 ? "+" : "") + iaPc(ch) + "</b><span>" + word + " the four weeks before</span>") +
-        "<button type='button' class='ia-cite' style='position:static;opacity:1' data-cite='" + esc(fig) + "'>Cite</button></div><div id='ehSentCh'></div>" +
+      var wk = (d.weeks || [])[n - 1], chs = ch == null ? "–" : (ch >= 0 ? "+" : "") + iaPc(ch);
+      el.innerHTML = iaKpis([{ k: "Entry roles first seen, last 4 weeks", v: iaN(a), s: "four weeks to the week of " + wk },
+        { k: "Change on the 4 weeks before", v: chs, s: ch == null ? "no earlier weeks to compare" : word + " the four weeks before" }]) + "<div id='ehSentCh'></div>" +
         "<p class='sub ia-small'>The last twelve weeks at most. Weekly history starts " + esc(d.history_starts || "") + ", the first week our daily panel read the market at scale; earlier weeks are our coverage starting, not hiring. A year-on-year comparison appears once a year of history exists.</p>";
       iaLine($("ehSentCh"), [{ name: "Entry-level roles first seen", slot: 1, points: iaSeries({ weeks: d.weeks, values: v }) }], { title: "Entry-level roles first seen per week", height: 180 });
     });

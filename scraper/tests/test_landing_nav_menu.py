@@ -33,16 +33,25 @@ def menus():
 
 
 class TestEveryHamburgerActuallyOpensSomething(unittest.TestCase):
-    def test_there_are_two_of_them(self):
-        """One for the landing header, one for the app shell's tabs. A third means this
-        file is out of date, not that the test is wrong."""
-        self.assertEqual(["landingHamburger", "navHamburger"],
+    def test_there_are_three_of_them(self):
+        """One for the landing header, one for the app shell's tabs, one for the B2B
+        workspace header on phones. A fourth means this file is out of date."""
+        self.assertEqual(["iaHdrBurger", "landingHamburger", "navHamburger"],
                          sorted(b for b, _ in menus()))
+
+    def test_the_workspace_burger_opens_its_drawer(self):
+        """The workspace menu is a dialog drawer opened through iaLayer, which keeps
+        aria-expanded on the opener in step with the drawer."""
+        self.assertIn('id="iaHdrBurger"', TPL)
+        self.assertRegex(TPL, r'hb\.onclick = function\(\)\{ iaLayer\(d, !d\.classList\.contains\("ia-on"\), hb\)')
+        self.assertIn("id='iaDrawer'", TPL.replace('"', "'"))
 
     def test_the_click_handler_toggles_the_element_named_in_aria_controls(self):
         """aria-expanded on one element and the class toggle on another is how a menu
         ends up announcing the opposite of what it is doing."""
         for btn, target in menus():
+            if btn == "iaHdrBurger":
+                continue            # a dialog drawer, covered by the test above
             m = re.search(r'case "%s":\s*var \w+ = \$\("(\w+)"\)\.classList\.toggle'
                           r'\("open"\);\s*\w+\.setAttribute\("aria-expanded"' % btn, TPL)
             self.assertIsNotNone(m, "%s has no toggle case in the click handler" % btn)
