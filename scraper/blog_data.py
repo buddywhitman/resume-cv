@@ -5,11 +5,11 @@ Edit markdown source in scraper/content/blogs/*.md and run:
     python scraper/scripts/maintenance/build_blogs.py
 """
 
-BLOG_AS_OF = '2026-12-13T19:31:00Z'
+BLOG_AS_OF = '2026-12-14T05:09:50Z'
 
-BLOG_SCHEDULED = (('accenture-fresher-hiring-india', '2026-12-19T03:30:00Z'), ('bangalore-jobs-for-freshers', '2026-12-14T03:30:00Z'), ('capgemini-off-campus-hiring-freshers', '2026-12-19T08:30:00Z'), ('chennai-jobs-for-freshers', '2026-12-16T08:30:00Z'), ('cisco-india-fresher-jobs', '2026-12-21T03:30:00Z'), ('cognizant-genc-off-campus-hiring', '2026-12-18T08:30:00Z'), ('cover-letter-india-freshers', '2026-12-20T03:30:00Z'), ('ctc-to-in-hand-salary-freshers-india', '2026-12-17T13:30:00Z'), ('delhi-ncr-jobs-for-freshers', '2026-12-14T13:30:00Z'), ('do-entry-level-jobs-need-a-degree-india', '2026-12-16T13:30:00Z'), ('do-job-postings-specify-batch-year-india', '2026-12-17T03:30:00Z'), ('germany-entry-level-job-postings-apprenticeships-definition', '2026-12-16T12:00:00Z'), ('government-internships-india-niti-drdo', '2026-12-18T03:30:00Z'), ('how-many-job-postings-state-visa-sponsorship', '2026-12-22T13:30:00Z'), ('hyderabad-jobs-for-freshers', '2026-12-14T08:30:00Z'), ('infosys-off-campus-hiring-2026', '2026-12-15T03:30:00Z'), ('is-indian-job-market-bad-freshers-2026', '2026-12-21T08:30:00Z'), ('kolkata-ahmedabad-jobs-for-freshers', '2026-12-23T08:30:00Z'), ('micron-india-jobs-sanand-hyderabad', '2026-12-22T03:30:00Z'), ('most-common-entry-level-job-titles-india', '2026-12-20T08:30:00Z'), ('mumbai-jobs-for-freshers', '2026-12-15T13:30:00Z'), ('new-york-pay-transparency-job-postings-remote', '2026-12-15T15:00:00Z'), ('nvidia-india-jobs-freshers', '2026-12-23T03:30:00Z'), ('one-employer-dominates-job-posting-count', '2026-12-14T12:00:00Z'), ('pm-internship-scheme-should-you-join', '2026-12-15T08:30:00Z'), ('product-manager-jobs-for-freshers-india', '2026-12-19T13:30:00Z'), ('pune-jobs-for-freshers', '2026-12-16T03:30:00Z'), ('qualcomm-india-fresher-jobs-2027-campus-hire', '2026-12-21T13:30:00Z'), ('summer-internships-2027-is-it-too-late', '2026-12-18T13:30:00Z'), ('swiggy-fresher-jobs-early-careers', '2026-12-20T13:30:00Z'), ('trainee-apprentice-graduate-engineer-trainee-jobs-india', '2026-12-17T08:30:00Z'), ('uk-graduate-jobs-largest-entry-level-employers', '2026-12-15T12:00:00Z'), ('us-entry-level-job-postings-what-the-tag-includes', '2026-12-14T15:00:00Z'), ('vlsi-chip-design-jobs-freshers-india', '2026-12-22T08:30:00Z'))
+BLOG_SCHEDULED = (('accenture-fresher-hiring-india', '2026-12-19T03:30:00Z'), ('capgemini-off-campus-hiring-freshers', '2026-12-19T08:30:00Z'), ('chennai-jobs-for-freshers', '2026-12-16T08:30:00Z'), ('cisco-india-fresher-jobs', '2026-12-21T03:30:00Z'), ('cognizant-genc-off-campus-hiring', '2026-12-18T08:30:00Z'), ('cover-letter-india-freshers', '2026-12-20T03:30:00Z'), ('ctc-to-in-hand-salary-freshers-india', '2026-12-17T13:30:00Z'), ('delhi-ncr-jobs-for-freshers', '2026-12-14T13:30:00Z'), ('do-entry-level-jobs-need-a-degree-india', '2026-12-16T13:30:00Z'), ('do-job-postings-specify-batch-year-india', '2026-12-17T03:30:00Z'), ('germany-entry-level-job-postings-apprenticeships-definition', '2026-12-16T12:00:00Z'), ('government-internships-india-niti-drdo', '2026-12-18T03:30:00Z'), ('how-many-job-postings-state-visa-sponsorship', '2026-12-22T13:30:00Z'), ('hyderabad-jobs-for-freshers', '2026-12-14T08:30:00Z'), ('infosys-off-campus-hiring-2026', '2026-12-15T03:30:00Z'), ('is-indian-job-market-bad-freshers-2026', '2026-12-21T08:30:00Z'), ('kolkata-ahmedabad-jobs-for-freshers', '2026-12-23T08:30:00Z'), ('micron-india-jobs-sanand-hyderabad', '2026-12-22T03:30:00Z'), ('most-common-entry-level-job-titles-india', '2026-12-20T08:30:00Z'), ('mumbai-jobs-for-freshers', '2026-12-15T13:30:00Z'), ('new-york-pay-transparency-job-postings-remote', '2026-12-15T15:00:00Z'), ('nvidia-india-jobs-freshers', '2026-12-23T03:30:00Z'), ('one-employer-dominates-job-posting-count', '2026-12-14T12:00:00Z'), ('pm-internship-scheme-should-you-join', '2026-12-15T08:30:00Z'), ('product-manager-jobs-for-freshers-india', '2026-12-19T13:30:00Z'), ('pune-jobs-for-freshers', '2026-12-16T03:30:00Z'), ('qualcomm-india-fresher-jobs-2027-campus-hire', '2026-12-21T13:30:00Z'), ('summer-internships-2027-is-it-too-late', '2026-12-18T13:30:00Z'), ('swiggy-fresher-jobs-early-careers', '2026-12-20T13:30:00Z'), ('trainee-apprentice-graduate-engineer-trainee-jobs-india', '2026-12-17T08:30:00Z'), ('uk-graduate-jobs-largest-entry-level-employers', '2026-12-15T12:00:00Z'), ('us-entry-level-job-postings-what-the-tag-includes', '2026-12-14T15:00:00Z'), ('vlsi-chip-design-jobs-freshers-india', '2026-12-22T08:30:00Z'))
 
-BLOG_SLUGS = ('how-the-employed-hiring-index-works', 'job-posting-dates-posted-first-seen-last-seen', 'sap-jobs-for-freshers-india', 'how-to-check-job-posting-still-open', 'banks-hiring-freshers-india-goldman-jpmorgan-citi-dbs', 'big-four-fresher-jobs-india-ey-pwc', 'questions-to-ask-labour-market-data-vendor', 'core-engineering-jobs-for-freshers-india', 'remote-hybrid-job-postings-nine-countries', 'design-jobs-for-freshers-india', 'qa-testing-jobs-for-freshers-india', 'job-posting-data-point-in-time-look-ahead-bias', 'cybersecurity-jobs-for-freshers-india', 'job-posting-duplicates-vacancy-counts', 'cloud-devops-jobs-for-freshers-india', 'data-science-ai-jobs-for-freshers-india', 'ontario-job-posting-rules-2026-pay-ai-canadian-experience', 'marketing-content-jobs-for-freshers-india', 'washington-job-posting-pay-range-rule', 'customer-support-jobs-for-freshers-india', 'sales-business-development-jobs-for-freshers-india', 'job-posting-data-curriculum-review', 'non-tech-jobs-for-freshers-india', 'eu-pay-transparency-directive-job-applicants', 'hr-jobs-for-freshers-india', 'how-old-are-live-job-postings-india', 'job-posting-data-same-store-index', 'internships-in-india-where-they-are', 'do-us-job-postings-show-salary', 'who-is-hiring-freshers-india-now', 'software-engineer-fresher-skills-india', 'data-analyst-jobs-for-freshers-india', 'work-from-home-jobs-for-freshers-india', 'entry-level-jobs-by-city-india', 'tcs-fresher-hiring-2027-batch-status', 'india-entry-level-hiring-snapshot-december-2026', 'why-entry-level-jobs-ask-for-experience-india', 'deloitte-usi-analyst-eligibility-freshers', 'amazon-india-sde-eligibility-freshers', 'ltimindtree-eligibility-branch-batch-degree-criteria', 'hcltech-eligibility-branch-batch-degree-criteria', 'capgemini-eligibility-branch-batch-degree-criteria', 'cognizant-eligibility-branch-batch-degree-criteria', 'accenture-eligibility-branch-batch-degree-criteria', 'wipro-eligibility-branch-batch-degree-criteria', 'infosys-eligibility-branch-batch-degree-criteria', 'tcs-eligibility-branch-batch-degree-criteria', 'cgpa-to-percentage-converter-indian-universities', 'bsc-it-mathematics-software-jobs-india', 'diploma-lateral-entry-btech-placement-eligibility', 'online-distance-degrees-validity-it-jobs-india', 'tech-jobs-without-coding-dsa-freshers-india', 'applying-for-full-time-jobs-before-graduation-india', 'foreign-students-nri-eligibility-indian-it-jobs', 'medical-fitness-requirements-indian-it-companies', 'aicte-ugc-degree-recognition-off-campus-jobs', 'mtech-freshers-off-campus-eligibility-rules', 'immediate-joiner-notice-period-freshers-explained', 'bca-bsc-cs-graduates-sde-eligibility-india', '10th-12th-percentage-criteria-it-companies-india', 'education-gap-rules-indian-it-companies', 'reapplication-cooldown-period-indian-it-companies', 'batch-year-eligibility-cutoffs-indian-tech-hiring', 'backlog-rules-off-campus-hiring-drives-india', 'tech-companies-all-branches-allowed-directory', 'tech-companies-no-cgpa-cutoff-freshers', 'non-cs-engineering-branches-software-jobs-eligibility', 'early-career-tech-hiring-trends-2026', 'best-job-portals-for-freshers-india', 'state-of-ats-ingestion-460k-jobs')
+BLOG_SLUGS = ('bangalore-jobs-for-freshers', 'how-the-employed-hiring-index-works', 'job-posting-dates-posted-first-seen-last-seen', 'sap-jobs-for-freshers-india', 'how-to-check-job-posting-still-open', 'banks-hiring-freshers-india-goldman-jpmorgan-citi-dbs', 'big-four-fresher-jobs-india-ey-pwc', 'questions-to-ask-labour-market-data-vendor', 'core-engineering-jobs-for-freshers-india', 'remote-hybrid-job-postings-nine-countries', 'design-jobs-for-freshers-india', 'qa-testing-jobs-for-freshers-india', 'job-posting-data-point-in-time-look-ahead-bias', 'cybersecurity-jobs-for-freshers-india', 'job-posting-duplicates-vacancy-counts', 'cloud-devops-jobs-for-freshers-india', 'data-science-ai-jobs-for-freshers-india', 'ontario-job-posting-rules-2026-pay-ai-canadian-experience', 'marketing-content-jobs-for-freshers-india', 'washington-job-posting-pay-range-rule', 'customer-support-jobs-for-freshers-india', 'sales-business-development-jobs-for-freshers-india', 'job-posting-data-curriculum-review', 'non-tech-jobs-for-freshers-india', 'eu-pay-transparency-directive-job-applicants', 'hr-jobs-for-freshers-india', 'how-old-are-live-job-postings-india', 'job-posting-data-same-store-index', 'internships-in-india-where-they-are', 'do-us-job-postings-show-salary', 'who-is-hiring-freshers-india-now', 'software-engineer-fresher-skills-india', 'data-analyst-jobs-for-freshers-india', 'work-from-home-jobs-for-freshers-india', 'entry-level-jobs-by-city-india', 'tcs-fresher-hiring-2027-batch-status', 'india-entry-level-hiring-snapshot-december-2026', 'why-entry-level-jobs-ask-for-experience-india', 'deloitte-usi-analyst-eligibility-freshers', 'amazon-india-sde-eligibility-freshers', 'ltimindtree-eligibility-branch-batch-degree-criteria', 'hcltech-eligibility-branch-batch-degree-criteria', 'capgemini-eligibility-branch-batch-degree-criteria', 'cognizant-eligibility-branch-batch-degree-criteria', 'accenture-eligibility-branch-batch-degree-criteria', 'wipro-eligibility-branch-batch-degree-criteria', 'infosys-eligibility-branch-batch-degree-criteria', 'tcs-eligibility-branch-batch-degree-criteria', 'cgpa-to-percentage-converter-indian-universities', 'bsc-it-mathematics-software-jobs-india', 'diploma-lateral-entry-btech-placement-eligibility', 'online-distance-degrees-validity-it-jobs-india', 'tech-jobs-without-coding-dsa-freshers-india', 'applying-for-full-time-jobs-before-graduation-india', 'foreign-students-nri-eligibility-indian-it-jobs', 'medical-fitness-requirements-indian-it-companies', 'aicte-ugc-degree-recognition-off-campus-jobs', 'mtech-freshers-off-campus-eligibility-rules', 'immediate-joiner-notice-period-freshers-explained', 'bca-bsc-cs-graduates-sde-eligibility-india', '10th-12th-percentage-criteria-it-companies-india', 'education-gap-rules-indian-it-companies', 'reapplication-cooldown-period-indian-it-companies', 'batch-year-eligibility-cutoffs-indian-tech-hiring', 'backlog-rules-off-campus-hiring-drives-india', 'tech-companies-all-branches-allowed-directory', 'tech-companies-no-cgpa-cutoff-freshers', 'non-cs-engineering-branches-software-jobs-eligibility', 'early-career-tech-hiring-trends-2026', 'best-job-portals-for-freshers-india', 'state-of-ats-ingestion-460k-jobs')
 
 BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portals-for-freshers-india',
                                            'title': 'Best Job Portals for '
@@ -33953,40 +33953,291 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                            'Employed index reads; many SAP '
                                            'partners that hire through '
                                            'referrals and agencies are not '
-                                           'included.</p>'}}
+                                           'included.</p>'},
+  'bangalore-jobs-for-freshers': { 'slug': 'bangalore-jobs-for-freshers',
+                                   'title': 'Jobs for Freshers in Bangalore: '
+                                            '2,553 Live Entry-Level Roles, and '
+                                            'Who Posts Them',
+                                   'description': 'Bengaluru had 2,553 '
+                                                  'entry-level roles live on '
+                                                  'employer career sites in '
+                                                  'the month to 5 December '
+                                                  '2026, from 677 employers. '
+                                                  'The role mix, the biggest '
+                                                  'posters, and how to use it.',
+                                   'seo_title': 'Jobs for Freshers in '
+                                                'Bangalore (December 2026)',
+                                   'seo_description': '2,553 entry-level roles '
+                                                      'live in Bengaluru from '
+                                                      '677 employers: software '
+                                                      'leads, but sales, '
+                                                      'marketing and finance '
+                                                      'roles add up. Top '
+                                                      'employers and how to '
+                                                      'apply.',
+                                   'published_at': '2026-12-14T03:30:00Z',
+                                   'updated_at': '2026-12-14T03:30:00Z',
+                                   'author': { 'name': 'Guaq AI Research Team',
+                                               'role': 'Career and Hiring '
+                                                       'Research',
+                                               'url': 'https://jobs.guaqai.me',
+                                               'avatar_url': '/assets/brand/wordmark-light.png'},
+                                   'category': 'Market Intelligence',
+                                   'tags': [ 'bengaluru',
+                                             'bangalore',
+                                             'freshers',
+                                             'cities'],
+                                   'reading_time_minutes': 5,
+                                   'word_count': 448,
+                                   'featured': False,
+                                   'og_image': 'https://jobs.guaqai.me/assets/hero-product.jpg',
+                                   'faqs': [ { 'question': 'How many fresher '
+                                                           'jobs are there in '
+                                                           'Bangalore?',
+                                               'answer': 'The Employed index '
+                                                         'recorded 2,553 '
+                                                         'entry-level roles in '
+                                                         'Bengaluru live on '
+                                                         'employer career '
+                                                         'sites between 5 '
+                                                         'November and 5 '
+                                                         'December 2026, from '
+                                                         '677 different '
+                                                         'employers. That is '
+                                                         '14.8% of the 17,273 '
+                                                         'Bengaluru roles live '
+                                                         'in the same window.'},
+                                             { 'question': 'Which companies '
+                                                           'hire freshers in '
+                                                           'Bangalore?',
+                                               'answer': 'In the Employed '
+                                                         'index snapshot, the '
+                                                         'employers with the '
+                                                         'most entry-level '
+                                                         'Bengaluru roles were '
+                                                         'Hewlett Packard '
+                                                         'Enterprise (143), '
+                                                         'Accenture (130), '
+                                                         'Goldman Sachs (65), '
+                                                         'Eurofins (64), Cisco '
+                                                         '(58), Infosys (49) '
+                                                         'and Bosch India '
+                                                         '(39).'},
+                                             { 'question': 'Are there '
+                                                           'internships in '
+                                                           'Bangalore?',
+                                               'answer': 'Yes, more than '
+                                                         'anywhere else in '
+                                                         'India on employer '
+                                                         'career sites: 319 of '
+                                                         'the 1,315 India '
+                                                         'internships in the '
+                                                         'Employed index '
+                                                         'snapshot (24.3%) '
+                                                         'were in Bengaluru.'}],
+                                   'cross_links': [ { 'label': 'Which Indian '
+                                                               'city has the '
+                                                               'most '
+                                                               'entry-level '
+                                                               'jobs?',
+                                                      'url': '/blogs/entry-level-jobs-by-city-india'},
+                                                    { 'label': 'Browse live '
+                                                               'Bengaluru '
+                                                               'roles',
+                                                      'url': '/feed'}],
+                                   'data_sources': [ { '"Employed index snapshot': 'India '
+                                                                                   'roles '
+                                                                                   'live '
+                                                                                   'on '
+                                                                                   'employer '
+                                                                                   'career '
+                                                                                   'sites '
+                                                                                   '5 '
+                                                                                   'November '
+                                                                                   'to '
+                                                                                   '5 '
+                                                                                   'December '
+                                                                                   '2026 '
+                                                                                   'whose '
+                                                                                   'location '
+                                                                                   'maps '
+                                                                                   'to '
+                                                                                   'Bengaluru"'},
+                                                     { '"Google Trends, India, past 30 days to 5 December 2026': 'related '
+                                                                                                                 'queries '
+                                                                                                                 'for '
+                                                                                                                 "'jobs "
+                                                                                                                 'for '
+                                                                                                                 'freshers\'"'}],
+                                   'toc': [ { 'id': '1-the-size-of-the-market',
+                                              'text': '1. The size of the '
+                                                      'market',
+                                              'level': 2},
+                                            { 'id': '2-what-the-roles-are',
+                                              'text': '2. What the roles are',
+                                              'level': 2},
+                                            { 'id': '3-who-posts-the-most',
+                                              'text': '3. Who posts the most',
+                                              'level': 2},
+                                            { 'id': '4-internships-and-remote-work',
+                                              'text': '4. Internships and '
+                                                      'remote work',
+                                              'level': 2},
+                                            { 'id': '5-how-to-use-this',
+                                              'text': '5. How to use this',
+                                              'level': 2},
+                                            { 'id': 'limits',
+                                              'text': 'Limits',
+                                              'level': 3}],
+                                   'html': '<p><strong>Bengaluru has more '
+                                           'fresher jobs than any other Indian '
+                                           'city, spread across far more than '
+                                           'software.</strong> In the Employed '
+                                           'index, 2,553 entry-level roles in '
+                                           'Bengaluru were live on employer '
+                                           'career sites between 5 November '
+                                           'and 5 December 2026, posted by 677 '
+                                           'different employers. Software '
+                                           'development is the biggest single '
+                                           'group, but sales, marketing, '
+                                           'finance and data roles together '
+                                           'outnumber it.</p>\n'
+                                           '<p>&quot;Bangalore jobs for '
+                                           'freshers&quot; is one of the most '
+                                           'searched fresher queries in India: '
+                                           'it was among the top related '
+                                           'searches for &quot;jobs for '
+                                           'freshers&quot; on <a '
+                                           'href="https://trends.google.com/trends/explore?date=today%201-m&amp;geo=IN&amp;q=jobs%20for%20freshers">Google '
+                                           'Trends</a> over the past 30 '
+                                           'days.</p>\n'
+                                           '<p>Checked on 5 December '
+                                           '2026.</p>\n'
+                                           '<h2 id="1-the-size-of-the-market" '
+                                           'class="blog-heading"><a '
+                                           'href="#1-the-size-of-the-market" '
+                                           'class="heading-anchor" '
+                                           'aria-hidden="true">#</a> 1. The '
+                                           'size of the market</h2>\n'
+                                           '<p>Of 17,273 Bengaluru roles live '
+                                           'in the Employed index, 2,553 '
+                                           '(14.8%) were entry-level: 293 '
+                                           'internships, 290 new-grad roles '
+                                           'and 1,970 junior roles. The low '
+                                           'entry-level share reflects how '
+                                           'many mid and senior engineering '
+                                           'roles Bengaluru has; the absolute '
+                                           'number of fresher openings is '
+                                           'still the highest in the '
+                                           'country.</p>\n'
+                                           '<h2 id="2-what-the-roles-are" '
+                                           'class="blog-heading"><a '
+                                           'href="#2-what-the-roles-are" '
+                                           'class="heading-anchor" '
+                                           'aria-hidden="true">#</a> 2. What '
+                                           'the roles are</h2>\n'
+                                           '<div class="table-wrap"><table '
+                                           'class="reftable"><thead><tr><th>Role '
+                                           'family (by '
+                                           'title)</th><th>Entry-level roles '
+                                           'in '
+                                           'Bengaluru</th></tr></thead><tbody><tr><td>Software '
+                                           'engineer or '
+                                           'developer</td><td>280</td></tr><tr><td>Sales '
+                                           'and business '
+                                           'development</td><td>164</td></tr><tr><td>Marketing '
+                                           'and '
+                                           'content</td><td>102</td></tr><tr><td>Finance '
+                                           'and '
+                                           'accounts</td><td>100</td></tr><tr><td>Data '
+                                           'science, ML and '
+                                           'AI</td><td>96</td></tr><tr><td>Data '
+                                           'analyst</td><td>62</td></tr><tr><td>HR '
+                                           'and '
+                                           'recruiting</td><td>60</td></tr><tr><td>Customer '
+                                           'support</td><td>41</td></tr></tbody></table></div>\n'
+                                           '<p>Source: Employed index, '
+                                           'entry-level Bengaluru roles live 5 '
+                                           'November to 5 December 2026.</p>\n'
+                                           '<p>By the Employed index&#x27;s '
+                                           'domain tags, 21.4% of '
+                                           'Bengaluru&#x27;s entry-level roles '
+                                           'were tech and 17.8% business.</p>\n'
+                                           '<h2 id="3-who-posts-the-most" '
+                                           'class="blog-heading"><a '
+                                           'href="#3-who-posts-the-most" '
+                                           'class="heading-anchor" '
+                                           'aria-hidden="true">#</a> 3. Who '
+                                           'posts the most</h2>\n'
+                                           '<p>Hewlett Packard Enterprise '
+                                           '(143) and Accenture (130) posted '
+                                           'the most entry-level Bengaluru '
+                                           'roles in the Employed index, '
+                                           'followed by Goldman Sachs (65), '
+                                           'Eurofins (64), Cisco (58), Infosys '
+                                           '(49), Bosch India (39) and HP '
+                                           '(38). Most of these are large '
+                                           'global firms with Bengaluru '
+                                           'technology or operations '
+                                           'centres.</p>\n'
+                                           '<h2 '
+                                           'id="4-internships-and-remote-work" '
+                                           'class="blog-heading"><a '
+                                           'href="#4-internships-and-remote-work" '
+                                           'class="heading-anchor" '
+                                           'aria-hidden="true">#</a> 4. '
+                                           'Internships and remote work</h2>\n'
+                                           '<p>Bengaluru had 319 of the 1,315 '
+                                           'India internships in the Employed '
+                                           'index (24.3%), the most of any '
+                                           'city. Remote entry-level roles '
+                                           'were rare: 89 (3.5%) were marked '
+                                           'remote, 140 hybrid and 269 '
+                                           'on-site, with most not '
+                                           'saying.</p>\n'
+                                           '<h2 id="5-how-to-use-this" '
+                                           'class="blog-heading"><a '
+                                           'href="#5-how-to-use-this" '
+                                           'class="heading-anchor" '
+                                           'aria-hidden="true">#</a> 5. How to '
+                                           'use this</h2>\n'
+                                           '<ol><li><strong>Do not only search '
+                                           '&quot;software&quot;</strong>: the '
+                                           'Employed index shows hundreds of '
+                                           'entry-level sales, marketing, '
+                                           'finance and data roles in '
+                                           'Bengaluru.</li><li><strong>Target '
+                                           'the large centres</strong>: a '
+                                           'handful of employers post a big '
+                                           'share of entry-level roles, so set '
+                                           'alerts on their careers '
+                                           'sites.</li><li><strong>Plan to be '
+                                           'in the city</strong>: with few '
+                                           'remote roles, being able to '
+                                           'interview and join on-site '
+                                           'matters.</li></ol>\n'
+                                           '<p>Find live entry-level Bengaluru '
+                                           'roles from employer career sites '
+                                           'on <a '
+                                           'href="https://jobs.guaqai.me/feed">Employed</a>.</p>\n'
+                                           '<h3 id="limits" '
+                                           'class="blog-heading"><a '
+                                           'href="#limits" '
+                                           'class="heading-anchor" '
+                                           'aria-hidden="true">#</a> '
+                                           'Limits</h3>\n'
+                                           '<p>Bengaluru here includes '
+                                           'locations written as Bangalore or '
+                                           'Bengaluru. Counts cover the more '
+                                           'than 13,000 employer career sites '
+                                           'the Employed index reads, not '
+                                           'every employer in the city.</p>'}}
 
-BLOG_TAGS = { 'hiring-index': ['how-the-employed-hiring-index-works'],
-  'methodology': ['how-the-employed-hiring-index-works'],
-  'labour-market': ['how-the-employed-hiring-index-works'],
-  'alternative-data': [ 'how-the-employed-hiring-index-works',
-                        'job-posting-data-same-store-index'],
-  'global': [ 'job-posting-dates-posted-first-seen-last-seen',
-              'how-to-check-job-posting-still-open',
-              'questions-to-ask-labour-market-data-vendor',
-              'remote-hybrid-job-postings-nine-countries',
-              'job-posting-data-point-in-time-look-ahead-bias',
-              'job-posting-duplicates-vacancy-counts',
-              'ontario-job-posting-rules-2026-pay-ai-canadian-experience',
-              'washington-job-posting-pay-range-rule',
-              'job-posting-data-curriculum-review',
-              'eu-pay-transparency-directive-job-applicants',
-              'job-posting-data-same-store-index',
-              'do-us-job-postings-show-salary'],
-  'labour-market-data': [ 'job-posting-dates-posted-first-seen-last-seen',
-                          'questions-to-ask-labour-market-data-vendor',
-                          'remote-hybrid-job-postings-nine-countries',
-                          'job-posting-data-point-in-time-look-ahead-bias',
-                          'job-posting-duplicates-vacancy-counts',
-                          'job-posting-data-curriculum-review'],
-  'data-quality': [ 'job-posting-dates-posted-first-seen-last-seen',
-                    'job-posting-duplicates-vacancy-counts'],
-  'research-desks': [ 'job-posting-dates-posted-first-seen-last-seen',
-                      'questions-to-ask-labour-market-data-vendor',
-                      'job-posting-data-point-in-time-look-ahead-bias',
-                      'job-posting-duplicates-vacancy-counts'],
-  'sap': ['sap-jobs-for-freshers-india'],
-  'erp': ['sap-jobs-for-freshers-india'],
-  'freshers': [ 'sap-jobs-for-freshers-india',
+BLOG_TAGS = { 'bengaluru': [ 'bangalore-jobs-for-freshers',
+                 'entry-level-jobs-by-city-india'],
+  'bangalore': ['bangalore-jobs-for-freshers'],
+  'freshers': [ 'bangalore-jobs-for-freshers',
+                'sap-jobs-for-freshers-india',
                 'banks-hiring-freshers-india-goldman-jpmorgan-citi-dbs',
                 'big-four-fresher-jobs-india-ey-pwc',
                 'core-engineering-jobs-for-freshers-india',
@@ -34041,6 +34292,40 @@ BLOG_TAGS = { 'hiring-index': ['how-the-employed-hiring-index-works'],
                 'tech-companies-no-cgpa-cutoff-freshers',
                 'non-cs-engineering-branches-software-jobs-eligibility',
                 'best-job-portals-for-freshers-india'],
+  'cities': [ 'bangalore-jobs-for-freshers',
+              'internships-in-india-where-they-are',
+              'entry-level-jobs-by-city-india'],
+  'hiring-index': ['how-the-employed-hiring-index-works'],
+  'methodology': ['how-the-employed-hiring-index-works'],
+  'labour-market': ['how-the-employed-hiring-index-works'],
+  'alternative-data': [ 'how-the-employed-hiring-index-works',
+                        'job-posting-data-same-store-index'],
+  'global': [ 'job-posting-dates-posted-first-seen-last-seen',
+              'how-to-check-job-posting-still-open',
+              'questions-to-ask-labour-market-data-vendor',
+              'remote-hybrid-job-postings-nine-countries',
+              'job-posting-data-point-in-time-look-ahead-bias',
+              'job-posting-duplicates-vacancy-counts',
+              'ontario-job-posting-rules-2026-pay-ai-canadian-experience',
+              'washington-job-posting-pay-range-rule',
+              'job-posting-data-curriculum-review',
+              'eu-pay-transparency-directive-job-applicants',
+              'job-posting-data-same-store-index',
+              'do-us-job-postings-show-salary'],
+  'labour-market-data': [ 'job-posting-dates-posted-first-seen-last-seen',
+                          'questions-to-ask-labour-market-data-vendor',
+                          'remote-hybrid-job-postings-nine-countries',
+                          'job-posting-data-point-in-time-look-ahead-bias',
+                          'job-posting-duplicates-vacancy-counts',
+                          'job-posting-data-curriculum-review'],
+  'data-quality': [ 'job-posting-dates-posted-first-seen-last-seen',
+                    'job-posting-duplicates-vacancy-counts'],
+  'research-desks': [ 'job-posting-dates-posted-first-seen-last-seen',
+                      'questions-to-ask-labour-market-data-vendor',
+                      'job-posting-data-point-in-time-look-ahead-bias',
+                      'job-posting-duplicates-vacancy-counts'],
+  'sap': ['sap-jobs-for-freshers-india'],
+  'erp': ['sap-jobs-for-freshers-india'],
   'consulting': [ 'sap-jobs-for-freshers-india',
                   'big-four-fresher-jobs-india-ey-pwc'],
   'job-seekers': [ 'how-to-check-job-posting-still-open',
@@ -34150,15 +34435,12 @@ BLOG_TAGS = { 'hiring-index': ['how-the-employed-hiring-index-works'],
   'hiring-signals': ['job-posting-data-same-store-index'],
   'job-posting-data': ['job-posting-data-same-store-index'],
   'students': ['internships-in-india-where-they-are'],
-  'cities': [ 'internships-in-india-where-they-are',
-              'entry-level-jobs-by-city-india'],
   'hiring': ['who-is-hiring-freshers-india-now'],
   'software-engineering': ['software-engineer-fresher-skills-india'],
   'tech-stack': ['software-engineer-fresher-skills-india'],
   'data-analyst': ['data-analyst-jobs-for-freshers-india'],
   'work-from-home': ['work-from-home-jobs-for-freshers-india'],
   'job-scams': ['work-from-home-jobs-for-freshers-india'],
-  'bengaluru': ['entry-level-jobs-by-city-india'],
   'delhi-ncr': ['entry-level-jobs-by-city-india'],
   'tcs': [ 'tcs-fresher-hiring-2027-batch-status',
            'tcs-eligibility-branch-batch-degree-criteria'],
@@ -34257,7 +34539,8 @@ BLOG_TAGS = { 'hiring-index': ['how-the-employed-hiring-index-works'],
   'data-audit': ['state-of-ats-ingestion-460k-jobs'],
   'ingestion': ['state-of-ats-ingestion-460k-jobs']}
 
-BLOG_CATEGORIES = { 'Market Intelligence': [ 'how-the-employed-hiring-index-works',
+BLOG_CATEGORIES = { 'Market Intelligence': [ 'bangalore-jobs-for-freshers',
+                           'how-the-employed-hiring-index-works',
                            'job-posting-dates-posted-first-seen-last-seen',
                            'sap-jobs-for-freshers-india',
                            'banks-hiring-freshers-india-goldman-jpmorgan-citi-dbs',
@@ -51731,13 +52014,210 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                  '13,000 employer career sites the Employed '
                                  'index reads; many SAP partners that hire '
                                  'through referrals and agencies are not '
-                                 'included.\n'}
+                                 'included.\n',
+  'bangalore-jobs-for-freshers': '---\n'
+                                 'title: "Jobs for Freshers in Bangalore: '
+                                 '2,553 Live Entry-Level Roles, and Who Posts '
+                                 'Them"\n'
+                                 'slug: "bangalore-jobs-for-freshers"\n'
+                                 'description: "Bengaluru had 2,553 '
+                                 'entry-level roles live on employer career '
+                                 'sites in the month to 5 December 2026, from '
+                                 '677 employers. The role mix, the biggest '
+                                 'posters, and how to use it."\n'
+                                 'seo_title: "Jobs for Freshers in Bangalore '
+                                 '(December 2026)"\n'
+                                 'seo_description: "2,553 entry-level roles '
+                                 'live in Bengaluru from 677 employers: '
+                                 'software leads, but sales, marketing and '
+                                 'finance roles add up. Top employers and how '
+                                 'to apply."\n'
+                                 'published_at: "2026-12-14T03:30:00Z"\n'
+                                 'updated_at: "2026-12-14T03:30:00Z"\n'
+                                 'author:\n'
+                                 '  name: "Guaq AI Research Team"\n'
+                                 '  role: "Career and Hiring Research"\n'
+                                 '  url: "https://jobs.guaqai.me"\n'
+                                 '  avatar_url: '
+                                 '"/assets/brand/wordmark-light.png"\n'
+                                 'category: "Market Intelligence"\n'
+                                 'tags:\n'
+                                 '  - "bengaluru"\n'
+                                 '  - "bangalore"\n'
+                                 '  - "freshers"\n'
+                                 '  - "cities"\n'
+                                 'reading_time_minutes: 5\n'
+                                 'featured: false\n'
+                                 'og_image: '
+                                 '"https://jobs.guaqai.me/assets/hero-product.jpg"\n'
+                                 'faqs:\n'
+                                 '  - question: "How many fresher jobs are '
+                                 'there in Bangalore?"\n'
+                                 '    answer: "The Employed index recorded '
+                                 '2,553 entry-level roles in Bengaluru live on '
+                                 'employer career sites between 5 November and '
+                                 '5 December 2026, from 677 different '
+                                 'employers. That is 14.8% of the 17,273 '
+                                 'Bengaluru roles live in the same window."\n'
+                                 '  - question: "Which companies hire freshers '
+                                 'in Bangalore?"\n'
+                                 '    answer: "In the Employed index snapshot, '
+                                 'the employers with the most entry-level '
+                                 'Bengaluru roles were Hewlett Packard '
+                                 'Enterprise (143), Accenture (130), Goldman '
+                                 'Sachs (65), Eurofins (64), Cisco (58), '
+                                 'Infosys (49) and Bosch India (39)."\n'
+                                 '  - question: "Are there internships in '
+                                 'Bangalore?"\n'
+                                 '    answer: "Yes, more than anywhere else in '
+                                 'India on employer career sites: 319 of the '
+                                 '1,315 India internships in the Employed '
+                                 'index snapshot (24.3%) were in Bengaluru."\n'
+                                 'cross_links:\n'
+                                 '  - label: "Which Indian city has the most '
+                                 'entry-level jobs?"\n'
+                                 '    url: '
+                                 '"/blogs/entry-level-jobs-by-city-india"\n'
+                                 '  - label: "Browse live Bengaluru roles"\n'
+                                 '    url: "/feed"\n'
+                                 'data_sources:\n'
+                                 '  - "Employed index snapshot: India roles '
+                                 'live on employer career sites 5 November to '
+                                 '5 December 2026 whose location maps to '
+                                 'Bengaluru"\n'
+                                 '  - "Google Trends, India, past 30 days to 5 '
+                                 "December 2026: related queries for 'jobs for "
+                                 'freshers\'"\n'
+                                 '---\n'
+                                 '\n'
+                                 '**Bengaluru has more fresher jobs than any '
+                                 'other Indian city, spread across far more '
+                                 'than software.** In the Employed index, '
+                                 '2,553 entry-level roles in Bengaluru were '
+                                 'live on employer career sites between 5 '
+                                 'November and 5 December 2026, posted by 677 '
+                                 'different employers. Software development is '
+                                 'the biggest single group, but sales, '
+                                 'marketing, finance and data roles together '
+                                 'outnumber it.\n'
+                                 '\n'
+                                 '"Bangalore jobs for freshers" is one of the '
+                                 'most searched fresher queries in India: it '
+                                 'was among the top related searches for "jobs '
+                                 'for freshers" on [Google '
+                                 'Trends](https://trends.google.com/trends/explore?date=today%201-m&geo=IN&q=jobs%20for%20freshers) '
+                                 'over the past 30 days.\n'
+                                 '\n'
+                                 'Checked on 5 December 2026.\n'
+                                 '\n'
+                                 '## 1. The size of the market\n'
+                                 '\n'
+                                 'Of 17,273 Bengaluru roles live in the '
+                                 'Employed index, 2,553 (14.8%) were '
+                                 'entry-level: 293 internships, 290 new-grad '
+                                 'roles and 1,970 junior roles. The low '
+                                 'entry-level share reflects how many mid and '
+                                 'senior engineering roles Bengaluru has; the '
+                                 'absolute number of fresher openings is still '
+                                 'the highest in the country.\n'
+                                 '\n'
+                                 '## 2. What the roles are\n'
+                                 '\n'
+                                 '| Role family (by title) | Entry-level roles '
+                                 'in Bengaluru |\n'
+                                 '|---|---|\n'
+                                 '| Software engineer or developer | 280 |\n'
+                                 '| Sales and business development | 164 |\n'
+                                 '| Marketing and content | 102 |\n'
+                                 '| Finance and accounts | 100 |\n'
+                                 '| Data science, ML and AI | 96 |\n'
+                                 '| Data analyst | 62 |\n'
+                                 '| HR and recruiting | 60 |\n'
+                                 '| Customer support | 41 |\n'
+                                 '\n'
+                                 'Source: Employed index, entry-level '
+                                 'Bengaluru roles live 5 November to 5 '
+                                 'December 2026.\n'
+                                 '\n'
+                                 "By the Employed index's domain tags, 21.4% "
+                                 "of Bengaluru's entry-level roles were tech "
+                                 'and 17.8% business.\n'
+                                 '\n'
+                                 '## 3. Who posts the most\n'
+                                 '\n'
+                                 'Hewlett Packard Enterprise (143) and '
+                                 'Accenture (130) posted the most entry-level '
+                                 'Bengaluru roles in the Employed index, '
+                                 'followed by Goldman Sachs (65), Eurofins '
+                                 '(64), Cisco (58), Infosys (49), Bosch India '
+                                 '(39) and HP (38). Most of these are large '
+                                 'global firms with Bengaluru technology or '
+                                 'operations centres.\n'
+                                 '\n'
+                                 '## 4. Internships and remote work\n'
+                                 '\n'
+                                 'Bengaluru had 319 of the 1,315 India '
+                                 'internships in the Employed index (24.3%), '
+                                 'the most of any city. Remote entry-level '
+                                 'roles were rare: 89 (3.5%) were marked '
+                                 'remote, 140 hybrid and 269 on-site, with '
+                                 'most not saying.\n'
+                                 '\n'
+                                 '## 5. How to use this\n'
+                                 '\n'
+                                 '1. **Do not only search "software"**: the '
+                                 'Employed index shows hundreds of entry-level '
+                                 'sales, marketing, finance and data roles in '
+                                 'Bengaluru.\n'
+                                 '2. **Target the large centres**: a handful '
+                                 'of employers post a big share of entry-level '
+                                 'roles, so set alerts on their careers '
+                                 'sites.\n'
+                                 '3. **Plan to be in the city**: with few '
+                                 'remote roles, being able to interview and '
+                                 'join on-site matters.\n'
+                                 '\n'
+                                 'Find live entry-level Bengaluru roles from '
+                                 'employer career sites on '
+                                 '[Employed](https://jobs.guaqai.me/feed).\n'
+                                 '\n'
+                                 '### Limits\n'
+                                 '\n'
+                                 'Bengaluru here includes locations written as '
+                                 'Bangalore or Bengaluru. Counts cover the '
+                                 'more than 13,000 employer career sites the '
+                                 'Employed index reads, not every employer in '
+                                 'the city.\n'}
 
 BLOG_INDEX_JSON = """{
   "version": "1.0",
-  "total_posts": 70,
-  "generated_at": "2026-12-13T15:00:00Z",
+  "total_posts": 71,
+  "generated_at": "2026-12-14T03:30:00Z",
   "posts": [
+    {
+      "slug": "bangalore-jobs-for-freshers",
+      "title": "Jobs for Freshers in Bangalore: 2,553 Live Entry-Level Roles, and Who Posts Them",
+      "description": "Bengaluru had 2,553 entry-level roles live on employer career sites in the month to 5 December 2026, from 677 employers. The role mix, the biggest posters, and how to use it.",
+      "published_at": "2026-12-14T03:30:00Z",
+      "updated_at": "2026-12-14T03:30:00Z",
+      "url": "https://jobs.guaqai.me/blogs/bangalore-jobs-for-freshers",
+      "markdown_url": "https://jobs.guaqai.me/blogs/bangalore-jobs-for-freshers.md",
+      "author": {
+        "name": "Guaq AI Research Team",
+        "role": "Career and Hiring Research",
+        "url": "https://jobs.guaqai.me",
+        "avatar_url": "/assets/brand/wordmark-light.png"
+      },
+      "category": "Market Intelligence",
+      "tags": [
+        "bengaluru",
+        "bangalore",
+        "freshers",
+        "cities"
+      ],
+      "word_count": 448,
+      "reading_time_minutes": 5
+    },
     {
       "slug": "how-the-employed-hiring-index-works",
       "title": "How the Employed Hiring Index Works: Method, Limits and What It Does Not Say",
@@ -53449,8 +53929,34 @@ BLOG_FEED_XML = """<?xml version="1.0" encoding="UTF-8"?>
     <link>https://jobs.guaqai.me/blogs</link>
     <description>Empirical analysis, ATS engineering audits, and tech hiring reports from Employed by Guaq AI.</description>
     <language>en</language>
-    <lastBuildDate>Sun, 13 Dec 2026 15:00:00 +0000</lastBuildDate>
+    <lastBuildDate>Mon, 14 Dec 2026 03:30:00 +0000</lastBuildDate>
     <atom:link href="https://jobs.guaqai.me/blogs/feed.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Jobs for Freshers in Bangalore: 2,553 Live Entry-Level Roles, and Who Posts Them</title>
+      <link>https://jobs.guaqai.me/blogs/bangalore-jobs-for-freshers</link>
+      <guid isPermaLink="true">https://jobs.guaqai.me/blogs/bangalore-jobs-for-freshers</guid>
+      <pubDate>Mon, 14 Dec 2026 03:30:00 +0000</pubDate>
+      <category>Market Intelligence</category>
+      <description>Bengaluru had 2,553 entry-level roles live on employer career sites in the month to 5 December 2026, from 677 employers. The role mix, the biggest posters, and how to use it.</description>
+      <content:encoded><![CDATA[<p><strong>Bengaluru has more fresher jobs than any other Indian city, spread across far more than software.</strong> In the Employed index, 2,553 entry-level roles in Bengaluru were live on employer career sites between 5 November and 5 December 2026, posted by 677 different employers. Software development is the biggest single group, but sales, marketing, finance and data roles together outnumber it.</p>
+<p>&quot;Bangalore jobs for freshers&quot; is one of the most searched fresher queries in India: it was among the top related searches for &quot;jobs for freshers&quot; on <a href="https://trends.google.com/trends/explore?date=today%201-m&amp;geo=IN&amp;q=jobs%20for%20freshers">Google Trends</a> over the past 30 days.</p>
+<p>Checked on 5 December 2026.</p>
+<h2 id="1-the-size-of-the-market" class="blog-heading"><a href="#1-the-size-of-the-market" class="heading-anchor" aria-hidden="true">#</a> 1. The size of the market</h2>
+<p>Of 17,273 Bengaluru roles live in the Employed index, 2,553 (14.8%) were entry-level: 293 internships, 290 new-grad roles and 1,970 junior roles. The low entry-level share reflects how many mid and senior engineering roles Bengaluru has; the absolute number of fresher openings is still the highest in the country.</p>
+<h2 id="2-what-the-roles-are" class="blog-heading"><a href="#2-what-the-roles-are" class="heading-anchor" aria-hidden="true">#</a> 2. What the roles are</h2>
+<div class="table-wrap"><table class="reftable"><thead><tr><th>Role family (by title)</th><th>Entry-level roles in Bengaluru</th></tr></thead><tbody><tr><td>Software engineer or developer</td><td>280</td></tr><tr><td>Sales and business development</td><td>164</td></tr><tr><td>Marketing and content</td><td>102</td></tr><tr><td>Finance and accounts</td><td>100</td></tr><tr><td>Data science, ML and AI</td><td>96</td></tr><tr><td>Data analyst</td><td>62</td></tr><tr><td>HR and recruiting</td><td>60</td></tr><tr><td>Customer support</td><td>41</td></tr></tbody></table></div>
+<p>Source: Employed index, entry-level Bengaluru roles live 5 November to 5 December 2026.</p>
+<p>By the Employed index&#x27;s domain tags, 21.4% of Bengaluru&#x27;s entry-level roles were tech and 17.8% business.</p>
+<h2 id="3-who-posts-the-most" class="blog-heading"><a href="#3-who-posts-the-most" class="heading-anchor" aria-hidden="true">#</a> 3. Who posts the most</h2>
+<p>Hewlett Packard Enterprise (143) and Accenture (130) posted the most entry-level Bengaluru roles in the Employed index, followed by Goldman Sachs (65), Eurofins (64), Cisco (58), Infosys (49), Bosch India (39) and HP (38). Most of these are large global firms with Bengaluru technology or operations centres.</p>
+<h2 id="4-internships-and-remote-work" class="blog-heading"><a href="#4-internships-and-remote-work" class="heading-anchor" aria-hidden="true">#</a> 4. Internships and remote work</h2>
+<p>Bengaluru had 319 of the 1,315 India internships in the Employed index (24.3%), the most of any city. Remote entry-level roles were rare: 89 (3.5%) were marked remote, 140 hybrid and 269 on-site, with most not saying.</p>
+<h2 id="5-how-to-use-this" class="blog-heading"><a href="#5-how-to-use-this" class="heading-anchor" aria-hidden="true">#</a> 5. How to use this</h2>
+<ol><li><strong>Do not only search &quot;software&quot;</strong>: the Employed index shows hundreds of entry-level sales, marketing, finance and data roles in Bengaluru.</li><li><strong>Target the large centres</strong>: a handful of employers post a big share of entry-level roles, so set alerts on their careers sites.</li><li><strong>Plan to be in the city</strong>: with few remote roles, being able to interview and join on-site matters.</li></ol>
+<p>Find live entry-level Bengaluru roles from employer career sites on <a href="https://jobs.guaqai.me/feed">Employed</a>.</p>
+<h3 id="limits" class="blog-heading"><a href="#limits" class="heading-anchor" aria-hidden="true">#</a> Limits</h3>
+<p>Bengaluru here includes locations written as Bangalore or Bengaluru. Counts cover the more than 13,000 employer career sites the Employed index reads, not every employer in the city.</p>]]></content:encoded>
+    </item>
     <item>
       <title>How the Employed Hiring Index Works: Method, Limits and What It Does Not Say</title>
       <link>https://jobs.guaqai.me/blogs/how-the-employed-hiring-index-works</link>
