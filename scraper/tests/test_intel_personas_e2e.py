@@ -129,12 +129,19 @@ async def main():
             assert await page.locator("#iaWiz").count() == 0
             assert await page.locator("#iaAudStrip").count() == 0, "a chosen audience is not asked again"
             assert await page.locator("#iaPersonas [data-p='edu'][aria-pressed='true']").count() == 1
+            assert "Universities" in (await page.inner_text("#iaWsBtn")), "the switcher names the workspace"
             print("  [OK] audience survives reload")
 
             # Re-run tour for every persona from the header button, run to the end.
             for persona in ("edu", "gov", "vc", "quant"):
-                await page.click(f"#iaPersonas [data-p='{persona}']")
-                await page.wait_for_selector(f"#iaPersonas [data-p='{persona}'][aria-pressed='true']")
+                # Design brief I2: the audience is a "Workspace: X" switcher, not four pills.
+                await page.click("#iaWsBtn")
+                await page.click(f"#iaWsMenu [data-p='{persona}']")
+                await page.wait_for_selector(f"#iaPersonas [data-p='{persona}'][aria-pressed='true']", state="attached")
+                assert await page.locator("#iaWsMenu").is_hidden(), "the menu closes after a pick"
+                # The sidebar lists only this workspace's pages; the shared tools are folded away.
+                own = await page.eval_on_selector_all("#iaNav > .ia-sgrp:first-child [data-itab]", "els => els.map(e => e.dataset.itab)")
+                assert own and not set(own) & {"roles", "geography", "visa", "news", "data", "settings"}, own
                 await page.click("#iaTourBtn")
                 await page.wait_for_selector("#iaTourPop")
                 for _ in range(15):
@@ -152,6 +159,8 @@ async def main():
                 await page.goto(URL, wait_until="networkidle")
                 await page.wait_for_selector("#iaNav .ia-sitem", timeout=15000)
                 for tab in tabs + TOOLS:
+                    if tab in TOOLS and not await page.locator(f"#iaNav [data-itab='{tab}']").is_visible():
+                        await page.click("#iaNav .ia-side-more > summary")   # shared tools sit folded under "More tools"
                     await page.click(f"#iaNav [data-itab='{tab}']")
                     print('    ..', tab, flush=True)
                     await settle(page, tab)
@@ -194,6 +203,8 @@ async def main():
             assert await page.locator("#iaBurger").is_visible()
             for tab in TABS["vc"] + ["settings"]:
                 await page.click("#iaBurger")
+                if not await page.locator(f"#iaDrawer [data-itab='{tab}']").is_visible():
+                    await page.click("#iaDrawer .ia-side-more > summary")
                 await page.click(f"#iaDrawer [data-itab='{tab}']")
                 await settle(page, tab)
                 over = await page.evaluate("() => document.documentElement.scrollWidth - document.documentElement.clientWidth")
