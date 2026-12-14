@@ -9346,7 +9346,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     rec = cur.fetchone()
                     cols = ["country", "method", "currency", "upi_id", "paypal_email", "account_holder",
                             "bank_name", "swift_bic", "iban", "account_number", "routing", "bank_country"]
-                    payout = referral_payouts.mask(dict(zip(cols, rec))) if rec else None
+                    payout = referral_payouts.mask(referral_payouts.unseal_record(dict(zip(cols, rec)))) if rec else None
                     self.send_json({"payout": payout, "reward": referral_payouts.REWARD_NOTE}, 200)
             finally:
                 db_pool.putconn(conn)
@@ -10055,7 +10055,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         "referrer_signups": r[16],
                         # Where to pay the referrer, in full. This route is admin-only; it is never
                         # returned to the user, who sees masked details on their own profile.
-                        "referrer_payout": ({k: v for k, v in r[17].items() if k not in ("user_id", "updated_at")}
+                        "referrer_payout": ({k: v for k, v in referral_payouts.unseal_record(r[17]).items()
+                                             if k not in ("user_id", "updated_at")}
                                             if r[17] else None),
                     } for r in cur.fetchall()]
 
@@ -11267,7 +11268,14 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         return
                     cols = ["country", "method", "currency", "upi_id", "paypal_email", "account_holder",
                             "bank_name", "swift_bic", "iban", "account_number", "routing", "bank_country"]
-                    vals = [record.get(c, "") or None for c in cols]
+                    try:
+                        sealed = referral_payouts.seal_record(record)
+                    except RuntimeError:
+                        # No SECRETS_ENC_KEY: refuse rather than keep bank details in plaintext.
+                        self.send_json({"error": "Payout details cannot be stored right now. "
+                                                 "Please try again later."}, 503)
+                        return
+                    vals = [sealed.get(c, "") or None for c in cols]
                     cur.execute(
                         "INSERT INTO referral_payout_details (user_id, " + ", ".join(cols) + ", updated_at) "
                         "VALUES (%s, " + ", ".join(["%s"] * len(cols)) + ", NOW()) "

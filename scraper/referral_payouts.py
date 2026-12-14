@@ -106,3 +106,31 @@ def validate_code(raw) -> tuple[str | None, str | None]:
     if code in RESERVED_CODES:
         return None, "That code is reserved. Pick another."
     return code, None
+
+
+# Fields that identify where money goes. Sealed (Fernet, secret_box) in the database; the
+# plaintext only exists in memory for the admin who pays the referrer.
+SENSITIVE = ("upi_id", "paypal_email", "account_holder", "swift_bic", "iban",
+             "account_number", "routing")
+
+
+def seal_record(record: dict) -> dict:
+    """The record with every sensitive field encrypted. Raises RuntimeError with no key."""
+    import secret_box
+    out = dict(record)
+    for key in SENSITIVE:
+        if out.get(key):
+            out[key] = secret_box.seal(out[key])
+    return out
+
+
+def unseal_record(record: dict | None) -> dict | None:
+    """Inverse of seal_record. Legacy plaintext rows pass through unchanged."""
+    if not record:
+        return record
+    import secret_box
+    out = dict(record)
+    for key in SENSITIVE:
+        if out.get(key):
+            out[key] = secret_box.unseal(out[key])
+    return out
