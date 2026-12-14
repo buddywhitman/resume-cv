@@ -1467,6 +1467,10 @@ body.detail-open{overflow:hidden}
 @media (min-width:1101px){.kbd-hint{display:inline-block}}
 .fpanel-pill{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:6px 10px;border-radius:999px;background:var(--lime-soft);font-size:12px;font-weight:700}
 .fpanel-pill .linkish{all:unset;cursor:pointer;text-decoration:underline;font-weight:800}
+.fset{margin:4px 0 2px;font-size:13px}
+.fset-v{color:var(--muted)}
+.fset .linkish{all:unset;cursor:pointer;text-decoration:underline;font-weight:700;color:var(--text)}
+.fset .linkish:focus-visible{outline:2px solid var(--violet);outline-offset:2px}
 /* Denser feed cards (owner, 2026-12-10): less dead space, plain facts as middot text, only the match badge keeps a box. */
 article.card:not(.jrow){padding:12px 14px;margin-bottom:10px}
 article.card:not(.jrow) .badges{gap:4px 10px;margin-top:8px;align-items:center}
@@ -8314,9 +8318,9 @@ function renderFilters(){
       "Tell us where you can already work, so the feed only shows roles you can take.",
       "Add where I can work", 'data-editstep="workauth"');
   } else if (myRoutes.length < 2) {
-    html += overlayGroup("routes", t("routes_head"), routeInner,
-      "Want to work abroad, or remotely for a company in another country?",
-      "Choose where", 'data-abroadflow="1"');
+    html += group("routes", t("routes_head"), f.routes.length, routeInner +
+      '<p class="fset">Want to work abroad, or remotely for a company in another country? ' +
+      '<button type="button" class="linkish" data-abroadflow="1">Choose where</button></p>');
   } else {
     html += group("routes", t("routes_head"), f.routes.length, routeInner);
   }
@@ -8325,7 +8329,7 @@ function renderFilters(){
   var places = placeOptionList();
   if (!places.countries.length && !places.loose.length) {
     html += overlayGroup("place", t("city"), '<div class="hint">Countries and cities you pick in your profile show here.</div>',
-      "Complete your profile to filter by location.", "Where do you want to work?", 'data-editstep="location"');
+      "Countries and cities from your profile show here as filters.", "Choose places", 'data-editstep="location"');
   } else {
     html += group("place", t("city"), f.places.length + f.cities.length, placeTreeHTML(places));
   }
@@ -8436,13 +8440,15 @@ function saveFilters(){}
 
 // A group whose controls cannot work until the profile answers something: the controls show
 // dimmed under a message and one button to the answer. Same look as the paid-filter gate.
+// A section the profile has not filled in yet. It used to be a blurred preview under a big
+// lime button; the design brief (F2) asks for one quiet inline row instead - "Not set · Add
+// where I can work" - so lime stays the colour of Apply. `inner` is no longer drawn: the
+// preview was of chips that do not exist until the profile names them.
 function overlayGroup(id, label, inner, msg, btnLabel, btnAttr){
   return group(id, label, 0,
-    '<div class="fgate fgate-profile">' +
-      '<div class="fgate-body" aria-hidden="true" inert>' + inner + '</div>' +
-      '<div class="fgate-cta"><p>' + esc(msg) + '</p>' +
-        '<button class="btn primary sm" ' + btnAttr + '>' + esc(btnLabel) + '</button></div>' +
-    '</div>');
+    '<p class="fset"><span class="fset-v">Not set</span> \u00b7 ' +
+      '<button type="button" class="linkish" ' + btnAttr + '>' + esc(btnLabel) + '</button></p>' +
+    '<div class="hint">' + esc(msg) + '</div>');
 }
 // Shown in a section right after its chips were all picked and therefore cleared.
 function allClearedBanner(key){
