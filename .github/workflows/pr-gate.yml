@@ -14,9 +14,9 @@ on:
     types: [opened, synchronize, reopened, ready_for_review, labeled]
     branches: [beta, main]
 
-concurrency:
-  group: pr-gate-${{ github.event.pull_request.number }}
-  cancel-in-progress: true
+# No cancel-in-progress: a draft opened and then marked ready fires two events on one commit,
+# and the cancelled first run showed up as a red ci-gate next to the green one. Each run polls
+# only its own head commit, so an older run finishing late changes nothing.
 
 permissions:
   checks: read
