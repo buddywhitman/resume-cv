@@ -68,6 +68,14 @@ def api_fix(url, body):
         d["series"] = [r for r in d["series"] if VISA_RETAG <= str(r.get("d"))[:10] < today.isoformat()]
         d.update(retag_days=[VISA_RETAG], valid_from=VISA_RETAG, note="Visa tagging changed on " + VISA_RETAG +
                  ", so the line starts there; earlier days used different rules and are not comparable.")
+    elif isinstance(d.get("weeks"), list) and "history_starts" in d:      # lm_flow: history from the first well-read week
+        k = next((i for i, w in enumerate(d["weeks"]) if w >= WELL_READ), len(d["weeks"]))
+        if not k:
+            return body
+        d["weeks"] = d["weeks"][k:]
+        d["history_starts"] = max(d["history_starts"], d["weeks"][0] if d["weeks"] else WELL_READ)
+        for s in d.get("series") or []:
+            s["values"] = (s.get("values") or [])[k:]
     elif (today - datetime.timedelta(days=90)).isoformat() < WELL_READ:
         _short_history(d, 90)
     else:

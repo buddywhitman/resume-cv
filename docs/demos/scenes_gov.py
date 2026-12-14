@@ -24,7 +24,7 @@ STEPS = [
          facts=["Bengaluru", "Experienced share", "61%"], cut="Compare your region with the ones you compete against.", cutcap="Compare regions"),
     Step("compare2", say="The foreign share depends on the label. Sourced, ninety-two percent in Bengaluru. Inferred, sixty-three percent. Both are shown, so you can see how much rests on judgement. "
          "Download the table as C S V for a briefing note.", cap="Foreign share: sourced and inferred", show=tryit(lambda pg: scroll(pg, 400))),
-    Step("compare3", say="Below the table are weekly hiring lines for each city. They start on the third of August, when all four cities were being read at scale. "
+    Step("compare3", say="Below the table are weekly hiring lines for each city. They start in early October, the first week our daily panel read the market at scale. Earlier weeks were our coverage growing, so they are not drawn. "
          "Weeks in which a board was new to us are left out, so growth in coverage is not read as growth in hiring.", cap="Weekly first-seen roles",
          show=tryit(lambda pg: scroll(pg, 700, pause=30))),
     Step("fdi", prep=both(tab("Foreign employers"), tryit(lambda pg: pick(pg, 0, "India"))), chapter="3. For investment facilitation and embassy trade teams: who to call", stories=("G1", "G2", "G4"),
