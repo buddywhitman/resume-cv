@@ -2136,6 +2136,12 @@ body.map-view .filters-bar,body.map-view #appFilters,body.map-view #refreshFeedB
 .ia-how2,.ia-samples{margin:6px 0 8px;padding-left:18px;font-size:12.5px;line-height:1.5}
 .ia-how2 code{display:inline-block;max-width:100%;overflow-wrap:anywhere;white-space:normal;background:var(--surface-2);padding:1px 5px;border-radius:5px;font-size:11.5px}
 .ia-print{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 14px}
+#intel-workspace-picker{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--muted)}
+#intel-workspace-picker[hidden]{display:none}
+#intel-workspace-picker select{max-width:190px;min-height:32px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text);font:inherit;font-size:13px;padding:2px 6px}
+#view-org .cl-organizationSwitcherTrigger,#view-org .cl-organizationPreviewMainIdentifier{color:var(--text) !important}
+@media (max-width:600px){#intel-workspace-picker{font-size:0;gap:0}#intel-workspace-picker select{max-width:150px}}
+.ia-head .ia-pv{float:right;margin:0 0 8px 12px !important;font-size:13px}
 .ia-skg{margin:0 0 6px}
 @media (max-width:900px){.ia-filtbtn{display:inline-block}}
 @media (max-width:700px){
@@ -13123,7 +13129,10 @@ function countryName(code){
       if (cs[j].code === code) return cs[j].name;
     }
   }
-  return String(code || "").toUpperCase();
+  var c = String(code || "").toUpperCase();
+  // Codes outside the onboarding taxonomy (BH, AO, ...) still read as names.
+  try { if (/^[A-Z]{2}$/.test(c)) return new Intl.DisplayNames(["en"], { type: "region" }).of(c) || c; } catch (e) {}
+  return c;
 }
 function authCountryNames(){ return authCountries().map(countryName); }
 
@@ -14968,7 +14977,7 @@ function iaRenderOverview(){
     var rows = (d.surges || []).slice(0, 5).concat((d.declines || []).slice(0, 5));
     var max = Math.max.apply(null, rows.map(function(r){ return Math.abs(r.delta); }).concat([1]));
     iaTable(mv, [
-      { key: "key", label: "Country", fmt: function(r){ return esc(r.key) + (r.new ? " <span class='ia-tag'>new</span>" : ""); } },
+      { key: "key", label: "Country", fmt: function(r){ return esc(/^[a-z]{2}$/i.test(r.key) ? countryName(String(r.key).toLowerCase()) : iaNice(r.key)) + (r.new ? " <span class='ia-tag'>new</span>" : ""); } },
       { key: "before", label: d.since, num: true, fmt: function(r){ return iaFmt(r.before); } },
       { key: "after", label: d.as_of, num: true, fmt: function(r){ return iaFmt(r.after); } },
       { key: "delta", label: "Change", num: true, fmt: function(r){ return iaDiv(r.delta, max) + " " + (r.delta > 0 ? "+" : "") + iaFmt(r.delta); } },
@@ -15585,7 +15594,7 @@ function loadGeo(){
   iaGet("geography", { entity: e, level: level, days: $("iaGeoDays").value }, "geo").then(function(d){
     var rows = d.rows || [], max = Math.max.apply(null, rows.map(function(r){ return Math.abs(r.delta); }).concat([1]));
     var cols = [
-      { key: "key", label: level === "city" ? "City" : "Country" },
+      { key: "key", label: level === "city" ? "City" : "Country", fmt: function(r){ var k = String(r.key); return esc(level === "city" ? iaNice(k) : /^[a-z]{2}$/i.test(k) ? countryName(k.toLowerCase()) : iaNice(k)); } },
       { key: "before", label: d.since || "Before", num: true, fmt: function(r){ return iaFmt(r.before); } },
       { key: "after", label: d.as_of || "Now", num: true, fmt: function(r){ return iaFmt(r.after); } },
       { key: "delta", label: "Change", num: true, fmt: function(r){ return iaDiv(r.delta, max) + " " + (r.delta > 0 ? "+" : "") + iaFmt(r.delta); } },
@@ -15645,7 +15654,7 @@ function loadVisa(){
   var b = $("iaVsBreaks"); iaWait(b);
   iaGet("visa_breaks", { country: country, entity: e }).then(function(d){
     iaTable(b, [
-      { key: "country", label: "Country", fmt: function(r){ return esc(r.country === "*" ? "Whole market" : r.country); } },
+      { key: "country", label: "Country", fmt: function(r){ return esc(r.country === "*" ? "Whole market" : /^[a-z]{2}$/i.test(r.country) ? countryName(r.country.toLowerCase()) : iaNice(r.country)); } },
       { key: "break_date", label: "Shift on" },
       { key: "before", label: "Before", num: true, fmt: function(r){ return r.before.toFixed(2) + "%"; } },
       { key: "after", label: "After", num: true, fmt: function(r){ return r.after.toFixed(2) + "%"; } },
@@ -15787,7 +15796,8 @@ function iaRenderNews(){
   var q = $("iaNwQuick"), wl = iaWatchlist().entities;
   q.innerHTML = wl.length ? "<span class='ia-sub'>Your watchlist:</span> " + wl.map(function(k){ return "<button type='button' class='ia-fchip' data-k='" + esc(k) + "'>" + esc(iaEntityLabel(k)) + "</button>"; }).join("") : "";
   q.querySelectorAll("button").forEach(function(b){ b.onclick = function(){ loadNews(b.getAttribute("data-k")); }; });
-  if (!IA.nwKey && wl.length) loadNews(wl[0]);
+  var first = wl[0] || (iaPrefs().portfolio || [])[0];
+  if (!IA.nwKey && first) loadNews(first);
   else if (!IA.nwKey) $("iaNwList").innerHTML = "<div class='intel-note'>Pick a ticker or employer.</div>";
 }
 function loadNews(key){
@@ -17485,7 +17495,7 @@ iaTab("edu_curriculum", function(sec){
       if (!progs.length) progs = (meta.programmes || meta.programs || []).map(function(p){ return { id: String(p.id || p.key || p.name), name: (p.name || p.label || iaNice(p.id)) + " (generic)", skills: p.skills || [] }; });
       $("ccProg").innerHTML = "<option value=''>Custom list</option>" + progs.map(function(p){ return "<option value='" + esc(p.id) + "'>" + esc(p.name) + "</option>"; }).join("");
       if (!$("ccTxt").value) {
-        var saved = iaX("taught_skills") || [], pg = iaTP("prog", "") || (iaPrefs().programmes || [])[0] || "";
+        var saved = iaX("taught_skills") || [], pg = iaTP("prog", "") || (iaPrefs().programmes || [])[0] || (!saved.length && eduProgs()[0] ? eduProgs()[0].id : "");
         if (saved.length) $("ccTxt").value = saved.join(", ");
         else if (pg && progs.some(function(p){ return p.id === pg; })) { $("ccProg").value = pg; var p0 = progs.filter(function(p){ return p.id === pg; })[0]; if (p0.skills.length) $("ccTxt").value = p0.skills.join(", "); }
       }
@@ -17675,6 +17685,8 @@ iaTab("edu_compare", function(sec){
       onPick: function(it){ if (picked.length >= 6) { toast("Six programmes at most."); return; } picked.push(it.v); drawPick(); runP(); } }));
   }
   function runP(){
+    // Start from the saved programmes instead of an empty picker.
+    if (!picked.length && !IA.cmpSeeded) { var own = eduProgs().filter(function(p){ return p.catalogue_id; }).slice(0, 2).map(function(p){ return p.catalogue_id; }); if (own.length === 2) { IA.cmpSeeded = 1; picked = own; drawPick(); } }
     iaTPset({ cp: picked.join("~") });
     var out = $("ecmOutP");
     if (picked.length < 2) { out.innerHTML = iaEmpty("Choose at least two programmes", "Pick them from the list above. Your own programmes are listed first. The comparison appears as soon as the second is chosen."); return; }
@@ -18034,7 +18046,7 @@ iaTab("gov_clusters", function(sec){
       var parts = [["demand", "Demand", 0], ["growth", "Growth", 1], ["experienced", "Experienced", 2], ["competition", "Room to grow", 3]];
       var wsum = W.reduce(function(a, w){ return a + Number($(w[0]).value); }, 0) || 1;
       var max = Math.max.apply(null, rows.map(function(r){ return iaG(r, ["score"]) || 0; }).concat([1e-9]));
-      iaTable($("clOut"), [iaCol("rank", "#", "n"), { key: "region", label: lvl === "city" ? "City" : "Country", fmt: function(r){ return "<b>" + esc(iaNice(iaName(iaG(r, ["label", "region", "key", "name"])))) + "</b>"; }, sortv: function(r){ return String(iaName(iaG(r, ["label", "region", "key", "name"]))); }, csv: function(r){ return iaName(iaG(r, ["label", "region", "key", "name"])); } },
+      iaTable($("clOut"), [iaCol("rank", "#", "n"), { key: "region", label: lvl === "city" ? "City" : "Country", fmt: function(r){ var n = String(iaName(iaG(r, ["label", "region", "key", "name"]))); return "<b>" + esc(/^[a-z]{2}$/i.test(n) ? countryName(n.toLowerCase()) : iaNice(n)) + "</b>"; }, sortv: function(r){ return String(iaName(iaG(r, ["label", "region", "key", "name"]))); }, csv: function(r){ return iaName(iaG(r, ["label", "region", "key", "name"])); } },
         { key: "score", label: "Score", num: true, fmt: function(r){ var s = iaG(r, ["score"]) || 0; return "<span class='ia-bar'><i style='width:" + Math.round(s / max * 100) + "%'></i></span>" + esc((s > 1.5 ? s : s * 100).toFixed(0)); }, sortv: function(r){ return r.score; }, csv: function(r){ return r.score; } },
         { key: "mix", label: "How the score is made", fmt: function(r){
           var c = r.components || r.parts || r.norm || r.scores || {};
@@ -18509,8 +18521,9 @@ iaTab("vc_map", function(sec){
       var rows = iaRows(d, ["companies"]), pf = (iaPrefs().portfolio || []).map(function(x){ return x.toLowerCase(); });
       if (!rows.length) { out.innerHTML = iaEmpty("No companies match", "None of these keywords appear in current postings under the filters. Try fewer or broader keywords."); return; }
       var pts = rows.map(function(r){ var n = iaCompany(r); return { k: n, label: n, x: Number(iaG(r, ["matching_roles", "match_roles", "roles"]) || 0), y: Number(iaG(r, ["focus", "focus_share"]) || 0) * 100, hl: pf.indexOf(n.toLowerCase()) >= 0, r: 6 }; });
-      out.innerHTML = "<div class='card ia-card'><div class='sec-h'>Focus against scale</div><div id='vmSc'></div><div class='ia-legend'><span><i style='background:var(--ia-s1)'></i>Company</span><span><i style='background:var(--ia-s2)'></i>In your portfolio</span></div></div><div class='card ia-card'><div class='sec-h'>Companies</div><div id='vmT'></div></div>";
+      out.innerHTML = "<div class='card ia-card' id='vmScCard'><div class='sec-h'>Focus against scale</div><div id='vmSc'></div><div class='ia-legend'><span><i style='background:var(--ia-s1)'></i>Company</span><span><i style='background:var(--ia-s2)'></i>In your portfolio</span></div></div><div class='card ia-card'><div class='sec-h'>Companies</div><div id='vmT'></div></div>";
       iaScatter($("vmSc"), pts, { title: "Thesis map", xl: "Matching open roles", yl: "Share of the company's roles (%)", yf: function(v){ return Math.round(v) + "%"; }, tip: function(p){ return iaN(p.x) + " roles, " + p.y.toFixed(0) + "% of its hiring"; } });
+      if (pts.length < 5) $("vmScCard").remove();
       iaTable($("vmT"), [iaCol("company", "Company", "t", ["employer", "name"]), iaCol("matching_roles", "Matching roles", "n", ["match_roles", "roles"]), iaCol("focus", "Focus", "p", ["focus_share"])].concat(iaGrowthCols("growth_30d", "30-day change"), [iaCol("funding_stage", "Stage", "nice", ["stage"]), iaCol("listed", "Listing", "nice"), iaCol("sector", "Sector", "nice")]), rows, { sortKey: "matching_roles", csv: "thesis_map", empty: "No companies." });
     });
   }
