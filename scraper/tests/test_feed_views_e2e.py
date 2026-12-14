@@ -79,7 +79,7 @@ async def desktop(browser, base, ck):
     first = page.locator("#list .card.jrow").first
     await first.click()
     await page.wait_for_timeout(300)
-    ck.check(await first.get_attribute("aria-selected") == "true", "desktop: clicking a row opens it")
+    ck.check(await first.get_attribute("aria-current") == "true", "desktop: clicking a row opens it")
     await first.locator("[data-save]").click()
     await page.wait_for_timeout(300)
     ck.check(await first.locator("[data-save]").get_attribute("aria-pressed") == "true",
