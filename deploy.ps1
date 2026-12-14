@@ -113,6 +113,8 @@ $Files = @(
     "evidence/atoms.py",
     "evidence/boilerplate.py",
     "evidence/confidence.py",
+    "evidence/calibration.py",
+    "evidence/epistemic.py",
     "evidence/cues.py",
     "evidence/reconcile.py",
     "evidence/variants.py",
