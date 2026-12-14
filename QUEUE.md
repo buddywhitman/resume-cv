@@ -1,8 +1,8 @@
 # Apply queue
 
-Updated 2026-12-14 02:37 UTC. 189 ready · 6 applied · 4 held. Open the résumé, open the posting, apply. Then tell the Job Hunt session `applied <id>`.
+Updated 2026-12-14 12:02 UTC. 190 ready · 6 applied · 4 held. Open the résumé, open the posting, apply. Then tell the Job Hunt session `applied <id>`.
 
-## Reach out first, then apply (research and messages written) (38)
+## Reach out first, then apply (research and messages written) (39)
 
 | Score | Company | Role | Where | Links | Id |
 |---|---|---|---|---|---|
@@ -43,6 +43,7 @@ Updated 2026-12-14 02:37 UTC. 189 ready · 6 applied · 4 held. Open the résum�
 | 58 | Tower Research Capital | Software Engineer, C++ - 6 Month Internship Opportunity | Singapore | [apply](https://boards.greenhouse.io/towerresearchcapital/jobs/8299894) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/2eec2af045/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/2eec2af045/answers.json) · [outreach](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/2eec2af045/outreach.md) · [research](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/2eec2af045/research.md) | `2eec2af045` |
 | 51 | Apple | Software Engineer: AI | Bengaluru, India; Hyderabad, India | [apply](https://jobs.apple.com/en-us/details/200689026-0321/software-engineer-ai?board=17682) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/0263ed3842/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/0263ed3842/answers.json) · [outreach](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/0263ed3842/outreach.md) · [research](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/0263ed3842/research.md) | `0263ed3842` |
 | 50 | Wellborn Tech | Rust Developer (3-month contract, WFH) | Remote | [apply](https://wellborntech.in) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/0677f01058/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/0677f01058/answers.json) · [outreach](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/0677f01058/outreach.md) · [research](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/0677f01058/research.md) | `0677f01058` |
+| 49 | Google | Software Engineer, Security/Privacy | Hyderabad, Telangana, India | [apply](https://www.google.com/about/careers/applications/jobs/results/142947946210435782) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/c4badbd9de/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/c4badbd9de/answers.json) · [outreach](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/c4badbd9de/outreach.md) · [research](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/c4badbd9de/research.md) | `c4badbd9de` |
 | 0 | SimForge | Senior Machine Learning Engineer | Panaji, Goa, India | [apply](https://freehire.me/jobs/senior-machine-learning-engineer-simforge-hckhnt33) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/8743fc0eb4/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/8743fc0eb4/answers.json) · [outreach](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/8743fc0eb4/outreach.md) · [research](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/8743fc0eb4/research.md) | `8743fc0eb4` |
 
 ## Deep tier (no outreach written yet) (4)
@@ -213,7 +214,7 @@ Updated 2026-12-14 02:37 UTC. 189 ready · 6 applied · 4 held. Open the résum�
  "skipped": 1433,
  "closed": 140,
  "overflow": 128,
- "tailored": 189,
+ "tailored": 190,
  "needs_check": 90,
  "applied": 6,
  "held": 4,
