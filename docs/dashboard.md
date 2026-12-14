@@ -970,3 +970,21 @@ numbers; wording is "advertised roles", never layoffs or forecasts. No snapshot 
 - **Older snapshots.** A snapshot saved before these keys existed still renders: `stacks_view` falls back to the legacy `vendors` key as the 30-day stack view, and every new key is read with `.get`.
 - **Dark mode trap.** The landing CSS has a global `table{min-width:660px;color:var(--ink)}`. That rule made rows invisible in dark mode and pushed tables off a phone screen. `.ix-t` and `.mk-t` override it with `min-width:0` and `color:var(--text)`. Do not drop those overrides.
 - **Header theme toggle.** The site header has a theme toggle (`#legalThemeBtn`) to the left of Sign in. Hub pages follow the system theme when nothing is saved in `guaq.theme`.
+
+## Template sources (restructure slice 6)
+
+`scraper/dashboard_template.html` is a **generated** file. Its sources are in `scraper/src/`:
+
+| File | Holds |
+|---|---|
+| `src/shell.html` | the markup, with `/*@include app.css*/` and `/*@include app.js*/` where the big `<style>` and `<script>` content goes |
+| `src/app.css` | the shell stylesheet (home of the design tokens) |
+| `src/app.js` | the shell script |
+
+Edit those, then run `python scripts/build_template.py` from `scraper/` and commit both. `--check` fails
+if the committed template is stale; `tests/test_template_build.py` runs it, so CI catches a hand edit to
+the generated file. The server and the 100-odd tests that read the template are unchanged: they still
+read `dashboard_template.html`, and `dashboard.py` still serves the script as its own hashed file.
+
+This is what the tokens work needed: stylelint can run on a real `.css` file, `node --check` on a real
+`.js` file, and a diff of one no longer scrolls through a 1.4MB HTML file.
