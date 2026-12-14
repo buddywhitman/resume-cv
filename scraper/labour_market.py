@@ -803,8 +803,13 @@ def growth_map(conn, days: int) -> dict:
             d1 = cur.fetchone()[0]
             d0 = None
             if d1:
-                cur.execute("SELECT MAX(snapshot_date) FROM company_daily WHERE observed AND snapshot_date <= %s::date - %s;",
-                            (d1, days))
+                # The baseline must be a well-read day, by the same 40% rule as the latest day.
+                # The panel's first week read a few hundred boards a day, so a 90-day change
+                # taken from one of those days compared one board with itself and read -84%.
+                cur.execute("""SELECT MAX(snapshot_date) FROM panel_coverage
+                               WHERE snapshot_date <= %s::date - %s AND companies_observed >= 0.4 *
+                                     (SELECT MAX(companies_observed) FROM panel_coverage WHERE snapshot_date > %s::date - 14);""",
+                            (d1, days, d1))
                 d0 = cur.fetchone()[0]
             rows = []
             if d0:
@@ -823,6 +828,8 @@ def growth_map(conn, days: int) -> dict:
 
 def growth_for(g: dict, names, min_base: int = 10):
     """(fraction | None, flag | None) for the employer names, same-store, exclusions honoured."""
+    if not g.get("since"):
+        return None, "short_history"
     b = a = 0
     seen = flagged = False
     for nm in names:

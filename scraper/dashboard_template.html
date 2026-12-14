@@ -15658,9 +15658,10 @@ function loadVisa(){
     $("iaVsNote").textContent = d.note || "";
   }).catch(function(err){ iaErr(t, err, loadVisa); });
   iaGet("visa_series", { country: country, entity: e, days: 90 }).then(function(d){
-    var pts = (d.series || []).map(function(p){ return { d: p.d, v: p.stated_yes_pct }; });
+    var vf = d.valid_from || "", pts = (d.series || []).filter(function(p){ return !vf || String(p.d) >= vf; }).map(function(p){ return { d: p.d, v: p.stated_yes_pct }; });
     iaLine(c, [{ name: "Stated sponsorship", slot: 1, points: pts }], { title: "Stated sponsorship share", yfmt: function(v){ return Number(v).toFixed(2) + "%"; },
       empty: "The daily panel starts recording stated sponsorship with the scrape after 2026-10-15. This chart fills from then; the table below is today's cross-section." });
+    if (d.note) c.insertAdjacentHTML("beforeend", "<p class='sub ia-small'>" + esc(d.note) + "</p>");
   }).catch(function(err){ iaErr(c, err); });
   var b = $("iaVsBreaks"); iaWait(b);
   iaGet("visa_breaks", { country: country, entity: e }).then(function(d){
@@ -16914,7 +16915,7 @@ function iaCol(key, label, kind, alts){
 }
 // Employer growth: a refused figure always says why (labour_market.growth_for), on screen and
 // in the CSV, where the reason gets its own column so the number column stays numeric.
-var IA_GFLAGS = { new_board: "board new to us", thin_base: "base too small", unobserved: "no two comparable days" };
+var IA_GFLAGS = { new_board: "board new to us", thin_base: "base too small", unobserved: "no two comparable days", short_history: "the daily panel does not cover this window yet" };
 function iaGrowthWhy(f){ return f ? IA_GFLAGS[f] || iaNice(f) : ""; }
 function iaGrowthCols(key, label, o){
   o = o || {};
@@ -17487,7 +17488,8 @@ iaTab("edu_curriculum", function(sec){
     var out = $("ccOut"), t = taught(), pg = $("ccProg").value;
     if (!t.length) { out.innerHTML = iaEmpty("Nothing to check yet", "Pick one of your programmes (add them under My programmes), or enter the skills you teach, then press Check coverage."); return; }
     iaTPset({ prog: pg });
-    iaLoad(out, function(){ return lm("curriculum", t.length ? { taught: t.join(",") } : { programme: pg }, "cur"); }, function(d){
+    var sel = progs.filter(function(x){ return x.id === pg; })[0], cid = sel && sel.cid;
+    iaLoad(out, function(){ return lm("curriculum", cid ? { taught: t.join(","), programme: cid } : { taught: t.join(",") }, "cur"); }, function(d){
       var cov = iaG(d, ["coverage"]), wcov = iaG(d, ["demand_weighted_coverage", "weighted_coverage", "demand_weighted"]);
       var miss = iaG(d, ["missing"]) || [], low = iaG(d, ["low_demand"]) || [], sk = iaG(d, ["skills", "rows"]) || [];
       out.innerHTML = "<div class='ia-two'><div class='card ia-card'>" + iaGauge(cov, "Postings asking for at least one skill you teach") + "<p class='sub ia-small'>Share of postings under the current filters that name one or more of your taught skills.</p></div>" +
@@ -17500,6 +17502,8 @@ iaTab("edu_curriculum", function(sec){
       iaTable($("ccLow"), [iaCol("skill", "Skill", "t"), iaCol("roles", "Roles", "n"), iaCol("share", "Share", "p")], low.map(function(x){ return typeof x === "string" ? { skill: x } : x; }), { csv: "curriculum_low_demand", empty: "Every taught skill has meaningful demand." });
       iaTable($("ccAll"), [iaCol("skill", "Skill", "t"), iaCol("roles", "Roles", "n"), iaCol("share", "Share", "p"), { key: "taught", label: "Taught", fmt: function(r){ return r.taught ? "Yes" : "No"; }, sortv: function(r){ return r.taught ? 1 : 0; }, csv: function(r){ return r.taught ? "yes" : "no"; } }],
         sk, { sortKey: "roles", csv: "curriculum_all", empty: "No per-skill detail returned." });
+      var fx = (d.programme && d.programme.functions) || [];
+      out.insertAdjacentHTML("afterbegin", "<p class='sub ia-small ia-scope'>" + (fx.length ? "Measured against " + esc(fx.map(iaNice).join(", ")) + " roles, the fields this programme feeds. Clear the programme to measure against every posting." : "Measured against every posting under the current filters. Pick a catalogue programme to measure against its own fields.") + "</p>");
       if ((d.taught_unknown || []).length) out.insertAdjacentHTML("beforeend", "<p class='sub ia-small'>Not in the skill vocabulary, so no demand data: " + esc(d.taught_unknown.join(", ")) + ".</p>");
       out.querySelectorAll(".ccadd").forEach(function(b){ b.onclick = function(e){ e.stopPropagation(); var s = b.getAttribute("data-s"); $("ccTxt").value = ($("ccTxt").value.trim() ? $("ccTxt").value.trim() + ", " : "") + s; b.disabled = true; b.textContent = "Added"; toast("Added " + s + ". Press Check coverage to refresh."); }; });
     });
@@ -17515,7 +17519,7 @@ iaTab("edu_curriculum", function(sec){
   return function(){
     iaMeta().then(function(m){
       meta = m || {};
-      progs = eduProgs().map(function(p){ return { id: p.id, name: p.name, skills: p.skills || [] }; });
+      progs = eduProgs().map(function(p){ return { id: p.id, name: p.name, skills: p.skills || [], cid: p.catalogue_id || "" }; });
       if (progs.length > 1) { var allSk = []; progs.forEach(function(p){ p.skills.forEach(function(k){ if (allSk.indexOf(k) < 0) allSk.push(k); }); }); progs.unshift({ id: "__all", name: "All my programmes together", skills: allSk.slice(0, 80) }); }
       if (!progs.length) progs = (meta.programmes || meta.programs || []).map(function(p){ return { id: String(p.id || p.key || p.name), name: (p.name || p.label || iaNice(p.id)) + " (generic)", skills: p.skills || [] }; });
       $("ccProg").innerHTML = "<option value=''>Custom list</option>" + progs.map(function(p){ return "<option value='" + esc(p.id) + "'>" + esc(p.name) + "</option>"; }).join("");

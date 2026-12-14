@@ -616,3 +616,13 @@ class TestPresetVocabulary(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class GrowthBaselineTests(unittest.TestCase):
+    def test_no_well_read_baseline_is_short_history_not_a_number(self):
+        g = {"map": {}, "excl": set(), "as_of": "2026-12-13", "since": None, "days": 90}
+        self.assertEqual(lm.growth_for(g, ["Databricks"]), (None, "short_history"))
+
+    def test_same_store_change_with_a_baseline(self):
+        g = {"map": {"Databricks": (100, 120)}, "excl": set(), "as_of": "2026-12-13", "since": "2026-11-13", "days": 30}
+        self.assertAlmostEqual(lm.growth_for(g, ["Databricks"])[0], 0.2)
