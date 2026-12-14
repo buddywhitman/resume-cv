@@ -1731,14 +1731,12 @@ body.map-view .filters-bar,body.map-view #appFilters,body.map-view #refreshFeedB
 .ob .why{margin-top:14px;border:2px dashed var(--line);background:var(--surface);padding:12px;font-size:14px}
 .ob .block{margin-top:26px}
 .ob input[type=text]{width:100%;border:var(--bd);background:var(--surface);padding:13px;font-weight:700}
-.ob .foot{display:flex;gap:10px;margin-top:34px;align-items:center}
-/* Redundant copy of Back/Next/Skip right under the progress bar - see footRow() in
-   renderOnboard for why: the cascade-based steps (categories/location/skills) and
-   education put the real footer below the fold at a common laptop viewport, with no
-   visible sign a first-time visitor can skip or go back until they scroll. */
-.ob .foot{position:sticky;bottom:0;z-index:3;background:var(--bg);padding:12px 0 calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line-soft)}
-.ob .foot .ob-match{order:9;flex-basis:100%;font-size:15px;font-weight:600;color:var(--text)}
-@media (min-width:700px){.ob .foot .ob-match{flex-basis:auto;order:0;margin-left:auto}}
+.ob .foot{display:flex;gap:12px;align-items:center;position:sticky;bottom:0;z-index:3;margin-top:14px;background:var(--bg);padding:8px 0 calc(8px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line-soft)}
+.ob .foot .btn{min-height:40px;padding-top:8px;padding-bottom:8px;flex:0 0 auto}
+.ob .foot .ob-match{flex:1 1 auto;min-width:0;font-size:13px;font-weight:600;line-height:1.25;color:var(--text);text-align:right}
+@media (min-width:700px){.ob .foot .ob-match{font-size:15px}}
+.ob .foot2{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;margin-top:26px}
+.ob .foot2 .skip{margin-left:0}
 .ob .ob-match.bump{animation:obBump .6s ease}
 @keyframes obBump{0%{background:var(--lime-soft)}100%{background:transparent}}
 @media (prefers-reduced-motion:reduce){.ob .ob-match.bump{animation:none}}
@@ -2448,9 +2446,6 @@ body.map-view .filters-bar,body.map-view #appFilters,body.map-view #refreshFeedB
    over the bottom edge and offset shadow of the close button that sits on the header row
    - the "clipped" X at 360px. Lift the header-row controls above the panel. */
 #view-landing .nav.collapsed .hamburger-btn,#view-landing .nav.collapsed .nav-actions{position:relative;z-index:66}
-.ob .foot{flex-wrap:wrap}
-.ob .foot .btn.jobsnow{margin-left:auto}
-.ob .foot .skip + .btn.jobsnow{margin-left:4px}
 /* Three "where are you" cards now (college / graduated / working), one row on wide
    screens; the ≤640px single-column rule above is left alone. */
 @media (min-width:641px){.pathpick.three{grid-template-columns:repeat(3,1fr)}}
@@ -12733,24 +12728,25 @@ function renderOnboard(){
   var mandatoryAnswered = !!p.stage && (p.stage !== "in_college" || !!p.grad_year);
   var showJobsNow = !editing && !detour && mandatoryAnswered && i < S.length - 1 &&
                      ["resume", "confirm", "stage", "grad"].indexOf(k) === -1;
-  function footRow(cls, idSuffix){
-    return '<div class="' + cls + '">' +
-      (showBack ? '<button class="btn' + idSuffix + '" id="ob' + backLabel + (idSuffix ? "Top" : "") + '" data-obact="back">' + backLabel + '</button>' : '') +
-      '<button class="btn primary' + idSuffix + '" id="obNext' + (idSuffix ? "Top" : "") + '" data-obact="next">' + nextLabel + '</button>' +
-      (showSkip ? '<button class="skip" id="obSkip' + (idSuffix ? "Top" : "") + '" data-obact="skip">' + skipLabel + '</button>' : '') +
-      (showJobsNow ? '<button class="btn jobsnow' + idSuffix + '" id="obJobsNow' + (idSuffix ? "Top" : "") + '" data-obact="jobsnow">Show me jobs now</button>' : '') + '</div>';
-  }
+  // One action bar, sticky at the bottom of every step (design brief O2), kept to a single
+  // ~56px row so it never eats the phone viewport: Back, the live count, Next. It replaced a
+  // second copy of the buttons at the top of tall steps, which existed only because the real
+  // footer fell below the fold. Skip and "Show me jobs now" are secondary, so they sit as
+  // plain links at the end of the step, outside the sticky bar.
   // The live count sits beside Next (design brief O1): it is the most motivating thing on the
-  // screen and was set at ~10px under the explanation. Same element id, so the debounced
-  // fetch below fills it wherever it is. Not on resume/referral/confirm - those answers do
-  // not change what it counts.
+  // screen and was set at ~10px under the explanation. Not on resume/referral/confirm - those
+  // answers do not change what it counts.
   var countHTML = (!editing && ["resume", "referral", "confirm"].indexOf(k) === -1)
-    ? '<span class="ob-match" id="obMatchCount" aria-live="polite">Loading matches…</span>' : "";
-  body += footRow("foot", "").replace(/<\/div>$/, countHTML + "</div>");
-
-  // One action bar, sticky at the bottom of every step (design brief O2). It replaces a
-  // second copy of these buttons drawn at the top of tall steps, which existed only
-  // because the real footer fell below the fold; a sticky bar is never below the fold.
+    ? '<span class="ob-match" id="obMatchCount" aria-live="polite">Loading matches…</span>' : '<span class="ob-match"></span>';
+  if (showSkip || showJobsNow) {
+    body += '<div class="foot2">' +
+      (showSkip ? '<button class="skip" id="obSkip" data-obact="skip">' + skipLabel + '</button>' : '') +
+      (showJobsNow ? '<button class="skip jobsnow" id="obJobsNow" data-obact="jobsnow">Show me jobs now</button>' : '') + '</div>';
+  }
+  body += '<div class="foot">' +
+    (showBack ? '<button class="btn" id="ob' + backLabel + '" data-obact="back">' + backLabel + '</button>' : '') +
+    countHTML +
+    '<button class="btn primary" id="obNext" data-obact="next">' + nextLabel + '</button></div>';
 
   $("obBody").innerHTML = body;
   // wireRanges() fires its onChange once immediately on setup, with the value the slider
