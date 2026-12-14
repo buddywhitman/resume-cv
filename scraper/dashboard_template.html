@@ -1240,7 +1240,7 @@ body.detail-open{overflow:hidden}
 .range .qp:hover{background:var(--surface-2)}
 
 .card{background:var(--surface);border:var(--bd);box-shadow:var(--sh);padding:16px;margin-bottom:16px;cursor:pointer}
-.card[aria-selected="true"]{box-shadow:var(--sh-lg);outline:3px solid var(--violet);outline-offset:2px}
+.card[aria-current="true"]{box-shadow:var(--sh-lg);outline:3px solid var(--violet);outline-offset:2px}
 .card{position:relative}
 /* Top right, Windows-style: Save, Report (icon + name), then the close cross at the far corner. */
 .card-ctl{display:flex;align-items:center;gap:6px;position:absolute;top:12px;right:12px;z-index:2}
@@ -1496,7 +1496,7 @@ article.card:not(.jrow) .actions{margin-top:8px}
   border-bottom:2px solid var(--line);background:var(--surface-2)}
 .card.jrow{border:none;border-bottom:1.5px solid var(--surface-2);box-shadow:none;margin:0;font-size:13.5px}
 .card.jrow:hover{background:var(--surface-2)}
-.card.jrow[aria-selected="true"]{outline-offset:-3px;box-shadow:none}
+.card.jrow[aria-current="true"]{outline-offset:-3px;box-shadow:none}
 .jrow .role{font-size:14.5px;font-weight:700;margin-right:6px}
 .jrow .jr-role .b{font-size:10px;padding:1px 5px;margin-right:4px;white-space:nowrap}
 .jrow .co{margin:0;font-size:13.5px;color:var(--text)}
@@ -8217,7 +8217,7 @@ function gatedGroup(id, label, count, inner){
   if (isPaidPlan()) return group(id, label, count, inner);
   return group(id, label, count,
     '<div class="fgate">' +
-      '<div class="fgate-body" aria-hidden="true">' + inner + '</div>' +
+      '<div class="fgate-body" aria-hidden="true" inert>' + inner + '</div>' +
       '<div class="fgate-cta"><p>Upgrade to use all filters.</p>' +
         '<button class="btn primary sm" id="fgateUpgrade-' + id + '">See plans</button></div>' +
     '</div>');
@@ -8409,7 +8409,7 @@ function saveFilters(){}
 function overlayGroup(id, label, inner, msg, btnLabel, btnAttr){
   return group(id, label, 0,
     '<div class="fgate fgate-profile">' +
-      '<div class="fgate-body" aria-hidden="true">' + inner + '</div>' +
+      '<div class="fgate-body" aria-hidden="true" inert>' + inner + '</div>' +
       '<div class="fgate-cta"><p>' + esc(msg) + '</p>' +
         '<button class="btn primary sm" ' + btnAttr + '>' + esc(btnLabel) + '</button></div>' +
     '</div>');
@@ -8846,7 +8846,7 @@ function shareJob(id){
 }
 function card(j){
   var fresh = isFresh(j);
-  return '<article class="card" data-job="' + j.id + '" aria-selected="' + (state.sel === j.id ? "true" : "false") + '">' +
+  return '<article class="card" data-job="' + j.id + '"' + (state.sel === j.id ? ' aria-current="true"' : "") + '>' +
     '<div class="card-ctl">' + saveBtn(j) + shareBtn(j) +
       '<button type="button" class="btn sm report-btn" data-report-job="' + j.id + '" aria-label="Report role" title="Report role">' +
         '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg><span class="cc-lbl">Report</span></button>' +
@@ -8982,7 +8982,7 @@ function sortHTML(){
 function rowHTML(j){
   var fresh = isFresh(j), pay = fmtPay(j.salary);
   var place = [j.city, j.mode].filter(Boolean).map(esc).join(" · ");
-  return '<article class="card jrow" data-job="' + j.id + '" aria-selected="' + (state.sel === j.id ? "true" : "false") + '">' +
+  return '<article class="card jrow" data-job="' + j.id + '"' + (state.sel === j.id ? ' aria-current="true"' : "") + '>' +
     '<div class="jr-role"><span class="role">' + esc(j.role) + '</span>' +
       (j.exact === false && j.why ? '<span class="b why" title="Why this is outside your exact matches">' + esc(j.why) + '</span>' : '') +
       (j.visa === true ? '<span class="b visa">SPONSORS VISA</span>'

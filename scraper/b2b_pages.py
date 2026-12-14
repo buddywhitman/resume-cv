@@ -435,7 +435,7 @@ def _segments() -> str:
   </div>
   <div>
     <ul class="b-chips" aria-label="Endpoints and datasets">{chips}</ul>
-    <pre><code>{_e(s['code'])}</code></pre>
+    <pre tabindex="0"><code>{_e(s['code'])}</code></pre>
     <p class="b-asof">Usual plan: {_e(s['tier'])}. Python client, CLI and MCP tool are on the <a class="b-u" href="/docs">documentation page</a>.</p>
   </div>
 </div>""")
@@ -463,7 +463,7 @@ def _delivery(f) -> str:
   readable from pandas, DuckDB, Polars or Spark. Every workspace view is also an endpoint under <code>/v1/intel</code> on an organisation API key.
   Catalog read 2026-11-16, 64 daily partitions each.</p>
   <div class="b-tbl"><table>
-    <thead><tr><th>Dataset</th><th class="b-r">Rows</th><th class="b-r">Size</th><th aria-label="Relative size"></th><th>What is in it</th></tr></thead>
+    <thead><tr><th>Dataset</th><th class="b-r">Rows</th><th class="b-r">Size</th><th><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">Relative size</span></th><th>What is in it</th></tr></thead>
     <tbody>{rows}</tbody>
   </table></div>
 </section>"""

@@ -1430,7 +1430,8 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                 'class="copy-code-btn" '
                                                 'type="button" '
                                                 'aria-label="Copy '
-                                                'code">Copy</button></div><pre><code '
+                                                'code">Copy</button></div><pre '
+                                                'tabindex="0"><code '
                                                 'class="language-json">{\n'
                                                 '  &quot;title&quot;: '
                                                 '&quot;Staff Distributed '
@@ -1887,7 +1888,8 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                     'class="copy-code-btn" '
                                                     'type="button" '
                                                     'aria-label="Copy '
-                                                    'code">Copy</button></div><pre><code '
+                                                    'code">Copy</button></div><pre '
+                                                    'tabindex="0"><code '
                                                     'class="language-text">TypeScript '
                                                     '/ JavaScript   '
                                                     '████████████████████ '
@@ -54945,7 +54947,7 @@ BLOG_FEED_XML = """<?xml version="1.0" encoding="UTF-8"?>
 <hr>
 <h2 id="dominant-technology-stacks-in-2026-entry-level-roles" class="blog-heading"><a href="#dominant-technology-stacks-in-2026-entry-level-roles" class="heading-anchor" aria-hidden="true">#</a> Dominant Technology Stacks in 2026 Entry-Level Roles</h2>
 <p>When evaluating explicit skill requirements in junior job postings:</p>
-<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button class="copy-code-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="language-text">TypeScript / JavaScript   ████████████████████ 38.4%
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button class="copy-code-btn" type="button" aria-label="Copy code">Copy</button></div><pre tabindex="0"><code class="language-text">TypeScript / JavaScript   ████████████████████ 38.4%
 Python (Backend &amp; ML)     █████████████████ 34.2%
 Java / Spring Boot        ██████████████ 28.1%
 Go / Distributed Systems  ██████████ 19.5%
@@ -55064,7 +55066,7 @@ Docker &amp; Cloud (AWS/GCP)  ████████████ 24.6%</code><
 <hr>
 <h2 id="signal-extraction-field-inference" class="blog-heading"><a href="#signal-extraction-field-inference" class="heading-anchor" aria-hidden="true">#</a> Signal Extraction &amp; Field Inference</h2>
 <p>Raw job descriptions often conceal critical eligibility parameters inside unstructured text. Employed applies deterministic parsing and hierarchical classification to resolve these attributes:</p>
-<div class="code-block"><div class="code-header"><span class="code-lang">json</span><button class="copy-code-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="language-json">{
+<div class="code-block"><div class="code-header"><span class="code-lang">json</span><button class="copy-code-btn" type="button" aria-label="Copy code">Copy</button></div><pre tabindex="0"><code class="language-json">{
   &quot;title&quot;: &quot;Staff Distributed Systems Engineer&quot;,
   &quot;company&quot;: &quot;Acme Cloud&quot;,
   &quot;location&quot;: &quot;Bengaluru, India&quot;,
