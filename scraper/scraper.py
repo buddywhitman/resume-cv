@@ -61,6 +61,7 @@ from evidence import VERSION as EVIDENCE_VERSION, reconcile as evidence_reconcil
 from evidence import variants as evidence_variants
 from evidence import boilerplate as evidence_boilerplate
 from evidence import confidence as evidence_confidence
+from evidence import epistemic as evidence_epistemic
 from evidence.reconcile import boilerplate_pass as evidence_boilerplate_pass
 import description_store
 import compensation
@@ -1857,6 +1858,8 @@ class JobPosting:
                                        "changes": getattr(ev, "changes", []),
                                        "category": evidence_confidence.category_confidence(
                                            self.title or "", desc)}
+                self.evidence_trace["epistemic"] = evidence_epistemic.epistemic_types(
+                    self, self.evidence_trace.get("category"))
         except Exception as e:
             log.debug(f"evidence pass failed for {self.title!r}: {e}")
 

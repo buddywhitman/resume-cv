@@ -16,7 +16,7 @@ Publication plan, pre-registration and the experiment ledger: [research/README.m
 |---|---|---|
 | 0 | store descriptions (`job_descriptions`), evidence trace per posting, PersonaBench baseline | **shipped in this change** |
 | 1 | zones + employer-contrastive boilerplate + one-pass automaton reproducing today's tags; turn on negation/modality | zones, cues, negation/modality for education/years/entry, typo rescue **shipped**; boilerplate **wired in shadow** (trace only, see below); automaton next |
-| 2 | gold sets by active learning, label model, calibration; top-k + epistemic type per field | **started**: category top-3, margin and basis (`title` / `description`) are stored in the trace (`evidence/confidence.py`); gold sets, label model and calibration not started |
+| 2 | gold sets by active learning, label model, calibration; top-k + epistemic type per field | **mostly built, gold labels outstanding**: category top-3, margin and basis (`evidence/confidence.py`) and an epistemic type per field, stated / deduced / unknown (`evidence/epistemic.py`), are stored in the trace; `personabench/active.py` picks the least-certain postings to label next (spread across categories, 10% random audit); `evidence/calibration.py` fits an isotonic score-to-probability map and reports ECE and Brier. Not done: the labels themselves (needs people or the offline annotator), a label model over several weak labellers, and applying the fitted map in production |
 | 3 | GA2M intent ranker on IPS-weighted `apply_events`, interleaving | not started |
 | 4 | JobGraph propagation + self-healing rule ledger, nightly | not started |
 
