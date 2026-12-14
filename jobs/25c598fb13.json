@@ -22,6 +22,11 @@
    "at": "2026-11-14T05:48:20Z",
    "from": "scored",
    "to": "tailored"
+  },
+  {
+   "at": "2026-12-14T01:39:09Z",
+   "from": "tailored",
+   "to": "closed"
   }
  ],
  "hold_reason": "",
@@ -29,6 +34,7 @@
  "jd_match": 0.842,
  "location": "Remote",
  "location_scope": "remote",
+ "note": "Posting gone upstream (greenhouse HTTP 404), swept 2026-12-14.",
  "packet": "applications/25c598fb13",
  "posted_at": "2026-07-09",
  "reasons": [
@@ -38,11 +44,11 @@
  ],
  "score": 70,
  "source": "board:greenhouse",
- "status": "tailored",
+ "status": "closed",
  "tier": "mass",
  "title": "Software Engineer - Platform [IC3]",
  "track": "backend",
- "updated_at": "2026-12-06T08:56:06Z",
+ "updated_at": "2026-12-14T01:39:09Z",
  "url": "https://job-boards.greenhouse.io/sourcegraph91/jobs/6103628004",
  "work_mode": "remote"
 }

@@ -22,6 +22,11 @@
    "at": "2026-11-14T17:12:07Z",
    "from": "scored",
    "to": "tailored"
+  },
+  {
+   "at": "2026-12-14T01:39:09Z",
+   "from": "tailored",
+   "to": "closed"
   }
  ],
  "hold_reason": "",
@@ -29,6 +34,7 @@
  "jd_match": 1.0,
  "location": "Remote - United States",
  "location_scope": "remote",
+ "note": "Posting gone upstream (greenhouse HTTP 404), swept 2026-12-14.",
  "packet": "applications/b141a5c13b",
  "posted_at": "2026-10-24",
  "reasons": [
@@ -38,11 +44,11 @@
  ],
  "score": 58,
  "source": "board:greenhouse",
- "status": "tailored",
+ "status": "closed",
  "tier": "mass",
  "title": "Software Engineer, Ad Signals",
  "track": "backend",
- "updated_at": "2026-11-25T07:53:14Z",
+ "updated_at": "2026-12-14T01:39:09Z",
  "url": "https://job-boards.greenhouse.io/reddit/jobs/8319655",
  "work_mode": "remote"
 }

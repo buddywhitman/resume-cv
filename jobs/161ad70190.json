@@ -23,6 +23,11 @@
    "at": "2026-12-04T14:19:04Z",
    "from": "scored",
    "to": "tailored"
+  },
+  {
+   "at": "2026-12-14T01:39:09Z",
+   "from": "tailored",
+   "to": "closed"
   }
  ],
  "hold_reason": "",
@@ -30,6 +35,7 @@
  "jd_match": 0.818,
  "location": "remote",
  "location_scope": "remote",
+ "note": "Posting gone upstream (ashby posting id absent from a readable board), swept 2026-12-14.",
  "packet": "applications/161ad70190",
  "posted_at": "2026-11-27",
  "reasons": [
@@ -39,11 +45,11 @@
  ],
  "score": 79,
  "source": "board:ashby",
- "status": "tailored",
+ "status": "closed",
  "tier": "mass",
  "title": "Founding Engineer, Inference",
  "track": "ml-infra",
- "updated_at": "2026-12-06T08:51:53Z",
+ "updated_at": "2026-12-14T01:39:09Z",
  "url": "https://jobs.ashbyhq.com/Clera/e184cb2e-8a13-4335-a948-e9bbe6e8d78f",
  "work_mode": "remote"
 }

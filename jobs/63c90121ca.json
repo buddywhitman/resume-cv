@@ -30,6 +30,11 @@
    "at": "2026-11-24T16:08:51Z",
    "from": "tailored",
    "to": "held"
+  },
+  {
+   "at": "2026-12-14T01:39:09Z",
+   "from": "held",
+   "to": "closed"
   }
  ],
  "hold_reason": "could not read the job description (HTTP Error 404: Not Found)",
@@ -37,6 +42,7 @@
  "jd_match": 0.625,
  "location": "India",
  "location_scope": "india",
+ "note": "Posting gone upstream (greenhouse HTTP 404), swept 2026-12-14.",
  "packet": "applications/63c90121ca",
  "posted_at": "2026-09-17",
  "reasons": [
@@ -46,11 +52,11 @@
  ],
  "score": 57,
  "source": "board:greenhouse",
- "status": "held",
+ "status": "closed",
  "tier": "mass",
  "title": "Software Engineer",
  "track": "backend",
- "updated_at": "2026-12-06T09:05:29Z",
+ "updated_at": "2026-12-14T01:39:09Z",
  "url": "https://job-boards.greenhouse.io/singlestore/jobs/8212128",
  "work_mode": null
 }

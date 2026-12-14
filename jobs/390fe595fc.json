@@ -30,6 +30,11 @@
    "at": "2026-12-09T02:19:37Z",
    "from": "scored",
    "to": "tailored"
+  },
+  {
+   "at": "2026-12-14T01:39:09Z",
+   "from": "tailored",
+   "to": "closed"
   }
  ],
  "hold_reason": "",
@@ -37,7 +42,7 @@
  "jd_match": 0.929,
  "location": "Munich, Germany",
  "location_scope": "abroad",
- "note": "requires current enrollment in a master's programme (candidate is B.Tech); Munich working-student role. Parser gap: master's-only rule not detected",
+ "note": "Posting gone upstream (greenhouse HTTP 404), swept 2026-12-14.",
  "packet": "applications/390fe595fc",
  "posted_at": "2026-10-14",
  "reasons": [
@@ -49,11 +54,11 @@
  "role_type": "internship",
  "score": 88,
  "source": "board:greenhouse",
- "status": "tailored",
+ "status": "closed",
  "tier": "deep",
  "title": "Working Student - LLM Quantization & Inference Performance",
  "track": "ml-infra",
- "updated_at": "2026-12-09T02:20:14Z",
+ "updated_at": "2026-12-14T01:39:09Z",
  "url": "https://job-boards.greenhouse.io/tensordyne/jobs/8886436002",
  "work_mode": null
 }

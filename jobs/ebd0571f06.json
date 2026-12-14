@@ -21,6 +21,11 @@
    "at": "2026-11-29T14:17:23Z",
    "from": "scored",
    "to": "tailored"
+  },
+  {
+   "at": "2026-12-14T01:39:09Z",
+   "from": "tailored",
+   "to": "closed"
   }
  ],
  "hold_reason": "",
@@ -28,6 +33,7 @@
  "jd_match": 1.0,
  "location": "Remote (Waterloo, Toronto)",
  "location_scope": "remote",
+ "note": "Posting gone upstream (ashby posting id absent from a readable board), swept 2026-12-14.",
  "packet": "applications/ebd0571f06",
  "posted_at": "2026-11-20",
  "reasons": [
@@ -37,11 +43,11 @@
  ],
  "score": 58,
  "source": "board:ashby",
- "status": "tailored",
+ "status": "closed",
  "tier": "mass",
  "title": "Software Engineer, Recent Grad",
  "track": "backend",
- "updated_at": "2026-11-29T14:17:23Z",
+ "updated_at": "2026-12-14T01:39:09Z",
  "url": "https://jobs.ashbyhq.com/keplar/9da9bb8e-d7f1-4247-b6da-8392ebc852bd",
  "work_mode": "remote"
 }

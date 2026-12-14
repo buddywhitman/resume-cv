@@ -21,6 +21,11 @@
    "at": "2026-11-14T17:12:03Z",
    "from": "scored",
    "to": "tailored"
+  },
+  {
+   "at": "2026-12-14T01:39:09Z",
+   "from": "tailored",
+   "to": "closed"
   }
  ],
  "hold_reason": "",
@@ -28,6 +33,7 @@
  "jd_match": 0.889,
  "location": "Vienna, Austria",
  "location_scope": "abroad",
+ "note": "Posting gone upstream (ashby posting id absent from a readable board), swept 2026-12-14.",
  "packet": "applications/80429dff6e",
  "posted_at": "2026-09-10",
  "reasons": [
@@ -38,11 +44,11 @@
  "role_type": "new_grad",
  "score": 58,
  "source": "board:ashby",
- "status": "tailored",
+ "status": "closed",
  "tier": "mass",
  "title": "Software Engineer, New Grad (2027)",
  "track": "backend",
- "updated_at": "2026-11-25T07:53:08Z",
+ "updated_at": "2026-12-14T01:39:09Z",
  "url": "https://jobs.ashbyhq.com/sentry/f345b525-b2e9-4dc1-bec1-85fb4c3b3cf2",
  "work_mode": "hybrid"
 }

@@ -20,6 +20,11 @@
    "at": "2026-11-17T02:18:21Z",
    "from": "scored",
    "to": "tailored"
+  },
+  {
+   "at": "2026-12-14T01:39:09Z",
+   "from": "tailored",
+   "to": "closed"
   }
  ],
  "hold_reason": "",
@@ -27,6 +32,7 @@
  "jd_match": 0.818,
  "location": "Bengaluru, India",
  "location_scope": "india",
+ "note": "Posting gone upstream (greenhouse HTTP 404), swept 2026-12-14.",
  "packet": "applications/f67e6df22c",
  "posted_at": "2026-05-13",
  "reasons": [
@@ -36,11 +42,11 @@
  ],
  "score": 74,
  "source": "board:greenhouse",
- "status": "tailored",
+ "status": "closed",
  "tier": "mass",
  "title": "AI Research Scientist -Computer Vision",
  "track": "research",
- "updated_at": "2026-12-06T09:02:20Z",
+ "updated_at": "2026-12-14T01:39:09Z",
  "url": "https://job-boards.greenhouse.io/meltplan/jobs/4245005009",
  "work_mode": null
 }

@@ -20,6 +20,11 @@
    "at": "2026-11-14T05:48:07Z",
    "from": "scored",
    "to": "tailored"
+  },
+  {
+   "at": "2026-12-14T01:39:09Z",
+   "from": "tailored",
+   "to": "closed"
   }
  ],
  "hold_reason": "",
@@ -27,6 +32,7 @@
  "jd_match": 0.824,
  "location": "Bangalore, India",
  "location_scope": "india",
+ "note": "Posting gone upstream (greenhouse HTTP 404), swept 2026-12-14.",
  "packet": "applications/e5da86e347",
  "posted_at": "2026-11-04",
  "reasons": [
@@ -36,11 +42,11 @@
  ],
  "score": 70,
  "source": "board:greenhouse",
- "status": "tailored",
+ "status": "closed",
  "tier": "mass",
  "title": "Intermediate Backend Engineer , Security Factory",
  "track": "backend",
- "updated_at": "2026-12-06T08:53:20Z",
+ "updated_at": "2026-12-14T01:39:09Z",
  "url": "https://job-boards.greenhouse.io/gitlab/jobs/8890971002",
  "work_mode": null
 }

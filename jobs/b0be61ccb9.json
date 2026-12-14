@@ -20,6 +20,11 @@
    "at": "2026-11-14T17:10:47Z",
    "from": "scored",
    "to": "tailored"
+  },
+  {
+   "at": "2026-12-14T01:39:09Z",
+   "from": "tailored",
+   "to": "closed"
   }
  ],
  "hold_reason": "",
@@ -27,6 +32,7 @@
  "jd_match": 0.8,
  "location": "Remote - Multiple Locations",
  "location_scope": "remote",
+ "note": "Posting gone upstream (ashby posting id absent from a readable board), swept 2026-12-14.",
  "packet": "applications/b0be61ccb9",
  "reasons": [
   "role family: AI / agent engineering (+22)",
@@ -36,11 +42,11 @@
  "role_type": "new_grad",
  "score": 69,
  "source": "web",
- "status": "tailored",
+ "status": "closed",
  "tier": "mass",
  "title": "Machine Learning Engineer, New Grad - Quora (Remote)",
  "track": "ai-eng",
- "updated_at": "2026-12-06T08:54:02Z",
+ "updated_at": "2026-12-14T01:39:09Z",
  "url": "https://jobs.ashbyhq.com/quora/40659fe7-545e-4b08-b6d7-2567b18b9ed3",
  "work_mode": "remote"
 }

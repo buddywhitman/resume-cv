@@ -21,6 +21,11 @@
    "at": "2026-12-01T02:18:52Z",
    "from": "scored",
    "to": "tailored"
+  },
+  {
+   "at": "2026-12-14T01:39:09Z",
+   "from": "tailored",
+   "to": "closed"
   }
  ],
  "hold_reason": "",
@@ -28,6 +33,7 @@
  "jd_match": 1.0,
  "location": "US-REMOTE",
  "location_scope": "remote",
+ "note": "Posting gone upstream (ashby posting id absent from a readable board), swept 2026-12-14.",
  "packet": "applications/71dafe0315",
  "posted_at": "2026-10-13",
  "reasons": [
@@ -37,11 +43,11 @@
  ],
  "score": 73,
  "source": "board:ashby",
- "status": "tailored",
+ "status": "closed",
  "tier": "mass",
  "title": "Solutions Engineer, Parchment",
  "track": "forward-deployed",
- "updated_at": "2026-12-06T08:54:07Z",
+ "updated_at": "2026-12-14T01:39:09Z",
  "url": "https://jobs.ashbyhq.com/instructure/2a73ed4a-b512-496d-9bcb-0259565ae3e0",
  "work_mode": "remote"
 }

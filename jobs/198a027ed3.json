@@ -31,6 +31,11 @@
    "at": "2026-11-24T16:08:48Z",
    "from": "tailored",
    "to": "held"
+  },
+  {
+   "at": "2026-12-14T01:39:09Z",
+   "from": "held",
+   "to": "closed"
   }
  ],
  "hold_reason": "could not read the job description (HTTP Error 404: Not Found)",
@@ -38,6 +43,7 @@
  "jd_match": 0.8,
  "location": "Remote - US",
  "location_scope": "remote",
+ "note": "Posting gone upstream (greenhouse HTTP 404), swept 2026-12-14.",
  "packet": "applications/198a027ed3",
  "posted_at": "2026-10-06",
  "reasons": [
@@ -47,11 +53,11 @@
  ],
  "score": 58,
  "source": "board:greenhouse",
- "status": "held",
+ "status": "closed",
  "tier": "mass",
  "title": "Software Engineer, Platform Access (L2)",
  "track": "backend",
- "updated_at": "2026-12-06T09:05:19Z",
+ "updated_at": "2026-12-14T01:39:09Z",
  "url": "https://job-boards.greenhouse.io/twilio/jobs/8026211",
  "work_mode": "remote"
 }

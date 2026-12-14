@@ -22,6 +22,11 @@
    "at": "2026-11-14T22:30:39Z",
    "from": "scored",
    "to": "tailored"
+  },
+  {
+   "at": "2026-12-14T01:39:09Z",
+   "from": "tailored",
+   "to": "closed"
   }
  ],
  "hold_reason": "",
@@ -29,6 +34,7 @@
  "jd_match": null,
  "location": "Hyderabad, India",
  "location_scope": "india",
+ "note": "Posting gone upstream (workday HTTP 404), swept 2026-12-14.",
  "packet": "applications/1c98f09efd",
  "reasons": [
   "role family: systems / backend / distributed (+20)",
@@ -38,12 +44,12 @@
  "role_type": "junior",
  "score": 66,
  "source": "employed",
- "status": "tailored",
+ "status": "closed",
  "tech_stack": [],
  "tier": "mass",
  "title": "Junior Software Engineer 1",
  "track": "backend",
- "updated_at": "2026-12-06T08:57:41Z",
+ "updated_at": "2026-12-14T01:39:09Z",
  "url": "https://crowe.wd12.myworkdayjobs.com/en-US/external_careers/job/Hyderabad-Telangana-India/Junior-Software-Engineer-1_R-52653",
  "visa_likelihood": 0.028,
  "work_mode": "unspecified",

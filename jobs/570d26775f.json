@@ -15,10 +15,17 @@
   "verdict": "ok"
  },
  "first_seen": "2026-11-14T05:41:29Z",
- "history": [],
+ "history": [
+  {
+   "at": "2026-12-14T01:39:09Z",
+   "from": "overflow",
+   "to": "closed"
+  }
+ ],
  "id": "570d26775f",
  "location": "Bangalore, India",
  "location_scope": "india",
+ "note": "Posting gone upstream (greenhouse HTTP 404), swept 2026-12-14.",
  "posted_at": "2026-09-02",
  "reasons": [
   "role family: systems / backend / distributed (+20)",
@@ -27,11 +34,11 @@
  ],
  "score": 64,
  "source": "board:greenhouse",
- "status": "overflow",
+ "status": "closed",
  "tier": "mass",
  "title": "Intermediate Backend Engineer, India",
  "track": "backend",
- "updated_at": "2026-12-04T02:32:57Z",
+ "updated_at": "2026-12-14T01:39:09Z",
  "url": "https://job-boards.greenhouse.io/gitlab/jobs/8775507002",
  "work_mode": null
 }

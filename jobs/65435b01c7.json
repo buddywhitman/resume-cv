@@ -16,10 +16,17 @@
  },
  "employment_type": "FullTime",
  "first_seen": "2026-11-30T02:16:34Z",
- "history": [],
+ "history": [
+  {
+   "at": "2026-12-14T01:39:09Z",
+   "from": "overflow",
+   "to": "closed"
+  }
+ ],
  "id": "65435b01c7",
  "location": "Singapore",
  "location_scope": "abroad",
+ "note": "Posting gone upstream (ashby posting id absent from a readable board), swept 2026-12-14.",
  "posted_at": "2026-11-26",
  "reasons": [
   "role family: research (pre-doc, fellowships, research engineering) (+30)",
@@ -28,11 +35,11 @@
  ],
  "score": 59,
  "source": "board:ashby",
- "status": "overflow",
+ "status": "closed",
  "tier": "mass",
  "title": "Research Engineer, Privacy and Anonymization",
  "track": "research",
- "updated_at": "2026-12-04T02:33:12Z",
+ "updated_at": "2026-12-14T01:39:09Z",
  "url": "https://jobs.ashbyhq.com/Clera/d905d8d7-569f-44a2-954f-a593d819fe33",
  "work_mode": null
 }

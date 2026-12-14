@@ -15,10 +15,17 @@
  },
  "employment_type": "FullTime",
  "first_seen": "2026-11-12T17:11:00Z",
- "history": [],
+ "history": [
+  {
+   "at": "2026-12-14T01:39:09Z",
+   "from": "overflow",
+   "to": "closed"
+  }
+ ],
  "id": "ef2822d9b8",
  "location": "Madrid, Spain",
  "location_scope": "abroad",
+ "note": "Posting gone upstream (ashby posting id absent from a readable board), swept 2026-12-14.",
  "posted_at": "2026-09-23",
  "reasons": [
   "role family: AI / agent engineering (+22)",
@@ -28,11 +35,11 @@
  ],
  "score": 66,
  "source": "board:ashby",
- "status": "overflow",
+ "status": "closed",
  "tier": "deep",
  "title": "Applied AI Engineer, Codex",
  "track": "ai-eng",
- "updated_at": "2026-12-04T02:32:32Z",
+ "updated_at": "2026-12-14T01:39:09Z",
  "url": "https://jobs.ashbyhq.com/openai/566a5565-925c-4367-9912-6b64841beba2",
  "work_mode": "hybrid"
 }

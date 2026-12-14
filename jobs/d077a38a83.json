@@ -30,6 +30,11 @@
    "at": "2026-11-24T16:08:45Z",
    "from": "tailored",
    "to": "held"
+  },
+  {
+   "at": "2026-12-14T01:39:09Z",
+   "from": "held",
+   "to": "closed"
   }
  ],
  "hold_reason": "could not read the job description (HTTP Error 404: Not Found)",
@@ -37,6 +42,7 @@
  "jd_match": 0.882,
  "location": "San Francisco, CA, New York, NY, Portland, OR, or Remote within Canada or United States",
  "location_scope": "remote",
+ "note": "Posting gone upstream (greenhouse HTTP 404), swept 2026-12-14.",
  "packet": "applications/d077a38a83",
  "posted_at": "2026-08-21",
  "reasons": [
@@ -46,11 +52,11 @@
  ],
  "score": 58,
  "source": "board:greenhouse",
- "status": "held",
+ "status": "closed",
  "tier": "mass",
  "title": "Software Engineer - Infrastructure",
  "track": "backend",
- "updated_at": "2026-12-06T09:02:13Z",
+ "updated_at": "2026-12-14T01:39:09Z",
  "url": "https://job-boards.greenhouse.io/mercury/jobs/6150432004",
  "work_mode": "remote"
 }

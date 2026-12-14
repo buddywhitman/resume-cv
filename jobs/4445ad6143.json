@@ -15,10 +15,17 @@
  },
  "employment_type": "FullTime",
  "first_seen": "2026-11-12T17:10:44Z",
- "history": [],
+ "history": [
+  {
+   "at": "2026-12-14T01:39:09Z",
+   "from": "overflow",
+   "to": "closed"
+  }
+ ],
  "id": "4445ad6143",
  "location": "Paris",
  "location_scope": "abroad",
+ "note": "Posting gone upstream (ashby posting id absent from a readable board), swept 2026-12-14.",
  "posted_at": "2026-10-19",
  "reasons": [
   "role family: embedded / firmware / silicon software (+26)",
@@ -28,11 +35,11 @@
  ],
  "score": 70,
  "source": "board:ashby",
- "status": "overflow",
+ "status": "closed",
  "tier": "deep",
  "title": "Applied Science - Robotics",
  "track": "embedded",
- "updated_at": "2026-12-04T02:32:17Z",
+ "updated_at": "2026-12-14T01:39:09Z",
  "url": "https://jobs.ashbyhq.com/mistral.ai/1fbe19e3-3663-4ad6-bdfc-21ffefbed7cb",
  "work_mode": "hybrid"
 }

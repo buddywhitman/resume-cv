@@ -20,6 +20,11 @@
    "at": "2026-12-02T02:17:34Z",
    "from": "scored",
    "to": "tailored"
+  },
+  {
+   "at": "2026-12-14T01:39:09Z",
+   "from": "tailored",
+   "to": "closed"
   }
  ],
  "hold_reason": "",
@@ -27,6 +32,7 @@
  "jd_match": 0.846,
  "location": "Bangalore, India; Hyderbad, India; Pune, India",
  "location_scope": "india",
+ "note": "Posting gone upstream (greenhouse HTTP 404), swept 2026-12-14.",
  "packet": "applications/893ee8edfa",
  "posted_at": "2026-10-08",
  "reasons": [
@@ -36,11 +42,11 @@
  ],
  "score": 64,
  "source": "board:greenhouse",
- "status": "tailored",
+ "status": "closed",
  "tier": "mass",
  "title": "Software Engineer (Python)",
  "track": "backend",
- "updated_at": "2026-12-06T09:00:35Z",
+ "updated_at": "2026-12-14T01:39:09Z",
  "url": "https://job-boards.greenhouse.io/commvault/jobs/5440365008",
  "work_mode": null
 }

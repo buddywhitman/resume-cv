@@ -14,10 +14,17 @@
   "verdict": "stretch"
  },
  "first_seen": "2026-12-06T14:15:02Z",
- "history": [],
+ "history": [
+  {
+   "at": "2026-12-14T01:39:09Z",
+   "from": "overflow",
+   "to": "closed"
+  }
+ ],
  "id": "ff47532384",
  "location": "Remote - US",
  "location_scope": "remote",
+ "note": "Posting gone upstream (greenhouse HTTP 404), swept 2026-12-14.",
  "posted_at": "2026-10-09",
  "reasons": [
   "role family: systems / backend / distributed (+20)",
@@ -26,11 +33,11 @@
  ],
  "score": 58,
  "source": "board:greenhouse",
- "status": "overflow",
+ "status": "closed",
  "tier": "mass",
  "title": "Developer Software Engineer, P2",
  "track": "backend",
- "updated_at": "2026-12-06T14:17:21Z",
+ "updated_at": "2026-12-14T01:39:09Z",
  "url": "https://job-boards.greenhouse.io/twilio/jobs/8266975",
  "work_mode": "remote"
 }

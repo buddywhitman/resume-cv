@@ -20,6 +20,11 @@
    "at": "2026-11-29T14:17:09Z",
    "from": "scored",
    "to": "tailored"
+  },
+  {
+   "at": "2026-12-14T01:39:09Z",
+   "from": "tailored",
+   "to": "closed"
   }
  ],
  "hold_reason": "",
@@ -27,6 +32,7 @@
  "jd_match": 0.875,
  "location": "United States (Remote-First)",
  "location_scope": "remote",
+ "note": "Posting gone upstream (greenhouse HTTP 404), swept 2026-12-14.",
  "packet": "applications/ad11f1d547",
  "posted_at": "2026-08-27",
  "reasons": [
@@ -36,11 +42,11 @@
  ],
  "score": 60,
  "source": "board:greenhouse",
- "status": "tailored",
+ "status": "closed",
  "tier": "mass",
  "title": "Front End AI Engineer ",
  "track": "ai-eng",
- "updated_at": "2026-12-06T08:54:55Z",
+ "updated_at": "2026-12-14T01:39:09Z",
  "url": "https://job-boards.greenhouse.io/globalizationpartners/jobs/7979219003",
  "work_mode": "remote"
 }

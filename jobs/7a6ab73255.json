@@ -23,6 +23,11 @@
    "at": "2026-11-14T22:28:49Z",
    "from": "scored",
    "to": "tailored"
+  },
+  {
+   "at": "2026-12-14T01:39:09Z",
+   "from": "tailored",
+   "to": "closed"
   }
  ],
  "hold_reason": "",
@@ -30,6 +35,7 @@
  "jd_match": 0.895,
  "location": "Bengaluru",
  "location_scope": "india",
+ "note": "Posting gone upstream (ashby posting id absent from a readable board), swept 2026-12-14.",
  "packet": "applications/7a6ab73255",
  "reasons": [
   "role family: full-stack / product engineering (+32)",
@@ -40,7 +46,7 @@
  "role_type": "junior",
  "score": 92,
  "source": "employed",
- "status": "tailored",
+ "status": "closed",
  "tech_stack": [
   "python",
   "javascript",
@@ -55,7 +61,7 @@
  "tier": "mass",
  "title": "Software Engineer I, Full Stack (Frontend Focused) (Bangalore, India)",
  "track": "full-stack",
- "updated_at": "2026-12-10T14:21:49Z",
+ "updated_at": "2026-12-14T01:39:09Z",
  "url": "https://jobs.ashbyhq.com/aiprise/41af4efa-a550-484e-afde-a9f5f3807eca",
  "visa_likelihood": 0.028,
  "work_mode": "unspecified",

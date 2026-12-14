@@ -21,6 +21,11 @@
    "at": "2026-11-14T05:52:36Z",
    "from": "scored",
    "to": "tailored"
+  },
+  {
+   "at": "2026-12-14T01:39:09Z",
+   "from": "tailored",
+   "to": "closed"
   }
  ],
  "hold_reason": "",
@@ -28,6 +33,7 @@
  "jd_match": 0.889,
  "location": "Bangalore",
  "location_scope": "india",
+ "note": "Posting gone upstream (ashby posting id absent from a readable board), swept 2026-12-14.",
  "packet": "applications/9ef79c02e9",
  "posted_at": "2026-08-27",
  "reasons": [
@@ -37,11 +43,11 @@
  ],
  "score": 70,
  "source": "board:ashby",
- "status": "tailored",
+ "status": "closed",
  "tier": "mass",
  "title": "Firmware Engineer",
  "track": "embedded",
- "updated_at": "2026-12-06T08:57:49Z",
+ "updated_at": "2026-12-14T01:39:09Z",
  "url": "https://jobs.ashbyhq.com/applied/4cee3e2f-3fec-42fd-a700-d570798d815a",
  "work_mode": null
 }

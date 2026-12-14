@@ -23,6 +23,11 @@
    "at": "2026-12-04T02:34:38Z",
    "from": "scored",
    "to": "tailored"
+  },
+  {
+   "at": "2026-12-14T01:39:09Z",
+   "from": "tailored",
+   "to": "closed"
   }
  ],
  "hold_reason": "",
@@ -30,6 +35,7 @@
  "jd_match": 0.938,
  "location": "Remote",
  "location_scope": "remote",
+ "note": "Posting gone upstream (ashby posting id absent from a readable board), swept 2026-12-14.",
  "packet": "applications/8e09c6431b",
  "posted_at": "2026-11-09",
  "reasons": [
@@ -40,11 +46,11 @@
  ],
  "score": 91,
  "source": "board:ashby",
- "status": "tailored",
+ "status": "closed",
  "tier": "deep",
  "title": "Full-Stack Engineer - ElevenAPI",
  "track": "full-stack",
- "updated_at": "2026-12-06T08:47:30Z",
+ "updated_at": "2026-12-14T01:39:09Z",
  "url": "https://jobs.ashbyhq.com/ElevenLabs/108c99e6-ba2b-44a0-b830-7d535e14a152",
  "work_mode": "remote"
 }

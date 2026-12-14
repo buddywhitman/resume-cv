@@ -20,6 +20,11 @@
    "at": "2026-11-15T14:20:10Z",
    "from": "scored",
    "to": "tailored"
+  },
+  {
+   "at": "2026-12-14T01:39:09Z",
+   "from": "tailored",
+   "to": "closed"
   }
  ],
  "hold_reason": "",
@@ -27,6 +32,7 @@
  "jd_match": 0.741,
  "location": "Pune, India ",
  "location_scope": "india",
+ "note": "Posting gone upstream (greenhouse HTTP 404), swept 2026-12-14.",
  "packet": "applications/feec7cf307",
  "posted_at": "2026-11-05",
  "reasons": [
@@ -36,11 +42,11 @@
  ],
  "score": 57,
  "source": "board:greenhouse",
- "status": "tailored",
+ "status": "closed",
  "tier": "mass",
  "title": "Software Engineer In Test",
  "track": "backend",
- "updated_at": "2026-11-25T07:53:48Z",
+ "updated_at": "2026-12-14T01:39:09Z",
  "url": "https://job-boards.greenhouse.io/deepintent/jobs/6241859004",
  "work_mode": null
 }
