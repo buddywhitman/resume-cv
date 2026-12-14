@@ -31,9 +31,10 @@ CREAM, INK, LIME = (255, 249, 236), (20, 17, 15), (204, 255, 51)
 class Step:
     """One beat. say=narration (None = silent), cap=short burned caption, prep=silent action,
     show=action during narration, focus=css/text locator to ring and zoom on, facts=strings that must be on screen,
-    cut=short narration for the 30 s cut (None = not in the cut)."""
+    cut=short narration for the 30 s cut (None = not in the cut),
+    chapter=role chapter title, stories=user-story ids from docs/research/b2b-users that the step answers."""
 
-    def __init__(self, id, say=None, cap=None, prep=None, show=None, focus=None, zoom=0, facts=(), cut=None, cutcap=None, chapter=None):
+    def __init__(self, id, say=None, cap=None, prep=None, show=None, focus=None, zoom=0, facts=(), cut=None, cutcap=None, chapter=None, stories=()):
         self.__dict__.update(locals())
 
 

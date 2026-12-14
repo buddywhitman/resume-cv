@@ -2,31 +2,31 @@
 
 | # | Step | Caption | Screen | Zoom ring |
 |---|---|---|---|---|
-| 1 | snapshot | Live entry-level demand | narrated | yes |
-| 2 | function | By function and by degree asked | narrated | yes |
-| 3 | collapse | Collapsible cards | narrated |  |
-| 4 | skills-list | Every tracked skill, live | silent setup, then narrated |  |
-| 5 | skills-search | What a skill travels with | narrated |  |
-| 6 | skills-own | Track your own skill | narrated | yes |
-| 7 | concepts | Compare ideas, not just keywords | silent setup, then narrated |  |
-| 8 | upload | Upload a syllabus | silent setup, then narrated | yes |
+| 1 | snapshot | For group leadership: live entry-level demand | narrated | yes |
+| 2 | sentiment | Is the entry-level market improving? | narrated | yes |
+| 3 | cite | Cite any figure | narrated |  |
+| 4 | function | By function and by degree asked | narrated | yes |
+| 5 | collapse | Collapsible cards | narrated |  |
+| 6 | demand | For the registrar: field by place | silent setup, then narrated |  |
+| 7 | report | Evidence CSV with slots and dates | silent setup, then narrated | yes |
+| 8 | upload | For deans and heads: upload a syllabus | silent setup, then narrated | yes |
 | 9 | review | Review what was read | narrated | yes |
 | 10 | save | Confirm and save | narrated |  |
 | 11 | catalogue | Or pick from the catalogue | narrated | yes |
 | 12 | curriculum | Curriculum check | silent setup, then narrated |  |
-| 13 | gap | Coverage, missing skills, low-demand skills | narrated |  |
-| 14 | decision | Narrow the filters, then decide | narrated |  |
-| 15 | demand | Degree level by field, field by place | silent setup, then narrated |  |
-| 16 | insights | One programme, the whole market | silent setup, then narrated |  |
-| 17 | insights2 | Cities, countries, employers | narrated |  |
-| 18 | insights3 | Skills gap, pay, trend, abroad | narrated |  |
-| 19 | compare | Programme, campus and peer comparison | silent setup, then narrated |  |
-| 20 | outreach | Employers to call | silent setup, then narrated |  |
-| 21 | outreach2 | Your outreach list | narrated |  |
-| 22 | report | Printable report, NAAC / NIRF evidence CSV | silent setup, then narrated | yes |
-| 23 | tools-roles | Role explorer | silent setup, then narrated |  |
-| 24 | tools-geo | Geography | silent setup, then narrated |  |
-| 25 | tools-visa | Visa and labour: stated vs inferred | silent setup, then narrated |  |
+| 13 | gap | Missing skills and low-demand skills | narrated |  |
+| 14 | compare | Programmes, campuses and peers | silent setup, then narrated |  |
+| 15 | insights | For academic directors: one programme's market | silent setup, then narrated |  |
+| 16 | insights2 | Cities, employers, pay, trend, abroad | narrated |  |
+| 17 | concepts | Test a minor or a track | silent setup, then narrated |  |
+| 18 | skills-list | For professors: every tracked skill | silent setup, then narrated |  |
+| 19 | skills-search | What a skill travels with | narrated |  |
+| 20 | skills-own | Track your own topic | narrated | yes |
+| 21 | outreach | For placement: employers to call | silent setup, then narrated |  |
+| 22 | outreach2 | Your outreach list | narrated |  |
+| 23 | tools-visa | Stated sponsorship by country | silent setup, then narrated |  |
+| 24 | tools-geo | Geography for programme pages | silent setup, then narrated |  |
+| 25 | tools-roles | Role explorer | silent setup, then narrated |  |
 | 26 | tools-news | News | silent setup, then narrated |  |
 | 27 | tools-settings | Settings | silent setup, then narrated |  |
 | 28 | help | Built-in help and tour | silent setup, then narrated |  |

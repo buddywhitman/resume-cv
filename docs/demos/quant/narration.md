@@ -3,7 +3,7 @@
 Hook: Earnings tell you what a company did. Hiring tells you what it plans to do, weeks earlier. But only if the data is honest about what it covers.
 
 
-## 1. Is hiring speeding up or slowing down?
+## 1. For data strategists and PMs: is hiring speeding up or slowing down?
 
 This is the public markets workspace. One thing first. Hiring data moves over weeks, not hours. It's not a trading tick. It's a slow signal about what companies are planning. So the overview starts with how much we can actually see. This line tells you how many employers were observed today, and how much of the career boards read cleanly. Days below your threshold are marked as interpolated, not measured.
 
@@ -14,36 +14,36 @@ Below that, which countries moved most this week, and how many roles employers p
 Then vendor share. The share of employers using any product in a category, so you can see competitive position in the hiring data. Plus market structure, and the technologies employers hire for.
 
 
-## 2. One company, one question
+## 2. For a fundamental analyst: one company before earnings
 
 For a single company, type a ticker or a name. You get its hiring path with the same rules, where it hires, and what it's asking for.
 
 
-## 3. Build a watchlist
+## 3. For analysts and credit: a watchlist
 
 Watchlists keep your tickers and employers together, with their change at a glance. Add names by ticker, and click a row to compare.
 
 
-## 4. Compare peers and hiring before earnings
+## 4. For analysts and corporate IR: peers and hiring before earnings
 
 Compare puts up to eight names on one axis. In index mode, everything starts at a hundred, so a small employer and a huge one compare on growth, not size. Pick the window you care about.
 
 Underneath, where each company is hiring right now, how long its postings stay open and how often they come back, and how hiring lined up before earnings dates.
 
 
-## 5. Find the movers
+## 5. For sector PMs and ESG: find the movers
 
 Movers shows the biggest changes between two snapshots. Group by employer, ticker, sector, industry, market cap or funding stage, and choose anything from one day to thirty.
 
 Changes that come from us adding or repairing a careers board are left out by default. Where one slips through, the row is flagged. There's a switch if you want to include them, and you should read those carefully.
 
 
-## 6. Sector and industry hiring
+## 6. For sector PMs: sector and industry hiring
 
 Sectors groups every employer we can classify. Listed companies take their sector from index membership. Others get one only if it's obvious, and those are counted separately as inferred. You can switch to sourced classifications only.
 
 
-## 7. Skills and vendors
+## 7. For vendor-share analysts: skills and vendors
 
 Skills and vendors shows which skills and vendors employers ask for more, or less. Everything's a share of mentions on the same employers on both days, so re-reading a description can't fake a trend.
 

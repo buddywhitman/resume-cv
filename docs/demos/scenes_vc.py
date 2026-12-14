@@ -27,38 +27,38 @@ def add_keywords(pg):
 
 STEPS = [
     Step("open", prep=open_home("vc")),
-    Step("portfolio", chapter="1. Track a portfolio",
+    Step("portfolio", chapter="1. For partners and LPs: what changed at the portfolio", stories=("P3", "P5", "P11"),
          say="This is the private markets workspace in Employed. The question it answers is one a partner asks every week. How is each portfolio company hiring, compared with its competitors? "
-             "Start with the portfolio board. Paste or upload a list of names. Large or small, private or listed.",
+             "Each chapter follows one role, starting with the partner preparing for a board meeting. Open the portfolio board. Paste or upload a list of names. Large or small, private or listed.",
          cap="Portfolio board", show=tryit(paste_portfolio),
          cut="How is each portfolio company hiring, against its competitors?", cutcap="Portfolio board"),
     Step("portfolio2", say="Each name is matched to the employers we read, and you see how it was matched. Names we do not read yet can be requested, so a gap becomes a ticket, not a silent blank. "
-         "Then each company shows how it is hiring against its peers, what it asks for, and who competes for its talent.",
+         "Then each company shows how it is hiring against its peers, what it asks for, and who competes for its talent. A platform head sees which functions each company is hiring, and an L P can monitor a fund the same way. Where a growth window reaches back before the daily panel was complete, the tile says so instead of showing a number.",
          cap="Matched, requested, benchmarked", show=tryit(lambda pg: scroll(pg, 600, pause=30))),
     Step("portfolio3", say="Switch to table view for a dense board, or download everything as C S V for the next partner meeting.", cap="Table view and CSV export",
          show=tryit(lambda pg: click(pg, vis(pg, "Table view"), 2500))),
-    Step("peers", prep=tab("Peer benchmark"), chapter="2. Benchmark a company against its peers",
-         say="Peer benchmark sets one company against its peers on size, momentum, seniority and focus. Peers are suggested from who competes for the same talent and sector, and you can edit the list. "
+    Step("peers", prep=tab("Peer benchmark"), chapter="2. For diligence and operating partners: one company against its peers", stories=("P4", "P7", "P8"),
+         say="For a deal team in diligence, or an operating partner setting hiring targets, peer benchmark sets one company against its peers on size, momentum, seniority and focus. Peers are suggested from who competes for the same talent and sector, and you can edit the list. "
              "Pick a company from the portfolio, or type any employer name.", cap="One company against its peers",
          show=tryit(lambda pg: (type_in(pg, "#view-org input[type=text]:visible", "Databricks"), pg.keyboard.press("Enter"), click(pg, vis(pg, "Benchmark"), 8000))),
          cut="Benchmark any company against its real talent competitors.", cutcap="Peer benchmark"),
-    Step("screener", prep=tab("Deal screener"), chapter="3. Source deals before the round",
-         say="The deal screener ranks companies without a listing by same-store hiring momentum. Hiring accelerates before a raise, so this is a sourcing list. "
+    Step("screener", prep=tab("Deal screener"), chapter="3. For associates: source deals before the round", stories=("P1",),
+         say="For an associate, the deal screener ranks companies without a listing by same-store hiring momentum. Hiring accelerates before a raise, so this is a sourcing list. "
              "Show only companies with no listing on record, or those with funding on record. Set a minimum of open roles. Rank by thirty day growth, open roles, or new roles.",
          cap="Private companies ranked by hiring momentum",
          cut="Find private companies that are suddenly hiring.", cutcap="Deal screener"),
     Step("screener2", say="Each row shows stage, sector, function focus and size where we have them. Add a promising company to your portfolio board, or to a watch list, in one click. "
          "Funding fields are shown only where a record exists. Empty means unknown.", cap="Stage, sector, function focus",
          show=tryit(lambda pg: (click(pg, vis(pg, "Funding on record"), 4000), scroll(pg, 400)))),
-    Step("thesis", prep=tab("Thesis map"), chapter="4. Map a thesis",
-         say="The thesis map starts from a theme. Enter the skills or technologies it is about, for example vector database and L L M inference. "
+    Step("thesis", prep=tab("Thesis map"), chapter="4. For associates: map a thesis", stories=("P2",),
+         say="The thesis memo needs the leaders on a theme. The thesis map starts from it. Enter the skills or technologies it is about, for example vector database and L L M inference. "
              "Companies are plotted by how many roles they have on the theme, and what share of their hiring it is. The top right are the companies betting hardest.",
          cap="Thesis map", show=tryit(add_keywords),
          cut="Map a thesis: who is betting hardest on a technology?", cutcap="Thesis map"),
     Step("thesis2", say="Press Map it. Browse skills by category if you need ideas, and save the keywords as your thesis, so the radar can reuse them.",
          cap="Scale against focus", show=tryit(lambda pg: (click(pg, vis(pg, "Map it"), 12000), scroll(pg, 500), pg.wait_for_timeout(1500), pg.mouse.wheel(0, -2000), click(pg, vis(pg, "Save as my thesis"), 1500)))),
-    Step("radar", prep=tab("Threat radar"), chapter="5. Watch for threats",
-         say="The threat radar uses your thesis keywords and portfolio. It shows who is newly hiring for your core technology, which employers are shrinking, and which competitors overlap your portfolio's skills. "
+    Step("radar", prep=tab("Threat radar"), chapter="5. For corporate development, platform and credit: watch for threats", stories=("P6", "P9", "P10"),
+         say="For corporate development watching entrants, or a venture-debt analyst watching for freezes, the threat radar uses your thesis keywords and portfolio. It shows who is newly hiring for your core technology, which employers are shrinking, and which competitors overlap your portfolio's skills. "
              "A new entrant is a company whose first matching role appeared in the last thirty days. Shrinking means same-store roles fell by thirty percent or more on a base of at least twenty.",
          cap="Entrants, contraction, overlap", show=tryit(lambda pg: click(pg, vis(pg, "Scan"), 10000)),
          cut="Who just started hiring for your core technology?", cutcap="Threat radar"),

@@ -26,10 +26,10 @@ Read the file for the audience you are working on:
 | --- | --- | --- | --- |
 | 1 | Phone header: logo, account, menu; audience and workspace in the drawer | all | PR #691 |
 | 2 | Country names, seeded pickers, thesis list under five points, folded saved views | P2, U15, M1 | PR #691 |
-| 3 | Curriculum check defaults to the programme's field | U7, U16 | next |
-| 4 | Growth tiles hidden or labelled before the panel covers the window; visa chart marks tagging changes | P3, G8, U28 | next |
-| 5 | Entry-level sentiment line on the education snapshot | U2, U27 | next |
-| 6 | Cite this on figures | U32, G5 | next |
+| 3 | Curriculum check defaults to the programme's field | U7, U16 | PR #691 |
+| 4 | Growth tiles hidden or labelled before the panel covers the window; visa chart marks tagging changes | P3, G8, U28 | PR #691 |
+| 5 | Entry-level sentiment line on the education snapshot | U2, U27 | PR #691 |
+| 6 | Cite this on figures | U32, G5 | PR #691 |
 | 7 | Report templates per regime with regime and slot columns | U8, U10 | later |
 | 8 | Field by place matrix with growth; specialisation ranking; elective planner; course view | U1, U13, U17, U22 | later |
 | 9 | Region-scoped watch and alerts for government seats | G2 | later |

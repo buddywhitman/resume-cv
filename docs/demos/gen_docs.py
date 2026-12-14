@@ -22,13 +22,13 @@ for aud, sc in scenes.SCENES.items():
     for s in steps:
         if s.chapter:
             nar.append(f"\n## {s.chapter}\n")
-            feat.append(f"- **{s.chapter}**")
+            feat.append(f"- **{s.chapter}**" + (f" ({', '.join(s.stories)})" if s.stories else ""))
         if s.say:
             nar.append(s.say + "\n")
             n += 1
             shot.append(f"| {n} | {s.id} | {s.cap or ''} | {'silent setup, then narrated' if s.prep else 'narrated'} | {'yes' if s.focus else ''} |")
             if s.cap and not s.chapter:
-                feat.append(f"  - {s.cap}")
+                feat.append(f"  - {s.cap}" + (f" ({', '.join(s.stories)})" if s.stories else ""))
     nar.append(f"\n## Closing\n\n{sc['meta']['cta']}\n")
     (d / "narration.md").write_text("\n".join(nar), encoding="utf-8")
     (d / "shotlist.md").write_text("\n".join(shot) + "\n", encoding="utf-8")

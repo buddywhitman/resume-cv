@@ -6,6 +6,8 @@ never printed or written to disk.
 import json
 import subprocess
 
+import overlay
+
 EDGE = "buddywhitman@192.168.1.200"
 BASE = "https://jobs.guaqai.me"
 # Demo orgs created for testing (e2e-edu / e2e-gov / e2e-vc / e2e-quant). No customer data.
@@ -51,6 +53,7 @@ def sign_in(browser, persona, ticket, *, video_dir=None, size=(1920, 1146), sche
     if mobile:
         kw.update(is_mobile=True, has_touch=True, device_scale_factor=2)
     ctx = browser.new_context(**kw)
+    ctx.grant_permissions(["clipboard-read", "clipboard-write"], origin="https://jobs.guaqai.me")
     ctx.add_init_script(CURSOR_JS)
     page = ctx.new_page()
     for attempt in range(4):                 # the public path is sometimes slow: retry instead of failing the whole run
@@ -70,8 +73,10 @@ def sign_in(browser, persona, ticket, *, video_dir=None, size=(1920, 1146), sche
     if video_dir:
         kw2.update(record_video_dir=str(video_dir), record_video_size={"width": size[0], "height": size[1]})
     ctx = browser.new_context(**kw2)
+    ctx.grant_permissions(["clipboard-read", "clipboard-write"], origin="https://jobs.guaqai.me")
     ctx.add_init_script(CURSOR_JS)
     if cache:
         cache.attach(ctx)
+    overlay.attach(ctx)
     page = ctx.new_page()
     return ctx, page, time.monotonic()

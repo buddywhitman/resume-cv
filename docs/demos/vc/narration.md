@@ -3,7 +3,7 @@
 Hook: Your portfolio companies, a competitor and a breakout all show up first in hiring. But most funds only learn it at the next board meeting.
 
 
-## 1. Track a portfolio
+## 1. For partners and LPs: what changed at the portfolio
 
 This is the private markets workspace. It's built around a question a partner asks every week. How are my companies hiring, and how are their competitors? Start with the portfolio board. Paste in a list of names, or upload one. Big or small, private or listed.
 
@@ -12,26 +12,26 @@ Each name is matched to the employers we read, and you can see how it was matche
 Flip to table view for a dense board, or download everything for your next partner meeting.
 
 
-## 2. Benchmark a company against its peers
+## 2. For diligence and operating partners: one company against its peers
 
 Peer benchmark takes one company and sets it against its peers on size, momentum, seniority and focus. Peers are suggested from who really competes for the same talent, and you can edit the list.
 
 
-## 3. Source deals before the round
+## 3. For associates: source deals before the round
 
 The deal screener is for sourcing. It ranks companies without a listing by how fast their hiring is moving. Companies usually ramp up hiring before they raise, so this is a list of who to look at. Filter by funding on record, set a minimum number of open roles, and sort by growth, open roles, or new roles.
 
 Each row shows stage, sector, where the hiring is focused, and size, where we have them. Add one to your portfolio, or just watch it. Where there's no funding record, it says so. It doesn't guess.
 
 
-## 4. Map a thesis
+## 4. For associates: map a thesis
 
 Thesis map starts from an idea instead of a company. Enter the technologies your thesis is about, for example vector databases and model inference, and it plots every company by how many roles it has on the theme, and how much of its hiring that is.
 
 The ones in the top right are betting hardest. Save the keywords as your thesis, and the rest of the workspace can use them.
 
 
-## 5. Watch for threats
+## 5. For corporate development, platform and credit: watch for threats
 
 Threat radar watches your thesis and your portfolio. Who just started hiring for your core technology, who's shrinking, and which competitors overlap with the skills your portfolio companies hire for.
 

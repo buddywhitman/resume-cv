@@ -5,66 +5,67 @@ Generated from the chapter scripts. Every chapter and tab shown in each video.
 
 ## Universities
 
-- **1. The entry-level market today**
-  - By function and by degree asked
+- **1. For group leadership: is the graduate market improving?** (U1, U2, U4)
+  - Is the entry-level market improving? (U2, U27, G11)
+  - Cite any figure (U32, G5)
+  - By function and by degree asked (U1, U21)
   - Collapsible cards
-- **2. Which skills employers ask for**
-  - What a skill travels with
-  - Track your own skill
-  - Compare ideas, not just keywords
-- **3. Start from your own syllabus**
+- **2. For the registrar: which programmes, which places** (U1, U5, U6, U7)
+  - Evidence CSV with slots and dates (U8, U10, U32)
+- **3. For deans and heads of department: start from the syllabus** (U16, U22)
   - Review what was read
   - Confirm and save
-  - Or pick from the catalogue
-- **4. From skills gap to curriculum change**
-  - Coverage, missing skills, low-demand skills
-  - Narrow the filters, then decide
-- **5. Where each programme has employers**
-  - One programme, the whole market
-  - Cities, countries, employers
-  - Skills gap, pay, trend, abroad
-- **6. Compare programmes, campuses and peers**
-- **7. Build the placement outreach list**
-  - Your outreach list
-- **8. Evidence for accreditation and leadership**
-- **9. Everything else you can do**
-  - Geography
-  - Visa and labour: stated vs inferred
+  - Or pick from the catalogue (U13)
+  - Curriculum check (U16, U17, U18)
+  - Missing skills and low-demand skills (U16, U24)
+  - Programmes, campuses and peers (U4, U12, U15)
+- **4. For academic directors: what a degree should require** (U19, U20, U21)
+  - Cities, employers, pay, trend, abroad
+  - Test a minor or a track (U19)
+- **5. For professors: planning a course** (U18, U22)
+  - What a skill travels with (U22, U23)
+  - Track your own topic (U22)
+- **6. For placement and careers: who to call, and when** (U14, U25, U26)
+  - Your outreach list (U27)
+- **7. For admissions and international offices** (U3, U28, U30, U31)
+  - Geography for programme pages (U33)
+- **8. Everything else in the workspace** (U23, U29)
   - News
   - Settings
   - Built-in help and tour
   - Dark mode
-- **10. The same data by API, datasets and Claude**
+- **9. For institutional research and IT: API, datasets and Claude** (U9, U12, G12)
   - curl, Python, CLI, DuckDB, MCP
-- **11. What is stated, what is inferred, what is not covered**
+- **10. What is stated, what is inferred, what is not covered**
 - **On a phone**
   - Menu drawer
   - Filter sheet
 
 ## Government
 
-- **1. Read one region**
+- **1. For an agency's managing director: the talent pitch for one region** (G3, G5)
   - Size, experience, sectors, employers, foreign share
   - Sourced vs inferred, always labelled
-- **2. Benchmark against competing regions**
+  - Cite any figure (G5, G11)
+- **2. For the sector desk and SEZ authorities: benchmark competing regions** (G3, G9)
   - Foreign share: sourced and inferred
   - Weekly first-seen roles
-- **3. Build an outreach list of foreign employers**
+- **3. For investment facilitation and embassy trade teams: who to call** (G1, G2, G4)
   - Foreign employers already here
   - Prospects: hiring elsewhere, not here
-- **4. Where should the next cluster or SEZ go?**
+- **4. For skills missions and zone planners: where the next cluster goes** (G6, G9)
   - Every score shows its parts
-- **5. What will demand look like next quarter?**
+- **5. For workforce boards: what next quarter looks like** (G5, G11)
   - Method shown. Not a prediction.
-- **6. Everything else you can do**
-  - Geography
-  - Visa and labour
+- **6. For labour departments, city planners and researchers** (G7, G8, G10)
+  - Geography for planners (G10)
+  - Stated sponsorship, by country (G8)
   - News
   - Settings
   - Collapsible cards
   - Built-in help and tour
   - Dark mode
-- **7. The same data by API, datasets and Claude**
+- **7. For policy researchers: API, datasets and Claude** (G11, G12)
 - **8. What is stated, what is inferred, what is not covered**
 - **On a phone**
   - Menu drawer
@@ -72,15 +73,15 @@ Generated from the chapter scripts. Every chapter and tab shown in each video.
 
 ## Private markets
 
-- **1. Track a portfolio**
+- **1. For partners and LPs: what changed at the portfolio** (P3, P5, P11)
   - Matched, requested, benchmarked
   - Table view and CSV export
-- **2. Benchmark a company against its peers**
-- **3. Source deals before the round**
+- **2. For diligence and operating partners: one company against its peers** (P4, P7, P8)
+- **3. For associates: source deals before the round** (P1)
   - Stage, sector, function focus
-- **4. Map a thesis**
+- **4. For associates: map a thesis** (P2)
   - Scale against focus
-- **5. Watch for threats**
+- **5. For corporate development, platform and credit: watch for threats** (P6, P9, P10)
 - **6. Everything else you can do**
   - Geography
   - Visa and labour: stated only
@@ -98,18 +99,18 @@ Generated from the chapter scripts. Every chapter and tab shown in each video.
 
 ## Public markets
 
-- **1. Is hiring speeding up or slowing down?**
+- **1. For data strategists and PMs: is hiring speeding up or slowing down?** (M3, M5)
   - Same-store index: coverage growth is not hiring
   - Country movers, weekly postings
   - Vendor share, market structure, technologies
-- **2. One company, one question**
-- **3. Build a watchlist**
-- **4. Compare peers and hiring before earnings**
+- **2. For a fundamental analyst: one company before earnings** (M2)
+- **3. For analysts and credit: a watchlist** (M1, M7)
+- **4. For analysts and corporate IR: peers and hiring before earnings** (M2, M8)
   - Mix, posting lifecycle, hiring before earnings
-- **5. Find the movers**
+- **5. For sector PMs and ESG: find the movers** (M3, M9)
   - Coverage artefacts are flagged
-- **6. Sector and industry hiring**
-- **7. Skills and vendors**
+- **6. For sector PMs: sector and industry hiring** (M3)
+- **7. For vendor-share analysts: skills and vendors** (M10)
   - Skill explorer, vendor share
 - **8. Everything else you can do**
   - Geography

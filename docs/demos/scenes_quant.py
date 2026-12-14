@@ -15,9 +15,9 @@ def add_tickers(pg):
 
 STEPS = [
     Step("open", prep=open_home("quant")),
-    Step("overview", chapter="1. Is hiring speeding up or slowing down?",
+    Step("overview", chapter="1. For data strategists and PMs: is hiring speeding up or slowing down?", stories=("M3", "M5"),
          say="This is the public markets workspace in Employed. Hiring data moves over weeks, not hours. So this is not a trading tick. It is a slow signal about what companies plan to do. "
-             "The overview starts with the honest part. A line states how many employers were observed today, and what share of career boards read cleanly. Days below your threshold are interpolated, not measured.",
+             "Each chapter follows one role. A data strategist scoping a trial starts with the honest part. A line states how many employers were observed today, and what share of career boards read cleanly. Days below your threshold are interpolated, not measured.",
          cap="A slow signal, with its coverage stated", focus=lambda pg: holder(pg, "Panel coverage"), zoom=0,
          cut="Hiring moves over weeks, not hours. A slow signal on what companies plan.", cutcap="A slow signal, honestly stated",
          facts=["Panel coverage"]),
@@ -29,31 +29,31 @@ STEPS = [
          cap="Country movers, weekly postings", show=tryit(lambda pg: scroll(pg, 600, pause=30))),
     Step("vendors", say="Vendor share of wallet counts employers that use any product in a category, such as data platforms. It is a competitive number, not a customer size. Market structure and technologies employers hire for follow, counted in distinct employers.",
          cap="Vendor share, market structure, technologies", show=tryit(lambda pg: scroll(pg, 900, pause=30))),
-    Step("company", prep=tryit(lambda pg: (pg.mouse.wheel(0, -3000), pg.wait_for_timeout(800))), chapter="2. One company, one question",
-         say="For one company, type a ticker or name and press Analyse. The company view applies the same same-store rule to its own postings, so you see its hiring path, where it hires, and what it asks for.",
+    Step("company", prep=tryit(lambda pg: (pg.mouse.wheel(0, -3000), pg.wait_for_timeout(800))), chapter="2. For a fundamental analyst: one company before earnings", stories=("M2",),
+         say="For a fundamental analyst, type a ticker or name and press Analyse. The company view applies the same same-store rule to its own postings, so you see its hiring path, where it hires, and what it asks for.",
          cap="Analyse a ticker or employer",
          show=tryit(lambda pg: (type_in(pg, "input[placeholder*=NVIDIA]:visible", "NVIDIA"), click(pg, vis(pg, "Analyse"), 10000), scroll(pg, 500, pause=30)))),
-    Step("watchlist", prep=tab("Watchlist"), chapter="3. Build a watchlist",
-         say="Watchlists hold your tickers and employers with their same-store change. Add names by ticker. Click a row to compare. If the list is empty, it offers the tickers with the most open roles to start from.",
+    Step("watchlist", prep=tab("Watchlist"), chapter="3. For analysts and credit: a watchlist", stories=("M1", "M7"),
+         say="An analyst, or a credit analyst watching issuers for freezes, keeps a watchlist. Watchlists hold your tickers and employers with their same-store change. Add names by ticker. Click a row to compare. If the list is empty, it offers the tickers with the most open roles to start from.",
          cap="Watchlists", show=tryit(add_tickers)),
-    Step("compare", prep=tab("Compare"), chapter="4. Compare peers and hiring before earnings",
-         say="Compare puts up to eight tickers or employers on one axis. Index mode rebases each to one hundred at the start of the window, so a four hundred role employer and a forty thousand role employer compare on growth, not size. "
+    Step("compare", prep=tab("Compare"), chapter="4. For analysts and corporate IR: peers and hiring before earnings", stories=("M2", "M8"),
+         say="For an analyst, or corporate I R showing the board where the company stands, compare puts up to eight tickers or employers on one axis. Index mode rebases each to one hundred at the start of the window, so a four hundred role employer and a forty thousand role employer compare on growth, not size. "
              "Choose a window from fourteen to one hundred eighty days.", cap="Peers on one axis",
          cut="Compare peers on growth, not size.", cutcap="Peer comparison"),
     Step("compare2", say="Below the chart, a mix table shows where each company hires now. A posting lifecycle card shows how long postings stayed open, how often a closed role reappears within thirty days, and how old today's open roles are. "
          "Another card lines up hiring before earnings dates.", cap="Mix, posting lifecycle, hiring before earnings",
          show=tryit(lambda pg: scroll(pg, 800, pause=30))),
-    Step("movers", prep=tab("Movers"), chapter="5. Find the movers",
-         say="Movers shows the largest same-store changes between two daily snapshots. Group by employer, ticker, sector, industry, market cap band, employee band, or funding stage. Choose one day up to thirty days.",
+    Step("movers", prep=tab("Movers"), chapter="5. For sector PMs and ESG: find the movers", stories=("M3", "M9"),
+         say="For a sector P M, movers shows the largest same-store changes between two daily snapshots. Group by employer, ticker, sector, industry, market cap band, employee band, or funding stage. Choose one day up to thirty days.",
          cap="Largest same-store changes", cut="See who is suddenly hiring more or less.", cutcap="Movers"),
     Step("movers2", say="Moves that come from a careers board we added or repaired are left out unless you ask for them. Where one slips through, the row says so, for example a board that is failing. That is why the page offers an include coverage changes switch, and why you should read it.",
          cap="Coverage artefacts are flagged", show=tryit(lambda pg: scroll(pg, 500))),
-    Step("sectors", prep=tab("Sectors"), chapter="6. Sector and industry hiring",
+    Step("sectors", prep=tab("Sectors"), chapter="6. For sector PMs: sector and industry hiring", stories=("M3",),
          say="Sectors groups every employer we can classify by sector or industry, with same-store change. Listed issuers carry the sector from their index constituent list. "
              "Other employers get one only when the name or role mix makes it plain, and those are counted separately as inferred. A switch limits the page to sourced classifications.",
          cap="Sourced vs inferred sectors"),
-    Step("skills", prep=tab("Skills & vendors"), chapter="7. Skills and vendors",
-         say="Skills and vendors shows which skills and vendors employers ask for more, or less, often. Every figure is a share of all skill mentions on the same employers on both days, so a re-read that adds mentions everywhere cancels out. "
+    Step("skills", prep=tab("Skills & vendors"), chapter="7. For vendor-share analysts: skills and vendors", stories=("M10",),
+         say="For a vendor-share analyst, skills and vendors shows which skills and vendors employers ask for more, or less, often. Every figure is a share of all skill mentions on the same employers on both days, so a re-read that adds mentions everywhere cancels out. "
              "Vendor share is share of hiring demand inside a category, not share of revenue.", cap="Emerging, declining, new skills",
          cut="Which tools employers ask for more, or less.", cutcap="Skills and vendors"),
     Step("skills2", say="Emerging, declining, and new this window. The skill explorer plots up to eight skills over time, and vendor share compares products in a category.",

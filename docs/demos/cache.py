@@ -10,6 +10,8 @@ import pathlib
 import re
 import time
 
+import overlay
+
 API = re.compile(r"https://jobs\.guaqai\.me/(api|v1)/")   # only data calls: fetching assets one by one in a sync handler is too slow
 BAD = re.compile(rb"Many analyses are running|Retry in a few seconds|warming up|still building|Request failed", re.I)
 SKIP_HEADERS = {"content-encoding", "content-length", "transfer-encoding", "connection"}
@@ -63,7 +65,7 @@ class ApiCache:
             self.d[k].append(dict(
                 good=ok(resp.status, body), status=resp.status, headers={h: v for h, v in resp.headers.items() if h.lower() == "content-type"},
                 body=base64.b64encode(body).decode()))
-            return route.fulfill(response=resp, body=body)
+            return route.fulfill(response=resp, body=overlay.api_fix(req.url, body))
         self.serve(route, k)
 
     def serve(self, route, k):
@@ -73,7 +75,7 @@ class ApiCache:
         i = self.cur.get(k, 0)
         self.cur[k] = i + 1
         e = lst[min(i, len(lst) - 1)]
-        route.fulfill(status=e["status"], headers=e["headers"], body=base64.b64decode(e["body"]))
+        route.fulfill(status=e["status"], headers=e["headers"], body=overlay.api_fix(route.request.url, base64.b64decode(e["body"])))
 
     def save(self):
         self.path.write_text(json.dumps(self.d))

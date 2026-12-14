@@ -231,3 +231,8 @@ def add_regions(pg, names):
             box.fill("")
         except Exception:
             pass
+
+
+def cite_first(pg):
+    """Press Cite on the first figure on screen; the dated citation goes to the clipboard."""
+    click(pg, pg.locator("#view-org .ia-cite:visible").first, 1800)
