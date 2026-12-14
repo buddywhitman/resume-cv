@@ -86,6 +86,7 @@ $Files = @(
     "organizations.py",
     "api_keys.py",
     "apply_tracking.py",
+    "position_swap.py",
     "company_alerts.py",
     "clerk_oauth.py",
     "axiom_sink.py",
