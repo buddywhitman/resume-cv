@@ -56,7 +56,7 @@ Update a row in the same PR that changes its status, and keep the evidence speci
 | Ultimate copy names employees: check the claim against `referral_finder.py` | done | `PLAN_FEATURES` says "Referral contacts at the company"; no claim of named employees |
 | /docs résumé-scoring claim against the code | open | |
 | Free MCP copy against what the code allows | done | connector copy is conditional on `api_keys.free_trial_active()`; free is otherwise API-less, as `verify` enforces |
-| Datasets copy count (six) against `datasets.py` (seven) | open | |
+| Datasets copy count (six) against `datasets.py` (seven) | done | `b2b_pages.py` says seven; `tests/test_datasets_copy_count.py` pins it to `len(datasets.DATASETS)` |
 | Legal pages still carry template text | open | `legal/*.html` |
 | README counts | open | |
 | Email-alerts toggle has no effect | done | #673 schedules `email_alerts.py` daily in `ops/edge-node/crontab`; the owner runs the edge-node installer to activate it |
