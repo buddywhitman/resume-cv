@@ -988,3 +988,11 @@ read `dashboard_template.html`, and `dashboard.py` still serves the script as it
 
 This is what the tokens work needed: stylelint can run on a real `.css` file, `node --check` on a real
 `.js` file, and a diff of one no longer scrolls through a 1.4MB HTML file.
+
+### Design tokens
+
+`src/tokens.css` is built in front of `src/app.css`. It holds the theme variables, the `--c-*` colour constants
+(never redefined by a theme, so swapping a literal for one cannot change dark mode) and the type scale
+`--fs-11 ... --fs-24` plus four display sizes. `tests/test_design_tokens.py` is a ratchet: raw hex, raw
+`font-size: Npx` and inline `style=` counts may only fall. Raw font sizes are at 0, raw hex fell from 163
+to 33, inline styles (321) are the remaining target (under 40).
