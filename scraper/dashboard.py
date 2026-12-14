@@ -7307,8 +7307,9 @@ class DashboardHandler(BaseHTTPRequestHandler):
             # the page becomes eligible for the back/forward cache, which no-store forbids.
             # Public pages that are the same for everyone (job hubs) may be cached outright.
             public = getattr(self, "_cache_public", 0)
-            self.send_header("Cache-Control", f"public, max-age={public}" if public and status == 200
-                             else "no-cache")
+            self.send_header("Cache-Control",
+                             f"public, max-age={public}, stale-while-revalidate=86400"
+                             if public and status == 200 else "no-cache")
             self.send_header("ETag", etag)
             preload = getattr(self, "_preload", None)
             if preload:
@@ -13735,7 +13736,7 @@ def render_watch_page(slug: str) -> str:
     other_url, other_label = w["other"]
     body = (f'<h1>{_esc(w["name"])}</h1>\n'
             f'<p>{_esc(w["description"])}</p>\n'
-            f'<video controls preload="metadata" playsinline poster="{w["poster"]}" '
+            f'<video controls preload="none" playsinline poster="{w["poster"]}" '
             f'width="{w["width"]}" height="{w["height"]}" style="width:100%;height:auto;border-radius:12px;'
             f'border:1.5px solid var(--line,#14110F);background:#14110F" '
             f'aria-label="{_esc(w["name"])}"><source src="{w["video"]}" type="video/mp4"></video>\n'
@@ -14136,9 +14137,80 @@ def _hub_shell(page: dict) -> str:
 </html>"""
 
 
+# Stale-while-revalidate for the hub pages. A hub that has not been opened inside
+# PAGE_TTL_S was rendered from cold on the next visit: one database read per hub, 17.8s
+# to first paint on /jobs/big-law in the design brief's measurement. Once a hub has been
+# rendered once, a visit after its cache entry expires now gets that last page straight
+# away while one background thread renders the fresh one. Bounded, so a crawler walking
+# every hub cannot grow it past _HUB_STALE_MAX pages.
+_HUB_STALE = _OrderedDict()
+_HUB_STALE_MAX = 400
+_HUB_STALE_LOCK = threading.Lock()
+_HUB_REFRESHING = set()
+
+
+def _hub_stale_get(key):
+    with _HUB_STALE_LOCK:
+        return _HUB_STALE.get(key)
+
+
+def _hub_stale_put(key, page):
+    with _HUB_STALE_LOCK:
+        if page is None:
+            _HUB_STALE.pop(key, None)
+            return
+        _HUB_STALE[key] = page
+        _HUB_STALE.move_to_end(key)
+        while len(_HUB_STALE) > _HUB_STALE_MAX:
+            _HUB_STALE.popitem(last=False)
+
+
+def _hub_refresh_async(key, render):
+    """Run render() once in the background; a second request for the same hub while it
+    runs does not start another."""
+    with _HUB_STALE_LOCK:
+        if key in _HUB_REFRESHING:
+            return False
+        _HUB_REFRESHING.add(key)
+
+    def run():
+        try:
+            render()
+        except Exception:
+            log.exception("hub refresh failed for %s", key)
+        finally:
+            with _HUB_STALE_LOCK:
+                _HUB_REFRESHING.discard(key)
+
+    threading.Thread(target=run, name="hub-swr", daemon=True).start()
+    return True
+
+
+def _render_job_hub_fresh(spec, index, key):
+    if spec["kind"] == "root":
+        page = job_hubs.render_root(index, PUBLIC_BASE_URL)
+    else:
+        conn = db_pool.getconn()
+        try:
+            with conn.cursor() as cur:
+                data = job_hubs.page_data(cur, spec)
+            conn.rollback()
+        finally:
+            db_pool.putconn(conn)
+        if not data["n"]:
+            _hub_stale_put(key, None)
+            return None
+        page = job_hubs.render(spec, data, index, PUBLIC_BASE_URL)
+    out = _hub_shell(page)
+    set_cached_response(key, out, ttl_seconds=job_hubs.PAGE_TTL_S)
+    _hub_stale_put(key, out)
+    return out
+
+
 def render_job_hub(path: str):
     """Full HTML for a /jobs hub, or None when it doesn't exist (or is too thin today).
-    Cached per hub: the numbers move only when a scrape or refresh lands."""
+    Cached per hub: the numbers move only when a scrape or refresh lands; after that a
+    visit is served the last page while a fresh one renders (see _HUB_STALE)."""
     if not db_pool:
         return None
     index = job_hubs.get_index(db_pool)
@@ -14151,22 +14223,11 @@ def render_job_hub(path: str):
     cached = get_cached_response(key, ttl_seconds=job_hubs.PAGE_TTL_S)
     if cached is not None:
         return cached
-    if spec["kind"] == "root":
-        page = job_hubs.render_root(index, PUBLIC_BASE_URL)
-    else:
-        conn = db_pool.getconn()
-        try:
-            with conn.cursor() as cur:
-                data = job_hubs.page_data(cur, spec)
-            conn.rollback()
-        finally:
-            db_pool.putconn(conn)
-        if not data["n"]:
-            return None
-        page = job_hubs.render(spec, data, index, PUBLIC_BASE_URL)
-    out = _hub_shell(page)
-    set_cached_response(key, out, ttl_seconds=job_hubs.PAGE_TTL_S)
-    return out
+    stale = _hub_stale_get(key)
+    if stale is not None:
+        _hub_refresh_async(key, lambda: _render_job_hub_fresh(spec, index, key))
+        return stale
+    return _render_job_hub_fresh(spec, index, key)
 
 
 def render_map_hub(path: str):
