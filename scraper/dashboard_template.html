@@ -13400,6 +13400,16 @@ function pushOnboardingStepUrl(){
   }
 }
 
+// The in-wizard Back button: the address follows the step without adding a history
+// entry, so the browser's own Back still leaves the step the person came from.
+function replaceOnboardingStepUrl(){
+  var S = steps(), k = S[Math.min(state.ob.i, S.length - 1)].k;
+  var path = onboardingPathFor(k);
+  if (window.history && window.history.replaceState && location.pathname !== path) {
+    try { window.history.replaceState({ onboardingStep: k }, "", path); } catch (e) {}
+  }
+}
+
 // Reads a step key back out of the URL on a fresh load (a deep link, or a reload
 // mid-wizard) so the wizard resumes where it left off instead of restarting at step 0
 // - the other half of "browser back button... loses onboarding progress": progress
@@ -19441,13 +19451,17 @@ document.addEventListener("click", function(e){
           // Back into "stage" shows it separated (merge only shortens the forward path).
           var backS = steps();
           if (backS[Math.min(state.ob.i, backS.length - 1)].k === "stage") state.ob._stageSeparated = true;
+          replaceOnboardingStepUrl();
           renderOnboard();
         }
         break;
       case "skip":
         var S = steps();
         obTrackLeave(S[Math.min(state.ob.i, S.length - 1)].k, "skip");
-        if (state.ob.i < S.length - 1) { state.ob.i++; renderOnboard(); }
+        // Skip is a step forward like Next: save the draft and give the new step its own
+        // URL. It did neither, so after a few skips the address still named the step
+        // skipped from, and a reload (or iOS reopening the tab) put the person back there.
+        if (state.ob.i < S.length - 1) { state.ob.i++; saveOnboardingDraft(); pushOnboardingStepUrl(); renderOnboard(); }
         else {
           state.profile.referred_by_code = "";
           var refInp = $("obReferral"); if (refInp) refInp.value = "";
