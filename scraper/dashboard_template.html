@@ -14563,7 +14563,9 @@ function iaEntityLabel(key){
   key = String(key || "");
   if (key.slice(0, 2) === "T:") {
     var t = key.slice(2), m = (IA.tickers || []).filter(function(x){ return x.ticker === t; })[0];
-    return t + (m && m.name ? " · " + m.name : "");
+    var nm = m && m.name ? String(m.name) : "";
+    if (nm && nm === nm.toLowerCase()) nm = nm.replace(/\b[a-z]/g, function(c){ return c.toUpperCase(); });   // index lists store some names lower-case
+    return t + (nm ? " · " + nm : "");
   }
   if (key.slice(0, 2) === "S:" || key.slice(0, 2) === "I:") return key.slice(2).replace("|sourced", " (sourced)");
   if (key.slice(0, 2) === "M:") return key.slice(2) + " cap";
@@ -15104,7 +15106,7 @@ function iaRenderCompare(){
     if (!IA.compare.length && !IA.cmpSeeded && (IA.tickers || []).length) {       // never an empty page: start from the five biggest tickers
       IA.cmpSeeded = true;
       IA.compare = IA.tickers.slice().sort(function(a, b){ return (b.open_roles || 0) - (a.open_roles || 0); }).slice(0, 5).map(function(t){ return "T:" + t.ticker; });
-      toast("Starter comparison: the five tickers with most open roles. Replace them with your own.");
+      IA.cmpSeedKey = IA.compare.join(",");
     }
     var chips = $("iaCmpChips"), dim = $("iaCmpDim").value, key = $("iaCmpKey").value.trim().toLowerCase();
     $("iaCmpKey").disabled = dim === "total";
@@ -15112,7 +15114,8 @@ function iaRenderCompare(){
       return "<span class='ia-chip'><i style='background:var(--ia-s" + (i + 1) + ")'></i>" + esc(iaEntityLabel(k)) +
         "<button type='button' data-k='" + esc(k) + "' aria-label='Remove " + esc(iaEntityLabel(k)) + "'>×</button>" +
         "<button type='button' class='ia-wl' data-k='" + esc(k) + "' title='Add to watchlist'>+ watch</button></span>";
-    }).join("") || "<span class='intel-note'>Add two or more tickers (T:NVDA, T:AMD) or employers to compare them.</span>";
+    }).join("") + (IA.compare.length && IA.compare.join(",") === IA.cmpSeedKey ? "<span class='sub ia-small' style='flex-basis:100%'>A starter set: the five tickers with the most open roles. Remove any and add your own.</span>" : "") ||
+      "<span class='intel-note'>Add two or more tickers (T:NVDA, T:AMD) or employers to compare them.</span>";
     chips.querySelectorAll("button[data-k]:not(.ia-wl)").forEach(function(b){ b.onclick = function(){ IA.compare = IA.compare.filter(function(k){ return k !== b.getAttribute("data-k"); }); load(); }; });
     chips.querySelectorAll(".ia-wl").forEach(function(b){ b.onclick = function(){ iaAddToWatchlist(b.getAttribute("data-k")); }; });
     var el = $("iaCmpChart"), mixEl = $("iaCmpMix");
