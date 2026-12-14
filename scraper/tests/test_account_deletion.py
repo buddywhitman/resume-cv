@@ -66,6 +66,22 @@ class DeleteData(unittest.TestCase):
         self.assertEqual((row[2], row[3]), ("Deleted account", "free"))
 
 
+class TombstoneBlanksEveryEmail(unittest.TestCase):
+    def test_verified_email_is_cleared_with_email(self):
+        # users.verified_email (written by the Clerk webhook) used to survive deletion.
+        class Cur:
+            def __init__(self): self.sql = []
+            def execute(self, q, *a): self.sql.append(q)
+            def fetchall(self): return []
+            def fetchone(self): return None
+            rowcount = 0
+        cur = Cur()
+        account_deletion.tombstone(cur, 1, "user_x")
+        update = [q for q in cur.sql if "name = 'Deleted account'" in q][0]
+        self.assertIn("email = NULL", update)
+        self.assertIn("verified_email = NULL", update)
+
+
 class ClerkDelete(unittest.TestCase):
     def test_no_key_means_no_call_and_false(self):
         with mock.patch("urllib.request.urlopen") as op:
