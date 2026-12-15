@@ -3,7 +3,7 @@
 
 # Environment variables
 
-Every variable the code reads (181; 76 explained nowhere else yet). Defaults are as written in code. Secrets have no default and are never logged.
+Every variable the code reads (181; 75 explained nowhere else yet). Defaults are as written in code. Secrets have no default and are never logged.
 
 | Variable | Default in code | Read in | Explained in |
 | --- | --- | --- | --- |
@@ -13,7 +13,7 @@ Every variable the code reads (181; 76 explained nowhere else yet). Defaults are
 | `ADMIN_SESSION_SECRET` | "" | dashboard.py | scraper/env.example |
 | `ADMIN_SESSION_TTL_SECONDS` | str(12 * 3600 | dashboard.py | scraper/env.example |
 | `ALERTS_FROM` | "Employed by Guaq AI <alerts@guaqai.me>" | email_alerts.py | - |
-| `ANALYTICS_AXIOM_ONLY` | "feed_served,filter_applied" | analytics.py | - |
+| `ANALYTICS_AXIOM_ONLY` | "feed_served,filter_applied" | analytics.py | docs/observability.md |
 | `APPLY_LINK_SECRET` | (none) | apply_tracking.py | - |
 | `APP_CHANNEL` | "production"; (none) | dashboard.py, employer_pilot.py | - |
 | `APP_ENV` | "production" | axiom_sink.py | - |

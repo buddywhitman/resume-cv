@@ -14,6 +14,8 @@ db_timing.MANY statements (DB_MANY_QUERIES, default 25): the shape of a query pe
     python tests/check_query_plans.py /tmp/q.jsonl            # DATABASE_URL: the same database
 
 tests/query_plan_known.json lists accepted exceptions, each with a reason; it only shrinks.
+An entry names a statement shape and table, or (for a staff-only report whose job is to count
+whole tables) a "route" with table "*", which covers every statement that route runs.
 """
 import json
 import os
@@ -50,7 +52,7 @@ def seq_scans(plan, out):
 def main(path):
     rows = [json.loads(l) for l in Path(path).read_text(encoding="utf-8").splitlines() if l.strip()]
     known = json.loads(KNOWN.read_text()) if KNOWN.exists() else []
-    by_shape, per_route, many = {}, defaultdict(set), []
+    by_shape, per_route, many, routes_of = {}, defaultdict(set), [], defaultdict(set)
     for r in rows:
         if "queries" in r:
             many.append(r)
@@ -59,8 +61,9 @@ def main(path):
             continue
         sh = db_timing.shape(r["sql"])
         per_route[r["route"]].add(sh)
-        if EXPLAINABLE.match(r["sql"]) and sh not in by_shape:
-            by_shape[sh] = r
+        if EXPLAINABLE.match(r["sql"]):
+            by_shape.setdefault(sh, r)
+            routes_of[sh].add(r["route"])
 
     conn = psycopg2.connect(os.environ["DATABASE_URL"])
     findings, skipped = [], 0
@@ -80,9 +83,15 @@ def main(path):
         tables = sorted(set(seq_scans(plan, [])))
         if not tables:
             continue
-        if any(re.search(k["shape"], sh) and k.get("table") in tables for k in known):
+        if any(re.search(k["shape"], sh) and k.get("table") in tables for k in known if "shape" in k):
             continue
-        findings.append((r["route"], tables, sh))
+        # A route exemption covers that route only: the same statement on any other route
+        # (a job seeker's request, say) is still a finding.
+        exposed = sorted(rt for rt in routes_of[sh]
+                         if not any(re.search(k["route"], rt) for k in known if "route" in k))
+        if not exposed:
+            continue
+        findings.append((exposed[0], tables, sh))
     conn.close()
 
     print(f"query plans: {len(rows)} captured, {len(by_shape)} request-path statements planned, "
@@ -92,7 +101,8 @@ def main(path):
     for r in slow:
         print(f"  slowest  {r['ms']:>8.1f} ms  {r['route']:<34} {db_timing.shape(r['sql'])[:90]}")
     for r in many:
-        if not any(re.search(k["shape"], r["route"]) and k.get("table") == "(queries)" for k in known):
+        if not any(re.search(k.get("shape") or k["route"], r["route"])
+                   and k.get("table") in ("(queries)", "*") for k in known):
             findings.append((r["route"], ["(queries)"], f"{r['queries']} statements in one request "
                                                          f"> {db_timing.MANY}: likely a query per row"))
     for route, tables, sh in findings:

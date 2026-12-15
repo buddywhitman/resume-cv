@@ -2006,6 +2006,10 @@ def init_db_schema():
                 -- matters because Dodo's subscription metadata still names it.
                 ALTER TABLE users ADD COLUMN IF NOT EXISTS merged_into INT;
                 CREATE INDEX IF NOT EXISTS idx_users_merged_into ON users (merged_into);
+                -- The admin appeals queue: only users with an open appeal, oldest first. A
+                -- partial index stays as small as the queue however many users there are.
+                CREATE INDEX IF NOT EXISTS idx_users_open_appeals ON users (appeal_submitted_at)
+                    WHERE appeal_text IS NOT NULL;
                 CREATE INDEX IF NOT EXISTS idx_users_email_lower ON users (LOWER(email));
                 -- The email Clerk has VERIFIED for this identity. Written only from a
                 -- signed Clerk webhook or Clerk's Backend API - never from a request body.
