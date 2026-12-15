@@ -54,15 +54,17 @@ class TestLangDropdownIsNotVanillaChrome(unittest.TestCase):
 
 
 class TestEnterpriseAndSignInButtonsMatch(unittest.TestCase):
-    def test_enterprise_button_is_a_full_size_button_beside_the_primary_cta(self):
-        """f266807 moved the enterprise entry out of the header row into the open menu's
-        bottom CTA pair (.menu-cta), as a full-size .btn next to the primary sign-up -
-        never the old small variant."""
+    def test_menu_cta_is_the_sign_up_button_alone(self):
+        """The open menu's bottom row is the primary sign-up only. A "For organisations"
+        twin used to sit beside it, repeating the second link of the list right above it
+        (owner, 2026-12-15: drop the duplicate). The entry itself stays in the list."""
         i = TPL.index('<div class="menu-cta">')
         cta = TPL[i:TPL.index("</div>", i)]
-        # Design brief P1: the entry is "For organisations" (it used to say "Hiring intel").
-        self.assertIn('<a href="/intel" class="btn" data-i18n="nav_orgs">For organisations</a>', cta)
         self.assertIn('class="btn primary"', cta)
+        self.assertNotIn('data-i18n="nav_orgs"', cta)
+        links = TPL[TPL.index('<nav class="links" id="landingLinks">'):]
+        links = links[:links.index("</nav>")]
+        self.assertEqual(links.count('data-i18n="nav_orgs"'), 1)
         self.assertNotIn('class="btn sm nav-enterprise"', TPL)
 
     def test_outline_variant_mirrors_primarys_border_and_shadow_geometry(self):

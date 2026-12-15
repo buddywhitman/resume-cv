@@ -50,6 +50,28 @@ non-`main` refs; see [ADR 028](../adr/028-ci-cd-parallelism-caching-and-concurre
   artifact. Run it locally with `QA_SHOTS=/tmp/qa python tests/test_site_qa_e2e.py`
   (`TEST_BASE_URL=` to audit beta or production). A finding that cannot be fixed yet goes into
   `tests/qa_known.json` with a reason; that file only shrinks.
+  It also runs the first-visit performance budgets (`tests/test_perf_budget_e2e.py`, budgets in
+  its `BUDGET` dict, which only tighten):
+  - **Cache contract:** every 200 carries Cache-Control. Every HTML page has an ETag and answers
+    its own ETag with a 304. Fingerprinted scripts are cached for a year and marked immutable.
+    Text over 1.4 kB is gzipped. The landing page's API reads are cacheable, and per-visitor ones
+    (pricing) are `private`.
+  - **Weight:** at most 120 kB of HTML and 420 kB of JS per file, compressed. `app.js` is at about
+    394 kB, so that limit is a ratchet to bring down.
+  - **Load:** 24 concurrent first-time visitors × 3 rounds over every page and landing API. p95
+    time to first byte must stay under 600 ms for HTML and 800 ms for APIs, a cold first render
+    under 3 s, and there must be no errors.
+  - **Core Web Vitals:** measured on a cold cache, with third-party scripts blocked, on a
+    Lighthouse-mobile phone (390 px, 4x CPU, 1.6 Mbit/s, 150 ms RTT) and on a desktop. LCP must be
+    at most 2.5 s, CLS at most 0.1, TBT at most 300 ms, and at most 700 kB may be transferred
+    before `load`. The signed-in app must not download the landing's hero video.
+  - **Output:** every number goes to the `perf-budget` artifact. Locally:
+    `PERF_JSON=/tmp/perf.json python tests/test_perf_budget_e2e.py`, or with
+    `TEST_BASE_URL=` set to measure beta.
+- Both DB-backed jobs end with **query plans** (`tests/check_query_plans.py`): every statement a
+  request ran during the job, captured by `db_timing.py` through `QUERY_CAPTURE`, is EXPLAINed with
+  sequential scans off. The job fails when a growing table has no usable index, or when one
+  request runs more than 25 statements. See docs/observability.md.
 - Pull requests run only `unit-tests`; `integration-tests` and `browser-e2e` run on the push to
   `main` (gating `deploy`) or on a PR labelled `full-ci`. Run them locally before merging UI or DB
   work (ship-and-verify skill).

@@ -203,3 +203,27 @@ here no longer exists in the code.
 | `hub_view` | server | a job hub page request, cookieless |
 | `feed_served` | server (Axiom only) | one per feed request |
 | `filter_applied` | server (Axiom only) | one per filter-pane request |
+
+## Database time per request and query plans (db_timing.py, 2026-12-15)
+
+- **Every request** carries `Server-Timing: total;dur=…, db;dur=…;desc="N queries"`. The pool is
+  built with `db_timing.TimedConnection`, so every cursor is measured, including explicit
+  `RealDictCursor` ones. Browser devtools show it in the network panel's Timing tab. CI's perf
+  suite fails a warm request that runs more than 6 statements or spends more than 150 ms in the
+  database.
+- **Slow statements** (over `DB_SLOW_MS`, default 500) are logged as `slow query <ms> on <route>:
+  <shape>`, with literals replaced by `?`, so no personal data is logged. Axiom receives them with
+  every other log line. A request that runs more than `DB_MANY_QUERIES` (default 25) statements is
+  logged as `N queries … in one request`, the shape of a query per row.
+- **CI query plans:** the integration and browser jobs set `QUERY_CAPTURE`, so every
+  `dashboard.py` the suites start writes each distinct statement once, with its route.
+  `tests/check_query_plans.py` then EXPLAINs every statement a request ran, with sequential scans
+  switched off. A Seq Scan that survives on a table that grows (`LARGE`) means no index can serve
+  it. That query is fine against CI's few rows and slow against production's millions, so the job
+  fails. Background builders (the feed index, warmers) may scan; requests may not. Accepted
+  exceptions are listed in `tests/query_plan_known.json`, each with a reason. First run fixes:
+  - indexes on `LOWER(users.referral_code)`, `users.referred_by_code`,
+    `referral_rewards.referral_code` and `reported_roles.reporter_clerk_id`
+  - `/api/user/notification-prefs` went from 30 statements to 4
+  - `/api/org/hiring-intel` aggregates now count live postings only (they used to count every row
+    ever scraped), with a 15-minute cache

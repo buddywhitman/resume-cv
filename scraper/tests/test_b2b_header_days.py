@@ -64,7 +64,10 @@ class RootLinks(unittest.TestCase):
     def test_hiring_intel_entry_points_go_to_the_b2b_page(self):
         self.assertNotIn('href="#enterprise"', TPL)
         self.assertIn('<a href="/intel" class="n n-entry" data-entry="orgs" data-i18n="nav_orgs">For organisations</a>', TPL)
-        self.assertIn('<a href="/intel" class="btn" data-i18n="nav_orgs">For organisations</a>', TPL)
+        # The phone menu no longer repeats it as a button beside sign-up (owner, 2026-12-15);
+        # the footer still links it.
+        self.assertNotIn('<a href="/intel" class="btn" data-i18n="nav_orgs">For organisations</a>', TPL)
+        self.assertIn('<a href="/intel" data-i18n="nav_orgs">For organisations</a>', TPL)
 
 
 if __name__ == "__main__":
