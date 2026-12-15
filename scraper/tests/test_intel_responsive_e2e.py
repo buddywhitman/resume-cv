@@ -48,9 +48,9 @@ async def settle(page, tab):
             """(t) => { const s = document.querySelector(`#intelScreen > section[data-itab='${t}']`);
                         // A collapsed card does not load until opened, so only cards with a box count.
                     const w = s ? [...s.querySelectorAll('.intel-wait')].filter(e => e.getClientRects().length) : [];
-                    if (w[0]) w[0].scrollIntoView();  // lazy cards only load near the viewport
+                    if (w[0]) w[0].scrollIntoView({behavior: 'instant', block: 'center'});  // lazy cards load near the viewport; smooth scroll never arrives when restarted each poll
                     return s && !s.hidden && s.innerText.trim().length > 20 && !s.querySelector('.ia-skel') && !w.length; }""",
-            arg=tab, timeout=60000)
+            arg=tab, timeout=60000, polling=250)
     except Exception:
         # CI-only hang: say which tab never settled and what it showed.
         state = await page.evaluate("""(t) => { const s = document.querySelector(`#intelScreen > section[data-itab='${t}']`);
