@@ -82,16 +82,17 @@ class TestSignInIsNeverBehindTheMenu(unittest.TestCase):
             TPL[TPL.index("</nav>", TPL.index('<nav class="links" id="landingLinks">')):]
         self.assertIn("openClerkAuth('sign-in')", outside)
 
-    def test_the_bottom_cta_row_is_inside_the_menu_and_offers_both_actions(self):
-        """Explicit request: two adjacent buttons at the bottom of the open panel -
-        Hiring Intelligence and a "get started" sign-up, alongside the scrolling links,
-        not instead of the outside sign-in button checked above."""
+    def test_the_bottom_cta_row_is_inside_the_menu_and_offers_sign_up(self):
+        """A "get started" sign-up pinned to the bottom of the open panel, alongside the
+        scrolling links, not instead of the outside sign-in button checked above. The
+        organisations entry is a link in the list only; repeating it as a button beside
+        sign-up was a duplicate (owner, 2026-12-15)."""
         menu = TPL[TPL.index('<nav class="links" id="landingLinks">'):]
         menu = menu[:menu.index("</nav>")]
         cta = menu[menu.index('class="menu-cta"'):]
         self.assertIn("openClerkAuth('sign-up')", cta)
-        # The organisations entry (design brief P1; it was "Hiring intel").
-        self.assertIn('data-i18n="nav_orgs"', cta)
+        self.assertNotIn('data-i18n="nav_orgs"', cta)
+        self.assertIn('data-i18n="nav_orgs"', menu[:menu.index('class="menu-cta"')])
 
 
 class TestTheAppShellRuleStaysOutOfTheLandingHeader(unittest.TestCase):

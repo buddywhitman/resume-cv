@@ -269,7 +269,7 @@ html.had-session #bootSkel{display:block}
 .hamburger-btn[aria-expanded="true"] .ico-close{display:block}
 /* A full-viewport panel below the sticky header, not a card dropdown - "spacious retro
    mag" per explicit request: big display type, one link per row, generous padding, the
-   two CTAs (see .menu-cta) anchored to the bottom of the same panel. z-index 65 sits
+   sign-up CTA (see .menu-cta) anchored to the bottom of the same panel. z-index 65 sits
    under the header's own 70 so the hamburger/close button stays reachable above it. */
 .nav.collapsed .links{display:none}
 .nav.collapsed .links.open{

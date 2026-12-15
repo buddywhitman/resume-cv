@@ -141,13 +141,13 @@ if(document.body)ask();else document.addEventListener('DOMContentLoaded',ask);})
         <a href="/docs" class="n" data-i18n="docs_link">Docs</a>
         <a href="#pricing" class="n" data-i18n="nav_pricing" data-needs-pricing style="display:none">Pricing</a>
         <!-- Only rendered in the open, full-viewport state (see .links.open .menu-cta
-             CSS) - two adjacent buttons anchored to the bottom of the panel, not a
-             sixth link in the scrolling list. positionLandingLang() parks the language
-             control directly above them on mobile, so the menu holds everything the
-             header row cannot. -->
+             CSS) - the sign-up button anchored to the bottom of the panel, not another
+             link in the scrolling list. positionLandingLang() parks the language control
+             directly above it on mobile, so the menu holds everything the header row
+             cannot. One button: a "For organisations" twin sat beside it, repeating the
+             second link of the list a few centimetres above. -->
         <div class="menu-lang" id="menuLang"></div>
         <div class="menu-cta">
-          <a href="/intel" class="btn" data-i18n="nav_orgs">For organisations</a>
           <button onclick="openClerkAuth('sign-up')" class="btn primary" data-i18n="cta_primary">Get started ↗</button>
         </div>
       </nav>
