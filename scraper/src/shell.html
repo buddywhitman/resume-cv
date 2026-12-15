@@ -205,7 +205,10 @@ if(document.body)ask();else document.addEventListener('DOMContentLoaded',ask);})
       </p>
       <div class="acts">
         <button onclick="openClerkAuth('sign-up')" class="btn primary big" data-i18n="cta_primary">Get started ↗</button>
-        <a href="#what" class="btn cream big" data-i18n="cta_secondary">What we actually do</a>
+        <!-- BL-05, jobs first: the second hero action was an anchor to the explainer below
+             (still in the nav as "For job seekers"), so the only way to see a single job
+             from this page was to make an account. /jobs is the public, signed-out list. -->
+        <a href="/jobs" id="heroBrowse" class="btn cream big" data-i18n="cta_secondary">Browse live jobs</a>
       </div>
       <!-- Shown only when Clerk has not loaded in time (see clerkUnavailable()). The
            visitor stays on this page rather than being dropped into the app as a shared
@@ -437,7 +440,7 @@ if(document.body)ask();else document.addEventListener('DOMContentLoaded',ask);})
              inner width and the floor pushed the whole page 13px wider than the screen. -->
         <div class="u-flex1_4-minwmin-320-100pc">
           <span class="k u-ls_08em">FOR FUNDS, RESEARCH DESKS AND CORPORATE STRATEGY</span>
-          <h2 class="dsp" style="font-size:34px; letter-spacing:-1px; margin:10px 0 14px;">
+          <h2 class="dsp" style="font-size:clamp(24px,5vw,34px); letter-spacing:-1px; margin:10px 0 14px;">
             Hiring intelligence, priced per seat
           </h2>
           <p class="sub u-fs16-mw60ch-mb22">
@@ -481,7 +484,7 @@ if(document.body)ask();else document.addEventListener('DOMContentLoaded',ask);})
                href="tel:+919003037804" id="entContactPhone">+91 90030 37804</a>
             <a class="btn wide" style="display:block;text-align:center;"
                href="/intel" id="entDetailsLink">See plans, data and delivery</a>
-            <p class="sub u-fs12-mt14">
+            <p class="sub u-fs14-mt14">
               Prefer a written brief? Email is faster - it reaches the people who built the
               pipeline, not a queue.
             </p>
@@ -840,6 +843,9 @@ if(document.body)ask();else document.addEventListener('DOMContentLoaded',ask);})
         <span class="acct-wrap" id="acctWrap">
           <div class="acct-pop" id="acctPop" hidden>
             <button type="button" class="acct-item" data-go="profile"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><span data-tl="Your profile">Your profile</span></button>
+            <!-- Two clicks to the plans at 1101-1440px, where the header CTA gives its room
+                 to the search box: it was avatar, Your profile, Get Ultimate. -->
+            <button type="button" class="acct-item" id="acctPlans" data-pay="account_menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg><span data-tl="Plans">Plans</span></button>
             <div class="ctl-menu" id="ctlMenu">
         <button class="icon-btn gear-btn" id="settingsBtn" data-go="settings" aria-label="Settings" title="Settings">
           <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>
@@ -1167,6 +1173,20 @@ if(document.body)ask();else document.addEventListener('DOMContentLoaded',ask);})
 </div>
 
 
+<!-- BL-08: inside Instagram, Facebook, LinkedIn and other in-app browsers Google refuses
+     to sign anyone in (disallowed_useragent) and Clerk's UI chunks often fail to load. Say
+     so before the person hits the wall, and offer the way out. -->
+<div class="sheet" id="shInApp" role="dialog" aria-modal="true" aria-labelledby="shInAppH">
+  <div class="panel u-posrelative-mw440">
+    <div class="sec-h u-fs20-m0" id="shInAppH">Sign in from your browser</div>
+    <p class="sub inapp-msg"><span class="s" id="shInAppMsg">Google sign-in does not work inside this app's built-in browser.</span></p>
+    <div class="inapp-acts">
+      <a class="btn primary" id="shInAppOpen" href="#" rel="noopener">Open in browser</a>
+      <button class="btn" id="shInAppCopy" type="button">Copy link</button>
+      <button class="btn" id="shInAppContinue" type="button">Continue here with email</button>
+    </div>
+  </div>
+</div>
 <div class="sheet" id="shReferralConfirm" role="dialog" aria-modal="true" aria-labelledby="shRefConfH">
   <div class="panel u-posrelative-mw440">
     <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px">

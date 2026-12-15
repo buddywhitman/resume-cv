@@ -37,6 +37,9 @@ global.toast = (m) => toasts.push(m);
 global.tl = (s) => s;
 // Names the Clerk dialog once it mounts; there is no DOM here, so it is a no-op.
 global.labelClerkDialog = () => {};
+// The in-app-browser notice (BL-08) lives outside the cut-out function; a regular browser here.
+global.IN_APP = false; global._inAppAck = false; global._authAsk = 0;
+global.showInAppAuth = () => false;
 global.window = global;
 eval(src);
 

@@ -1082,7 +1082,11 @@ function initPostHog(){
         if (ev && ev.event === "$exception") {
           var pr = ev.properties || {};
           var v = JSON.stringify(pr.$exception_values || "");
-          if (/Java object is gone|^\["Script error\.?"\]$/.test(v)) return null;
+          var lst = JSON.stringify(pr.$exception_list || "") + String(pr.$exception_message || "");
+          // Matched against the exception list too: in posthog-js the message is in
+          // $exception_list at send time ($exception_values is filled in server-side), so
+          // this filter let all of them through (10 in two weeks, every one an Instagram DM).
+          if (/Java object is gone|^\["Script error\.?"\]$/.test(v) || /Java object is gone|window\.webkit\.messageHandlers/.test(lst)) return null;
           // Someone else's code, nothing here can fix it: Google Sign-In's client script
           // ("pa in .gsi.client") and the WebView bridge rejection "Object Not Found
           // Matching Id:N, MethodName:update".
@@ -1426,7 +1430,7 @@ var I18N = {
     hero_sub2: "Thousands of company career pages, re-read several times a day.",
     hero_sub3: "Job-board listings only where they add roles, and always labelled as such.",
     cta_primary: "Get started ↗",
-    cta_secondary: "What we actually do",
+    cta_secondary: "Browse live jobs",
     hero_caption_prefix: "Indexing",
     hero_caption_mid: "open positions across",
     hero_caption_suffix: "employer career pages, re-read several times a day",
@@ -1585,7 +1589,7 @@ var I18N = {
     hero_sub2: "Des milliers de pages carrières, relues plusieurs fois par jour.",
     hero_sub3: "Des annonces de sites d'emploi seulement quand elles ajoutent des offres, et toujours signalées comme telles.",
     cta_primary: "Commencer ↗",
-    cta_secondary: "Ce que nous faisons vraiment",
+    cta_secondary: "Voir les offres en ligne",
     hero_caption_prefix: "Indexation de",
     hero_caption_mid: "postes ouverts sur",
     hero_caption_suffix: "pages carrières d'employeurs, relues plusieurs fois par jour",
@@ -1744,7 +1748,7 @@ var I18N = {
     hero_sub2: "Tausende Karriereseiten, mehrmals täglich neu gelesen.",
     hero_sub3: "Einträge von Jobbörsen nur, wenn sie Stellen ergänzen, und immer als solche gekennzeichnet.",
     cta_primary: "Loslegen ↗",
-    cta_secondary: "Was wir wirklich tun",
+    cta_secondary: "Aktuelle Jobs ansehen",
     hero_caption_prefix: "Wir indizieren",
     hero_caption_mid: "offene Stellen bei",
     hero_caption_suffix: "Karriereseiten von Arbeitgebern, mehrmals täglich neu gelesen",
@@ -1903,7 +1907,7 @@ var I18N = {
     hero_sub2: "Miles de páginas de empleo de empresas, releídas varias veces al día.",
     hero_sub3: "Anuncios de portales de empleo solo cuando suman ofertas, y siempre señalados como tales.",
     cta_primary: "Empezar ↗",
-    cta_secondary: "Lo que realmente hacemos",
+    cta_secondary: "Ver empleos activos",
     hero_caption_prefix: "Indexando",
     hero_caption_mid: "puestos abiertos en",
     hero_caption_suffix: "páginas de empleo de empresas, releídas varias veces al día",
@@ -2062,7 +2066,7 @@ var I18N = {
     hero_sub2: "Milhares de páginas de carreiras, relidas várias vezes por dia.",
     hero_sub3: "Anúncios de sites de vagas só quando acrescentam vagas, e sempre identificados como tal.",
     cta_primary: "Começar ↗",
-    cta_secondary: "O que realmente fazemos",
+    cta_secondary: "Ver vagas abertas",
     hero_caption_prefix: "Indexando",
     hero_caption_mid: "vagas abertas em",
     hero_caption_suffix: "páginas de carreiras de empresas, relidas várias vezes por dia",
@@ -2221,7 +2225,7 @@ var I18N = {
     hero_sub2: "Migliaia di pagine carriere, rilette più volte al giorno.",
     hero_sub3: "Annunci dei portali di lavoro solo quando aggiungono offerte, e sempre indicati come tali.",
     cta_primary: "Inizia ↗",
-    cta_secondary: "Cosa facciamo davvero",
+    cta_secondary: "Sfoglia le offerte attive",
     hero_caption_prefix: "Indicizzazione di",
     hero_caption_mid: "posizioni aperte su",
     hero_caption_suffix: "pagine carriere di aziende, rilette più volte al giorno",
@@ -2380,7 +2384,7 @@ var I18N = {
     hero_sub2: "Duizenden carrièrepagina's, meerdere keren per dag opnieuw gelezen.",
     hero_sub3: "Vacatures van vacaturesites alleen als ze iets toevoegen, en altijd als zodanig gemarkeerd.",
     cta_primary: "Aan de slag ↗",
-    cta_secondary: "Wat we echt doen",
+    cta_secondary: "Bekijk actuele vacatures",
     hero_caption_prefix: "We indexeren",
     hero_caption_mid: "openstaande vacatures bij",
     hero_caption_suffix: "carrièrepagina's van werkgevers, meerdere keren per dag opnieuw gelezen",
@@ -2539,7 +2543,7 @@ var I18N = {
     hero_sub2: "数千の企業採用ページを、1日に何度も読み直します。",
     hero_sub3: "求人サイトの掲載は、求人が増える場合のみ。必ずその旨を表示します。",
     cta_primary: "はじめる ↗",
-    cta_secondary: "私たちが実際に行うこと",
+    cta_secondary: "募集中の求人を見る",
     hero_caption_prefix: "インデックス済み：",
     hero_caption_mid: "件の求人（対象：",
     hero_caption_suffix: "）の企業採用ページを1日に何度も読み直し中",
@@ -2698,7 +2702,7 @@ var I18N = {
     hero_sub2: "数千个公司招聘页面,每天重新读取多次。",
     hero_sub3: "只在能补充职位时收录招聘网站的信息,并始终明确标注。",
     cta_primary: "开始使用 ↗",
-    cta_secondary: "我们真正做的事情",
+    cta_secondary: "浏览在招职位",
     hero_caption_prefix: "已索引",
     hero_caption_mid: "个空缺职位，覆盖",
     hero_caption_suffix: "家雇主的招聘页面，每天重新读取多次",
@@ -2857,7 +2861,7 @@ var I18N = {
     hero_sub2: "수천 개의 기업 채용 페이지를 하루에도 여러 번 다시 읽습니다.",
     hero_sub3: "채용 사이트 공고는 공고를 더해 줄 때만 싣고, 항상 그렇다고 표시합니다.",
     cta_primary: "시작하기 ↗",
-    cta_secondary: "우리가 실제로 하는 일",
+    cta_secondary: "채용 중인 공고 보기",
     hero_caption_prefix: "색인 중",
     hero_caption_mid: "개의 채용 공고 -",
     hero_caption_suffix: "개 기업 채용 페이지, 하루 여러 번 다시 읽음",
@@ -3016,7 +3020,7 @@ var I18N = {
     hero_sub2: "Тысячи карьерных страниц компаний, перечитываем несколько раз в день.",
     hero_sub3: "Объявления с сайтов вакансий только когда они добавляют вакансии, и всегда с пометкой.",
     cta_primary: "Начать ↗",
-    cta_secondary: "Что мы на самом деле делаем",
+    cta_secondary: "Смотреть открытые вакансии",
     hero_caption_prefix: "Индексируем",
     hero_caption_mid: "открытых вакансий на",
     hero_caption_suffix: "карьерных страницах работодателей, перечитываем их несколько раз в день",
@@ -3175,7 +3179,7 @@ var I18N = {
     hero_sub2: "آلاف صفحات التوظيف للشركات، نعيد قراءتها عدة مرات يوميًا.",
     hero_sub3: "إعلانات مواقع الوظائف فقط حين تضيف وظائف، ومع إشارة واضحة إلى ذلك دائمًا.",
     cta_primary: "ابدأ ↗",
-    cta_secondary: "ما الذي نقوم به فعليًا",
+    cta_secondary: "تصفّح الوظائف المتاحة",
     hero_caption_prefix: "نقوم بفهرسة",
     hero_caption_mid: "وظيفة شاغرة عبر",
     hero_caption_suffix: "صفحة توظيف لأصحاب العمل، نعيد قراءتها عدة مرات يوميًا",
@@ -3334,7 +3338,7 @@ var I18N = {
     hero_sub2: "Ribuan halaman karier perusahaan, dibaca ulang beberapa kali sehari.",
     hero_sub3: "Lowongan dari situs lowongan hanya jika menambah peran, dan selalu ditandai.",
     cta_primary: "Mulai ↗",
-    cta_secondary: "Apa yang sebenarnya kami lakukan",
+    cta_secondary: "Lihat lowongan aktif",
     hero_caption_prefix: "Mengindeks",
     hero_caption_mid: "posisi terbuka di",
     hero_caption_suffix: "halaman karier perusahaan, dibaca ulang beberapa kali sehari",
@@ -3493,7 +3497,7 @@ var I18N = {
     hero_sub2: "Hàng nghìn trang tuyển dụng của công ty, đọc lại nhiều lần mỗi ngày.",
     hero_sub3: "Tin từ trang tuyển dụng chỉ khi bổ sung việc làm, và luôn được ghi rõ.",
     cta_primary: "Bắt đầu ↗",
-    cta_secondary: "Chúng tôi thực sự làm gì",
+    cta_secondary: "Xem việc làm đang tuyển",
     hero_caption_prefix: "Đang lập chỉ mục",
     hero_caption_mid: "vị trí đang tuyển tại",
     hero_caption_suffix: "trang tuyển dụng của nhà tuyển dụng, đọc lại nhiều lần mỗi ngày",
@@ -3652,7 +3656,7 @@ var I18N = {
     hero_sub2: "Binlerce şirket kariyer sayfası, günde birkaç kez yeniden okunuyor.",
     hero_sub3: "İş ilanı sitelerinden ilanlar yalnızca yeni ilan eklediklerinde ve her zaman öyle etiketlenerek.",
     cta_primary: "Başla ↗",
-    cta_secondary: "Gerçekte ne yapıyoruz",
+    cta_secondary: "Açık ilanlara göz at",
     hero_caption_prefix: "Dizinleniyor:",
     hero_caption_mid: "açık pozisyon,",
     hero_caption_suffix: "işveren kariyer sayfasında, günde birkaç kez yeniden okunarak",
@@ -3811,7 +3815,7 @@ var I18N = {
     hero_sub2: "Tysiące stron kariery firm, czytane od nowa kilka razy dziennie.",
     hero_sub3: "Ogłoszenia z portali tylko wtedy, gdy dodają oferty, i zawsze oznaczone jako takie.",
     cta_primary: "Zacznij ↗",
-    cta_secondary: "Co naprawdę robimy",
+    cta_secondary: "Przeglądaj aktualne oferty",
     hero_caption_prefix: "Indeksujemy",
     hero_caption_mid: "otwartych stanowisk na",
     hero_caption_suffix: "stron kariery pracodawców, czytanych kilka razy dziennie",
@@ -3924,7 +3928,7 @@ function fmt(str, vals){
 // Static Profile / Settings / header strings: English phrase -> 15 translations, in this order.
 // A phrase with no row (or a language with no entry) simply stays English.
 var UI_LANGS = ["fr","de","es","pt","it","nl","ja","zh","ko","ru","ar","id","vi","tr","pl"];
-var UI_PHRASES = {"Use with AI":["Utiliser avec l'IA","Mit KI nutzen","Usar con IA","Usar com IA","Usa con l'IA","Gebruik met AI","AIで使う","搭配 AI 使用","AI로 사용하기","Использовать с ИИ","استخدمه مع الذكاء الاصطناعي","Gunakan dengan AI","Dùng với AI","Yapay zekayla kullan","Użyj z AI"],"Profile":["Profil","Profil","Perfil","Perfil","Profilo","Profiel","プロフィール","个人资料","프로필","Профиль","الملف الشخصي","Profil","Hồ sơ","Profil","Profil"],"Your profile":["Votre profil","Dein Profil","Tu perfil","O teu perfil","Il tuo profilo","Je profiel","あなたのプロフィール","你的个人资料","내 프로필","Ваш профиль","ملفك الشخصي","Profil Anda","Hồ sơ của bạn","Profiliniz","Twój profil"],"This is who you are, and it feeds your suitability match score.":["Voici qui vous êtes ; cela alimente votre score de compatibilité.","Das bist du – es fließt in deinen Match-Score ein.","Esto eres tú y alimenta tu puntuación de compatibilidad.","Isto és tu e alimenta a tua pontuação de compatibilidade.","Questo sei tu e alimenta il tuo punteggio di compatibilità.","Dit ben jij; het bepaalt je matchscore.","あなたの情報はマッチ度の計算に使われます。","这是你的资料，它会用于计算匹配分数。","내 정보는 적합도 점수에 반영됩니다.","Это вы; данные влияют на ваш рейтинг соответствия.","هذا أنت، ويُستخدم في حساب درجة التوافق.","Ini tentang Anda dan dipakai untuk skor kecocokan.","Đây là bạn, và nó được dùng để tính điểm phù hợp.","Bu sensin ve uygunluk puanını besler.","To Ty – dane wpływają na wynik dopasowania."],"Invite friends":["Inviter des amis","Freunde einladen","Invitar amigos","Convidar amigos","Invita amici","Vrienden uitnodigen","友達を招待","邀请好友","친구 초대","Пригласить друзей","ادعُ أصدقاءك","Undang teman","Mời bạn bè","Arkadaşlarını davet et","Zaproś znajomych"],"Earn coins toward your subscription":["Gagnez des pièces pour votre abonnement","Sammle Münzen für dein Abo","Gana monedas para tu suscripción","Ganha moedas para a tua subscrição","Guadagna monete per il tuo abbonamento","Verdien munten voor je abonnement","購読料に使えるコインを獲得","赚取可抵扣订阅的代币","구독에 쓸 코인을 받으세요","Получайте монеты на подписку","اكسب عملات لاشتراكك","Dapatkan koin untuk langganan Anda","Nhận xu để trừ vào gói đăng ký","Aboneliğin için jeton kazan","Zdobywaj monety na subskrypcję"],"Notifications":["Notifications","Benachrichtigungen","Notificaciones","Notificações","Notifiche","Meldingen","通知","通知","알림","Уведомления","الإشعارات","Notifikasi","Thông báo","Bildirimler","Powiadomienia"],"Roles at companies you track":["Postes dans les entreprises suivies","Stellen bei Firmen, denen du folgst","Puestos en empresas que sigues","Vagas em empresas que segues","Ruoli nelle aziende che segui","Functies bij bedrijven die je volgt","フォロー中の企業の求人","你关注的公司的职位","팔로우 중인 회사의 채용","Вакансии компаний, за которыми вы следите","وظائف في الشركات التي تتابعها","Lowongan di perusahaan yang Anda ikuti","Vị trí tại công ty bạn theo dõi","Takip ettiğin şirketlerdeki roller","Oferty firm, które śledzisz"],"Open":["Ouvrir","Öffnen","Abrir","Abrir","Apri","Openen","開く","打开","열기","Открыть","فتح","Buka","Mở","Aç","Otwórz"],"Docs & automation":["Docs et automatisation","Doku & Automatisierung","Docs y automatización","Docs e automação","Documenti e automazione","Docs & automatisering","ドキュメントと自動化","文档与自动化","문서 및 자동화","Документация и автоматизация","الوثائق والأتمتة","Dokumen & otomatisasi","Tài liệu & tự động hóa","Belgeler ve otomasyon","Dokumentacja i automatyzacja"],"API, CLI and AI-assistant setup":["API, CLI et configuration des assistants IA","API, CLI und KI-Assistenten einrichten","API, CLI y configuración de asistentes de IA","API, CLI e configuração de assistentes de IA","API, CLI e configurazione degli assistenti IA","API, CLI en AI-assistenten instellen","API・CLI・AIアシスタントの設定","API、CLI 与 AI 助手设置","API, CLI, AI 어시스턴트 설정","API, CLI и подключение ИИ-ассистентов","واجهة API وCLI وإعداد مساعدي الذكاء الاصطناعي","API, CLI, dan pengaturan asisten AI","API, CLI và thiết lập trợ lý AI","API, CLI ve yapay zeka asistanı kurulumu","API, CLI i konfiguracja asystentów AI"],"Open docs":["Ouvrir les docs","Doku öffnen","Abrir docs","Abrir docs","Apri i documenti","Docs openen","ドキュメントを開く","打开文档","문서 열기","Открыть документацию","افتح الوثائق","Buka dokumen","Mở tài liệu","Belgeleri aç","Otwórz dokumentację"],"Plan":["Offre","Tarif","Plan","Plano","Piano","Abonnement","プラン","套餐","요금제","Тариф","الخطة","Paket","Gói","Plan","Plan"],"Setup":["Configuration","Einrichtung","Configuración","Configuração","Configurazione","Instellen","セットアップ","设置","설정","Настройка","الإعداد","Penyiapan","Thiết lập","Kurulum","Konfiguracja"],"Change your answers":["Modifier vos réponses","Antworten ändern","Cambia tus respuestas","Altera as tuas respostas","Modifica le risposte","Pas je antwoorden aan","回答を変更","修改你的回答","답변 변경","Изменить ответы","غيّر إجاباتك","Ubah jawaban Anda","Đổi câu trả lời","Cevaplarını değiştir","Zmień odpowiedzi"],"Redo onboarding":["Refaire l'accueil","Einrichtung wiederholen","Repetir la configuración inicial","Refazer a configuração inicial","Ripeti l'onboarding","Onboarding opnieuw doen","初期設定をやり直す","重新设置","온보딩 다시 하기","Пройти заново","أعد الإعداد","Ulangi orientasi","Làm lại phần thiết lập","Kurulumu yeniden yap","Powtórz konfigurację"],"Settings":["Paramètres","Einstellungen","Ajustes","Definições","Impostazioni","Instellingen","設定","设置","설정","Настройки","الإعدادات","Pengaturan","Cài đặt","Ayarlar","Ustawienia"],"Alerts, notifications, support and your account.":["Alertes, notifications, assistance et compte.","Benachrichtigungen, Support und dein Konto.","Alertas, notificaciones, soporte y tu cuenta.","Alertas, notificações, apoio e a tua conta.","Avvisi, notifiche, assistenza e account.","Meldingen, support en je account.","アラート、通知、サポート、アカウント。","提醒、通知、支持与账户。","알림, 지원, 계정.","Оповещения, уведомления, поддержка и аккаунт.","التنبيهات والإشعارات والدعم وحسابك.","Peringatan, notifikasi, bantuan, dan akun Anda.","Cảnh báo, thông báo, hỗ trợ và tài khoản.","Uyarılar, bildirimler, destek ve hesabın.","Alerty, powiadomienia, pomoc i konto."],"Feed layout":["Mise en page du fil","Feed-Layout","Diseño del feed","Layout do feed","Layout del feed","Feed-indeling","フィードのレイアウト","信息流布局","피드 레이아웃","Вид ленты","تخطيط الخلاصة","Tata letak feed","Bố cục bảng tin","Akış düzeni","Układ listy"],"Notification preferences":["Préférences de notification","Benachrichtigungseinstellungen","Preferencias de notificación","Preferências de notificação","Preferenze di notifica","Meldingsvoorkeuren","通知設定","通知偏好","알림 설정","Настройки уведомлений","تفضيلات الإشعارات","Preferensi notifikasi","Tùy chọn thông báo","Bildirim tercihleri","Preferencje powiadomień"],"Account":["Compte","Konto","Cuenta","Conta","Account","Account","アカウント","账户","계정","Аккаунт","الحساب","Akun","Tài khoản","Hesap","Konto"],"Manage account":["Gérer le compte","Konto verwalten","Administrar cuenta","Gerir conta","Gestisci account","Account beheren","アカウント管理","管理账户","계정 관리","Управление аккаунтом","إدارة الحساب","Kelola akun","Quản lý tài khoản","Hesabı yönet","Zarządzaj kontem"],"Manage billing":["Gérer la facturation","Abrechnung verwalten","Administrar facturación","Gerir faturação","Gestisci fatturazione","Facturatie beheren","請求管理","管理账单","결제 관리","Управление оплатой","إدارة الفوترة","Kelola tagihan","Quản lý thanh toán","Faturalandırmayı yönet","Zarządzaj płatnościami"],"Sign out other devices":["Déconnecter les autres appareils","Andere Geräte abmelden","Cerrar sesión en otros dispositivos","Terminar sessão noutros dispositivos","Esci dagli altri dispositivi","Andere apparaten afmelden","他のデバイスからログアウト","退出其他设备","다른 기기에서 로그아웃","Выйти на других устройствах","تسجيل الخروج من الأجهزة الأخرى","Keluar dari perangkat lain","Đăng xuất thiết bị khác","Diğer cihazlardan çık","Wyloguj z innych urządzeń"],"Sign out":["Se déconnecter","Abmelden","Cerrar sesión","Terminar sessão","Esci","Uitloggen","ログアウト","退出登录","로그아웃","Выйти","تسجيل الخروج","Keluar","Đăng xuất","Çıkış yap","Wyloguj"],"Export my data":["Exporter mes données","Meine Daten exportieren","Exportar mis datos","Exportar os meus dados","Esporta i miei dati","Mijn gegevens exporteren","データをエクスポート","导出我的数据","내 데이터 내보내기","Экспортировать мои данные","تصدير بياناتي","Ekspor data saya","Xuất dữ liệu của tôi","Verilerimi dışa aktar","Eksportuj moje dane"],"Delete my account":["Supprimer mon compte","Mein Konto löschen","Eliminar mi cuenta","Eliminar a minha conta","Elimina il mio account","Mijn account verwijderen","アカウントを削除","删除我的账户","내 계정 삭제","Удалить мой аккаунт","حذف حسابي","Hapus akun saya","Xóa tài khoản của tôi","Hesabımı sil","Usuń moje konto"],"This cannot be undone.":["Cette action est irréversible.","Das kann nicht rückgängig gemacht werden.","Esto no se puede deshacer.","Isto não pode ser desfeito.","Non può essere annullato.","Dit kan niet ongedaan worden gemaakt.","元に戻せません。","此操作无法撤销。","되돌릴 수 없습니다.","Это нельзя отменить.","لا يمكن التراجع عن هذا.","Tindakan ini tidak dapat dibatalkan.","Không thể hoàn tác.","Bu geri alınamaz.","Tego nie można cofnąć."],"Where you are":["Votre situation","Wo du stehst","Dónde estás","Onde estás","A che punto sei","Waar je staat","現在の状況","当前状态","현재 상태","Ваш статус","وضعك الحالي","Posisi Anda","Bạn đang ở đâu","Durumun","Gdzie jesteś"],"Education":["Formation","Ausbildung","Educación","Educação","Istruzione","Opleiding","学歴","学历","학력","Образование","التعليم","Pendidikan","Học vấn","Eğitim","Wykształcenie"],"Graduating":["Diplôme prévu","Abschluss","Graduación","Conclusão","Laurea","Afstuderen","卒業予定","毕业时间","졸업 예정","Выпуск","التخرج","Kelulusan","Tốt nghiệp","Mezuniyet","Ukończenie studiów"],"Experience":["Expérience","Erfahrung","Experiencia","Experiência","Esperienza","Ervaring","経験","经验","경력","Опыт","الخبرة","Pengalaman","Kinh nghiệm","Deneyim","Doświadczenie"],"Track":["Parcours","Laufbahn","Trayectoria","Percurso","Percorso","Spoor","キャリアの方向","发展方向","커리어 트랙","Направление","المسار","Jalur","Hướng đi","Yol","Ścieżka"],"Fields":["Domaines","Bereiche","Áreas","Áreas","Settori","Vakgebieden","分野","领域","분야","Сферы","المجالات","Bidang","Lĩnh vực","Alanlar","Dziedziny"],"Work authorisation":["Autorisation de travail","Arbeitserlaubnis","Autorización de trabajo","Autorização de trabalho","Autorizzazione al lavoro","Werkvergunning","就労資格","工作许可","취업 자격","Разрешение на работу","تصريح العمل","Izin kerja","Giấy phép lao động","Çalışma izni","Zezwolenie na pracę"],"Locations":["Lieux","Orte","Ubicaciones","Locais","Località","Locaties","勤務地","地点","지역","Места","المواقع","Lokasi","Địa điểm","Konumlar","Lokalizacje"],"Engagement":["Type de contrat","Beschäftigungsart","Tipo de contrato","Tipo de contrato","Tipo di impiego","Dienstverband","雇用形態","雇佣类型","고용 형태","Тип занятости","نوع التوظيف","Jenis pekerjaan","Hình thức làm việc","Çalışma şekli","Rodzaj zatrudnienia"],"Skills":["Compétences","Fähigkeiten","Habilidades","Competências","Competenze","Vaardigheden","スキル","技能","기술","Навыки","المهارات","Keahlian","Kỹ năng","Beceriler","Umiejętności"],"Résumé":["CV","Lebenslauf","Currículum","Currículo","Curriculum","Cv","履歴書","简历","이력서","Резюме","السيرة الذاتية","CV","Hồ sơ xin việc","Özgeçmiş","CV"],"Payout details":["Coordonnées de paiement","Auszahlungsdaten","Datos de pago","Dados de pagamento","Dati di pagamento","Uitbetalingsgegevens","支払い情報","收款信息","지급 정보","Данные для выплат","تفاصيل الدفع","Detail pembayaran","Thông tin nhận tiền","Ödeme bilgileri","Dane do wypłat"],"Edit":["Modifier","Bearbeiten","Editar","Editar","Modifica","Bewerken","編集","编辑","편집","Изменить","تعديل","Ubah","Sửa","Düzenle","Edytuj"],"Not set":["Non défini","Nicht festgelegt","Sin definir","Não definido","Non impostato","Niet ingesteld","未設定","未设置","설정 안 됨","Не указано","غير محدد","Belum diatur","Chưa đặt","Ayarlanmadı","Nie ustawiono"],"In college":["Étudiant","Im Studium","En la universidad","Na faculdade","All'università","Student","在学中","在读","재학 중","Учусь","طالب جامعي","Kuliah","Đang học đại học","Üniversitede","Na studiach"],"Working":["En poste","Berufstätig","Trabajando","A trabalhar","Lavoratore","Werkend","就業中","在职","재직 중","Работаю","أعمل","Bekerja","Đang đi làm","Çalışıyor","Pracuję"],"Re-upload":["Renvoyer","Erneut hochladen","Volver a subir","Enviar de novo","Ricarica","Opnieuw uploaden","再アップロード","重新上传","다시 업로드","Загрузить снова","إعادة الرفع","Unggah ulang","Tải lại","Yeniden yükle","Prześlij ponownie"],
+var UI_PHRASES = {"Use with AI":["Utiliser avec l'IA","Mit KI nutzen","Usar con IA","Usar com IA","Usa con l'IA","Gebruik met AI","AIで使う","搭配 AI 使用","AI로 사용하기","Использовать с ИИ","استخدمه مع الذكاء الاصطناعي","Gunakan dengan AI","Dùng với AI","Yapay zekayla kullan","Użyj z AI"],"Profile":["Profil","Profil","Perfil","Perfil","Profilo","Profiel","プロフィール","个人资料","프로필","Профиль","الملف الشخصي","Profil","Hồ sơ","Profil","Profil"],"Plans":["Offres","Tarife","Planes","Planos","Piani","Abonnementen","プラン","套餐","요금제","Тарифы","الخطط","Paket","Gói","Planlar","Plany"],"Your profile":["Votre profil","Dein Profil","Tu perfil","O teu perfil","Il tuo profilo","Je profiel","あなたのプロフィール","你的个人资料","내 프로필","Ваш профиль","ملفك الشخصي","Profil Anda","Hồ sơ của bạn","Profiliniz","Twój profil"],"This is who you are, and it feeds your suitability match score.":["Voici qui vous êtes ; cela alimente votre score de compatibilité.","Das bist du – es fließt in deinen Match-Score ein.","Esto eres tú y alimenta tu puntuación de compatibilidad.","Isto és tu e alimenta a tua pontuação de compatibilidade.","Questo sei tu e alimenta il tuo punteggio di compatibilità.","Dit ben jij; het bepaalt je matchscore.","あなたの情報はマッチ度の計算に使われます。","这是你的资料，它会用于计算匹配分数。","내 정보는 적합도 점수에 반영됩니다.","Это вы; данные влияют на ваш рейтинг соответствия.","هذا أنت، ويُستخدم في حساب درجة التوافق.","Ini tentang Anda dan dipakai untuk skor kecocokan.","Đây là bạn, và nó được dùng để tính điểm phù hợp.","Bu sensin ve uygunluk puanını besler.","To Ty – dane wpływają na wynik dopasowania."],"Invite friends":["Inviter des amis","Freunde einladen","Invitar amigos","Convidar amigos","Invita amici","Vrienden uitnodigen","友達を招待","邀请好友","친구 초대","Пригласить друзей","ادعُ أصدقاءك","Undang teman","Mời bạn bè","Arkadaşlarını davet et","Zaproś znajomych"],"Earn coins toward your subscription":["Gagnez des pièces pour votre abonnement","Sammle Münzen für dein Abo","Gana monedas para tu suscripción","Ganha moedas para a tua subscrição","Guadagna monete per il tuo abbonamento","Verdien munten voor je abonnement","購読料に使えるコインを獲得","赚取可抵扣订阅的代币","구독에 쓸 코인을 받으세요","Получайте монеты на подписку","اكسب عملات لاشتراكك","Dapatkan koin untuk langganan Anda","Nhận xu để trừ vào gói đăng ký","Aboneliğin için jeton kazan","Zdobywaj monety na subskrypcję"],"Notifications":["Notifications","Benachrichtigungen","Notificaciones","Notificações","Notifiche","Meldingen","通知","通知","알림","Уведомления","الإشعارات","Notifikasi","Thông báo","Bildirimler","Powiadomienia"],"Roles at companies you track":["Postes dans les entreprises suivies","Stellen bei Firmen, denen du folgst","Puestos en empresas que sigues","Vagas em empresas que segues","Ruoli nelle aziende che segui","Functies bij bedrijven die je volgt","フォロー中の企業の求人","你关注的公司的职位","팔로우 중인 회사의 채용","Вакансии компаний, за которыми вы следите","وظائف في الشركات التي تتابعها","Lowongan di perusahaan yang Anda ikuti","Vị trí tại công ty bạn theo dõi","Takip ettiğin şirketlerdeki roller","Oferty firm, które śledzisz"],"Open":["Ouvrir","Öffnen","Abrir","Abrir","Apri","Openen","開く","打开","열기","Открыть","فتح","Buka","Mở","Aç","Otwórz"],"Docs & automation":["Docs et automatisation","Doku & Automatisierung","Docs y automatización","Docs e automação","Documenti e automazione","Docs & automatisering","ドキュメントと自動化","文档与自动化","문서 및 자동화","Документация и автоматизация","الوثائق والأتمتة","Dokumen & otomatisasi","Tài liệu & tự động hóa","Belgeler ve otomasyon","Dokumentacja i automatyzacja"],"API, CLI and AI-assistant setup":["API, CLI et configuration des assistants IA","API, CLI und KI-Assistenten einrichten","API, CLI y configuración de asistentes de IA","API, CLI e configuração de assistentes de IA","API, CLI e configurazione degli assistenti IA","API, CLI en AI-assistenten instellen","API・CLI・AIアシスタントの設定","API、CLI 与 AI 助手设置","API, CLI, AI 어시스턴트 설정","API, CLI и подключение ИИ-ассистентов","واجهة API وCLI وإعداد مساعدي الذكاء الاصطناعي","API, CLI, dan pengaturan asisten AI","API, CLI và thiết lập trợ lý AI","API, CLI ve yapay zeka asistanı kurulumu","API, CLI i konfiguracja asystentów AI"],"Open docs":["Ouvrir les docs","Doku öffnen","Abrir docs","Abrir docs","Apri i documenti","Docs openen","ドキュメントを開く","打开文档","문서 열기","Открыть документацию","افتح الوثائق","Buka dokumen","Mở tài liệu","Belgeleri aç","Otwórz dokumentację"],"Plan":["Offre","Tarif","Plan","Plano","Piano","Abonnement","プラン","套餐","요금제","Тариф","الخطة","Paket","Gói","Plan","Plan"],"Setup":["Configuration","Einrichtung","Configuración","Configuração","Configurazione","Instellen","セットアップ","设置","설정","Настройка","الإعداد","Penyiapan","Thiết lập","Kurulum","Konfiguracja"],"Change your answers":["Modifier vos réponses","Antworten ändern","Cambia tus respuestas","Altera as tuas respostas","Modifica le risposte","Pas je antwoorden aan","回答を変更","修改你的回答","답변 변경","Изменить ответы","غيّر إجاباتك","Ubah jawaban Anda","Đổi câu trả lời","Cevaplarını değiştir","Zmień odpowiedzi"],"Redo onboarding":["Refaire l'accueil","Einrichtung wiederholen","Repetir la configuración inicial","Refazer a configuração inicial","Ripeti l'onboarding","Onboarding opnieuw doen","初期設定をやり直す","重新设置","온보딩 다시 하기","Пройти заново","أعد الإعداد","Ulangi orientasi","Làm lại phần thiết lập","Kurulumu yeniden yap","Powtórz konfigurację"],"Settings":["Paramètres","Einstellungen","Ajustes","Definições","Impostazioni","Instellingen","設定","设置","설정","Настройки","الإعدادات","Pengaturan","Cài đặt","Ayarlar","Ustawienia"],"Alerts, notifications, support and your account.":["Alertes, notifications, assistance et compte.","Benachrichtigungen, Support und dein Konto.","Alertas, notificaciones, soporte y tu cuenta.","Alertas, notificações, apoio e a tua conta.","Avvisi, notifiche, assistenza e account.","Meldingen, support en je account.","アラート、通知、サポート、アカウント。","提醒、通知、支持与账户。","알림, 지원, 계정.","Оповещения, уведомления, поддержка и аккаунт.","التنبيهات والإشعارات والدعم وحسابك.","Peringatan, notifikasi, bantuan, dan akun Anda.","Cảnh báo, thông báo, hỗ trợ và tài khoản.","Uyarılar, bildirimler, destek ve hesabın.","Alerty, powiadomienia, pomoc i konto."],"Feed layout":["Mise en page du fil","Feed-Layout","Diseño del feed","Layout do feed","Layout del feed","Feed-indeling","フィードのレイアウト","信息流布局","피드 레이아웃","Вид ленты","تخطيط الخلاصة","Tata letak feed","Bố cục bảng tin","Akış düzeni","Układ listy"],"Notification preferences":["Préférences de notification","Benachrichtigungseinstellungen","Preferencias de notificación","Preferências de notificação","Preferenze di notifica","Meldingsvoorkeuren","通知設定","通知偏好","알림 설정","Настройки уведомлений","تفضيلات الإشعارات","Preferensi notifikasi","Tùy chọn thông báo","Bildirim tercihleri","Preferencje powiadomień"],"Account":["Compte","Konto","Cuenta","Conta","Account","Account","アカウント","账户","계정","Аккаунт","الحساب","Akun","Tài khoản","Hesap","Konto"],"Manage account":["Gérer le compte","Konto verwalten","Administrar cuenta","Gerir conta","Gestisci account","Account beheren","アカウント管理","管理账户","계정 관리","Управление аккаунтом","إدارة الحساب","Kelola akun","Quản lý tài khoản","Hesabı yönet","Zarządzaj kontem"],"Manage billing":["Gérer la facturation","Abrechnung verwalten","Administrar facturación","Gerir faturação","Gestisci fatturazione","Facturatie beheren","請求管理","管理账单","결제 관리","Управление оплатой","إدارة الفوترة","Kelola tagihan","Quản lý thanh toán","Faturalandırmayı yönet","Zarządzaj płatnościami"],"Sign out other devices":["Déconnecter les autres appareils","Andere Geräte abmelden","Cerrar sesión en otros dispositivos","Terminar sessão noutros dispositivos","Esci dagli altri dispositivi","Andere apparaten afmelden","他のデバイスからログアウト","退出其他设备","다른 기기에서 로그아웃","Выйти на других устройствах","تسجيل الخروج من الأجهزة الأخرى","Keluar dari perangkat lain","Đăng xuất thiết bị khác","Diğer cihazlardan çık","Wyloguj z innych urządzeń"],"Sign out":["Se déconnecter","Abmelden","Cerrar sesión","Terminar sessão","Esci","Uitloggen","ログアウト","退出登录","로그아웃","Выйти","تسجيل الخروج","Keluar","Đăng xuất","Çıkış yap","Wyloguj"],"Export my data":["Exporter mes données","Meine Daten exportieren","Exportar mis datos","Exportar os meus dados","Esporta i miei dati","Mijn gegevens exporteren","データをエクスポート","导出我的数据","내 데이터 내보내기","Экспортировать мои данные","تصدير بياناتي","Ekspor data saya","Xuất dữ liệu của tôi","Verilerimi dışa aktar","Eksportuj moje dane"],"Delete my account":["Supprimer mon compte","Mein Konto löschen","Eliminar mi cuenta","Eliminar a minha conta","Elimina il mio account","Mijn account verwijderen","アカウントを削除","删除我的账户","내 계정 삭제","Удалить мой аккаунт","حذف حسابي","Hapus akun saya","Xóa tài khoản của tôi","Hesabımı sil","Usuń moje konto"],"This cannot be undone.":["Cette action est irréversible.","Das kann nicht rückgängig gemacht werden.","Esto no se puede deshacer.","Isto não pode ser desfeito.","Non può essere annullato.","Dit kan niet ongedaan worden gemaakt.","元に戻せません。","此操作无法撤销。","되돌릴 수 없습니다.","Это нельзя отменить.","لا يمكن التراجع عن هذا.","Tindakan ini tidak dapat dibatalkan.","Không thể hoàn tác.","Bu geri alınamaz.","Tego nie można cofnąć."],"Where you are":["Votre situation","Wo du stehst","Dónde estás","Onde estás","A che punto sei","Waar je staat","現在の状況","当前状态","현재 상태","Ваш статус","وضعك الحالي","Posisi Anda","Bạn đang ở đâu","Durumun","Gdzie jesteś"],"Education":["Formation","Ausbildung","Educación","Educação","Istruzione","Opleiding","学歴","学历","학력","Образование","التعليم","Pendidikan","Học vấn","Eğitim","Wykształcenie"],"Graduating":["Diplôme prévu","Abschluss","Graduación","Conclusão","Laurea","Afstuderen","卒業予定","毕业时间","졸업 예정","Выпуск","التخرج","Kelulusan","Tốt nghiệp","Mezuniyet","Ukończenie studiów"],"Experience":["Expérience","Erfahrung","Experiencia","Experiência","Esperienza","Ervaring","経験","经验","경력","Опыт","الخبرة","Pengalaman","Kinh nghiệm","Deneyim","Doświadczenie"],"Track":["Parcours","Laufbahn","Trayectoria","Percurso","Percorso","Spoor","キャリアの方向","发展方向","커리어 트랙","Направление","المسار","Jalur","Hướng đi","Yol","Ścieżka"],"Fields":["Domaines","Bereiche","Áreas","Áreas","Settori","Vakgebieden","分野","领域","분야","Сферы","المجالات","Bidang","Lĩnh vực","Alanlar","Dziedziny"],"Work authorisation":["Autorisation de travail","Arbeitserlaubnis","Autorización de trabajo","Autorização de trabalho","Autorizzazione al lavoro","Werkvergunning","就労資格","工作许可","취업 자격","Разрешение на работу","تصريح العمل","Izin kerja","Giấy phép lao động","Çalışma izni","Zezwolenie na pracę"],"Locations":["Lieux","Orte","Ubicaciones","Locais","Località","Locaties","勤務地","地点","지역","Места","المواقع","Lokasi","Địa điểm","Konumlar","Lokalizacje"],"Engagement":["Type de contrat","Beschäftigungsart","Tipo de contrato","Tipo de contrato","Tipo di impiego","Dienstverband","雇用形態","雇佣类型","고용 형태","Тип занятости","نوع التوظيف","Jenis pekerjaan","Hình thức làm việc","Çalışma şekli","Rodzaj zatrudnienia"],"Skills":["Compétences","Fähigkeiten","Habilidades","Competências","Competenze","Vaardigheden","スキル","技能","기술","Навыки","المهارات","Keahlian","Kỹ năng","Beceriler","Umiejętności"],"Résumé":["CV","Lebenslauf","Currículum","Currículo","Curriculum","Cv","履歴書","简历","이력서","Резюме","السيرة الذاتية","CV","Hồ sơ xin việc","Özgeçmiş","CV"],"Payout details":["Coordonnées de paiement","Auszahlungsdaten","Datos de pago","Dados de pagamento","Dati di pagamento","Uitbetalingsgegevens","支払い情報","收款信息","지급 정보","Данные для выплат","تفاصيل الدفع","Detail pembayaran","Thông tin nhận tiền","Ödeme bilgileri","Dane do wypłat"],"Edit":["Modifier","Bearbeiten","Editar","Editar","Modifica","Bewerken","編集","编辑","편집","Изменить","تعديل","Ubah","Sửa","Düzenle","Edytuj"],"Not set":["Non défini","Nicht festgelegt","Sin definir","Não definido","Non impostato","Niet ingesteld","未設定","未设置","설정 안 됨","Не указано","غير محدد","Belum diatur","Chưa đặt","Ayarlanmadı","Nie ustawiono"],"In college":["Étudiant","Im Studium","En la universidad","Na faculdade","All'università","Student","在学中","在读","재학 중","Учусь","طالب جامعي","Kuliah","Đang học đại học","Üniversitede","Na studiach"],"Working":["En poste","Berufstätig","Trabajando","A trabalhar","Lavoratore","Werkend","就業中","在职","재직 중","Работаю","أعمل","Bekerja","Đang đi làm","Çalışıyor","Pracuję"],"Re-upload":["Renvoyer","Erneut hochladen","Volver a subir","Enviar de novo","Ricarica","Opnieuw uploaden","再アップロード","重新上传","다시 업로드","Загрузить снова","إعادة الرفع","Unggah ulang","Tải lại","Yeniden yükle","Prześlij ponownie"],
   "Report role":["Signaler l'offre", "Stelle melden", "Denunciar oferta", "Denunciar vaga", "Segnala offerta", "Vacature melden", "求人を報告", "举报职位", "공고 신고", "Пожаловаться на вакансию", "الإبلاغ عن الوظيفة", "Laporkan lowongan", "Báo cáo vị trí", "İlanı bildir", "Zgłoś ofertę"],
   "Report":["Signaler", "Melden", "Denunciar", "Denunciar", "Segnala", "Melden", "報告", "举报", "신고", "Пожаловаться", "إبلاغ", "Laporkan", "Báo cáo", "Bildir", "Zgłoś"],
   "Share this role":["Partager cette offre", "Stelle teilen", "Compartir oferta", "Compartilhar vaga", "Condividi offerta", "Vacature delen", "この求人を共有", "分享此职位", "이 공고 공유", "Поделиться вакансией", "شارك هذه الوظيفة", "Bagikan lowongan", "Chia sẻ vị trí này", "İlanı paylaş", "Udostępnij ofertę"],
@@ -4774,7 +4778,76 @@ function labelClerkDialog(tries){
   else dlg.setAttribute("aria-label", "Sign in to Employed");
 }
 
+// BL-08: in-app browsers. Google refuses OAuth inside embedded webviews
+// (disallowed_useragent) and Clerk's UI chunks time out there more often than anywhere
+// else (PostHog: "Loading chunk 26 failed", "Java object is gone", all from Instagram DM
+// links). Detected from the user agent; Android's generic WebView marks itself "; wv)".
+var IN_APP = (function(){
+  var ua = navigator.userAgent || "";
+  var m = ua.match(/\b(Instagram|FBAN|FBAV|FB_IAB|LinkedInApp|Snapchat|musical_ly|BytedanceWebview|MicroMessenger|Line\/)/);
+  if (m) return m[1].replace("/", "");
+  return /Android[^)]*; wv\)/.test(ua) ? "android_webview" : "";
+})();
+var _inAppAck = false;
+function showInAppAuth(mode){
+  var sh = $("shInApp");
+  if (!sh) return false;
+  var ios = /iPhone|iPad|iPod/.test(navigator.userAgent || "");
+  var url = location.href.replace(/([?&])e2e_bypass=1&?/, "$1");
+  var open = $("shInAppOpen");
+  $("shInAppMsg").textContent = ios
+    ? tl("Google sign-in does not work inside this app's built-in browser. Tap the ⋯ menu and choose Open in browser, or copy the link into Safari.")
+    : tl("Google sign-in does not work inside this app's built-in browser. Open this page in your browser to sign in.");
+  if (open) {
+    open.style.display = ios ? "none" : "";   // not `hidden`: .btn sets display and wins
+    // Android: an intent link hands the page to Chrome (or the default browser).
+    open.href = "intent://" + url.replace(/^https?:\/\//, "") + "#Intent;scheme=https;S.browser_fallback_url=" +
+                encodeURIComponent(url) + ";end";
+    open.onclick = function(){ track("inapp_auth_notice", { app: IN_APP, action: "open_browser" }); };
+  }
+  $("shInAppCopy").onclick = function(){
+    track("inapp_auth_notice", { app: IN_APP, action: "copy_link" });
+    var done = function(){ toast(tl("Link copied. Paste it into your browser.")); };
+    try { navigator.clipboard.writeText(url).then(done, function(){ prompt(tl("Copy this link"), url); }); }
+    catch (e) { prompt(tl("Copy this link"), url); }
+  };
+  $("shInAppContinue").onclick = function(){
+    track("inapp_auth_notice", { app: IN_APP, action: "continue" });
+    _inAppAck = true;
+    sh.classList.remove("on");
+    window.openClerkAuth(mode);
+  };
+  sh.classList.add("on");
+  track("inapp_auth_notice", { app: IN_APP, action: "shown" });
+  return true;
+}
+
+// A Clerk UI chunk that fails to download rejects inside Clerk's own promise, so it never
+// reached openClerkAuth's try/catch: the button just did nothing (PostHog: ChunkLoadError
+// on clerk.guaqai.me, 8 in two weeks). While a sign-in was asked for in the last 20 s,
+// retry it (webpack fetches a failed chunk again on the next attempt) up to three times,
+// then say what to do.
+var _authAsk = null;
+function wireClerkChunkRetry(){ window.addEventListener("unhandledrejection", function(ev){
+  var r = ev && ev.reason, msg = String((r && (r.name + " " + r.message)) || r || "");
+  if (!/ChunkLoadError|Loading chunk \d+ failed/.test(msg) || !/clerk/i.test(msg)) return;
+  if (!_authAsk || Date.now() - _authAsk.at > 20000) return;
+  ev.preventDefault();
+  _authAsk.tries++;
+  track("auth_chunk_retry", { tries: _authAsk.tries, in_app: IN_APP || "" });
+  if (_authAsk.tries > 3) {
+    _authAsk = null;
+    if (!(IN_APP && showInAppAuth("sign-in"))) toast(tl("Sign-in could not load. Check your connection and reload the page."));
+    return;
+  }
+  var mode = _authAsk.mode;
+  setTimeout(function(){ try { Clerk.openSignIn({ withSignUp: true }); } catch (e) { try { window.openClerkAuth(mode); } catch (e2) {} } },
+             700 * _authAsk.tries);
+}); }
+
 window.openClerkAuth = function(mode, _t0){
+  if (IN_APP && !_inAppAck && !_t0 && showInAppAuth(mode)) return;
+  if (!_t0) _authAsk = { mode: mode, at: Date.now(), tries: 0 };
   // Clerk's script is deferred and its UI loads in chunks after that, so an early tap can
   // land before `window.Clerk` exists, or after it exists but before `Clerk.loaded`.
   // Opening the form then throws "ClerkJS components are not ready yet" and the tap did
@@ -6052,9 +6125,30 @@ function swipeReferrals(card){
     openPaywall("referral_contacts");
   }
 }
+// The Cards view's height on a phone. It was calc(100dvh - 196px) with a 440px floor,
+// but the header above it is ~213px (more or less by plan and by whether the search row
+// wraps), so the Apply row always hung ~17px below the screen, and on a 568px-tall phone
+// the floor pushed it out of sight entirely. Measured from where the deck actually starts,
+// against the visible viewport (browser toolbars excluded), on every render and resize.
+function fitSwipe(){
+  var el = $("swipe");
+  if (!el || !el.offsetParent) return;
+  if (window.innerWidth > 900) { el.style.height = ""; return; }
+  var vh = (window.visualViewport && window.visualViewport.height) || window.innerHeight;
+  var top = el.getBoundingClientRect().top + (window.scrollY || 0);
+  el.style.height = Math.max(300, Math.round(vh - top - 10)) + "px";
+}
+var _fitSwipeWired = false;
 function wireSwipe(){
   var stage = $("swipeStage");
   if (!stage) return;
+  fitSwipe();
+  if (!_fitSwipeWired) {
+    _fitSwipeWired = true;
+    var refit = function(){ requestAnimationFrame(fitSwipe); };
+    window.addEventListener("resize", refit);
+    if (window.visualViewport) window.visualViewport.addEventListener("resize", refit);
+  }
   var el = stage.firstElementChild, tagS = el.querySelector(".sw-tag.save"), tagK = el.querySelector(".sw-tag.skip"),
       tagL = el.querySelector(".sw-tag.like"), tagR = el.querySelector(".sw-tag.refs");
   if (state.swipeEnter) {   // the next card springs in from slightly below and smaller
@@ -6610,6 +6704,7 @@ function openPaywall(trigger){
   sheet.classList.add("on");
   if (already) return;
   _paywall = { trigger: trigger || "other", at: Date.now(), checkout: false };
+  if (trigger !== "first_apply" && $("shPayH")) $("shPayH").textContent = tl("Get the fresh ones first.");
   track("paywall_shown", { trigger: _paywall.trigger, plan_tier: state.planTier || "free",
                            signed_in: !!state.user, total: (typeof RAW_JOBS !== "undefined" ? RAW_JOBS.length : 0) });
   watchPaywallClose(sheet);
@@ -6656,8 +6751,24 @@ function startCheckout(tier, interval, surface){
     toast(tl("Checkout isn’t available yet.")); return;
   }
   if (_checkoutBusy) return;   // one visitor pressed nine times in ten seconds
-  _checkoutBusy = true;
   interval = interval || "monthly";
+  // BL-09: a signed-out buyer's press went to /api/billing/checkout, came back 401 and
+  // was told "Your session expired - sign in again" - they had never signed in. Now the
+  // plan is remembered, the sign-up form opens, and resumePendingCheckout() continues to
+  // payment once the session exists (a sign-in reloads the page, the same tab keeps
+  // sessionStorage, OAuth round trips included).
+  if (!state.user && !/[?&]e2e_bypass=1(&|$)/.test(location.search)) {
+    try {
+      sessionStorage.setItem("guaq.pendingBuy", JSON.stringify({ tier: tier, interval: interval,
+        surface: surface || "other", trigger: _paywall ? _paywall.trigger : "", at: Date.now() }));
+    } catch (e) {}
+    track("checkout_auth_required", { tier: tier, interval: interval, surface: surface || "other",
+                                      trigger: _paywall ? _paywall.trigger : "" });
+    toast(tl("Create a free account first - you'll go straight to payment after."));
+    if (typeof window.openClerkAuth === "function") window.openClerkAuth("sign-up");
+    return;
+  }
+  _checkoutBusy = true;
   if (_paywall) _paywall.checkout = true;
   var ckProps = { tier: tier, band: PRICING.band, interval: interval, surface: surface || "other",
                   trigger: _paywall ? _paywall.trigger : "", signed_in: !!state.user };
@@ -6741,6 +6852,25 @@ function openBillingPortal(btn){
 // customer may have closed the checkout tab right as the charge succeeded, so a
 // cancelled/unrecognized status polls exactly like a pending one rather than assuming
 // failure. Only a hard `failed`/`expired` status skips the poll.
+// The other half of BL-09: after sign-up/sign-in, carry on to the plan the visitor chose
+// while signed out. Thirty minutes is enough for an email code or an OAuth round trip and
+// short enough that an old choice never turns into a surprise checkout days later.
+function resumePendingCheckout(){
+  var p = null;
+  try { p = JSON.parse(sessionStorage.getItem("guaq.pendingBuy") || "null");
+        sessionStorage.removeItem("guaq.pendingBuy"); } catch (e) {}
+  if (!p || !p.tier || !(Date.now() - (p.at || 0) < 30 * 60 * 1000)) return;
+  if (state.planTier === p.tier) return;   // already on it, nothing to buy
+  var tries = 0;
+  (function go(){
+    // /api/pricing may still be in flight on this fresh page load.
+    if (!(PRICING && PRICING.configured)) { if (++tries < 20) setTimeout(go, 500); return; }
+    track("checkout_resumed", { tier: p.tier, interval: p.interval, surface: p.surface,
+                                trigger: p.trigger, wait_s: Math.round((Date.now() - p.at) / 1000) });
+    startCheckout(p.tier, p.interval, "after_signup");
+  })();
+}
+
 function handleCheckoutReturn(clerkId){
   var qs = new URLSearchParams(location.search);
   if (!qs.has("status") && qs.get("upgraded") !== "1") return;
@@ -7097,9 +7227,25 @@ function renderDetail(){
     '</div>';
 }
 
+function referralUpsell(box){
+  box.innerHTML = '<div class="pf" style="display:block">' +
+    '<div class="v u-fs15">Referral contacts are an Ultimate feature.</div>' +
+    '<p class="sub u-m6-0-10"><span class="s">We find people at this company who can refer you, and write the opening message.</span></p>' +
+    '<button class="btn primary" data-pay="referral_contacts">See plans</button></div>';
+}
 function renderReferralContacts(jobId){
   var box = $("refBox");
   if (!box) return;
+  // BL-12: below Ultimate the answer is always 402, so asking was a wasted round trip that
+  // only filled the access log with 402s (12 in the two weeks to 15 Dec 2026). The button
+  // already says "Ultimate"; the click now goes straight to the plans, attributed to this
+  // surface. The server still decides: a tier that changed since the page loaded gets the
+  // 402 path below.
+  if (state.planTier !== "ultimate") {
+    referralUpsell(box);
+    openPaywall("referral_contacts");
+    return;
+  }
   box.innerHTML = '<div class="sub">Finding contacts…</div>';
   authFetch("/api/job/" + encodeURIComponent(jobId) + "/referral-contacts")
     .then(function(r){ return r.json(); })
@@ -7112,13 +7258,7 @@ function renderReferralContacts(jobId){
       // role", which is both untrue and unactionable. A tester read it as the feature
       // being broken, and it is the version of broken that costs a sale: the upgrade
       // sheet sells this exact capability.
-      if (d && d.upgrade_required) {
-        box2.innerHTML = '<div class="pf" style="display:block">' +
-          '<div class="v u-fs15">Referral contacts are an Ultimate feature.</div>' +
-          '<p class="sub u-m6-0-10"><span class="s">We find people at this company who can refer you, and write the opening message.</span></p>' +
-          '<button class="btn primary" data-pay="1">See plans</button></div>';
-        return;
-      }
+      if (d && d.upgrade_required) { referralUpsell(box2); return; }
       var data = d && d.referral_data;
       if (!data || !data.contacts || !data.contacts.length) {
         box2.innerHTML = '<div class="sub">No referral contacts found for this role.</div>';
@@ -8604,9 +8744,31 @@ function doApply(id, opts){
   // the career page tab that already opened.
   trackApplication(id, "visited", "", "apply_click");
   state.seen++;
-  if (!state.paid && state.seen >= 3 && !opts.background) {
-    setTimeout(function(){ openPaywall("apply_count"); }, 600);
-  }
+  // BL-10: no paywall on the third Apply click any more. Three clicks are not three
+  // applications (most of those tabs close at "create an account"), and interrupting
+  // someone on their way to an employer's page is the worst moment to sell. The offer
+  // now comes after the first application they confirm: see offerAfterFirstApply().
+}
+
+// BL-10: the upgrade offer follows the first application the person confirms ("Yes, I
+// applied", from the prompt or the tracker), once per browser. That is the moment the
+// product has demonstrably worked for them, so the offer reads as "more of this", not as
+// a gate in front of something they have not had yet.
+function offerAfterFirstApply(){
+  if (state.paid || (state.planTier && state.planTier !== "free")) return;
+  var applied = Object.keys(state.applications || {}).filter(function(k){
+    return (state.applications[k] || {}).status === "applied";
+  }).length;
+  if (applied !== 1) return;
+  try {
+    if (localStorage.getItem("guaq.pwFirstApply")) return;
+    localStorage.setItem("guaq.pwFirstApply", String(Date.now()));
+  } catch (e) {}
+  setTimeout(function(){
+    var h = $("shPayH");
+    if (h) h.textContent = tl("First application in. See every role that fits you.");
+    openPaywall("first_apply");
+  }, 900);
 }
 
 // The one write path for the whole application-tracking pipeline: an automatic
@@ -8640,6 +8802,7 @@ function trackApplication(jobId, status, remarks, source){
             { source: source || "other", from: prev, match: jj.match, category: jj.category,
               level: jj.level, src: jj.src, plan_tier: state.planTier || "free" });
     }
+    if (res && res.success && status === "applied" && prev !== "applied") offerAfterFirstApply();
     if (res && res.success && source && source !== "apply_click") {
       // A person telling us what happened after the click: the tracker's whole point.
       track("tracker_status_changed", { from: prev, to: status, source: source,
@@ -9390,8 +9553,8 @@ function renderOnboard(){
         '<input type="file" id="obResumeFile" accept=".pdf,.docx,.txt,.tex,.zip" style="display:none">' +
         '<button class="btn primary" id="obResumePick" type="button">Choose a file</button>' +
         '<div class="hint u-mt8">PDF, DOCX, TXT, LaTeX (.tex), or a LinkedIn data-export .zip</div>' +
-        '<div class="hint u-mt16">Or a public Google Doc link (shared as "Anyone with the link can view"):</div>' +
-        '<input type="text" id="obResumeGdoc" class="field" placeholder="https://docs.google.com/document/d/…" ' +
+        '<div class="hint u-mt16">Or a Google Docs, Google Drive or Dropbox link (shared as "Anyone with the link can view"):</div>' +
+        '<input type="url" id="obResumeGdoc" class="field" inputmode="url" autocomplete="off" placeholder="https://drive.google.com/file/d/…" ' +
           'style="max-width:420px;margin:6px auto 0;display:block">' +
         '<button class="btn u-mt8" id="obResumeGdocGo" type="button">Import from link</button>' +
         '<div id="obResumeStatus" class="hint u-317d148"></div>'
@@ -9995,8 +10158,8 @@ function wireResumeUpload(){
   var gdocBtn = $("obResumeGdocGo");
   if (gdocBtn) gdocBtn.onclick = function(){
     var url = ($("obResumeGdoc").value || "").trim();
-    if (!url) { toast(tl("Paste a Google Doc link first.")); return; }
-    submitResumeImport({ google_doc_url: url }, "Google Doc");
+    if (!url) { toast(tl("Paste a link to your résumé first.")); return; }
+    submitResumeImport({ resume_url: url }, "your link");
   };
 }
 function submitResumeImport(payload, displayName){
@@ -10020,6 +10183,11 @@ function submitResumeImport(payload, displayName){
       }
       if (!res.ok) {
         if (statusEl) statusEl.textContent = serverError(res.body, "Could not read that file.");
+        // Failures had no event, so 71 link imports failing in two weeks only showed up
+        // as 400s in the access log. The kind is a category (gdoc/gdrive/dropbox/
+        // linkedin/other/file), never the link itself.
+        track("resume_import", { ok: false, status: res.status,
+                                 kind: (res.body && res.body.kind) || (payload.resume_url ? "link" : "file") });
         return;
       }
       var fields = res.body.fields || {};
@@ -10052,7 +10220,7 @@ function submitResumeImport(payload, displayName){
         fields: Object.keys(fields), inferred: inferred, authGuess: usedGuess, done: {}, blank: [] };
       // The screens the CV leaves owed, fixed now so the list does not shrink as they answer.
       state.profile._resumeImport.blank = resumeBlankSteps();
-      track("resume_import", { fields: Object.keys(fields) });
+      track("resume_import", { ok: true, fields: Object.keys(fields), kind: payload.resume_url ? "link" : "file" });
       if (statusEl) {
         statusEl.textContent = n
           ? ("Pre-filled " + n + " answer" + (n === 1 ? "" : "s") + " from it - you can still change any of them.")
@@ -16146,7 +16314,7 @@ document.addEventListener("keydown", function(e){
 // is inert - no tabbing out into a page you cannot see - and focus goes into the dialog;
 // when it closes, focus goes back to whatever opened it.
 (function(){
-  var ids = ["obWrap", "shPay", "shWhy", "shReportRole", "shReportFeedback", "shReferralConfirm"], opener = {};
+  var ids = ["obWrap", "shPay", "shWhy", "shReportRole", "shReportFeedback", "shReferralConfirm", "shInApp"], opener = {};
   function anyOpen(){
     return ids.some(function(id){ var el = $(id); return el && el.classList.contains("on"); });
   }
@@ -17146,7 +17314,7 @@ document.addEventListener("mousedown", function(e){
   var b = e.target.closest && e.target.closest("[data-qs]");
   if (b) { e.preventDefault(); pickSuggest(+b.dataset.qs); }
 });
-["shPay", "shWhy", "shPayout", "shReportRole", "shReportFeedback", "shReferralConfirm"].forEach(function(id){
+["shPay", "shWhy", "shPayout", "shReportRole", "shReportFeedback", "shReferralConfirm", "shInApp"].forEach(function(id){
   var el = $(id);
   if (el) el.addEventListener("click", function(e){ if (e.target === this) this.classList.remove("on"); });
 });
@@ -17343,6 +17511,10 @@ function handleUpgradeReturn(){
 // call went out at 10s. Clerk's two <script defer> tags have executed by DOMContentLoaded,
 // so window.Clerk is exactly as available here as it was under `load`.
 async function bootApp(){
+  wireClerkChunkRetry();
+  // BL-05: how many signed-out visitors take the jobs-first door rather than sign-up.
+  var heroBrowse = $("heroBrowse");
+  if (heroBrowse) heroBrowse.addEventListener("click", function(){ track("landing_browse_jobs", {}); });
   fetchLiveLandingStats();
   fetchLandingSample();
 
@@ -17541,6 +17713,7 @@ async function bootApp(){
         // purchasing-power split, which is resolved from the billing country at Dodo.
         renderPricing();
         handleCheckoutReturn(state.user.id);
+        resumePendingCheckout();
 
         // Only show the org switcher for users who actually belong to an organization -
         // mounting it unconditionally gave every individual user a second, redundant

@@ -80,9 +80,21 @@ class TestReferralPaywall(unittest.TestCase):
     def test_the_paywall_offers_a_way_forward(self):
         tpl = read("dashboard_template.html")
         i = tpl.index("d.upgrade_required")
-        branch = tpl[i:i + 600]
-        self.assertIn("Ultimate feature", branch)
-        self.assertIn('data-pay="1"', branch)
+        self.assertIn("referralUpsell(box2)", tpl[i:i + 200])
+        j = tpl.index("function referralUpsell(box)")
+        upsell = tpl[j:j + 600]
+        self.assertIn("Ultimate feature", upsell)
+        # Attributed to this surface, not to the generic feed gate.
+        self.assertIn('data-pay="referral_contacts"', upsell)
+
+    def test_below_ultimate_the_request_is_not_made(self):
+        """BL-12: below Ultimate the answer is always 402, so the click goes straight to
+        the plans; only an Ultimate (or since-upgraded) session asks the server."""
+        tpl = read("dashboard_template.html")
+        i = tpl.index("function renderReferralContacts(jobId)")
+        body = tpl[i:tpl.index("/referral-contacts", i)]
+        self.assertIn('state.planTier !== "ultimate"', body)
+        self.assertIn('openPaywall("referral_contacts")', body)
 
     def test_endpoint_still_gates_the_feature(self):
         """The fix is to the message, not to the gate - this endpoint once checked

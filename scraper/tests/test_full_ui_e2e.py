@@ -82,7 +82,7 @@ async def test_full_ui_e2e():
                 # language); "Your profile" inside it navigates. Narrow: it navigates itself.
                 await page.locator("#profileBtn").click()
                 await page.wait_for_timeout(150)
-                item = page.locator("#acctPop .acct-item")
+                item = page.locator("#acctPop .acct-item[data-go=\"profile\"]")
                 if await item.is_visible():
                     await item.click()
             for tab, go, screen_id in tabs:

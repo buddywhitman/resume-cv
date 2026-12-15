@@ -36,6 +36,7 @@ EXCLUDED_FROM_FAST_UNIT = {
     # Playwright browser E2E suites
     "test_a11y_keyboard_e2e",
     "test_analytics_bus_e2e",
+    "test_ux_rules_e2e",
     "test_dark_mode_contrast",
     "test_detail_pane_e2e",
     "test_employer_workspace_e2e",
