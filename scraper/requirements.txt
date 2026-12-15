@@ -23,7 +23,7 @@ numpy==2.2.6
 # extraction only, no AI - see docs/resume_import_feasibility.md). defusedxml guards the
 # DOCX path's XML parse against XXE/billion-laughs since that XML comes from an untrusted
 # upload, not stdlib's own ElementTree.
-pypdf==6.6.0
+pypdf==6.21.4
 defusedxml==0.7.1
 # Frappe HR timestamps use the site's IANA time zone.
 tzdata==2026.2
