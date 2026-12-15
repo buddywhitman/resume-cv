@@ -19744,6 +19744,7 @@ window.orgPersona = function(org){
   return ({university:"edu", government:"gov", private_markets:"vc", public_markets:"quant"})[(org && org.audience) || ""] || "";
 };
 window.enterIntel = function(){
+  document.documentElement.classList.remove("had-session");  // else the boot skeleton covers the workspace
   $("view-app").style.display = "none";
   $("view-org").style.display = "block";
   // Opened from two places (an analyst role on sign-in, and Clerk's organisation event);
