@@ -2561,3 +2561,8 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
 .u-posrelative-mw440{position:relative;max-width:440px !important}
 .u-tacenter{text-align:center !important}
 .u-w26-h26-fs12{width:26px;height:26px;font-size:var(--fs-12)}
+
+/* In-app browser notice (#shInApp). */
+.inapp-msg{margin:8px 0 16px;font-size:var(--fs-14);line-height:1.5}
+.inapp-acts{display:flex;flex-wrap:wrap;gap:10px}
+.inapp-acts .btn{flex:1 1 160px;justify-content:center;text-align:center}

@@ -169,10 +169,14 @@ here no longer exists in the code.
 | `checkout_error` | browser | checkout could not start, with `code` (BL-03) |
 | `checkout_failed` | browser | the checkout request never reached our server (gateway error) |
 | `checkout_returned` | browser | back from Dodo, `outcome` paid or failed, `away_s` (BL-03) |
+| `checkout_auth_required` | browser | a signed-out visitor chose a plan; sign-up opens and the choice is kept for 30 minutes (BL-09) |
+| `checkout_resumed` | browser | after signing up, checkout continues to the plan chosen while signed out, `wait_s` (BL-09) |
 | `plan_activated_seen` | browser | the page saw the new plan after a return, with `wait_s` |
-| `resume_import` | browser | a résumé import finishes or fails |
+| `resume_import` | browser | a résumé import finishes (`ok: true`, field names) or fails (`ok: false`, `status`, `kind`: gdoc, gdrive, dropbox, linkedin, other or file; never the link) |
 | `language_changed` | browser | the interface language changes |
 | `mcp_guide_copied` | browser | an MCP setup snippet is copied |
+| `inapp_auth_notice` | browser | the "sign in from your browser" sheet in an in-app browser: `action` shown, open_browser, copy_link or continue (BL-08) |
+| `auth_chunk_retry` | browser | a Clerk UI chunk failed to load during sign-in and was retried (BL-08) |
 | `api_fetch_error` | browser | an API call failed in the browser |
 | `api_latency_anomaly` | browser | an API call took far longer than usual |
 | `map_view` | browser | the map opens (reel funnel) |

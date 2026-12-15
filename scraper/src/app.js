@@ -1082,7 +1082,11 @@ function initPostHog(){
         if (ev && ev.event === "$exception") {
           var pr = ev.properties || {};
           var v = JSON.stringify(pr.$exception_values || "");
-          if (/Java object is gone|^\["Script error\.?"\]$/.test(v)) return null;
+          var lst = JSON.stringify(pr.$exception_list || "") + String(pr.$exception_message || "");
+          // Matched against the exception list too: in posthog-js the message is in
+          // $exception_list at send time ($exception_values is filled in server-side), so
+          // this filter let all of them through (10 in two weeks, every one an Instagram DM).
+          if (/Java object is gone|^\["Script error\.?"\]$/.test(v) || /Java object is gone|window\.webkit\.messageHandlers/.test(lst)) return null;
           // Someone else's code, nothing here can fix it: Google Sign-In's client script
           // ("pa in .gsi.client") and the WebView bridge rejection "Object Not Found
           // Matching Id:N, MethodName:update".
@@ -4774,7 +4778,76 @@ function labelClerkDialog(tries){
   else dlg.setAttribute("aria-label", "Sign in to Employed");
 }
 
+// BL-08: in-app browsers. Google refuses OAuth inside embedded webviews
+// (disallowed_useragent) and Clerk's UI chunks time out there more often than anywhere
+// else (PostHog: "Loading chunk 26 failed", "Java object is gone", all from Instagram DM
+// links). Detected from the user agent; Android's generic WebView marks itself "; wv)".
+var IN_APP = (function(){
+  var ua = navigator.userAgent || "";
+  var m = ua.match(/\b(Instagram|FBAN|FBAV|FB_IAB|LinkedInApp|Snapchat|musical_ly|BytedanceWebview|MicroMessenger|Line\/)/);
+  if (m) return m[1].replace("/", "");
+  return /Android[^)]*; wv\)/.test(ua) ? "android_webview" : "";
+})();
+var _inAppAck = false;
+function showInAppAuth(mode){
+  var sh = $("shInApp");
+  if (!sh) return false;
+  var ios = /iPhone|iPad|iPod/.test(navigator.userAgent || "");
+  var url = location.href.replace(/([?&])e2e_bypass=1&?/, "$1");
+  var open = $("shInAppOpen");
+  $("shInAppMsg").textContent = ios
+    ? tl("Google sign-in does not work inside this app's built-in browser. Tap the ⋯ menu and choose Open in browser, or copy the link into Safari.")
+    : tl("Google sign-in does not work inside this app's built-in browser. Open this page in your browser to sign in.");
+  if (open) {
+    open.style.display = ios ? "none" : "";   // not `hidden`: .btn sets display and wins
+    // Android: an intent link hands the page to Chrome (or the default browser).
+    open.href = "intent://" + url.replace(/^https?:\/\//, "") + "#Intent;scheme=https;S.browser_fallback_url=" +
+                encodeURIComponent(url) + ";end";
+    open.onclick = function(){ track("inapp_auth_notice", { app: IN_APP, action: "open_browser" }); };
+  }
+  $("shInAppCopy").onclick = function(){
+    track("inapp_auth_notice", { app: IN_APP, action: "copy_link" });
+    var done = function(){ toast(tl("Link copied. Paste it into your browser.")); };
+    try { navigator.clipboard.writeText(url).then(done, function(){ prompt(tl("Copy this link"), url); }); }
+    catch (e) { prompt(tl("Copy this link"), url); }
+  };
+  $("shInAppContinue").onclick = function(){
+    track("inapp_auth_notice", { app: IN_APP, action: "continue" });
+    _inAppAck = true;
+    sh.classList.remove("on");
+    window.openClerkAuth(mode);
+  };
+  sh.classList.add("on");
+  track("inapp_auth_notice", { app: IN_APP, action: "shown" });
+  return true;
+}
+
+// A Clerk UI chunk that fails to download rejects inside Clerk's own promise, so it never
+// reached openClerkAuth's try/catch: the button just did nothing (PostHog: ChunkLoadError
+// on clerk.guaqai.me, 8 in two weeks). While a sign-in was asked for in the last 20 s,
+// retry it (webpack fetches a failed chunk again on the next attempt) up to three times,
+// then say what to do.
+var _authAsk = null;
+function wireClerkChunkRetry(){ window.addEventListener("unhandledrejection", function(ev){
+  var r = ev && ev.reason, msg = String((r && (r.name + " " + r.message)) || r || "");
+  if (!/ChunkLoadError|Loading chunk \d+ failed/.test(msg) || !/clerk/i.test(msg)) return;
+  if (!_authAsk || Date.now() - _authAsk.at > 20000) return;
+  ev.preventDefault();
+  _authAsk.tries++;
+  track("auth_chunk_retry", { tries: _authAsk.tries, in_app: IN_APP || "" });
+  if (_authAsk.tries > 3) {
+    _authAsk = null;
+    if (!(IN_APP && showInAppAuth("sign-in"))) toast(tl("Sign-in could not load. Check your connection and reload the page."));
+    return;
+  }
+  var mode = _authAsk.mode;
+  setTimeout(function(){ try { Clerk.openSignIn({ withSignUp: true }); } catch (e) { try { window.openClerkAuth(mode); } catch (e2) {} } },
+             700 * _authAsk.tries);
+}); }
+
 window.openClerkAuth = function(mode, _t0){
+  if (IN_APP && !_inAppAck && !_t0 && showInAppAuth(mode)) return;
+  if (!_t0) _authAsk = { mode: mode, at: Date.now(), tries: 0 };
   // Clerk's script is deferred and its UI loads in chunks after that, so an early tap can
   // land before `window.Clerk` exists, or after it exists but before `Clerk.loaded`.
   // Opening the form then throws "ClerkJS components are not ready yet" and the tap did
@@ -6656,8 +6729,24 @@ function startCheckout(tier, interval, surface){
     toast(tl("Checkout isn’t available yet.")); return;
   }
   if (_checkoutBusy) return;   // one visitor pressed nine times in ten seconds
-  _checkoutBusy = true;
   interval = interval || "monthly";
+  // BL-09: a signed-out buyer's press went to /api/billing/checkout, came back 401 and
+  // was told "Your session expired - sign in again" - they had never signed in. Now the
+  // plan is remembered, the sign-up form opens, and resumePendingCheckout() continues to
+  // payment once the session exists (a sign-in reloads the page, the same tab keeps
+  // sessionStorage, OAuth round trips included).
+  if (!state.user && !/[?&]e2e_bypass=1(&|$)/.test(location.search)) {
+    try {
+      sessionStorage.setItem("guaq.pendingBuy", JSON.stringify({ tier: tier, interval: interval,
+        surface: surface || "other", trigger: _paywall ? _paywall.trigger : "", at: Date.now() }));
+    } catch (e) {}
+    track("checkout_auth_required", { tier: tier, interval: interval, surface: surface || "other",
+                                      trigger: _paywall ? _paywall.trigger : "" });
+    toast(tl("Create a free account first - you'll go straight to payment after."));
+    if (typeof window.openClerkAuth === "function") window.openClerkAuth("sign-up");
+    return;
+  }
+  _checkoutBusy = true;
   if (_paywall) _paywall.checkout = true;
   var ckProps = { tier: tier, band: PRICING.band, interval: interval, surface: surface || "other",
                   trigger: _paywall ? _paywall.trigger : "", signed_in: !!state.user };
@@ -6741,6 +6830,25 @@ function openBillingPortal(btn){
 // customer may have closed the checkout tab right as the charge succeeded, so a
 // cancelled/unrecognized status polls exactly like a pending one rather than assuming
 // failure. Only a hard `failed`/`expired` status skips the poll.
+// The other half of BL-09: after sign-up/sign-in, carry on to the plan the visitor chose
+// while signed out. Thirty minutes is enough for an email code or an OAuth round trip and
+// short enough that an old choice never turns into a surprise checkout days later.
+function resumePendingCheckout(){
+  var p = null;
+  try { p = JSON.parse(sessionStorage.getItem("guaq.pendingBuy") || "null");
+        sessionStorage.removeItem("guaq.pendingBuy"); } catch (e) {}
+  if (!p || !p.tier || !(Date.now() - (p.at || 0) < 30 * 60 * 1000)) return;
+  if (state.planTier === p.tier) return;   // already on it, nothing to buy
+  var tries = 0;
+  (function go(){
+    // /api/pricing may still be in flight on this fresh page load.
+    if (!(PRICING && PRICING.configured)) { if (++tries < 20) setTimeout(go, 500); return; }
+    track("checkout_resumed", { tier: p.tier, interval: p.interval, surface: p.surface,
+                                trigger: p.trigger, wait_s: Math.round((Date.now() - p.at) / 1000) });
+    startCheckout(p.tier, p.interval, "after_signup");
+  })();
+}
+
 function handleCheckoutReturn(clerkId){
   var qs = new URLSearchParams(location.search);
   if (!qs.has("status") && qs.get("upgraded") !== "1") return;
@@ -7097,9 +7205,25 @@ function renderDetail(){
     '</div>';
 }
 
+function referralUpsell(box){
+  box.innerHTML = '<div class="pf" style="display:block">' +
+    '<div class="v u-fs15">Referral contacts are an Ultimate feature.</div>' +
+    '<p class="sub u-m6-0-10"><span class="s">We find people at this company who can refer you, and write the opening message.</span></p>' +
+    '<button class="btn primary" data-pay="referral_contacts">See plans</button></div>';
+}
 function renderReferralContacts(jobId){
   var box = $("refBox");
   if (!box) return;
+  // BL-12: below Ultimate the answer is always 402, so asking was a wasted round trip that
+  // only filled the access log with 402s (12 in the two weeks to 15 Dec 2026). The button
+  // already says "Ultimate"; the click now goes straight to the plans, attributed to this
+  // surface. The server still decides: a tier that changed since the page loaded gets the
+  // 402 path below.
+  if (state.planTier !== "ultimate") {
+    referralUpsell(box);
+    openPaywall("referral_contacts");
+    return;
+  }
   box.innerHTML = '<div class="sub">Finding contacts…</div>';
   authFetch("/api/job/" + encodeURIComponent(jobId) + "/referral-contacts")
     .then(function(r){ return r.json(); })
@@ -7112,13 +7236,7 @@ function renderReferralContacts(jobId){
       // role", which is both untrue and unactionable. A tester read it as the feature
       // being broken, and it is the version of broken that costs a sale: the upgrade
       // sheet sells this exact capability.
-      if (d && d.upgrade_required) {
-        box2.innerHTML = '<div class="pf" style="display:block">' +
-          '<div class="v u-fs15">Referral contacts are an Ultimate feature.</div>' +
-          '<p class="sub u-m6-0-10"><span class="s">We find people at this company who can refer you, and write the opening message.</span></p>' +
-          '<button class="btn primary" data-pay="1">See plans</button></div>';
-        return;
-      }
+      if (d && d.upgrade_required) { referralUpsell(box2); return; }
       var data = d && d.referral_data;
       if (!data || !data.contacts || !data.contacts.length) {
         box2.innerHTML = '<div class="sub">No referral contacts found for this role.</div>';
@@ -9390,8 +9508,8 @@ function renderOnboard(){
         '<input type="file" id="obResumeFile" accept=".pdf,.docx,.txt,.tex,.zip" style="display:none">' +
         '<button class="btn primary" id="obResumePick" type="button">Choose a file</button>' +
         '<div class="hint u-mt8">PDF, DOCX, TXT, LaTeX (.tex), or a LinkedIn data-export .zip</div>' +
-        '<div class="hint u-mt16">Or a public Google Doc link (shared as "Anyone with the link can view"):</div>' +
-        '<input type="text" id="obResumeGdoc" class="field" placeholder="https://docs.google.com/document/d/…" ' +
+        '<div class="hint u-mt16">Or a Google Docs, Google Drive or Dropbox link (shared as "Anyone with the link can view"):</div>' +
+        '<input type="url" id="obResumeGdoc" class="field" inputmode="url" autocomplete="off" placeholder="https://drive.google.com/file/d/…" ' +
           'style="max-width:420px;margin:6px auto 0;display:block">' +
         '<button class="btn u-mt8" id="obResumeGdocGo" type="button">Import from link</button>' +
         '<div id="obResumeStatus" class="hint u-317d148"></div>'
@@ -9995,8 +10113,8 @@ function wireResumeUpload(){
   var gdocBtn = $("obResumeGdocGo");
   if (gdocBtn) gdocBtn.onclick = function(){
     var url = ($("obResumeGdoc").value || "").trim();
-    if (!url) { toast(tl("Paste a Google Doc link first.")); return; }
-    submitResumeImport({ google_doc_url: url }, "Google Doc");
+    if (!url) { toast(tl("Paste a link to your résumé first.")); return; }
+    submitResumeImport({ resume_url: url }, "your link");
   };
 }
 function submitResumeImport(payload, displayName){
@@ -10020,6 +10138,11 @@ function submitResumeImport(payload, displayName){
       }
       if (!res.ok) {
         if (statusEl) statusEl.textContent = serverError(res.body, "Could not read that file.");
+        // Failures had no event, so 71 link imports failing in two weeks only showed up
+        // as 400s in the access log. The kind is a category (gdoc/gdrive/dropbox/
+        // linkedin/other/file), never the link itself.
+        track("resume_import", { ok: false, status: res.status,
+                                 kind: (res.body && res.body.kind) || (payload.resume_url ? "link" : "file") });
         return;
       }
       var fields = res.body.fields || {};
@@ -10052,7 +10175,7 @@ function submitResumeImport(payload, displayName){
         fields: Object.keys(fields), inferred: inferred, authGuess: usedGuess, done: {}, blank: [] };
       // The screens the CV leaves owed, fixed now so the list does not shrink as they answer.
       state.profile._resumeImport.blank = resumeBlankSteps();
-      track("resume_import", { fields: Object.keys(fields) });
+      track("resume_import", { ok: true, fields: Object.keys(fields), kind: payload.resume_url ? "link" : "file" });
       if (statusEl) {
         statusEl.textContent = n
           ? ("Pre-filled " + n + " answer" + (n === 1 ? "" : "s") + " from it - you can still change any of them.")
@@ -16146,7 +16269,7 @@ document.addEventListener("keydown", function(e){
 // is inert - no tabbing out into a page you cannot see - and focus goes into the dialog;
 // when it closes, focus goes back to whatever opened it.
 (function(){
-  var ids = ["obWrap", "shPay", "shWhy", "shReportRole", "shReportFeedback", "shReferralConfirm"], opener = {};
+  var ids = ["obWrap", "shPay", "shWhy", "shReportRole", "shReportFeedback", "shReferralConfirm", "shInApp"], opener = {};
   function anyOpen(){
     return ids.some(function(id){ var el = $(id); return el && el.classList.contains("on"); });
   }
@@ -17146,7 +17269,7 @@ document.addEventListener("mousedown", function(e){
   var b = e.target.closest && e.target.closest("[data-qs]");
   if (b) { e.preventDefault(); pickSuggest(+b.dataset.qs); }
 });
-["shPay", "shWhy", "shPayout", "shReportRole", "shReportFeedback", "shReferralConfirm"].forEach(function(id){
+["shPay", "shWhy", "shPayout", "shReportRole", "shReportFeedback", "shReferralConfirm", "shInApp"].forEach(function(id){
   var el = $(id);
   if (el) el.addEventListener("click", function(e){ if (e.target === this) this.classList.remove("on"); });
 });
@@ -17343,6 +17466,7 @@ function handleUpgradeReturn(){
 // call went out at 10s. Clerk's two <script defer> tags have executed by DOMContentLoaded,
 // so window.Clerk is exactly as available here as it was under `load`.
 async function bootApp(){
+  wireClerkChunkRetry();
   fetchLiveLandingStats();
   fetchLandingSample();
 
@@ -17541,6 +17665,7 @@ async function bootApp(){
         // purchasing-power split, which is resolved from the billing country at Dodo.
         renderPricing();
         handleCheckoutReturn(state.user.id);
+        resumePendingCheckout();
 
         // Only show the org switcher for users who actually belong to an organization -
         // mounting it unconditionally gave every individual user a second, redundant

@@ -17,7 +17,8 @@ import re
 import zipfile
 import csv
 from datetime import datetime
-from urllib.request import Request, urlopen
+from urllib.parse import urlparse, parse_qs, urlencode, urlunparse
+from urllib.request import HTTPRedirectHandler, Request, build_opener, urlopen
 
 import taxonomy
 from suitability_scorer import extract_resume_skills
@@ -200,6 +201,115 @@ def fetch_google_doc_text(url: str) -> str:
         raise ValueError(
             "Could not read that document - make sure it's shared as "
             '"Anyone with the link can view".')
+
+
+# Hosts a résumé link may be read from, and every host a redirect from them may land on.
+# Fixed on purpose: fetching whatever URL someone pastes is a server-side request forgery
+# hole (the server would fetch internal addresses on request).
+_LINK_HOSTS = ("docs.google.com", "drive.google.com", "dropbox.com", "www.dropbox.com")
+_REDIRECT_SUFFIXES = (".google.com", ".googleusercontent.com", ".dropbox.com",
+                      ".dropboxusercontent.com")
+
+
+class _AllowlistRedirects(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        host = (urlparse(newurl).hostname or "").lower()
+        if urlparse(newurl).scheme != "https" or not ("." + host).endswith(_REDIRECT_SUFFIXES):
+            raise ValueError("Could not read that link - download the file and upload it instead.")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+def _fetch_capped(url: str, limit: int) -> tuple:
+    """(bytes, content_type) from an allowlisted https URL, at most `limit` bytes."""
+    opener = build_opener(_AllowlistRedirects())
+    req = Request(url, headers={"User-Agent": "Mozilla/5.0"})
+    with opener.open(req, timeout=12) as resp:
+        if resp.status != 200:
+            raise ValueError("Could not read that link.")
+        data = resp.read(limit + 1)
+        if len(data) > limit:
+            raise ValueError("That file is too large - resumes should be under 15MB.")
+        return data, (resp.headers.get("Content-Type") or "").lower()
+
+
+def link_kind(url: str) -> str:
+    """Which kind of résumé link this is: gdoc, gdrive, dropbox, linkedin or other.
+    Also the category logged and tracked for a failed import (never the URL itself)."""
+    u = urlparse((url or "").strip())
+    host = (u.hostname or "").lower()
+    if host == "docs.google.com" and re.search(r"/document/(?:u/\d+/)?d/", u.path):
+        return "gdoc"
+    if host == "drive.google.com":
+        return "gdrive"
+    if host in ("dropbox.com", "www.dropbox.com"):
+        return "dropbox"
+    if host.endswith("linkedin.com"):
+        return "linkedin"
+    return "other"
+
+
+_NOT_SHARED = ('Could not read that file - make sure it is shared as '
+               '"Anyone with the link can view", or download it and upload it here.')
+
+
+def fetch_resume_link_text(url: str) -> str:
+    """Text of a résumé behind a pasted link (BL-06). Google Docs (any /document/.../d/
+    form), Google Drive file links to a PDF or DOCX, and Dropbox share links. A LinkedIn
+    profile URL and any other site get a message saying what to do instead. Raises
+    ValueError with a sentence safe to show the person.
+
+    Before this only `docs.google.com/document/d/` links worked; a Drive link to a PDF,
+    the `/document/u/0/d/` form Google shows signed-in users, a Dropbox link or a
+    LinkedIn URL all answered 400 "doesn't look like a Google Docs document link"
+    (71 of them in the two weeks to 15 Dec 2026)."""
+    url = (url or "").strip()
+    kind = link_kind(url)
+    if kind == "linkedin":
+        raise ValueError("LinkedIn profiles can't be read from a link. On LinkedIn, open your "
+                         "profile, choose More > Save to PDF, and upload that file here.")
+    if kind == "other" or urlparse(url).scheme not in ("https", "http"):
+        raise ValueError("We can read Google Docs, Google Drive and Dropbox links. For anything "
+                         "else, download your résumé and upload the file.")
+    if kind == "gdoc":
+        m = re.search(r"/document/(?:u/\d+/)?d/([a-zA-Z0-9_-]+)", url)
+        try:
+            data, _ = _fetch_capped(f"https://docs.google.com/document/d/{m.group(1)}/export?format=txt",
+                                    _MAX_UPLOAD_BYTES)
+        except ValueError:
+            raise
+        except Exception:
+            raise ValueError(_NOT_SHARED)
+        text = data.decode("utf-8", errors="replace")
+        if text.lstrip().lower().startswith(("<!doctype html", "<html")):
+            raise ValueError(_NOT_SHARED)
+        return text
+    if kind == "gdrive":
+        u = urlparse(url)
+        m = re.search(r"/file/(?:u/\d+/)?d/([a-zA-Z0-9_-]+)", u.path)
+        fid = m.group(1) if m else (parse_qs(u.query).get("id") or [""])[0]
+        if not re.fullmatch(r"[a-zA-Z0-9_-]{10,}", fid or ""):
+            raise ValueError("That Google Drive link doesn't point to a file. Open the file in "
+                             "Drive, choose Share > Copy link, and paste that.")
+        fetch_url = f"https://drive.google.com/uc?export=download&id={fid}"
+    else:   # dropbox
+        u = urlparse(url)
+        q = parse_qs(u.query)
+        q["dl"] = ["1"]
+        fetch_url = urlunparse(("https", "www.dropbox.com", u.path, "", urlencode(q, doseq=True), ""))
+    try:
+        data, ctype = _fetch_capped(fetch_url, _MAX_UPLOAD_BYTES)
+    except ValueError:
+        raise
+    except Exception:
+        raise ValueError(_NOT_SHARED)
+    if data[:4] == b"%PDF":
+        return extract_text(data, "resume.pdf")
+    if data[:2] == b"PK":
+        return extract_text(data, "resume.docx")
+    if "text/plain" in ctype:
+        return data.decode("utf-8", errors="replace")
+    # An HTML page: Drive's sign-in or "can't scan for viruses" page, or Dropbox's preview.
+    raise ValueError(_NOT_SHARED)
 
 
 _EXT_EXTRACTORS = {

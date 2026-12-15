@@ -1167,6 +1167,20 @@ if(document.body)ask();else document.addEventListener('DOMContentLoaded',ask);})
 </div>
 
 
+<!-- BL-08: inside Instagram, Facebook, LinkedIn and other in-app browsers Google refuses
+     to sign anyone in (disallowed_useragent) and Clerk's UI chunks often fail to load. Say
+     so before the person hits the wall, and offer the way out. -->
+<div class="sheet" id="shInApp" role="dialog" aria-modal="true" aria-labelledby="shInAppH">
+  <div class="panel u-posrelative-mw440">
+    <div class="sec-h u-fs20-m0" id="shInAppH">Sign in from your browser</div>
+    <p class="sub inapp-msg"><span class="s" id="shInAppMsg">Google sign-in does not work inside this app's built-in browser.</span></p>
+    <div class="inapp-acts">
+      <a class="btn primary" id="shInAppOpen" href="#" rel="noopener">Open in browser</a>
+      <button class="btn" id="shInAppCopy" type="button">Copy link</button>
+      <button class="btn" id="shInAppContinue" type="button">Continue here with email</button>
+    </div>
+  </div>
+</div>
 <div class="sheet" id="shReferralConfirm" role="dialog" aria-modal="true" aria-labelledby="shRefConfH">
   <div class="panel u-posrelative-mw440">
     <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px">

@@ -11019,9 +11019,10 @@ class DashboardHandler(BaseHTTPRequestHandler):
             if self.refuse_anonymous_write(
                     self.resolve_clerk_id(body.get("clerk_id", "dev_admin"))):
                 return
+            _link = body.get("resume_url") or body.get("google_doc_url") or ""
             try:
-                if body.get("google_doc_url"):
-                    text = resume_parser.fetch_google_doc_text(body["google_doc_url"])
+                if _link:
+                    text = resume_parser.fetch_resume_link_text(_link)
                 else:
                     filename = body.get("filename", "")
                     data_b64 = body.get("data_base64", "")
@@ -11033,7 +11034,12 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 fields = resume_parser.parse_profile_fields(text)
                 self.send_json({"fields": fields})
             except ValueError as e:
-                self.send_json({"error": str(e)}, status=400)
+                # Logged by category, never the link or the file name: these 400s were
+                # invisible until 15 Dec 2026, which is how 71 of them went unnoticed.
+                log.info("resume import refused (%s): %s",
+                         resume_parser.link_kind(_link) if _link else "file", str(e)[:120])
+                self.send_json({"error": str(e), "kind": resume_parser.link_kind(_link) if _link else "file"},
+                               status=400)
             except Exception as e:
                 log.error(f"Error in /api/onboarding/import-resume: {e}")
                 self.send_json({"error": "Could not read that resume."}, status=400)
