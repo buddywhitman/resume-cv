@@ -84,3 +84,122 @@ session) and `plan_changed` with `direction=upgrade` (the Dodo webhook, server s
 place that knows money changed hands). The campaign and creator are the person properties
 `landing_utm_campaign` and `landing_utm_content`, set once from the landing URL, so break the funnel
 down by those. The referral code is never used for attribution.
+
+## Product events (Dec 2026)
+
+One event bus per side, so every destination sees the same names and nothing is counted twice.
+
+**Browser** (`track()` / `identify()` in `scraper/src/app.js`):
+
+| Destination | What it gets | When |
+|---|---|---|
+| PostHog | every event below, `$pageview`/`$pageleave`, `$web_vitals`, click autocapture, browser exceptions | always; cookieless (`sessionStorage`) until the visitor accepts the banner, replays only after |
+| GA4 (through GTM's `dataLayer`) | the funnel events in `MIRROR_EVENTS`, primitives only, at most 24 parameters, strings cut to 100 characters; `user_id` = the Clerk id | only after consent (GTM is not loaded before) |
+| Microsoft Clarity | the same events as `clarity("event")` recording markers; `clarity("identify")` with the Clerk id (Clarity hashes it in the browser) and `plan_tier`/`stage`/`onboarded` tags | only after consent (Clarity is not loaded before); identity is re-sent when consent arrives |
+| Sentry | nothing from the browser: Sentry owns server errors, PostHog owns browser exceptions | - |
+
+Throttled at the source so a double click, a re-render storm or a stuck button does not spend
+free-tier quota: the same event with the same properties inside 1.5 s is dropped,
+`TRACK_THROTTLE_MS` caps the noisy ones (`checkout_started` once per 30 s, BL-03), and a page view
+sends at most 400 events. PostHog batches and sends on idle; GA4 and Clarity batch in their own
+scripts; nothing waits on the network.
+
+**Server** (`analytics.capture()` / `analytics.identify()` in `scraper/analytics.py`): no
+consent gate (no cookie, nothing stored on the device), every event mirrored to Axiom as
+`kind="event"` (identities as `kind="identify"`), and `feed_served`/`filter_applied` sent to
+Axiom only (`ANALYTICS_AXIOM_ONLY`), because one per feed request is volume PostHog bills for.
+Webhook events pass `insert_id` (the provider's delivery id) and the provider's own event time,
+so a retried delivery is one event in PostHog, not two payments. Every SDK call uses keyword
+arguments only: from 13 Oct to 15 Dec 2026 the positional `capture(event, distinct_id=...)`
+raised on the pinned posthog 3.7.4 and every server event was silently lost
+(`tests/test_analytics_sdk_contract.py` now binds the calls against the installed SDK, and a
+failing call logs a WARNING once per error type instead of hiding at debug).
+
+**Storage and retention.** Axiom's queue is bounded (`BUF_MAX` = 5,000 events; the oldest are
+dropped and counted while Axiom is unreachable). `scraper.log` inside the worker rotates at
+20 MB x 3; the cron logs in `~/ops/logs` rotate at 20 MB, newest four kept
+(`ops/edge-node/bin/housekeeping.sh`); container stdout rotates through Docker's `json-file`
+options in `deployment/docker-compose.yml`.
+
+**Person properties.** Browser `identify()` sets (BL-04): `plan`, `plan_tier`, `onboarded`,
+`stage`, `education`, `field_of_study`, `grad_year`, `exp_min`, `exp_max`, `categories_n`,
+`top_category`, `countries`, `countries_n`, `cities_n`, `work_auth_n`, `employment_types`,
+`routes`, `leadership_track`, `skills_n`, `ui_lang` - no college, no names, no free text. First
+touch: `landing_utm_source`/`_medium`/`_campaign`/`_content`/`_term` (`register_once` plus
+`$set_once`). Server sets from the webhooks: `billing`, `billing_interval`, `paid_at`,
+`first_paid_at` (once), `cancelled_at`, `refunded_at`, `last_payment_failed_at`, `signup_at`,
+`signup_method`, `email_kind` (`edu`/`personal`/`work`, never the address).
+
+**Revenue.** The Dodo-to-event mapping is `scraper/billing_events.py` (pure, unit-tested in
+`tests/test_billing_events.py`, which also drives the real webhook handler). `payment_succeeded` carries `revenue` (major units) and `currency`;
+`refund_issued` and `dispute_lost` carry negative `revenue`. Point PostHog revenue analytics at
+those three events with the `revenue` and `currency` properties.
+
+### Event catalogue
+
+`tests/test_event_catalogue.py` fails when an event in the code is missing here, or an event
+here no longer exists in the code.
+
+| Event | Side | Fired when |
+|---|---|---|
+| `signed_in` | browser | first profile load of a browser session |
+| `onboarding_step_viewed` | browser | an onboarding step is shown |
+| `onboarding_step_advanced` | browser | the person moves past a step |
+| `onboarding_completed` | browser | onboarding saved |
+| `onboarding_abandoned` | browser | the wizard closed before the end |
+| `feed_viewed` | browser | a feed renders for a new query (filters, search, view), with total, filters_n, sort, view (BL-07) |
+| `empty_feed_shown` | browser | that feed was empty: `reason` = `no_match` or `free_locked` (BL-07) |
+| `feed_scrolled` | browser | scroll depth through the list reaches 25/50/75/100%, once each per query (BL-07) |
+| `job_opened` | browser | a role's detail opens, with its rank in the list (BL-07) |
+| `filter_changed` | browser | a filter-pane control changes |
+| `role_saved` | browser | a role is bookmarked |
+| `role_shared` | browser | a role is shared |
+| `apply_clicked` | browser | the Apply button is pressed |
+| `apply_confirmed` | browser | the person says they applied (prompt or tracker) (BL-13) |
+| `apply_skipped` | browser | the person says they did not apply (BL-13) |
+| `apply_abandoned` | browser | the reason given in the "why not" dialog |
+| `tracker_status_changed` | browser | any tracker status change made by the person |
+| `paywall_shown` | browser | the plans sheet opens, with `trigger` (BL-03) |
+| `paywall_dismissed` | browser | it closes without a checkout, with `trigger` and `open_s` (BL-03) |
+| `pricing_opened` | browser | the landing pricing section scrolls into view (BL-03) |
+| `interval_toggled` | browser | monthly/yearly switched on the landing table (BL-03) |
+| `plan_selected` | browser | a plan's buy button is pressed, with `surface` and `trigger` (BL-03) |
+| `checkout_started` | browser | the checkout request is sent; at most once per 30 s (BL-03) |
+| `checkout_redirected` | browser | the browser is sent to Dodo (BL-03) |
+| `checkout_error` | browser | checkout could not start, with `code` (BL-03) |
+| `checkout_failed` | browser | the checkout request never reached our server (gateway error) |
+| `checkout_returned` | browser | back from Dodo, `outcome` paid or failed, `away_s` (BL-03) |
+| `plan_activated_seen` | browser | the page saw the new plan after a return, with `wait_s` |
+| `resume_import` | browser | a résumé import finishes or fails |
+| `language_changed` | browser | the interface language changes |
+| `mcp_guide_copied` | browser | an MCP setup snippet is copied |
+| `api_fetch_error` | browser | an API call failed in the browser |
+| `api_latency_anomaly` | browser | an API call took far longer than usual |
+| `map_view` | browser | the map opens (reel funnel) |
+| `map_pin_open` | browser | a map pin opens |
+| `map_filter` | browser | a map filter changes |
+| `map_apply_click` | browser | Apply pressed from the map |
+| `map_signin_click` | browser | sign-in pressed from the map |
+| `map_upgrade_click` | browser | upgrade pressed from the map |
+| `index_chart_used` | browser | the /index chart is zoomed, panned or hovered (once per action) |
+| `user_signed_up` | server | Clerk `user.created`, with `signup_method` and `email_kind` |
+| `user_deleted` | server | Clerk `user.deleted` |
+| `apply_recorded` | server | an apply click recorded server-side |
+| `application_status_updated` | server | a tracker status written |
+| `upgrade_attempted` | server | a checkout request reached the server |
+| `payment_succeeded` | server | Dodo `payment.succeeded`, `revenue` + `currency` (BL-02) |
+| `payment_failed` | server | Dodo `payment.failed` / `subscription.failed` / `subscription.on_hold` (BL-02) |
+| `subscription_started` | server | Dodo `subscription.active` (BL-02) |
+| `subscription_renewed` | server | Dodo `subscription.renewed` (BL-02) |
+| `subscription_cancelled` | server | Dodo `subscription.cancelled` / `expired`, with `reason` (BL-02) |
+| `refund_issued` | server | Dodo `refund.succeeded`, negative `revenue` (BL-02) |
+| `dispute_lost` | server | Dodo `dispute.lost` / `accepted`, negative `revenue` (BL-02) |
+| `plan_changed` | server | the tier actually changed after a Dodo event |
+| `support_ticket_created` | server | a support ticket opened |
+| `support_ticket_replied` | server | staff replied to a ticket |
+| `admin_user_action` | server | staff acted on an account |
+| `scrape_run_completed` | server | a scrape run finished |
+| `blog_view` | server | a /blogs request, cookieless, with agent type and referrer source |
+| `hub_view` | server | a job hub page request, cookieless |
+| `feed_served` | server (Axiom only) | one per feed request |
+| `filter_applied` | server (Axiom only) | one per filter-pane request |

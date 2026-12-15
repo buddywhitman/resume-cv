@@ -97,6 +97,7 @@ import inference
 import dodo_payments
 import telemetry
 import analytics
+import billing_events
 
 # Order matters here and got it wrong twice, both silently.
 #
@@ -3281,6 +3282,18 @@ def verified_email_for(cur, clerk_id: str) -> str:
     else:
         _clerk_lookup_failed_at[clerk_id] = time.time()
     return email
+
+
+def _send_billing_event(bill: dict, webhook_id: str = "", clerk_id: str = "") -> None:
+    """Send one billing_events.analytics_for() result. Never raises into the webhook."""
+    try:
+        who = clerk_id or bill["distinct_id"]
+        analytics.capture(bill["event"], who, insert_id=(f"dodo:{webhook_id}" if webhook_id else None),
+                          timestamp=bill.get("timestamp"), **bill["properties"])
+        if bill.get("set") or bill.get("set_once"):
+            analytics.identify(who, set_once=bill.get("set_once") or None, **(bill.get("set") or {}))
+    except Exception as e:
+        log.debug("billing analytics failed: %s", e)
 
 
 def apply_dodo_event(ident: dict):
@@ -13114,15 +13127,18 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             _d.get("total_amount"), _d.get("currency"),
                             _d.get("payment_method"), _d.get("charge_type"),
                             _d.get("error_code"), _d.get("error_message"))
-                analytics.capture("payment_failed", ident["clerk_id"] or ident["customer_id"] or "dodo",
-                                  dodo_event=ident["type"], error_code=_d.get("error_code"),
-                                  payment_method=_d.get("payment_method"),
-                                  charge_type=_d.get("charge_type"),
-                                  amount=_d.get("total_amount"), currency=_d.get("currency"))
             # Every verified Dodo event is recorded, including the ones we don't act on yet
             # (payment.succeeded / payment.failed / subscription.past_due). That gives a
             # per-event audit trail, and a retry is recognised by its webhook-id.
             _wid = self.headers.get("webhook-id", "") or ""
+            # BL-02: the billing fact as an analytics event, keyed to the Clerk id. Events
+            # that name the account (payments, subscriptions) go now; refunds and disputes
+            # carry only a payment id, so they go once apply_dodo_event has resolved who.
+            # The webhook-id is the event's insert id, so Dodo's retries are one event.
+            _bill = billing_events.analytics_for(evt, ident)
+            if _bill and (ident["clerk_id"] or ident["type"] not in dodo_payments.REVOKING_EVENTS):
+                _send_billing_event(_bill, _wid)
+                _bill = None
             _first_delivery = False
             if _wid and db_pool:
                 _rc = db_pool.getconn()
@@ -13164,9 +13180,13 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 self.send_json({"error": "could not apply"}, 500)
                 return
             if result is None:
+                if _bill:
+                    _send_billing_event(_bill, _wid)
                 self.send_json({"received": True, "applied": False})
                 return
             clerk_id, new_tier, direction = result
+            if _bill:
+                _send_billing_event(_bill, _wid, clerk_id)
             log.info(f"Dodo webhook {ident['type']}: {clerk_id} -> {new_tier}")
             # The conversion the browser never sees. The page can report a click on
             # Upgrade; only this knows whether money changed hands, and it arrives
@@ -13290,6 +13310,21 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     clerk_id = data.get("id")
                     emails = data.get("email_addresses") or []
                     email = emails[0].get("email_address", "") if emails else ""
+                    if clerk_id:
+                        # The sign-up itself, server-side and consent-free (no cookie, no
+                        # address sent): the top of every funnel, which the browser misses
+                        # whenever Clerk finishes the sign-up on its own hosted pages.
+                        _sp = analytics.clerk_signup(data)
+                        _ts = None
+                        try:
+                            _ts = datetime.datetime.fromtimestamp(int(data.get("created_at")) / 1000, datetime.timezone.utc)
+                        except (TypeError, ValueError):
+                            pass
+                        analytics.capture("user_signed_up", clerk_id,
+                                          insert_id=(f"clerk:{svix_id}" if svix_id else None),
+                                          timestamp=_ts, **_sp)
+                        analytics.identify(clerk_id, set_once={
+                            "signup_at": (_ts or datetime.datetime.now(datetime.timezone.utc)).date().isoformat(), **_sp})
                     if clerk_id and db_pool:
                         conn = db_pool.getconn()
                         try:
@@ -13315,6 +13350,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     # nothing did it before. Payment records are kept, detached, as books.
                     clerk_id = data.get("id")
                     if clerk_id and clerk_id not in SYNTHETIC_IDENTITIES:
+                        analytics.capture("user_deleted", clerk_id,
+                                          insert_id=(f"clerk:{svix_id}" if svix_id else None))
                         if not db_pool:
                             self.send_json({"error": "database unavailable"}, 503)
                             return

@@ -30,7 +30,14 @@ class TestTierCtaFreeBranchIsWired(unittest.TestCase):
         i = TPL.index('case "tierCta":')
         block = TPL[i:TPL.index("break;", i)]
         self.assertNotIn("confettiRain()", block)
-        self.assertIn('$("shPay").classList.add("on")', block)
+        # Every upgrade button opens the plans sheet through openPaywall(trigger), which
+        # renders fresh pricing and records paywall_shown with the trigger.
+        self.assertIn('openPaywall("tier_cta")', block)
+        i = TPL.index("function openPaywall(")
+        body = TPL[i:TPL.index("\n}", i)]
+        self.assertIn("renderPricing()", body)
+        self.assertIn('$("shPay")', body)
+        self.assertIn('classList.add("on")', body)
 
 
 async def test_tier_cta_click_paid_path():

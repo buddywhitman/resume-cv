@@ -24,7 +24,10 @@ class CaptureSignature(unittest.TestCase):
                               distinct_id="ignored-property")
         client.capture.assert_called_once()
         args, kwargs = client.capture.call_args
-        self.assertEqual(args[0], "payment_failed")
+        # Keywords only: posthog 3.x is capture(distinct_id, event, ...), 4+ capture(event, ...).
+        self.assertEqual(args, ())
+        self.assertEqual(kwargs["event"], "payment_failed")
+        self.assertEqual(kwargs["properties"]["event"], "payment.failed")
         self.assertEqual(kwargs["distinct_id"], "user_1")
 
     def test_axiom_mirror_keeps_the_event_name(self):
@@ -44,9 +47,13 @@ class CaptureSignature(unittest.TestCase):
         client.capture.assert_called_once()
 
     def test_dodo_webhook_does_not_pass_event_kwarg(self):
-        src = (Path(analytics.__file__).parent / "dashboard.py").read_text()
-        i = src.index('analytics.capture("payment_failed"')
-        self.assertNotIn(" event=", src[i:i + 300])
+        """The webhook's billing events go through billing_events, whose properties are
+        named dodo_event, never event."""
+        import billing_events
+        bill = billing_events.analytics_for(
+            {"data": {"error_code": "x"}}, {"type": "payment.failed", "clerk_id": "u"})
+        self.assertNotIn("event", bill["properties"])
+        self.assertEqual(bill["properties"]["dodo_event"], "payment.failed")
 
 
 if __name__ == "__main__":

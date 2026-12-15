@@ -43,6 +43,7 @@ BROWSER_SUITES = [
     "test_feed_views_e2e.py",
     # Every page x 4 widths x light/dark: contrast, overflow, overlap, tap targets, menus.
     "test_site_qa_e2e.py",
+    "test_analytics_bus_e2e.py",
 ]
 
 # Suites that need longer than the default. The site sweep starts its own server (about a

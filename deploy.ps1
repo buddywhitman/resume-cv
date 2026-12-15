@@ -32,6 +32,7 @@ $Files = @(
     "security_engine.py",
     "risk_engine.py",
     "dodo_payments.py",
+    "billing_events.py",
     "localized_prices.json",
     "skill_catalogue.json",
     "legal_pages.py",

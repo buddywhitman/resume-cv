@@ -934,17 +934,123 @@ var PH_ON = PH_KEY.indexOf("__") !== 0;
 // without this every event from the first seconds of a visit - onboarding's first steps
 // among them - would be dropped.
 var PH_READY = false, PH_PENDING = [];
+// One event bus for every analytics destination (docs/observability.md, "Product events").
+//   PostHog   every event; cookieless until consent (see initPostHog's persistence).
+//   GA4       the funnel events below, through GTM's dataLayer, only after consent.
+//   Clarity   the same events as recording markers, only after consent.
+// Sentry owns server errors and PostHog owns browser exceptions, so nothing here goes to
+// Sentry. Throttled at the source, because the free tiers bill per event and a double
+// click or a re-render storm is not two decisions:
+//   * the same event with the same properties inside 1.5 s is one event;
+//   * events in TRACK_THROTTLE_MS fire at most once per window (BL-03: checkout_started
+//     once per 30 s, however often the button is pressed);
+//   * at most TRACK_PAGE_CAP events per page view.
+var TRACK_THROTTLE_MS = { checkout_started: 30000, paywall_shown: 3000, pricing_opened: 3000,
+  api_fetch_error: 10000, api_latency_anomaly: 30000, feed_viewed: 1500, empty_feed_shown: 1500 };
+var TRACK_SAME_MS = 1500, TRACK_PAGE_CAP = 400;
+var MIRROR_EVENTS = { signed_in: 1, onboarding_completed: 1, onboarding_abandoned: 1,
+  feed_viewed: 1, empty_feed_shown: 1, job_opened: 1, apply_clicked: 1, apply_confirmed: 1,
+  apply_skipped: 1, role_saved: 1, paywall_shown: 1, paywall_dismissed: 1, pricing_opened: 1,
+  plan_selected: 1, checkout_started: 1, checkout_redirected: 1, checkout_returned: 1,
+  checkout_error: 1, resume_import: 1, role_shared: 1 };
+var _trackLast = {}, _trackN = 0, _trackKeys = 0;
+function analyticsConsented(){ try { return localStorage.getItem('guaq.consent') === 'granted'; } catch (e) { return false; } }
+function _trackAllowed(name, props){
+  var now = Date.now(), win = TRACK_THROTTLE_MS[name];
+  if (win && _trackLast[name] && now - _trackLast[name] < win) return false;
+  var sig;
+  try { sig = name + "|" + JSON.stringify(props); } catch (e) { sig = name; }
+  if (_trackLast[sig] && now - _trackLast[sig] < TRACK_SAME_MS) return false;
+  if (++_trackKeys > 600) { _trackLast = {}; _trackKeys = 0; }
+  _trackLast[name] = now; _trackLast[sig] = now;
+  return ++_trackN <= TRACK_PAGE_CAP;
+}
+// GA4 parameters: primitives only, at most 25, strings cut to 100 characters (GA4's limits).
+function _gaParams(props){
+  var out = {}, n = 0;
+  Object.keys(props || {}).forEach(function(k){
+    var v = props[k];
+    if (n >= 24 || v == null || typeof v === "object" || typeof v === "function") return;
+    out[k.replace(/[^A-Za-z0-9_]/g, "_").slice(0, 40)] = typeof v === "string" ? v.slice(0, 100) : v;
+    n++;
+  });
+  return out;
+}
+function mirrorEvent(name, props){
+  if (!MIRROR_EVENTS[name] || !analyticsConsented()) return;
+  try { if (window.dataLayer) window.dataLayer.push(Object.assign({ event: name }, _gaParams(props))); } catch (e) {}
+  try { if (window.clarity) window.clarity("event", name); } catch (e) {}
+}
+// E2E only (?e2e_bypass=1, which the server honours only with ENABLE_DEV_BYPASS): the
+// script runs inside an IIFE, so tests/test_analytics_bus_e2e.py reads what track() let
+// through from here. Exposes nothing the page's own buttons cannot already do.
+var TRACK_LOG = /[?&]e2e_bypass=1(&|$)/.test(location.search) ? [] : null;
+if (TRACK_LOG) window.__guaqTest = {
+  events: TRACK_LOG,
+  track: function(n, p){ return track(n, p); },
+  identify: function(i, p){ return identify(i, p); },
+  openPaywall: function(t){ return openPaywall(t); },
+  openJob: function(id){ return openJob(id); },
+  visibleIds: function(){ return visible().map(function(j){ return j.id; }); },
+  requery: function(q){ state.q = q || ""; renderList(); }
+};
 function track(name, props){
+  props = props || {};
+  if (!_trackAllowed(name, props)) return;
+  if (TRACK_LOG && TRACK_LOG.length < 2000) TRACK_LOG.push([name, props]);
+  mirrorEvent(name, props);
   if (!PH_ON) return;
-  if (!PH_READY) { if (PH_PENDING.length < 200) PH_PENDING.push(["capture", name, props || {}]); return; }
-  try { window.posthog.capture(name, props || {}); }
+  if (!PH_READY) { if (PH_PENDING.length < 200) PH_PENDING.push(["capture", name, props]); return; }
+  try { window.posthog.capture(name, props); }
   catch (e) {}
 }
+// The person behind the events. PostHog gets the id and the properties; GA4 gets the id as
+// user_id and Clarity gets it as its custom id (Clarity hashes it in the browser) plus the
+// plan as a tag, both only after consent and re-sent when consent arrives later.
+var _lastIdentity = null;
+function mirrorIdentity(){
+  if (!_lastIdentity || !analyticsConsented()) return;
+  var id = _lastIdentity[0], props = _lastIdentity[1] || {};
+  try { if (window.dataLayer) window.dataLayer.push({ event: "identify", user_id: id, plan_tier: props.plan_tier || props.plan || "" }); } catch (e) {}
+  try {
+    if (window.clarity) {
+      window.clarity("identify", id);
+      ["plan_tier", "stage", "onboarded"].forEach(function(k){ if (props[k] != null && props[k] !== "") window.clarity("set", k, String(props[k])); });
+    }
+  } catch (e) {}
+}
+window.addEventListener("guaq:consent", function(){ setTimeout(mirrorIdentity, 1500); });
 function identify(id, props){
-  if (!PH_ON || !id) return;
+  if (!id) return;
+  _lastIdentity = [id, props || {}];
+  mirrorIdentity();
+  if (!PH_ON) return;
   if (!PH_READY) { PH_PENDING.push(["identify", id, props || {}]); return; }
   try { window.posthog.identify(id, props || {}); }
   catch (e) {}
+}
+// BL-04: coarse, non-identifying facts about the search, set on the person so every funnel
+// can be cut by stage, degree, graduation year and where they want to work. No college,
+// no names, no free text.
+function personProps(){
+  var p = state.profile || {};
+  var cats = p.categories || [], countries = p.location_countries || [];
+  var out = {
+    plan: state.planTier || "free", plan_tier: state.planTier || "free",
+    onboarded: !!state.onboarded, stage: p.stage || p.status || "",
+    education: p.education || "", field_of_study: p.field_of_study || "",
+    grad_year: p.grad_year || null,
+    exp_min: (p.exp || [])[0], exp_max: (p.exp || [])[1],
+    categories_n: cats.length, top_category: cats[0] || "",
+    countries: countries.slice(0, 5).join(","), countries_n: countries.length,
+    cities_n: (p.cities || []).length,
+    work_auth_n: Object.keys(p.work_auth || {}).length,
+    employment_types: (p.employment_types || []).join(","),
+    routes: (p.routes || []).join(","), leadership_track: p.leadership_track || "",
+    skills_n: (p.skills || []).length, ui_lang: document.documentElement.lang || ""
+  };
+  Object.keys(out).forEach(function(k){ if (out[k] === "" || out[k] == null) delete out[k]; });
+  return out;
 }
 // Deferred until the page has something on screen. PostHog's injected recorder and
 // survey scripts held the window `load` event back by ~4s (measured: DCL 1.4s, load
@@ -1013,7 +1119,7 @@ function initPostHog(){
       // utm_source=seo) was lost and those visits showed as direct or internal.
       try {
         var q = new URLSearchParams(LANDING_QS), lp = {};
-        ["utm_source","utm_medium","utm_campaign","utm_content"].forEach(function(k){ if (q.get(k)) lp["landing_" + k] = q.get(k).slice(0, 64); });
+        ["utm_source","utm_medium","utm_campaign","utm_content","utm_term"].forEach(function(k){ if (q.get(k)) lp["landing_" + k] = q.get(k).slice(0, 64); });
         if (Object.keys(lp).length) { ph.register_once(lp); ph.setPersonProperties({}, lp); }
       } catch (e) {}
       var q = PH_PENDING; PH_PENDING = [];
@@ -4256,7 +4362,7 @@ function positionMenuBottom(){
     var pop = $("acctPop"); if (!pop) return;
     var pb = e.target.closest && e.target.closest("#profileBtn");
     if (e.target.closest && e.target.closest("#apiBtn") && !(state.planTier === "pro" || state.planTier === "ultimate")) {
-      e.preventDefault(); e.stopImmediatePropagation(); renderPricing(); $("shPay").classList.add("on"); return;
+      e.preventDefault(); e.stopImmediatePropagation(); openPaywall("api_button"); return;
     }
     if (pb) { e.preventDefault(); e.stopImmediatePropagation(); pop.hidden = !pop.hidden; pb.setAttribute("aria-expanded", pop.hidden ? "false" : "true"); return; }
     if (!e.target.closest("#acctPop") && LANG_PICK_APP_WIDE.matches) pop.hidden = true;
@@ -4408,6 +4514,14 @@ function renderLandingPricing(d){
   }).join("");
   if (note) note.textContent = d.note || "";
   sec.hidden = false;
+  if (!sec._seenObs && window.IntersectionObserver) {
+    sec._seenObs = new IntersectionObserver(function(es){
+      if (!es.some(function(x){ return x.isIntersecting; })) return;
+      sec._seenObs.disconnect();
+      track("pricing_opened", { surface: "landing", band: d.band || "", interval: LANDING_INTERVAL });
+    }, { threshold: 0.3 });
+    sec._seenObs.observe(sec);
+  }
   // The two "Pricing" links point at this section; until it exists they led nowhere.
   document.querySelectorAll("[data-needs-pricing]").forEach(function(a){ a.style.display = ""; });
   try { fitLandingNav(); } catch (e) {}
@@ -5494,6 +5608,8 @@ document.addEventListener("error", function(e){
 // emptied the list. Local state changes first so the button answers at once; the server write
 // follows, and a failure says so instead of pretending.
 function persistBookmark(id, on){
+  var jb = on ? (RAW_JOBS.filter(function(d){ return d.id === id; })[0] || {}) : null;
+  if (on) track("role_saved", { view: feedView(), match: jb.match, category: jb.category, level: jb.level });
   var done = function(res){ if (!res || !res.success) toast(tl("Could not keep that in your account. Sign in to keep saved roles.")); };
   if (on) { if (!state.applications[id]) trackApplication(id, "saved", "", "save_button").then(done); }
   else if (state.applications[id] && ["saved", "visited"].indexOf(state.applications[id].status) > -1) untrackApplication(id);
@@ -5794,7 +5910,7 @@ function mountAppMap(){
       auth: { state: isPaidPlan() ? "paid" : (signedIn ? "free" : "anon"),
         saved: function(id){ return !!state.saved[id]; },
         save: function(id){ if (!state.saved[id]) { state.saved[id] = true; state.savedOrder.unshift(id); persistBookmark(id, true); $("savedN").textContent = state.savedOrder.length; toast(tl("Saved to your list")); } },
-        upgrade: function(){ renderPricing(); $("shPay").classList.add("on"); } },
+        upgrade: function(){ openPaywall("map"); } },
       tl: tl, report: function(id){ openReportRole(id); }, share: function(id){ shareJob(id); } });
     JM_ROOT = $("jmApp").firstChild;
   }
@@ -5922,7 +6038,7 @@ function swipeReferrals(card){
     }, 350);
   } else {
     toast(tl("Referral contacts are an Ultimate feature"));
-    renderPricing(); $("shPay").classList.add("on");
+    openPaywall("referral_contacts");
   }
 }
 function wireSwipe(){
@@ -6009,6 +6125,62 @@ document.addEventListener("keydown", function(e){
   if (e.key === "ArrowDown") { e.preventDefault(); swipeFly("drop"); }
 });
 
+// BL-07: what a feed showed, once per distinct query (not per re-render), whether it was
+// empty, which role was opened from which position, and how far down people read.
+var _feedSeen = { sig: null, depth: 0, opened: {} };
+function feedFiltersN(){
+  var n = 0, f = state.f || {};
+  Object.keys(f).forEach(function(k){
+    if (k === "sort") return;
+    var v = f[k];
+    if (Array.isArray(v) ? v.length : (typeof v === "boolean" ? v : (typeof v === "string" && v !== ""))) n++;
+  });
+  return n + (state.q ? 1 : 0);
+}
+function noteFeedView(list, total){
+  var sig;
+  try { sig = JSON.stringify([state.f, state.q, feedView()]); } catch (e) { sig = String(Date.now()); }
+  if (sig === _feedSeen.sig) return;
+  _feedSeen.sig = sig; _feedSeen.depth = 0;
+  var props = { total: total, shown: list.length, view: feedView(), sort: (state.f && state.f.sort) || "match",
+                filters_n: feedFiltersN(), searched: !!state.q, plan_tier: state.planTier || "free",
+                exact: state.exactTotal == null ? null : state.exactTotal, signed_in: !!state.user };
+  track("feed_viewed", props);
+  if (!list.length) track("empty_feed_shown", Object.assign({ reason: state.freeLocked ? "free_locked" : "no_match" }, props));
+}
+function noteJobOpened(id){
+  if (_feedSeen.opened[id]) return;
+  _feedSeen.opened[id] = 1;
+  var list = [];
+  try { list = visible(); } catch (e) {}
+  var rank = -1;
+  for (var i = 0; i < list.length; i++) if (list[i].id === id) { rank = i + 1; break; }
+  var j = list[rank - 1] || RAW_JOBS.filter(function(d){ return d.id === id; })[0] || {};
+  track("job_opened", { rank: rank, view: feedView(), match: j.match, category: j.category, level: j.level,
+                        src: j.src, age_days: j.mins != null ? Math.round(j.mins / 1440) : null });
+}
+// Scroll depth through the feed list at 25/50/75/100%, each once per query. Read on a
+// passive listener, at most once per animation frame.
+(function(){
+  var pending = false;
+  window.addEventListener("scroll", function(){
+    if (pending || state.screen !== "feed") return;
+    pending = true;
+    requestAnimationFrame(function(){
+      pending = false;
+      var box = $("list");
+      if (!box || !box.offsetHeight) return;
+      var r = box.getBoundingClientRect();
+      var pct = Math.max(0, Math.min(100, Math.round((window.innerHeight - r.top) / r.height * 100)));
+      var mark = pct >= 100 ? 100 : pct >= 75 ? 75 : pct >= 50 ? 50 : pct >= 25 ? 25 : 0;
+      if (mark > _feedSeen.depth) {
+        _feedSeen.depth = mark;
+        track("feed_scrolled", { depth: mark, shown: state.shown || 0, view: feedView() });
+      }
+    });
+  }, { passive: true });
+})();
+
 function renderList(){
   renderNudgeBanner();   // keeps the banner in sync if a nudge fired while on another screen
   var box = $("list");
@@ -6061,6 +6233,7 @@ function renderList(){
   $("sort").innerHTML = sortHTML();
   if ($("views")) { $("views").innerHTML = viewSwitchHTML(); applyRovingTabindex(); }
 
+  noteFeedView(list, total);
   if (!list.length) {
     if (state.freeLocked) {
       // The free ten were already shown for other filters today, so nothing new can appear here.
@@ -6414,10 +6587,31 @@ function renderPricing(){
   }
 }
 
-function openPaywall(){
+// Every way into the plans sheet goes through here, so each open is one paywall_shown with
+// the reason it opened (BL-03), and closing it without starting a checkout is one
+// paywall_dismissed with how long it was open.
+var _paywall = null;
+function openPaywall(trigger){
   renderPricing();
   var sheet = $("shPay");
-  if (sheet) sheet.classList.add("on");
+  if (!sheet) return;
+  var already = sheet.classList.contains("on");
+  sheet.classList.add("on");
+  if (already) return;
+  _paywall = { trigger: trigger || "other", at: Date.now(), checkout: false };
+  track("paywall_shown", { trigger: _paywall.trigger, plan_tier: state.planTier || "free",
+                           signed_in: !!state.user, total: (typeof RAW_JOBS !== "undefined" ? RAW_JOBS.length : 0) });
+  watchPaywallClose(sheet);
+}
+var _paywallWatched = false;
+function watchPaywallClose(sheet){
+  if (_paywallWatched || !window.MutationObserver) return;
+  _paywallWatched = true;
+  new MutationObserver(function(){
+    if (!_paywall || sheet.classList.contains("on")) return;
+    var pw = _paywall; _paywall = null;
+    if (!pw.checkout) track("paywall_dismissed", { trigger: pw.trigger, open_s: Math.round((Date.now() - pw.at) / 1000) });
+  }).observe(sheet, { attributes: true, attributeFilter: ["class"] });
 }
 
 var _checkoutBusy = false;
@@ -6445,12 +6639,19 @@ function postCheckout(opts, tier, attempt){
   });
 }
 
-function startCheckout(tier, interval){
-  if (!PRICING || !PRICING.configured) { toast(tl("Checkout isn’t available yet.")); return; }
+function startCheckout(tier, interval, surface){
+  if (!PRICING || !PRICING.configured) {
+    track("checkout_error", { tier: tier, code: "not_configured" });
+    toast(tl("Checkout isn’t available yet.")); return;
+  }
   if (_checkoutBusy) return;   // one visitor pressed nine times in ten seconds
   _checkoutBusy = true;
   interval = interval || "monthly";
-  track("checkout_started", { tier: tier, band: PRICING.band, interval: interval });
+  if (_paywall) _paywall.checkout = true;
+  var ckProps = { tier: tier, band: PRICING.band, interval: interval, surface: surface || "other",
+                  trigger: _paywall ? _paywall.trigger : "", signed_in: !!state.user };
+  track("checkout_started", ckProps);
+  try { sessionStorage.setItem("guaq.checkout", JSON.stringify({ tier: tier, interval: interval, at: Date.now() })); } catch (e) {}
   postCheckout({
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -6466,12 +6667,12 @@ function startCheckout(tier, interval){
     return r.json().catch(function(){ return r.status >= 500 ? { error: CHECKOUT_DOWN } : {}; })
       .then(function(d){ d.__status = r.status; return d; });
   }).then(function(d){
-    if (!d) return;
-    if (d.checkout_url) { window.location.href = d.checkout_url; return; }
+    if (!d) { track("checkout_error", Object.assign({ code: "auth_refused" }, ckProps)); return; }
+    if (d.checkout_url) { track("checkout_redirected", ckProps); window.location.href = d.checkout_url; return; }
     // Pro -> Ultimate changes the existing subscription. The prorated difference is paid
     // at payment_link; without this the success response fell through to the error toast.
     if (d.changed) {
-      if (d.payment_link) { window.location.href = d.payment_link; return; }
+      if (d.payment_link) { track("checkout_redirected", Object.assign({ change: true }, ckProps)); window.location.href = d.payment_link; return; }
       toast(tl("Plan changed. It will update in a moment."));
       setTimeout(function(){ window.location.href = "/?upgraded=1"; }, 1500);
       return;
@@ -6479,6 +6680,7 @@ function startCheckout(tier, interval){
     // The server refuses a second subscription (409 already_subscribed). A Pro user
     // moving to Ultimate changes plan in the billing portal rather than paying twice.
     if (d.code === "already_subscribed") {
+      track("checkout_error", Object.assign({ code: "already_subscribed" }, ckProps));
       var note = $("pricingNote");
       if (note) {
         note.textContent = d.error || "You already have an active subscription.";
@@ -6486,8 +6688,10 @@ function startCheckout(tier, interval){
       toast(d.error || "You already have an active subscription - change it from Manage billing on your profile.");
       return;
     }
+    track("checkout_error", Object.assign({ code: d.code || ("http_" + (d.__status || 0)) }, ckProps));
     toast(serverError(d, "Could not start checkout."));
-  }).catch(function(){ toast(CHECKOUT_DOWN); }).then(function(){ _checkoutBusy = false; });
+  }).catch(function(){ track("checkout_error", Object.assign({ code: "network" }, ckProps)); toast(CHECKOUT_DOWN); })
+    .then(function(){ _checkoutBusy = false; });
 }
 
 // A server error, said the way the server said it, plus the reference support can look
@@ -7367,7 +7571,7 @@ function renderApiKeys(d, justCreated){
     box.innerHTML = html;
     // The whole card is the target: a free account has no key to manage here, so every
     // click on it opens the upgrade modal.
-    var openUp = function(){ renderPricing(); $("shPay").classList.add("on"); };
+    var openUp = function(){ openPaywall("api_card"); };
     box.style.cursor = "pointer";
     box.onclick = openUp;
     return;
@@ -7464,7 +7668,7 @@ function renderApiKeys(d, justCreated){
   box.innerHTML = html;
 
   var trialUp = $("apiUpgrade");
-  if (trialUp) trialUp.onclick = function(){ renderPricing(); $("shPay").classList.add("on"); };
+  if (trialUp) trialUp.onclick = function(){ openPaywall("api_trial"); };
   var copy = $("apiCopy");
   if (copy) copy.onclick = function(){
     navigator.clipboard.writeText($("apiNewKey").textContent).then(function(){
@@ -7595,7 +7799,7 @@ function renderCompanyAlerts(d){
       '<button class="btn premium" id="companyAlertsUpgrade">★ Upgrade</button>';
     box.innerHTML = html;
     var up = $("companyAlertsUpgrade");
-    if (up) up.onclick = function(){ renderPricing(); $("shPay").classList.add("on"); };
+    if (up) up.onclick = function(){ openPaywall("company_alerts"); };
     return;
   }
 
@@ -8390,7 +8594,7 @@ function doApply(id, opts){
   trackApplication(id, "visited", "", "apply_click");
   state.seen++;
   if (!state.paid && state.seen >= 3 && !opts.background) {
-    setTimeout(function(){ renderPricing(); $("shPay").classList.add("on"); }, 600);
+    setTimeout(function(){ openPaywall("apply_count"); }, 600);
   }
 }
 
@@ -8417,6 +8621,13 @@ function trackApplication(jobId, status, remarks, source){
     if (!(res && res.success)) {
       if (prevEntry) state.applications[jobId] = prevEntry; else delete state.applications[jobId];
       try { if (state.screen === "saved") renderSaved(); } catch (e) {}
+    }
+    if (res && res.success && status !== prev && (status === "applied" || status === "not_applied")) {
+      // BL-13: the person's own answer to "did you apply?", from the prompt or the tracker.
+      var jj = RAW_JOBS.filter(function(d){ return d.id === jobId; })[0] || {};
+      track(status === "applied" ? "apply_confirmed" : "apply_skipped",
+            { source: source || "other", from: prev, match: jj.match, category: jj.category,
+              level: jj.level, src: jj.src, plan_tier: state.planTier || "free" });
     }
     if (res && res.success && source && source !== "apply_click") {
       // A person telling us what happened after the click: the tracker's whole point.
@@ -10379,6 +10590,7 @@ function finishOnboard(){
       countries: (p.location_countries || []).length, cities: (p.cities || []).length,
       grad_year: p.grad_year, leadership: p.leadership_track
     });
+    if (state.user) identify(state.user.id, personProps());
     renderFilters();
     fetchBackendJobs();
 
@@ -15968,6 +16180,7 @@ function openJob(id){
   if (state.screen !== "feed") go("feed");
   var wasOpen = state.sel !== null;
   state.sel = id;
+  noteJobOpened(id);
   // Stage 4's "this one sponsors - want sponsorship-only?" nudge (docs/onboarding-
   // friction.md): the real signal is opening the detail pane on a role that actually
   // states it sponsors, not a click anywhere near one.
@@ -16330,8 +16543,7 @@ document.addEventListener("click", function(e){
   }
   if (b.dataset.apply) return doApply(+b.dataset.apply);
   if (b.dataset.refer) return renderReferralContacts(b.dataset.refer);
-  if (b.dataset.pay) { openPaywall();
-                       track("paywall_shown", { total: RAW_JOBS.length }); return; }
+  if (b.dataset.pay) { openPaywall(b.dataset.pay === "1" ? "feed_gate" : b.dataset.pay); return; }
   if (b.dataset.pfmore) {
     // Expand-in-place. The hidden span already holds the text, so nothing re-renders and
     // the Edit button beside it does not move under a cursor already travelling to it.
@@ -16346,10 +16558,16 @@ document.addEventListener("click", function(e){
     return;
   }
   if (b.dataset.billingPortal) return openBillingPortal(b);
-  if (b.dataset.buy) return startCheckout(b.dataset.buy, b.dataset.interval);
+  if (b.dataset.buy) {
+    var surface = b.closest && b.closest("#shPay") ? "paywall" : (b.closest && b.closest("#pricing") ? "landing" : "other");
+    track("plan_selected", { tier: b.dataset.buy, interval: b.dataset.interval || "monthly", surface: surface,
+                             trigger: _paywall ? _paywall.trigger : "", signed_in: !!state.user });
+    return startCheckout(b.dataset.buy, b.dataset.interval, surface);
+  }
   // Landing pricing interval switch. Re-renders from the payload already in hand; the
   // prices are not refetched, so switching cannot change the band mid-session.
   if (b.dataset.interval && !b.dataset.buy) {
+    if (b.dataset.interval !== LANDING_INTERVAL) track("interval_toggled", { from: LANDING_INTERVAL, to: b.dataset.interval, surface: "landing" });
     LANDING_INTERVAL = b.dataset.interval;
     renderLandingPricing(PRICING);
     return;
@@ -16702,15 +16920,15 @@ document.addEventListener("click", function(e){
       openChangelog(); break;
     case "pfUpgrade":
     case "pfUpgradeBanner":
-      renderPricing(); $("shPay").classList.add("on"); break;
+      openPaywall("profile"); break;
     case "fgateUpgrade-org":
     case "fgateUpgrade-sourcesExcl":
     case "fgateUpgrade-cats":
     case "fgateUpgrade-fresh":
     case "fgateUpgrade":
-      renderPricing(); $("shPay").classList.add("on"); break;
+      openPaywall("filter_gate"); break;
     case "tierCta":
-      renderPricing(); $("shPay").classList.add("on");
+      openPaywall("tier_cta");
       // Every plan opens the plans sheet: it marks the plan you are on and offers the next one
       // (a Pro subscriber clicking "Pro" wants to see Ultimate or manage billing). It used to
       // throw a full-viewport confetti burst at paying users - 90 animated layers above
@@ -17063,12 +17281,19 @@ function clerkUnavailable(why){
 function handleUpgradeReturn(){
   if (!UPGRADE_RETURN) return;
   var ret = UPGRADE_RETURN; UPGRADE_RETURN = null;
+  var ck = null;
+  try { ck = JSON.parse(sessionStorage.getItem("guaq.checkout") || "null"); sessionStorage.removeItem("guaq.checkout"); } catch (e) {}
+  var retProps = { outcome: ret.failed ? "failed" : "paid", tier: ck ? ck.tier : "", interval: ck ? ck.interval : "",
+                   away_s: ck ? Math.round((Date.now() - ck.at) / 1000) : null };
+  track("checkout_returned", retProps);
   if (ret.failed) {
     showAppNotice("<span>That payment didn\u2019t go through, and you haven\u2019t been charged. You can try again from Profile.</span>", "warn");
     return;
   }
   var who = encodeURIComponent(state.user ? state.user.id : "dev_admin");
+  var t0 = Date.now();
   function done(tier){
+    track("plan_activated_seen", { tier: tier, wait_s: Math.round((Date.now() - t0) / 1000) });
     state.paid = true; state.planTier = tier;
     renderTierCta();
     showAppNotice("<span>Payment received - you\u2019re on " + esc(tierName(tier)) + ". Your full feed is loading.</span>" +
@@ -17439,7 +17664,6 @@ async function bootApp(){
             // hint here, and every endpoint that depends on it re-checks it.
             state.role = prof.platform_role || "member";
             state.isStaff = (state.role === "admin" || state.role === "analyst");
-            identify(clerkId, { plan: state.planTier, onboarded: state.onboarded });
             // The sign-in step of the reel funnel (map_view > map_pin_open > map_filter >
             // map_apply_click > signed_in > plan_changed). Once per browser session, so a
             // refresh is not a second sign-in; the creator rides on landing_utm_content.
@@ -17466,6 +17690,7 @@ async function bootApp(){
                 .concat((state.profile.cities || []).map(function(c){ return "city:" + c; }));
               state.f.routes = [];
             }
+            identify(clerkId, personProps());
 
             // Before any routing decision. A suspended account gets one screen and no
             // tabs - routing them to the console, the wizard or the feed first and then
