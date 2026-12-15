@@ -6,9 +6,12 @@ Last updated 2026-10-06.
 
 ## Blockers that need a human
 
-1. **Google and Apple sign-in stay off.** Clerk runs on the production instance
-   (`clerk.guaqai.me`). Turn each provider on only after its OAuth app is approved. The
-   production OAuth callback is `https://clerk.guaqai.me/v1/oauth_callback`.
+1. **Apple sign-in stays off.** Clerk runs on the production instance (`clerk.guaqai.me`).
+   Read from the instance config on 2026-12-14: Google, GitHub, LinkedIn and Microsoft are
+   enabled with custom credentials; Apple is not. Turn Apple on only after its OAuth app is
+   approved. The production OAuth callback is `https://clerk.guaqai.me/v1/oauth_callback`.
+   Clerk's modal lists exactly the enabled providers, so nothing in the template needs to
+   change when one is switched.
 2. **Security headers never reach the browser.** `dashboard.py`'s `send_security_headers()`
    sends HSTS, a partial CSP, and Permissions-Policy, but production returns only
    `X-Frame-Options: SAMEORIGIN` (the code says `DENY`) and `Referrer-Policy`. The edge

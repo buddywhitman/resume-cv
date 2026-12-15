@@ -317,7 +317,7 @@ def compile_markdown_to_html(markdown_body: str) -> tuple[str, list[dict], int]:
                 f'<div class="code-block">'
                 f'<div class="code-header"><span class="code-lang">{lang_label}</span>'
                 f'<button class="copy-code-btn" type="button" aria-label="Copy code">Copy</button></div>'
-                f'<pre><code class="language-{lang_label}">{code_escaped}</code></pre>'
+                f'<pre tabindex="0"><code class="language-{lang_label}">{code_escaped}</code></pre>'
                 f'</div>'
             )
             continue

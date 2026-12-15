@@ -418,9 +418,15 @@ twin (the listing layer, so the two sets never duplicate each other's content) a
 - **Discovery:** every page is in `/sitemap.xml` with its real lastmod and goes to IndexNow
   once a day from production only (`job_hubs._indexnow_enabled`); the shared footer links
   `/map` under Platform ("Job map", 16 languages).
-- **Known limits:** the land bitmap is 2 degrees per cell, so country frames are stylised
-  rather than geographic; a finer bitmap for country pages is a follow-up. Creator/reel
-  attribution rides on UTM parameters on the shared link (`utm_source=instagram&utm_campaign=<reel>&utm_content=<creator>`),
+- **Land:** `data/land_mask.json`, Natural Earth 1:50m coastlines (public domain) rasterised
+  offline by `scripts/maintenance/build_land_mask.py` at 2 and 0.5 degrees. Frames up to
+  120 degrees wide (`FINE_MAX_W`: countries, cities) draw the 0.5-degree grid clipped to the
+  frame, a few KB of path; the world map draws the 2-degree grid. Rings are unwrapped across
+  the antimeridian and Antarctica is closed through the pole; a cell holding a coastline
+  vertex counts as land, so city-states are not lost between cell centres. The share image
+  uses the same runs. `/api/map/land` serves the 2-degree grid; `geo.land(fine=True)` is
+  the other.
+- **Known limits:** creator/reel attribution rides on UTM parameters on the shared link (`utm_source=instagram&utm_campaign=<reel>&utm_content=<creator>`),
   which PostHog and GTM already read; the canonical tag strips them for search.
 
 ### The interactive map (`/map` pages and the feed's Map view)
@@ -964,3 +970,29 @@ numbers; wording is "advertised roles", never layoffs or forecasts. No snapshot 
 - **Older snapshots.** A snapshot saved before these keys existed still renders: `stacks_view` falls back to the legacy `vendors` key as the 30-day stack view, and every new key is read with `.get`.
 - **Dark mode trap.** The landing CSS has a global `table{min-width:660px;color:var(--ink)}`. That rule made rows invisible in dark mode and pushed tables off a phone screen. `.ix-t` and `.mk-t` override it with `min-width:0` and `color:var(--text)`. Do not drop those overrides.
 - **Header theme toggle.** The site header has a theme toggle (`#legalThemeBtn`) to the left of Sign in. Hub pages follow the system theme when nothing is saved in `guaq.theme`.
+
+## Template sources (restructure slice 6)
+
+`scraper/dashboard_template.html` is a **generated** file. Its sources are in `scraper/src/`:
+
+| File | Holds |
+|---|---|
+| `src/shell.html` | the markup, with `/*@include app.css*/` and `/*@include app.js*/` where the big `<style>` and `<script>` content goes |
+| `src/app.css` | the shell stylesheet (home of the design tokens) |
+| `src/app.js` | the shell script |
+
+Edit those, then run `python scripts/build_template.py` from `scraper/` and commit both. `--check` fails
+if the committed template is stale; `tests/test_template_build.py` runs it, so CI catches a hand edit to
+the generated file. The server and the 100-odd tests that read the template are unchanged: they still
+read `dashboard_template.html`, and `dashboard.py` still serves the script as its own hashed file.
+
+This is what the tokens work needed: stylelint can run on a real `.css` file, `node --check` on a real
+`.js` file, and a diff of one no longer scrolls through a 1.4MB HTML file.
+
+### Design tokens
+
+`src/tokens.css` is built in front of `src/app.css`. It holds the theme variables, the `--c-*` colour constants
+(never redefined by a theme, so swapping a literal for one cannot change dark mode) and the type scale
+`--fs-11 ... --fs-24` plus four display sizes. `tests/test_design_tokens.py` is a ratchet: raw hex, raw
+`font-size: Npx` and inline `style=` counts may only fall. Raw font sizes are at 0, raw hex fell from 163
+to 33, inline styles (321) are the remaining target (under 40).

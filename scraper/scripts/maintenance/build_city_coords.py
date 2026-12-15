@@ -1,5 +1,5 @@
-"""Build data/city_coords.json: coordinates for the cities in data/world_cities.json, plus the
-land mask the feed's map view draws as its background.
+"""Build data/city_coords.json: coordinates for the cities in data/world_cities.json. (The map
+background is data/land_mask.json, from Natural Earth: scripts/maintenance/build_land_mask.py.)
 
 Run by hand when world_cities.json changes (needs `pip install geonamescache==2.0.0`, which the
 app itself does not). Same source as world_cities.json - GeoNames cities15000 via
@@ -10,19 +10,13 @@ resolves it to one country.
             name that means one city in that country (one GeoNames city, or one at least ten
             times the size of the next); US cities also as "us|<name>|<state code>", so a
             location that names its state is placed in that state or not at all
-    land:   base64 bitmap, LAND_W x LAND_H cells of LAND_DEG degrees, row 0 at 90N, column 0
-            at 180W; a cell is set when a GeoNames city lies in it or a neighbouring cell.
-            No coastline data and no third-party map tiles: the dots are where people live.
 """
-import base64
 import json
 import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.normpath(os.path.join(HERE, "..", "..", "data"))
-LAND_DEG = 2
-LAND_W, LAND_H = 360 // LAND_DEG, 180 // LAND_DEG
 # world_cities.json stores location_scope values; GeoNames uses ISO country codes.
 SCOPE_TO_ISO = {"india": "in", "uk": "gb"}
 
@@ -72,30 +66,14 @@ def main() -> int:
         if len(cands) == 1 or cands[0][2] >= 10 * cands[1][2]:
             places[f"{scope}|{name}"] = [cands[0][0], cands[0][1]]
 
-    cells = set()
-    for c in cities:
-        x = int((c["longitude"] + 180) // LAND_DEG) % LAND_W
-        y = min(LAND_H - 1, max(0, int((90 - c["latitude"]) // LAND_DEG)))
-        for dx in (-1, 0, 1):
-            for dy in (-1, 0, 1):
-                if 0 <= y + dy < LAND_H:
-                    cells.add(((x + dx) % LAND_W, y + dy))
-    bits = bytearray((LAND_W * LAND_H + 7) // 8)
-    for x, y in cells:
-        i = y * LAND_W + x
-        bits[i >> 3] |= 1 << (i & 7)
-
     out = {"source": "GeoNames cities15000 via geonamescache (CC BY 4.0, geonames.org)",
-           "note": "places: '<location_scope>|<folded name>[|<us state>]' -> [lat, lng]. land: base64 bitmap, "
-                   f"{LAND_W}x{LAND_H} cells of {LAND_DEG} degrees from 90N/180W, row-major, "
-                   "LSB first. Built by scripts/maintenance/build_city_coords.py.",
-           "land_w": LAND_W, "land_h": LAND_H, "land_deg": LAND_DEG,
-           "land": base64.b64encode(bytes(bits)).decode("ascii"),
+           "note": "places: '<location_scope>|<folded name>[|<us state>]' -> [lat, lng]. "
+                   "Built by scripts/maintenance/build_city_coords.py.",
            "places": dict(sorted(places.items()))}
     path = os.path.join(DATA, "city_coords.json")
     with open(path, "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
-    print(f"{len(places):,} places, {len(cells):,} land cells -> {path} "
+    print(f"{len(places):,} places -> {path} "
           f"({os.path.getsize(path) / 1024:.0f} KB)")
     return 0
 

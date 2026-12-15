@@ -49,7 +49,7 @@ python scripts/maintenance/review.py --mark 37
 
 # Tests - run from scraper/, either as "tests.xxx" (cwd=scraper/) or "scraper.tests.xxx" (cwd=repo root) both work.
 # Fast unit tests (pure-function, regex, taxonomy, scoring, mock-based API tests - 0 DB dependency):
-python tests/run_fast_tests.py                    # runs all ~1,950 unit tests across 145 modules in ~25s
+python tests/run_fast_tests.py                    # runs all ~3,560 unit tests across 299 modules in ~50s
 python tests/run_fast_tests.py -v                 # verbose output
 python tests/run_fast_tests.py <name>             # filter by module name (e.g. tagger, scorer, auth)
 python tests/run_fast_tests.py --list             # list all covered unit modules
@@ -99,7 +99,7 @@ Full mechanism-by-mechanism detail, measurements and the "don't sell this as a w
 
 - **[docs/plan/2026-12-roadmap.md](docs/plan/2026-12-roadmap.md)** - the Dec 2026 to Mar 2027 roadmap: workstreams W1-W9, decisions D1-D14 (each an issue labelled `decision`), milestones M0-M5, and the owner actions a session cannot do.
 
-- **[docs/handoff.md](docs/handoff.md)** - current state (Clerk and Dodo run production; Google/Apple sign-in off until OAuth approval; Axiom ships logs), verified production facts, and the performance and CSP rollout plan.
+- **[docs/handoff.md](docs/handoff.md)** - current state (Clerk and Dodo run production; Google, GitHub, LinkedIn and Microsoft sign-in on; Apple off until OAuth approval; Axiom ships logs), verified production facts, and the performance and CSP rollout plan.
 - **[.claude/skills/ship-and-verify/SKILL.md](.claude/skills/ship-and-verify/SKILL.md)** - before shipping to `main` (CI runs on push/PR again since 2026-11-05, path-filtered to deployable code and budgeted for Actions minutes - see docs/deployment/deploy-and-ci.md; a push to `main` touching `scraper/` deploys once green, `scripts/deploy_manual.sh` is the fallback): run CI's exact test steps, E2E state isolation, the local dev_admin profile trap, and post-deploy checks.
 
 ## Architecture

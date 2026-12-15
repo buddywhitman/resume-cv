@@ -90,7 +90,8 @@ class TestSignInIsNeverBehindTheMenu(unittest.TestCase):
         menu = menu[:menu.index("</nav>")]
         cta = menu[menu.index('class="menu-cta"'):]
         self.assertIn("openClerkAuth('sign-up')", cta)
-        self.assertIn('data-i18n="for_enterprise"', cta)
+        # The organisations entry (design brief P1; it was "Hiring intel").
+        self.assertIn('data-i18n="nav_orgs"', cta)
 
 
 class TestTheAppShellRuleStaysOutOfTheLandingHeader(unittest.TestCase):

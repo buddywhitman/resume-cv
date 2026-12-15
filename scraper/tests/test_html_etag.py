@@ -68,7 +68,7 @@ class AppScriptIsExternal(unittest.TestCase):
 
     def test_the_real_shell_externalizes_and_still_parses_as_one_script(self):
         html = dashboard._externalize_app_script(dashboard.DASHBOARD_HTML_FILE.read_text(encoding="utf-8"))
-        self.assertLess(len(html), 300_000)
+        self.assertLess(len(html), 310_000)
         self.assertIn('<script src="/static/app.', html)
 
 

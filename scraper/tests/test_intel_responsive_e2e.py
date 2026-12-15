@@ -65,11 +65,12 @@ async def new_page(browser, width, scheme, persona, height=None):
 
 
 async def go(page, tab, mobile=False):
+    root = "#iaDrawer" if mobile else "#iaNav"
     if mobile:
         await page.click("#iaHdrBurger")
-        await page.click(f"#iaDrawer [data-itab='{tab}']")
-    else:
-        await page.click(f"#iaNav [data-itab='{tab}']")
+    if not await page.locator(f"{root} [data-itab='{tab}']").is_visible():
+        await page.click(f"{root} .ia-side-more > summary")   # shared tools sit folded under "More tools"
+    await page.click(f"{root} [data-itab='{tab}']")
     await settle(page, tab)
 
 

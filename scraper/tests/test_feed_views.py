@@ -50,7 +50,27 @@ class TestGeo(unittest.TestCase):
         self.assertEqual((d["land_w"], d["land_h"], d["land_deg"]), (180, 90, 2))
         import base64
         self.assertEqual(len(base64.b64decode(d["land"])), (180 * 90 + 7) // 8)
-        self.assertIn("GeoNames", d["source"])
+        self.assertIn("Natural Earth", d["source"])
+        f = geo.land(fine=True)
+        self.assertEqual((f["land_w"], f["land_h"], f["land_deg"]), (720, 360, 0.5))
+
+    def test_land_mask_is_real_coastline(self):
+        # Coastlines, not "near a city": the Sahara and Antarctica are land, open sea and the
+        # Caspian are not, and a city-state survives at the fine grid.
+        import base64
+
+        def on(lat, lng, fine):
+            d = geo.land(fine)
+            bits, w, deg = base64.b64decode(d["land"]), d["land_w"], d["land_deg"]
+            i = int((90 - lat) // deg) * w + int((lng + 180) // deg)
+            return bool((bits[i >> 3] >> (i & 7)) & 1)
+        for fine in (False, True):
+            for lat, lng in [(23, 12), (-80, 0), (-75, 120), (78, -40), (21, 78)]:
+                self.assertTrue(on(lat, lng, fine), (lat, lng, fine))
+            for lat, lng in [(0, -30), (-40, -120), (30, 160), (55, -150)]:
+                self.assertFalse(on(lat, lng, fine), (lat, lng, fine))
+        self.assertFalse(on(42, 50.6, True))      # the Caspian
+        self.assertTrue(on(1.35, 103.82, True))   # Singapore
 
 
 class TestWiring(unittest.TestCase):

@@ -230,14 +230,6 @@ PAGE_CSS = """
 .b2b .b-vcats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:24px 32px;margin-top:18px}
 .b2b .b-vcats .b-note{font-size:13px}
 .b2b .b-vend .b-p small{color:var(--muted);font-weight:600;display:inline-block;min-width:34px}
-.b-hdr .links a.n{white-space:nowrap}
-.b-hdr:not(.collapsed) .links{gap:16px}
-.b-hdr .hamburger-btn{display:none}
-.site-header .b-hdr:not(.collapsed) .links,.site-header .b-hdr .links.open{display:flex !important}
-.b-hdr .logo{flex:none}
-.b-hdr.collapsed .hamburger-btn{display:grid;place-items:center;order:2;margin-left:12px;width:auto;height:auto;padding:12px;border:var(--bd);background:var(--surface);box-shadow:var(--sh)}
-.b-hdr.collapsed .links.open .menu-cta{display:flex}
-@media (max-width:520px){.b-hdr .logo-by,.b-hdr .nav-actions .btn.primary{display:none}}
 .b2b{max-width:1180px;margin:0 auto;padding:0 24px 88px;overflow-wrap:anywhere}
 .b2b h1,.b2b h2,.b2b h3{font-family:'Bricolage Grotesque',sans-serif;color:var(--text)}
 .b2b h1{font-weight:800;font-size:clamp(32px,5.4vw,60px);line-height:1.04;letter-spacing:-.028em;margin:0;text-wrap:balance}
@@ -435,7 +427,7 @@ def _segments() -> str:
   </div>
   <div>
     <ul class="b-chips" aria-label="Endpoints and datasets">{chips}</ul>
-    <pre><code>{_e(s['code'])}</code></pre>
+    <pre tabindex="0"><code>{_e(s['code'])}</code></pre>
     <p class="b-asof">Usual plan: {_e(s['tier'])}. Python client, CLI and MCP tool are on the <a class="b-u" href="/docs">documentation page</a>.</p>
   </div>
 </div>""")
@@ -463,7 +455,7 @@ def _delivery(f) -> str:
   readable from pandas, DuckDB, Polars or Spark. Every workspace view is also an endpoint under <code>/v1/intel</code> on an organisation API key.
   Catalog read 2026-11-16, 64 daily partitions each.</p>
   <div class="b-tbl"><table>
-    <thead><tr><th>Dataset</th><th class="b-r">Rows</th><th class="b-r">Size</th><th aria-label="Relative size"></th><th>What is in it</th></tr></thead>
+    <thead><tr><th>Dataset</th><th class="b-r">Rows</th><th class="b-r">Size</th><th><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">Relative size</span></th><th>What is in it</th></tr></thead>
     <tbody>{rows}</tbody>
   </table></div>
 </section>"""
@@ -522,28 +514,84 @@ def _plans() -> str:
 </section>"""
 
 
-def header_html(logo: str) -> str:
-    """The enterprise header: B2B destinations only, none of the consumer landing links."""
+# The one public header (design brief P1). Every page outside the app wears it: job
+# hubs, blog, legal, help, connectors and the hiring-intelligence pages. Two entry points
+# lead ("For job seekers", "For organisations"), then the job-seeker sections; the
+# hiring-intelligence pages add their own section sub-nav as a second row. The landing
+# page carries the same links in the app template (it also has the language picker).
+HEADER_CSS = """
+.b-hdr .links a.n{white-space:nowrap}
+.b-hdr:not(.collapsed) .links{gap:16px}
+.b-hdr .hamburger-btn{display:none}
+.site-header .b-hdr:not(.collapsed) .links,.site-header .b-hdr .links.open{display:flex !important}
+.b-hdr .logo{flex:none}
+.b-hdr.collapsed .hamburger-btn{display:grid;place-items:center;order:2;margin-left:12px;width:auto;height:auto;padding:12px;border:var(--bd);background:var(--surface);box-shadow:var(--sh)}
+.b-hdr.collapsed .links.open .menu-cta{display:flex}
+.b-hdr .nav-actions{display:flex;align-items:center;gap:8px}
+.nav .links a.n-entry[aria-current="page"]{background:var(--lime-soft);color:var(--text);box-shadow:inset 0 -2px 0 var(--line)}
+.b-hdr:not(.collapsed) .links a.n-entry[data-entry="orgs"]{margin-right:8px}
+.b-hdr:not(.collapsed) .links a.n-entry[data-entry="orgs"]::after{content:"";position:absolute;right:-13px;top:20%;bottom:20%;border-right:1.5px solid var(--line-soft)}
+.b-hdr .links a.n-entry{position:relative}
+.b-sub{border-top:1.5px solid var(--line-soft);background:var(--surface-2)}
+.b-sub .wrap{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding-top:6px;padding-bottom:6px}
+.b-sub .wrap::-webkit-scrollbar{display:none}
+.b-sub a{flex:none;font-weight:700;font-size:14px;padding:7px 10px;color:var(--text);text-decoration:none;white-space:nowrap;min-height:32px;display:inline-flex;align-items:center}
+.b-sub a:hover{background:var(--lime-soft)}
+.b-sub a[aria-current="page"]{box-shadow:inset 0 -3px 0 var(--violet)}
+.b-sub .b-sub-cta{margin-left:auto;color:var(--violet)}
+@media (max-width:520px){.b-hdr .logo-by{display:none}}
+"""
+
+ENTRY_LINKS = (("seekers", "For job seekers", "/"), ("orgs", "For organisations", f"/{SLUG}"))
+SEEKER_LINKS = (("Job boards", "/#boards"), ("Earn coins", "/#refer"), ("Docs", "/docs"))
+
+
+# Outside the f-strings below: a backslash inside an f-string expression is a SyntaxError
+# before Python 3.12, and CI runs 3.11.
+_CUR = ' aria-current="page"'
+
+
+def subnav_html(current: str = "") -> str:
+    """The hiring-intelligence section nav, a second header row on those pages only."""
     links = [("Overview", f"/{SLUG}")] + [(a["slug"].title(), f"/{SLUG}/{a['slug']}") for a in AUDIENCES.values()] + [
-        ("Skills", f"/{SLUG}#skills"), ("API docs", "/docs")]
-    nav = "".join(f'<a href="{h}" class="n">{_e(t)}</a>' for t, h in links)
+        ("Skills", f"/{SLUG}#skills"), ("API docs", "/docs"), ("Employers", "/employers")]
+    items = "".join(
+        f'<a href="{h}"{_CUR if h == current else ""}>{_e(t)}</a>' for t, h in links)
+    return (f'<nav class="b-sub" aria-label="Hiring intelligence"><div class="wrap">{items}'
+            f'<a class="b-sub-cta" href="/{SLUG}#contact">Get in touch</a></div></nav>')
+
+
+def header_html(logo: str, active: str = "", subnav: str = "", extra_actions: str = "") -> str:
+    """The public header. `active` is "seekers" or "orgs" (marks that entry point as the
+    current section), `subnav` a second row (subnav_html), `extra_actions` controls placed
+    before Sign in (the site pages' theme toggle)."""
+    entries = "".join(
+        f'<a href="{h}" class="n n-entry" data-entry="{k}"{_CUR if k == active else ""}>{_e(t)}</a>'
+        for k, t, h in ENTRY_LINKS)
+    rest = "".join(f'<a href="{h}" class="n">{_e(t)}</a>' for t, h in SEEKER_LINKS)
+    primary = (f'<a class="btn primary" href="/{SLUG}#contact">Get in touch</a>' if active == "orgs"
+               else '<a class="btn primary" href="/?auth=sign-up">Get started</a>')
     return f"""<header class="site-header"><div class="wrap nav b-hdr" id="bHdr">{logo}
-<nav class="links" id="bLinks" aria-label="Hiring intelligence">{nav}
-<div class="menu-cta"><a class="btn" href="/?auth=sign-in">Sign in</a><a class="btn primary" href="/{SLUG}#contact">Get in touch</a></div></nav>
-<div class="nav-actions"><a class="btn" href="/?auth=sign-in">Sign in</a><a class="btn primary" href="/{SLUG}#contact">Get in touch</a></div>
+<nav class="links" id="bLinks" aria-label="Site">{entries}{rest}
+<div class="menu-cta"><a class="btn" href="/?auth=sign-in">Sign in</a>{primary}</div></nav>
+<div class="nav-actions">{extra_actions}<a class="btn primary" href="/?auth=sign-in">Sign in</a></div>
 <button class="icon-btn hamburger-btn" id="bBurger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="bLinks">
 <svg viewBox="0 0 24 24" class="ico-burger" fill="none" stroke="currentColor"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
 <svg viewBox="0 0 24 24" class="ico-close" fill="none" stroke="currentColor"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-</div></header><script>{HEADER_JS}</script>"""
+</div>{subnav}</header><script>{HEADER_JS}</script>"""
 
 
 HEADER_JS = """
 (function(){
   var h=document.getElementById("bHdr"),l=document.getElementById("bLinks"),b=document.getElementById("bBurger");
   if(!h||!b) return;
-  function set(open){l.classList.toggle("open",open);b.setAttribute("aria-expanded",open?"true":"false");document.documentElement.style.overflow=open?"hidden":"";
-    document.documentElement.style.setProperty("--top-h",h.parentNode.getBoundingClientRect().bottom+"px");}
-  var mq=window.matchMedia("(max-width:1200px)");
+  // --top-h places the open menu under the nav row. It is also the row's min-height, so
+  // it is measured from the row alone (not the header, which has the sub-nav under it:
+  // that fed the sub-nav's height back into the row) and only while the menu is open.
+  var root=document.documentElement.style;
+  function set(open){l.classList.toggle("open",open);b.setAttribute("aria-expanded",open?"true":"false");root.overflow=open?"hidden":"";
+    if(open) root.setProperty("--top-h",h.getBoundingClientRect().bottom+"px"); else root.removeProperty("--top-h");}
+  var mq=window.matchMedia("(max-width:1020px)");
   function fit(){h.classList.toggle("collapsed",mq.matches);if(!mq.matches)set(false);}
   mq.addEventListener?mq.addEventListener("change",fit):mq.addListener(fit);fit();
   b.addEventListener("click",function(){set(!l.classList.contains("open"));});
@@ -742,7 +790,7 @@ AUDIENCES = {
             ("Ticker hiring features", "Chained same-store index, 7 and 28 day change and knowledge_ts per ticker, joinable to a price panel without look-ahead.", "Tickers and series"),
             ("Same-store series", "A board we add or repair is excluded from the chain, so a coverage change never reads as a hiring surge. Raw counts are labelled raw.", "Same-store index"),
             ("Movers, sectors and visa breaks", "Biggest changes by sector, industry and size band; stated visa-sponsorship shifts only, never inferred.", "Movers, sectors"),
-            ("Daily Parquet datasets", "Six Hive-partitioned datasets with a sha256 catalog, readable from pandas, DuckDB, Polars or Spark.", "Datasets"),
+            ("Daily Parquet datasets", "Seven Hive-partitioned datasets with a sha256 catalog, readable from pandas, DuckDB, Polars or Spark.", "Datasets"),
             ("API, client, CLI and MCP", "Every workspace view is an endpoint under /v1/intel on an organisation API key.", "Data and API"),
         ],
         "faq": [

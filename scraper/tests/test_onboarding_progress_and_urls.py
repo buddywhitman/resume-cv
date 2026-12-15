@@ -86,6 +86,20 @@ class TestPerStepUrls(unittest.TestCase):
         block = TPL[i:TPL.index("\n}", i)]
         self.assertIn("pushOnboardingStepUrl();", block)
 
+    def test_skip_saves_and_moves_the_url_like_next(self):
+        # Seen in production on 13 Dec 2026: six skips in a row left the address on
+        # /onboarding/leadership, so a reload went back there and the draft was stale.
+        i = TPL.index('case "skip":')
+        block = TPL[i:TPL.index("break;", i)]
+        self.assertIn("saveOnboardingDraft();", block)
+        self.assertIn("pushOnboardingStepUrl();", block)
+
+    def test_in_wizard_back_replaces_the_url(self):
+        self.assertIn("function replaceOnboardingStepUrl()", TPL)
+        i = TPL.index('case "back":')
+        block = TPL[i:TPL.index("break;", i)]
+        self.assertIn("replaceOnboardingStepUrl();", block)
+
     def test_step_keys_are_a_superset_match_between_client_and_server(self):
         i = TPL.index("var ONBOARDING_STEP_KEYS")
         line = TPL[i:TPL.index("];", i)]
