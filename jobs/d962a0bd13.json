@@ -1,0 +1,37 @@
+{
+ "ats": "ashby",
+ "company": "ElevenLabs",
+ "dedupe_key": "elevenlabssitereliabilityengineer",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": true,
+  "needs": [],
+  "reasons": [
+   "stretch: remote listed for 'united kingdom' with no residency or authorisation requirement: apply as a contractor through your Indian company"
+  ],
+  "remote": true,
+  "verdict": "stretch"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-12-15T02:14:13Z",
+ "history": [],
+ "id": "d962a0bd13",
+ "location": "United Kingdom",
+ "location_scope": "abroad",
+ "posted_at": "2026-11-02",
+ "reasons": [
+  "role family: platform / infrastructure (+26)",
+  "seniority None, yoe_min None (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "deep target: ElevenLabs (+15)"
+ ],
+ "score": 70,
+ "source": "board:ashby",
+ "status": "overflow",
+ "tier": "deep",
+ "title": "Site Reliability Engineer",
+ "track": "platform",
+ "updated_at": "2026-12-15T02:14:50Z",
+ "url": "https://jobs.ashbyhq.com/ElevenLabs/2a99d0a0-adae-41b5-a7ef-f1d3faee60a7",
+ "work_mode": "hybrid"
+}

@@ -1,0 +1,37 @@
+{
+ "ats": "ashby",
+ "company": "ElevenLabs",
+ "dedupe_key": "elevenlabsfullstackengineerfrontendleaningelevenai",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": true,
+  "needs": [],
+  "reasons": [
+   "stretch: remote listed for 'united kingdom' with no residency or authorisation requirement: apply as a contractor through your Indian company"
+  ],
+  "remote": true,
+  "verdict": "stretch"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-12-15T02:14:13Z",
+ "history": [],
+ "id": "c396083216",
+ "location": "United Kingdom",
+ "location_scope": "abroad",
+ "posted_at": "2026-12-14",
+ "reasons": [
+  "role family: full-stack / product engineering (+32)",
+  "seniority None, yoe_min None (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "deep target: ElevenLabs (+15)"
+ ],
+ "score": 76,
+ "source": "board:ashby",
+ "status": "overflow",
+ "tier": "deep",
+ "title": "Full-Stack Engineer (Frontend Leaning) - ElevenAI",
+ "track": "full-stack",
+ "updated_at": "2026-12-15T02:14:50Z",
+ "url": "https://jobs.ashbyhq.com/ElevenLabs/5f83c6ff-bc79-4199-ba59-6abab6d69567",
+ "work_mode": "hybrid"
+}
