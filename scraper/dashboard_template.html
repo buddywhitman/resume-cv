@@ -17756,7 +17756,8 @@ function iaWizard(opt){
         fields.tickers = iaChipField({ values: [], suggest: iaTickerSuggest(), entity: true, label: "Ticker", placeholder: "Ticker (NVDA) or company", empty: "None yet" });
         host.appendChild(q("Which tickers or employers do you follow?", "Added to your default watchlist.", fields.tickers));
       }
-      var first = host.querySelector("input"); if (first) first.focus();
+      // The heading takes focus, not the first combobox: an open suggestion list would cover the questions below it.
+      var head = $("iaWizT"); if (head) { head.tabIndex = -1; head.focus(); }
     });
   }
   function finish(skipQ){

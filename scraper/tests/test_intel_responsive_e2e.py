@@ -45,7 +45,9 @@ def ours(msg):
 async def settle(page, tab):
     await page.wait_for_function(
         """(t) => { const s = document.querySelector(`#intelScreen > section[data-itab='${t}']`);
-                    return s && !s.hidden && s.innerText.trim().length > 20 && !s.querySelector('.ia-skel') && !s.querySelector('.intel-wait'); }""",
+                    const w = s && s.querySelector('.intel-wait');
+                    if (w) w.scrollIntoView();  // lazy cards only load near the viewport
+                    return s && !s.hidden && s.innerText.trim().length > 20 && !s.querySelector('.ia-skel') && !w; }""",
         arg=tab, timeout=60000)
     await page.wait_for_timeout(400)
 
