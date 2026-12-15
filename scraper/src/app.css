@@ -1,5 +1,6 @@
 
 :root[data-theme="dark"]{
+  --link:var(--c-link-dk);
   --bg:#14110F;--surface:#211D19;--surface-2:#2C2721;
   --line:rgba(255,249,236,.30);
   --text:#FFF9EC;--muted:#BDB4A6;
@@ -1440,7 +1441,7 @@ body.map-view .filters-bar,body.map-view #appFilters,body.map-view #refreshFeedB
 @media (min-width:1301px){
   body.map-view .shell.has-sel,body.map-view .shell.no-filters.has-sel{grid-template-columns:minmax(0,1fr) minmax(480px,38%)}
 }
-.jmapp{flex:1 1 auto;min-height:0;height:auto;--jm-bg:#dfe8ec;--jm-land:#faf7ee;--jm-coast:#b9b19a;--jm-line:var(--ink);--jm-ink:var(--text);--jm-surface:var(--surface)}
+.jmapp{flex:1 1 auto;min-height:0;height:auto;--jm-bg:#dfe8ec;--jm-land:#faf7ee;--jm-coast:#b9b19a;--jm-line:var(--ink);--jm-ink:var(--text);--jm-surface:var(--surface);--jm-muted:var(--muted,#5b554f)}
 /* Swipe deck (phones). */
 .swipe{display:flex;flex-direction:column;height:calc(100dvh - 250px);min-height:380px;max-height:640px}
 @media (max-width:900px){.swipe{height:calc(100dvh - 196px);min-height:440px;max-height:none;margin-top:-6px}.swipe-card{padding:14px 16px 14px}.swipe-bar{margin-top:6px}}

@@ -1,6 +1,9 @@
 
 :root{
   --ink:#14110F;--cream:#FFF9EC;--violet:#6C3BF4;--lime:#CCFF33;
+  --c-link-lt:#4A2FB8;--c-link-dk:#B9A6FF;
+  /* --link: violet as TEXT (links, small labels). Violet itself fails on the dark ground (2.1 to 3.2:1). */
+  --link:var(--c-link-lt);
   --turq:#1DE9B6;--muted:#544F47;
   /* RETIRED: --pink (#FF4F81) and --yellow (#FFD300). Testers called them out by name
      ("mustard and pink are not good", "we are only cool colours"). The palette is

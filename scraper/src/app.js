@@ -4295,7 +4295,12 @@ function fitLandingNav(){
   for (var i = 1; i < nav.children.length && !wrapped; i++) {
     wrapped = nav.children[i].getBoundingClientRect().top >= row.bottom;
   }
-  if (wrapped || nav.scrollWidth > nav.clientWidth + 1) {
+  // The logo has min-width:0, so a crowded row squeezes it below its own text instead of
+  // overflowing the nav: the wordmark then runs under the links (seen at 768px) while the
+  // nav itself still reports that everything fits. A squeezed logo counts as not fitting.
+  var logo = nav.firstElementChild;
+  var squeezed = logo.scrollWidth > logo.clientWidth + 1;
+  if (wrapped || squeezed || nav.scrollWidth > nav.clientWidth + 1) {
     nav.classList.add("collapsed");
   } else {
     // Expanded, the menu's open state is meaningless and its button is hidden - leaving

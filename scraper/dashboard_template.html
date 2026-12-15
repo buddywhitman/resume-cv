@@ -106,6 +106,9 @@ if(document.body)ask();else document.addEventListener('DOMContentLoaded',ask);})
 <style>
 :root{
   --ink:#14110F;--cream:#FFF9EC;--violet:#6C3BF4;--lime:#CCFF33;
+  --c-link-lt:#4A2FB8;--c-link-dk:#B9A6FF;
+  /* --link: violet as TEXT (links, small labels). Violet itself fails on the dark ground (2.1 to 3.2:1). */
+  --link:var(--c-link-lt);
   --turq:#1DE9B6;--muted:#544F47;
   /* RETIRED: --pink (#FF4F81) and --yellow (#FFD300). Testers called them out by name
      ("mustard and pink are not good", "we are only cool colours"). The palette is
@@ -174,6 +177,7 @@ if(document.body)ask();else document.addEventListener('DOMContentLoaded',ask);})
 }
 
 :root[data-theme="dark"]{
+  --link:var(--c-link-dk);
   --bg:#14110F;--surface:#211D19;--surface-2:#2C2721;
   --line:rgba(255,249,236,.30);
   --text:#FFF9EC;--muted:#BDB4A6;
@@ -1614,7 +1618,7 @@ body.map-view .filters-bar,body.map-view #appFilters,body.map-view #refreshFeedB
 @media (min-width:1301px){
   body.map-view .shell.has-sel,body.map-view .shell.no-filters.has-sel{grid-template-columns:minmax(0,1fr) minmax(480px,38%)}
 }
-.jmapp{flex:1 1 auto;min-height:0;height:auto;--jm-bg:#dfe8ec;--jm-land:#faf7ee;--jm-coast:#b9b19a;--jm-line:var(--ink);--jm-ink:var(--text);--jm-surface:var(--surface)}
+.jmapp{flex:1 1 auto;min-height:0;height:auto;--jm-bg:#dfe8ec;--jm-land:#faf7ee;--jm-coast:#b9b19a;--jm-line:var(--ink);--jm-ink:var(--text);--jm-surface:var(--surface);--jm-muted:var(--muted,#5b554f)}
 /* Swipe deck (phones). */
 .swipe{display:flex;flex-direction:column;height:calc(100dvh - 250px);min-height:380px;max-height:640px}
 @media (max-width:900px){.swipe{height:calc(100dvh - 196px);min-height:440px;max-height:none;margin-top:-6px}.swipe-card{padding:14px 16px 14px}.swipe-bar{margin-top:6px}}
@@ -8207,7 +8211,12 @@ function fitLandingNav(){
   for (var i = 1; i < nav.children.length && !wrapped; i++) {
     wrapped = nav.children[i].getBoundingClientRect().top >= row.bottom;
   }
-  if (wrapped || nav.scrollWidth > nav.clientWidth + 1) {
+  // The logo has min-width:0, so a crowded row squeezes it below its own text instead of
+  // overflowing the nav: the wordmark then runs under the links (seen at 768px) while the
+  // nav itself still reports that everything fits. A squeezed logo counts as not fitting.
+  var logo = nav.firstElementChild;
+  var squeezed = logo.scrollWidth > logo.clientWidth + 1;
+  if (wrapped || squeezed || nav.scrollWidth > nav.clientWidth + 1) {
     nav.classList.add("collapsed");
   } else {
     // Expanded, the menu's open state is meaningless and its button is hidden - leaving
