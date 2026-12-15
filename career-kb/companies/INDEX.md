@@ -52,7 +52,7 @@
 | [GE HealthCare](ge-healthcare.md) | Established | 1 | 0 |
 | [GE Vernova](ge-vernova.md) | Public | 1 | 0 |
 | [GitLab](gitlab.md) |  | 2 | 0 |
-| [Google](google.md) |  | 2 | 1 |
+| [Google](google.md) |  | 3 | 2 |
 | [Greenhouse](greenhouse.md) | Late stage | 1 | 0 |
 | [HackerRank Careers](hackerrank-careers.md) | Series D | 1 | 0 |
 | [Harvey](harvey.md) |  | 1 | 1 |
@@ -123,7 +123,7 @@
 | [Tailscale](tailscale.md) |  | 3 | 0 |
 | [Tavus](tavus.md) | Series B | 2 | 0 |
 | [Teleport](teleport.md) |  | 1 | 0 |
-| [Tensordyne](tensordyne.md) |  | 1 | 0 |
+| [Tensordyne](tensordyne.md) |  | 3 | 2 |
 | [Thermo Fisher Scientific](thermo-fisher-scientific.md) | Established | 1 | 0 |
 | [Toast](toast.md) |  | 2 | 0 |
 | [Tower Research Capital](tower-research-capital.md) |  | 1 | 0 |
