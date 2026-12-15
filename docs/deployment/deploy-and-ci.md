@@ -39,8 +39,17 @@ non-`main` refs; see [ADR 028](../adr/028-ci-cd-parallelism-caching-and-concurre
   `tests/test_multi_domain_ingestion.py`, every DB-backed API E2E suite, the scratch-port
   dashboard E2E and the feed integrity audit. About 2 billed minutes.
 - `browser-e2e` (`ubuntu-22.04`, 20 min timeout): Playwright Chromium cached on
-  `~/.cache/ms-playwright`; `tests/run_browser_e2e.py` and `tests.test_routing_e2e`. About 5
-  billed minutes, the most expensive job.
+  `~/.cache/ms-playwright`; `tests/run_browser_e2e.py` and `tests.test_routing_e2e`. About 6
+  billed minutes, the most expensive job. It includes the site QA sweep (`tests/test_site_qa_e2e.py`,
+  rules in `tests/qa_audit.py`): every fixed page, the DB pages and one sitemap URL per family, at
+  390/768/1280/1920 px in light and dark, with the phone menu and filters drawer opened too. It
+  fails on sideways scroll, cut-off elements, text below 4.5:1 (alpha-composited background), text
+  under 11px, text running into other text, phone tap targets under 24px (WCAG 2.5.8 spacing
+  exception honoured), more than four header links on a phone, and script or HTTP errors. About
+  40 s plus server start; on failure the screenshots are uploaded as the `site-qa-screenshots`
+  artifact. Run it locally with `QA_SHOTS=/tmp/qa python tests/test_site_qa_e2e.py`
+  (`TEST_BASE_URL=` to audit beta or production). A finding that cannot be fixed yet goes into
+  `tests/qa_known.json` with a reason; that file only shrinks.
 - Pull requests run only `unit-tests`; `integration-tests` and `browser-e2e` run on the push to
   `main` (gating `deploy`) or on a PR labelled `full-ci`. Run them locally before merging UI or DB
   work (ship-and-verify skill).

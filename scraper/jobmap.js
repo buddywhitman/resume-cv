@@ -15,9 +15,9 @@ var CSS = ".jm{position:relative;width:100%;height:100%;min-height:380px;overflo
 ".jm-side{position:absolute;left:0;top:0;bottom:0;width:min(300px,86%);background:var(--jm-surface,#fff);border-right:2px solid #14110F;z-index:7;display:flex;flex-direction:column;transition:transform .18s;font:13px/1.4 system-ui,sans-serif;color:var(--jm-ink,#14110F)}" +
 ".jm-side.off{transform:translateX(-102%)}.jm-sh{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:2px solid #14110F}.jm-sh b{flex:1;font-size:15px}" +
 ".jm-sh button,.jm-sidetab{border:2px solid #14110F;background:#fff;color:#14110F;font:700 12px system-ui;cursor:pointer;padding:4px 9px}" +
-".jm-sb{padding:12px 14px;overflow:auto;flex:1}.jm-sb h4{margin:14px 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#5b554f}.jm-sb h4:first-child{margin-top:0}" +
+".jm-sb{padding:12px 14px;overflow:auto;flex:1}.jm-sb h4{margin:14px 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--jm-muted,#5b554f)}.jm-sb h4:first-child{margin-top:0}" +
 ".jm-sb .r{display:flex;flex-wrap:wrap;gap:6px}.jm-sb .r button,.jm-sb .near{border:1.5px solid #14110F;background:#fff;color:#14110F;font:600 12.5px system-ui;padding:6px 10px;cursor:pointer}" +
-".jm-sb .r button[aria-pressed=true]{background:#14110F;color:#fff}.jm-sb .near{width:100%;text-align:left;font-weight:700}.jm-sb p{margin:12px 0 0;font-size:12px;color:#5b554f;line-height:1.45}" +
+".jm-sb .r button[aria-pressed=true]{background:#14110F;color:#fff}.jm-sb .near{width:100%;text-align:left;font-weight:700}.jm-sb p{margin:12px 0 0;font-size:12px;color:var(--jm-muted,#5b554f);line-height:1.45}" +
 ".jm-sidetab{position:absolute;left:10px;top:10px;z-index:6;box-shadow:2px 2px 0 #14110F;padding:8px 12px;font-size:13px}.jm-sidetab[hidden]{display:none}" +
 ".jm.pan .maplibregl-ctrl-bottom-right{right:min(400px,100%)}" +
 ".jm-panel{position:absolute;right:0;top:0;bottom:0;width:min(400px,100%);background:var(--jm-surface,#fff);border-left:2px solid #14110F;display:flex;flex-direction:column;z-index:8;transform:translateX(102%);transition:transform .18s}" +
@@ -112,7 +112,7 @@ function mount(host, opts){
   function failed(){
     // No WebGL or the map library was blocked: say so plainly and offer the list instead.
     root.querySelector(".jm-gl").innerHTML = '<div style="position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px">' +
-      '<div><b style="display:block;font-size:15px;margin-bottom:6px">The street map could not load in this browser.</b>' +
+      '<div style="background:var(--jm-surface,#fff);color:var(--jm-ink,#14110F);border:2px solid var(--jm-line,#14110F);padding:16px 18px;max-width:340px"><b style="display:block;font-size:15px;margin-bottom:6px">The street map could not load in this browser.</b>' +
       '<a href="' + esc(opts.listHref || "/jobs") + '" style="font-weight:700;color:inherit">See the roles as a list \u2192</a></div></div>';
   }
 

@@ -279,7 +279,7 @@ PAGE_CSS = """
 .b2b .b-chips li{border:1px solid var(--line-soft);padding:2px 9px;font-size:13px;font-weight:700;background:var(--surface-2);margin:0}
 .b2b pre{margin:0 0 12px;padding:14px;background:var(--ink);color:#FFF9EC;font-size:13px;line-height:1.55;overflow-x:auto;max-width:100%;border:1px solid var(--line-soft)}
 :root[data-theme="dark"] .b2b pre{background:#0C0A09}
-.b2b pre code{font-family:ui-monospace,'Cascadia Mono',Menlo,Consolas,monospace;white-space:pre}
+.b2b pre code{color:inherit;font-family:ui-monospace,'Cascadia Mono',Menlo,Consolas,monospace;white-space:pre}
 .b2b .b-note{font-size:14px;line-height:1.5;color:var(--muted);border-left:3px solid var(--violet);padding-left:12px;margin:0}
 .b2b .b-tbl{overflow-x:auto;max-width:100%;border:var(--bd);background:var(--surface)}
 .b2b table{border-collapse:collapse;width:100%;font-size:14.5px;font-variant-numeric:tabular-nums}
@@ -538,7 +538,7 @@ HEADER_CSS = """
 .b-sub a{flex:none;font-weight:700;font-size:14px;padding:7px 10px;color:var(--text);text-decoration:none;white-space:nowrap;min-height:32px;display:inline-flex;align-items:center}
 .b-sub a:hover{background:var(--lime-soft)}
 .b-sub a[aria-current="page"]{box-shadow:inset 0 -3px 0 var(--violet)}
-.b-sub .b-sub-cta{margin-left:auto;color:var(--violet)}
+.b-sub .b-sub-cta{margin-left:auto;color:var(--link,#4A2FB8)}
 @media (max-width:520px){.b-hdr .logo-by{display:none}}
 """
 

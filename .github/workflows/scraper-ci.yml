@@ -325,9 +325,21 @@ jobs:
 
       - name: Browser E2E suites (real Playwright clicks against the app shell)
         working-directory: scraper
+        env:
+          # test_site_qa_e2e.py saves one screenshot per page/width/theme here.
+          QA_SHOTS: ${{ github.workspace }}/qa-shots
         run: |
           python tests/run_browser_e2e.py
           python -m unittest tests.test_routing_e2e -v
+
+      - name: Upload site QA screenshots
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: site-qa-screenshots
+          path: qa-shots
+          retention-days: 7
+          if-no-files-found: ignore
 
   deploy:
     # Runs only for a real push to main, after the test jobs above are green. This job

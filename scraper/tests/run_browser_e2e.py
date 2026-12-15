@@ -41,7 +41,13 @@ BROWSER_SUITES = [
     "test_hamburger_overlap_e2e.py",
     "test_lang_bar_e2e.py",
     "test_feed_views_e2e.py",
+    # Every page x 4 widths x light/dark: contrast, overflow, overlap, tap targets, menus.
+    "test_site_qa_e2e.py",
 ]
+
+# Suites that need longer than the default. The site sweep starts its own server (about a
+# minute with the DB) and then audits ~30 pages in 4 parallel viewports.
+SUITE_TIMEOUT = {"test_site_qa_e2e.py": 600}
 
 
 def main():
@@ -84,7 +90,7 @@ def main():
             cwd=SCRAPER_DIR,
             capture_output=True,
             text=True,
-            timeout=180,
+            timeout=SUITE_TIMEOUT.get(suite, 180),
         )
         elapsed = time.time() - t0
 
