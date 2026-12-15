@@ -43,12 +43,18 @@ def ours(msg):
 
 
 async def settle(page, tab):
-    await page.wait_for_function(
-        """(t) => { const s = document.querySelector(`#intelScreen > section[data-itab='${t}']`);
-                    const w = s && s.querySelector('.intel-wait');
+    try:
+        await page.wait_for_function(
+            """(t) => { const s = document.querySelector(`#intelScreen > section[data-itab='${t}']`);
+                        const w = s && s.querySelector('.intel-wait');
                     if (w) w.scrollIntoView();  // lazy cards only load near the viewport
                     return s && !s.hidden && s.innerText.trim().length > 20 && !s.querySelector('.ia-skel') && !w; }""",
-        arg=tab, timeout=60000)
+            arg=tab, timeout=60000)
+    except Exception:
+        # CI-only hang: say which tab never settled and what it showed.
+        state = await page.evaluate("""(t) => { const s = document.querySelector(`#intelScreen > section[data-itab='${t}']`);
+            return s ? [s.hidden, !!s.querySelector('.ia-skel'), s.querySelectorAll('.intel-wait').length, s.innerText.slice(0, 300)] : null; }""", tab)
+        raise AssertionError(f"tab {tab} never settled: [hidden, skeleton, waiting cards, text] = {state}")
     await page.wait_for_timeout(400)
 
 
