@@ -118,8 +118,8 @@ class TestBrowserRouting(ServerCase):
                 # Wide header: the avatar opens the account menu, and "Your profile" navigates.
                 await page.locator("#profileBtn").click()
                 await page.wait_for_timeout(150)
-                if await page.locator("#acctPop .acct-item").is_visible():
-                    await page.locator("#acctPop .acct-item").click()
+                if await page.locator("#acctPop .acct-item[data-go=\"profile\"]").is_visible():
+                    await page.locator("#acctPop .acct-item[data-go=\"profile\"]").click()
                 await page.wait_for_timeout(400)
                 self.assertTrue(page.url.endswith("/profile"), page.url)
 
