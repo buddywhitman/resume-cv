@@ -58,6 +58,7 @@ def btn(text, exact=False, after=900):
 def type_in(pg, sel, text, delay=55):
     loc = pg.locator(sel).first if isinstance(sel, str) else sel
     click(pg, loc, 300)
+    pg.keyboard.press("Control+A")           # a picker can come pre-filled; typing on top gave "DatabricksDatabricks"
     pg.keyboard.type(text, delay=delay)
     pg.wait_for_timeout(600)
 

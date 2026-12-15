@@ -286,11 +286,22 @@ def build(aud, meta, extra_clips=()):
         a, b = m["t0"] + marks["offset"], m["t1"] + marks["offset"]
         if m.get("chapter"):
             chapters.append((clock, m["chapter"]))
+            if not mob:
+                num, _, rest = m["chapter"].partition(". ")
+                who, _, what = rest.partition(": ")
+                head, sub = (who, what) if what else (rest, "")
+                cpng, cmp4 = tmp / f"{n + 1:02d}-chapter.png", tmp / f"{n + 1:02d}-chapter.mp4"
+                card(cpng, "end", head, [sub[:1].upper() + sub[1:]] if sub else [])
+                cwav = tmp / f"{n + 1:02d}-chapter.wav"
+                pad_audio(None, 2.6, cwav)
+                clip_from_still(cpng, cwav, cmp4, 2.6)
+                parts.append(cmp4)
+                clock += dur(cmp4)
         if m.get("cut") and m["kind"] == "say":
             cutpool.append((src, a, m["cut"], m.get("cutcap") or m["cap"], mob, m.get("zoom"), m.get("z")))
         out = tmp / f"{n + 1:02d}-{m['id']}.mp4"
         if m["kind"] == "prep":
-            sp = max(1.0, min(10.0, (b - a) / 2.2))
+            sp = max(1.0, (b - a) / 3.0)       # silent set-up never lasts more than ~3 s on screen, however long the page took
             wav = tmp / f"{n + 1:02d}.wav"
             pad_audio(None, (b - a) / sp, wav)
             video_clip(src, a, b, sp, None, 0, out, wav, mob)
