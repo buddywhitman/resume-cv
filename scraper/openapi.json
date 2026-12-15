@@ -438,6 +438,339 @@
           }
         }
       }
+    },
+    "/v1/export": {
+      "get": {
+        "summary": "Bulk export of matching jobs",
+        "operationId": "exportJobs",
+        "description": "Ultimate plan or an organisation seat. Streams every row matching the same filters as /v1/jobs, without pagination. A Pro key gets 403 upgrade_required. Parquet needs pyarrow on the server; without it the endpoint answers 503 and jsonl/csv still work.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/queryQ"
+          },
+          {
+            "$ref": "#/components/parameters/queryCompany"
+          },
+          {
+            "$ref": "#/components/parameters/queryDomain"
+          },
+          {
+            "$ref": "#/components/parameters/queryCategory"
+          },
+          {
+            "$ref": "#/components/parameters/queryRoleType"
+          },
+          {
+            "$ref": "#/components/parameters/queryLocationScope"
+          },
+          {
+            "$ref": "#/components/parameters/queryWorkMode"
+          },
+          {
+            "$ref": "#/components/parameters/queryTech"
+          },
+          {
+            "$ref": "#/components/parameters/queryVisa"
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "description": "jsonl (default), csv or parquet",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "jsonl",
+                "csv",
+                "parquet"
+              ],
+              "default": "jsonl"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The rows, streamed",
+            "content": {
+              "application/x-ndjson": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "application/vnd.apache.parquet": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Parquet unavailable on this server; use jsonl or csv"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        }
+      }
+    },
+    "/v1/signals/{name}": {
+      "get": {
+        "summary": "Market signals over the live index",
+        "operationId": "getSignal",
+        "description": "Organisation seats only; an individual Pro or Ultimate key gets 403 upgrade_required.",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "overview",
+                "technologies",
+                "vendors",
+                "flow",
+                "india",
+                "gcc",
+                "quant",
+                "it_services",
+                "semis",
+                "baskets",
+                "sector",
+                "function_mix"
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "technologies, gcc: row limit",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "description": "vendors: the category (listed in the response)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "company",
+            "in": "query",
+            "required": false,
+            "description": "flow: scope to one employer",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "weeks",
+            "in": "query",
+            "required": false,
+            "description": "flow: weeks of history",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "city",
+            "in": "query",
+            "required": false,
+            "description": "quant: city",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "tickers",
+            "in": "query",
+            "required": false,
+            "description": "sector (required there): comma-separated tickers",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "label",
+            "in": "query",
+            "required": false,
+            "description": "sector: a name for the custom index",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ticker",
+            "in": "query",
+            "required": false,
+            "description": "function_mix (required there): one ticker",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The signal",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        }
+      }
+    },
+    "/v1/datasets": {
+      "get": {
+        "summary": "Dataset catalog",
+        "operationId": "listDatasets",
+        "description": "Team and Enterprise organisations. Daily point-in-time Parquet panels in a Hive layout (<dataset>/date=YYYY-MM-DD/part-0.parquet). Lists every dataset with its partitions, rows, bytes and sha256.",
+        "responses": {
+          "200": {
+            "description": "The catalog",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        }
+      }
+    },
+    "/v1/datasets/{name}": {
+      "get": {
+        "summary": "One dataset's partitions",
+        "operationId": "getDataset",
+        "description": "Team and Enterprise organisations. Daily point-in-time Parquet panels in a Hive layout (<dataset>/date=YYYY-MM-DD/part-0.parquet).",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Partitions of the dataset",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        }
+      }
+    },
+    "/v1/datasets/{name}/{file}": {
+      "get": {
+        "summary": "Download one partition",
+        "operationId": "getDatasetFile",
+        "description": "Team and Enterprise organisations. Daily point-in-time Parquet panels in a Hive layout (<dataset>/date=YYYY-MM-DD/part-0.parquet). May redirect to a short-lived S3-compatible link.",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "file",
+            "in": "path",
+            "required": true,
+            "description": "The partition path from the catalog, e.g. date=2026-12-01/part-0.parquet",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The Parquet file",
+            "content": {
+              "application/vnd.apache.parquet": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "302": {
+            "description": "Redirect to a short-lived download link"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          }
+        }
+      }
     }
   },
   "components": {
