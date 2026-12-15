@@ -1,8 +1,8 @@
 # Apply queue
 
-Updated 2026-12-15 02:16 UTC. 190 ready · 6 applied · 4 held. Open the résumé, open the posting, apply. Then tell the Job Hunt session `applied <id>`.
+Updated 2026-12-15 02:18 UTC. 192 ready · 6 applied · 4 held. Open the résumé, open the posting, apply. Then tell the Job Hunt session `applied <id>`.
 
-## Reach out first, then apply (research and messages written) (39)
+## Reach out first, then apply (research and messages written) (41)
 
 | Score | Company | Role | Where | Links | Id |
 |---|---|---|---|---|---|
@@ -33,7 +33,9 @@ Updated 2026-12-15 02:16 UTC. 190 ready · 6 applied · 4 held. Open the résum�
 | 73 | Tailscale | Software Engineer, Networking (Dataplane) | Remote (United States) | [apply](https://job-boards.greenhouse.io/tailscale/jobs/4732897005) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/ca2e96be45/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/ca2e96be45/answers.json) · [outreach](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/ca2e96be45/outreach.md) · [research](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/ca2e96be45/research.md) | `ca2e96be45` |
 | 73 | Tailscale | Software Engineer, Strategic Projects | Remote (United States) | [apply](https://job-boards.greenhouse.io/tailscale/jobs/4721714005) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/b4662cf810/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/b4662cf810/answers.json) · [outreach](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/b4662cf810/outreach.md) · [research](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/b4662cf810/research.md) | `b4662cf810` |
 | 70 | Tensordyne | Ops/Developer Platform Engineer  | Munich, Germany (contractor) | [apply](https://job-boards.greenhouse.io/tensordyne/jobs/8911728002) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/d4e6b844a4/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/d4e6b844a4/answers.json) · [outreach](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/d4e6b844a4/outreach.md) · [research](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/d4e6b844a4/research.md) | `d4e6b844a4` |
+| 70 | Tensordyne | Hardware Design Engineer | Sunnyvale, CA (contractor) | [apply](https://job-boards.greenhouse.io/tensordyne/jobs/8548933002) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/9f3ad8aed5/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/9f3ad8aed5/answers.json) · [outreach](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/9f3ad8aed5/outreach.md) · [research](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/9f3ad8aed5/research.md) | `9f3ad8aed5` |
 | 64 | York Solutions (client: Target) | Backend Software Engineer - Java / Python (Hybrid) | Manyata Tech Park, Bengaluru | [apply](https://www.linkedin.com/messaging/thread/york-solutions-target-backend-java-python) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/5663640b1b/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/5663640b1b/answers.json) · [outreach](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/5663640b1b/outreach.md) · [research](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/5663640b1b/research.md) | `5663640b1b` |
+| 64 | Tensordyne | Software Engineer – Cloud Services – Rust | Munich, Germany (contractor) | [apply](https://job-boards.greenhouse.io/tensordyne/jobs/8911761002) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/d7bce0b681/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/d7bce0b681/answers.json) · [outreach](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/d7bce0b681/outreach.md) · [research](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/d7bce0b681/research.md) | `d7bce0b681` |
 | 64 | Wayam AI | Forward Deployed Engineer | not stated in the screenshot | [apply](https://www.wayam.ai/careers/forward-deployed-engineer) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/417b3d5a36/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/417b3d5a36/answers.json) · [outreach](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/417b3d5a36/outreach.md) · [research](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/417b3d5a36/research.md) | `417b3d5a36` |
 | 88 | Canonical | Junior Linux Kernel Engineer - Ubuntu | Home based - Worldwide | [apply](https://job-boards.greenhouse.io/canonical/jobs/5370815) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/2c483fdf20/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/2c483fdf20/answers.json) · [outreach](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/2c483fdf20/outreach.md) · [research](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/2c483fdf20/research.md) | `2c483fdf20` |
 | 79 | Supabase | Performance Engineer - Benchmarking | Remote, Global | [apply](https://jobs.ashbyhq.com/supabase/11beb619-0c25-4b11-9818-3f18e278c65b) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/dc59975345/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/dc59975345/answers.json) · [outreach](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/dc59975345/outreach.md) · [research](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/dc59975345/research.md) | `dc59975345` |
@@ -211,14 +213,14 @@ Updated 2026-12-15 02:16 UTC. 190 ready · 6 applied · 4 held. Open the résum�
 
 ```
 {
- "skipped": 1433,
+ "skipped": 1434,
  "closed": 140,
  "overflow": 131,
- "tailored": 190,
+ "tailored": 192,
  "needs_check": 90,
  "applied": 6,
  "held": 4,
- "scored": 3,
- "watch": 1
+ "watch": 1,
+ "scored": 1
 }
 ```
