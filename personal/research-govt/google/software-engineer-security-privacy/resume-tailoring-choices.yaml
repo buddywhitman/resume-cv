@@ -1,0 +1,8 @@
+# Owner-requested tailoring (2026-12-14) for Google · Software Engineer, Security/Privacy (Hyderabad, Early/1 yr). Facts from career-kb only.
+headline: "Software Engineer, Security/Privacy · OAuth 2.1 authorization, multi-tenant data isolation, Python and C++ backends"
+summary: "Backend engineer who shipped a remote MCP server with OAuth 2.1 (PKCE, dynamic client registration), closed a reported OAuth consent-phishing vector, and built JWT-derived tenant isolation across 38 tables. Python, C++ and distributed systems; 2,690-test codebase."
+availability: "Remote now; in the Hyderabad office from May 2027"
+track: backend
+sections: [experience, projects, open_source, skills, education, publications]
+pin_bullets: [exp-guaq.09, exp-guaq.10, exp-fettle.05, exp-fettle.03, exp-guaq.41]
+extra_keywords: ["security", "privacy", "identity and access management", "OAuth", "code review", "data structures and algorithms", "Python", "C++", "backend"]

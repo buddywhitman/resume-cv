@@ -43,11 +43,11 @@ Pressing "I applied" writes `applied-inbox/<time>-<id>-applied.json` to the `job
 
 ## Resume in 60 seconds
 ```bash
-git fetch origin && git checkout main && git pull --ff-only origin main       # PR #263 (the machine) and #277 (gate fixes) are merged; routines run from main
+git fetch origin && git checkout main && git pull --ff-only origin main       # routines run from main; mirror/docs PRs go jobhunt -> beta
 pip install -q pyyaml && python jobhunt/tracker.py init && git -C .jobhunt-state pull -q --rebase origin jobhunt-state
 cat .agents/handoff/STATE.md; ls -t .agents/handoff/log | head -1
 ```
-`config.yaml -> vault.branch` is `jobhunt-vault`: `vault_export.py --push` writes the mirror (`personal/`, `career-kb/companies/`, `.agents/handoff/`) there, never to `main`. The owner opens a PR from it when they want the mirror on `main`.
+`config.yaml -> vault.branch` is `jobhunt` (one persistent branch, owner order 2026-12-15; the old `jobhunt-vault` and per-run branches are deprecated): `vault_export.py --push` writes the mirror (`personal/`, `career-kb/companies/`, `.agents/handoff/`) there, never to `main`. Docs and skill edits go on the same branch. Keep one open PR `jobhunt` -> `beta` (Conventional Commit title); squash-merge it once CI is green, then the branch is reused as is (fast-forward it to `origin/beta` before the next batch). Never create `claude/scout-<date>` branches.
 Then take a role under "Deep tier still to prepare" **that has a real KB match** (the list is ordered by score, and the top of it has been weak fit for several runs: read "Open decisions" in the newest log first) and follow `.claude/skills/jobhunt-deep/SKILL.md`.
 
 ## Session gotchas (learned the hard way)
@@ -56,7 +56,7 @@ Then take a role under "Deep tier still to prepare" **that has a real KB match**
 - Intake's "posting closed" is only the script's verdict. Confirm on the employer's own board API (Ashby: `api.ashbyhq.com/posting-api/job-board/<slug>`, Greenhouse: `boards-api.greenhouse.io/v1/boards/<slug>/jobs`) before telling the owner a role is gone.
 - Per-company cap: 2 mass packets, 3 deep. A better role can sit in `overflow` behind two weaker ones: surface it to the owner, do not override.
 - A shell `cd` into `.jobhunt-state/applications/<id>` can make the harness treat it as a worktree: run scripts with absolute paths (`python /home/user/resume-cv/jobhunt/tracker.py ...`) from the repo root instead.
-- After every scout or deep batch: `run.py queue`, `tracker.py sync`, `vault_export.py --push`, republish the Apply Queue artifact (read it first), commit the regenerated `STATE.md`/`personal/`/`career-kb/companies/` to a branch (never `main`) so the working tree is clean.
+- After every scout or deep batch: `run.py queue`, `tracker.py sync`, `vault_export.py --push`, republish the Apply Queue artifact (read it first), commit the regenerated `STATE.md`/`personal/`/`career-kb/companies/` to the single `jobhunt` branch (never `main`, never a new branch) so the working tree is clean.
 
 ## Pull requests (owner, 2026-11-19)
 Always merge a PR yourself once CI/CD passes; fix any breakage first (root cause, never skip or disable a test). Mark a draft ready, check it is mergeable and green, then merge (squash for docs and small fixes). Never merge `jobhunt-state` into `main`; the vault branch is merged only when the owner asks.

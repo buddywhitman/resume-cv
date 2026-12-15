@@ -1,0 +1,60 @@
+                                                       Pulkit Kumar
++91 90030 37804 | pulkit.talks@gmail.com | buddywhitman.vercel.app | linkedin.com/in/buddywhitman | github.com/buddywhitman
+          Hardware Design Engineer · BMS and low-voltage electronics, STM32 firmware, bring-up and diagnosis
+  Bengaluru, India (IST, UTC+5:30) · Available immediately, remote from India as a contractor through my own company (no visa or sponsorship
+                                                                     needed).
+Electronics Head of a ~40-member solar race-car team: architected a central STM32H7 ECU and a custom BMS (S32K144 master over
+CAN), returned a legacy BMS to service, and wrote driver-display firmware. Software side: inference serving, vLLM and SGLang
+contributions.
+EXPERIENCE
+Chief Technology Officer                                                                                             Jul 2026 - Present
+Guaq AI                                                                                                                   Bengaluru, IN
+  Built and run a live index of 616K+ job postings read directly from 14,395 employer applicant-tracking boards through 49 source
+  integrations, with 92% re-verified live each week.
+  Authored 94% of a 615-commit codebase (~179K lines) with 2,690 automated tests and 30 architecture decision records.
+Systems Head                                                                                                      Sep 2023 - Aug 2026
+Team SolarMobil, MIT Manipal                                                                                                Manipal, IN
+  Architected the car’s low-voltage electronics around a central STM32H7 ECU on FreeRTOS, integrating 40+ CAN-based sensor drivers
+  (throttle, brake, temperature, Hall, IMU, GPS, ultrasonic, crash) across 2 vehicle generations.
+  Designed a custom BMS architecture (PMIC selection, NXP S32K144 master over CAN, ST AEK-BMS slave) with Coulomb-counting SoC
+  corrected by OCV, plus SoH/SoP from per-cell voltage and temperature.
+  Returned a legacy Orion BMS, unused for ~5 years because of a cell-tap fault, to service; diagnosed and repaired the recurrence a
+  year later.
+  Diagnosed a previously unflagged FreeRTOS–TouchGFX initialization race that crashed the STM32H750 display; the fix was adopted
+  upstream by FastBit Embedded Systems.
+Founding Engineer                                                                                                  Jan 2026 - Jun 2026
+Fettle                                                                                                                   Hyderabad, IN
+  Took a hospital voice agent from a managed-platform prototype to a self-hosted trilingual production stack in four months, cutting
+  first-response latency from ~4 s to under 800 ms and CPU by 30% on a 4 GB host.
+  Designed a single worker that handles inbound and outbound calls: room-name call routing, tool calls for doctor lookup, booking and
+  escalation, IST date grounding, and an outbound-feedback-to-booking handoff, on a shared inference pool that fits a 4 GB VM.
+Digital Design Engineer                                                                                            Apr 2024 - Jun 2024
+CoreEL Technologies                                                                                                       Bengaluru, IN
+  Designed Verilog RTL for CAN and I2C bus controllers from microarchitecture specs and brought them up on a Zynq-7000 FPGA
+  (Vivado/Vitis), closing timing with the UVM verification team.
+  Implemented the CAN and I2C bus-controller RTL and validated it on a Zynq-7000 FPGA, working through synthesis, constraints and
+  timing closure.
+PROJECTS
+HFT engine (C++20)
+  Built a C++20 matching engine with a wait-free SPSC ingress ring and an allocation-free price-time order book (integer ticks, flat L1-
+  resident price ladder): 15 ns SPSC p99, 27 ns match p99 and 57M ops/s, measured with RDTSC and perf counters on a pinned core.
+OPEN SOURCE
+  Contributed FlowPrefill to vLLM's v1 scheduler: CUDA-event sub-chunk prefill preemption with a starvation bound found during
+  benchmarking, cutting P99 TTFT 21% (991 → 779 ms) and mean TTFT 8.5% on Qwen3-1.7B at zero added host syncs.
+SKILLS
+Practices: Compliance, testing, unit testing, architecture decision records, Agile, mentoring
+ML / AI: inference, AI agents, LiveKit Agents, Model Context Protocol (MCP), OpenAI API, vLLM, CLIP, PyTorch
+Embedded & Hardware: PCB design, ESP32, CAN, FreeRTOS, TouchGFX, Vivado, NVIDIA Jetson, STM32, XBee
+Systems: CPU, TCP/IP, lock-free data structures, performance engineering
+Backend & Data: FastAPI, OAuth 2.0/2.1, PostgreSQL, REST APIs, Redis, web scraping, BigQuery, Celery, Django
+EDUCATION
+Manipal Institute of Technology (MAHE), Manipal                                                            Jul 2023 - Jul 2027 (expected)
+B.Tech, Electrical & Electronics Engineering (graduating July 2027); Minor in Data Science (MAHE × Johns Hopkins BSPH)
+PUBLICATIONS, PATENTS & HONOURS
+  IEEE VTC 2026 (first author): Physics-Informed Stochastic Receding Horizon Control for Energy Management in Solar Racing
+  Scientific Reports (Springer Nature) 2026: Multimodal Emotion-Adaptive Biofeedback System · Applied Psychophysiology and
+  Biofeedback (Springer Nature) 2026: pilot RCT on autonomic regulation and stress (co-author)
+  AISTATS 2027 submission, first author (causal inference, under review)
+  3 Indian provisional patents · Finalist (top 30 of 13K+ teams), Emergent x YC VibeCon 2026 · 8 awards, ESVC 2025-26 (Best Engineering
+  Design twice)
+

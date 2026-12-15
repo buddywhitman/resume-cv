@@ -266,10 +266,12 @@ def push(message):
     # Commit on a temporary worktree of the vault branch so the caller's checkout (often detached) is untouched.
     import tempfile
     wt = os.path.join(tempfile.mkdtemp(prefix="jobhunt-vault-"), "wt")
-    git("fetch", "-q", "origin", branch)
+    base = cfg.get("base") or "beta"
+    have = git("ls-remote", "--exit-code", "--heads", "origin", branch, check=False).returncode == 0
+    git("fetch", "-q", "origin", branch if have else base)
     if os.path.isdir(wt):
         git("worktree", "remove", "--force", wt, check=False)
-    git("worktree", "add", "-q", "--detach", wt, f"origin/{branch}")
+    git("worktree", "add", "-q", "--detach", wt, f"origin/{branch if have else base}")
     try:
         for p in paths:
             src, dst = os.path.join(ROOT, p), os.path.join(wt, p)
