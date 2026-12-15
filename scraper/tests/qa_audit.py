@@ -144,7 +144,11 @@ async def launch(pw):
     return await pw.chromium.launch(**({"executable_path": exe} if exe else {}))
 
 
-QUIET_CSS = "*,*::before,*::after{transition:none!important;animation:none!important;caret-color:transparent!important}"
+# Transitions off so a screenshot is not mid-fade, and the toast hidden: it is a timed
+# live-region overlay that floats over whatever is under it for three seconds by design
+# (CI's seeded feed raised one over /referrals at 390px), not a layout that overlaps.
+QUIET_CSS = ("*,*::before,*::after{transition:none!important;animation:none!important;caret-color:transparent!important}"
+             "#toast{display:none!important}")
 
 
 async def set_theme(page, theme: str):
