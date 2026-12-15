@@ -15,7 +15,7 @@ posthog==3.7.4
 # Parquet is the format the B2B buyers actually load - a quant pulls a panel into polars,
 # they do not click a dashboard. public_api degrades to a clear 503 pointing at jsonl/csv
 # if this is ever absent, so a deployment that cannot install it still serves the API.
-pyarrow==17.0.0
+pyarrow==23.0.1
 # feed_index.py: the feed's in-memory columnar index (every filter click is numpy masks, not
 # a Postgres query). Already installed with pyarrow; pinned so an upgrade is deliberate.
 numpy==2.2.6
