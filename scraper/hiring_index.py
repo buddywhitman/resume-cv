@@ -17,6 +17,7 @@ import os
 import threading
 import time
 
+import index_chart
 import intel
 import job_hubs
 
@@ -744,15 +745,15 @@ MK_CSS = """
 :root[data-theme=dark] .mk{--up:#5fe08c;--dn:#ff8078;--up-bg:rgba(95,224,140,.16);--dn-bg:rgba(255,128,120,.16)}
 .mk h1{font-size:clamp(28px,4.4vw,46px);line-height:1.05;margin:6px 0 8px}
 .mk-eyebrow{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin:14px 0 0;color:var(--muted)}
-.mk-sub{font-size:17px;max-width:70ch;margin:0 0 14px;color:var(--muted)}
-.mk-kpis{display:grid;grid-template-columns:2fr repeat(4,1fr);gap:12px}
+.mk-sub{font-size:17px;margin:0 0 14px;color:var(--muted)}
+.mk-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .mk-kpi{border:var(--bd);background:var(--surface);border-radius:12px;padding:12px 14px;min-width:0}
 .mk-kpi b{display:block;font-family:'Bricolage Grotesque',sans-serif;font-size:28px;line-height:1.1}
 .mk-kpi span{font-size:12px;color:var(--muted)}
 .mk-kpi .ix-chart{height:56px;margin-top:4px}
 .mk-kpi b.up{color:var(--up)}.mk-kpi b.dn{color:var(--dn)}
-.mk-tldr{font-size:16px;margin:14px 0 0;max-width:90ch}
-.mk-b2b{font-size:13px;margin:8px 0 0;padding:8px 12px;border-left:4px solid var(--lime,#CCFF33);background:var(--surface-2);max-width:90ch}
+.mk-tldr{font-size:16px;margin:14px 0 0}
+.mk-b2b{font-size:13px;margin:8px 0 0;padding:8px 12px;border-left:4px solid var(--lime,#CCFF33);background:var(--surface-2)}
 .mk-b2b a{color:inherit;font-weight:700}
 .mk-bar{position:sticky;top:var(--top-h,64px);z-index:20;background:var(--bg);border-bottom:var(--bd);
   margin:18px -18px 0;padding:10px 18px;display:flex;gap:12px;align-items:center}
@@ -766,7 +767,8 @@ MK_CSS = """
 .mk-seg button[aria-pressed=true]{background:var(--text);color:var(--bg)}
 .mk-panel{padding-top:16px}
 .mk-panel>h2{margin:8px 0 4px}
-.mk-lede{color:var(--muted);margin:0 0 12px;max-width:80ch}
+.mk-lede{color:var(--muted);margin:0 0 12px}
+.mk .hub-lede,.mk p{max-width:none}
 .mk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
 .mk-tile{border:var(--bd);background:var(--surface);border-radius:12px;padding:12px 14px;min-width:0}
 .mk-tile header{display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -808,7 +810,7 @@ MK_CSS = """
 .mk-cta h2{margin-top:0}.mk-cta .btn{margin:4px 6px 4px 0;display:inline-block}
 .mk.js [data-only]{display:none}
 .mk.js [data-only].on{display:block}
-@media(max-width:900px){.mk-kpis{grid-template-columns:repeat(2,1fr)}.mk-kpis .mk-kpi:first-child{grid-column:1/-1}
+@media(max-width:900px){.mk-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
   .mk-bar{margin:12px -12px 0;padding:8px 12px;flex-wrap:wrap}.mk-tabs{flex-basis:100%}}
 @media(max-width:640px){.mk-t .c-b,.mk-t .c-t,.mk-t .rk,.mk-t .c-a,.mk-t .c-bar{display:none}
   .mk-ctl .mk-opt{display:none}.mk-ctl.open .mk-opt{display:flex}.mk-morefilters{display:inline-block}
@@ -936,8 +938,8 @@ def render(s: dict, base_url: str) -> dict:
 <p class="mk-eyebrow">Live · updated daily · as of {_e(s['as_of'])}</p>
 <h1>The job market today</h1>
 <p class="mk-sub">Which roles, skills, tech, places, employers and visa sponsors are rising and falling, read every day from employers' own job boards.</p>
+{index_chart.render(s['series'])}
 <div class="mk-kpis">
-<div class="mk-kpi"><b>{s['index']:.1f}</b><span>Hiring Index, base 100{f" · {int(level):,} open roles on the same employers" if level else ""}</span>{_spark(s['series'][-90:], 640, 70)}</div>
 {kpi(c7, "7 days")}{kpi(c30, "30 days")}{kpi(c90, "90 days")}
 <div class="mk-kpi"><b>{len(rows):,}</b><span>movers tracked today</span></div>
 </div>
@@ -988,8 +990,6 @@ def render(s: dict, base_url: str) -> dict:
 <noscript><p>The full board is at <a href="/index/board.json">/index/board.json</a>.</p></noscript>
 </section>
 
-<h2>The Hiring Index</h2>
-{_spark(s['series'])}
 <section class="mk-cta"><h2>Want this for your market, competitors or portfolio?</h2>
 <p>Everything here comes from the same daily panel behind Employed's hiring intelligence: per-employer series, peers, stacks, locations and visa signals, by API, MCP and bulk datasets. Try it yourself, no demo call needed.</p>
 <p><a class="btn primary" href="/intel">Explore hiring intelligence</a> <a class="btn" href="/docs">API docs</a> <a class="btn" href="/index/board.json">Today's board (JSON)</a></p></section>
@@ -1000,7 +1000,7 @@ own posted date in this window against the window before. Skill and product shar
 dates. Everything here is rebuilt once a day.</p>
 <p class="hub-meta">Data: <a href="/index.json">/index.json</a> · <a href="/index/board.json">/index/board.json</a> · <a href="/index.md">/index.md</a> · <a href="/index/feed.xml">RSS</a> · <a href="/index/archive">Monthly issues</a> · <a href="/index/skills">Skills</a> · <a href="/index/sectors">Sectors</a> · <a href="/index/vendors">Vendors</a>.</p>
 </div>
-<script>{MK_JS}</script>
+<script>{MK_JS}{index_chart.JS}</script>
 """
     faq = [("What is the Employed Hiring Index?",
             "A same-store index (base 100) of advertised roles on employers' career boards, refreshed daily."),
@@ -1019,7 +1019,7 @@ dates. Everything here is rebuilt once a day.</p>
             {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]},
     ]
     return {"title": title, "description": desc, "canonical": url, "jsonld": jsonld,
-            "body": f"<style>{IX_CSS}{MK_CSS}</style>" + body}
+            "body": f"<style>{IX_CSS}{MK_CSS}{index_chart.CSS}</style>" + body}
 
 
 def to_json(s: dict) -> str:
