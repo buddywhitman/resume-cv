@@ -159,7 +159,7 @@ here no longer exists in the code.
 | `apply_skipped` | browser | the person says they did not apply (BL-13) |
 | `apply_abandoned` | browser | the reason given in the "why not" dialog |
 | `tracker_status_changed` | browser | any tracker status change made by the person |
-| `paywall_shown` | browser | the plans sheet opens, with `trigger` (BL-03) |
+| `paywall_shown` | browser | the plans sheet opens, with `trigger` (BL-03): `first_apply` (after the first confirmed application, once per browser, BL-10), `feed_gate`, `filter_gate`, `map`, `referral_contacts`, `company_alerts`, `api_button`, `api_card`, `api_trial`, `profile`, `tier_cta` |
 | `paywall_dismissed` | browser | it closes without a checkout, with `trigger` and `open_s` (BL-03) |
 | `pricing_opened` | browser | the landing pricing section scrolls into view (BL-03) |
 | `interval_toggled` | browser | monthly/yearly switched on the landing table (BL-03) |

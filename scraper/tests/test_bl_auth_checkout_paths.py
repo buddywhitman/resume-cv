@@ -72,5 +72,24 @@ class SignedOutCheckout(unittest.TestCase):
         self.assertIn("resumePendingCheckout();", signed_in[:4000])
 
 
+class PaywallAfterFirstApply(unittest.TestCase):
+    """BL-10: the plans sheet follows the first confirmed application, not the third
+    Apply click on the way to an employer's page."""
+
+    def test_apply_click_no_longer_opens_the_paywall(self):
+        fn = body_of(tpl(), "function doApply(id, opts)")
+        self.assertNotIn("openPaywall(", fn)
+
+    def test_first_confirmed_apply_offers_once(self):
+        src = tpl()
+        self.assertIn('status === "applied" && prev !== "applied") offerAfterFirstApply()',
+                      body_of(src, "function trackApplication(jobId, status, remarks, source)"))
+        fn = body_of(src, "function offerAfterFirstApply()")
+        self.assertIn("applied !== 1", fn)
+        self.assertIn('"guaq.pwFirstApply"', fn)
+        self.assertIn('openPaywall("first_apply")', fn)
+        self.assertIn("state.paid", fn)
+
+
 if __name__ == "__main__":
     unittest.main()

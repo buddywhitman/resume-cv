@@ -6683,6 +6683,7 @@ function openPaywall(trigger){
   sheet.classList.add("on");
   if (already) return;
   _paywall = { trigger: trigger || "other", at: Date.now(), checkout: false };
+  if (trigger !== "first_apply" && $("shPayH")) $("shPayH").textContent = tl("Get the fresh ones first.");
   track("paywall_shown", { trigger: _paywall.trigger, plan_tier: state.planTier || "free",
                            signed_in: !!state.user, total: (typeof RAW_JOBS !== "undefined" ? RAW_JOBS.length : 0) });
   watchPaywallClose(sheet);
@@ -8722,9 +8723,31 @@ function doApply(id, opts){
   // the career page tab that already opened.
   trackApplication(id, "visited", "", "apply_click");
   state.seen++;
-  if (!state.paid && state.seen >= 3 && !opts.background) {
-    setTimeout(function(){ openPaywall("apply_count"); }, 600);
-  }
+  // BL-10: no paywall on the third Apply click any more. Three clicks are not three
+  // applications (most of those tabs close at "create an account"), and interrupting
+  // someone on their way to an employer's page is the worst moment to sell. The offer
+  // now comes after the first application they confirm: see offerAfterFirstApply().
+}
+
+// BL-10: the upgrade offer follows the first application the person confirms ("Yes, I
+// applied", from the prompt or the tracker), once per browser. That is the moment the
+// product has demonstrably worked for them, so the offer reads as "more of this", not as
+// a gate in front of something they have not had yet.
+function offerAfterFirstApply(){
+  if (state.paid || (state.planTier && state.planTier !== "free")) return;
+  var applied = Object.keys(state.applications || {}).filter(function(k){
+    return (state.applications[k] || {}).status === "applied";
+  }).length;
+  if (applied !== 1) return;
+  try {
+    if (localStorage.getItem("guaq.pwFirstApply")) return;
+    localStorage.setItem("guaq.pwFirstApply", String(Date.now()));
+  } catch (e) {}
+  setTimeout(function(){
+    var h = $("shPayH");
+    if (h) h.textContent = tl("First application in. See every role that fits you.");
+    openPaywall("first_apply");
+  }, 900);
 }
 
 // The one write path for the whole application-tracking pipeline: an automatic
@@ -8758,6 +8781,7 @@ function trackApplication(jobId, status, remarks, source){
             { source: source || "other", from: prev, match: jj.match, category: jj.category,
               level: jj.level, src: jj.src, plan_tier: state.planTier || "free" });
     }
+    if (res && res.success && status === "applied" && prev !== "applied") offerAfterFirstApply();
     if (res && res.success && source && source !== "apply_click") {
       // A person telling us what happened after the click: the tracker's whole point.
       track("tracker_status_changed", { from: prev, to: status, source: source,
