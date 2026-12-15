@@ -60,6 +60,10 @@ MAX_DAYS = 180
 # draws the same days as annotations). Skill, function and seniority series jump on them
 # without any hiring change.
 RETAG_DAYS = ("2026-10-13", "2026-10-14")
+# Days the visa tagging itself changed. 2026-12-09 is the first snapshot after the refusal-detection
+# fix (#392) was re-tagged on prod: stated sponsorship fell from about 3.3% to 0.7% of roles overnight
+# at full coverage. That is our tagging, not employers, so charts start after it.
+VISA_RETAG_DAYS = ("2026-12-09",)
 MAX_ENTITIES = 8          # series on one chart; more folds into small multiples client-side
 
 
@@ -1231,6 +1235,9 @@ def visa_series(conn, companies: Optional[list] = None, country: str = "", days:
     days = _days(days, 60)
     co_filter = "AND company = ANY(%(cos)s)" if companies else ""
     with conn.cursor() as cur:
+        cur.execute(LATEST_OBSERVED_SQL)
+        d1 = cur.fetchone()[0]                     # a day still being read is not a point yet
+        co_filter += " AND snapshot_date <= %(d1)s" if d1 else ""
         if country:
             cur.execute(f"""
                 SELECT snapshot_date AS d,
@@ -1240,7 +1247,7 @@ def visa_series(conn, companies: Optional[list] = None, country: str = "", days:
                 WHERE snapshot_date >= CURRENT_DATE - %(days)s AND observed
                   AND by_country_visa IS NOT NULL {co_filter}
                 GROUP BY 1 ORDER BY 1;
-            """, {"c": country, "days": days, "cos": companies or []})
+            """, {"c": country, "days": days, "cos": companies or [], "d1": d1})
         else:
             cur.execute(f"""
                 SELECT snapshot_date AS d,
@@ -1251,11 +1258,15 @@ def visa_series(conn, companies: Optional[list] = None, country: str = "", days:
                 WHERE snapshot_date >= CURRENT_DATE - %(days)s AND observed
                   AND by_visa IS NOT NULL {co_filter}
                 GROUP BY 1 ORDER BY 1;
-            """, {"days": days, "cos": companies or []})
+            """, {"days": days, "cos": companies or [], "d1": d1})
         rows = _rows(cur)
     for r in rows:
         r["stated_yes_pct"] = round(100.0 * (r["stated_yes"] or 0) / r["roles"], 2) if r["roles"] else None
-    return {"country": country, "series": rows}
+    seen = {str(r["d"])[:10] for r in rows}
+    retags = [d for d in VISA_RETAG_DAYS if rows and str(rows[0]["d"])[:10] < d <= max(seen)]
+    return {"country": country, "series": rows, "retag_days": retags, "valid_from": retags[-1] if retags else None,
+            "note": ("Visa tagging changed on " + retags[-1] + ", so the line starts there; earlier days used "
+                     "different rules and are not comparable.") if retags else ""}
 
 
 # --------------------------------------------------------------------------------------
@@ -1379,7 +1390,7 @@ def market_coverage_events(conn) -> tuple[list, dict]:
     days = 90                                      # the same cap as skill_trends: jsonb is expanded
     pts = series(conn, None, days)["series"]
     tags = tagging_breaks(_total_mentions(conn, None, days), {p["d"]: p["level"] for p in pts})
-    out = coverage_event_days(pts, set(tags) | set(RETAG_DAYS))
+    out = coverage_event_days(pts, set(tags) | set(RETAG_DAYS) | set(VISA_RETAG_DAYS))
     _COVERAGE_MEMO.clear()
     _COVERAGE_MEMO[newest] = (_t.time(), out)
     return out

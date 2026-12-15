@@ -2,9 +2,10 @@
 
 - Posting: https://boards.greenhouse.io/cloudflare/jobs/8043305?gh_jid=8043305
 - Location: Distributed (abroad)
-- Status: **tailored** · tier mass · score 73 · eligibility stretch
+- Status: **closed** · tier mass · score 73 · eligibility stretch
 - Deep prepared: no
 - Tracker id: `334742c360` (state branch `jobhunt-state`, `applications/334742c360/`)
+- Note: Posting gone upstream (greenhouse HTTP 404), swept 2026-12-14.
 - Eligibility reasons: stretch: remote listed for 'distributed' with no residency or authorisation requirement: apply as a contractor through your Indian company
 
 ## What is in this folder

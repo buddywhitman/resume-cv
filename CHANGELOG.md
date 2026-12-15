@@ -2,6 +2,90 @@
 
 Every production release, newest first. Generated from each promotion pull request (docs/releasing.md); edit the PR body, not this file.
 
+## [1.8.5] - 2026-12-13
+
+**The job market today, on one public page**
+
+The Hiring Index page now shows what is rising and falling across the whole job market each day. City search now finds a place under any of its spellings.
+
+### Features
+
+- **The job market today** — The index page shows the day's biggest risers and fallers across roles, skills, tech stacks, locations, experience levels, employers, work setup, education, industries and stated visa sponsorship. Each comes over the last 7 or 30 days, ranked by the size of the move. Tabs split the page by topic. An explorer table can be filtered by country, level, stack and direction and sorted by any column, and a view's link reopens it as you left it.
+- **Light and dark mode on public pages** — A theme switch sits next to Sign in. Pages follow your device's setting until you pick one.
+
+### Bug fixes
+
+- **Rows looked empty in dark mode** — The index tables used dark text on a dark background and ran off the side of phone screens. They are now readable in both themes at any width.
+- **City search missed other spellings** — In the API, CLI and AI tools, searching "Bangalore" missed every role listed as "Bengaluru": for one employer it found none of 121. In the feed, searching a nearby area such as Noida or Thane used to return its whole region. Other spellings and former names (Bombay, Calcutta, Gurgaon) now find the city, and nearby areas stay separate.
+- **Referral copy** — The landing page promised cash and up to 50% off. Referrals earn coins worth up to 25% off your next payment, and the page now says so.
+
+### Improvements
+
+- **Five new guides** — VLSI and chip design jobs for freshers in India, how often postings state visa sponsorship (US, UK, Canada, Germany), NVIDIA India, Micron India, and Kolkata and Ahmedabad jobs for freshers.
+
+### Under the hood
+
+- **Index: daily `flow_snapshot` (one grouped scan, 120s cap), `/index/board.json`, `docs/dashboard.md` section.**
+- **`taxonomy.city_spellings` is the one rule for city aliases (API, scorer, dashboard feed engine).**
+- **Ingestion docs: refreshed the India graduate-employer gap list.**
+
+## [1.8.4] - 2026-12-13
+
+**index section pages, and public claims that now match the code**
+
+Released 2026-12-13. 1 new feature, 4 bug fixes.
+
+### Features
+
+- **New Hiring Index section pages.** — `/index/skills` shows which skills employers are naming more and less (7 and 30 days, plus newly appearing ones), `/index/sectors` shows open roles and same-store change by sector, and `/index/vendors` shows each product's share of hiring demand within its category. They are built from the same daily snapshot as `/index`, so they add no database work, and each is in the sitemap and linked from the index.
+
+### Bug fixes
+
+- **The referral copy now says what we pay.** — The landing page promised "You keep 50% of everything a new user pays". Each friend who subscribes actually adds 99 coins in India or 1 elsewhere, taken off your next subscription payment, up to 25%. Fixed in all 16 languages.
+- **The EmployedBot page is accurate about the browser.** — It said we use no headless-detection evasion. For a minority of sites that only render jobs in a browser we use a headless browser with an automation-masking plugin, which follows the same robots.txt and crawl-delay checks. The page now says so.
+- **Session replay needs your consent.** — PostHog replay recorded every visitor from page load. It now starts only after you accept the analytics banner, which now mentions it. Event analytics are unchanged.
+- **The index logs why a build fails.** — After a failed snapshot build it waits 5 minutes before the next attempt instead of retrying on every request.
+
+### Under the hood
+
+- **Visitors who decline or have not answered the banner are no longer recorded, so replay volume will drop.**
+
+## [1.8.3] - 2026-12-13
+
+**Index: static page, rebuilt once a day at a low-traffic hour, saved ac**
+
+Released 2026-12-13. 1 new feature(s), 4 bug fix(es).
+
+### Features
+
+- **Index: static page, rebuilt once a day at a low-traffic hour, saved across restarts**
+
+### Bug fixes
+
+- **Accounts: merged accounts keep their tracker and followed companies**
+- **Mcp: keep revoked OAuth tokens revoked across a restart**
+- **Blog: the index reads more than 13,000 employer career sites, not about 5,000**
+- **Index: a cold snapshot never holds a request; 503 with Retry-After while it builds**
+
+## [1.8.2] - 2026-12-13
+
+**Index: published track record, archive and frozen monthly issues**
+
+Released 2026-12-13. 2 new feature(s), 1 bug fix(es).
+
+### Features
+
+- **Index: published track record, archive and frozen monthly issues**
+- **B2b: live Hiring Index teaser on /intel**
+
+### Bug fixes
+
+- **Index: country names, skills ranked by share points, 90-day change with a short panel**
+
+### Under the hood
+
+- **Blog: how the Employed Hiring Index works**
+
 ## [1.8.1] - 2026-12-13
 
 **Index: RSS feed and an llms.txt line for the Hiring Index**

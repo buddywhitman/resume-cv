@@ -2,9 +2,10 @@
 
 - Posting: https://job-boards.greenhouse.io/abinbev/jobs/8868234002
 - Location: Remote (remote)
-- Status: **tailored** · tier mass · score 76 · eligibility ok
+- Status: **closed** · tier mass · score 76 · eligibility ok
 - Deep prepared: no
 - Tracker id: `a36d5d70f0` (state branch `jobhunt-state`, `applications/a36d5d70f0/`)
+- Note: Posting gone upstream (greenhouse HTTP 404), swept 2026-12-14.
 - Eligibility reasons: ok: remote with no country restriction in the listing; ok: remote: available from 2026-12; ok: established employer (established): the startup funding rule does not apply
 
 ## What is in this folder

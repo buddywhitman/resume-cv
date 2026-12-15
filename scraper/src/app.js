@@ -9972,7 +9972,10 @@ function countryName(code){
       if (cs[j].code === code) return cs[j].name;
     }
   }
-  return String(code || "").toUpperCase();
+  var c = String(code || "").toUpperCase();
+  // Codes outside the onboarding taxonomy (BH, AO, ...) still read as names.
+  try { if (/^[A-Z]{2}$/.test(c)) return new Intl.DisplayNames(["en"], { type: "region" }).of(c) || c; } catch (e) {}
+  return c;
 }
 function authCountryNames(){ return authCountries().map(countryName); }
 
@@ -11461,7 +11464,9 @@ function iaEntityLabel(key){
   key = String(key || "");
   if (key.slice(0, 2) === "T:") {
     var t = key.slice(2), m = (IA.tickers || []).filter(function(x){ return x.ticker === t; })[0];
-    return t + (m && m.name ? " · " + m.name : "");
+    var nm = m && m.name ? String(m.name) : "";
+    if (nm && nm === nm.toLowerCase()) nm = nm.replace(/\b[a-z]/g, function(c){ return c.toUpperCase(); });   // index lists store some names lower-case
+    return t + (nm ? " · " + nm : "");
   }
   if (key.slice(0, 2) === "S:" || key.slice(0, 2) === "I:") return key.slice(2).replace("|sourced", " (sourced)");
   if (key.slice(0, 2) === "M:") return key.slice(2) + " cap";
@@ -11719,7 +11724,10 @@ function iaAddToWatchlist(key){
 // Saved views: a name, a tab and that tab's parameters. Applied by re-opening the tab
 // with the parameters filled in.
 function iaViewBar(tab, getParams, apply){
-  var bar = document.createElement("div");
+  var box = document.createElement("details"), bar = document.createElement("div");
+  box.className = "ia-viewbox";
+  box.innerHTML = "<summary>Saved views</summary>";
+  box.appendChild(bar);
   bar.className = "ia-views";
   IA.views = IA.views || {}; IA.views[tab] = bar;   // shown in the shared bar by iaBarExtras
   function draw(){
@@ -11953,7 +11961,7 @@ function iaRenderOverview(){
     var rows = (d.surges || []).slice(0, 5).concat((d.declines || []).slice(0, 5));
     var max = Math.max.apply(null, rows.map(function(r){ return Math.abs(r.delta); }).concat([1]));
     iaTable(mv, [
-      { key: "key", label: "Country", fmt: function(r){ return esc(r.key) + (r.new ? " <span class='ia-tag'>new</span>" : ""); } },
+      { key: "key", label: "Country", fmt: function(r){ return esc(/^[a-z]{2}$/i.test(r.key) ? countryName(String(r.key).toLowerCase()) : iaNice(r.key)) + (r.new ? " <span class='ia-tag'>new</span>" : ""); } },
       { key: "before", label: d.since, num: true, fmt: function(r){ return iaFmt(r.before); } },
       { key: "after", label: d.as_of, num: true, fmt: function(r){ return iaFmt(r.after); } },
       { key: "delta", label: "Change", num: true, fmt: function(r){ return iaDiv(r.delta, max) + " " + (r.delta > 0 ? "+" : "") + iaFmt(r.delta); } },
@@ -12064,7 +12072,7 @@ function iaRenderCompare(){
     if (!IA.compare.length && !IA.cmpSeeded && (IA.tickers || []).length) {       // never an empty page: start from the five biggest tickers
       IA.cmpSeeded = true;
       IA.compare = IA.tickers.slice().sort(function(a, b){ return (b.open_roles || 0) - (a.open_roles || 0); }).slice(0, 5).map(function(t){ return "T:" + t.ticker; });
-      toast(tl("Starter comparison: the five tickers with most open roles. Replace them with your own."));
+      IA.cmpSeedKey = IA.compare.join(",");
     }
     var chips = $("iaCmpChips"), dim = $("iaCmpDim").value, key = $("iaCmpKey").value.trim().toLowerCase();
     $("iaCmpKey").disabled = dim === "total";
@@ -12072,7 +12080,8 @@ function iaRenderCompare(){
       return "<span class='ia-chip'><i style='background:var(--ia-s" + (i + 1) + ")'></i>" + esc(iaEntityLabel(k)) +
         "<button type='button' data-k='" + esc(k) + "' aria-label='Remove " + esc(iaEntityLabel(k)) + "'>×</button>" +
         "<button type='button' class='ia-wl' data-k='" + esc(k) + "' title='Add to watchlist'>+ watch</button></span>";
-    }).join("") || "<span class='intel-note'>Add two or more tickers (T:NVDA, T:AMD) or employers to compare them.</span>";
+    }).join("") + (IA.compare.length && IA.compare.join(",") === IA.cmpSeedKey ? "<span class='sub ia-small' style='flex-basis:100%'>A starter set: the five tickers with the most open roles. Remove any and add your own.</span>" : "") ||
+      "<span class='intel-note'>Add two or more tickers (T:NVDA, T:AMD) or employers to compare them.</span>";
     chips.querySelectorAll("button[data-k]:not(.ia-wl)").forEach(function(b){ b.onclick = function(){ IA.compare = IA.compare.filter(function(k){ return k !== b.getAttribute("data-k"); }); load(); }; });
     chips.querySelectorAll(".ia-wl").forEach(function(b){ b.onclick = function(){ iaAddToWatchlist(b.getAttribute("data-k")); }; });
     var el = $("iaCmpChart"), mixEl = $("iaCmpMix");
@@ -12570,7 +12579,7 @@ function loadGeo(){
   iaGet("geography", { entity: e, level: level, days: $("iaGeoDays").value }, "geo").then(function(d){
     var rows = d.rows || [], max = Math.max.apply(null, rows.map(function(r){ return Math.abs(r.delta); }).concat([1]));
     var cols = [
-      { key: "key", label: level === "city" ? "City" : "Country" },
+      { key: "key", label: level === "city" ? "City" : "Country", fmt: function(r){ var k = String(r.key); return esc(level === "city" ? iaNice(k) : /^[a-z]{2}$/i.test(k) ? countryName(k.toLowerCase()) : iaNice(k)); } },
       { key: "before", label: d.since || "Before", num: true, fmt: function(r){ return iaFmt(r.before); } },
       { key: "after", label: d.as_of || "Now", num: true, fmt: function(r){ return iaFmt(r.after); } },
       { key: "delta", label: "Change", num: true, fmt: function(r){ return iaDiv(r.delta, max) + " " + (r.delta > 0 ? "+" : "") + iaFmt(r.delta); } },
@@ -12623,14 +12632,15 @@ function loadVisa(){
     $("iaVsNote").textContent = d.note || "";
   }).catch(function(err){ iaErr(t, err, loadVisa); });
   iaGet("visa_series", { country: country, entity: e, days: 90 }).then(function(d){
-    var pts = (d.series || []).map(function(p){ return { d: p.d, v: p.stated_yes_pct }; });
+    var vf = d.valid_from || "", pts = (d.series || []).filter(function(p){ return !vf || String(p.d) >= vf; }).map(function(p){ return { d: p.d, v: p.stated_yes_pct }; });
     iaLine(c, [{ name: "Stated sponsorship", slot: 1, points: pts }], { title: "Stated sponsorship share", yfmt: function(v){ return Number(v).toFixed(2) + "%"; },
       empty: "The daily panel starts recording stated sponsorship with the scrape after 2026-10-15. This chart fills from then; the table below is today's cross-section." });
+    if (d.note) c.insertAdjacentHTML("beforeend", "<p class='sub ia-small'>" + esc(d.note) + "</p>");
   }).catch(function(err){ iaErr(c, err); });
   var b = $("iaVsBreaks"); iaWait(b);
   iaGet("visa_breaks", { country: country, entity: e }).then(function(d){
     iaTable(b, [
-      { key: "country", label: "Country", fmt: function(r){ return esc(r.country === "*" ? "Whole market" : r.country); } },
+      { key: "country", label: "Country", fmt: function(r){ return esc(r.country === "*" ? "Whole market" : /^[a-z]{2}$/i.test(r.country) ? countryName(r.country.toLowerCase()) : iaNice(r.country)); } },
       { key: "break_date", label: "Shift on" },
       { key: "before", label: "Before", num: true, fmt: function(r){ return r.before.toFixed(2) + "%"; } },
       { key: "after", label: "After", num: true, fmt: function(r){ return r.after.toFixed(2) + "%"; } },
@@ -12772,7 +12782,8 @@ function iaRenderNews(){
   var q = $("iaNwQuick"), wl = iaWatchlist().entities;
   q.innerHTML = wl.length ? "<span class='ia-sub'>Your watchlist:</span> " + wl.map(function(k){ return "<button type='button' class='ia-fchip' data-k='" + esc(k) + "'>" + esc(iaEntityLabel(k)) + "</button>"; }).join("") : "";
   q.querySelectorAll("button").forEach(function(b){ b.onclick = function(){ loadNews(b.getAttribute("data-k")); }; });
-  if (!IA.nwKey && wl.length) loadNews(wl[0]);
+  var first = wl[0] || (iaPrefs().portfolio || [])[0];
+  if (!IA.nwKey && first) loadNews(first);
   else if (!IA.nwKey) $("iaNwList").innerHTML = "<div class='intel-note'>Pick a ticker or employer.</div>";
 }
 function loadNews(key){
@@ -13091,9 +13102,22 @@ function iaCard(id, title, extra){
 }
 function iaKpis(items){
   return "<div class='ia-kpis' data-tour='kpis'>" + items.map(function(k){
-    return "<div class='ia-kpi'><span class='k'>" + esc(k.k) + "</span><b>" + esc(k.v) + "</b>" + (k.s ? "<small>" + esc(k.s) + "</small>" : "") + "</div>";
+    var cite = k.k + ": " + k.v + (k.s ? " (" + k.s + ")" : "");
+    return "<div class='ia-kpi'><span class='k'>" + esc(k.k) + "</span><b>" + esc(k.v) + "</b>" + (k.s ? "<small>" + esc(k.s) + "</small>" : "") +
+      (k.v && k.v !== "–" ? "<button type='button' class='ia-cite' data-cite='" + esc(cite) + "' aria-label='Copy a citation for " + esc(k.k) + "'>Cite</button>" : "") + "</div>";
   }).join("") + "</div>";
 }
+// "Cite this": the figure as a sentence with its date, source and method link, ready for a report or prospectus.
+function iaCiteText(fig){
+  return fig + ". Source: Employed hiring intelligence, from employers' own job postings, as of " + new Date().toISOString().slice(0, 10) +
+    ". Market-side data: what employers post, not hiring outcomes. Method: " + location.origin + "/docs#ep-intel";
+}
+document.addEventListener("click", function(e){
+  var b = e.target && e.target.closest && e.target.closest(".ia-cite"); if (!b) return;
+  var t = iaCiteText(b.getAttribute("data-cite"));
+  function done(){ b.classList.add("ia-cited"); b.textContent = "Copied"; setTimeout(function(){ b.textContent = "Cite"; b.classList.remove("ia-cited"); }, 1800); if (typeof toast === "function") toast("Citation copied"); }
+  try { navigator.clipboard.writeText(t).then(done, function(){ window.prompt("Copy this citation", t); }); } catch (x) { window.prompt("Copy this citation", t); }
+});
 // Load a block: skeleton, then render(data); a failure shows the message with a Retry button.
 function iaLoad(el, fetcher, render, tries){
   if (!el) return;
@@ -13290,10 +13314,10 @@ function iaTab(id, build){
     var sec = iaSec(id); if (!sec) return;
     if (!sec._load) {
       sec._load = build(sec);
-      var head = sec.querySelector(".ia-head");
-      if (head && id !== "edu_report" && !head.querySelector("[data-ia-pv]")) {
-        head.insertAdjacentHTML("beforeend", "<button type='button' class='ia-btn ia-pv' data-ia-pv style='margin-top:8px'>Print or save as PDF</button>");
-        head.querySelector("[data-ia-pv]").onclick = function(){ iaPrintView(sec, id); };
+      if (sec.querySelector(".ia-head") && id !== "edu_report" && !sec.querySelector("[data-ia-pv]")) {
+        var tb = iaToolbar(sec);
+        tb.insertAdjacentHTML("beforeend", "<button type='button' class='ia-btn ia-pv' data-ia-pv>Print or save as PDF</button>");
+        tb.querySelector("[data-ia-pv]").onclick = function(){ iaPrintView(sec, id); };
       }
     }
     sec._load();
@@ -13372,9 +13396,6 @@ function iaBuildChrome(){
   }
   var P = IA_PERSONAS[IA.persona], nav = $("iaNav");
   function item(t){ return "<button type='button' class='ia-sitem' data-itab='" + t + "' aria-current='" + (t === IA.tab) + "'>" + esc(iaTabLabel(t)) + "</button>"; }
-  function grp(label, tabs){
-    return "<div class='ia-sgrp' role='group' aria-label='" + esc(label) + "'><div class='ia-sh'>" + esc(label) + "</div>" + tabs.map(item).join("") + "</div>";
-  }
   // Only this audience's pages, in the order its tour walks them; the tools every audience
   // shares sit in a collapsed group under them (open when one of them is the current page).
   function sideHTML(){
@@ -13385,6 +13406,12 @@ function iaBuildChrome(){
   if (nav) {
     nav.innerHTML = sideHTML();
     nav.querySelectorAll("button").forEach(function(b){ b.onclick = function(){ iaShow(b.getAttribute("data-itab")); }; });
+  }
+  var da = $("iaDrAud");
+  if (da) {
+    da.innerHTML = IA.locked ? "" : "<div class='ia-sgrp' role='group' aria-label='Audience'><div class='ia-sh'>Audience</div><div class='ia-draud'>" + Object.keys(IA_PERSONAS).map(function(k){
+      return "<button type='button' class='ia-audbtn' data-p='" + k + "' aria-pressed='" + (k === IA.persona) + "'>" + esc(IA_PERSONAS[k].short) + "</button>"; }).join("") + "</div></div>";
+    da.querySelectorAll("button").forEach(function(b){ b.onclick = function(){ iaLayer($("iaDrawer"), false); iaSetPersona(b.getAttribute("data-p")); }; });
   }
   var dn = $("iaDrawerNav");
   if (dn) {
@@ -13457,17 +13484,23 @@ function iaEnhanceDetails(d){
   d.addEventListener("toggle", function(){ var cur = iaCcState(); cur[key] = d.open ? 1 : 0; try { localStorage.setItem(IA_CC_KEY, JSON.stringify(cur)); } catch (e) {} });
   d._ccSet = function(open){ d.open = open; };
 }
+// One toolbar row under the page heading: Collapse all, Expand all, Print. Created by whichever asks first.
+function iaToolbar(sec){
+  var bar = sec.querySelector(".ia-ccbar"); if (bar) return bar;
+  bar = document.createElement("div"); bar.className = "ia-ccbar";
+  var head = sec.querySelector(".ia-head");
+  if (head && head.parentNode === sec) sec.insertBefore(bar, head.nextSibling); else sec.insertBefore(bar, sec.firstChild);
+  return bar;
+}
 function iaCcBar(sec){
   var cards = sec.querySelectorAll(".ia-cc, details.ia-collapse[data-cid]");
-  if (cards.length < 3 || sec.querySelector(".ia-ccbar")) return;
-  var bar = document.createElement("div"); bar.className = "ia-ccbar";
-  bar.innerHTML = "<button type='button' class='ia-btn' data-all='0'>Collapse all</button><button type='button' class='ia-btn' data-all='1'>Expand all</button>";
-  bar.querySelectorAll("button").forEach(function(b){ b.onclick = function(){
+  if (cards.length < 3 || sec.querySelector(".ia-ccbar [data-all]")) return;
+  var bar = iaToolbar(sec);
+  bar.insertAdjacentHTML("afterbegin", "<button type='button' class='ia-btn' data-all='0'>Collapse all</button><button type='button' class='ia-btn' data-all='1'>Expand all</button>");
+  bar.querySelectorAll("[data-all]").forEach(function(b){ b.onclick = function(){
     var open = b.getAttribute("data-all") === "1";
     sec.querySelectorAll(".ia-cc, details.ia-collapse[data-cid]").forEach(function(c){ if (c._ccSet) c._ccSet(open, true); });
   }; });
-  var head = sec.querySelector(".ia-head");
-  if (head && head.parentNode === sec) sec.insertBefore(bar, head.nextSibling); else sec.insertBefore(bar, sec.firstChild);
 }
 var iaCcPending = false;
 function iaEnhanceAll(){
@@ -13548,6 +13581,14 @@ function iaLayer(el, open, opener){
     var b = $("iaBurger"), d = $("iaDrawer"), sc = $("iaScrim"), fb = $("iaFiltBtn");
     if (!b || b._w) return; b._w = 1;
     b.onclick = function(){ iaLayer(d, !d.classList.contains("ia-on"), b); };
+    var hb = $("iaHdrBurger"); if (hb) hb.onclick = function(){ iaLayer(d, !d.classList.contains("ia-on"), hb); };
+    // On a phone the header holds only the logo, account and this menu: the workspace picker
+    // and the audience switcher live in the drawer, not as a dropdown and a scrolling pill row.
+    var mq = window.matchMedia("(max-width:900px)"), wp = $("intel-workspace-picker"), os = $("clerk-org-switcher-b2b"), home = $("clerk-user-button-b2b");
+    function place(){
+      [wp, os].forEach(function(el){ if (!el) return; if (mq.matches) $("iaDrWs").appendChild(el); else if (home) home.parentNode.insertBefore(el, home); });
+    }
+    place(); if (mq.addEventListener) mq.addEventListener("change", place);
     $("iaDrClose").onclick = function(){ iaLayer(d, false); };
     d.addEventListener("click", function(e){ if (e.target.closest("[data-itab]")) iaLayer(d, false); });
     sc.onclick = function(){ if (IA._layer) iaLayer(IA._layer.el, false); };
@@ -13803,7 +13844,8 @@ function iaWizard(opt){
         fields.tickers = iaChipField({ values: [], suggest: iaTickerSuggest(), entity: true, label: "Ticker", placeholder: "Ticker (NVDA) or company", empty: "None yet" });
         host.appendChild(q("Which tickers or employers do you follow?", "Added to your default watchlist.", fields.tickers));
       }
-      var first = host.querySelector("input"); if (first) first.focus();
+      // The heading takes focus, not the first combobox: an open suggestion list would cover the questions below it.
+      var head = $("iaWizT"); if (head) { head.tabIndex = -1; head.focus(); }
     });
   }
   function finish(skipQ){
@@ -13968,7 +14010,7 @@ function iaCol(key, label, kind, alts){
 }
 // Employer growth: a refused figure always says why (labour_market.growth_for), on screen and
 // in the CSV, where the reason gets its own column so the number column stays numeric.
-var IA_GFLAGS = { new_board: "board new to us", thin_base: "base too small", unobserved: "no two comparable days" };
+var IA_GFLAGS = { new_board: "board new to us", thin_base: "base too small", unobserved: "no two comparable days", short_history: "the daily panel does not cover this window yet" };
 function iaGrowthWhy(f){ return f ? IA_GFLAGS[f] || iaNice(f) : ""; }
 function iaGrowthCols(key, label, o){
   o = o || {};
@@ -14073,7 +14115,8 @@ function iaMatchPanel(d){
 // ============================== UNIVERSITIES ========================================================
 iaTab("edu_home", function(sec){
   sec.innerHTML = iaHead("Entry-level market", "What employers are hiring graduates for right now in your regions: roles by function and degree level, the skills rising fastest at entry level, and the employers hiring most.") +
-    "<div id='ehK'></div><div class='ia-two'>" + iaCard("ehFn", "Entry roles by function") + iaCard("ehEd", "Entry roles by education asked") + "</div>" +
+"<div id='ehK'></div>" + iaCard("ehSent", "Is the entry-level market improving?", { sub: "Entry-level roles we saw for the first time each week, in your regions. Careers boards new to us are left out for their first week, so wider coverage is not read as hiring. The current week is still being read and is not shown." }) +
+    "<div class='ia-two'>" + iaCard("ehFn", "Entry roles by function") + iaCard("ehEd", "Entry roles by education asked") + "</div>" +
     "<div class='ia-two'>" + iaCard("ehUp", "Rising entry-level skills", { sub: "Ranked by four-week growth in mentions among entry-level postings; skills with very few roles are left out." }) + iaCard("ehTop", "Most asked entry-level skills") + "</div>" +
     iaCard("ehEmp", "Top entry-level employers", { tour: "table" }) + iaHow(["live", "level", "flow"]);
   return function(){
@@ -14083,6 +14126,18 @@ iaTab("edu_home", function(sec){
       var n30 = fn.reduce(function(a, x){ return a + (iaG(x, ["new_30d"]) || 0); }, 0);
       $("ehK").innerHTML = iaKpis([{ k: "Entry-level roles", v: iaN(entry), s: "live now, current filters" }, { k: "Share of all roles", v: all ? iaPc(entry / all) : "–", s: iaN(all) + " roles at all levels" },
         { k: "New in 30 days", v: iaN(n30), s: "first seen; new boards excluded" }, { k: "Functions hiring", v: String(fn.length), s: "with entry-level roles" }]);
+    });
+    iaLoad($("ehSent"), function(){ return lm("flow", { level: "entry", weeks: 12, forecast: 0 }, "sent"); }, function(d){
+      var s = iaRows(d, ["series"])[0] || {}, v = s.values || [], n = v.length, el = $("ehSent");
+      if (n < 8) { el.innerHTML = "<div class='intel-note'>Fewer than eight full weeks of entry-level history for these regions yet. The line appears once there are eight.</div>"; return; }
+      var a = v.slice(n - 4).reduce(function(x, y){ return x + y; }, 0), b = v.slice(n - 8, n - 4).reduce(function(x, y){ return x + y; }, 0);
+      var ch = b ? (a - b) / b : null, dir = ch == null ? "" : ch > 0.03 ? "up" : ch < -0.03 ? "down" : "";
+      var word = ch == null ? "" : dir === "up" ? "more than" : dir === "down" ? "fewer than" : "about the same as";
+      var wk = (d.weeks || [])[n - 1], chs = ch == null ? "–" : (ch >= 0 ? "+" : "") + iaPc(ch);
+      el.innerHTML = iaKpis([{ k: "Entry roles first seen, last 4 weeks", v: iaN(a), s: "four weeks to the week of " + wk },
+        { k: "Change on the 4 weeks before", v: chs, s: ch == null ? "no earlier weeks to compare" : word + " the four weeks before" }]) + "<div id='ehSentCh'></div>" +
+        "<p class='sub ia-small'>The last twelve weeks at most. Weekly history starts " + esc(d.history_starts || "") + ", the first week our daily panel read the market at scale; earlier weeks are our coverage starting, not hiring. A year-on-year comparison appears once a year of history exists.</p>";
+      iaLine($("ehSentCh"), [{ name: "Entry-level roles first seen", slot: 1, points: iaSeries({ weeks: d.weeks, values: v }) }], { title: "Entry-level roles first seen per week", height: 180 });
     });
     iaLoad($("ehFn"), function(){ return lm("breakdown", { by: "function", level: "entry", limit: 12 }, "fn"); }, function(d){
       $("ehFn").innerHTML = iaBars(iaRows(d).map(function(r){ return { label: iaNice(iaG(r, ["key"])), value: r.roles, text: iaN(r.roles) + (r.share != null ? " · " + iaPc(r.share) : "") }; }), { empty: "No entry-level roles for these filters" });
@@ -14542,7 +14597,8 @@ iaTab("edu_curriculum", function(sec){
     var out = $("ccOut"), t = taught(), pg = $("ccProg").value;
     if (!t.length) { out.innerHTML = iaEmpty("Nothing to check yet", "Pick one of your programmes (add them under My programmes), or enter the skills you teach, then press Check coverage."); return; }
     iaTPset({ prog: pg });
-    iaLoad(out, function(){ return lm("curriculum", t.length ? { taught: t.join(",") } : { programme: pg }, "cur"); }, function(d){
+    var sel = progs.filter(function(x){ return x.id === pg; })[0], cid = sel && sel.cid;
+    iaLoad(out, function(){ return lm("curriculum", cid ? { taught: t.join(","), programme: cid } : { taught: t.join(",") }, "cur"); }, function(d){
       var cov = iaG(d, ["coverage"]), wcov = iaG(d, ["demand_weighted_coverage", "weighted_coverage", "demand_weighted"]);
       var miss = iaG(d, ["missing"]) || [], low = iaG(d, ["low_demand"]) || [], sk = iaG(d, ["skills", "rows"]) || [];
       out.innerHTML = "<div class='ia-two'><div class='card ia-card'>" + iaGauge(cov, "Postings asking for at least one skill you teach") + "<p class='sub ia-small'>Share of postings under the current filters that name one or more of your taught skills.</p></div>" +
@@ -14555,6 +14611,8 @@ iaTab("edu_curriculum", function(sec){
       iaTable($("ccLow"), [iaCol("skill", "Skill", "t"), iaCol("roles", "Roles", "n"), iaCol("share", "Share", "p")], low.map(function(x){ return typeof x === "string" ? { skill: x } : x; }), { csv: "curriculum_low_demand", empty: "Every taught skill has meaningful demand." });
       iaTable($("ccAll"), [iaCol("skill", "Skill", "t"), iaCol("roles", "Roles", "n"), iaCol("share", "Share", "p"), { key: "taught", label: "Taught", fmt: function(r){ return r.taught ? "Yes" : "No"; }, sortv: function(r){ return r.taught ? 1 : 0; }, csv: function(r){ return r.taught ? "yes" : "no"; } }],
         sk, { sortKey: "roles", csv: "curriculum_all", empty: "No per-skill detail returned." });
+      var fx = (d.programme && d.programme.functions) || [];
+      out.insertAdjacentHTML("afterbegin", "<p class='sub ia-small ia-scope'>" + (fx.length ? "Measured against " + esc(fx.map(iaNice).join(", ")) + " roles, the fields this programme feeds. Clear the programme to measure against every posting." : "Measured against every posting under the current filters. Pick a catalogue programme to measure against its own fields.") + "</p>");
       if ((d.taught_unknown || []).length) out.insertAdjacentHTML("beforeend", "<p class='sub ia-small'>Not in the skill vocabulary, so no demand data: " + esc(d.taught_unknown.join(", ")) + ".</p>");
       out.querySelectorAll(".ccadd").forEach(function(b){ b.onclick = function(e){ e.stopPropagation(); var s = b.getAttribute("data-s"); $("ccTxt").value = ($("ccTxt").value.trim() ? $("ccTxt").value.trim() + ", " : "") + s; b.disabled = true; b.textContent = "Added"; toast("Added " + s + ". Press Check coverage to refresh."); }; });
     });
@@ -14570,12 +14628,12 @@ iaTab("edu_curriculum", function(sec){
   return function(){
     iaMeta().then(function(m){
       meta = m || {};
-      progs = eduProgs().map(function(p){ return { id: p.id, name: p.name, skills: p.skills || [] }; });
+      progs = eduProgs().map(function(p){ return { id: p.id, name: p.name, skills: p.skills || [], cid: p.catalogue_id || "" }; });
       if (progs.length > 1) { var allSk = []; progs.forEach(function(p){ p.skills.forEach(function(k){ if (allSk.indexOf(k) < 0) allSk.push(k); }); }); progs.unshift({ id: "__all", name: "All my programmes together", skills: allSk.slice(0, 80) }); }
       if (!progs.length) progs = (meta.programmes || meta.programs || []).map(function(p){ return { id: String(p.id || p.key || p.name), name: (p.name || p.label || iaNice(p.id)) + " (generic)", skills: p.skills || [] }; });
       $("ccProg").innerHTML = "<option value=''>Custom list</option>" + progs.map(function(p){ return "<option value='" + esc(p.id) + "'>" + esc(p.name) + "</option>"; }).join("");
       if (!$("ccTxt").value) {
-        var saved = iaX("taught_skills") || [], pg = iaTP("prog", "") || (iaPrefs().programmes || [])[0] || "";
+        var saved = iaX("taught_skills") || [], pg = iaTP("prog", "") || (iaPrefs().programmes || [])[0] || (!saved.length && eduProgs()[0] ? eduProgs()[0].id : "");
         if (saved.length) $("ccTxt").value = saved.join(", ");
         else if (pg && progs.some(function(p){ return p.id === pg; })) { $("ccProg").value = pg; var p0 = progs.filter(function(p){ return p.id === pg; })[0]; if (p0.skills.length) $("ccTxt").value = p0.skills.join(", "); }
       }
@@ -14765,6 +14823,8 @@ iaTab("edu_compare", function(sec){
       onPick: function(it){ if (picked.length >= 6) { toast(tl("Six programmes at most.")); return; } picked.push(it.v); drawPick(); runP(); } }));
   }
   function runP(){
+    // Start from the saved programmes instead of an empty picker.
+    if (!picked.length && !IA.cmpSeeded) { var own = eduProgs().filter(function(p){ return p.catalogue_id; }).slice(0, 2).map(function(p){ return p.catalogue_id; }); if (own.length === 2) { IA.cmpSeeded = 1; picked = own; drawPick(); } }
     iaTPset({ cp: picked.join("~") });
     var out = $("ecmOutP");
     if (picked.length < 2) { out.innerHTML = iaEmpty("Choose at least two programmes", "Pick them from the list above. Your own programmes are listed first. The comparison appears as soon as the second is chosen."); return; }
@@ -15124,7 +15184,7 @@ iaTab("gov_clusters", function(sec){
       var parts = [["demand", "Demand", 0], ["growth", "Growth", 1], ["experienced", "Experienced", 2], ["competition", "Room to grow", 3]];
       var wsum = W.reduce(function(a, w){ return a + Number($(w[0]).value); }, 0) || 1;
       var max = Math.max.apply(null, rows.map(function(r){ return iaG(r, ["score"]) || 0; }).concat([1e-9]));
-      iaTable($("clOut"), [iaCol("rank", "#", "n"), { key: "region", label: lvl === "city" ? "City" : "Country", fmt: function(r){ return "<b>" + esc(iaNice(iaName(iaG(r, ["label", "region", "key", "name"])))) + "</b>"; }, sortv: function(r){ return String(iaName(iaG(r, ["label", "region", "key", "name"]))); }, csv: function(r){ return iaName(iaG(r, ["label", "region", "key", "name"])); } },
+      iaTable($("clOut"), [iaCol("rank", "#", "n"), { key: "region", label: lvl === "city" ? "City" : "Country", fmt: function(r){ var n = String(iaName(iaG(r, ["label", "region", "key", "name"]))); return "<b>" + esc(/^[a-z]{2}$/i.test(n) ? countryName(n.toLowerCase()) : iaNice(n)) + "</b>"; }, sortv: function(r){ return String(iaName(iaG(r, ["label", "region", "key", "name"]))); }, csv: function(r){ return iaName(iaG(r, ["label", "region", "key", "name"])); } },
         { key: "score", label: "Score", num: true, fmt: function(r){ var s = iaG(r, ["score"]) || 0; return "<span class='ia-bar'><i style='width:" + Math.round(s / max * 100) + "%'></i></span>" + esc((s > 1.5 ? s : s * 100).toFixed(0)); }, sortv: function(r){ return r.score; }, csv: function(r){ return r.score; } },
         { key: "mix", label: "How the score is made", fmt: function(r){
           var c = r.components || r.parts || r.norm || r.scores || {};
@@ -15599,8 +15659,9 @@ iaTab("vc_map", function(sec){
       var rows = iaRows(d, ["companies"]), pf = (iaPrefs().portfolio || []).map(function(x){ return x.toLowerCase(); });
       if (!rows.length) { out.innerHTML = iaEmpty("No companies match", "None of these keywords appear in current postings under the filters. Try fewer or broader keywords."); return; }
       var pts = rows.map(function(r){ var n = iaCompany(r); return { k: n, label: n, x: Number(iaG(r, ["matching_roles", "match_roles", "roles"]) || 0), y: Number(iaG(r, ["focus", "focus_share"]) || 0) * 100, hl: pf.indexOf(n.toLowerCase()) >= 0, r: 6 }; });
-      out.innerHTML = "<div class='card ia-card'><div class='sec-h'>Focus against scale</div><div id='vmSc'></div><div class='ia-legend'><span><i style='background:var(--ia-s1)'></i>Company</span><span><i style='background:var(--ia-s2)'></i>In your portfolio</span></div></div><div class='card ia-card'><div class='sec-h'>Companies</div><div id='vmT'></div></div>";
+      out.innerHTML = "<div class='card ia-card' id='vmScCard'><div class='sec-h'>Focus against scale</div><div id='vmSc'></div><div class='ia-legend'><span><i style='background:var(--ia-s1)'></i>Company</span><span><i style='background:var(--ia-s2)'></i>In your portfolio</span></div></div><div class='card ia-card'><div class='sec-h'>Companies</div><div id='vmT'></div></div>";
       iaScatter($("vmSc"), pts, { title: "Thesis map", xl: "Matching open roles", yl: "Share of the company's roles (%)", yf: function(v){ return Math.round(v) + "%"; }, tip: function(p){ return iaN(p.x) + " roles, " + p.y.toFixed(0) + "% of its hiring"; } });
+      if (pts.length < 5) $("vmScCard").remove();
       iaTable($("vmT"), [iaCol("company", "Company", "t", ["employer", "name"]), iaCol("matching_roles", "Matching roles", "n", ["match_roles", "roles"]), iaCol("focus", "Focus", "p", ["focus_share"])].concat(iaGrowthCols("growth_30d", "30-day change"), [iaCol("funding_stage", "Stage", "nice", ["stage"]), iaCol("listed", "Listing", "nice"), iaCol("sector", "Sector", "nice")]), rows, { sortKey: "matching_roles", csv: "thesis_map", empty: "No companies." });
     });
   }
@@ -15689,6 +15750,12 @@ function loadIntelWorkspacePicker(){
         select.add(option);
       });
     });
+    // No org in the URL: show the workspace for the audience on screen, not a "Choose" prompt,
+    // when exactly one of the person's workspaces matches it.
+    if (!scope.org) {
+      var mine = [].filter.call(select.options, function(o){ return o.value && o.value.indexOf("workspace=" + IA.persona + "&") >= 0 || o.value.indexOf("workspace=" + IA.persona + "#") >= 0; });
+      if (mine.length === 1) { mine[0].selected = true; select.options[0].hidden = true; }
+    }
     picker.hidden = select.options.length < 2;
     select.onchange = function(){ if (select.value) location.assign(select.value); };
   }).catch(function(){}).finally(function(){ delete picker.dataset.loading; });
@@ -15766,6 +15833,7 @@ window.orgPersona = function(org){
   return ({university:"edu", government:"gov", private_markets:"vc", public_markets:"quant"})[(org && org.audience) || ""] || "";
 };
 window.enterIntel = function(){
+  document.documentElement.classList.remove("had-session");  // else the boot skeleton covers the workspace
   $("view-app").style.display = "none";
   $("view-org").style.display = "block";
   // Opened from two places (an analyst role on sign-in, and Clerk's organisation event);

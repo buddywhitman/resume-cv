@@ -2,9 +2,10 @@
 
 - Posting: https://jobs.ashbyhq.com/ElevenLabs/108c99e6-ba2b-44a0-b830-7d535e14a152
 - Location: Remote (remote)
-- Status: **tailored** · tier deep · score 91 · eligibility ok
+- Status: **closed** · tier deep · score 91 · eligibility ok
 - Deep prepared: no
 - Tracker id: `8e09c6431b` (state branch `jobhunt-state`, `applications/8e09c6431b/`)
+- Note: Posting gone upstream (ashby posting id absent from a readable board), swept 2026-12-14.
 - Eligibility reasons: ok: remote with no country restriction in the listing; ok: remote: available from 2026-12; ok: startup at Series C (publicly stated)
 
 ## What is in this folder

@@ -4,5 +4,5 @@
 
 ## Roles worked
 
+- [Full-Stack Software Engineer, Signals](../../personal/software/reddit/full-stack-software-engineer-signals/README.md) · tailored · mass
 - [Front End Software Engineer, Consumer Engineering](../../personal/software/reddit/front-end-software-engineer-consumer-engineering/README.md) · tailored · mass
-- [Software Engineer, Ad Signals](../../personal/software/reddit/software-engineer-ad-signals/README.md) · tailored · mass

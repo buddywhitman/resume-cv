@@ -22,6 +22,8 @@ import urllib.error
 import urllib.request
 import uuid
 
+from cryptography.fernet import Fernet
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 SCRAPER_DIR = os.path.dirname(HERE)
 sys.path.insert(0, SCRAPER_DIR)
@@ -81,7 +83,9 @@ class TestReferralCoinsE2E(unittest.TestCase):
         env = dict(os.environ, ENABLE_DEV_BYPASS="true",
                   ADMIN_EMAIL="e2e-admin@test.local",
                   ADMIN_PASSWORD="e2e-test-password",
-                  DODO_WEBHOOK_KEY=WEBHOOK_SECRET)
+                  DODO_WEBHOOK_KEY=WEBHOOK_SECRET,
+                  # payout details are refused without a key; CI sets none
+                  SECRETS_ENC_KEY=Fernet.generate_key().decode())
         # stderr/stdout go to a real file, not subprocess.PIPE: nothing in this test
         # drains that pipe as the server runs, and dashboard.py logs enough over six
         # scenarios that the pipe's OS buffer fills and the server blocks on its own

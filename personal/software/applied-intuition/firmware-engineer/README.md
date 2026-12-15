@@ -2,9 +2,10 @@
 
 - Posting: https://jobs.ashbyhq.com/applied/4cee3e2f-3fec-42fd-a700-d570798d815a
 - Location: Bangalore (india)
-- Status: **tailored** · tier mass · score 70 · eligibility stretch
+- Status: **closed** · tier mass · score 70 · eligibility stretch
 - Deep prepared: no
 - Tracker id: `9ef79c02e9` (state branch `jobhunt-state`, `applications/9ef79c02e9/`)
+- Note: Posting gone upstream (ashby posting id absent from a readable board), swept 2026-12-14.
 - Eligibility reasons: stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that
 
 ## What is in this folder

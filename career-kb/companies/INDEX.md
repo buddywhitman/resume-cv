@@ -2,14 +2,12 @@
 
 | Company | Stage | Roles | Deep-prepared |
 |---|---|---|---|
-| [AB InBev](ab-inbev.md) |  | 1 | 0 |
 | [AiPrise](aiprise.md) | Series A | 2 | 0 |
 | [Anthropic](anthropic.md) |  | 3 | 0 |
 | [Anybotics](anybotics.md) | Series B | 1 | 0 |
 | [Anyscale](anyscale.md) |  | 1 | 1 |
 | [Appier](appier.md) | Established | 1 | 0 |
 | [Apple](apple.md) |  | 2 | 0 |
-| [Applied Intuition](applied-intuition.md) | Late stage | 1 | 0 |
 | [Aptiv](aptiv.md) |  | 1 | 0 |
 | [Ares Management](ares-management.md) | Public | 1 | 0 |
 | [Axon](axon.md) | Public | 1 | 0 |
@@ -28,23 +26,20 @@
 | [CERN](cern.md) | Public | 2 | 0 |
 | [Cisco](cisco.md) |  | 2 | 0 |
 | [Citi](citi.md) | Public | 1 | 0 |
-| [Clera](clera.md) | Seed | 2 | 0 |
 | [ClickHouse](clickhouse.md) |  | 1 | 0 |
-| [Cloudflare](cloudflare.md) |  | 2 | 0 |
+| [Cloudflare](cloudflare.md) |  | 1 | 0 |
 | [Collabora](collabora.md) | Established | 2 | 0 |
 | [Commure](commure.md) |  | 1 | 0 |
-| [Commvault](commvault.md) | Public | 1 | 0 |
 | [Constructor](constructor.md) |  | 2 | 0 |
 | [Cresta](cresta.md) | Series A or later (states $270M raised) | 1 | 0 |
 | [CrewAI](crewai.md) | Series A | 1 | 1 |
-| [Crowe](crowe.md) |  | 1 | 0 |
 | [CynLr](cynlr.md) |  | 2 | 0 |
 | [Databricks](databricks.md) |  | 2 | 0 |
 | [Deepgram](deepgram.md) |  | 1 | 0 |
 | [DeepIntent](deepintent.md) | Late stage | 2 | 0 |
 | [Descript](descript.md) | Series B | 1 | 0 |
 | [Dremio](dremio.md) | Series E | 1 | 0 |
-| [ElevenLabs](elevenlabs.md) |  | 3 | 1 |
+| [ElevenLabs](elevenlabs.md) | Series C | 3 | 1 |
 | [Ema](ema.md) |  | 2 | 0 |
 | [Enterpret](enterpret.md) |  | 1 | 0 |
 | [Esri](esri.md) |  | 1 | 0 |
@@ -53,7 +48,7 @@
 | [Finni Health](finni-health.md) | Series B | 1 | 0 |
 | [Future plc](future-plc.md) |  | 1 | 0 |
 | [Futureof Life](futureof-life.md) |  | 1 | 0 |
-| [G-P](g-p.md) |  | 2 | 0 |
+| [G-P](g-p.md) |  | 1 | 0 |
 | [GE HealthCare](ge-healthcare.md) | Established | 1 | 0 |
 | [GE Vernova](ge-vernova.md) | Public | 1 | 0 |
 | [GitLab](gitlab.md) |  | 2 | 0 |
@@ -68,11 +63,9 @@
 | [Infineon](infineon.md) |  | 1 | 1 |
 | [Infineon Technologies](infineon-technologies.md) |  | 1 | 0 |
 | [Infosys](infosys.md) | Public | 1 | 0 |
-| [Instructure](instructure.md) |  | 1 | 0 |
 | [ION Group](ion-group.md) | Established | 1 | 0 |
 | [Jump Trading](jump-trading.md) |  | 1 | 0 |
 | [Junction](junction.md) |  | 2 | 0 |
-| [Keplar](keplar.md) | Public | 1 | 0 |
 | [Keyrock](keyrock.md) | Series C | 1 | 0 |
 | [Kyndryl](kyndryl.md) |  | 1 | 0 |
 | [Loft Orbital](loft-orbital.md) |  | 2 | 0 |
@@ -81,10 +74,8 @@
 | [Mastra](mastra.md) | Raised $35M | 1 | 0 |
 | [Matrice AI](matrice-ai.md) | Seed | 3 | 0 |
 | [Medtronic](medtronic.md) |  | 1 | 0 |
-| [Meltplan](meltplan.md) |  | 1 | 0 |
 | [Mendix](mendix.md) |  | 1 | 0 |
 | [Mercedes-Benz Group](mercedes-benz-group.md) |  | 1 | 0 |
-| [Mercury](mercury.md) |  | 1 | 0 |
 | [Microsoft](microsoft.md) |  | 2 | 2 |
 | [Mistral AI](mistral-ai.md) |  | 3 | 0 |
 | [Musixmatch](musixmatch.md) |  | 2 | 0 |
@@ -105,12 +96,12 @@
 | [Pure Storage](pure-storage.md) | Public | 1 | 0 |
 | [Qualcomm](qualcomm.md) |  | 3 | 0 |
 | [Qualcomm India Private Limited](qualcomm-india-private-limited.md) |  | 1 | 0 |
-| [Quora](quora.md) |  | 2 | 0 |
+| [Quora](quora.md) |  | 1 | 0 |
 | [Ramp](ramp.md) |  | 2 | 0 |
 | [Realm](realm.md) | Public | 2 | 0 |
 | [Reddit](reddit.md) |  | 2 | 0 |
 | [Render](render.md) | Series C | 2 | 0 |
-| [Rescale](rescale.md) | Series D | 1 | 0 |
+| [Rescale](rescale.md) | Series D | 2 | 0 |
 | [Roboflow](roboflow.md) |  | 2 | 0 |
 | [Rox-Data-Corp](rox-data-corp.md) |  | 1 | 1 |
 | [Rubrik](rubrik.md) | Public | 2 | 0 |
@@ -118,14 +109,11 @@
 | [Samsara](samsara.md) | Public | 1 | 0 |
 | [Sarvam AI](sarvam-ai.md) | Series B | 1 | 1 |
 | [Secfix](secfix.md) | Series A | 1 | 0 |
-| [Sentry](sentry.md) |  | 1 | 0 |
 | [Sezzle](sezzle.md) |  | 2 | 0 |
 | [SimForge](simforge.md) |  | 2 | 2 |
-| [SingleStore](singlestore.md) |  | 2 | 0 |
 | [Skydio](skydio.md) |  | 2 | 0 |
 | [Smallest AI](smallest-ai.md) | Series A | 1 | 1 |
 | [Smartsheet](smartsheet.md) |  | 1 | 0 |
-| [Sourcegraph](sourcegraph.md) |  | 1 | 0 |
 | [SPAN](span.md) | Series C | 1 | 0 |
 | [SpruceID](spruceid.md) |  | 2 | 0 |
 | [StarTree](startree.md) | Series B | 2 | 0 |
@@ -135,13 +123,11 @@
 | [Tailscale](tailscale.md) |  | 3 | 0 |
 | [Tavus](tavus.md) | Series B | 2 | 0 |
 | [Teleport](teleport.md) |  | 1 | 0 |
-| [Tensordyne](tensordyne.md) |  | 2 | 0 |
-| [Tenstorrent](tenstorrent.md) |  | 1 | 0 |
+| [Tensordyne](tensordyne.md) |  | 1 | 0 |
 | [Thermo Fisher Scientific](thermo-fisher-scientific.md) | Established | 1 | 0 |
 | [Toast](toast.md) |  | 2 | 0 |
 | [Tower Research Capital](tower-research-capital.md) |  | 1 | 0 |
 | [True Vet Solutions](true-vet-solutions.md) | Raised $350M | 2 | 0 |
-| [Twilio](twilio.md) |  | 2 | 0 |
 | [Ultraviolette](ultraviolette.md) | Series E | 3 | 2 |
 | [Unilever](unilever.md) |  | 1 | 0 |
 | [Upstart](upstart.md) |  | 2 | 0 |
@@ -152,6 +138,5 @@
 | [Warp](warp.md) | Series B | 1 | 0 |
 | [Wayam AI](wayam-ai.md) |  | 1 | 1 |
 | [Wellborn Tech](wellborn-tech.md) |  | 1 | 0 |
-| [Whitecircle](whitecircle.md) | Series A | 1 | 0 |
 | [York Solutions (client: Target)](york-solutions-client-target.md) |  | 1 | 1 |
 | [Zeit AI](zeit-ai.md) |  | 1 | 0 |

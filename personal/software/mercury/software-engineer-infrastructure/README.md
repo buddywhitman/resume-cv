@@ -2,9 +2,10 @@
 
 - Posting: https://job-boards.greenhouse.io/mercury/jobs/6150432004
 - Location: San Francisco, CA, New York, NY, Portland, OR, or Remote within Canada or United States (remote)
-- Status: **held** · tier mass · score 58 · eligibility stretch
+- Status: **closed** · tier mass · score 58 · eligibility stretch
 - Deep prepared: no
 - Tracker id: `d077a38a83` (state branch `jobhunt-state`, `applications/d077a38a83/`)
+- Note: Posting gone upstream (greenhouse HTTP 404), swept 2026-12-14.
 - Hold: could not read the job description (HTTP Error 404: Not Found)
 - Eligibility reasons: stretch: asks for up to 2 years (- You have demonstrated ability in technical writing, with at least 2 years of experience )
 

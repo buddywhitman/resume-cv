@@ -2,9 +2,10 @@
 
 - Posting: https://jobs.ashbyhq.com/instructure/2a73ed4a-b512-496d-9bcb-0259565ae3e0
 - Location: US-REMOTE (remote)
-- Status: **tailored** · tier mass · score 73 · eligibility stretch
+- Status: **closed** · tier mass · score 73 · eligibility stretch
 - Deep prepared: no
 - Tracker id: `71dafe0315` (state branch `jobhunt-state`, `applications/71dafe0315/`)
+- Note: Posting gone upstream (ashby posting id absent from a readable board), swept 2026-12-14.
 - Eligibility reasons: stretch: remote listed for 'us' with no residency or authorisation requirement: apply as a contractor through your Indian company
 
 ## What is in this folder

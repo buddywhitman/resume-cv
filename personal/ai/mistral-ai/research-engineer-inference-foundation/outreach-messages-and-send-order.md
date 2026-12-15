@@ -21,3 +21,11 @@ Hi <first name>, following up on my note about Inference Foundation. I can send 
 
 **Nicolò Lucchesi, first note** (256 characters)
 Hi Nicolò, congratulations on day-0 Mistral Large 4 in vLLM. I contributed FlowPrefill to vLLM's v1 scheduler (P99 TTFT -21%) and a Triton speculative-drafting kernel to SGLang. Applying to Inference Foundation, Munich. What would a new engineer own first?
+
+## Notes to added contacts, 2026-12-14 (DRAFT, nothing sent; each <=280 characters)
+
+**Julien Denize** (263 characters)
+Hi Julien, I contribute inference work to vLLM and SGLang and read mistral-common closely. Applying to Research Engineer, Inference Foundation in Paris. I cut P99 TTFT 21% in vLLM's scheduler. Who leads that team? India-based, visa support needed, grad July 2027.
+
+**Nicolas Faurie** (251 characters)
+Hi Nicolas, your SSE stream-disconnect fix in the Python SDK is close to my Anthropic SDK streaming PR. Applying to Research Engineer, Inference Foundation. Could you point me to the team's lead? India-based, visa support needed, graduating July 2027.

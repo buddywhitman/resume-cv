@@ -21,3 +21,7 @@ Prepared 2026-12-05. Nothing sent. Apply: https://jobs.ashbyhq.com/runpod/d7c53f
 
 ## Named contacts (public sources, found 2026-12-06; verify the name and title on LinkedIn before sending)
 - Pardeep Singh (CTO) and Zhen Lu (CEO): listed as Runpod co-founders on https://seedtable.com/companies/runpod. Weak evidence (aggregator); no engineering manager or SDK maintainer is named publicly. Prefer an engineer from the open-source SDK repository's commit history (https://github.com/runpod/runpod-python); read the names there yourself and message one, not the founders.
+
+## Named contacts added 2026-12-14 (public sources; verify name, title and team on LinkedIn before sending)
+- **Dean Quiñanola**: Runpod engineer; 65 commits to runpod/runpod-python (perf, CLI, serverless; Dec 2026); GitHub deanq. Source: github.com/runpod/runpod-python commits
+- **Ezekiel Wotring**: Runpod engineer; 39 commits to runpod/runpod-python (CLI templates, apps, serverless; Dec 2026); GitHub KAJdev. Source: github.com/runpod/runpod-python commits
