@@ -68,6 +68,10 @@ non-`main` refs; see [ADR 028](../adr/028-ci-cd-parallelism-caching-and-concurre
   - **Output:** every number goes to the `perf-budget` artifact. Locally:
     `PERF_JSON=/tmp/perf.json python tests/test_perf_budget_e2e.py`, or with
     `TEST_BASE_URL=` set to measure beta.
+- Both DB-backed jobs end with **query plans** (`tests/check_query_plans.py`): every statement a
+  request ran during the job, captured by `db_timing.py` through `QUERY_CAPTURE`, is EXPLAINed with
+  sequential scans off. The job fails when a growing table has no usable index, or when one
+  request runs more than 25 statements. See docs/observability.md.
 - Pull requests run only `unit-tests`; `integration-tests` and `browser-e2e` run on the push to
   `main` (gating `deploy`) or on a PR labelled `full-ci`. Run them locally before merging UI or DB
   work (ship-and-verify skill).

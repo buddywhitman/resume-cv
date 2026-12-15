@@ -28,6 +28,7 @@ from pathlib import Path
 import psycopg2
 import psycopg2.extras          # Json() for the jsonb columns; not pulled in by `import psycopg2`
 import psycopg2.errors          # QueryCanceled, for superseded feed builds
+import db_timing              # per-request query count/time, slow-query log, CI capture
 from psycopg2 import pool
 from dotenv import load_dotenv
 
@@ -1826,7 +1827,9 @@ def init_pool(retries: Optional[int] = None, min_conn: Optional[int] = None, max
     _retries = DB_POOL_RETRIES if retries is None else retries
     for _attempt in range(_retries):
         try:
-            db_pool = _LeakProofPool(psycopg2.pool.ThreadedConnectionPool(_min, _max, DB_DSN))
+            # Every cursor timed: Server-Timing db entry, slow-query log, CI query capture.
+            db_pool = _LeakProofPool(psycopg2.pool.ThreadedConnectionPool(
+                _min, _max, DB_DSN, connection_factory=db_timing.TimedConnection))
             return db_pool
         except Exception as e:
             if _attempt == _retries - 1:
@@ -2020,6 +2023,12 @@ def init_db_schema():
                 ALTER TABLE users ADD COLUMN IF NOT EXISTS dodo_subscription_id TEXT;
 
                 CREATE INDEX IF NOT EXISTS idx_users_clerk_id ON users (clerk_id);
+                -- Referral lookups by code (case-insensitive at onboarding, exact when a code
+                -- is renamed) and the referrer join in the admin view. Unindexed, each one
+                -- read every user (tests/check_query_plans.py).
+                CREATE INDEX IF NOT EXISTS idx_users_referral_code_lower ON users (LOWER(referral_code));
+                CREATE INDEX IF NOT EXISTS idx_users_referred_by_code ON users (referred_by_code)
+                    WHERE referred_by_code IS NOT NULL;
 
                 CREATE TABLE IF NOT EXISTS active_sessions (
                     id SERIAL PRIMARY KEY,
@@ -2167,6 +2176,8 @@ def init_db_schema():
                 );
                 CREATE INDEX IF NOT EXISTS idx_referral_rewards_referrer
                     ON referral_rewards (referrer_user_id);
+                CREATE INDEX IF NOT EXISTS idx_referral_rewards_code
+                    ON referral_rewards (referral_code);
                 -- The free tier's ten roles per visitor, across every surface (free_reveals.py).
                 CREATE TABLE IF NOT EXISTS free_reveals (
                     visitor TEXT NOT NULL,
@@ -2367,6 +2378,9 @@ def init_db_schema():
                 );
                 CREATE INDEX IF NOT EXISTS idx_reported_roles_status
                     ON reported_roles (status, created_at DESC);
+                -- A user's own reports: their data export and account deletion.
+                CREATE INDEX IF NOT EXISTS idx_reported_roles_reporter
+                    ON reported_roles (reporter_clerk_id);
 
                 CREATE TABLE IF NOT EXISTS reported_feedback (
                     id SERIAL PRIMARY KEY,
@@ -7324,7 +7338,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
 
         if hasattr(self, "_req_start_time"):
             dur_ms = (time.perf_counter() - self._req_start_time) * 1000
-            self.send_header("Server-Timing", f"total;dur={dur_ms:.1f}")
+            db = db_timing.server_timing()
+            self.send_header("Server-Timing", f"total;dur={dur_ms:.1f}" + (", " + db if db else ""))
 
         self.send_header("Connection", "close")
         self.close_connection = True
@@ -7412,7 +7427,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
         self.send_security_headers()
         if hasattr(self, "_req_start_time"):
             dur_ms = (time.perf_counter() - self._req_start_time) * 1000
-            self.send_header("Server-Timing", f"total;dur={dur_ms:.1f}")
+            db = db_timing.server_timing()
+            self.send_header("Server-Timing", f"total;dur={dur_ms:.1f}" + (", " + db if db else ""))
         self.send_header("Connection", "close")
         self.close_connection = True
 
@@ -7600,6 +7616,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
         thread piling onto a database pool that is already full. Under a launch spike this
         is what keeps the server answering at all."""
         self._req_start_time = time.perf_counter()
+        db_timing.begin(getattr(self, "path", ""))
         if _request_slots.acquire(timeout=DASHBOARD_ADMISSION_WAIT_S):
             return True
         body = json.dumps({"error": "Busy",
@@ -9563,7 +9580,10 @@ class DashboardHandler(BaseHTTPRequestHandler):
                                     "message": "Hiring intelligence requires an organisation seat."},
                                    status=403)
                     return
-            _cached_intel = get_cached_response("org_hiring_intel", ttl_seconds=60)
+            # Live postings only, every aggregate: the sector, seniority and role-type splits
+            # used to count every row ever scraped, closed ones included, under an "active
+            # roles" label. They move once per scrape, so fifteen minutes is fresh.
+            _cached_intel = get_cached_response("org_hiring_intel", ttl_seconds=900)
             if _cached_intel is not None:
                 self.send_json(dict(_cached_intel, org_id=org_id))
                 return
@@ -9595,7 +9615,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
 
                         cur.execute("""
                         SELECT COALESCE(industry_domain, 'unclassified'), COUNT(*) as cnt
-                        FROM jobs GROUP BY industry_domain ORDER BY cnt DESC LIMIT 5;
+                        FROM jobs WHERE is_active = TRUE GROUP BY industry_domain ORDER BY cnt DESC LIMIT 5;
                         """)
                         for row in cur.fetchall():
                             intel_data["sector_velocity"][row[0]] = f"{row[1]} active roles"
@@ -9608,13 +9628,13 @@ class DashboardHandler(BaseHTTPRequestHandler):
                                 WHEN yoe_min BETWEEN 3 AND 5 THEN 'Mid (3-5 YOE)'
                                 ELSE 'Senior (5+ YOE)'
                             END as exp_bracket, COUNT(*) as cnt
-                        FROM jobs GROUP BY exp_bracket ORDER BY cnt DESC;
+                        FROM jobs WHERE is_active = TRUE GROUP BY exp_bracket ORDER BY cnt DESC;
                         """)
                         intel_data["experience_spread"] = {row[0]: row[1] for row in cur.fetchall()}
 
                         cur.execute("""
                         SELECT COALESCE(role_type, 'unclassified'), COUNT(*) as cnt
-                        FROM jobs GROUP BY role_type ORDER BY cnt DESC;
+                        FROM jobs WHERE is_active = TRUE GROUP BY role_type ORDER BY cnt DESC;
                         """)
                         intel_data["role_types"] = {row[0]: row[1] for row in cur.fetchall()}
 
@@ -9658,7 +9678,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         intel_data["ats_market_share"] = dict(sorted(ats_counts.items(), key=lambda kv: -kv[1])[:8])
 
                     db_pool.putconn(conn)
-                    set_cached_response("org_hiring_intel", intel_data, ttl_seconds=60)
+                    set_cached_response("org_hiring_intel", intel_data, ttl_seconds=900)
                 self.send_json(intel_data)
             except Exception as e:
                 self.send_json({"error": str(e)}, 500)

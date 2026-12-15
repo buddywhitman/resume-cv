@@ -1,0 +1,10 @@
+[
+  {"shape": "FROM support_tickets t WHERE t\\.status <>", "table": "support_tickets",
+   "reason": "Admin inbox lists every ticket that is not closed; staff-only, a small queue, read on demand."},
+  {"shape": "FROM reported_roles r", "table": "reported_roles",
+   "reason": "Admin moderation queue lists all reports; staff-only and small. User-facing reads use idx_reported_roles_reporter."},
+  {"shape": "^/api/user/delete-account$", "table": "(queries)",
+   "reason": "Account deletion erases or anonymises one row set per table holding personal data (DPDP/GDPR): one statement per table, not per row."},
+  {"shape": "^/api/user/export-data$", "table": "(queries)",
+   "reason": "Data export reads the person's rows from every table holding personal data: one statement per table, not per row."}
+]

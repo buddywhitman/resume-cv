@@ -61,6 +61,21 @@ def set_enabled(cur, clerk_id: str, channel: str, category: str, enabled: bool, 
 
 
 def all_prefs(cur, clerk_id: str, email: str = "") -> dict:
-    """{"email": {"digest": bool, "campaign": bool}, "telegram": {...}, "in_app": {...}}."""
-    return {ch: {cat: is_enabled(cur, clerk_id, ch, cat, email=email) for cat in CATEGORIES}
-            for ch in CHANNELS}
+    """{"email": {"digest": bool, "campaign": bool}, "telegram": {...}, "in_app": {...}}.
+
+    Same answers as is_enabled() for every combination, in two reads instead of one per
+    combination: 3 channels x 5 categories cost 30 statements per profile load (CI's query
+    capture flagged it, tests/check_query_plans.py)."""
+    import email_unsubscribe
+    cur.execute(email_unsubscribe.SCHEMA_SQL)
+    cur.execute("SELECT scope FROM email_unsubscribes WHERE email = %s;", ((email or "").strip().lower(),))
+    unsubscribed = {r[0] for r in cur.fetchall()}
+    cur.execute(SCHEMA_SQL)
+    cur.execute("SELECT channel, category, enabled FROM notification_prefs WHERE clerk_id = %s;", (clerk_id,))
+    stored = {(r[0], r[1]): bool(r[2]) for r in cur.fetchall()}
+    out = {}
+    for ch in CHANNELS:
+        out[ch] = {}
+        for cat in CATEGORIES:
+            out[ch][cat] = (cat not in unsubscribed) if ch == "email" else stored.get((ch, cat), True)
+    return out

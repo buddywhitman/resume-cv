@@ -42,6 +42,23 @@ class NotificationPrefs(unittest.TestCase):
               "reminders": True}
         self.assertEqual(prefs, {"email": on, "telegram": on, "in_app": on})
 
+    def test_all_prefs_matches_is_enabled_cell_by_cell(self):
+        """all_prefs reads in two statements what is_enabled reads one cell at a time; the
+        answers must not differ for any channel/category."""
+        with self.conn.cursor() as cur:
+            np.set_enabled(cur, self.clerk, "telegram", "digest", False)
+            np.set_enabled(cur, self.clerk, "in_app", "intel_alerts", False)
+            np.set_enabled(cur, self.clerk, "email", "campaign", False, email=self.email)
+        self.conn.commit()
+        with self.conn.cursor() as cur:
+            prefs = np.all_prefs(cur, self.clerk, email=self.email)
+            for ch in np.CHANNELS:
+                for cat in np.CATEGORIES:
+                    self.assertEqual(prefs[ch][cat], np.is_enabled(cur, self.clerk, ch, cat, email=self.email),
+                                     (ch, cat))
+        self.assertFalse(prefs["email"]["campaign"])
+        self.assertFalse(prefs["in_app"]["intel_alerts"])
+
     def test_turning_off_telegram_digest_does_not_touch_other_cells(self):
         with self.conn.cursor() as cur:
             np.set_enabled(cur, self.clerk, "telegram", "digest", False)

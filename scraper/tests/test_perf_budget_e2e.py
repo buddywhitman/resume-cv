@@ -2,7 +2,8 @@
 
 Three layers, each with budgets that fail the suite when crossed:
 
-1. Caching contract, per route: every 200 says how long it may be cached; every HTML page has an
+1. Caching contract, per route (plus SQL statements and database time per warm request, read
+   from the Server-Timing header db_timing.py adds): every 200 says how long it may be cached; every HTML page has an
    ETag and answers its own ETag with a 304; fingerprinted JS is cached for a year and immutable;
    text over 1.4 kB is compressed when the client accepts gzip. This is what keeps a reload from
    re-rendering the page on the server.
@@ -56,6 +57,8 @@ BUDGET = {
     "cold_ttfb_ms": 3000,          # first ever request to a page (renders, warms caches)
     "html_p95_ms": 600,            # under CONCURRENCY first-time users
     "api_p95_ms": 800,             # the landing's own API calls, same crowd
+    "queries": 6,                  # SQL statements in one warm request (Server-Timing db entry)
+    "db_ms": 150,                  # time in the database for one warm request
     "errors": 0,                   # 5xx, resets and timeouts under that crowd
     # 1. weight, compressed bytes on the wire
     "html_kb": 120,                # one HTML document
@@ -132,8 +135,18 @@ def check_contract(base, pages, assets, findings, report):
         if st != 200:
             continue
         ctype, cc, enc = h.get("content-type", ""), h.get("cache-control", ""), h.get("content-encoding", "")
+        st_hdr = h.get("server-timing", "")
+        m = re.search(r'db;dur=([\d.]+);desc="(\d+) quer', st_hdr)
+        q, qms = (int(m.group(2)), float(m.group(1))) if m else (0, 0.0)
         report.setdefault("routes", {})[p] = {"type": ctype.split(";")[0], "cache_control": cc,
-                                              "etag": bool(h.get("etag")), "encoding": enc, "kb": round(n / 1024, 1)}
+                                              "etag": bool(h.get("etag")), "encoding": enc, "kb": round(n / 1024, 1),
+                                              "queries": q, "db_ms": qms}
+        # Warm by now (the crowd ran first): a page that still talks to the database this much
+        # on every view is missing a cache.
+        if q > BUDGET["queries"]:
+            findings.append(("db-queries", p, f"{q} SQL statements on a warm request > {BUDGET['queries']}"))
+        if qms > BUDGET["db_ms"]:
+            findings.append(("db-time", p, f"{qms:.0f} ms in the database on a warm request > {BUDGET['db_ms']}"))
         if not cc:
             findings.append(("no-cache-policy", p, "200 without Cache-Control"))
         if p in LANDING_API:
