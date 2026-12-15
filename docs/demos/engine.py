@@ -229,7 +229,34 @@ def srt_time(t, vtt=False):
     return f"{int(h):02}:{int(m):02}:{s:06.3f}".replace(".", "." if vtt else ",")
 
 
-def video_clip(src, a, b, speed, zoom, z, out, audio_wav, portrait=False):
+def lower_third(path, text):
+    """Brand-green tag, top left, for the teaser: names the feature on screen."""
+    from PIL import Image, ImageDraw, ImageFont
+    fd = pathlib.Path.home() / "AppData/Local/Microsoft/Windows/Fonts/HankenGrotesk-Variable.ttf"
+    f = ImageFont.truetype(str(fd), 54)
+    try:
+        f.set_variation_by_axes([800])
+    except Exception:
+        pass
+    tw = int(f.getlength(text))
+    im = Image.new("RGBA", (tw + 80, 104), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    d.rounded_rectangle((0, 0, tw + 79, 103), 22, fill=(232, 255, 60, 255))
+    d.text((40, 20), text, font=f, fill=(14, 14, 14, 255))
+    im.save(path)
+
+
+def add_music(src, dst, tmp):
+    """Self-generated pad (no third-party audio, no licence): A minor chord, slow swell, narration kept on top."""
+    m = tmp / "music.wav"
+    sh("-f", "lavfi", "-i", "aevalsrc='0.18*(sin(2*PI*110*t)+0.7*sin(2*PI*164.81*t)+0.6*sin(2*PI*220*t)+0.5*sin(2*PI*261.63*t))*(0.75+0.25*sin(2*PI*t/3.2))':s=44100:d=34",
+       "-af", "lowpass=f=900,afade=t=in:d=2,afade=t=out:st=29:d=3,volume=0.55", m)
+    sh("-i", src, "-i", m, "-filter_complex",
+       "[1:a]volume=0.55[m];[m][0:a]sidechaincompress=threshold=0.03:ratio=8:attack=20:release=400[d];[0:a][d]amix=inputs=2:duration=first:normalize=0[a]",
+       "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", dst)
+
+
+def video_clip(src, a, b, speed, zoom, z, out, audio_wav, portrait=False, tag=None):
     if portrait:
         sc = "scale=-2:1000:flags=lanczos,pad=1920:1080:(ow-iw)/2:40:color=0xFFF9EC"
     else:
@@ -240,7 +267,15 @@ def video_clip(src, a, b, speed, zoom, z, out, audio_wav, portrait=False):
         cx, cy = zoom[0], zoom[1]
         vf += (f",zoompan=z='1+({z}-1)*min(on/24,1)*min(({n}-on)/18,1)':x='max(0,min(iw*{cx:.3f}-iw/zoom/2,iw-iw/zoom))'"
                f":y='max(0,min(ih*{cy:.3f}-ih/zoom/2,ih-ih/zoom))':d=1:s=1920x1080:fps=30")
-    sh("-i", src, "-i", audio_wav, "-filter_complex", f"[0:v]{vf},format=yuv420p[v]", "-map", "[v]", "-map", 1, "-t", f"{(b - a) / speed:.3f}",
+    T = (b - a) / speed
+    if tag:
+        fc = (f"[0:v]{vf},format=yuv420p[b];[2:v]format=rgba,fade=t=in:st=0.15:d=0.3:alpha=1,fade=t=out:st={max(0.4, T - 0.4):.2f}:d=0.3:alpha=1[t];"
+              f"[b][t]overlay=main_w-overlay_w-60:50:shortest=0,format=yuv420p[v]")
+        ins = ("-i", src, "-i", audio_wav, "-loop", 1, "-i", tag)
+    else:
+        fc = f"[0:v]{vf},format=yuv420p[v]"
+        ins = ("-i", src, "-i", audio_wav)
+    sh(*ins, "-filter_complex", fc, "-map", "[v]", "-map", 1, "-t", f"{T:.3f}",
        "-c:v", "libx264", "-crf", 20, "-preset", "fast", "-c:a", "aac", "-b:a", "160k", out)
 
 
@@ -335,28 +370,31 @@ def teaser(aud, meta, pool, tmp):
     png = t2 / "t.png"
     card(png, "title", meta["title"], meta["lines"])
     mp3 = tts(meta["cut_hook"])
-    secs = dur(mp3) + 0.8
+    secs = dur(mp3) + 0.4
     wav = t2 / "t.wav"
-    pad_audio(mp3, secs, wav, 0.3)
+    pad_audio(mp3, secs, wav, 0.2)
     clip_from_still(png, wav, t2 / "t.mp4", secs)
     parts.append(t2 / "t.mp4")
     spoken.append((0.3, mp3, meta["cut_hook"]))
     clock = dur(t2 / "t.mp4")
-    budget = 30 - secs - 4.5
+    budget = 30 - secs - 3.6
     for i, (src, a, text, cap, mob, zoom, z) in enumerate(pool):
         mp3 = tts(text)
-        L = dur(mp3) + 0.7
+        L = dur(mp3) + 0.25
         if L > budget:
             continue
         budget -= L
         wav = t2 / f"{i}.wav"
-        pad_audio(mp3, L, wav, 0.2)
-        video_clip(src, a, a + L, 1.0, zoom, z, t2 / f"{i}.mp4", wav, mob)
+        pad_audio(mp3, L, wav, 0.1)
+        tag = t2 / f"{i}-tag.png"
+        lower_third(tag, cap)
+        # footage plays 1.35x so more of the product fits; audio length stays L
+        video_clip(src, a, a + L * 1.35, 1.35, zoom, z, t2 / f"{i}.mp4", wav, mob, tag)
         parts.append(t2 / f"{i}.mp4")
         spoken.append((clock + 0.2, mp3, text))
         clock += dur(t2 / f"{i}.mp4")
     mp3 = tts(meta["cut_cta"])
-    secs = dur(mp3) + 1.0
+    secs = dur(mp3) + 0.6
     png2 = t2 / "e.png"
     card(png2, "end", "Try it on your own data", meta["cta_lines"])
     wav = t2 / "e.wav"
@@ -366,7 +404,8 @@ def teaser(aud, meta, pool, tmp):
     spoken.append((clock + 0.3, mp3, meta["cut_cta"]))
     body = t2 / "body.mp4"
     concat(parts, body)
-    burn(body, OUT / f"employed-{aud}-demo-30s.mp4", captions.cues(spoken, dur), t2)
+    burn(body, t2 / "burnt.mp4", captions.cues(spoken, dur), t2)
+    add_music(t2 / "burnt.mp4", OUT / f"employed-{aud}-demo-30s.mp4", t2)
 
 
 def write_subs(cs, stem):
