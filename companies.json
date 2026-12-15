@@ -588,9 +588,10 @@
   "stage": "Series A"
  },
  "Exa": {
-  "checked": "2026-12-11",
+  "checked": "2026-12-15",
   "kind": "startup",
-  "source": "posting text: \"nth. we raised a $500 million series d led by menlo ventures, alongside tcv, tiger global,\"",
+  "raised_musd": 500.0,
+  "source": "https://techstartups.com/2026/12/10/startup-funding-news-today-december-10-2026-amca-astrocade-exa-giga-energy-oolka-latentworlds-more",
   "stage": "Series D"
  },
  "Exadel": {
@@ -699,10 +700,10 @@
   "stage": "Raised $100M"
  },
  "Gimlet Labs": {
-  "checked": "2026-11-22",
+  "checked": "2026-12-15",
   "kind": "startup",
   "raised_musd": 300.0,
-  "source": "https://siliconangle.com/2026/09/04/gimlet-labs-nabs-300m-for-its-disaggregated-inference-platform/",
+  "source": "https://dealroom.co/news/148837-gimlet-labs-raises-300m-series-b-at-3b-valuation-to-rebuild-ai-inference/",
   "stage": "Series B"
  },
  "Glimpse": {
@@ -1210,6 +1211,13 @@
   "kind": "startup",
   "raised_musd": 14.0,
   "source": "https://india.entrepreneur.com/business-news/fintech-startup-oolka-raises-inr-130-cr-in-series-a-led-by-accel-india",
+  "stage": "Series A"
+ },
+ "Ora": {
+  "checked": "2026-12-15",
+  "kind": "startup",
+  "raised_musd": 50.0,
+  "source": "https://aifunding.me/insights/weekly-roundup-nov-30-4-2026",
   "stage": "Series A"
  },
  "Orakl Oncology": {

@@ -1,7 +1,10 @@
 {
  "ats": "greenhouse",
  "company": "Tensordyne",
+ "contacts": 2,
+ "coverage": 1.0,
  "dedupe_key": "tensordynehardwaredesignengineer",
+ "deep_ready": true,
  "elig": {
   "checked_with_jd": true,
   "contractor_route": true,
@@ -14,10 +17,20 @@
   "verdict": "stretch"
  },
  "first_seen": "2026-11-16T14:20:35Z",
- "history": [],
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-12-15T02:17:04Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
  "id": "9f3ad8aed5",
+ "jd_match": 0.833,
  "location": "Sunnyvale, CA",
  "location_scope": "abroad",
+ "packet": "applications/9f3ad8aed5",
  "posted_at": "2026-05-13",
  "reasons": [
   "role family: embedded / firmware / silicon software (+26)",
@@ -27,11 +40,11 @@
  ],
  "score": 70,
  "source": "board:greenhouse",
- "status": "scored",
+ "status": "tailored",
  "tier": "deep",
  "title": "Hardware Design Engineer",
  "track": "embedded",
- "updated_at": "2026-12-04T02:32:17Z",
+ "updated_at": "2026-12-15T02:17:55Z",
  "url": "https://job-boards.greenhouse.io/tensordyne/jobs/8548933002",
  "work_mode": null
 }

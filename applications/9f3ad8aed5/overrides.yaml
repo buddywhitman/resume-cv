@@ -1,0 +1,7 @@
+# Tensordyne · Hardware Design Engineer (Sunnyvale; remote contractor route). Facts from career-kb only. 2+ yrs hardware asked: candidate has team-led student electronics, no industry hardware job.
+headline: "Hardware Design Engineer · BMS and low-voltage electronics, STM32 firmware, bring-up and diagnosis"
+summary: "Electronics Head of a ~40-member solar race-car team: architected a central STM32H7 ECU and a custom BMS (S32K144 master over CAN), returned a legacy BMS to service, and wrote driver-display firmware. Software side: inference serving, vLLM and SGLang contributions."
+track: embedded
+sections: [experience, projects, open_source, skills, education, publications]
+pin_bullets: [exp-solarmobil.13, exp-solarmobil.16, exp-solarmobil.22, exp-solarmobil.15, exp-solarmobil.20]
+extra_keywords: ["hardware bring-up", "PCB design", "schematic capture", "CPU subsystems", "power", "validation"]

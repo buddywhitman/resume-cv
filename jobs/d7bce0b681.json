@@ -1,7 +1,10 @@
 {
  "ats": "greenhouse",
  "company": "Tensordyne",
+ "contacts": 2,
+ "coverage": 1.0,
  "dedupe_key": "tensordynesoftwareengineercloudservicesrust",
+ "deep_ready": true,
  "elig": {
   "checked_with_jd": true,
   "contractor_route": true,
@@ -13,10 +16,20 @@
   "verdict": "stretch"
  },
  "first_seen": "2026-11-14T17:07:13Z",
- "history": [],
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-12-15T02:17:00Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
  "id": "d7bce0b681",
+ "jd_match": 0.8,
  "location": "Munich, Germany",
  "location_scope": "abroad",
+ "packet": "applications/d7bce0b681",
  "posted_at": "2026-10-23",
  "reasons": [
   "role family: systems / backend / distributed (+20)",
@@ -26,11 +39,11 @@
  ],
  "score": 64,
  "source": "board:greenhouse",
- "status": "scored",
+ "status": "tailored",
  "tier": "deep",
  "title": "Software Engineer – Cloud Services – Rust",
  "track": "backend",
- "updated_at": "2026-12-14T02:14:58Z",
+ "updated_at": "2026-12-15T02:17:54Z",
  "url": "https://job-boards.greenhouse.io/tensordyne/jobs/8911761002",
  "work_mode": null
 }

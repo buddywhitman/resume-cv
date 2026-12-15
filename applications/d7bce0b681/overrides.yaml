@@ -1,0 +1,7 @@
+# Tensordyne · Software Engineer – Cloud Services – Rust (Munich; remote contractor route). Facts from career-kb only. No Rust in the KB: never claim it.
+headline: "Software Engineer – Cloud Services · distributed backend services, APIs for generative AI, agentic workflows"
+summary: "Backend engineer: shipped a self-hosted trilingual voice-agent stack (first response ~4 s to under 800 ms), ran a Kubernetes HPA OCR pipeline (6.5x throughput, 50TB+ output) and a 616K-posting index with 2,690 tests; MCP server and agent tooling shipped to 10+ marketplaces."
+track: backend
+sections: [experience, open_source, projects, skills, education, publications]
+pin_bullets: [exp-fettle.20, exp-fettle.13, exp-dcpr.02, exp-guaq.34, exp-guaq.41, exp-fettle.05]
+extra_keywords: ["distributed systems", "APIs", "Kubernetes", "agentic", "inference", "asynchronous", "HTTP"]
