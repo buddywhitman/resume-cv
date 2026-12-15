@@ -5,11 +5,11 @@ Edit markdown source in scraper/content/blogs/*.md and run:
     python scraper/scripts/maintenance/build_blogs.py
 """
 
-BLOG_AS_OF = '2026-12-14T23:16:19Z'
+BLOG_AS_OF = '2026-12-15T05:31:24Z'
 
-BLOG_SCHEDULED = (('accenture-fresher-hiring-india', '2026-12-19T03:30:00Z'), ('capgemini-off-campus-hiring-freshers', '2026-12-19T08:30:00Z'), ('chennai-jobs-for-freshers', '2026-12-16T08:30:00Z'), ('cisco-india-fresher-jobs', '2026-12-21T03:30:00Z'), ('cognizant-genc-off-campus-hiring', '2026-12-18T08:30:00Z'), ('cover-letter-india-freshers', '2026-12-20T03:30:00Z'), ('ctc-to-in-hand-salary-freshers-india', '2026-12-17T13:30:00Z'), ('cvs-health-us-entry-level-tag-spot-check', '2026-12-16T15:00:00Z'), ('do-entry-level-jobs-need-a-degree-india', '2026-12-16T13:30:00Z'), ('do-job-postings-specify-batch-year-india', '2026-12-17T03:30:00Z'), ('germany-entry-level-job-postings-apprenticeships-definition', '2026-12-16T12:00:00Z'), ('government-internships-india-niti-drdo', '2026-12-18T03:30:00Z'), ('how-many-job-postings-state-visa-sponsorship', '2026-12-22T13:30:00Z'), ('infosys-off-campus-hiring-2026', '2026-12-15T03:30:00Z'), ('is-indian-job-market-bad-freshers-2026', '2026-12-21T08:30:00Z'), ('kolkata-ahmedabad-jobs-for-freshers', '2026-12-23T08:30:00Z'), ('micron-india-jobs-sanand-hyderabad', '2026-12-22T03:30:00Z'), ('most-common-entry-level-job-titles-india', '2026-12-20T08:30:00Z'), ('mumbai-jobs-for-freshers', '2026-12-15T13:30:00Z'), ('new-york-pay-transparency-job-postings-remote', '2026-12-15T15:00:00Z'), ('nine-country-job-posting-scorecard-what-it-can-show', '2026-12-17T12:00:00Z'), ('nvidia-india-jobs-freshers', '2026-12-23T03:30:00Z'), ('pm-internship-scheme-should-you-join', '2026-12-15T08:30:00Z'), ('product-manager-jobs-for-freshers-india', '2026-12-19T13:30:00Z'), ('pune-jobs-for-freshers', '2026-12-16T03:30:00Z'), ('qualcomm-india-fresher-jobs-2027-campus-hire', '2026-12-21T13:30:00Z'), ('summer-internships-2027-is-it-too-late', '2026-12-18T13:30:00Z'), ('swiggy-fresher-jobs-early-careers', '2026-12-20T13:30:00Z'), ('trainee-apprentice-graduate-engineer-trainee-jobs-india', '2026-12-17T08:30:00Z'), ('uk-graduate-jobs-largest-entry-level-employers', '2026-12-15T12:00:00Z'), ('vlsi-chip-design-jobs-freshers-india', '2026-12-22T08:30:00Z'))
+BLOG_SCHEDULED = (('accenture-fresher-hiring-india', '2026-12-19T03:30:00Z'), ('bosch-india-graduate-apprentice-fresher-programs', '2026-12-25T03:30:00Z'), ('california-job-posting-pay-scale-rule', '2026-12-17T15:00:00Z'), ('capgemini-off-campus-hiring-freshers', '2026-12-19T08:30:00Z'), ('chennai-jobs-for-freshers', '2026-12-16T08:30:00Z'), ('cisco-india-fresher-jobs', '2026-12-21T03:30:00Z'), ('cognizant-genc-off-campus-hiring', '2026-12-18T08:30:00Z'), ('cover-letter-india-freshers', '2026-12-20T03:30:00Z'), ('ctc-to-in-hand-salary-freshers-india', '2026-12-17T13:30:00Z'), ('cvs-health-us-entry-level-tag-spot-check', '2026-12-16T15:00:00Z'), ('do-entry-level-jobs-need-a-degree-india', '2026-12-16T13:30:00Z'), ('do-job-postings-specify-batch-year-india', '2026-12-17T03:30:00Z'), ('genpact-fresher-jobs-nextgen-campus-program', '2026-12-24T13:30:00Z'), ('germany-entry-level-job-postings-apprenticeships-definition', '2026-12-16T12:00:00Z'), ('government-internships-india-niti-drdo', '2026-12-18T03:30:00Z'), ('hcl-techbee-after-class-12-fee-stipend-salary', '2026-12-24T03:30:00Z'), ('hcltech-amp-fresher-program-ascend-momentum-polaris', '2026-12-23T13:30:00Z'), ('how-many-job-postings-state-visa-sponsorship', '2026-12-22T13:30:00Z'), ('is-indian-job-market-bad-freshers-2026', '2026-12-21T08:30:00Z'), ('job-offer-asking-for-money-deposit-fraud-india', '2026-12-25T08:30:00Z'), ('kolkata-ahmedabad-jobs-for-freshers', '2026-12-23T08:30:00Z'), ('massachusetts-pay-range-job-posting-rule', '2026-12-20T12:00:00Z'), ('micron-india-jobs-sanand-hyderabad', '2026-12-22T03:30:00Z'), ('minnesota-salary-range-job-posting-rule', '2026-12-19T12:00:00Z'), ('most-common-entry-level-job-titles-india', '2026-12-20T08:30:00Z'), ('mumbai-jobs-for-freshers', '2026-12-15T13:30:00Z'), ('new-jersey-pay-transparency-job-postings', '2026-12-19T15:00:00Z'), ('new-york-pay-transparency-job-postings-remote', '2026-12-15T15:00:00Z'), ('nine-country-job-posting-scorecard-what-it-can-show', '2026-12-17T12:00:00Z'), ('nvidia-india-jobs-freshers', '2026-12-23T03:30:00Z'), ('pay-fields-in-job-posting-data-research-checks', '2026-12-18T15:00:00Z'), ('pm-internship-scheme-should-you-join', '2026-12-15T08:30:00Z'), ('product-manager-jobs-for-freshers-india', '2026-12-19T13:30:00Z'), ('pune-jobs-for-freshers', '2026-12-16T03:30:00Z'), ('qualcomm-india-fresher-jobs-2027-campus-hire', '2026-12-21T13:30:00Z'), ('summer-internships-2027-is-it-too-late', '2026-12-18T13:30:00Z'), ('swiggy-fresher-jobs-early-careers', '2026-12-20T13:30:00Z'), ('trainee-apprentice-graduate-engineer-trainee-jobs-india', '2026-12-17T08:30:00Z'), ('uk-graduate-jobs-largest-entry-level-employers', '2026-12-15T12:00:00Z'), ('uk-job-postings-that-show-salary', '2026-12-18T12:00:00Z'), ('vlsi-chip-design-jobs-freshers-india', '2026-12-22T08:30:00Z'), ('wipro-fresher-programs-elite-turbo-wilp', '2026-12-24T08:30:00Z'))
 
-BLOG_SLUGS = ('us-entry-level-job-postings-what-the-tag-includes', 'delhi-ncr-jobs-for-freshers', 'one-employer-dominates-job-posting-count', 'hyderabad-jobs-for-freshers', 'bangalore-jobs-for-freshers', 'how-the-employed-hiring-index-works', 'job-posting-dates-posted-first-seen-last-seen', 'sap-jobs-for-freshers-india', 'how-to-check-job-posting-still-open', 'banks-hiring-freshers-india-goldman-jpmorgan-citi-dbs', 'big-four-fresher-jobs-india-ey-pwc', 'questions-to-ask-labour-market-data-vendor', 'core-engineering-jobs-for-freshers-india', 'remote-hybrid-job-postings-nine-countries', 'design-jobs-for-freshers-india', 'qa-testing-jobs-for-freshers-india', 'job-posting-data-point-in-time-look-ahead-bias', 'cybersecurity-jobs-for-freshers-india', 'job-posting-duplicates-vacancy-counts', 'cloud-devops-jobs-for-freshers-india', 'data-science-ai-jobs-for-freshers-india', 'ontario-job-posting-rules-2026-pay-ai-canadian-experience', 'marketing-content-jobs-for-freshers-india', 'washington-job-posting-pay-range-rule', 'customer-support-jobs-for-freshers-india', 'sales-business-development-jobs-for-freshers-india', 'job-posting-data-curriculum-review', 'non-tech-jobs-for-freshers-india', 'eu-pay-transparency-directive-job-applicants', 'hr-jobs-for-freshers-india', 'how-old-are-live-job-postings-india', 'job-posting-data-same-store-index', 'internships-in-india-where-they-are', 'do-us-job-postings-show-salary', 'who-is-hiring-freshers-india-now', 'software-engineer-fresher-skills-india', 'data-analyst-jobs-for-freshers-india', 'work-from-home-jobs-for-freshers-india', 'entry-level-jobs-by-city-india', 'tcs-fresher-hiring-2027-batch-status', 'india-entry-level-hiring-snapshot-december-2026', 'why-entry-level-jobs-ask-for-experience-india', 'deloitte-usi-analyst-eligibility-freshers', 'amazon-india-sde-eligibility-freshers', 'ltimindtree-eligibility-branch-batch-degree-criteria', 'hcltech-eligibility-branch-batch-degree-criteria', 'capgemini-eligibility-branch-batch-degree-criteria', 'cognizant-eligibility-branch-batch-degree-criteria', 'accenture-eligibility-branch-batch-degree-criteria', 'wipro-eligibility-branch-batch-degree-criteria', 'infosys-eligibility-branch-batch-degree-criteria', 'tcs-eligibility-branch-batch-degree-criteria', 'cgpa-to-percentage-converter-indian-universities', 'bsc-it-mathematics-software-jobs-india', 'diploma-lateral-entry-btech-placement-eligibility', 'online-distance-degrees-validity-it-jobs-india', 'tech-jobs-without-coding-dsa-freshers-india', 'applying-for-full-time-jobs-before-graduation-india', 'foreign-students-nri-eligibility-indian-it-jobs', 'medical-fitness-requirements-indian-it-companies', 'aicte-ugc-degree-recognition-off-campus-jobs', 'mtech-freshers-off-campus-eligibility-rules', 'immediate-joiner-notice-period-freshers-explained', 'bca-bsc-cs-graduates-sde-eligibility-india', '10th-12th-percentage-criteria-it-companies-india', 'education-gap-rules-indian-it-companies', 'reapplication-cooldown-period-indian-it-companies', 'batch-year-eligibility-cutoffs-indian-tech-hiring', 'backlog-rules-off-campus-hiring-drives-india', 'tech-companies-all-branches-allowed-directory', 'tech-companies-no-cgpa-cutoff-freshers', 'non-cs-engineering-branches-software-jobs-eligibility', 'early-career-tech-hiring-trends-2026', 'best-job-portals-for-freshers-india', 'state-of-ats-ingestion-460k-jobs')
+BLOG_SLUGS = ('infosys-off-campus-hiring-2026', 'us-entry-level-job-postings-what-the-tag-includes', 'delhi-ncr-jobs-for-freshers', 'one-employer-dominates-job-posting-count', 'hyderabad-jobs-for-freshers', 'bangalore-jobs-for-freshers', 'how-the-employed-hiring-index-works', 'job-posting-dates-posted-first-seen-last-seen', 'sap-jobs-for-freshers-india', 'how-to-check-job-posting-still-open', 'banks-hiring-freshers-india-goldman-jpmorgan-citi-dbs', 'big-four-fresher-jobs-india-ey-pwc', 'questions-to-ask-labour-market-data-vendor', 'core-engineering-jobs-for-freshers-india', 'remote-hybrid-job-postings-nine-countries', 'design-jobs-for-freshers-india', 'qa-testing-jobs-for-freshers-india', 'job-posting-data-point-in-time-look-ahead-bias', 'cybersecurity-jobs-for-freshers-india', 'job-posting-duplicates-vacancy-counts', 'cloud-devops-jobs-for-freshers-india', 'data-science-ai-jobs-for-freshers-india', 'ontario-job-posting-rules-2026-pay-ai-canadian-experience', 'marketing-content-jobs-for-freshers-india', 'washington-job-posting-pay-range-rule', 'customer-support-jobs-for-freshers-india', 'sales-business-development-jobs-for-freshers-india', 'job-posting-data-curriculum-review', 'non-tech-jobs-for-freshers-india', 'eu-pay-transparency-directive-job-applicants', 'hr-jobs-for-freshers-india', 'how-old-are-live-job-postings-india', 'job-posting-data-same-store-index', 'internships-in-india-where-they-are', 'do-us-job-postings-show-salary', 'who-is-hiring-freshers-india-now', 'software-engineer-fresher-skills-india', 'data-analyst-jobs-for-freshers-india', 'work-from-home-jobs-for-freshers-india', 'entry-level-jobs-by-city-india', 'tcs-fresher-hiring-2027-batch-status', 'india-entry-level-hiring-snapshot-december-2026', 'why-entry-level-jobs-ask-for-experience-india', 'deloitte-usi-analyst-eligibility-freshers', 'amazon-india-sde-eligibility-freshers', 'ltimindtree-eligibility-branch-batch-degree-criteria', 'hcltech-eligibility-branch-batch-degree-criteria', 'capgemini-eligibility-branch-batch-degree-criteria', 'cognizant-eligibility-branch-batch-degree-criteria', 'accenture-eligibility-branch-batch-degree-criteria', 'wipro-eligibility-branch-batch-degree-criteria', 'infosys-eligibility-branch-batch-degree-criteria', 'tcs-eligibility-branch-batch-degree-criteria', 'cgpa-to-percentage-converter-indian-universities', 'bsc-it-mathematics-software-jobs-india', 'diploma-lateral-entry-btech-placement-eligibility', 'online-distance-degrees-validity-it-jobs-india', 'tech-jobs-without-coding-dsa-freshers-india', 'applying-for-full-time-jobs-before-graduation-india', 'foreign-students-nri-eligibility-indian-it-jobs', 'medical-fitness-requirements-indian-it-companies', 'aicte-ugc-degree-recognition-off-campus-jobs', 'mtech-freshers-off-campus-eligibility-rules', 'immediate-joiner-notice-period-freshers-explained', 'bca-bsc-cs-graduates-sde-eligibility-india', '10th-12th-percentage-criteria-it-companies-india', 'education-gap-rules-indian-it-companies', 'reapplication-cooldown-period-indian-it-companies', 'batch-year-eligibility-cutoffs-indian-tech-hiring', 'backlog-rules-off-campus-hiring-drives-india', 'tech-companies-all-branches-allowed-directory', 'tech-companies-no-cgpa-cutoff-freshers', 'non-cs-engineering-branches-software-jobs-eligibility', 'early-career-tech-hiring-trends-2026', 'best-job-portals-for-freshers-india', 'state-of-ats-ingestion-460k-jobs')
 
 BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portals-for-freshers-india',
                                            'title': 'Best Job Portals for '
@@ -35851,33 +35851,381 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                                  'from posting '
                                                                  'text and can '
                                                                  'be '
-                                                                 'wrong.</p>'}}
+                                                                 'wrong.</p>'},
+  'infosys-off-campus-hiring-2026': { 'slug': 'infosys-off-campus-hiring-2026',
+                                      'title': 'Infosys Off-Campus Hiring for '
+                                               'Freshers: What Infosys Has '
+                                               'Published (December 2026)',
+                                      'description': "What Infosys's own "
+                                                     'careers pages list for '
+                                                     'graduates as of 5 '
+                                                     'December 2026: '
+                                                     'HackWithInfy, Power '
+                                                     'Programmers, InfyTQ, '
+                                                     'internships. Plus what '
+                                                     'its 70 live entry-level '
+                                                     'India postings ask for.',
+                                      'seo_title': 'Infosys Off-Campus Drive '
+                                                   '2026: What Is Actually '
+                                                   'Open',
+                                      'seo_description': "Infosys's graduate "
+                                                         'routes as published '
+                                                         'on its own site, '
+                                                         'HackWithInfy 2026 '
+                                                         'dates and prizes, '
+                                                         'and what its 70 live '
+                                                         'entry-level India '
+                                                         'postings ask for.',
+                                      'published_at': '2026-12-15T03:30:00Z',
+                                      'updated_at': '2026-12-15T03:30:00Z',
+                                      'author': { 'name': 'Guaq AI Research '
+                                                          'Team',
+                                                  'role': 'Career and Hiring '
+                                                          'Research',
+                                                  'url': 'https://jobs.guaqai.me',
+                                                  'avatar_url': '/assets/brand/wordmark-light.png'},
+                                      'category': 'Career & Hiring',
+                                      'tags': [ 'infosys',
+                                                'off-campus',
+                                                'freshers',
+                                                'hackwithinfy',
+                                                'companies'],
+                                      'reading_time_minutes': 5,
+                                      'word_count': 542,
+                                      'featured': False,
+                                      'og_image': 'https://jobs.guaqai.me/assets/hero-product.jpg',
+                                      'faqs': [ { 'question': 'Is the Infosys '
+                                                              'off-campus '
+                                                              'drive 2026 '
+                                                              'open?',
+                                                  'answer': "Infosys's India "
+                                                            'graduates page, '
+                                                            'checked on 5 '
+                                                            'December 2026, '
+                                                            'lists InfyTQ, '
+                                                            'internships, '
+                                                            'Power '
+                                                            'Programmers, '
+                                                            'HackWithInfy and '
+                                                            'Ingenious, and '
+                                                            'links to its job '
+                                                            'portal. It does '
+                                                            'not show a '
+                                                            'separate System '
+                                                            'Engineer '
+                                                            'off-campus drive '
+                                                            'announcement. '
+                                                            'Check '
+                                                            'infosys.com/careers/graduates.html '
+                                                            'and '
+                                                            'career.infosys.com '
+                                                            'for official '
+                                                            'notices.'},
+                                                { 'question': 'What is '
+                                                              'HackWithInfy?',
+                                                  'answer': "Infosys's coding "
+                                                            'competition for '
+                                                            'engineering '
+                                                            'students. The '
+                                                            '2026 edition was '
+                                                            'for students '
+                                                            'graduating in '
+                                                            '2027, with a '
+                                                            'virtual first '
+                                                            'round in March '
+                                                            '2026, a '
+                                                            'face-to-face '
+                                                            'round in April '
+                                                            '2026 and a grand '
+                                                            'finale in '
+                                                            'November 2026. '
+                                                            'Infosys states it '
+                                                            'offers '
+                                                            'pre-placement '
+                                                            'interview '
+                                                            'opportunities for '
+                                                            'Specialist '
+                                                            'Programmer and '
+                                                            'other roles.'},
+                                                { 'question': 'How many '
+                                                              'fresher jobs '
+                                                              'does Infosys '
+                                                              'post?',
+                                                  'answer': 'In the Employed '
+                                                            'index, Infosys '
+                                                            'had 815 live '
+                                                            'India roles on '
+                                                            'its careers site '
+                                                            'between 5 '
+                                                            'November and 5 '
+                                                            'December 2026, of '
+                                                            'which 70 (8.6%) '
+                                                            'were entry-level, '
+                                                            'all tagged '
+                                                            'junior. Its '
+                                                            'campus and drive '
+                                                            'hiring is '
+                                                            'separate and '
+                                                            'larger than these '
+                                                            'postings.'}],
+                                      'cross_links': [ { 'label': 'TCS fresher '
+                                                                  'hiring for '
+                                                                  'the 2027 '
+                                                                  'batch',
+                                                         'url': '/blogs/tcs-fresher-hiring-2027-batch-status'},
+                                                       { 'label': 'Browse live '
+                                                                  'Infosys '
+                                                                  'roles',
+                                                         'url': '/feed'}],
+                                      'data_sources': [ 'Infosys Careers, '
+                                                        'Graduates page, '
+                                                        'infosys.com/careers/graduates.html, '
+                                                        'read 5 December 2026',
+                                                        'Infosys Careers, '
+                                                        'HackWithInfy page, '
+                                                        'infosys.com/careers/hackwithinfy.html, '
+                                                        'read 5 December 2026',
+                                                        { '"Employed index snapshot': 'Infosys '
+                                                                                      'India '
+                                                                                      'roles '
+                                                                                      'live '
+                                                                                      'on '
+                                                                                      'its '
+                                                                                      'careers '
+                                                                                      'site '
+                                                                                      '5 '
+                                                                                      'November '
+                                                                                      'to '
+                                                                                      '5 '
+                                                                                      'December '
+                                                                                      '2026"'},
+                                                        { '"Google Trends, India, past 30 days to 5 December 2026': 'related '
+                                                                                                                    'queries '
+                                                                                                                    'for '
+                                                                                                                    "'off "
+                                                                                                                    'campus '
+                                                                                                                    'drive\'"'}],
+                                      'toc': [ { 'id': '1-the-routes-infosys-lists-for-graduates',
+                                                 'text': '1. The routes '
+                                                         'Infosys lists for '
+                                                         'graduates',
+                                                 'level': 2},
+                                               { 'id': '2-hackwithinfy-the-main-route-into-specialist-programmer-roles',
+                                                 'text': '2. HackWithInfy: the '
+                                                         'main route into '
+                                                         'Specialist '
+                                                         'Programmer roles',
+                                                 'level': 2},
+                                               { 'id': '3-what-infosyss-live-postings-ask-for',
+                                                 'text': "3. What Infosys's "
+                                                         'live postings ask '
+                                                         'for',
+                                                 'level': 2},
+                                               { 'id': '4-what-to-do',
+                                                 'text': '4. What to do',
+                                                 'level': 2},
+                                               { 'id': 'limits',
+                                                 'text': 'Limits',
+                                                 'level': 3}],
+                                      'html': '<p><strong>Infosys&#x27;s own '
+                                              'careers site does not show a '
+                                              'general off-campus drive for '
+                                              'freshers right now; its '
+                                              'graduate routes are '
+                                              'competitions, programmes and a '
+                                              'smaller number of junior '
+                                              'postings.</strong> As of 5 '
+                                              'December 2026, <a '
+                                              'href="https://www.infosys.com/careers/graduates.html">Infosys&#x27;s '
+                                              'India graduates page</a> lists '
+                                              'InfyTQ, internships, Power '
+                                              'Programmers, HackWithInfy and '
+                                              'Ingenious, and links to its <a '
+                                              'href="https://career.infosys.com/joblist?countrycode=IN&amp;companyhiringtype=IL">job '
+                                              'portal</a>. Separately, the '
+                                              'Employed index recorded 70 '
+                                              'entry-level India roles live on '
+                                              'Infosys&#x27;s careers site '
+                                              'between 5 November and 5 '
+                                              'December 2026.</p>\n'
+                                              '<p>&quot;Infosys off campus '
+                                              'drive&quot; was the top related '
+                                              'search for &quot;off campus '
+                                              'drive&quot; in India on <a '
+                                              'href="https://trends.google.com/trends/explore?date=today%201-m&amp;geo=IN&amp;q=off%20campus%20drive">Google '
+                                              'Trends</a> over the past 30 '
+                                              'days, so many graduates are '
+                                              'looking for an announcement. '
+                                              'This is what Infosys itself has '
+                                              'published.</p>\n'
+                                              '<p>Checked on 5 December '
+                                              '2026.</p>\n'
+                                              '<h2 '
+                                              'id="1-the-routes-infosys-lists-for-graduates" '
+                                              'class="blog-heading"><a '
+                                              'href="#1-the-routes-infosys-lists-for-graduates" '
+                                              'class="heading-anchor" '
+                                              'aria-hidden="true">#</a> 1. The '
+                                              'routes Infosys lists for '
+                                              'graduates</h2>\n'
+                                              '<div class="table-wrap"><table '
+                                              'class="reftable"><thead><tr><th>Route '
+                                              'on Infosys&#x27;s graduates '
+                                              'page</th><th>What it is (as '
+                                              'Infosys describes '
+                                              'it)</th></tr></thead><tbody><tr><td>HackWithInfy</td><td>Coding '
+                                              'competition</td></tr><tr><td>Power '
+                                              'Programmers</td><td>&quot;Exclusive '
+                                              'coding '
+                                              'unit&quot;</td></tr><tr><td>InfyTQ</td><td>Learning '
+                                              'and engagement '
+                                              'platform</td></tr><tr><td>Internships</td><td>Internships '
+                                              'at Infosys '
+                                              'campuses</td></tr><tr><td>Ingenious</td><td>Business '
+                                              'management '
+                                              'contest</td></tr></tbody></table></div>\n'
+                                              '<p>Source: <a '
+                                              'href="https://www.infosys.com/careers/graduates.html">Infosys '
+                                              'Careers, Graduates</a>, read 5 '
+                                              'December 2026.</p>\n'
+                                              '<p>There is no separate '
+                                              '&quot;System Engineer '
+                                              'off-campus drive&quot; card on '
+                                              'that page. Third-party posts '
+                                              'that give dates for one are not '
+                                              'Infosys announcements unless '
+                                              'Infosys publishes them.</p>\n'
+                                              '<h2 '
+                                              'id="2-hackwithinfy-the-main-route-into-specialist-programmer-roles" '
+                                              'class="blog-heading"><a '
+                                              'href="#2-hackwithinfy-the-main-route-into-specialist-programmer-roles" '
+                                              'class="heading-anchor" '
+                                              'aria-hidden="true">#</a> 2. '
+                                              'HackWithInfy: the main route '
+                                              'into Specialist Programmer '
+                                              'roles</h2>\n'
+                                              '<p>According to <a '
+                                              'href="https://www.infosys.com/careers/hackwithinfy.html">Infosys&#x27;s '
+                                              'HackWithInfy page</a>, the 2026 '
+                                              'edition was open to engineering '
+                                              'students graduating in 2027. '
+                                              'Its timeline ran from a '
+                                              'preparation phase (January to '
+                                              'March 2026), to a virtual first '
+                                              'round (March 2026), a '
+                                              'face-to-face second round '
+                                              '(April 2026), and a grand '
+                                              'finale (November 2026). The top '
+                                              'three teams won cash prizes of '
+                                              'USD 3,300, 1,650 and 1,100, and '
+                                              'Infosys says participants '
+                                              '&quot;stand a chance to avail '
+                                              'pre-placement interview '
+                                              'opportunities for the '
+                                              'Specialist Programmer and other '
+                                              'roles.&quot;</p>\n'
+                                              '<p>The 2026 cycle is over. If '
+                                              'you graduate in 2028, watch '
+                                              'that page for the next edition '
+                                              'and use its sample questions to '
+                                              'prepare.</p>\n'
+                                              '<h2 '
+                                              'id="3-what-infosyss-live-postings-ask-for" '
+                                              'class="blog-heading"><a '
+                                              'href="#3-what-infosyss-live-postings-ask-for" '
+                                              'class="heading-anchor" '
+                                              'aria-hidden="true">#</a> 3. '
+                                              'What Infosys&#x27;s live '
+                                              'postings ask for</h2>\n'
+                                              '<p>In the Employed index, '
+                                              'Infosys had 815 live India '
+                                              'roles between 5 November and 5 '
+                                              'December 2026; 70 (8.6%) were '
+                                              'entry-level, all tagged junior. '
+                                              'Most were in Bengaluru (49), '
+                                              'then Hyderabad (10) and Pune '
+                                              '(7). The largest category was '
+                                              'consulting (41 roles), with '
+                                              'titles such as SAP MDG '
+                                              'consultant, Oracle Fusion HCM '
+                                              'consultant, Kinaxis consultant '
+                                              'and .NET consultant. SQL was '
+                                              'named in 20.0% of these '
+                                              'entry-level postings, AWS in '
+                                              '12.9% and SAP in 11.4%.</p>\n'
+                                              '<p>These are junior consulting '
+                                              'and technology roles, not the '
+                                              'mass fresher intake. '
+                                              'Infosys&#x27;s large fresher '
+                                              'hiring runs through campus and '
+                                              'drive processes that do not '
+                                              'appear as individual '
+                                              'postings.</p>\n'
+                                              '<h2 id="4-what-to-do" '
+                                              'class="blog-heading"><a '
+                                              'href="#4-what-to-do" '
+                                              'class="heading-anchor" '
+                                              'aria-hidden="true">#</a> 4. '
+                                              'What to do</h2>\n'
+                                              '<ol><li><strong>Bookmark <a '
+                                              'href="https://www.infosys.com/careers/graduates.html">Infosys&#x27;s '
+                                              'graduates page</a></strong> and '
+                                              'check it for drive '
+                                              'notices.</li><li><strong>If you '
+                                              'are an engineering student, '
+                                              'plan for the next '
+                                              'HackWithInfy</strong>; it is '
+                                              'Infosys&#x27;s stated route to '
+                                              'Specialist Programmer '
+                                              'pre-placement '
+                                              'interviews.</li><li><strong>Search '
+                                              'Infosys&#x27;s job portal for '
+                                              'junior roles</strong> that '
+                                              'match a specific skill (SQL, '
+                                              'SAP, '
+                                              'cloud).</li><li><strong>Ignore '
+                                              'any &quot;Infosys&quot; offer '
+                                              'that asks for money</strong>; '
+                                              'apply only through '
+                                              'Infosys&#x27;s own '
+                                              'portal.</li></ol>\n'
+                                              '<p>Find Infosys&#x27;s live '
+                                              'entry-level postings, alongside '
+                                              'other employers&#x27;, on <a '
+                                              'href="https://jobs.guaqai.me/feed">Employed</a>.</p>\n'
+                                              '<h3 id="limits" '
+                                              'class="blog-heading"><a '
+                                              'href="#limits" '
+                                              'class="heading-anchor" '
+                                              'aria-hidden="true">#</a> '
+                                              'Limits</h3>\n'
+                                              '<p>Infosys&#x27;s System '
+                                              'Engineer and other drive rules '
+                                              'for 2027 graduates were not '
+                                              'published on the pages read, so '
+                                              'no eligibility criteria or '
+                                              'salaries are given here. Counts '
+                                              'are live postings in the '
+                                              'Employed index, not '
+                                              'Infosys&#x27;s total '
+                                              'hiring.</p>'}}
 
-BLOG_TAGS = { 'global': [ 'us-entry-level-job-postings-what-the-tag-includes',
-              'one-employer-dominates-job-posting-count',
-              'job-posting-dates-posted-first-seen-last-seen',
-              'how-to-check-job-posting-still-open',
-              'questions-to-ask-labour-market-data-vendor',
-              'remote-hybrid-job-postings-nine-countries',
-              'job-posting-data-point-in-time-look-ahead-bias',
-              'job-posting-duplicates-vacancy-counts',
-              'ontario-job-posting-rules-2026-pay-ai-canadian-experience',
-              'washington-job-posting-pay-range-rule',
-              'job-posting-data-curriculum-review',
-              'eu-pay-transparency-directive-job-applicants',
-              'job-posting-data-same-store-index',
-              'do-us-job-postings-show-salary'],
-  'united-states': ['us-entry-level-job-postings-what-the-tag-includes'],
-  'entry-level-jobs': ['us-entry-level-job-postings-what-the-tag-includes'],
-  'data-quality': [ 'us-entry-level-job-postings-what-the-tag-includes',
-                    'one-employer-dominates-job-posting-count',
-                    'job-posting-dates-posted-first-seen-last-seen',
-                    'job-posting-duplicates-vacancy-counts'],
-  'delhi-ncr': [ 'delhi-ncr-jobs-for-freshers',
-                 'entry-level-jobs-by-city-india'],
-  'gurugram': ['delhi-ncr-jobs-for-freshers'],
-  'noida': ['delhi-ncr-jobs-for-freshers'],
-  'freshers': [ 'delhi-ncr-jobs-for-freshers',
+BLOG_TAGS = { 'infosys': [ 'infosys-off-campus-hiring-2026',
+               'infosys-eligibility-branch-batch-degree-criteria'],
+  'off-campus': [ 'infosys-off-campus-hiring-2026',
+                  'applying-for-full-time-jobs-before-graduation-india',
+                  'aicte-ugc-degree-recognition-off-campus-jobs',
+                  'mtech-freshers-off-campus-eligibility-rules',
+                  '10th-12th-percentage-criteria-it-companies-india',
+                  'education-gap-rules-indian-it-companies',
+                  'reapplication-cooldown-period-indian-it-companies',
+                  'batch-year-eligibility-cutoffs-indian-tech-hiring',
+                  'backlog-rules-off-campus-hiring-drives-india',
+                  'tech-companies-no-cgpa-cutoff-freshers',
+                  'non-cs-engineering-branches-software-jobs-eligibility',
+                  'best-job-portals-for-freshers-india'],
+  'freshers': [ 'infosys-off-campus-hiring-2026',
+                'delhi-ncr-jobs-for-freshers',
                 'hyderabad-jobs-for-freshers',
                 'bangalore-jobs-for-freshers',
                 'sap-jobs-for-freshers-india',
@@ -35935,6 +36283,47 @@ BLOG_TAGS = { 'global': [ 'us-entry-level-job-postings-what-the-tag-includes',
                 'tech-companies-no-cgpa-cutoff-freshers',
                 'non-cs-engineering-branches-software-jobs-eligibility',
                 'best-job-portals-for-freshers-india'],
+  'hackwithinfy': ['infosys-off-campus-hiring-2026'],
+  'companies': [ 'infosys-off-campus-hiring-2026',
+                 'banks-hiring-freshers-india-goldman-jpmorgan-citi-dbs',
+                 'big-four-fresher-jobs-india-ey-pwc',
+                 'who-is-hiring-freshers-india-now',
+                 'tcs-fresher-hiring-2027-batch-status',
+                 'deloitte-usi-analyst-eligibility-freshers',
+                 'amazon-india-sde-eligibility-freshers',
+                 'ltimindtree-eligibility-branch-batch-degree-criteria',
+                 'hcltech-eligibility-branch-batch-degree-criteria',
+                 'capgemini-eligibility-branch-batch-degree-criteria',
+                 'cognizant-eligibility-branch-batch-degree-criteria',
+                 'accenture-eligibility-branch-batch-degree-criteria',
+                 'wipro-eligibility-branch-batch-degree-criteria',
+                 'infosys-eligibility-branch-batch-degree-criteria',
+                 'tcs-eligibility-branch-batch-degree-criteria',
+                 'tech-companies-all-branches-allowed-directory'],
+  'global': [ 'us-entry-level-job-postings-what-the-tag-includes',
+              'one-employer-dominates-job-posting-count',
+              'job-posting-dates-posted-first-seen-last-seen',
+              'how-to-check-job-posting-still-open',
+              'questions-to-ask-labour-market-data-vendor',
+              'remote-hybrid-job-postings-nine-countries',
+              'job-posting-data-point-in-time-look-ahead-bias',
+              'job-posting-duplicates-vacancy-counts',
+              'ontario-job-posting-rules-2026-pay-ai-canadian-experience',
+              'washington-job-posting-pay-range-rule',
+              'job-posting-data-curriculum-review',
+              'eu-pay-transparency-directive-job-applicants',
+              'job-posting-data-same-store-index',
+              'do-us-job-postings-show-salary'],
+  'united-states': ['us-entry-level-job-postings-what-the-tag-includes'],
+  'entry-level-jobs': ['us-entry-level-job-postings-what-the-tag-includes'],
+  'data-quality': [ 'us-entry-level-job-postings-what-the-tag-includes',
+                    'one-employer-dominates-job-posting-count',
+                    'job-posting-dates-posted-first-seen-last-seen',
+                    'job-posting-duplicates-vacancy-counts'],
+  'delhi-ncr': [ 'delhi-ncr-jobs-for-freshers',
+                 'entry-level-jobs-by-city-india'],
+  'gurugram': ['delhi-ncr-jobs-for-freshers'],
+  'noida': ['delhi-ncr-jobs-for-freshers'],
   'cities': [ 'delhi-ncr-jobs-for-freshers',
               'hyderabad-jobs-for-freshers',
               'bangalore-jobs-for-freshers',
@@ -35989,21 +36378,6 @@ BLOG_TAGS = { 'global': [ 'us-entry-level-job-postings-what-the-tag-includes',
   'banking': ['banks-hiring-freshers-india-goldman-jpmorgan-citi-dbs'],
   'gcc': ['banks-hiring-freshers-india-goldman-jpmorgan-citi-dbs'],
   'goldman-sachs': ['banks-hiring-freshers-india-goldman-jpmorgan-citi-dbs'],
-  'companies': [ 'banks-hiring-freshers-india-goldman-jpmorgan-citi-dbs',
-                 'big-four-fresher-jobs-india-ey-pwc',
-                 'who-is-hiring-freshers-india-now',
-                 'tcs-fresher-hiring-2027-batch-status',
-                 'deloitte-usi-analyst-eligibility-freshers',
-                 'amazon-india-sde-eligibility-freshers',
-                 'ltimindtree-eligibility-branch-batch-degree-criteria',
-                 'hcltech-eligibility-branch-batch-degree-criteria',
-                 'capgemini-eligibility-branch-batch-degree-criteria',
-                 'cognizant-eligibility-branch-batch-degree-criteria',
-                 'accenture-eligibility-branch-batch-degree-criteria',
-                 'wipro-eligibility-branch-batch-degree-criteria',
-                 'infosys-eligibility-branch-batch-degree-criteria',
-                 'tcs-eligibility-branch-batch-degree-criteria',
-                 'tech-companies-all-branches-allowed-directory'],
   'big-four': ['big-four-fresher-jobs-india-ey-pwc'],
   'ey': ['big-four-fresher-jobs-india-ey-pwc'],
   'pwc': ['big-four-fresher-jobs-india-ey-pwc'],
@@ -36125,7 +36499,6 @@ BLOG_TAGS = { 'global': [ 'us-entry-level-job-postings-what-the-tag-includes',
   'cognizant': ['cognizant-eligibility-branch-batch-degree-criteria'],
   'accenture': ['accenture-eligibility-branch-batch-degree-criteria'],
   'wipro': ['wipro-eligibility-branch-batch-degree-criteria'],
-  'infosys': ['infosys-eligibility-branch-batch-degree-criteria'],
   'cgpa': [ 'cgpa-to-percentage-converter-indian-universities',
             'tech-companies-no-cgpa-cutoff-freshers'],
   'tools': ['cgpa-to-percentage-converter-indian-universities'],
@@ -36140,17 +36513,6 @@ BLOG_TAGS = { 'global': [ 'us-entry-level-job-postings-what-the-tag-includes',
   'non-coding': ['tech-jobs-without-coding-dsa-freshers-india'],
   'assessment': ['tech-jobs-without-coding-dsa-freshers-india'],
   'final-year': ['applying-for-full-time-jobs-before-graduation-india'],
-  'off-campus': [ 'applying-for-full-time-jobs-before-graduation-india',
-                  'aicte-ugc-degree-recognition-off-campus-jobs',
-                  'mtech-freshers-off-campus-eligibility-rules',
-                  '10th-12th-percentage-criteria-it-companies-india',
-                  'education-gap-rules-indian-it-companies',
-                  'reapplication-cooldown-period-indian-it-companies',
-                  'batch-year-eligibility-cutoffs-indian-tech-hiring',
-                  'backlog-rules-off-campus-hiring-drives-india',
-                  'tech-companies-no-cgpa-cutoff-freshers',
-                  'non-cs-engineering-branches-software-jobs-eligibility',
-                  'best-job-portals-for-freshers-india'],
   'nri': ['foreign-students-nri-eligibility-indian-it-jobs'],
   'visa': ['foreign-students-nri-eligibility-indian-it-jobs'],
   'medical-test': ['medical-fitness-requirements-indian-it-companies'],
@@ -36177,38 +36539,8 @@ BLOG_TAGS = { 'global': [ 'us-entry-level-job-postings-what-the-tag-includes',
   'data-audit': ['state-of-ats-ingestion-460k-jobs'],
   'ingestion': ['state-of-ats-ingestion-460k-jobs']}
 
-BLOG_CATEGORIES = { 'Market Intelligence': [ 'us-entry-level-job-postings-what-the-tag-includes',
-                           'delhi-ncr-jobs-for-freshers',
-                           'one-employer-dominates-job-posting-count',
-                           'hyderabad-jobs-for-freshers',
-                           'bangalore-jobs-for-freshers',
-                           'how-the-employed-hiring-index-works',
-                           'job-posting-dates-posted-first-seen-last-seen',
-                           'sap-jobs-for-freshers-india',
-                           'banks-hiring-freshers-india-goldman-jpmorgan-citi-dbs',
-                           'big-four-fresher-jobs-india-ey-pwc',
-                           'questions-to-ask-labour-market-data-vendor',
-                           'core-engineering-jobs-for-freshers-india',
-                           'design-jobs-for-freshers-india',
-                           'qa-testing-jobs-for-freshers-india',
-                           'job-posting-data-point-in-time-look-ahead-bias',
-                           'cybersecurity-jobs-for-freshers-india',
-                           'job-posting-duplicates-vacancy-counts',
-                           'cloud-devops-jobs-for-freshers-india',
-                           'data-science-ai-jobs-for-freshers-india',
-                           'marketing-content-jobs-for-freshers-india',
-                           'customer-support-jobs-for-freshers-india',
-                           'sales-business-development-jobs-for-freshers-india',
-                           'job-posting-data-curriculum-review',
-                           'non-tech-jobs-for-freshers-india',
-                           'how-old-are-live-job-postings-india',
-                           'job-posting-data-same-store-index',
-                           'internships-in-india-where-they-are',
-                           'who-is-hiring-freshers-india-now',
-                           'software-engineer-fresher-skills-india',
-                           'data-analyst-jobs-for-freshers-india',
-                           'entry-level-jobs-by-city-india'],
-  'Career & Hiring': [ 'how-to-check-job-posting-still-open',
+BLOG_CATEGORIES = { 'Career & Hiring': [ 'infosys-off-campus-hiring-2026',
+                       'how-to-check-job-posting-still-open',
                        'remote-hybrid-job-postings-nine-countries',
                        'ontario-job-posting-rules-2026-pay-ai-canadian-experience',
                        'washington-job-posting-pay-range-rule',
@@ -36249,6 +36581,37 @@ BLOG_CATEGORIES = { 'Market Intelligence': [ 'us-entry-level-job-postings-what-t
                        'non-cs-engineering-branches-software-jobs-eligibility',
                        'early-career-tech-hiring-trends-2026',
                        'best-job-portals-for-freshers-india'],
+  'Market Intelligence': [ 'us-entry-level-job-postings-what-the-tag-includes',
+                           'delhi-ncr-jobs-for-freshers',
+                           'one-employer-dominates-job-posting-count',
+                           'hyderabad-jobs-for-freshers',
+                           'bangalore-jobs-for-freshers',
+                           'how-the-employed-hiring-index-works',
+                           'job-posting-dates-posted-first-seen-last-seen',
+                           'sap-jobs-for-freshers-india',
+                           'banks-hiring-freshers-india-goldman-jpmorgan-citi-dbs',
+                           'big-four-fresher-jobs-india-ey-pwc',
+                           'questions-to-ask-labour-market-data-vendor',
+                           'core-engineering-jobs-for-freshers-india',
+                           'design-jobs-for-freshers-india',
+                           'qa-testing-jobs-for-freshers-india',
+                           'job-posting-data-point-in-time-look-ahead-bias',
+                           'cybersecurity-jobs-for-freshers-india',
+                           'job-posting-duplicates-vacancy-counts',
+                           'cloud-devops-jobs-for-freshers-india',
+                           'data-science-ai-jobs-for-freshers-india',
+                           'marketing-content-jobs-for-freshers-india',
+                           'customer-support-jobs-for-freshers-india',
+                           'sales-business-development-jobs-for-freshers-india',
+                           'job-posting-data-curriculum-review',
+                           'non-tech-jobs-for-freshers-india',
+                           'how-old-are-live-job-postings-india',
+                           'job-posting-data-same-store-index',
+                           'internships-in-india-where-they-are',
+                           'who-is-hiring-freshers-india-now',
+                           'software-engineer-fresher-skills-india',
+                           'data-analyst-jobs-for-freshers-india',
+                           'entry-level-jobs-by-city-india'],
   'Data Reports': [ 'do-us-job-postings-show-salary',
                     'india-entry-level-hiring-snapshot-december-2026'],
   'Engineering & ATS': ['state-of-ats-ingestion-460k-jobs']}
@@ -54672,13 +55035,257 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                                        'Entry-level tags are '
                                                        'inferred from posting '
                                                        'text and can be '
-                                                       'wrong.\n'}
+                                                       'wrong.\n',
+  'infosys-off-campus-hiring-2026': '---\n'
+                                    'title: "Infosys Off-Campus Hiring for '
+                                    'Freshers: What Infosys Has Published '
+                                    '(December 2026)"\n'
+                                    'slug: "infosys-off-campus-hiring-2026"\n'
+                                    'description: "What Infosys\'s own careers '
+                                    'pages list for graduates as of 5 December '
+                                    '2026: HackWithInfy, Power Programmers, '
+                                    'InfyTQ, internships. Plus what its 70 '
+                                    'live entry-level India postings ask '
+                                    'for."\n'
+                                    'seo_title: "Infosys Off-Campus Drive '
+                                    '2026: What Is Actually Open"\n'
+                                    'seo_description: "Infosys\'s graduate '
+                                    'routes as published on its own site, '
+                                    'HackWithInfy 2026 dates and prizes, and '
+                                    'what its 70 live entry-level India '
+                                    'postings ask for."\n'
+                                    'published_at: "2026-12-15T03:30:00Z"\n'
+                                    'updated_at: "2026-12-15T03:30:00Z"\n'
+                                    'author:\n'
+                                    '  name: "Guaq AI Research Team"\n'
+                                    '  role: "Career and Hiring Research"\n'
+                                    '  url: "https://jobs.guaqai.me"\n'
+                                    '  avatar_url: '
+                                    '"/assets/brand/wordmark-light.png"\n'
+                                    'category: "Career & Hiring"\n'
+                                    'tags:\n'
+                                    '  - "infosys"\n'
+                                    '  - "off-campus"\n'
+                                    '  - "freshers"\n'
+                                    '  - "hackwithinfy"\n'
+                                    '  - "companies"\n'
+                                    'reading_time_minutes: 5\n'
+                                    'featured: false\n'
+                                    'og_image: '
+                                    '"https://jobs.guaqai.me/assets/hero-product.jpg"\n'
+                                    'faqs:\n'
+                                    '  - question: "Is the Infosys off-campus '
+                                    'drive 2026 open?"\n'
+                                    '    answer: "Infosys\'s India graduates '
+                                    'page, checked on 5 December 2026, lists '
+                                    'InfyTQ, internships, Power Programmers, '
+                                    'HackWithInfy and Ingenious, and links to '
+                                    'its job portal. It does not show a '
+                                    'separate System Engineer off-campus drive '
+                                    'announcement. Check '
+                                    'infosys.com/careers/graduates.html and '
+                                    'career.infosys.com for official '
+                                    'notices."\n'
+                                    '  - question: "What is HackWithInfy?"\n'
+                                    '    answer: "Infosys\'s coding '
+                                    'competition for engineering students. The '
+                                    '2026 edition was for students graduating '
+                                    'in 2027, with a virtual first round in '
+                                    'March 2026, a face-to-face round in April '
+                                    '2026 and a grand finale in November 2026. '
+                                    'Infosys states it offers pre-placement '
+                                    'interview opportunities for Specialist '
+                                    'Programmer and other roles."\n'
+                                    '  - question: "How many fresher jobs does '
+                                    'Infosys post?"\n'
+                                    '    answer: "In the Employed index, '
+                                    'Infosys had 815 live India roles on its '
+                                    'careers site between 5 November and 5 '
+                                    'December 2026, of which 70 (8.6%) were '
+                                    'entry-level, all tagged junior. Its '
+                                    'campus and drive hiring is separate and '
+                                    'larger than these postings."\n'
+                                    'cross_links:\n'
+                                    '  - label: "TCS fresher hiring for the '
+                                    '2027 batch"\n'
+                                    '    url: '
+                                    '"/blogs/tcs-fresher-hiring-2027-batch-status"\n'
+                                    '  - label: "Browse live Infosys roles"\n'
+                                    '    url: "/feed"\n'
+                                    'data_sources:\n'
+                                    '  - "Infosys Careers, Graduates page, '
+                                    'infosys.com/careers/graduates.html, read '
+                                    '5 December 2026"\n'
+                                    '  - "Infosys Careers, HackWithInfy page, '
+                                    'infosys.com/careers/hackwithinfy.html, '
+                                    'read 5 December 2026"\n'
+                                    '  - "Employed index snapshot: Infosys '
+                                    'India roles live on its careers site 5 '
+                                    'November to 5 December 2026"\n'
+                                    '  - "Google Trends, India, past 30 days '
+                                    'to 5 December 2026: related queries for '
+                                    '\'off campus drive\'"\n'
+                                    '---\n'
+                                    '\n'
+                                    "**Infosys's own careers site does not "
+                                    'show a general off-campus drive for '
+                                    'freshers right now; its graduate routes '
+                                    'are competitions, programmes and a '
+                                    'smaller number of junior postings.** As '
+                                    "of 5 December 2026, [Infosys's India "
+                                    'graduates '
+                                    'page](https://www.infosys.com/careers/graduates.html) '
+                                    'lists InfyTQ, internships, Power '
+                                    'Programmers, HackWithInfy and Ingenious, '
+                                    'and links to its [job '
+                                    'portal](https://career.infosys.com/joblist?countrycode=IN&companyhiringtype=IL). '
+                                    'Separately, the Employed index recorded '
+                                    '70 entry-level India roles live on '
+                                    "Infosys's careers site between 5 November "
+                                    'and 5 December 2026.\n'
+                                    '\n'
+                                    '"Infosys off campus drive" was the top '
+                                    'related search for "off campus drive" in '
+                                    'India on [Google '
+                                    'Trends](https://trends.google.com/trends/explore?date=today%201-m&geo=IN&q=off%20campus%20drive) '
+                                    'over the past 30 days, so many graduates '
+                                    'are looking for an announcement. This is '
+                                    'what Infosys itself has published.\n'
+                                    '\n'
+                                    'Checked on 5 December 2026.\n'
+                                    '\n'
+                                    '## 1. The routes Infosys lists for '
+                                    'graduates\n'
+                                    '\n'
+                                    "| Route on Infosys's graduates page | "
+                                    'What it is (as Infosys describes it) |\n'
+                                    '|---|---|\n'
+                                    '| HackWithInfy | Coding competition |\n'
+                                    '| Power Programmers | "Exclusive coding '
+                                    'unit" |\n'
+                                    '| InfyTQ | Learning and engagement '
+                                    'platform |\n'
+                                    '| Internships | Internships at Infosys '
+                                    'campuses |\n'
+                                    '| Ingenious | Business management contest '
+                                    '|\n'
+                                    '\n'
+                                    'Source: [Infosys Careers, '
+                                    'Graduates](https://www.infosys.com/careers/graduates.html), '
+                                    'read 5 December 2026.\n'
+                                    '\n'
+                                    'There is no separate "System Engineer '
+                                    'off-campus drive" card on that page. '
+                                    'Third-party posts that give dates for one '
+                                    'are not Infosys announcements unless '
+                                    'Infosys publishes them.\n'
+                                    '\n'
+                                    '## 2. HackWithInfy: the main route into '
+                                    'Specialist Programmer roles\n'
+                                    '\n'
+                                    "According to [Infosys's HackWithInfy "
+                                    'page](https://www.infosys.com/careers/hackwithinfy.html), '
+                                    'the 2026 edition was open to engineering '
+                                    'students graduating in 2027. Its timeline '
+                                    'ran from a preparation phase (January to '
+                                    'March 2026), to a virtual first round '
+                                    '(March 2026), a face-to-face second round '
+                                    '(April 2026), and a grand finale '
+                                    '(November 2026). The top three teams won '
+                                    'cash prizes of USD 3,300, 1,650 and '
+                                    '1,100, and Infosys says participants '
+                                    '"stand a chance to avail pre-placement '
+                                    'interview opportunities for the '
+                                    'Specialist Programmer and other roles."\n'
+                                    '\n'
+                                    'The 2026 cycle is over. If you graduate '
+                                    'in 2028, watch that page for the next '
+                                    'edition and use its sample questions to '
+                                    'prepare.\n'
+                                    '\n'
+                                    "## 3. What Infosys's live postings ask "
+                                    'for\n'
+                                    '\n'
+                                    'In the Employed index, Infosys had 815 '
+                                    'live India roles between 5 November and 5 '
+                                    'December 2026; 70 (8.6%) were '
+                                    'entry-level, all tagged junior. Most were '
+                                    'in Bengaluru (49), then Hyderabad (10) '
+                                    'and Pune (7). The largest category was '
+                                    'consulting (41 roles), with titles such '
+                                    'as SAP MDG consultant, Oracle Fusion HCM '
+                                    'consultant, Kinaxis consultant and .NET '
+                                    'consultant. SQL was named in 20.0% of '
+                                    'these entry-level postings, AWS in 12.9% '
+                                    'and SAP in 11.4%.\n'
+                                    '\n'
+                                    'These are junior consulting and '
+                                    'technology roles, not the mass fresher '
+                                    "intake. Infosys's large fresher hiring "
+                                    'runs through campus and drive processes '
+                                    'that do not appear as individual '
+                                    'postings.\n'
+                                    '\n'
+                                    '## 4. What to do\n'
+                                    '\n'
+                                    "1. **Bookmark [Infosys's graduates "
+                                    'page](https://www.infosys.com/careers/graduates.html)** '
+                                    'and check it for drive notices.\n'
+                                    '2. **If you are an engineering student, '
+                                    'plan for the next HackWithInfy**; it is '
+                                    "Infosys's stated route to Specialist "
+                                    'Programmer pre-placement interviews.\n'
+                                    "3. **Search Infosys's job portal for "
+                                    'junior roles** that match a specific '
+                                    'skill (SQL, SAP, cloud).\n'
+                                    '4. **Ignore any "Infosys" offer that asks '
+                                    "for money**; apply only through Infosys's "
+                                    'own portal.\n'
+                                    '\n'
+                                    "Find Infosys's live entry-level postings, "
+                                    "alongside other employers', on "
+                                    '[Employed](https://jobs.guaqai.me/feed).\n'
+                                    '\n'
+                                    '### Limits\n'
+                                    '\n'
+                                    "Infosys's System Engineer and other drive "
+                                    'rules for 2027 graduates were not '
+                                    'published on the pages read, so no '
+                                    'eligibility criteria or salaries are '
+                                    'given here. Counts are live postings in '
+                                    "the Employed index, not Infosys's total "
+                                    'hiring.\n'}
 
 BLOG_INDEX_JSON = """{
   "version": "1.0",
-  "total_posts": 75,
-  "generated_at": "2026-12-14T15:00:00Z",
+  "total_posts": 76,
+  "generated_at": "2026-12-15T03:30:00Z",
   "posts": [
+    {
+      "slug": "infosys-off-campus-hiring-2026",
+      "title": "Infosys Off-Campus Hiring for Freshers: What Infosys Has Published (December 2026)",
+      "description": "What Infosys's own careers pages list for graduates as of 5 December 2026: HackWithInfy, Power Programmers, InfyTQ, internships. Plus what its 70 live entry-level India postings ask for.",
+      "published_at": "2026-12-15T03:30:00Z",
+      "updated_at": "2026-12-15T03:30:00Z",
+      "url": "https://jobs.guaqai.me/blogs/infosys-off-campus-hiring-2026",
+      "markdown_url": "https://jobs.guaqai.me/blogs/infosys-off-campus-hiring-2026.md",
+      "author": {
+        "name": "Guaq AI Research Team",
+        "role": "Career and Hiring Research",
+        "url": "https://jobs.guaqai.me",
+        "avatar_url": "/assets/brand/wordmark-light.png"
+      },
+      "category": "Career & Hiring",
+      "tags": [
+        "infosys",
+        "off-campus",
+        "freshers",
+        "hackwithinfy",
+        "companies"
+      ],
+      "word_count": 542,
+      "reading_time_minutes": 5
+    },
     {
       "slug": "us-entry-level-job-postings-what-the-tag-includes",
       "title": "What US Entry-Level Job Postings Include: Warehouse Roles, Fellowships and Trainees",
@@ -56512,8 +57119,34 @@ BLOG_FEED_XML = """<?xml version="1.0" encoding="UTF-8"?>
     <link>https://jobs.guaqai.me/blogs</link>
     <description>Empirical analysis, ATS engineering audits, and tech hiring reports from Employed by Guaq AI.</description>
     <language>en</language>
-    <lastBuildDate>Mon, 14 Dec 2026 15:00:00 +0000</lastBuildDate>
+    <lastBuildDate>Tue, 15 Dec 2026 03:30:00 +0000</lastBuildDate>
     <atom:link href="https://jobs.guaqai.me/blogs/feed.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Infosys Off-Campus Hiring for Freshers: What Infosys Has Published (December 2026)</title>
+      <link>https://jobs.guaqai.me/blogs/infosys-off-campus-hiring-2026</link>
+      <guid isPermaLink="true">https://jobs.guaqai.me/blogs/infosys-off-campus-hiring-2026</guid>
+      <pubDate>Tue, 15 Dec 2026 03:30:00 +0000</pubDate>
+      <category>Career &amp; Hiring</category>
+      <description>What Infosys&#x27;s own careers pages list for graduates as of 5 December 2026: HackWithInfy, Power Programmers, InfyTQ, internships. Plus what its 70 live entry-level India postings ask for.</description>
+      <content:encoded><![CDATA[<p><strong>Infosys&#x27;s own careers site does not show a general off-campus drive for freshers right now; its graduate routes are competitions, programmes and a smaller number of junior postings.</strong> As of 5 December 2026, <a href="https://www.infosys.com/careers/graduates.html">Infosys&#x27;s India graduates page</a> lists InfyTQ, internships, Power Programmers, HackWithInfy and Ingenious, and links to its <a href="https://career.infosys.com/joblist?countrycode=IN&amp;companyhiringtype=IL">job portal</a>. Separately, the Employed index recorded 70 entry-level India roles live on Infosys&#x27;s careers site between 5 November and 5 December 2026.</p>
+<p>&quot;Infosys off campus drive&quot; was the top related search for &quot;off campus drive&quot; in India on <a href="https://trends.google.com/trends/explore?date=today%201-m&amp;geo=IN&amp;q=off%20campus%20drive">Google Trends</a> over the past 30 days, so many graduates are looking for an announcement. This is what Infosys itself has published.</p>
+<p>Checked on 5 December 2026.</p>
+<h2 id="1-the-routes-infosys-lists-for-graduates" class="blog-heading"><a href="#1-the-routes-infosys-lists-for-graduates" class="heading-anchor" aria-hidden="true">#</a> 1. The routes Infosys lists for graduates</h2>
+<div class="table-wrap"><table class="reftable"><thead><tr><th>Route on Infosys&#x27;s graduates page</th><th>What it is (as Infosys describes it)</th></tr></thead><tbody><tr><td>HackWithInfy</td><td>Coding competition</td></tr><tr><td>Power Programmers</td><td>&quot;Exclusive coding unit&quot;</td></tr><tr><td>InfyTQ</td><td>Learning and engagement platform</td></tr><tr><td>Internships</td><td>Internships at Infosys campuses</td></tr><tr><td>Ingenious</td><td>Business management contest</td></tr></tbody></table></div>
+<p>Source: <a href="https://www.infosys.com/careers/graduates.html">Infosys Careers, Graduates</a>, read 5 December 2026.</p>
+<p>There is no separate &quot;System Engineer off-campus drive&quot; card on that page. Third-party posts that give dates for one are not Infosys announcements unless Infosys publishes them.</p>
+<h2 id="2-hackwithinfy-the-main-route-into-specialist-programmer-roles" class="blog-heading"><a href="#2-hackwithinfy-the-main-route-into-specialist-programmer-roles" class="heading-anchor" aria-hidden="true">#</a> 2. HackWithInfy: the main route into Specialist Programmer roles</h2>
+<p>According to <a href="https://www.infosys.com/careers/hackwithinfy.html">Infosys&#x27;s HackWithInfy page</a>, the 2026 edition was open to engineering students graduating in 2027. Its timeline ran from a preparation phase (January to March 2026), to a virtual first round (March 2026), a face-to-face second round (April 2026), and a grand finale (November 2026). The top three teams won cash prizes of USD 3,300, 1,650 and 1,100, and Infosys says participants &quot;stand a chance to avail pre-placement interview opportunities for the Specialist Programmer and other roles.&quot;</p>
+<p>The 2026 cycle is over. If you graduate in 2028, watch that page for the next edition and use its sample questions to prepare.</p>
+<h2 id="3-what-infosyss-live-postings-ask-for" class="blog-heading"><a href="#3-what-infosyss-live-postings-ask-for" class="heading-anchor" aria-hidden="true">#</a> 3. What Infosys&#x27;s live postings ask for</h2>
+<p>In the Employed index, Infosys had 815 live India roles between 5 November and 5 December 2026; 70 (8.6%) were entry-level, all tagged junior. Most were in Bengaluru (49), then Hyderabad (10) and Pune (7). The largest category was consulting (41 roles), with titles such as SAP MDG consultant, Oracle Fusion HCM consultant, Kinaxis consultant and .NET consultant. SQL was named in 20.0% of these entry-level postings, AWS in 12.9% and SAP in 11.4%.</p>
+<p>These are junior consulting and technology roles, not the mass fresher intake. Infosys&#x27;s large fresher hiring runs through campus and drive processes that do not appear as individual postings.</p>
+<h2 id="4-what-to-do" class="blog-heading"><a href="#4-what-to-do" class="heading-anchor" aria-hidden="true">#</a> 4. What to do</h2>
+<ol><li><strong>Bookmark <a href="https://www.infosys.com/careers/graduates.html">Infosys&#x27;s graduates page</a></strong> and check it for drive notices.</li><li><strong>If you are an engineering student, plan for the next HackWithInfy</strong>; it is Infosys&#x27;s stated route to Specialist Programmer pre-placement interviews.</li><li><strong>Search Infosys&#x27;s job portal for junior roles</strong> that match a specific skill (SQL, SAP, cloud).</li><li><strong>Ignore any &quot;Infosys&quot; offer that asks for money</strong>; apply only through Infosys&#x27;s own portal.</li></ol>
+<p>Find Infosys&#x27;s live entry-level postings, alongside other employers&#x27;, on <a href="https://jobs.guaqai.me/feed">Employed</a>.</p>
+<h3 id="limits" class="blog-heading"><a href="#limits" class="heading-anchor" aria-hidden="true">#</a> Limits</h3>
+<p>Infosys&#x27;s System Engineer and other drive rules for 2027 graduates were not published on the pages read, so no eligibility criteria or salaries are given here. Counts are live postings in the Employed index, not Infosys&#x27;s total hiring.</p>]]></content:encoded>
+    </item>
     <item>
       <title>What US Entry-Level Job Postings Include: Warehouse Roles, Fellowships and Trainees</title>
       <link>https://jobs.guaqai.me/blogs/us-entry-level-job-postings-what-the-tag-includes</link>
