@@ -8518,7 +8518,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
             self.send_json({"domains": get_all_supported_domains(), "fields": UI_FIELD_LABELS,
                             "kinds": UI_KIND_LABELS, "levels": UI_LEVEL_LABELS,
                             "locations": _live_location_options(),
-                            "education": [[v, lbl] for v, lbl in UI_EDUCATION_LEVELS]})
+                            "education": [[v, lbl] for v, lbl in UI_EDUCATION_LEVELS]},
+                           cache_control=_PUBLIC_CACHE)  # same for every visitor; asked on every first visit
             return
 
         # 6b. The onboarding + filter vocabulary: the category tree, geography, fields of
@@ -8559,7 +8560,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     log.warning(f"onboarding popularity read failed: {e}")
                     cached = {}
                 set_cached_response("onboarding_popularity", cached, ttl_seconds=60)
-            self.send_json(cached)
+            self.send_json(cached, cache_control=_PUBLIC_CACHE)
             return
 
         # 7. Jobs Feed API
@@ -9690,7 +9691,9 @@ class DashboardHandler(BaseHTTPRequestHandler):
             # price band it also feeds is display-only and the real charge is resolved by
             # Dodo from the billing country instead.
             table["country"] = (self.headers.get("CF-IPCountry", "") or "").upper()[:2]
-            self.send_json(table)
+            # Per visitor (it follows their IP), so never shared at the edge - but the same
+            # browser asking again within five minutes gets the same answer.
+            self.send_json(table, cache_control="private, max-age=300")
             return
 
         elif path == "/api/pricing/ppp":

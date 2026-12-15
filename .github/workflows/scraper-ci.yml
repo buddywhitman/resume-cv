@@ -328,6 +328,8 @@ jobs:
         env:
           # test_site_qa_e2e.py saves one screenshot per page/width/theme here.
           QA_SHOTS: ${{ github.workspace }}/qa-shots
+          # test_perf_budget_e2e.py writes every measured number here (uploaded below).
+          PERF_JSON: ${{ github.workspace }}/perf-budget.json
         run: |
           python tests/run_browser_e2e.py
           python -m unittest tests.test_routing_e2e -v
@@ -339,6 +341,15 @@ jobs:
           name: site-qa-screenshots
           path: qa-shots
           retention-days: 7
+          if-no-files-found: ignore
+
+      - name: Upload performance numbers
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: perf-budget
+          path: perf-budget.json
+          retention-days: 30
           if-no-files-found: ignore
 
   deploy:

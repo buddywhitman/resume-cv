@@ -44,11 +44,13 @@ BROWSER_SUITES = [
     # Every page x 4 widths x light/dark: contrast, overflow, overlap, tap targets, menus.
     "test_site_qa_e2e.py",
     "test_analytics_bus_e2e.py",
+    # First-visit budgets: cache contract, p95 under a crowd, LCP/CLS/TBT on a slow phone.
+    "test_perf_budget_e2e.py",
 ]
 
 # Suites that need longer than the default. The site sweep starts its own server (about a
 # minute with the DB) and then audits ~30 pages in 4 parallel viewports.
-SUITE_TIMEOUT = {"test_site_qa_e2e.py": 600}
+SUITE_TIMEOUT = {"test_site_qa_e2e.py": 600, "test_perf_budget_e2e.py": 420}
 
 
 def main():

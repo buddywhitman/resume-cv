@@ -4439,12 +4439,23 @@ window.addEventListener("resize", fitLandingNav);
 
 // The 2.7MB hero video is fetched only after load, so the poster (already preloaded) is
 // what paints first and the video doesn't compete with it for bandwidth.
+// And only when the hero is actually on screen: the signed-in app keeps the landing view in
+// the DOM but hidden, and fetching 2.7MB there was pure waste on every first visit. Data saver,
+// a 2g/3g connection and reduced motion keep the poster: a looping demo is decoration, and
+// on a metered phone plan it is the most expensive thing on the page.
 window.addEventListener("load", function(){
   var v = document.getElementById("heroVideo");
   var s = v && v.querySelector("source[data-src]");
   if (!s) return;
-  s.src = s.dataset.src;
-  v.load();
+  var c = navigator.connection || {};
+  if (c.saveData || /(^|-)(2g|3g)$/.test(c.effectiveType || "")) return;
+  if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  function start(){ if (s.src) return; s.src = s.dataset.src; v.load(); }
+  if (!("IntersectionObserver" in window)) { start(); return; }
+  var io = new IntersectionObserver(function(es){
+    for (var i = 0; i < es.length; i++) if (es[i].isIntersecting) { io.disconnect(); start(); return; }
+  });
+  io.observe(v);
 });
 
 // The mobile menu sheet's offset must follow the header's real height: below 1100px the
@@ -9895,7 +9906,13 @@ function wireHeroVideo(){
   var isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) && !window.MSStream;
 
   function enterFullscreen(){
+    // Asked for in so many words, so load it even where autoplay was skipped (data saver,
+    // a slow connection, reduced motion, or the hero not scrolled into view yet).
+    var src = video.querySelector("source[data-src]");
+    if (src && !src.getAttribute("src")) { src.src = src.dataset.src; video.load(); }
     video.muted = false;
+    var pl = video.play && video.play();
+    if (pl && pl.catch) pl.catch(function(){});
     if (isIOS && video.webkitEnterFullscreen) {
       // iOS Safari's own native full-screen video player - not the standard Fullscreen
       // API (element.requestFullscreen() is unreliable on iOS video elements, and this
