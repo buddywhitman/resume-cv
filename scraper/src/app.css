@@ -1444,7 +1444,7 @@ body.map-view .filters-bar,body.map-view #appFilters,body.map-view #refreshFeedB
 .jmapp{flex:1 1 auto;min-height:0;height:auto;--jm-bg:#dfe8ec;--jm-land:#faf7ee;--jm-coast:#b9b19a;--jm-line:var(--ink);--jm-ink:var(--text);--jm-surface:var(--surface);--jm-muted:var(--muted,#5b554f)}
 /* Swipe deck (phones). */
 .swipe{display:flex;flex-direction:column;height:calc(100dvh - 250px);min-height:380px;max-height:640px}
-@media (max-width:900px){.swipe{height:calc(100dvh - 196px);min-height:440px;max-height:none;margin-top:-6px}.swipe-card{padding:14px 16px 14px}.swipe-bar{margin-top:6px}}
+@media (max-width:900px){.swipe{height:calc(100dvh - 216px);min-height:300px;max-height:none;margin-top:-6px}.swipe-card{padding:14px 16px 14px}.swipe-bar{margin-top:6px}}
 .swipe-meta{display:flex;justify-content:space-between;gap:10px;font-size:var(--fs-13);color:var(--muted);margin-bottom:8px;flex:none}
 .swipe-stage{position:relative;flex:1;min-height:0;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .swipe-card{position:absolute;inset:0;overflow:hidden;touch-action:none;overscroll-behavior:contain;background:var(--surface);border:var(--bd);box-shadow:var(--sh);padding:18px 16px 24px;will-change:transform;transform-origin:50% 90%}
@@ -2486,7 +2486,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
 .u-flex1_4-minwmin-320-100pc{flex:1.4 !important;min-width:min(320px,100%) !important}
 .u-fs12-cvar---muted-mt6{font-size:var(--fs-12);color:var(--muted);margin-top:6px !important}
 .u-fs12-mt10{font-size:var(--fs-12);margin-top:10px !important}
-.u-fs12-mt14{font-size:var(--fs-12);margin-top:14px !important}
+.u-fs14-mt14{font-size:var(--fs-14);margin-top:14px !important}
 .u-fs13{font-size:var(--fs-13)}
 .u-fs14{font-size:var(--fs-14)}
 .u-fs14-mb18{font-size:var(--fs-14);margin-bottom:18px !important}

@@ -46,6 +46,8 @@ BROWSER_SUITES = [
     "test_analytics_bus_e2e.py",
     # First-visit budgets: cache contract, p95 under a crowd, LCP/CLS/TBT on a slow phone.
     "test_perf_budget_e2e.py",
+    # Type and hierarchy rules, and click budgets to the key actions, at phone and desktop widths.
+    "test_ux_rules_e2e.py",
 ]
 
 # Suites that need longer than the default. The site sweep starts its own server (about a
