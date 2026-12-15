@@ -123,7 +123,7 @@
 | [Tailscale](tailscale.md) |  | 3 | 0 |
 | [Tavus](tavus.md) | Series B | 2 | 0 |
 | [Teleport](teleport.md) |  | 1 | 0 |
-| [Tensordyne](tensordyne.md) |  | 1 | 0 |
+| [Tensordyne](tensordyne.md) |  | 3 | 2 |
 | [Thermo Fisher Scientific](thermo-fisher-scientific.md) | Established | 1 | 0 |
 | [Toast](toast.md) |  | 2 | 0 |
 | [Tower Research Capital](tower-research-capital.md) |  | 1 | 0 |
