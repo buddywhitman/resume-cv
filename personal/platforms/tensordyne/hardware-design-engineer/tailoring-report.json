@@ -1,0 +1,170 @@
+{
+ "title": "Hardware Design Engineer",
+ "company": "Tensordyne",
+ "titles_shown": {
+  "exp-guaq": {
+   "shown": "Chief Technology Officer",
+   "official": "Chief Technology Officer",
+   "why": "function not covered by this entry"
+  },
+  "exp-solarmobil": {
+   "shown": "Systems Head",
+   "official": "Systems Head",
+   "why": "function not covered by this entry"
+  },
+  "exp-fettle": {
+   "shown": "Founding Engineer",
+   "official": "Founding Engineer",
+   "why": "function not covered by this entry"
+  },
+  "exp-coreel": {
+   "shown": "Digital Design Engineer",
+   "official": "Digital Design Engineer",
+   "why": "function not covered by this entry"
+  }
+ },
+ "tracks": [
+  "embedded",
+  "vlsi-fpga",
+  "ai-eng"
+ ],
+ "pages": 1,
+ "fill": 0.975,
+ "keywords": {
+  "jd_keywords_evidenced": [
+   "PCB design",
+   "inference",
+   "CPU",
+   "testing",
+   "Compliance"
+  ],
+  "on_page": [
+   "PCB design",
+   "inference",
+   "CPU",
+   "testing",
+   "Compliance"
+  ],
+  "missing_with_evidence": [],
+  "jd_keywords_without_evidence": [
+   "ASIC"
+  ],
+  "coverage": 1.0,
+  "jd_match": 0.833
+ },
+ "bullets": [
+  {
+   "id": "exp-guaq.01",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.33",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-solarmobil.13",
+   "entry": "exp-solarmobil",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "exp-solarmobil.16",
+   "entry": "exp-solarmobil",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "exp-solarmobil.22",
+   "entry": "exp-solarmobil",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "exp-solarmobil.15",
+   "entry": "exp-solarmobil",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.20",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.11",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-coreel.01",
+   "entry": "exp-coreel",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "exp-coreel.02",
+   "entry": "exp-coreel",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "proj-hft.01",
+   "entry": "proj-hft",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "oss.01",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  }
+ ],
+ "claims_allowed": [
+  "ship",
+  "ship-labelled",
+  "stretch",
+  "risky"
+ ],
+ "section_order": [
+  "experience",
+  "projects",
+  "open_source",
+  "skills",
+  "education",
+  "publications"
+ ],
+ "context_warnings": [],
+ "jd_terms": {
+  "shared_on_page": [
+   "cpu",
+   "compliance"
+  ],
+  "in_kb_not_on_page": [
+   "generative",
+   "validation",
+   "agencies",
+   "recruitment"
+  ],
+  "repeated_in_jd_not_in_kb": [
+   "testing and certification",
+   "schematic capture pcb",
+   "multimodal generative",
+   "manufacturing operations",
+   "cpu subsystems",
+   "complex problems",
+   "avl management",
+   "artificial intelligence"
+  ]
+ },
+ "gate": {
+  "passed": true,
+  "problems": []
+ }
+}
