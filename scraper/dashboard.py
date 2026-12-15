@@ -66,6 +66,7 @@ from blog_data import (
 from html import escape as _esc
 import api_keys
 import apply_tracking
+import position_swap
 import coverage_requests
 import liveness
 import company_alerts
@@ -1528,6 +1529,19 @@ APP_JS_MIN_BYTES = 50_000
 _INLINE_SCRIPT_RE = re.compile(r"<script>(.*?)</script>", re.S)
 
 
+_STYLE_BLOCK_RE = re.compile(r"(<style[^>]*>)(.*?)(</style>)", re.S)
+_CSS_COMMENT_RE = re.compile(r"/\*.*?\*/", re.S)
+
+
+def _strip_style_comments(html: str) -> str:
+    """Drop CSS comments from the shell's inline <style> blocks before serving.
+
+    The stylesheet carries long design-history comments (~54KB of its ~210KB) that every first
+    visit downloaded inside the HTML. They stay in src/app.css for people; the browser never needs
+    them. The stylesheet has no string containing "/*", which test_html_etag checks."""
+    return _STYLE_BLOCK_RE.sub(lambda m: m.group(1) + _CSS_COMMENT_RE.sub("", m.group(2)) + m.group(3), html)
+
+
 def _externalize_app_script(html: str) -> str:
     big = max(_INLINE_SCRIPT_RE.finditer(html), key=lambda m: len(m.group(1)), default=None)
     if big is None or len(big.group(1)) < APP_JS_MIN_BYTES:
@@ -1678,7 +1692,7 @@ def get_dashboard_html() -> str:
         html = (html.replace("__CLERK_PUBLISHABLE_KEY__", CLERK_PUBLISHABLE_KEY)
                     .replace("__CLERK_FRONTEND_API__", CLERK_FRONTEND_API)
                     .replace("__PUBLIC_BASE_URL__", PUBLIC_BASE_URL))
-        html = _externalize_app_script(html)
+        html = _externalize_app_script(_strip_style_comments(html))
         set_cached_response("dashboard_html", html, ttl_seconds=60)
         return html
     return "<h1>PotentiallyEmployed Dashboard Loading...</h1>"
@@ -1903,6 +1917,7 @@ def init_db_schema():
             # losing these costs analytics, never the feed.
             try:
                 cur.execute(apply_tracking.SCHEMA_SQL)
+                cur.execute(position_swap.SCHEMA_SQL)
                 cur.execute(coverage_requests.SCHEMA_SQL)
             except Exception as e:
                 conn.rollback()
@@ -8895,6 +8910,14 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         # devtools Network tab away for anyone who looked. A paywall the
                         # server does not enforce is not a paywall.
                         paywall_triggered = not is_pro_access and total_eligible > FREE_TIER_ROWS
+                        # Position-bias experiment (position_swap.py): off unless
+                        # POSITION_SWAP_RATE is set. Paid, first page, default sort, no search.
+                        swap_k = None
+                        if (is_pro_access and not search_query and page_no == 0 and sort_by == "match"):
+                            _sk = position_swap.choose(user_clerk_id, datetime.datetime.now(datetime.timezone.utc).date())
+                            if _sk and position_swap.apply(jobs, _sk, getattr(scored_jobs, "exact_total", None)):
+                                swap_k = _sk
+                                position_swap.VIEWS.note(datetime.datetime.now(datetime.timezone.utc).date(), _sk)
                         free_locked = False
                         if not is_pro_access:
                             # One ledger per visitor, shared with the map: the same ten roles
@@ -8915,6 +8938,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             "is_pro": is_pro_access,
                             "plan_tier": plan_tier,
                             "paywall_triggered": paywall_triggered,
+                            "swap_k": swap_k,
                             # True when the free ten were already shown for other filters, so
                             # this view holds fewer than ten of its own.
                             "free_locked": free_locked,
@@ -16544,6 +16568,21 @@ def _flush_feed_daily_forever():
     the request path: the feed answers from memory and never waits on this write."""
     while True:
         time.sleep(apply_tracking.FEED_DAILY.interval)
+        if db_pool and position_swap.VIEWS._n:
+            sv, sconn = position_swap.VIEWS.take(), None
+            try:
+                sconn = db_pool.getconn()
+                with sconn.cursor() as scur:
+                    position_swap.flush(scur, sv)
+                sconn.commit()
+            except Exception as e:
+                if sconn:
+                    sconn.rollback()
+                position_swap.VIEWS.restore(sv)
+                log.warning("swap_views flush failed (%s); kept for the next try", e)
+            finally:
+                if sconn:
+                    db_pool.putconn(sconn)
         if not db_pool or not apply_tracking.FEED_DAILY.due():
             continue
         rows = apply_tracking.FEED_DAILY.take()

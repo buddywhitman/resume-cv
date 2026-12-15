@@ -5,11 +5,11 @@ Edit markdown source in scraper/content/blogs/*.md and run:
     python scraper/scripts/maintenance/build_blogs.py
 """
 
-BLOG_AS_OF = '2026-12-14T05:24:41Z'
+BLOG_AS_OF = '2026-12-14T17:48:34Z'
 
-BLOG_SCHEDULED = (('accenture-fresher-hiring-india', '2026-12-19T03:30:00Z'), ('capgemini-off-campus-hiring-freshers', '2026-12-19T08:30:00Z'), ('chennai-jobs-for-freshers', '2026-12-16T08:30:00Z'), ('cisco-india-fresher-jobs', '2026-12-21T03:30:00Z'), ('cognizant-genc-off-campus-hiring', '2026-12-18T08:30:00Z'), ('cover-letter-india-freshers', '2026-12-20T03:30:00Z'), ('ctc-to-in-hand-salary-freshers-india', '2026-12-17T13:30:00Z'), ('cvs-health-us-entry-level-tag-spot-check', '2026-12-16T15:00:00Z'), ('delhi-ncr-jobs-for-freshers', '2026-12-14T13:30:00Z'), ('do-entry-level-jobs-need-a-degree-india', '2026-12-16T13:30:00Z'), ('do-job-postings-specify-batch-year-india', '2026-12-17T03:30:00Z'), ('germany-entry-level-job-postings-apprenticeships-definition', '2026-12-16T12:00:00Z'), ('government-internships-india-niti-drdo', '2026-12-18T03:30:00Z'), ('how-many-job-postings-state-visa-sponsorship', '2026-12-22T13:30:00Z'), ('hyderabad-jobs-for-freshers', '2026-12-14T08:30:00Z'), ('infosys-off-campus-hiring-2026', '2026-12-15T03:30:00Z'), ('is-indian-job-market-bad-freshers-2026', '2026-12-21T08:30:00Z'), ('kolkata-ahmedabad-jobs-for-freshers', '2026-12-23T08:30:00Z'), ('micron-india-jobs-sanand-hyderabad', '2026-12-22T03:30:00Z'), ('most-common-entry-level-job-titles-india', '2026-12-20T08:30:00Z'), ('mumbai-jobs-for-freshers', '2026-12-15T13:30:00Z'), ('new-york-pay-transparency-job-postings-remote', '2026-12-15T15:00:00Z'), ('nine-country-job-posting-scorecard-what-it-can-show', '2026-12-17T12:00:00Z'), ('nvidia-india-jobs-freshers', '2026-12-23T03:30:00Z'), ('one-employer-dominates-job-posting-count', '2026-12-14T12:00:00Z'), ('pm-internship-scheme-should-you-join', '2026-12-15T08:30:00Z'), ('product-manager-jobs-for-freshers-india', '2026-12-19T13:30:00Z'), ('pune-jobs-for-freshers', '2026-12-16T03:30:00Z'), ('qualcomm-india-fresher-jobs-2027-campus-hire', '2026-12-21T13:30:00Z'), ('summer-internships-2027-is-it-too-late', '2026-12-18T13:30:00Z'), ('swiggy-fresher-jobs-early-careers', '2026-12-20T13:30:00Z'), ('trainee-apprentice-graduate-engineer-trainee-jobs-india', '2026-12-17T08:30:00Z'), ('uk-graduate-jobs-largest-entry-level-employers', '2026-12-15T12:00:00Z'), ('us-entry-level-job-postings-what-the-tag-includes', '2026-12-14T15:00:00Z'), ('vlsi-chip-design-jobs-freshers-india', '2026-12-22T08:30:00Z'))
+BLOG_SCHEDULED = (('accenture-fresher-hiring-india', '2026-12-19T03:30:00Z'), ('amd-india-jobs-freshers', '2026-12-24T03:30:00Z'), ('capgemini-off-campus-hiring-freshers', '2026-12-19T08:30:00Z'), ('chennai-jobs-for-freshers', '2026-12-16T08:30:00Z'), ('cisco-india-fresher-jobs', '2026-12-21T03:30:00Z'), ('cognizant-genc-off-campus-hiring', '2026-12-18T08:30:00Z'), ('cover-letter-india-freshers', '2026-12-20T03:30:00Z'), ('ctc-to-in-hand-salary-freshers-india', '2026-12-17T13:30:00Z'), ('do-entry-level-jobs-need-a-degree-india', '2026-12-16T13:30:00Z'), ('do-job-postings-specify-batch-year-india', '2026-12-17T03:30:00Z'), ('germany-entry-level-job-postings-apprenticeships-definition', '2026-12-16T12:00:00Z'), ('government-internships-india-niti-drdo', '2026-12-18T03:30:00Z'), ('how-many-job-postings-state-visa-sponsorship', '2026-12-22T13:30:00Z'), ('infosys-off-campus-hiring-2026', '2026-12-15T03:30:00Z'), ('internships-in-india-december-2026', '2026-12-25T03:30:00Z'), ('is-indian-job-market-bad-freshers-2026', '2026-12-21T08:30:00Z'), ('kolkata-ahmedabad-jobs-for-freshers', '2026-12-23T08:30:00Z'), ('micron-india-jobs-sanand-hyderabad', '2026-12-22T03:30:00Z'), ('most-common-entry-level-job-titles-india', '2026-12-20T08:30:00Z'), ('mumbai-jobs-for-freshers', '2026-12-15T13:30:00Z'), ('new-york-pay-transparency-job-postings-remote', '2026-12-15T15:00:00Z'), ('nvidia-india-jobs-freshers', '2026-12-23T03:30:00Z'), ('pm-internship-scheme-should-you-join', '2026-12-15T08:30:00Z'), ('product-manager-jobs-for-freshers-india', '2026-12-19T13:30:00Z'), ('pune-jobs-for-freshers', '2026-12-16T03:30:00Z'), ('qualcomm-india-fresher-jobs-2027-campus-hire', '2026-12-21T13:30:00Z'), ('summer-internships-2027-is-it-too-late', '2026-12-18T13:30:00Z'), ('swiggy-fresher-jobs-early-careers', '2026-12-20T13:30:00Z'), ('trainee-apprentice-graduate-engineer-trainee-jobs-india', '2026-12-17T08:30:00Z'), ('uk-graduate-jobs-largest-entry-level-employers', '2026-12-15T12:00:00Z'), ('vlsi-chip-design-jobs-freshers-india', '2026-12-22T08:30:00Z'))
 
-BLOG_SLUGS = ('bangalore-jobs-for-freshers', 'how-the-employed-hiring-index-works', 'job-posting-dates-posted-first-seen-last-seen', 'sap-jobs-for-freshers-india', 'how-to-check-job-posting-still-open', 'banks-hiring-freshers-india-goldman-jpmorgan-citi-dbs', 'big-four-fresher-jobs-india-ey-pwc', 'questions-to-ask-labour-market-data-vendor', 'core-engineering-jobs-for-freshers-india', 'remote-hybrid-job-postings-nine-countries', 'design-jobs-for-freshers-india', 'qa-testing-jobs-for-freshers-india', 'job-posting-data-point-in-time-look-ahead-bias', 'cybersecurity-jobs-for-freshers-india', 'job-posting-duplicates-vacancy-counts', 'cloud-devops-jobs-for-freshers-india', 'data-science-ai-jobs-for-freshers-india', 'ontario-job-posting-rules-2026-pay-ai-canadian-experience', 'marketing-content-jobs-for-freshers-india', 'washington-job-posting-pay-range-rule', 'customer-support-jobs-for-freshers-india', 'sales-business-development-jobs-for-freshers-india', 'job-posting-data-curriculum-review', 'non-tech-jobs-for-freshers-india', 'eu-pay-transparency-directive-job-applicants', 'hr-jobs-for-freshers-india', 'how-old-are-live-job-postings-india', 'job-posting-data-same-store-index', 'internships-in-india-where-they-are', 'do-us-job-postings-show-salary', 'who-is-hiring-freshers-india-now', 'software-engineer-fresher-skills-india', 'data-analyst-jobs-for-freshers-india', 'work-from-home-jobs-for-freshers-india', 'entry-level-jobs-by-city-india', 'tcs-fresher-hiring-2027-batch-status', 'india-entry-level-hiring-snapshot-december-2026', 'why-entry-level-jobs-ask-for-experience-india', 'deloitte-usi-analyst-eligibility-freshers', 'amazon-india-sde-eligibility-freshers', 'ltimindtree-eligibility-branch-batch-degree-criteria', 'hcltech-eligibility-branch-batch-degree-criteria', 'capgemini-eligibility-branch-batch-degree-criteria', 'cognizant-eligibility-branch-batch-degree-criteria', 'accenture-eligibility-branch-batch-degree-criteria', 'wipro-eligibility-branch-batch-degree-criteria', 'infosys-eligibility-branch-batch-degree-criteria', 'tcs-eligibility-branch-batch-degree-criteria', 'cgpa-to-percentage-converter-indian-universities', 'bsc-it-mathematics-software-jobs-india', 'diploma-lateral-entry-btech-placement-eligibility', 'online-distance-degrees-validity-it-jobs-india', 'tech-jobs-without-coding-dsa-freshers-india', 'applying-for-full-time-jobs-before-graduation-india', 'foreign-students-nri-eligibility-indian-it-jobs', 'medical-fitness-requirements-indian-it-companies', 'aicte-ugc-degree-recognition-off-campus-jobs', 'mtech-freshers-off-campus-eligibility-rules', 'immediate-joiner-notice-period-freshers-explained', 'bca-bsc-cs-graduates-sde-eligibility-india', '10th-12th-percentage-criteria-it-companies-india', 'education-gap-rules-indian-it-companies', 'reapplication-cooldown-period-indian-it-companies', 'batch-year-eligibility-cutoffs-indian-tech-hiring', 'backlog-rules-off-campus-hiring-drives-india', 'tech-companies-all-branches-allowed-directory', 'tech-companies-no-cgpa-cutoff-freshers', 'non-cs-engineering-branches-software-jobs-eligibility', 'early-career-tech-hiring-trends-2026', 'best-job-portals-for-freshers-india', 'state-of-ats-ingestion-460k-jobs')
+BLOG_SLUGS = ('us-entry-level-job-postings-what-the-tag-includes', 'delhi-ncr-jobs-for-freshers', 'one-employer-dominates-job-posting-count', 'hyderabad-jobs-for-freshers', 'bangalore-jobs-for-freshers', 'how-the-employed-hiring-index-works', 'job-posting-dates-posted-first-seen-last-seen', 'sap-jobs-for-freshers-india', 'how-to-check-job-posting-still-open', 'banks-hiring-freshers-india-goldman-jpmorgan-citi-dbs', 'big-four-fresher-jobs-india-ey-pwc', 'questions-to-ask-labour-market-data-vendor', 'core-engineering-jobs-for-freshers-india', 'remote-hybrid-job-postings-nine-countries', 'design-jobs-for-freshers-india', 'qa-testing-jobs-for-freshers-india', 'job-posting-data-point-in-time-look-ahead-bias', 'cybersecurity-jobs-for-freshers-india', 'job-posting-duplicates-vacancy-counts', 'cloud-devops-jobs-for-freshers-india', 'data-science-ai-jobs-for-freshers-india', 'ontario-job-posting-rules-2026-pay-ai-canadian-experience', 'marketing-content-jobs-for-freshers-india', 'washington-job-posting-pay-range-rule', 'customer-support-jobs-for-freshers-india', 'sales-business-development-jobs-for-freshers-india', 'job-posting-data-curriculum-review', 'non-tech-jobs-for-freshers-india', 'eu-pay-transparency-directive-job-applicants', 'hr-jobs-for-freshers-india', 'how-old-are-live-job-postings-india', 'job-posting-data-same-store-index', 'internships-in-india-where-they-are', 'do-us-job-postings-show-salary', 'who-is-hiring-freshers-india-now', 'software-engineer-fresher-skills-india', 'data-analyst-jobs-for-freshers-india', 'work-from-home-jobs-for-freshers-india', 'entry-level-jobs-by-city-india', 'tcs-fresher-hiring-2027-batch-status', 'india-entry-level-hiring-snapshot-december-2026', 'why-entry-level-jobs-ask-for-experience-india', 'deloitte-usi-analyst-eligibility-freshers', 'amazon-india-sde-eligibility-freshers', 'ltimindtree-eligibility-branch-batch-degree-criteria', 'hcltech-eligibility-branch-batch-degree-criteria', 'capgemini-eligibility-branch-batch-degree-criteria', 'cognizant-eligibility-branch-batch-degree-criteria', 'accenture-eligibility-branch-batch-degree-criteria', 'wipro-eligibility-branch-batch-degree-criteria', 'infosys-eligibility-branch-batch-degree-criteria', 'tcs-eligibility-branch-batch-degree-criteria', 'cgpa-to-percentage-converter-indian-universities', 'bsc-it-mathematics-software-jobs-india', 'diploma-lateral-entry-btech-placement-eligibility', 'online-distance-degrees-validity-it-jobs-india', 'tech-jobs-without-coding-dsa-freshers-india', 'applying-for-full-time-jobs-before-graduation-india', 'foreign-students-nri-eligibility-indian-it-jobs', 'medical-fitness-requirements-indian-it-companies', 'aicte-ugc-degree-recognition-off-campus-jobs', 'mtech-freshers-off-campus-eligibility-rules', 'immediate-joiner-notice-period-freshers-explained', 'bca-bsc-cs-graduates-sde-eligibility-india', '10th-12th-percentage-criteria-it-companies-india', 'education-gap-rules-indian-it-companies', 'reapplication-cooldown-period-indian-it-companies', 'batch-year-eligibility-cutoffs-indian-tech-hiring', 'backlog-rules-off-campus-hiring-drives-india', 'tech-companies-all-branches-allowed-directory', 'tech-companies-no-cgpa-cutoff-freshers', 'non-cs-engineering-branches-software-jobs-eligibility', 'early-career-tech-hiring-trends-2026', 'best-job-portals-for-freshers-india', 'state-of-ats-ingestion-460k-jobs')
 
 BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portals-for-freshers-india',
                                            'title': 'Best Job Portals for '
@@ -34233,12 +34233,1655 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                            'Bengaluru. Counts cover the more '
                                            'than 13,000 employer career sites '
                                            'the Employed index reads, not '
-                                           'every employer in the city.</p>'}}
+                                           'every employer in the city.</p>'},
+  'delhi-ncr-jobs-for-freshers': { 'slug': 'delhi-ncr-jobs-for-freshers',
+                                   'title': 'Jobs for Freshers in Delhi NCR: '
+                                            'Gurugram, Noida and Delhi '
+                                            'Compared',
+                                   'description': 'Delhi NCR had 1,528 '
+                                                  'entry-level roles live on '
+                                                  'employer career sites in '
+                                                  'the month to 5 December '
+                                                  '2026, 23.3% of its live '
+                                                  'roles. Business and finance '
+                                                  'lead. Who hires, and where.',
+                                   'seo_title': 'Jobs for Freshers in Delhi '
+                                                'NCR (December 2026)',
+                                   'seo_description': '1,528 entry-level roles '
+                                                      'live in Delhi NCR: '
+                                                      '23.3% of its roles, the '
+                                                      'best fresher share of '
+                                                      'any big Indian metro. '
+                                                      'Business and finance '
+                                                      'lead; EY posts the '
+                                                      'most.',
+                                   'published_at': '2026-12-14T13:30:00Z',
+                                   'updated_at': '2026-12-14T13:30:00Z',
+                                   'author': { 'name': 'Guaq AI Research Team',
+                                               'role': 'Career and Hiring '
+                                                       'Research',
+                                               'url': 'https://jobs.guaqai.me',
+                                               'avatar_url': '/assets/brand/wordmark-light.png'},
+                                   'category': 'Market Intelligence',
+                                   'tags': [ 'delhi-ncr',
+                                             'gurugram',
+                                             'noida',
+                                             'freshers',
+                                             'cities'],
+                                   'reading_time_minutes': 5,
+                                   'word_count': 409,
+                                   'featured': False,
+                                   'og_image': 'https://jobs.guaqai.me/assets/hero-product.jpg',
+                                   'faqs': [ { 'question': 'How many fresher '
+                                                           'jobs are there in '
+                                                           'Delhi NCR?',
+                                               'answer': 'The Employed index '
+                                                         'recorded 1,528 '
+                                                         'entry-level roles in '
+                                                         'Delhi NCR (Delhi, '
+                                                         'Gurugram, Noida, '
+                                                         'Ghaziabad and '
+                                                         'Faridabad) live on '
+                                                         'employer career '
+                                                         'sites between 5 '
+                                                         'November and 5 '
+                                                         'December 2026, from '
+                                                         '546 employers: 23.3% '
+                                                         "of the region's live "
+                                                         'roles.'},
+                                             { 'question': 'Is Gurugram or '
+                                                           'Noida better for '
+                                                           'freshers?',
+                                               'answer': 'Gurugram had more '
+                                                         'entry-level roles in '
+                                                         'the Employed index '
+                                                         'snapshot (611 '
+                                                         'against 398 in '
+                                                         'Noida), and both had '
+                                                         'similar entry-level '
+                                                         'shares (20.3% and '
+                                                         '19.2%). Delhi itself '
+                                                         'had 487, with the '
+                                                         'highest entry-level '
+                                                         'share of the three '
+                                                         '(35.7%).'},
+                                             { 'question': 'Which companies '
+                                                           'hire freshers in '
+                                                           'Delhi NCR?',
+                                               'answer': 'In the Employed '
+                                                         'index snapshot, EY '
+                                                         'had the most '
+                                                         'entry-level NCR '
+                                                         'roles (157), '
+                                                         'followed by Ebizon '
+                                                         '(84), HDB Financial '
+                                                         'Services (76), '
+                                                         'Stryker (70), '
+                                                         'Genpact (32) and '
+                                                         'Accenture (31).'}],
+                                   'cross_links': [ { 'label': 'Which Indian '
+                                                               'city has the '
+                                                               'most '
+                                                               'entry-level '
+                                                               'jobs?',
+                                                      'url': '/blogs/entry-level-jobs-by-city-india'},
+                                                    { 'label': 'Browse live '
+                                                               'Delhi NCR '
+                                                               'roles',
+                                                      'url': '/feed'}],
+                                   'data_sources': [ { '"Employed index snapshot': 'India '
+                                                                                   'roles '
+                                                                                   'live '
+                                                                                   'on '
+                                                                                   'employer '
+                                                                                   'career '
+                                                                                   'sites '
+                                                                                   '5 '
+                                                                                   'November '
+                                                                                   'to '
+                                                                                   '5 '
+                                                                                   'December '
+                                                                                   '2026 '
+                                                                                   'whose '
+                                                                                   'location '
+                                                                                   'maps '
+                                                                                   'to '
+                                                                                   'Delhi, '
+                                                                                   'Gurugram, '
+                                                                                   'Noida, '
+                                                                                   'Ghaziabad '
+                                                                                   'or '
+                                                                                   'Faridabad"'}],
+                                   'toc': [ { 'id': '1-gurugram-noida-and-delhi-compared',
+                                              'text': '1. Gurugram, Noida and '
+                                                      'Delhi compared',
+                                              'level': 2},
+                                            { 'id': '2-what-the-roles-are',
+                                              'text': '2. What the roles are',
+                                              'level': 2},
+                                            { 'id': '3-who-posts-the-most',
+                                              'text': '3. Who posts the most',
+                                              'level': 2},
+                                            { 'id': '4-internships-and-remote-work',
+                                              'text': '4. Internships and '
+                                                      'remote work',
+                                              'level': 2},
+                                            { 'id': '5-how-to-use-this',
+                                              'text': '5. How to use this',
+                                              'level': 2},
+                                            { 'id': 'limits',
+                                              'text': 'Limits',
+                                              'level': 3}],
+                                   'html': '<p><strong>Delhi NCR is the best '
+                                           'big metro in India for freshers by '
+                                           'share of openings, especially '
+                                           'outside tech.</strong> In the '
+                                           'Employed index, 1,528 entry-level '
+                                           'roles in Delhi NCR were live on '
+                                           'employer career sites between 5 '
+                                           'November and 5 December 2026, from '
+                                           '546 employers, which is 23.3% of '
+                                           'the region&#x27;s live roles. '
+                                           'Business (28.6%) and finance '
+                                           '(14.0%) roles led; only 8.4% were '
+                                           'tagged tech.</p>\n'
+                                           '<p>Checked on 5 December '
+                                           '2026.</p>\n'
+                                           '<h2 '
+                                           'id="1-gurugram-noida-and-delhi-compared" '
+                                           'class="blog-heading"><a '
+                                           'href="#1-gurugram-noida-and-delhi-compared" '
+                                           'class="heading-anchor" '
+                                           'aria-hidden="true">#</a> 1. '
+                                           'Gurugram, Noida and Delhi '
+                                           'compared</h2>\n'
+                                           '<div class="table-wrap"><table '
+                                           'class="reftable"><thead><tr><th>Area</th><th>All '
+                                           'live '
+                                           'roles</th><th>Entry-level</th><th>Entry-level '
+                                           'share</th></tr></thead><tbody><tr><td>Gurugram</td><td>3,010</td><td>611</td><td>20.3%</td></tr><tr><td>Noida</td><td>2,072</td><td>398</td><td>19.2%</td></tr><tr><td>Delhi</td><td>1,365</td><td>487</td><td>35.7%</td></tr><tr><td>Faridabad</td><td>71</td><td>24</td><td>33.8%</td></tr></tbody></table></div>\n'
+                                           '<p>Source: Employed index, roles '
+                                           'live 5 November to 5 December '
+                                           '2026. Ghaziabad had 29 live roles, '
+                                           '8 of them entry-level.</p>\n'
+                                           '<p>Delhi itself has the highest '
+                                           'entry-level share in the Employed '
+                                           'index, driven largely by '
+                                           'consulting and finance roles. '
+                                           'Gurugram has the largest absolute '
+                                           'number.</p>\n'
+                                           '<h2 id="2-what-the-roles-are" '
+                                           'class="blog-heading"><a '
+                                           'href="#2-what-the-roles-are" '
+                                           'class="heading-anchor" '
+                                           'aria-hidden="true">#</a> 2. What '
+                                           'the roles are</h2>\n'
+                                           '<div class="table-wrap"><table '
+                                           'class="reftable"><thead><tr><th>Role '
+                                           'family (by '
+                                           'title)</th><th>Entry-level roles '
+                                           'in '
+                                           'NCR</th></tr></thead><tbody><tr><td>Sales '
+                                           'and business '
+                                           'development</td><td>193</td></tr><tr><td>Finance '
+                                           'and '
+                                           'accounts</td><td>178</td></tr><tr><td>Marketing '
+                                           'and '
+                                           'content</td><td>86</td></tr><tr><td>Software '
+                                           'engineer or '
+                                           'developer</td><td>59</td></tr><tr><td>HR '
+                                           'and '
+                                           'recruiting</td><td>31</td></tr><tr><td>Data '
+                                           'science, ML and '
+                                           'AI</td><td>30</td></tr><tr><td>Customer '
+                                           'support</td><td>28</td></tr><tr><td>Design</td><td>25</td></tr></tbody></table></div>\n'
+                                           '<p>Source: Employed index, '
+                                           'entry-level Delhi NCR roles live 5 '
+                                           'November to 5 December 2026.</p>\n'
+                                           '<h2 id="3-who-posts-the-most" '
+                                           'class="blog-heading"><a '
+                                           'href="#3-who-posts-the-most" '
+                                           'class="heading-anchor" '
+                                           'aria-hidden="true">#</a> 3. Who '
+                                           'posts the most</h2>\n'
+                                           '<p>EY posted the most entry-level '
+                                           'NCR roles in the Employed index '
+                                           '(157), followed by Ebizon (84), '
+                                           'HDB Financial Services (76), '
+                                           'Stryker (70), Genpact (32), '
+                                           'Accenture (31), PwC (29) and Paytm '
+                                           '(28). Consulting, finance, medical '
+                                           'devices and fintech feature more '
+                                           'than in Bengaluru or '
+                                           'Hyderabad.</p>\n'
+                                           '<h2 '
+                                           'id="4-internships-and-remote-work" '
+                                           'class="blog-heading"><a '
+                                           'href="#4-internships-and-remote-work" '
+                                           'class="heading-anchor" '
+                                           'aria-hidden="true">#</a> 4. '
+                                           'Internships and remote work</h2>\n'
+                                           '<p>NCR&#x27;s three main areas '
+                                           'together had a large share of '
+                                           'India&#x27;s internships in the '
+                                           'Employed index: Gurugram 138, '
+                                           'Noida 64 and Delhi 59. Remote '
+                                           'entry-level roles were rare: 35 '
+                                           '(2.3%).</p>\n'
+                                           '<h2 id="5-how-to-use-this" '
+                                           'class="blog-heading"><a '
+                                           'href="#5-how-to-use-this" '
+                                           'class="heading-anchor" '
+                                           'aria-hidden="true">#</a> 5. How to '
+                                           'use this</h2>\n'
+                                           '<ol><li><strong>Commerce, BBA and '
+                                           'economics graduates</strong>: NCR '
+                                           'has the deepest pool of '
+                                           'entry-level business and finance '
+                                           'roles in the Employed '
+                                           'index.</li><li><strong>Pick your '
+                                           'side of the region</strong>: '
+                                           'commuting between Noida and '
+                                           'Gurugram is long, so filter by '
+                                           'area.</li><li><strong>Watch the '
+                                           'big posters</strong>: EY alone '
+                                           'accounts for a large share of '
+                                           'entry-level NCR roles in the '
+                                           'Employed index.</li></ol>\n'
+                                           '<p>Find live entry-level Delhi NCR '
+                                           'roles from employer career sites '
+                                           'on <a '
+                                           'href="https://jobs.guaqai.me/feed">Employed</a>.</p>\n'
+                                           '<h3 id="limits" '
+                                           'class="blog-heading"><a '
+                                           'href="#limits" '
+                                           'class="heading-anchor" '
+                                           'aria-hidden="true">#</a> '
+                                           'Limits</h3>\n'
+                                           '<p>NCR here is Delhi, New Delhi, '
+                                           'Gurugram, Noida, Greater Noida, '
+                                           'Ghaziabad and Faridabad as written '
+                                           'in posting locations. Counts cover '
+                                           'the more than 13,000 employer '
+                                           'career sites the Employed index '
+                                           'reads.</p>'},
+  'hyderabad-jobs-for-freshers': { 'slug': 'hyderabad-jobs-for-freshers',
+                                   'title': 'Jobs for Freshers in Hyderabad: '
+                                            '704 Live Entry-Level Roles and '
+                                            'the Employers Behind Them',
+                                   'description': 'Hyderabad had 704 '
+                                                  'entry-level roles live on '
+                                                  'employer career sites in '
+                                                  'the month to 5 December '
+                                                  '2026, split almost evenly '
+                                                  'between business and tech. '
+                                                  'Who is hiring and what for.',
+                                   'seo_title': 'Jobs for Freshers in '
+                                                'Hyderabad (December 2026)',
+                                   'seo_description': '704 entry-level roles '
+                                                      'live in Hyderabad from '
+                                                      '289 employers, split '
+                                                      'between business '
+                                                      '(21.7%) and tech '
+                                                      '(19.6%). Top employers: '
+                                                      'Accenture, Genpact, '
+                                                      'Accor, DBS.',
+                                   'published_at': '2026-12-14T08:30:00Z',
+                                   'updated_at': '2026-12-14T08:30:00Z',
+                                   'author': { 'name': 'Guaq AI Research Team',
+                                               'role': 'Career and Hiring '
+                                                       'Research',
+                                               'url': 'https://jobs.guaqai.me',
+                                               'avatar_url': '/assets/brand/wordmark-light.png'},
+                                   'category': 'Market Intelligence',
+                                   'tags': [ 'hyderabad',
+                                             'freshers',
+                                             'cities',
+                                             'entry-level'],
+                                   'reading_time_minutes': 4,
+                                   'word_count': 378,
+                                   'featured': False,
+                                   'og_image': 'https://jobs.guaqai.me/assets/hero-product.jpg',
+                                   'faqs': [ { 'question': 'How many fresher '
+                                                           'jobs are there in '
+                                                           'Hyderabad?',
+                                               'answer': 'The Employed index '
+                                                         'recorded 704 '
+                                                         'entry-level roles in '
+                                                         'Hyderabad live on '
+                                                         'employer career '
+                                                         'sites between 5 '
+                                                         'November and 5 '
+                                                         'December 2026, from '
+                                                         '289 employers. That '
+                                                         'is 15.0% of the '
+                                                         '4,679 Hyderabad '
+                                                         'roles live in the '
+                                                         'same window.'},
+                                             { 'question': 'Which companies '
+                                                           'hire freshers in '
+                                                           'Hyderabad?',
+                                               'answer': 'In the Employed '
+                                                         'index snapshot, '
+                                                         'Accenture had the '
+                                                         'most entry-level '
+                                                         'Hyderabad roles '
+                                                         '(47), followed by '
+                                                         'Genpact (30), Accor '
+                                                         'hotels (25), HDB '
+                                                         'Financial Services '
+                                                         '(24), DBS (21) and '
+                                                         'GE Vernova (19).'},
+                                             { 'question': 'Is Hyderabad good '
+                                                           'for non-IT '
+                                                           'freshers?',
+                                               'answer': 'Yes. In the Employed '
+                                                         'index, 21.7% of '
+                                                         "Hyderabad's "
+                                                         'entry-level roles '
+                                                         'were tagged '
+                                                         'business, slightly '
+                                                         'more than the 19.6% '
+                                                         'tagged tech.'}],
+                                   'cross_links': [ { 'label': 'Which Indian '
+                                                               'city has the '
+                                                               'most '
+                                                               'entry-level '
+                                                               'jobs?',
+                                                      'url': '/blogs/entry-level-jobs-by-city-india'},
+                                                    { 'label': 'Browse live '
+                                                               'Hyderabad '
+                                                               'roles',
+                                                      'url': '/feed'}],
+                                   'data_sources': [ { '"Employed index snapshot': 'India '
+                                                                                   'roles '
+                                                                                   'live '
+                                                                                   'on '
+                                                                                   'employer '
+                                                                                   'career '
+                                                                                   'sites '
+                                                                                   '5 '
+                                                                                   'November '
+                                                                                   'to '
+                                                                                   '5 '
+                                                                                   'December '
+                                                                                   '2026 '
+                                                                                   'whose '
+                                                                                   'location '
+                                                                                   'maps '
+                                                                                   'to '
+                                                                                   'Hyderabad"'},
+                                                     { '"Google Trends, India, past 30 days to 5 December 2026': 'related '
+                                                                                                                 'queries '
+                                                                                                                 'for '
+                                                                                                                 "'jobs "
+                                                                                                                 'for '
+                                                                                                                 'freshers\'"'}],
+                                   'toc': [ { 'id': '1-the-size-of-the-market',
+                                              'text': '1. The size of the '
+                                                      'market',
+                                              'level': 2},
+                                            { 'id': '2-what-the-roles-are',
+                                              'text': '2. What the roles are',
+                                              'level': 2},
+                                            { 'id': '3-who-posts-the-most',
+                                              'text': '3. Who posts the most',
+                                              'level': 2},
+                                            { 'id': '4-internships-and-remote-work',
+                                              'text': '4. Internships and '
+                                                      'remote work',
+                                              'level': 2},
+                                            { 'id': '5-how-to-use-this',
+                                              'text': '5. How to use this',
+                                              'level': 2},
+                                            { 'id': 'limits',
+                                              'text': 'Limits',
+                                              'level': 3}],
+                                   'html': '<p><strong>Hyderabad&#x27;s '
+                                           'fresher market is balanced between '
+                                           'business and tech, and led by '
+                                           'large services and banking '
+                                           'centres.</strong> In the Employed '
+                                           'index, 704 entry-level Hyderabad '
+                                           'roles were live on employer career '
+                                           'sites between 5 November and 5 '
+                                           'December 2026, from 289 employers. '
+                                           'Business roles (21.7%) slightly '
+                                           'outnumbered tech roles '
+                                           '(19.6%).</p>\n'
+                                           '<p>&quot;Hyderabad jobs for '
+                                           'freshers&quot; was among the top '
+                                           'related searches for &quot;jobs '
+                                           'for freshers&quot; in India on <a '
+                                           'href="https://trends.google.com/trends/explore?date=today%201-m&amp;geo=IN&amp;q=jobs%20for%20freshers">Google '
+                                           'Trends</a> over the past 30 '
+                                           'days.</p>\n'
+                                           '<p>Checked on 5 December '
+                                           '2026.</p>\n'
+                                           '<h2 id="1-the-size-of-the-market" '
+                                           'class="blog-heading"><a '
+                                           'href="#1-the-size-of-the-market" '
+                                           'class="heading-anchor" '
+                                           'aria-hidden="true">#</a> 1. The '
+                                           'size of the market</h2>\n'
+                                           '<p>Of 4,679 Hyderabad roles live '
+                                           'in the Employed index, 704 (15.0%) '
+                                           'were entry-level: 72 internships, '
+                                           '86 new-grad roles and 546 junior '
+                                           'roles. Hyderabad is the '
+                                           'fourth-largest city for '
+                                           'entry-level roles in the Employed '
+                                           'index, after Bengaluru, Delhi NCR '
+                                           'and Mumbai.</p>\n'
+                                           '<h2 id="2-what-the-roles-are" '
+                                           'class="blog-heading"><a '
+                                           'href="#2-what-the-roles-are" '
+                                           'class="heading-anchor" '
+                                           'aria-hidden="true">#</a> 2. What '
+                                           'the roles are</h2>\n'
+                                           '<div class="table-wrap"><table '
+                                           'class="reftable"><thead><tr><th>Role '
+                                           'family (by '
+                                           'title)</th><th>Entry-level roles '
+                                           'in '
+                                           'Hyderabad</th></tr></thead><tbody><tr><td>Software '
+                                           'engineer or '
+                                           'developer</td><td>77</td></tr><tr><td>Sales '
+                                           'and business '
+                                           'development</td><td>44</td></tr><tr><td>Data '
+                                           'science, ML and '
+                                           'AI</td><td>32</td></tr><tr><td>Customer '
+                                           'support</td><td>19</td></tr><tr><td>Finance '
+                                           'and '
+                                           'accounts</td><td>19</td></tr><tr><td>Marketing '
+                                           'and '
+                                           'content</td><td>19</td></tr><tr><td>Data '
+                                           'analyst</td><td>16</td></tr></tbody></table></div>\n'
+                                           '<p>Source: Employed index, '
+                                           'entry-level Hyderabad roles live 5 '
+                                           'November to 5 December 2026.</p>\n'
+                                           '<h2 id="3-who-posts-the-most" '
+                                           'class="blog-heading"><a '
+                                           'href="#3-who-posts-the-most" '
+                                           'class="heading-anchor" '
+                                           'aria-hidden="true">#</a> 3. Who '
+                                           'posts the most</h2>\n'
+                                           '<p>Accenture (47) and Genpact (30) '
+                                           'posted the most entry-level '
+                                           'Hyderabad roles in the Employed '
+                                           'index, followed by Accor hotels '
+                                           '(25), HDB Financial Services (24), '
+                                           'DBS (21), GE Vernova (19), Goldman '
+                                           'Sachs (13) and JLL (12). It is a '
+                                           'mix of services, banking, '
+                                           'hospitality, energy and real '
+                                           'estate employers rather than one '
+                                           'dominant sector.</p>\n'
+                                           '<h2 '
+                                           'id="4-internships-and-remote-work" '
+                                           'class="blog-heading"><a '
+                                           'href="#4-internships-and-remote-work" '
+                                           'class="heading-anchor" '
+                                           'aria-hidden="true">#</a> 4. '
+                                           'Internships and remote work</h2>\n'
+                                           '<p>Hyderabad had 135 India '
+                                           'internships in the Employed index, '
+                                           'third after Bengaluru and '
+                                           'Gurugram. Of entry-level roles, 27 '
+                                           '(3.8%) were marked remote, 45 '
+                                           'hybrid and 91 on-site.</p>\n'
+                                           '<h2 id="5-how-to-use-this" '
+                                           'class="blog-heading"><a '
+                                           'href="#5-how-to-use-this" '
+                                           'class="heading-anchor" '
+                                           'aria-hidden="true">#</a> 5. How to '
+                                           'use this</h2>\n'
+                                           '<ol><li><strong>Look at banks and '
+                                           'services centres</strong>: DBS, '
+                                           'Goldman Sachs and Genpact all hire '
+                                           'at entry level in '
+                                           'Hyderabad.</li><li><strong>Non-IT '
+                                           'graduates have real '
+                                           'options</strong>: business roles '
+                                           'are the largest domain at entry '
+                                           'level.</li><li><strong>Set alerts '
+                                           'on the top employers&#x27; careers '
+                                           'sites</strong> for Hyderabad, '
+                                           'since a few of them post a large '
+                                           'share.</li></ol>\n'
+                                           '<p>Find live entry-level Hyderabad '
+                                           'roles from employer career sites '
+                                           'on <a '
+                                           'href="https://jobs.guaqai.me/feed">Employed</a>.</p>\n'
+                                           '<h3 id="limits" '
+                                           'class="blog-heading"><a '
+                                           'href="#limits" '
+                                           'class="heading-anchor" '
+                                           'aria-hidden="true">#</a> '
+                                           'Limits</h3>\n'
+                                           '<p>Hyderabad here includes '
+                                           'Secunderabad. Counts cover the '
+                                           'more than 13,000 employer career '
+                                           'sites the Employed index reads, '
+                                           'not every employer in the '
+                                           'city.</p>'},
+  'one-employer-dominates-job-posting-count': { 'slug': 'one-employer-dominates-job-posting-count',
+                                                'title': 'When One Employer '
+                                                         'Dominates a '
+                                                         "Country's Job "
+                                                         'Posting Count',
+                                                'description': 'In the '
+                                                               'Employed '
+                                                               'index, single '
+                                                               'employers with '
+                                                               'one posting '
+                                                               'per shop, pub '
+                                                               'or depot make '
+                                                               'up a large '
+                                                               'part of some '
+                                                               "countries' "
+                                                               'counts. How to '
+                                                               'spot this and '
+                                                               'report around '
+                                                               'it.',
+                                                'seo_title': 'Employer '
+                                                             'Concentration in '
+                                                             'Job Posting '
+                                                             'Counts',
+                                                'seo_description': 'How one '
+                                                                   'employer '
+                                                                   'posting '
+                                                                   'per shop, '
+                                                                   'pub or '
+                                                                   'depot can '
+                                                                   'dominate a '
+                                                                   "country's "
+                                                                   'job '
+                                                                   'posting '
+                                                                   'count, '
+                                                                   'with '
+                                                                   'examples '
+                                                                   'from the '
+                                                                   'Employed '
+                                                                   'index and '
+                                                                   'checks to '
+                                                                   'run.',
+                                                'published_at': '2026-12-14T12:00:00Z',
+                                                'updated_at': '2026-12-14T12:00:00Z',
+                                                'author': { 'name': 'Guaq AI '
+                                                                    'Research '
+                                                                    'Team',
+                                                            'role': 'Career '
+                                                                    'and '
+                                                                    'Hiring '
+                                                                    'Research',
+                                                            'url': 'https://jobs.guaqai.me',
+                                                            'avatar_url': '/assets/brand/wordmark-light.png'},
+                                                'category': 'Market '
+                                                            'Intelligence',
+                                                'tags': [ 'global',
+                                                          'labour-market-data',
+                                                          'data-quality',
+                                                          'research-desks',
+                                                          'regional-analysis'],
+                                                'reading_time_minutes': 5,
+                                                'word_count': 576,
+                                                'featured': False,
+                                                'og_image': 'https://jobs.guaqai.me/assets/hero-product.jpg',
+                                                'faqs': [ { 'question': 'Why '
+                                                                        'does '
+                                                                        'one '
+                                                                        'employer '
+                                                                        'have '
+                                                                        'thousands '
+                                                                        'of '
+                                                                        'postings '
+                                                                        'in a '
+                                                                        'country?',
+                                                            'answer': 'Retailers, '
+                                                                      'pub '
+                                                                      'groups '
+                                                                      'and '
+                                                                      'delivery '
+                                                                      'firms '
+                                                                      'often '
+                                                                      'post '
+                                                                      'the '
+                                                                      'same '
+                                                                      'role '
+                                                                      'once '
+                                                                      'for '
+                                                                      'each '
+                                                                      'site. '
+                                                                      'In the '
+                                                                      'Employed '
+                                                                      'index, '
+                                                                      'a UK '
+                                                                      'pub '
+                                                                      'group '
+                                                                      'had '
+                                                                      '4,000 '
+                                                                      'live '
+                                                                      'roles '
+                                                                      'on 7 '
+                                                                      'December '
+                                                                      '2026, '
+                                                                      'and its '
+                                                                      'postings '
+                                                                      'were '
+                                                                      'bar, '
+                                                                      'kitchen '
+                                                                      'and '
+                                                                      'team '
+                                                                      'leader '
+                                                                      'roles '
+                                                                      'at '
+                                                                      'individual '
+                                                                      'pubs.'},
+                                                          { 'question': 'Should '
+                                                                        'I '
+                                                                        'remove '
+                                                                        'large '
+                                                                        'employers '
+                                                                        'from '
+                                                                        'a '
+                                                                        'regional '
+                                                                        'count?',
+                                                            'answer': 'Not by '
+                                                                      'default. '
+                                                                      'Report '
+                                                                      'the '
+                                                                      'count '
+                                                                      'with '
+                                                                      'and '
+                                                                      'without '
+                                                                      'the '
+                                                                      'largest '
+                                                                      'employers, '
+                                                                      'and say '
+                                                                      'which '
+                                                                      'they '
+                                                                      'are. '
+                                                                      'Removing '
+                                                                      'them '
+                                                                      'hides '
+                                                                      'real '
+                                                                      'demand; '
+                                                                      'leaving '
+                                                                      'them in '
+                                                                      'unmarked '
+                                                                      'lets '
+                                                                      'one '
+                                                                      "firm's "
+                                                                      'posting '
+                                                                      'habits '
+                                                                      'pass '
+                                                                      'for a '
+                                                                      'market '
+                                                                      'trend.'},
+                                                          { 'question': 'What '
+                                                                        'does '
+                                                                        'a '
+                                                                        'count '
+                                                                        'just '
+                                                                        'under '
+                                                                        'a '
+                                                                        'round '
+                                                                        'number '
+                                                                        'suggest?',
+                                                            'answer': 'Possibly '
+                                                                      'a '
+                                                                      'collection '
+                                                                      'limit '
+                                                                      'rather '
+                                                                      'than an '
+                                                                      "employer's "
+                                                                      'true '
+                                                                      'total. '
+                                                                      'In the '
+                                                                      'Employed '
+                                                                      'index '
+                                                                      'snapshot '
+                                                                      'of 7 '
+                                                                      'December '
+                                                                      '2026, '
+                                                                      'three '
+                                                                      'employers '
+                                                                      'sat at '
+                                                                      '4,998 '
+                                                                      'or '
+                                                                      '4,999. '
+                                                                      'Treat '
+                                                                      'such '
+                                                                      'counts '
+                                                                      'as at '
+                                                                      'least '
+                                                                      'that '
+                                                                      'many '
+                                                                      'and '
+                                                                      'check '
+                                                                      'them '
+                                                                      'against '
+                                                                      'the '
+                                                                      "employer's "
+                                                                      'own '
+                                                                      'site.'}],
+                                                'cross_links': [ { 'label': 'How '
+                                                                            'duplicate '
+                                                                            'postings '
+                                                                            'distort '
+                                                                            'vacancy '
+                                                                            'counts',
+                                                                   'url': '/blogs/job-posting-duplicates-vacancy-counts'},
+                                                                 { 'label': 'Questions '
+                                                                            'to '
+                                                                            'ask '
+                                                                            'a '
+                                                                            'labour '
+                                                                            'market '
+                                                                            'data '
+                                                                            'vendor',
+                                                                   'url': '/blogs/questions-to-ask-labour-market-data-vendor'}],
+                                                'data_sources': [ { '"Employed index': 'foreign-market '
+                                                                                       'ledger, '
+                                                                                       'snapshot '
+                                                                                       'of '
+                                                                                       'live '
+                                                                                       'roles '
+                                                                                       'on '
+                                                                                       '7 '
+                                                                                       'December '
+                                                                                       '2026 '
+                                                                                       '(jobs.guaqai.me/jobs/<country> '
+                                                                                       'pages, '
+                                                                                       'read '
+                                                                                       '7 '
+                                                                                       'December '
+                                                                                       '2026)."'},
+                                                                  'Employed '
+                                                                  'index '
+                                                                  'postings '
+                                                                  'for Greene '
+                                                                  'King (UK), '
+                                                                  'DHL '
+                                                                  '(Germany) '
+                                                                  'and '
+                                                                  'Groupement '
+                                                                  'Mousquetaires '
+                                                                  '(France), '
+                                                                  'sampled 11 '
+                                                                  'December '
+                                                                  '2026.'],
+                                                'toc': [ { 'id': '1-what-the-largest-employers-postings-actually-are',
+                                                           'text': '1. What '
+                                                                   'the '
+                                                                   'largest '
+                                                                   "employers' "
+                                                                   'postings '
+                                                                   'actually '
+                                                                   'are',
+                                                           'level': 2},
+                                                         { 'id': '2-how-large-the-effect-is',
+                                                           'text': '2. How '
+                                                                   'large the '
+                                                                   'effect is',
+                                                           'level': 2},
+                                                         { 'id': '3-watch-for-round-ceilings',
+                                                           'text': '3. Watch '
+                                                                   'for round '
+                                                                   'ceilings',
+                                                           'level': 2},
+                                                         { 'id': '4-tags-on-site-level-postings-need-reading-too',
+                                                           'text': '4. Tags on '
+                                                                   'site-level '
+                                                                   'postings '
+                                                                   'need '
+                                                                   'reading '
+                                                                   'too',
+                                                           'level': 2},
+                                                         { 'id': '5-five-checks-before-publishing-a-regional-count',
+                                                           'text': '5. Five '
+                                                                   'checks '
+                                                                   'before '
+                                                                   'publishing '
+                                                                   'a regional '
+                                                                   'count',
+                                                           'level': 2},
+                                                         { 'id': 'limits',
+                                                           'text': 'Limits',
+                                                           'level': 2}],
+                                                'html': '<p><strong>A '
+                                                        'country&#x27;s job '
+                                                        'posting count can be '
+                                                        'driven by one or two '
+                                                        'employers that post '
+                                                        'the same role once '
+                                                        'for every shop, pub '
+                                                        'or depot.</strong> In '
+                                                        'the Employed index on '
+                                                        '7 December 2026, the '
+                                                        'pub group Greene King '
+                                                        'had 4,000 of the '
+                                                        '43,576 live UK roles, '
+                                                        'and DHL had 1,998 of '
+                                                        'the 21,381 German '
+                                                        'roles. Before using a '
+                                                        'regional count, list '
+                                                        'its largest '
+                                                        'employers, read a '
+                                                        'sample of their '
+                                                        'postings, and report '
+                                                        'the figure with and '
+                                                        'without them.</p>\n'
+                                                        '<p>Checked on 11 '
+                                                        'December 2026.</p>\n'
+                                                        '<h2 '
+                                                        'id="1-what-the-largest-employers-postings-actually-are" '
+                                                        'class="blog-heading"><a '
+                                                        'href="#1-what-the-largest-employers-postings-actually-are" '
+                                                        'class="heading-anchor" '
+                                                        'aria-hidden="true">#</a> '
+                                                        '1. What the largest '
+                                                        'employers&#x27; '
+                                                        'postings actually '
+                                                        'are</h2>\n'
+                                                        '<p>We read samples of '
+                                                        'the top '
+                                                        'employer&#x27;s '
+                                                        'postings in three '
+                                                        'countries on 11 '
+                                                        'December 2026. In the '
+                                                        'UK, Greene '
+                                                        'King&#x27;s postings '
+                                                        'in the Employed index '
+                                                        'were head chef, chef, '
+                                                        'bar and waiting staff '
+                                                        'and team leader '
+                                                        'roles, each at a '
+                                                        'named pub. In '
+                                                        'Germany, most of '
+                                                        'DHL&#x27;s sampled '
+                                                        'postings in the '
+                                                        'Employed index were '
+                                                        'parcel and letter '
+                                                        'carrier roles in '
+                                                        'individual towns, '
+                                                        'with some office '
+                                                        'roles. In France, '
+                                                        'Groupement '
+                                                        'Mousquetaires&#x27; '
+                                                        'sampled postings in '
+                                                        'the Employed index '
+                                                        'were supermarket '
+                                                        'roles such as '
+                                                        'cashier, butcher and '
+                                                        'shelf assistant, each '
+                                                        'at one store.</p>\n'
+                                                        '<h2 '
+                                                        'id="2-how-large-the-effect-is" '
+                                                        'class="blog-heading"><a '
+                                                        'href="#2-how-large-the-effect-is" '
+                                                        'class="heading-anchor" '
+                                                        'aria-hidden="true">#</a> '
+                                                        '2. How large the '
+                                                        'effect is</h2>\n'
+                                                        '<p>On the 7 December '
+                                                        '2026 snapshot, the '
+                                                        'Employed index '
+                                                        'recorded these '
+                                                        'largest employers by '
+                                                        'live roles:</p>\n'
+                                                        '<div '
+                                                        'class="table-wrap"><table '
+                                                        'class="reftable"><thead><tr><th>Country</th><th>Live '
+                                                        'roles</th><th>Largest '
+                                                        'employer</th><th>Its '
+                                                        'live '
+                                                        'roles</th></tr></thead><tbody><tr><td>United '
+                                                        'Kingdom</td><td>43,576</td><td>Greene '
+                                                        'King</td><td>4,000</td></tr><tr><td>France</td><td>28,090</td><td>Groupement '
+                                                        'Mousquetaires</td><td>4,998</td></tr><tr><td>Germany</td><td>21,381</td><td>DHL</td><td>1,998</td></tr><tr><td>United '
+                                                        'States</td><td>330,714</td><td>CVS '
+                                                        'Health</td><td>16,116</td></tr></tbody></table></div>\n'
+                                                        '<p>Source: Employed '
+                                                        'index, foreign-market '
+                                                        'ledger, 7 December '
+                                                        '2026.</p>\n'
+                                                        '<p>In each case, a '
+                                                        'single '
+                                                        'employer&#x27;s '
+                                                        'posting habit is a '
+                                                        'visible part of the '
+                                                        'national total. A '
+                                                        'change in how that '
+                                                        'one employer posts, '
+                                                        'such as merging site '
+                                                        'postings into one '
+                                                        'advert, would move '
+                                                        'the country&#x27;s '
+                                                        'count without any '
+                                                        'change in '
+                                                        'hiring.</p>\n'
+                                                        '<h2 '
+                                                        'id="3-watch-for-round-ceilings" '
+                                                        'class="blog-heading"><a '
+                                                        'href="#3-watch-for-round-ceilings" '
+                                                        'class="heading-anchor" '
+                                                        'aria-hidden="true">#</a> '
+                                                        '3. Watch for round '
+                                                        'ceilings</h2>\n'
+                                                        '<p>Three of the '
+                                                        'largest employer '
+                                                        'counts in the '
+                                                        'Employed index '
+                                                        'snapshot were 4,998 '
+                                                        'or 4,999 (Groupement '
+                                                        'Mousquetaires in '
+                                                        'France, Dollar '
+                                                        'General and '
+                                                        'Domino&#x27;s in the '
+                                                        'US), and Greene '
+                                                        'King&#x27;s was '
+                                                        '4,000. Counts that '
+                                                        'stop just short of a '
+                                                        'round number are '
+                                                        'worth checking as a '
+                                                        'possible collection '
+                                                        'limit before you '
+                                                        'quote them as an '
+                                                        'employer&#x27;s '
+                                                        'total. Treat them as '
+                                                        '&quot;at least&quot; '
+                                                        'figures until checked '
+                                                        'against the '
+                                                        'employer&#x27;s own '
+                                                        'careers site.</p>\n'
+                                                        '<h2 '
+                                                        'id="4-tags-on-site-level-postings-need-reading-too" '
+                                                        'class="blog-heading"><a '
+                                                        'href="#4-tags-on-site-level-postings-need-reading-too" '
+                                                        'class="heading-anchor" '
+                                                        'aria-hidden="true">#</a> '
+                                                        '4. Tags on site-level '
+                                                        'postings need reading '
+                                                        'too</h2>\n'
+                                                        '<p>Large site-level '
+                                                        'employers also expose '
+                                                        'tagging errors. In '
+                                                        'our sample, some pub '
+                                                        'team leader postings '
+                                                        'carried a healthcare '
+                                                        'category, and '
+                                                        'supermarket shelf '
+                                                        'roles carried an '
+                                                        'aviation maintenance '
+                                                        'category, both as '
+                                                        'tagged by Employed. A '
+                                                        'sector breakdown that '
+                                                        'includes these '
+                                                        'employers will '
+                                                        'misplace their roles '
+                                                        'unless the largest '
+                                                        'groups are read by '
+                                                        'hand.</p>\n'
+                                                        '<h2 '
+                                                        'id="5-five-checks-before-publishing-a-regional-count" '
+                                                        'class="blog-heading"><a '
+                                                        'href="#5-five-checks-before-publishing-a-regional-count" '
+                                                        'class="heading-anchor" '
+                                                        'aria-hidden="true">#</a> '
+                                                        '5. Five checks before '
+                                                        'publishing a regional '
+                                                        'count</h2>\n'
+                                                        '<ol><li>List the ten '
+                                                        'largest employers in '
+                                                        'the extract and their '
+                                                        'share of the '
+                                                        'total.</li><li>Read '
+                                                        'ten postings from '
+                                                        'each of the top '
+                                                        'three.</li><li>Mark '
+                                                        'employers that post '
+                                                        'once per site, and '
+                                                        'report the count with '
+                                                        'and without '
+                                                        'them.</li><li>Flag '
+                                                        'any employer count '
+                                                        'near a round '
+                                                        'number.</li><li>Check '
+                                                        'the category tags of '
+                                                        'the largest employers '
+                                                        'against their '
+                                                        'titles.</li></ol>\n'
+                                                        '<p>Employed&#x27;s <a '
+                                                        'href="https://jobs.guaqai.me/hiring-intelligence">hiring '
+                                                        'intelligence '
+                                                        'service</a> gives the '
+                                                        'employer behind every '
+                                                        'count, so these '
+                                                        'checks can be run on '
+                                                        'any extract.</p>\n'
+                                                        '<h2 id="limits" '
+                                                        'class="blog-heading"><a '
+                                                        'href="#limits" '
+                                                        'class="heading-anchor" '
+                                                        'aria-hidden="true">#</a> '
+                                                        'Limits</h2>\n'
+                                                        '<p>The samples above '
+                                                        'are a few postings '
+                                                        'per employer read on '
+                                                        '11 December 2026, not '
+                                                        'a full audit. Live '
+                                                        'counts move daily, so '
+                                                        'the 7 December 2026 '
+                                                        'figures will differ '
+                                                        'from the live site. '
+                                                        'Canadian figures are '
+                                                        'left out because the '
+                                                        'snapshot counted some '
+                                                        'US roles in '
+                                                        'California under '
+                                                        'Canada. The index '
+                                                        'covers employers '
+                                                        'whose own careers '
+                                                        'sites Employed reads, '
+                                                        'not every employer in '
+                                                        'each country.</p>'},
+  'us-entry-level-job-postings-what-the-tag-includes': { 'slug': 'us-entry-level-job-postings-what-the-tag-includes',
+                                                         'title': 'What US '
+                                                                  'Entry-Level '
+                                                                  'Job '
+                                                                  'Postings '
+                                                                  'Include: '
+                                                                  'Warehouse '
+                                                                  'Roles, '
+                                                                  'Fellowships '
+                                                                  'and '
+                                                                  'Trainees',
+                                                         'description': 'The '
+                                                                        'Employed '
+                                                                        'index '
+                                                                        'counted '
+                                                                        '16,893 '
+                                                                        'entry-level '
+                                                                        'US '
+                                                                        'roles '
+                                                                        'on 7 '
+                                                                        'December '
+                                                                        '2026. '
+                                                                        'The '
+                                                                        'largest '
+                                                                        "employer's "
+                                                                        'roles '
+                                                                        'are '
+                                                                        'mostly '
+                                                                        'warehouse '
+                                                                        'and '
+                                                                        'distribution '
+                                                                        'jobs, '
+                                                                        'so '
+                                                                        'read '
+                                                                        'the '
+                                                                        'titles '
+                                                                        'before '
+                                                                        'you '
+                                                                        'plan.',
+                                                         'seo_title': 'What US '
+                                                                      'Entry-Level '
+                                                                      'Job '
+                                                                      'Postings '
+                                                                      'Include',
+                                                         'seo_description': 'Entry-level '
+                                                                            'US '
+                                                                            'postings '
+                                                                            'in '
+                                                                            'the '
+                                                                            'Employed '
+                                                                            'index '
+                                                                            'include '
+                                                                            'warehouse, '
+                                                                            'trainee '
+                                                                            'and '
+                                                                            'clinical '
+                                                                            'fellowship '
+                                                                            'roles. '
+                                                                            'Check '
+                                                                            'titles '
+                                                                            'before '
+                                                                            'relying '
+                                                                            'on '
+                                                                            'a '
+                                                                            'count.',
+                                                         'published_at': '2026-12-14T15:00:00Z',
+                                                         'updated_at': '2026-12-14T15:00:00Z',
+                                                         'author': { 'name': 'Guaq '
+                                                                             'AI '
+                                                                             'Research '
+                                                                             'Team',
+                                                                     'role': 'Career '
+                                                                             'and '
+                                                                             'Hiring '
+                                                                             'Research',
+                                                                     'url': 'https://jobs.guaqai.me',
+                                                                     'avatar_url': '/assets/brand/wordmark-light.png'},
+                                                         'category': 'Market '
+                                                                     'Intelligence',
+                                                         'tags': [ 'global',
+                                                                   'united-states',
+                                                                   'entry-level-jobs',
+                                                                   'data-quality'],
+                                                         'reading_time_minutes': 5,
+                                                         'word_count': 401,
+                                                         'featured': False,
+                                                         'og_image': 'https://jobs.guaqai.me/assets/hero-product.jpg',
+                                                         'faqs': [ { 'question': 'Are '
+                                                                                 'all '
+                                                                                 'US '
+                                                                                 'entry-level '
+                                                                                 'postings '
+                                                                                 'graduate '
+                                                                                 'jobs?',
+                                                                     'answer': 'No. '
+                                                                               'In '
+                                                                               'the '
+                                                                               'Employed '
+                                                                               'index, '
+                                                                               'entry-level '
+                                                                               'means '
+                                                                               'the '
+                                                                               'posting '
+                                                                               'asks '
+                                                                               'for '
+                                                                               'no '
+                                                                               'or '
+                                                                               'little '
+                                                                               'experience. '
+                                                                               'Many '
+                                                                               'such '
+                                                                               'roles '
+                                                                               'are '
+                                                                               'warehouse, '
+                                                                               'loader '
+                                                                               'and '
+                                                                               'shift '
+                                                                               'roles '
+                                                                               'that '
+                                                                               'do '
+                                                                               'not '
+                                                                               'need '
+                                                                               'a '
+                                                                               'degree, '
+                                                                               'alongside '
+                                                                               'graduate '
+                                                                               'programmes '
+                                                                               'and '
+                                                                               'clinical '
+                                                                               'fellowships.'},
+                                                                   { 'question': 'Which '
+                                                                                 'employer '
+                                                                                 'has '
+                                                                                 'the '
+                                                                                 'most '
+                                                                                 'entry-level '
+                                                                                 'US '
+                                                                                 'postings?',
+                                                                     'answer': 'In '
+                                                                               'the '
+                                                                               'Employed '
+                                                                               'index '
+                                                                               'on '
+                                                                               '7 '
+                                                                               'December '
+                                                                               '2026, '
+                                                                               'CVS '
+                                                                               'Health '
+                                                                               'had '
+                                                                               '3,514 '
+                                                                               'entry-level '
+                                                                               'US '
+                                                                               'roles, '
+                                                                               'the '
+                                                                               'most '
+                                                                               'of '
+                                                                               'any '
+                                                                               'employer. '
+                                                                               'Raytheon '
+                                                                               'was '
+                                                                               'next '
+                                                                               'with '
+                                                                               '495.'},
+                                                                   { 'question': 'How '
+                                                                                 'should '
+                                                                                 'I '
+                                                                                 'use '
+                                                                                 'an '
+                                                                                 'entry-level '
+                                                                                 'count '
+                                                                                 'when '
+                                                                                 'choosing '
+                                                                                 'where '
+                                                                                 'to '
+                                                                                 'apply?',
+                                                                     'answer': 'Filter '
+                                                                               'by '
+                                                                               'title '
+                                                                               'and '
+                                                                               'category '
+                                                                               'as '
+                                                                               'well '
+                                                                               'as '
+                                                                               'by '
+                                                                               'the '
+                                                                               'entry-level '
+                                                                               'tag. '
+                                                                               'Open '
+                                                                               'a '
+                                                                               'few '
+                                                                               'postings '
+                                                                               'from '
+                                                                               'the '
+                                                                               'largest '
+                                                                               'employers '
+                                                                               'in '
+                                                                               'your '
+                                                                               'field '
+                                                                               'and '
+                                                                               'check '
+                                                                               'whether '
+                                                                               'the '
+                                                                               'role '
+                                                                               'matches '
+                                                                               'the '
+                                                                               'career '
+                                                                               'you '
+                                                                               'want.'}],
+                                                         'cross_links': [ { 'label': 'When '
+                                                                                     'one '
+                                                                                     'employer '
+                                                                                     'dominates '
+                                                                                     'a '
+                                                                                     "country's "
+                                                                                     'job '
+                                                                                     'posting '
+                                                                                     'count',
+                                                                            'url': '/blogs/one-employer-dominates-job-posting-count'}],
+                                                         'data_sources': [ { '"Employed index': 'foreign-market '
+                                                                                                'ledger, '
+                                                                                                'entry-level '
+                                                                                                'US '
+                                                                                                'roles, '
+                                                                                                'snapshot '
+                                                                                                'of '
+                                                                                                '7 '
+                                                                                                'December '
+                                                                                                '2026 '
+                                                                                                '(jobs.guaqai.me/jobs/united-states)."'},
+                                                                           'Employed '
+                                                                           'index '
+                                                                           'postings '
+                                                                           'for '
+                                                                           'CVS '
+                                                                           'Health, '
+                                                                           'role '
+                                                                           'type '
+                                                                           'new '
+                                                                           'graduate, '
+                                                                           'a '
+                                                                           'sample '
+                                                                           'read '
+                                                                           'on '
+                                                                           '12 '
+                                                                           'December '
+                                                                           '2026.'],
+                                                         'toc': [ { 'id': '1-how-big-the-entry-level-pool-is',
+                                                                    'text': '1. '
+                                                                            'How '
+                                                                            'big '
+                                                                            'the '
+                                                                            'entry-level '
+                                                                            'pool '
+                                                                            'is',
+                                                                    'level': 2},
+                                                                  { 'id': '2-what-the-largest-employers-entry-level-roles-are',
+                                                                    'text': '2. '
+                                                                            'What '
+                                                                            'the '
+                                                                            'largest '
+                                                                            "employer's "
+                                                                            'entry-level '
+                                                                            'roles '
+                                                                            'are',
+                                                                    'level': 2},
+                                                                  { 'id': '3-who-comes-after',
+                                                                    'text': '3. '
+                                                                            'Who '
+                                                                            'comes '
+                                                                            'after',
+                                                                    'level': 2},
+                                                                  { 'id': '4-pay-is-stated-more-often-on-entry-level-roles',
+                                                                    'text': '4. '
+                                                                            'Pay '
+                                                                            'is '
+                                                                            'stated '
+                                                                            'more '
+                                                                            'often '
+                                                                            'on '
+                                                                            'entry-level '
+                                                                            'roles',
+                                                                    'level': 2},
+                                                                  { 'id': '5-a-short-checklist',
+                                                                    'text': '5. '
+                                                                            'A '
+                                                                            'short '
+                                                                            'checklist',
+                                                                    'level': 2},
+                                                                  { 'id': 'limits',
+                                                                    'text': 'Limits',
+                                                                    'level': 2}],
+                                                         'html': '<p><strong>US '
+                                                                 'entry-level '
+                                                                 'postings are '
+                                                                 'not all '
+                                                                 'graduate '
+                                                                 'jobs: the '
+                                                                 'largest '
+                                                                 'entry-level '
+                                                                 'employer in '
+                                                                 'the Employed '
+                                                                 'index posts '
+                                                                 'mostly '
+                                                                 'warehouse '
+                                                                 'and '
+                                                                 'distribution '
+                                                                 'roles.</strong> '
+                                                                 'On 7 '
+                                                                 'December '
+                                                                 '2026 the '
+                                                                 'Employed '
+                                                                 'index '
+                                                                 'counted '
+                                                                 '16,893 '
+                                                                 'entry-level '
+                                                                 'US roles '
+                                                                 'across 1,391 '
+                                                                 'employers, '
+                                                                 'and CVS '
+                                                                 'Health alone '
+                                                                 'had 3,514 of '
+                                                                 'them. Read '
+                                                                 'titles '
+                                                                 'before you '
+                                                                 'use the '
+                                                                 'count to '
+                                                                 'plan a '
+                                                                 'search.</p>\n'
+                                                                 '<p>Checked '
+                                                                 'on 12 '
+                                                                 'December '
+                                                                 '2026.</p>\n'
+                                                                 '<h2 '
+                                                                 'id="1-how-big-the-entry-level-pool-is" '
+                                                                 'class="blog-heading"><a '
+                                                                 'href="#1-how-big-the-entry-level-pool-is" '
+                                                                 'class="heading-anchor" '
+                                                                 'aria-hidden="true">#</a> '
+                                                                 '1. How big '
+                                                                 'the '
+                                                                 'entry-level '
+                                                                 'pool '
+                                                                 'is</h2>\n'
+                                                                 '<p>In the '
+                                                                 'Employed '
+                                                                 'index on 7 '
+                                                                 'December '
+                                                                 '2026, '
+                                                                 'entry-level '
+                                                                 'roles were '
+                                                                 '5.1% of the '
+                                                                 '330,714 live '
+                                                                 'US roles. '
+                                                                 '&quot;Entry-level&quot; '
+                                                                 'here means '
+                                                                 'the posting '
+                                                                 'asks for no '
+                                                                 'or little '
+                                                                 'experience, '
+                                                                 'as tagged by '
+                                                                 'Employed. It '
+                                                                 'does not '
+                                                                 'mean the '
+                                                                 'role needs a '
+                                                                 'degree.</p>\n'
+                                                                 '<h2 '
+                                                                 'id="2-what-the-largest-employers-entry-level-roles-are" '
+                                                                 'class="blog-heading"><a '
+                                                                 'href="#2-what-the-largest-employers-entry-level-roles-are" '
+                                                                 'class="heading-anchor" '
+                                                                 'aria-hidden="true">#</a> '
+                                                                 '2. What the '
+                                                                 'largest '
+                                                                 'employer&#x27;s '
+                                                                 'entry-level '
+                                                                 'roles '
+                                                                 'are</h2>\n'
+                                                                 '<p>We read a '
+                                                                 'sample of '
+                                                                 'CVS Health '
+                                                                 'postings '
+                                                                 'tagged '
+                                                                 'entry-level '
+                                                                 'in the '
+                                                                 'Employed '
+                                                                 'index on 12 '
+                                                                 'December '
+                                                                 '2026. Their '
+                                                                 'titles '
+                                                                 'included '
+                                                                 'loader, '
+                                                                 'equipment '
+                                                                 'operator, '
+                                                                 'palletizer, '
+                                                                 'case picker, '
+                                                                 'pharmacy '
+                                                                 'order '
+                                                                 'selector, '
+                                                                 'general '
+                                                                 'warehouse, '
+                                                                 'administrative '
+                                                                 'assistant '
+                                                                 'and shift '
+                                                                 'supervisor '
+                                                                 'trainee. '
+                                                                 'Three were '
+                                                                 'Oak Street '
+                                                                 'Health new '
+                                                                 'graduate '
+                                                                 'nurse '
+                                                                 'practitioner '
+                                                                 'fellowships. '
+                                                                 'Most of the '
+                                                                 'warehouse '
+                                                                 'roles named '
+                                                                 'a shift and '
+                                                                 'a '
+                                                                 'distribution '
+                                                                 'site.</p>\n'
+                                                                 '<h2 '
+                                                                 'id="3-who-comes-after" '
+                                                                 'class="blog-heading"><a '
+                                                                 'href="#3-who-comes-after" '
+                                                                 'class="heading-anchor" '
+                                                                 'aria-hidden="true">#</a> '
+                                                                 '3. Who comes '
+                                                                 'after</h2>\n'
+                                                                 '<p>In the '
+                                                                 'Employed '
+                                                                 'index on 7 '
+                                                                 'December '
+                                                                 '2026, the '
+                                                                 'next largest '
+                                                                 'entry-level '
+                                                                 'employers '
+                                                                 'were '
+                                                                 'Raytheon '
+                                                                 '(495 roles), '
+                                                                 'Cintas '
+                                                                 '(364), WSP '
+                                                                 '(321) and '
+                                                                 'Northrop '
+                                                                 '(281). We '
+                                                                 'did not read '
+                                                                 'their '
+                                                                 'postings for '
+                                                                 'this page, '
+                                                                 'so check '
+                                                                 'titles '
+                                                                 'before '
+                                                                 'treating '
+                                                                 'them as '
+                                                                 'graduate '
+                                                                 'programmes.</p>\n'
+                                                                 '<h2 '
+                                                                 'id="4-pay-is-stated-more-often-on-entry-level-roles" '
+                                                                 'class="blog-heading"><a '
+                                                                 'href="#4-pay-is-stated-more-often-on-entry-level-roles" '
+                                                                 'class="heading-anchor" '
+                                                                 'aria-hidden="true">#</a> '
+                                                                 '4. Pay is '
+                                                                 'stated more '
+                                                                 'often on '
+                                                                 'entry-level '
+                                                                 'roles</h2>\n'
+                                                                 '<p>In the '
+                                                                 'Employed '
+                                                                 'index on 7 '
+                                                                 'December '
+                                                                 '2026, 9,703 '
+                                                                 'of the '
+                                                                 '16,893 '
+                                                                 'entry-level '
+                                                                 'US roles '
+                                                                 '(57.4%) '
+                                                                 'stated pay, '
+                                                                 'against '
+                                                                 '50.4% of all '
+                                                                 'US roles. A '
+                                                                 'listed pay '
+                                                                 'range is '
+                                                                 'common on '
+                                                                 'these roles, '
+                                                                 'so use it to '
+                                                                 'compare '
+                                                                 'before '
+                                                                 'applying.</p>\n'
+                                                                 '<h2 '
+                                                                 'id="5-a-short-checklist" '
+                                                                 'class="blog-heading"><a '
+                                                                 'href="#5-a-short-checklist" '
+                                                                 'class="heading-anchor" '
+                                                                 'aria-hidden="true">#</a> '
+                                                                 '5. A short '
+                                                                 'checklist</h2>\n'
+                                                                 '<ol><li>Search '
+                                                                 'by the title '
+                                                                 'you want, '
+                                                                 'not only by '
+                                                                 'the '
+                                                                 'entry-level '
+                                                                 'tag.</li><li>Open '
+                                                                 'the three '
+                                                                 'largest '
+                                                                 'employers&#x27; '
+                                                                 'postings and '
+                                                                 'read ten '
+                                                                 'titles.</li><li>Separate '
+                                                                 'trainee, '
+                                                                 'fellowship '
+                                                                 'and graduate '
+                                                                 'programme '
+                                                                 'roles from '
+                                                                 'shift '
+                                                                 'roles.</li><li>Check '
+                                                                 'the '
+                                                                 'employer&#x27;s '
+                                                                 'own careers '
+                                                                 'page before '
+                                                                 'applying.</li></ol>\n'
+                                                                 '<p>Browse '
+                                                                 'roles by '
+                                                                 'title and '
+                                                                 'field on the '
+                                                                 '<a '
+                                                                 'href="https://jobs.guaqai.me/feed">Employed '
+                                                                 'feed</a>.</p>\n'
+                                                                 '<h2 '
+                                                                 'id="limits" '
+                                                                 'class="blog-heading"><a '
+                                                                 'href="#limits" '
+                                                                 'class="heading-anchor" '
+                                                                 'aria-hidden="true">#</a> '
+                                                                 'Limits</h2>\n'
+                                                                 '<p>The CVS '
+                                                                 'Health '
+                                                                 'sample is a '
+                                                                 'small part '
+                                                                 'of its roles '
+                                                                 'in the '
+                                                                 'Employed '
+                                                                 'index. Live '
+                                                                 'counts move '
+                                                                 'daily, so '
+                                                                 'the 7 '
+                                                                 'December '
+                                                                 '2026 figures '
+                                                                 'will differ '
+                                                                 'from the '
+                                                                 'live site. '
+                                                                 'The index '
+                                                                 'covers '
+                                                                 'employers '
+                                                                 'whose own '
+                                                                 'careers '
+                                                                 'sites '
+                                                                 'Employed '
+                                                                 'reads, not '
+                                                                 'every US '
+                                                                 'employer. '
+                                                                 'Entry-level '
+                                                                 'tags are '
+                                                                 'inferred '
+                                                                 'from posting '
+                                                                 'text and can '
+                                                                 'be '
+                                                                 'wrong.</p>'}}
 
-BLOG_TAGS = { 'bengaluru': [ 'bangalore-jobs-for-freshers',
+BLOG_TAGS = { 'global': [ 'us-entry-level-job-postings-what-the-tag-includes',
+              'one-employer-dominates-job-posting-count',
+              'job-posting-dates-posted-first-seen-last-seen',
+              'how-to-check-job-posting-still-open',
+              'questions-to-ask-labour-market-data-vendor',
+              'remote-hybrid-job-postings-nine-countries',
+              'job-posting-data-point-in-time-look-ahead-bias',
+              'job-posting-duplicates-vacancy-counts',
+              'ontario-job-posting-rules-2026-pay-ai-canadian-experience',
+              'washington-job-posting-pay-range-rule',
+              'job-posting-data-curriculum-review',
+              'eu-pay-transparency-directive-job-applicants',
+              'job-posting-data-same-store-index',
+              'do-us-job-postings-show-salary'],
+  'united-states': ['us-entry-level-job-postings-what-the-tag-includes'],
+  'entry-level-jobs': ['us-entry-level-job-postings-what-the-tag-includes'],
+  'data-quality': [ 'us-entry-level-job-postings-what-the-tag-includes',
+                    'one-employer-dominates-job-posting-count',
+                    'job-posting-dates-posted-first-seen-last-seen',
+                    'job-posting-duplicates-vacancy-counts'],
+  'delhi-ncr': [ 'delhi-ncr-jobs-for-freshers',
                  'entry-level-jobs-by-city-india'],
-  'bangalore': ['bangalore-jobs-for-freshers'],
-  'freshers': [ 'bangalore-jobs-for-freshers',
+  'gurugram': ['delhi-ncr-jobs-for-freshers'],
+  'noida': ['delhi-ncr-jobs-for-freshers'],
+  'freshers': [ 'delhi-ncr-jobs-for-freshers',
+                'hyderabad-jobs-for-freshers',
+                'bangalore-jobs-for-freshers',
                 'sap-jobs-for-freshers-india',
                 'banks-hiring-freshers-india-goldman-jpmorgan-citi-dbs',
                 'big-four-fresher-jobs-india-ey-pwc',
@@ -34294,38 +35937,42 @@ BLOG_TAGS = { 'bengaluru': [ 'bangalore-jobs-for-freshers',
                 'tech-companies-no-cgpa-cutoff-freshers',
                 'non-cs-engineering-branches-software-jobs-eligibility',
                 'best-job-portals-for-freshers-india'],
-  'cities': [ 'bangalore-jobs-for-freshers',
+  'cities': [ 'delhi-ncr-jobs-for-freshers',
+              'hyderabad-jobs-for-freshers',
+              'bangalore-jobs-for-freshers',
               'internships-in-india-where-they-are',
               'entry-level-jobs-by-city-india'],
-  'hiring-index': ['how-the-employed-hiring-index-works'],
-  'methodology': ['how-the-employed-hiring-index-works'],
-  'labour-market': ['how-the-employed-hiring-index-works'],
-  'alternative-data': [ 'how-the-employed-hiring-index-works',
-                        'job-posting-data-same-store-index'],
-  'global': [ 'job-posting-dates-posted-first-seen-last-seen',
-              'how-to-check-job-posting-still-open',
-              'questions-to-ask-labour-market-data-vendor',
-              'remote-hybrid-job-postings-nine-countries',
-              'job-posting-data-point-in-time-look-ahead-bias',
-              'job-posting-duplicates-vacancy-counts',
-              'ontario-job-posting-rules-2026-pay-ai-canadian-experience',
-              'washington-job-posting-pay-range-rule',
-              'job-posting-data-curriculum-review',
-              'eu-pay-transparency-directive-job-applicants',
-              'job-posting-data-same-store-index',
-              'do-us-job-postings-show-salary'],
-  'labour-market-data': [ 'job-posting-dates-posted-first-seen-last-seen',
+  'labour-market-data': [ 'one-employer-dominates-job-posting-count',
+                          'job-posting-dates-posted-first-seen-last-seen',
                           'questions-to-ask-labour-market-data-vendor',
                           'remote-hybrid-job-postings-nine-countries',
                           'job-posting-data-point-in-time-look-ahead-bias',
                           'job-posting-duplicates-vacancy-counts',
                           'job-posting-data-curriculum-review'],
-  'data-quality': [ 'job-posting-dates-posted-first-seen-last-seen',
-                    'job-posting-duplicates-vacancy-counts'],
-  'research-desks': [ 'job-posting-dates-posted-first-seen-last-seen',
+  'research-desks': [ 'one-employer-dominates-job-posting-count',
+                      'job-posting-dates-posted-first-seen-last-seen',
                       'questions-to-ask-labour-market-data-vendor',
                       'job-posting-data-point-in-time-look-ahead-bias',
                       'job-posting-duplicates-vacancy-counts'],
+  'regional-analysis': ['one-employer-dominates-job-posting-count'],
+  'hyderabad': ['hyderabad-jobs-for-freshers'],
+  'entry-level': [ 'hyderabad-jobs-for-freshers',
+                   'customer-support-jobs-for-freshers-india',
+                   'non-tech-jobs-for-freshers-india',
+                   'who-is-hiring-freshers-india-now',
+                   'data-analyst-jobs-for-freshers-india',
+                   'entry-level-jobs-by-city-india',
+                   'india-entry-level-hiring-snapshot-december-2026',
+                   'why-entry-level-jobs-ask-for-experience-india',
+                   'early-career-tech-hiring-trends-2026'],
+  'bengaluru': [ 'bangalore-jobs-for-freshers',
+                 'entry-level-jobs-by-city-india'],
+  'bangalore': ['bangalore-jobs-for-freshers'],
+  'hiring-index': ['how-the-employed-hiring-index-works'],
+  'methodology': ['how-the-employed-hiring-index-works'],
+  'labour-market': ['how-the-employed-hiring-index-works'],
+  'alternative-data': [ 'how-the-employed-hiring-index-works',
+                        'job-posting-data-same-store-index'],
   'sap': ['sap-jobs-for-freshers-india'],
   'erp': ['sap-jobs-for-freshers-india'],
   'consulting': [ 'sap-jobs-for-freshers-india',
@@ -34413,14 +36060,6 @@ BLOG_TAGS = { 'bengaluru': [ 'bangalore-jobs-for-freshers',
                      'sales-business-development-jobs-for-freshers-india',
                      'non-tech-jobs-for-freshers-india',
                      'hr-jobs-for-freshers-india'],
-  'entry-level': [ 'customer-support-jobs-for-freshers-india',
-                   'non-tech-jobs-for-freshers-india',
-                   'who-is-hiring-freshers-india-now',
-                   'data-analyst-jobs-for-freshers-india',
-                   'entry-level-jobs-by-city-india',
-                   'india-entry-level-hiring-snapshot-december-2026',
-                   'why-entry-level-jobs-ask-for-experience-india',
-                   'early-career-tech-hiring-trends-2026'],
   'sales-jobs': ['sales-business-development-jobs-for-freshers-india'],
   'business-development': [ 'sales-business-development-jobs-for-freshers-india'],
   'universities': ['job-posting-data-curriculum-review'],
@@ -34443,7 +36082,6 @@ BLOG_TAGS = { 'bengaluru': [ 'bangalore-jobs-for-freshers',
   'data-analyst': ['data-analyst-jobs-for-freshers-india'],
   'work-from-home': ['work-from-home-jobs-for-freshers-india'],
   'job-scams': ['work-from-home-jobs-for-freshers-india'],
-  'delhi-ncr': ['entry-level-jobs-by-city-india'],
   'tcs': [ 'tcs-fresher-hiring-2027-batch-status',
            'tcs-eligibility-branch-batch-degree-criteria'],
   'tcs-nqt': ['tcs-fresher-hiring-2027-batch-status'],
@@ -34541,7 +36179,11 @@ BLOG_TAGS = { 'bengaluru': [ 'bangalore-jobs-for-freshers',
   'data-audit': ['state-of-ats-ingestion-460k-jobs'],
   'ingestion': ['state-of-ats-ingestion-460k-jobs']}
 
-BLOG_CATEGORIES = { 'Market Intelligence': [ 'bangalore-jobs-for-freshers',
+BLOG_CATEGORIES = { 'Market Intelligence': [ 'us-entry-level-job-postings-what-the-tag-includes',
+                           'delhi-ncr-jobs-for-freshers',
+                           'one-employer-dominates-job-posting-count',
+                           'hyderabad-jobs-for-freshers',
+                           'bangalore-jobs-for-freshers',
                            'how-the-employed-hiring-index-works',
                            'job-posting-dates-posted-first-seen-last-seen',
                            'sap-jobs-for-freshers-india',
@@ -52189,13 +53831,954 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                  'Bangalore or Bengaluru. Counts cover the '
                                  'more than 13,000 employer career sites the '
                                  'Employed index reads, not every employer in '
-                                 'the city.\n'}
+                                 'the city.\n',
+  'delhi-ncr-jobs-for-freshers': '---\n'
+                                 'title: "Jobs for Freshers in Delhi NCR: '
+                                 'Gurugram, Noida and Delhi Compared"\n'
+                                 'slug: "delhi-ncr-jobs-for-freshers"\n'
+                                 'description: "Delhi NCR had 1,528 '
+                                 'entry-level roles live on employer career '
+                                 'sites in the month to 5 December 2026, 23.3% '
+                                 'of its live roles. Business and finance '
+                                 'lead. Who hires, and where."\n'
+                                 'seo_title: "Jobs for Freshers in Delhi NCR '
+                                 '(December 2026)"\n'
+                                 'seo_description: "1,528 entry-level roles '
+                                 'live in Delhi NCR: 23.3% of its roles, the '
+                                 'best fresher share of any big Indian metro. '
+                                 'Business and finance lead; EY posts the '
+                                 'most."\n'
+                                 'published_at: "2026-12-14T13:30:00Z"\n'
+                                 'updated_at: "2026-12-14T13:30:00Z"\n'
+                                 'author:\n'
+                                 '  name: "Guaq AI Research Team"\n'
+                                 '  role: "Career and Hiring Research"\n'
+                                 '  url: "https://jobs.guaqai.me"\n'
+                                 '  avatar_url: '
+                                 '"/assets/brand/wordmark-light.png"\n'
+                                 'category: "Market Intelligence"\n'
+                                 'tags:\n'
+                                 '  - "delhi-ncr"\n'
+                                 '  - "gurugram"\n'
+                                 '  - "noida"\n'
+                                 '  - "freshers"\n'
+                                 '  - "cities"\n'
+                                 'reading_time_minutes: 5\n'
+                                 'featured: false\n'
+                                 'og_image: '
+                                 '"https://jobs.guaqai.me/assets/hero-product.jpg"\n'
+                                 'faqs:\n'
+                                 '  - question: "How many fresher jobs are '
+                                 'there in Delhi NCR?"\n'
+                                 '    answer: "The Employed index recorded '
+                                 '1,528 entry-level roles in Delhi NCR (Delhi, '
+                                 'Gurugram, Noida, Ghaziabad and Faridabad) '
+                                 'live on employer career sites between 5 '
+                                 'November and 5 December 2026, from 546 '
+                                 "employers: 23.3% of the region's live "
+                                 'roles."\n'
+                                 '  - question: "Is Gurugram or Noida better '
+                                 'for freshers?"\n'
+                                 '    answer: "Gurugram had more entry-level '
+                                 'roles in the Employed index snapshot (611 '
+                                 'against 398 in Noida), and both had similar '
+                                 'entry-level shares (20.3% and 19.2%). Delhi '
+                                 'itself had 487, with the highest entry-level '
+                                 'share of the three (35.7%)."\n'
+                                 '  - question: "Which companies hire freshers '
+                                 'in Delhi NCR?"\n'
+                                 '    answer: "In the Employed index snapshot, '
+                                 'EY had the most entry-level NCR roles (157), '
+                                 'followed by Ebizon (84), HDB Financial '
+                                 'Services (76), Stryker (70), Genpact (32) '
+                                 'and Accenture (31)."\n'
+                                 'cross_links:\n'
+                                 '  - label: "Which Indian city has the most '
+                                 'entry-level jobs?"\n'
+                                 '    url: '
+                                 '"/blogs/entry-level-jobs-by-city-india"\n'
+                                 '  - label: "Browse live Delhi NCR roles"\n'
+                                 '    url: "/feed"\n'
+                                 'data_sources:\n'
+                                 '  - "Employed index snapshot: India roles '
+                                 'live on employer career sites 5 November to '
+                                 '5 December 2026 whose location maps to '
+                                 'Delhi, Gurugram, Noida, Ghaziabad or '
+                                 'Faridabad"\n'
+                                 '---\n'
+                                 '\n'
+                                 '**Delhi NCR is the best big metro in India '
+                                 'for freshers by share of openings, '
+                                 'especially outside tech.** In the Employed '
+                                 'index, 1,528 entry-level roles in Delhi NCR '
+                                 'were live on employer career sites between 5 '
+                                 'November and 5 December 2026, from 546 '
+                                 "employers, which is 23.3% of the region's "
+                                 'live roles. Business (28.6%) and finance '
+                                 '(14.0%) roles led; only 8.4% were tagged '
+                                 'tech.\n'
+                                 '\n'
+                                 'Checked on 5 December 2026.\n'
+                                 '\n'
+                                 '## 1. Gurugram, Noida and Delhi compared\n'
+                                 '\n'
+                                 '| Area | All live roles | Entry-level | '
+                                 'Entry-level share |\n'
+                                 '|---|---|---|---|\n'
+                                 '| Gurugram | 3,010 | 611 | 20.3% |\n'
+                                 '| Noida | 2,072 | 398 | 19.2% |\n'
+                                 '| Delhi | 1,365 | 487 | 35.7% |\n'
+                                 '| Faridabad | 71 | 24 | 33.8% |\n'
+                                 '\n'
+                                 'Source: Employed index, roles live 5 '
+                                 'November to 5 December 2026. Ghaziabad had '
+                                 '29 live roles, 8 of them entry-level.\n'
+                                 '\n'
+                                 'Delhi itself has the highest entry-level '
+                                 'share in the Employed index, driven largely '
+                                 'by consulting and finance roles. Gurugram '
+                                 'has the largest absolute number.\n'
+                                 '\n'
+                                 '## 2. What the roles are\n'
+                                 '\n'
+                                 '| Role family (by title) | Entry-level roles '
+                                 'in NCR |\n'
+                                 '|---|---|\n'
+                                 '| Sales and business development | 193 |\n'
+                                 '| Finance and accounts | 178 |\n'
+                                 '| Marketing and content | 86 |\n'
+                                 '| Software engineer or developer | 59 |\n'
+                                 '| HR and recruiting | 31 |\n'
+                                 '| Data science, ML and AI | 30 |\n'
+                                 '| Customer support | 28 |\n'
+                                 '| Design | 25 |\n'
+                                 '\n'
+                                 'Source: Employed index, entry-level Delhi '
+                                 'NCR roles live 5 November to 5 December '
+                                 '2026.\n'
+                                 '\n'
+                                 '## 3. Who posts the most\n'
+                                 '\n'
+                                 'EY posted the most entry-level NCR roles in '
+                                 'the Employed index (157), followed by Ebizon '
+                                 '(84), HDB Financial Services (76), Stryker '
+                                 '(70), Genpact (32), Accenture (31), PwC (29) '
+                                 'and Paytm (28). Consulting, finance, medical '
+                                 'devices and fintech feature more than in '
+                                 'Bengaluru or Hyderabad.\n'
+                                 '\n'
+                                 '## 4. Internships and remote work\n'
+                                 '\n'
+                                 "NCR's three main areas together had a large "
+                                 "share of India's internships in the Employed "
+                                 'index: Gurugram 138, Noida 64 and Delhi 59. '
+                                 'Remote entry-level roles were rare: 35 '
+                                 '(2.3%).\n'
+                                 '\n'
+                                 '## 5. How to use this\n'
+                                 '\n'
+                                 '1. **Commerce, BBA and economics '
+                                 'graduates**: NCR has the deepest pool of '
+                                 'entry-level business and finance roles in '
+                                 'the Employed index.\n'
+                                 '2. **Pick your side of the region**: '
+                                 'commuting between Noida and Gurugram is '
+                                 'long, so filter by area.\n'
+                                 '3. **Watch the big posters**: EY alone '
+                                 'accounts for a large share of entry-level '
+                                 'NCR roles in the Employed index.\n'
+                                 '\n'
+                                 'Find live entry-level Delhi NCR roles from '
+                                 'employer career sites on '
+                                 '[Employed](https://jobs.guaqai.me/feed).\n'
+                                 '\n'
+                                 '### Limits\n'
+                                 '\n'
+                                 'NCR here is Delhi, New Delhi, Gurugram, '
+                                 'Noida, Greater Noida, Ghaziabad and '
+                                 'Faridabad as written in posting locations. '
+                                 'Counts cover the more than 13,000 employer '
+                                 'career sites the Employed index reads.\n',
+  'hyderabad-jobs-for-freshers': '---\n'
+                                 'title: "Jobs for Freshers in Hyderabad: 704 '
+                                 'Live Entry-Level Roles and the Employers '
+                                 'Behind Them"\n'
+                                 'slug: "hyderabad-jobs-for-freshers"\n'
+                                 'description: "Hyderabad had 704 entry-level '
+                                 'roles live on employer career sites in the '
+                                 'month to 5 December 2026, split almost '
+                                 'evenly between business and tech. Who is '
+                                 'hiring and what for."\n'
+                                 'seo_title: "Jobs for Freshers in Hyderabad '
+                                 '(December 2026)"\n'
+                                 'seo_description: "704 entry-level roles live '
+                                 'in Hyderabad from 289 employers, split '
+                                 'between business (21.7%) and tech (19.6%). '
+                                 'Top employers: Accenture, Genpact, Accor, '
+                                 'DBS."\n'
+                                 'published_at: "2026-12-14T08:30:00Z"\n'
+                                 'updated_at: "2026-12-14T08:30:00Z"\n'
+                                 'author:\n'
+                                 '  name: "Guaq AI Research Team"\n'
+                                 '  role: "Career and Hiring Research"\n'
+                                 '  url: "https://jobs.guaqai.me"\n'
+                                 '  avatar_url: '
+                                 '"/assets/brand/wordmark-light.png"\n'
+                                 'category: "Market Intelligence"\n'
+                                 'tags:\n'
+                                 '  - "hyderabad"\n'
+                                 '  - "freshers"\n'
+                                 '  - "cities"\n'
+                                 '  - "entry-level"\n'
+                                 'reading_time_minutes: 4\n'
+                                 'featured: false\n'
+                                 'og_image: '
+                                 '"https://jobs.guaqai.me/assets/hero-product.jpg"\n'
+                                 'faqs:\n'
+                                 '  - question: "How many fresher jobs are '
+                                 'there in Hyderabad?"\n'
+                                 '    answer: "The Employed index recorded 704 '
+                                 'entry-level roles in Hyderabad live on '
+                                 'employer career sites between 5 November and '
+                                 '5 December 2026, from 289 employers. That is '
+                                 '15.0% of the 4,679 Hyderabad roles live in '
+                                 'the same window."\n'
+                                 '  - question: "Which companies hire freshers '
+                                 'in Hyderabad?"\n'
+                                 '    answer: "In the Employed index snapshot, '
+                                 'Accenture had the most entry-level Hyderabad '
+                                 'roles (47), followed by Genpact (30), Accor '
+                                 'hotels (25), HDB Financial Services (24), '
+                                 'DBS (21) and GE Vernova (19)."\n'
+                                 '  - question: "Is Hyderabad good for non-IT '
+                                 'freshers?"\n'
+                                 '    answer: "Yes. In the Employed index, '
+                                 "21.7% of Hyderabad's entry-level roles were "
+                                 'tagged business, slightly more than the '
+                                 '19.6% tagged tech."\n'
+                                 'cross_links:\n'
+                                 '  - label: "Which Indian city has the most '
+                                 'entry-level jobs?"\n'
+                                 '    url: '
+                                 '"/blogs/entry-level-jobs-by-city-india"\n'
+                                 '  - label: "Browse live Hyderabad roles"\n'
+                                 '    url: "/feed"\n'
+                                 'data_sources:\n'
+                                 '  - "Employed index snapshot: India roles '
+                                 'live on employer career sites 5 November to '
+                                 '5 December 2026 whose location maps to '
+                                 'Hyderabad"\n'
+                                 '  - "Google Trends, India, past 30 days to 5 '
+                                 "December 2026: related queries for 'jobs for "
+                                 'freshers\'"\n'
+                                 '---\n'
+                                 '\n'
+                                 "**Hyderabad's fresher market is balanced "
+                                 'between business and tech, and led by large '
+                                 'services and banking centres.** In the '
+                                 'Employed index, 704 entry-level Hyderabad '
+                                 'roles were live on employer career sites '
+                                 'between 5 November and 5 December 2026, from '
+                                 '289 employers. Business roles (21.7%) '
+                                 'slightly outnumbered tech roles (19.6%).\n'
+                                 '\n'
+                                 '"Hyderabad jobs for freshers" was among the '
+                                 'top related searches for "jobs for freshers" '
+                                 'in India on [Google '
+                                 'Trends](https://trends.google.com/trends/explore?date=today%201-m&geo=IN&q=jobs%20for%20freshers) '
+                                 'over the past 30 days.\n'
+                                 '\n'
+                                 'Checked on 5 December 2026.\n'
+                                 '\n'
+                                 '## 1. The size of the market\n'
+                                 '\n'
+                                 'Of 4,679 Hyderabad roles live in the '
+                                 'Employed index, 704 (15.0%) were '
+                                 'entry-level: 72 internships, 86 new-grad '
+                                 'roles and 546 junior roles. Hyderabad is the '
+                                 'fourth-largest city for entry-level roles in '
+                                 'the Employed index, after Bengaluru, Delhi '
+                                 'NCR and Mumbai.\n'
+                                 '\n'
+                                 '## 2. What the roles are\n'
+                                 '\n'
+                                 '| Role family (by title) | Entry-level roles '
+                                 'in Hyderabad |\n'
+                                 '|---|---|\n'
+                                 '| Software engineer or developer | 77 |\n'
+                                 '| Sales and business development | 44 |\n'
+                                 '| Data science, ML and AI | 32 |\n'
+                                 '| Customer support | 19 |\n'
+                                 '| Finance and accounts | 19 |\n'
+                                 '| Marketing and content | 19 |\n'
+                                 '| Data analyst | 16 |\n'
+                                 '\n'
+                                 'Source: Employed index, entry-level '
+                                 'Hyderabad roles live 5 November to 5 '
+                                 'December 2026.\n'
+                                 '\n'
+                                 '## 3. Who posts the most\n'
+                                 '\n'
+                                 'Accenture (47) and Genpact (30) posted the '
+                                 'most entry-level Hyderabad roles in the '
+                                 'Employed index, followed by Accor hotels '
+                                 '(25), HDB Financial Services (24), DBS (21), '
+                                 'GE Vernova (19), Goldman Sachs (13) and JLL '
+                                 '(12). It is a mix of services, banking, '
+                                 'hospitality, energy and real estate '
+                                 'employers rather than one dominant sector.\n'
+                                 '\n'
+                                 '## 4. Internships and remote work\n'
+                                 '\n'
+                                 'Hyderabad had 135 India internships in the '
+                                 'Employed index, third after Bengaluru and '
+                                 'Gurugram. Of entry-level roles, 27 (3.8%) '
+                                 'were marked remote, 45 hybrid and 91 '
+                                 'on-site.\n'
+                                 '\n'
+                                 '## 5. How to use this\n'
+                                 '\n'
+                                 '1. **Look at banks and services centres**: '
+                                 'DBS, Goldman Sachs and Genpact all hire at '
+                                 'entry level in Hyderabad.\n'
+                                 '2. **Non-IT graduates have real options**: '
+                                 'business roles are the largest domain at '
+                                 'entry level.\n'
+                                 "3. **Set alerts on the top employers' "
+                                 'careers sites** for Hyderabad, since a few '
+                                 'of them post a large share.\n'
+                                 '\n'
+                                 'Find live entry-level Hyderabad roles from '
+                                 'employer career sites on '
+                                 '[Employed](https://jobs.guaqai.me/feed).\n'
+                                 '\n'
+                                 '### Limits\n'
+                                 '\n'
+                                 'Hyderabad here includes Secunderabad. Counts '
+                                 'cover the more than 13,000 employer career '
+                                 'sites the Employed index reads, not every '
+                                 'employer in the city.\n',
+  'one-employer-dominates-job-posting-count': '---\n'
+                                              'title: "When One Employer '
+                                              "Dominates a Country's Job "
+                                              'Posting Count"\n'
+                                              'slug: '
+                                              '"one-employer-dominates-job-posting-count"\n'
+                                              'description: "In the Employed '
+                                              'index, single employers with '
+                                              'one posting per shop, pub or '
+                                              'depot make up a large part of '
+                                              "some countries' counts. How to "
+                                              'spot this and report around '
+                                              'it."\n'
+                                              'seo_title: "Employer '
+                                              'Concentration in Job Posting '
+                                              'Counts"\n'
+                                              'seo_description: "How one '
+                                              'employer posting per shop, pub '
+                                              'or depot can dominate a '
+                                              "country's job posting count, "
+                                              'with examples from the Employed '
+                                              'index and checks to run."\n'
+                                              'published_at: '
+                                              '"2026-12-14T12:00:00Z"\n'
+                                              'updated_at: '
+                                              '"2026-12-14T12:00:00Z"\n'
+                                              'author:\n'
+                                              '  name: "Guaq AI Research '
+                                              'Team"\n'
+                                              '  role: "Career and Hiring '
+                                              'Research"\n'
+                                              '  url: '
+                                              '"https://jobs.guaqai.me"\n'
+                                              '  avatar_url: '
+                                              '"/assets/brand/wordmark-light.png"\n'
+                                              'category: "Market '
+                                              'Intelligence"\n'
+                                              'tags:\n'
+                                              '  - "global"\n'
+                                              '  - "labour-market-data"\n'
+                                              '  - "data-quality"\n'
+                                              '  - "research-desks"\n'
+                                              '  - "regional-analysis"\n'
+                                              'reading_time_minutes: 5\n'
+                                              'featured: false\n'
+                                              'og_image: '
+                                              '"https://jobs.guaqai.me/assets/hero-product.jpg"\n'
+                                              'faqs:\n'
+                                              '  - question: "Why does one '
+                                              'employer have thousands of '
+                                              'postings in a country?"\n'
+                                              '    answer: "Retailers, pub '
+                                              'groups and delivery firms often '
+                                              'post the same role once for '
+                                              'each site. In the Employed '
+                                              'index, a UK pub group had 4,000 '
+                                              'live roles on 7 December 2026, '
+                                              'and its postings were bar, '
+                                              'kitchen and team leader roles '
+                                              'at individual pubs."\n'
+                                              '  - question: "Should I remove '
+                                              'large employers from a regional '
+                                              'count?"\n'
+                                              '    answer: "Not by default. '
+                                              'Report the count with and '
+                                              'without the largest employers, '
+                                              'and say which they are. '
+                                              'Removing them hides real '
+                                              'demand; leaving them in '
+                                              "unmarked lets one firm's "
+                                              'posting habits pass for a '
+                                              'market trend."\n'
+                                              '  - question: "What does a '
+                                              'count just under a round number '
+                                              'suggest?"\n'
+                                              '    answer: "Possibly a '
+                                              'collection limit rather than an '
+                                              "employer's true total. In the "
+                                              'Employed index snapshot of 7 '
+                                              'December 2026, three employers '
+                                              'sat at 4,998 or 4,999. Treat '
+                                              'such counts as at least that '
+                                              'many and check them against the '
+                                              'employer\'s own site."\n'
+                                              'data_sources:\n'
+                                              '  - "Employed index: '
+                                              'foreign-market ledger, snapshot '
+                                              'of live roles on 7 December '
+                                              '2026 '
+                                              '(jobs.guaqai.me/jobs/<country> '
+                                              'pages, read 7 December 2026)."\n'
+                                              '  - "Employed index postings '
+                                              'for Greene King (UK), DHL '
+                                              '(Germany) and Groupement '
+                                              'Mousquetaires (France), sampled '
+                                              '11 December 2026."\n'
+                                              'cross_links:\n'
+                                              '  - label: "How duplicate '
+                                              'postings distort vacancy '
+                                              'counts"\n'
+                                              '    url: '
+                                              '"/blogs/job-posting-duplicates-vacancy-counts"\n'
+                                              '  - label: "Questions to ask a '
+                                              'labour market data vendor"\n'
+                                              '    url: '
+                                              '"/blogs/questions-to-ask-labour-market-data-vendor"\n'
+                                              '---\n'
+                                              '\n'
+                                              "**A country's job posting count "
+                                              'can be driven by one or two '
+                                              'employers that post the same '
+                                              'role once for every shop, pub '
+                                              'or depot.** In the Employed '
+                                              'index on 7 December 2026, the '
+                                              'pub group Greene King had 4,000 '
+                                              'of the 43,576 live UK roles, '
+                                              'and DHL had 1,998 of the 21,381 '
+                                              'German roles. Before using a '
+                                              'regional count, list its '
+                                              'largest employers, read a '
+                                              'sample of their postings, and '
+                                              'report the figure with and '
+                                              'without them.\n'
+                                              '\n'
+                                              'Checked on 11 December 2026.\n'
+                                              '\n'
+                                              '## 1. What the largest '
+                                              "employers' postings actually "
+                                              'are\n'
+                                              '\n'
+                                              'We read samples of the top '
+                                              "employer's postings in three "
+                                              'countries on 11 December 2026. '
+                                              "In the UK, Greene King's "
+                                              'postings in the Employed index '
+                                              'were head chef, chef, bar and '
+                                              'waiting staff and team leader '
+                                              'roles, each at a named pub. In '
+                                              "Germany, most of DHL's sampled "
+                                              'postings in the Employed index '
+                                              'were parcel and letter carrier '
+                                              'roles in individual towns, with '
+                                              'some office roles. In France, '
+                                              "Groupement Mousquetaires' "
+                                              'sampled postings in the '
+                                              'Employed index were supermarket '
+                                              'roles such as cashier, butcher '
+                                              'and shelf assistant, each at '
+                                              'one store.\n'
+                                              '\n'
+                                              '## 2. How large the effect is\n'
+                                              '\n'
+                                              'On the 7 December 2026 '
+                                              'snapshot, the Employed index '
+                                              'recorded these largest '
+                                              'employers by live roles:\n'
+                                              '\n'
+                                              '| Country | Live roles | '
+                                              'Largest employer | Its live '
+                                              'roles |\n'
+                                              '|---|---|---|---|\n'
+                                              '| United Kingdom | 43,576 | '
+                                              'Greene King | 4,000 |\n'
+                                              '| France | 28,090 | Groupement '
+                                              'Mousquetaires | 4,998 |\n'
+                                              '| Germany | 21,381 | DHL | '
+                                              '1,998 |\n'
+                                              '| United States | 330,714 | CVS '
+                                              'Health | 16,116 |\n'
+                                              '\n'
+                                              'Source: Employed index, '
+                                              'foreign-market ledger, 7 '
+                                              'December 2026.\n'
+                                              '\n'
+                                              'In each case, a single '
+                                              "employer's posting habit is a "
+                                              'visible part of the national '
+                                              'total. A change in how that one '
+                                              'employer posts, such as merging '
+                                              'site postings into one advert, '
+                                              "would move the country's count "
+                                              'without any change in hiring.\n'
+                                              '\n'
+                                              '## 3. Watch for round ceilings\n'
+                                              '\n'
+                                              'Three of the largest employer '
+                                              'counts in the Employed index '
+                                              'snapshot were 4,998 or 4,999 '
+                                              '(Groupement Mousquetaires in '
+                                              'France, Dollar General and '
+                                              "Domino's in the US), and Greene "
+                                              "King's was 4,000. Counts that "
+                                              'stop just short of a round '
+                                              'number are worth checking as a '
+                                              'possible collection limit '
+                                              'before you quote them as an '
+                                              "employer's total. Treat them as "
+                                              '"at least" figures until '
+                                              "checked against the employer's "
+                                              'own careers site.\n'
+                                              '\n'
+                                              '## 4. Tags on site-level '
+                                              'postings need reading too\n'
+                                              '\n'
+                                              'Large site-level employers also '
+                                              'expose tagging errors. In our '
+                                              'sample, some pub team leader '
+                                              'postings carried a healthcare '
+                                              'category, and supermarket shelf '
+                                              'roles carried an aviation '
+                                              'maintenance category, both as '
+                                              'tagged by Employed. A sector '
+                                              'breakdown that includes these '
+                                              'employers will misplace their '
+                                              'roles unless the largest groups '
+                                              'are read by hand.\n'
+                                              '\n'
+                                              '## 5. Five checks before '
+                                              'publishing a regional count\n'
+                                              '\n'
+                                              '1. List the ten largest '
+                                              'employers in the extract and '
+                                              'their share of the total.\n'
+                                              '2. Read ten postings from each '
+                                              'of the top three.\n'
+                                              '3. Mark employers that post '
+                                              'once per site, and report the '
+                                              'count with and without them.\n'
+                                              '4. Flag any employer count near '
+                                              'a round number.\n'
+                                              '5. Check the category tags of '
+                                              'the largest employers against '
+                                              'their titles.\n'
+                                              '\n'
+                                              "Employed's [hiring intelligence "
+                                              'service](https://jobs.guaqai.me/hiring-intelligence) '
+                                              'gives the employer behind every '
+                                              'count, so these checks can be '
+                                              'run on any extract.\n'
+                                              '\n'
+                                              '## Limits\n'
+                                              '\n'
+                                              'The samples above are a few '
+                                              'postings per employer read on '
+                                              '11 December 2026, not a full '
+                                              'audit. Live counts move daily, '
+                                              'so the 7 December 2026 figures '
+                                              'will differ from the live site. '
+                                              'Canadian figures are left out '
+                                              'because the snapshot counted '
+                                              'some US roles in California '
+                                              'under Canada. The index covers '
+                                              'employers whose own careers '
+                                              'sites Employed reads, not every '
+                                              'employer in each country.\n',
+  'us-entry-level-job-postings-what-the-tag-includes': '---\n'
+                                                       'title: "What US '
+                                                       'Entry-Level Job '
+                                                       'Postings Include: '
+                                                       'Warehouse Roles, '
+                                                       'Fellowships and '
+                                                       'Trainees"\n'
+                                                       'slug: '
+                                                       '"us-entry-level-job-postings-what-the-tag-includes"\n'
+                                                       'description: "The '
+                                                       'Employed index counted '
+                                                       '16,893 entry-level US '
+                                                       'roles on 7 December '
+                                                       '2026. The largest '
+                                                       "employer's roles are "
+                                                       'mostly warehouse and '
+                                                       'distribution jobs, so '
+                                                       'read the titles before '
+                                                       'you plan."\n'
+                                                       'seo_title: "What US '
+                                                       'Entry-Level Job '
+                                                       'Postings Include"\n'
+                                                       'seo_description: '
+                                                       '"Entry-level US '
+                                                       'postings in the '
+                                                       'Employed index include '
+                                                       'warehouse, trainee and '
+                                                       'clinical fellowship '
+                                                       'roles. Check titles '
+                                                       'before relying on a '
+                                                       'count."\n'
+                                                       'published_at: '
+                                                       '"2026-12-14T15:00:00Z"\n'
+                                                       'updated_at: '
+                                                       '"2026-12-14T15:00:00Z"\n'
+                                                       'author:\n'
+                                                       '  name: "Guaq AI '
+                                                       'Research Team"\n'
+                                                       '  role: "Career and '
+                                                       'Hiring Research"\n'
+                                                       '  url: '
+                                                       '"https://jobs.guaqai.me"\n'
+                                                       '  avatar_url: '
+                                                       '"/assets/brand/wordmark-light.png"\n'
+                                                       'category: "Market '
+                                                       'Intelligence"\n'
+                                                       'tags:\n'
+                                                       '  - "global"\n'
+                                                       '  - "united-states"\n'
+                                                       '  - '
+                                                       '"entry-level-jobs"\n'
+                                                       '  - "data-quality"\n'
+                                                       'reading_time_minutes: '
+                                                       '5\n'
+                                                       'featured: false\n'
+                                                       'og_image: '
+                                                       '"https://jobs.guaqai.me/assets/hero-product.jpg"\n'
+                                                       'faqs:\n'
+                                                       '  - question: "Are all '
+                                                       'US entry-level '
+                                                       'postings graduate '
+                                                       'jobs?"\n'
+                                                       '    answer: "No. In '
+                                                       'the Employed index, '
+                                                       'entry-level means the '
+                                                       'posting asks for no or '
+                                                       'little experience. '
+                                                       'Many such roles are '
+                                                       'warehouse, loader and '
+                                                       'shift roles that do '
+                                                       'not need a degree, '
+                                                       'alongside graduate '
+                                                       'programmes and '
+                                                       'clinical '
+                                                       'fellowships."\n'
+                                                       '  - question: "Which '
+                                                       'employer has the most '
+                                                       'entry-level US '
+                                                       'postings?"\n'
+                                                       '    answer: "In the '
+                                                       'Employed index on 7 '
+                                                       'December 2026, CVS '
+                                                       'Health had 3,514 '
+                                                       'entry-level US roles, '
+                                                       'the most of any '
+                                                       'employer. Raytheon was '
+                                                       'next with 495."\n'
+                                                       '  - question: "How '
+                                                       'should I use an '
+                                                       'entry-level count when '
+                                                       'choosing where to '
+                                                       'apply?"\n'
+                                                       '    answer: "Filter by '
+                                                       'title and category as '
+                                                       'well as by the '
+                                                       'entry-level tag. Open '
+                                                       'a few postings from '
+                                                       'the largest employers '
+                                                       'in your field and '
+                                                       'check whether the role '
+                                                       'matches the career you '
+                                                       'want."\n'
+                                                       'data_sources:\n'
+                                                       '  - "Employed index: '
+                                                       'foreign-market ledger, '
+                                                       'entry-level US roles, '
+                                                       'snapshot of 7 December '
+                                                       '2026 '
+                                                       '(jobs.guaqai.me/jobs/united-states)."\n'
+                                                       '  - "Employed index '
+                                                       'postings for CVS '
+                                                       'Health, role type new '
+                                                       'graduate, a sample '
+                                                       'read on 12 December '
+                                                       '2026."\n'
+                                                       'cross_links:\n'
+                                                       '  - label: "When one '
+                                                       'employer dominates a '
+                                                       "country's job posting "
+                                                       'count"\n'
+                                                       '    url: '
+                                                       '"/blogs/one-employer-dominates-job-posting-count"\n'
+                                                       '---\n'
+                                                       '\n'
+                                                       '**US entry-level '
+                                                       'postings are not all '
+                                                       'graduate jobs: the '
+                                                       'largest entry-level '
+                                                       'employer in the '
+                                                       'Employed index posts '
+                                                       'mostly warehouse and '
+                                                       'distribution roles.** '
+                                                       'On 7 December 2026 the '
+                                                       'Employed index counted '
+                                                       '16,893 entry-level US '
+                                                       'roles across 1,391 '
+                                                       'employers, and CVS '
+                                                       'Health alone had 3,514 '
+                                                       'of them. Read titles '
+                                                       'before you use the '
+                                                       'count to plan a '
+                                                       'search.\n'
+                                                       '\n'
+                                                       'Checked on 12 December '
+                                                       '2026.\n'
+                                                       '\n'
+                                                       '## 1. How big the '
+                                                       'entry-level pool is\n'
+                                                       '\n'
+                                                       'In the Employed index '
+                                                       'on 7 December 2026, '
+                                                       'entry-level roles were '
+                                                       '5.1% of the 330,714 '
+                                                       'live US roles. '
+                                                       '"Entry-level" here '
+                                                       'means the posting asks '
+                                                       'for no or little '
+                                                       'experience, as tagged '
+                                                       'by Employed. It does '
+                                                       'not mean the role '
+                                                       'needs a degree.\n'
+                                                       '\n'
+                                                       '## 2. What the largest '
+                                                       "employer's entry-level "
+                                                       'roles are\n'
+                                                       '\n'
+                                                       'We read a sample of '
+                                                       'CVS Health postings '
+                                                       'tagged entry-level in '
+                                                       'the Employed index on '
+                                                       '12 December 2026. '
+                                                       'Their titles included '
+                                                       'loader, equipment '
+                                                       'operator, palletizer, '
+                                                       'case picker, pharmacy '
+                                                       'order selector, '
+                                                       'general warehouse, '
+                                                       'administrative '
+                                                       'assistant and shift '
+                                                       'supervisor trainee. '
+                                                       'Three were Oak Street '
+                                                       'Health new graduate '
+                                                       'nurse practitioner '
+                                                       'fellowships. Most of '
+                                                       'the warehouse roles '
+                                                       'named a shift and a '
+                                                       'distribution site.\n'
+                                                       '\n'
+                                                       '## 3. Who comes after\n'
+                                                       '\n'
+                                                       'In the Employed index '
+                                                       'on 7 December 2026, '
+                                                       'the next largest '
+                                                       'entry-level employers '
+                                                       'were Raytheon (495 '
+                                                       'roles), Cintas (364), '
+                                                       'WSP (321) and Northrop '
+                                                       '(281). We did not read '
+                                                       'their postings for '
+                                                       'this page, so check '
+                                                       'titles before treating '
+                                                       'them as graduate '
+                                                       'programmes.\n'
+                                                       '\n'
+                                                       '## 4. Pay is stated '
+                                                       'more often on '
+                                                       'entry-level roles\n'
+                                                       '\n'
+                                                       'In the Employed index '
+                                                       'on 7 December 2026, '
+                                                       '9,703 of the 16,893 '
+                                                       'entry-level US roles '
+                                                       '(57.4%) stated pay, '
+                                                       'against 50.4% of all '
+                                                       'US roles. A listed pay '
+                                                       'range is common on '
+                                                       'these roles, so use it '
+                                                       'to compare before '
+                                                       'applying.\n'
+                                                       '\n'
+                                                       '## 5. A short '
+                                                       'checklist\n'
+                                                       '\n'
+                                                       '1. Search by the title '
+                                                       'you want, not only by '
+                                                       'the entry-level tag.\n'
+                                                       '2. Open the three '
+                                                       "largest employers' "
+                                                       'postings and read ten '
+                                                       'titles.\n'
+                                                       '3. Separate trainee, '
+                                                       'fellowship and '
+                                                       'graduate programme '
+                                                       'roles from shift '
+                                                       'roles.\n'
+                                                       '4. Check the '
+                                                       "employer's own careers "
+                                                       'page before applying.\n'
+                                                       '\n'
+                                                       'Browse roles by title '
+                                                       'and field on the '
+                                                       '[Employed '
+                                                       'feed](https://jobs.guaqai.me/feed).\n'
+                                                       '\n'
+                                                       '## Limits\n'
+                                                       '\n'
+                                                       'The CVS Health sample '
+                                                       'is a small part of its '
+                                                       'roles in the Employed '
+                                                       'index. Live counts '
+                                                       'move daily, so the 7 '
+                                                       'December 2026 figures '
+                                                       'will differ from the '
+                                                       'live site. The index '
+                                                       'covers employers whose '
+                                                       'own careers sites '
+                                                       'Employed reads, not '
+                                                       'every US employer. '
+                                                       'Entry-level tags are '
+                                                       'inferred from posting '
+                                                       'text and can be '
+                                                       'wrong.\n'}
 
 BLOG_INDEX_JSON = """{
   "version": "1.0",
-  "total_posts": 71,
-  "generated_at": "2026-12-14T03:30:00Z",
+  "total_posts": 75,
+  "generated_at": "2026-12-14T15:00:00Z",
   "posts": [
+    {
+      "slug": "us-entry-level-job-postings-what-the-tag-includes",
+      "title": "What US Entry-Level Job Postings Include: Warehouse Roles, Fellowships and Trainees",
+      "description": "The Employed index counted 16,893 entry-level US roles on 7 December 2026. The largest employer's roles are mostly warehouse and distribution jobs, so read the titles before you plan.",
+      "published_at": "2026-12-14T15:00:00Z",
+      "updated_at": "2026-12-14T15:00:00Z",
+      "url": "https://jobs.guaqai.me/blogs/us-entry-level-job-postings-what-the-tag-includes",
+      "markdown_url": "https://jobs.guaqai.me/blogs/us-entry-level-job-postings-what-the-tag-includes.md",
+      "author": {
+        "name": "Guaq AI Research Team",
+        "role": "Career and Hiring Research",
+        "url": "https://jobs.guaqai.me",
+        "avatar_url": "/assets/brand/wordmark-light.png"
+      },
+      "category": "Market Intelligence",
+      "tags": [
+        "global",
+        "united-states",
+        "entry-level-jobs",
+        "data-quality"
+      ],
+      "word_count": 401,
+      "reading_time_minutes": 5
+    },
+    {
+      "slug": "delhi-ncr-jobs-for-freshers",
+      "title": "Jobs for Freshers in Delhi NCR: Gurugram, Noida and Delhi Compared",
+      "description": "Delhi NCR had 1,528 entry-level roles live on employer career sites in the month to 5 December 2026, 23.3% of its live roles. Business and finance lead. Who hires, and where.",
+      "published_at": "2026-12-14T13:30:00Z",
+      "updated_at": "2026-12-14T13:30:00Z",
+      "url": "https://jobs.guaqai.me/blogs/delhi-ncr-jobs-for-freshers",
+      "markdown_url": "https://jobs.guaqai.me/blogs/delhi-ncr-jobs-for-freshers.md",
+      "author": {
+        "name": "Guaq AI Research Team",
+        "role": "Career and Hiring Research",
+        "url": "https://jobs.guaqai.me",
+        "avatar_url": "/assets/brand/wordmark-light.png"
+      },
+      "category": "Market Intelligence",
+      "tags": [
+        "delhi-ncr",
+        "gurugram",
+        "noida",
+        "freshers",
+        "cities"
+      ],
+      "word_count": 409,
+      "reading_time_minutes": 5
+    },
+    {
+      "slug": "one-employer-dominates-job-posting-count",
+      "title": "When One Employer Dominates a Country's Job Posting Count",
+      "description": "In the Employed index, single employers with one posting per shop, pub or depot make up a large part of some countries' counts. How to spot this and report around it.",
+      "published_at": "2026-12-14T12:00:00Z",
+      "updated_at": "2026-12-14T12:00:00Z",
+      "url": "https://jobs.guaqai.me/blogs/one-employer-dominates-job-posting-count",
+      "markdown_url": "https://jobs.guaqai.me/blogs/one-employer-dominates-job-posting-count.md",
+      "author": {
+        "name": "Guaq AI Research Team",
+        "role": "Career and Hiring Research",
+        "url": "https://jobs.guaqai.me",
+        "avatar_url": "/assets/brand/wordmark-light.png"
+      },
+      "category": "Market Intelligence",
+      "tags": [
+        "global",
+        "labour-market-data",
+        "data-quality",
+        "research-desks",
+        "regional-analysis"
+      ],
+      "word_count": 576,
+      "reading_time_minutes": 5
+    },
+    {
+      "slug": "hyderabad-jobs-for-freshers",
+      "title": "Jobs for Freshers in Hyderabad: 704 Live Entry-Level Roles and the Employers Behind Them",
+      "description": "Hyderabad had 704 entry-level roles live on employer career sites in the month to 5 December 2026, split almost evenly between business and tech. Who is hiring and what for.",
+      "published_at": "2026-12-14T08:30:00Z",
+      "updated_at": "2026-12-14T08:30:00Z",
+      "url": "https://jobs.guaqai.me/blogs/hyderabad-jobs-for-freshers",
+      "markdown_url": "https://jobs.guaqai.me/blogs/hyderabad-jobs-for-freshers.md",
+      "author": {
+        "name": "Guaq AI Research Team",
+        "role": "Career and Hiring Research",
+        "url": "https://jobs.guaqai.me",
+        "avatar_url": "/assets/brand/wordmark-light.png"
+      },
+      "category": "Market Intelligence",
+      "tags": [
+        "hyderabad",
+        "freshers",
+        "cities",
+        "entry-level"
+      ],
+      "word_count": 378,
+      "reading_time_minutes": 4
+    },
     {
       "slug": "bangalore-jobs-for-freshers",
       "title": "Jobs for Freshers in Bangalore: 2,553 Live Entry-Level Roles, and Who Posts Them",
@@ -53931,8 +56514,108 @@ BLOG_FEED_XML = """<?xml version="1.0" encoding="UTF-8"?>
     <link>https://jobs.guaqai.me/blogs</link>
     <description>Empirical analysis, ATS engineering audits, and tech hiring reports from Employed by Guaq AI.</description>
     <language>en</language>
-    <lastBuildDate>Mon, 14 Dec 2026 03:30:00 +0000</lastBuildDate>
+    <lastBuildDate>Mon, 14 Dec 2026 15:00:00 +0000</lastBuildDate>
     <atom:link href="https://jobs.guaqai.me/blogs/feed.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>What US Entry-Level Job Postings Include: Warehouse Roles, Fellowships and Trainees</title>
+      <link>https://jobs.guaqai.me/blogs/us-entry-level-job-postings-what-the-tag-includes</link>
+      <guid isPermaLink="true">https://jobs.guaqai.me/blogs/us-entry-level-job-postings-what-the-tag-includes</guid>
+      <pubDate>Mon, 14 Dec 2026 15:00:00 +0000</pubDate>
+      <category>Market Intelligence</category>
+      <description>The Employed index counted 16,893 entry-level US roles on 7 December 2026. The largest employer&#x27;s roles are mostly warehouse and distribution jobs, so read the titles before you plan.</description>
+      <content:encoded><![CDATA[<p><strong>US entry-level postings are not all graduate jobs: the largest entry-level employer in the Employed index posts mostly warehouse and distribution roles.</strong> On 7 December 2026 the Employed index counted 16,893 entry-level US roles across 1,391 employers, and CVS Health alone had 3,514 of them. Read titles before you use the count to plan a search.</p>
+<p>Checked on 12 December 2026.</p>
+<h2 id="1-how-big-the-entry-level-pool-is" class="blog-heading"><a href="#1-how-big-the-entry-level-pool-is" class="heading-anchor" aria-hidden="true">#</a> 1. How big the entry-level pool is</h2>
+<p>In the Employed index on 7 December 2026, entry-level roles were 5.1% of the 330,714 live US roles. &quot;Entry-level&quot; here means the posting asks for no or little experience, as tagged by Employed. It does not mean the role needs a degree.</p>
+<h2 id="2-what-the-largest-employers-entry-level-roles-are" class="blog-heading"><a href="#2-what-the-largest-employers-entry-level-roles-are" class="heading-anchor" aria-hidden="true">#</a> 2. What the largest employer&#x27;s entry-level roles are</h2>
+<p>We read a sample of CVS Health postings tagged entry-level in the Employed index on 12 December 2026. Their titles included loader, equipment operator, palletizer, case picker, pharmacy order selector, general warehouse, administrative assistant and shift supervisor trainee. Three were Oak Street Health new graduate nurse practitioner fellowships. Most of the warehouse roles named a shift and a distribution site.</p>
+<h2 id="3-who-comes-after" class="blog-heading"><a href="#3-who-comes-after" class="heading-anchor" aria-hidden="true">#</a> 3. Who comes after</h2>
+<p>In the Employed index on 7 December 2026, the next largest entry-level employers were Raytheon (495 roles), Cintas (364), WSP (321) and Northrop (281). We did not read their postings for this page, so check titles before treating them as graduate programmes.</p>
+<h2 id="4-pay-is-stated-more-often-on-entry-level-roles" class="blog-heading"><a href="#4-pay-is-stated-more-often-on-entry-level-roles" class="heading-anchor" aria-hidden="true">#</a> 4. Pay is stated more often on entry-level roles</h2>
+<p>In the Employed index on 7 December 2026, 9,703 of the 16,893 entry-level US roles (57.4%) stated pay, against 50.4% of all US roles. A listed pay range is common on these roles, so use it to compare before applying.</p>
+<h2 id="5-a-short-checklist" class="blog-heading"><a href="#5-a-short-checklist" class="heading-anchor" aria-hidden="true">#</a> 5. A short checklist</h2>
+<ol><li>Search by the title you want, not only by the entry-level tag.</li><li>Open the three largest employers&#x27; postings and read ten titles.</li><li>Separate trainee, fellowship and graduate programme roles from shift roles.</li><li>Check the employer&#x27;s own careers page before applying.</li></ol>
+<p>Browse roles by title and field on the <a href="https://jobs.guaqai.me/feed">Employed feed</a>.</p>
+<h2 id="limits" class="blog-heading"><a href="#limits" class="heading-anchor" aria-hidden="true">#</a> Limits</h2>
+<p>The CVS Health sample is a small part of its roles in the Employed index. Live counts move daily, so the 7 December 2026 figures will differ from the live site. The index covers employers whose own careers sites Employed reads, not every US employer. Entry-level tags are inferred from posting text and can be wrong.</p>]]></content:encoded>
+    </item>
+    <item>
+      <title>Jobs for Freshers in Delhi NCR: Gurugram, Noida and Delhi Compared</title>
+      <link>https://jobs.guaqai.me/blogs/delhi-ncr-jobs-for-freshers</link>
+      <guid isPermaLink="true">https://jobs.guaqai.me/blogs/delhi-ncr-jobs-for-freshers</guid>
+      <pubDate>Mon, 14 Dec 2026 13:30:00 +0000</pubDate>
+      <category>Market Intelligence</category>
+      <description>Delhi NCR had 1,528 entry-level roles live on employer career sites in the month to 5 December 2026, 23.3% of its live roles. Business and finance lead. Who hires, and where.</description>
+      <content:encoded><![CDATA[<p><strong>Delhi NCR is the best big metro in India for freshers by share of openings, especially outside tech.</strong> In the Employed index, 1,528 entry-level roles in Delhi NCR were live on employer career sites between 5 November and 5 December 2026, from 546 employers, which is 23.3% of the region&#x27;s live roles. Business (28.6%) and finance (14.0%) roles led; only 8.4% were tagged tech.</p>
+<p>Checked on 5 December 2026.</p>
+<h2 id="1-gurugram-noida-and-delhi-compared" class="blog-heading"><a href="#1-gurugram-noida-and-delhi-compared" class="heading-anchor" aria-hidden="true">#</a> 1. Gurugram, Noida and Delhi compared</h2>
+<div class="table-wrap"><table class="reftable"><thead><tr><th>Area</th><th>All live roles</th><th>Entry-level</th><th>Entry-level share</th></tr></thead><tbody><tr><td>Gurugram</td><td>3,010</td><td>611</td><td>20.3%</td></tr><tr><td>Noida</td><td>2,072</td><td>398</td><td>19.2%</td></tr><tr><td>Delhi</td><td>1,365</td><td>487</td><td>35.7%</td></tr><tr><td>Faridabad</td><td>71</td><td>24</td><td>33.8%</td></tr></tbody></table></div>
+<p>Source: Employed index, roles live 5 November to 5 December 2026. Ghaziabad had 29 live roles, 8 of them entry-level.</p>
+<p>Delhi itself has the highest entry-level share in the Employed index, driven largely by consulting and finance roles. Gurugram has the largest absolute number.</p>
+<h2 id="2-what-the-roles-are" class="blog-heading"><a href="#2-what-the-roles-are" class="heading-anchor" aria-hidden="true">#</a> 2. What the roles are</h2>
+<div class="table-wrap"><table class="reftable"><thead><tr><th>Role family (by title)</th><th>Entry-level roles in NCR</th></tr></thead><tbody><tr><td>Sales and business development</td><td>193</td></tr><tr><td>Finance and accounts</td><td>178</td></tr><tr><td>Marketing and content</td><td>86</td></tr><tr><td>Software engineer or developer</td><td>59</td></tr><tr><td>HR and recruiting</td><td>31</td></tr><tr><td>Data science, ML and AI</td><td>30</td></tr><tr><td>Customer support</td><td>28</td></tr><tr><td>Design</td><td>25</td></tr></tbody></table></div>
+<p>Source: Employed index, entry-level Delhi NCR roles live 5 November to 5 December 2026.</p>
+<h2 id="3-who-posts-the-most" class="blog-heading"><a href="#3-who-posts-the-most" class="heading-anchor" aria-hidden="true">#</a> 3. Who posts the most</h2>
+<p>EY posted the most entry-level NCR roles in the Employed index (157), followed by Ebizon (84), HDB Financial Services (76), Stryker (70), Genpact (32), Accenture (31), PwC (29) and Paytm (28). Consulting, finance, medical devices and fintech feature more than in Bengaluru or Hyderabad.</p>
+<h2 id="4-internships-and-remote-work" class="blog-heading"><a href="#4-internships-and-remote-work" class="heading-anchor" aria-hidden="true">#</a> 4. Internships and remote work</h2>
+<p>NCR&#x27;s three main areas together had a large share of India&#x27;s internships in the Employed index: Gurugram 138, Noida 64 and Delhi 59. Remote entry-level roles were rare: 35 (2.3%).</p>
+<h2 id="5-how-to-use-this" class="blog-heading"><a href="#5-how-to-use-this" class="heading-anchor" aria-hidden="true">#</a> 5. How to use this</h2>
+<ol><li><strong>Commerce, BBA and economics graduates</strong>: NCR has the deepest pool of entry-level business and finance roles in the Employed index.</li><li><strong>Pick your side of the region</strong>: commuting between Noida and Gurugram is long, so filter by area.</li><li><strong>Watch the big posters</strong>: EY alone accounts for a large share of entry-level NCR roles in the Employed index.</li></ol>
+<p>Find live entry-level Delhi NCR roles from employer career sites on <a href="https://jobs.guaqai.me/feed">Employed</a>.</p>
+<h3 id="limits" class="blog-heading"><a href="#limits" class="heading-anchor" aria-hidden="true">#</a> Limits</h3>
+<p>NCR here is Delhi, New Delhi, Gurugram, Noida, Greater Noida, Ghaziabad and Faridabad as written in posting locations. Counts cover the more than 13,000 employer career sites the Employed index reads.</p>]]></content:encoded>
+    </item>
+    <item>
+      <title>When One Employer Dominates a Country&#x27;s Job Posting Count</title>
+      <link>https://jobs.guaqai.me/blogs/one-employer-dominates-job-posting-count</link>
+      <guid isPermaLink="true">https://jobs.guaqai.me/blogs/one-employer-dominates-job-posting-count</guid>
+      <pubDate>Mon, 14 Dec 2026 12:00:00 +0000</pubDate>
+      <category>Market Intelligence</category>
+      <description>In the Employed index, single employers with one posting per shop, pub or depot make up a large part of some countries&#x27; counts. How to spot this and report around it.</description>
+      <content:encoded><![CDATA[<p><strong>A country&#x27;s job posting count can be driven by one or two employers that post the same role once for every shop, pub or depot.</strong> In the Employed index on 7 December 2026, the pub group Greene King had 4,000 of the 43,576 live UK roles, and DHL had 1,998 of the 21,381 German roles. Before using a regional count, list its largest employers, read a sample of their postings, and report the figure with and without them.</p>
+<p>Checked on 11 December 2026.</p>
+<h2 id="1-what-the-largest-employers-postings-actually-are" class="blog-heading"><a href="#1-what-the-largest-employers-postings-actually-are" class="heading-anchor" aria-hidden="true">#</a> 1. What the largest employers&#x27; postings actually are</h2>
+<p>We read samples of the top employer&#x27;s postings in three countries on 11 December 2026. In the UK, Greene King&#x27;s postings in the Employed index were head chef, chef, bar and waiting staff and team leader roles, each at a named pub. In Germany, most of DHL&#x27;s sampled postings in the Employed index were parcel and letter carrier roles in individual towns, with some office roles. In France, Groupement Mousquetaires&#x27; sampled postings in the Employed index were supermarket roles such as cashier, butcher and shelf assistant, each at one store.</p>
+<h2 id="2-how-large-the-effect-is" class="blog-heading"><a href="#2-how-large-the-effect-is" class="heading-anchor" aria-hidden="true">#</a> 2. How large the effect is</h2>
+<p>On the 7 December 2026 snapshot, the Employed index recorded these largest employers by live roles:</p>
+<div class="table-wrap"><table class="reftable"><thead><tr><th>Country</th><th>Live roles</th><th>Largest employer</th><th>Its live roles</th></tr></thead><tbody><tr><td>United Kingdom</td><td>43,576</td><td>Greene King</td><td>4,000</td></tr><tr><td>France</td><td>28,090</td><td>Groupement Mousquetaires</td><td>4,998</td></tr><tr><td>Germany</td><td>21,381</td><td>DHL</td><td>1,998</td></tr><tr><td>United States</td><td>330,714</td><td>CVS Health</td><td>16,116</td></tr></tbody></table></div>
+<p>Source: Employed index, foreign-market ledger, 7 December 2026.</p>
+<p>In each case, a single employer&#x27;s posting habit is a visible part of the national total. A change in how that one employer posts, such as merging site postings into one advert, would move the country&#x27;s count without any change in hiring.</p>
+<h2 id="3-watch-for-round-ceilings" class="blog-heading"><a href="#3-watch-for-round-ceilings" class="heading-anchor" aria-hidden="true">#</a> 3. Watch for round ceilings</h2>
+<p>Three of the largest employer counts in the Employed index snapshot were 4,998 or 4,999 (Groupement Mousquetaires in France, Dollar General and Domino&#x27;s in the US), and Greene King&#x27;s was 4,000. Counts that stop just short of a round number are worth checking as a possible collection limit before you quote them as an employer&#x27;s total. Treat them as &quot;at least&quot; figures until checked against the employer&#x27;s own careers site.</p>
+<h2 id="4-tags-on-site-level-postings-need-reading-too" class="blog-heading"><a href="#4-tags-on-site-level-postings-need-reading-too" class="heading-anchor" aria-hidden="true">#</a> 4. Tags on site-level postings need reading too</h2>
+<p>Large site-level employers also expose tagging errors. In our sample, some pub team leader postings carried a healthcare category, and supermarket shelf roles carried an aviation maintenance category, both as tagged by Employed. A sector breakdown that includes these employers will misplace their roles unless the largest groups are read by hand.</p>
+<h2 id="5-five-checks-before-publishing-a-regional-count" class="blog-heading"><a href="#5-five-checks-before-publishing-a-regional-count" class="heading-anchor" aria-hidden="true">#</a> 5. Five checks before publishing a regional count</h2>
+<ol><li>List the ten largest employers in the extract and their share of the total.</li><li>Read ten postings from each of the top three.</li><li>Mark employers that post once per site, and report the count with and without them.</li><li>Flag any employer count near a round number.</li><li>Check the category tags of the largest employers against their titles.</li></ol>
+<p>Employed&#x27;s <a href="https://jobs.guaqai.me/hiring-intelligence">hiring intelligence service</a> gives the employer behind every count, so these checks can be run on any extract.</p>
+<h2 id="limits" class="blog-heading"><a href="#limits" class="heading-anchor" aria-hidden="true">#</a> Limits</h2>
+<p>The samples above are a few postings per employer read on 11 December 2026, not a full audit. Live counts move daily, so the 7 December 2026 figures will differ from the live site. Canadian figures are left out because the snapshot counted some US roles in California under Canada. The index covers employers whose own careers sites Employed reads, not every employer in each country.</p>]]></content:encoded>
+    </item>
+    <item>
+      <title>Jobs for Freshers in Hyderabad: 704 Live Entry-Level Roles and the Employers Behind Them</title>
+      <link>https://jobs.guaqai.me/blogs/hyderabad-jobs-for-freshers</link>
+      <guid isPermaLink="true">https://jobs.guaqai.me/blogs/hyderabad-jobs-for-freshers</guid>
+      <pubDate>Mon, 14 Dec 2026 08:30:00 +0000</pubDate>
+      <category>Market Intelligence</category>
+      <description>Hyderabad had 704 entry-level roles live on employer career sites in the month to 5 December 2026, split almost evenly between business and tech. Who is hiring and what for.</description>
+      <content:encoded><![CDATA[<p><strong>Hyderabad&#x27;s fresher market is balanced between business and tech, and led by large services and banking centres.</strong> In the Employed index, 704 entry-level Hyderabad roles were live on employer career sites between 5 November and 5 December 2026, from 289 employers. Business roles (21.7%) slightly outnumbered tech roles (19.6%).</p>
+<p>&quot;Hyderabad jobs for freshers&quot; was among the top related searches for &quot;jobs for freshers&quot; in India on <a href="https://trends.google.com/trends/explore?date=today%201-m&amp;geo=IN&amp;q=jobs%20for%20freshers">Google Trends</a> over the past 30 days.</p>
+<p>Checked on 5 December 2026.</p>
+<h2 id="1-the-size-of-the-market" class="blog-heading"><a href="#1-the-size-of-the-market" class="heading-anchor" aria-hidden="true">#</a> 1. The size of the market</h2>
+<p>Of 4,679 Hyderabad roles live in the Employed index, 704 (15.0%) were entry-level: 72 internships, 86 new-grad roles and 546 junior roles. Hyderabad is the fourth-largest city for entry-level roles in the Employed index, after Bengaluru, Delhi NCR and Mumbai.</p>
+<h2 id="2-what-the-roles-are" class="blog-heading"><a href="#2-what-the-roles-are" class="heading-anchor" aria-hidden="true">#</a> 2. What the roles are</h2>
+<div class="table-wrap"><table class="reftable"><thead><tr><th>Role family (by title)</th><th>Entry-level roles in Hyderabad</th></tr></thead><tbody><tr><td>Software engineer or developer</td><td>77</td></tr><tr><td>Sales and business development</td><td>44</td></tr><tr><td>Data science, ML and AI</td><td>32</td></tr><tr><td>Customer support</td><td>19</td></tr><tr><td>Finance and accounts</td><td>19</td></tr><tr><td>Marketing and content</td><td>19</td></tr><tr><td>Data analyst</td><td>16</td></tr></tbody></table></div>
+<p>Source: Employed index, entry-level Hyderabad roles live 5 November to 5 December 2026.</p>
+<h2 id="3-who-posts-the-most" class="blog-heading"><a href="#3-who-posts-the-most" class="heading-anchor" aria-hidden="true">#</a> 3. Who posts the most</h2>
+<p>Accenture (47) and Genpact (30) posted the most entry-level Hyderabad roles in the Employed index, followed by Accor hotels (25), HDB Financial Services (24), DBS (21), GE Vernova (19), Goldman Sachs (13) and JLL (12). It is a mix of services, banking, hospitality, energy and real estate employers rather than one dominant sector.</p>
+<h2 id="4-internships-and-remote-work" class="blog-heading"><a href="#4-internships-and-remote-work" class="heading-anchor" aria-hidden="true">#</a> 4. Internships and remote work</h2>
+<p>Hyderabad had 135 India internships in the Employed index, third after Bengaluru and Gurugram. Of entry-level roles, 27 (3.8%) were marked remote, 45 hybrid and 91 on-site.</p>
+<h2 id="5-how-to-use-this" class="blog-heading"><a href="#5-how-to-use-this" class="heading-anchor" aria-hidden="true">#</a> 5. How to use this</h2>
+<ol><li><strong>Look at banks and services centres</strong>: DBS, Goldman Sachs and Genpact all hire at entry level in Hyderabad.</li><li><strong>Non-IT graduates have real options</strong>: business roles are the largest domain at entry level.</li><li><strong>Set alerts on the top employers&#x27; careers sites</strong> for Hyderabad, since a few of them post a large share.</li></ol>
+<p>Find live entry-level Hyderabad roles from employer career sites on <a href="https://jobs.guaqai.me/feed">Employed</a>.</p>
+<h3 id="limits" class="blog-heading"><a href="#limits" class="heading-anchor" aria-hidden="true">#</a> Limits</h3>
+<p>Hyderabad here includes Secunderabad. Counts cover the more than 13,000 employer career sites the Employed index reads, not every employer in the city.</p>]]></content:encoded>
+    </item>
     <item>
       <title>Jobs for Freshers in Bangalore: 2,553 Live Entry-Level Roles, and Who Posts Them</title>
       <link>https://jobs.guaqai.me/blogs/bangalore-jobs-for-freshers</link>

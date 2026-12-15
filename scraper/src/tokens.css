@@ -63,7 +63,7 @@
   --c-near-black:#111111;
   --c-gold:#FFC247;
   --c-magenta:#D12B8F;
-  /* type scale: nine steps, plus four display sizes */
-  --fs-11:11px;--fs-12:12px;--fs-13:13px;--fs-14:14px;--fs-15:15px;--fs-16:16px;--fs-18:18px;--fs-20:20px;--fs-24:24px;
+  /* type scale: ten steps (22 is the section heading), plus four display sizes */
+  --fs-11:11px;--fs-12:12px;--fs-13:13px;--fs-14:14px;--fs-15:15px;--fs-16:16px;--fs-18:18px;--fs-20:20px;--fs-22:22px;--fs-24:24px;
   --fs-d1:34px;--fs-d2:40px;--fs-d3:44px;--fs-d4:54px;
 }

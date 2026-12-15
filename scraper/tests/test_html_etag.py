@@ -67,9 +67,19 @@ class AppScriptIsExternal(unittest.TestCase):
         self.assertEqual(dashboard._externalize_app_script(html), html)
 
     def test_the_real_shell_externalizes_and_still_parses_as_one_script(self):
-        html = dashboard._externalize_app_script(dashboard.DASHBOARD_HTML_FILE.read_text(encoding="utf-8"))
-        self.assertLess(len(html), 310_000)
+        html = dashboard._externalize_app_script(dashboard._strip_style_comments(
+            dashboard.DASHBOARD_HTML_FILE.read_text(encoding="utf-8")))
+        self.assertLess(len(html), 300_000)
         self.assertIn('<script src="/static/app.', html)
+
+    def test_css_comment_stripping_is_safe(self):
+        import re
+        tpl = dashboard.DASHBOARD_HTML_FILE.read_text(encoding="utf-8")
+        for block in re.findall(r"<style[^>]*>(.*?)</style>", tpl, re.S):
+            # a quoted string holding "/*" would be cut by the comment regex
+            self.assertIsNone(re.search(r"[\"'][^\"'\n]*/\*", block))
+        out = dashboard._strip_style_comments("<style>a{x:1}/* note */b{y:2}</style><p>/* kept */</p>")
+        self.assertEqual(out, "<style>a{x:1}b{y:2}</style><p>/* kept */</p>")
 
 
 if __name__ == "__main__":
