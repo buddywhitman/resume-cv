@@ -27,6 +27,7 @@ import html
 import itertools
 import json
 import logging
+import logging.handlers
 import os
 import re
 import sys
@@ -82,7 +83,10 @@ logging.basicConfig(
     format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
     handlers=[
         logging.StreamHandler(),
-        logging.FileHandler("scraper.log"),
+        # Bounded: the cron's stdout already lands in ~/ops/logs (rotated by
+        # housekeeping.sh), and this file inside the container grew without limit.
+        logging.handlers.RotatingFileHandler("scraper.log", maxBytes=20 * 1024 * 1024,
+                                             backupCount=2, encoding="utf-8"),
     ],
 )
 # Every scrape run ships its logs to Axiom when AXIOM_TOKEN is set. Installed after basicConfig,
