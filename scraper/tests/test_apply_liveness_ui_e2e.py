@@ -82,8 +82,10 @@ async def run():
                 job_id = await card.get_attribute("data-job")
                 before = await page.locator(".card[data-job]").count()
 
+                # Wide desktop hides the card's Apply; selecting the card puts it in the detail pane.
+                await card.click()
                 async with page.expect_popup() as info:
-                    await page.locator(f'.card[data-job="{job_id}"] [data-apply]').click()
+                    await page.locator(f'[data-apply="{job_id}"]:visible').first.click()
                 popup = await info.value
                 # The tab is pointed at the real job at once: not about:blank while a check runs.
                 # Asserted immediately, with the check still in flight (it is delayed above).

@@ -155,7 +155,7 @@ async def test_full_ui_e2e():
             # 6. "Apply" opens the job's real career-page URL in a new tab - never a dead
             # link (the exact defect class fixed server-side in scraper.py's is_valid_job_url).
             async with page.expect_popup() as popup_info:
-                await page.locator(f'.card[data-job="{job_id}"] [data-apply]').click()
+                await page.locator(f'[data-apply="{job_id}"]:visible').first.click()
             popup = await popup_info.value
             # Don't wait for the real external site to finish loading - that's the target
             # company's problem, not ours. We only need to know the browser was told to
