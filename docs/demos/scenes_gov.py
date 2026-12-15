@@ -54,7 +54,7 @@ STEPS = [
     Step("tools-geo", prep=tab("Geography"), say="For a city planner, geography shows where hiring concentrates, by country and city, so transport and housing plans can follow jobs.", cap="Geography for planners", stories=("G10",)),
     Step("tools-visa", prep=tab("Visa & labour"),
          say="For a labour department building a shortage case, visa and labour shows where employers state sponsorship. Stated is shown as stated, inferred is labelled. Our own sponsorship tagging changed on the ninth of December, so the line starts there rather than showing our change as a policy shift.", cap="Stated sponsorship, by country", stories=("G8",)),
-    Step("tools-news", prep=tab("News"), say="News gathers hiring-related headlines.", cap="News"),
+    Step("tools-news", prep=both(tab("News"), news("Accenture")), say="News gathers hiring-related headlines.", cap="News"),
     Step("tools-settings", prep=tab("Settings"), say="Settings keep your home region and priority sectors, so the workspace opens where you left it.", cap="Settings"),
     Step("collapse", prep=tab("Region scorecard"), say="Every card collapses and expands, so a briefing page can be as short as you need.", cap="Collapsible cards",
          show=both(btn("Collapse all"), wait(2200), btn("Expand all"))),

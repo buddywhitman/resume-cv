@@ -117,7 +117,7 @@ STEPS = [
          cap="Geography for programme pages"),
     Step("tools-roles", prep=tab("Role explorer"), chapter="8. Everything else in the workspace", stories=("U23", "U29"),
          say="Role explorer lists the live roles behind any number, so a counsellor can show a student the actual postings, and every figure can be traced.", cap="Role explorer"),
-    Step("tools-news", prep=tab("News"), say="News gathers hiring headlines for the employers and sectors you follow.", cap="News"),
+    Step("tools-news", prep=both(tab("News"), news("Infosys")), say="News gathers hiring headlines for the employers and sectors you follow.", cap="News"),
     Step("tools-settings", prep=tab("Settings"), say="Settings keep your regions, programmes and saved concepts, so the workspace opens where you left it.", cap="Settings"),
     Step("help", prep=wait(300), say="Every screen has a help guide that explains what it measures and how to read it. Take the tour replays a short walkthrough.",
          cap="Built-in help and tour", show=tryit(help_guide)),

@@ -46,17 +46,21 @@ class ApiCache:
             if k not in self.fresh:
                 self.d[k] = []
                 self.fresh.add(k)
-            resp = None
+            resp, t0 = None, time.time()
             for i in range(14):
                 try:
-                    resp = route.fetch(timeout=120000)
-                except Exception:
+                    resp = route.fetch(timeout=90000)
+                except Exception as e:
+                    print("  retry", i, req.url[:110], str(e)[:60], flush=True)
                     time.sleep(4)
-                    continue
-                body = resp.body()
-                if ok(resp.status, body):
+                else:
+                    body = resp.body()
+                    if ok(resp.status, body):
+                        break
+                    print("  retry", i, resp.status, req.url[:110], flush=True)
+                    time.sleep(3 + 2 * i)
+                if time.time() - t0 > 240:        # one endpoint may not stall the whole warm; the next run retries it
                     break
-                time.sleep(3 + 2 * i)
             if resp is None:
                 return route.continue_()
             body = resp.body()

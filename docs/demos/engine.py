@@ -17,6 +17,8 @@ import shutil
 import subprocess
 import time
 
+import captions
+
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 OUT = ROOT / ".agent" / "demo-videos"
 VOICE, SPEED = "af_heart", 0.92
@@ -29,7 +31,7 @@ CREAM, INK, LIME = (255, 249, 236), (20, 17, 15), (204, 255, 51)
 
 
 class Step:
-    """One beat. say=narration (None = silent), cap=short burned caption, prep=silent action,
+    """One beat. say=narration (None = silent), cap=short label (shot list only; burned captions are the narration, word for word), prep=silent action,
     show=action during narration, focus=css/text locator to ring and zoom on, facts=strings that must be on screen,
     cut=short narration for the 30 s cut (None = not in the cut),
     chapter=role chapter title, stories=user-story ids from docs/research/b2b-users that the step answers."""
@@ -257,7 +259,7 @@ def build(aud, meta, extra_clips=()):
     shutil.rmtree(tmp, ignore_errors=True)
     tmp.mkdir(exist_ok=True)
     raws = {"desktop": marks["desktop_file"], "mobile": marks.get("mobile_file")}
-    parts, caps = [], []                 # caps: (t0, t1, text) on the final timeline
+    parts, spoken = [], []               # spoken: (audio start on the final timeline, wav, script text)
     clock = 0.0
 
     def add_cards(kind, say, title, lines, name):
@@ -271,7 +273,8 @@ def build(aud, meta, extra_clips=()):
         out = tmp / f"{name}.mp4"
         clip_from_still(png, wav, out, secs)
         parts.append(out)
-        clock += secs
+        spoken.append((clock + 0.5, mp3, say))
+        clock += dur(out)
 
     add_cards("title", meta["hook"], meta["title"], meta["lines"], "00-title")
     n = 0
@@ -291,37 +294,33 @@ def build(aud, meta, extra_clips=()):
             wav = tmp / f"{n + 1:02d}.wav"
             pad_audio(None, (b - a) / sp, wav)
             video_clip(src, a, b, sp, None, 0, out, wav, mob)
-            clock += (b - a) / sp
         else:
             mp3 = tts(m["say"]) if m["say"] else None
             wav = tmp / f"{n + 1:02d}.wav"
             pad_audio(mp3, b - a, wav, 0.3)
             video_clip(src, a, b, 1.0, m["zoom"], m["z"], out, wav, mob)
-            if m["cap"]:
-                caps.append((clock + 0.2, clock + (b - a) - 0.3, m["cap"]))
-            clock += b - a
+            if mp3:
+                spoken.append((clock + 0.3, mp3, m["say"]))
+        clock += dur(out)
         parts.append(out)
         n += 1
     add_cards("end", meta["cta"], "Try it on your own data", meta["cta_lines"], "99-end")
-    caps.append((clock - dur(tts(meta["cta"])) - 0.6, clock - 0.2, meta["cta_cap"]))
     body = tmp / "body.mp4"
     concat(parts, body)
-    srt = "".join(f"{i}\n{srt_time(a)} --> {srt_time(b)}\n{t}\n\n" for i, (a, b, t) in enumerate(caps, 1))
-    vtt = "WEBVTT\n\n" + "".join(f"{srt_time(a, True)} --> {srt_time(b, True)}\n{t}\n\n" for a, b, t in caps)
-    (OUT / f"employed-{aud}-demo.srt").write_text(srt, encoding="utf-8")
-    (OUT / f"employed-{aud}-demo.vtt").write_text(vtt, encoding="utf-8")
-    burn(body, OUT / f"employed-{aud}-demo.mp4", srt, tmp)
+    cs = captions.cues(spoken, dur)
+    write_subs(cs, OUT / f"employed-{aud}-demo")
+    burn(body, OUT / f"employed-{aud}-demo.mp4", cs, tmp)
     idx = "".join(f"{int(t // 60)}:{int(t % 60):02d} {title}\n" for t, title in chapters)
     (OUT / f"employed-{aud}-chapters.txt").write_text(f"0:00 Introduction\n{idx}{int(clock // 60)}:{int(clock % 60):02d} Try it\n", encoding="utf-8")
     teaser(aud, meta, cutpool, tmp)
-    return caps
+    return cs
 
 
 def teaser(aud, meta, pool, tmp):
     """30 s cut: short hook card, a few clips each under its own one-line narration, end card."""
     t2 = tmp / "cut"
     t2.mkdir(exist_ok=True)
-    parts, caps, clock = [], [], 0.0
+    parts, spoken, clock = [], [], 0.0
     png = t2 / "t.png"
     card(png, "title", meta["title"], meta["lines"])
     mp3 = tts(meta["cut_hook"])
@@ -330,7 +329,8 @@ def teaser(aud, meta, pool, tmp):
     pad_audio(mp3, secs, wav, 0.3)
     clip_from_still(png, wav, t2 / "t.mp4", secs)
     parts.append(t2 / "t.mp4")
-    clock = secs
+    spoken.append((0.3, mp3, meta["cut_hook"]))
+    clock = dur(t2 / "t.mp4")
     budget = 30 - secs - 4.5
     for i, (src, a, text, cap, mob, zoom, z) in enumerate(pool):
         mp3 = tts(text)
@@ -342,8 +342,8 @@ def teaser(aud, meta, pool, tmp):
         pad_audio(mp3, L, wav, 0.2)
         video_clip(src, a, a + L, 1.0, zoom, z, t2 / f"{i}.mp4", wav, mob)
         parts.append(t2 / f"{i}.mp4")
-        caps.append((clock + 0.2, clock + L - 0.1, cap))
-        clock += L
+        spoken.append((clock + 0.2, mp3, text))
+        clock += dur(t2 / f"{i}.mp4")
     mp3 = tts(meta["cut_cta"])
     secs = dur(mp3) + 1.0
     png2 = t2 / "e.png"
@@ -352,19 +352,23 @@ def teaser(aud, meta, pool, tmp):
     pad_audio(mp3, secs, wav, 0.3)
     clip_from_still(png2, wav, t2 / "e.mp4", secs)
     parts.append(t2 / "e.mp4")
+    spoken.append((clock + 0.3, mp3, meta["cut_cta"]))
     body = t2 / "body.mp4"
     concat(parts, body)
-    srt = "".join(f"{i}\n{srt_time(a)} --> {srt_time(b)}\n{t}\n\n" for i, (a, b, t) in enumerate(caps, 1))
-    burn(body, OUT / f"employed-{aud}-demo-30s.mp4", srt, t2)
+    burn(body, OUT / f"employed-{aud}-demo-30s.mp4", captions.cues(spoken, dur), t2)
 
 
-def burn(src, dst, srt, tmp):
-    (tmp / "c.srt").write_text(srt, encoding="utf-8")
+def write_subs(cs, stem):
+    rows = [(*captions.span(cs, i), " ".join(w for w, _, _ in c)) for i, c in enumerate(cs)]
+    stem.with_suffix(".srt").write_text("".join(f"{i}\n{srt_time(a)} --> {srt_time(b)}\n{t}\n\n" for i, (a, b, t) in enumerate(rows, 1)), encoding="utf-8")
+    stem.with_suffix(".vtt").write_text("WEBVTT\n\n" + "".join(f"{srt_time(a, True)} --> {srt_time(b, True)}\n{t}\n\n" for a, b, t in rows), encoding="utf-8")
+
+
+def burn(src, dst, cs, tmp):
+    (tmp / "c.ass").write_text(captions.ass(cs), encoding="utf-8")
     fd = pathlib.Path.home() / "AppData/Local/Microsoft/Windows/Fonts"
     for f in ("HankenGrotesk-Variable.ttf",):
         shutil.copy(fd / f, tmp / f)
-    style = ("Fontname=Hanken Grotesk,Fontsize=9,Bold=0,PrimaryColour=&HFFFFFF&,OutlineColour=&H0F1114&,BackColour=&H0F1114&,"
-             "BorderStyle=3,Outline=3,Shadow=0,MarginV=22,Alignment=2")
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(pathlib.Path(src).resolve()), "-vf", f"subtitles=c.srt:fontsdir=.:force_style='{style}'",
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(pathlib.Path(src).resolve()), "-vf", f"ass=c.ass:fontsdir=.",
                     "-c:v", "libx264", "-crf", "21", "-preset", "medium", "-c:a", "copy", "-movflags", "+faststart",
                     str(pathlib.Path(dst).resolve())], check=True, cwd=tmp)

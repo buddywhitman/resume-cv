@@ -19,8 +19,25 @@ def pairs(root):
     old = subprocess.run(["git", "-C", root, "show", "origin/main:" + F], capture_output=True, check=True).stdout.decode("utf-8")
     old = old.replace("\r\n", "\n").split("\n")
     new = (pathlib.Path(root) / F).read_text(encoding="utf-8").replace("\r\n", "\n").split("\n")
-    groups = difflib.SequenceMatcher(None, old, new, autojunk=False).get_grouped_opcodes(2)
-    return [("\n".join(old[g[0][1]:g[-1][2]]), "\n".join(new[g[0][3]:g[-1][4]])) for g in groups]
+    text, spans = "\n".join(old), []
+    for g in difflib.SequenceMatcher(None, old, new, autojunk=False).get_grouped_opcodes(2):
+        i1, i2, j1, j2 = g[0][1], g[-1][2], g[0][3], g[-1][4]
+        # A chunk that occurs twice would patch every copy, so widen it (unchanged lines) until unique.
+        while text.count("\n".join(old[i1:i2])) > 1:
+            up, down = int(i1 > 0 and j1 > 0), int(i2 < len(old) and j2 < len(new))
+            i1, i2, j1, j2 = i1 - up, i2 + down, j1 - up, j2 + down
+        while spans and i1 <= spans[-1][1]:
+            p1, p2, q1, q2 = spans.pop()
+            i1, i2, j1, j2 = min(p1, i1), max(p2, i2), min(q1, j1), max(q2, j2)
+        spans.append((i1, i2, j1, j2))
+    return [_no_head_end("\n".join(old[i1:i2]), "\n".join(new[j1:j2])) for i1, i2, j1, j2 in spans]
+
+
+def _no_head_end(a, b):
+    """Production's edge injects a script before </head>, so a chunk must not reach across it."""
+    a1, cut, a2 = a.partition("\n</head>")
+    b1, _, b2 = b.partition("\n</head>")
+    return (a1, b1) if cut and a2 == b2 else (a, b)
 
 
 def attach(ctx):
