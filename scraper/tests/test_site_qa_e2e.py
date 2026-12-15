@@ -79,7 +79,8 @@ async def sweep_viewport(browser, base, vp, paths, shots):
                 name = re.sub(r"[^a-z0-9]+", "_", path.lower()).strip("_") or "home"
                 await page.screenshot(path=str(Path(shots) / f"{name}__{vp['name']}__{theme}.png"))
         for state, sel in qa_audit.STATES:
-            loc = page.locator(sel).filter(visible=True).first
+            # The visible=true engine, not Locator.filter(visible=): CI pins Playwright 1.40.
+            loc = page.locator(f"{sel} >> visible=true").first
             try:
                 if not await loc.count():
                     continue
