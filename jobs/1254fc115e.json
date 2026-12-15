@@ -1,0 +1,39 @@
+{
+ "ats": "ashby",
+ "company": "Truelogic",
+ "dedupe_key": "truelogicforwarddeployedengineertruelogicsoftware",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": true,
+  "needs": [
+   "stage"
+  ],
+  "reasons": [
+   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more",
+   "stretch: remote listed for 'latam' with no residency or authorisation requirement: apply as a contractor through your Indian company"
+  ],
+  "remote": true,
+  "verdict": "unknown"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-12-15T14:16:10Z",
+ "history": [],
+ "id": "1254fc115e",
+ "location": "LatAm",
+ "location_scope": "abroad",
+ "posted_at": "2026-03-27",
+ "reasons": [
+  "role family: forward deployed / solutions (+35)",
+  "seniority None, yoe_min None (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)"
+ ],
+ "score": 64,
+ "source": "board:ashby",
+ "status": "needs_check",
+ "tier": "mass",
+ "title": "Forward Deployed Engineer - Truelogic Software",
+ "track": "forward-deployed",
+ "updated_at": "2026-12-15T14:16:28Z",
+ "url": "https://jobs.ashbyhq.com/truelogic/90cc065a-85ff-424d-afad-2784027d930d",
+ "work_mode": "hybrid"
+}

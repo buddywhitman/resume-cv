@@ -1,0 +1,39 @@
+{
+ "ats": "ashby",
+ "company": "Handoff",
+ "dedupe_key": "handoffsoftwareengineeringintern",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": false,
+  "needs": [
+   "stage"
+  ],
+  "reasons": [
+   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more"
+  ],
+  "remote": true,
+  "verdict": "unknown"
+ },
+ "employment_type": "Intern",
+ "first_seen": "2026-12-15T14:16:17Z",
+ "history": [],
+ "id": "5a937bed6d",
+ "location": "Colombia",
+ "location_scope": "abroad",
+ "posted_at": "2026-12-04",
+ "reasons": [
+  "role family: systems / backend / distributed (+20)",
+  "seniority internship, yoe_min None (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)"
+ ],
+ "role_type": "internship",
+ "score": 58,
+ "source": "board:ashby",
+ "status": "needs_check",
+ "tier": "mass",
+ "title": "Software Engineering Intern",
+ "track": "backend",
+ "updated_at": "2026-12-15T14:16:34Z",
+ "url": "https://jobs.ashbyhq.com/yourhandoff/6cb30f1d-2889-42a9-a5a0-7a04d24d0498",
+ "work_mode": "hybrid"
+}
