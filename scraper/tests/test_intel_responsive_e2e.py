@@ -55,7 +55,12 @@ async def settle(page, tab):
         # CI-only hang: say which tab never settled and what it showed.
         state = await page.evaluate("""(t) => { const s = document.querySelector(`#intelScreen > section[data-itab='${t}']`);
             return s ? [s.hidden, !!s.querySelector('.ia-skel'), s.querySelectorAll('.intel-wait').length, s.innerText.slice(0, 300)] : null; }""", tab)
-        raise AssertionError(f"tab {tab} never settled: [hidden, skeleton, waiting cards, text] = {state}")
+        cards = await page.evaluate("""() => [[...document.querySelectorAll('.intel-wait')].map(e => {
+            const h = e.closest('[id]'), r = e.getBoundingClientRect();
+            return [h && h.id, e.getClientRects().length, Math.round(r.top), window.innerHeight]; }),
+            window.IA && [IA.persona, IA._legacy, IA.q.length, JSON.stringify(IA.stats)]]""")
+        raise AssertionError(f"tab {tab} never settled: [hidden, skeleton, waiting cards, text] = {state}\n"
+                             f"waiting [id, boxes, top, viewport] and IA = {cards}\npending requests = {page.pending}")
     await page.wait_for_timeout(400)
 
 
@@ -63,6 +68,10 @@ async def new_page(browser, width, scheme, persona, height=None):
     ctx = await browser.new_context(viewport={"width": width, "height": height or (900 if width > 600 else 800)}, color_scheme=scheme)
     page = await ctx.new_page()
     errors = []
+    page.pending = []  # unanswered intel reads, printed if a tab never settles
+    page.on("request", lambda q: page.pending.append(q.url.split("/api/")[1][:120]) if "/api/intel/" in q.url else None)
+    for ev in ("requestfinished", "requestfailed"):
+        page.on(ev, lambda q: page.pending.remove(q.url.split("/api/")[1][:120]) if "/api/intel/" in q.url and q.url.split("/api/")[1][:120] in page.pending else None)
     page.on("console", lambda m: errors.append(m.text) if m.type == "error" and ours(m.text) else None)
     page.on("pageerror", lambda e: errors.append("PAGEERROR " + str(e)))
     r = await ctx.request.post(f"{BASE}/api/intel/settings", data={"clerk_id": "dev_admin", "settings": {"persona": persona, "tours_done": [persona]}})
