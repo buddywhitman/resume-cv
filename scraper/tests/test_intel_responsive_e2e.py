@@ -46,9 +46,10 @@ async def settle(page, tab):
     try:
         await page.wait_for_function(
             """(t) => { const s = document.querySelector(`#intelScreen > section[data-itab='${t}']`);
-                        const w = s && s.querySelector('.intel-wait');
-                    if (w) w.scrollIntoView();  // lazy cards only load near the viewport
-                    return s && !s.hidden && s.innerText.trim().length > 20 && !s.querySelector('.ia-skel') && !w; }""",
+                        // A collapsed card does not load until opened, so only cards with a box count.
+                    const w = s ? [...s.querySelectorAll('.intel-wait')].filter(e => e.getClientRects().length) : [];
+                    if (w[0]) w[0].scrollIntoView();  // lazy cards only load near the viewport
+                    return s && !s.hidden && s.innerText.trim().length > 20 && !s.querySelector('.ia-skel') && !w.length; }""",
             arg=tab, timeout=60000)
     except Exception:
         # CI-only hang: say which tab never settled and what it showed.
