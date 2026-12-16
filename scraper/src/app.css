@@ -1794,6 +1794,9 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
 .plan{border:var(--bd);background:var(--surface);box-shadow:var(--sh);padding:18px;margin-top:16px}
 .dmtpl{width:100%;border:var(--bd);background:var(--surface);padding:10px;font-size:var(--fs-13);font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;resize:vertical;margin-top:6px}
 .price{font-size:var(--fs-d3)}
+.plan-ivs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.plan-ivs .btn{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 8px;line-height:1.15}
+.plan-ivs .btn b{font-size:var(--fs-16)}.plan-ivs .btn span{font-size:var(--fs-12);font-weight:600}
 .plan ul{list-style:none;margin-top:14px}
 .plan li{display:flex;gap:9px;font-size:var(--fs-14);padding:6px 0;font-weight:600}
 .plan li .m{width:18px;height:18px;flex:none;background:var(--turq);border:2px solid var(--ink);display:grid;place-items:center;font-size:var(--fs-11);color:var(--ink);font-weight:700}

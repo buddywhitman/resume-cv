@@ -158,3 +158,16 @@ customer at the address on the Dodo event, with a 24-hour customer-portal link t
 (or a pointer to Plan settings if the portal call fails). It sends only for a webhook-id the
 `webhook_events` table had not seen, so Dodo's redeliveries do not repeat it, and a failed send is
 logged, never a 500. Dodo's own retries of the charge are unchanged.
+
+## Monthly and yearly, side by side (D7 #449, BL-09, 2026-12-16)
+
+- The plans sheet shows each paid plan with two buttons, monthly and yearly, and each one starts its own
+  checkout (`data-interval`). Yearly appears only when `available_intervals()` can sell it.
+- The 5-year plan (-45%) is no longer sold: `OFFERED_INTERVALS` is monthly and annual, and
+  `create_checkout` refuses `5y`. Its price arithmetic stays, because existing 5-year mandates rely on it.
+  `SELL_5Y_PLANS=1` brings it back.
+- **Not changed yet: the yearly price.** BL-09 asks for Pro at ₹1,499 a year. The annual price is still
+  12 months less 20% (₹1,910 for Pro in India). Changing it means changing the annual product price in
+  Dodo in the same step (`python dodo_payments.py sync --apply`); otherwise the page and the charge
+  disagree. That is an owner step, done together with the founder-approved prices in other currencies
+  (BL-18).

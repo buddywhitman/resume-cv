@@ -110,6 +110,31 @@ class TestCheckoutRefusesWhatItCannotHonour(unittest.TestCase):
             D.PRODUCT_IDS["ultimate_annual"] = real
 
 
+class TestNoDiscountLadder(unittest.TestCase):
+    """BL-09 / D7: monthly and yearly only; the 5-year plan is priced but not sold."""
+
+    def test_five_years_is_not_offered(self):
+        real = {k: D.PRODUCT_IDS[k] for k in D.PRODUCT_IDS}
+        try:
+            for k in D.PRODUCT_IDS:
+                D.PRODUCT_IDS[k] = "pdt_" + k
+            self.assertEqual(D.available_intervals(), ["monthly", "annual"])
+        finally:
+            D.PRODUCT_IDS.update(real)
+
+    def test_five_year_checkout_is_refused(self):
+        real_key, real = D.API_KEY, {k: D.PRODUCT_IDS[k] for k in D.PRODUCT_IDS}
+        try:
+            D.API_KEY = "k"
+            for k in D.PRODUCT_IDS:
+                D.PRODUCT_IDS[k] = "pdt_" + k
+            out = D.create_checkout("pro", "c1", interval="5y")
+            self.assertEqual(out.get("error"), "That billing period is not available yet.")
+        finally:
+            D.API_KEY = real_key
+            D.PRODUCT_IDS.update(real)
+
+
 class TestUpiHasToBeAskedForByName(unittest.TestCase):
     def test_upi_is_in_the_india_method_list(self):
         """Measured twice: a session without this list offered cards only to an Indian
