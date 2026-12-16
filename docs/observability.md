@@ -154,6 +154,9 @@ here no longer exists in the code.
 | `empty_feed_shown` | browser | that feed was empty: `reason` = `no_match` or `free_locked` (BL-07) |
 | `feed_scrolled` | browser | scroll depth through the list reaches 25/50/75/100%, once each per query (BL-07) |
 | `job_opened` | browser | a role's detail opens, with its rank in the list (BL-07) |
+| `todays_list_viewed` | browser | Today's list (up to five new exact matches from the last two days, above the feed in the cards, table and swipe views) is open on screen, once per local day: `n`, `days_seen` (distinct days this browser has seen it; the BL-15 success measure is a second day), `plan_tier` |
+| `today_role_opened` | browser | a role in Today's list is opened: `job_id`, `rank` (BL-15) |
+| `why_this_role_expanded` | browser | "More" on a why-this-role line opens the odds-proxy detail: `job_id`, `surface` (`today` or `detail`) (BL-15) |
 | `filter_changed` | browser | a filter-pane control changes |
 | `role_saved` | browser | a role is bookmarked |
 | `role_shared` | browser | a role is shared |

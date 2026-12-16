@@ -5870,6 +5870,123 @@ function matchBadge(j){
   }
   return '<span class="b match">' + esc(fmt(t("b_match"), { n: j.match })) + '</span>';
 }
+// ---- BL-15: Today's list, "why this role" and an odds proxy ----
+// Today's list: up to five exact matches first seen or posted in the last two days that the
+// person has not saved, tracked or skipped, best match first. Drawn from visible(), so the
+// filters and the free plan's rows apply exactly as they do to the feed below it.
+var TODAY_N = 5, TODAY_MINS = 2 * 1440;
+function localDay(){ var d = new Date(); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
+function lsJSON(k, dflt){ try { return JSON.parse(localStorage.getItem(k) || "null") || dflt; } catch (e) { return dflt; } }
+// The asks this role meets, said with the role's own values: "New grad, Bengaluru, Data".
+function whyBits(j){
+  var hit = (j.asks && j.asks.hit) || [], bits = [];
+  var val = { "Level": j.level || "", "Location": j.city ? String(j.city).split(",")[0] : "",
+    "Work mode": j.mode ? String(j.mode).replace(" (likely)", "") : "", "Sponsorship": tl("sponsors visas"),
+    "Field": primaryCategory(j) || "", "Graduation year": tl("your batch") };
+  hit.forEach(function(h){ if (val[h] && bits.indexOf(val[h]) < 0) bits.push(val[h]); });
+  return bits;
+}
+// The strongest term both sides share: a skill from the profile that the title names.
+function strongestTerm(j){
+  var role = " " + String(j.role || "").toLowerCase() + " ";
+  var skills = ((state.profile || {}).skills || []).filter(Boolean);
+  for (var i = 0; i < skills.length; i++) {
+    var s = String(skills[i]).toLowerCase().trim();
+    if (s.length < 2) continue;
+    var re = new RegExp("(^|[^a-z0-9+#])" + s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "([^a-z0-9+#]|$)");
+    if (re.test(role)) return String(skills[i]);
+  }
+  return "";
+}
+function whyLine(j){
+  var bits = whyBits(j).slice(0, 3), term = strongestTerm(j);
+  if (!bits.length && !term) return "";
+  return tl("Why this role:") + " " + (bits.length ? bits.join(", ") + "." : "") +
+    (term ? (bits.length ? " " : "") + tl("The title names {term}.").replace("{term}", term) : "");
+}
+// No ATS tells us how many people applied. What we do know: how old the posting is and how
+// many people on Employed opened it in the last 14 days. Labelled a proxy wherever it shows.
+function oddsProxy(j){
+  var days = (j.mins || 0) / 1440, n = j.opened || 0, level;
+  if (days <= 3 && n <= 3) level = "early";
+  else if (days > 21 || n >= 15) level = "busy";
+  else level = "steady";
+  var label = { early: tl("Early"), steady: tl("Some interest"), busy: tl("Older or popular") }[level];
+  var detail = agoLabel(j) + ". " +
+    (n === 1 ? tl("1 person here opened it in the last 14 days.")
+             : tl("{n} people here opened it in the last 14 days.").replace("{n}", n)) + " " +
+    tl("A proxy: we cannot see how many applied.");
+  return { level: level, label: label, detail: detail };
+}
+function oddsBadge(j){
+  var o = oddsProxy(j);
+  return '<span class="b odds odds-' + o.level + '" title="' + esc(o.detail) + '">' +
+    esc(tl("Odds proxy")) + ': ' + esc(o.label) + '</span>';
+}
+function todayRoles(list){
+  if (state.q || state.lucky) return [];
+  var apps = state.applications || {}, skipped = swipeSkipped();
+  return list.filter(function(j){
+    return j.exact !== false && j.mins <= TODAY_MINS && !apps[j.id] && !state.saved[j.id] && !skipped.has(j.id);
+  }).sort(function(a, b){ return (b.match || 0) - (a.match || 0) || a.mins - b.mins; }).slice(0, TODAY_N);
+}
+function renderToday(list, view){
+  var box = $("todayList");
+  if (!box) return;
+  // Needs an exact set to pick from: a finished profile, or a feed the server matched exactly.
+  var hasProfile = state.onboarded || state.exactTotal != null;
+  var rows = (hasProfile && (view === "cards" || view === "table" || view === "swipe")) ? todayRoles(list) : [];
+  if (!rows.length) { box.hidden = true; box.innerHTML = ""; return; }
+  // Above the swipe deck on a phone it starts as one line, opened on request, so the deck
+  // keeps the screen; elsewhere it starts open and "Hide" folds it for the day.
+  var day = localDay(), folded = todayFolded(view, day);
+  box.hidden = false;
+  box.innerHTML = '<section class="today" aria-labelledby="todayH"><div class="today-h">' +
+    '<h2 id="todayH" class="u-fs18-mb6">' + esc(tl("Today's list")) + '</h2>' +
+    '<span class="sub"><span class="s">' + esc(rows.length === 1 ? tl("1 new role for you since yesterday.")
+      : tl("{n} new roles for you since yesterday.").replace("{n}", rows.length)) + '</span></span>' +
+    '<button type="button" class="btn sm today-fold" data-today-fold="1" aria-expanded="' + (!folded) +
+      '" aria-controls="todayRows">' + esc(folded ? tl("Show") : tl("Hide")) + '</button></div>' +
+    '<ol class="today-rows" id="todayRows"' + (folded ? ' hidden' : '') + '>' + rows.map(function(j, i){
+      var why = whyLine(j), o = oddsProxy(j);
+      return '<li class="today-row">' +
+        '<button type="button" class="today-open" data-detail="' + j.id + '" data-today-rank="' + (i + 1) + '">' +
+          '<b>' + esc(j.role) + '</b> <span class="co">' + esc(j.co || "") + '</span></button>' +
+        '<span class="today-meta"><span class="b">' + esc(agoLabel(j)) + '</span>' + oddsBadge(j) + '</span>' +
+        (why ? '<p class="today-why">' + esc(why) + ' <button type="button" class="linkbtn" data-why-more="' + j.id +
+          '" aria-expanded="false" aria-controls="todayMore' + j.id + '">' + esc(tl("More")) + '</button></p>' +
+          '<p class="today-more hint" id="todayMore' + j.id + '" hidden>' + esc(o.detail) + '</p>' : '') +
+        '</li>';
+    }).join("") + '</ol></section>';
+  if (!folded) todayViewed(rows.length);
+}
+// Once per local day: the success measure is opening it again on a second day.
+function todayViewed(n){
+  var day = localDay(), seen = lsJSON("guaq.todayDays", []);
+  if (seen[seen.length - 1] === day) return;
+  seen.push(day);
+  try { localStorage.setItem("guaq.todayDays", JSON.stringify(seen.slice(-60))); } catch (e) {}
+  track("todays_list_viewed", { n: n, days_seen: seen.length, plan_tier: state.planTier || "free" });
+}
+function todayFolded(view, day){
+  return view === "swipe" ? lsJSON("guaq.todayOpen", "") !== day : lsJSON("guaq.todayFold", "") === day;
+}
+function toggleToday(){
+  var day = localDay(), view = feedView(), folded = todayFolded(view, day);
+  var key = view === "swipe" ? "guaq.todayOpen" : "guaq.todayFold";
+  var val = view === "swipe" ? (folded ? day : "") : (folded ? "" : day);
+  try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+  renderList();
+}
+function expandWhy(btn){
+  var id = +btn.dataset.whyMore, more = document.getElementById(btn.getAttribute("aria-controls"));
+  if (!more) return;
+  var open = more.hidden;
+  more.hidden = !open;
+  btn.setAttribute("aria-expanded", open ? "true" : "false");
+  if (open) track("why_this_role_expanded", { job_id: id, surface: btn.dataset.whySurface || "today" });
+}
+
 function card(j){
   var fresh = isFresh(j);
   return '<article class="card" data-job="' + j.id + '"' + (state.sel === j.id ? ' aria-current="true"' : "") + '>' +
@@ -6371,6 +6488,7 @@ function visaLabel(j){
 })();
 
 function renderList(){
+  if ($("todayList")) $("todayList").hidden = true;   // shown again below when the list renders
   renderNudgeBanner();   // keeps the banner in sync if a nudge fired while on another screen
   var box = $("list");
   if (state.loading) {
@@ -6459,6 +6577,7 @@ function renderList(){
                        pagedLayout() ? (state.pageNo || 0) * state.pageSize : 0);
   var view = feedView();
   document.body.classList.toggle("map-view", view === "map");
+  renderToday(list, view);
   if (view === "table") html = tableHeadHTML() + html;
   var hidden = Math.max(0, (state.totalCount || list.length) - list.length);
   // Free users at the bottom of the feed (nothing more to scroll): the same translucent
@@ -7307,9 +7426,12 @@ function renderDetail(){
     '<div class="badges">' +
       (isFresh(j) ? '<span class="b fresh" title="' + esc(postedOn(j)) + '">' + esc(t("b_new")) + ' · ' + esc(agoLabel(j)) + '</span>'
                      : '<span class="b" title="' + esc(postedOn(j)) + '">' + esc(agoLabel(j)) + '</span>') +
-      matchBadge(j) +
+      matchBadge(j) + oddsBadge(j) +
       '<span class="fact">' + esc(primaryCategory(j)) + '</span>' +
       '<span class="fact">' + esc(kindLabel(j.kind)) + '</span></div>' +
+    (whyLine(j) ? '<p class="today-why">' + esc(whyLine(j)) + ' <button type="button" class="linkbtn" data-why-more="' + j.id +
+      '" data-why-surface="detail" aria-expanded="false" aria-controls="detailWhyMore">' + esc(tl("More")) + '</button></p>' +
+      '<p class="today-more hint" id="detailWhyMore" hidden>' + esc(oddsProxy(j).detail) + '</p>' : '') +
     // Same rule as the card: "verified live" only for a check in the last 48h, read off
     // checked_mins (our clock), never mins (the employer's).
     verifiedLine(j) +
@@ -16976,6 +17098,9 @@ document.addEventListener("click", function(e){
   // there is nothing to scroll to. Scrolling was the old workaround for the pane being
   // laid out after the whole list, which is the bug that put users at the bottom of the
   // feed with no way back but scrolling up through every card.
+  if (b.dataset.todayFold) { toggleToday(); return; }
+  if (b.dataset.whyMore) { expandWhy(b); return; }
+  if (b.dataset.todayRank) track("today_role_opened", { job_id: +b.dataset.detail, rank: +b.dataset.todayRank });
   if (b.dataset.detail) { openJob(+b.dataset.detail); return; }
   if (b.dataset.closeDetail) { closeDetail(); return; }
   // Two controls, one state: #filtersHide sits on the pane, #filtersCollapse in the

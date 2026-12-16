@@ -1073,3 +1073,22 @@ says otherwise (`asks.missed`), and a dash for a posting that does not say (`ask
 miss). Escape or another tap closes it; tapping it never opens the role underneath. `asks_met` in
 `suitability_scorer.py` returns `hit` alongside the counts. `asks_breakdown_viewed` measures how often people
 look.
+
+## Today's list, why this role, odds proxy (BL-15, 2026-12-16)
+
+- **Today's list** (`renderToday`, `#todayList` above the feed in the cards, table and swipe views; over the swipe deck on a phone it starts folded to one line):
+  up to five exact matches first seen or posted in the last two days that the person has not
+  saved, tracked or skipped, best match first. It is drawn from `visible()`, so filters, a
+  search and the free plan's rows apply exactly as they do to the feed (no free-tier leak:
+  it can only show rows the feed already shows). Hidden for the day with "Hide";
+  `todays_list_viewed` fires once per local day with `days_seen`.
+- **Why this role** (`whyLine`): the asks the role meets, in the role's own words (level,
+  city, field, work mode, "sponsors visas", "your batch"), plus the strongest shared term: a
+  profile skill the title names, matched on word boundaries. Nothing is said that the asks
+  check or the title does not show. It shows on Today's list and in the detail pane.
+- **Odds proxy** (`oddsProxy`): from posting age and `opened`, the number of people on
+  Employed who pressed Apply on the role in the last 14 days (`apply_tracking.OPENS`,
+  recounted every ten minutes by the background flush loop, never on the request path;
+  `dev_admin` excluded). Early (3 days or less and 3 opens or fewer), Older or popular
+  (over 21 days or 15 or more opens), otherwise Some interest. Always labelled a proxy:
+  no ATS gives applicant counts.
