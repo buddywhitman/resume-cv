@@ -1,0 +1,191 @@
+{
+ "title": "Applied AI Engineer - Tokyo",
+ "company": "OpenAI",
+ "titles_shown": {
+  "exp-guaq": {
+   "shown": "Chief Technology Officer (Applied AI Engineer)",
+   "official": "Chief Technology Officer",
+   "why": "function added in parentheses (lead role keeps its title)"
+  },
+  "exp-fettle": {
+   "shown": "Applied AI Engineer",
+   "official": "Founding Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-teachafy": {
+   "shown": "Machine Learning Engineer",
+   "official": "Machine Learning Engineer",
+   "why": "profile title kept (mirror cap of 2 reached)"
+  },
+  "exp-dcpr": {
+   "shown": "Forward Deployed Engineer",
+   "official": "Forward Deployed Engineer",
+   "why": "profile title kept (mirror cap of 2 reached)"
+  }
+ },
+ "tracks": [
+  "ai-eng",
+  "full-stack",
+  "founding-eng"
+ ],
+ "pages": 1,
+ "fill": 0.976,
+ "keywords": {
+  "jd_keywords_evidenced": [
+   "Python",
+   "TypeScript",
+   "agents",
+   "evaluation",
+   "OpenAI",
+   "latency",
+   "observability",
+   "prototyping",
+   "debugging",
+   "security",
+   "compliance"
+  ],
+  "on_page": [
+   "Python",
+   "TypeScript",
+   "agents",
+   "evaluation",
+   "OpenAI",
+   "latency",
+   "observability",
+   "prototyping",
+   "debugging",
+   "security",
+   "compliance"
+  ],
+  "missing_with_evidence": [],
+  "jd_keywords_without_evidence": [
+   "stakeholder"
+  ],
+  "coverage": 1.0,
+  "jd_match": 0.917
+ },
+ "bullets": [
+  {
+   "id": "exp-guaq.01",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.34",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.15",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.10",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.03",
+   "entry": "exp-fettle",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.13",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.06",
+   "entry": "exp-teachafy",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.30",
+   "entry": "exp-dcpr",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.19",
+   "entry": "exp-dcpr",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "proj-hft.01",
+   "entry": "proj-hft",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "oss.01",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "oss.02",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  }
+ ],
+ "claims_allowed": [
+  "ship",
+  "ship-labelled",
+  "stretch"
+ ],
+ "section_order": [
+  "experience",
+  "projects",
+  "open_source",
+  "skills",
+  "publications",
+  "education"
+ ],
+ "context_warnings": [],
+ "jd_terms": {
+  "shared_on_page": [
+   "applied",
+   "openai",
+   "security",
+   "python",
+   "typescript",
+   "english"
+  ],
+  "in_kb_not_on_page": [
+   "policy",
+   "research",
+   "employers"
+  ],
+  "repeated_in_jd_not_in_kb": [
+   "measurable business outcomes",
+   "tokyo japan",
+   "technical judgment",
+   "technical decisions",
+   "sustained adoption",
+   "security and governance",
+   "reliability observability",
+   "production systems sustained",
+   "partner directly",
+   "los angeles county",
+   "latency cost safety",
+   "job posting",
+   "job duties",
+   "https form.asana.com",
+   "fair chance ordinance"
+  ]
+ },
+ "gate": {
+  "passed": true,
+  "problems": []
+ }
+}
