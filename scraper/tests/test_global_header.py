@@ -69,3 +69,12 @@ class SiteCssIsOneCachedFile(unittest.TestCase):
         self.assertIn(d.SITE_CSS_TAG, page)
         self.assertNotIn(d._SITE_CSS[:2000], page)
         self.assertLess(page.index("<h1>"), 20000)
+
+    def test_stylesheet_is_served_gzipped(self):
+        import gzip
+        import dashboard as d
+        self.assertEqual(gzip.decompress(d._SITE_CSS_GZ), d._SITE_CSS_BYTES)
+        self.assertLess(len(d._SITE_CSS_GZ), len(d._SITE_CSS_BYTES) // 3)
+        src = open(d.__file__, encoding="utf-8").read()
+        i = src.index('path.startswith("/assets/site-")')
+        self.assertIn('"Content-Encoding", "gzip"', src[i:i + 1200])

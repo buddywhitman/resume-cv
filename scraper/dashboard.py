@@ -8151,8 +8151,19 @@ class DashboardHandler(BaseHTTPRequestHandler):
         # outside scraper/assets/.
         elif path.startswith("/assets/site-") and path.endswith(".css"):
             # A stale hash (a page cached across a deploy) still gets today's CSS, briefly cached.
-            self.send_text(_SITE_CSS, "text/css; charset=utf-8",
-                           max_age=31536000 if path == _SITE_CSS_HREF else 300)
+            # Pre-gzipped once at import (217 KB -> ~35 KB); the perf budget fails on plain text.
+            gzip_ok = self.supports_gzip()
+            body = _SITE_CSS_GZ if gzip_ok else _SITE_CSS_BYTES
+            self.send_response(200)
+            self.send_header("Content-Type", "text/css; charset=utf-8")
+            self.send_header("Cache-Control", "public, max-age=31536000, immutable" if path == _SITE_CSS_HREF
+                             else "public, max-age=300")
+            self.send_header("Vary", "Accept-Encoding")
+            if gzip_ok:
+                self.send_header("Content-Encoding", "gzip")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
             return
         elif path.startswith("/assets/jobmap") and path.endswith(".js"):
             self._serve_jobmap_js(path)
@@ -13846,6 +13857,8 @@ _SITE_CSS = _SITE_CSS + "\n" + b2b_pages.HEADER_CSS
 # page, re-sent on every view and every crawl (about 18,000 hub hits a day), and the first
 # thing a size-capped AI fetcher read. The name carries a content hash, so it is cached for a
 # year and a deploy that changes the CSS changes the URL.
+_SITE_CSS_BYTES = _SITE_CSS.encode("utf-8")
+_SITE_CSS_GZ = gzip.compress(_SITE_CSS_BYTES, compresslevel=9)
 _SITE_CSS_HREF = "/assets/site-" + hashlib.sha1(_SITE_CSS.encode("utf-8")).hexdigest()[:12] + ".css"
 SITE_CSS_TAG = f'<link rel="stylesheet" href="{_SITE_CSS_HREF}">'
 _SITE_FOOTER = _site_links(re.search(r"<footer>.*?</footer>", _SITE_TEMPLATE, re.S).group(0))
