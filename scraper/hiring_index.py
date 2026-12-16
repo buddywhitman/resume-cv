@@ -246,7 +246,7 @@ def _load_or_build(pool, force: bool = False) -> None:
                     log.warning("hiring index: could not save the snapshot: %s", e)
                 _SNAP["data"], _SNAP["at"] = snap, time.time()
                 log.info("hiring index: built %s in %.1fs", snap.get("as_of"), time.time() - t0)
-                threading.Thread(target=submit_indexnow, args=(snap,), daemon=True).start()
+                threading.Thread(target=announce, args=(snap,), daemon=True).start()
         finally:
             pool.putconn(conn)
     except Exception as e:      # noqa: BLE001
@@ -1000,7 +1000,8 @@ def render(s: dict, base_url: str) -> dict:
 employers' own applicant-tracking systems; a drop is fewer postings, never a layoff. New postings count roles by the employer's
 own posted date in this window against the window before. Skill and product shares are of all mentions on employers read on both
 dates. Everything here is rebuilt once a day.</p>
-<p class="hub-meta">Data: <a href="/index.json">/index.json</a> · <a href="/index/board.json">/index/board.json</a> · <a href="/index.md">/index.md</a> · <a href="/index/feed.xml">RSS</a> · <a href="/index/archive">Monthly issues</a> · <a href="/index/skills">Skills</a> · <a href="/index/sectors">Sectors</a> · <a href="/index/vendors">Vendors</a>.</p>
+<p class="hub-meta" id="licence">Licence: the data on this page is <a rel="license" href="{LICENSE_URL}">{LICENSE_NAME}</a>. Reuse it freely, including commercially, with the attribution "{_e(ATTRIBUTION)}" and a link.</p>
+<p class="hub-meta">Data: <a href="/index.json">/index.json</a> · <a href="/index/board.json">/index/board.json</a> · <a href="/index.csv">/index.csv</a> · <a href="/index.md">/index.md</a> · <a href="/index/feed.xml">RSS</a> · <a href="/index/archive">Monthly issues</a> · <a href="/index/skills">Skills</a> · <a href="/index/sectors">Sectors</a> · <a href="/index/vendors">Vendors</a>.</p>
 </div>
 <script>{MK_JS}{index_chart.JS}</script>
 """
@@ -1016,6 +1017,9 @@ dates. Everything here is rebuilt once a day.</p>
         "url": url, "dateModified": s["as_of"], "temporalCoverage": f"{first}/{s['as_of']}",
         "spatialCoverage": {"@type": "Place", "name": "Worldwide"},
         "isAccessibleForFree": True,
+        "license": LICENSE_URL,
+        "usageInfo": url + "#licence",
+        "inLanguage": "en",
         "keywords": ["job market", "hiring trends", "job postings", "labour market", "in-demand skills",
                      "visa sponsorship", "tech hiring", "hiring index"],
         "measurementTechnique": "Same-store count of advertised roles read daily from employers' applicant-tracking systems",
@@ -1029,6 +1033,7 @@ dates. Everything here is rebuilt once a day.</p>
         "distribution": [
             {"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": f"{base_url}/index.json"},
             {"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": f"{base_url}/index/board.json"},
+            {"@type": "DataDownload", "encodingFormat": "text/csv", "contentUrl": f"{base_url}/index.csv"},
             {"@type": "DataDownload", "encodingFormat": "text/markdown", "contentUrl": f"{base_url}/index.md"},
             {"@type": "DataDownload", "encodingFormat": "application/rss+xml", "contentUrl": f"{base_url}/index/feed.xml"}]}
     jsonld = [
@@ -1045,7 +1050,16 @@ dates. Everything here is rebuilt once a day.</p>
     body = body.replace("<h2>Method</h2>", _answers_html(faq) + "\n<h2>Method</h2>", 1)
     head = (f'<link rel="alternate" type="text/markdown" href="{base_url}/index.md" title="Hiring Index as Markdown">'
             f'<link rel="alternate" type="application/json" href="{base_url}/index.json">'
-            f'<link rel="alternate" type="application/rss+xml" href="{base_url}/index/feed.xml" title="Employed Hiring Index">')
+            f'<link rel="alternate" type="application/rss+xml" href="{base_url}/index/feed.xml" title="Employed Hiring Index">'
+            f'<link rel="alternate" type="text/csv" href="{base_url}/index.csv">'
+            f'<link rel="license" href="{LICENSE_URL}">'
+            # Highwire Press tags: what Google Scholar and reference managers read to cite a page.
+            f'<meta name="citation_title" content="Employed Hiring Index ({_e(s["as_of"])})">'
+            '<meta name="citation_author" content="Employed by Guaq AI">'
+            f'<meta name="citation_publication_date" content="{_e(s["as_of"].replace("-", "/"))}">'
+            f'<meta name="citation_public_url" content="{url}">'
+            '<meta name="citation_publisher" content="Employed by Guaq AI">'
+            f'<meta name="dc.rights" content="{LICENSE_NAME}">')
     return {"title": title, "description": desc, "canonical": url, "jsonld": jsonld, "head_extra": head,
             "body": f"<style>{IX_CSS}{MK_CSS}{index_chart.CSS}</style>" + body}
 
@@ -1059,6 +1073,13 @@ dates. Everything here is rebuilt once a day.</p>
 # answers, its FAQPage schema, /index.md and llms.txt. Only what the snapshot holds; a
 # question with no data today is left out, never filled with a guess.
 SOURCE = "the Employed Hiring Index (jobs.guaqai.me/index)"
+# The data is published under CC BY 4.0: anyone may reuse it, including commercially, with
+# attribution and a link. Said on the page, in every machine format and in the schema, because
+# answer engines and dataset indexes cite what they are told they may cite.
+LICENSE_URL = "https://creativecommons.org/licenses/by/4.0/"
+LICENSE_NAME = "CC BY 4.0"
+ATTRIBUTION = "Employed Hiring Index by Employed by Guaq AI, jobs.guaqai.me/index"
+WEBSUB_HUB = "https://pubsubhubbub.appspot.com/"
 
 
 def _names(rows, key, n=3, fmt=None) -> str:
@@ -1125,7 +1146,8 @@ def quick_answers(s: dict) -> list[tuple[str, str]]:
 
 def cite(s: dict, base_url: str = "https://jobs.guaqai.me") -> str:
     return (f"Employed Hiring Index, {s['as_of']}. Employed by Guaq AI. {base_url}/index. "
-            "Quote any number on the page with its date and a link to the page.")
+            f"Licensed {LICENSE_NAME} ({LICENSE_URL}): free to reuse, including commercially, "
+            "with this attribution and a link.")
 
 
 def _answers_html(qa) -> str:
@@ -1138,7 +1160,7 @@ _INDEXNOW_SENT = {"as_of": None}
 
 
 def index_urls(s: dict) -> list:
-    return ["/index", "/index.md", "/index.json"] + issue_urls(s)
+    return ["/index", "/index.md", "/index.json", "/index.csv"] + issue_urls(s)
 
 
 def submit_indexnow(s: dict, post=None) -> int:
@@ -1166,8 +1188,60 @@ def submit_indexnow(s: dict, post=None) -> int:
         return 0
 
 
+def to_csv(s: dict) -> str:
+    """Today's board as CSV: what spreadsheet users and dataset indexes take most readily."""
+    import csv
+    import io
+    # The licence rides in a column, not a "#" comment line: spreadsheets and pandas take a
+    # comment line for the header row.
+    cols = ["as_of", "kind", "name", "window_days", "direction", "before", "after", "change", "change_pct",
+            "license"]
+    lic = f"{LICENSE_NAME}; cite: {ATTRIBUTION}"
+    out = io.StringIO()
+    w = csv.writer(out)
+    w.writerow(cols)
+    for r in board_rows(s):
+        w.writerow([s["as_of"], r["kind"], r["name"], r["w"], r["dir"], r.get("before"), r.get("after"),
+                    r.get("delta"), r.get("pct"), lic])
+    return out.getvalue()
+
+
+_WEBSUB_SENT: dict = {}
+
+
+def ping_websub(feeds: list, post=None, day: str = "") -> int:
+    """WebSub (PubSubHubbub) publish ping: Google and other feed readers fetch a feed within
+    minutes of the ping instead of on their own schedule. Google ignores IndexNow, so this is
+    the push that reaches Google (and so Gemini). Production only, like IndexNow."""
+    import urllib.parse
+    import urllib.request
+    if post is None and not job_hubs._indexnow_enabled():
+        return 0
+    sent = 0
+    for f in feeds:
+        if _WEBSUB_SENT.get(f) == day:
+            continue
+        _WEBSUB_SENT[f] = day
+        body = urllib.parse.urlencode({"hub.mode": "publish", "hub.url": f}).encode()
+        req = urllib.request.Request(WEBSUB_HUB, data=body, method="POST",
+                                     headers={"Content-Type": "application/x-www-form-urlencoded"})
+        try:
+            (post or urllib.request.urlopen)(req, timeout=20)
+            sent += 1
+        except Exception as e:      # noqa: BLE001
+            log.warning("hiring index: WebSub ping failed for %s: %s", f, e)
+    return sent
+
+
+def announce(s: dict) -> None:
+    """Once per build day: IndexNow for Bing-family engines, WebSub for Google."""
+    submit_indexnow(s)
+    if INDEXNOW_TARGET:
+        ping_websub([INDEXNOW_TARGET["base"] + "/index/feed.xml"], day=s.get("as_of") or "")
+
+
 def to_json(s: dict) -> str:
-    return json.dumps({"as_of": s["as_of"], "index": s["index"], "change_pct": s["chg"],
+    return json.dumps({"license": LICENSE_URL, "attribution": ATTRIBUTION, "as_of": s["as_of"], "index": s["index"], "change_pct": s["chg"],
                        "series": s["series"], "commentary": commentary(s),
                        "movers": s["companies_movers"], "countries": s["countries"],
                        "skills": s["skills"], "stacks": stacks_view(s), "flow": s.get("flow", []), "roles": s.get("roles", {}), "levels": s.get("levels", {}), "visa_movers": s.get("visa_movers", {}), "visa_leaders": s.get("visa_leaders", []), "board": board_rows(s), "method": s.get("method")}, default=str)
@@ -1192,15 +1266,16 @@ def to_markdown(s: dict, base_url: str = "https://jobs.guaqai.me") -> str:
                     for r in rows[:10]]
             out.append("")
     out += ["## Method", "", "Advertised roles on employer career boards; a drop is not a layoff. " + (s.get("method") or ""), "",
-            "## Cite", "", cite(s, base_url), "",
-            f"Data: {base_url}/index.json · {base_url}/index/board.json · {base_url}/index/feed.xml"]
+            "## Cite and reuse", "", cite(s, base_url), "",
+            f"Data: {base_url}/index.json · {base_url}/index/board.json · {base_url}/index.csv · {base_url}/index/feed.xml"]
     return "\n".join(out) + "\n"
 
 
 def llms_lines(base_url: str, s: dict | None = None) -> str:
     out = (f"- [Employed Hiring Index]({base_url}/index.md): daily same-store index of advertised roles "
            f"on employer career boards, with movers by role, skill, technology, country, employer and stated "
-           f"visa sponsorship ({base_url}/index.json)\n")
+           f"visa sponsorship ({base_url}/index.json, {base_url}/index.csv). Data licensed {LICENSE_NAME}: "
+           f"reuse and cite with \"{ATTRIBUTION}\".\n")
     if s:
         out += "".join(f"  - {q} {a}\n" for q, a in quick_answers(s)[:4])
     return out
@@ -1215,8 +1290,11 @@ def to_rss(s: dict, base_url: str) -> str:
              f"<link>{base_url}/index</link><guid isPermaLink=\"false\">hiring-index-{_e(s['as_of'])}</guid>"
              f"<pubDate>{format_datetime(d)}</pubDate>"
              f"<description>{_e(' '.join(commentary(s)))}</description></item>")
-    return ('<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel>'
+    return ('<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel>'
             f"<title>Employed Hiring Index</title><link>{base_url}/index</link>"
+            f'<atom:link rel="self" type="application/rss+xml" href="{base_url}/index/feed.xml"/>'
+            f'<atom:link rel="hub" href="{WEBSUB_HUB}"/>'
+            f"<copyright>{LICENSE_NAME}: {_e(ATTRIBUTION)}</copyright>"
             "<description>Daily same-store index of advertised roles.</description>" + items +
             "</channel></rss>")
 

@@ -1010,12 +1010,31 @@ not they are job seekers. What does it:
 - **Schema**: `Dataset` with `temporalCoverage`, `spatialCoverage`, `variableMeasured`,
   `measurementTechnique`, `isAccessibleForFree`, `citation` and four `DataDownload`s (for Google Dataset
   Search), plus a `WebPage` with `speakable` pointing at the summary and the answers.
-- **Citing**: a "How do I cite this data?" answer that asks for the date and a link. No formal licence is
-  declared yet; adding one (for example CC BY 4.0) is the owner's call and would help Dataset Search.
+- **Licence (owner decision 2026-12-16): CC BY 4.0** on the index data, not on job postings (those are
+  the employers' text). It is declared everywhere a machine reads: `Dataset.license`, `<link rel="license">`,
+  a visible "Licence" line (`#licence`), `license`/`attribution` keys in `/index.json`, a `license` column in
+  `/index.csv`, `<copyright>` in the RSS feed, the "Cite and reuse" section of `/index.md` and `/llms.txt`.
+  `hiring_index.LICENSE_URL`, `LICENSE_NAME` and `ATTRIBUTION` are the one source. Highwire
+  `citation_*` meta tags make the page read as a citable source for Google Scholar-style parsers.
+- **Citing**: a "How do I cite this data?" answer that asks for the date and a link.
+- **`/index.csv`**: the board as plain CSV (the licence in a column, never a `#` comment line, which
+  spreadsheets and pandas read as the header). A `text/csv` `DataDownload` in the Dataset schema.
 - **Alternates**: `<link rel="alternate">` to `/index.md`, `/index.json` and the RSS feed.
 - **IndexNow**: `hiring_index.submit_indexnow` sends `/index`, `/index.md`, `/index.json`, the archive,
   sections and monthly issues once per build day, from production only (`job_hubs._indexnow_enabled`).
   Before this the index pages were only in the sitemap and in the blog workflow's sitemap-wide ping.
+- **Google, and so Gemini**: Google ignores IndexNow. Its push channel for feeds is WebSub: `/index/feed.xml`
+  and `/blogs/feed.xml` name `https://pubsubhubbub.appspot.com/` as their hub (`<atom:link rel="hub">`),
+  `hiring_index.announce` pings the hub once per build day from production, and `blog-publish.yml` pings it
+  after each publish. Search Console sitemap submission is an owner step (the sitemap ping is retired).
+- **Claude**: Claude's web search reads Brave's index (no submission API) and fetches pages with ClaudeBot,
+  Claude-SearchBot and Claude-User, all allowed in `robots.txt`. What helps is what helps any crawler: the
+  answer near the top of the HTML, a clean Markdown copy, and `llms.txt`.
+- **robots.txt** also names `Googlebot`, `GoogleOther` and `Google-CloudVertexBot` (Vertex AI grounding) in the
+  AI group, next to `Google-Extended`.
+- **The site stylesheet is one cached file** (`/assets/site-<sha1[:12]>.css`, a year's cache, `SITE_CSS_TAG`).
+  Every marketing page, hub, blog post and `/index` used to inline the same ~210 KB of CSS before its `<h1>`,
+  so a crawler that reads the first bytes of a page saw only CSS. `tests/test_global_header.py` keeps it out.
 
 ## Template sources (restructure slice 6)
 
