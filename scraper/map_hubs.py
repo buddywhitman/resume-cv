@@ -15,6 +15,7 @@ Everything comes from one aggregate, rebuilt every few hours off the request pat
 render does no SQL.
 """
 import datetime
+import os
 import threading
 import time
 from collections import Counter
@@ -25,6 +26,9 @@ from job_hubs import (FIELDS, LIVE_DIRECT, PLACES, PLACE_BY_SLUG, _e, fit_descri
                       fit_title, slugify)
 
 MAP_MIN_COUNTRY = 30      # placed roles before a country gets a map
+# D6 (#448): a signed-out visitor signs in before a map role's employer page opens. "0" turns
+# the gate off on the /map pages (the app reads the PostHog flag apply-signin-gate instead).
+APPLY_SIGNIN_GATE = os.getenv("APPLY_SIGNIN_GATE", "1") != "0"
 MAP_MIN_CITY = 15         # ... before a city does
 MAP_MIN_CELL = 10         # ... before a country x field or city x field does
 MAP_MIN_SPECIAL = 10      # stated-sponsorship / entry-level roles before those maps exist
@@ -557,7 +561,8 @@ def render(spec: dict, index: dict, base: str, jobs_index: dict | None = None, s
     live_js = (f'<script src="{_e(script_url)}" defer></script><script>'
                "addEventListener('DOMContentLoaded',function(){var h=document.getElementById('jmhost');"
                "if(!h||!window.JobMap)return;var la=h.dataset.lat,ln=h.dataset.lng;"
-               "JobMap.mount(h,{focus:la?{lat:+la,lng:+ln,z:+h.dataset.z}:null,geolocate:!la,auth:{state:'anon'}});});"
+               "JobMap.mount(h,{focus:la?{lat:+la,lng:+ln,z:+h.dataset.z}:null,geolocate:!la,auth:{state:'anon'},"
+               f"applyGate:{'true' if APPLY_SIGNIN_GATE else 'false'}}});}});"
                "</script>") if script_url else ""
     # With the interactive map coming, the box shows a quiet placeholder until the street map is
     # drawn; the dotted sketch is for visitors without JavaScript only (and crawlers), never a

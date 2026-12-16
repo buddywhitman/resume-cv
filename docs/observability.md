@@ -172,6 +172,8 @@ here no longer exists in the code.
 | `landing_browse_jobs` | browser | a signed-out visitor takes the landing page's "Browse live jobs" door to /jobs instead of signing up (BL-05) |
 | `checkout_auth_required` | browser | a signed-out visitor chose a plan; sign-up opens and the choice is kept for 30 minutes (BL-09) |
 | `checkout_resumed` | browser | after signing up, checkout continues to the plan chosen while signed out, `wait_s` (BL-09) |
+| `apply_gate_shown` | browser | a signed-out visitor pressed Apply on the map and was asked to sign in first (D6, #448), with `surface` (`map`) and `company`. Kill switches: the PostHog flag `apply-signin-gate` in the app (on unless loaded and off) and `APPLY_SIGNIN_GATE=0` for the `/map` pages |
+| `apply_gate_passed` | browser | that visitor signed in within 30 minutes and was offered the role again, with `wait_s`. Pass rate = passed / shown, per `via` |
 | `alert_prompt_shown` | browser | an alert prompt is on screen, once per page load per `prompt`: `notifications_empty` (the empty Notifications tab), `telegram_off` (Telegram connected but switched off) (BL-14) |
 | `return_visit` | browser | a visit on a later calendar day than this browser's last one, with `days_since` and `via` (the landing `utm_medium`: `email`, `telegram`, or `direct`) (BL-14) |
 | `alert_created` | server | a person turns an alert on: `kind` `company` (followed a company, with `fields`), `company_alerts`, `telegram`, or a notification-pref category (`digest`, `role_alerts`, ...), with `channel` (BL-14, `notify_events.py`) |

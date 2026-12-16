@@ -3,7 +3,7 @@
 
 # Environment variables
 
-Every variable the code reads (184; 75 explained nowhere else yet). Defaults are as written in code. Secrets have no default and are never logged.
+Every variable the code reads (185; 75 explained nowhere else yet). Defaults are as written in code. Secrets have no default and are never logged.
 
 | Variable | Default in code | Read in | Explained in |
 | --- | --- | --- | --- |
@@ -15,6 +15,7 @@ Every variable the code reads (184; 75 explained nowhere else yet). Defaults are
 | `ALERTS_FROM` | "Employed by Guaq AI <alerts@guaqai.me>" | email_alerts.py | - |
 | `ANALYTICS_AXIOM_ONLY` | "feed_served,filter_applied" | analytics.py | docs/observability.md |
 | `APPLY_LINK_SECRET` | (none) | apply_tracking.py | - |
+| `APPLY_SIGNIN_GATE` | "1" | map_hubs.py | docs/dashboard.md, docs/observability.md |
 | `APP_CHANNEL` | "production"; (none) | dashboard.py, employer_pilot.py | - |
 | `APP_ENV` | "production" | axiom_sink.py | - |
 | `APP_VERSION` | "unknown" | axiom_sink.py | - |
