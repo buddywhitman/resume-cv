@@ -88,6 +88,9 @@ def handle_resend(conn, event_id: str, evt: dict) -> dict:
                 "updated_at = NOW();",
                 (data["email_id"], kind, etype.split(".", 1)[1]))
         conn.commit()
+        if etype in ("email.opened", "email.clicked"):
+            import notify_events
+            notify_events.resend_engagement(conn, event_id, etype, data)
 
     if etype in RESEND_SUPPRESS:
         _suppress(conn, _resend_address(data), etype)
