@@ -39,7 +39,7 @@
 | [DeepIntent](deepintent.md) | Late stage | 2 | 0 |
 | [Descript](descript.md) | Series B | 1 | 0 |
 | [Dremio](dremio.md) | Series E | 1 | 0 |
-| [ElevenLabs](elevenlabs.md) | Series C | 3 | 1 |
+| [ElevenLabs](elevenlabs.md) | Series C | 2 | 0 |
 | [Ema](ema.md) |  | 2 | 0 |
 | [Enterpret](enterpret.md) |  | 1 | 0 |
 | [Esri](esri.md) |  | 1 | 0 |
@@ -84,7 +84,7 @@
 | [Nebius](nebius.md) | Public | 2 | 0 |
 | [NK Securities Research](nk-securities-research.md) | Established | 2 | 0 |
 | [NXP Semiconductors India](nxp-semiconductors-india.md) |  | 1 | 0 |
-| [OpenAI](openai.md) |  | 3 | 1 |
+| [OpenAI](openai.md) |  | 2 | 1 |
 | [OpenSesame](opensesame.md) |  | 1 | 0 |
 | [P&G - Procter & Gamble](p-g-procter-gamble.md) |  | 1 | 0 |
 | [Parspec](parspec.md) | Series A | 1 | 0 |
@@ -97,8 +97,8 @@
 | [Qualcomm](qualcomm.md) |  | 3 | 0 |
 | [Qualcomm India Private Limited](qualcomm-india-private-limited.md) |  | 1 | 0 |
 | [Quora](quora.md) |  | 1 | 0 |
-| [Ramp](ramp.md) |  | 2 | 0 |
-| [Realm](realm.md) | Public | 2 | 0 |
+| [Ramp](ramp.md) |  | 1 | 0 |
+| [Realm](realm.md) | Public | 1 | 0 |
 | [Reddit](reddit.md) |  | 2 | 0 |
 | [Render](render.md) | Series C | 2 | 0 |
 | [Rescale](rescale.md) | Series D | 2 | 0 |
@@ -107,7 +107,6 @@
 | [Rubrik](rubrik.md) | Public | 2 | 0 |
 | [RunPod](runpod.md) | Series A | 1 | 0 |
 | [Samsara](samsara.md) | Public | 1 | 0 |
-| [Sarvam AI](sarvam-ai.md) | Series B | 1 | 1 |
 | [Secfix](secfix.md) | Series A | 1 | 0 |
 | [Sezzle](sezzle.md) |  | 2 | 0 |
 | [SimForge](simforge.md) |  | 2 | 2 |
