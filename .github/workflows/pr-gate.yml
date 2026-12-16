@@ -20,6 +20,7 @@ on:
 
 permissions:
   checks: read
+  actions: read
   pull-requests: read
   contents: read
 
@@ -35,6 +36,7 @@ jobs:
           PR: ${{ github.event.pull_request.number }}
           SHA: ${{ github.event.pull_request.head.sha }}
           HEAD_REF: ${{ github.head_ref }}
+          RUN_ID: ${{ github.run_id }}
         run: |
           set -euo pipefail
           # The promotion PR (release/next) carries what beta already tested; Scraper CI skips it.
@@ -45,8 +47,22 @@ jobs:
           if [ -z "$watched" ]; then echo "no path Scraper CI watches changed: pass"; exit 0; fi
           echo "Scraper CI applies; waiting for its jobs on $SHA"
           for i in $(seq 1 160); do
+            # A newer commit on the PR makes this run moot: GitHub gates the merge on the
+            # check of the current head. Without this, every force-push turned the old head's
+            # cancelled Scraper CI into a red ci-gate and a failure email.
+            head=$(gh api "repos/$REPO/pulls/$PR" --jq .head.sha)
+            if [ "$head" != "$SHA" ]; then echo "superseded by $head: nothing left to gate"; exit 0; fi
+            # Several events on one commit (opened, labeled, ready_for_review) each start a
+            # gate. The newest one decides (GitHub reads the latest check of a name); older
+            # ones step aside instead of polling for 40 minutes in parallel.
+            newer=$(gh api "repos/$REPO/actions/runs?head_sha=$SHA&event=pull_request&per_page=50" \
+              --jq "[.workflow_runs[] | select(.name==\"PR gate\" and .id > $RUN_ID)] | length")
+            if [ "$newer" -gt 0 ]; then echo "a newer gate run on $SHA decides"; exit 0; fi
+            # Only the latest run of each job counts: a run cancelled because the label
+            # started a fuller one is not a failure.
             runs=$(gh api "repos/$REPO/commits/$SHA/check-runs?per_page=100" \
-              --jq '[.check_runs[] | select(.app.slug=="github-actions" and (.name=="unit-tests" or .name=="integration-tests" or (.name|startswith("browser"))))]')
+              --jq '[.check_runs[] | select(.app.slug=="github-actions" and (.name=="unit-tests" or .name=="integration-tests" or (.name|startswith("browser"))))]
+                    | group_by(.name) | map(max_by(.id))')
             n=$(jq 'length' <<<"$runs")
             pending=$(jq '[.[]|select(.status!="completed")]|length' <<<"$runs")
             bad=$(jq -r '[.[]|select(.status=="completed" and (.conclusion|IN("success","skipped","neutral")|not))|"\(.name)=\(.conclusion)"]|join(" ")' <<<"$runs")

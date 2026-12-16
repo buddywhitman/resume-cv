@@ -89,6 +89,46 @@ non-`main` refs; see [ADR 028](../adr/028-ci-cd-parallelism-caching-and-concurre
   *(ADR 027: test runner consolidation; ADR 028: parallelism and caching, with the 2026-11-05
   minutes addendum.)*
 
+## What blocks a merge, and the PR gate (2026-12-16)
+
+Every PR into `beta` or `main` has one required check, `ci-gate` (`.github/workflows/pr-gate.yml`).
+It waits for Scraper CI's jobs on the PR's head commit and fails if any of them failed. Auto-merge
+waits for it, so **a failing drift guard blocks the merge**: nothing merges around it.
+
+The drift guards are ordinary tests in the fast unit suite (`unit-tests`), so they run on every PR
+that touches `scraper/`:
+
+| Guard | Fails when |
+|---|---|
+| `test_surface_sync` | `docs/reference/` is stale (run `scripts/gen_reference.py`), or a tool, endpoint, quota, dataset, page or setting is missing from a surface that must list it |
+| `test_event_catalogue` | an event in the code is missing from `docs/observability.md`, or a listed one no longer exists |
+| `test_deploy_manifest` | a new root module is missing from `deploy.ps1` or the deploy job's `FILES` |
+| `test_template_build` | `dashboard_template.html` was not rebuilt from `src/` |
+| `test_legal_pages` | `legal/*.html` changed without regenerating `legal_pages.py`, or a slug is missing from the footer, sitemap or `llms.txt` |
+| `test_upgrade_modal_plan_sync`, `test_tier_labels`, `test_copy_voice` | pricing and plan copy disagree with `dodo_payments.py`, or copy breaks the voice rules |
+
+Why the inbox filled with red `ci-gate` runs, and what changed:
+
+- Adding `full-ci` only counted from the next push, so UI PRs were re-pushed once. The old head's
+  Scraper CI was cancelled, and the three gate runs on it (opened, labeled, ready_for_review) each
+  saw `cancelled` and failed. Every PR sent three failure emails for a commit nobody was merging.
+- Now Scraper CI also starts on `labeled` (only for `full-ci`; other labels skip every job), so no
+  re-push is needed.
+- A gate run exits green as soon as the PR's head is a newer commit, or a newer gate run exists on
+  the same commit (GitHub reads the newest check of a name), and it reads only the latest run of
+  each job, so a run cancelled in favour of a fuller one is not a failure.
+
+## Scoped browser suites (2026-12-16)
+
+Suites that guard one area (the intel workspace, the employer workspace, the hero video, the
+language bar, the tier button) ran on every full-ci PR whatever it changed: about 4 of the 9
+minutes. `SCOPED` in `scraper/tests/run_browser_e2e.py` now names each one's area as file paths
+and words in the changed lines; on a pull request (`--changed-from HEAD^1`, the base of GitHub's
+test merge) a scoped suite runs only when the change touches its area or the suite itself. A push
+to `main` (the deploy gate) and a local run still run every suite, so a regression in an area a PR
+did not seem to touch is still caught before production. A suite not in `SCOPED` is core and
+always runs; add one there only together with the area it guards.
+
 ## CI runner
 
 `unit-tests` runs on a hosted runner by default (2026-12-13): the repository is public, so hosted minutes are free, and a hosted runner is always there. A self-hosted runner is opt-in, for when you want CI off GitHub's machines. Never the edge node, which serves traffic on 8 GB of RAM:

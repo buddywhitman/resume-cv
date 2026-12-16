@@ -50,6 +50,56 @@ BROWSER_SUITES = [
     "test_ux_rules_e2e.py",
 ]
 
+# Suites that guard one area and once ran on every full-ci pull request whatever it changed:
+# the intel workspace alone was 2.5 of the 9 minutes. On a pull request (--changed-from the base)
+# such a suite runs only when the change touches its area: a path that matches `paths`, a changed
+# line (added or removed) that matches `diff`, or the suite file itself. Everything else, and every
+# suite on a push to main (the deploy gate) or a local run, runs as before. A suite NOT listed here
+# is core and always runs; add one here only with the area it guards.
+SCOPED = {
+    "test_intel_workspace_e2e.py": {"paths": r"^scraper/(intel|labour_market|lm_|signals|hiring_signals|entities|organizations|audience_access|b2b_pages)",
+                                    "diff": r"intel|\bia[A-Z]\w*\(|\blm\(|view=intel|data-ia"},
+    "test_intel_personas_e2e.py": {"paths": r"^scraper/(intel|labour_market|lm_|audience_access|organizations)",
+                                   "diff": r"intel|\bia[A-Z]\w*\(|\blm\(|persona|data-ia"},
+    "test_intel_responsive_e2e.py": {"paths": r"^scraper/(intel|labour_market|lm_|b2b_pages)",
+                                     "diff": r"intel|\bia[A-Z]\w*\(|data-ia|@media"},
+    "test_employer_workspace_e2e.py": {"paths": r"^scraper/(employer_|organizations|clerk_orgs)", "diff": r"employer"},
+    "test_hero_video_fullscreen.py": {"paths": r"^scraper/assets/hero", "diff": r"hero|[Ff]ullscreen"},
+    "test_lang_bar_e2e.py": {"paths": r"i18n|translat", "diff": r"langYes|langNo|maybeSuggestLang|lang-bar|langBar"},
+    "test_tier_cta_responsive.py": {"paths": r"^scraper/dodo_payments", "diff": r"tierCta|tier-cta|shPay"},
+    "test_tier_cta_click.py": {"paths": r"^scraper/dodo_payments", "diff": r"tierCta|tier-cta|shPay"},
+}
+
+
+def changed_since(base: str):
+    """(paths, changed lines) between `base` and HEAD, or None when git cannot tell (then
+    everything runs)."""
+    repo = os.path.dirname(SCRAPER_DIR)
+    try:
+        names = subprocess.run(["git", "diff", "--name-only", base, "HEAD"], cwd=repo,
+                               capture_output=True, text=True, check=True).stdout.split()
+        diff = subprocess.run(["git", "diff", "-U0", base, "HEAD", "--", "scraper/"], cwd=repo,
+                              capture_output=True, text=True, check=True).stdout
+    except (subprocess.CalledProcessError, OSError):
+        return None
+    lines = "\n".join(ln[1:] for ln in diff.splitlines()
+                      if ln[:1] in "+-" and not ln.startswith(("+++", "---")))
+    return names, lines
+
+
+def in_scope(suite: str, changed) -> bool:
+    import re
+    sc = SCOPED.get(suite)
+    if sc is None or changed is None:
+        return True
+    names, lines = changed
+    if any(n.endswith("tests/" + suite) for n in names):
+        return True
+    if any(re.search(sc["paths"], n) for n in names):
+        return True
+    return bool(sc.get("diff") and re.search(sc["diff"], lines))
+
+
 # Suites that need longer than the default. The site sweep starts its own server (about a
 # minute with the DB) and then audits ~30 pages in 4 parallel viewports.
 SUITE_TIMEOUT = {"test_site_qa_e2e.py": 600, "test_perf_budget_e2e.py": 420}
@@ -58,6 +108,8 @@ SUITE_TIMEOUT = {"test_site_qa_e2e.py": 600, "test_perf_budget_e2e.py": 420}
 def main():
     parser = argparse.ArgumentParser(description="Run Playwright browser E2E test suites")
     parser.add_argument("-f", "--failfast", action="store_true", help="Stop on first failed suite")
+    parser.add_argument("--changed-from", metavar="REF",
+                        help="Run scoped suites (SCOPED) only when the change since REF touches their area")
     parser.add_argument("--list", action="store_true", help="List all browser suites and exit")
     parser.add_argument("filter", nargs="?", default="", help="Optional substring to filter suites")
     args = parser.parse_args()
@@ -69,6 +121,13 @@ def main():
         for s in suites:
             print(f"  {s}")
         sys.exit(0)
+
+    if args.changed_from:
+        changed = changed_since(args.changed_from)
+        skipped = [s for s in suites if not in_scope(s, changed)]
+        suites = [s for s in suites if s not in skipped]
+        if skipped:
+            print(f"Out of scope for this change, not run (they run on the push to main): {', '.join(skipped)}")
 
     if not suites:
         print(f"No browser suites matched filter: '{args.filter}'", file=sys.stderr)

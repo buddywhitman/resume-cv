@@ -33,6 +33,10 @@ on:
       - "scripts/ci_already_tested.sh"
       - ".github/workflows/scraper-ci.yml"
   pull_request:
+    # `labeled` so adding `full-ci` starts the full run on the same commit; before, the label
+    # only counted from the next push, so every UI PR was re-pushed once, and the superseded
+    # run's cancellation reached the PR gate as a failure. Other labels skip every job (below).
+    types: [opened, synchronize, reopened, labeled]
     paths:
       - "scraper/**"
       - "!scraper/**/*.md"
@@ -58,7 +62,9 @@ jobs:
   unit-tests:
     # The promotion PR (release/next -> main) carries only what beta already tested, so it needs no
     # run of its own; the push after the merge re-checks that (scripts/ci_already_tested.sh).
-    if: github.event_name != 'pull_request' || github.head_ref != 'release/next'
+    if: >-
+      github.event_name != 'pull_request' || (github.head_ref != 'release/next'
+      && (github.event.action != 'labeled' || github.event.label.name == 'full-ci'))
     # Hosted by default (2026-12-13). The repository is public, so hosted minutes are free, and a
     # hosted runner is always there: when the laptop runner slept, every run queued for 40 minutes
     # and nothing could merge. Opt in to a self-hosted runner with the repository variable
@@ -302,6 +308,11 @@ jobs:
 
     steps:
       - uses: actions/checkout@v5
+        with:
+          # Two commits on a pull request (GitHub's test merge and its base) so the runner can
+          # see what the change touched and skip suites scoped to areas it does not
+          # (SCOPED in tests/run_browser_e2e.py). A push runs every suite.
+          fetch-depth: 2
 
       - uses: actions/setup-python@v6
         with:
@@ -342,7 +353,11 @@ jobs:
           # test_perf_budget_e2e.py writes every measured number here (uploaded below).
           PERF_JSON: ${{ github.workspace }}/perf-budget.json
         run: |
-          python tests/run_browser_e2e.py
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            python tests/run_browser_e2e.py --changed-from HEAD^1
+          else
+            python tests/run_browser_e2e.py
+          fi
           python -m unittest tests.test_routing_e2e -v
 
       - name: Query plans (every request-path query can use an index; no query-per-row)
