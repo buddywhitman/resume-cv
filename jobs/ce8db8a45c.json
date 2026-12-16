@@ -1,0 +1,38 @@
+{
+ "ats": "greenhouse",
+ "company": "Graphcore",
+ "dedupe_key": "graphcoresiliconverificationengineer",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [
+   "stage"
+  ],
+  "reasons": [
+   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "unknown"
+ },
+ "first_seen": "2026-12-16T02:15:17Z",
+ "history": [],
+ "id": "ce8db8a45c",
+ "location": "Bengaluru, India",
+ "location_scope": "india",
+ "posted_at": "2026-12-09",
+ "reasons": [
+  "role family: embedded / firmware / silicon software (+26)",
+  "seniority None, yoe_min None (+16)",
+  "location: Bengaluru on-site (+20)"
+ ],
+ "score": 70,
+ "source": "board:greenhouse",
+ "status": "needs_check",
+ "tier": "mass",
+ "title": "Silicon Verification Engineer",
+ "track": "embedded",
+ "updated_at": "2026-12-16T02:16:37Z",
+ "url": "https://job-boards.greenhouse.io/graphcore/jobs/8973784002",
+ "work_mode": null
+}

@@ -1,0 +1,39 @@
+{
+ "ats": "ashby",
+ "company": "ElevenLabs",
+ "dedupe_key": "elevenlabsfullstackengineerbackendleaningpoland",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": false,
+  "needs": [],
+  "reasons": [
+   "ok: remote and open to contractors or hires outside its home region",
+   "ok: remote: available from 2026-12",
+   "ok: startup at Series C (publicly stated)"
+  ],
+  "remote": true,
+  "verdict": "ok"
+ },
+ "employment_type": "FullTime",
+ "first_seen": "2026-12-16T02:14:00Z",
+ "history": [],
+ "id": "492236d904",
+ "location": "Poland",
+ "location_scope": "abroad",
+ "posted_at": "2026-12-15",
+ "reasons": [
+  "role family: full-stack / product engineering (+32)",
+  "seniority None, yoe_min None (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)",
+  "deep target: ElevenLabs (+15)"
+ ],
+ "score": 76,
+ "source": "board:ashby",
+ "status": "overflow",
+ "tier": "deep",
+ "title": "Full-Stack Engineer (Backend Leaning) - Poland",
+ "track": "full-stack",
+ "updated_at": "2026-12-16T02:14:33Z",
+ "url": "https://jobs.ashbyhq.com/ElevenLabs/777342d9-9256-4227-8aaa-8bd8e4b6a08b",
+ "work_mode": "hybrid"
+}

@@ -1,0 +1,35 @@
+{
+ "ats": "greenhouse",
+ "company": "GitLab",
+ "dedupe_key": "gitlabassociatebackendengineer",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": true,
+  "needs": [],
+  "reasons": [
+   "stretch: remote listed for 'united kingdom' with no residency or authorisation requirement: apply as a contractor through your Indian company"
+  ],
+  "remote": true,
+  "verdict": "stretch"
+ },
+ "first_seen": "2026-12-16T02:15:14Z",
+ "history": [],
+ "id": "3a9775b315",
+ "location": "Remote, United Kingdom",
+ "location_scope": "remote",
+ "posted_at": "2026-12-08",
+ "reasons": [
+  "role family: systems / backend / distributed (+20)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, listed for united kingdom: open through the contractor route unless the description closes it (+14)"
+ ],
+ "score": 58,
+ "source": "board:greenhouse",
+ "status": "overflow",
+ "tier": "mass",
+ "title": "Associate Backend Engineer",
+ "track": "backend",
+ "updated_at": "2026-12-16T02:16:29Z",
+ "url": "https://job-boards.greenhouse.io/gitlab/jobs/8955474002",
+ "work_mode": "remote"
+}

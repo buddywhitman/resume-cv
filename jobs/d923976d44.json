@@ -1,0 +1,35 @@
+{
+ "ats": "generic",
+ "company": "Databricks",
+ "dedupe_key": "databricksaiengineeraifde",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "stretch"
+ },
+ "first_seen": "2026-12-16T02:14:42Z",
+ "history": [],
+ "id": "d923976d44",
+ "location": "Bengaluru, India",
+ "location_scope": "india",
+ "posted_at": "2026-12-11",
+ "reasons": [
+  "role family: forward deployed / solutions (+35)",
+  "seniority None, yoe_min None (+16)",
+  "location: Bengaluru on-site (+20)"
+ ],
+ "score": 79,
+ "source": "board:greenhouse",
+ "status": "overflow",
+ "tier": "mass",
+ "title": "AI Engineer, AI FDE",
+ "track": "forward-deployed",
+ "updated_at": "2026-12-16T02:16:29Z",
+ "url": "https://databricks.com/company/careers/open-positions/job?gh_jid=8878948002",
+ "work_mode": null
+}
