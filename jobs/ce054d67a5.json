@@ -15,10 +15,17 @@
   "verdict": "ok"
  },
  "first_seen": "2026-11-14T05:41:29Z",
- "history": [],
+ "history": [
+  {
+   "at": "2026-12-16T02:17:49Z",
+   "from": "overflow",
+   "to": "closed"
+  }
+ ],
  "id": "ce054d67a5",
  "location": "Bangalore, India; Remote, Poland",
  "location_scope": "india",
+ "note": "Posting gone upstream (greenhouse HTTP 404), swept 2026-12-14.",
  "posted_at": "2026-10-09",
  "reasons": [
   "role family: systems / backend / distributed (+20)",
@@ -27,11 +34,11 @@
  ],
  "score": 64,
  "source": "board:greenhouse",
- "status": "overflow",
+ "status": "closed",
  "tier": "mass",
  "title": "People Systems Engineer",
  "track": "backend",
- "updated_at": "2026-12-04T02:32:47Z",
+ "updated_at": "2026-12-16T02:17:49Z",
  "url": "https://job-boards.greenhouse.io/gitlab/jobs/8861748002",
  "work_mode": "remote"
 }

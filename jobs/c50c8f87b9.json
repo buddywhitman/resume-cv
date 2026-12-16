@@ -22,6 +22,11 @@
    "at": "2026-12-06T14:18:58Z",
    "from": "scored",
    "to": "tailored"
+  },
+  {
+   "at": "2026-12-16T02:17:49Z",
+   "from": "tailored",
+   "to": "closed"
   }
  ],
  "hold_reason": "",
@@ -29,6 +34,7 @@
  "jd_match": 1.0,
  "location": "London, UK",
  "location_scope": "abroad",
+ "note": "Posting gone upstream (ashby posting id absent from a readable board), swept 2026-12-14.",
  "packet": "applications/c50c8f87b9",
  "posted_at": "2026-09-14",
  "reasons": [
@@ -39,11 +45,11 @@
  ],
  "score": 75,
  "source": "board:ashby",
- "status": "tailored",
+ "status": "closed",
  "tier": "deep",
  "title": "Applied AI Engineer, Government, International",
  "track": "ai-eng",
- "updated_at": "2026-12-06T14:18:58Z",
+ "updated_at": "2026-12-16T02:17:49Z",
  "url": "https://jobs.ashbyhq.com/openai/6c01266f-6ddb-42d1-a529-84736ae8587a",
  "work_mode": "hybrid"
 }

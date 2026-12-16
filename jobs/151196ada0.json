@@ -14,10 +14,17 @@
   "verdict": "stretch"
  },
  "first_seen": "2026-11-12T17:10:58Z",
- "history": [],
+ "history": [
+  {
+   "at": "2026-12-16T02:17:49Z",
+   "from": "overflow",
+   "to": "closed"
+  }
+ ],
  "id": "151196ada0",
  "location": "London, UK",
  "location_scope": "abroad",
+ "note": "Posting gone upstream (greenhouse HTTP 404), swept 2026-12-14.",
  "posted_at": "2026-09-02",
  "reasons": [
   "role family: systems / backend / distributed (+20)",
@@ -27,11 +34,11 @@
  ],
  "score": 64,
  "source": "board:greenhouse",
- "status": "overflow",
+ "status": "closed",
  "tier": "deep",
  "title": "Software Engineer, Observability & Profiling",
  "track": "backend",
- "updated_at": "2026-12-04T02:32:57Z",
+ "updated_at": "2026-12-16T02:17:49Z",
  "url": "https://job-boards.greenhouse.io/anthropic/jobs/5412272008",
  "work_mode": null
 }

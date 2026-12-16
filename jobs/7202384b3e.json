@@ -27,11 +27,11 @@
  ],
  "score": 58,
  "source": "board:greenhouse",
- "status": "overflow",
+ "status": "scored",
  "tier": "mass",
  "title": "Senior Software Developer - Storage Engine, Database Internals - Elasticsearch",
  "track": "backend",
- "updated_at": "2026-12-16T02:16:29Z",
+ "updated_at": "2026-12-16T02:17:42Z",
  "url": "https://jobs.elastic.co/jobs?gh_jid=8418949&gh_jid=8418949",
  "work_mode": null
 }

@@ -21,6 +21,11 @@
    "at": "2026-11-14T17:11:51Z",
    "from": "scored",
    "to": "tailored"
+  },
+  {
+   "at": "2026-12-16T02:17:49Z",
+   "from": "tailored",
+   "to": "closed"
   }
  ],
  "hold_reason": "",
@@ -28,6 +33,7 @@
  "jd_match": 0.857,
  "location": "Remote (US)",
  "location_scope": "remote",
+ "note": "Posting gone upstream (ashby posting id absent from a readable board), swept 2026-12-14.",
  "packet": "applications/9934d2fc2e",
  "posted_at": "2026-11-09",
  "reasons": [
@@ -37,11 +43,11 @@
  ],
  "score": 58,
  "source": "board:ashby",
- "status": "tailored",
+ "status": "closed",
  "tier": "mass",
  "title": "Software Engineer, Backend, Comms Platform",
  "track": "backend",
- "updated_at": "2026-12-06T09:01:00Z",
+ "updated_at": "2026-12-16T02:17:49Z",
  "url": "https://jobs.ashbyhq.com/ramp/939892e5-5273-4bfc-8c41-a6c51cabb228",
  "work_mode": "remote"
 }

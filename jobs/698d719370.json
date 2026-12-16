@@ -22,6 +22,11 @@
    "at": "2026-12-03T14:17:46Z",
    "from": "scored",
    "to": "tailored"
+  },
+  {
+   "at": "2026-12-16T02:17:49Z",
+   "from": "tailored",
+   "to": "closed"
   }
  ],
  "hold_reason": "",
@@ -29,6 +34,7 @@
  "jd_match": 0.821,
  "location": "Bengaluru",
  "location_scope": "india",
+ "note": "Posting gone upstream (ashby posting id absent from a readable board), swept 2026-12-14.",
  "packet": "applications/698d719370",
  "posted_at": "2026-12-03",
  "reasons": [
@@ -39,11 +45,11 @@
  ],
  "score": 79,
  "source": "board:ashby",
- "status": "tailored",
+ "status": "closed",
  "tier": "deep",
  "title": "Backend Engineer - API Team",
  "track": "backend",
- "updated_at": "2026-12-04T02:31:55Z",
+ "updated_at": "2026-12-16T02:17:49Z",
  "url": "https://jobs.ashbyhq.com/sarvam/f46a00ea-a25b-478d-92b9-7a2deb129f5b",
  "work_mode": null
 }

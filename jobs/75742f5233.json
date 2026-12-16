@@ -16,10 +16,17 @@
  },
  "employment_type": "Full-Time",
  "first_seen": "2026-11-24T14:18:29Z",
- "history": [],
+ "history": [
+  {
+   "at": "2026-12-16T02:17:49Z",
+   "from": "needs_check",
+   "to": "closed"
+  }
+ ],
  "id": "75742f5233",
  "location": "Remote",
  "location_scope": "remote",
+ "note": "Posting gone upstream (lever HTTP 404), swept 2026-12-14.",
  "reasons": [
   "role family: systems / backend / distributed (+20)",
   "seniority new_grad, yoe_min None (+25)",
@@ -28,11 +35,11 @@
  "role_type": "new_grad",
  "score": 73,
  "source": "board:lever",
- "status": "needs_check",
+ "status": "closed",
  "tier": "mass",
  "title": "Junior Backend Developer (Node.js)",
  "track": "backend",
- "updated_at": "2026-12-16T02:16:37Z",
+ "updated_at": "2026-12-16T02:17:49Z",
  "url": "https://jobs.lever.co/masterborn-2/449dab93-d089-4094-ab7e-1cea3e2ad4d1",
  "work_mode": "remote"
 }

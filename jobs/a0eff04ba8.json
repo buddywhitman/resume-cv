@@ -17,10 +17,17 @@
  },
  "employment_type": "FullTime",
  "first_seen": "2026-11-27T02:21:01Z",
- "history": [],
+ "history": [
+  {
+   "at": "2026-12-16T02:17:49Z",
+   "from": "needs_check",
+   "to": "closed"
+  }
+ ],
  "id": "a0eff04ba8",
  "location": "Bengaluru",
  "location_scope": "india",
+ "note": "Posting gone upstream (ashby posting id absent from a readable board), swept 2026-12-14.",
  "posted_at": "2026-09-22",
  "reasons": [
   "role family: AI / agent engineering (+22)",
@@ -29,11 +36,11 @@
  ],
  "score": 66,
  "source": "board:ashby",
- "status": "needs_check",
+ "status": "closed",
  "tier": "mass",
  "title": "Machine Learning Engineer",
  "track": "ai-eng",
- "updated_at": "2026-12-16T02:16:37Z",
+ "updated_at": "2026-12-16T02:17:49Z",
  "url": "https://jobs.ashbyhq.com/Wisdom-AI/35029bbd-c8cd-448a-8491-65ea639dbea2",
  "work_mode": null
 }

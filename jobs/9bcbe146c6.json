@@ -17,10 +17,17 @@
  },
  "employment_type": "FullTime",
  "first_seen": "2026-11-25T14:19:12Z",
- "history": [],
+ "history": [
+  {
+   "at": "2026-12-16T02:17:49Z",
+   "from": "needs_check",
+   "to": "closed"
+  }
+ ],
  "id": "9bcbe146c6",
  "location": "London, UK",
  "location_scope": "abroad",
+ "note": "Posting gone upstream (ashby posting id absent from a readable board), swept 2026-12-14.",
  "posted_at": "2026-11-25",
  "reasons": [
   "role family: systems / backend / distributed (+20)",
@@ -29,11 +36,11 @@
  ],
  "score": 58,
  "source": "board:ashby",
- "status": "needs_check",
+ "status": "closed",
  "tier": "mass",
  "title": "Go Backend Engineer - Internal Systems",
  "track": "backend",
- "updated_at": "2026-12-16T02:16:37Z",
+ "updated_at": "2026-12-16T02:17:49Z",
  "url": "https://jobs.ashbyhq.com/qonto/1c527138-c252-417d-92cb-a9793857ca10",
  "work_mode": "hybrid"
 }

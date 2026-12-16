@@ -25,6 +25,11 @@
    "at": "2026-11-14T11:14:36Z",
    "from": "scored",
    "to": "tailored"
+  },
+  {
+   "at": "2026-12-16T02:17:49Z",
+   "from": "tailored",
+   "to": "closed"
   }
  ],
  "hold_reason": "",
@@ -32,6 +37,7 @@
  "jd_match": 1.0,
  "location": "Remote",
  "location_scope": "remote",
+ "note": "Posting gone upstream (ashby posting id absent from a readable board), swept 2026-12-14.",
  "packet": "applications/9f7ae8eda3",
  "posted_at": "2026-11-03",
  "reasons": [
@@ -42,11 +48,11 @@
  ],
  "score": 91,
  "source": "board:ashby",
- "status": "tailored",
+ "status": "closed",
  "tier": "deep",
  "title": "Full-Stack Engineer (Frontend Leaning) - Studio",
  "track": "full-stack",
- "updated_at": "2026-12-08T15:25:58Z",
+ "updated_at": "2026-12-16T02:17:49Z",
  "url": "https://jobs.ashbyhq.com/ElevenLabs/e6924f60-c8cc-42b3-9d05-2442ec30e12d",
  "work_mode": "remote"
 }

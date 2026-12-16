@@ -14,10 +14,17 @@
  },
  "employment_type": "FullTime",
  "first_seen": "2026-11-15T02:18:58Z",
- "history": [],
+ "history": [
+  {
+   "at": "2026-12-16T02:17:49Z",
+   "from": "overflow",
+   "to": "closed"
+  }
+ ],
  "id": "db6691adef",
  "location": "Remote - EMEA",
  "location_scope": "remote",
+ "note": "Posting gone upstream (ashby posting id absent from a readable board), swept 2026-12-14.",
  "posted_at": "2026-05-26",
  "reasons": [
   "role family: systems / backend / distributed (+20)",
@@ -26,11 +33,11 @@
  ],
  "score": 58,
  "source": "board:ashby",
- "status": "overflow",
+ "status": "closed",
  "tier": "mass",
  "title": "Backend Engineer: Retail Media",
  "track": "backend",
- "updated_at": "2026-12-04T02:21:58Z",
+ "updated_at": "2026-12-16T02:17:49Z",
  "url": "https://jobs.ashbyhq.com/constructor/6088b9a0-1714-4ba3-9860-4622b0647d4f",
  "work_mode": "remote"
 }

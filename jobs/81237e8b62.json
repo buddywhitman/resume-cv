@@ -15,10 +15,17 @@
  },
  "employment_type": "FullTime",
  "first_seen": "2026-11-12T17:10:43Z",
- "history": [],
+ "history": [
+  {
+   "at": "2026-12-16T02:17:49Z",
+   "from": "overflow",
+   "to": "closed"
+  }
+ ],
  "id": "81237e8b62",
  "location": "Paris",
  "location_scope": "abroad",
+ "note": "Posting gone upstream (ashby posting id absent from a readable board), swept 2026-12-14.",
  "posted_at": "2026-10-28",
  "reasons": [
   "role family: systems / backend / distributed (+20)",
@@ -28,11 +35,11 @@
  ],
  "score": 64,
  "source": "board:ashby",
- "status": "overflow",
+ "status": "closed",
  "tier": "deep",
  "title": "Software Engineer,  Frontend",
  "track": "backend",
- "updated_at": "2026-12-04T02:32:57Z",
+ "updated_at": "2026-12-16T02:17:49Z",
  "url": "https://jobs.ashbyhq.com/mistral.ai/c0d319b2-eeef-471f-b4b1-db1f6c56289c",
  "work_mode": null
 }
