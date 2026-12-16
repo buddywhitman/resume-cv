@@ -1045,3 +1045,12 @@ to 33, inline `style=` attributes fell from 321 to 127: repeated and one-off sty
 `app.css`. `display` stays inline on purpose (the script toggles it and reads `style.display === "block"`), and utilities on
 properties the script writes through `el.style` are not `!important`, so those writes still win. The served HTML also drops
 CSS comments (`dashboard._strip_style_comments`, ~54KB), which keep living in `src/app.css`.
+
+## Asks breakdown on the card (D2, #444, 2026-12-16)
+
+The card's "Meets N of M asks" badge is a button with an info icon. Hover (on devices that hover), focus or tap
+opens a small column listing every ask the person set: a tick for met (`asks.hit`), a cross for a posting that
+says otherwise (`asks.missed`), and a dash for a posting that does not say (`asks.silent`, never counted as a
+miss). Escape or another tap closes it; tapping it never opens the role underneath. `asks_met` in
+`suitability_scorer.py` returns `hit` alongside the counts. `asks_breakdown_viewed` measures how often people
+look.

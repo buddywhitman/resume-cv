@@ -5811,12 +5811,23 @@ function shareJob(id){
 // stays the sort key and is used here only when the person has set no ask we can check.
 function matchBadge(j){
   var a = j.asks;
-  if (a && a.of > 0) {
-    var tip = [];
-    if (a.missed && a.missed.length) tip.push("Does not meet: " + a.missed.join(", "));
-    if (a.silent && a.silent.length) tip.push("Posting does not say: " + a.silent.join(", "));
-    return '<span class="b match"' + (tip.length ? ' title="' + esc(tip.join(". ")) + '"' : "") + '>' +
-      esc(fmt(t("b_asks"), { n: a.met, m: a.of })) + '</span>';
+  if (a && (a.of > 0 || (a.silent && a.silent.length))) {
+    // D2 (#444): "Meets 3 of 4 asks" plus an info icon. Hover, focus or tap shows a column
+    // with every ask the person set and how this role stands on it, so the count never has
+    // to be taken on trust and the card stays one badge wide.
+    var rows = (a.hit || []).map(function(l){ return ["ok", l, tl("Yes")]; })
+      .concat((a.missed || []).map(function(l){ return ["no", l, tl("No")]; }))
+      .concat((a.silent || []).map(function(l){ return ["na", l, tl("Posting does not say")]; }));
+    var pid = "asks-" + j.id;
+    var label = a.of > 0 ? fmt(t("b_asks"), { n: a.met, m: a.of }) : tl("Your asks");
+    return '<span class="asks-wrap"><button type="button" class="b match asks-i" data-asks="' + j.id +
+      '" aria-expanded="false" aria-controls="' + pid + '">' + esc(label) +
+      '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.5v.5"/></svg></button>' +
+      '<span class="asks-pop" id="' + pid + '" role="tooltip"><b>' + esc(tl("Your asks")) + '</b>' +
+      rows.map(function(r){
+        return '<span class="asks-row ' + r[0] + '"><i aria-hidden="true">' + (r[0] === "ok" ? "✓" : r[0] === "no" ? "✕" : "–") +
+          '</i>' + esc(tl(r[1])) + '<span class="sr-only">: ' + esc(r[2]) + '</span></span>';
+      }).join("") + '</span></span>';
   }
   return '<span class="b match">' + esc(fmt(t("b_match"), { n: j.match })) + '</span>';
 }
@@ -16663,6 +16674,25 @@ function applyRovingTabindex(){
   });
 }
 
+// One asks_breakdown_viewed per role per page view, however it was opened, so the share of
+// people who check the breakdown (D2's question) is countable.
+var _asksSeen = {};
+function asksSeen(id, how){
+  if (_asksSeen[id]) return;
+  _asksSeen[id] = 1;
+  var j = (typeof RAW_JOBS !== "undefined" ? RAW_JOBS : []).filter(function(x){ return x.id === id; })[0] || {};
+  var a = j.asks || {};
+  track("asks_breakdown_viewed", { job_id: id, how: how, met: a.met, of: a.of, silent: (a.silent || []).length });
+}
+document.addEventListener("mouseover", function(e){
+  var b = e.target.closest && e.target.closest(".asks-i");
+  if (b) asksSeen(+b.dataset.asks, "hover");
+}, { passive: true });
+document.addEventListener("keydown", function(e){
+  if (e.key !== "Escape") return;
+  document.querySelectorAll(".asks-wrap.open").forEach(function(x){ x.classList.remove("open"); x.firstChild.setAttribute("aria-expanded", "false"); });
+});
+
 /* ── Global Event Delegation ─────────────────────────── */
 document.addEventListener("click", function(e){
   // Links that name a screen (the app logo) swap screens instead of reloading the whole
@@ -16680,6 +16710,13 @@ document.addEventListener("click", function(e){
     return;
   }
   if (b.dataset.go) return go(b.dataset.go);
+  if (b.dataset.asks) {
+    // A tap opens the breakdown in place; it never opens the role underneath.
+    var w = b.parentNode, on = !w.classList.contains("open");
+    document.querySelectorAll(".asks-wrap.open").forEach(function(x){ x.classList.remove("open"); x.firstChild.setAttribute("aria-expanded", "false"); });
+    if (on) { w.classList.add("open"); b.setAttribute("aria-expanded", "true"); asksSeen(+b.dataset.asks, "tap"); }
+    return;
+  }
   if (b.dataset.group) {
     var g = b.dataset.group;
     state.open[g] = !state.open[g];

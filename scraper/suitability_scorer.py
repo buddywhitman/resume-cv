@@ -673,6 +673,9 @@ def asks_met(job_meta: Dict = None, user_prefs: Dict = None) -> Dict:
     return {
         "met": sum(1 for _, ok in known if ok),
         "of": len(known),
+        # D2 (#444): the hover breakdown lists every ask with a tick, so the met ones are named
+        # too, in the order the person set them.
+        "hit": [label for label, ok in known if ok],
         "missed": [label for label, ok in known if not ok],
         "silent": [label for label, ok in checks if ok is None],
     }
