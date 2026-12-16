@@ -45,6 +45,7 @@ LEVELS = ("internship", "new_grad", "entry", "experienced")
 VIEWS = ("cards", "table", "map", "swipe")
 SURFACES = ("auto", "map", "jobs", "home", "campus")
 _SLUG = re.compile(r"^[a-z0-9][a-z0-9-]{0,60}$")
+_UTM_CHARS = re.compile(r"^[A-Za-z0-9_.-]{1,64}$")
 _FREE = re.compile(r"^[a-z0-9][a-z0-9 .&+-]{0,60}$")
 _PII = (re.compile(r"@"), re.compile(r"\d{7,}"), re.compile(r"https?:", re.I))
 
@@ -64,6 +65,9 @@ def validate(utm: dict | None = None, intent: dict | None = None, strict: bool =
     strict=False accepts sources and mediums outside the convention (reading old links)."""
     errs = []
     utm, intent = utm or {}, intent or {}
+    for k, v in utm.items():
+        if not _UTM_CHARS.match(str(v)):
+            errs.append(f"{k} {v!r} may only use letters, digits, dash, dot and underscore")
     for k, v in list(utm.items()) + list(intent.items()):
         if _pii(str(v)):
             errs.append(f"{k} looks like personal data or a URL ({v!r}); never put either in a link")
@@ -187,8 +191,12 @@ def carry_params(raw_query: str) -> list[tuple[str, str]]:
         if k not in UTM_KEYS and k not in INTENT_KEYS:
             continue
         v = v.strip()[:64]
-        bucket = {k: v}
-        if validate(bucket if k in UTM_KEYS else None, bucket if k in INTENT_KEYS else None, strict=False):
+        if k in UTM_KEYS:
+            # Checked one key at a time, so the source is stood in for: a lone medium is fine here.
+            bad = validate({"utm_source": "seo", k: v}, None, strict=False)
+        else:
+            bad = validate(None, {k: v}, strict=False)
+        if bad:
             continue
         out.append((k, v))
     return out

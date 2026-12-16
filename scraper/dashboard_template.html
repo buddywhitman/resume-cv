@@ -559,6 +559,8 @@ html.had-session #bootSkel{display:block}
 .slot .drop.media{padding:0;background-image:none;gap:0;overflow:hidden}
 .slot .drop.media video,.slot .drop.media img{width:100%;height:100%;object-fit:cover;display:block}
 .hero-video-wrap{position:relative}
+.hero-video-wrap.is-map .hero-map{display:block;line-height:0}
+.hero-video-wrap.is-map img{display:block;width:100%;height:auto;aspect-ratio:1200/630;object-fit:cover;background:var(--surface-2)}
 /* Hidden until asked for: opacity, not [hidden]/display, so the fade is genuinely
    smooth rather than a hard pop -- and so a screen reader/keyboard user tabbing to it
    still finds it (a hidden-until-hover control that's also unreachable by Tab would be
@@ -5134,6 +5136,34 @@ function personProps(){
 // job. Called after the first feed render (or once the landing page is shown), and then
 // only when the main thread is idle.
 var LANDING_QS = location.search;
+// D3 (#445): a reel, DM, campaign or hub link can say what the visitor came for (links.py builds
+// and documents them). Read here, before the router rewrites the URL, kept for 14 days, and
+// applied once to the first feed after sign-up (applyLandingIntent). Only lower-case words,
+// digits and dashes are kept; anything else in the link is ignored.
+var INTENT_KEYS = ["place", "city", "field", "level", "visa", "company", "q", "view"];
+var LANDING_INTENT = (function(){
+  var out = null;
+  try {
+    var q = new URLSearchParams(LANDING_QS), got = {}, n = 0;
+    INTENT_KEYS.forEach(function(k){
+      var v = (q.get(k) || "").toLowerCase().trim().slice(0, 64);
+      if (!v || !/^[a-z0-9][a-z0-9 .&+-]*$/.test(v)) return;
+      if (k === "view" && ["cards", "table", "map", "swipe"].indexOf(v) < 0) return;
+      got[k] = v; if (k !== "view") n++;
+    });
+    // A bare ?view=map is the view switch's own link, not an intent.
+    if (n) {
+      got.at = Date.now();
+      ["utm_source", "utm_content"].forEach(function(k){ if (q.get(k)) got[k] = q.get(k).slice(0, 64); });
+      localStorage.setItem("guaq.intent", JSON.stringify(got));
+      out = got;
+    } else {
+      out = JSON.parse(localStorage.getItem("guaq.intent") || "null");
+      if (out && !(Date.now() - (out.at || 0) < 14 * 864e5)) { localStorage.removeItem("guaq.intent"); out = null; }
+    }
+  } catch (e) { out = null; }
+  return out;
+})();
 var _phScheduled = false;
 function schedulePostHog(){
   if (!PH_ON || _phScheduled) return;
@@ -15669,6 +15699,96 @@ function fetchNextPage(){
 // to the loading skeleton on every chip click both looked broken (a ~400ms empty feed per
 // click) and hid the fact that the client-side pass has already narrowed the visible rows
 // correctly - the server round trip only *widens* the pool beyond the current page.
+// D3 (#445): the first feed after sign-up opens on what the link promised, once. Each part is
+// applied only if this profile's feed offers it (a chip that would show nothing is skipped and
+// counted as missed), the banner says what was applied, and one click shows the whole feed.
+function intentPlaceScope(slug){
+  var po = state.placeOptions || {}, list = (po.countries || []).concat(state._offered && state._offered.places || []);
+  for (var i = 0; i < list.length; i++) {
+    var sc = list[i], nm = String(countryName(scopeToCountryCode(sc)) || sc).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    if (nm === slug || sc === slug) return sc;
+  }
+  return null;
+}
+function intentCity(slug){
+  var cities = (state.placeOptions && state.placeOptions.cities) || {}, want = slug.replace(/-/g, " ");
+  for (var sc in cities) {
+    var hit = (cities[sc] || []).filter(function(c){ return String(c).toLowerCase() === want; })[0];
+    if (hit) return hit;
+  }
+  return null;
+}
+function intentCat(slug){
+  var cats = (state._offered && state._offered.cats) || [];
+  var norm = function(x){ return String(x).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); };
+  return cats.filter(function(c){ return c === slug || norm(c) === slug || norm(String(c).split("/").pop()) === slug; })[0] || null;
+}
+function applyLandingIntent(){
+  var it = LANDING_INTENT;
+  if (!it || it.applied || !state.onboarded || state.screen !== "feed" || !state._offered) return false;
+  it.applied = true;
+  try { localStorage.removeItem("guaq.intent"); } catch (e) {}
+  var f = state.f, off = state._offered, got = [], missed = [];
+  if (it.view) setFeedView(it.view);
+  if (it.city) {
+    var c = intentCity(it.city);
+    if (c) { f.cities = [c]; f.places = []; got.push("city"); } else missed.push("city");
+  } else if (it.place) {
+    var sc = intentPlaceScope(it.place);
+    if (sc) { f.places = [sc]; got.push("place"); } else missed.push("place");
+  }
+  if (it.level) {
+    var lv = { entry: "new_grad", new_grad: "new_grad", internship: "internship", experienced: "experienced" }[it.level];
+    if (lv && (off.levels || []).indexOf(lv) > -1) { f.kinds = [lv]; got.push("level"); } else missed.push("level");
+  }
+  if (it.field) {
+    var cat = intentCat(it.field);
+    if (cat) { f.cats = [cat]; got.push("field"); } else missed.push("field");
+  }
+  if (it.visa === "1") {
+    if ((off.routes || []).indexOf("sponsored") > -1) { f.routes = ["sponsored"]; got.push("visa"); } else missed.push("visa");
+  }
+  var term = it.company || it.q;
+  if (term) { state.q = term.replace(/-/g, " "); if ($("q")) $("q").value = state.q; got.push(it.company ? "company" : "q"); }
+  track("landing_intent_applied", { applied: got, missed: missed, keys: INTENT_KEYS.filter(function(k){ return it[k]; }),
+                                    utm_source: it.utm_source || "", utm_content: it.utm_content || "" });
+  if (!got.length) return false;
+  var words = { city: cityLabel(state.f.cities[0] || ""), place: state.f.places[0] ? countryName(scopeToCountryCode(state.f.places[0])) : "",
+                level: { new_grad: "entry level", internship: "internships", experienced: "experienced" }[state.f.kinds[0]] || "",
+                field: it.field ? it.field.replace(/-/g, " ") : "", visa: "stated visa sponsorship", company: state.q, q: '"' + state.q + '"' };
+  showAppNotice('<span>Showing what your link was about: ' + esc(got.map(function(k){ return words[k]; }).filter(Boolean).join(", ")) +
+    '.</span> <button class="btn sm" data-intent-clear="1">Show my whole feed</button>');
+  fetchBackendJobs();
+  return true;
+}
+function clearLandingIntent(){
+  state.f = blankFilters([], state.f.sort);
+  state.q = ""; if ($("q")) $("q").value = "";
+  showAppNotice("");
+  track("landing_intent_cleared", {});
+  renderFilters(); renderList(); fetchBackendJobs();
+}
+// D3 option (b): someone arriving from a reel, story, DM or bio link sees the map first, not the
+// product video. Organic and search visitors keep the quiet hero.
+function reelHero(){
+  try {
+    var q = new URLSearchParams(LANDING_QS);
+    var reel = ["reel", "story", "dm", "bio"].indexOf((q.get("utm_medium") || "").toLowerCase()) > -1 ||
+               ["sp_auto_dm", "ig_bio", "ig_story", "cr", "amb", "meta"].indexOf((q.get("utm_source") || "").toLowerCase()) > -1;
+    var wrap = $("heroVideoWrap");
+    if (!reel || !wrap) return;
+    var place = (LANDING_INTENT && LANDING_INTENT.place) || "india";
+    var href = "/map/" + encodeURIComponent(place) + LANDING_QS;
+    wrap.innerHTML = '<a class="hero-map" href="' + esc(href) + '" aria-label="Open the live map of roles">' +
+      '<img src="/og/map/' + encodeURIComponent(place) + '.png" alt="Map of where the live roles are" width="1200" height="630" ' +
+      'onerror="this.onerror=null;this.src=\'/og/map.png\'"></a>';
+    wrap.classList.add("is-map");
+    var b = $("heroBrowse");
+    if (b) { b.href = href; b.textContent = "See the jobs map"; b.removeAttribute("data-i18n"); }
+    track("reel_hero_shown", { place: place, utm_source: q.get("utm_source") || "", utm_content: (q.get("utm_content") || "").slice(0, 64) });
+  } catch (e) {}
+}
+
 function fetchBackendJobs(opts){
   // Signed in but the saved profile has not answered yet: a request now would carry the browser's
   // blank default profile and rank a random feed (53% of served feeds before the server fallback).
@@ -15846,6 +15966,7 @@ function applyFeedResponse(data, askedQ, t0, fromCache, fromSnapshot){
       cached: !!fromCache });
   }
   renderFilters();
+  if (!fromSnapshot && applyLandingIntent()) return;   // D3: refetches with the link's filters
   renderList();
   renderDetail();
   if (state.screen === "saved") renderPlan();   // BL-16: the plan's apply step needs the feed's rows
@@ -21385,6 +21506,7 @@ document.addEventListener("click", function(e){
   }
   if (b.dataset.appNotapplied) { openWhy(+b.dataset.appNotapplied); return; }
   if (b.dataset.why) { pickWhy(b.dataset.why); return; }
+  if (b.dataset.intentClear) { clearLandingIntent(); return; }
   if (b.dataset.ask) { pickAsk(b.dataset.ask); return; }
   if (b.id === "askSend") { sendAsk(); return; }
   if (b.id === "askSkip") { closeAsk("skip"); return; }
@@ -22239,6 +22361,7 @@ async function bootApp(){
   // BL-05: how many signed-out visitors take the jobs-first door rather than sign-up.
   var heroBrowse = $("heroBrowse");
   if (heroBrowse) heroBrowse.addEventListener("click", function(){ track("landing_browse_jobs", {}); });
+  reelHero();
   trackReturnVisit();
   fetchLiveLandingStats();
   fetchLandingSample();

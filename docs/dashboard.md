@@ -965,6 +965,24 @@ pages are SEO pages and are not part of the product's free allowance.
 **Map scope rule (specific first, general last).** A posting's roles appear at the most specific place the evidence supports, and only the general ones are shared: (1) the office its text names; (2) the employer's offices near a district it names; (3) every office the employer has in the named city; (4) for a posting that names only a country, or a place we cannot read, every office the employer has in that country (`map_pins._country_targets`, run after all specific placements; an office needs a placed city within 40 km to belong to a country). Clicking an office pin lists that building's roles plus the general ones, never another building's: `/api/map/jobs?k=&co=&lat=&lng=` filters with `map_pins.row_targets`, the same rule `build()` uses.
 
 
+## Campaign and persona links (D3, #445, 2026-12-16)
+
+A link from a reel, DM, ad or campaign carries UTM codes and the visitor's intent (`place`, `city`,
+`field`, `level`, `visa`, `company`, `q`, `view`). `links.py` builds, validates and parses them;
+`scripts/marketing/utm_link.py` is the only way to make one (guide: docs/marketing/utm-links.md,
+agent skill: `.claude/skills/campaign-links`).
+
+- The link lands on the most specific live `/jobs` or `/map` hub. Hub pages' app links are marked
+  `data-carry`. They already hold the hub's own intent (`job_hubs._cta_link`, `map_hubs._feed_link`),
+  and `links.carry` adds the request's validated UTM and intent per request, after the page cache.
+  A `/map` alias redirect keeps the query string.
+- `src/app.js` reads the intent before the router rewrites the URL (`LANDING_INTENT`, kept 14 days in
+  `guaq.intent`). `applyLandingIntent` applies it once to the first feed after onboarding, as
+  filter-pane chips the profile's feed offers (cities or places, level, field, `sponsored` route,
+  search, view). It skips the rest and shows a banner with "Show my whole feed".
+- Decision D3 option (b): `reelHero` swaps the landing hero's video for the place's live map image,
+  and points "Browse live jobs" at the map hub, for reel, story, DM and bio traffic only.
+
 ## Campus pilot demo (BL-22 slice 1, 2026-12-16)
 
 `/campus` (`campus.py`, rendered in the site shell by `render_campus_page`) is the page a placement officer
