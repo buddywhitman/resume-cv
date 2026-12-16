@@ -3,7 +3,7 @@
 
 # Environment variables
 
-Every variable the code reads (181; 75 explained nowhere else yet). Defaults are as written in code. Secrets have no default and are never logged.
+Every variable the code reads (184; 75 explained nowhere else yet). Defaults are as written in code. Secrets have no default and are never logged.
 
 | Variable | Default in code | Read in | Explained in |
 | --- | --- | --- | --- |
@@ -104,6 +104,9 @@ Every variable the code reads (181; 75 explained nowhere else yet). Defaults are
 | `HIRINGTHING_DELAY` | "0.3" | scraper.py | docs/ARCHITECTURE.md |
 | `HIRING_INDEX_REFRESH_HOUR_UTC` | "3" | hiring_index.py | docs/dashboard.md |
 | `HOST_CONCURRENCY` | "4" | crawl_policy.py | docs/compliance/remediation-status-2026-11-16.md |
+| `HUB_COLD_RENDERS` | "2" | dashboard.py | docs/dashboard.md |
+| `HUB_COLD_WAIT_S` | "6" | dashboard.py | docs/dashboard.md |
+| `HUB_STATEMENT_TIMEOUT_MS` | "15000" | dashboard.py | docs/dashboard.md |
 | `INDEXNOW_DISABLED` | "" | job_hubs.py | - |
 | `INDEXNOW_KEY` | "employed-indexnow-4a8b792c68f1418e9508bf0304d44549" | dashboard.py, scripts/maintenance/ping_indexnow.py | docs/adr/029-automated-seo-geo-blog-infrastructure.md |
 | `INTEL_CONCURRENCY` | "2" | dashboard.py | docs/dashboard.md |

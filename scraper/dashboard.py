@@ -7379,8 +7379,17 @@ class DashboardHandler(BaseHTTPRequestHandler):
         failed build waits to retry). Was an empty 503, which a person saw as a blank white
         page. Still 503 + Retry-After for crawlers and feed readers; a browser gets a page
         that says what is happening and reloads itself (the Refresh header, no script)."""
-        if path.endswith((".json", ".xml", ".md")) or not path.startswith("/index"):
+        if path.endswith((".json", ".xml", ".md")) or not path.startswith(("/index", "/jobs")):
             body, ctype = b"", "text/plain; charset=utf-8"
+        elif path.startswith("/jobs"):
+            # A hub with no saved copy while every render slot is busy (HUB_BUSY).
+            body = _hub_shell({
+                "title": "This page is loading", "canonical": f"{PUBLIC_BASE_URL}{path}",
+                "description": "Live job counts for this page are being prepared.", "jsonld": [],
+                "body": '<h1>This page is loading</h1><p class="hub-lede">'
+                        'Its live job counts are being prepared. This page reloads itself in a minute. '
+                        'Meanwhile, <a href="/feed">open your feed</a>.</p>'}).encode("utf-8")
+            ctype = "text/html; charset=utf-8"
         else:
             body = _hub_shell({
                 "title": "Today's hiring index is loading", "canonical": f"{PUBLIC_BASE_URL}/index",
@@ -7391,7 +7400,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
             ctype = "text/html; charset=utf-8"
         self.send_response(503)
         self.send_header("Content-Type", ctype)
-        self.send_header("Retry-After", "300")
+        self.send_header("Retry-After", "120" if path.startswith("/jobs") else "300")
         self.send_header("Refresh", "60")
         self.send_header("Cache-Control", "no-store")
         self.send_header("Content-Length", str(len(body)))
@@ -8292,6 +8301,9 @@ class DashboardHandler(BaseHTTPRequestHandler):
 
         elif path == "/jobs" or path.startswith("/jobs/"):
             page = render_job_hub(path.rstrip("/") or "/jobs")
+            if page is HUB_BUSY:
+                self._send_index_warming(path)
+                return
             # Cookieless, like blog_view: the hub pages are where search traffic lands, and
             # they carry no PostHog script, so this is the only record of that channel.
             _track_blog_view(self, "hub", path, event="hub_view")
@@ -14453,21 +14465,74 @@ _HUB_STALE_MAX = 400
 _HUB_STALE_LOCK = threading.Lock()
 _HUB_REFRESHING = set()
 
+# Behind the 400 in memory, every hub's last page is also kept gzipped on disk (about
+# 5,200 hubs at ~35 KB each), so a crawler walking the whole sitemap after a restart, or
+# after the memory copy was evicted, gets a page without a database read. Measured on
+# 2026-12-14: ~250 hub renders a day over 5 s and up to 189 s, and one burst of them held
+# enough connections that /api/jobs waited 10 s (the Axiom p95 monitor fired).
+_HUB_DISK = SCRAPER_DIR / ".cache" / "hubs"
+# How many hub pages may be rendered from the database at once, how long a visitor waits
+# for a slot before getting a 503 with Retry-After, and the per-query ceiling. Crawlers
+# retry a 503; a person's feed must never queue behind them.
+HUB_COLD_RENDERS = max(1, int(os.getenv("HUB_COLD_RENDERS", "2")))
+HUB_COLD_WAIT_S = float(os.getenv("HUB_COLD_WAIT_S", "6"))
+HUB_STATEMENT_TIMEOUT_MS = int(os.getenv("HUB_STATEMENT_TIMEOUT_MS", "15000"))
+_HUB_COLD = threading.BoundedSemaphore(HUB_COLD_RENDERS)
+HUB_BUSY = object()   # render_job_hub's answer when no slot freed up in time
+
+
+def _hub_disk_path(key):
+    return _HUB_DISK / (hashlib.sha1(key.encode("utf-8")).hexdigest() + ".html.gz")
+
+
+def _hub_disk_get(key):
+    try:
+        import gzip as _gz
+        return _gz.decompress(_hub_disk_path(key).read_bytes()).decode("utf-8")
+    except (OSError, EOFError, ValueError):
+        return None
+
+
+def _hub_disk_put(key, page):
+    path = _hub_disk_path(key)
+    try:
+        if page is None:
+            path.unlink(missing_ok=True)
+            return
+        import gzip as _gz
+        _HUB_DISK.mkdir(parents=True, exist_ok=True)
+        tmp = path.with_suffix(".tmp%d" % threading.get_ident())
+        tmp.write_bytes(_gz.compress(page.encode("utf-8"), 6))
+        os.replace(tmp, path)
+    except OSError as e:
+        log.warning("hub disk cache write failed for %s: %s", key, e)
+
 
 def _hub_stale_get(key):
     with _HUB_STALE_LOCK:
-        return _HUB_STALE.get(key)
+        page = _HUB_STALE.get(key)
+    if page is not None:
+        return page
+    page = _hub_disk_get(key)
+    if page is not None:
+        with _HUB_STALE_LOCK:
+            _HUB_STALE[key] = page
+            _HUB_STALE.move_to_end(key)
+            while len(_HUB_STALE) > _HUB_STALE_MAX:
+                _HUB_STALE.popitem(last=False)
+    return page
 
 
 def _hub_stale_put(key, page):
     with _HUB_STALE_LOCK:
         if page is None:
             _HUB_STALE.pop(key, None)
-            return
-        _HUB_STALE[key] = page
-        _HUB_STALE.move_to_end(key)
-        while len(_HUB_STALE) > _HUB_STALE_MAX:
-            _HUB_STALE.popitem(last=False)
+        else:
+            _HUB_STALE[key] = page
+            _HUB_STALE.move_to_end(key)
+            while len(_HUB_STALE) > _HUB_STALE_MAX:
+                _HUB_STALE.popitem(last=False)
+    _hub_disk_put(key, page)
 
 
 def _hub_refresh_async(key, render):
@@ -14491,17 +14556,30 @@ def _hub_refresh_async(key, render):
     return True
 
 
-def _render_job_hub_fresh(spec, index, key):
+def _render_job_hub_fresh(spec, index, key, wait_s=None):
+    """Render one hub from the database. Holds one of HUB_COLD_RENDERS slots while it reads;
+    returns HUB_BUSY when no slot frees up within `wait_s` (default HUB_COLD_WAIT_S)."""
     if spec["kind"] == "root":
         page = job_hubs.render_root(index, PUBLIC_BASE_URL)
     else:
-        conn = db_pool.getconn()
+        if not _HUB_COLD.acquire(timeout=HUB_COLD_WAIT_S if wait_s is None else wait_s):
+            return HUB_BUSY
         try:
-            with conn.cursor() as cur:
-                data = job_hubs.page_data(cur, spec)
-            conn.rollback()
+            conn = db_pool.getconn()
+            try:
+                with conn.cursor() as cur:
+                    # One slow hub must not hold a connection for minutes (189 s seen).
+                    cur.execute("SET LOCAL statement_timeout = %s", (f"{HUB_STATEMENT_TIMEOUT_MS}ms",))
+                    data = job_hubs.page_data(cur, spec)
+                conn.rollback()
+            except psycopg2.errors.QueryCanceled:
+                conn.rollback()
+                log.warning("hub render hit the %d ms ceiling: %s", HUB_STATEMENT_TIMEOUT_MS, key)
+                return HUB_BUSY
+            finally:
+                db_pool.putconn(conn)
         finally:
-            db_pool.putconn(conn)
+            _HUB_COLD.release()
         if not data["n"]:
             _hub_stale_put(key, None)
             return None
@@ -14530,7 +14608,9 @@ def render_job_hub(path: str):
         return cached
     stale = _hub_stale_get(key)
     if stale is not None:
-        _hub_refresh_async(key, lambda: _render_job_hub_fresh(spec, index, key))
+        # The background refresh waits its turn for a slot; it never competes with the
+        # visitor, who already has the last page.
+        _hub_refresh_async(key, lambda: _render_job_hub_fresh(spec, index, key, wait_s=120))
         return stale
     return _render_job_hub_fresh(spec, index, key)
 
