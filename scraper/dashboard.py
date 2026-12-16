@@ -54,6 +54,7 @@ import audience_access
 from legal_pages import LEGAL_PAGES
 import connector_pages
 import b2b_pages
+import demo_videos
 import help_pages
 from blog_data import (
     BLOG_POSTS,
@@ -8084,6 +8085,26 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 return
             self._cache_public = 600
             self.send_html(render_b2b_page())
+        elif path.startswith("/media/demo/") and path.count("/") == 4:
+            _, _, _, aud, fname = path.split("/")
+            demo_videos.serve(self, aud, fname)
+            return
+        elif (path.startswith("/intel/") and path.rstrip("/").endswith("/demo")
+              and path.split("/")[2:3] and path.split("/")[2] in b2b_pages.AUDIENCES):
+            aud = path.split("/")[2]
+            if path.endswith("/") or path.count("/") != 3:
+                self.send_response(301)
+                self.send_header("Location", f"/intel/{aud}/demo")
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return
+            page = render_demo_page(aud)
+            if page is None:
+                self.send_html(render_b2b_page(aud), status=404)
+                return
+            self._cache_public = 600
+            self.send_html(page)
+            return
         elif (path.rstrip("/").startswith(("/intel/", "/hiring-intelligence/"))
               and path.rstrip("/").split("/")[-1] in b2b_pages.AUDIENCES):
             if path.endswith("/"):
@@ -14094,7 +14115,8 @@ def render_legal_page(slug):
 
 
 def _render_site_page(slug, title_text, description, body, jsonld=None, wide=False, extra_css="",
-                      header=None, default_light=False):
+                      header=None, default_light=False, head_extra="", og_image=None,
+                      og_type="website"):
     """A static page in the site's own header, footer, fonts and theme. `body` is trusted
     HTML built by the caller (legal text is escaped line by line before it gets here).
     `jsonld`: optional list of schema.org blocks for answer engines. `wide` swaps the 720px
@@ -14116,13 +14138,14 @@ def _render_site_page(slug, title_text, description, body, jsonld=None, wide=Fal
 <title>{_esc(job_hubs.fit_title(title_text, suffix=" - Employed by Guaq AI"))}</title>
 <meta name="description" content="{_esc(description)}">
 <link rel="canonical" href="{PUBLIC_BASE_URL}/{slug}">
-<meta property="og:type" content="website">
+<meta property="og:type" content="{og_type}">
 <meta property="og:site_name" content="Employed by Guaq AI">
 <meta property="og:title" content="{_esc(title_text)}">
 <meta property="og:description" content="{_esc(description)}">
 <meta property="og:url" content="{PUBLIC_BASE_URL}/{slug}">
-<meta property="og:image" content="{PUBLIC_BASE_URL}/assets/hero-product.jpg">
+<meta property="og:image" content="{_esc(og_image or PUBLIC_BASE_URL + "/assets/hero-product.jpg")}">
 <meta name="twitter:card" content="summary_large_image">
+{head_extra}
 {ld}
 <meta name="theme-color" content="#FFF9EC">
 {_LEGAL_THEME_HEAD}
@@ -14254,14 +14277,16 @@ def render_b2b_page(audience=None):
     """The B2B page, rendered once per audience per day (its day counts move daily)."""
     refresh_b2b_facts()
     snap = hiring_index._SNAP["data"]
-    return _render_b2b_page(audience, datetime.date.today(), snap["as_of"] if snap and not audience else None)
+    return _render_b2b_page(audience, datetime.date.today(), snap["as_of"] if snap and not audience else None,
+                            demo_videos.state(audience) if audience else None)
 
 
 @functools.lru_cache(maxsize=16)
-def _render_b2b_page(audience, today, ix_asof=None):
+def _render_b2b_page(audience, today, ix_asof=None, demo_state=None):
     """/hiring-intelligence (and /hiring-intelligence/<audience>): b2b_pages.py in the site shell, full width."""
     if audience:
         title, description, body, ld = b2b_pages.audience_page(audience, PUBLIC_BASE_URL)
+        body = demo_videos.decorate_landing(body, audience)
     else:
         title, description, body, ld = b2b_pages.page(PUBLIC_BASE_URL)
         snap = hiring_index._SNAP["data"]
@@ -14272,6 +14297,19 @@ def _render_b2b_page(audience, today, ix_asof=None):
     return _render_site_page(slug, title, description, body, jsonld=ld,
                              wide=True, extra_css=b2b_pages.PAGE_CSS, default_light=True,
                              header=_b2b_header("/" + slug))
+
+
+def render_demo_page(audience):
+    """/intel/<audience>/demo: the main demo video with captions and chapters; None until uploaded."""
+    a = b2b_pages.AUDIENCES[audience]
+    page = demo_videos.watch_page(audience, a["nav"], a["short"], PUBLIC_BASE_URL)
+    if not page:
+        return None
+    title, description, body, ld, head, og_image = page
+    return _render_site_page(f"{b2b_pages.SLUG}/{audience}/demo", title, description, body, jsonld=ld,
+                             wide=True, extra_css=b2b_pages.PAGE_CSS + demo_videos.WATCH_CSS,
+                             default_light=True, header=_B2B_HEADER, head_extra=head,
+                             og_image=og_image, og_type="video.other")
 
 
 def render_help_page(which=""):
@@ -14341,7 +14379,7 @@ INDEXNOW_KEY = os.getenv("INDEXNOW_KEY", "employed-indexnow-4a8b792c68f1418e9508
 # that is why it is generated, not written out by hand. (Cloudflare's managed AI-bot rule
 # still 403s ClaudeBot and GPTBot at the edge unless the WAF skip rule in
 # docs/mcp-connector.md is in place: robots.txt alone does not let them in.)
-_ROBOTS_ALLOW = ("/", "/bot", "/blogs/", "/jobs/", "/connectors", "/support", "/docs", "/intel", "/hiring-intelligence", "/index", "/help",
+_ROBOTS_ALLOW = ("/", "/bot", "/blogs/", "/jobs/", "/connectors", "/support", "/docs", "/intel", "/hiring-intelligence", "/media/demo/", "/index", "/help",
                  "/llms.txt", "/llms-full.txt", "/.well-known/", "/assets/")
 _ROBOTS_DISALLOW = ("/api/", "/v1/", "/admin", "/onboarding/", "/feed", "/saved",
                     "/referrals", "/feedback", "/profile", "/settings", "/api-mcp", "/webhook/", "/api/webhooks/",
@@ -14444,7 +14482,7 @@ def llms_txt() -> str:
     refresh_b2b_facts()
     return (LLMS_TXT.replace("{BLOG_LINES}", blog_lines).replace("{TRIAL_LINE}\n", trial)
             .replace("{B2B_SECTION}", b2b_pages.llms_section(PUBLIC_BASE_URL).rstrip("\n") + "\n"
-                     + help_pages.llms_lines(PUBLIC_BASE_URL)
+                     + demo_videos.llms_lines(PUBLIC_BASE_URL, b2b_pages.AUDIENCES) + help_pages.llms_lines(PUBLIC_BASE_URL)
                      + hiring_index.llms_lines(PUBLIC_BASE_URL, hiring_index._SNAP["data"])))
 
 
@@ -14453,7 +14491,7 @@ def llms_full_markdown() -> str:
     refresh_b2b_facts()
     parts = [docs_markdown()]
     parts.append("\n\n---\n\n" + b2b_pages.llms_section(PUBLIC_BASE_URL).rstrip("\n") + "\n"
-                 + help_pages.llms_lines(PUBLIC_BASE_URL))
+                 + demo_videos.llms_lines(PUBLIC_BASE_URL, b2b_pages.AUDIENCES) + help_pages.llms_lines(PUBLIC_BASE_URL))
     if hiring_index._SNAP["data"]:
         parts.append("\n\n---\n\n" + hiring_index.to_markdown(hiring_index._SNAP["data"], PUBLIC_BASE_URL))
     if BLOG_SLUGS:
@@ -14529,9 +14567,11 @@ hiring_index.INDEXNOW_TARGET.update(base=PUBLIC_BASE_URL, key=INDEXNOW_KEY)
 def sitemap_xml() -> str:
     """The static sitemap plus every job hub that currently has enough live roles, with the
     hub's real last-checked date as lastmod. Falls back to the static one without a DB."""
+    base_xml = SITEMAP_XML.replace("</urlset>", demo_videos.sitemap_entries(
+        PUBLIC_BASE_URL, b2b_pages.AUDIENCE_SLUGS) + "</urlset>")
     index = job_hubs.get_index(db_pool) if db_pool else None
     if not index:
-        return SITEMAP_XML
+        return base_xml
     urls = list(job_hubs.all_urls(index))
     _snap = hiring_index._SNAP["data"]
     if _snap:
@@ -14545,7 +14585,7 @@ def sitemap_xml() -> str:
         + (f"<lastmod>{m:%Y-%m-%d}</lastmod>" if m else "")
         + "<changefreq>daily</changefreq></url>\n"
         for u, m in urls)
-    return SITEMAP_XML.replace("</urlset>", extra + "</urlset>")
+    return base_xml.replace("</urlset>", extra + "</urlset>")
 
 
 _IX_HTML: dict = {}
