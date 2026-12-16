@@ -375,6 +375,18 @@ true once and none dated.
 - **Guard**: `tests/test_public_numbers.py` greps the template's visible text and script strings,
   the blog hub, the connector page, the MCP text and every plugin listing for an undated count.
 
+## `/jobs` hub rendering under crawler load (2026-12-16)
+
+About 5,200 `/jobs/...` hubs get ~18,000 hits a day, mostly crawlers. A hub is read from the
+database only when no saved copy exists: the last render of every hub is kept in memory (400)
+and gzipped on disk (`scraper/.cache/hubs/`, survives restarts), and an expired one is served
+while one background thread re-renders it. At most `HUB_COLD_RENDERS` (2) hubs read the
+database at once, each query under `HUB_STATEMENT_TIMEOUT_MS` (15 s). A visitor to a hub with
+no saved copy waits up to `HUB_COLD_WAIT_S` (6 s) for a slot, then gets a 503 with
+`Retry-After: 120` and a page that reloads itself. Why: on 2026-12-14 hub renders ran up to
+189 s, and a burst of them held enough connections that `/api/jobs` took 10 s and the Axiom
+p95 monitor fired. A person's feed must never queue behind a crawler.
+
 ## Public-page SEO rules (Bing Webmaster guidelines, 2026-10-13)
 
 Every public page (landing, `/docs`, `/connectors`, `/support`, legal pages, `/blogs*`,
