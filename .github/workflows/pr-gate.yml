@@ -65,7 +65,14 @@ jobs:
                     | group_by(.name) | map(max_by(.id))')
             n=$(jq 'length' <<<"$runs")
             pending=$(jq '[.[]|select(.status!="completed")]|length' <<<"$runs")
-            bad=$(jq -r '[.[]|select(.status=="completed" and (.conclusion|IN("success","skipped","neutral")|not))|"\(.name)=\(.conclusion)"]|join(" ")' <<<"$runs")
+            # A job cancelled because a newer Scraper CI run on this commit replaced it (the
+            # full-ci label) is pending until that run has created its own jobs; it is a
+            # failure only once no Scraper CI run on this commit is still going.
+            active=$(gh api "repos/$REPO/actions/runs?head_sha=$SHA&event=pull_request&per_page=50" \
+              --jq '[.workflow_runs[] | select(.name=="Scraper CI" and .status!="completed")] | length')
+            cancelled=$(jq '[.[]|select(.status=="completed" and .conclusion=="cancelled")]|length' <<<"$runs")
+            if [ "$active" -gt 0 ]; then pending=$((pending + cancelled)); fi
+            bad=$(jq -r --argjson live "$active" '[.[]|select(.status=="completed" and (.conclusion|IN("success","skipped","neutral")|not) and ($live == 0 or .conclusion != "cancelled"))|"\(.name)=\(.conclusion)"]|join(" ")' <<<"$runs")
             if [ -n "$bad" ]; then echo "::error::Scraper CI failed: $bad"; exit 1; fi
             if [ "$n" -gt 0 ] && [ "$pending" -eq 0 ]; then echo "Scraper CI passed ($n jobs)"; exit 0; fi
             sleep 15
