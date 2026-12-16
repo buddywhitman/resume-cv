@@ -841,13 +841,13 @@ def audience_page(slug: str, base: str) -> tuple[str, str, str, list]:
     faq_html = "".join(f"<details><summary>{_e(q)}</summary><p>{_e(x)}</p></details>" for q, x in faq)
     body = f"""<div class="b2b-wrap">
 <p class="b-crumb"><a class="u" href="/{SLUG}">Hiring intelligence</a> / {_e(a['nav'])}</p>
-<div class="b-hero" style="padding-top:20px">
+<!--vh-open--><div class="b-hero" style="padding-top:20px">
   <div>
     <h1>{_e(a['h1'])}</h1>
     <p class="b-lede">{_e(a['lede'])}</p>
     <div class="b-cta-row">
       <a class="btn primary" href="{_e(cta)}">Get a free coverage report</a>
-      <a class="btn" href="#plan">Start with a free trial</a>
+      <a class="btn" href="#plan">Start with a free trial</a><!--vh-cta-->
     </div>
     <p class="b-asof" style="margin-top:14px">Figures as of {_e(f['as_of'])}. Built for: {_e(a['who'])}</p>
   </div>
@@ -857,7 +857,7 @@ def audience_page(slug: str, base: str) -> tuple[str, str, str, list]:
     <div class="b-row"><span class="b-l">Employer boards</span><span class="b-v">{_n(f['boards'])}</span><span class="b-c">{f['location_scopes']} location scopes.</span></div>
     <div class="b-row"><span class="b-l">Days of history</span><span class="b-v">{{DAYS}}</span><span class="b-c">Since {_e(f['panel_start'])}, updated daily.</span></div>
   </div>
-</div>
+</div><!--vh-close-->
 <section id="cases" aria-labelledby="h-cases">
   <h2 id="h-cases">What you can do with it</h2>
   <div class="b-uc">{cases}</div>
