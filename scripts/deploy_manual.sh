@@ -43,6 +43,7 @@ mkdir -p "$TMP/x"
 git -c core.autocrlf=false -c core.eol=lf archive --format=tar HEAD $PATHS | tar x --strip-components=1 -C "$TMP/x"
 (cd "$TMP/x" && tar czf "$TMP/bundle.tgz" .)
 echo "$FILES" > "$TMP/files.txt"
+cp "$ROOT/scripts/merge_targets.py" "$TMP/merge_targets.py"
 
 cat > "$TMP/remote.sh" <<'REMOTE'
 #!/usr/bin/env bash
@@ -54,6 +55,8 @@ X="$1/x"; rm -rf "$NEW" "$PREV" "$X"; mkdir -p "$NEW" "$PREV" "$X"
 : > "$PREV/.added"
 tar xzf "$1/bundle.tgz" -C "$X"
 for f in $FILES; do mkdir -p "$NEW/$(dirname "$f")"; cp "$X/$f" "$NEW/$f"; done
+# Keep boards the edge maintenance discovered that this commit lacks (scripts/merge_targets.py).
+[ -e "$NEW/targets.json" ] && python3 "$1/merge_targets.py" "$DEST/targets.json" "$NEW/targets.json"
 for f in $FILES; do
   if [ -e "$DEST/$f" ]; then mkdir -p "$PREV/$(dirname "$f")"; cp -p "$DEST/$f" "$PREV/$f"
   else echo "$f" >> "$PREV/.added"; fi
@@ -111,6 +114,6 @@ REMOTE
 if [ "${EDGE_LOCAL:-}" = "1" ]; then
   bash "$TMP/remote.sh" "$TMP"
 else
-  scp -q "$TMP/bundle.tgz" "$TMP/files.txt" "$TMP/remote.sh" "$HOST:/tmp/"
-  ssh "$HOST" 'mkdir -p /tmp/deploy_in && mv -f /tmp/bundle.tgz /tmp/files.txt /tmp/deploy_in/ && bash /tmp/remote.sh /tmp/deploy_in'
+  scp -q "$TMP/bundle.tgz" "$TMP/files.txt" "$TMP/merge_targets.py" "$TMP/remote.sh" "$HOST:/tmp/"
+  ssh "$HOST" 'mkdir -p /tmp/deploy_in && mv -f /tmp/bundle.tgz /tmp/files.txt /tmp/merge_targets.py /tmp/deploy_in/ && bash /tmp/remote.sh /tmp/deploy_in'
 fi

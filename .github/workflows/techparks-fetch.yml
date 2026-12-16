@@ -27,13 +27,10 @@ jobs:
         working-directory: scraper
         run: python scripts/maintenance/fetch_osm_techparks.py --countries "${{ inputs.countries }}" --out data/techparks_osm.json
       - name: Open a PR into beta
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          git config user.name "github-actions"; git config user.email "actions@users.noreply.github.com"
-          if git diff --quiet -- scraper/data/techparks_osm.json && [ -z "$(git ls-files -o --exclude-standard scraper/data/techparks_osm.json)" ]; then echo "no change"; exit 0; fi
-          b="data/techparks-$(date +%Y%m%d-%H%M)"
-          git checkout -b "$b"; git add scraper/data/techparks_osm.json
-          git commit -m "data(map): tech parks and SEZs from OpenStreetMap (${{ inputs.countries }})"
-          git push -u origin "$b"
-          gh pr create --base beta --head "$b" --title "data(map): tech parks and SEZs from OpenStreetMap" --body "Fetched by the Tech parks fetch workflow. ODbL: OpenStreetMap contributors."
+        uses: ./.github/actions/data-pr
+        with:
+          paths: scraper/data/techparks_osm.json
+          branch: data/techparks
+          title: "data(map): tech parks and SEZs from OpenStreetMap"
+          body: "Fetched by the Tech parks fetch workflow (${{ inputs.countries }}). ODbL: OpenStreetMap contributors."
+          release-pat: ${{ secrets.RELEASE_PAT }}

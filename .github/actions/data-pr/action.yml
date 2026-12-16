@@ -1,0 +1,79 @@
+name: Data PR into beta
+description: >-
+  Stage the given paths and, when they changed, commit them on a fresh data/* branch and open a
+  pull request into beta with auto-merge armed. The one way a workflow lands generated data:
+  main and beta are protected, so nothing pushes to them directly (main only takes a release
+  from beta, docs/releasing.md).
+
+inputs:
+  paths:
+    description: Space-separated paths or globs to stage (missing ones are skipped).
+    required: true
+  branch:
+    description: Branch name prefix; a timestamp is appended.
+    required: true
+  title:
+    description: Conventional Commit title, used for the commit and the pull request.
+    required: true
+  body:
+    description: Pull request body.
+    required: true
+  release-pat:
+    description: >-
+      secrets.RELEASE_PAT. A PR opened with the built-in token starts no workflows, so ci-gate
+      never runs and auto-merge waits forever; the PAT is used when it can write here.
+    required: false
+    default: ""
+  working-directory:
+    description: Checkout folder.
+    required: false
+    default: "."
+
+outputs:
+  pr:
+    description: URL of the pull request, empty when nothing changed.
+    value: ${{ steps.open.outputs.pr }}
+
+runs:
+  using: composite
+  steps:
+    - id: open
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        PATHS: ${{ inputs.paths }}
+        PREFIX: ${{ inputs.branch }}
+        TITLE: ${{ inputs.title }}
+        BODY: ${{ inputs.body }}
+        RELEASE_PAT: ${{ inputs.release-pat }}
+        WORKFLOW_TOKEN: ${{ github.token }}
+        REPO: ${{ github.repository }}
+      run: |
+        set -euo pipefail
+        git config user.name "github-actions[bot]"
+        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        shopt -s nullglob
+        for p in $PATHS; do [ -e "$p" ] && git add -- "$p"; done
+        if git diff --cached --quiet; then echo "No change: no pull request."; echo "pr=" >> "$GITHUB_OUTPUT"; exit 0; fi
+        export GH_TOKEN="$WORKFLOW_TOKEN"; REMOTE=origin
+        if [ -n "$RELEASE_PAT" ] && [ "$(GH_TOKEN=$RELEASE_PAT gh api "repos/$REPO" --jq .permissions.push 2>/dev/null || true)" = "true" ]; then
+          export GH_TOKEN="$RELEASE_PAT"; REMOTE="https://x-access-token:${RELEASE_PAT}@github.com/${REPO}.git"
+        else
+          echo "::warning title=Data PR without CI::RELEASE_PAT missing or without write access, so this PR starts no checks; re-run CI on it by hand."
+        fi
+        b="${PREFIX}-$(date -u +%Y%m%d-%H%M)"
+        # Branch from beta whatever was checked out (a job may run on main): carry the staged
+        # files across so the PR holds only them.
+        keep="$(mktemp -d)"
+        git diff --cached --name-only -z | while IFS= read -r -d '' f; do mkdir -p "$keep/$(dirname "$f")"; cp -p "$f" "$keep/$f"; done
+        git fetch -q origin beta
+        git reset -q --hard
+        git checkout -q -B "$b" FETCH_HEAD
+        (cd "$keep" && find . -type f -print0) | while IFS= read -r -d '' f; do mkdir -p "$(dirname "$f")"; cp -p "$keep/$f" "$f"; git add -- "$f"; done
+        if git diff --cached --quiet; then echo "beta already has this data: no pull request."; echo "pr=" >> "$GITHUB_OUTPUT"; exit 0; fi
+        git commit -q -m "$TITLE"
+        git push -q "$REMOTE" "HEAD:refs/heads/$b"
+        url=$(gh pr create -R "$REPO" --base beta --head "$b" --title "$TITLE" --body "$BODY")
+        echo "Opened $url"
+        gh pr merge "$url" --auto --squash || echo "::notice::Auto-merge not armed on $url (merge it by hand)."
+        echo "pr=$url" >> "$GITHUB_OUTPUT"

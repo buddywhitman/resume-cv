@@ -35,16 +35,10 @@ jobs:
           case "$COUNTRIES" in *[!A-Z,]*|"") echo "bad countries"; exit 1;; esac
           python scripts/maintenance/extract_overture_places.py --country "$COUNTRIES"
       - name: Open a PR into beta
-        env:
-          GH_TOKEN: ${{ github.token }}
-          COUNTRIES: ${{ inputs.countries }}
-        run: |
-          git config user.name "github-actions"; git config user.email "actions@users.noreply.github.com"
-          git add scraper/data/offices_ov_*.json.gz
-          if git diff --cached --quiet; then echo "no change"; exit 0; fi
-          b="data/overture-offices-$(date +%Y%m%d-%H%M)"
-          git checkout -b "$b"
-          git commit -m "data(map): employer offices from Overture Maps places (${COUNTRIES})"
-          git push -u origin "$b"
-          gh pr create --base beta --head "$b" --title "data(map): employer offices from Overture Maps places (${COUNTRIES})" \
-            --body "Extracted by the Overture offices workflow. Overture Maps Foundation places, CDLA-Permissive 2.0."
+        uses: ./.github/actions/data-pr
+        with:
+          paths: scraper/data/offices_ov_*.json.gz
+          branch: data/overture-offices
+          title: "data(map): employer offices from Overture Maps places (${{ inputs.countries }})"
+          body: Extracted by the Overture offices workflow. Overture Maps Foundation places, CDLA-Permissive 2.0.
+          release-pat: ${{ secrets.RELEASE_PAT }}

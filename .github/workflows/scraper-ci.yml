@@ -416,6 +416,12 @@ jobs:
         with:
           path: ci-deploy
 
+      # A blog post that came due after the release was cut is live already (blog-publish.yml
+      # deploys it without a commit, since main only takes releases). Rebuild so this deploy
+      # ships it too instead of taking it back down.
+      - name: Bring due blog posts up to date
+        run: python3 scraper/scripts/maintenance/build_blogs.py
+
       - name: Deploy (stage, swap, smoke-test, roll back on failure)
         run: |
           set -euo pipefail
@@ -438,6 +444,9 @@ jobs:
             mkdir -p "$NEW/$(dirname "$f")"
             cp "scraper/$f" "$NEW/$f"
           done
+          # Boards the edge maintenance discovered since this release was cut are live but not
+          # in main yet (they reach it through the data/targets-sync PR): keep them.
+          python3 scripts/merge_targets.py "$DEST/targets.json" "$NEW/targets.json"
           # 1b. Nothing to deploy: every staged file is byte-identical to the live one (a promotion
           # of what an earlier deploy already shipped, a docs/tests-only change that slipped the
           # path filter). No swap, no restart, no smoke test - production keeps serving.

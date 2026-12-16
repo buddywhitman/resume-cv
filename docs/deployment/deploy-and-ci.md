@@ -85,7 +85,24 @@ non-`main` refs; see [ADR 028](../adr/028-ci-cd-parallelism-caching-and-concurre
   `main`, whatever paths it touches, on the edge runner (no hosted minutes). Not on PRs: that
   runner is the production box, so only reviewed code on `main` runs there.
 - The blog publisher (`blog-publish.yml`, hourly) runs on the edge runner and deploys with
-  `EDGE_LOCAL=1 scripts/deploy_manual.sh`; its `GITHUB_TOKEN` push does not trigger CI.
+  `EDGE_LOCAL=1 scripts/deploy_manual.sh`. It pushes nothing (see "Nothing pushes to main or beta").
+
+## Nothing pushes to main or beta (2026-12-16)
+
+`main` only takes a release from `beta`, and both are protected. Every automated writer goes
+through a pull request into `beta`:
+
+| Writer | How it lands |
+|---|---|
+| `ats-offices`, `campus-extract`, `overture-offices`, `techparks-fetch`, `issuer-size` | the shared composite action `.github/actions/data-pr` (branch from `beta`, commit, PR, auto-merge; uses `RELEASE_PAT` when it can write, because a PR opened with the built-in token starts no checks) |
+| edge maintenance `targets.json` | force-pushes the bot branch `data/targets-sync` (rebuilt from `beta`); `data-sync-pr.yml` opens or keeps its PR |
+| `blog-publish` | no commit at all: rebuilds `blog_data.py` in a throwaway checkout and deploys it; CI's deploy job rebuilds too, so a release never unpublishes a post |
+
+`issuer-size` also deploys its file at once, like the blog. Deploys merge the live
+`targets.json` into the shipped one (`scripts/merge_targets.py`) so boards found since the
+release are kept. `tests/test_workflow_pushes.py` (fast suite) fails on any push to `main` or
+`beta` in a workflow or edge script. Workflow edits take effect for scheduled runs only once
+they reach `main` (GitHub runs schedules from the default branch).
   *(ADR 027: test runner consolidation; ADR 028: parallelism and caching, with the 2026-11-05
   minutes addendum.)*
 
