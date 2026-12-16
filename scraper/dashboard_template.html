@@ -5102,6 +5102,13 @@ function initPostHog(){
         var q = new URLSearchParams(LANDING_QS), lp = {};
         ["utm_source","utm_medium","utm_campaign","utm_content","utm_term"].forEach(function(k){ if (q.get(k)) lp["landing_" + k] = q.get(k).slice(0, 64); });
         if (Object.keys(lp).length) { ph.register_once(lp); ph.setPersonProperties({}, lp); }
+        // BL-04 first touch, kept once per person: where they first came from, the page they
+        // landed on and the in-app browser they came through (Instagram, LinkedIn...).
+        var ft = { landing_path: (location.pathname || "/").slice(0, 80), first_touch_webview_app: IN_APP || "none" };
+        if (q.get("utm_source")) ft.first_touch_utm_source = q.get("utm_source").slice(0, 64);
+        if (q.get("utm_content")) ft.first_touch_utm_content = q.get("utm_content").slice(0, 64);
+        try { ft.first_touch_referrer = document.referrer ? new URL(document.referrer).hostname : "direct"; } catch (e) {}
+        ph.setPersonProperties({}, ft);
       } catch (e) {}
       var q = PH_PENDING; PH_PENDING = [];
       q.forEach(function(ev){ try { ph[ev[0]](ev[1], ev[2]); } catch (e) {} });
@@ -8814,6 +8821,7 @@ function wireClerkChunkRetry(){ window.addEventListener("unhandledrejection", fu
   track("auth_chunk_retry", { tries: _authAsk.tries, in_app: IN_APP || "" });
   if (_authAsk.tries > 3) {
     _authAsk = null;
+    track("signin_failed", { reason: "chunk_load", webview_app: IN_APP || "" });
     if (!(IN_APP && showInAppAuth("sign-in"))) toast(tl("Sign-in could not load. Check your connection and reload the page."));
     return;
   }
@@ -8833,6 +8841,7 @@ window.openClerkAuth = function(mode, _t0){
   var t0 = _t0 || Date.now(), waited = Date.now() - t0;
   if (!window.Clerk || window.Clerk.loaded === false) {
     if (waited > 12000) {
+      track("signin_failed", { reason: "clerk_not_loaded", webview_app: IN_APP || "" });
       toast(tl("Sign-in could not load. Check your connection and reload the page."));
       return;
     }
@@ -8854,7 +8863,10 @@ window.openClerkAuth = function(mode, _t0){
       // A UI chunk that failed to download (ChunkLoadError) lands here: retry while the
       // clock allows, then tell the person rather than leaving a dead button.
       if (waited < 12000) setTimeout(function(){ window.openClerkAuth(mode, t0); }, 600);
-      else toast(tl("Sign-in could not load. Check your connection and reload the page."));
+      else {
+        track("signin_failed", { reason: "open_failed", webview_app: IN_APP || "" });
+        toast(tl("Sign-in could not load. Check your connection and reload the page."));
+      }
     }
   }
 };
@@ -10252,6 +10264,17 @@ function noteJobOpened(id){
   var j = list[rank - 1] || RAW_JOBS.filter(function(d){ return d.id === id; })[0] || {};
   track("job_opened", { rank: rank, view: feedView(), match: j.match, category: j.category, level: j.level,
                         src: j.src, age_days: j.mins != null ? Math.round(j.mins / 1440) : null });
+  // BL-11: which visa label the person saw on the role they opened, and whether it came from
+  // the posting itself or from the employer's sponsorship prior. Once per opened role, not per
+  // card painted, so a scroll is not a thousand events.
+  var vl = visaLabel(j);
+  if (vl) track("visa_label_shown", { label: vl[0], source: vl[1], job_id: id });
+}
+function visaLabel(j){
+  if (j.visa === true) return ["stated", "posting"];
+  if (j.visa === false) return ["no_sponsorship", "posting"];
+  if ((j.visa_odds || 0) >= 0.6) return ["likely", "prior"];
+  return null;
 }
 // Scroll depth through the feed list at 25/50/75/100%, each once per query. Read on a
 // passive listener, at most once per animation frame.
@@ -11262,8 +11285,10 @@ function renderReferralContacts(jobId){
     return;
   }
   box.innerHTML = '<div class="sub">Finding contacts…</div>';
+  track("referral_contacts_opened", { job_id: jobId });
+  var refStatus = 0;
   authFetch("/api/job/" + encodeURIComponent(jobId) + "/referral-contacts")
-    .then(function(r){ return r.json(); })
+    .then(function(r){ refStatus = r.status; return r.json(); })
     .then(function(d){
       var box2 = $("refBox");
       if (!box2) return;   // user navigated away while it loaded
@@ -11273,9 +11298,13 @@ function renderReferralContacts(jobId){
       // role", which is both untrue and unactionable. A tester read it as the feature
       // being broken, and it is the version of broken that costs a sale: the upgrade
       // sheet sells this exact capability.
-      if (d && d.upgrade_required) { referralUpsell(box2); return; }
+      if (d && d.upgrade_required) {
+        track("referral_contacts_error", { job_id: jobId, status: refStatus, reason: "upgrade_required" });
+        referralUpsell(box2); return;
+      }
       var data = d && d.referral_data;
       if (!data || !data.contacts || !data.contacts.length) {
+        track("referral_contacts_error", { job_id: jobId, status: refStatus, reason: "empty" });
         box2.innerHTML = '<div class="sub">No referral contacts found for this role.</div>';
         return;
       }
@@ -11294,6 +11323,7 @@ function renderReferralContacts(jobId){
       }).join("") : "");
     })
     .catch(function(){
+      track("referral_contacts_error", { job_id: jobId, status: refStatus, reason: "failed" });
       var box3 = $("refBox");
       if (box3) box3.innerHTML = '<div class="sub">Could not load referral contacts.</div>';
     });
@@ -14246,6 +14276,7 @@ function submitResumeImport(payload, displayName){
         // linkedin/other/file), never the link itself.
         track("resume_import", { ok: false, status: res.status,
                                  kind: (res.body && res.body.kind) || (payload.resume_url ? "link" : "file") });
+        if (payload.resume_url) track("resume_import_link_failed", { status: res.status, kind: (res.body && res.body.kind) || "link" });
         return;
       }
       var fields = res.body.fields || {};

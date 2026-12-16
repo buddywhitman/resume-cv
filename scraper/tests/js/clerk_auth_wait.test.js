@@ -40,6 +40,9 @@ global.labelClerkDialog = () => {};
 // The in-app-browser notice (BL-08) lives outside the cut-out function; a regular browser here.
 global.IN_APP = false; global._inAppAck = false; global._authAsk = 0;
 global.showInAppAuth = () => false;
+// BL-08: a sign-in that never opens is tracked as signin_failed.
+const tracked = [];
+global.track = (e, p) => tracked.push([e, p]);
 global.window = global;
 eval(src);
 
@@ -69,6 +72,8 @@ tick(13000);
 check("says sign-in could not load after the wait", toasts[toasts.length - 1],
       "Sign-in could not load. Check your connection and reload the page.");
 check("and stops retrying", queue.length, 0);
+check("and records why", JSON.stringify(tracked[tracked.length - 1]),
+      JSON.stringify(["signin_failed", { reason: "clerk_not_loaded", webview_app: "" }]));
 
 // 4. A UI chunk that fails to download keeps throwing: retry, then say so.
 toasts.length = 0; queue.length = 0;
@@ -77,6 +82,7 @@ window.openClerkAuth("sign-in");
 tick(13000);
 check("a failing chunk ends in a message, not silence", toasts[toasts.length - 1],
       "Sign-in could not load. Check your connection and reload the page.");
+check("and records it", tracked[tracked.length - 1][1].reason, "open_failed");
 
 Date.now = realNow;
 console.log(failures ? `${failures} failing` : "all clerk-auth wait cases pass");

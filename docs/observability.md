@@ -183,6 +183,11 @@ here no longer exists in the code.
 | `notification_clicked` | server | a role link from a digest or alert (email or Telegram) went through `/go/<id>`, with `topic`, `channel`, `surface`, `rank` (BL-14) |
 | `plan_activated_seen` | browser | the page saw the new plan after a return, with `wait_s` |
 | `resume_import` | browser | a résumé import finishes (`ok: true`, field names) or fails (`ok: false`, `status`, `kind`: gdoc, gdrive, dropbox, linkedin, other or file; never the link) |
+| `resume_import_link_failed` | browser | a résumé link import failed (BL-06), with `status` and `kind`; never the link |
+| `signin_failed` | browser | sign-in could not open (BL-08): `reason` is `clerk_not_loaded` (12 s without Clerk), `chunk_load` (a Clerk UI chunk failed three times) or `open_failed`, with `webview_app` |
+| `referral_contacts_opened` | browser | an Ultimate user asked for referral contacts on a role (BL-12), with `job_id` |
+| `referral_contacts_error` | browser | that request did not give contacts: `reason` is `upgrade_required`, `empty` or `failed`, with `status` and `job_id` |
+| `visa_label_shown` | browser | the visa label on a role the person opened (BL-11), once per opened role: `label` (`stated`, `no_sponsorship`, `likely`) and `source` (`posting` for what the posting says, `prior` for the employer's sponsorship prior) |
 | `language_changed` | browser | the interface language changes |
 | `mcp_guide_copied` | browser | an MCP setup snippet is copied |
 | `inapp_auth_notice` | browser | the "sign in from your browser" sheet in an in-app browser: `action` shown, open_browser, copy_link or continue (BL-08) |
@@ -241,3 +246,16 @@ here no longer exists in the code.
   - `/api/user/notification-prefs` went from 30 statements to 4
   - `/api/org/hiring-intel` aggregates now count live postings only (they used to count every row
     ever scraped), with a 15-minute cache
+
+### Person properties added 2026-12-16 (BL-01, BL-04)
+
+- `first_touch_utm_source`, `first_touch_utm_content`, `first_touch_referrer` (host only),
+  `first_touch_webview_app` (`none` outside an in-app browser) and `landing_path`: set once, in the
+  browser, from the URL the visit landed on.
+- `apply_count` and `first_apply_at`: set server-side when an Apply click records a new application
+  (`/api/user/applications`), so they count across devices.
+- `plan_source`: `self_serve` on a Dodo payment in money, `coins` on one paid with referral coins
+  (`billing_events.py`); `comp` for paid accounts with no subscription, and `is_internal`, are written by
+  `scripts/audits/reconcile_payers.py --push`, which also prints the one payer number (external,
+  self-serve). Internal accounts are listed in `INTERNAL_EMAILS` / `INTERNAL_EMAIL_DOMAINS`.
+- `payment_succeeded` now also carries `coupon` and `source: webhook`.

@@ -11920,11 +11920,22 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         RETURNING history, updated_at;
                     """, (user_id, job_id, status, entry))
                     history, updated = cur.fetchone()
+                    # BL-04: apply_count / first_apply_at on the person, so every funnel can be
+                    # cut by "has applied" without a join. Counted here, where the row lands,
+                    # because the browser only knows this tab's clicks.
+                    applies = None
+                    if source == "apply_click" and from_status is None:
+                        cur.execute("SELECT COUNT(*) FROM user_job_applications WHERE user_id = %s"
+                                    " AND status <> 'saved';", (user_id,))
+                        applies = int(cur.fetchone()[0])
                 conn.commit()
                 db_pool.putconn(conn)
                 analytics.capture("application_status_updated", clerk_id, job_id=job_id, status=status,
                                   from_status=from_status, source=source,
                                   manual=source not in ("apply_click",))
+                if applies is not None and clerk_id != "dev_admin":
+                    analytics.identify(clerk_id, set_once={"first_apply_at": datetime.date.today().isoformat()},
+                                       apply_count=applies)
                 self.send_json({"success": True, "status": status, "history": history,
                                "updated_at": updated.isoformat() if updated else None})
             except Exception as e:
