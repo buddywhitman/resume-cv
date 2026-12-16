@@ -194,8 +194,8 @@ inbox:
 # ───────────── Vault export (jobhunt/vault_export.py) ─────────────
 vault:
   # Branch that receives personal/<category>/<company>/<role>-<id>/ packets, career-kb/companies/ and .agents/handoff/.
-  # ONE persistent branch, `jobhunt-mirror` (owner; rename to `jobhunt` once the old `jobhunt/*` branches are deleted, git cannot hold both order 2026-12-15): never a new branch per run. Routines push the personal/,
+  # ONE persistent branch, `jobhunt` (owner standing order 2026-12-15): never a new branch per run. Routine
   # career-kb/companies/ and .agents/handoff/ mirror here; docs/skills edits go on it too. It is PR'd into `beta`
   # (squash), and beta is promoted to main by the normal release. Never push the mirror to main directly.
-  branch: jobhunt-mirror
+  branch: jobhunt
   base: beta        # first push creates the branch from origin/beta
