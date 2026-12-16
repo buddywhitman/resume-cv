@@ -7118,7 +7118,7 @@ function renderSaved(){
       '<p class="empty-act"><a class="btn primary" data-go="feed" href="/feed">Browse your feed</a></p></div>';
     return;
   }
-  $("savedList").innerHTML =
+  $("savedList").innerHTML = fakeDoorTile() +
     (appsHtml ? '<div class="sec-h u-fs16-m4-0-10">Applications</div>' + appsHtml : '') +
     (bookmarksHtml ? '<div class="sec-h u-fs16-m22-0-10">Saved</div>' + bookmarksHtml : '');
 }
@@ -8904,6 +8904,189 @@ function offerAfterFirstApply(){
   }, 900);
 }
 
+// ---- BL-20: the exit question, the price questions and the fake doors (surveys.py) ----
+// Asked of signed-in people only (the answers are stored against the account), at most once
+// a month on this browser, and only after "Maybe later": closing the sheet any other way is
+// not a decision worth asking about.
+var EXIT_OPTS = [["price", "Price"], ["not_yet", "I do not need it yet"],
+  ["no_trust", "I do not trust it will help"], ["could_not_pay", "I could not pay"], ["other", "Other"]];
+var VW_QS = [
+  ["too_cheap", "So cheap you would doubt it works"],
+  ["cheap", "A bargain: clearly good value"],
+  ["expensive", "Getting expensive, but you would still think about it"],
+  ["too_expensive", "Too expensive to consider"]];
+var VW_INTRO = {
+  "in": "Daily job alerts, your plan for the week, and your applications tracked for you.",
+  "us": "Daily alerts, a weekly plan built around your visa clock, and your applications tracked for you.",
+  "other": "Daily job alerts, your plan for the week, and your applications tracked for you." };
+var ASK_EVERY_MS = 30 * 864e5, DOOR_EVERY_MS = 7 * 864e5;
+function lsGet(k){ try { return localStorage.getItem(k); } catch (e) { return null; } }
+function lsSet(k, v){ try { localStorage.setItem(k, v); } catch (e) {} }
+function marketSegment(){
+  if (typeof PRICING !== "undefined" && PRICING) {
+    if (PRICING.currency === "INR" || PRICING.band === "in" || PRICING.country === "IN") return "in";
+    if (PRICING.country === "US") return "us";
+  }
+  return "other";
+}
+var _ask = null;
+function askAfterMaybeLater(trigger){
+  if (!(state.user || TRACK_LOG) || isPaidPlan()) return;
+  var last = +(lsGet("guaq.askExit") || 0);
+  if (last && Date.now() - last < ASK_EVERY_MS) return;
+  lsSet("guaq.askExit", String(Date.now()));
+  _ask = { survey: "exit", trigger: trigger || "other", pick: "" };
+  showAsk();
+}
+function showAsk(){
+  var a = _ask, seg = marketSegment();
+  if (a.survey === "exit") {
+    $("askH").textContent = tl("What stopped you today?");
+    $("askSub").innerHTML = '<span class="s">' + esc(tl("One tap. It helps us price this fairly.")) + '</span>';
+    $("askBody").innerHTML = '<div class="opts" id="askOpts">' + EXIT_OPTS.map(function(o){
+      return '<button class="opt sm" data-ask="' + o[0] + '" aria-pressed="false">' + esc(tl(o[1])) + '</button>';
+    }).join("") + '</div><label class="sr-only" for="askOther">' + esc(tl("What stopped you")) + '</label>' +
+      '<input id="askOther" class="ask-other" maxlength="300" hidden placeholder="' + esc(tl("Tell us in a few words")) + '">';
+    $("askSend").disabled = true;
+  } else {
+    var sym = (typeof PRICING !== "undefined" && PRICING && PRICING.symbol) || "";
+    $("askH").textContent = tl("Four quick questions on price");
+    $("askSub").innerHTML = '<span class="s">' + esc(tl(VW_INTRO[seg] || VW_INTRO.other)) + '</span> <span class="s">' +
+      esc(tl("At what monthly price would this be...")) + '</span>';
+    $("askBody").innerHTML = '<div class="ask-prices">' + VW_QS.map(function(q){
+      return '<label for="vw_' + q[0] + '">' + esc(tl(q[1])) + '<span class="ask-amt">' + esc(sym) +
+        '<input id="vw_' + q[0] + '" type="number" inputmode="decimal" min="0" step="any"></span></label>';
+    }).join("") + '</div>';
+    $("askSend").disabled = false;
+  }
+  $("shAsk").classList.add("on");
+  try { $("askH").focus(); } catch (e) {}
+  track("survey_shown", { survey: a.survey, trigger: a.trigger, segment: seg });
+}
+function pickAsk(key){
+  if (!_ask) return;
+  _ask.pick = key;
+  Array.prototype.forEach.call($("askOpts").children, function(b){
+    b.setAttribute("aria-pressed", b.dataset.ask === key ? "true" : "false");
+  });
+  $("askOther").hidden = key !== "other";
+  if (key === "other") $("askOther").focus();
+  $("askSend").disabled = false;
+}
+function postSurvey(body){
+  body.clerk_id = state.user ? state.user.id : "dev_admin";
+  body.segment = marketSegment();
+  return authFetch("/api/user/survey", { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body) }).catch(function(){});
+}
+function sendAsk(){
+  var a = _ask; if (!a) return;
+  if (a.survey === "exit") {
+    if (!a.pick) return;
+    postSurvey({ survey: "exit", reason: a.pick, trigger: a.trigger,
+                 text: a.pick === "other" ? $("askOther").value.trim() : "" });
+    track("survey_sent", { survey: "exit", reason: a.pick, trigger: a.trigger, segment: marketSegment() });
+    _ask = { survey: "price", trigger: a.trigger, after: a.pick };
+    showAsk();
+    return;
+  }
+  var body = { survey: "price", currency: (typeof PRICING !== "undefined" && PRICING && PRICING.currency) || "" }, n = 0;
+  VW_QS.forEach(function(q){ var v = $("vw_" + q[0]).value; if (v !== "") { body[q[0]] = +v; n++; } });
+  if (!n) { closeAsk("empty"); return; }
+  postSurvey(body);
+  track("survey_sent", { survey: "price", answered: n, after: a.after || "", segment: marketSegment() });
+  $("shAsk").classList.remove("on"); _ask = null;
+  toast(tl("Thank you. That helps."));
+}
+function closeAsk(why){
+  if (_ask) track("survey_dismissed", { survey: _ask.survey, how: why || "skip", segment: marketSegment() });
+  _ask = null;
+  $("shAsk").classList.remove("on");
+}
+
+// Fake doors: shown on the tracker after the first confirmed application, during the run the
+// server says is open, to the segment each feature is for, never to Ultimate holders, at most
+// one tile a week on this browser. The price is the server's per-account cell.
+var _fd = null, _fdShownThisLoad = "", _fdOpen = "";
+function loadFakeDoor(){
+  if (_fd) return Promise.resolve(_fd);
+  if (!state.user && !TRACK_LOG) { _fd = { open: false }; return Promise.resolve(_fd); }
+  return authFetch("/api/user/fake-door?clerk_id=" + encodeURIComponent(state.user ? state.user.id : "dev_admin"))
+    .then(function(r){ return r.json(); })
+    .then(function(d){ _fd = d && d.open ? d : { open: false }; return _fd; })
+    .catch(function(){ _fd = { open: false }; return _fd; });
+}
+function appliedApps(){
+  return Object.keys(state.applications || {}).map(function(k){ return state.applications[k]; })
+    .filter(function(a){ return a && a.status === "applied"; });
+}
+function fakeDoorPick(){
+  if (!_fd) {
+    // First tracker render with an application: ask the server once, then render again.
+    if (appliedApps().length) loadFakeDoor().then(function(d){ if (d.open && state.screen === "saved") renderSaved(); });
+    return null;
+  }
+  if (!_fd.open || state.planTier === "ultimate") return null;
+  if (!appliedApps().length) return null;
+  var seg = marketSegment(), p = state.profile || {}, f = null;
+  if (seg === "us" && _fd.features.sponsor_history) f = "sponsor_history";
+  else if (seg === "in" && p.stage === "professional" && _fd.features.introductions) f = "introductions";
+  if (!f || lsGet("guaq.fdJoined." + f)) return null;
+  if (_fdShownThisLoad !== f) {
+    var last = +(lsGet("guaq.fdShown") || 0);
+    if (last && Date.now() - last < DOOR_EVERY_MS) return null;
+  }
+  return f;
+}
+function fakeDoorTile(){
+  var f = fakeDoorPick();
+  if (!f) return "";
+  var price = _fd.features[f].price, text, cta;
+  if (f === "sponsor_history") {
+    text = tl("See which employers have filed visa paperwork before, and for what roles.") + " " +
+      tl("Early access: USD {price} a month.").replace("{price}", price);
+    cta = tl("Get early access");
+  } else {
+    var latest = appliedApps().sort(function(a, b){ return new Date(b.updated_at || 0) - new Date(a.updated_at || 0); })[0] || {};
+    var j = RAW_JOBS.filter(function(d){ return d.id === latest.job_id; })[0] || {};
+    var co = latest.company || j.co || tl("the company");
+    text = tl("We ask people who work at, or used to work at, {company} to refer you.").replace("{company}", co) + " " +
+      tl("Early members: INR {price} a month.").replace("{price}", price);
+    cta = tl("Join the list");
+  }
+  if (_fdShownThisLoad !== f) {
+    _fdShownThisLoad = f;
+    lsSet("guaq.fdShown", String(Date.now()));
+  }
+  return '<div class="fd-tile" data-fd-tile="' + f + '"><button class="btn sm fd-x" data-fd-close="' + f +
+    '" aria-label="' + esc(tl("Hide")) + '">✕</button><p>' + esc(text) + '</p>' +
+    '<button class="btn primary sm" data-fd="' + f + '">' + esc(cta) + '</button></div>';
+}
+function clickFakeDoor(f){
+  var cfg = (_fd && _fd.features && _fd.features[f]) || {};
+  _fdOpen = f;
+  track("fake_door_clicked", { feature: f, price_shown: cfg.price, currency: cfg.currency, segment: marketSegment() });
+  var email = state.user && state.user.primaryEmailAddress ? state.user.primaryEmailAddress.emailAddress : "";
+  $("doorEmail").textContent = email ? tl("We will write to {email}.").replace("{email}", email) : "";
+  $("shDoor").classList.add("on");
+  try { $("doorH").focus(); } catch (e) {}
+}
+function joinFakeDoor(){
+  var f = _fdOpen; if (!f) return;
+  authFetch("/api/user/waitlist", { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ clerk_id: state.user ? state.user.id : "dev_admin", feature: f }) }).catch(function(){});
+  lsSet("guaq.fdJoined." + f, String(Date.now()));
+  $("shDoor").classList.remove("on");
+  toast(tl("You are on the list."));
+  if (state.screen === "saved") renderSaved();
+}
+function hideFakeDoor(f){
+  lsSet("guaq.fdShown", String(Date.now()));
+  _fdShownThisLoad = "";
+  var el = document.querySelector('[data-fd-tile="' + f + '"]');
+  if (el) el.parentNode.removeChild(el);
+}
+
 // The one write path for the whole application-tracking pipeline: an automatic
 // "visited" from doApply() above, the Saved tab's answer to "did you actually apply?",
 // and a manual status change (with optional remarks) from the Saved tab's own UI. `state.applications[id]` is kept in sync locally so the
@@ -8936,6 +9119,7 @@ function trackApplication(jobId, status, remarks, source){
               level: jj.level, src: jj.src, plan_tier: state.planTier || "free" });
     }
     if (res && res.success && status === "applied" && prev !== "applied") offerAfterFirstApply();
+    if (res && res.success && status === "applied" && prev !== "applied") loadFakeDoor().then(function(){ if (state.screen === "saved") renderSaved(); });
     if (res && res.success && source && source !== "apply_click") {
       // A person telling us what happened after the click: the tracker's whole point.
       track("tracker_status_changed", { from: prev, to: status, source: source,
@@ -16840,6 +17024,12 @@ document.addEventListener("click", function(e){
   }
   if (b.dataset.appNotapplied) { openWhy(+b.dataset.appNotapplied); return; }
   if (b.dataset.why) { pickWhy(b.dataset.why); return; }
+  if (b.dataset.ask) { pickAsk(b.dataset.ask); return; }
+  if (b.id === "askSend") { sendAsk(); return; }
+  if (b.id === "askSkip") { closeAsk("skip"); return; }
+  if (b.dataset.fd) { clickFakeDoor(b.dataset.fd); return; }
+  if (b.dataset.fdClose) { hideFakeDoor(b.dataset.fdClose); return; }
+  if (b.id === "doorJoin") { joinFakeDoor(); return; }
   if (b.id === "whySave") { saveWhy(); return; }
   if (b.dataset.skipJob) { skipJobDesktop(+b.dataset.skipJob); return; }
   if (b.dataset.shareJob) { e && e.stopPropagation && e.stopPropagation(); shareJob(+b.dataset.shareJob); return; }
@@ -16915,6 +17105,13 @@ document.addEventListener("click", function(e){
     if (b.dataset.interval !== LANDING_INTERVAL) track("interval_toggled", { from: LANDING_INTERVAL, to: b.dataset.interval, surface: "landing" });
     LANDING_INTERVAL = b.dataset.interval;
     renderLandingPricing(PRICING);
+    return;
+  }
+  if (b.id === "payLater") {
+    // BL-20: "Maybe later" is the one close that is a decision, so it is the one we ask about.
+    var pwTrig = _paywall ? _paywall.trigger : "other";
+    $("shPay").classList.remove("on");
+    setTimeout(function(){ askAfterMaybeLater(pwTrig); }, 250);
     return;
   }
   if (b.dataset.close) { $(b.dataset.close).classList.remove("on"); return; }

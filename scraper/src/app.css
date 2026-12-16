@@ -2580,3 +2580,14 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
 .inapp-msg{margin:8px 0 16px;font-size:var(--fs-14);line-height:1.5}
 .inapp-acts{display:flex;flex-wrap:wrap;gap:10px}
 .inapp-acts .btn{flex:1 1 160px;justify-content:center;text-align:center}
+
+/* BL-20 exit and price questions (#shAsk) and the fake-door tile (.fd-tile). */
+.ask-row{display:flex;gap:8px;margin-top:12px}
+.ask-other{margin-top:10px;width:100%}
+.ask-prices{display:grid;gap:10px}
+.ask-prices label{display:grid;gap:4px;font-size:var(--fs-14)}
+.ask-prices .ask-amt{display:flex;align-items:center;gap:6px}
+.ask-prices input{flex:1;min-width:0}
+.fd-tile{margin:12px 0;padding:14px 16px;border:1.5px dashed var(--line-soft);border-radius:12px}
+.fd-tile p{margin:0 0 10px;line-height:1.5}
+.fd-tile .fd-x{float:right;margin:-4px -6px 0 8px}
