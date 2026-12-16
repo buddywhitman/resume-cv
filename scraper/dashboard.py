@@ -69,6 +69,7 @@ import api_keys
 import apply_tracking
 import position_swap
 import campus
+import links
 import coverage_requests
 import liveness
 import company_alerts
@@ -8354,13 +8355,15 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 return
             if isinstance(page, dict):
                 self.send_response(301)
-                self.send_header("Location", page["redirect"])
+                _qs = urllib.parse.urlparse(self.path).query
+                self.send_header("Location", page["redirect"] + ("?" + _qs if _qs else ""))
                 self.send_header("Cache-Control", "public, max-age=86400")
                 self.send_header("Content-Length", "0")
                 self.end_headers()
                 return
             self._cache_public = 600
-            self.send_html(page)
+            # D3 (#445): a reel or DM link's UTM and intent ride on to the page's app link.
+            self.send_html(links.carry(page, urllib.parse.urlparse(self.path).query))
             return
 
         elif path == "/jobs" or path.startswith("/jobs/"):
@@ -8375,7 +8378,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 self.send_html(render_hub_404(), status=404)
                 return
             self._cache_public = 600
-            self.send_html(page)
+            self.send_html(links.carry(page, urllib.parse.urlparse(self.path).query))
             return
 
         elif path == "/llms.txt":
