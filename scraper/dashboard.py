@@ -3061,7 +3061,7 @@ def digest_feed_for(cur, clerk_id: str, n: int) -> list[dict]:
     for j in list(scored)[:n]:
         out.append({"id": j.get("id"), "title": j.get("role", ""), "company": j.get("co", ""),
                     "url": j.get("url", ""), "match": j.get("match"),
-                    "exact": j.get("exact")})
+                    "exact": j.get("exact"), "category": j.get("category_name") or j.get("field") or ""})
     return out
 
 def canonical_user(cur, clerk_id: str):

@@ -21,6 +21,7 @@ import os
 from datetime import datetime, timedelta, timezone
 
 import email_unsubscribe
+import hunt_plan
 import notification_prefs
 import notify_events
 
@@ -133,7 +134,8 @@ def tracked_url(role: dict, clerk_id: str, surface: str, rank: int) -> str:
     return apply_tracking.go_url(PUBLIC_BASE_URL, clerk_id, role["id"], surface, rank) or raw
 
 
-def render(roles: list[dict], plan_tier: str, to_email: str = "", clerk_id: str = "") -> tuple[str, str, str]:
+def render(roles: list[dict], plan_tier: str, to_email: str = "", clerk_id: str = "",
+           hunt: dict | None = None) -> tuple[str, str, str]:
     """(subject, plain text, html) for one digest. Roles are already ranked by the caller.
     `to_email` is embedded in the unsubscribe link, same reasoning as campaign_email.render.
     `clerk_id` signs each role link so its click is recorded (tracked_url)."""
@@ -165,6 +167,19 @@ def render(roles: list[dict], plan_tier: str, to_email: str = "", clerk_id: str 
                 f'<div class="email-company" style="font-family:{st["font_body"]};font-size:14px;color:{st["muted"]};margin-top:2px">'
                 f'{_e(company)}</div></td></tr>')
         cards_html = "".join(cards)
+
+    # BL-16: the week's plan (hunt_plan.build) above the roles, when there is one.
+    plan_text = hunt_plan.text_block(hunt) if hunt else ""
+    plan_html = ""
+    if plan_text:
+        items = "".join(f'<li style="margin:0 0 4px">{_e(hunt_plan.step_line(x))}</li>' for x in hunt["steps"])
+        plan_html = (f'<tr><td style="padding:4px 28px 14px;font-family:{st["font_body"]};font-size:15px;color:{st["ink"]}">'
+                     f'<div style="font-weight:700;margin:0 0 6px">Your plan this week</div>'
+                     f'<ol style="margin:0;padding-left:20px">{items}</ol>'
+                     f'<a href="{PUBLIC_BASE_URL}/saved?utm_source=digest&amp;utm_medium=email&amp;utm_content=plan" '
+                     f'style="color:{st["ink"]}">Open your plan</a></td></tr>')
+        cards_html = plan_html + cards_html
+        lines = [plan_text, f"Open your plan: {PUBLIC_BASE_URL}/saved?utm_source=digest&utm_medium=email&utm_content=plan", ""] + lines
 
     html_body = f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -259,8 +274,13 @@ def run_due(conn, accounts: list[dict], feed, now: datetime | None = None,
             telegram_chat = acct.get("telegram_chat")
             if telegram_chat and not notification_prefs.is_enabled(cur, acct["clerk_id"], "telegram", "digest"):
                 telegram_chat = None
+            try:
+                hunt = hunt_plan.build(roles, hunt_plan.load_apps(cur, acct["clerk_id"]), plan, now)
+            except Exception:
+                conn.rollback()
+                hunt = None
             subject, text, body = render(roles, plan, to_email=acct.get("email") or "",
-                                         clerk_id=acct["clerk_id"])
+                                         clerk_id=acct["clerk_id"], hunt=hunt)
             headers = email_unsubscribe.mail_headers(PUBLIC_BASE_URL, acct.get("email") or "", "digest")
             email_ids = []
             base_sender = send_email or _email_sender(headers, body)
