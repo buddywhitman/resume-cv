@@ -3,7 +3,7 @@
 
 # Environment variables
 
-Every variable the code reads (186; 75 explained nowhere else yet). Defaults are as written in code. Secrets have no default and are never logged.
+Every variable the code reads (188; 75 explained nowhere else yet). Defaults are as written in code. Secrets have no default and are never logged.
 
 | Variable | Default in code | Read in | Explained in |
 | --- | --- | --- | --- |
@@ -71,6 +71,8 @@ Every variable the code reads (186; 75 explained nowhere else yet). Defaults are
 | `ENABLE_DEV_BYPASS` | "false" | dashboard.py | CLAUDE.md, docs/adr/006-location-filters-ui-overhaul-auth-and-payments.md, docs/adr/008-real-auth-honest-data-and-consolidated-schema.md |
 | `ENABLE_STALE_PURGE` | "true" | scraper.py | - |
 | `EVIDENCE_BOILERPLATE` | "shadow" | scraper.py | docs/evidencerank.md |
+| `FAKE_DOOR_DAYS` | "21" | surveys.py | docs/billing.md, docs/observability.md |
+| `FAKE_DOOR_START` | "2027-01-11" | surveys.py | docs/billing.md, docs/observability.md |
 | `FEED_BUILD_CONCURRENCY` | "3" | dashboard.py | docs/dashboard.md |
 | `FEED_BUILD_WAIT_S` | "45" | dashboard.py | docs/dashboard.md |
 | `FEED_INDEX` | "1" | dashboard.py | docs/b2b-personas.md |

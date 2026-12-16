@@ -171,3 +171,28 @@ logged, never a 500. Dodo's own retries of the charge are unchanged.
   Dodo in the same step (`python dodo_payments.py sync --apply`); otherwise the page and the charge
   disagree. That is an owner step, done together with the founder-approved prices in other currencies
   (BL-18).
+
+## Price research: exit question, Van Westendorp, fake doors (BL-20, 2026-12-16)
+
+`surveys.py`, stored first-party in `user_surveys` and `feature_waitlist` (the person typed the
+answer in, so it does not wait on the analytics banner):
+
+- **Exit question.** "Maybe later" on the plans sheet (`#payLater`, the only close that is a
+  decision) asks once a month per browser, signed-in free accounts only: "What stopped you
+  today?" with Price / I do not need it yet / I do not trust it will help / I could not pay /
+  Other (typed, kept server-side only, 300 characters).
+- **Van Westendorp.** Offered right after: four monthly prices (too cheap, bargain, getting
+  expensive, too expensive), in the band's currency. The intro line is the India copy for
+  INR bands and the visa-clock copy for US visitors. Out-of-order answers are kept and
+  flagged `consistent: false`.
+- **Fake doors.** On the tracker, after the first confirmed application: *Sponsor history*
+  for US visitors at USD 19 / 29 / 39 a month, *Introductions* for working people in India at
+  INR 399 / 499. The cell is a hash of the account id, so one person always sees one price.
+  Runs `FAKE_DOOR_START` (default 2027-01-11) for `FAKE_DOOR_DAYS` (21); never for Ultimate;
+  at most one tile a week. The click says the feature is not built, that nothing was charged
+  and no card is needed, and puts the account's own email on the list (no new email asked).
+
+Events: `survey_shown`, `survey_dismissed`, `survey_sent`, `fake_door_clicked` (browser) and
+`survey_recorded`, `waitlist_joined` (server); see docs/observability.md. Read results with
+`SELECT survey, answers FROM user_surveys` and `SELECT feature, price_shown, count(*) FROM
+feature_waitlist GROUP BY 1, 2`.

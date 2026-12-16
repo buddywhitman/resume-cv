@@ -169,6 +169,10 @@ here no longer exists in the code.
 | `tracker_status_changed` | browser | any tracker status change made by the person |
 | `paywall_shown` | browser | the plans sheet opens, with `trigger` (BL-03): `first_apply` (after the first confirmed application, once per browser, BL-10), `feed_gate`, `filter_gate`, `map`, `referral_contacts`, `company_alerts`, `api_button`, `api_card`, `api_trial`, `profile`, `tier_cta`, `account_menu` |
 | `paywall_dismissed` | browser | it closes without a checkout, with `trigger` and `open_s` (BL-03) |
+| `survey_shown` | browser | a BL-20 question opens: `survey` (`exit` after "Maybe later" on the plans sheet, at most once a month per browser; `price`, the four Van Westendorp prices offered right after), `trigger` (what opened the plans sheet), `segment` (`in`, `us`, `other`) |
+| `survey_dismissed` | browser | it closes unanswered: `survey`, `how` (`skip` or `empty`), `segment` (BL-20) |
+| `survey_sent` | browser | an answer is sent: `survey`; for `exit` the `reason` (`price`, `not_yet`, `no_trust`, `could_not_pay`, `other`; the Other text is stored server-side only), for `price` how many of the four were `answered` (BL-20) |
+| `fake_door_clicked` | browser | a fake-door tile on the tracker is pressed: `feature` (`sponsor_history` for the US, `introductions` for working people in India), `price_shown`, `currency`, `segment`. Shown after the first confirmed application, during the run `FAKE_DOOR_START` + `FAKE_DOOR_DAYS` (default 2027-01-11, 21 days), never to Ultimate, at most one tile a week (BL-20) |
 | `pricing_opened` | browser | the landing pricing section scrolls into view (BL-03) |
 | `interval_toggled` | browser | monthly/yearly switched on the landing table (BL-03) |
 | `plan_selected` | browser | a plan's buy button is pressed, with `surface` and `trigger` (BL-03) |
@@ -212,6 +216,8 @@ here no longer exists in the code.
 | `user_signed_up` | server | Clerk `user.created`, with `signup_method` and `email_kind` |
 | `user_deleted` | server | Clerk `user.deleted` |
 | `apply_recorded` | server | an apply click recorded server-side |
+| `survey_recorded` | server | a BL-20 answer stored in `user_surveys` (`survey`, `reason`, `segment`); answers are first-party and do not wait on consent |
+| `waitlist_joined` | server | a fake-door waitlist entry stored in `feature_waitlist`, with the `price_shown` and `currency` that account saw (BL-20) |
 | `application_status_updated` | server | a tracker status written |
 | `upgrade_attempted` | server | a checkout request reached the server |
 | `payment_succeeded` | server | Dodo `payment.succeeded`, `revenue` + `currency` (BL-02) |
