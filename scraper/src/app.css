@@ -1047,6 +1047,18 @@ body.detail-open{overflow:hidden}
    cannot legally take, so the consequence is written next to the label rather than
    left to a tooltip nobody opens. */
 .opts.col{flex-direction:column;align-items:stretch;gap:8px}
+/* BL-16 Weekly Hunt Plan (#weekPlan, top of the tracker). */
+.hunt-plan{margin:0 0 18px;padding:14px 16px;border:var(--bd);border-radius:12px;background:var(--surface)}
+.plan-steps{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:10px}
+.plan-step{display:grid;gap:6px}
+.plan-t{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;font-weight:600}
+.plan-t .hint{font-weight:400}
+.plan-n{display:inline-grid;place-items:center;min-width:22px;height:22px;border:var(--bd);border-radius:50%;font-size:var(--fs-12)}
+.plan-step.done .plan-t{opacity:.7}
+.plan-roles{margin:0;padding-left:30px;display:grid;gap:6px;font-size:var(--fs-14)}
+.plan-roles .co{opacity:.75}
+.plan-acts{display:inline-flex;gap:6px;margin-left:6px}
+.linkbtn{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}
 .opt.route{display:flex;flex-direction:column;align-items:flex-start;gap:3px;
   text-align:left;padding:9px 11px;width:100%}
 .opt.route .route-l{font-size:var(--fs-13);font-weight:700;line-height:1.25}
@@ -2591,3 +2603,19 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
 .fd-tile{margin:12px 0;padding:14px 16px;border:1.5px dashed var(--line-soft);border-radius:12px}
 .fd-tile p{margin:0 0 10px;line-height:1.5}
 .fd-tile .fd-x{float:right;margin:-4px -6px 0 8px}
+/* BL-15 Today's list (#todayList), the why-this-role line and the odds proxy badge. */
+.today{margin:0 0 14px;padding:12px 14px;border:var(--bd);border-radius:12px;background:var(--surface)}
+.today-h{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 10px}
+.today-h h2{margin:0;grid-column:1;grid-row:1}
+.today-h .sub{grid-column:1 / -1;grid-row:2;margin:0}
+.today-h .today-fold{grid-column:2;grid-row:1;margin:0}
+.today-rows{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}
+.today-row{display:grid;gap:4px;padding:8px 0;border-top:1px solid var(--line-soft)}
+.today-row:first-child{border-top:0}
+.today-open{all:unset;cursor:pointer;line-height:1.35}
+.today-open:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.today-open .co{opacity:.75}
+.today-meta{display:flex;flex-wrap:wrap;gap:6px}
+.today-why{margin:4px 0 0;font-size:var(--fs-14);line-height:1.45}
+.today-more{margin:2px 0 0}
+.linkbtn{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}

@@ -3063,7 +3063,7 @@ def digest_feed_for(cur, clerk_id: str, n: int) -> list[dict]:
     for j in list(scored)[:n]:
         out.append({"id": j.get("id"), "title": j.get("role", ""), "company": j.get("co", ""),
                     "url": j.get("url", ""), "match": j.get("match"),
-                    "exact": j.get("exact")})
+                    "exact": j.get("exact"), "category": j.get("category_name") or j.get("field") or ""})
     return out
 
 def canonical_user(cur, clerk_id: str):
@@ -5608,6 +5608,10 @@ def _card(row, meta: dict, user_prefs: dict, routes, resume_text: str, now_ts) -
         # True when `mins` is measured from the employer's own posting date. False
         # means we only know when we first saw it, and the card says so.
         "posted_known": posted_known,
+        # BL-15: people on Employed who opened this role in the last 14 days (Apply clicks,
+        # apply_tracking.OPENS). The page turns it and the posting age into an odds proxy;
+        # it is never an applicant count, which no ATS gives us.
+        "opened": apply_tracking.OPENS.get(job_id),
         # When we last confirmed the row, which is a different fact from when the
         # employer posted it. "verified live · checked 2h ago" needs this one; using
         # `mins` there would claim we re-checked it the day it was posted.
@@ -16967,6 +16971,22 @@ def _flush_feed_daily_forever():
             finally:
                 if sconn:
                     db_pool.putconn(sconn)
+        if db_pool and apply_tracking.OPENS.due():
+            # BL-15 odds proxy: people who opened each role, recounted every ten minutes.
+            oconn = None
+            try:
+                oconn = db_pool.getconn()
+                with oconn.cursor() as ocur:
+                    apply_tracking.OPENS.refresh(ocur)
+                oconn.commit()
+            except Exception as e:
+                if oconn:
+                    oconn.rollback()
+                apply_tracking.OPENS._last = time.monotonic()
+                log.warning("open counts not refreshed (%s)", e)
+            finally:
+                if oconn:
+                    db_pool.putconn(oconn)
         if not db_pool or not apply_tracking.FEED_DAILY.due():
             continue
         rows = apply_tracking.FEED_DAILY.take()

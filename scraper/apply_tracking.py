@@ -212,6 +212,45 @@ def record(cur, clerk_id: str, ev: dict, now: datetime | None = None) -> int | N
 # ---------------------------------------------------------------------------------------
 # Feed impressions, aggregated in memory
 # ---------------------------------------------------------------------------------------
+class OpenCounts:
+    """BL-15's odds proxy: how many people on Employed opened each role (pressed Apply) in
+    the last OPEN_WINDOW_DAYS. No ATS tells us how many applied, so this is the closest
+    first-party signal we have, and the page labels it a proxy.
+
+    The feed reads get() from memory; refresh() is one GROUP BY run off the request path by
+    the dashboard's background loop, at most every `interval` seconds. Only roles with at
+    least one open are kept, so the dict stays small."""
+
+    WINDOW_DAYS = 14
+
+    def __init__(self, interval: float = 600.0):
+        self.interval = interval
+        self._counts = {}
+        self._last = None
+
+    def due(self) -> bool:
+        return self._last is None or time.monotonic() - self._last >= self.interval
+
+    def refresh(self, cur) -> int:
+        cur.execute(
+            "SELECT job_id, COUNT(DISTINCT COALESCE(clerk_id, 'anon:' || id::text)) "
+            "FROM apply_events WHERE created_at > NOW() - make_interval(days => %s) "
+            "AND (clerk_id IS NULL OR clerk_id <> 'dev_admin') GROUP BY job_id",
+            (self.WINDOW_DAYS,))
+        self._counts = {int(j): int(n) for j, n in cur.fetchall()}
+        self._last = time.monotonic()
+        return len(self._counts)
+
+    def get(self, job_id) -> int:
+        try:
+            return self._counts.get(int(job_id), 0)
+        except (TypeError, ValueError):
+            return 0
+
+
+OPENS = OpenCounts()
+
+
 class FeedDaily:
     """Per person per day: feeds served and the largest exact / total counts seen.
 

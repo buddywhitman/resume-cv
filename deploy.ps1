@@ -138,6 +138,7 @@ $Files = @(
     "retention.py",
     "data_export.py",
     "digest.py",
+    "hunt_plan.py",
     "digest_runner.py",
     "channel_poster.py",
     "reminder_email.py",

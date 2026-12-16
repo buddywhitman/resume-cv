@@ -912,6 +912,8 @@ if(document.body)ask();else document.addEventListener('DOMContentLoaded',ask);})
         <!-- Only ever says "Show filters": the Hide control lives on the pane itself (see
              renderFilters), and a button inside a display:none pane cannot bring it back. -->
         <div class="list-head"><span class="count" id="count" aria-live="polite">Loading…</span><button class="btn sm filters-collapse" id="filtersCollapse" aria-expanded="false" aria-controls="appFilters" data-i18n="show_filters">Show filters</button><span class="sort" id="sort"></span><span class="views-wrap" id="views"></span></div>
+        <!-- BL-15: Today's list, up to five new exact matches (renderToday). -->
+        <div id="todayList" hidden></div>
         <div id="list"></div>
         <!-- Cards appended by scrolling are announced here. Without it, a screen-reader
              user gets no signal that anything happened - new content below the reading
@@ -927,6 +929,8 @@ if(document.body)ask();else document.addEventListener('DOMContentLoaded',ask);})
     <div class="pane wrapmid">
       <div class="sec-h u-fs22">Your tracker</div>
       <p class="sub"><span class="s">Roles you saved and the applications you have in progress, from first look to offer.</span> <span class="s">We keep checking whether they are still open.</span></p>
+      <!-- BL-16: the Weekly Hunt Plan (renderPlan, hunt_plan.py). -->
+      <div id="weekPlan" hidden></div>
       <div id="savedList"></div>
     </div>
   </div>
