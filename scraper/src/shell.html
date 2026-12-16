@@ -1139,7 +1139,36 @@ if(document.body)ask();else document.addEventListener('DOMContentLoaded',ask);})
          product or an amount, or it could name a cheaper one. -->
     <div id="pricingBox" class="pricegrid"></div>
     <div class="hint" id="pricingNote"></div>
-    <button class="btn wide u-mt14" data-close="shPay">Maybe later</button>
+    <button class="btn wide u-mt14" data-close="shPay" id="payLater">Maybe later</button>
+  </div>
+</div>
+
+<!-- BL-20: asked once, after "Maybe later" on the plans sheet (surveys.py). Step one is
+     "What stopped you today?"; step two, optional, is four monthly prices (Van Westendorp).
+     Answers are stored first-party: the person typed them in on purpose. -->
+<div class="sheet" id="shAsk" role="dialog" aria-modal="true" aria-labelledby="askH">
+  <div class="panel">
+    <div class="sec-h u-fs20" id="askH" tabindex="-1">What stopped you today?</div>
+    <p class="sub u-mb14" id="askSub"><span class="s">One tap. It helps us price this fairly.</span></p>
+    <div id="askBody"></div>
+    <div class="ask-row">
+      <button class="btn primary grow" id="askSend">Send</button>
+      <button class="btn" id="askSkip">Not now</button>
+    </div>
+  </div>
+</div>
+
+<!-- BL-20 fake door: a feature we have not built, at one price. The click is the
+     measurement; the sheet then says so plainly and adds the account email to the list. -->
+<div class="sheet" id="shDoor" role="dialog" aria-modal="true" aria-labelledby="doorH">
+  <div class="panel">
+    <div class="sec-h u-fs20" id="doorH" tabindex="-1">Not built yet</div>
+    <p class="sub"><span class="s">We have not finished building this. Leave your email and we will tell you when it is ready. You have not been charged and no card is needed.</span></p>
+    <p class="hint" id="doorEmail"></p>
+    <div class="ask-row">
+      <button class="btn primary grow" id="doorJoin">Tell me when it is ready</button>
+      <button class="btn" data-close="shDoor">No thanks</button>
+    </div>
   </div>
 </div>
 

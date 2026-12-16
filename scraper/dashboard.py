@@ -69,6 +69,7 @@ import api_keys
 import apply_tracking
 import position_swap
 import campus
+import surveys
 import coverage_requests
 import liveness
 import company_alerts
@@ -1857,7 +1858,7 @@ def _schema_fingerprint() -> str:
              risk_engine.RISK_TABLES_SQL, device_manager.SCHEMA_SQL, _entities.SCHEMA_SQL,
              orgs.SCHEMA_SQL, employer_pilot.SCHEMA_SQL, api_keys.SCHEMA_SQL, company_alerts.SCHEMA_SQL,
              company_alerts.NOTICES_SQL, coverage_requests.SCHEMA_SQL, campus.SCHEMA_SQL, SETTINGS_SCHEMA_SQL,
-             apply_tracking.SCHEMA_SQL, ADMIN_EMAIL, ADMIN_PASSWORD_HASH]
+             apply_tracking.SCHEMA_SQL, ADMIN_EMAIL, ADMIN_PASSWORD_HASH, surveys.SCHEMA_SQL]
     return hashlib.sha256("\x00".join(parts).encode("utf-8")).hexdigest()
 
 
@@ -1926,6 +1927,7 @@ def init_db_schema():
                 cur.execute(position_swap.SCHEMA_SQL)
                 cur.execute(coverage_requests.SCHEMA_SQL)
                 cur.execute(campus.SCHEMA_SQL)
+                cur.execute(surveys.SCHEMA_SQL)
             except Exception as e:
                 conn.rollback()
                 log.warning("apply tracking schema not applied (%s)", e)
@@ -9945,6 +9947,13 @@ class DashboardHandler(BaseHTTPRequestHandler):
         # row; a job that has since been purged/deactivated still returns its tracked
         # status with whatever fields survive (LEFT JOIN, not INNER) rather than the
         # user's own application history silently losing entries.
+        elif path == "/api/user/fake-door":
+            # BL-20: whether the fake-door run is on and this account's price per feature
+            # (surveys.py). Who sees a tile is decided in the page.
+            clerk_id = self.resolve_clerk_id(query.get("clerk_id", ["dev_admin"])[0])
+            self.send_json(surveys.fake_door_config(clerk_id))
+            return
+
         elif path == "/api/user/applications":
             clerk_id = self.resolve_clerk_id(query.get("clerk_id", ["dev_admin"])[0])
             if clerk_id == "dev_admin" and not ENABLE_DEV_BYPASS:
@@ -11996,6 +12005,51 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 if conn:
                     conn.rollback()
                 log.warning(f"apply event not recorded for {clerk_id}: {e}")
+                self.send_json({"recorded": False}, 200)
+            finally:
+                if conn:
+                    db_pool.putconn(conn)
+            return
+
+        elif path in ("/api/user/survey", "/api/user/waitlist"):
+            # BL-20: the exit and price questions, and a fake-door click (surveys.py). Stored
+            # first-party: the person typed the answer in on purpose, so it does not depend
+            # on the analytics consent banner. Never fails loudly: the page has moved on.
+            clerk_id = self.resolve_clerk_id(body.get("clerk_id", "dev_admin"))
+            if self.refuse_anonymous_write(clerk_id):
+                return
+            conn = None
+            try:
+                conn = db_pool.getconn() if db_pool else None
+                if path == "/api/user/survey":
+                    survey, answers, err = surveys.normalise(body)
+                    if err:
+                        self.send_json({"error": err}, 400)
+                        return
+                    if conn:
+                        with conn.cursor() as cur:
+                            surveys.record(cur, clerk_id, survey, answers)
+                        conn.commit()
+                    analytics.capture("survey_recorded", clerk_id, survey=survey,
+                                      reason=answers.get("reason"), segment=answers.get("segment"))
+                    self.send_json({"recorded": bool(conn)})
+                else:
+                    feature = str(body.get("feature") or "")
+                    if feature not in surveys.FAKE_DOORS:
+                        self.send_json({"error": "Unknown feature."}, 400)
+                        return
+                    price, currency = surveys.price_cell(clerk_id, feature), surveys.FAKE_DOORS[feature][1]
+                    if conn:
+                        with conn.cursor() as cur:
+                            price, currency = surveys.join_waitlist(cur, clerk_id, feature)
+                        conn.commit()
+                    analytics.capture("waitlist_joined", clerk_id, feature=feature,
+                                      price_shown=price, currency=currency)
+                    self.send_json({"recorded": bool(conn), "price": price, "currency": currency})
+            except Exception as e:
+                if conn:
+                    conn.rollback()
+                log.warning(f"survey answer not recorded for {clerk_id}: {e}")
                 self.send_json({"recorded": False}, 200)
             finally:
                 if conn:
