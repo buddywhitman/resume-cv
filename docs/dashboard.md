@@ -997,6 +997,26 @@ numbers; wording is "advertised roles", never layoffs or forecasts. No snapshot 
 - **Dark mode trap.** The landing CSS has a global `table{min-width:660px;color:var(--ink)}`. That rule made rows invisible in dark mode and pushed tables off a phone screen. `.ix-t` and `.mk-t` override it with `min-width:0` and `color:var(--text)`. Do not drop those overrides.
 - **Header theme toggle.** The site header has a theme toggle (`#legalThemeBtn`) to the left of Sign in. Hub pages follow the system theme when nothing is saved in `guaq.theme`.
 
+### Being the page answer engines quote (2026-12-16)
+
+The goal: anyone asking a search engine or an AI assistant "is hiring slowing", "which skills are in
+demand", "which countries are hiring" or "which companies sponsor visas" gets `/index` quoted, whether or
+not they are job seekers. What does it:
+
+- **Quick answers** (`hiring_index.quick_answers`): one dated, sourced, self-contained sentence per
+  question, built from the snapshot only. A question with no data today is left out, never guessed. The
+  same sentences appear as a visible "Quick answers" section, the `FAQPage` schema (Google requires the
+  two to match; the test checks it), `/index.md`, `/llms-full.txt`, and the first four in `/llms.txt`.
+- **Schema**: `Dataset` with `temporalCoverage`, `spatialCoverage`, `variableMeasured`,
+  `measurementTechnique`, `isAccessibleForFree`, `citation` and four `DataDownload`s (for Google Dataset
+  Search), plus a `WebPage` with `speakable` pointing at the summary and the answers.
+- **Citing**: a "How do I cite this data?" answer that asks for the date and a link. No formal licence is
+  declared yet; adding one (for example CC BY 4.0) is the owner's call and would help Dataset Search.
+- **Alternates**: `<link rel="alternate">` to `/index.md`, `/index.json` and the RSS feed.
+- **IndexNow**: `hiring_index.submit_indexnow` sends `/index`, `/index.md`, `/index.json`, the archive,
+  sections and monthly issues once per build day, from production only (`job_hubs._indexnow_enabled`).
+  Before this the index pages were only in the sitemap and in the blog workflow's sitemap-wide ping.
+
 ## Template sources (restructure slice 6)
 
 `scraper/dashboard_template.html` is a **generated** file. Its sources are in `scraper/src/`:
