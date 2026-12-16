@@ -994,6 +994,28 @@ if (TRACK_LOG) window.__guaqTest = {
   visibleIds: function(){ return visible().map(function(j){ return j.id; }); },
   requery: function(q){ state.q = q || ""; renderList(); }
 };
+// BL-14: an alert prompt was on screen. Once per prompt per page load, so a re-render of the
+// same tab is not a second showing.
+var _alertPromptSeen = {};
+function alertPromptShown(where){
+  if (_alertPromptSeen[where]) return;
+  _alertPromptSeen[where] = 1;
+  track("alert_prompt_shown", { prompt: where });
+}
+// BL-14: a visit on a later calendar day than the last one in this browser. `via` is the
+// landing utm_medium (email and telegram links carry one) or "direct"; never the referrer URL.
+function trackReturnVisit(){
+  var now = Date.now(), last = 0;
+  try { last = parseInt(localStorage.getItem("guaq.lastVisit") || "0", 10) || 0; localStorage.setItem("guaq.lastVisit", String(now)); }
+  catch (e) { return; }
+  if (!last) return;
+  var day = function(t){ var d = new Date(t); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()); };
+  var days = Math.round((day(now) - day(last)) / 86400000);
+  if (days < 1) return;
+  var via = "direct";
+  try { via = (new URLSearchParams(LANDING_QS).get("utm_medium") || "direct").slice(0, 32); } catch (e) {}
+  track("return_visit", { days_since: days, via: via });
+}
 function track(name, props){
   props = props || {};
   if (!_trackAllowed(name, props)) return;
@@ -7393,6 +7415,7 @@ function renderTelegramPanel(){
 
   var html = '<span class="k">Telegram alerts</span>';
   if (connected && !editing) {
+    if (!tg.enabled) alertPromptShown("telegram_off");
     html += '<p class="sub u-m6-0-10">' +
       '<span class="s">Connected to Telegram chat <b>' + esc(tg.chat_id) + '</b>.</span> ' +
       '<span class="s">' + (tg.enabled
@@ -8095,6 +8118,7 @@ function renderNotifications(d){
   var notifs = d.notifications || [];
   state.currentNotifications = notifs;
   if (!notifs.length) {
+    alertPromptShown("notifications_empty");
     box.innerHTML = '<div class="empty"><div class="big u-fs18-mb6">Nothing here yet</div>' +
       '<p class="sub u-m0"><span class="s">Follow companies from your profile to get an alert when they open a new role.</span></p>' +
       '<p class="empty-act"><a class="btn primary" data-go="profile" href="/profile">Follow companies</a></p></div>';
@@ -17515,6 +17539,7 @@ async function bootApp(){
   // BL-05: how many signed-out visitors take the jobs-first door rather than sign-up.
   var heroBrowse = $("heroBrowse");
   if (heroBrowse) heroBrowse.addEventListener("click", function(){ track("landing_browse_jobs", {}); });
+  trackReturnVisit();
   fetchLiveLandingStats();
   fetchLandingSample();
 

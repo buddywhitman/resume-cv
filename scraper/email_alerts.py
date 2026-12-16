@@ -192,7 +192,7 @@ def run_due(conn, now: datetime | None = None, sender=None) -> dict:
             continue
         subject, text, body = render(rows)
         try:
-            sender(email, subject, text, body)
+            email_id = sender(email, subject, text, body)
         except (urllib.error.URLError, OSError, ValueError) as e:
             counts["failed"] += 1
             log.error("alert email failed for %s: %s", clerk_id, e)
@@ -202,6 +202,9 @@ def run_due(conn, now: datetime | None = None, sender=None) -> dict:
                         (now, [r["id"] for r in rows]))
             cur.execute("UPDATE email_alert_state SET last_sent_at = %s WHERE clerk_id = %s;",
                         (now, clerk_id))
+            import notify_events
+            notify_events.sent(cur, clerk_id, "company_alerts", "email", len(rows),
+                               email_id=email_id if isinstance(email_id, str) else "", now=now)
         conn.commit()
         counts["sent"] += 1
         counts["notifications_marked"] += len(rows)

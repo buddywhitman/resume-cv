@@ -98,6 +98,7 @@ import inference
 import dodo_payments
 import telemetry
 import analytics
+import notify_events
 import billing_events
 
 # Order matters here and got it wrong twice, both silently.
@@ -6981,6 +6982,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
             if signed:
                 analytics.capture("apply_recorded", clerk, job_id=job_id, surface=surface,
                                   section=None, rank=query.get("r", [None])[0])
+                notify_events.notification_clicked(clerk, surface, job_id, query.get("r", [None])[0])
             self.send_response(302)
             self.send_header("Location", dest)
             self.send_header("Cache-Control", "no-store")
@@ -11204,6 +11206,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     email = (cur.fetchone() or [""])[0] or ""
                     notification_prefs.set_enabled(cur, row[1], channel, category,
                                                    bool(body.get("enabled", True)), email=email)
+                    if bool(body.get("enabled", True)):
+                        notify_events.alert_created(row[1], category, channel)
                 conn.commit()
                 with conn.cursor() as cur:
                     prefs = notification_prefs.all_prefs(cur, row[1], email=email)
@@ -12152,6 +12156,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             (row[0], chat_id or None, enabled)
                         )
                         conn.commit()
+                        if enabled:
+                            notify_events.alert_created(clerk_id, "telegram", "telegram")
                     db_pool.putconn(conn)
 
                 test_sent = None
@@ -12849,6 +12855,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 if body.get("track"):
                     fields = body.get("fields")
                     tracked = company_alerts.track(conn, clerk_id, body["track"], fields)
+                    notify_events.alert_created(clerk_id, "company", fields=len(fields or []))
                     self.send_json({"tracked": tracked, "tracked_details": company_alerts.list_tracked_details(conn, clerk_id)})
                     return
                 if body.get("update_fields"):
@@ -12881,6 +12888,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     return
                 enabled = bool(body.get("enabled"))
                 email_alerts.set_enabled(conn, clerk_id, enabled)
+                if enabled:
+                    notify_events.alert_created(clerk_id, "company_alerts", "email")
                 self.send_json({"enabled": enabled,
                                 "cadence_days": email_alerts.CADENCE_DAYS.get(plan)})
             except Exception as e:

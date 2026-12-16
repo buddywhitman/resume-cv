@@ -172,6 +172,12 @@ here no longer exists in the code.
 | `landing_browse_jobs` | browser | a signed-out visitor takes the landing page's "Browse live jobs" door to /jobs instead of signing up (BL-05) |
 | `checkout_auth_required` | browser | a signed-out visitor chose a plan; sign-up opens and the choice is kept for 30 minutes (BL-09) |
 | `checkout_resumed` | browser | after signing up, checkout continues to the plan chosen while signed out, `wait_s` (BL-09) |
+| `alert_prompt_shown` | browser | an alert prompt is on screen, once per page load per `prompt`: `notifications_empty` (the empty Notifications tab), `telegram_off` (Telegram connected but switched off) (BL-14) |
+| `return_visit` | browser | a visit on a later calendar day than this browser's last one, with `days_since` and `via` (the landing `utm_medium`: `email`, `telegram`, or `direct`) (BL-14) |
+| `alert_created` | server | a person turns an alert on: `kind` `company` (followed a company, with `fields`), `company_alerts`, `telegram`, or a notification-pref category (`digest`, `role_alerts`, ...), with `channel` (BL-14, `notify_events.py`) |
+| `email_sent` / `telegram_sent` | server | an alert or digest went out, with `topic` (`digest`, `role_alerts`, `company_alerts`) and `roles`; one per message (`insert_id`) (BL-14) |
+| `email_opened` / `email_clicked` | server | Resend's `email.opened` / `email.clicked` webhook credited to the recipient through `email_deliveries.clerk_id`, with `topic` and, for clicks, `link_path` (never the signed query string). Needs open and click tracking switched on for the sending domain in Resend (BL-14) |
+| `notification_clicked` | server | a role link from a digest or alert (email or Telegram) went through `/go/<id>`, with `topic`, `channel`, `surface`, `rank` (BL-14) |
 | `plan_activated_seen` | browser | the page saw the new plan after a return, with `wait_s` |
 | `resume_import` | browser | a résumé import finishes (`ok: true`, field names) or fails (`ok: false`, `status`, `kind`: gdoc, gdrive, dropbox, linkedin, other or file; never the link) |
 | `language_changed` | browser | the interface language changes |
