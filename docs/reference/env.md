@@ -94,7 +94,7 @@ Every variable the code reads (189; 75 explained nowhere else yet). Defaults are
 | `FREE_TIER_ROWS` | "10"; "15" | dashboard.py, digest.py, free_reveals.py | docs/dashboard.md, scraper/env.example |
 | `GITHUB_ACTIONS` | (none) | research_ledger.py | - |
 | `GITHUB_SHA` | (none) | research_ledger.py | - |
-| `GITHUB_TOKEN` | "" | scraper.py | CLAUDE.md, docs/deployment/deploy-and-ci.md, docs/releasing.md |
+| `GITHUB_TOKEN` | "" | scraper.py | CLAUDE.md, docs/releasing.md, scraper/env.example |
 | `GROQ_API_KEY` | "" | mem0_store.py | - |
 | `GUAQ_API_BASE` | ""; "https://jobs.guaqai.me" | guaq_cli.py, guaq_client.py, guaq_mcp.py | - |
 | `GUAQ_API_KEY` | "" | guaq_cli.py, guaq_client.py, guaq_mcp.py | docs/adr/026-frictionless-mcp-and-cli-packaging.md |
