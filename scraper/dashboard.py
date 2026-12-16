@@ -7379,7 +7379,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
         failed build waits to retry). Was an empty 503, which a person saw as a blank white
         page. Still 503 + Retry-After for crawlers and feed readers; a browser gets a page
         that says what is happening and reloads itself (the Refresh header, no script)."""
-        if path.endswith((".json", ".xml", ".md")) or not path.startswith(("/index", "/jobs")):
+        if path.endswith((".json", ".xml", ".md", ".csv")) or not path.startswith(("/index", "/jobs")):
             body, ctype = b"", "text/plain; charset=utf-8"
         elif path.startswith("/jobs"):
             # A hub with no saved copy while every render slot is busy (HUB_BUSY).
@@ -8149,6 +8149,11 @@ class DashboardHandler(BaseHTTPRequestHandler):
         # 2c. Static product media the landing page embeds (real screenshots/demo
         # clips). See send_asset() for why this can't be tricked into serving anything
         # outside scraper/assets/.
+        elif path.startswith("/assets/site-") and path.endswith(".css"):
+            # A stale hash (a page cached across a deploy) still gets today's CSS, briefly cached.
+            self.send_text(_SITE_CSS, "text/css; charset=utf-8",
+                           max_age=31536000 if path == _SITE_CSS_HREF else 300)
+            return
         elif path.startswith("/assets/jobmap") and path.endswith(".js"):
             self._serve_jobmap_js(path)
             return
@@ -8229,7 +8234,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
             self.wfile.write(png)
             return
 
-        elif path in ("/index", "/index/", "/index.json", "/index.md", "/index/feed.xml", "/index/board.json"):
+        elif path in ("/index", "/index/", "/index.json", "/index.md", "/index.csv", "/index/feed.xml", "/index/board.json"):
             snap = hiring_index.get_snapshot(db_pool, wait=False) if db_pool else None
             if snap is None:
                 self._send_index_warming(path)
@@ -8249,6 +8254,9 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 if out is None:
                     out = _IX_HTML[k] = hiring_index.board_json(snap)
                 self.send_text(out, "application/json; charset=utf-8", max_age=3600)
+                return
+            if path == "/index.csv":
+                self.send_text(hiring_index.to_csv(snap), "text/csv; charset=utf-8", max_age=3600, allow_cors=True)
                 return
             if path == "/index/feed.xml":
                 self.send_text(hiring_index.to_rss(snap, PUBLIC_BASE_URL), "application/rss+xml; charset=utf-8", max_age=3600)
@@ -13833,6 +13841,13 @@ _THEME_BTN = ('<button type="button" class="icon-btn" id="legalThemeBtn" aria-la
 _SITE_HEADER = b2b_pages.header_html(_SITE_LOGO, extra_actions=_THEME_BTN)
 DOCS_HTML = _docs_with_shared_header(DOCS_HTML)  # needs _SITE_LOGO, defined just above
 _SITE_CSS = _SITE_CSS + "\n" + b2b_pages.HEADER_CSS
+# Served once as a cached stylesheet instead of inlined into every public page. Inline it was
+# ~200 KB in front of the <h1> on every /index, /jobs, /map, blog and legal page: 2/3 of each
+# page, re-sent on every view and every crawl (about 18,000 hub hits a day), and the first
+# thing a size-capped AI fetcher read. The name carries a content hash, so it is cached for a
+# year and a deploy that changes the CSS changes the URL.
+_SITE_CSS_HREF = "/assets/site-" + hashlib.sha1(_SITE_CSS.encode("utf-8")).hexdigest()[:12] + ".css"
+SITE_CSS_TAG = f'<link rel="stylesheet" href="{_SITE_CSS_HREF}">'
 _SITE_FOOTER = _site_links(re.search(r"<footer>.*?</footer>", _SITE_TEMPLATE, re.S).group(0))
 
 # Only the legal body needs styling beyond the site's own CSS.
@@ -13989,7 +14004,7 @@ def _render_site_page(slug, title_text, description, body, jsonld=None, wide=Fal
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 {fonts}
-<style>{_SITE_CSS}</style>
+{SITE_CSS_TAG}
 <style>{_LEGAL_CSS}</style>
 {page_css}
 </head>
@@ -14208,7 +14223,10 @@ _ROBOTS_DISALLOW = ("/api/", "/v1/", "/admin", "/onboarding/", "/feed", "/saved"
 AI_CRAWLERS = ("GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-SearchBot",
                "Claude-User", "PerplexityBot", "Perplexity-User", "Google-Extended",
                "Applebot-Extended", "Bingbot", "DuckAssistBot", "Meta-ExternalAgent",
-               "MistralAI-User", "CCBot", "Amazonbot")
+               "MistralAI-User", "CCBot", "Amazonbot",
+               # Gemini answers from Google's own index (Googlebot) and Vertex AI grounding
+               # (Google-CloudVertexBot); GoogleOther is Google's research/one-off fetcher.
+               "Googlebot", "GoogleOther", "Google-CloudVertexBot")
 
 
 def _robots_txt() -> str:
@@ -14441,7 +14459,7 @@ def _hub_shell(page: dict) -> str:
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 {fonts}
-<style>{_SITE_CSS}</style>
+{SITE_CSS_TAG}
 <style>{job_hubs.HUB_CSS}</style>
 {f"<style>{map_hubs.MAP_CSS}</style>" if page.get("map") else ""}
 {job_hubs.jsonld_tags(page["jsonld"])}
@@ -14857,7 +14875,7 @@ def render_blog_hub(active_tag=None) -> str:
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 {fonts}
-<style>{_SITE_CSS}</style>
+{SITE_CSS_TAG}
 <style>{_BLOG_CSS}</style>
 </head>
 <body>
@@ -15026,7 +15044,7 @@ def render_blog_post(slug: str) -> str:
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 {fonts}
-<style>{_SITE_CSS}</style>
+{SITE_CSS_TAG}
 <style>{_BLOG_CSS}</style>
 </head>
 <body>

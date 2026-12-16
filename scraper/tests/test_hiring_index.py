@@ -1,4 +1,5 @@
 import unittest
+import json
 
 import hiring_index as hx
 
@@ -321,3 +322,44 @@ class DiscoveryTests(unittest.TestCase):
             self.assertEqual(hx.submit_indexnow(snap()), 0)   # no /.dockerenv here
         finally:
             hx.INDEXNOW_TARGET.clear()
+
+
+class LicenceAndPushTests(unittest.TestCase):
+    """CC BY 4.0 on every machine-readable copy, and the WebSub push that reaches Google."""
+
+    def test_licence_everywhere(self):
+        s = snap()
+        page = hx.render(s, "https://x")
+        ds = next(b for b in page["jsonld"] if b["@type"] == "Dataset")
+        self.assertEqual(ds["license"], hx.LICENSE_URL)
+        self.assertIn("text/csv", {d["encodingFormat"] for d in ds["distribution"]})
+        self.assertIn('rel="license"', page["head_extra"])
+        self.assertIn('name="citation_title"', page["head_extra"])
+        self.assertIn('id="licence"', page["body"])
+        self.assertEqual(json.loads(hx.to_json(s))["license"], hx.LICENSE_URL)
+        self.assertIn("CC BY 4.0", hx.to_markdown(s, "https://x"))
+        self.assertIn("CC BY 4.0", hx.cite(s, "https://x"))
+        self.assertIn("CC BY 4.0", hx.llms_lines("https://x"))
+
+    def test_csv_parses_with_a_plain_reader(self):
+        import csv
+        import io
+        rows = list(csv.DictReader(io.StringIO(hx.to_csv(snap()))))
+        self.assertTrue(rows)
+        self.assertEqual(rows[0]["as_of"], "2026-12-12")
+        self.assertTrue(all(r["license"].startswith("CC BY 4.0") for r in rows))
+
+    def test_rss_names_the_hub(self):
+        rss = hx.to_rss(snap(), "https://x")
+        self.assertIn(f'rel="hub" href="{hx.WEBSUB_HUB}"', rss)
+        self.assertIn('rel="self"', rss)
+
+    def test_websub_ping_once_per_day(self):
+        sent = []
+        hx._WEBSUB_SENT.clear()
+        post = lambda req, timeout=0: sent.append(req)          # noqa: E731
+        self.assertEqual(hx.ping_websub(["https://x/index/feed.xml"], post=post, day="2026-12-12"), 1)
+        self.assertEqual(hx.ping_websub(["https://x/index/feed.xml"], post=post, day="2026-12-12"), 0)
+        self.assertEqual(sent[0].full_url, hx.WEBSUB_HUB)
+        self.assertIn(b"hub.mode=publish", sent[0].data)
+        self.assertIn(b"hub.url=https%3A%2F%2Fx%2Findex%2Ffeed.xml", sent[0].data)
