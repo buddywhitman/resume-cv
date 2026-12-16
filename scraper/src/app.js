@@ -4706,7 +4706,7 @@ function openChangelog(){
   setTimeout(function(){ loadChangelog(); }, 4000);      // lights the dot for a new release
 })();
 
-function toast(m){ var t = $("toast"); t.textContent = m; t.classList.remove("act"); t.classList.add("on"); clearTimeout(toast._t); toast._t = setTimeout(function(){ t.classList.remove("on"); }, 2600); }
+function toast(m){ var t = $("toast"); t.onclick = function(){ t.classList.remove("on"); }; t.textContent = m; t.classList.remove("act"); t.classList.add("on"); clearTimeout(toast._t); toast._t = setTimeout(function(){ t.classList.remove("on"); }, 2600); }
 // A write the server refused because nobody verified is signed in (HTTP 401,
 // code "auth_required"). Said plainly, with the one action that fixes it, and held long
 // enough to press - never followed by a success message for the write that failed.
@@ -11799,11 +11799,17 @@ function applyFeedResponse(data, askedQ, t0, fromCache, fromSnapshot){
   if (data.profile_routes) state.profileRoutes = data.profile_routes;
   state.sections = data.sections || null;
   state.engine = data.engine || "";
-  // Work authorisation had to be loosened to find enough roles. Said once per visit.
+  // Work authorisation had to be loosened to find enough roles. A dismissible line above the
+  // feed, once per visit and never again after it is closed this session: the old toast
+  // covered the hunt plan and had no close button.
   if (data.widened && !state.widenedTold) {
     state.widenedTold = true;
-    toast("Few roles you can take where you said you can work, so we added others below them: " +
-          (data.relaxed || []).slice(-3).join(", ") + ".");
+    var closed = false;
+    try { closed = sessionStorage.getItem("guaq.widenedClosed") === "1"; } catch (e) {}
+    if (!closed) {
+      showAppNotice('<span>' + esc(t("widened_notice", "Only a few roles match where you can work. More follow below them; they may need sponsorship.")) + '</span>' +
+        '<button type="button" class="notice-x" data-notice-close="widened" aria-label="' + esc(t("dismiss", "Dismiss")) + '">&times;</button>');
+    }
   }
   state.freeRows = data.free_tier_rows || 10;
   state.freeLocked = !!data.free_locked && !data.is_pro;
@@ -17259,6 +17265,11 @@ document.addEventListener("click", function(e){
     return;
   }
   if (b.dataset.go) return go(b.dataset.go);
+  if (b.dataset.noticeClose) {
+    showAppNotice("");
+    try { sessionStorage.setItem("guaq." + b.dataset.noticeClose + "Closed", "1"); } catch (e) {}
+    return;
+  }
   if (b.dataset.asks) {
     // A tap opens the breakdown in place; it never opens the role underneath.
     var w = b.parentNode, on = !w.classList.contains("open");
