@@ -375,6 +375,18 @@ true once and none dated.
 - **Guard**: `tests/test_public_numbers.py` greps the template's visible text and script strings,
   the blog hub, the connector page, the MCP text and every plugin listing for an undated count.
 
+## Sign-in before Apply (D6, #448, 2026-12-16)
+
+Signed-out visitors can browse the map and the `/jobs` and `/map` pages freely; the in-app
+feed already needs an account. The one place a signed-out visitor could open an employer's
+application was a map role's Apply link, and that now asks them to sign in (free) first:
+`jobmap.js` remembers the role in `sessionStorage` (`guaq.pendingApply`), sends them to sign
+in, and after sign-in the app offers it again with one tap (`resumePendingApply`; never an
+automatic tab, which pop-up blockers stop). Kill switches: the PostHog flag
+`apply-signin-gate` in the app (on unless loaded and off) and `APPLY_SIGNIN_GATE=0` for the
+`/map` pages. The decision's rule: move the gate to Save and alerts if fewer than half pass
+(`apply_gate_passed` / `apply_gate_shown`) over at least 400 gate views, per traffic source.
+
 ## Public-page SEO rules (Bing Webmaster guidelines, 2026-10-13)
 
 Every public page (landing, `/docs`, `/connectors`, `/support`, legal pages, `/blogs*`,

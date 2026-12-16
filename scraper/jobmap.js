@@ -313,7 +313,7 @@ function mount(host, opts){
     var top = (c.top || []).filter(function(t){ return t[0] === j.co; })[0] || [];
     var saved = auth.saved && auth.saved(j.id);
     return '<div class="jm-it">' + logo(j.co, top[1] || (pin && pin.logo)) +
-      '<div class="t">' + esc(j.role) + '</div><div class="a"><a href="/go/' + j.id + '" target="_blank" rel="noopener nofollow">' + esc(T("Apply")) + ' ↗</a>' +
+      '<div class="t">' + esc(j.role) + '</div><div class="a"><a href="/go/' + j.id + '" data-co="' + esc(j.co || "") + '" target="_blank" rel="noopener nofollow">' + esc(T("Apply")) + ' ↗</a>' +
       (auth.state !== "anon" ? '<button data-jmsave="' + j.id + '">' + esc(T(saved ? "Saved" : "Save")) + '</button>' : "") +
       (opts.report ? '<button class="ic" data-jmreport="' + j.id + '" aria-label="' + esc(T("Report role")) + '" title="' + esc(T("Report role")) + '">' + IC_FLAG + '</button>' : "") +
       '<button class="ic" data-jmshare="' + j.id + '" aria-label="' + esc(T("Share this role")) + '" title="' + esc(T("Copy the apply link / share")) + '">' + IC_SHARE + '</button></div>' +
@@ -348,7 +348,19 @@ function mount(host, opts){
     var s = e.target.closest("[data-jmsave]"); if (s && auth.save) { auth.save(+s.dataset.jmsave); s.textContent = T("Saved"); }
     if (e.target.closest("[data-upgrade]")) ev("map_upgrade_click", { tier: auth.state });
     if (e.target.closest("[data-upgrade]") && auth.upgrade) auth.upgrade();
-    var ap = e.target.closest('a[href^="/go/"]'); if (ap) ev("map_apply_click", { tier: auth.state });
+    var ap = e.target.closest('a[href^="/go/"]');
+    // D6 (#448): a signed-out visitor signs in (free) before the employer's page opens. The
+    // role is remembered for this tab, and the app offers it again right after sign-in.
+    if (ap && auth.state === "anon" && opts.applyGate !== false) {
+      e.preventDefault();
+      var gid = +((ap.getAttribute("href").match(/\/go\/(\d+)/) || [])[1] || 0);
+      var gco = ap.getAttribute("data-co") || "";
+      try { sessionStorage.setItem("guaq.pendingApply", JSON.stringify({ id: gid, co: gco, surface: "map", at: Date.now() })); } catch (x) {}
+      ev("apply_gate_shown", { surface: "map", company: gco });
+      if (auth.signIn) auth.signIn(); else location.href = opts.signinHref || "/feed?view=map";
+      return;
+    }
+    if (ap) ev("map_apply_click", { tier: auth.state });
     if (e.target.closest(".jm-dock a, .jm-cta a")) ev("map_signin_click", {});
   });
 

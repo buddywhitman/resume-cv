@@ -9953,8 +9953,9 @@ function mountAppMap(){
     if (!window.JobMap || !$("jmApp")) return;
     var signedIn = !!(window.Clerk && Clerk.user) || !!state.user;
     window._jmApi = JobMap.mount($("jmApp"), { geolocate: true, fetch: authFetch, signinHref: "/feed?view=map",
-      track: function(n, p){ track(n, p); },
+      track: function(n, p){ track(n, p); }, applyGate: applyGateOn(),
       auth: { state: isPaidPlan() ? "paid" : (signedIn ? "free" : "anon"),
+        signIn: function(){ toast(tl("Sign in free to open the application. Your place is kept.")); window.openClerkAuth("sign-up"); },
         saved: function(id){ return !!state.saved[id]; },
         save: function(id){ if (!state.saved[id]) { state.saved[id] = true; state.savedOrder.unshift(id); persistBookmark(id, true); $("savedN").textContent = state.savedOrder.length; toast(tl("Saved to your list")); } },
         upgrade: function(){ openPaywall("map"); } },
@@ -12671,6 +12672,47 @@ function openBackgroundTab(url){
     document.body.removeChild(a);
   } catch (e) { window.open(url, "_blank", "noopener"); }
 }
+// D6 (#448): Apply asks a signed-out visitor to sign in (free) first. Browsing stays open:
+// the gate sits on the one action that produces an application, so every apply has an
+// account behind it (tracker, "did you apply?", alerts). Signed-out visitors apply only from
+// the map (the feed itself needs an account), so jobmap.js holds the gate and the app passes
+// it this switch and its sign-in sheet. Kill switch: the PostHog flag
+// "apply-signin-gate". It is on unless the flag is loaded and off, so a visitor whose
+// flags have not arrived yet still sees the gate. Watch gate_pass_rate per traffic source
+// (apply_gate_shown -> apply_gate_passed); the decision says move the gate to Save and
+// alerts if fewer than half pass over at least 400 gate views.
+var APPLY_GATE_FLAG = "apply-signin-gate";
+function applyGateOn(){
+  if (state.user || /[?&]e2e_bypass=1(&|$)/.test(location.search)) return false;
+  try {
+    if (PH_READY && window.posthog && window.posthog.isFeatureEnabled(APPLY_GATE_FLAG) === false) return false;
+  } catch (e) {}
+  return true;
+}
+// After sign-in, the role they were opening is one tap away. Not opened automatically: a
+// tab opened without a click is blocked as a pop-up.
+function resumePendingApply(){
+  var p = null;
+  try { p = JSON.parse(sessionStorage.getItem("guaq.pendingApply") || "null");
+        sessionStorage.removeItem("guaq.pendingApply"); } catch (e) {}
+  if (!p || !p.id || !(Date.now() - (p.at || 0) < 30 * 60 * 1000)) return;
+  track("apply_gate_passed", { company: p.co, surface: p.surface,
+                               wait_s: Math.round((Date.now() - p.at) / 1000) });
+  var el = $("toast");
+  if (!el) return;
+  el.innerHTML = esc(tl("You're in. Continue to") + " " + (p.co || tl("the application")) + ".") +
+    '<button type="button" id="toastApply">' + esc(tl("Open application")) + '</button>';
+  el.classList.add("on", "act");
+  $("toastApply").onclick = function(){
+    el.classList.remove("on", "act");
+    var known = (typeof RAW_JOBS !== "undefined") && RAW_JOBS.some(function(d){ return d.id === p.id; });
+    if (known) doApply(p.id, {});
+    else window.open("/go/" + p.id + "?s=" + (p.surface === "swipe" ? "swipe" : "feed"), "_blank", "noopener");
+  };
+  clearTimeout(toast._t);
+  toast._t = setTimeout(function(){ el.classList.remove("on", "act"); }, 20000);
+}
+
 function doApply(id, opts){
   opts = opts || {};
   var j = RAW_JOBS.filter(function(d){ return d.id === id; })[0];
@@ -21680,6 +21722,7 @@ async function bootApp(){
         renderPricing();
         handleCheckoutReturn(state.user.id);
         resumePendingCheckout();
+        resumePendingApply();
 
         // Only show the org switcher for users who actually belong to an organization -
         // mounting it unconditionally gave every individual user a second, redundant
