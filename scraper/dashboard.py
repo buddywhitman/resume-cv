@@ -2144,6 +2144,10 @@ def init_db_schema():
                 -- Germany, so they must want a visa' is wrong for everyone who
                 -- meant a remote contract instead.
                 ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS eligibility_routes TEXT[];
+                -- BL-17 (master plan 3.2/3.3): how soon they want a job, and when a US
+                -- status with an end date runs out ('YYYY-MM'). Neither filters the feed.
+                ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS job_deadline TEXT;
+                ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS permission_end TEXT;
 
                 CREATE TABLE IF NOT EXISTS referrals (
                     id SERIAL PRIMARY KEY,
@@ -2935,7 +2939,7 @@ APP_SCREEN_PATHS = frozenset({
 ONBOARDING_STEP_PATHS = frozenset({
     "/onboarding/" + k for k in (
         "resume", "confirm", "stage", "education", "grad", "college", "exp", "leadership",
-        "categories", "workauth", "location", "routes", "employment", "skills", "referral",
+        "categories", "deadline", "workauth", "location", "routes", "employment", "skills", "referral",
     )
 })
 
@@ -2963,7 +2967,7 @@ def best_tier(tiers) -> str:
 def load_profile_preferences(cur, user_id: int) -> dict | None:
     """The stored profile for one user, in the shape the client and the feed read. None when the user
     has no preferences row yet. Used by the profile route and by the digest, so both rank the same profile."""
-    cur.execute("SELECT status, college, branch, cgpa, exp_min, exp_max, skills, fields, cities, modes, kinds, pay_min, pay_max, onboarding_completed, telegram_chat_id, COALESCE(telegram_enabled, FALSE), education_level, education_status, stage, field_of_study, grad_month, grad_year, categories, work_auth, location_countries, employment_types, leadership_track, eligibility_routes FROM user_preferences WHERE user_id = %s;", (user_id,))
+    cur.execute("SELECT status, college, branch, cgpa, exp_min, exp_max, skills, fields, cities, modes, kinds, pay_min, pay_max, onboarding_completed, telegram_chat_id, COALESCE(telegram_enabled, FALSE), education_level, education_status, stage, field_of_study, grad_month, grad_year, categories, work_auth, location_countries, employment_types, leadership_track, eligibility_routes, job_deadline, permission_end FROM user_preferences WHERE user_id = %s;", (user_id,))
     p_row = cur.fetchone()
     if not p_row:
         return None
@@ -2971,7 +2975,8 @@ def load_profile_preferences(cur, user_id: int) -> dict | None:
      cities, modes, kinds, pay_min, pay_max, ob_done, tg_chat, tg_on,
      edu_level, edu_status, stage, field_of_study, grad_month,
      grad_year, categories, work_auth, location_countries,
-     employment_types, leadership_track, eligibility_routes) = p_row
+     employment_types, leadership_track, eligibility_routes,
+     job_deadline, permission_end) = p_row
     preferences = {
         "status": status or "Student",
         "college": college or "",
@@ -2996,6 +3001,8 @@ def load_profile_preferences(cur, user_id: int) -> dict | None:
         "employment_types": employment_types or [],
         "leadership_track": leadership_track or "",
         "routes": eligibility_routes or [],
+        "job_deadline": job_deadline or "",
+        "permission_end": permission_end or "",
         # Inside preferences: every profile-card value rides one object.
         "telegram": {"chat_id": tg_chat or "", "enabled": bool(tg_on)},
     }
@@ -3826,6 +3833,25 @@ def authorised_scopes(prefs: dict) -> list[str]:
 # the old model those roles were unreachable - `international` demanded evidence of visa
 # sponsorship, which such an employer has no reason to ever mention.
 ELIGIBILITY_ROUTES = ("authorized", "sponsored", "borderless")
+# BL-17: "When do you want a job by?" (master plan 3.2), stored as the button's key.
+JOB_DEADLINES = ("this_month", "3_months", "this_year", "just_looking")
+
+
+def onboarding_person_props(job_deadline, permission_end, work_auth) -> dict:
+    """The BL-17 answers as PostHog person properties, set server-side (not gated on the
+    cookie banner, like every other server event). Only keys that were answered."""
+    props = {}
+    if job_deadline:
+        props["job_deadline"] = job_deadline
+    us = [v for v in ((work_auth or {}).get("us") or []) if v != "authorised"]
+    if us:
+        props["us_work_status"] = ",".join(sorted(us))
+    if permission_end:
+        props["permission_end"] = permission_end
+        y, m = (int(x) for x in permission_end.split("-"))
+        t = datetime.date.today()
+        props["permission_months_left"] = (y - t.year) * 12 + (m - t.month)
+    return props
 
 # The application-tracking pipeline. Order matters for the UI (rendered as a ladder,
 # earliest first) but nothing here enforces moving forward-only - "rejected" can follow
@@ -7381,7 +7407,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
         failed build waits to retry). Was an empty 503, which a person saw as a blank white
         page. Still 503 + Retry-After for crawlers and feed readers; a browser gets a page
         that says what is happening and reloads itself (the Refresh header, no script)."""
-        if path.endswith((".json", ".xml", ".md")) or not path.startswith(("/index", "/jobs")):
+        if path.endswith((".json", ".xml", ".md", ".csv")) or not path.startswith(("/index", "/jobs")):
             body, ctype = b"", "text/plain; charset=utf-8"
         elif path.startswith("/jobs"):
             # A hub with no saved copy while every render slot is busy (HUB_BUSY).
@@ -8151,6 +8177,22 @@ class DashboardHandler(BaseHTTPRequestHandler):
         # 2c. Static product media the landing page embeds (real screenshots/demo
         # clips). See send_asset() for why this can't be tricked into serving anything
         # outside scraper/assets/.
+        elif path.startswith("/assets/site-") and path.endswith(".css"):
+            # A stale hash (a page cached across a deploy) still gets today's CSS, briefly cached.
+            # Pre-gzipped once at import (217 KB -> ~35 KB); the perf budget fails on plain text.
+            gzip_ok = self.supports_gzip()
+            body = _SITE_CSS_GZ if gzip_ok else _SITE_CSS_BYTES
+            self.send_response(200)
+            self.send_header("Content-Type", "text/css; charset=utf-8")
+            self.send_header("Cache-Control", "public, max-age=31536000, immutable" if path == _SITE_CSS_HREF
+                             else "public, max-age=300")
+            self.send_header("Vary", "Accept-Encoding")
+            if gzip_ok:
+                self.send_header("Content-Encoding", "gzip")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
         elif path.startswith("/assets/jobmap") and path.endswith(".js"):
             self._serve_jobmap_js(path)
             return
@@ -8231,7 +8273,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
             self.wfile.write(png)
             return
 
-        elif path in ("/index", "/index/", "/index.json", "/index.md", "/index/feed.xml", "/index/board.json"):
+        elif path in ("/index", "/index/", "/index.json", "/index.md", "/index.csv", "/index/feed.xml", "/index/board.json"):
             snap = hiring_index.get_snapshot(db_pool, wait=False) if db_pool else None
             if snap is None:
                 self._send_index_warming(path)
@@ -8251,6 +8293,9 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 if out is None:
                     out = _IX_HTML[k] = hiring_index.board_json(snap)
                 self.send_text(out, "application/json; charset=utf-8", max_age=3600)
+                return
+            if path == "/index.csv":
+                self.send_text(hiring_index.to_csv(snap), "text/csv; charset=utf-8", max_age=3600, allow_cors=True)
                 return
             if path == "/index/feed.xml":
                 self.send_text(hiring_index.to_rss(snap, PUBLIC_BASE_URL), "application/rss+xml; charset=utf-8", max_age=3600)
@@ -11547,6 +11592,17 @@ class DashboardHandler(BaseHTTPRequestHandler):
             leadership_track = (body.get("leadership_track") or "").strip().lower()
             if leadership_track not in ("ic", "manager"):
                 leadership_track = None
+            # BL-17. None = the key was not sent (an older cached client): keep what is
+            # stored. "" = sent and cleared.
+            job_deadline = permission_end = None
+            if "job_deadline" in body:
+                job_deadline = str(body.get("job_deadline") or "").strip().lower()
+                if job_deadline not in JOB_DEADLINES:
+                    job_deadline = ""
+            if "permission_end" in body:
+                permission_end = str(body.get("permission_end") or "").strip()
+                if not re.fullmatch(r"20\d\d-(0[1-9]|1[0-2])", permission_end):
+                    permission_end = ""
             # The wizard now autosaves this same payload after every step (not just at
             # the end) so a browser-back or an abandoned tab doesn't lose progress -
             # but every prior write to this endpoint unconditionally set
@@ -11673,10 +11729,11 @@ class DashboardHandler(BaseHTTPRequestHandler):
                                 education_level, education_status, stage, field_of_study,
                                 grad_month, grad_year, categories, work_auth,
                                 location_countries, employment_types, leadership_track,
-                                eligibility_routes, onboarding_completed
+                                eligibility_routes, onboarding_completed,
+                                job_deadline, permission_end
                             )
                             VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s,
-                                    %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                                    %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
                             ON CONFLICT (user_id) DO UPDATE SET
                                 status = EXCLUDED.status,
                                 college = EXCLUDED.college,
@@ -11703,7 +11760,9 @@ class DashboardHandler(BaseHTTPRequestHandler):
                                 employment_types = EXCLUDED.employment_types,
                                 leadership_track = EXCLUDED.leadership_track,
                                 eligibility_routes = EXCLUDED.eligibility_routes,
-                                onboarding_completed = EXCLUDED.onboarding_completed;
+                                onboarding_completed = EXCLUDED.onboarding_completed,
+                                job_deadline = COALESCE(EXCLUDED.job_deadline, user_preferences.job_deadline),
+                                permission_end = COALESCE(EXCLUDED.permission_end, user_preferences.permission_end);
                             """,
                             (user_id, status_val, college, branch, cgpa, exp[0] if len(exp)>0 else 0, exp[1] if len(exp)>1 else 3,
                              skills, fields, cities, modes, kinds, pay[0] if len(pay)>0 else 0, pay[1] if len(pay)>1 else 1000,
@@ -11714,11 +11773,15 @@ class DashboardHandler(BaseHTTPRequestHandler):
                              # as tech_stack vs certifications on the jobs table.
                              psycopg2.extras.Json(work_auth),
                              location_countries, employment_types, leadership_track,
-                             eligibility_routes, onboarding_completed)
+                             eligibility_routes, onboarding_completed,
+                             job_deadline, permission_end)
                         )
                         record_preference_write(cur, user_id, "onboarding",
                                                 self.get_client_ip(),
                                                 self.headers.get("User-Agent", ""))
+                        _pp = onboarding_person_props(job_deadline, permission_end, work_auth)
+                        if _pp and clerk_id != "dev_admin":
+                            analytics.identify(clerk_id, **_pp)
                         if onboarding_completed:  # completing onboarding is the notice-and-accept step
                             cur.execute("UPDATE users SET consent_version = %s, consent_at = NOW() "
                                         "WHERE id = %s AND consent_at IS NULL;",
@@ -13898,6 +13961,15 @@ _THEME_BTN = ('<button type="button" class="icon-btn" id="legalThemeBtn" aria-la
 _SITE_HEADER = b2b_pages.header_html(_SITE_LOGO, extra_actions=_THEME_BTN)
 DOCS_HTML = _docs_with_shared_header(DOCS_HTML)  # needs _SITE_LOGO, defined just above
 _SITE_CSS = _SITE_CSS + "\n" + b2b_pages.HEADER_CSS
+# Served once as a cached stylesheet instead of inlined into every public page. Inline it was
+# ~200 KB in front of the <h1> on every /index, /jobs, /map, blog and legal page: 2/3 of each
+# page, re-sent on every view and every crawl (about 18,000 hub hits a day), and the first
+# thing a size-capped AI fetcher read. The name carries a content hash, so it is cached for a
+# year and a deploy that changes the CSS changes the URL.
+_SITE_CSS_BYTES = _SITE_CSS.encode("utf-8")
+_SITE_CSS_GZ = gzip.compress(_SITE_CSS_BYTES, compresslevel=9)
+_SITE_CSS_HREF = "/assets/site-" + hashlib.sha1(_SITE_CSS.encode("utf-8")).hexdigest()[:12] + ".css"
+SITE_CSS_TAG = f'<link rel="stylesheet" href="{_SITE_CSS_HREF}">'
 _SITE_FOOTER = _site_links(re.search(r"<footer>.*?</footer>", _SITE_TEMPLATE, re.S).group(0))
 
 # Only the legal body needs styling beyond the site's own CSS.
@@ -14054,7 +14126,7 @@ def _render_site_page(slug, title_text, description, body, jsonld=None, wide=Fal
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 {fonts}
-<style>{_SITE_CSS}</style>
+{SITE_CSS_TAG}
 <style>{_LEGAL_CSS}</style>
 {page_css}
 </head>
@@ -14273,7 +14345,10 @@ _ROBOTS_DISALLOW = ("/api/", "/v1/", "/admin", "/onboarding/", "/feed", "/saved"
 AI_CRAWLERS = ("GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-SearchBot",
                "Claude-User", "PerplexityBot", "Perplexity-User", "Google-Extended",
                "Applebot-Extended", "Bingbot", "DuckAssistBot", "Meta-ExternalAgent",
-               "MistralAI-User", "CCBot", "Amazonbot")
+               "MistralAI-User", "CCBot", "Amazonbot",
+               # Gemini answers from Google's own index (Googlebot) and Vertex AI grounding
+               # (Google-CloudVertexBot); GoogleOther is Google's research/one-off fetcher.
+               "Googlebot", "GoogleOther", "Google-CloudVertexBot")
 
 
 def _robots_txt() -> str:
@@ -14506,7 +14581,7 @@ def _hub_shell(page: dict) -> str:
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 {fonts}
-<style>{_SITE_CSS}</style>
+{SITE_CSS_TAG}
 <style>{job_hubs.HUB_CSS}</style>
 {f"<style>{map_hubs.MAP_CSS}</style>" if page.get("map") else ""}
 {job_hubs.jsonld_tags(page["jsonld"])}
@@ -14725,6 +14800,13 @@ _BLOG_CSS = """
 .blog-hero p{color:var(--muted,#544F47);font-size:18px;max-width:640px;margin:0 auto}
 .blog-tags-nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:28px 0 36px}
 .blog-tag-pill{padding:6px 14px;border-radius:999px;font-size:13px;font-weight:600;text-decoration:none;background:var(--surface-2,#F3EFE3);color:var(--text,#14110F);border:1px solid var(--border,#E0DACB);transition:all 0.15s ease}
+.blog-tags-nav:not(.all) .blog-tag-pill.extra{display:none}
+.blog-tags-more{cursor:pointer;font-family:inherit;background:transparent;border-style:dashed}
+.blog-tags-nav.all .blog-tags-more{order:999}
+.blog-tags-nav:not(.all){flex-wrap:nowrap;overflow-x:auto;justify-content:safe center;scrollbar-width:none;padding-bottom:4px}
+.blog-tags-nav:not(.all)::-webkit-scrollbar{display:none}
+.blog-tags-nav .blog-tag-pill{flex:0 0 auto}
+@media (max-width:640px){.blog-tags-nav>:first-child{order:-2}.blog-tags-nav:not(.all) .blog-tags-more{order:-1}}
 .blog-tag-pill:hover,.blog-tag-pill.active{background:var(--lime,#CCFF33);color:#14110F;border-color:#14110F}
 .blog-posts-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:24px;min-width:0;width:100%}
 .blog-card{display:flex;flex-direction:column;background:var(--surface,#FFF);border:1px solid var(--border,#E0DACB);border-radius:12px;padding:24px;text-decoration:none;color:inherit;transition:transform 0.15s ease,box-shadow 0.15s ease;min-width:0;width:100%;max-width:100%;box-sizing:border-box}
@@ -14845,6 +14927,9 @@ _BLOG_JS = """
 """
 
 
+BLOG_TAGS_TOP = 7      # topic pills shown before "All N topics" on /blogs
+
+
 def render_blog_hub(active_tag=None) -> str:
     fonts = _SITE_FONTS.group(0) if _SITE_FONTS else ""
     title = (job_hubs.fit_title(f"Posts tagged #{active_tag}", suffix=" | Employed Blog") if active_tag
@@ -14863,9 +14948,19 @@ def render_blog_hub(active_tag=None) -> str:
     tag_pills = []
     all_class = "blog-tag-pill active" if not active_tag else "blog-tag-pill"
     tag_pills.append(f'<a href="/blogs" class="{all_class}">All ({len(BLOG_SLUGS)})</a>')
-    for tag, slugs in sorted(BLOG_TAGS.items()):
-        cls = "blog-tag-pill active" if active_tag == tag else "blog-tag-pill"
+    # One row: All, the most-used tags (and the open one), then "All N topics". The other ~100
+    # stay in the page for crawlers and open in place; a wall of 100 pills pushed every post
+    # below the fold.
+    by_use = sorted(BLOG_TAGS.items(), key=lambda kv: (-len(kv[1]), kv[0]))
+    top = {t for t, _ in by_use[:BLOG_TAGS_TOP]} | ({active_tag} if active_tag else set())
+    for tag, slugs in [kv for kv in by_use if kv[0] in top] + [kv for kv in by_use if kv[0] not in top]:
+        cls = "blog-tag-pill" + (" active" if active_tag == tag else "") + ("" if tag in top else " extra")
         tag_pills.append(f'<a href="/blogs/tag/{_esc(tag)}" class="{cls}">#{_esc(tag)} ({len(slugs)})</a>')
+    n_extra = max(0, len(BLOG_TAGS) - len(top))
+    if n_extra:
+        tag_pills.insert(len(top) + 1,
+                         f'<button type="button" class="blog-tag-pill blog-tags-more" aria-expanded="false" '
+                         f'aria-controls="blogTags">All {len(BLOG_TAGS)} topics</button>')
     tags_html = "\n".join(tag_pills)
 
     # Cards
@@ -14922,7 +15017,7 @@ def render_blog_hub(active_tag=None) -> str:
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 {fonts}
-<style>{_SITE_CSS}</style>
+{SITE_CSS_TAG}
 <style>{_BLOG_CSS}</style>
 </head>
 <body>
@@ -14933,7 +15028,7 @@ def render_blog_hub(active_tag=None) -> str:
     <h1>Engineering &amp; Labor Market Intelligence</h1>
     <p>Empirical analyses of live hiring, read from {public_numbers.boards_phrase()}. Each post states the date of the data it uses.</p>
   </section>
-  <nav class="blog-tags-nav" aria-label="Topic filter">
+  <nav class="blog-tags-nav" id="blogTags" aria-label="Topic filter">
     {tags_html}
   </nav>
   <section class="blog-posts-grid">
@@ -14946,6 +15041,7 @@ def render_blog_hub(active_tag=None) -> str:
   </div>
 </main>
 {_SITE_FOOTER}
+<script>(function(){{var b=document.querySelector(".blog-tags-more");if(!b)return;var t=b.textContent;b.addEventListener("click",function(){{var on=document.getElementById("blogTags").classList.toggle("all");b.setAttribute("aria-expanded",on?"true":"false");b.textContent=on?"Fewer topics":t;}});}})();</script>
 <script>{_LEGAL_THEME_JS}</script>
 </body>
 </html>"""
@@ -15091,7 +15187,7 @@ def render_blog_post(slug: str) -> str:
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 {fonts}
-<style>{_SITE_CSS}</style>
+{SITE_CSS_TAG}
 <style>{_BLOG_CSS}</style>
 </head>
 <body>

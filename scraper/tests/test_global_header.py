@@ -55,3 +55,26 @@ class GlobalHeader(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SiteCssIsOneCachedFile(unittest.TestCase):
+    """Every marketing page used to inline ~200 KB of the same CSS before its <h1>; crawlers
+    read the first bytes of a page, so it now ships once as a content-hashed stylesheet."""
+
+    def test_pages_link_the_hashed_stylesheet(self):
+        import dashboard as d
+        self.assertRegex(d._SITE_CSS_HREF, r"^/assets/site-[0-9a-f]{12}\.css$")
+        page = d._hub_shell({"title": "t", "canonical": "https://x/t", "description": "d",
+                             "jsonld": [], "body": "<h1>t</h1>"})
+        self.assertIn(d.SITE_CSS_TAG, page)
+        self.assertNotIn(d._SITE_CSS[:2000], page)
+        self.assertLess(page.index("<h1>"), 20000)
+
+    def test_stylesheet_is_served_gzipped(self):
+        import gzip
+        import dashboard as d
+        self.assertEqual(gzip.decompress(d._SITE_CSS_GZ), d._SITE_CSS_BYTES)
+        self.assertLess(len(d._SITE_CSS_GZ), len(d._SITE_CSS_BYTES) // 3)
+        src = open(d.__file__, encoding="utf-8").read()
+        i = src.index('path.startswith("/assets/site-")')
+        self.assertIn('"Content-Encoding", "gzip"', src[i:i + 1200])

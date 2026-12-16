@@ -143,7 +143,10 @@ here no longer exists in the code.
 | Event | Side | Fired when |
 |---|---|---|
 | `signed_in` | browser | first profile load of a browser session |
-| `onboarding_step_viewed` | browser | an onboarding step is shown |
+| `onboarding_step_viewed` | browser | an onboarding step is shown; carries the experiment variants for `resume-step` (BL-19) |
+| `deadline_selected` | browser | "When do you want a job by?" answered (BL-17): `deadline` (`this_month`, `3_months`, `this_year`, `just_looking`) |
+| `visa_status_selected` | browser | a US status is first picked on the work-authorisation step (BL-17): `country`, `status`, `clocked` (the status has an end date) |
+| `clock_end_set` | browser | "When does your permission end?" answered (BL-17): `months_left`, `status` |
 | `onboarding_step_advanced` | browser | the person moves past a step |
 | `onboarding_completed` | browser | onboarding saved |
 | `onboarding_abandoned` | browser | the wizard closed before the end |
@@ -265,3 +268,16 @@ here no longer exists in the code.
   `scripts/audits/reconcile_payers.py --push`, which also prints the one payer number (external,
   self-serve). Internal accounts are listed in `INTERNAL_EMAILS` / `INTERNAL_EMAIL_DOMAINS`.
 - `payment_succeeded` now also carries `coupon` and `source: webhook`.
+
+### BL-17 and BL-19 (2026-12-16)
+
+- `job_deadline`, `us_work_status` (the US statuses held, comma-separated), `permission_end` (`YYYY-MM`) and
+  `permission_months_left`: set server-side on every onboarding save (`onboarding_person_props` in
+  `dashboard.py`), stored in `user_preferences.job_deadline` / `permission_end`. Neither filters the feed.
+  `job_deadline` also rides the browser's person properties.
+- Experiments (BL-19) are PostHog multivariate flags, bucketed by PostHog's hash of the distinct id. The
+  exposure points are `paywall_shown` (flags `paywall-copy`, `yearly-plan`) and `onboarding_step_viewed`
+  (flag `resume-step`), listed in `EXPERIMENT_FLAGS` in `src/app.js`. Reading a flag sends PostHog's
+  `$feature_flag_called`; the event carries `$feature/<flag>` and, with one flag, `variant`. A flag that
+  does not exist adds nothing, so a new experiment is: create the flag in PostHog, branch on
+  `posthog.getFeatureFlag(<flag>)` where the copy changes, and add the flag to `EXPERIMENT_FLAGS`.

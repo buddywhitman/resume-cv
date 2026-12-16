@@ -80,6 +80,10 @@ jobs:
           EDGE_LOCAL=1 bash scripts/deploy_manual.sh
           # Tell IndexNow engines (Bing, Yandex, Seznam, Naver) about the new URLs. Best effort.
           python3 scraper/scripts/maintenance/ping_indexnow.py || echo "IndexNow ping failed (non-fatal)"
+          # WebSub for Google (which ignores IndexNow): the feed names this hub, so a publish
+          # ping makes Google fetch it within minutes. Best effort.
+          curl -fsS -X POST https://pubsubhubbub.appspot.com/ -d hub.mode=publish \
+            -d hub.url=https://jobs.guaqai.me/blogs/feed.xml || echo "WebSub ping failed (non-fatal)"
       - name: Open an alert issue on failure
         if: failure()
         working-directory: .

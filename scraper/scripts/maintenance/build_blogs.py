@@ -498,6 +498,7 @@ def generate_rss_feed(posts: list[dict], build_dt: datetime) -> str:
     <language>en</language>
     <lastBuildDate>{build_rfc822}</lastBuildDate>
     <atom:link href="{PUBLIC_BASE_URL}/blogs/feed.xml" rel="self" type="application/rss+xml" />
+    <atom:link href="https://pubsubhubbub.appspot.com/" rel="hub" />
 {joined_items}
   </channel>
 </rss>

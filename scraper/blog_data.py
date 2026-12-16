@@ -56516,6 +56516,7 @@ BLOG_FEED_XML = """<?xml version="1.0" encoding="UTF-8"?>
     <language>en</language>
     <lastBuildDate>Mon, 14 Dec 2026 15:00:00 +0000</lastBuildDate>
     <atom:link href="https://jobs.guaqai.me/blogs/feed.xml" rel="self" type="application/rss+xml" />
+    <atom:link href="https://pubsubhubbub.appspot.com/" rel="hub" />
     <item>
       <title>What US Entry-Level Job Postings Include: Warehouse Roles, Fellowships and Trainees</title>
       <link>https://jobs.guaqai.me/blogs/us-entry-level-job-postings-what-the-tag-includes</link>
