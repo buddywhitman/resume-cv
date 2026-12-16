@@ -8254,7 +8254,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 self.send_text(hiring_index.to_rss(snap, PUBLIC_BASE_URL), "application/rss+xml; charset=utf-8", max_age=3600)
                 return
             if path == "/index.md":
-                self.send_text(hiring_index.to_markdown(snap), "text/markdown; charset=utf-8", max_age=3600)
+                self.send_text(hiring_index.to_markdown(snap, PUBLIC_BASE_URL), "text/markdown; charset=utf-8", max_age=3600)
                 return
             self._cache_public = 3600
             self.send_html(_ix_html("index", snap, lambda: hiring_index.render(snap, PUBLIC_BASE_URL)))
@@ -14300,7 +14300,8 @@ def llms_txt() -> str:
     refresh_b2b_facts()
     return (LLMS_TXT.replace("{BLOG_LINES}", blog_lines).replace("{TRIAL_LINE}\n", trial)
             .replace("{B2B_SECTION}", b2b_pages.llms_section(PUBLIC_BASE_URL).rstrip("\n") + "\n"
-                     + help_pages.llms_lines(PUBLIC_BASE_URL) + hiring_index.llms_lines(PUBLIC_BASE_URL)))
+                     + help_pages.llms_lines(PUBLIC_BASE_URL)
+                     + hiring_index.llms_lines(PUBLIC_BASE_URL, hiring_index._SNAP["data"])))
 
 
 def llms_full_markdown() -> str:
@@ -14309,6 +14310,8 @@ def llms_full_markdown() -> str:
     parts = [docs_markdown()]
     parts.append("\n\n---\n\n" + b2b_pages.llms_section(PUBLIC_BASE_URL).rstrip("\n") + "\n"
                  + help_pages.llms_lines(PUBLIC_BASE_URL))
+    if hiring_index._SNAP["data"]:
+        parts.append("\n\n---\n\n" + hiring_index.to_markdown(hiring_index._SNAP["data"], PUBLIC_BASE_URL))
     if BLOG_SLUGS:
         parts.append("\n\n---\n\n# Research & Blog Reports\n")
         for slug in BLOG_SLUGS:
@@ -14376,6 +14379,7 @@ import hiring_index  # noqa: E402
 import map_pins  # noqa: E402
 job_hubs.INDEXNOW_TARGET.update(base=PUBLIC_BASE_URL, key=INDEXNOW_KEY)
 map_hubs.INDEXNOW_TARGET.update(base=PUBLIC_BASE_URL, key=INDEXNOW_KEY)
+hiring_index.INDEXNOW_TARGET.update(base=PUBLIC_BASE_URL, key=INDEXNOW_KEY)
 
 
 def sitemap_xml() -> str:
@@ -14441,6 +14445,7 @@ def _hub_shell(page: dict) -> str:
 <style>{job_hubs.HUB_CSS}</style>
 {f"<style>{map_hubs.MAP_CSS}</style>" if page.get("map") else ""}
 {job_hubs.jsonld_tags(page["jsonld"])}
+{page.get("head_extra") or ""}
 </head>
 <body>
 {_GTM_BODY}
