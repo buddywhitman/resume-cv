@@ -46,3 +46,5 @@ file modification times are part of the page cache key and the media URL.
 The demo page carries Open Graph video tags, a Twitter title and description, a canonical URL, and
 `VideoObject` (with `Clip` chapters) plus breadcrumb JSON-LD. `sitemap.xml` adds a video entry and
 `llms.txt` / `llms-full.txt` add a line for every audience that has a `main.mp4`.
+
+On the beta channel the folder is `~/guaq-ai/beta/scraper/demo_store/`. The beta deploy moves it into each new code tree.
