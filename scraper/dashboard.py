@@ -14671,6 +14671,13 @@ _BLOG_CSS = """
 .blog-hero p{color:var(--muted,#544F47);font-size:18px;max-width:640px;margin:0 auto}
 .blog-tags-nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:28px 0 36px}
 .blog-tag-pill{padding:6px 14px;border-radius:999px;font-size:13px;font-weight:600;text-decoration:none;background:var(--surface-2,#F3EFE3);color:var(--text,#14110F);border:1px solid var(--border,#E0DACB);transition:all 0.15s ease}
+.blog-tags-nav:not(.all) .blog-tag-pill.extra{display:none}
+.blog-tags-more{cursor:pointer;font-family:inherit;background:transparent;border-style:dashed}
+.blog-tags-nav.all .blog-tags-more{order:999}
+.blog-tags-nav:not(.all){flex-wrap:nowrap;overflow-x:auto;justify-content:safe center;scrollbar-width:none;padding-bottom:4px}
+.blog-tags-nav:not(.all)::-webkit-scrollbar{display:none}
+.blog-tags-nav .blog-tag-pill{flex:0 0 auto}
+@media (max-width:640px){.blog-tags-nav>:first-child{order:-2}.blog-tags-nav:not(.all) .blog-tags-more{order:-1}}
 .blog-tag-pill:hover,.blog-tag-pill.active{background:var(--lime,#CCFF33);color:#14110F;border-color:#14110F}
 .blog-posts-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:24px;min-width:0;width:100%}
 .blog-card{display:flex;flex-direction:column;background:var(--surface,#FFF);border:1px solid var(--border,#E0DACB);border-radius:12px;padding:24px;text-decoration:none;color:inherit;transition:transform 0.15s ease,box-shadow 0.15s ease;min-width:0;width:100%;max-width:100%;box-sizing:border-box}
@@ -14791,6 +14798,9 @@ _BLOG_JS = """
 """
 
 
+BLOG_TAGS_TOP = 7      # topic pills shown before "All N topics" on /blogs
+
+
 def render_blog_hub(active_tag=None) -> str:
     fonts = _SITE_FONTS.group(0) if _SITE_FONTS else ""
     title = (job_hubs.fit_title(f"Posts tagged #{active_tag}", suffix=" | Employed Blog") if active_tag
@@ -14809,9 +14819,19 @@ def render_blog_hub(active_tag=None) -> str:
     tag_pills = []
     all_class = "blog-tag-pill active" if not active_tag else "blog-tag-pill"
     tag_pills.append(f'<a href="/blogs" class="{all_class}">All ({len(BLOG_SLUGS)})</a>')
-    for tag, slugs in sorted(BLOG_TAGS.items()):
-        cls = "blog-tag-pill active" if active_tag == tag else "blog-tag-pill"
+    # One row: All, the most-used tags (and the open one), then "All N topics". The other ~100
+    # stay in the page for crawlers and open in place; a wall of 100 pills pushed every post
+    # below the fold.
+    by_use = sorted(BLOG_TAGS.items(), key=lambda kv: (-len(kv[1]), kv[0]))
+    top = {t for t, _ in by_use[:BLOG_TAGS_TOP]} | ({active_tag} if active_tag else set())
+    for tag, slugs in [kv for kv in by_use if kv[0] in top] + [kv for kv in by_use if kv[0] not in top]:
+        cls = "blog-tag-pill" + (" active" if active_tag == tag else "") + ("" if tag in top else " extra")
         tag_pills.append(f'<a href="/blogs/tag/{_esc(tag)}" class="{cls}">#{_esc(tag)} ({len(slugs)})</a>')
+    n_extra = max(0, len(BLOG_TAGS) - len(top))
+    if n_extra:
+        tag_pills.insert(len(top) + 1,
+                         f'<button type="button" class="blog-tag-pill blog-tags-more" aria-expanded="false" '
+                         f'aria-controls="blogTags">All {len(BLOG_TAGS)} topics</button>')
     tags_html = "\n".join(tag_pills)
 
     # Cards
@@ -14879,7 +14899,7 @@ def render_blog_hub(active_tag=None) -> str:
     <h1>Engineering &amp; Labor Market Intelligence</h1>
     <p>Empirical analyses of live hiring, read from {public_numbers.boards_phrase()}. Each post states the date of the data it uses.</p>
   </section>
-  <nav class="blog-tags-nav" aria-label="Topic filter">
+  <nav class="blog-tags-nav" id="blogTags" aria-label="Topic filter">
     {tags_html}
   </nav>
   <section class="blog-posts-grid">
@@ -14892,6 +14912,7 @@ def render_blog_hub(active_tag=None) -> str:
   </div>
 </main>
 {_SITE_FOOTER}
+<script>(function(){{var b=document.querySelector(".blog-tags-more");if(!b)return;var t=b.textContent;b.addEventListener("click",function(){{var on=document.getElementById("blogTags").classList.toggle("all");b.setAttribute("aria-expanded",on?"true":"false");b.textContent=on?"Fewer topics":t;}});}})();</script>
 <script>{_LEGAL_THEME_JS}</script>
 </body>
 </html>"""
