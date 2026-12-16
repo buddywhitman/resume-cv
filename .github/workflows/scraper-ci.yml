@@ -616,6 +616,8 @@ jobs:
             for keep in scraper_state.json scraper.log page_hashes.json dynamic_skills.json; do
               [ -e "$BETA/scraper/$keep" ] && cp -p "$BETA/scraper/$keep" "$BETA/scraper.new/$keep" || true
             done
+            # Demo videos live outside git (docs/demo-videos.md); move them into the new tree.
+            [ -d "$BETA/scraper/demo_store" ] && mv "$BETA/scraper/demo_store" "$BETA/scraper.new/" || true
             # Earlier containers wrote root-owned __pycache__ into the mounted code; remove
             # what the runner cannot through the dashboard image it already has.
             rm -rf "$BETA/scraper.prev" 2>/dev/null || docker run --rm -v "$BETA:/b" --entrypoint rm \
