@@ -7245,7 +7245,111 @@ function appCard(a){
     (history ? '<details class="more-opts"><summary>History (' + (a.history || []).length + ')</summary>' + history + '</details>' : '') +
     '</article>';
 }
+// ---- BL-16: the Weekly Hunt Plan, at the top of the tracker (hunt_plan.py has the rules) ----
+// Built in the browser from the feed's rows and the tracker, the same way hunt_plan.build does
+// for the digest email. BL-13's remainder lives here too: roles opened but never confirmed.
+var PLAN_PAID_APPLY = 5, PLAN_FREE_APPLY = 3, PLAN_FREE_STEPS = 3, PLAN_FOLLOW_UP_DAYS = 7;
+function isoWeek(d){
+  d = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+  var day = d.getUTCDay() || 7;
+  d.setUTCDate(d.getUTCDate() + 4 - day);
+  var y0 = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+  var w = Math.ceil(((d - y0) / 864e5 + 1) / 7);
+  return d.getUTCFullYear() + "-W" + (w < 10 ? "0" : "") + w;
+}
+function planStore(week){ try { return JSON.parse(localStorage.getItem("guaq.plan." + week) || "{}") || {}; } catch (e) { return {}; } }
+function planSave(week, st){ try { localStorage.setItem("guaq.plan." + week, JSON.stringify(st)); } catch (e) {} }
+function daysSince(ts){ var t = Date.parse(ts || ""); return isNaN(t) ? null : Math.floor((Date.now() - t) / 864e5); }
+function buildPlan(){
+  var paid = isPaidPlan(), apps = Object.keys(state.applications || {}).map(function(k){ return state.applications[k]; });
+  var exact = (RAW_JOBS || []).filter(function(j){ return j.exact !== false; });
+  var apply = exact.filter(function(j){ return !state.applications[j.id]; })
+    .sort(function(a, b){ return (b.match || 0) - (a.match || 0); }).slice(0, paid ? PLAN_PAID_APPLY : PLAN_FREE_APPLY);
+  var confirm = apps.filter(function(a){ return a && a.status === "visited"; });
+  var follow = apps.filter(function(a){ return a && a.status === "applied" && (daysSince(a.updated_at) || 0) >= PLAN_FOLLOW_UP_DAYS; });
+  var cats = {};
+  exact.forEach(function(j){ var c = primaryCategory(j); if (c) cats[c] = (cats[c] || 0) + 1; });
+  var field = Object.keys(cats).sort(function(a, b){ return cats[b] - cats[a]; })[0] || "";
+  var steps = [];
+  if (apply.length) steps.push({ k: "apply", roles: apply });
+  if (confirm.length) steps.push({ k: "confirm", apps: confirm });
+  if (follow.length) steps.push({ k: "follow_up", apps: follow });
+  if (field) steps.push({ k: "resume", field: field });
+  var locked = [];
+  if (!paid && steps.length > PLAN_FREE_STEPS) { locked = steps.slice(PLAN_FREE_STEPS).map(function(s){ return s.k; }); steps = steps.slice(0, PLAN_FREE_STEPS); }
+  return { week: isoWeek(new Date()), steps: steps, locked: locked };
+}
+function appTitle(a){
+  var j = RAW_JOBS.filter(function(d){ return d.id === a.job_id; })[0] || {};
+  return (a.title || j.role || tl("Role")) + (a.company || j.co ? " · " + (a.company || j.co) : "");
+}
+function renderPlan(){
+  var box = $("weekPlan");
+  if (!box) return;
+  if (!state.user && !TRACK_LOG) { box.hidden = true; return; }
+  var plan = buildPlan(), st = planStore(plan.week);
+  if (!plan.steps.length) { box.hidden = true; box.innerHTML = ""; return; }
+  var applied = Object.keys(state.applications || {}).filter(function(k){
+    var a = state.applications[k];
+    return a && a.status === "applied" && isoWeek(new Date(Date.parse(a.updated_at || "") || 0)) === plan.week;
+  }).length;
+  var target = isPaidPlan() ? PLAN_PAID_APPLY : PLAN_FREE_APPLY;
+  var rows = plan.steps.map(function(s, i){
+    var done = false, body = "", title = "";
+    if (s.k === "apply") {
+      done = applied >= target;
+      title = esc(tl("Apply to {n} roles that fit you").replace("{n}", target)) + ' <span class="hint">' +
+        esc(tl("{a} of {n} this week").replace("{a}", Math.min(applied, target)).replace("{n}", target)) + '</span>';
+      body = '<ul class="plan-roles">' + s.roles.map(function(j){
+        return '<li><button type="button" class="linkbtn" data-detail="' + j.id + '" data-plan-role="1">' + esc(j.role) + '</button> <span class="co">' + esc(j.co || "") + '</span></li>';
+      }).join("") + '</ul>';
+    } else if (s.k === "confirm") {
+      title = esc((s.apps.length === 1 ? tl("Did you apply? 1 role you opened") : tl("Did you apply? {n} roles you opened").replace("{n}", s.apps.length)));
+      body = '<ul class="plan-roles">' + s.apps.slice(0, 6).map(function(a){
+        return '<li>' + esc(appTitle(a)) + ' <span class="plan-acts"><button class="btn sm" data-app-applied="' + a.job_id + '">' + esc(tl("Yes")) +
+          '</button><button class="btn sm" data-app-notapplied="' + a.job_id + '">' + esc(tl("No")) + '</button></span></li>';
+      }).join("") + '</ul>';
+    } else if (s.k === "follow_up") {
+      var left = s.apps.filter(function(a){ return !(st.fu || {})[a.job_id]; });
+      done = !left.length;
+      title = esc((s.apps.length === 1 ? tl("Follow up on 1 application from more than a week ago") : tl("Follow up on {n} applications from more than a week ago").replace("{n}", s.apps.length)));
+      body = '<ul class="plan-roles">' + left.slice(0, 6).map(function(a){
+        return '<li>' + esc(appTitle(a)) + ' <button class="btn sm" data-plan-fu="' + a.job_id + '">' + esc(tl("Done")) + '</button></li>';
+      }).join("") + '</ul>';
+    } else {
+      done = !!st.resume;
+      title = esc(tl("Update one résumé line for {field} roles").replace("{field}", s.field));
+      body = done ? "" : '<p class="hint">' + esc(tl("Most of your matches this week are {field} roles. One line that names a result in that field helps more than a new skill list.").replace(/\{field\}/g, s.field)) +
+        '</p><button class="btn sm" data-plan-resume="1">' + esc(tl("Done")) + '</button>';
+    }
+    if (done && !(st.reported || {})[s.k]) {
+      st.reported = st.reported || {}; st.reported[s.k] = 1; planSave(plan.week, st);
+      track("plan_step_done", { step: s.k, week: plan.week, plan_tier: state.planTier || "free" });
+    }
+    return '<li class="plan-step' + (done ? ' done' : '') + '"><div class="plan-t"><span class="plan-n" aria-hidden="true">' + (done ? "✓" : (i + 1)) + '</span>' +
+      title + (done ? '<span class="sr-only"> (' + esc(tl("done")) + ')</span>' : '') + '</div>' + (done && s.k !== "apply" ? "" : body) + '</li>';
+  }).join("");
+  box.hidden = false;
+  box.innerHTML = '<section class="hunt-plan" aria-labelledby="planH"><h2 id="planH" class="u-fs18-mb6">' + esc(tl("Your plan this week")) + '</h2>' +
+    '<ol class="plan-steps">' + rows + '</ol>' +
+    (plan.locked.length ? '<p class="hint">' + esc(tl("Pro plans add more to this list:") + " " + plan.locked.map(function(k){
+      return { confirm: tl("roles to confirm"), follow_up: tl("follow-up reminders"), resume: tl("a résumé fix") }[k] || k;
+    }).join(", ") + ".") + '</p>' : '') + '</section>';
+  // Counted once the feed's rows are in, so `steps` is the plan the person actually saw.
+  if (st.viewed !== 1 && !state.loading && RAW_JOBS && RAW_JOBS.length) {
+    st.viewed = 1; planSave(plan.week, st);
+    track("plan_viewed", { week: plan.week, steps: plan.steps.length, locked: plan.locked.length, plan_tier: state.planTier || "free" });
+  }
+}
+function planMark(kind, id){
+  var week = isoWeek(new Date()), st = planStore(week);
+  if (kind === "fu") { st.fu = st.fu || {}; st.fu[id] = 1; } else st.resume = 1;
+  planSave(week, st);
+  renderPlan();
+}
+
 function renderSaved(){
+  renderPlan();
   var appIds = Object.keys(state.applications).map(Number);
   // Plain bookmarks that are NOT also a tracked application - a job tracked past
   // "saved" (applied, interviewing, ...) renders once, as the richer application
@@ -11533,6 +11637,7 @@ function applyFeedResponse(data, askedQ, t0, fromCache, fromSnapshot){
   renderFilters();
   renderList();
   renderDetail();
+  if (state.screen === "saved") renderPlan();   // BL-16: the plan's apply step needs the feed's rows
   schedulePostHog();
 }
 
@@ -17069,6 +17174,8 @@ document.addEventListener("click", function(e){
   }
   if (b.dataset.appNotapplied) { openWhy(+b.dataset.appNotapplied); return; }
   if (b.dataset.why) { pickWhy(b.dataset.why); return; }
+  if (b.dataset.planFu) { planMark("fu", b.dataset.planFu); return; }
+  if (b.dataset.planResume) { planMark("resume"); return; }
   if (b.id === "whySave") { saveWhy(); return; }
   if (b.dataset.skipJob) { skipJobDesktop(+b.dataset.skipJob); return; }
   if (b.dataset.shareJob) { e && e.stopPropagation && e.stopPropagation(); shareJob(+b.dataset.shareJob); return; }

@@ -163,6 +163,8 @@ here no longer exists in the code.
 | `apply_clicked` | browser | the Apply button is pressed |
 | `apply_confirmed` | browser | the person says they applied (prompt or tracker) (BL-13) |
 | `apply_skipped` | browser | the person says they did not apply (BL-13) |
+| `plan_viewed` | browser | the Weekly Hunt Plan at the top of the tracker is on screen, once per ISO week per browser: `week`, `steps`, `locked` (steps a free account does not see), `plan_tier` (BL-16) |
+| `plan_step_done` | browser | a plan step is complete, once per step per week: `step` (`apply` when this week's applications reach the target, `confirm`, `follow_up`, `resume`), `week`, `plan_tier` (BL-16) |
 | `apply_abandoned` | browser | the reason given in the "why not" dialog |
 | `tracker_status_changed` | browser | any tracker status change made by the person |
 | `paywall_shown` | browser | the plans sheet opens, with `trigger` (BL-03): `first_apply` (after the first confirmed application, once per browser, BL-10), `feed_gate`, `filter_gate`, `map`, `referral_contacts`, `company_alerts`, `api_button`, `api_card`, `api_trial`, `profile`, `tier_cta`, `account_menu` |
