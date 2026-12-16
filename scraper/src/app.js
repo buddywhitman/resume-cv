@@ -638,6 +638,8 @@ var state = {
     // step exists to replace.
     routes: [],
     leadership_track: "",
+    job_deadline: "",        // BL-17: this_month | 3_months | this_year | just_looking
+    permission_end: "",      // "YYYY-MM", only for a US status with an end date
     skills: [], fields: [], cities: [], modes: [], kinds: [],
     pay: [0, PAYMAX], cgpa: 7.5, other: {},
     // Scratch state for the cascading pickers, flattened into the fields above on save.
@@ -1054,6 +1056,30 @@ function identify(id, props){
 // BL-04: coarse, non-identifying facts about the search, set on the person so every funnel
 // can be cut by stage, degree, graduation year and where they want to work. No college,
 // no names, no free text.
+// BL-19. Experiments run as PostHog multivariate flags, which PostHog buckets by a hash
+// of the distinct id, so a signed-in person sees the same cell on every device. Each
+// surface names the flags it is the exposure point for; reading a flag here sends
+// PostHog's own $feature_flag_called exposure, and the variants ride on the event as
+// "$feature/<flag>" (PostHog's convention, which its experiment results read) plus a
+// plain `variant` when there is exactly one. A flag that does not exist, or a visitor
+// before consent (PostHog not loaded), adds nothing.
+var EXPERIMENT_FLAGS = {
+  paywall: ["paywall-copy", "yearly-plan"],
+  onboarding: ["resume-step"]
+};
+function expProps(surface){
+  var out = {}, seen = [];
+  if (!PH_READY || !window.posthog || !window.posthog.getFeatureFlag) return out;
+  (EXPERIMENT_FLAGS[surface] || []).forEach(function(f){
+    var v;
+    try { v = window.posthog.getFeatureFlag(f); } catch (e) { v = undefined; }
+    if (v === undefined || v === null) return;
+    out["$feature/" + f] = v;
+    seen.push(String(v));
+  });
+  if (seen.length === 1) out.variant = seen[0];
+  return out;
+}
 function personProps(){
   var p = state.profile || {};
   var cats = p.categories || [], countries = p.location_countries || [];
@@ -1069,6 +1095,7 @@ function personProps(){
     work_auth_n: Object.keys(p.work_auth || {}).length,
     employment_types: (p.employment_types || []).join(","),
     routes: (p.routes || []).join(","), leadership_track: p.leadership_track || "",
+    job_deadline: p.job_deadline || "",
     skills_n: (p.skills || []).length, ui_lang: document.documentElement.lang || ""
   };
   Object.keys(out).forEach(function(k){ if (out[k] === "" || out[k] == null) delete out[k]; });
@@ -6788,8 +6815,9 @@ function openPaywall(trigger){
   if (already) return;
   _paywall = { trigger: trigger || "other", at: Date.now(), checkout: false };
   if (trigger !== "first_apply" && $("shPayH")) $("shPayH").textContent = tl("Get the fresh ones first.");
-  track("paywall_shown", { trigger: _paywall.trigger, plan_tier: state.planTier || "free",
-                           signed_in: !!state.user, total: (typeof RAW_JOBS !== "undefined" ? RAW_JOBS.length : 0) });
+  track("paywall_shown", Object.assign({ trigger: _paywall.trigger, plan_tier: state.planTier || "free",
+                           signed_in: !!state.user, total: (typeof RAW_JOBS !== "undefined" ? RAW_JOBS.length : 0) },
+                           expProps("paywall")));
   watchPaywallClose(sheet);
 }
 var _paywallWatched = false;
@@ -8461,7 +8489,9 @@ function renderProfile(){
   }
   rows.push(
     ["categories", "Fields", catNames(p.categories).join(", ") || tl("Not set")],
-    ["workauth", "Work authorisation", authSummary().join(" · ") || tl("Not set")],
+    ["deadline", "Job by", deadlineLabel(p.job_deadline) || tl("Not set")],
+    ["workauth", "Work authorisation", (authSummary().join(" · ") || tl("Not set")) +
+      (hasUsClock() && p.permission_end ? " · " + tl("ends") + " " + p.permission_end : "")],
     ["location", "Locations",
       (p.location_countries || []).map(placeLabel)
         .concat((p.cities || []).map(titleCase)).join(", ") || tl("Not set")],
@@ -9283,6 +9313,9 @@ function steps(){
     st.push({ k: "confirm" });
     resumeQueue().forEach(function(k){ st.push({ k: k }); });
     if (abroadIsAmbiguous() && (p.location_countries || []).length <= 1) st.push({ k: "routes" });
+    // Keyed on "not onboarded yet", never on "not answered": an answered step that
+    // dropped out of the list would shift every index after it mid-run.
+    if (!state.onboarded) st.push({ k: "deadline" });
     if (!p.referred_by_code && referralStillUseful()) st.push({ k: "referral" });
     return st;
   }
@@ -9301,7 +9334,9 @@ function steps(){
     // between them is asking them to guess.
     if ((p.exp && p.exp[1] || 0) >= 3) st.push({ k: "leadership" });
   }
-  st.push({ k: "categories" }, { k: "workauth" }, { k: "location" });
+  // BL-17: "When do you want a job by?" right after the kind of work, inside the first
+  // minute. One tap, skippable; it changes no filter, it tells us how urgent the search is.
+  st.push({ k: "categories" }, { k: "deadline" }, { k: "workauth" }, { k: "location" });
   // Asked ONLY when the two previous answers disagree - when they want to work
   // somewhere they are not authorised. Until now that gap was closed by an assumption
   // ("they must mean visa sponsorship") that is wrong for a large share of people:
@@ -9568,10 +9603,10 @@ function obTrackStep(k, i, total){
   _obStepAt = Date.now();
   if (_obSeen[k]) return;   // a re-render (a pick, a resize) is not a new view
   _obSeen[k] = true;
-  track("onboarding_step_viewed", {
+  track("onboarding_step_viewed", Object.assign({
     step: k, index: i, total: total,
     prefilled: !!(state.profile._resumeImport)
-  });
+  }, expProps("onboarding")));
 }
 function obTrackLeave(k, how){
   track("onboarding_step_advanced", {
@@ -9606,6 +9641,64 @@ function obWhyHTML(why, k){
   return '<p class="why">' + m[1] + '</p>' +
     '<details class="why-more"><summary>Why we ask</summary><p>' + m[2] + '</p></details>';
 }
+// BL-17. The four answers from the master plan's India flow, stored as written.
+var JOB_DEADLINES = [["this_month", "This month"], ["3_months", "In 3 months"],
+                     ["this_year", "This year"], ["just_looking", "Just looking"]];
+// US statuses that run out on a date. A citizen, a green card or "need sponsorship
+// later" has no clock to ask about.
+var US_CLOCKED = ["f1_opt", "f1_cpt", "h1b", "j1", "l1", "o1", "tn", "e3"];
+function deadlineLabel(v){
+  var o = JOB_DEADLINES.filter(function(d){ return d[0] === v; })[0];
+  return o ? tl(o[1]) : "";
+}
+function usStatuses(){
+  return (state.profile._authPicks || []).filter(function(k){ return k.indexOf("us:") === 0; })
+    .map(function(k){ return k.slice(3); });
+}
+function hasUsClock(){ return usStatuses().some(function(v){ return US_CLOCKED.indexOf(v) > -1; }); }
+// visa_status_selected once per status per visit, when it is first picked.
+var _visaSeen = {};
+function visaStatusSeen(){
+  usStatuses().forEach(function(v){
+    if (_visaSeen[v]) return;
+    _visaSeen[v] = true;
+    track("visa_status_selected", { country: "us", status: v, clocked: US_CLOCKED.indexOf(v) > -1 });
+  });
+}
+function monthsUntil(ym){
+  var m = /^(\d{4})-(\d{2})$/.exec(ym || "");
+  if (!m) return null;
+  var now = new Date();
+  return (Number(m[1]) - now.getFullYear()) * 12 + (Number(m[2]) - 1 - now.getMonth());
+}
+// "When does your permission end?" - month and year, skippable, under the work
+// authorisation picker and only while a US status with an end date is picked.
+function renderClockPicker(){
+  var box = $("obClock"), p = state.profile;
+  if (!box) return;
+  if (!hasUsClock()) { box.innerHTML = ""; return; }
+  var cur = /^(\d{4})-(\d{2})$/.exec(p.permission_end || "") || [];
+  var y0 = new Date().getFullYear(), opts = "";
+  for (var y = y0; y <= y0 + 6; y++) opts += '<option value="' + y + '"' + (String(y) === cur[1] ? " selected" : "") + '>' + y + '</option>';
+  box.innerHTML = '<div class="block u-mt12"><span class="k">' + esc(tl("When does your permission end?")) + '</span>' +
+    '<div class="gradrow"><select id="obClockMonth" aria-label="' + esc(tl("Month your permission ends")) + '"><option value="">' + esc(tl("Month")) + '</option>' +
+    MONTHS.map(function(mn, i){
+      var v = (i < 9 ? "0" : "") + (i + 1);
+      return '<option value="' + v + '"' + (v === cur[2] ? " selected" : "") + '>' + mn + '</option>';
+    }).join("") + '</select>' +
+    '<select id="obClockYear" aria-label="' + esc(tl("Year your permission ends")) + '"><option value="">' + esc(tl("Year")) + '</option>' + opts + '</select></div>' +
+    '<div class="hint">' + esc(tl("Optional. We use it to plan your weekly list around your visa clock, never to hide roles.")) + '</div></div>';
+  var onSel = function(){
+    var mo = ($("obClockMonth") || {}).value, yr = ($("obClockYear") || {}).value;
+    if (!mo || !yr) return;
+    var v = yr + "-" + mo;
+    if (v === p.permission_end) return;
+    p.permission_end = v;
+    track("clock_end_set", { months_left: monthsUntil(v), status: usStatuses().join(",") });
+  };
+  $("obClockMonth").onchange = onSel;
+  $("obClockYear").onchange = onSel;
+}
 var OB_SELECT_HINT = "Select everything you are remotely interested in; you can narrow it in the feed filters later.";
 function renderOnboard(){
   var S = steps(), i = Math.min(state.ob.i, S.length - 1), k = S[i].k, p = state.profile;
@@ -9629,7 +9722,7 @@ function renderOnboard(){
       (state.ob.banner && editing1 ? '<div class="notice-bar ob-banner" role="status"><span>' + esc(state.ob.banner) + '</span></div>' : '') +
       '<h2 id="obTitle" tabindex="-1">' + q + '</h2>' +
       obWhyHTML(why, k) +
-      (["resume", "referral", "confirm"].indexOf(k) === -1
+      (["resume", "referral", "confirm", "deadline"].indexOf(k) === -1
         ? '<div class="ob-select-hint hint">' + OB_SELECT_HINT + '</div>' : '') +
       // Live match count (docs/onboarding-friction.md, Stage 3) - fed by the same
       // /api/jobs `total_count` the feed itself reads, via a debounced, cancel-in-
@@ -9855,11 +9948,21 @@ function renderOnboard(){
           '<div class="hint">Nothing here fits? Type it - we look for it on the next run and add it to the taxonomy if it keeps coming up.</div></div>'
         : '<div class="casc-empty">Loading the role taxonomy…</div>');
   }
+  if (k === "deadline") {
+    body = head("When do you want a job by?",
+                "It changes nothing in your feed. It helps us decide what to show you first and how often to tell you about new roles.") +
+      '<div class="block"><div class="opts" data-kbd-group="opts">' +
+      JOB_DEADLINES.map(function(o){
+        return '<button class="opt" data-pick="job_deadline" data-val="' + o[0] + '" aria-pressed="' +
+               (p.job_deadline === o[0]) + '">' + esc(tl(o[1])) + '</button>';
+      }).join("") + '</div></div>';
+  }
   if (k === "workauth") {
     body = head("Where are you allowed to work?",
                 "Pick every country you can already work in, and how. Anywhere else, we only show you roles that explicitly say they sponsor - otherwise the feed fills with jobs you cannot apply to.") +
       (TAX_READY
-        ? '<div class="cascade" id="authCascade"></div><div class="casc-narrow-wrap" id="authCascadeNarrow"></div><div class="casc-picked" id="authCascadePicked"></div>'
+        ? '<div class="cascade" id="authCascade"></div><div class="casc-narrow-wrap" id="authCascadeNarrow"></div><div class="casc-picked" id="authCascadePicked"></div>' +
+          '<div id="obClock"></div>'
         : '<div class="casc-empty">Loading…</div>');
   }
   if (k === "location") {
@@ -10402,9 +10505,11 @@ function mountCascades(stepKey){
       rowSelectFrom: 1, parentSelect: true,
       roots: authNodes(), selected: p._authPicks,
       headings: ["Region", "Country", "Your status there"],
-      labelFor: authLabel
+      labelFor: authLabel,
+      onChange: function(){ visaStatusSeen(); renderClockPicker(); }
     });
     CASCADES.authCascade.render();
+    renderClockPicker();
   }
   if (stepKey === "location" && $("placeCascade")) {
     // Seed with the countries they can already work in - that is where most people want
@@ -10734,6 +10839,8 @@ function buildOnboardingPayload(){
     employment_types: p.employment_types,
     leadership_track: p.leadership_track,
     routes: p.routes || [],
+    job_deadline: p.job_deadline || "",
+    permission_end: hasUsClock() ? (p.permission_end || "") : "",
     referred_by_code: p.referred_by_code
   };
 }
@@ -10771,7 +10878,7 @@ function saveOnboardingDraft(){
 // there already has to match APP_SCREEN_PATHS - a step key missing from the server's
 // set 404s on reload; one missing here just never gets a real URL of its own.
 var ONBOARDING_STEP_KEYS = ["resume", "confirm", "stage", "education", "grad", "college", "exp",
-  "leadership", "categories", "workauth", "location", "routes", "employment", "skills", "referral"];
+  "leadership", "categories", "deadline", "workauth", "location", "routes", "employment", "skills", "referral"];
 
 function onboardingPathFor(key){ return "/onboarding/" + key; }
 
@@ -17041,13 +17148,14 @@ document.addEventListener("click", function(e){
   if (b.dataset.pick) {
     trackOnboardingClick(b.dataset.pick, b.dataset.val);
     state.profile[b.dataset.pick] = b.dataset.val;
+    if (b.dataset.pick === "job_deadline") track("deadline_selected", { deadline: b.dataset.val });
     renderOnboard();
     // Typeform-style auto-advance (see the stage handler above for the full
     // reasoning) - but only for a pick that IS the screen's whole answer.
     // "education" shares this same generic handler and is NOT on this list: picking
     // a level there still leaves the field-of-study text input to fill in on the
     // same screen, so auto-advancing would skip past it before it's answered.
-    if (!state.ob.editOnly && ["leadership_track"].indexOf(b.dataset.pick) > -1) {
+    if (!state.ob.editOnly && ["leadership_track", "job_deadline"].indexOf(b.dataset.pick) > -1) {
       setTimeout(obNext, 350);
     }
     return;

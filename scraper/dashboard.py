@@ -2142,6 +2142,10 @@ def init_db_schema():
                 -- Germany, so they must want a visa' is wrong for everyone who
                 -- meant a remote contract instead.
                 ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS eligibility_routes TEXT[];
+                -- BL-17 (master plan 3.2/3.3): how soon they want a job, and when a US
+                -- status with an end date runs out ('YYYY-MM'). Neither filters the feed.
+                ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS job_deadline TEXT;
+                ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS permission_end TEXT;
 
                 CREATE TABLE IF NOT EXISTS referrals (
                     id SERIAL PRIMARY KEY,
@@ -2933,7 +2937,7 @@ APP_SCREEN_PATHS = frozenset({
 ONBOARDING_STEP_PATHS = frozenset({
     "/onboarding/" + k for k in (
         "resume", "confirm", "stage", "education", "grad", "college", "exp", "leadership",
-        "categories", "workauth", "location", "routes", "employment", "skills", "referral",
+        "categories", "deadline", "workauth", "location", "routes", "employment", "skills", "referral",
     )
 })
 
@@ -2961,7 +2965,7 @@ def best_tier(tiers) -> str:
 def load_profile_preferences(cur, user_id: int) -> dict | None:
     """The stored profile for one user, in the shape the client and the feed read. None when the user
     has no preferences row yet. Used by the profile route and by the digest, so both rank the same profile."""
-    cur.execute("SELECT status, college, branch, cgpa, exp_min, exp_max, skills, fields, cities, modes, kinds, pay_min, pay_max, onboarding_completed, telegram_chat_id, COALESCE(telegram_enabled, FALSE), education_level, education_status, stage, field_of_study, grad_month, grad_year, categories, work_auth, location_countries, employment_types, leadership_track, eligibility_routes FROM user_preferences WHERE user_id = %s;", (user_id,))
+    cur.execute("SELECT status, college, branch, cgpa, exp_min, exp_max, skills, fields, cities, modes, kinds, pay_min, pay_max, onboarding_completed, telegram_chat_id, COALESCE(telegram_enabled, FALSE), education_level, education_status, stage, field_of_study, grad_month, grad_year, categories, work_auth, location_countries, employment_types, leadership_track, eligibility_routes, job_deadline, permission_end FROM user_preferences WHERE user_id = %s;", (user_id,))
     p_row = cur.fetchone()
     if not p_row:
         return None
@@ -2969,7 +2973,8 @@ def load_profile_preferences(cur, user_id: int) -> dict | None:
      cities, modes, kinds, pay_min, pay_max, ob_done, tg_chat, tg_on,
      edu_level, edu_status, stage, field_of_study, grad_month,
      grad_year, categories, work_auth, location_countries,
-     employment_types, leadership_track, eligibility_routes) = p_row
+     employment_types, leadership_track, eligibility_routes,
+     job_deadline, permission_end) = p_row
     preferences = {
         "status": status or "Student",
         "college": college or "",
@@ -2994,6 +2999,8 @@ def load_profile_preferences(cur, user_id: int) -> dict | None:
         "employment_types": employment_types or [],
         "leadership_track": leadership_track or "",
         "routes": eligibility_routes or [],
+        "job_deadline": job_deadline or "",
+        "permission_end": permission_end or "",
         # Inside preferences: every profile-card value rides one object.
         "telegram": {"chat_id": tg_chat or "", "enabled": bool(tg_on)},
     }
@@ -3824,6 +3831,25 @@ def authorised_scopes(prefs: dict) -> list[str]:
 # the old model those roles were unreachable - `international` demanded evidence of visa
 # sponsorship, which such an employer has no reason to ever mention.
 ELIGIBILITY_ROUTES = ("authorized", "sponsored", "borderless")
+# BL-17: "When do you want a job by?" (master plan 3.2), stored as the button's key.
+JOB_DEADLINES = ("this_month", "3_months", "this_year", "just_looking")
+
+
+def onboarding_person_props(job_deadline, permission_end, work_auth) -> dict:
+    """The BL-17 answers as PostHog person properties, set server-side (not gated on the
+    cookie banner, like every other server event). Only keys that were answered."""
+    props = {}
+    if job_deadline:
+        props["job_deadline"] = job_deadline
+    us = [v for v in ((work_auth or {}).get("us") or []) if v != "authorised"]
+    if us:
+        props["us_work_status"] = ",".join(sorted(us))
+    if permission_end:
+        props["permission_end"] = permission_end
+        y, m = (int(x) for x in permission_end.split("-"))
+        t = datetime.date.today()
+        props["permission_months_left"] = (y - t.year) * 12 + (m - t.month)
+    return props
 
 # The application-tracking pipeline. Order matters for the UI (rendered as a ladder,
 # earliest first) but nothing here enforces moving forward-only - "rejected" can follow
@@ -11557,6 +11583,17 @@ class DashboardHandler(BaseHTTPRequestHandler):
             leadership_track = (body.get("leadership_track") or "").strip().lower()
             if leadership_track not in ("ic", "manager"):
                 leadership_track = None
+            # BL-17. None = the key was not sent (an older cached client): keep what is
+            # stored. "" = sent and cleared.
+            job_deadline = permission_end = None
+            if "job_deadline" in body:
+                job_deadline = str(body.get("job_deadline") or "").strip().lower()
+                if job_deadline not in JOB_DEADLINES:
+                    job_deadline = ""
+            if "permission_end" in body:
+                permission_end = str(body.get("permission_end") or "").strip()
+                if not re.fullmatch(r"20\d\d-(0[1-9]|1[0-2])", permission_end):
+                    permission_end = ""
             # The wizard now autosaves this same payload after every step (not just at
             # the end) so a browser-back or an abandoned tab doesn't lose progress -
             # but every prior write to this endpoint unconditionally set
@@ -11683,10 +11720,11 @@ class DashboardHandler(BaseHTTPRequestHandler):
                                 education_level, education_status, stage, field_of_study,
                                 grad_month, grad_year, categories, work_auth,
                                 location_countries, employment_types, leadership_track,
-                                eligibility_routes, onboarding_completed
+                                eligibility_routes, onboarding_completed,
+                                job_deadline, permission_end
                             )
                             VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s,
-                                    %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                                    %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
                             ON CONFLICT (user_id) DO UPDATE SET
                                 status = EXCLUDED.status,
                                 college = EXCLUDED.college,
@@ -11713,7 +11751,9 @@ class DashboardHandler(BaseHTTPRequestHandler):
                                 employment_types = EXCLUDED.employment_types,
                                 leadership_track = EXCLUDED.leadership_track,
                                 eligibility_routes = EXCLUDED.eligibility_routes,
-                                onboarding_completed = EXCLUDED.onboarding_completed;
+                                onboarding_completed = EXCLUDED.onboarding_completed,
+                                job_deadline = COALESCE(EXCLUDED.job_deadline, user_preferences.job_deadline),
+                                permission_end = COALESCE(EXCLUDED.permission_end, user_preferences.permission_end);
                             """,
                             (user_id, status_val, college, branch, cgpa, exp[0] if len(exp)>0 else 0, exp[1] if len(exp)>1 else 3,
                              skills, fields, cities, modes, kinds, pay[0] if len(pay)>0 else 0, pay[1] if len(pay)>1 else 1000,
@@ -11724,11 +11764,15 @@ class DashboardHandler(BaseHTTPRequestHandler):
                              # as tech_stack vs certifications on the jobs table.
                              psycopg2.extras.Json(work_auth),
                              location_countries, employment_types, leadership_track,
-                             eligibility_routes, onboarding_completed)
+                             eligibility_routes, onboarding_completed,
+                             job_deadline, permission_end)
                         )
                         record_preference_write(cur, user_id, "onboarding",
                                                 self.get_client_ip(),
                                                 self.headers.get("User-Agent", ""))
+                        _pp = onboarding_person_props(job_deadline, permission_end, work_auth)
+                        if _pp and clerk_id != "dev_admin":
+                            analytics.identify(clerk_id, **_pp)
                         if onboarding_completed:  # completing onboarding is the notice-and-accept step
                             cur.execute("UPDATE users SET consent_version = %s, consent_at = NOW() "
                                         "WHERE id = %s AND consent_at IS NULL;",
