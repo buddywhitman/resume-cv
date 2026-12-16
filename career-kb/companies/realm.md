@@ -5,4 +5,3 @@
 ## Roles worked
 
 - [Forward Deployed Engineer](../../personal/ai/realm/forward-deployed-engineer/README.md) · tailored · mass
-- [Software Engineer - Intern](../../personal/ai/realm/software-engineer-intern/README.md) · tailored · mass

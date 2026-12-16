@@ -2,9 +2,10 @@
 
 - Posting: https://jobs.ashbyhq.com/realmalliance/a8a2f78e-1c28-4b52-a77a-c2b2ad9b7a8a
 - Location: Remote (remote)
-- Status: **tailored** · tier mass · score 73 · eligibility ok
+- Status: **closed** · tier mass · score 73 · eligibility ok
 - Deep prepared: no
 - Tracker id: `54a58562e8` (state branch `jobhunt-state`, `applications/54a58562e8/`)
+- Note: Posting gone upstream (ashby posting id absent from a readable board), swept 2026-12-14.
 - Eligibility reasons: ok: remote with no country restriction in the listing; ok: remote internship before 2027-05; ok: established employer (established): the startup funding rule does not apply
 
 ## What is in this folder

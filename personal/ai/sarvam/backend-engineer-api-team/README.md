@@ -2,9 +2,10 @@
 
 - Posting: https://jobs.ashbyhq.com/sarvam/f46a00ea-a25b-478d-92b9-7a2deb129f5b
 - Location: Bengaluru (india)
-- Status: **tailored** · tier deep · score 79 · eligibility stretch
+- Status: **closed** · tier deep · score 79 · eligibility stretch
 - Deep prepared: yes
 - Tracker id: `698d719370` (state branch `jobhunt-state`, `applications/698d719370/`)
+- Note: Posting gone upstream (ashby posting id absent from a readable board), swept 2026-12-14.
 - Eligibility reasons: stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that
 
 ## What is in this folder
