@@ -246,6 +246,7 @@ def _load_or_build(pool, force: bool = False) -> None:
                     log.warning("hiring index: could not save the snapshot: %s", e)
                 _SNAP["data"], _SNAP["at"] = snap, time.time()
                 log.info("hiring index: built %s in %.1fs", snap.get("as_of"), time.time() - t0)
+                threading.Thread(target=submit_indexnow, args=(snap,), daemon=True).start()
         finally:
             pool.putconn(conn)
     except Exception as e:      # noqa: BLE001
@@ -741,6 +742,7 @@ def _visa_leaders(rows) -> str:
 
 
 MK_CSS = """
+.mk-faq{margin:28px 0 0}.mk-faq h3{font-size:16px;margin:16px 0 4px}.mk-faq p{margin:0;max-width:72ch}
 .mk{--up:#0a7a35;--dn:#c0281f;--up-bg:rgba(10,122,53,.14);--dn-bg:rgba(192,40,31,.14);--chip:var(--surface-2,#F3EFE3)}
 :root[data-theme=dark] .mk{--up:#5fe08c;--dn:#ff8078;--up-bg:rgba(95,224,140,.16);--dn-bg:rgba(255,128,120,.16)}
 .mk h1{font-size:clamp(28px,4.4vw,46px);line-height:1.05;margin:6px 0 8px}
@@ -935,7 +937,7 @@ def render(s: dict, base_url: str) -> dict:
     body = f"""
 <div class="mk" id="mk" data-views='{_e(json.dumps(views))}'>
 <nav class="hub-crumbs"><a href="/">Employed</a> / Job market today</nav>
-<p class="mk-eyebrow">Live · updated daily · as of {_e(s['as_of'])}</p>
+<p class="mk-eyebrow">Live · updated daily · as of <time datetime="{_e(s['as_of'])}">{_e(s['as_of'])}</time></p>
 <h1>The job market today</h1>
 <p class="mk-sub">Which roles, skills, tech, places, employers and visa sponsors are rising and falling, read every day from employers' own job boards.</p>
 {index_chart.render(s['series'])}
@@ -1002,24 +1004,166 @@ dates. Everything here is rebuilt once a day.</p>
 </div>
 <script>{MK_JS}{index_chart.JS}</script>
 """
-    faq = [("What is the Employed Hiring Index?",
-            "A same-store index (base 100) of advertised roles on employers' career boards, refreshed daily."),
-           ("Does a falling index mean layoffs?",
-            "No. It counts advertised roles. A lower count means fewer postings, which is not a headcount measure.")]
+    faq = quick_answers(s)
+    first = s["series"][0]["d"] if s.get("series") else s["as_of"]
+    dataset = {
+        "@context": "https://schema.org", "@type": "Dataset", "@id": url + "#dataset",
+        "name": "Employed Hiring Index",
+        "alternateName": ["Job market today", "Daily hiring index", "Job postings index"],
+        "description": desc + " A same-store index (base 100) of advertised roles on employers' own job boards, "
+                       "with daily movers by role, skill, technology, country, city, employer, education, "
+                       "work setup and stated visa sponsorship.",
+        "url": url, "dateModified": s["as_of"], "temporalCoverage": f"{first}/{s['as_of']}",
+        "spatialCoverage": {"@type": "Place", "name": "Worldwide"},
+        "isAccessibleForFree": True,
+        "keywords": ["job market", "hiring trends", "job postings", "labour market", "in-demand skills",
+                     "visa sponsorship", "tech hiring", "hiring index"],
+        "measurementTechnique": "Same-store count of advertised roles read daily from employers' applicant-tracking systems",
+        "variableMeasured": [
+            {"@type": "PropertyValue", "name": "Hiring Index (base 100)", "value": round(float(s["index"]), 2)},
+            *({"@type": "PropertyValue", "name": f"Change over {w} days", "value": s["chg"][w], "unitText": "percent"}
+              for w in ("7", "30", "90") if s["chg"].get(w) is not None)],
+        "creator": {"@type": "Organization", "name": "Employed by Guaq AI", "url": base_url + "/"},
+        "publisher": {"@type": "Organization", "name": "Employed by Guaq AI", "url": base_url + "/"},
+        "citation": cite(s, base_url),
+        "distribution": [
+            {"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": f"{base_url}/index.json"},
+            {"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": f"{base_url}/index/board.json"},
+            {"@type": "DataDownload", "encodingFormat": "text/markdown", "contentUrl": f"{base_url}/index.md"},
+            {"@type": "DataDownload", "encodingFormat": "application/rss+xml", "contentUrl": f"{base_url}/index/feed.xml"}]}
     jsonld = [
-        {"@context": "https://schema.org", "@type": "Dataset", "name": "Employed Hiring Index",
-         "description": desc, "url": url, "dateModified": s["as_of"],
-         "creator": {"@type": "Organization", "name": "Employed by Guaq AI"},
-         "distribution": [{"@type": "DataDownload", "encodingFormat": "application/json",
-                           "contentUrl": f"{base_url}/index.json"}]},
+        dataset,
+        {"@context": "https://schema.org", "@type": "WebPage", "@id": url, "url": url, "name": title,
+         "dateModified": s["as_of"], "mainEntity": {"@id": url + "#dataset"},
+         "speakable": {"@type": "SpeakableSpecification", "cssSelector": [".mk-tldr", ".mk-faq"]}},
         {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
             {"@type": "ListItem", "position": 1, "name": "Employed", "item": base_url + "/"},
             {"@type": "ListItem", "position": 2, "name": "Hiring Index", "item": url}]},
         {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
             {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]},
     ]
-    return {"title": title, "description": desc, "canonical": url, "jsonld": jsonld,
+    body = body.replace("<h2>Method</h2>", _answers_html(faq) + "\n<h2>Method</h2>", 1)
+    head = (f'<link rel="alternate" type="text/markdown" href="{base_url}/index.md" title="Hiring Index as Markdown">'
+            f'<link rel="alternate" type="application/json" href="{base_url}/index.json">'
+            f'<link rel="alternate" type="application/rss+xml" href="{base_url}/index/feed.xml" title="Employed Hiring Index">')
+    return {"title": title, "description": desc, "canonical": url, "jsonld": jsonld, "head_extra": head,
             "body": f"<style>{IX_CSS}{MK_CSS}{index_chart.CSS}</style>" + body}
+
+
+# --------------------------------------------------------------------------- discovery
+# Answer engines (ChatGPT search, Perplexity, Copilot, Google's AI answers) quote a page when
+# it holds a short, dated, self-contained sentence that answers the question asked, and they
+# find it through Bing (IndexNow), the sitemap, llms.txt and schema.org. So every number a
+# searcher might ask about ("is hiring slowing", "which skills are in demand") is written
+# out here once, with its date and source in the sentence, and reused by the page's visible
+# answers, its FAQPage schema, /index.md and llms.txt. Only what the snapshot holds; a
+# question with no data today is left out, never filled with a guess.
+SOURCE = "the Employed Hiring Index (jobs.guaqai.me/index)"
+
+
+def _names(rows, key, n=3, fmt=None) -> str:
+    out = [(fmt or (lambda r: str(r.get(key))))(r) for r in (rows or [])[:n] if r.get(key)]
+    if len(out) > 1:
+        return ", ".join(out[:-1]) + " and " + out[-1]
+    return out[0] if out else ""
+
+
+def quick_answers(s: dict) -> list[tuple[str, str]]:
+    d, c7, c30 = s["as_of"], s["chg"].get("7"), s["chg"].get("30")
+    out = []
+    if c7 is not None:
+        tone = "rose" if c7 > 0.2 else "fell" if c7 < -0.2 else "held flat"
+        out.append(("Is hiring going up or down right now?",
+                    f"As of {d}, advertised roles on the same employers {tone} {_signed(c7)} over 7 days"
+                    + (f" and moved {_signed(c30)} over 30 days" if c30 is not None else "")
+                    + f", according to {SOURCE}, which reads {s['index']:.1f} against a base of 100. "
+                    "It counts roles on employers' own job boards, so a fall means fewer postings, not layoffs."))
+    sk = (s.get("skills") or {}).get("30") or (s.get("skills") or {}).get("7") or {}
+    up = _names(sk.get("emerging"), "skill")
+    if up:
+        out.append(("Which skills are employers asking for more?",
+                    f"Over the last 30 days to {d}, the skills gaining the most share of job-posting mentions were "
+                    f"{up}, according to {SOURCE}."))
+    down = _names(sk.get("declining"), "skill")
+    if down:
+        out.append(("Which skills are employers asking for less?",
+                    f"Over the last 30 days to {d}, the skills losing the most share of job-posting mentions were "
+                    f"{down}, according to {SOURCE}."))
+    ro = ((s.get("roles") or {}).get("30") or {}).get("surges") or []
+    if ro:
+        ro = sorted(ro, key=lambda r: -(r.get("delta") or 0))
+        names = _names(ro, "key", fmt=lambda r: f"{_role_name(r['key'])} ({_signed(r.get('pct'))})")
+        out.append(("Which jobs are growing fastest?",
+                    f"Over the last 30 days to {d}, the role families adding the most advertised roles were {names}, "
+                    f"according to {SOURCE}."))
+    co = ((s.get("countries") or {}).get("30") or {}).get("surges") or []
+    if co:
+        names = _names(co, "key", fmt=lambda r: f"{place(r['key'])} ({_signed(r.get('pct'))})")
+        out.append(("Which countries are hiring more?",
+                    f"Over the last 30 days to {d}, the countries with the largest rise in advertised roles were "
+                    f"{names}, according to {SOURCE}."))
+    cm = ((s.get("companies_movers") or {}).get("30") or (s.get("companies_movers") or {}).get("7") or {}).get("surges") or []
+    if cm:
+        names = _names(cm, "group", fmt=lambda r: f"{r['group']} ({int(r.get('before') or 0):,} to {int(r.get('after') or 0):,})")
+        out.append(("Which companies are hiring the most right now?",
+                    f"As of {d}, the employers adding the most advertised roles were {names}, according to {SOURCE}."))
+    vl = sorted(s.get("visa_leaders") or [], key=lambda r: -(r.get("stated_yes") or 0))
+    if vl:
+        names = _names(vl, "g", fmt=lambda r: f"{r['g']} ({int(r.get('stated_yes') or 0):,} roles)")
+        out.append(("Which companies sponsor visas?",
+                    f"As of {d}, the employers whose job postings state visa sponsorship on the most roles were "
+                    f"{names}, according to {SOURCE}. Only postings that say so are counted, never an estimate."))
+    out += [("What is the Employed Hiring Index?",
+             "A same-store index (base 100) of advertised roles on employers' own job boards and applicant-tracking "
+             "systems, rebuilt every day by Employed by Guaq AI. Same-store means only employers read on both dates "
+             "are compared, so adding new employers never moves it."),
+            ("Does a falling index mean layoffs?",
+             "No. It counts advertised roles. A lower count means fewer postings, which is not a headcount measure."),
+            ("How do I cite this data?", cite(s))]
+    return out
+
+
+def cite(s: dict, base_url: str = "https://jobs.guaqai.me") -> str:
+    return (f"Employed Hiring Index, {s['as_of']}. Employed by Guaq AI. {base_url}/index. "
+            "Quote any number on the page with its date and a link to the page.")
+
+
+def _answers_html(qa) -> str:
+    return ('<section class="mk-faq" id="answers"><h2>Quick answers</h2>'
+            + "".join(f'<h3>{_e(q)}</h3><p>{_e(a)}</p>' for q, a in qa) + "</section>")
+
+
+INDEXNOW_TARGET: dict = {}   # {"base": ..., "key": ...}, set by dashboard.py
+_INDEXNOW_SENT = {"as_of": None}
+
+
+def index_urls(s: dict) -> list:
+    return ["/index", "/index.md", "/index.json"] + issue_urls(s)
+
+
+def submit_indexnow(s: dict, post=None) -> int:
+    """Tell Bing (and so ChatGPT search and Copilot), Yandex, Seznam and Naver that today's
+    index is out, once per build day and only from production. The job and map hubs submit
+    their own URLs; the index pages change on a different clock (once a day) and were never
+    in that list."""
+    import urllib.request
+    if not INDEXNOW_TARGET or _INDEXNOW_SENT["as_of"] == s.get("as_of"):
+        return 0
+    if post is None and not job_hubs._indexnow_enabled():
+        return 0
+    _INDEXNOW_SENT["as_of"] = s.get("as_of")
+    base, key = INDEXNOW_TARGET["base"], INDEXNOW_TARGET["key"]
+    host = base.split("://", 1)[-1].split("/", 1)[0]
+    urls = [base + u for u in index_urls(s)]
+    body = json.dumps({"host": host, "key": key, "keyLocation": f"{base}/{key}.txt", "urlList": urls}).encode("utf-8")
+    req = urllib.request.Request("https://api.indexnow.org/indexnow", data=body, method="POST",
+                                 headers={"Content-Type": "application/json; charset=utf-8"})
+    try:
+        (post or urllib.request.urlopen)(req, timeout=30)
+        return len(urls)
+    except Exception as e:      # noqa: BLE001
+        log.warning("hiring index: IndexNow submit failed: %s", e)
+        return 0
 
 
 def to_json(s: dict) -> str:
@@ -1029,18 +1173,37 @@ def to_json(s: dict) -> str:
                        "skills": s["skills"], "stacks": stacks_view(s), "flow": s.get("flow", []), "roles": s.get("roles", {}), "levels": s.get("levels", {}), "visa_movers": s.get("visa_movers", {}), "visa_leaders": s.get("visa_leaders", []), "board": board_rows(s), "method": s.get("method")}, default=str)
 
 
-def to_markdown(s: dict) -> str:
+def to_markdown(s: dict, base_url: str = "https://jobs.guaqai.me") -> str:
+    """The page as Markdown for answer engines and LLM tools: the headline, the dated quick
+    answers (the same sentences as the page and its FAQ schema), the top movers and how to cite."""
     out = [f"# Employed Hiring Index ({s['as_of']})", "",
            f"Index {s['index']:.1f} (base 100). 7d {_signed(s['chg'].get('7'))}, "
            f"30d {_signed(s['chg'].get('30'))}, 90d {_signed(s['chg'].get('90'))}.", ""]
     out += [f"- {x}" for x in commentary(s)]
-    out += ["", "Advertised roles on employer career boards; a drop is not a layoff.", s.get("method") or ""]
+    out += ["", "## Quick answers", ""]
+    for q, a in quick_answers(s):
+        out += [f"### {q}", "", a, ""]
+    cm = (s.get("companies_movers") or {}).get("7") or {}
+    for label, rows in (("Employers adding the most advertised roles (7 days)", cm.get("surges")),
+                        ("Employers advertising fewer roles (7 days)", cm.get("declines"))):
+        if rows:
+            out += [f"## {label}", "", "| Employer | Then | Now | Change |", "|---|---:|---:|---:|"]
+            out += [f"| {r.get('group')} | {int(r.get('before') or 0):,} | {int(r.get('after') or 0):,} | {_signed(r.get('pct'))} |"
+                    for r in rows[:10]]
+            out.append("")
+    out += ["## Method", "", "Advertised roles on employer career boards; a drop is not a layoff. " + (s.get("method") or ""), "",
+            "## Cite", "", cite(s, base_url), "",
+            f"Data: {base_url}/index.json · {base_url}/index/board.json · {base_url}/index/feed.xml"]
     return "\n".join(out) + "\n"
 
 
-def llms_lines(base_url: str) -> str:
-    return (f"- [Employed Hiring Index]({base_url}/index.md): daily same-store index of advertised roles "
-            f"on employer career boards, with movers, countries and skills ({base_url}/index.json)\n")
+def llms_lines(base_url: str, s: dict | None = None) -> str:
+    out = (f"- [Employed Hiring Index]({base_url}/index.md): daily same-store index of advertised roles "
+           f"on employer career boards, with movers by role, skill, technology, country, employer and stated "
+           f"visa sponsorship ({base_url}/index.json)\n")
+    if s:
+        out += "".join(f"  - {q} {a}\n" for q, a in quick_answers(s)[:4])
+    return out
 
 
 def to_rss(s: dict, base_url: str) -> str:
