@@ -105,6 +105,8 @@ def analytics_for(evt: dict, ident: dict, clerk_id: str = "") -> dict | None:
         "subscription_id": ident.get("subscription_id") or None,
         "payment_id": ident.get("payment_id") or None,
         "coin_redemption": bool(ident.get("coin_redemption")),
+        "coupon": data.get("discount_id") or meta.get("discount_code") or None,
+        "source": "webhook",
     }
     if name == "payment_failed":
         props.update(error_code=data.get("error_code"), charge_type=data.get("charge_type"))
@@ -128,6 +130,9 @@ def analytics_for(evt: dict, ident: dict, clerk_id: str = "") -> dict | None:
         if name == "payment_succeeded":
             set_["paid_at"] = day
             set_once["first_paid_at"] = day
+            # BL-01: who pays with money and who was given the plan. A Dodo payment is
+            # self-serve; one paid entirely with referral coins is not revenue.
+            set_["plan_source"] = "coins" if ident.get("coin_redemption") else "self_serve"
     elif name in ("subscription_cancelled", "refund_issued", "dispute_lost"):
         set_["cancelled_at" if name == "subscription_cancelled" else "refunded_at"] = day
     elif name == "payment_failed":
