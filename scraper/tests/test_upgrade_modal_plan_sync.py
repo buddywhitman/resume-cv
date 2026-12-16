@@ -45,7 +45,10 @@ class TestUpgradeModalWiring(unittest.TestCase):
     def test_render_pricing_badge_and_buttons(self):
         """renderPricing must include CURRENT PLAN badge, active indicators, and accurate upgrade buttons."""
         self.assertIn('current-plan-badge', TPL)
-        self.assertIn('Upgrade to Ultimate ↗', TPL)
+        self.assertIn('"Upgrade to Ultimate"', TPL)
+        # D7 / BL-09: each paid plan offers monthly and yearly side by side.
+        self.assertIn('data-interval="monthly"', TPL)
+        self.assertIn('data-interval="annual"', TPL)
         self.assertIn('Manage subscription & billing in Profile', TPL)
 
 

@@ -164,8 +164,15 @@ def available_intervals() -> list:
 
     An interval offered for pro but not ultimate would render a pricing table with a hole
     in it, so the gate is all-or-nothing per interval."""
-    return [k for k in ("monthly", "annual", "5y")
+    return [k for k in OFFERED_INTERVALS
             if all(product_id(t, k) for t in ("pro", "ultimate"))]
+
+
+# BL-09 / D7 (#449): monthly and yearly, side by side, and nothing longer. The 5-year plan
+# (-45%) made the table a discount ladder that buried the two prices people choose between;
+# it stays priced (existing 5-year subscribers keep their mandate arithmetic) but is no
+# longer sold unless SELL_5Y_PLANS=1.
+OFFERED_INTERVALS = ("monthly", "annual") + (("5y",) if os.getenv("SELL_5Y_PLANS", "") == "1" else ())
 
 # What each plan gets. Kept here beside the prices so a tier can't be sold with a benefit
 # list that no gate enforces - dashboard.tier_allows() is the enforcement side.
@@ -403,7 +410,7 @@ def create_checkout(tier: str, clerk_id: str, email: str = "", name: str = "",
     if not is_configured():
         return {"error": "Payments are not configured on this deployment."}
     pid = product_id(tier, interval)
-    if not pid:
+    if not pid or interval not in OFFERED_INTERVALS:
         return {"error": "That billing period is not available yet."}
 
     key = _dedup_key(clerk_id, tier, interval)

@@ -3,7 +3,7 @@
 
 # Environment variables
 
-Every variable the code reads (185; 75 explained nowhere else yet). Defaults are as written in code. Secrets have no default and are never logged.
+Every variable the code reads (186; 75 explained nowhere else yet). Defaults are as written in code. Secrets have no default and are never logged.
 
 | Variable | Default in code | Read in | Explained in |
 | --- | --- | --- | --- |
@@ -172,6 +172,7 @@ Every variable the code reads (185; 75 explained nowhere else yet). Defaults are
 | `SCRAPE_ROLE_TYPE` | "all"; default | scraper.py | docs/adr/011-ingest-time-classification-and-full-role-coverage.md, docs/adr/012-new-grad-tier-and-classification-accuracy.md, docs/adr/014-concurrent-scraping-and-config-precedence.md |
 | `SCRAPE_SHARDS` | "1" | scraper.py | docs/ingestion.md |
 | `SECRETS_ENC_KEY` | "" | secret_box.py | docs/compliance/breach-response-runbook.md, docs/compliance/remediation-status-2026-11-16.md, docs/plan/2026-12-task-ledger.md |
+| `SELL_5Y_PLANS` | "" | dodo_payments.py | docs/billing.md |
 | `SENTRY_DSN` | "" | telemetry.py | docs/dashboard.md, docs/handoff.md, docs/observability.md |
 | `SENTRY_ENVIRONMENT` | "production" | telemetry.py | docs/production-readiness.md, scraper/env.example |
 | `SENTRY_PROFILE_SAMPLE_RATE` | "0.1" | telemetry.py | scraper/env.example |

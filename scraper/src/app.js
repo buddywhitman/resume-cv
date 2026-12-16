@@ -6702,8 +6702,7 @@ function renderPricing(){
       (pl.tier === "free" || isCurrent
         ? '<button class="btn wide" disabled style="margin-top:14px;opacity:' + (isCurrent ? '.95;font-weight:700' : '.55') + '">' +
           (isCurrent ? "Active" : "Included") + '</button>'
-        : '<button class="btn primary wide" data-buy="' + esc(pl.tier) + '" style="margin-top:14px">' +
-          (current === "pro" && pl.tier === "ultimate" ? "Upgrade to Ultimate ↗" : ('Get ' + esc(tierName(pl.tier)) + ' ↗')) + '</button>') +
+        : intervalButtons(pl, current)) +
       '</div>';
   }).join("");
   var note = $("pricingNote");
@@ -6713,6 +6712,33 @@ function renderPricing(){
       : "Checkout is not configured on this deployment yet.";
     note.textContent = noteText;
   }
+}
+
+// D7 (#449) / BL-09: one way in ("Get Pro"), then monthly and yearly side by side on the
+// card, each its own checkout. Yearly shows only when it can actually be bought
+// (available_intervals); without it the card keeps its single monthly button.
+// 7670.4 -> "7,670.40", 1499 -> "1,499": the charge exactly, in the reader's grouping.
+function priceAmt(v){
+  var n = +v || 0, whole = Math.round(n * 100) % 100 === 0;
+  try { return n.toLocaleString(undefined, { minimumFractionDigits: whole ? 0 : 2, maximumFractionDigits: whole ? 0 : 2 }); }
+  catch (e) { return String(n); }
+}
+function intervalButtons(pl, current){
+  var label = current === "pro" && pl.tier === "ultimate" ? "Upgrade to Ultimate" : "Get " + tierName(pl.tier);
+  var year = ((PRICING && PRICING.intervals) || []).filter(function(i){ return i.key === "annual"; })[0];
+  var yp = year && year.prices && year.prices[pl.tier];
+  if (!yp) {
+    return '<button class="btn primary wide" data-buy="' + esc(pl.tier) + '" data-interval="monthly" style="margin-top:14px">' +
+      esc(label) + ' ↗</button>';
+  }
+  var sym = PRICING.symbol || "";
+  return '<div class="plan-ivs" role="group" aria-label="' + esc(label) + '">' +
+    '<button class="btn wide" data-buy="' + esc(pl.tier) + '" data-interval="monthly">' +
+      '<b>' + esc(pl.display) + '</b><span>' + esc(tl("a month")) + '</span></button>' +
+    '<button class="btn primary wide" data-buy="' + esc(pl.tier) + '" data-interval="annual">' +
+      '<b>' + esc(sym + priceAmt(yp.total)) + '</b><span>' + esc(tl("a year")) +
+      (year.discount_pct ? ' · ' + esc(fmt(t("pricing_save"), { a: year.discount_pct })) : '') + '</span></button>' +
+    '</div>';
 }
 
 // Every way into the plans sheet goes through here, so each open is one paywall_shown with
