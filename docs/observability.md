@@ -172,6 +172,7 @@ here no longer exists in the code.
 | `landing_browse_jobs` | browser | a signed-out visitor takes the landing page's "Browse live jobs" door to /jobs instead of signing up (BL-05) |
 | `checkout_auth_required` | browser | a signed-out visitor chose a plan; sign-up opens and the choice is kept for 30 minutes (BL-09) |
 | `checkout_resumed` | browser | after signing up, checkout continues to the plan chosen while signed out, `wait_s` (BL-09) |
+| `asks_breakdown_viewed` | browser | the "Meets N of M asks" breakdown was opened on a card (D2, #444), once per role per page view: `how` (`hover` or `tap`), `met`, `of`, `silent` and `job_id` |
 | `apply_gate_shown` | browser | a signed-out visitor pressed Apply on the map and was asked to sign in first (D6, #448), with `surface` (`map`) and `company`. Kill switches: the PostHog flag `apply-signin-gate` in the app (on unless loaded and off) and `APPLY_SIGNIN_GATE=0` for the `/map` pages |
 | `apply_gate_passed` | browser | that visitor signed in within 30 minutes and was offered the role again, with `wait_s`. Pass rate = passed / shown, per `via` |
 | `alert_prompt_shown` | browser | an alert prompt is on screen, once per page load per `prompt`: `notifications_empty` (the empty Notifications tab), `telegram_off` (Telegram connected but switched off) (BL-14) |

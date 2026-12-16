@@ -1195,6 +1195,17 @@ body.detail-open{overflow:hidden}
 .b{font-size:var(--fs-12);font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:4px 8px;border:2px solid var(--line);color:var(--text);background:var(--surface-2)}
 .b.fresh{background:var(--lime);color:var(--ink)}
 .b.match{background:var(--violet);color:var(--c-cream)}
+.asks-wrap{position:relative;display:inline-flex}
+.b.asks-i{display:inline-flex;align-items:center;gap:5px;cursor:help;font-family:inherit}
+.asks-pop{display:none;position:absolute;z-index:30;top:calc(100% + 6px);left:0;min-width:200px;max-width:260px;
+  background:var(--surface);color:var(--ink);border:var(--bd);box-shadow:var(--sh);padding:10px 12px;
+  text-transform:none;letter-spacing:0;font-size:var(--fs-13);font-weight:600;line-height:1.35}
+.asks-pop>b{display:block;font-size:var(--fs-12);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px;color:var(--muted)}
+.asks-row{display:flex;gap:8px;align-items:baseline;padding:2px 0}
+.asks-row i{font-style:normal;width:14px;flex:none;text-align:center;font-weight:800}
+.asks-row.ok i{color:var(--c-green)}.asks-row.no i{color:var(--c-red)}.asks-row.na{color:var(--muted)}
+.asks-wrap.open .asks-pop{display:block}
+@media (hover:hover){.asks-wrap:hover .asks-pop,.asks-wrap:focus-within .asks-pop{display:block}}
 .b.soon{background:var(--turq);color:var(--ink)}
 .b.plain{background:var(--surface);color:var(--text)}
 .facts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;min-width:0}
@@ -2551,7 +2562,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
 .u-p20{padding:20px !important}
 .u-p20-mb20{padding:20px !important;margin-bottom:20px !important}
 .u-p20-mb24{padding:20px !important;margin-bottom:24px !important}
-.u-p24-tacenter-fs14-cvar---dim{padding:24px !important;text-align:center !important;font-size:var(--fs-14);color:var(--dim)}
+.u-p24-tacenter-fs14-cvar---dim{padding:24px !important;text-align:center !important;font-size:var(--fs-14);color:var(--muted)}
 .u-p36-bd2-solid-var---ink{padding:36px !important;border:2px solid var(--ink) !important}
 .u-p4-10-fs15{padding:4px 10px !important;font-size:var(--fs-15)}
 .u-p4-9-fs14{padding:4px 9px !important;font-size:var(--fs-14)}
