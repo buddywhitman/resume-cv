@@ -2,8 +2,9 @@ name: Refresh issuer size
 
 # Monthly rebuild of scraper/data/issuer_size.json (market cap, cap band, employees,
 # founding year per mapped listed issuer; see scraper/scripts/audits/ticker_registry/README.md).
-# The file is in the deploy manifest, so it is refreshed in the repo and deployed rather than
-# written inside the container, where the next deploy would revert it. entities.refresh() in
+# The file is in the deploy manifest, so it is refreshed in the repo (a PR into beta, which the
+# next release carries to main) and deployed at once from this runner, rather than written
+# inside the container, where the next deploy would revert it. Nothing is pushed to main. entities.refresh() in
 # the daily maintenance then copies it into company_entities.
 #
 # Runs on the edge node's self-hosted runner, like blog-publish.yml: no hosted minutes, and
@@ -16,6 +17,7 @@ on:
 
 permissions:
   contents: write
+  pull-requests: write
 
 concurrency:
   group: issuer-size
@@ -40,14 +42,20 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/size-venv"
           "$RUNNER_TEMP/size-venv/bin/pip" install -q yfinance
           "$RUNNER_TEMP/size-venv/bin/python" scraper/scripts/audits/ticker_registry/build_size.py
-      - name: Commit and deploy if changed
+      - name: Deploy now if changed
         run: |
-          if git diff --quiet -- scraper/data/issuer_size.json; then
-            echo "No change"; exit 0
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add scraper/data/issuer_size.json
-          git commit -m "data(intel): monthly issuer size refresh"
-          git push origin HEAD:main
+          if git diff --quiet -- scraper/data/issuer_size.json; then echo "No change"; exit 0; fi
+          # Commit locally so deploy_manual.sh (which ships HEAD) carries the new file, then undo
+          # the commit and keep the change staged for the PR below. Nothing is pushed here.
+          git -c user.name=issuer-size -c user.email=issuer-size@localhost commit -q -m "local: issuer size" -- scraper/data/issuer_size.json
           EDGE_LOCAL=1 bash scripts/deploy_manual.sh
+          git reset -q --soft HEAD~1
+      - name: Open a PR into beta
+        uses: ./issuer-size/.github/actions/data-pr
+        with:
+          working-directory: issuer-size
+          paths: scraper/data/issuer_size.json
+          branch: data/issuer-size
+          title: "data(intel): monthly issuer size refresh"
+          body: Rebuilt by the Refresh issuer size workflow (scraper/scripts/audits/ticker_registry/build_size.py). Already live; this carries the file into beta for the next release.
+          release-pat: ${{ secrets.RELEASE_PAT }}

@@ -722,7 +722,7 @@ founded_year/size_as_of`, filled by `entities.refresh` from `data/issuer_size.js
 `scripts/audits/ticker_registry/build_size.py`: Yahoo Finance quote for market cap converted to
 USD and full-time employees, Wikidata P571 inception matched on exchange + ticker for founding
 year; 711 of 711 symbols on 2026-11-27; monthly on the edge runner via
-`.github/workflows/issuer-size.yml`, which commits the file and deploys). Bands: cap mega >= 200B,
+`.github/workflows/issuer-size.yml`, which deploys the file at once and opens a PR into `beta` for the next release). Bands: cap mega >= 200B,
 large 10-200B, mid 2-10B, small 300M-2B, micro 50-300M, nano < 50M USD; employees 1-10 .. 10,001+.
 Listed issuers only. Keys
 `M:<cap band>` / `E:<employee band>`; `sectors(level=cap_band|employee_band)` and `movers`
