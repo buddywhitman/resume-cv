@@ -1446,7 +1446,13 @@ body.detail-open{overflow:hidden}
 /* Reserve the row's rendered height (the sort and view buttons) from the first paint: the row was
    only as tall as "Loading..." until the feed answered, then grew 16px and moved every card
    (CLS 0.115 on a 1366px screen, test_perf_budget_e2e). */
-@media (min-width:901px){#s-feed .pane>.list-head{min-height:58px}}
+@media (min-width:901px){#s-feed .pane>.list-head{min-height:58px;flex-wrap:nowrap}
+  /* The widened note shrinks (its text ellipsised) before the row would wrap. */
+  #s-feed .pane>.list-head .count{display:flex;align-items:center;min-width:0;flex:0 1 auto;white-space:nowrap}
+  #s-feed .pane>.list-head .widen-note{min-width:0;flex:0 1 auto}
+  #s-feed .pane>.list-head .widen-note>span{min-width:0}
+  #s-feed .pane>.list-head .sort,#s-feed .pane>.list-head .views-wrap{flex:0 0 auto}
+  #s-feed .pane>.list-head .sort .opt,#s-feed .pane>.list-head .views-wrap .opt{white-space:nowrap}}
 @media (max-width:900px){.list-head{flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px 10px}
   .list-head .count{order:-3;flex:1 0 100%}.list-head .sort{order:-2;margin-left:0}.list-head .views-wrap{order:-1}
   .list-head .sort .opt,.list-head .views-wrap .opt{padding-left:10px;padding-right:10px;white-space:nowrap}
