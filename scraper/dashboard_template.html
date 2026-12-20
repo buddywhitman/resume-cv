@@ -2571,6 +2571,10 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
   border:2px solid var(--violet);border-left-width:8px;background:var(--lime-soft);color:var(--text);
   box-shadow:var(--sh-lg);display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap;
   scroll-margin-top:calc(var(--top-h) + 12px)}
+/* When no role matches exactly the divider is the list's first child, and its top margin
+   collapsed through #list: the whole list dropped 20px once the feed answered (CLS 0.13,
+   test_perf_budget_e2e). The header row's own margin already spaces it. */
+#list>.feed-similar:first-child{margin-top:0}
 .feed-similar .fs-ico{flex:none;width:36px;height:36px;display:grid;place-items:center;
   background:var(--violet);color:var(--c-white);font-size:var(--fs-20);font-weight:800;border-radius:50%}
 .feed-similar .fs-body{flex:1;min-width:220px}
