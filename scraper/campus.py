@@ -541,16 +541,19 @@ PAGE_CSS = """
 .cp-bar{display:grid;grid-template-columns:minmax(0,1fr) 3.6em;gap:4px 8px;align-items:center;font-size:var(--fs-14,14px);margin:0 0 9px}
 .cp-bar i{grid-column:1/-1;display:block;height:8px;border-radius:4px;background:var(--violet)}
 .cp-weeks{display:flex;align-items:flex-end;gap:8px;height:120px;margin-top:26px}
-.cp-weeks div{flex:1;background:var(--violet);border-radius:6px 6px 0 0;min-height:4px;position:relative}
-.cp-weeks div span{position:absolute;top:-18px;left:0;right:0;text-align:center;font-size:var(--fs-12,12px)}
+.cp-weeks .wk{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;height:100%;min-width:0}
+.cp-weeks .wk span{text-align:center;font-size:var(--fs-12,12px);margin-bottom:4px;color:var(--text)}
+.cp-weeks .wk i{display:block;background:var(--violet);border-radius:6px 6px 0 0;min-height:4px}
 .cp-tw{overflow-x:auto;max-width:100%}
-.cp-table{width:100%;min-width:0;border-collapse:collapse;font-size:var(--fs-14,14px);table-layout:fixed}
+.cp-table{width:100%;min-width:0;border-collapse:collapse;font-size:var(--fs-14,14px);table-layout:fixed;color:var(--text)}
 .cp-table th,.cp-table td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line);white-space:normal;min-width:0}
 .cp-table th+th,.cp-table td+td{width:6.5em}
 .cp-table th{font-size:var(--fs-12,12px);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
 .cp-table td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
 .cp-gapnote{display:block;font-size:var(--fs-13,13px);color:var(--muted)}
 .cp-up{color:#13734A;font-weight:700}.cp-dn{color:#A3261F;font-weight:700}
+:root[data-theme=dark] .cp-up{color:#5FE08C}:root[data-theme=dark] .cp-dn{color:#FF8078}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .cp-up{color:#5FE08C}:root:not([data-theme=light]) .cp-dn{color:#FF8078}}
 .cp-prep-role{font-weight:700;margin:0 0 6px}
 .cp-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
 .cp-chip{font-size:var(--fs-13,13px);padding:3px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface-2)}
@@ -619,7 +622,7 @@ PAGE_JS = r"""
     $('cpCats').innerHTML=bars(d.by_category,'category','applications');
     $('cpWhy').innerHTML=bars(d.not_eligible,'reason','share','%');
     var w=d.weekly_applications, mx=Math.max.apply(null,w)||1;
-    $('cpWeeks').innerHTML=w.map(function(v,i){return '<div style="height:'+Math.round(100*v/mx)+'%" title="Week '+(i+1)+'"><span>'+n(v)+'</span></div>';}).join('');
+    $('cpWeeks').innerHTML=w.map(function(v,i){return '<div class="wk" title="Week '+(i+1)+'"><span>'+n(v)+'</span><i style="height:'+Math.round(82*v/mx)+'%"></i></div>';}).join('');
     $('cpOut').innerHTML=bars([{k:'replies',v:d.outcomes.replies},{k:'interviews',v:d.outcomes.interviews},{k:'offers',v:d.outcomes.offers}],'k','v');
     $('cpPlaced').innerHTML=d.placed.map(function(x){return '<div class="cp-pc"><b>'+esc(x.initials)+'</b><span>'+esc(x.role)+'</span><span class="cp-small">'+esc(x.city)+'</span></div>';}).join('');
     $('cpSubj').textContent='Subject: '+d.email.subject;
