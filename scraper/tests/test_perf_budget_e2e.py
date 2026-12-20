@@ -229,12 +229,12 @@ try {
     __pv.cls += e.value;
     __pv.shifts.push({v: +e.value.toFixed(4), t: Math.round(e.startTime), src: (e.sources || []).slice(0, 4).map(s =>
       who(s.node) + ' ' + [s.previousRect, s.currentRect].map(r => [Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height)].join(',')).join(' -> ')),
-      // What sat above the first moved element when it moved: the element that pushed it.
-      above: (() => { const out = []; let n = e.sources && e.sources[0] && e.sources[0].node;
+      // What sat above each moved element when it moved: the element that pushed it.
+      above: (e.sources || []).slice(0, 4).map(s => { const out = []; let n = s.node;
         n = n && n.nodeType !== 1 ? n.parentElement : n;
         for (let sib = n && n.previousElementSibling; sib && out.length < 3; sib = sib.previousElementSibling) {
           const r = sib.getBoundingClientRect(); out.push(who(sib) + ' h=' + Math.round(r.height) + ' y=' + Math.round(r.y));
-        } return out; })()});
+        } return who(n) + ' <- ' + (out.join(', ') || 'first child'); })});
   } }).observe({type: 'layout-shift', buffered: true});
   new PerformanceObserver(l => { for (const e of l.getEntries()) __pv.lt.push([e.startTime, e.duration]); })
     .observe({type: 'longtask', buffered: true});
@@ -321,7 +321,7 @@ async def vitals(base, pages, findings, report):
                         if key == "cls":
                             extra = "; largest shifts: " + " | ".join(
                                 f"{s['v']} at {s['t']}ms: {'; '.join(s['src'])}"
-                                + (f" (above: {', '.join(s['above'])})" if s.get("above") else "")
+                                + (f" (above: {' / '.join(s['above'])})" if s.get("above") else "")
                                 for s in v.get("shifts", [])[:3])
                         findings.append((f"vitals-{key}", f"{name} {p}", f"{label} {v[key]} > {BUDGET[budget]}{extra}"))
         await browser.close()
