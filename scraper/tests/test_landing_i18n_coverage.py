@@ -76,7 +76,7 @@ class TestConsumerLandingSectionsAreFullyTagged(unittest.TestCase):
 
     def test_referral_section(self):
         self.assertIn('data-i18n="refer_tag"', LANDING)
-        self.assertIn('data-i18n="refer_card1_title"', LANDING)
+        self.assertIn('data-i18n="bigstat_cap"', LANDING)
         self.assertIn('data-i18n="refer_cta"', LANDING)
 
     def test_final_cta_section(self):

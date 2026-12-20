@@ -201,7 +201,7 @@ if(document.body)ask();else document.addEventListener('DOMContentLoaded',ask);})
       <p class="hero-name" data-i18n="hero_sentence">Employed by Guaq AI is a job search service. It shows you only the roles you are eligible for, straight from company career pages.</p>
       <h1 class="dsp lh"><span data-i18n="hero_h1_prefix">Jobs you're</span> <span class="hl" data-i18n="hero_h1_highlight">actually eligible</span> <span data-i18n="hero_h1_suffix">for.</span></h1>
       <p class="sub">
-        <span class="s" data-i18n="hero_sub1">Straight from the employer's own careers page.</span> <span class="s" data-i18n="hero_sub2">Thousands of company career pages, re-read several times a day.</span> <span class="s" data-i18n="hero_sub3">Job-board listings only where they add roles, and always labelled as such.</span>
+        <span class="s" data-i18n="hero_sub1">Straight from the employer's own careers page.</span> <span class="s" data-i18n="hero_sub2">New roles within hours of going live, before job boards get them.</span>
       </p>
       <div class="acts">
         <button onclick="openClerkAuth('sign-up')" class="btn primary big" data-i18n="cta_primary">Get started ↗</button>
@@ -316,7 +316,7 @@ if(document.body)ask();else document.addEventListener('DOMContentLoaded',ask);})
         <h2 class="dsp lh"><span class="s"><span class="hl" data-i18n="boards_h2_hl">Apple and Google</span> <span data-i18n="boards_h2_suffix">don't post there first.</span></span></h2>
         <div class="copy">
           <p class="lead"><span class="s" data-i18n="boards_copy1">They post on their own career pages first. We read those pages and link every role to the employer's own application page.</span></p>
-          <p class="lead"><span class="s" data-i18n="boards_copy2">A job board only shows what someone paid to upload. Top companies post on their own ATS, and the role is filled on day one.</span></p>
+          <p class="lead"><span class="s" data-i18n="boards_copy2">Job boards get the role later, if at all. Recruiters read the early applications first.</span></p>
         </div>
       </div>
 
@@ -385,11 +385,6 @@ if(document.body)ask();else document.addEventListener('DOMContentLoaded',ask);})
         <div class="cap"><span class="s" data-i18n="bigstat_cap">off your next subscription payment, in coins from friends who subscribe.</span></div>
       </div>
 
-      <div class="trio plain u-mt34">
-        <div class="card"><div class="k">01</div><h3 data-i18n="refer_card1_title">Grab your link</h3><p data-i18n="refer_card1_desc">One click. No forms, no approval, no waiting.</p></div>
-        <div class="card"><div class="k">02</div><h3 data-i18n="refer_card2_title">Share it in your group chats</h3><p data-i18n="refer_card2_desc">Paste it where your batch talks. Anyone who joins is tagged to you.</p></div>
-        <div class="card"><div class="k">03</div><h3 data-i18n="refer_card3_title">Earn coins</h3><p data-i18n="refer_card3_desc">Each friend who subscribes earns you coins off your next payment, up to 25% off.</p></div>
-      </div>
 
       <div class="q-cta">
         <button onclick="openClerkAuth('sign-up')" class="btn primary big" data-i18n="refer_cta">Get my referral link ↗</button>
@@ -431,65 +426,20 @@ if(document.body)ask();else document.addEventListener('DOMContentLoaded',ask);})
        licence are negotiated, and putting a number here would either understate a
        multi-seat desk or scare off a two-analyst shop. The consumer tiers stay
        self-serve above; this is the only place that asks someone to talk to a human. -->
-  <section class="wrap u-p64-0" id="enterprise">
-    <div class="card u-p36-bd2-solid-var---ink">
-      <div style="display:flex; gap:36px; flex-wrap:wrap; align-items:flex-start;">
-        <!-- min(320px,100%), not 320px: a flex item's min-width is a floor the item is not
-             allowed to shrink past, including past the width of the box holding it. This
-             card is a .wrap (24px) inside a .card (36px), so a 360px phone leaves 225px of
-             inner width and the floor pushed the whole page 13px wider than the screen. -->
-        <div class="u-flex1_4-minwmin-320-100pc">
-          <span class="k u-ls_08em">FOR FUNDS, RESEARCH DESKS AND CORPORATE STRATEGY</span>
-          <h2 class="dsp" style="font-size:clamp(24px,5vw,34px); letter-spacing:-1px; margin:10px 0 14px;">
-            Hiring intelligence, priced per seat
-          </h2>
-          <p class="sub u-fs16-mw60ch-mb22">
-            Filings and transcripts tell you what a company chose to say, on its own
-            schedule. Hiring is observed behaviour, published continuously - and it moves
-            first, because capability has to be recruited before the revenue arrives.
-            We index roles across employers worldwide, resolve them to issuers and
-            tickers, and record a point-in-time panel you can measure against.
-          </p>
-
-          <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px 26px;">
-            <div><b>Issuer-level series</b><div class="sub u-fs13">Openings, gross opens and closes, and posting age - rolled up to a ticker, not an employer string.</div></div>
-            <div><b>Function &amp; seniority mix</b><div class="sub u-fs13">Sales-led expansion, an engineering build-out and a backfill quarter look identical in a headcount total.</div></div>
-            <div><b>Vendor share of wallet</b><div class="sub u-fs13">Which technologies employers are actually staffing for, measured in distinct employers rather than postings.</div></div>
-            <div><b>GCC intensity</b><div class="sub u-fs13">India's share of an employer's global hiring - a capability-relocation signal, not a headcount one.</div></div>
-            <div><b>Supply-chain layers</b><div class="sub u-fs13">Semiconductor hiring split by EDA, equipment, foundry and fabless, because the layers turn at different times.</div></div>
-            <div><b>Coverage, stated</b><div class="sub u-fs13">Every series carries breadth and how much of it we actually observed. A gap is never dressed up as a decline.</div></div>
-          </div>
-
-          <div class="u-bd0eb75">
-            <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px 26px; font-size:14px;">
-              <div><b>Seats</b><div class="sub u-fs13">Per-analyst, with admin, analyst and read-only roles.</div></div>
-              <div><b>Delivery</b><div class="sub u-fs13">Web workspace, REST API and bulk export - a desk pulls files, it does not click dashboards.</div></div>
-              <div><b>Onboarding</b><div class="sub u-fs13">Coverage review against your universe before you commit.</div></div>
-            </div>
-          </div>
-        </div>
-
-        <div class="u-flex1-minwmin-280-100pc">
-          <div class="pf" style="display:block; padding:24px;">
-            <span class="k">TALK TO US</span>
-            <div class="sec-h u-fs20-m8-0-14">Enterprise &amp; per-seat pricing</div>
-            <p class="sub u-fs14-mb18">
-              Tell us the universe you cover and how many analysts need access. We will
-              come back with a coverage read on your names and a per-seat quote.
-            </p>
-            <a class="btn primary wide" style="display:block;text-align:center;margin-bottom:10px;"
-               href="mailto:hello@guaqai.me?subject=Enterprise%20hiring%20intelligence%20enquiry&amp;body=Firm%3A%20%0AUniverse%20/%20sectors%20covered%3A%20%0ANumber%20of%20seats%3A%20%0AWhat%20you%20would%20want%20to%20measure%3A%20%0A"
-               id="entContactEmail">Contact sales - hello@guaqai.me</a>
-            <a class="btn wide" style="display:block;text-align:center;margin-bottom:10px;"
-               href="tel:+919003037804" id="entContactPhone">+91 90030 37804</a>
-            <a class="btn wide" style="display:block;text-align:center;"
-               href="/intel" id="entDetailsLink">See plans, data and delivery</a>
-            <p class="sub u-fs14-mt14">
-              Prefer a written brief? Email is faster - it reaches the people who built the
-              pipeline, not a queue.
-            </p>
-          </div>
-        </div>
+  <!-- For organisations. The full pitch lives on /intel and /campus; a consumer page that
+       ends in a 200-word essay for fund analysts loses both readers. -->
+  <section class="wrap ent-band" id="enterprise">
+    <div class="ent-in">
+      <div class="ent-copy">
+        <span class="k">FOR FUNDS, UNIVERSITIES AND POLICY TEAMS</span>
+        <h2 class="dsp">The live hiring-intelligence engine behind this feed.</h2>
+        <p>Hiring moves before revenue does. Employer-level openings, skill demand and cohort skill-gap telemetry, from the same employer systems, by seat, API or bulk export.</p>
+        <p class="ent-call">Or call <a href="tel:+919003037804" id="entContactPhone">+91 90030 37804</a>.</p>
+      </div>
+      <div class="ent-acts">
+        <a class="btn primary" href="/intel" id="entDetailsLink">See hiring intelligence</a>
+        <a class="btn" href="/campus">Campus pilots</a>
+        <a class="btn" href="mailto:hello@guaqai.me?subject=Hiring%20intelligence%20enquiry" id="entContactEmail">Talk to sales</a>
       </div>
     </div>
   </section>

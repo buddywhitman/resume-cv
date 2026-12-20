@@ -1107,6 +1107,34 @@ function personProps(){
 // job. Called after the first feed render (or once the landing page is shown), and then
 // only when the main thread is idle.
 var LANDING_QS = location.search;
+// D3 (#445): a reel, DM, campaign or hub link can say what the visitor came for (links.py builds
+// and documents them). Read here, before the router rewrites the URL, kept for 14 days, and
+// applied once to the first feed after sign-up (applyLandingIntent). Only lower-case words,
+// digits and dashes are kept; anything else in the link is ignored.
+var INTENT_KEYS = ["place", "city", "field", "level", "visa", "company", "q", "view"];
+var LANDING_INTENT = (function(){
+  var out = null;
+  try {
+    var q = new URLSearchParams(LANDING_QS), got = {}, n = 0;
+    INTENT_KEYS.forEach(function(k){
+      var v = (q.get(k) || "").toLowerCase().trim().slice(0, 64);
+      if (!v || !/^[a-z0-9][a-z0-9 .&+-]*$/.test(v)) return;
+      if (k === "view" && ["cards", "table", "map", "swipe"].indexOf(v) < 0) return;
+      got[k] = v; if (k !== "view") n++;
+    });
+    // A bare ?view=map is the view switch's own link, not an intent.
+    if (n) {
+      got.at = Date.now();
+      ["utm_source", "utm_content"].forEach(function(k){ if (q.get(k)) got[k] = q.get(k).slice(0, 64); });
+      localStorage.setItem("guaq.intent", JSON.stringify(got));
+      out = got;
+    } else {
+      out = JSON.parse(localStorage.getItem("guaq.intent") || "null");
+      if (out && !(Date.now() - (out.at || 0) < 14 * 864e5)) { localStorage.removeItem("guaq.intent"); out = null; }
+    }
+  } catch (e) { out = null; }
+  return out;
+})();
 var _phScheduled = false;
 function schedulePostHog(){
   if (!PH_ON || _phScheduled) return;
@@ -1483,7 +1511,7 @@ var I18N = {
     hero_h1_highlight: "actually eligible",
     hero_h1_suffix: "for.",
     hero_sub1: "Straight from the employer's own careers page.",
-    hero_sub2: "Thousands of company career pages, re-read several times a day.",
+    hero_sub2: "New roles within hours of going live, before job boards get them.",
     hero_sub3: "Job-board listings only where they add roles, and always labelled as such.",
     cta_primary: "Get started ↗",
     cta_secondary: "Browse live jobs",
@@ -1510,7 +1538,7 @@ var I18N = {
     boards_h2_hl: "Apple and Google",
     boards_h2_suffix: "don't post there first.",
     boards_copy1: "They post on their own career pages first. We read those pages and link every role to the employer's own application page.",
-    boards_copy2: "A job board only shows what someone paid to upload. Top companies post on their own ATS, and the role is filled on day one.",
+    boards_copy2: "Job boards get the role later, if at all. Recruiters read the early applications first.",
     filters_tag: "Your move",
     filters_ask: "What do you have to do?",
     filters_h2_prefix: "Find the",
@@ -1642,7 +1670,7 @@ var I18N = {
     hero_h1_highlight: "vraiment éligible",
     hero_h1_suffix: "",
     hero_sub1: "Directement depuis la page carrière de l'employeur.",
-    hero_sub2: "Des milliers de pages carrières, relues plusieurs fois par jour.",
+    hero_sub2: "Les nouveaux postes en quelques heures, avant les sites d'emploi.",
     hero_sub3: "Des annonces de sites d'emploi seulement quand elles ajoutent des offres, et toujours signalées comme telles.",
     cta_primary: "Commencer ↗",
     cta_secondary: "Voir les offres en ligne",
@@ -1669,7 +1697,7 @@ var I18N = {
     boards_h2_hl: "Apple et Google",
     boards_h2_suffix: "n'y publient pas en premier.",
     boards_copy1: "Ils publient d'abord sur leurs propres pages carrières. Nous lisons ces pages et relions chaque offre à la page de candidature de l'employeur.",
-    boards_copy2: "Un site d'emploi ne montre que ce que quelqu'un a payé pour publier. Les meilleures entreprises publient sur leur propre ATS, et le poste est pourvu dès le premier jour.",
+    boards_copy2: "Les sites d'emploi reçoivent le poste plus tard, voire jamais. Les recruteurs lisent d'abord les premières candidatures.",
     filters_tag: "À vous de jouer",
     filters_ask: "Que devez-vous faire ?",
     filters_h2_prefix: "Trouvez le",
@@ -1801,7 +1829,7 @@ var I18N = {
     hero_h1_highlight: "wirklich infrage kommen",
     hero_h1_suffix: "",
     hero_sub1: "Direkt von der Karriereseite des Arbeitgebers.",
-    hero_sub2: "Tausende Karriereseiten, mehrmals täglich neu gelesen.",
+    hero_sub2: "Neue Stellen binnen Stunden, bevor Jobbörsen sie haben.",
     hero_sub3: "Einträge von Jobbörsen nur, wenn sie Stellen ergänzen, und immer als solche gekennzeichnet.",
     cta_primary: "Loslegen ↗",
     cta_secondary: "Aktuelle Jobs ansehen",
@@ -1828,7 +1856,7 @@ var I18N = {
     boards_h2_hl: "Apple und Google",
     boards_h2_suffix: "posten dort nicht zuerst.",
     boards_copy1: "Sie veröffentlichen zuerst auf ihren eigenen Karriereseiten. Wir lesen diese Seiten und verlinken jede Stelle auf die Bewerbungsseite des Arbeitgebers.",
-    boards_copy2: "Eine Jobbörse zeigt nur, wofür jemand bezahlt hat. Top-Unternehmen veröffentlichen auf ihrem eigenen ATS, und die Stelle ist am ersten Tag besetzt.",
+    boards_copy2: "Jobbörsen bekommen die Stelle später oder nie. Recruiter lesen die frühen Bewerbungen zuerst.",
     filters_tag: "Ihr Zug",
     filters_ask: "Was müssen Sie tun?",
     filters_h2_prefix: "Finden Sie den",
@@ -1960,7 +1988,7 @@ var I18N = {
     hero_h1_highlight: "realmente cumples los requisitos",
     hero_h1_suffix: "",
     hero_sub1: "Directamente de la página de empleo de la propia empresa.",
-    hero_sub2: "Miles de páginas de empleo de empresas, releídas varias veces al día.",
+    hero_sub2: "Puestos nuevos en cuestión de horas, antes que los portales de empleo.",
     hero_sub3: "Anuncios de portales de empleo solo cuando suman ofertas, y siempre señalados como tales.",
     cta_primary: "Empezar ↗",
     cta_secondary: "Ver empleos activos",
@@ -1987,7 +2015,7 @@ var I18N = {
     boards_h2_hl: "Apple y Google",
     boards_h2_suffix: "no publican ahí primero.",
     boards_copy1: "Publican primero en sus propias páginas de empleo. Leemos esas páginas y enlazamos cada oferta a la página de candidatura de la empresa.",
-    boards_copy2: "Un portal de empleo solo muestra lo que alguien pagó por publicar. Las mejores empresas publican en su propio ATS, y el puesto se cubre el primer día.",
+    boards_copy2: "Los portales de empleo reciben el puesto más tarde, si es que lo reciben. Los reclutadores leen primero las primeras solicitudes.",
     filters_tag: "Tu turno",
     filters_ask: "¿Qué tienes que hacer?",
     filters_h2_prefix: "Encuentra el",
@@ -2119,7 +2147,7 @@ var I18N = {
     hero_h1_highlight: "realmente se qualifica",
     hero_h1_suffix: "",
     hero_sub1: "Direto da página de carreiras do próprio empregador.",
-    hero_sub2: "Milhares de páginas de carreiras, relidas várias vezes por dia.",
+    hero_sub2: "Vagas novas em poucas horas, antes dos sites de vagas.",
     hero_sub3: "Anúncios de sites de vagas só quando acrescentam vagas, e sempre identificados como tal.",
     cta_primary: "Começar ↗",
     cta_secondary: "Ver vagas abertas",
@@ -2146,7 +2174,7 @@ var I18N = {
     boards_h2_hl: "Apple e Google",
     boards_h2_suffix: "não publicam lá primeiro.",
     boards_copy1: "Elas publicam primeiro nas próprias páginas de carreiras. Lemos essas páginas e ligamos cada vaga à página de candidatura da empresa.",
-    boards_copy2: "Um site de vagas só mostra o que alguém pagou para publicar. As melhores empresas publicam em seu próprio ATS, e a vaga é preenchida no primeiro dia.",
+    boards_copy2: "Os sites de vagas recebem a vaga mais tarde, se recebem. Recrutadores leem primeiro as candidaturas que chegam cedo.",
     filters_tag: "Sua vez",
     filters_ask: "O que você precisa fazer?",
     filters_h2_prefix: "Encontre o",
@@ -2278,7 +2306,7 @@ var I18N = {
     hero_h1_highlight: "hai davvero i requisiti",
     hero_h1_suffix: "",
     hero_sub1: "Direttamente dalla pagina carriere del datore di lavoro.",
-    hero_sub2: "Migliaia di pagine carriere, rilette più volte al giorno.",
+    hero_sub2: "Nuovi ruoli in poche ore, prima delle bacheche di annunci.",
     hero_sub3: "Annunci dei portali di lavoro solo quando aggiungono offerte, e sempre indicati come tali.",
     cta_primary: "Inizia ↗",
     cta_secondary: "Sfoglia le offerte attive",
@@ -2305,7 +2333,7 @@ var I18N = {
     boards_h2_hl: "Apple e Google",
     boards_h2_suffix: "non pubblicano lì per prime.",
     boards_copy1: "Pubblicano prima sulle proprie pagine carriere. Leggiamo quelle pagine e colleghiamo ogni offerta alla pagina di candidatura dell'azienda.",
-    boards_copy2: "Una bacheca annunci mostra solo ciò per cui qualcuno ha pagato. Le migliori aziende pubblicano sul proprio ATS, e il ruolo viene coperto il primo giorno.",
+    boards_copy2: "Le bacheche di annunci ricevono il ruolo più tardi, se lo ricevono. I recruiter leggono prima le candidature arrivate presto.",
     filters_tag: "Tocca a te",
     filters_ask: "Cosa devi fare?",
     filters_h2_prefix: "Trova il",
@@ -2437,7 +2465,7 @@ var I18N = {
     hero_h1_highlight: "echt in aanmerking komt",
     hero_h1_suffix: "",
     hero_sub1: "Rechtstreeks van de carrièrepagina van de werkgever zelf.",
-    hero_sub2: "Duizenden carrièrepagina's, meerdere keren per dag opnieuw gelezen.",
+    hero_sub2: "Nieuwe functies binnen enkele uren, vóór de vacaturesites.",
     hero_sub3: "Vacatures van vacaturesites alleen als ze iets toevoegen, en altijd als zodanig gemarkeerd.",
     cta_primary: "Aan de slag ↗",
     cta_secondary: "Bekijk actuele vacatures",
@@ -2464,7 +2492,7 @@ var I18N = {
     boards_h2_hl: "Apple en Google",
     boards_h2_suffix: "posten daar niet als eerste.",
     boards_copy1: "Ze plaatsen eerst op hun eigen carrièrepagina's. Wij lezen die pagina's en linken elke vacature naar de sollicitatiepagina van de werkgever.",
-    boards_copy2: "Een vacaturesite toont alleen wat iemand betaald heeft om te plaatsen. Topbedrijven plaatsen op hun eigen ATS, en de functie is op dag één vervuld.",
+    boards_copy2: "Vacaturesites krijgen de functie later, of nooit. Recruiters lezen de vroege sollicitaties eerst.",
     filters_tag: "Aan jou de beurt",
     filters_ask: "Wat moet je doen?",
     filters_h2_prefix: "Vind de",
@@ -2596,7 +2624,7 @@ var I18N = {
     hero_h1_highlight: "あなたが本当に応募できる",
     hero_h1_suffix: "求人だけ。",
     hero_sub1: "採用企業の公式採用ページから直接。",
-    hero_sub2: "数千の企業採用ページを、1日に何度も読み直します。",
+    hero_sub2: "新しい求人を公開から数時間で。求人サイトより先に。",
     hero_sub3: "求人サイトの掲載は、求人が増える場合のみ。必ずその旨を表示します。",
     cta_primary: "はじめる ↗",
     cta_secondary: "募集中の求人を見る",
@@ -2623,7 +2651,7 @@ var I18N = {
     boards_h2_hl: "AppleやGoogle",
     boards_h2_suffix: "そこには最初に載せません。",
     boards_copy1: "まず自社の採用ページに掲載します。私たちはそのページを読み、すべての求人を企業自身の応募ページにリンクします。",
-    boards_copy2: "求人サイトは誰かがお金を払って掲載したものしか表示しません。トップ企業は自社のATSに掲載し、初日にポジションが埋まります。",
+    boards_copy2: "求人サイトに載るのは後になってから、あるいは載りません。採用担当者は早く届いた応募から読みます。",
     filters_tag: "あなたの番",
     filters_ask: "あなたがすべきことは？",
     filters_h2_prefix: "あなたが探している",
@@ -2755,7 +2783,7 @@ var I18N = {
     hero_h1_highlight: "你真正符合条件的",
     hero_h1_suffix: "职位。",
     hero_sub1: "直接来自雇主自己的招聘页面。",
-    hero_sub2: "数千个公司招聘页面,每天重新读取多次。",
+    hero_sub2: "新职位上线几小时内即可看到，比招聘网站更早。",
     hero_sub3: "只在能补充职位时收录招聘网站的信息,并始终明确标注。",
     cta_primary: "开始使用 ↗",
     cta_secondary: "浏览在招职位",
@@ -2782,7 +2810,7 @@ var I18N = {
     boards_h2_hl: "苹果和谷歌",
     boards_h2_suffix: "不会先在那里发布。",
     boards_copy1: "他们先在自己的招聘页面发布。我们读取这些页面,并把每个职位链接到雇主自己的申请页面。",
-    boards_copy2: "招聘网站只显示别人付费上传的内容。顶尖公司在自己的ATS上发布，职位在第一天就会被填满。",
+    boards_copy2: "招聘网站上架得更晚，甚至根本不上架。招聘方会先看最早的申请。",
     filters_tag: "轮到你了",
     filters_ask: "你需要做什么？",
     filters_h2_prefix: "找到那个",
@@ -2914,7 +2942,7 @@ var I18N = {
     hero_h1_highlight: "실제로 지원 자격이 되는",
     hero_h1_suffix: "채용공고만.",
     hero_sub1: "고용주의 채용 페이지에서 직접.",
-    hero_sub2: "수천 개의 기업 채용 페이지를 하루에도 여러 번 다시 읽습니다.",
+    hero_sub2: "새 채용 공고를 게시 후 몇 시간 안에, 구인 사이트보다 먼저.",
     hero_sub3: "채용 사이트 공고는 공고를 더해 줄 때만 싣고, 항상 그렇다고 표시합니다.",
     cta_primary: "시작하기 ↗",
     cta_secondary: "채용 중인 공고 보기",
@@ -2941,7 +2969,7 @@ var I18N = {
     boards_h2_hl: "애플과 구글",
     boards_h2_suffix: "거기에 먼저 올리지 않습니다.",
     boards_copy1: "자사 채용 페이지에 먼저 올립니다. 우리는 그 페이지를 읽고 모든 공고를 기업의 지원 페이지로 연결합니다.",
-    boards_copy2: "구인 사이트는 누군가 돈을 내고 올린 것만 보여줍니다. 최고의 기업들은 자체 ATS에 올리고, 첫날에 자리가 채워집니다.",
+    boards_copy2: "구인 사이트에는 나중에 올라오거나 아예 올라오지 않습니다. 채용 담당자는 먼저 도착한 지원서부터 읽습니다.",
     filters_tag: "당신의 차례",
     filters_ask: "무엇을 해야 할까요?",
     filters_h2_prefix: "당신이 찾고 있는",
@@ -3073,7 +3101,7 @@ var I18N = {
     hero_h1_highlight: "действительно подходите",
     hero_h1_suffix: "",
     hero_sub1: "Напрямую со страницы вакансий самого работодателя.",
-    hero_sub2: "Тысячи карьерных страниц компаний, перечитываем несколько раз в день.",
+    hero_sub2: "Новые вакансии через несколько часов после публикации, раньше job-сайтов.",
     hero_sub3: "Объявления с сайтов вакансий только когда они добавляют вакансии, и всегда с пометкой.",
     cta_primary: "Начать ↗",
     cta_secondary: "Смотреть открытые вакансии",
@@ -3100,7 +3128,7 @@ var I18N = {
     boards_h2_hl: "Apple и Google",
     boards_h2_suffix: "не публикуют там первыми.",
     boards_copy1: "Они сначала публикуют на своих карьерных страницах. Мы читаем эти страницы и ведём каждую вакансию на страницу отклика работодателя.",
-    boards_copy2: "Job-сайт показывает только то, за что кто-то заплатил. Топовые компании публикуют на своей ATS, и позиция закрывается в первый же день.",
+    boards_copy2: "На job-сайты вакансия попадает позже или не попадает вовсе. Рекрутеры сначала читают ранние отклики.",
     filters_tag: "Ваш ход",
     filters_ask: "Что вам нужно сделать?",
     filters_h2_prefix: "Найдите",
@@ -3232,7 +3260,7 @@ var I18N = {
     hero_h1_highlight: "أنت مؤهل لها فعلًا",
     hero_h1_suffix: "",
     hero_sub1: "مباشرة من صفحة الوظائف الخاصة بصاحب العمل.",
-    hero_sub2: "آلاف صفحات التوظيف للشركات، نعيد قراءتها عدة مرات يوميًا.",
+    hero_sub2: "وظائف جديدة خلال ساعات من نشرها، قبل مواقع الوظائف.",
     hero_sub3: "إعلانات مواقع الوظائف فقط حين تضيف وظائف، ومع إشارة واضحة إلى ذلك دائمًا.",
     cta_primary: "ابدأ ↗",
     cta_secondary: "تصفّح الوظائف المتاحة",
@@ -3259,7 +3287,7 @@ var I18N = {
     boards_h2_hl: "آبل وجوجل",
     boards_h2_suffix: "لا تنشر هناك أولًا.",
     boards_copy1: "تنشر أولًا على صفحات التوظيف الخاصة بها. نقرأ تلك الصفحات ونربط كل وظيفة بصفحة التقديم لدى صاحب العمل.",
-    boards_copy2: "يعرض موقع الوظائف فقط ما دفع أحدهم لرفعه. تنشر الشركات الكبرى على نظام ATS الخاص بها، ويتم شغل الوظيفة في اليوم الأول.",
+    boards_copy2: "تصل الوظيفة إلى مواقع الوظائف لاحقًا، إن وصلت أصلًا. ويقرأ مسؤولو التوظيف الطلبات المبكرة أولًا.",
     filters_tag: "دورك الآن",
     filters_ask: "ماذا عليك أن تفعل؟",
     filters_h2_prefix: "اعثر على",
@@ -3391,7 +3419,7 @@ var I18N = {
     hero_h1_highlight: "benar-benar sesuai syarat Anda",
     hero_h1_suffix: "",
     hero_sub1: "Langsung dari halaman karier milik pemberi kerja.",
-    hero_sub2: "Ribuan halaman karier perusahaan, dibaca ulang beberapa kali sehari.",
+    hero_sub2: "Lowongan baru dalam hitungan jam, sebelum situs lowongan mendapatkannya.",
     hero_sub3: "Lowongan dari situs lowongan hanya jika menambah peran, dan selalu ditandai.",
     cta_primary: "Mulai ↗",
     cta_secondary: "Lihat lowongan aktif",
@@ -3418,7 +3446,7 @@ var I18N = {
     boards_h2_hl: "Apple dan Google",
     boards_h2_suffix: "tidak memposting di sana lebih dulu.",
     boards_copy1: "Mereka memposting di halaman karier sendiri lebih dulu. Kami membaca halaman itu dan menautkan setiap lowongan ke halaman lamaran perusahaan.",
-    boards_copy2: "Situs lowongan hanya menampilkan apa yang dibayar seseorang untuk diunggah. Perusahaan top memposting di ATS mereka sendiri, dan posisi terisi pada hari pertama.",
+    boards_copy2: "Situs lowongan mendapatkannya belakangan, kalau pun dapat. Perekrut membaca lamaran yang masuk lebih awal terlebih dahulu.",
     filters_tag: "Giliran Anda",
     filters_ask: "Apa yang perlu Anda lakukan?",
     filters_h2_prefix: "Temukan",
@@ -3550,7 +3578,7 @@ var I18N = {
     hero_h1_highlight: "thực sự đủ điều kiện",
     hero_h1_suffix: "",
     hero_sub1: "Trực tiếp từ trang tuyển dụng của chính nhà tuyển dụng.",
-    hero_sub2: "Hàng nghìn trang tuyển dụng của công ty, đọc lại nhiều lần mỗi ngày.",
+    hero_sub2: "Vị trí mới chỉ vài giờ sau khi đăng, trước cả các trang tuyển dụng.",
     hero_sub3: "Tin từ trang tuyển dụng chỉ khi bổ sung việc làm, và luôn được ghi rõ.",
     cta_primary: "Bắt đầu ↗",
     cta_secondary: "Xem việc làm đang tuyển",
@@ -3577,7 +3605,7 @@ var I18N = {
     boards_h2_hl: "Apple và Google",
     boards_h2_suffix: "không đăng ở đó trước.",
     boards_copy1: "Họ đăng trước trên trang tuyển dụng của chính mình. Chúng tôi đọc các trang đó và liên kết mỗi việc tới trang ứng tuyển của công ty.",
-    boards_copy2: "Trang tuyển dụng chỉ hiển thị những gì ai đó trả tiền để đăng. Các công ty hàng đầu đăng trên ATS riêng của họ, và vị trí được lấp đầy ngay trong ngày đầu tiên.",
+    boards_copy2: "Các trang tuyển dụng nhận vị trí muộn hơn, nếu có. Nhà tuyển dụng đọc những hồ sơ đến sớm trước.",
     filters_tag: "Đến lượt bạn",
     filters_ask: "Bạn cần làm gì?",
     filters_h2_prefix: "Tìm",
@@ -3709,7 +3737,7 @@ var I18N = {
     hero_h1_highlight: "Gerçekten başvurabileceğiniz",
     hero_h1_suffix: "işler.",
     hero_sub1: "Doğrudan işverenin kendi kariyer sayfasından.",
-    hero_sub2: "Binlerce şirket kariyer sayfası, günde birkaç kez yeniden okunuyor.",
+    hero_sub2: "Yeni ilanlar yayına girdikten saatler sonra, iş ilanı sitelerinden önce.",
     hero_sub3: "İş ilanı sitelerinden ilanlar yalnızca yeni ilan eklediklerinde ve her zaman öyle etiketlenerek.",
     cta_primary: "Başla ↗",
     cta_secondary: "Açık ilanlara göz at",
@@ -3736,7 +3764,7 @@ var I18N = {
     boards_h2_hl: "Apple ve Google",
     boards_h2_suffix: "oraya önce ilan vermiyor.",
     boards_copy1: "Önce kendi kariyer sayfalarında yayınlarlar. Biz o sayfaları okur, her ilanı işverenin kendi başvuru sayfasına bağlarız.",
-    boards_copy2: "Bir iş ilanı sitesi yalnızca birinin ücret ödeyip yüklediğini gösterir. En iyi şirketler kendi ATS'lerinde ilan verir ve pozisyon ilk günde doldurulur.",
+    boards_copy2: "İş ilanı siteleri ilanı sonra alır, hatta hiç almaz. İşe alımcılar önce erken gelen başvuruları okur.",
     filters_tag: "Sıra sizde",
     filters_ask: "Ne yapmanız gerekiyor?",
     filters_h2_prefix: "Tam olarak",
@@ -3868,7 +3896,7 @@ var I18N = {
     hero_h1_highlight: "naprawdę się kwalifikujesz",
     hero_h1_suffix: "",
     hero_sub1: "Prosto ze strony kariery samego pracodawcy.",
-    hero_sub2: "Tysiące stron kariery firm, czytane od nowa kilka razy dziennie.",
+    hero_sub2: "Nowe oferty w ciągu kilku godzin, zanim trafią na portale z ofertami.",
     hero_sub3: "Ogłoszenia z portali tylko wtedy, gdy dodają oferty, i zawsze oznaczone jako takie.",
     cta_primary: "Zacznij ↗",
     cta_secondary: "Przeglądaj aktualne oferty",
@@ -3895,7 +3923,7 @@ var I18N = {
     boards_h2_hl: "Apple i Google",
     boards_h2_suffix: "nie publikują tam najpierw.",
     boards_copy1: "Najpierw publikują na własnych stronach kariery. Czytamy te strony i łączymy każdą ofertę ze stroną aplikacji pracodawcy.",
-    boards_copy2: "Portal z ofertami pokazuje tylko to, za co ktoś zapłacił. Najlepsze firmy publikują na własnym ATS, a stanowisko jest obsadzane pierwszego dnia.",
+    boards_copy2: "Portale z ofertami dostają ofertę później albo wcale. Rekruterzy najpierw czytają wczesne zgłoszenia.",
     filters_tag: "Twój ruch",
     filters_ask: "Co musisz zrobić?",
     filters_h2_prefix: "Znajdź",
@@ -11649,6 +11677,96 @@ function fetchNextPage(){
 // to the loading skeleton on every chip click both looked broken (a ~400ms empty feed per
 // click) and hid the fact that the client-side pass has already narrowed the visible rows
 // correctly - the server round trip only *widens* the pool beyond the current page.
+// D3 (#445): the first feed after sign-up opens on what the link promised, once. Each part is
+// applied only if this profile's feed offers it (a chip that would show nothing is skipped and
+// counted as missed), the banner says what was applied, and one click shows the whole feed.
+function intentPlaceScope(slug){
+  var po = state.placeOptions || {}, list = (po.countries || []).concat(state._offered && state._offered.places || []);
+  for (var i = 0; i < list.length; i++) {
+    var sc = list[i], nm = String(countryName(scopeToCountryCode(sc)) || sc).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    if (nm === slug || sc === slug) return sc;
+  }
+  return null;
+}
+function intentCity(slug){
+  var cities = (state.placeOptions && state.placeOptions.cities) || {}, want = slug.replace(/-/g, " ");
+  for (var sc in cities) {
+    var hit = (cities[sc] || []).filter(function(c){ return String(c).toLowerCase() === want; })[0];
+    if (hit) return hit;
+  }
+  return null;
+}
+function intentCat(slug){
+  var cats = (state._offered && state._offered.cats) || [];
+  var norm = function(x){ return String(x).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); };
+  return cats.filter(function(c){ return c === slug || norm(c) === slug || norm(String(c).split("/").pop()) === slug; })[0] || null;
+}
+function applyLandingIntent(){
+  var it = LANDING_INTENT;
+  if (!it || it.applied || !state.onboarded || state.screen !== "feed" || !state._offered) return false;
+  it.applied = true;
+  try { localStorage.removeItem("guaq.intent"); } catch (e) {}
+  var f = state.f, off = state._offered, got = [], missed = [];
+  if (it.view) setFeedView(it.view);
+  if (it.city) {
+    var c = intentCity(it.city);
+    if (c) { f.cities = [c]; f.places = []; got.push("city"); } else missed.push("city");
+  } else if (it.place) {
+    var sc = intentPlaceScope(it.place);
+    if (sc) { f.places = [sc]; got.push("place"); } else missed.push("place");
+  }
+  if (it.level) {
+    var lv = { entry: "new_grad", new_grad: "new_grad", internship: "internship", experienced: "experienced" }[it.level];
+    if (lv && (off.levels || []).indexOf(lv) > -1) { f.kinds = [lv]; got.push("level"); } else missed.push("level");
+  }
+  if (it.field) {
+    var cat = intentCat(it.field);
+    if (cat) { f.cats = [cat]; got.push("field"); } else missed.push("field");
+  }
+  if (it.visa === "1") {
+    if ((off.routes || []).indexOf("sponsored") > -1) { f.routes = ["sponsored"]; got.push("visa"); } else missed.push("visa");
+  }
+  var term = it.company || it.q;
+  if (term) { state.q = term.replace(/-/g, " "); if ($("q")) $("q").value = state.q; got.push(it.company ? "company" : "q"); }
+  track("landing_intent_applied", { applied: got, missed: missed, keys: INTENT_KEYS.filter(function(k){ return it[k]; }),
+                                    utm_source: it.utm_source || "", utm_content: it.utm_content || "" });
+  if (!got.length) return false;
+  var words = { city: cityLabel(state.f.cities[0] || ""), place: state.f.places[0] ? countryName(scopeToCountryCode(state.f.places[0])) : "",
+                level: { new_grad: "entry level", internship: "internships", experienced: "experienced" }[state.f.kinds[0]] || "",
+                field: it.field ? it.field.replace(/-/g, " ") : "", visa: "stated visa sponsorship", company: state.q, q: '"' + state.q + '"' };
+  showAppNotice('<span>Showing what your link was about: ' + esc(got.map(function(k){ return words[k]; }).filter(Boolean).join(", ")) +
+    '.</span> <button class="btn sm" data-intent-clear="1">Show my whole feed</button>');
+  fetchBackendJobs();
+  return true;
+}
+function clearLandingIntent(){
+  state.f = blankFilters([], state.f.sort);
+  state.q = ""; if ($("q")) $("q").value = "";
+  showAppNotice("");
+  track("landing_intent_cleared", {});
+  renderFilters(); renderList(); fetchBackendJobs();
+}
+// D3 option (b): someone arriving from a reel, story, DM or bio link sees the map first, not the
+// product video. Organic and search visitors keep the quiet hero.
+function reelHero(){
+  try {
+    var q = new URLSearchParams(LANDING_QS);
+    var reel = ["reel", "story", "dm", "bio"].indexOf((q.get("utm_medium") || "").toLowerCase()) > -1 ||
+               ["sp_auto_dm", "ig_bio", "ig_story", "cr", "amb", "meta"].indexOf((q.get("utm_source") || "").toLowerCase()) > -1;
+    var wrap = $("heroVideoWrap");
+    if (!reel || !wrap) return;
+    var place = (LANDING_INTENT && LANDING_INTENT.place) || "india";
+    var href = "/map/" + encodeURIComponent(place) + LANDING_QS;
+    wrap.innerHTML = '<a class="hero-map" href="' + esc(href) + '" aria-label="Open the live map of roles">' +
+      '<img src="/og/map/' + encodeURIComponent(place) + '.png" alt="Map of where the live roles are" width="1200" height="630" ' +
+      'onerror="this.onerror=null;this.src=\'/og/map.png\'"></a>';
+    wrap.classList.add("is-map");
+    var b = $("heroBrowse");
+    if (b) { b.href = href; b.textContent = "See the jobs map"; b.removeAttribute("data-i18n"); }
+    track("reel_hero_shown", { place: place, utm_source: q.get("utm_source") || "", utm_content: (q.get("utm_content") || "").slice(0, 64) });
+  } catch (e) {}
+}
+
 function fetchBackendJobs(opts){
   // Signed in but the saved profile has not answered yet: a request now would carry the browser's
   // blank default profile and rank a random feed (53% of served feeds before the server fallback).
@@ -11829,6 +11947,7 @@ function applyFeedResponse(data, askedQ, t0, fromCache, fromSnapshot){
       cached: !!fromCache });
   }
   renderFilters();
+  if (!fromSnapshot && applyLandingIntent()) return;   // D3: refetches with the link's filters
   renderList();
   renderDetail();
   if (state.screen === "saved") renderPlan();   // BL-16: the plan's apply step needs the feed's rows
@@ -17376,6 +17495,7 @@ document.addEventListener("click", function(e){
   }
   if (b.dataset.appNotapplied) { openWhy(+b.dataset.appNotapplied); return; }
   if (b.dataset.why) { pickWhy(b.dataset.why); return; }
+  if (b.dataset.intentClear) { clearLandingIntent(); return; }
   if (b.dataset.ask) { pickAsk(b.dataset.ask); return; }
   if (b.id === "askSend") { sendAsk(); return; }
   if (b.id === "askSkip") { closeAsk("skip"); return; }
@@ -18230,6 +18350,7 @@ async function bootApp(){
   // BL-05: how many signed-out visitors take the jobs-first door rather than sign-up.
   var heroBrowse = $("heroBrowse");
   if (heroBrowse) heroBrowse.addEventListener("click", function(){ track("landing_browse_jobs", {}); });
+  reelHero();
   trackReturnVisit();
   fetchLiveLandingStats();
   fetchLandingSample();

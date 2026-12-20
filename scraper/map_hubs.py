@@ -22,6 +22,7 @@ from collections import Counter
 
 import geo
 import job_hubs
+import links
 from job_hubs import (FIELDS, LIVE_DIRECT, PLACES, PLACE_BY_SLUG, _e, fit_description,
                       fit_title, slugify)
 
@@ -489,7 +490,10 @@ def _live_focus(spec: dict, index: dict, dots: list):
 
 
 def _feed_link(spec: dict) -> str:
-    return "/feed?view=map"
+    """The app's map view, carrying this page's place, city, field, level and visa (D3, #445):
+    sign-up lands on the roles the page showed, not on a blank feed."""
+    q = links.intent_query(spec, PLACES, FIELDS)
+    return "/feed?view=map" + ("&" + q if q else "")
 
 
 def render(spec: dict, index: dict, base: str, jobs_index: dict | None = None, script_url: str = "") -> dict:
@@ -575,7 +579,7 @@ def render(spec: dict, index: dict, base: str, jobs_index: dict | None = None, s
 <p class="hub-lede">{_e(lede)}</p>
 <figure class="mh-fig"><div id="jmhost" class="mh-live" data-lat="{live[0]}" data-lng="{live[1]}" data-z="{live[2]}">{host_html}</div><figcaption>{_e(note)}</figcaption></figure>{live_js}
 <div class="hub-stats">{stat_html}</div>
-<div class="mh-cta"><a class="mh-btn" href="{_e(_feed_link(spec))}">Find roles for you →</a>{twin_html}</div>
+<div class="mh-cta"><a class="mh-btn" href="{_e(_feed_link(spec))}" data-carry>Find roles for you →</a>{twin_html}</div>
 <p class="mh-share">Share this map: <a href="{_e(url)}">{_e(url.split('://', 1)[-1])}</a></p>
 <h2>{list_h2}</h2>
 <ul class="hub-links">{places_html}</ul>

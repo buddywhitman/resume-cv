@@ -415,6 +415,20 @@ yx1ahvib3e) rides in `_GTM_HEAD` and the template head. Check with
 `python scripts/audits/seo_audit.py` (prod) or `--base http://127.0.0.1:<port> --all` (local);
 it exits 1 on any finding.
 
+## Employer pages: `/jobs/at/<employer>` (job_hubs.py, 2026-12-20)
+
+"<Employer> jobs" is the commonest job search there is, and the answer is the employer's own
+board, which is what the index holds. Every employer with `HUB_MIN_COMPANY` (10) live direct
+roles gets a page in the `/jobs` family: open roles, roles opened and closed on its board in
+the last 7 days (`company_flow`: first seen / `closed_at`, docs/liveness.md), where and in what
+it hires (place chips link to the `/jobs/<place>` hub), stated visa sponsorship, the newest 50
+roles linked to the employer's own application page, an FAQ built from those numbers, and
+links to the biggest other employers. Same cache, template, sitemap and IndexNow as the other
+hubs; the slug is `slugify(company)` and when two spellings share one the bigger board keeps
+it. The sign-up link carries `company=<name>` (D3 intent, `links.intent_query`), so the first
+feed opens on that employer. `/jobs` lists the 60 biggest employers. Tests:
+`tests/test_employer_hubs.py`.
+
 ## Public job maps: `/map` (map_hubs.py, 2026-12-08)
 
 The visual, shareable twin of the `/jobs` hubs, made for links that travel (reels, DMs,
@@ -964,6 +978,47 @@ pages are SEO pages and are not part of the product's free allowance.
 
 **Map scope rule (specific first, general last).** A posting's roles appear at the most specific place the evidence supports, and only the general ones are shared: (1) the office its text names; (2) the employer's offices near a district it names; (3) every office the employer has in the named city; (4) for a posting that names only a country, or a place we cannot read, every office the employer has in that country (`map_pins._country_targets`, run after all specific placements; an office needs a placed city within 40 km to belong to a country). Clicking an office pin lists that building's roles plus the general ones, never another building's: `/api/map/jobs?k=&co=&lat=&lng=` filters with `map_pins.row_targets`, the same rule `build()` uses.
 
+
+## Campaign and persona links (D3, #445, 2026-12-16)
+
+A link from a reel, DM, ad or campaign carries UTM codes and the visitor's intent (`place`, `city`,
+`field`, `level`, `visa`, `company`, `q`, `view`). `links.py` builds, validates and parses them;
+`scripts/marketing/utm_link.py` is the only way to make one (guide: docs/marketing/utm-links.md,
+agent skill: `.claude/skills/campaign-links`).
+
+- The link lands on the most specific live `/jobs` or `/map` hub. Hub pages' app links are marked
+  `data-carry`. They already hold the hub's own intent (`job_hubs._cta_link`, `map_hubs._feed_link`),
+  and `links.carry` adds the request's validated UTM and intent per request, after the page cache.
+  A `/map` alias redirect keeps the query string.
+- `src/app.js` reads the intent before the router rewrites the URL (`LANDING_INTENT`, kept 14 days in
+  `guaq.intent`). `applyLandingIntent` applies it once to the first feed after onboarding, as
+  filter-pane chips the profile's feed offers (cities or places, level, field, `sponsored` route,
+  search, view). It skips the rest and shows a banner with "Show my whole feed".
+- Decision D3 option (b): `reelHero` swaps the landing hero's video for the place's live map image,
+  and points "Browse live jobs" at the map hub, for reel, story, DM and bio traffic only.
+
+## Campus pilot demo (BL-22 slice 1, 2026-12-16)
+
+`/campus` (`campus.py`, rendered in the site shell by `render_campus_page`) is the page a placement officer
+sees first. They pick graduating year, degree, branch and batch size and get the dashboard their team
+would have, from `GET /api/campus/sample`. **Every number there is sample data**: `campus.sample()` makes it
+up deterministically from the inputs, reads no database, and the page says so above the dashboard. It
+also shows the weekly email the placement officer would get. Eligibility is graduating year, degree and
+branch only, never CGPA or backlogs, and no institution is named in code or copy.
+
+"Start a 90-day pilot" posts to `POST /api/campus/pilot-request` (public, honeypot field, same phone and
+college within a day bumps `times` instead of adding a row) and stores a lead in `campus_pilot_requests`.
+Nothing is provisioned from it: the founder reads `GET /api/admin/campus-pilots` (admin only) and replies.
+The page has no price; the pilot terms are sent after the call. Events: `campus_demo_viewed` and
+`pilot_requested` (docs/observability.md). Slice 2 (invite link, student seats, batch dashboard, weekly
+email) is specified in docs/plan/bl-22-campus-pilot.md.
+
+
+Page v2 (2026-12-20): role switch (placement head, HoD, provost), three-way skill gap
+(employers vs syllabus vs resumes), per-apply prep steps, readiness by school and an opt-in
+white-label placements preview, all from `campus.sample()` (still sample data). The first
+sample renders from inline JSON (`window.CP_FIRST`), so the dashboard is there on load without a
+fetch. Detail: docs/plan/bl-22-campus-pilot.md, "Page v2".
 
 ## Weekly Hunt Plan (BL-16, and BL-13's remainder, 2026-12-16)
 

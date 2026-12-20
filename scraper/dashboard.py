@@ -69,6 +69,8 @@ from html import escape as _esc
 import api_keys
 import apply_tracking
 import position_swap
+import campus
+import links
 import surveys
 import coverage_requests
 import liveness
@@ -1857,7 +1859,7 @@ def _schema_fingerprint() -> str:
     parts = [inspect.getsource(init_db_schema), JOBS_FULL_SCHEMA_SQL, JOBS_TRGM_SQL,
              risk_engine.RISK_TABLES_SQL, device_manager.SCHEMA_SQL, _entities.SCHEMA_SQL,
              orgs.SCHEMA_SQL, employer_pilot.SCHEMA_SQL, api_keys.SCHEMA_SQL, company_alerts.SCHEMA_SQL,
-             company_alerts.NOTICES_SQL, coverage_requests.SCHEMA_SQL, SETTINGS_SCHEMA_SQL,
+             company_alerts.NOTICES_SQL, coverage_requests.SCHEMA_SQL, campus.SCHEMA_SQL, SETTINGS_SCHEMA_SQL,
              apply_tracking.SCHEMA_SQL, ADMIN_EMAIL, ADMIN_PASSWORD_HASH, surveys.SCHEMA_SQL]
     return hashlib.sha256("\x00".join(parts).encode("utf-8")).hexdigest()
 
@@ -1926,6 +1928,7 @@ def init_db_schema():
                 cur.execute(apply_tracking.SCHEMA_SQL)
                 cur.execute(position_swap.SCHEMA_SQL)
                 cur.execute(coverage_requests.SCHEMA_SQL)
+                cur.execute(campus.SCHEMA_SQL)
                 cur.execute(surveys.SCHEMA_SQL)
             except Exception as e:
                 conn.rollback()
@@ -8149,6 +8152,19 @@ class DashboardHandler(BaseHTTPRequestHandler):
             self.send_html(render_connector_page("support"))
             return
 
+        # Campus pilot kit (BL-22, campus.py): the placement-team demo with labelled sample data.
+        elif path in ("/campus", "/campus/"):
+            if path.endswith("/"):
+                self.send_response(301)
+                self.send_header("Location", "/campus")
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return
+            _track_blog_view(self, "campus", event="campus_demo_viewed")
+            self._cache_public = 600
+            self.send_html(render_campus_page())
+            return
+
         elif path == "/demo" or path in ("/demo/", "/demo/assistant", "/demo/assistant/"):
             self.send_html(render_watch_page(path.strip("/")))
             return
@@ -8362,13 +8378,15 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 return
             if isinstance(page, dict):
                 self.send_response(301)
-                self.send_header("Location", page["redirect"])
+                _qs = urllib.parse.urlparse(self.path).query
+                self.send_header("Location", page["redirect"] + ("?" + _qs if _qs else ""))
                 self.send_header("Cache-Control", "public, max-age=86400")
                 self.send_header("Content-Length", "0")
                 self.end_headers()
                 return
             self._cache_public = 600
-            self.send_html(page)
+            # D3 (#445): a reel or DM link's UTM and intent ride on to the page's app link.
+            self.send_html(links.carry(page, urllib.parse.urlparse(self.path).query))
             return
 
         elif path == "/jobs" or path.startswith("/jobs/"):
@@ -8383,7 +8401,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 self.send_html(render_hub_404(), status=404)
                 return
             self._cache_public = 600
-            self.send_html(page)
+            self.send_html(links.carry(page, urllib.parse.urlparse(self.path).query))
             return
 
         elif path == "/llms.txt":
@@ -9411,6 +9429,29 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 self.send_json({"error": str(e)}, status=500)
             finally:
                 seat_leave(clerk_id)
+                if conn:
+                    db_pool.putconn(conn)
+            return
+
+        elif path == "/api/campus/sample":
+            # The /campus demo dashboard: made-up numbers from the batch typed, never a DB read.
+            q1 = lambda k: (query.get(k) or [None])[0]   # noqa: E731
+            self.send_json(campus.sample(q1("batch"), q1("degree"), q1("branch"), q1("students")),
+                           cache_control=_PUBLIC_CACHE)
+            return
+
+        elif path == "/api/admin/campus-pilots":
+            # Pilot requests from /campus, newest first. Name and phone live only here.
+            if not self.require_admin_auth():
+                return
+            conn = None
+            try:
+                conn = db_pool.getconn()
+                self.send_json(campus.admin_list(conn, int(query.get("limit", ["200"])[0] or 200)))
+            except Exception as e:
+                log.warning("admin campus pilots failed: %s", e)
+                self.send_json({"error": str(e)}, 500)
+            finally:
                 if conn:
                     db_pool.putconn(conn)
             return
@@ -11320,6 +11361,40 @@ class DashboardHandler(BaseHTTPRequestHandler):
             finally:
                 db_pool.putconn(conn)
             return
+        if path == "/api/campus/pilot-request":
+            # "Start a 90-day pilot" on /campus (campus.py). Public: a placement officer has no
+            # account yet. A lead for the founder, never a provisioned org.
+            if (body or {}).get("_honey"):
+                self.send_json({"ok": True})
+                return
+            req, bad = campus.normalise_request(body or {})
+            if bad:
+                self.send_json({"error": "invalid", "fields": bad}, status=400)
+                return
+            conn = None
+            try:
+                conn = db_pool.getconn()
+                out = campus.record_request(conn, req)
+            except Exception as e:
+                log.warning("campus pilot request failed: %s", e)
+                if conn:
+                    conn.rollback()
+                self.send_json({"error": "not_saved"}, status=500)
+                return
+            finally:
+                if conn:
+                    db_pool.putconn(conn)
+            if not out["repeat"]:
+                try:
+                    analytics.capture("pilot_requested", "campus-anonymous", request_id=out["id"],
+                                      students=req["students"], degree=req["degree"], branch=req["branch"],
+                                      batch=req["batch"], utm_source=req["utm_source"],
+                                      **{"$process_person_profile": False})
+                except Exception:
+                    pass
+            self.send_json({"ok": True})
+            return
+
         if path == "/api/intel/coverage-request":
             # "Request coverage" for names portfolio mode could not find (coverage_requests.py).
             clerk_id = self.resolve_clerk_id(body.get("clerk_id", "dev_admin"))
@@ -13999,7 +14074,7 @@ _SITE_FOOTER = _site_links(re.search(r"<footer>.*?</footer>", _SITE_TEMPLATE, re
 
 # Only the legal body needs styling beyond the site's own CSS.
 _LEGAL_CSS = """
-.legal-doc{max-width:720px;margin:0 auto;padding:40px 16px 72px;overflow-wrap:anywhere}
+.legal-doc{max-width:1180px;margin:0 auto;padding:40px 24px 72px;overflow-wrap:anywhere}
 .legal-doc h1{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(26px,5vw,32px);
   line-height:1.2;margin:0 0 24px}
 .legal-doc h2{font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:20px;margin:32px 0 8px;line-height:1.3}
@@ -14331,6 +14406,12 @@ def _render_help_page(which, today):
                              default_light=True, header=_B2B_HEADER)
 
 
+def render_campus_page():
+    """/campus: the campus pilot demo (BL-22), in the site shell."""
+    return _render_site_page("campus", campus.TITLE, campus.DESCRIPTION, campus.page_body(), wide=True,
+                             extra_css=campus.PAGE_CSS, default_light=True)
+
+
 def render_connector_page(which):
     """/connectors (connector documentation) and /support, in the site shell."""
     build = connector_pages.connectors_page if which == "connectors" else connector_pages.support_page
@@ -14379,7 +14460,7 @@ INDEXNOW_KEY = os.getenv("INDEXNOW_KEY", "employed-indexnow-4a8b792c68f1418e9508
 # that is why it is generated, not written out by hand. (Cloudflare's managed AI-bot rule
 # still 403s ClaudeBot and GPTBot at the edge unless the WAF skip rule in
 # docs/mcp-connector.md is in place: robots.txt alone does not let them in.)
-_ROBOTS_ALLOW = ("/", "/bot", "/blogs/", "/jobs/", "/connectors", "/support", "/docs", "/intel", "/hiring-intelligence", "/media/demo/", "/index", "/help",
+_ROBOTS_ALLOW = ("/", "/bot", "/blogs/", "/jobs/", "/connectors", "/support", "/campus", "/docs", "/intel", "/hiring-intelligence", "/media/demo/", "/index", "/help",
                  "/llms.txt", "/llms-full.txt", "/.well-known/", "/assets/")
 _ROBOTS_DISALLOW = ("/api/", "/v1/", "/admin", "/onboarding/", "/feed", "/saved",
                     "/referrals", "/feedback", "/profile", "/settings", "/api-mcp", "/webhook/", "/api/webhooks/",
@@ -14526,6 +14607,7 @@ def generate_sitemap_xml() -> str:
           for p in help_pages.sitemap_paths()),
         f"  <url><loc>{PUBLIC_BASE_URL}/connectors</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>",
         f"  <url><loc>{PUBLIC_BASE_URL}/support</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>",
+        f"  <url><loc>{PUBLIC_BASE_URL}/campus</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>",
     ]
     for slug, w in WATCH_PAGES.items():
         urls.append(
@@ -14837,8 +14919,8 @@ def render_hub_404() -> str:
 
 # Blog styling and SSR rendering
 _BLOG_CSS = """
-:root{--blog-max-w:1120px;--prose-max-w:740px;--border:var(--line-soft,#E0DACB)}
-.blog-hub,.blog-layout{max-width:var(--blog-max-w);margin:0 auto;padding:40px 16px 80px;min-width:0;width:100%}
+:root{--blog-max-w:1180px;--prose-max-w:none;--border:var(--line-soft,#E0DACB)}
+.blog-hub,.blog-layout{max-width:var(--blog-max-w);margin:0 auto;padding:40px 24px 80px;min-width:0;width:100%}
 .blog-hero{text-align:center;margin-bottom:36px}
 .blog-hero h1{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(28px,6vw,44px);line-height:1.15;margin:0 0 12px}
 .blog-hero p{color:var(--muted,#544F47);font-size:18px;max-width:640px;margin:0 auto}

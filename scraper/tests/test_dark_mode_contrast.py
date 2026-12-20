@@ -32,7 +32,7 @@ async def test_dark_mode_contrast():
             await page.wait_for_timeout(150)
 
             colors = await page.evaluate("""() => {
-                const card = document.querySelector('.trio.plain .card');
+                const card = document.querySelector('.trio .card');
                 const h3 = card.querySelector('h3');
                 function toRgb(s) {
                     const m = s.match(/\\d+/g).map(Number);

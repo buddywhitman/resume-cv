@@ -394,10 +394,9 @@ def _hero(f) -> str:
     return f"""
 <div class="b-hero">
   <div>
-    <h1>Hiring data from the employer's own careers page</h1>
-    <p class="b-lede">A daily panel of live roles read from {_n(f['boards'])} employer boards, resolved to {_n(f['tickers'])} tickers,
-    with same-store indices so a board we add never looks like a hiring surge. Delivered by API and as daily Parquet.
-    Every series is flagged where our own reading changed.</p>
+    <h1>Hiring shows what a company is building before its filings do.</h1>
+    <p class="b-lede">Live roles from {_n(f['boards'])} employers' own hiring systems, resolved to {_n(f['tickers'])} tickers and read daily.
+    Same-store indices, so a board we add never fakes a surge. By API or daily Parquet.</p>
     <div class="b-cta-row">
       <a class="btn primary" href="{_e(cover)}">Get a coverage report for your names</a>
       <a class="btn" href="#buy">How buying works</a>

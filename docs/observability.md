@@ -233,6 +233,11 @@ here no longer exists in the code.
 | `admin_user_action` | server | staff acted on an account |
 | `scrape_run_completed` | server | a scrape run finished |
 | `blog_view` | server | a /blogs request, cookieless, with agent type and referrer source |
+| `campus_demo_viewed` | server | a /campus request (the campus pilot demo, BL-22), cookieless like `blog_view`, with agent type, referrer source and `utm_source` |
+| `pilot_requested` | server | "Start a 90-day pilot" on /campus stored a new request (a repeat within a day is not counted): `request_id`, `students`, `batch`, `degree`, `branch`, `utm_source`. Never the name, college, phone or email, which stay in `campus_pilot_requests` |
+| `reel_hero_shown` | browser | a reel, story, DM or bio visitor (`utm_medium` reel/story/dm/bio or a reel `utm_source`) saw the map-first landing hero instead of the product video (D3, #445): `place`, `utm_source`, `utm_content` |
+| `landing_intent_applied` | browser | the first feed after sign-up opened on what the visitor's link asked for (D3): `applied` and `missed` (the intent keys the profile's feed could and could not honour), `keys`, `utm_source`, `utm_content` |
+| `landing_intent_cleared` | browser | "Show my whole feed" on the intent banner |
 | `hub_view` | server | a job hub page request, cookieless |
 | `feed_served` | server (Axiom only) | one per feed request |
 | `filter_applied` | server (Axiom only) | one per filter-pane request |
