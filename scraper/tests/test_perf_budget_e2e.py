@@ -218,12 +218,18 @@ def check_crowd(base, pages, findings, report):
 # --- 3. Core Web Vitals in a browser ------------------------------------------------------------
 
 VITALS_INIT = r"""
-window.__pv = {lcp: 0, cls: 0, fcp: 0, lt: []};
+window.__pv = {lcp: 0, cls: 0, fcp: 0, lt: [], shifts: []};
 try {
   new PerformanceObserver(l => { for (const e of l.getEntries()) __pv.lcp = e.renderTime || e.loadTime || e.startTime; })
     .observe({type: 'largest-contentful-paint', buffered: true});
-  new PerformanceObserver(l => { for (const e of l.getEntries()) if (!e.hadRecentInput) __pv.cls += e.value; })
-    .observe({type: 'layout-shift', buffered: true});
+  // Each shift keeps what moved, so a CLS failure names the element instead of a bare number.
+  const who = n => !n ? '?' : n.nodeType !== 1 ? 'text in ' + who(n.parentElement)
+    : n.tagName.toLowerCase() + (n.id ? '#' + n.id : '') + (typeof n.className === 'string' && n.className ? '.' + n.className.trim().split(/\s+/).slice(0, 2).join('.') : '');
+  new PerformanceObserver(l => { for (const e of l.getEntries()) if (!e.hadRecentInput) {
+    __pv.cls += e.value;
+    __pv.shifts.push({v: +e.value.toFixed(4), t: Math.round(e.startTime), src: (e.sources || []).slice(0, 4).map(s =>
+      who(s.node) + ' ' + [s.previousRect, s.currentRect].map(r => [Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height)].join(',')).join(' -> '))});
+  } }).observe({type: 'layout-shift', buffered: true});
   new PerformanceObserver(l => { for (const e of l.getEntries()) __pv.lt.push([e.startTime, e.duration]); })
     .observe({type: 'longtask', buffered: true});
   new PerformanceObserver(l => { for (const e of l.getEntries()) if (e.name === 'first-contentful-paint') __pv.fcp = e.startTime; })
@@ -233,7 +239,7 @@ try {
 
 READ_VITALS = r"""
 () => {
-  const v = window.__pv || {lcp: 0, cls: 0, fcp: 0, lt: []};
+  const v = window.__pv || {lcp: 0, cls: 0, fcp: 0, lt: [], shifts: []};
   // Total Blocking Time: the part of every long task past 50 ms, after first paint.
   const tbt = v.lt.filter(([s]) => s >= v.fcp).reduce((a, [, d]) => a + Math.max(0, d - 50), 0);
   const res = performance.getEntriesByType('resource');
@@ -246,6 +252,7 @@ READ_VITALS = r"""
   return {lcp: Math.round(v.lcp), fcp: Math.round(v.fcp), cls: +v.cls.toFixed(3), tbt: Math.round(tbt),
           kb: Math.round(sum(atLoad) / 1024), kb_settled: Math.round(sum(res) / 1024),
           ttfb: Math.round(nav.responseStart || 0), big,
+          shifts: (v.shifts || []).sort((a, b) => b.v - a.v).slice(0, 5),
           urls: res.map(r => r.name.replace(location.origin, ''))};
 }
 """
@@ -305,6 +312,9 @@ async def vitals(base, pages, findings, report):
                                            ("tbt", "tbt_ms", "TBT ms"), ("kb", "page_kb", "kB transferred")):
                     if v[key] > BUDGET[budget]:
                         extra = f"; biggest: {v['big'][:3]}" if key == "kb" else ""
+                        if key == "cls":
+                            extra = "; largest shifts: " + " | ".join(
+                                f"{s['v']} at {s['t']}ms: {'; '.join(s['src'])}" for s in v.get("shifts", [])[:3])
                         findings.append((f"vitals-{key}", f"{name} {p}", f"{label} {v[key]} > {BUDGET[budget]}{extra}"))
         await browser.close()
     report["vitals"] = out
