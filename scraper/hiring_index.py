@@ -386,6 +386,7 @@ main.hub-doc{max-width:1400px;width:100%;box-sizing:border-box}
 .ix-scroll{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}
 .ix-t{width:100%;min-width:0;border-collapse:collapse;font-size:14px;margin:8px 0 18px;color:var(--text)}
 .ix-t th,.ix-t td{padding:7px 9px;border-bottom:1px solid var(--line,rgba(127,127,127,.35));text-align:left;color:var(--text);white-space:nowrap}
+@media (max-width:640px){.ix-t th,.ix-t td{padding:7px 6px}}
 .ix-t td:first-child{white-space:normal;min-width:160px}
 .ix-t .n{text-align:right;font-variant-numeric:tabular-nums}
 .ix-t th[data-s]{cursor:pointer;user-select:none}
@@ -1314,7 +1315,8 @@ SECTIONS = ("skills", "sectors", "vendors")
 
 
 def issue_urls(s: dict) -> list:
-    return ["/index/archive"] + [f"/index/{x}" for x in SECTIONS] + [f"/index/{m}" for m in sorted((s.get("issues") or {}), reverse=True)]
+    return (["/index/archive"] + [f"/index/{x}" for x in SECTIONS]
+            + [f"/index/{m}" for m in sorted((s.get("issues") or {}), reverse=True)] + vs_urls(s))
 
 
 def render_archive(s: dict, base_url: str) -> dict:
@@ -1399,8 +1401,8 @@ def _vendor_table(rows) -> str:
     body = "".join(
         f'<tr><td>{_e(skill_label(r["skill"]))}</td><td class="n">{r["share_now_pct"]:.1f}%</td>'
         f'<td class="n">{r["share_change_pts"]:+.2f} pts</td></tr>' for r in rows)
-    return ('<div class="ix-scroll"><table class="ix-t"><thead><tr><th>Product</th><th class="n">Share of category</th>'
-            f'<th class="n">Change, 30 days</th></tr></thead><tbody>{body}</tbody></table></div>')
+    return ('<div class="ix-scroll"><table class="ix-t"><thead><tr><th>Product</th><th class="n">Share</th>'
+            f'<th class="n">30-day change</th></tr></thead><tbody>{body}</tbody></table></div>')
 
 
 def render_section(s: dict, kind: str, base_url: str) -> dict | None:
@@ -1430,7 +1432,14 @@ def render_section(s: dict, kind: str, base_url: str) -> dict | None:
     else:
         h1 = "Vendor and product share of hiring demand"
         cats = s.get("vendors") or {}
-        main = "".join(f"<section><h2>{_e(c.replace('_', ' ').title())}</h2>{_vendor_table(v)}</section>"
+        pairs = vs_pairs(s)
+
+        def compare_links(c):
+            ls = [p for p in pairs if p[1] == c][:4]
+            return ('<p class="hub-meta">Compare: ' + " · ".join(
+                f'<a href="/index/vs/{_e(p[0])}">{_e(skill_label(p[2]["skill"]))} vs {_e(skill_label(p[3]["skill"]))}</a>'
+                for p in ls) + "</p>") if ls else ""
+        main = "".join(f"<section><h2>{_e(c.replace('_', ' ').title())}</h2>{_vendor_table(v)}{compare_links(c)}</section>"
                        for c, v in cats.items()) or '<p class="hub-meta">No vendor categories clear the minimum volume today.</p>'
         lede = ("How often job postings name each product within its category, and how that share moved over 30 days. "
                 "This is share of hiring demand, not of revenue.")
@@ -1448,3 +1457,112 @@ def render_section(s: dict, kind: str, base_url: str) -> dict | None:
                 {"@type": "ListItem", "position": 1, "name": "Employed", "item": base_url + "/"},
                 {"@type": "ListItem", "position": 2, "name": "Hiring Index", "item": base_url + "/index"},
                 {"@type": "ListItem", "position": 3, "name": kind.title(), "item": url}]}]}
+
+
+# --------------------------------------------------------------------------------------
+# Head-to-head product pages: /index/vs/<a>-vs-<b>
+# --------------------------------------------------------------------------------------
+VS_MIN_MENTIONS = 50          # both products need this many mentions today, or the page is noise
+
+
+def _vs_slug(skill: str) -> str:
+    import re as _re
+    return _re.sub(r"[^a-z0-9]+", "-", (skill or "").lower().replace("+", "p").replace("#", "sharp")).strip("-")
+
+
+def _cat_label(cat: str) -> str:
+    return cat.replace("_", " ").title()
+
+
+def vs_pairs(s: dict) -> list:
+    """(slug, category, leader row, other row): every pair in one category with enough mentions,
+    the product with the larger share first, so each pair has exactly one URL."""
+    out = []
+    for cat, rows in (s.get("vendors") or {}).items():
+        ok = [r for r in rows if (r.get("mentions_now") or 0) >= VS_MIN_MENTIONS and _vs_slug(r.get("skill"))]
+        ok.sort(key=lambda r: -(r.get("share_now_pct") or 0))
+        for i, a in enumerate(ok):
+            for b in ok[i + 1:]:
+                out.append((f"{_vs_slug(a['skill'])}-vs-{_vs_slug(b['skill'])}", cat, a, b))
+    return out
+
+
+def vs_lookup(s: dict, slug: str):
+    """(canonical slug, category, a, b) for a slug in either order, else None."""
+    for canon, cat, a, b in vs_pairs(s):
+        if slug == canon or slug == f"{_vs_slug(b['skill'])}-vs-{_vs_slug(a['skill'])}":
+            return canon, cat, a, b
+    return None
+
+
+def vs_urls(s: dict) -> list:
+    return [f"/index/vs/{p[0]}" for p in vs_pairs(s)]
+
+
+def _vs_sentence(s: dict, cat: str, a: dict, b: dict) -> str:
+    la, lb = skill_label(a["skill"]), skill_label(b["skill"])
+    gap = (a.get("share_now_pct") or 0) - (b.get("share_now_pct") or 0)
+    return (f"On {s['as_of']}, job postings named {la} in {a['share_now_pct']:.1f}% of {_cat_label(cat).lower()} "
+            f"mentions and {lb} in {b['share_now_pct']:.1f}%, a gap of {gap:.1f} points. Over 30 days {la} moved "
+            f"{a['share_change_pts']:+.2f} points and {lb} {b['share_change_pts']:+.2f}.")
+
+
+VS_CSS = """
+.vs-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0 8px}
+.vs-card{border:2px solid var(--text);background:var(--surface);padding:16px 18px}
+.vs-card .k{font:700 12px/1.2 'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.vs-card b{display:block;font:800 clamp(30px,4vw,46px)/1.05 'Bricolage Grotesque',sans-serif;margin:6px 0}
+.vs-card .m{color:var(--muted);font-size:14px}
+.vs-card .up{color:#11823B}.vs-card .dn{color:#C2261C}
+:root[data-theme=dark] .vs-card .up{color:#5FE08C}:root[data-theme=dark] .vs-card .dn{color:#FF8078}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .vs-card .up{color:#5FE08C}:root:not([data-theme=light]) .vs-card .dn{color:#FF8078}}
+.vs-ans{font-size:17px;line-height:1.55;max-width:110ch}
+.vs-more{display:flex;flex-wrap:wrap;gap:8px;padding:0;list-style:none}
+.vs-more a{display:inline-block;padding:6px 10px;border:1px solid color-mix(in srgb,currentColor 35%,transparent);text-decoration:none}
+.vs-more a:hover{border-color:currentColor}
+@media (max-width:640px){.vs-pair{grid-template-columns:1fr}}
+"""
+
+
+def render_vs(s: dict, slug: str, base_url: str) -> dict | None:
+    hit = vs_lookup(s, slug)
+    if not hit:
+        return None
+    canon, cat, a, b = hit
+    la, lb = skill_label(a["skill"]), skill_label(b["skill"])
+    url = f"{base_url}/index/vs/{canon}"
+
+    def card(r, label):
+        ch = r.get("share_change_pts") or 0
+        cls = "up" if ch > 0 else "dn" if ch < 0 else ""
+        return (f'<div class="vs-card"><div class="k">{_e(label)}</div><b>{r["share_now_pct"]:.1f}%</b>'
+                f'<div class="m">of {_e(_cat_label(cat).lower())} mentions · <span class="{cls}">{ch:+.2f} pts</span> in 30 days · '
+                f'{int(r.get("mentions_now") or 0):,} mentions</div></div>')
+
+    answer = _vs_sentence(s, cat, a, b)
+    others = [p for p in vs_pairs(s) if p[1] == cat and p[0] != canon][:12]
+    more = "".join(f'<li><a href="/index/vs/{_e(p[0])}">{_e(skill_label(p[2]["skill"]))} vs '
+                   f'{_e(skill_label(p[3]["skill"]))}</a></li>' for p in others)
+    q = f"Is {la} or {lb} more in demand in job postings?"
+    body = (f"<style>{IX_CSS}{VS_CSS}</style>"
+            '<nav class="hub-crumbs"><a href="/">Employed</a> / <a href="/index">Hiring Index</a> / '
+            f'<a href="/index/vendors">Vendors</a> / {_e(la)} vs {_e(lb)}</nav>'
+            f"<h1>{_e(la)} vs {_e(lb)}: who employers are hiring for</h1>"
+            f'<div class="vs-pair">{card(a, la)}{card(b, lb)}</div>'
+            f'<p class="vs-ans">{_e(answer)}</p>'
+            f'<h2>All of {_e(_cat_label(cat).lower())}</h2>{_vendor_table((s.get("vendors") or {}).get(cat, []))}'
+            '<p><a class="btn primary" href="/intel">See which companies are switching</a> '
+            f'<a class="btn" href="/jobs">Find roles that ask for {_e(la)}</a></p>'
+            + (f'<h2>More {_e(_cat_label(cat).lower())} comparisons</h2><ul class="vs-more">{more}</ul>' if more else "")
+            + '<p class="hub-meta">Share of mentions within the category, on the same employers on both dates, '
+              'read from employers\' own job boards. Share of hiring demand, not of revenue or installs.</p>')
+    return {"title": job_hubs.fit_title(f"{la} vs {lb}: hiring demand {s['as_of'][:7]}", f"{la} vs {lb} hiring demand"),
+            "description": job_hubs.fit_description(answer),
+            "canonical": url, "body": body,
+            "jsonld": [{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+                {"@type": "ListItem", "position": 1, "name": "Employed", "item": base_url + "/"},
+                {"@type": "ListItem", "position": 2, "name": "Hiring Index", "item": base_url + "/index"},
+                {"@type": "ListItem", "position": 3, "name": "Vendors", "item": base_url + "/index/vendors"},
+                {"@type": "ListItem", "position": 4, "name": f"{la} vs {lb}", "item": url}]},
+                {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+                    {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": answer}}]}]}

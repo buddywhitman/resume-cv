@@ -1057,6 +1057,8 @@ numbers; wording is "advertised roles", never layoffs or forecasts. No snapshot 
 
 **Section pages.** `/index/skills`, `/index/sectors` and `/index/vendors` (`hiring_index.render_section`) are built from the same cached snapshot as `/index`, so they add no database work. They are listed in the sitemap (`issue_urls`) and linked from the main page.
 
+**Head-to-head pages.** `/index/vs/<a>-vs-<b>` (`hiring_index.render_vs`) compares two products in the same vendor category, for example `/index/vs/snowflake-vs-databricks`. Pairs come from `vs_pairs`: both products need at least `VS_MIN_MENTIONS` (50) mentions on the snapshot date, and the canonical slug leads with the larger share. The reversed slug answers 301 to the canonical one, so each pair has one URL. Slugs spell `c++` as `cpp` and `c#` as `csharp`. Each page carries two share cards, a one-sentence answer, the whole category table, links to the other pairs in the category, and BreadcrumbList and FAQPage JSON-LD. The URLs join the sitemap through `issue_urls`, and each vendor section on `/index/vendors` links its top four pairs. Rendered pages share the `_IX_HTML` cache (400 entries).
+
 **The market dashboard (2026-12-13).** `/index` is "the job market today": daily risers and fallers across every field we tag, for job seekers and as a shop window for `/intel`.
 
 - **Two kinds of measure**, labelled per row (`hiring_index.measure`):
