@@ -429,6 +429,18 @@ it. The sign-up link carries `company=<name>` (D3 intent, `links.intent_query`),
 feed opens on that employer. `/jobs` lists the 60 biggest employers. Tests:
 `tests/test_employer_hubs.py`.
 
+## Visa sponsorship by field: `/jobs/visa-sponsorship/<place>/<field>` (job_hubs.py, 2026-12-20)
+
+A person who needs a visa searches by field and country ("data science jobs with visa
+sponsorship in Germany"), not for every sponsored role in a country. Each place x field with
+`HUB_MIN_SPECIAL` (10) live direct roles that state sponsorship in the posting
+(`visa_supported IS TRUE`, never the inferred prior) gets a page, kind `vfield`. The counts come
+from the same `INDEX_SQL` pass as the other hubs (`index["vcell"]`), so the index costs no extra
+query. Links run both ways: the country visa page and the field page (`/jobs/<place>/<field>`)
+link down to it; it links up to both, to the place's other sponsored fields and to the same
+field's sponsored roles in other places. The sign-up link carries `visa=1` with the place and
+field. Tests: `tests/test_visa_field_hubs.py`.
+
 ## Public job maps: `/map` (map_hubs.py, 2026-12-08)
 
 The visual, shareable twin of the `/jobs` hubs, made for links that travel (reels, DMs,

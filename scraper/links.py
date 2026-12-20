@@ -241,7 +241,7 @@ def intent_query(spec: dict, places: dict, fields: dict | None = None) -> str:
         pairs.append(("field", fields[f][0]))
     if spec.get("kind") in ("entry", "centry", "gfield"):
         pairs.append(("level", "entry"))
-    if spec.get("kind") == "visa":
+    if spec.get("kind") in ("visa", "vfield"):
         pairs.append(("visa", "1"))
     co = str(spec.get("company") or "").strip().lower()
     if co and _FREE.match(co) and not _pii(co):

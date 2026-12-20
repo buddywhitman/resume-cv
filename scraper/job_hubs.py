@@ -1,5 +1,5 @@
 """Public, server-rendered job-market pages: /jobs, /jobs/<place>, /jobs/<place>/<field>,
-/jobs/visa-sponsorship/<place>, /jobs/entry-level/<place>, /jobs/at/<employer>.
+/jobs/visa-sponsorship/<place>, /jobs/visa-sponsorship/<place>/<field>, /jobs/entry-level/<place>, /jobs/at/<employer>.
 
 Why these exist: the index holds ~480k live roles, and none of them was reachable by a
 search engine or an AI answer engine. The sitemap listed 13 URLs. Someone asking "nursing
@@ -176,7 +176,7 @@ GROUP BY 1, 2, 3, 4
 
 def build_index(cur) -> dict:
     cur.execute(INDEX_SQL)
-    place, cell, visa, entry, fresh = {}, {}, {}, {}, {}
+    place, cell, visa, entry, fresh, vcell = {}, {}, {}, {}, {}, {}
     for sc, root, l2, l3, n, n_visa, n_entry, seen in cur.fetchall():
         if sc not in PLACES:
             continue
@@ -188,6 +188,8 @@ def build_index(cur) -> dict:
         for path in (root, l2, l3):
             if path in FIELDS:
                 cell[(sc, path)] = cell.get((sc, path), 0) + n
+                if n_visa:
+                    vcell[(sc, path)] = vcell.get((sc, path), 0) + n_visa
     cur.execute(f"SELECT category_path, COUNT(*) FROM jobs WHERE {LIVE_DIRECT} "
                 "AND category_path = ANY(%s) GROUP BY 1", (list(TOPICS),))
     topic = {p: n for p, n in cur.fetchall() if n >= HUB_MIN_TOPIC}
@@ -232,6 +234,9 @@ def build_index(cur) -> dict:
         "place": {s: n for s, n in place.items() if n >= HUB_MIN_PLACE},
         "cell": {k: n for k, n in cell.items() if n >= HUB_MIN_CELL and place.get(k[0], 0) >= HUB_MIN_PLACE},
         "visa": {s: n for s, n in visa.items() if n >= HUB_MIN_SPECIAL},
+        # A field's sponsored roles in one place (/jobs/visa-sponsorship/<place>/<field>): "data
+        # science jobs with visa sponsorship in Germany" is what a person needing a visa searches.
+        "vcell": {k: n for k, n in vcell.items() if n >= HUB_MIN_SPECIAL and visa.get(k[0], 0) >= HUB_MIN_SPECIAL},
         "entry": {s: n for s, n in entry.items() if n >= HUB_MIN_SPECIAL},
         "fresh": fresh,
         "built_at": datetime.datetime.now(datetime.timezone.utc),
@@ -324,6 +329,11 @@ def resolve(path: str, index: dict) -> dict | None:
     if len(parts) == 2 and parts[0] == "at":
         c = index.get("company", {}).get(parts[1])
         return {"kind": "company", "slug": parts[1], "company": c["name"]} if c else None
+    if len(parts) == 3 and parts[0] == "visa-sponsorship":
+        scope, field = PLACE_BY_SLUG.get(parts[1]), FIELD_BY_SLUG.get(parts[2])
+        if scope and field and (scope, field) in index.get("vcell", {}):
+            return {"kind": "vfield", "scope": scope, "field": field}
+        return None
     if len(parts) == 2 and parts[0] in SPECIAL:
         scope = PLACE_BY_SLUG.get(parts[1])
         key = "visa" if parts[0] == "visa-sponsorship" else "entry"
@@ -370,6 +380,8 @@ def url_for(spec: dict) -> str:
         return f"/jobs/new-grad/{place}"
     if k == "cell":
         return f"/jobs/{place}/{FIELDS[spec['field']][0]}"
+    if k == "vfield":
+        return f"/jobs/visa-sponsorship/{place}/{FIELDS[spec['field']][0]}"
     return f"/jobs/{'visa-sponsorship' if k == 'visa' else 'entry-level'}/{place}"
 
 
@@ -387,6 +399,8 @@ def all_urls(index: dict) -> list:
     for kind in ("visa", "entry"):
         for sc in index[kind]:
             out.append((url_for({"kind": kind, "scope": sc}), index["fresh"].get(sc)))
+    for (sc, field) in index.get("vcell", {}):
+        out.append((url_for({"kind": "vfield", "scope": sc, "field": field}), index["fresh"].get(sc)))
     for slug, c in index.get("company", {}).items():
         out.append((url_for({"kind": "company", "slug": slug}), c["seen"]))
     return out
@@ -412,7 +426,7 @@ def _where(spec: dict) -> tuple[str, list]:
     elif spec.get("field"):
         conds.append("(category_path = %s OR category_path LIKE %s)")
         params += [spec["field"], spec["field"] + "/%"]
-    if spec["kind"] == "visa":
+    if spec["kind"] in ("visa", "vfield"):
         conds.append("visa_supported IS TRUE")
     if spec["kind"] == "entry":
         conds.append("role_type IN ('internship', 'new_grad')")
@@ -492,6 +506,8 @@ def subject(spec: dict) -> tuple[str, str]:
         return f"{FIELDS[spec['field']][1]} jobs", where
     if k == "visa":
         return "Jobs with visa sponsorship", where
+    if k == "vfield":
+        return f"{FIELDS[spec['field']][1]} jobs with visa sponsorship", where
     if k == "entry":
         return "Entry-level jobs and internships", where
     return "Jobs", where
@@ -567,7 +583,7 @@ def render(spec: dict, data: dict, index: dict, base: str) -> dict:
             f"{n:,} roles from {data['companies']:,} employers, as of {as_of}. Every one is listed on "
             f"the employer's own careers site or applicant-tracking system, and is re-checked there "
             f"regularly so closed roles drop out.")]
-    if spec["kind"] != "visa":
+    if spec["kind"] not in ("visa", "vfield"):
         faq.append((f"Do {what.lower()} {where} offer visa sponsorship?",
                     f"{data['visa_yes']:,} of {n:,} ({_pct(data['visa_yes'], n)}) say in the posting that they "
                     f"sponsor a visa, and {data['visa_no']:,} say they do not. The rest do not say. "
@@ -748,8 +764,11 @@ def _crumbs(spec: dict) -> list:
         out.append((url_for({"kind": "place", "scope": spec["scope"]}), PLACES[spec["scope"]][1]))
     if k == "cell":
         out.append((url_for(spec), FIELDS[spec["field"]][1]))
-    if k in ("visa", "entry"):
-        out.append((url_for(spec), f"{SPECIAL['visa-sponsorship' if k == 'visa' else 'entry-level']} · {PLACES[spec['scope']][1]}"))
+    if k in ("visa", "entry", "vfield"):
+        v = {"kind": "visa", "scope": spec["scope"]} if k == "vfield" else spec
+        out.append((url_for(v), f"{SPECIAL['visa-sponsorship' if k != 'entry' else 'entry-level']} · {PLACES[spec['scope']][1]}"))
+    if k == "vfield":
+        out.append((url_for(spec), FIELDS[spec["field"]][1]))
     return out
 
 
@@ -772,6 +791,22 @@ def _related(spec: dict, index: dict) -> list:
                    if f != spec["field"]][:20]
                 + [(url_for({"kind": "cell", "scope": s, "field": "set:new-grad"}), f"New grad · {PLACES[s][1]}", n)
                    for (s, f), n in sorted(index["cell"].items(), key=lambda x: -x[1]) if f == "set:new-grad"][:10])
+    vcell = index.get("vcell", {})
+    if k in ("visa", "vfield"):
+        # The sponsored roles in this place by field, then this field's sponsored roles elsewhere.
+        out = [(url_for({"kind": "vfield", "scope": sc, "field": f}), f"{FIELDS[f][1]} · visa sponsorship", n)
+               for (s, f), n in sorted(vcell.items(), key=lambda x: -x[1])
+               if s == sc and f != spec.get("field")][:12]
+        if k == "vfield":
+            f = spec["field"]
+            out.append((url_for({"kind": "visa", "scope": sc}), f"All visa-sponsored roles · {PLACES[sc][1]}",
+                        index["visa"].get(sc, 0)))
+            if (sc, f) in index["cell"]:
+                out.append((url_for({"kind": "cell", "scope": sc, "field": f}), f"All {FIELDS[f][1]} · {PLACES[sc][1]}",
+                            index["cell"][(sc, f)]))
+            out += [(url_for({"kind": "vfield", "scope": s, "field": f}), f"{FIELDS[f][1]} · {PLACES[s][1]}", n)
+                    for (s, ff), n in sorted(vcell.items(), key=lambda x: -x[1]) if ff == f and s != sc][:8]
+            return out
     if sc:
         fields = sorted(((f, n) for (s, f), n in index["cell"].items() if s == sc and f != spec.get("field")),
                         key=lambda x: -x[1])[:12]
@@ -781,6 +816,9 @@ def _related(spec: dict, index: dict) -> list:
             out.append((url_for({"kind": "visa", "scope": sc}), f"Visa sponsorship · {PLACES[sc][1]}", index["visa"][sc]))
         if k != "entry" and sc in index["entry"]:
             out.append((url_for({"kind": "entry", "scope": sc}), f"Entry-level · {PLACES[sc][1]}", index["entry"][sc]))
+        if k == "cell" and (sc, spec["field"]) in vcell:
+            out.append((url_for({"kind": "vfield", "scope": sc, "field": spec["field"]}),
+                        f"{FIELDS[spec['field']][1]} with visa sponsorship · {PLACES[sc][1]}", vcell[(sc, spec["field"])]))
         if k == "cell":
             others = sorted(((s, n) for (s, f), n in index["cell"].items() if f == spec["field"] and s != sc),
                             key=lambda x: -x[1])[:8]
