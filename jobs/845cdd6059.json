@@ -1,7 +1,10 @@
 {
  "ats": "greenhouse",
  "company": "Glean",
+ "contacts": 3,
+ "coverage": 1.0,
  "dedupe_key": "gleansoftwareengineersupporttools",
+ "deep_ready": true,
  "elig": {
   "checked_with_jd": true,
   "contractor_route": null,
@@ -14,10 +17,21 @@
   "verdict": "stretch"
  },
  "first_seen": "2026-12-20T02:15:12Z",
- "history": [],
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-12-20T02:22:40Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
  "id": "845cdd6059",
+ "jd_match": 0.913,
  "location": "Bangalore, India",
  "location_scope": "india",
+ "note": "Posting dated 2025-03-04: confirm still live. Weak fit: no Java 2+y, no SAML admin.",
+ "packet": "applications/845cdd6059",
  "posted_at": "2025-03-04",
  "reasons": [
   "role family: systems / backend / distributed (+20)",
@@ -27,11 +41,11 @@
  ],
  "score": 79,
  "source": "board:greenhouse",
- "status": "scored",
+ "status": "tailored",
  "tier": "deep",
  "title": "Software Engineer - Support Tools ",
  "track": "backend",
- "updated_at": "2026-12-20T02:15:12Z",
+ "updated_at": "2026-12-20T02:25:11Z",
  "url": "https://job-boards.greenhouse.io/gleanwork/jobs/4536272005",
  "work_mode": null
 }

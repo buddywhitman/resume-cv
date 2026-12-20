@@ -1,0 +1,11 @@
+# Deep-tier override: ElevenLabs · Full-Stack Engineer - ElevenCreative Enterprise. Facts from career-kb only.
+# Real gaps: no SSO/SAML or enterprise security-review work; no presenting to enterprise clients (client work was small-business); about 1.5 years professional; no localization/TMS/adtech.
+headline: "Full-Stack Engineer - ElevenCreative Enterprise · client integrations, APIs and OAuth/auth, solo end to end"
+summary: "Founded and solo-built Employed end to end without a spec: an OAuth 2.1 MCP server and API integrations used from Claude and ChatGPT, webhook-verified billing, 2,690 tests, and 188 sign-ups in 19 days. Also delivered AI systems for client businesses, turning briefs into benchmarked builds."
+availability: "Remote from India, overlapping European time zones; full-time from July 2027, earlier part-time if useful."
+track: full-stack
+sections: [experience, projects, skills, education, publications]
+pin_entries: [exp-guaq, exp-fettle, exp-dcpr]
+pin_bullets: [exp-guaq.14, exp-guaq.30, exp-guaq.09, exp-guaq.10, exp-guaq.12, exp-guaq.17, exp-guaq.24, exp-fettle.18, exp-dcpr.04]
+drop_entries: [proj-hft, proj-market-os, proj-risc-v, exp-teachafy]
+extra_keywords: ["enterprise", "integrations", "APIs", "auth", "OAuth", "access control", "customers", "full-stack", "end-to-end", "B2B"]

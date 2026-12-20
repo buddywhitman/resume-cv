@@ -1,7 +1,10 @@
 {
  "ats": "ashby",
  "company": "ElevenLabs",
+ "contacts": 3,
+ "coverage": 1.0,
  "dedupe_key": "elevenlabsfullstackengineerelevencreativeenterprise",
+ "deep_ready": true,
  "elig": {
   "checked_with_jd": true,
   "contractor_route": false,
@@ -16,10 +19,21 @@
  },
  "employment_type": "FullTime",
  "first_seen": "2026-11-12T07:00:19Z",
- "history": [],
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-12-20T02:22:36Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
  "id": "f68eb740a7",
+ "jd_match": 1.0,
  "location": "Remote",
  "location_scope": "remote",
+ "note": "Location caution: posting window is US East to Europe, EU hours required; candidate in India. Owner to decide before applying.",
+ "packet": "applications/f68eb740a7",
  "posted_at": "2026-10-29",
  "reasons": [
   "role family: full-stack / product engineering (+32)",
@@ -29,11 +43,11 @@
  ],
  "score": 91,
  "source": "board:ashby",
- "status": "scored",
+ "status": "tailored",
  "tier": "deep",
  "title": "Full-Stack Engineer - ElevenCreative Enterprise",
  "track": "full-stack",
- "updated_at": "2026-12-16T02:18:48Z",
+ "updated_at": "2026-12-20T02:23:47Z",
  "url": "https://jobs.ashbyhq.com/ElevenLabs/34dbe44c-9815-40b2-81f4-91c607fd84b2",
  "work_mode": "remote"
 }

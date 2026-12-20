@@ -1,0 +1,11 @@
+# Deep-tier override: Glean · Software Engineer - Support Tools (Bangalore). Facts from career-kb only.
+# Real gaps: no 2+ years of Java; no SAML/SSO administration (OAuth 2.1 provider work only); no Zendesk/ServiceNow/Jira tooling; no network troubleshooting role; about 1.5 years professional.
+headline: "Software Engineer - Support Tools · Python, REST APIs and OAuth, internal tooling shipped end to end"
+summary: "Built and ran Employed solo: Python services over 49 API integrations, an OAuth 2.1 MCP server and CLI used from Claude and ChatGPT, signature-verified billing webhooks, 2,690 tests and CI/CD. Took a hospital voice agent to a self-hosted production stack, cutting first-response latency from ~4 s to under 800 ms."
+availability: "Bengaluru-based; remote now, in the office from May 2027, full-time from July 2027."
+track: backend
+sections: [experience, projects, skills, education, publications]
+pin_entries: [exp-guaq, exp-fettle, exp-mttn]
+pin_bullets: [exp-guaq.09, exp-guaq.10, exp-guaq.12, exp-guaq.07, exp-fettle.18, exp-mttn.01]
+drop_entries: [proj-hft, proj-market-os, proj-risc-v, exp-teachafy]
+extra_keywords: ["Python", "REST API", "OAuth", "CI/CD", "troubleshooting", "support tools", "SaaS integrations", "Kubernetes"]
