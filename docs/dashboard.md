@@ -965,6 +965,22 @@ pages are SEO pages and are not part of the product's free allowance.
 **Map scope rule (specific first, general last).** A posting's roles appear at the most specific place the evidence supports, and only the general ones are shared: (1) the office its text names; (2) the employer's offices near a district it names; (3) every office the employer has in the named city; (4) for a posting that names only a country, or a place we cannot read, every office the employer has in that country (`map_pins._country_targets`, run after all specific placements; an office needs a placed city within 40 km to belong to a country). Clicking an office pin lists that building's roles plus the general ones, never another building's: `/api/map/jobs?k=&co=&lat=&lng=` filters with `map_pins.row_targets`, the same rule `build()` uses.
 
 
+## Campus pilot demo (BL-22 slice 1, 2026-12-16)
+
+`/campus` (`campus.py`, rendered in the site shell by `render_campus_page`) is the page a placement officer
+sees first. They pick graduating year, degree, branch and batch size and get the dashboard their team
+would have, from `GET /api/campus/sample`. **Every number there is sample data**: `campus.sample()` makes it
+up deterministically from the inputs, reads no database, and the page says so above the dashboard. It
+also shows the weekly email the placement officer would get. Eligibility is graduating year, degree and
+branch only, never CGPA or backlogs, and no institution is named in code or copy.
+
+"Start a 90-day pilot" posts to `POST /api/campus/pilot-request` (public, honeypot field, same phone and
+college within a day bumps `times` instead of adding a row) and stores a lead in `campus_pilot_requests`.
+Nothing is provisioned from it: the founder reads `GET /api/admin/campus-pilots` (admin only) and replies.
+The page has no price; the pilot terms are sent after the call. Events: `campus_demo_viewed` and
+`pilot_requested` (docs/observability.md). Slice 2 (invite link, student seats, batch dashboard, weekly
+email) is specified in docs/plan/bl-22-campus-pilot.md.
+
 ## Weekly Hunt Plan (BL-16, and BL-13's remainder, 2026-12-16)
 
 `hunt_plan.py` holds the rules; the tracker draws the same plan in the browser

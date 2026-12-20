@@ -1,0 +1,76 @@
+# BL-22: campus pilot kit, one-page spec (2026-12-16)
+
+From master plan section 3.1 (Lane 1, campus licences) and BL-22. The assistant drafts, the founder
+shows it to the institutions in LOI discussion, the developer builds. No institution is named in the
+product; names appear only in a request someone submits.
+
+## The promise
+
+"Your students see only roles they are eligible for, from the employer's own hiring system and re-checked
+when they apply. You see how the whole batch is doing."
+
+Employed does not replace a placement-preparation platform or on-campus drives. It brings the roles from
+employers who never visit campus, matched to each student, with nothing to migrate.
+
+## The offer (founder's sheet; not on the public page)
+
+| Offer | Terms [assumption until tested in the first meetings] |
+| --- | --- |
+| College pilot | 90 days, one batch of up to 300 students, flat ₹75,000 credited to the licence |
+| College licence | ₹3 to 5 lakh a year for up to 1,000 final-year students, then about ₹300 a student a year, invoiced yearly (April to March) |
+| Curriculum and demand report | ₹2 to 3 lakh add-on (NAAC and NIRF evidence) |
+| Training firms | ₹35 a student a month for a 90-day pilot, then ₹50 |
+| International university | Research tier, USD 6,000 to 12,000 a year |
+
+The student price outside a licence is ₹199 and never lower. Nothing is promised to an institution on a
+free plan. A licence counts in MRR as one twelfth of the invoiced amount, only once invoiced.
+
+## The flow
+
+| Moment | What the person sees | Status | Events |
+| --- | --- | --- | --- |
+| Placement officer, first 60 seconds | `/campus`: pick year, degree, branch and batch size, see a sample dashboard and the weekly email, labelled sample data. "Start a 90-day pilot" takes name, college, contact number. No payment | **Shipped (slice 1)** | `campus_demo_viewed`, `pilot_requested` |
+| Officer, first session after approval | An invite link and a one-line message to forward. The dashboard shows "{x} of {y} students joined" | Slice 2 | `invite_link_created`, `students_joined` |
+| Student, first 60 seconds | Opens the invite, picks year, degree, branch (no CGPA), sees eligible roles at once. Signs in at first Apply | Slice 2 | `seat_joined` with `institution_id` |
+| Day 2 on | The daily list, like India Pro. No price or paywall while the pilot or licence runs | Slice 2 | `email_opened` |
+| Day 7, weekly | Summary email to the officer; dashboard with students active, applications by role type, open roles per branch, top reasons a role was not open, outcomes once BL-26 has data | Slice 2 | `dashboard_viewed`, `weekly_report_opened` |
+| Day 60 of 90 | "Your pilot ends on {date}. Continue with the annual licence at ₹{amount}?" to the institution only | Slice 3 | `pilot_extension_asked`, `contract_signed` |
+| End | Students move to the free plan, keep saved roles and tracker, see "Your college licence has ended. Pro is ₹199 a month." once | Slice 3 | `seat_ended` |
+
+## Slice 2 design (invite link, seats, dashboard, weekly email)
+
+- **Institution** = an `organizations` row with audience `edu` and a new `campus` block: batch year,
+  degrees, branches, seat limit (300 for a pilot), pilot start and end dates. Reuses the org model's rules:
+  entitlement lives on the org, the seat limit is enforced where a seat is granted, seats are deactivated,
+  never deleted.
+- **Student seat** = a new `campus_seats` table (org, clerk_id, batch, degree, branch, joined_at,
+  ended_at, consent_individual BOOLEAN DEFAULT FALSE), separate from analyst seats so a student never gets
+  intel access. An active seat makes the student's effective plan Pro-equivalent for the feed and alerts
+  (one check next to `plan_tier`), and hides every paywall.
+- **Invite link** = `/campus/join/<token>`, a signed, revocable token per institution. Opening it sets the
+  batch fields in onboarding and grants the seat at first sign-in.
+- **Dashboard** for the org admin: only aggregates over seats, with a minimum cell size of 5 (a row
+  with fewer students shows "fewer than 5"). Per-student rows only where `consent_individual` is true, and
+  only after a lawyer approves the consent wording.
+- **Weekly email** to the org's billing contact, same weekday each week, built from the same query as the
+  dashboard so the numbers match exactly; subject and body as in section 3.1.
+- **Outcomes** come from BL-26 (one weekly prompt per tracked application). Published only above 200
+  logged applications in total.
+
+## Acceptance tests (section 3.1)
+
+1. The demo shows only labelled sample data, never real student data. *(slice 1: `tests/test_campus.py`)*
+2. A student never sees a price or paywall while the pilot or licence is active.
+3. The dashboard shows batch-level numbers only; a single student only with their consent.
+4. Eligibility counts use batch year, degree and branch only. *(slice 1: no CGPA or backlog anywhere)*
+5. Ending a licence moves each student to the free plan with no loss of saved roles or tracker data.
+6. The weekly email arrives the same weekday each week and its numbers match the dashboard exactly.
+7. PostHog records `seat_joined` with `institution_id`, so the Sunday scorecard can count pilots and paid licences.
+
+## Owner steps
+
+- Show `/campus` and this sheet to the institutions in LOI discussion; confirm what placement platform
+  each already uses before positioning against it.
+- Read new requests at `GET /api/admin/campus-pilots` (or the `pilot_requested` event) and call within one
+  working day.
+- Get the consent wording for per-student views reviewed before slice 2's individual view ships.
