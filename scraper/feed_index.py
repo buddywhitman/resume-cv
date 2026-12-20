@@ -1546,7 +1546,7 @@ class Engine:
             else:
                 tier_all = np.where(route, 0, 1).astype(np.int8)
                 if int(np.count_nonzero(elig)) > int(np.count_nonzero(strict)):
-                    relaxed = ["where you can work (roles you can take first)"]
+                    relaxed = ["work authorisation"]
                 else:
                     elig = strict
         sub = np.flatnonzero(elig)

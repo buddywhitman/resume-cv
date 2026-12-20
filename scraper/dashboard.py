@@ -5141,7 +5141,7 @@ def build_feed_relaxed(cur, args: dict, min_rows: int = FEED_MIN_ROWS, exact: bo
     wide = build_scored_jobs(cur, **args, routes_as_rank=True)
     if wide.match_total <= first.match_total:
         return first
-    wide.relaxed = ["where you can work (roles you can take first)"]
+    wide.relaxed = ["work authorisation"]
     return wide
 
 

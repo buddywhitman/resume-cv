@@ -1279,6 +1279,16 @@ body.detail-open{overflow:hidden}
 }
 /* Count and toggles stay put while the list scrolls. */
 .list-head{position:sticky;top:var(--top-h,0px);z-index:20;background:var(--bg,var(--surface));padding:8px 0;margin-bottom:8px}
+/* Reserve the row's rendered height (the sort and view buttons) from the first paint: the row was
+   only as tall as "Loading..." until the feed answered, then grew 16px and moved every card
+   (CLS 0.115 on a 1366px screen, test_perf_budget_e2e). */
+@media (min-width:901px){#s-feed .pane>.list-head{min-height:58px;flex-wrap:nowrap}
+  /* The widened note shrinks (its text ellipsised) before the row would wrap. */
+  #s-feed .pane>.list-head .count{display:flex;align-items:center;min-width:0;flex:0 1 auto;white-space:nowrap}
+  #s-feed .pane>.list-head .widen-note{min-width:0;flex:0 1 auto}
+  #s-feed .pane>.list-head .widen-note>span{min-width:0}
+  #s-feed .pane>.list-head .sort,#s-feed .pane>.list-head .views-wrap{flex:0 0 auto}
+  #s-feed .pane>.list-head .sort .opt,#s-feed .pane>.list-head .views-wrap .opt{white-space:nowrap}}
 @media (max-width:900px){.list-head{flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px 10px}
   .list-head .count{order:-3;flex:1 0 100%}.list-head .sort{order:-2;margin-left:0}.list-head .views-wrap{order:-1}
   .list-head .sort .opt,.list-head .views-wrap .opt{padding-left:10px;padding-right:10px;white-space:nowrap}
@@ -2384,6 +2394,10 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
   border:2px solid var(--violet);border-left-width:8px;background:var(--lime-soft);color:var(--text);
   box-shadow:var(--sh-lg);display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap;
   scroll-margin-top:calc(var(--top-h) + 12px)}
+/* When no role matches exactly the divider is the list's first child, and its top margin
+   collapsed through #list: the whole list dropped 20px once the feed answered (CLS 0.13,
+   test_perf_budget_e2e). The header row's own margin already spaces it. */
+#list>.feed-similar:first-child{margin-top:0}
 .feed-similar .fs-ico{flex:none;width:36px;height:36px;display:grid;place-items:center;
   background:var(--violet);color:var(--c-white);font-size:var(--fs-20);font-weight:800;border-radius:50%}
 .feed-similar .fs-body{flex:1;min-width:220px}
@@ -2463,6 +2477,16 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
   background:var(--lime-soft);color:var(--text);padding:12px 16px;font-size:var(--fs-14);font-weight:600}
 .notice-bar.warn{background:var(--surface-2)}
 .notice-bar .btn{margin-left:auto}
+.notice-bar .notice-x{margin-left:auto;background:none;border:0;color:inherit;font-size:var(--fs-24);line-height:1;
+  width:32px;height:32px;cursor:pointer;border-radius:6px;flex:none}
+.notice-bar .notice-x:hover,.notice-bar .notice-x:focus-visible{background:var(--surface-2)}
+.widen-note{display:inline-flex;align-items:center;gap:2px;max-width:min(320px,58vw);vertical-align:middle;
+  margin-left:8px;padding:0 0 0 10px;border-radius:999px;background:var(--lime-soft);color:var(--text);
+  font-size:var(--fs-12);font-weight:600;line-height:24px;height:24px;white-space:nowrap}
+.widen-note>span{overflow:hidden;text-overflow:ellipsis}
+.widen-note .notice-x{background:none;border:0;color:inherit;font-size:var(--fs-16);line-height:1;width:24px;height:24px;
+  cursor:pointer;border-radius:999px;flex:none;padding:0}
+.widen-note .notice-x:hover,.widen-note .notice-x:focus-visible{background:var(--surface-2)}
 #appNotice{margin:12px 24px 0}
 #appNotice:empty{display:none}
 .auth-slow{margin-top:14px;font-size:var(--fs-14);color:var(--cream);opacity:.9}

@@ -4734,7 +4734,7 @@ function openChangelog(){
   setTimeout(function(){ loadChangelog(); }, 4000);      // lights the dot for a new release
 })();
 
-function toast(m){ var t = $("toast"); t.textContent = m; t.classList.remove("act"); t.classList.add("on"); clearTimeout(toast._t); toast._t = setTimeout(function(){ t.classList.remove("on"); }, 2600); }
+function toast(m){ var t = $("toast"); t.onclick = function(){ t.classList.remove("on"); }; t.textContent = m; t.classList.remove("act"); t.classList.add("on"); clearTimeout(toast._t); toast._t = setTimeout(function(){ t.classList.remove("on"); }, 2600); }
 // A write the server refused because nobody verified is signed in (HTTP 401,
 // code "auth_required"). Said plainly, with the one action that fixes it, and held long
 // enough to press - never followed by a success message for the write that failed.
@@ -6565,6 +6565,13 @@ function renderList(){
     ? "Ranking the " + (state.scoredCount || 0).toLocaleString() +
       " most recent of " + total.toLocaleString() + " matches"
     : "";
+  if (state.widenedNote) {
+    var wn = t("widened_note", "More below may need sponsorship");
+    $("count").insertAdjacentHTML("beforeend", ' <span class="widen-note" title="' +
+      esc(t("widened_notice", "Only a few roles match where you can work. More follow below them; they may need sponsorship.")) +
+      '"><span>' + esc(wn) + '</span><button type="button" class="notice-x" data-notice-close="widened" aria-label="' +
+      esc(t("dismiss", "Dismiss")) + '">&times;</button></span>');
+  }
   $("sort").innerHTML = sortHTML();
   if ($("views")) { $("views").innerHTML = viewSwitchHTML(); applyRovingTabindex(); }
 
@@ -11917,11 +11924,14 @@ function applyFeedResponse(data, askedQ, t0, fromCache, fromSnapshot){
   if (data.profile_routes) state.profileRoutes = data.profile_routes;
   state.sections = data.sections || null;
   state.engine = data.engine || "";
-  // Work authorisation had to be loosened to find enough roles. Said once per visit.
-  if (data.widened && !state.widenedTold) {
-    state.widenedTold = true;
-    toast("Few roles you can take where you said you can work, so we added others below them: " +
-          (data.relaxed || []).slice(-3).join(", ") + ".");
+  // Work authorisation had to be loosened to find enough roles. Said as a short, closable note
+  // in the job-count row (renderFeed): it takes no height of its own, so nothing on the page
+  // moves (a bar above the feed shifted the phone layout and pushed Apply off a short
+  // screen), and it covers nothing (the old toast sat on the hunt plan with no close button).
+  if (data.widened && state.widenedNote == null) {
+    var closed = false;
+    try { closed = sessionStorage.getItem("guaq.widenedClosed") === "1"; } catch (e) {}
+    state.widenedNote = !closed;
   }
   state.freeRows = data.free_tier_rows || 10;
   state.freeLocked = !!data.free_locked && !data.is_pro;
@@ -17378,6 +17388,14 @@ document.addEventListener("click", function(e){
     return;
   }
   if (b.dataset.go) return go(b.dataset.go);
+  if (b.dataset.noticeClose) {
+    if (b.dataset.noticeClose === "widened") {
+      state.widenedNote = false;
+      var wnEl = b.closest(".widen-note"); if (wnEl) wnEl.remove();
+    } else showAppNotice("");
+    try { sessionStorage.setItem("guaq." + b.dataset.noticeClose + "Closed", "1"); } catch (e) {}
+    return;
+  }
   if (b.dataset.asks) {
     // A tap opens the breakdown in place; it never opens the role underneath.
     var w = b.parentNode, on = !w.classList.contains("open");
