@@ -1266,6 +1266,10 @@ body.detail-open{overflow:hidden}
 }
 /* Count and toggles stay put while the list scrolls. */
 .list-head{position:sticky;top:var(--top-h,0px);z-index:20;background:var(--bg,var(--surface));padding:8px 0;margin-bottom:8px}
+/* Reserve the row's rendered height (the sort and view buttons) from the first paint: the row was
+   only as tall as "Loading..." until the feed answered, then grew 16px and moved every card
+   (CLS 0.115 on a 1366px screen, test_perf_budget_e2e). */
+@media (min-width:901px){#s-feed .pane>.list-head{min-height:58px}}
 @media (max-width:900px){.list-head{flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px 10px}
   .list-head .count{order:-3;flex:1 0 100%}.list-head .sort{order:-2;margin-left:0}.list-head .views-wrap{order:-1}
   .list-head .sort .opt,.list-head .views-wrap .opt{padding-left:10px;padding-right:10px;white-space:nowrap}
@@ -2453,6 +2457,13 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
 .notice-bar .notice-x{margin-left:auto;background:none;border:0;color:inherit;font-size:var(--fs-24);line-height:1;
   width:32px;height:32px;cursor:pointer;border-radius:6px;flex:none}
 .notice-bar .notice-x:hover,.notice-bar .notice-x:focus-visible{background:var(--surface-2)}
+.widen-note{display:inline-flex;align-items:center;gap:2px;max-width:min(320px,58vw);vertical-align:middle;
+  margin-left:8px;padding:0 0 0 10px;border-radius:999px;background:var(--lime-soft);color:var(--text);
+  font-size:var(--fs-12);font-weight:600;line-height:24px;height:24px;white-space:nowrap}
+.widen-note>span{overflow:hidden;text-overflow:ellipsis}
+.widen-note .notice-x{background:none;border:0;color:inherit;font-size:var(--fs-16);line-height:1;width:24px;height:24px;
+  cursor:pointer;border-radius:999px;flex:none;padding:0}
+.widen-note .notice-x:hover,.widen-note .notice-x:focus-visible{background:var(--surface-2)}
 #appNotice{margin:12px 24px 0}
 #appNotice:empty{display:none}
 .auth-slow{margin-top:14px;font-size:var(--fs-14);color:var(--cream);opacity:.9}

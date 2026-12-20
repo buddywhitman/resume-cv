@@ -6537,6 +6537,13 @@ function renderList(){
     ? "Ranking the " + (state.scoredCount || 0).toLocaleString() +
       " most recent of " + total.toLocaleString() + " matches"
     : "";
+  if (state.widenedNote) {
+    var wn = t("widened_note", "More below may need sponsorship");
+    $("count").insertAdjacentHTML("beforeend", ' <span class="widen-note" title="' +
+      esc(t("widened_notice", "Only a few roles match where you can work. More follow below them; they may need sponsorship.")) +
+      '"><span>' + esc(wn) + '</span><button type="button" class="notice-x" data-notice-close="widened" aria-label="' +
+      esc(t("dismiss", "Dismiss")) + '">&times;</button></span>');
+  }
   $("sort").innerHTML = sortHTML();
   if ($("views")) { $("views").innerHTML = viewSwitchHTML(); applyRovingTabindex(); }
 
@@ -11799,17 +11806,14 @@ function applyFeedResponse(data, askedQ, t0, fromCache, fromSnapshot){
   if (data.profile_routes) state.profileRoutes = data.profile_routes;
   state.sections = data.sections || null;
   state.engine = data.engine || "";
-  // Work authorisation had to be loosened to find enough roles. A dismissible line above the
-  // feed, once per visit and never again after it is closed this session: the old toast
-  // covered the hunt plan and had no close button.
-  if (data.widened && !state.widenedTold) {
-    state.widenedTold = true;
+  // Work authorisation had to be loosened to find enough roles. Said as a short, closable note
+  // in the job-count row (renderFeed): it takes no height of its own, so nothing on the page
+  // moves (a bar above the feed shifted the phone layout and pushed Apply off a short
+  // screen), and it covers nothing (the old toast sat on the hunt plan with no close button).
+  if (data.widened && state.widenedNote == null) {
     var closed = false;
     try { closed = sessionStorage.getItem("guaq.widenedClosed") === "1"; } catch (e) {}
-    if (!closed) {
-      showAppNotice('<span>' + esc(t("widened_notice", "Only a few roles match where you can work. More follow below them; they may need sponsorship.")) + '</span>' +
-        '<button type="button" class="notice-x" data-notice-close="widened" aria-label="' + esc(t("dismiss", "Dismiss")) + '">&times;</button>');
-    }
+    state.widenedNote = !closed;
   }
   state.freeRows = data.free_tier_rows || 10;
   state.freeLocked = !!data.free_locked && !data.is_pro;
@@ -17266,7 +17270,10 @@ document.addEventListener("click", function(e){
   }
   if (b.dataset.go) return go(b.dataset.go);
   if (b.dataset.noticeClose) {
-    showAppNotice("");
+    if (b.dataset.noticeClose === "widened") {
+      state.widenedNote = false;
+      var wnEl = b.closest(".widen-note"); if (wnEl) wnEl.remove();
+    } else showAppNotice("");
     try { sessionStorage.setItem("guaq." + b.dataset.noticeClose + "Closed", "1"); } catch (e) {}
     return;
   }
