@@ -1,6 +1,7 @@
 {
  "ats": "greenhouse",
  "company": "Canonical",
+ "coverage": 1.0,
  "dedupe_key": "canonicalsoftwareengineersolutionsengineering",
  "elig": {
   "checked_with_jd": true,
@@ -15,10 +16,20 @@
   "verdict": "ok"
  },
  "first_seen": "2026-11-14T05:40:42Z",
- "history": [],
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-12-20T14:16:51Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
  "id": "a7cfeb8385",
+ "jd_match": 0.846,
  "location": "Home based - Worldwide",
  "location_scope": "remote",
+ "packet": "applications/a7cfeb8385",
  "posted_at": "2021-07-11",
  "reasons": [
   "role family: forward deployed / solutions (+35)",
@@ -27,11 +38,11 @@
  ],
  "score": 79,
  "source": "board:greenhouse",
- "status": "scored",
+ "status": "tailored",
  "tier": "mass",
  "title": "Software Engineer - Solutions Engineering",
  "track": "forward-deployed",
- "updated_at": "2026-12-20T02:22:23Z",
+ "updated_at": "2026-12-20T14:16:51Z",
  "url": "https://job-boards.greenhouse.io/canonical/jobs/3290946",
  "work_mode": "remote"
 }

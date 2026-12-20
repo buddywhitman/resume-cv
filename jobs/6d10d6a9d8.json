@@ -1,6 +1,7 @@
 {
  "ats": "ashby",
  "company": "Arago",
+ "coverage": 1.0,
  "dedupe_key": "aragosoftwareengineerdriversvirtualization",
  "elig": {
   "checked_with_jd": true,
@@ -15,10 +16,20 @@
  },
  "employment_type": "FullTime",
  "first_seen": "2026-11-29T14:16:35Z",
- "history": [],
+ "gate": "HOLD: forbidden character '—' on page",
+ "history": [
+  {
+   "at": "2026-12-20T14:16:54Z",
+   "from": "scored",
+   "to": "held"
+  }
+ ],
+ "hold_reason": "HOLD: forbidden character '—' on page",
  "id": "6d10d6a9d8",
+ "jd_match": 0.833,
  "location": "Paris Office",
  "location_scope": "abroad",
+ "packet": "applications/6d10d6a9d8",
  "posted_at": "2026-11-23",
  "reasons": [
   "role family: OS / Linux kernel / low-level systems (+35)",
@@ -27,11 +38,11 @@
  ],
  "score": 64,
  "source": "board:ashby",
- "status": "scored",
+ "status": "held",
  "tier": "mass",
  "title": "Software Engineer — Drivers & Virtualization",
  "track": "embedded",
- "updated_at": "2026-12-20T02:22:00Z",
+ "updated_at": "2026-12-20T14:16:54Z",
  "url": "https://jobs.ashbyhq.com/arago/601bc42e-0f86-4a92-aac6-a22758900ab0",
  "work_mode": null
 }

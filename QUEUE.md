@@ -1,6 +1,6 @@
 # Apply queue
 
-Updated 2026-12-20 02:26 UTC. 187 ready · 6 applied · 4 held. Open the résumé, open the posting, apply. Then tell the Job Hunt session `applied <id>`.
+Updated 2026-12-20 14:17 UTC. 190 ready · 6 applied · 5 held. Open the résumé, open the posting, apply. Then tell the Job Hunt session `applied <id>`.
 
 ## Reach out first, then apply (research and messages written) (40)
 
@@ -55,7 +55,7 @@ Updated 2026-12-20 02:26 UTC. 187 ready · 6 applied · 4 held. Open the résum�
 | 73 | OpenAI | Software Engineer, Infrastructure Security | US - Remote | [apply](https://jobs.ashbyhq.com/openai/98ad9beb-4f91-496c-bd16-ac0b2a8d5bb2) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/194f48e76b/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/194f48e76b/answers.json) | `194f48e76b` |
 | 72 | Qualcomm | Voice AI Systems Engineer | Hyderabad, India | [apply](https://unstop.com/jobs/voice-ai-systems-engineer-qualcomm-1805102) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/b8bb57033e/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/b8bb57033e/answers.json) | `b8bb57033e` |
 
-## Mass tier (144)
+## Mass tier (147)
 
 | Score | Company | Role | Where | Links | Id |
 |---|---|---|---|---|---|
@@ -64,6 +64,7 @@ Updated 2026-12-20 02:26 UTC. 187 ready · 6 applied · 4 held. Open the résum�
 | 83 | Cisco | Software Engineer – Full Stack | Bangalore, India | [apply](https://cisco.wd5.myworkdayjobs.com/en-US/Cisco_Careers/job/Bangalore-India/Software-Engineer---Full-Stack_2029300) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/be4a879e56/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/be4a879e56/answers.json) | `be4a879e56` |
 | 80 | BuildQ | Founding Engineer | REMOTE (PT to ET overlap preferred) (contractor) | [apply](https://news.ycombinator.com/item?id=50396245) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/d641adbf70/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/d641adbf70/answers.json) | `d641adbf70` |
 | 79 | Vitalize | Solutions Engineer, Clinical & EHR Systems | Remote | [apply](https://jobs.ashbyhq.com/vitalize/1566ac3d-894c-4eba-ab7b-d96c4bc682e1) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/e8920c5e92/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/e8920c5e92/answers.json) | `e8920c5e92` |
+| 79 | Canonical | Software Engineer - Solutions Engineering | Home based - Worldwide | [apply](https://job-boards.greenhouse.io/canonical/jobs/3290946) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/a7cfeb8385/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/a7cfeb8385/answers.json) | `a7cfeb8385` |
 | 79 | StarTree | Software Engineer SRE | India | [apply](https://job-boards.greenhouse.io/startree/jobs/6147925004) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/a39709741e/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/a39709741e/answers.json) | `a39709741e` |
 | 79 | Finn | Forward Deployed Engineer | Bangalore Urban (Remote) | [apply](https://wellfound.com/jobs/4637063-forward-deployed-engineer) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/36790d443e/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/36790d443e/answers.json) | `36790d443e` |
 | 79 | Collabora | Linux Kernel Consultant (Remote/Anywhere) | Remote | [apply](https://jobs.lever.co/collabora/fb757480-1900-48c6-b903-2db192408c63) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/08e3c7e37e/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/08e3c7e37e/answers.json) | `08e3c7e37e` |
@@ -176,6 +177,7 @@ Updated 2026-12-20 02:26 UTC. 187 ready · 6 applied · 4 held. Open the résum�
 | 61 | Junction | Product Engineer | GMT / BST (UK, Portugal, Ireland) (contractor) | [apply](https://jobs.ashbyhq.com/Junction/f54b61ac-5744-40fc-93d0-fd74e67de4b5) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/2aea20e7da/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/2aea20e7da/answers.json) | `2aea20e7da` |
 | 60 | Celonis | Associate Technology Consultant - Galaxy Graduate Program | Greater Bengaluru Area | [apply](https://in.linkedin.com/jobs/view/associate-technology-consultant-galaxy-graduate-program-at-celonis-4488923863) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/07f070c8a0/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/07f070c8a0/answers.json) | `07f070c8a0` |
 | 60 | Infineon Technologies | Specialist | Bengaluru, Karnataka, India | [apply](https://in.linkedin.com/jobs/view/specialist-at-infineon-technologies-4491070330) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/a05ebcc9b2/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/a05ebcc9b2/answers.json) | `a05ebcc9b2` |
+| 60 | Constructor | Product Designer: AI Agent Tools | Remote - EMEA (contractor) | [apply](https://jobs.ashbyhq.com/constructor/4faaf6fd-272f-41ed-85e9-960b7d610a0b) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/aab3e99a6b/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/aab3e99a6b/answers.json) | `aab3e99a6b` |
 | 60 | Musixmatch | AI Engineer | Bologna or Remote (contractor) | [apply](https://jobs.lever.co/musixmatch/36fa6d33-47c8-4a2f-9d4f-129c0f02bef8) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/3b6fde74d8/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/3b6fde74d8/answers.json) | `3b6fde74d8` |
 | 59 | Apple | Junior Software Development Engineer in Test - Retail Engineering - IS&T | Bengaluru, India | [apply](https://jobs.apple.com/en-us/details/200682312-0321) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/0ee094eda5/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/0ee094eda5/answers.json) | `0ee094eda5` |
 | 59 | Appier | Research Scientist (Generative & Agentic AI) - Tokyo,Japan. | Tokyo, Japan | [apply](https://job-boards.greenhouse.io/appier/jobs/8127251) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/152391e1ab/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/152391e1ab/answers.json) | `152391e1ab` |
@@ -201,6 +203,7 @@ Updated 2026-12-20 02:26 UTC. 187 ready · 6 applied · 4 held. Open the résum�
 | 55 | N26 | Site Reliability Engineer - Data Platform | Barcelona, Berlin | [apply](https://n26.com/en-eu/careers/positions/8378357?gh_jid=8378357) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/1187dbbe93/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/1187dbbe93/answers.json) | `1187dbbe93` |
 | 55 | CERN | Machine Learning Engineer | Geneva, Switzerland | [apply](https://news.ycombinator.com/item?id=50480454) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/03f23542ba/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/03f23542ba/answers.json) | `03f23542ba` |
 | 55 | Veeva Systems | Platform Engineer - Commercial Services Tools | Massachusetts - Boston | [apply](https://jobs.lever.co/veeva/47279623-8cbf-42f9-8f41-461c25af2edf) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/72a4852202/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/72a4852202/answers.json) | `72a4852202` |
+| 55 | Arago | Electronics Engineer | Paris Office | [apply](https://jobs.ashbyhq.com/arago/bb49f18f-9312-4e19-a196-fbd5fa07c2fd) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/7232f689cb/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/7232f689cb/answers.json) | `7232f689cb` |
 | 55 | Loft Orbital | Cloud Infrastructure Engineer | Toulouse, Occitanie | [apply](https://jobs.lever.co/loftorbital/efdac766-7662-4760-8a46-265f076d9e01) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/9d8c736404/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/9d8c736404/answers.json) | `9d8c736404` |
 | 55 | Tenstorrent | RTL Engineer, Die-to-Die Link Layer | Santa Clara, California, United States (contractor) | [apply](https://job-boards.greenhouse.io/tenstorrent/jobs/5324902007) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/44d06a6d0e/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/44d06a6d0e/answers.json) | `44d06a6d0e` |
 
@@ -211,11 +214,11 @@ Updated 2026-12-20 02:26 UTC. 187 ready · 6 applied · 4 held. Open the résum�
  "skipped": 1439,
  "closed": 174,
  "overflow": 118,
- "tailored": 187,
+ "tailored": 190,
  "needs_check": 82,
  "applied": 6,
- "held": 4,
- "scored": 6,
+ "held": 5,
+ "scored": 2,
  "watch": 1
 }
 ```
