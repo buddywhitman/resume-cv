@@ -105,6 +105,27 @@ class TestTaxonomyShape(unittest.TestCase):
         for competitor in ("snowflake", "databricks", "bigquery", "redshift"):
             self.assertIn(competitor, CATEGORY_MEMBERS["data_platform"])
 
+    def test_language_share_counts_the_mainstream_languages(self):
+        """A share "of all languages" over only the niche ones made MATLAB look like it gained
+        11 points and C# lose 20 on /index/vendors. The core tagger's languages must be in the
+        denominator, and every core tag must be one the tagger actually writes."""
+        from hierarchical_tagger import TECH_KEYWORDS
+        from vendors import CATEGORY_CORE
+        for lang in ("python", "java", "go", "typescript", "javascript", "cpp"):
+            self.assertIn(lang, CATEGORY_MEMBERS["language"])
+        for cat, core in CATEGORY_CORE.items():
+            for tag in core:
+                self.assertIn(tag, TECH_KEYWORDS, f"{cat}: {tag} is not a tag the tagger writes")
+        self.assertEqual(len(CATEGORY_MEMBERS["language"]), len(set(CATEGORY_MEMBERS["language"])))
+
+    def test_tags_read_as_names_on_pages(self):
+        from vendors import skill_label
+        self.assertEqual(skill_label("csharp"), "C#")
+        self.assertEqual(skill_label("cpp"), "C++")
+        self.assertEqual(skill_label("r_lang"), "R")
+        self.assertEqual(skill_label("snowflake"), "Snowflake")
+        self.assertEqual(skill_label("dbt"), "dbt")
+
     def test_no_vendor_pattern_can_match_an_empty_or_trivial_string(self):
         for name, pat in VENDOR_PATTERNS.items():
             with self.subTest(vendor=name):

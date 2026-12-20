@@ -176,7 +176,7 @@ class HiringIndexTests(unittest.TestCase):
         s = snap()
         s["sectors"] = [{"name": "Software", "open_roles": 1200, "chg_7_pct": 1.5, "chg_30_pct": -2.0}]
         s["vendors"] = {"cloud_platform": [{"skill": "aws", "share_now_pct": 40.0, "share_change_pts": 1.0}]}
-        for kind, needle in (("skills", "rust"), ("sectors", "Software"), ("vendors", "aws")):
+        for kind, needle in (("skills", "Rust"), ("sectors", "Software"), ("vendors", "AWS")):
             page = hx.render_section(s, kind, "https://x.example")
             self.assertIn(needle, page["body"], kind)
             self.assertEqual(page["canonical"], f"https://x.example/index/{kind}")
