@@ -14074,7 +14074,7 @@ _SITE_FOOTER = _site_links(re.search(r"<footer>.*?</footer>", _SITE_TEMPLATE, re
 
 # Only the legal body needs styling beyond the site's own CSS.
 _LEGAL_CSS = """
-.legal-doc{max-width:720px;margin:0 auto;padding:40px 16px 72px;overflow-wrap:anywhere}
+.legal-doc{max-width:1180px;margin:0 auto;padding:40px 24px 72px;overflow-wrap:anywhere}
 .legal-doc h1{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(26px,5vw,32px);
   line-height:1.2;margin:0 0 24px}
 .legal-doc h2{font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:20px;margin:32px 0 8px;line-height:1.3}
@@ -14919,8 +14919,8 @@ def render_hub_404() -> str:
 
 # Blog styling and SSR rendering
 _BLOG_CSS = """
-:root{--blog-max-w:1120px;--prose-max-w:740px;--border:var(--line-soft,#E0DACB)}
-.blog-hub,.blog-layout{max-width:var(--blog-max-w);margin:0 auto;padding:40px 16px 80px;min-width:0;width:100%}
+:root{--blog-max-w:1180px;--prose-max-w:none;--border:var(--line-soft,#E0DACB)}
+.blog-hub,.blog-layout{max-width:var(--blog-max-w);margin:0 auto;padding:40px 24px 80px;min-width:0;width:100%}
 .blog-hero{text-align:center;margin-bottom:36px}
 .blog-hero h1{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(28px,6vw,44px);line-height:1.15;margin:0 0 12px}
 .blog-hero p{color:var(--muted,#544F47);font-size:18px;max-width:640px;margin:0 auto}

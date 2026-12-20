@@ -690,7 +690,7 @@ HUB_CSS = """
 .hub-doc h1{font-size:clamp(26px,4vw,40px);line-height:1.1;margin:10px 0 12px}
 .hub-doc h2{margin:30px 0 10px;font-size:22px}.hub-doc h3{font-size:16px;margin:16px 0 4px}
 .hub-crumbs{font-size:13px;opacity:.8}.hub-crumbs a{color:inherit}
-.hub-lede{font-size:16px;line-height:1.55;max-width:70ch}
+.hub-lede{font-size:16px;line-height:1.55;max-width:110ch}
 .hub-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:18px 0}
 .hub-stat{margin:0;border:1.5px solid var(--line,#14110F);padding:10px 12px;background:var(--surface,#fff);font-size:15px}
 .hub-stat b{font-size:22px;margin-right:4px}
