@@ -57,6 +57,29 @@ free plan. A licence counts in MRR as one twelfth of the invoiced amount, only o
 - **Outcomes** come from BL-26 (one weekly prompt per tracked application). Published only above 200
   logged applications in total.
 
+## Page v2 (2026-12-20)
+
+The /campus page now sells cohort skill-gap telemetry, not a placement dashboard alone
+(positioning from the 2026-12-16 GTM review: never "resume tool" or "job board").
+
+- **View as**: a Placement head / HoD or dean / Provost or VC switch shows each audience its own
+  panels (client side only; no roles exist yet).
+- **Three-way skill gap**: per skill, the share of entry-level postings asking for it, whether the
+  syllabus teaches it, and the share of the batch's resumes listing it, with the action it
+  implies: add to the syllabus (HoD), students learn it but do not show it (placement cell), or
+  point students to a free course. Real pilots compute it from live postings, the syllabus the
+  college uploads and the resumes students import.
+- **Before they apply**: for a sample role, the skills the posting asks for, the ones the student
+  shows, and one finishable step for each missing skill. In the product this sits on each Apply.
+- **Readiness by school** (leadership): open roles, 30-day change and the top gap per school.
+- **Your placements page** (white label): off-campus offers students opt to share, counted as the
+  college's placements under its own logo. Initials, role type and city only in the demo; no
+  employer is invented for a sample student.
+
+Every number is still sample data (rule 1 in `campus.py`). Slice 2 has to add: syllabus upload and
+parsing (`syllabus_parser.py` exists), the resume-skill rollup per batch, the opt-in flag and the
+branded placements page.
+
 ## Acceptance tests (section 3.1)
 
 1. The demo shows only labelled sample data, never real student data. *(slice 1: `tests/test_campus.py`)*

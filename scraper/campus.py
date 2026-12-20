@@ -63,6 +63,69 @@ _REASONS = (
     "needs work authorisation in another country",
 )
 
+# The skills an entry-level posting in each field tends to ask for, for the sample skill-gap
+# view. Real pilots compute these from live postings, the syllabus the college uploads and the
+# resumes students import; here they only give the demo a believable shape.
+_SKILLS = {
+    "software": ("Python", "Data structures and algorithms", "SQL", "Git", "REST APIs", "Cloud basics",
+                 "A web framework", "Unit testing", "Docker", "Machine learning basics"),
+    "electronics": ("Embedded C", "Microcontrollers", "Communication protocols (I2C, SPI, UART)", "PCB design",
+                    "Verilog", "Linux", "MATLAB", "Python"),
+    "core": ("AutoCAD", "SolidWorks or CATIA", "GD&T", "Simulation (ANSYS)", "Excel and data analysis",
+             "Lean and Six Sigma basics", "Project scheduling", "Python"),
+    "business": ("Advanced Excel", "SQL", "Power BI or Tableau", "Financial modelling", "Business writing",
+                 "CRM tools", "Python basics", "Presenting to clients"),
+    "life": ("Lab techniques (PCR, ELISA)", "Python or R", "Statistics", "GLP and documentation",
+             "Bioinformatics tools", "Excel and data analysis"),
+}
+_FIELD = {"cse": "software", "it": "software", "ai_ds": "software", "ece": "electronics", "eee": "electronics",
+          "mech": "core", "civil": "core", "chem": "core", "biotech": "life", "commerce": "business",
+          "management": "business", "other": "business"}
+# One concrete next step per skill: free, finishable, and something a student can show.
+_PREP = {
+    "Python": "Solve 30 easy problems, then automate one task you do by hand",
+    "Data structures and algorithms": "Two weeks of daily timed problems on arrays, trees and graphs",
+    "SQL": "Answer 20 questions on a public dataset with joins and window functions",
+    "Git": "Put a project on GitHub with a clean history and a README",
+    "REST APIs": "Build a small API with auth and tests, deploy it free",
+    "Cloud basics": "Deploy that API on a free cloud tier; take the free fundamentals exam",
+    "A web framework": "Ship a three-page app with a form and a database",
+    "Unit testing": "Add tests to your best project until it reaches 70% coverage",
+    "Docker": "Containerise your project and run it with one command",
+    "Machine learning basics": "Train and explain one model on a public dataset",
+    "Embedded C": "Write drivers for a sensor on a low-cost dev board",
+    "Microcontrollers": "Build one interrupt-driven project and document the timing",
+    "Communication protocols (I2C, SPI, UART)": "Read a sensor over I2C and log it over UART",
+    "PCB design": "Lay out a two-layer board in a free EDA tool",
+    "Verilog": "Simulate a UART or a FIFO with a testbench",
+    "Linux": "Do your next project entirely from the command line",
+    "MATLAB": "Model and plot one control or signal problem end to end",
+    "AutoCAD": "Redraw three standard parts to drawing standards",
+    "SolidWorks or CATIA": "Model an assembly of five parts with drawings",
+    "GD&T": "Annotate one drawing with full GD&T callouts",
+    "Simulation (ANSYS)": "Run one static and one thermal study, write up the results",
+    "Excel and data analysis": "Build a pivot-table report from a public dataset",
+    "Lean and Six Sigma basics": "Map one process you know and cut a step from it",
+    "Project scheduling": "Schedule a small build with dependencies and a critical path",
+    "Advanced Excel": "Build a model with lookups, scenarios and charts",
+    "Power BI or Tableau": "Publish one dashboard from a public dataset",
+    "Financial modelling": "Build a three-statement model for a listed company",
+    "Business writing": "Rewrite one long report as a one-page brief",
+    "CRM tools": "Take a free CRM admin course and set up a pipeline",
+    "Python basics": "Automate one spreadsheet task you repeat",
+    "Presenting to clients": "Record a five-minute pitch and cut it to three",
+    "Lab techniques (PCR, ELISA)": "Write up one protocol you ran, with controls and results",
+    "Python or R": "Analyse one public study's data and reproduce a figure",
+    "Statistics": "Run and explain a t-test and a regression on real data",
+    "GLP and documentation": "Turn one lab notebook entry into a GLP-style record",
+    "Bioinformatics tools": "Run a BLAST and an alignment on a public sequence set",
+}
+_SAMPLE_ROLE = {"software": "Graduate software engineer", "electronics": "Graduate embedded engineer",
+                "core": "Graduate engineer trainee", "business": "Business analyst (graduate)",
+                "life": "Research associate"}
+_CITIES = ("Bengaluru", "Hyderabad", "Pune", "Chennai", "Gurugram", "Mumbai", "Noida", "Remote")
+_READINESS_BRANCHES = ("cse", "ece", "mech", "civil", "commerce")
+
 
 def _clean_key(raw, allowed: dict, default: str) -> str:
     k = str(raw or "").strip().lower()
@@ -128,6 +191,16 @@ def sample(batch=None, degree=None, branch=None, students=None) -> dict:
 
     label = f"{batch} {DEGREES[degree]} {BRANCHES[branch]}"
     reason_top = not_eligible[0]["reason"]
+    gap = _skill_gap(r, branch, students)
+    field = _FIELD[branch]
+    asks = [g["skill"] for g in gap[:5]]
+    has = set(r.sample(asks, k=2))
+    prep = {"role": _SAMPLE_ROLE[field], "asks": asks,
+            "has": [a for a in asks if a in has],
+            "steps": [{"skill": a, "do": _PREP.get(a, "Build one project that uses it")} for a in asks if a not in has]}
+    readiness = [_readiness(seed, b, degree) for b in _READINESS_BRANCHES]
+    placed = [{"initials": f"{r.choice('ADKMNPRSTV')}.{r.choice('ABGJKMPRSV')}.",
+               "role": r.choice(cats).capitalize(), "city": r.choice(_CITIES)} for _ in range(6)]
     return {
         "sample": True,
         "batch": batch, "degree": degree, "branch": branch, "students": students, "label": label,
@@ -137,6 +210,10 @@ def sample(batch=None, degree=None, branch=None, students=None) -> dict:
         "not_eligible": not_eligible,
         "weekly_applications": weeks,
         "outcomes": {"replies": replies, "interviews": interviews, "offers": offers},
+        "skill_gap": gap,
+        "prep": prep,
+        "readiness": readiness,
+        "placed": placed,
         "email": {
             "subject": f"Your college: {active} students active, {applications} applications this week",
             "body": (f"This week {active} of {students} students used Employed and {applications} applications "
@@ -144,6 +221,47 @@ def sample(batch=None, degree=None, branch=None, students=None) -> dict:
                      f"students were not eligible for a role: {reason_top}. Full dashboard: (link)."),
         },
     }
+
+
+def _skill_gap(r: random.Random, branch: str, students: int) -> list[dict]:
+    """Employers' ask vs the syllabus vs students' resumes, per skill, with the action it implies.
+
+    demand: share of entry-level postings in the field that ask for the skill.
+    taught: "taught", "elective" or "not taught" in the syllabus.
+    resumes: share of the batch's imported resumes that list it.
+    """
+    rows = []
+    skills = _SKILLS[_FIELD[branch]]
+    for i, sk in enumerate(skills):
+        demand = round(r.uniform(18, 72) * (1.0 if i < 5 else 0.7))
+        taught = "taught" if r.random() < 0.75 - 0.07 * i else ("elective" if r.random() < 0.4 else "not taught")
+        base = {"taught": 0.75, "elective": 0.4, "not taught": 0.15}[taught]
+        resumes = max(2, min(95, round(demand * base * r.uniform(0.6, 1.3))))
+        if taught == "not taught" and demand >= 30:
+            action, owner = "Add to the syllabus or a lab", "hod"
+        elif taught != "not taught" and resumes < demand * 0.6:
+            action, owner = "Students learn it but do not show it", "placement"
+        elif taught == "not taught":
+            action, owner = "Point students to a free course", "placement"
+        else:
+            action, owner = "In line with demand", ""
+        rows.append({"skill": sk, "demand": demand, "taught": taught, "resumes": resumes,
+                     "action": action, "owner": owner, "do": _PREP.get(sk, "")})
+    rows.sort(key=lambda d: -d["demand"])
+    return rows
+
+
+def _readiness(seed: int, branch: str, degree: str) -> dict:
+    r = random.Random(f"{seed}|{branch}")
+    lo, hi = _ROLE_RANGE[branch]
+    roles = r.randint(lo, hi)
+    if degree in ("diploma", "bcom", "bsc"):
+        roles = round(roles * 0.6)
+    gap = _skill_gap(r, branch, 100)
+    missing = next((g["skill"] for g in gap if g["owner"] == "hod"), None) or next(
+        (g["skill"] for g in gap if g["owner"]), gap[0]["skill"])
+    return {"branch": BRANCHES[branch], "open_roles": roles, "change_30d": round(r.uniform(-12, 28)),
+            "entry_share": round(r.uniform(14, 38)), "top_missing": missing}
 
 
 def _split(total: int, keys, weights) -> list[dict]:
@@ -256,9 +374,11 @@ def admin_list(conn, limit: int = 200) -> dict:
 
 # --- the page -------------------------------------------------------------------------------
 
-TITLE = "Campus pilot: see what your batch can apply to this week"
-DESCRIPTION = ("For placement teams: your students see only off-campus roles they are eligible for, read from "
-               "employers' own hiring systems, and you see how the whole batch is doing. Try the sample dashboard.")
+TITLE = "Campus: cohort skill-gap telemetry and live employer demand"
+DESCRIPTION = ("For placement heads, HoDs and campus leadership: which skills employers ask for this week, what "
+               "your syllabus teaches, what your students' resumes show, and the roles each batch can apply to now.")
+
+_VIEWS = (("placement", "Placement head"), ("hod", "HoD or dean"), ("provost", "Provost or VC"))
 
 
 def _options(d: dict, chosen: str) -> str:
@@ -266,115 +386,206 @@ def _options(d: dict, chosen: str) -> str:
 
 
 def page_body() -> str:
+    import json
+    try:
+        import public_numbers
+        boards = public_numbers.boards_phrase()
+    except Exception:   # pragma: no cover - the module ships with the dashboard
+        boards = "thousands of employer boards"
     y = datetime.date.today().year
     years = "".join(f'<option value="{v}"{" selected" if v == y + 1 else ""}>{v}</option>'
                     for v in range(y - 1, y + 4))
+    first = json.dumps(sample()).replace("</", "<\\/")
+    pills = "".join(f'<button type="button" class="cp-pill" data-cpview="{k}" aria-pressed="{str(k == "placement").lower()}">{v}</button>'
+                    for k, v in _VIEWS)
     return f"""
 <section class="cp-hero">
-<p class="cp-kicker">For placement teams</p>
-<h1>See what your batch can apply to this week.</h1>
-<p class="cp-lede">Your students see only the off-campus roles they are eligible for, read from each employer's own
-hiring system and re-checked when they apply. You see how the whole batch is doing, without chasing each student.</p>
+<div class="cp-hero-copy">
+<p class="cp-kicker">For universities and colleges</p>
+<h1>Close the gap between what you teach and who is hiring.</h1>
+<p class="cp-lede">Live employer demand from {boards}, set against your syllabus and your students' resumes.
+One view for the placement cell, the HoD and leadership.</p>
+<div class="cp-cta"><a class="cp-btn" href="#pilot">Start a 90-day pilot</a><a class="cp-btn cp-ghost" href="#cpDash">See a sample batch</a></div>
+</div>
+<ul class="cp-proof">
+<li><b>Skill gap, three ways</b><span>Employers' ask, your syllabus, your students' resumes.</span></li>
+<li><b>Eligible roles only</b><span>Batch year, degree and branch. No CGPA or backlog filter.</span></li>
+<li><b>Your placements, your brand</b><span>Off-campus offers students opt to share, on your own page.</span></li>
+</ul>
 </section>
 
 <section class="cp-try" aria-labelledby="cpTryH">
-<h2 id="cpTryH">Try it with your batch</h2>
+<h2 id="cpTryH" class="cp-vh">Pick a batch</h2>
 <form id="cpDemo" class="cp-row">
 <label>Graduating year<select name="batch">{years}</select></label>
 <label>Degree<select name="degree">{_options(DEGREES, "btech")}</select></label>
 <label>Branch<select name="branch">{_options(BRANCHES, "cse")}</select></label>
 <label>Students<input name="students" type="number" min="10" max="1000" value="120" inputmode="numeric"></label>
-<button type="submit" class="cp-btn">Show the dashboard</button>
+<button type="submit" class="cp-btn">Update</button>
 </form>
-<p class="cp-note">Eligibility uses graduating year, degree and branch only. There is no CGPA or backlog filter.</p>
 </section>
 
-<section id="cpDash" class="cp-dash" aria-live="polite" hidden>
-<div class="cp-ribbon" role="note"><b>Sample data.</b> Every number below is made up to show the layout. Your real
-numbers appear once your pilot starts, and only at batch level.</div>
-<h2 id="cpDashH">Sample dashboard</h2>
+<section id="cpDash" class="cp-dash" data-view="placement" aria-live="polite">
+<div class="cp-dash-top">
+<h2 id="cpDashH">Sample batch</h2>
+<div class="cp-pills" role="group" aria-label="View as">{pills}</div>
+</div>
+<p class="cp-ribbon" role="note"><b>Sample data.</b> Made up to show the layout. Pilot numbers are batch-level and come from your own students.</p>
 <div class="cp-stats" id="cpStats"></div>
 <div class="cp-grid">
-<div class="cp-card"><h3>Applications by role type</h3><div id="cpCats"></div></div>
-<div class="cp-card"><h3>Why a role was not open to them</h3><div id="cpWhy"></div></div>
-<div class="cp-card"><h3>Applications per week</h3><div id="cpWeeks" class="cp-weeks"></div></div>
-<div class="cp-card"><h3>What happened next</h3><div id="cpOut"></div>
-<p class="cp-small">Students mark replies, interviews and offers in their tracker. Shown once enough are logged.</p></div>
-</div>
-<div class="cp-card cp-mail"><h3>The weekly email to your placement officer</h3>
-<p class="cp-small">Arrives on the same weekday every week. The numbers match the dashboard.</p>
+<div class="cp-card cp-span2" data-for="hod provost placement"><h3>Skill gap: employers vs syllabus vs resumes</h3>
+<div class="cp-legend"><span class="k-d">Employers ask</span><span class="k-r">Resumes show</span><span class="k-t">Syllabus</span></div>
+<div id="cpGap" class="cp-gap"></div></div>
+<div class="cp-card" data-for="placement hod"><h3>Before they apply</h3><div id="cpPrep"></div></div>
+<div class="cp-card" data-for="placement"><h3>Applications by role type</h3><div id="cpCats"></div></div>
+<div class="cp-card" data-for="provost hod placement"><h3>Readiness by school</h3><div id="cpReady"></div></div>
+<div class="cp-card" data-for="placement provost"><h3>Why a role was out of reach</h3><div id="cpWhy"></div></div>
+<div class="cp-card" data-for="placement provost"><h3>Applications per week</h3><div id="cpWeeks" class="cp-weeks"></div></div>
+<div class="cp-card" data-for="placement provost"><h3>Outcomes students logged</h3><div id="cpOut"></div></div>
+<div class="cp-card cp-span2" data-for="placement provost"><h3>Your placements page</h3>
+<p class="cp-small">Off-campus offers students choose to share, counted as your placements. Your logo and colours; no Employed branding.</p>
+<div id="cpPlaced" class="cp-placed"></div></div>
+<div class="cp-card cp-span2" data-for="placement"><h3>Monday email to the placement cell</h3>
 <p class="cp-subj" id="cpSubj"></p><p id="cpBody"></p></div>
+</div>
 </section>
 
 <section class="cp-how">
-<h2>How a 90-day pilot works</h2>
+<div><h2>The 90-day pilot</h2>
 <ol>
-<li><b>One batch, up to {PILOT_MAX_STUDENTS} students.</b> You get an invite link and a one-line message to forward to them.</li>
-<li><b>Students join in a minute.</b> They pick graduating year, degree and branch, and see eligible roles at once. They pay nothing while the pilot or licence runs, and never see a paywall.</li>
-<li><b>Every week</b> your placement officer gets a summary email, and the dashboard shows students active, applications by role type, open roles per branch and the most common reasons a role was not open to them.</li>
-<li><b>Before day 60</b> we ask whether you want to continue with an annual licence. If you stop, students keep a free account with their saved roles and tracker.</li>
-</ol>
-<h2>Privacy</h2>
-<p>The dashboard shows batch-level numbers only. A single student's activity appears only if that student has agreed.
-Students sign in with Google, LinkedIn or email. We never sell student data.</p>
+<li><b>One batch, up to {PILOT_MAX_STUDENTS} students.</b> One invite link to forward.</li>
+<li><b>Upload the syllabus once.</b> Students import their resumes when they join.</li>
+<li><b>Weekly:</b> the gap report, eligible roles per branch, and an email to the placement cell.</li>
+<li><b>By day 60</b> you decide on an annual licence. Students keep their free accounts either way.</li>
+</ol></div>
+<div><h2>Privacy</h2>
+<p>Leadership and faculty see batch-level numbers only. A student appears by name only on the placements page, and only if they opt in.
+Students pay nothing during the pilot. We never sell student data.</p></div>
 </section>
 
 <section id="pilot" class="cp-pilot" aria-labelledby="cpPilotH">
 <h2 id="cpPilotH">Start a 90-day pilot</h2>
-<p>Leave your details and we will call within one working day with the pilot terms. No payment on this page.</p>
+<p>We call within one working day. No payment on this page.</p>
 <form id="cpPilot" class="cp-form" novalidate>
 <label>Your name<input name="name" autocomplete="name" required maxlength="120"></label>
-<label>College or institute<input name="college" autocomplete="organization" required maxlength="200"></label>
+<label>College or university<input name="college" autocomplete="organization" required maxlength="200"></label>
 <label>Contact number<input name="phone" type="tel" autocomplete="tel" required maxlength="32"></label>
 <label>Email (optional)<input name="email" type="email" autocomplete="email" maxlength="254"></label>
-<label>Your role (optional)<input name="role" maxlength="80" placeholder="Placement officer, dean, ..."></label>
+<label>Your role (optional)<input name="role" maxlength="80" placeholder="Placement head, HoD, dean"></label>
 <label class="cp-wide">Anything we should know (optional)<textarea name="note" maxlength="600" rows="3"></textarea></label>
 <input type="text" name="_honey" tabindex="-1" autocomplete="off" class="cp-honey" aria-hidden="true">
 <button type="submit" class="cp-btn">Start a 90-day pilot</button>
 <p id="cpPilotStatus" class="cp-status" role="status"></p>
 </form>
 </section>
-<script>{PAGE_JS}</script>
+<script>window.CP_FIRST={first};{PAGE_JS}</script>
 """
 
 
 PAGE_CSS = """
-.cp-hero,.cp-try,.cp-dash,.cp-how,.cp-pilot{max-width:960px;margin:0 auto;padding:0 16px;scroll-margin-top:84px}
-.cp-hero{padding-top:40px}
-.cp-kicker{font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:12px;color:var(--link);margin:0 0 8px}
-.cp-hero h1{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(28px,5vw,44px);line-height:1.1;margin:0 0 14px}
-.cp-lede{font-size:18px;line-height:1.5;max-width:46em;margin:0 0 28px}
-.cp-try h2,.cp-dash h2,.cp-how h2,.cp-pilot h2{font-family:'Bricolage Grotesque',sans-serif;font-size:22px;margin:28px 0 12px}
-.cp-row{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
-.cp-row label,.cp-form label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600}
+.cp-hero,.cp-try,.cp-dash,.cp-how,.cp-pilot{max-width:1200px;margin:0 auto;padding:0 24px;scroll-margin-top:84px}
+.cp-hero{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:40px;align-items:center;padding-top:56px;padding-bottom:28px}
+.cp-kicker{font-weight:700;text-transform:uppercase;letter-spacing:.08em;font-size:var(--fs-12,12px);color:var(--link);margin:0 0 10px}
+.cp-hero h1{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(32px,4.4vw,56px);line-height:1.04;letter-spacing:-.02em;margin:0 0 16px;max-width:15em}
+.cp-lede{font-size:var(--fs-18,18px);line-height:1.5;margin:0 0 24px;max-width:40em}
+.cp-cta{display:flex;flex-wrap:wrap;gap:12px}
+.cp-proof{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.cp-proof li{border:1.5px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--surface)}
+.cp-proof b{display:block;font-size:var(--fs-16,16px)}
+.cp-proof span{font-size:var(--fs-14,14px);color:var(--muted)}
+.cp-vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.cp-try{padding-top:8px}
+.cp-row{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;padding:14px 16px;border:1.5px solid var(--line);border-radius:14px;background:var(--surface-2)}
+.cp-row label,.cp-form label{display:flex;flex-direction:column;gap:4px;font-size:var(--fs-13,13px);font-weight:600}
 .cp-row select,.cp-row input,.cp-form input,.cp-form textarea{font:inherit;font-weight:400;padding:9px 10px;border:1.5px solid var(--line);
   border-radius:10px;background:var(--surface);color:var(--text);min-width:0}
 .cp-row input{width:7em}
-.cp-btn{font:inherit;font-weight:700;padding:10px 18px;border-radius:999px;border:1.5px solid var(--line);background:var(--lime);color:#14110F;cursor:pointer}
+.cp-btn{display:inline-flex;align-items:center;font:inherit;font-weight:700;padding:11px 20px;border-radius:999px;border:1.5px solid var(--line);
+  background:var(--lime);color:#14110F;cursor:pointer;text-decoration:none}
+.cp-btn.cp-ghost{background:transparent;color:var(--text)}
 .cp-btn:disabled{opacity:.6;cursor:wait}
-.cp-note,.cp-small{font-size:13px;color:var(--muted)}
-.cp-ribbon{margin:24px 0 0;padding:10px 14px;border-radius:12px;border:1.5px dashed var(--line);background:var(--surface-2)}
-.cp-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
-.cp-stat,.cp-card{border:1.5px solid var(--line);border-radius:14px;background:var(--surface);padding:14px}
-.cp-stat b{display:block;font-size:26px;font-family:'Bricolage Grotesque',sans-serif}
-.cp-stat span{font-size:13px;color:var(--muted)}
-.cp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin-top:12px}
-.cp-card h3{font-size:15px;margin:0 0 10px}
-.cp-bar{display:grid;grid-template-columns:minmax(0,1fr) 3.2em;gap:4px 8px;align-items:center;font-size:13px;margin:0 0 8px}
+.cp-small{font-size:var(--fs-13,13px);color:var(--muted);margin:0 0 10px}
+.cp-dash-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin:32px 0 8px}
+.cp-dash h2,.cp-how h2,.cp-pilot h2{font-family:'Bricolage Grotesque',sans-serif;font-size:24px;margin:0}
+.cp-how h2,.cp-pilot h2{margin:0 0 12px}
+.cp-pills{display:inline-flex;border:1.5px solid var(--line);border-radius:999px;padding:3px;background:var(--surface)}
+.cp-pill{font:inherit;font-size:var(--fs-14,14px);font-weight:600;border:0;background:none;color:var(--text);padding:7px 14px;border-radius:999px;cursor:pointer}
+.cp-pill[aria-pressed=true]{background:var(--text);color:var(--bg,#fff)}
+.cp-ribbon{margin:0 0 14px;padding:8px 12px;border-radius:10px;border:1.5px dashed var(--line);background:var(--surface-2);font-size:var(--fs-14,14px)}
+.cp-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.cp-stat,.cp-card{border:1.5px solid var(--line);border-radius:14px;background:var(--surface);padding:16px}
+.cp-stat b{display:block;font-size:28px;font-family:'Bricolage Grotesque',sans-serif;line-height:1.1}
+.cp-stat span{font-size:var(--fs-13,13px);color:var(--muted)}
+.cp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.cp-card{min-width:0}
+.cp-span2{grid-column:1/-1}
+.cp-dash[data-view=hod] [data-for]:not([data-for~=hod]),
+.cp-dash[data-view=provost] [data-for]:not([data-for~=provost]),
+.cp-dash[data-view=placement] [data-for]:not([data-for~=placement]){display:none}
+.cp-card h3{font-size:var(--fs-16,16px);margin:0 0 12px}
+.cp-legend{display:flex;flex-wrap:wrap;gap:14px;font-size:var(--fs-13,13px);margin:-4px 0 10px}
+.cp-legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.cp-legend .k-d::before{background:var(--violet)}.cp-legend .k-r::before{background:var(--lime);border:1px solid var(--line)}
+.cp-legend .k-t::before{background:var(--surface-2);border:1px solid var(--line)}
+.cp-gap{display:grid;gap:10px}
+.cp-g{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 7em minmax(0,19em);gap:4px 14px;align-items:center;font-size:var(--fs-14,14px)}
+.cp-g .cp-sk{font-weight:600}
+.cp-g .bars{display:grid;gap:3px}
+.cp-g .bars i{display:block;height:9px;border-radius:4px}
+.cp-g .bars .d{background:var(--violet)}.cp-g .bars .r{background:var(--lime);border:1px solid var(--line)}
+.cp-g .tg{font-size:var(--fs-12,12px);font-weight:700;padding:2px 8px;border-radius:999px;border:1px solid var(--line);justify-self:start;background:var(--surface-2)}
+.cp-g .tg.no{background:#FDE2E2;color:#7A1C1C;border-color:#F3B4B4}
+.cp-g .act{font-size:var(--fs-13,13px)}
+.cp-g .act b{display:block}
+.cp-g .act span{color:var(--muted)}
+.cp-bar{display:grid;grid-template-columns:minmax(0,1fr) 3.6em;gap:4px 8px;align-items:center;font-size:var(--fs-14,14px);margin:0 0 9px}
 .cp-bar i{grid-column:1/-1;display:block;height:8px;border-radius:4px;background:var(--violet)}
-.cp-weeks{display:flex;align-items:flex-end;gap:6px;height:110px;margin-top:26px}
-.cp-weeks div{flex:1;background:var(--violet);border-radius:6px 6px 0 0;min-height:4px;position:relative}
-.cp-weeks div span{position:absolute;top:-18px;left:0;right:0;text-align:center;font-size:11px}
-.cp-mail{margin-top:12px}
-.cp-subj{font-weight:700}
-.cp-how ol{padding-left:20px;line-height:1.55}
+.cp-weeks{display:flex;align-items:flex-end;gap:8px;height:120px;margin-top:26px}
+.cp-weeks .wk{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;height:100%;min-width:0}
+.cp-weeks .wk span{text-align:center;font-size:var(--fs-12,12px);margin-bottom:4px;color:var(--text)}
+.cp-weeks .wk i{display:block;background:var(--violet);border-radius:6px 6px 0 0;min-height:4px}
+.cp-tw{overflow-x:auto;max-width:100%}
+.cp-table{width:100%;min-width:0;border-collapse:collapse;font-size:var(--fs-14,14px);table-layout:fixed;color:var(--text)}
+.cp-table th,.cp-table td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line);white-space:normal;min-width:0}
+.cp-table th+th,.cp-table td+td{width:6.5em}
+.cp-table th{font-size:var(--fs-12,12px);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.cp-table td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.cp-gapnote{display:block;font-size:var(--fs-13,13px);color:var(--muted)}
+.cp-up{color:#13734A;font-weight:700}.cp-dn{color:#A3261F;font-weight:700}
+:root[data-theme=dark] .cp-up{color:#5FE08C}:root[data-theme=dark] .cp-dn{color:#FF8078}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .cp-up{color:#5FE08C}:root:not([data-theme=light]) .cp-dn{color:#FF8078}}
+.cp-prep-role{font-weight:700;margin:0 0 6px}
+.cp-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.cp-chip{font-size:var(--fs-13,13px);padding:3px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface-2)}
+.cp-chip.ok{background:var(--lime-soft,#EEF8D0)}
+.cp-steps{margin:0;padding-left:20px;font-size:var(--fs-14,14px);line-height:1.5}
+.cp-steps li{margin:0 0 6px}
+.cp-placed{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.cp-pc{border:1.5px solid var(--line);border-radius:12px;padding:12px;text-align:center;background:var(--surface-2)}
+.cp-pc b{display:grid;place-items:center;width:44px;height:44px;margin:0 auto 8px;border-radius:50%;background:var(--violet);color:#fff;font-size:var(--fs-14,14px)}
+.cp-pc span{display:block;font-size:var(--fs-13,13px)}
+.cp-subj{font-weight:700;margin:0 0 6px}
+.cp-how{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:40px;padding-top:44px}
+.cp-how ol{padding-left:20px;line-height:1.55;margin:0}
 .cp-how li{margin:0 0 8px}
-.cp-pilot{padding-bottom:64px}
-.cp-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;max-width:720px}
+.cp-pilot{padding-top:36px;padding-bottom:72px}
+.cp-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .cp-form .cp-wide{grid-column:1/-1}
 .cp-form .cp-btn{justify-self:start}
-.cp-status{grid-column:1/-1;margin:0;font-size:14px}
+.cp-status{grid-column:1/-1;margin:0;font-size:var(--fs-14,14px)}
 .cp-honey{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+@media (max-width:900px){
+  .cp-hero,.cp-how{grid-template-columns:1fr;gap:24px}
+  .cp-hero{padding-top:32px}
+  .cp-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cp-grid,.cp-form{grid-template-columns:1fr}
+  .cp-g{grid-template-columns:minmax(0,1fr) 6.5em}
+  .cp-g .bars,.cp-g .act{grid-column:1/-1}
+  .cp-placed{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .cp-hero,.cp-try,.cp-dash,.cp-how,.cp-pilot{padding:0 16px}
+  .cp-hero{padding-top:28px}
+}
+@media (max-width:480px){.cp-pills{display:flex;width:100%}.cp-pill{flex:1;padding:7px 6px;font-size:var(--fs-13,13px)}}
 """
 
 PAGE_JS = r"""
@@ -382,32 +593,54 @@ PAGE_JS = r"""
   function $(id){return document.getElementById(id);}
   function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function n(v){return Number(v).toLocaleString('en-IN');}
+  function cap(s){s=String(s);return s.charAt(0).toUpperCase()+s.slice(1);}
   var last=null;
   function bars(rows,key,val,unit){
     var max=Math.max.apply(null,rows.map(function(r){return r[val];}))||1;
-    return rows.map(function(r){return '<div class="cp-bar"><span>'+esc(r[key].charAt(0).toUpperCase()+r[key].slice(1))+'</span><b>'+n(r[val])+(unit||'')+'</b><i style="width:'+Math.max(3,Math.round(100*r[val]/max))+'%"></i></div>';}).join('');
+    return rows.map(function(r){return '<div class="cp-bar"><span>'+esc(cap(r[key]))+'</span><b>'+n(r[val])+(unit||'')+'</b><i style="width:'+Math.max(3,Math.round(100*r[val]/max))+'%"></i></div>';}).join('');
   }
   function render(d){
     last=d;
-    $('cpDashH').textContent='Sample dashboard: '+d.label;
+    $('cpDashH').textContent='Sample batch: '+d.label;
     $('cpStats').innerHTML=[[d.joined+' of '+d.students,'students joined'],[n(d.active),'active this week'],
-      [n(d.applications),'applications opened this week'],[n(d.open_roles),'open roles they are eligible for']]
+      [n(d.open_roles),'open roles they can apply to'],[n(d.applications),'applications this week']]
       .map(function(s){return '<div class="cp-stat"><b>'+s[0]+'</b><span>'+s[1]+'</span></div>';}).join('');
+    var gmax=Math.max.apply(null,d.skill_gap.map(function(g){return Math.max(g.demand,g.resumes);}))||1;
+    function gw(v){return Math.max(2,Math.round(100*v/gmax));}
+    $('cpGap').innerHTML=d.skill_gap.slice(0,8).map(function(g){
+      return '<div class="cp-g"><span class="cp-sk">'+esc(g.skill)+'</span>'+
+        '<span class="bars" title="Employers ask '+g.demand+'%, resumes show '+g.resumes+'%"><i class="d" style="width:'+gw(g.demand)+'%"></i><i class="r" style="width:'+gw(g.resumes)+'%"></i></span>'+
+        '<span class="tg'+(g.taught==='not taught'?' no':'')+'">'+esc(cap(g.taught))+'</span>'+
+        '<span class="act"><b>'+esc(g.action)+'</b>'+(g.owner&&g.do?'<span>'+esc(g.do)+'</span>':'')+'</span></div>';
+    }).join('');
+    $('cpReady').innerHTML='<div class="cp-tw"><table class="cp-table"><thead><tr><th>School and top gap</th><th>Open roles</th><th>30 days</th></tr></thead><tbody>'+
+      d.readiness.map(function(x){return '<tr><td>'+esc(x.branch)+'<span class="cp-gapnote">'+esc(x.top_missing)+'</span></td><td class="n">'+n(x.open_roles)+'</td><td class="n '+(x.change_30d>=0?'cp-up':'cp-dn')+'">'+(x.change_30d>=0?'+':'')+x.change_30d+'%</td></tr>';}).join('')+'</tbody></table></div>';
+    var p=d.prep;
+    $('cpPrep').innerHTML='<p class="cp-prep-role">'+esc(p.role)+'</p><div class="cp-chips">'+
+      p.asks.map(function(a){return '<span class="cp-chip'+(p.has.indexOf(a)>-1?' ok':'')+'">'+(p.has.indexOf(a)>-1?'&#10003; ':'')+esc(a)+'</span>';}).join('')+
+      '</div><ol class="cp-steps">'+p.steps.map(function(s){return '<li><b>'+esc(s.skill)+':</b> '+esc(s.do)+'</li>';}).join('')+'</ol>';
     $('cpCats').innerHTML=bars(d.by_category,'category','applications');
     $('cpWhy').innerHTML=bars(d.not_eligible,'reason','share','%');
     var w=d.weekly_applications, mx=Math.max.apply(null,w)||1;
-    $('cpWeeks').innerHTML=w.map(function(v,i){return '<div style="height:'+Math.round(100*v/mx)+'%" title="Week '+(i+1)+'"><span>'+n(v)+'</span></div>';}).join('');
+    $('cpWeeks').innerHTML=w.map(function(v,i){return '<div class="wk" title="Week '+(i+1)+'"><span>'+n(v)+'</span><i style="height:'+Math.round(82*v/mx)+'%"></i></div>';}).join('');
     $('cpOut').innerHTML=bars([{k:'replies',v:d.outcomes.replies},{k:'interviews',v:d.outcomes.interviews},{k:'offers',v:d.outcomes.offers}],'k','v');
+    $('cpPlaced').innerHTML=d.placed.map(function(x){return '<div class="cp-pc"><b>'+esc(x.initials)+'</b><span>'+esc(x.role)+'</span><span class="cp-small">'+esc(x.city)+'</span></div>';}).join('');
     $('cpSubj').textContent='Subject: '+d.email.subject;
     $('cpBody').textContent=d.email.body;
-    $('cpDash').hidden=false;
   }
+  if(window.CP_FIRST) render(window.CP_FIRST);
+  var dash=$('cpDash');
+  document.addEventListener('click',function(e){
+    var b=e.target.closest('[data-cpview]'); if(!b) return;
+    dash.setAttribute('data-view',b.getAttribute('data-cpview'));
+    [].forEach.call(document.querySelectorAll('[data-cpview]'),function(x){x.setAttribute('aria-pressed',String(x===b));});
+  });
   var demo=$('cpDemo');
   if(demo) demo.addEventListener('submit',function(e){
     e.preventDefault();
     var q=new URLSearchParams(new FormData(demo)).toString();
     fetch('/api/campus/sample?'+q,{headers:{'Accept':'application/json'}}).then(function(r){return r.json();})
-      .then(function(d){render(d); $('cpDash').scrollIntoView({behavior:'smooth',block:'start'});})
+      .then(function(d){render(d);})
       .catch(function(){});
   });
   var f=$('cpPilot');

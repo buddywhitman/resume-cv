@@ -57,7 +57,7 @@ class PageTests(unittest.TestCase):
     def test_page_says_sample_and_has_pilot_form(self):
         body = campus.page_body()
         self.assertIn("Sample data.", body)
-        self.assertIn("See what your batch can apply to this week.", body)
+        self.assertIn("Close the gap between what you teach and who is hiring.", body)
         self.assertIn("Start a 90-day pilot", body)
         self.assertIn("/api/campus/pilot-request", body)
         self.assertIn("/api/campus/sample", body)
@@ -69,8 +69,41 @@ class PageTests(unittest.TestCase):
 
     def test_no_institution_named(self):
         src = open(os.path.join(HERE, "campus.py"), encoding="utf-8").read().lower()
-        for name in ("manipal", "mahe", "amity", "iit ", "nit ", "vit ", "bits pilani"):
-            self.assertNotIn(name, src)
+        # Whole words: "unit testing" is not NIT.
+        for name in ("manipal", "mahe", "amity", "iit", "nit", "vit", "bits pilani"):
+            self.assertNotRegex(src, r"\b" + re.escape(name) + r"\b")
+
+
+class GapTests(unittest.TestCase):
+    def test_three_way_gap_and_actions(self):
+        d = campus.sample(2027, "btech", "cse", 120)
+        g = d["skill_gap"]
+        self.assertGreaterEqual(len(g), 6)
+        self.assertEqual([x["demand"] for x in g], sorted((x["demand"] for x in g), reverse=True))
+        for x in g:
+            self.assertIn(x["taught"], ("taught", "elective", "not taught"))
+            self.assertTrue(0 <= x["resumes"] <= 100 and 0 <= x["demand"] <= 100)
+            if x["taught"] == "not taught" and x["demand"] >= 30:
+                self.assertEqual(x["owner"], "hod")
+
+    def test_prep_lists_only_missing_skills(self):
+        p = campus.sample(2027, "btech", "ece", 80)["prep"]
+        self.assertEqual({s["skill"] for s in p["steps"]}, set(p["asks"]) - set(p["has"]))
+        self.assertTrue(all(s["do"] for s in p["steps"]))
+
+    def test_readiness_and_placed_name_no_one(self):
+        d = campus.sample(2027, "mba", "management", 60)
+        self.assertEqual(len(d["readiness"]), 5)
+        for x in d["placed"]:
+            self.assertRegex(x["initials"], r"^[A-Z]\.[A-Z]\.$")
+            self.assertNotIn("company", x)   # no employer is invented for a sample student
+
+    def test_page_has_role_views_and_first_render(self):
+        body = campus.page_body()
+        for v in ("placement", "hod", "provost"):
+            self.assertIn(f'data-cpview="{v}"', body)
+        self.assertIn("window.CP_FIRST=", body)
+        self.assertNotIn("</script><", body.split("window.CP_FIRST=")[1].split(";(function")[0])
 
 
 class RequestTests(unittest.TestCase):

@@ -999,6 +999,13 @@ The page has no price; the pilot terms are sent after the call. Events: `campus_
 `pilot_requested` (docs/observability.md). Slice 2 (invite link, student seats, batch dashboard, weekly
 email) is specified in docs/plan/bl-22-campus-pilot.md.
 
+
+Page v2 (2026-12-20): role switch (placement head, HoD, provost), three-way skill gap
+(employers vs syllabus vs resumes), per-apply prep steps, readiness by school and an opt-in
+white-label placements preview, all from `campus.sample()` (still sample data). The first
+sample renders from inline JSON (`window.CP_FIRST`), so the dashboard is there on load without a
+fetch. Detail: docs/plan/bl-22-campus-pilot.md, "Page v2".
+
 ## Weekly Hunt Plan (BL-16, and BL-13's remainder, 2026-12-16)
 
 `hunt_plan.py` holds the rules; the tracker draws the same plan in the browser
