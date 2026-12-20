@@ -257,14 +257,14 @@ PAGE_CSS = """
 .brief .k{font:700 12px/1.2 'JetBrains Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .brief h1{font:800 clamp(28px,3.4vw,44px)/1.08 'Bricolage Grotesque',sans-serif;margin:8px 0 6px;letter-spacing:-.01em}
 .brief .sub{color:var(--muted);margin:0 0 20px;font-size:15px}
-.brief .head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.brief .head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:18px}
 .brief .acts{display:flex;gap:8px}
 .brief .acts a,.brief .acts button{font:700 14px/1 'Hanken Grotesk',sans-serif;padding:11px 16px;border:2px solid var(--text);
   background:var(--surface);color:var(--text);cursor:pointer;text-decoration:none}
 .brief .acts .go{background:var(--lime);color:#14110F;border-color:#14110F}
-.brief .hl{list-style:none;padding:16px 18px;margin:0 0 22px;border:2px solid var(--text);background:var(--surface)}
-.brief .hl li{font-weight:700;font-size:17px;line-height:1.4;padding:3px 0}
-.brief .hl li::before{content:"→ ";color:var(--violet)}
+.brief .bk-hl{list-style:none;color:var(--text);padding:16px 18px;margin:0 0 22px;border:2px solid var(--text);background:var(--surface)}
+.brief .bk-hl li{color:var(--text);font-weight:700;font-size:17px;line-height:1.4;padding:3px 0}
+.brief .bk-hl li::before{content:"→ ";color:var(--violet)}
 .brief table{width:100%;border-collapse:collapse;font-size:14px;background:var(--surface);color:var(--text)}
 .brief th{font:700 11px/1.2 'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:.05em;text-align:left;
   padding:10px 8px;border-bottom:2px solid var(--text);color:var(--muted);white-space:nowrap}
@@ -274,25 +274,30 @@ PAGE_CSS = """
 .brief .tag{display:inline-block;font:700 10px/1 'JetBrains Mono',monospace;padding:3px 5px;margin-left:6px;
   border:1px solid currentColor;text-transform:uppercase;vertical-align:1px}
 .brief .up{color:#11823B}.brief .dn{color:#C2261C}
-.brief .chips span{display:inline-block;padding:2px 7px;margin:0 4px 4px 0;border:1px solid var(--border,rgba(20,17,15,.2));font-size:12.5px}
+.brief .bk-sk{white-space:normal;min-width:180px}
+.brief .bk-sk span{display:inline-block;padding:2px 7px;margin:0 4px 4px 0;border:1px solid var(--border,rgba(20,17,15,.2));font-size:12.5px}
 .brief .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 22px}
 .brief .tile{border:2px solid var(--text);background:var(--surface);padding:14px 16px}
 .brief .tile b{display:block;font:800 30px/1.1 'Bricolage Grotesque',sans-serif}
 .brief .tile span{color:var(--muted);font-size:13px}
 .brief h2{font:800 20px/1.2 'Bricolage Grotesque',sans-serif;margin:26px 0 10px}
 .brief .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.brief .cols>div{min-width:0}
 .brief .foot{margin-top:24px;color:var(--muted);font-size:12.5px;line-height:1.5}
 .brief .empty{color:var(--muted);padding:12px 0}
-.brief .scroll{overflow-x:auto}
+.brief .scroll{overflow-x:auto;max-width:100%}
+.brief .scroll table{min-width:520px}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .brief .up{color:#5FE08C}:root:not([data-theme=light]) .brief .dn{color:#FF8078}}
 :root[data-theme=dark] .brief .up{color:#5FE08C}:root[data-theme=dark] .brief .dn{color:#FF8078}
 @media (max-width:760px){.brief .grid,.brief .cols{grid-template-columns:1fr}.brief{padding:20px 16px 48px}}
 @media print{
   @page{size:A4 landscape;margin:12mm}
-  header,footer,nav,.site-header,.site-footer,.brief .acts,#cookie-banner{display:none!important}
+  header,footer,nav,.site-header,.site-footer,.brief .acts,#cookie-banner,#consentBanner,.consent{display:none!important}
+  .brief{font-size:12px;--text:#14110F;--muted:#4A453E;--surface:#fff;--border:rgba(20,17,15,.2)}.brief h1{font-size:28px}.brief .bk-hl li{color:var(--text);font-size:13px}.brief td,.brief th{padding:5px 6px}
+  .brief .tile b{font-size:22px}.brief .grid{margin-bottom:10px}
   body{background:#fff!important}
   .brief{padding:0;max-width:none;color:#000}
-  .brief table,.brief .tile,.brief .hl{background:#fff}
+  .brief table,.brief .tile,.brief .bk-hl{background:#fff}
   .brief h2{margin-top:14px}
 }
 """
@@ -346,9 +351,9 @@ def render_vc(brief: dict, data: dict, today: Optional[date] = None) -> str:
             f'<td class="n">{_share(r["repost_rate"])}</td>'
             f'<td class="n">{"–" if r["median_days_open"] is None else r["median_days_open"]}</td>'
             f'<td class="n">{_share(r["old_share"])}</td>'
-            f'<td class="chips">{chips}</td></tr>')
+            f'<td class="bk-sk">{chips}</td></tr>')
     hl = "".join(f"<li>{E(h)}</li>" for h in data.get("headline") or [])
-    inner = ((f'<ul class="hl">{hl}</ul>' if hl else "") +
+    inner = ((f'<ul class="bk-hl">{hl}</ul>' if hl else "") +
              '<div class="scroll"><table><thead><tr><th>Company</th><th>Open roles</th><th>30d</th><th>60d</th>'
              '<th>Repost rate</th><th>Median days open</th><th>Open &gt; 60d</th><th>New skills in postings</th>'
              f'</tr></thead><tbody>{"".join(trs)}</tbody></table></div>')
@@ -370,10 +375,10 @@ def render_uni(brief: dict, data: dict, today: Optional[date] = None) -> str:
         f'<tr><td><b>{E(r["skill"])}</b></td><td class="n">{r.get("roles", "–")}</td>'
         f'<td class="n{_cls(r.get("growth_4w"))}">{_pct(None if r.get("growth_4w") is None else 100 * r["growth_4w"], True)}</td>'
         f'<td class="n">{r.get("new_30d", "–")}</td></tr>' for r in data["rising"])
-    rising_t = (f'<table><thead><tr><th>Skill</th><th>Entry roles</th><th>4-week growth</th><th>New in 30d</th></tr></thead>'
-                f'<tbody>{rising}</tbody></table>' if rising else '<p class="empty">No untaught skill clears five open roles yet.</p>')
+    rising_t = (f'<div class="scroll"><table><thead><tr><th>Skill</th><th>Entry roles</th><th>4-week growth</th><th>New in 30d</th></tr></thead>'
+                f'<tbody>{rising}</tbody></table></div>' if rising else '<p class="empty">No untaught skill clears five open roles yet.</p>')
     low = "".join(f'<tr><td>{E(r["skill"])}</td><td class="n">{r.get("roles", 0)}</td></tr>' for r in data["low_demand"])
-    low_t = (f'<table><thead><tr><th>Taught skill</th><th>Entry roles</th></tr></thead><tbody>{low}</tbody></table>'
+    low_t = (f'<div class="scroll"><table><thead><tr><th>Taught skill</th><th>Entry roles</th></tr></thead><tbody>{low}</tbody></table></div>'
              if low else '<p class="empty">Every taught skill has live demand.</p>')
     br = "".join(
         f'<tr><td>{E(COUNTRIES.get(b["country"], b["country"]))}</td><td class="n">{E(str(b["break_date"]))}</td>'
@@ -381,13 +386,13 @@ def render_uni(brief: dict, data: dict, today: Optional[date] = None) -> str:
         f'<td class="n{_cls(b["shift_pp"])}">{_pts(b["shift_pp"])}</td>'
         f'<td class="n">{"" if not (b.get("coverage") or {}).get("coincides") else "near a coverage change"}</td></tr>'
         for b in data["breaks"])
-    br_t = (f'<table><thead><tr><th>Country</th><th>Since</th><th>Roles stating sponsorship</th><th>Shift</th><th></th></tr></thead>'
-            f'<tbody>{br}</tbody></table>' if br else
+    br_t = (f'<div class="scroll"><table><thead><tr><th>Country</th><th>Since</th><th>Roles stating sponsorship</th><th>Shift</th><th></th></tr></thead>'
+            f'<tbody>{br}</tbody></table></div>' if br else
             '<p class="empty">No significant change in stated sponsorship in the last 120 days.</p>')
     emp = "".join(f'<tr><td><b>{E(e["name"])}</b></td><td class="n">{e["entry_open"]}</td>'
                   f'<td class="n{_cls(e["d30"])}">{_pct(e["d30"], True)}</td></tr>' for e in data["employers"])
-    emp_t = (f'<h2>Your recruiters, entry-level</h2><table><thead><tr><th>Employer</th><th>Entry roles open</th>'
-             f'<th>30d (new grad)</th></tr></thead><tbody>{emp}</tbody></table>') if emp else ""
+    emp_t = (f'<h2>Your recruiters, entry-level</h2><div class="scroll"><table><thead><tr><th>Employer</th><th>Entry roles open</th>'
+             f'<th>30d (new grad)</th></tr></thead><tbody>{emp}</tbody></table></div>') if emp else ""
     inner = (tiles +
              '<div class="cols"><div><h2>Rising skills the syllabus does not teach</h2>' + rising_t + '</div>'
              '<div><h2>Taught skills employers barely ask for</h2>' + low_t + '</div></div>'
