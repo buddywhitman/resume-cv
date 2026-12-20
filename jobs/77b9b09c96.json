@@ -1,0 +1,46 @@
+{
+ "ats": "greenhouse",
+ "company": "Pure Storage",
+ "coverage": 1.0,
+ "dedupe_key": "purestoragedevopsengineer",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "stretch"
+ },
+ "first_seen": "2026-12-20T02:16:27Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-12-20T02:21:00Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "77b9b09c96",
+ "jd_match": 0.8,
+ "location": "Bangalore, India",
+ "location_scope": "india",
+ "packet": "applications/77b9b09c96",
+ "posted_at": "2026-12-16",
+ "reasons": [
+  "role family: platform / infrastructure (+26)",
+  "seniority None, yoe_min None (+16)",
+  "location: Bengaluru on-site (+20)"
+ ],
+ "score": 70,
+ "source": "board:greenhouse",
+ "status": "tailored",
+ "tier": "mass",
+ "title": "Devops Engineer",
+ "track": "platform",
+ "updated_at": "2026-12-20T02:21:00Z",
+ "url": "https://job-boards.greenhouse.io/purestorage/jobs/8476128",
+ "work_mode": null
+}

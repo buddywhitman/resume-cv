@@ -24,21 +24,35 @@ Infrastructure & DevOps Experienced Fulltime Permanent
 
 Zurich
 
-2d
+1d
+
+Network Security Engineer (m/w/d) 80 - 100%
+Security Engineering
+
+Lucerne, Lucerne
+
+5d
 
 Senior Network Engineer
 Infrastructure & DevOps Experienced Fulltime Permanent
 
 Luzern
 
-2d
+1d
+
+Senior Network & Infrastructure Engineer
+System and Network Administration Befristeter Arbeitsvertrag Berufserfahren
+
+Bern
+
+1w
 
 Junior IT Security Consultant (m/w/d)- 100%
 IT Security Praktikumsvertrag Internship
 
 Zug
 
-1w
+2w
 
 PO
 Network Customer Support Engineer
@@ -46,28 +60,21 @@ Customer Success Full Time
 
 Zürich
 
-1mo
+1w
 
 Network Engineer (w/m/d) 80-100%
 System and Network Administration Unbefristeter Arbeitsvertrag
 
 Bern
 
-1w
+2w
 
 Senior Systems & Network Engineer (80–100%)
 Aargau Mid Fulltime Permanent
 
 Villigen
 
-1w
-
-System Engineer - Cloud, Network & Security (m/w/d)
-Infrastructure & DevOps Experienced Fulltime Permanent
-
-Steinhausen
-
-2d
+3w
 
 Security Operations Engineer 80–100 % (m/w)
 IT Security Unbefristeter Arbeitsvertrag Berufserfahren
@@ -81,14 +88,7 @@ IT Security Unbefristeter Arbeitsvertrag
 
 Bern
 
-1w
-
-Lead IT Auditor Privatbank
-IT Security Unbefristeter Arbeitsvertrag Berufserfahren
-
-Zürich
-
-2d
+2w
 
 Footer
 
@@ -107,31 +107,31 @@ You can find opportunities with visa sponsorship and remote / home office roles.
 
 two.jobs Jobs
 Harmattan Ai Jobs
-Canonical_Managed_Posts Jobs
 PROSTAFF Schweiz GmbH Jobs
 Adaptyv Jobs
+Canonical_Managed_Posts Jobs
+SwissPeak Partners GmbH Jobs
 Excellent Go4 Jobs
 Coopers Group AG Jobs
 Sonarsource Jobs
-Actcareers Jobs
 Oviva Jobs
-SwissPeak Partners GmbH Jobs
-Wavestone Germany AG Jobs
+Actcareers Jobs
 Anybotics Jobs
-Salonkee Jobs
-BucherInvest AG Jobs
+Wavestone Germany AG Jobs
 Destinusgroup Jobs
-PureGym AG Jobs
-IQ Plus AG Jobs
+Salonkee Jobs
 cross-ING AG Jobs
+BucherInvest AG Jobs
+BLP Digital AG Jobs
+IQ Plus AG Jobs
+PureGym AG Jobs
+Flink Jobs
+Aveniq AG Jobs
 ionq Jobs
 bigawin ag Jobs
-p3b AG Jobs
-Nebius Jobs
 Enactintelligence Jobs
-Flink Jobs
-databricks Jobs
-Benchling Jobs
+Nebius Jobs
+Eh Energy Jobs
+Callista Group AG Jobs
 BSI Software Jobs
-Boxtop AG Jobs
-p4b Jobs
+Proxima Fusion GmbH Jobs

@@ -1,0 +1,76 @@
+[
+ {
+  "label": "First Name",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Last Name",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Email",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Phone",
+  "required": false,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Resume/CV",
+  "required": true,
+  "type": "input_file",
+  "options": []
+ },
+ {
+  "label": "Cover Letter",
+  "required": false,
+  "type": "input_file",
+  "options": []
+ },
+ {
+  "label": "Skype ID",
+  "required": false,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "LinkedIn Profile",
+  "required": false,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Website",
+  "required": false,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Expected Salary",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "How did you hear about this job?",
+  "required": false,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Point of Data Transfer",
+  "required": true,
+  "type": "multi_value_multi_select",
+  "options": [
+   "Confirm"
+  ]
+ }
+]

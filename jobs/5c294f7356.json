@@ -1,0 +1,48 @@
+{
+ "ats": "lever",
+ "company": "Palantir",
+ "coverage": 1.0,
+ "dedupe_key": "palantirfullstacksoftwareengineersovereignaiplatform",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "stretch: on-site abroad; the posting offers visa sponsorship or relocation",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
+   "stretch: asks for up to 2 years (- 2+ years of frontend software engineering experience.)"
+  ],
+  "remote": false,
+  "verdict": "stretch"
+ },
+ "employment_type": "Full-time",
+ "first_seen": "2026-12-20T02:16:14Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-12-20T02:21:02Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "5c294f7356",
+ "jd_match": 0.8,
+ "location": "London, United Kingdom",
+ "location_scope": "abroad",
+ "packet": "applications/5c294f7356",
+ "reasons": [
+  "role family: full-stack / product engineering (+32)",
+  "seniority None, yoe_min None (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)"
+ ],
+ "score": 61,
+ "source": "board:lever",
+ "status": "tailored",
+ "tier": "mass",
+ "title": "Full Stack Software Engineer - Sovereign AI Platform",
+ "track": "full-stack",
+ "updated_at": "2026-12-20T02:21:02Z",
+ "url": "https://jobs.lever.co/palantir/ed33f634-71ca-47d4-89c0-9bb1eaea1878",
+ "work_mode": null
+}

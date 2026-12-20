@@ -1,0 +1,108 @@
+[
+ {
+  "label": "First Name",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Last Name",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Email",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Phone",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Resume/CV",
+  "required": true,
+  "type": "input_file",
+  "options": []
+ },
+ {
+  "label": "Cover Letter",
+  "required": false,
+  "type": "input_file",
+  "options": []
+ },
+ {
+  "label": "Are you currently an employee at Dataiku?",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "Yes",
+   "No"
+  ]
+ },
+ {
+  "label": "Are you currently located in France, the United Kingdom or Spain?",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "Yes",
+   "No, but I'm willing to relocate",
+   "No, I would prefer to work remotely from another country"
+  ]
+ },
+ {
+  "label": "Would you require a visa sponsorship or visa transfer for this opportunity?",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "Yes",
+   "No"
+  ]
+ },
+ {
+  "label": "What are your salary expectations?",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Please describe your relevant experience/skills for this particular position",
+  "required": true,
+  "type": "textarea",
+  "options": []
+ },
+ {
+  "label": "Which theme(s) described in the job posting interest you the most?",
+  "required": true,
+  "type": "textarea",
+  "options": []
+ },
+ {
+  "label": "When would you be available to start? ",
+  "required": false,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Current Company",
+  "required": false,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "LinkedIn URL",
+  "required": false,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Github URL",
+  "required": false,
+  "type": "input_text",
+  "options": []
+ }
+]

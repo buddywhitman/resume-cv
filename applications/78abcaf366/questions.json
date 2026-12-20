@@ -1,0 +1,171 @@
+[
+ {
+  "label": "First Name",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Last Name",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Preferred First Name",
+  "required": false,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Email",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Phone",
+  "required": false,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Resume/CV",
+  "required": false,
+  "type": "input_file",
+  "options": []
+ },
+ {
+  "label": "Cover Letter",
+  "required": false,
+  "type": "input_file",
+  "options": []
+ },
+ {
+  "label": "LinkedIn Profile",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Website",
+  "required": false,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Current Salary (LPA)",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "Less than 3 LPA",
+   "3 - 6 LPA",
+   "6 - 9 LPA",
+   "9 - 12 LPA",
+   "12 - 15 LPA",
+   "15 - 18 LPA",
+   "18 - 21 LPA",
+   "21 - 24 LPA",
+   "24 - 27 LPA",
+   "27 - 30 LPA",
+   "30 - 33 LPA",
+   "33 - 36 LPA",
+   "36 - 39 LPA",
+   "39 - 42 LPA",
+   "42 - 45 LPA",
+   "45 - 50 LPA",
+   "50 - 55 LPA",
+   "55 - 60 LPA",
+   "60 - 65 LPA",
+   "65 - 70 LPA",
+   "70 - 75 LPA",
+   "75 - 80 LPA",
+   "80 - 85 LPA",
+   "85 - 90 LPA",
+   "90 - 95 LPA",
+   "95 - 100 LPA",
+   "100 - 105 LPA",
+   "105 - 110 LPA",
+   "110 - 115 LPA",
+   "115 - 120 LPA",
+   "120 - 125 LPA",
+   "125 - 130 LPA",
+   "130 - 135 LPA",
+   "135 - 140 LPA",
+   "140 - 145 LPA",
+   "145 - 150 LPA",
+   "More than 150 LPA"
+  ]
+ },
+ {
+  "label": "Expected Salary (LPA)",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "Less than 3 LPA",
+   "3 - 6 LPA",
+   "6 - 9 LPA",
+   "9 - 12 LPA",
+   "12 - 15 LPA",
+   "15 - 18 LPA",
+   "18 - 21 LPA",
+   "21 - 24 LPA",
+   "24 - 27 LPA",
+   "27 - 30 LPA",
+   "30 - 33 LPA",
+   "33 - 36 LPA",
+   "36 - 39 LPA",
+   "39 - 42 LPA",
+   "42 - 45 LPA",
+   "45 - 50 LPA",
+   "50 - 55 LPA",
+   "55 - 60 LPA",
+   "60 - 65 LPA",
+   "65 - 70 LPA",
+   "70 - 75 LPA",
+   "75 - 80 LPA",
+   "80 - 85 LPA",
+   "85 - 90 LPA",
+   "90 - 95 LPA",
+   "95 - 100 LPA",
+   "100 - 105 LPA",
+   "105 - 110 LPA",
+   "110 - 115 LPA",
+   "115 - 120 LPA",
+   "120 - 125 LPA",
+   "125 - 130 LPA",
+   "130 - 135 LPA",
+   "135 - 140 LPA",
+   "140 - 145 LPA",
+   "145 - 150 LPA",
+   "More than 150 LPA"
+  ]
+ },
+ {
+  "label": "Total Year of Work Experience (Excluding Internship)",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Notice Period",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "Immediate",
+   "15 Days",
+   "30 Days",
+   "60 Days",
+   "90 Days"
+  ]
+ },
+ {
+  "label": "Are you comfortable working from office 5 days a week? (Location - Koramangala, Bengaluru)",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "Yes",
+   "No"
+  ]
+ }
+]

@@ -1,5 +1,5 @@
 # Middle Backend Developer (Node.js)
-MasterBorn · Remote
+MasterBorn · Wrocław
 https://jobs.lever.co/masterborn-2/7145dd89-1fd6-4300-896d-08b84340c56b
 
 We're looking for a Backend Developer to build and evolve applications for our US clients - from early-stage MVPs to established products in FinTech, SportsTech, MedTech, and other industries.

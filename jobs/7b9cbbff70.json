@@ -3,21 +3,19 @@
  "company": "Telnyx",
  "dedupe_key": "telnyxsoftwareengineerelixirtelephony",
  "elig": {
-  "checked_with_jd": true,
-  "contractor_route": false,
+  "checked_with_jd": false,
   "needs": [
-   "stage"
+   "jd"
   ],
   "reasons": [
-   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more",
-   "stretch: asks for up to 2 years (- Have 2+ years of professional software development experience with the Elixir programmin)"
+   "unknown: could not read the description (HTTP Error 404: Not Found)"
   ],
-  "remote": true,
   "verdict": "unknown"
  },
  "first_seen": "2026-11-17T02:18:01Z",
  "history": [],
  "id": "7b9cbbff70",
+ "jd_failures": 1,
  "location": "Remote",
  "location_scope": "remote",
  "posted_at": "2026-10-26",
@@ -32,7 +30,7 @@
  "tier": "mass",
  "title": "Software Engineer, Elixir - Telephony",
  "track": "backend",
- "updated_at": "2026-12-16T02:18:47Z",
+ "updated_at": "2026-12-20T02:19:26Z",
  "url": "https://job-boards.greenhouse.io/telnyx54/jobs/8044090003",
  "work_mode": "remote"
 }

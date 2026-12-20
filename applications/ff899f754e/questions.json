@@ -47,11 +47,8 @@
  {
   "label": "What city are you located in?",
   "required": true,
-  "type": "multi_value_single_select",
-  "options": [
-   "Yes",
-   "No"
-  ]
+  "type": "input_text",
+  "options": []
  },
  {
   "label": "Are you currently pursuing a degree in Computer Science, Data Science, Artificial Intelligence or related discipline? ",
@@ -99,12 +96,12 @@
   "required": true,
   "type": "multi_value_single_select",
   "options": [
-   "A1",
-   "A2",
-   "B1",
-   "B2",
-   "C1",
-   "C2"
+   "A1 – Beginner: I can use basic everyday phrases if the other person speaks slowly and clearly.",
+   "A2 – Elementary: I can communicate in simple, routine exchanges on familiar topics.",
+   "B1 – Intermediate: I can understand the main points on familiar topics and describe experiences and plans.",
+   "B2 – Upper Intermediate: I can speak fluently enough to talk with native speakers without strain, including about technical topics in my field.",
+   "C1 – Advanced: I can express myself fluently and spontaneously for social, academic and professional purposes.",
+   "C2 – Proficient: I can understand virtually everything and express myself precisely, even in complex situations."
   ]
  },
  {

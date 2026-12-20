@@ -1,5 +1,5 @@
 # Junior Backend Developer (Python)
-MasterBorn · Remote
+MasterBorn · Wrocław
 https://jobs.lever.co/masterborn-2/d283927e-859f-438d-a75b-04fa1e1b78be
 
 We're looking for a Junior Backend Developer to help build and improve applications for our US clients - from early-stage MVPs to established products in FinTech, SportsTech, MedTech, and other industries.

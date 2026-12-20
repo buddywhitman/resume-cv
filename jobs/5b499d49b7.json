@@ -1,0 +1,39 @@
+{
+ "ats": "greenhouse",
+ "company": "Twilio",
+ "dedupe_key": "twiliosoftwareengineersupernetwork",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": true,
+  "needs": [
+   "stage"
+  ],
+  "reasons": [
+   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more",
+   "stretch: remote listed for 'ireland' with no residency or authorisation requirement: apply as a contractor through your Indian company",
+   "stretch: asks for up to 2 years (- 2+ years of professional software engineering experience, with a focus on backend develo)"
+  ],
+  "remote": true,
+  "verdict": "unknown"
+ },
+ "first_seen": "2026-12-20T02:17:55Z",
+ "history": [],
+ "id": "5b499d49b7",
+ "location": "Remote - Ireland",
+ "location_scope": "remote",
+ "posted_at": "2026-12-16",
+ "reasons": [
+  "role family: systems / backend / distributed (+20)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, listed for ireland: open through the contractor route unless the description closes it (+14)"
+ ],
+ "score": 58,
+ "source": "board:greenhouse",
+ "status": "needs_check",
+ "tier": "mass",
+ "title": "Software Engineer Supernetwork",
+ "track": "backend",
+ "updated_at": "2026-12-20T02:20:03Z",
+ "url": "https://job-boards.greenhouse.io/twilio/jobs/8494647",
+ "work_mode": "remote"
+}

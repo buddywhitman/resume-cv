@@ -3,20 +3,19 @@
  "company": "G-P",
  "dedupe_key": "gpsoftwareengineeringintern6monthplacementjanuaryjune2027",
  "elig": {
-  "checked_with_jd": true,
-  "contractor_route": false,
+  "checked_with_jd": false,
   "needs": [
-   "stage"
+   "jd"
   ],
   "reasons": [
-   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more"
+   "unknown: could not read the description (HTTP Error 404: Not Found)"
   ],
-  "remote": true,
   "verdict": "unknown"
  },
  "first_seen": "2026-11-29T14:16:44Z",
  "history": [],
  "id": "6b26db9bda",
+ "jd_failures": 1,
  "location": "Ireland (Remote-First)",
  "location_scope": "remote",
  "posted_at": "2026-11-25",
@@ -32,7 +31,7 @@
  "tier": "mass",
  "title": "Software Engineering Intern (6-Month Placement: January – June 2027)",
  "track": "backend",
- "updated_at": "2026-12-16T02:18:47Z",
+ "updated_at": "2026-12-20T02:19:20Z",
  "url": "https://job-boards.greenhouse.io/globalizationpartners/jobs/8205550003",
  "work_mode": "remote"
 }

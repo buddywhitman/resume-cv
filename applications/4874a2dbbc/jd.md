@@ -1,5 +1,5 @@
 # Middle Backend Developer (Python)
-MasterBorn · Remote
+MasterBorn · Wrocław
 https://jobs.lever.co/masterborn-2/3454b308-4463-4900-a96c-3d293df598c9
 
 Are you a Python enthusiast with a passion for developing scalable and high-performing applications? 
@@ -92,6 +92,3 @@ Recruitment process:
 Meaningful projects, top-notch experts and value-driven workplace
 Sound good?
 Apply now!
-
-Compensation: Salary: PLN 10.000 - 18.000 + VAT (B2B)
-

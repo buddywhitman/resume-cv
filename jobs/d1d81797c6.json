@@ -3,21 +3,19 @@
  "company": "Newsweek",
  "dedupe_key": "newsweekfrontendsoftwareengineer",
  "elig": {
-  "checked_with_jd": true,
-  "contractor_route": true,
+  "checked_with_jd": false,
   "needs": [
-   "stage"
+   "jd"
   ],
   "reasons": [
-   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more",
-   "stretch: remote listed for 'argentina' with no residency or authorisation requirement: apply as a contractor through your Indian company"
+   "unknown: could not read the description (HTTP Error 404: Not Found)"
   ],
-  "remote": true,
   "verdict": "unknown"
  },
  "first_seen": "2026-11-26T02:15:13Z",
  "history": [],
  "id": "d1d81797c6",
+ "jd_failures": 1,
  "location": "Remote, Argentina",
  "location_scope": "remote",
  "posted_at": "2026-11-24",
@@ -32,7 +30,7 @@
  "tier": "mass",
  "title": "Frontend Software Engineer",
  "track": "backend",
- "updated_at": "2026-12-16T02:18:48Z",
+ "updated_at": "2026-12-20T02:20:03Z",
  "url": "https://job-boards.greenhouse.io/newsweek/jobs/4731789006",
  "work_mode": "remote"
 }

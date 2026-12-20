@@ -4,22 +4,20 @@
  "company": "WSP",
  "dedupe_key": "wspassistantconsultantecology",
  "elig": {
-  "checked_with_jd": true,
-  "contractor_route": null,
+  "checked_with_jd": false,
   "needs": [
-   "stage"
+   "jd"
   ],
   "reasons": [
-   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more",
-   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+   "unknown: could not read the description (page text too short)"
   ],
-  "remote": false,
   "verdict": "unknown"
  },
  "employment_type": "full_time",
  "first_seen": "2026-11-14T22:24:13Z",
  "history": [],
  "id": "70faaaa071",
+ "jd_failures": 1,
  "location": "Bengaluru, Karnataka, India",
  "location_scope": "india",
  "posted_at": "2026-11-06",
@@ -36,7 +34,7 @@
  "tier": "mass",
  "title": "Assistant Consultant- Ecology",
  "track": null,
- "updated_at": "2026-12-16T02:18:48Z",
+ "updated_at": "2026-12-20T02:19:48Z",
  "url": "https://emit.fa.ca3.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_2001/job/98335",
  "visa_likelihood": 0.028,
  "work_mode": "unspecified",
