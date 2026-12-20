@@ -8360,6 +8360,17 @@ class DashboardHandler(BaseHTTPRequestHandler):
             if snap is not None:
                 if seg == "archive":
                     html_out = _ix_html("archive", snap, lambda: hiring_index.render_archive(snap, PUBLIC_BASE_URL))
+                elif seg.startswith("vs/"):
+                    hit = hiring_index.vs_lookup(snap, seg[3:])
+                    if hit and hit[0] != seg[3:]:
+                        # One URL per pair: the reversed order redirects to the canonical one.
+                        self.send_response(301)
+                        self.send_header("Location", "/index/vs/" + hit[0])
+                        self.send_header("Content-Length", "0")
+                        self.end_headers()
+                        return
+                    if hit:
+                        html_out = _ix_html("vs:" + hit[0], snap, lambda: hiring_index.render_vs(snap, hit[0], PUBLIC_BASE_URL))
                 elif seg in hiring_index.SECTIONS:
                     html_out = _ix_html("section:" + seg, snap, lambda: hiring_index.render_section(snap, seg, PUBLIC_BASE_URL))
                 elif re.fullmatch(r"20\d\d-(0[1-9]|1[0-2])", seg) and seg in (snap.get("issues") or {}):
@@ -14679,7 +14690,7 @@ def _ix_html(key: str, snap: dict, build) -> str:
     k = (key, snap.get("built_at"))
     hit = _IX_HTML.get(k)
     if hit is None:
-        if len(_IX_HTML) > 64:
+        if len(_IX_HTML) > 400:
             _IX_HTML.clear()
         hit = _IX_HTML[k] = _hub_shell(build())
     return hit
