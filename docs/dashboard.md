@@ -415,6 +415,20 @@ yx1ahvib3e) rides in `_GTM_HEAD` and the template head. Check with
 `python scripts/audits/seo_audit.py` (prod) or `--base http://127.0.0.1:<port> --all` (local);
 it exits 1 on any finding.
 
+## Employer pages: `/jobs/at/<employer>` (job_hubs.py, 2026-12-20)
+
+"<Employer> jobs" is the commonest job search there is, and the answer is the employer's own
+board, which is what the index holds. Every employer with `HUB_MIN_COMPANY` (10) live direct
+roles gets a page in the `/jobs` family: open roles, roles opened and closed on its board in
+the last 7 days (`company_flow`: first seen / `closed_at`, docs/liveness.md), where and in what
+it hires (place chips link to the `/jobs/<place>` hub), stated visa sponsorship, the newest 50
+roles linked to the employer's own application page, an FAQ built from those numbers, and
+links to the biggest other employers. Same cache, template, sitemap and IndexNow as the other
+hubs; the slug is `slugify(company)` and when two spellings share one the bigger board keeps
+it. The sign-up link carries `company=<name>` (D3 intent, `links.intent_query`), so the first
+feed opens on that employer. `/jobs` lists the 60 biggest employers. Tests:
+`tests/test_employer_hubs.py`.
+
 ## Public job maps: `/map` (map_hubs.py, 2026-12-08)
 
 The visual, shareable twin of the `/jobs` hubs, made for links that travel (reels, DMs,
@@ -998,6 +1012,13 @@ Nothing is provisioned from it: the founder reads `GET /api/admin/campus-pilots`
 The page has no price; the pilot terms are sent after the call. Events: `campus_demo_viewed` and
 `pilot_requested` (docs/observability.md). Slice 2 (invite link, student seats, batch dashboard, weekly
 email) is specified in docs/plan/bl-22-campus-pilot.md.
+
+
+Page v2 (2026-12-20): role switch (placement head, HoD, provost), three-way skill gap
+(employers vs syllabus vs resumes), per-apply prep steps, readiness by school and an opt-in
+white-label placements preview, all from `campus.sample()` (still sample data). The first
+sample renders from inline JSON (`window.CP_FIRST`), so the dashboard is there on load without a
+fetch. Detail: docs/plan/bl-22-campus-pilot.md, "Page v2".
 
 ## Weekly Hunt Plan (BL-16, and BL-13's remainder, 2026-12-16)
 

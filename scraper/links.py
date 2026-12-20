@@ -243,4 +243,7 @@ def intent_query(spec: dict, places: dict, fields: dict | None = None) -> str:
         pairs.append(("level", "entry"))
     if spec.get("kind") == "visa":
         pairs.append(("visa", "1"))
+    co = str(spec.get("company") or "").strip().lower()
+    if co and _FREE.match(co) and not _pii(co):
+        pairs.append(("company", co))
     return urlencode(pairs)
