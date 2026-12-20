@@ -743,7 +743,7 @@ def _visa_leaders(rows) -> str:
 
 
 MK_CSS = """
-.mk-faq{margin:28px 0 0}.mk-faq h3{font-size:16px;margin:16px 0 4px}.mk-faq p{margin:0;max-width:72ch}
+.mk-faq{margin:28px 0 0}.mk-faq h3{font-size:16px;margin:16px 0 4px}.mk-faq p{margin:0;max-width:110ch}
 .mk{--up:#0a7a35;--dn:#c0281f;--up-bg:rgba(10,122,53,.14);--dn-bg:rgba(192,40,31,.14);--chip:var(--surface-2,#F3EFE3)}
 :root[data-theme=dark] .mk{--up:#5fe08c;--dn:#ff8078;--up-bg:rgba(95,224,140,.16);--dn-bg:rgba(255,128,120,.16)}
 .mk h1{font-size:clamp(28px,4.4vw,46px);line-height:1.05;margin:6px 0 8px}
