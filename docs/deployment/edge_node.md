@@ -15,7 +15,7 @@ The Employed by GuaqAI platform runs its primary ingestion engine and real-time 
 │   └── targets.json  # the employer-board catalogue
 ├── scraper.new/      # deploy staging (scripts/deploy_manual.sh, CI deploy job)
 ├── scraper.prev/     # the files the last deploy replaced = the rollback source
-└── targets-sync/     # sparse clone of this repo; maintenance.sh pushes targets.json back
+└── targets-sync/     # sparse clone of this repo; maintenance.sh pushes targets.json to data/targets-sync
 ~/ops/                # everything cron runs (bin/), its logs (logs/) and state (state/)
 ```
 
@@ -385,6 +385,14 @@ root into `~/ops/{bin,logs,state}`; the crontab became a versioned file
 The same pass found `~/targets-sync` deleted (around 2026-11-03), so weekly discovery had no
 way to push `targets.json` back to git and the next deploy would have reverted it. It is
 recreated as a 1 MB sparse clone at `~/guaq-ai/employed/targets-sync`.
+
+Since 2026-12-16 `main` and `beta` are protected, so the sync no longer pushes to `main`: it
+rebuilds the bot branch `data/targets-sync` from `beta` with the live file and force-pushes it
+(nobody else commits there), and `.github/workflows/data-sync-pr.yml` opens or keeps its PR
+into `beta` with auto-merge. Until that reaches a release, every deploy (CI's and
+`scripts/deploy_manual.sh`) runs `scripts/merge_targets.py`, which keeps the live boards the
+release lacks (main's entries win where both have the id). `tests/test_workflow_pushes.py`
+fails if any workflow or edge script pushes to `main` or `beta` again.
 
 ### GitHub Actions runner watchdog (`~/ops/bin/runner_watchdog.sh`, every 10 min)
 Source of truth: `ops/edge-node/bin/runner_watchdog.sh`, installed with the rest of

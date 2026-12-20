@@ -73,17 +73,10 @@ jobs:
           python scripts/maintenance/extract_overture_places.py --country "$ISO" --scope "$SCOPE" \
             --out "data/offices_ov_${CODE}.json.gz"
       - name: Open a PR into beta
-        env:
-          GH_TOKEN: ${{ github.token }}
-          CODE: ${{ inputs.code }}
-          REGION: ${{ inputs.region }}
-        run: |
-          git config user.name "github-actions"; git config user.email "actions@users.noreply.github.com"
-          for f in offices parks offices_ov; do if [ -f "scraper/data/${f}_${CODE}.json.gz" ]; then git add "scraper/data/${f}_${CODE}.json.gz"; fi; done
-          if git diff --cached --quiet; then echo "no change"; exit 0; fi
-          b="data/campuses-${CODE}-$(date +%Y%m%d-%H%M)"
-          git checkout -b "$b"
-          git commit -m "data(map): offices and tech parks from OpenStreetMap (${REGION})"
-          git push -u origin "$b"
-          gh pr create --base beta --head "$b" --title "data(map): offices and tech parks from OpenStreetMap (${REGION})" \
-            --body "Extracted by the Campus extract workflow: offices and parks from the Geofabrik ${REGION} extract (ODbL, OpenStreetMap contributors) and offices from Overture Maps places (CDLA-Permissive 2.0)."
+        uses: ./.github/actions/data-pr
+        with:
+          paths: scraper/data/offices_${{ inputs.code }}.json.gz scraper/data/parks_${{ inputs.code }}.json.gz scraper/data/offices_ov_${{ inputs.code }}.json.gz
+          branch: data/campuses-${{ inputs.code }}
+          title: "data(map): offices and tech parks from OpenStreetMap (${{ inputs.region }})"
+          body: "Extracted by the Campus extract workflow: offices and parks from the Geofabrik ${{ inputs.region }} extract (ODbL, OpenStreetMap contributors) and offices from Overture Maps places (CDLA-Permissive 2.0)."
+          release-pat: ${{ secrets.RELEASE_PAT }}

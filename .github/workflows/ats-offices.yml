@@ -23,15 +23,10 @@ jobs:
         working-directory: scraper
         run: python scripts/maintenance/harvest_ats_offices.py --out data/offices_ats.json.gz
       - name: Open a PR into beta
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          git config user.name "github-actions"; git config user.email "actions@users.noreply.github.com"
-          git add scraper/data/offices_ats.json.gz
-          if git diff --cached --quiet; then echo "no change"; exit 0; fi
-          b="data/ats-offices-$(date +%Y%m%d-%H%M)"
-          git checkout -b "$b"
-          git commit -m "data(map): employer offices from posting addresses"
-          git push -u origin "$b"
-          gh pr create --base beta --head "$b" --title "data(map): employer offices from posting addresses" \
-            --body "Harvested by the ATS offices workflow from employer-published posting addresses and coordinates."
+        uses: ./.github/actions/data-pr
+        with:
+          paths: scraper/data/offices_ats.json.gz
+          branch: data/ats-offices
+          title: "data(map): employer offices from posting addresses"
+          body: Harvested by the ATS offices workflow from employer-published posting addresses and coordinates.
+          release-pat: ${{ secrets.RELEASE_PAT }}

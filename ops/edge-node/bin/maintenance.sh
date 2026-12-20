@@ -160,28 +160,32 @@ esac
 # the runner's checkout is pinned to whatever SHA CI last built, so the push came back
 # "rejected ... the remote contains work that you do not have locally".
 #
-# Re-pointing at origin/main before writing makes this idempotent and race-tolerant: we
-# only ever contribute this one file, on top of whatever main currently is.
+# Re-pointing at origin/beta before writing makes this idempotent and race-tolerant: we
+# only ever contribute this one file, on top of whatever beta currently is.
 # Compared against the REPO, not against a before/after hash of this run. A run that
 # changes nothing can still have a backlog to push: the first weekly run added 116
 # boards and its push was rejected (stale checkout), and a within-run check would then
 # never retry - targets.json only changes when discovery finds something, so those 116
 # would sit unpushed until the next lucky discovery, and the next CI deploy would have
-# reverted them. Diffing against origin/main makes every run self-healing.
+# reverted them. Diffing against origin/beta makes every run self-healing.
 if true; then
   if [ -d "$SYNC_REPO/.git" ]; then
     pushed=0
     for attempt in 1 2; do
-      git -C "$SYNC_REPO" fetch -q --depth 1 origin main 2>>"$LOG" || break
+      # main and beta are protected (main only takes releases from beta), so the file goes to
+      # the bot branch data/targets-sync, rebuilt from beta every run; data-sync-pr.yml opens
+      # or refreshes its PR into beta. Deploys keep live-only boards meanwhile
+      # (scripts/merge_targets.py), so a release cut before the PR merges reverts nothing.
+      git -C "$SYNC_REPO" fetch -q --depth 1 origin beta 2>>"$LOG" || break
       # -f: the clone only ever carries this one file, and it is re-copied from the host
       # on the next line. Without it, one failed commit left scraper/targets.json
       # modified, every later checkout aborted ("Your local changes would be
       # overwritten"), and from 2026-10-11 each weekly discovery was reverted by the
       # next deploy - 108 boards, see issue #195.
-      git -C "$SYNC_REPO" checkout -q -f -B main FETCH_HEAD 2>>"$LOG" || break
+      git -C "$SYNC_REPO" checkout -q -f -B targets-sync FETCH_HEAD 2>>"$LOG" || break
       cp "$HOST_TARGETS" "$SYNC_REPO/scraper/targets.json"
       if git -C "$SYNC_REPO" diff --quiet -- scraper/targets.json; then
-        log "targets.json already matches origin/main"; pushed=1; break
+        log "targets.json already matches origin/beta"; pushed=1; break
       fi
       N=$(docker exec "$C" python -c "import json;print(len(json.load(open('/app/targets.json'))))" 2>/dev/null)
       git -C "$SYNC_REPO" add scraper/targets.json
@@ -191,10 +195,11 @@ chore(targets): automated $PROFILE maintenance ($N targets)
 Written by maintenance.sh on the edge node: discover_targets adds newly-verified
 employer boards, repair_targets rewrites scrape_method for targets whose ATS moved.
 
-Committed back because targets.json is in the deploy manifest - without this the next
-CI deploy overwrites the host copy and silently reverts every discovery.
+Sent to beta as a pull request (data/targets-sync) so the next release carries it;
+deploys keep these boards meanwhile (scripts/merge_targets.py).
 COMMITMSG
-      if git -C "$SYNC_REPO" push -q origin main 2>>"$LOG"; then
+      # --force: a bot-only branch, recreated from beta each run; nobody commits to it by hand.
+      if git -C "$SYNC_REPO" push -q --force origin HEAD:refs/heads/data/targets-sync 2>>"$LOG"; then
         log "pushed targets.json ($N targets, attempt $attempt)"; pushed=1; break
       fi
       log "push attempt $attempt rejected - refetching and retrying"
