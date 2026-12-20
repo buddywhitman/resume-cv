@@ -25,6 +25,7 @@ import re
 import threading
 import time
 
+import links
 import taxonomy
 
 HUB_MIN_PLACE = 30          # roles before a country gets a page
@@ -140,6 +141,13 @@ def _fields() -> dict:
 
 
 FIELDS = _fields()
+
+
+def _cta_link(spec: dict) -> str:
+    """The hub's sign-up link: search attribution plus the hub's own intent (D3, #445), so the
+    first feed after sign-up opens on this page's place, field and level."""
+    q = links.intent_query(spec, PLACES, FIELDS)
+    return "/?utm_source=seo&utm_medium=hub&utm_campaign=jobs" + ("&" + q if q else "")
 FIELD_BY_SLUG = {slug: path for path, (slug, _n) in FIELDS.items()}
 TOPIC_BY_SLUG = {**{slug: path for path, slug in TOPICS.items()}, **{c["slug"]: p for p, c in SETS.items()}}
 SPECIAL = {"visa-sponsorship": "Visa-sponsored", "entry-level": "Entry-level"}
@@ -561,7 +569,7 @@ def render(spec: dict, data: dict, index: dict, base: str) -> dict:
 <h1>{_e(what)} {_e(where)}</h1>
 <p class="hub-lede">{_e(desc)}</p>
 <div class="hub-stats">{stat_html}</div>
-<p class="hub-cta"><a href="/?utm_source=seo&amp;utm_medium=hub&amp;utm_campaign=jobs">See only the roles you're eligible for →</a> Free: Employed filters by work authorisation, location, seniority and field.</p>
+<p class="hub-cta"><a href="{_e(_cta_link(spec))}" data-carry>See only the roles you're eligible for →</a> Free: Employed filters by work authorisation, location, seniority and field.</p>
 <h2>Newest {min(LISTING_SIZE, n)} of {n:,} roles</h2>
 <ol class="hub-list">{''.join(items)}</ol>
 {faq_html}
@@ -648,10 +656,10 @@ def render_root(index: dict, base: str) -> dict:
         name = PLACES[sc][1]
         fields = sorted(((f, c) for (s, f), c in index["cell"].items() if s == sc and "/" not in f),
                         key=lambda x: -x[1])[:8]
-        links = "".join(f'<a href="{_e(url_for({"kind": "cell", "scope": sc, "field": f}))}">{_e(FIELDS[f][1])} ({c:,})</a>'
+        flinks = "".join(f'<a href="{_e(url_for({"kind": "cell", "scope": sc, "field": f}))}">{_e(FIELDS[f][1])} ({c:,})</a>'
                         for f, c in fields)
         blocks.append(f'<section class="hub-place"><h2><a href="{_e(url_for({"kind": "place", "scope": sc}))}">'
-                      f'{_e(name)}</a> <span>{n:,}</span></h2><p>{links}</p></section>')
+                      f'{_e(name)}</a> <span>{n:,}</span></h2><p>{flinks}</p></section>')
     month = index["built_at"].strftime("%B %Y")
     title = fit_title(f"Jobs by country and field: {total:,} live roles ({month})",
                       f"Jobs by country and field: {total:,} live roles",

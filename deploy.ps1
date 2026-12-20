@@ -82,7 +82,7 @@ $Files = @(
     "intel_alerts.py",
     "city_resolver.py",
     "signals.py", "intel.py", "labour_market.py", "labour_market_edu.py", "programmes.py", "syllabus_parser.py",
-    "lm_jd.py", "lm_search.py", "lm_pf.py", "coverage_requests.py", "campus.py", "coverage_worker.py", "targets_edit.py", "discover_site_boards.py",
+    "lm_jd.py", "lm_search.py", "lm_pf.py", "coverage_requests.py", "campus.py", "links.py", "coverage_worker.py", "targets_edit.py", "discover_site_boards.py",
     "device_manager.py",
     "entities.py",
     "organizations.py",
