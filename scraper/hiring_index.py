@@ -20,6 +20,7 @@ import time
 import index_chart
 import intel
 import job_hubs
+from vendors import skill_label
 
 log = logging.getLogger("job_scraper.hiring_index")
 
@@ -321,10 +322,10 @@ def commentary(s: dict) -> list[str]:
                    f"({_signed(t.get('pct'))}). A lower count of advertised roles is not a layoff.")
     sk = s["skills"].get("30", {})
     if sk.get("emerging"):
-        names = ", ".join(r["skill"] for r in sk["emerging"][:3])
+        names = ", ".join(skill_label(r["skill"]) for r in sk["emerging"][:3])
         out.append(f"Skills gaining share of job-post mentions over 30 days: {names}.")
     if sk.get("declining"):
-        names = ", ".join(r["skill"] for r in sk["declining"][:3])
+        names = ", ".join(skill_label(r["skill"]) for r in sk["declining"][:3])
         out.append(f"Skills losing share: {names}.")
     ro = (s.get("roles") or {}).get("30", {})
     if ro.get("surges"):
@@ -372,7 +373,7 @@ def _skill_table(rows) -> str:
     if not rows:
         return '<p class="hub-meta">Nothing clears the minimum volume today.</p>'
     body = "".join(
-        f'<tr><td>{_e(r["skill"])}</td><td class="n">{r["share_now_pct"]:.2f}%</td>'
+        f'<tr><td>{_e(skill_label(r["skill"]))}</td><td class="n">{r["share_now_pct"]:.2f}%</td>'
         f'<td class="n">{r["share_change_pts"]:+.2f} pts</td></tr>' for r in rows)
     return ('<div class="ix-scroll"><table class="ix-t"><thead><tr><th>Skill</th><th class="n">Share of mentions</th>'
             f'<th class="n">Change</th></tr></thead><tbody>{body}</tbody></table></div>')
@@ -456,12 +457,12 @@ def board_rows(s: dict) -> list:
                 add("visa", r.get("group"), w, r.get("before"), r.get("after"), r.get("pct"), r.get("delta"))
         sk = s.get("skills", {}).get(k, {}) or {}
         for r in list(sk.get("emerging", [])) + list(sk.get("declining", [])):
-            add("skill", r.get("skill"), w, r.get("mentions_then"), r.get("mentions_now"),
+            add("skill", skill_label(r.get("skill")), w, r.get("mentions_then"), r.get("mentions_now"),
                 round((r.get("share_index") or 100) - 100, 1))
     for cat, per in stacks_view(s).items():
         for w, side in per.items():
             for r in (side.get("adopting") or []) + (side.get("moving_away") or []):
-                add("vendor", r.get("skill"), int(w), r.get("mentions_then"), r.get("mentions_now"),
+                add("vendor", skill_label(r.get("skill")), int(w), r.get("mentions_then"), r.get("mentions_now"),
                     round((r.get("share_index") or 100) - 100, 1), None, {"cat": cat})
     for r in s.get("sectors") or []:
         for w, key in ((7, "chg_7_pct"), (30, "chg_30_pct")):
@@ -480,7 +481,7 @@ def board_rows(s: dict) -> list:
 STACK_LABEL = {"data_platform": "Data platforms", "data_eng": "Data engineering", "bi": "BI and analytics",
                "database": "Databases", "infra": "Cloud and infrastructure", "observability": "Observability",
                "security": "Security", "enterprise_app": "Enterprise apps", "ai_ml": "AI and ML",
-               "fintech": "Fintech", "eda": "Chip design (EDA)", "language": "Programming languages"}
+               "fintech": "Fintech", "eda": "Chip design (EDA)", "language": "Languages and frameworks"}
 
 
 def stacks_view(s: dict) -> dict:
@@ -717,7 +718,7 @@ def _stack_cards(s: dict) -> str:
                     return '<li class="mk-none">None clear the minimum volume.</li>'
                 top = max(abs(r["share_change_pts"]) for r in rows) or 1
                 return "".join(
-                    f'<li><span class="mk-n">{_e(r["skill"])}<small>{r["share_now_pct"]:.1f}% of the stack</small></span>'
+                    f'<li><span class="mk-n">{_e(skill_label(r["skill"]))}<small>{r["share_now_pct"]:.1f}% of the stack</small></span>'
                     f'<span class="mk-v {"up" if up else "dn"}">{r["share_change_pts"]:+.2f} pts</span>'
                     f'<span class="mk-b {"up" if up else "dn"}"><i style="width:{max(4, round(abs(r["share_change_pts"]) / top * 100))}%"></i></span></li>'
                     for r in rows[:5])
@@ -1396,7 +1397,7 @@ def _sector_table(rows) -> str:
 
 def _vendor_table(rows) -> str:
     body = "".join(
-        f'<tr><td>{_e(r["skill"])}</td><td class="n">{r["share_now_pct"]:.1f}%</td>'
+        f'<tr><td>{_e(skill_label(r["skill"]))}</td><td class="n">{r["share_now_pct"]:.1f}%</td>'
         f'<td class="n">{r["share_change_pts"]:+.2f} pts</td></tr>' for r in rows)
     return ('<div class="ix-scroll"><table class="ix-t"><thead><tr><th>Product</th><th class="n">Share of category</th>'
             f'<th class="n">Change, 30 days</th></tr></thead><tbody>{body}</tbody></table></div>')
