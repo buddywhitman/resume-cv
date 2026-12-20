@@ -71,6 +71,7 @@ import apply_tracking
 import position_swap
 import campus
 import briefs
+import reel_pack
 import links
 import surveys
 import coverage_requests
@@ -9470,6 +9471,28 @@ class DashboardHandler(BaseHTTPRequestHandler):
                            cache_control=_PUBLIC_CACHE)
             return
 
+        elif path == "/api/admin/reel-pack":
+            # This week's reel data pack (reel_pack.py), kept six hours: five lists with hooks.
+            if not self.require_admin_auth():
+                return
+            hit = _REEL_PACK.get("v")
+            if hit and time.time() - hit[0] < 6 * 3600 and not query.get("fresh"):
+                self.send_json(hit[1])
+                return
+            conn = None
+            try:
+                conn = db_pool.getconn()
+                largest = reel_pack.largest_employers(conn)
+                conn.commit()
+            except Exception as e:
+                log.warning("reel pack employers failed: %s", e)
+                largest = []
+            finally:
+                if conn:
+                    db_pool.putconn(conn)
+            pack = reel_pack.build(_intel_fetch, largest)
+            _REEL_PACK["v"] = (time.time(), pack)
+            self.send_json(pack)
         elif path == "/api/admin/briefs":
             # Every brief made, newest first, with how often each was opened.
             if not self.require_admin_auth():
@@ -14475,17 +14498,23 @@ def render_campus_page():
                              extra_css=campus.PAGE_CSS, default_light=True)
 
 
+_REEL_PACK: dict = {}
+
+
+def _intel_fetch(sub, query):
+    """(status, payload) for one intel read through the cache, on a pooled connection."""
+    conn = None
+    try:
+        conn = db_pool.getconn()
+        return intel_cached(conn, sub, query)
+    finally:
+        if conn:
+            db_pool.putconn(conn)
+
+
 def render_brief_page(brief):
     """/brief/<kind>/<slug>: one printable page read live through the intel cache."""
-    def fetch(sub, query):
-        conn = None
-        try:
-            conn = db_pool.getconn()
-            return intel_cached(conn, sub, query)
-        finally:
-            if conn:
-                db_pool.putconn(conn)
-    title, description, body = briefs.render(brief, fetch)
+    title, description, body = briefs.render(brief, _intel_fetch)
     return _render_site_page("brief", title, description, body, wide=True, extra_css=briefs.PAGE_CSS,
                              head_extra='<meta name="robots" content="noindex, nofollow">')
 

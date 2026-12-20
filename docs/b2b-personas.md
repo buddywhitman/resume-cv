@@ -334,3 +334,14 @@ opened, so a link sent on Monday shows Friday's numbers on Friday.
   `python briefs.py vc --title "Fund" --portfolio "A,B" --peers "C"` /
   `python briefs.py uni --title "College" --programme cse_it --country india,uk`. List them at
   `GET /api/admin/briefs`. "Save as PDF" prints one A4 landscape page.
+
+## Weekly reel data pack: `GET /api/admin/reel-pack` (2026-12-20)
+
+Five short lists for short-form video and posts (`scraper/reel_pack.py`), each row with a `hook`
+sentence written from its own numbers so nobody paraphrases a statistic into one we did not
+measure: biggest 7-day pullbacks and surges (same-store `movers`, 50+ roles, coverage steps out),
+new-grad surges, 30-day skill share winners and losers (`skill_trends`), stated-sponsorship breaks
+at p < 0.05 that are not near a coverage change (`visa_breaks`), and the largest employers' repost
+rates over 90 days (`lifecycle`, 20+ closed roles, daily-rotating feeds left out). Admin only,
+kept six hours (`?fresh=1` rebuilds). `python reel_pack.py > reel-pack-YYYY-MM-DD.json` prints the
+same pack from the database for the Monday drop.
