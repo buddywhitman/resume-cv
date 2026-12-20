@@ -4,4 +4,4 @@
 
 ## Roles worked
 
-- [Infrastructure Operations Engineer / SRE](../../personal/platforms/tenstorrent/infrastructure-operations-engineer-sre/README.md) · tailored · mass
+- [RTL Engineer, Die-to-Die Link Layer](../../personal/platforms/tenstorrent/rtl-engineer-die-to-die-link-layer/README.md) · tailored · mass

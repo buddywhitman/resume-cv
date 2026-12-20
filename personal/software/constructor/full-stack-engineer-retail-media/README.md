@@ -2,9 +2,10 @@
 
 - Posting: https://jobs.ashbyhq.com/constructor/815739c5-aba3-4b08-af02-57e0057a46b0
 - Location: Remote - EMEA (remote)
-- Status: **tailored** · tier mass · score 70 · eligibility stretch
+- Status: **closed** · tier mass · score 70 · eligibility stretch
 - Deep prepared: no
 - Tracker id: `e29e1ef408` (state branch `jobhunt-state`, `applications/e29e1ef408/`)
+- Note: Posting gone upstream (ashby posting id absent from a readable board), swept 2026-12-14.
 - Eligibility reasons: stretch: remote listed for 'emea' with no residency or authorisation requirement: apply as a contractor through your Indian company
 
 ## What is in this folder

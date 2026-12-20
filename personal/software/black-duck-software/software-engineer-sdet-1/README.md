@@ -2,9 +2,10 @@
 
 - Posting: https://job-boards.greenhouse.io/blackduck/jobs/4965228008
 - Location: Bangalore (india)
-- Status: **tailored** · tier mass · score 64 · eligibility stretch
+- Status: **closed** · tier mass · score 64 · eligibility stretch
 - Deep prepared: no
 - Tracker id: `a689ede2a1` (state branch `jobhunt-state`, `applications/a689ede2a1/`)
+- Note: Posting gone upstream (greenhouse HTTP 404), swept 2026-12-14.
 - Eligibility reasons: stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that; stretch: asks for up to 2 years (- A BE/BTech/MCA degree holder with a minimum of 1-2 years of experience in Software Quali)
 
 ## What is in this folder

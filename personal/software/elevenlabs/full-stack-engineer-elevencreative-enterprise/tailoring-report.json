@@ -1,0 +1,168 @@
+{
+ "title": "Full-Stack Engineer - ElevenCreative Enterprise",
+ "company": "ElevenLabs",
+ "titles_shown": {
+  "exp-guaq": {
+   "shown": "Chief Technology Officer (Full-Stack Engineer)",
+   "official": "Chief Technology Officer",
+   "why": "function added in parentheses (lead role keeps its title)"
+  },
+  "exp-fettle": {
+   "shown": "Founding Engineer",
+   "official": "Founding Engineer",
+   "why": "profile title kept (mirror cap of 2 reached)"
+  },
+  "exp-dcpr": {
+   "shown": "Full-Stack Engineer",
+   "official": "Forward Deployed Engineer",
+   "why": "mirrors the posting's role words"
+  }
+ },
+ "tracks": [
+  "full-stack",
+  "ai-eng",
+  "founding-eng"
+ ],
+ "pages": 1,
+ "fill": 0.986,
+ "keywords": {
+  "jd_keywords_evidenced": [
+   "experimentation",
+   "SSO",
+   "agents",
+   "speech",
+   "OAuth",
+   "monitoring",
+   "testing",
+   "security"
+  ],
+  "on_page": [
+   "experimentation",
+   "SSO",
+   "agents",
+   "speech",
+   "OAuth",
+   "monitoring",
+   "testing",
+   "security"
+  ],
+  "missing_with_evidence": [],
+  "jd_keywords_without_evidence": [],
+  "coverage": 1.0,
+  "jd_match": 1.0
+ },
+ "bullets": [
+  {
+   "id": "exp-guaq.14",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.30",
+   "entry": "exp-guaq",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.09",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.10",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.12",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.18",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.03",
+   "entry": "exp-fettle",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.20",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.17",
+   "entry": "exp-dcpr",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.04",
+   "entry": "exp-dcpr",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "proj-homelab.02",
+   "entry": "proj-homelab",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "oss.01",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "oss.02",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  }
+ ],
+ "claims_allowed": [
+  "ship",
+  "ship-labelled",
+  "stretch",
+  "risky"
+ ],
+ "section_order": [
+  "experience",
+  "projects",
+  "skills",
+  "education",
+  "publications",
+  "open_source"
+ ],
+ "context_warnings": [],
+ "jd_terms": {
+  "shared_on_page": [
+   "b2b",
+   "oauth"
+  ],
+  "in_kb_not_on_page": [],
+  "repeated_in_jd_not_in_kb": [
+   "job titles",
+   "integrations apis auth",
+   "full-stack engineer elevencreative",
+   "elevencreative enterprise",
+   "annual discretionary stipend",
+   "access control"
+  ]
+ },
+ "gate": {
+  "passed": true,
+  "problems": []
+ }
+}

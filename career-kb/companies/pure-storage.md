@@ -4,4 +4,5 @@
 
 ## Roles worked
 
+- [Devops Engineer](../../personal/software/pure-storage/devops-engineer/README.md) · tailored · mass
 - [Systems Engineer](../../personal/software/pure-storage/systems-engineer/README.md) · tailored · mass

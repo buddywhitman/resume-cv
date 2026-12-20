@@ -1,0 +1,3 @@
+{
+ "Do you have experience in developing the tools?": "Yes. I built and run Employed solo: Python services that read 14,395 employer boards through 49 integrations, an OAuth 2.1 MCP server and npm CLI used from Claude and ChatGPT, a hospital dashboard with transcripts and escalations, and CI/CD with 2,690 tests. I have not built tooling on Zendesk, ServiceNow or Jira yet; I work with Python and REST APIs daily and write the tests and release pipeline myself."
+}

@@ -2,9 +2,10 @@
 
 - Posting: https://job-boards.greenhouse.io/canonical/jobs/8379825
 - Location: Home based - Worldwide (remote)
-- Status: **tailored** · tier mass · score 73 · eligibility ok
+- Status: **closed** · tier mass · score 73 · eligibility ok
 - Deep prepared: no
 - Tracker id: `3442bef92d` (state branch `jobhunt-state`, `applications/3442bef92d/`)
+- Note: Posting gone upstream (greenhouse HTTP 404), swept 2026-12-14.
 - Eligibility reasons: ok: remote and open to contractors or hires outside its home region; ok: remote: available from 2026-12; ok: names the 2027 graduating cohort; ok: established employer (established): the startup funding rule does not apply
 
 ## What is in this folder

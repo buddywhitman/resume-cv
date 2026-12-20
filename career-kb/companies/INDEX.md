@@ -12,25 +12,23 @@
 | [Ares Management](ares-management.md) | Public | 1 | 0 |
 | [Axon](axon.md) | Public | 1 | 0 |
 | [Bio-Techne](bio-techne.md) |  | 1 | 0 |
-| [Black Duck Software](black-duck-software.md) | Acquired | 1 | 0 |
 | [BlackRock](blackrock.md) |  | 1 | 0 |
 | [Bolna](bolna.md) |  | 1 | 0 |
 | [Bosch India (RBEI)](bosch-india-rbei.md) |  | 2 | 0 |
 | [Bree](bree.md) | Raised $2M | 1 | 0 |
 | [Bretton AI](bretton-ai.md) | Raised $95M | 1 | 0 |
 | [BuildQ](buildq.md) |  | 1 | 0 |
-| [Canonical](canonical.md) |  | 2 | 0 |
+| [Canonical](canonical.md) |  | 1 | 0 |
 | [Caterpillar](caterpillar.md) |  | 2 | 0 |
 | [Celonis](celonis.md) | Series D | 1 | 0 |
 | [Cerebras](cerebras.md) | Public | 1 | 1 |
 | [CERN](cern.md) | Public | 2 | 0 |
 | [Cisco](cisco.md) |  | 2 | 0 |
 | [Citi](citi.md) | Public | 1 | 0 |
-| [ClickHouse](clickhouse.md) |  | 1 | 0 |
 | [Cloudflare](cloudflare.md) |  | 1 | 0 |
 | [Collabora](collabora.md) | Established | 2 | 0 |
 | [Commure](commure.md) |  | 1 | 0 |
-| [Constructor](constructor.md) |  | 2 | 0 |
+| [Constructor](constructor.md) |  | 1 | 0 |
 | [Cresta](cresta.md) | Series A or later (states $270M raised) | 1 | 0 |
 | [CrewAI](crewai.md) | Series A | 1 | 1 |
 | [CynLr](cynlr.md) |  | 2 | 0 |
@@ -39,7 +37,7 @@
 | [DeepIntent](deepintent.md) | Late stage | 2 | 0 |
 | [Descript](descript.md) | Series B | 1 | 0 |
 | [Dremio](dremio.md) | Series E | 1 | 0 |
-| [ElevenLabs](elevenlabs.md) | Series C | 2 | 0 |
+| [ElevenLabs](elevenlabs.md) | Series C | 3 | 1 |
 | [Ema](ema.md) |  | 2 | 0 |
 | [Enterpret](enterpret.md) |  | 1 | 0 |
 | [Esri](esri.md) |  | 1 | 0 |
@@ -52,6 +50,7 @@
 | [GE HealthCare](ge-healthcare.md) | Established | 1 | 0 |
 | [GE Vernova](ge-vernova.md) | Public | 1 | 0 |
 | [GitLab](gitlab.md) |  | 2 | 0 |
+| [Glean](glean.md) |  | 1 | 1 |
 | [Google](google.md) |  | 3 | 2 |
 | [Greenhouse](greenhouse.md) | Late stage | 1 | 0 |
 | [HackerRank Careers](hackerrank-careers.md) | Series D | 1 | 0 |
@@ -87,13 +86,14 @@
 | [OpenAI](openai.md) |  | 2 | 1 |
 | [OpenSesame](opensesame.md) |  | 1 | 0 |
 | [P&G - Procter & Gamble](p-g-procter-gamble.md) |  | 1 | 0 |
+| [Palantir](palantir.md) |  | 1 | 0 |
 | [Parspec](parspec.md) | Series A | 1 | 0 |
 | [Poolside](poolside.md) | Series B | 1 | 0 |
 | [PostHog](posthog.md) | Public | 1 | 0 |
 | [Precisionmedicinegroup](precisionmedicinegroup.md) |  | 1 | 0 |
 | [Project44](project44.md) |  | 1 | 0 |
 | [Publicis Sapient](publicis-sapient.md) |  | 1 | 0 |
-| [Pure Storage](pure-storage.md) | Public | 1 | 0 |
+| [Pure Storage](pure-storage.md) | Public | 2 | 0 |
 | [Qualcomm](qualcomm.md) |  | 3 | 0 |
 | [Qualcomm India Private Limited](qualcomm-india-private-limited.md) |  | 1 | 0 |
 | [Quora](quora.md) |  | 1 | 0 |
@@ -122,7 +122,8 @@
 | [Tailscale](tailscale.md) |  | 3 | 0 |
 | [Tavus](tavus.md) | Series B | 2 | 0 |
 | [Teleport](teleport.md) |  | 1 | 0 |
-| [Tensordyne](tensordyne.md) |  | 3 | 2 |
+| [Tensordyne](tensordyne.md) |  | 2 | 1 |
+| [Tenstorrent](tenstorrent.md) |  | 1 | 0 |
 | [Thermo Fisher Scientific](thermo-fisher-scientific.md) | Established | 1 | 0 |
 | [Toast](toast.md) |  | 2 | 0 |
 | [Tower Research Capital](tower-research-capital.md) |  | 1 | 0 |

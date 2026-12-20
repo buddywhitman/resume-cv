@@ -6,3 +6,4 @@
 
 - [Full-Stack Engineer - Ads Engine](../../personal/software/elevenlabs/full-stack-engineer-ads-engine/README.md) · tailored · deep
 - [Full-Stack Engineer (Backend Leaning) - Creative Agents ](../../personal/software/elevenlabs/full-stack-engineer-backend-leaning-creative-age/README.md) · tailored · deep
+- [Full-Stack Engineer - ElevenCreative Enterprise](../../personal/software/elevenlabs/full-stack-engineer-elevencreative-enterprise/README.md) · tailored · deep · deep-prepared
