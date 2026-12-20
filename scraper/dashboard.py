@@ -70,6 +70,8 @@ import api_keys
 import apply_tracking
 import position_swap
 import campus
+import briefs
+import reel_pack
 import links
 import surveys
 import coverage_requests
@@ -1859,7 +1861,7 @@ def _schema_fingerprint() -> str:
     parts = [inspect.getsource(init_db_schema), JOBS_FULL_SCHEMA_SQL, JOBS_TRGM_SQL,
              risk_engine.RISK_TABLES_SQL, device_manager.SCHEMA_SQL, _entities.SCHEMA_SQL,
              orgs.SCHEMA_SQL, employer_pilot.SCHEMA_SQL, api_keys.SCHEMA_SQL, company_alerts.SCHEMA_SQL,
-             company_alerts.NOTICES_SQL, coverage_requests.SCHEMA_SQL, campus.SCHEMA_SQL, SETTINGS_SCHEMA_SQL,
+             company_alerts.NOTICES_SQL, coverage_requests.SCHEMA_SQL, campus.SCHEMA_SQL, briefs.SCHEMA_SQL, SETTINGS_SCHEMA_SQL,
              apply_tracking.SCHEMA_SQL, ADMIN_EMAIL, ADMIN_PASSWORD_HASH, surveys.SCHEMA_SQL]
     return hashlib.sha256("\x00".join(parts).encode("utf-8")).hexdigest()
 
@@ -1929,6 +1931,7 @@ def init_db_schema():
                 cur.execute(position_swap.SCHEMA_SQL)
                 cur.execute(coverage_requests.SCHEMA_SQL)
                 cur.execute(campus.SCHEMA_SQL)
+                cur.execute(briefs.SCHEMA_SQL)
                 cur.execute(surveys.SCHEMA_SQL)
             except Exception as e:
                 conn.rollback()
@@ -7497,6 +7500,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
             preload = getattr(self, "_preload", None)
             if preload:
                 self.send_header("Link", f"</static/{preload}>; rel=preload; as=script")
+        if getattr(self, "_noindex", False):
+            self.send_header("X-Robots-Tag", "noindex, nofollow, noarchive")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("X-Frame-Options", "DENY")
         self.send_header("X-XSS-Protection", "1; mode=block")
@@ -8163,6 +8168,32 @@ class DashboardHandler(BaseHTTPRequestHandler):
             _track_blog_view(self, "campus", event="campus_demo_viewed")
             self._cache_public = 600
             self.send_html(render_campus_page())
+            return
+
+        # Shareable one-page briefs (briefs.py): unlisted, noindex, live numbers on every open.
+        elif path.startswith("/brief/"):
+            parts = path.strip("/").split("/")
+            brief = None
+            if len(parts) == 3 and db_pool:
+                conn = None
+                try:
+                    conn = db_pool.getconn()
+                    brief = briefs.load(conn, parts[1], parts[2])
+                except Exception as e:
+                    log.warning("brief load failed: %s", e)
+                finally:
+                    if conn:
+                        db_pool.putconn(conn)
+            self._noindex = True
+            if not brief:
+                self.send_html(_render_site_page("brief", "Brief not found", "This brief link is not valid.",
+                                                 '<div class="brief"><h1>This brief link is not valid.</h1>'
+                                                 '<p class="sub">Ask whoever sent it for a fresh one.</p></div>',
+                                                 extra_css=briefs.PAGE_CSS, wide=True,
+                                                 head_extra='<meta name="robots" content="noindex, nofollow">'), 404)
+                return
+            _track_blog_view(self, "brief", event="brief_viewed")
+            self.send_html(render_brief_page(brief))
             return
 
         elif path == "/demo" or path in ("/demo/", "/demo/assistant", "/demo/assistant/"):
@@ -9451,6 +9482,42 @@ class DashboardHandler(BaseHTTPRequestHandler):
                            cache_control=_PUBLIC_CACHE)
             return
 
+        elif path == "/api/admin/reel-pack":
+            # This week's reel data pack (reel_pack.py), kept six hours: five lists with hooks.
+            if not self.require_admin_auth():
+                return
+            hit = _REEL_PACK.get("v")
+            if hit and time.time() - hit[0] < 6 * 3600 and not query.get("fresh"):
+                self.send_json(hit[1])
+                return
+            conn = None
+            try:
+                conn = db_pool.getconn()
+                largest = reel_pack.largest_employers(conn)
+                conn.commit()
+            except Exception as e:
+                log.warning("reel pack employers failed: %s", e)
+                largest = []
+            finally:
+                if conn:
+                    db_pool.putconn(conn)
+            pack = reel_pack.build(_intel_fetch, largest)
+            _REEL_PACK["v"] = (time.time(), pack)
+            self.send_json(pack)
+        elif path == "/api/admin/briefs":
+            # Every brief made, newest first, with how often each was opened.
+            if not self.require_admin_auth():
+                return
+            conn = None
+            try:
+                conn = db_pool.getconn()
+                self.send_json(briefs.admin_list(conn, int(query.get("limit", ["200"])[0] or 200)))
+            except Exception as e:
+                log.warning("admin briefs failed: %s", e)
+                self.send_json({"error": str(e)}, 500)
+            finally:
+                if conn:
+                    db_pool.putconn(conn)
         elif path == "/api/admin/campus-pilots":
             # Pilot requests from /campus, newest first. Name and phone live only here.
             if not self.require_admin_auth():
@@ -11371,6 +11438,25 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 self.send_json(coverage_requests.my_requests(conn, clerk_id, (body.get("names") or [])[:500]), 200)
             finally:
                 db_pool.putconn(conn)
+            return
+        if path == "/api/admin/briefs":
+            # Make a shareable brief: {"kind": "vc"|"uni", "title", ...} (briefs.normalise).
+            if not self.require_admin_auth():
+                return
+            conn = None
+            try:
+                conn = db_pool.getconn()
+                out = briefs.create(conn, str((body or {}).get("kind") or ""), body or {}, created_by="admin")
+                out["url"] = PUBLIC_BASE_URL.rstrip("/") + out["url"]
+                self.send_json(out, 201)
+            except ValueError as e:
+                self.send_json({"error": "invalid", "message": str(e)}, 400)
+            except Exception as e:
+                log.warning("admin brief create failed: %s", e)
+                self.send_json({"error": str(e)}, 500)
+            finally:
+                if conn:
+                    db_pool.putconn(conn)
             return
         if path == "/api/campus/pilot-request":
             # "Start a 90-day pilot" on /campus (campus.py). Public: a placement officer has no
@@ -14421,6 +14507,27 @@ def render_campus_page():
     """/campus: the campus pilot demo (BL-22), in the site shell."""
     return _render_site_page("campus", campus.TITLE, campus.DESCRIPTION, campus.page_body(), wide=True,
                              extra_css=campus.PAGE_CSS, default_light=True)
+
+
+_REEL_PACK: dict = {}
+
+
+def _intel_fetch(sub, query):
+    """(status, payload) for one intel read through the cache, on a pooled connection."""
+    conn = None
+    try:
+        conn = db_pool.getconn()
+        return intel_cached(conn, sub, query)
+    finally:
+        if conn:
+            db_pool.putconn(conn)
+
+
+def render_brief_page(brief):
+    """/brief/<kind>/<slug>: one printable page read live through the intel cache."""
+    title, description, body = briefs.render(brief, _intel_fetch)
+    return _render_site_page("brief", title, description, body, wide=True, extra_css=briefs.PAGE_CSS,
+                             head_extra='<meta name="robots" content="noindex, nofollow">')
 
 
 def render_connector_page(which):

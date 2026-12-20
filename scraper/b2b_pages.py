@@ -401,7 +401,7 @@ def _hero(f) -> str:
       <a class="btn primary" href="{_e(cover)}">Get a coverage report for your names</a>
       <a class="btn" href="#buy">How buying works</a>
     </div>
-    <p class="b-asof" style="margin-top:14px">Postings, boards and history as of {_e(f['as_of'])}; tickers and exports as of {_e(f['ledger_as_of'])}. Coverage reports are free and carry no obligation.</p>
+    <p class="b-asof" style="margin-top:14px">Postings, boards and history as of {_e(f['as_of'])}; tickers and exports as of {_e(f['ledger_as_of'])}.</p>
   </div>
   <div class="b-sheet" role="group" aria-label="The panel today">
     <div class="b-sheet-h">The panel today <span>as of {_e(f['as_of'])}</span></div>
@@ -433,8 +433,7 @@ def _segments() -> str:
     return f"""
 <section id="who" aria-labelledby="h-who">
   <h2 id="h-who">The question each team asks, and the call that answers it</h2>
-  <p>Every endpoint below exists today. Entity keys: <code>T:NVDA</code> ticker, <code>S:Financials</code> sector,
-  <code>I:Semiconductors</code> industry, <code>C:Name</code> employer. Add <code>|sourced</code> to drop inferred sector labels.</p>
+  <p>Every endpoint below is live today.</p>
   <div class="b-tabs" role="tablist" aria-label="Choose your team">{''.join(tabs)}</div>
   {''.join(panels)}
 </section>"""
@@ -450,9 +449,8 @@ def _delivery(f) -> str:
     return f"""
 <section id="delivery" aria-labelledby="h-delivery">
   <h2 id="h-delivery">Delivered the way research desks already work</h2>
-  <p>Six daily Hive-partitioned Parquet datasets (<code>name/date=YYYY-MM-DD/part-0.parquet</code>, zstd) with a sha256 <code>_catalog.json</code>,
-  readable from pandas, DuckDB, Polars or Spark. Every workspace view is also an endpoint under <code>/v1/intel</code> on an organisation API key.
-  Catalog read 2026-11-16, 64 daily partitions each.</p>
+  <p>Six daily Parquet datasets for pandas, DuckDB, Polars or Spark (Hive-partitioned, zstd, sha256 catalog), and every workspace view
+  as a <code>/v1/intel</code> endpoint. Catalog read 2026-11-16, 64 daily partitions each.</p>
   <div class="b-tbl"><table>
     <thead><tr><th>Dataset</th><th class="b-r">Rows</th><th class="b-r">Size</th><th><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">Relative size</span></th><th>What is in it</th></tr></thead>
     <tbody>{rows}</tbody>
@@ -473,8 +471,7 @@ def _vendors() -> str:
     return f"""
 <section id="skills" aria-labelledby="h-skills">
   <h2 id="h-skills">What skills data shows</h2>
-  <p>Share of mentions among the tools in each category on {until}, and the change in points since {since},
-  on the same employers on both days. Shares are measured after our last tagging change, so a change in how we read postings cannot fake a trend.</p>
+  <p>Each tool's share of its category on {until}, and the change since {since}, on the same employers both days.</p>
   <div class="b-vcats">{"".join(cards)}</div>
 </section>"""
 
@@ -503,7 +500,7 @@ def _plans() -> str:
     return f"""
 <section id="buy" aria-labelledby="h-buy">
   <h2 id="h-buy">How buying works</h2>
-  <p>We sell by conversation and invoice, not by card checkout. That keeps the data licence, the seats and the delivery matched to what you need.</p>
+  <p>By conversation and invoice, not card checkout, so the licence, seats and delivery fit what you need.</p>
   <ol class="b-steps">
     <li><b>Coverage report</b><p>You send the names, sectors or region. We reply with what we cover, how well, and where the gaps are. Free.</p></li>
     <li><b>30-day trial</b><p>We create a trial organisation with two seats and the API. You test the endpoints on your own questions.</p></li>
@@ -617,8 +614,7 @@ def _contact() -> str:
   <div class="b-contact">
     <div>
       <h2 id="h-contact">Tell us the universe you cover</h2>
-      <p>Send the names or sectors, how many analysts need access, and what you want to measure. We reply with a coverage read on your names
-      and a quote. Email reaches the people who built the pipeline, not a queue.</p>
+      <p>Send your names or sectors and how many analysts need access. You get a coverage read and a quote from the people who built the pipeline.</p>
       <p><a class="btn primary" href="{_e(sales)}">Email {SALES_EMAIL}</a></p>
       <p><a class="btn" href="tel:{SALES_PHONE_TEL}">{SALES_PHONE_DISPLAY}</a></p>
       <p class="b-asof">Security reports and support: support@guaqai.me.</p>
@@ -713,18 +709,18 @@ AUDIENCES = {
         "short": "See what employers ask of graduates, by place and field, and where your syllabus falls short.",
         "title": "Hiring intelligence for universities and colleges",
         "h1": "Teach what employers are asking for this term",
-        "lede": ("For deans, curriculum committees and placement offices: live entry-level demand by city, field and skill, "
-                 "read from employer careers pages, set against the programmes you upload."),
+        "lede": ("Live entry-level demand by city, field and skill, set against the programmes you teach. "
+                 "For deans, curriculum committees and placement offices."),
         "who": "Universities, colleges, bootcamps, placement and career offices, skilling missions.",
         "cases": [
-            ("Read your brochures and syllabi", "Upload a programme brochure, course plan or syllabus (PDF, DOCX or TXT). We read the programmes, courses and the skills they teach with fixed rules, no AI model, you confirm the result, and the file itself is never stored. No document yet? Pick from a taxonomy of degrees, levels and specialisations.", "Document upload and programme catalogue"),
-            ("Curriculum gap against entry-level demand", "See the share of entry-level postings that ask for at least one skill you teach, which demanded skills are missing, which are emerging, and which taught skills see little demand.", "Curriculum coverage and skills gap"),
-            ("Demand for each programme", "Live entry-level roles, employers, cities, internships, stated entry pay, named graduating years, trend and roles abroad that state visa sponsorship. Thin programmes widen in labelled steps, with the count shown.", "Programme insights"),
+            ("Read your brochures and syllabi", "Upload a brochure, course plan or syllabus (PDF, DOCX or TXT), or pick from our degree catalogue. Read by fixed rules, not an AI model; you confirm the result and the file is never stored.", "Document upload and programme catalogue"),
+            ("Curriculum gap against entry-level demand", "How many entry-level postings ask for a skill you teach, which demanded skills you miss, which are rising, and which taught skills nobody asks for.", "Curriculum coverage and skills gap"),
+            ("Demand for each programme", "Entry-level roles, employers, cities, internships, stated pay, graduating years and visa-sponsored roles abroad, per programme.", "Programme insights"),
             ("Programme, campus and peer comparison", "Set programmes, campuses or schools against each other, or against a peer you define, on market demand only.", "Compare"),
-            ("Tool and concept tracking", "Follow a vendor tool such as vLLM next to a concept such as distributed training, with entry, mid and experienced splits, top employers and weekly flow.", "Concept tracker, skills with co-occurrence"),
+            ("Tool and concept tracking", "Track a tool like vLLM beside a concept like distributed training: seniority split, top employers, weekly flow.", "Concept tracker, skills with co-occurrence"),
             ("Placement outreach lists", "Employers hiring entry-level roles in your region and fields, ranked by open roles and recent openings, with CSV export for the placement team.", "Employers table"),
             ("Programme and branch planning by region", "Compare regions side by side: function mix, entry share, top employers and skills, so a seat-intake decision rests on current demand.", "Region scorecards"),
-            ("Evidence for accreditation and funding reviews", "A printable report and a CSV that lists every figure with its basis and date, for NAAC, NIRF and funding files. Your own placement outcomes are never guessed.", "Report and evidence export"),
+            ("Evidence for accreditation and funding reviews", "A printable report and a CSV with every figure's basis and date, ready for NAAC, NIRF and funding files.", "Report and evidence export"),
         ],
         "faq": [
             ("Can this tell us which graduates get hired?", "No. It measures what employers are asking for in live postings. It does not track individuals or placement outcomes."),
@@ -737,13 +733,13 @@ AUDIENCES = {
         "short": "Scorecards for your region, a prospect list of employers expanding in peer regions, and cluster site ranking.",
         "title": "Hiring intelligence for government, policy and investment-promotion bodies",
         "h1": "Know which employers are growing, and where they are not yet",
-        "lede": ("For investment-promotion agencies, SEZ and industrial-park authorities, state industry departments and labour "
-                 "ministries: where each sector hires, who is expanding nearby, and what demand looks like next quarter."),
+        "lede": ("Where each sector hires, who is expanding next door, and what demand looks like next quarter. "
+                 "For investment-promotion agencies, SEZ and park authorities, and labour ministries."),
         "who": "Investment-promotion agencies, SEZ and park authorities, state IT and industry departments, labour ministries, research staff.",
         "cases": [
-            ("Regional scorecards", "Roles, entry and experienced share, function and sector mix, top employers and skills per region, with foreign employers shown by sourced headquarters and, separately and labelled, by inferred home.", "Region scorecards"),
+            ("Regional scorecards", "Roles, seniority, function and sector mix, top employers and skills per region. Foreign employers by sourced headquarters, with inferred home labelled separately.", "Region scorecards"),
             ("FDI radar", "Foreign employers present in your region, newly appearing entrants, and which are hiring in peer regions but not yet in yours.", "FDI radar"),
-            ("Prospect lists for outreach", "Employers ranked by size and growth that hire in peer regions or sectors and have no open roles in yours, exported to CSV for your promotion team.", "Prospect list"),
+            ("Prospect lists for outreach", "Growing employers hiring in peer regions with no roles in yours yet, ranked and exported to CSV.", "Prospect list"),
             ("SEZ and cluster site ranking", "Rank candidate cities or countries on demand, growth, experienced-talent share and competition, with the weights you chose shown on the page.", "Cluster ranking"),
             ("Experienced-talent demand forecasts", "Weekly new-posting flow with a damped-trend forecast and 80% interval, always shown with the history it extends.", "Flow and forecast"),
         ],
@@ -758,13 +754,11 @@ AUDIENCES = {
         "short": "Private-company portfolios of any size against competitors, a deal screener, thesis market maps and a threat radar.",
         "title": "Hiring intelligence for venture capital, private equity, angels and accelerators",
         "h1": "Watch hiring across your portfolio, your competitors and your thesis",
-        "lede": ("For private-market investors (VC, PE, angels, accelerators, family offices, corporate development): paste your whole "
-                 "portfolio, large or small, and see how each company hires against its peers and competitors, which skills and tools "
-                 "its postings ask for, who is breaking out, and who is quietly moving into its territory. Listed companies and "
-                 "funds are on the Public markets page."),
+        "lede": ("Paste your portfolio. See who is scaling, who is stalling and who is moving into their market, "
+                 "from the roles they post. For VC, PE, angels, accelerators and corporate development."),
         "who": "Venture capital, private equity, family offices, angel networks, accelerators, corporate development.",
         "cases": [
-            ("Any portfolio, any size", "Paste or upload a list of up to 500 companies, private or listed, of any size. Every name is matched to the employers we read and shown with its status; names we do not cover yet can be requested, and the whole portfolio gets aggregate hiring, locations, skills, vendor mentions and competitors with a CSV export.", "Portfolio board"),
+            ("Any portfolio, any size", "Up to 500 companies, private or listed. Each is matched to the boards we read; missing ones can be requested. Hiring, locations, skills, vendors and competitors, with CSV export.", "Portfolio board"),
             ("Portfolio against competitors", "Same-store 30 and 90 day change, function mix, executive share and new cities per portfolio company, ranked against auto-picked peers.", "Portfolio and peers"),
             ("Private-company deal screener", "Unlisted employers ranked by recent same-store growth with sector and function focus, to find who is scaling before a round is announced.", "Deal screener"),
             ("Thesis market maps", "Enter skills or keywords for a theme and see which companies hire for it, how focused they are and how fast they grow.", "Market map"),
@@ -782,12 +776,12 @@ AUDIENCES = {
         "short": "Point-in-time hiring features per ticker, same-store series, datasets and an API.",
         "title": "Hiring data for public-markets funds, quant and research desks",
         "h1": "A clean, point-in-time hiring feature per ticker",
-        "lede": ("For public-markets investors (hedge funds, HFT and systematic desks, investment banks, equity and macro research): a daily panel "
-                 "resolved to tickers, with the same-store chain, restatement flags and Parquet delivery."),
+        "lede": ("A daily hiring panel resolved to tickers: same-store chain, restatement flags, point-in-time keys, Parquet delivery. "
+                 "For hedge funds, systematic desks, banks and research."),
         "who": "Hedge funds, HFT, systematic managers, investment banks, equity research, macro.",
         "cases": [
             ("Ticker hiring features", "Chained same-store index, 7 and 28 day change and knowledge_ts per ticker, joinable to a price panel without look-ahead.", "Tickers and series"),
-            ("Same-store series", "A board we add or repair is excluded from the chain, so a coverage change never reads as a hiring surge. Raw counts are labelled raw.", "Same-store index"),
+            ("Same-store series", "Boards we add or repair stay out of the chain, so coverage never reads as a surge. Raw counts are labelled raw.", "Same-store index"),
             ("Movers, sectors and visa breaks", "Biggest changes by sector, industry and size band; stated visa-sponsorship shifts only, never inferred.", "Movers, sectors"),
             ("Daily Parquet datasets", "Seven Hive-partitioned datasets with a sha256 catalog, readable from pandas, DuckDB, Polars or Spark.", "Datasets"),
             ("API, client, CLI and MCP", "Every workspace view is an endpoint under /v1/intel on an organisation API key.", "Data and API"),
@@ -815,7 +809,6 @@ def _audience_chooser() -> str:
     return f"""
 <section id="audiences" aria-labelledby="h-aud">
   <h2 id="h-aud">Choose your team</h2>
-  <p>The same panel, with a workspace and a page for each kind of buyer.</p>
   <nav class="b-aud" aria-label="Audiences">{cards}</nav>
 </section>"""
 
@@ -868,8 +861,8 @@ def audience_page(slug: str, base: str) -> tuple[str, str, str, list]:
 </section>
 <section id="plan" aria-labelledby="h-plan">
   <h2 id="h-plan">Free trial</h2>
-  <p>Start with a free 30-day trial organisation: {_e(trial['seats'])} seats and the API on your own questions.
-  After the trial we agree seats, history and daily Parquet delivery to fit your team, by conversation and invoice; there is no online checkout.</p>
+  <p>30 days free: {_e(trial['seats'])} seats and the API on your own questions. Then seats, history and Parquet delivery
+  sized to your team, by invoice.</p>
   <p class="b-cta-row"><a class="btn primary" href="{_e(cta)}">Email {SALES_EMAIL}</a><a class="btn" href="tel:{SALES_PHONE_TEL}">{SALES_PHONE_DISPLAY}</a></p>
 </section>
 <section id="faq" aria-labelledby="h-faq"><h2 id="h-faq">Questions we are asked first</h2>{faq_html}</section>

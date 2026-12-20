@@ -310,3 +310,38 @@ market side only: the institution's own placement, salary and higher-study outco
 Rules specific to this workspace: thin programmes widen in labelled steps with the count at each step; stated and inferred stay apart (pay and visa are stated only; batches are a floor);
 peers are compared on market demand only; every list is dense or says exactly why it is empty and what to do; secondary controls sit behind a Filters button below 700 px; cards are native
 `<details>` (`iaCollapseCard`, `iaCollapsible`), tables collapse into labelled rows on phones (`iaTableCards`); dropdowns act the moment a value is chosen (the one shared picker: `iaCombo` for a single choice, `iaChipField` for chips; local option lists or remote `lm_search` kinds, strict or free).
+
+## Shareable briefs: `/brief/vc/<slug>` and `/brief/uni/<slug>` (2026-12-20)
+
+One printable page to send a partner or a placement head before a call (`scraper/briefs.py`).
+A brief is a stored question, not a stored answer: the `briefs` row keeps the title and which
+employers or programme it covers, and the page reads the cached intel endpoints every time it is
+opened, so a link sent on Monday shows Friday's numbers on Friday.
+
+- **VC** (`kind=vc`): portfolio companies and peers (8 at most). Per company: open roles,
+  same-store index change over 30 and 60 days (`compare`), repost rate, median days open and
+  share open longer than 60 days (`lifecycle`), and skills newly named in its postings
+  (`skill_trends` scoped to the company). Up to three one-line headlines on top.
+- **Uni** (`kind=uni`): a programme preset (`labour_market.PROGRAMMES`), target countries and
+  optional recruiters. Entry-level roles open, syllabus coverage (`lm_curriculum` with
+  `level=entry`), the fastest-growing untaught skills (five open roles or more), taught skills
+  with almost no demand, stated-sponsorship breaks at p <= 0.10 (`visa_breaks`), and each
+  recruiter's entry-level openings.
+- Unlisted, not secret: the slug ends in 8 random hex characters, the page sends
+  `X-Robots-Tag: noindex` and a robots meta, and it shows only market data seat holders already
+  see. Views are counted on the row.
+- Make one with `POST /api/admin/briefs` (admin session; body as `briefs.normalise`) or
+  `python briefs.py vc --title "Fund" --portfolio "A,B" --peers "C"` /
+  `python briefs.py uni --title "College" --programme cse_it --country india,uk`. List them at
+  `GET /api/admin/briefs`. "Save as PDF" prints one A4 landscape page.
+
+## Weekly reel data pack: `GET /api/admin/reel-pack` (2026-12-20)
+
+Five short lists for short-form video and posts (`scraper/reel_pack.py`), each row with a `hook`
+sentence written from its own numbers so nobody paraphrases a statistic into one we did not
+measure: biggest 7-day pullbacks and surges (same-store `movers`, 50+ roles, coverage steps out),
+new-grad surges, 30-day skill share winners and losers (`skill_trends`), stated-sponsorship breaks
+at p < 0.05 that are not near a coverage change (`visa_breaks`), and the largest employers' repost
+rates over 90 days (`lifecycle`, 20+ closed roles, daily-rotating feeds left out). Admin only,
+kept six hours (`?fresh=1` rebuilds). `python reel_pack.py > reel-pack-YYYY-MM-DD.json` prints the
+same pack from the database for the Monday drop.
