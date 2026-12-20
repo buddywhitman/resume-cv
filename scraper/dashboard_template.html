@@ -684,6 +684,17 @@ td.them{color:#5B564D;font-weight:600}
 .cta{padding:88px 0;text-align:left;border-bottom:var(--bd)}
 .cta h2{font-size:clamp(27px,4.4vw,54px);margin:0;max-width:22ch}
 .cta p{margin:22px 0 0;font-size:var(--fs-20);font-weight:600;max-width:52ch}
+/* For organisations: one band, not an essay. */
+.ent-band{padding:56px 24px}
+.ent-in{display:flex;gap:28px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:2px solid var(--ink);background:var(--surface);box-shadow:6px 6px 0 var(--ink);border-radius:16px;padding:28px 32px}
+.ent-copy{flex:1 1 520px;min-width:0}
+.ent-copy .k{font-size:var(--fs-12);font-weight:700;letter-spacing:.08em;color:var(--muted)}
+.ent-copy h2{font-size:clamp(24px,3.2vw,34px);line-height:1.1;margin:8px 0 10px;letter-spacing:-.5px}
+.ent-copy p{margin:0;font-size:var(--fs-16);color:var(--muted);max-width:none}
+.ent-copy .ent-call{margin-top:8px;font-size:var(--fs-14)}.ent-call a{color:inherit;font-weight:700}
+.ent-acts{display:flex;gap:10px;flex-wrap:wrap;flex:0 1 auto}
+.ent-acts .btn{white-space:nowrap}
+@media (max-width:640px){.ent-in{padding:20px;box-shadow:4px 4px 0 var(--ink)}.ent-acts{width:100%}.ent-acts .btn{flex:1 1 100%;text-align:center}}
 .cta .btn{margin-top:32px}
 footer{background:var(--ink);color:var(--cream);padding:58px 0 32px}
 .f-top{display:flex;justify-content:space-between;gap:34px;flex-wrap:wrap;align-items:flex-start}
@@ -2896,7 +2907,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
       <p class="hero-name" data-i18n="hero_sentence">Employed by Guaq AI is a job search service. It shows you only the roles you are eligible for, straight from company career pages.</p>
       <h1 class="dsp lh"><span data-i18n="hero_h1_prefix">Jobs you're</span> <span class="hl" data-i18n="hero_h1_highlight">actually eligible</span> <span data-i18n="hero_h1_suffix">for.</span></h1>
       <p class="sub">
-        <span class="s" data-i18n="hero_sub1">Straight from the employer's own careers page.</span> <span class="s" data-i18n="hero_sub2">Thousands of company career pages, re-read several times a day.</span> <span class="s" data-i18n="hero_sub3">Job-board listings only where they add roles, and always labelled as such.</span>
+        <span class="s" data-i18n="hero_sub1">Straight from the employer's own careers page.</span> <span class="s" data-i18n="hero_sub2">New roles within hours of going live, before job boards get them.</span>
       </p>
       <div class="acts">
         <button onclick="openClerkAuth('sign-up')" class="btn primary big" data-i18n="cta_primary">Get started ↗</button>
@@ -3011,7 +3022,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
         <h2 class="dsp lh"><span class="s"><span class="hl" data-i18n="boards_h2_hl">Apple and Google</span> <span data-i18n="boards_h2_suffix">don't post there first.</span></span></h2>
         <div class="copy">
           <p class="lead"><span class="s" data-i18n="boards_copy1">They post on their own career pages first. We read those pages and link every role to the employer's own application page.</span></p>
-          <p class="lead"><span class="s" data-i18n="boards_copy2">A job board only shows what someone paid to upload. Top companies post on their own ATS, and the role is filled on day one.</span></p>
+          <p class="lead"><span class="s" data-i18n="boards_copy2">Job boards get the role later, if at all. Recruiters read the early applications first.</span></p>
         </div>
       </div>
 
@@ -3080,11 +3091,6 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
         <div class="cap"><span class="s" data-i18n="bigstat_cap">off your next subscription payment, in coins from friends who subscribe.</span></div>
       </div>
 
-      <div class="trio plain u-mt34">
-        <div class="card"><div class="k">01</div><h3 data-i18n="refer_card1_title">Grab your link</h3><p data-i18n="refer_card1_desc">One click. No forms, no approval, no waiting.</p></div>
-        <div class="card"><div class="k">02</div><h3 data-i18n="refer_card2_title">Share it in your group chats</h3><p data-i18n="refer_card2_desc">Paste it where your batch talks. Anyone who joins is tagged to you.</p></div>
-        <div class="card"><div class="k">03</div><h3 data-i18n="refer_card3_title">Earn coins</h3><p data-i18n="refer_card3_desc">Each friend who subscribes earns you coins off your next payment, up to 25% off.</p></div>
-      </div>
 
       <div class="q-cta">
         <button onclick="openClerkAuth('sign-up')" class="btn primary big" data-i18n="refer_cta">Get my referral link ↗</button>
@@ -3126,65 +3132,20 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
        licence are negotiated, and putting a number here would either understate a
        multi-seat desk or scare off a two-analyst shop. The consumer tiers stay
        self-serve above; this is the only place that asks someone to talk to a human. -->
-  <section class="wrap u-p64-0" id="enterprise">
-    <div class="card u-p36-bd2-solid-var---ink">
-      <div style="display:flex; gap:36px; flex-wrap:wrap; align-items:flex-start;">
-        <!-- min(320px,100%), not 320px: a flex item's min-width is a floor the item is not
-             allowed to shrink past, including past the width of the box holding it. This
-             card is a .wrap (24px) inside a .card (36px), so a 360px phone leaves 225px of
-             inner width and the floor pushed the whole page 13px wider than the screen. -->
-        <div class="u-flex1_4-minwmin-320-100pc">
-          <span class="k u-ls_08em">FOR FUNDS, RESEARCH DESKS AND CORPORATE STRATEGY</span>
-          <h2 class="dsp" style="font-size:clamp(24px,5vw,34px); letter-spacing:-1px; margin:10px 0 14px;">
-            Hiring intelligence, priced per seat
-          </h2>
-          <p class="sub u-fs16-mw60ch-mb22">
-            Filings and transcripts tell you what a company chose to say, on its own
-            schedule. Hiring is observed behaviour, published continuously - and it moves
-            first, because capability has to be recruited before the revenue arrives.
-            We index roles across employers worldwide, resolve them to issuers and
-            tickers, and record a point-in-time panel you can measure against.
-          </p>
-
-          <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px 26px;">
-            <div><b>Issuer-level series</b><div class="sub u-fs13">Openings, gross opens and closes, and posting age - rolled up to a ticker, not an employer string.</div></div>
-            <div><b>Function &amp; seniority mix</b><div class="sub u-fs13">Sales-led expansion, an engineering build-out and a backfill quarter look identical in a headcount total.</div></div>
-            <div><b>Vendor share of wallet</b><div class="sub u-fs13">Which technologies employers are actually staffing for, measured in distinct employers rather than postings.</div></div>
-            <div><b>GCC intensity</b><div class="sub u-fs13">India's share of an employer's global hiring - a capability-relocation signal, not a headcount one.</div></div>
-            <div><b>Supply-chain layers</b><div class="sub u-fs13">Semiconductor hiring split by EDA, equipment, foundry and fabless, because the layers turn at different times.</div></div>
-            <div><b>Coverage, stated</b><div class="sub u-fs13">Every series carries breadth and how much of it we actually observed. A gap is never dressed up as a decline.</div></div>
-          </div>
-
-          <div class="u-bd0eb75">
-            <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px 26px; font-size:14px;">
-              <div><b>Seats</b><div class="sub u-fs13">Per-analyst, with admin, analyst and read-only roles.</div></div>
-              <div><b>Delivery</b><div class="sub u-fs13">Web workspace, REST API and bulk export - a desk pulls files, it does not click dashboards.</div></div>
-              <div><b>Onboarding</b><div class="sub u-fs13">Coverage review against your universe before you commit.</div></div>
-            </div>
-          </div>
-        </div>
-
-        <div class="u-flex1-minwmin-280-100pc">
-          <div class="pf" style="display:block; padding:24px;">
-            <span class="k">TALK TO US</span>
-            <div class="sec-h u-fs20-m8-0-14">Enterprise &amp; per-seat pricing</div>
-            <p class="sub u-fs14-mb18">
-              Tell us the universe you cover and how many analysts need access. We will
-              come back with a coverage read on your names and a per-seat quote.
-            </p>
-            <a class="btn primary wide" style="display:block;text-align:center;margin-bottom:10px;"
-               href="mailto:hello@guaqai.me?subject=Enterprise%20hiring%20intelligence%20enquiry&amp;body=Firm%3A%20%0AUniverse%20/%20sectors%20covered%3A%20%0ANumber%20of%20seats%3A%20%0AWhat%20you%20would%20want%20to%20measure%3A%20%0A"
-               id="entContactEmail">Contact sales - hello@guaqai.me</a>
-            <a class="btn wide" style="display:block;text-align:center;margin-bottom:10px;"
-               href="tel:+919003037804" id="entContactPhone">+91 90030 37804</a>
-            <a class="btn wide" style="display:block;text-align:center;"
-               href="/intel" id="entDetailsLink">See plans, data and delivery</a>
-            <p class="sub u-fs14-mt14">
-              Prefer a written brief? Email is faster - it reaches the people who built the
-              pipeline, not a queue.
-            </p>
-          </div>
-        </div>
+  <!-- For organisations. The full pitch lives on /intel and /campus; a consumer page that
+       ends in a 200-word essay for fund analysts loses both readers. -->
+  <section class="wrap ent-band" id="enterprise">
+    <div class="ent-in">
+      <div class="ent-copy">
+        <span class="k">FOR FUNDS, UNIVERSITIES AND POLICY TEAMS</span>
+        <h2 class="dsp">The live hiring-intelligence engine behind this feed.</h2>
+        <p>Hiring moves before revenue does. Employer-level openings, skill demand and cohort skill-gap telemetry, from the same employer systems, by seat, API or bulk export.</p>
+        <p class="ent-call">Or call <a href="tel:+919003037804" id="entContactPhone">+91 90030 37804</a>.</p>
+      </div>
+      <div class="ent-acts">
+        <a class="btn primary" href="/intel" id="entDetailsLink">See hiring intelligence</a>
+        <a class="btn" href="/campus">Campus pilots</a>
+        <a class="btn" href="mailto:hello@guaqai.me?subject=Hiring%20intelligence%20enquiry" id="entContactEmail">Talk to sales</a>
       </div>
     </div>
   </section>
@@ -5540,7 +5501,7 @@ var I18N = {
     hero_h1_highlight: "actually eligible",
     hero_h1_suffix: "for.",
     hero_sub1: "Straight from the employer's own careers page.",
-    hero_sub2: "Thousands of company career pages, re-read several times a day.",
+    hero_sub2: "New roles within hours of going live, before job boards get them.",
     hero_sub3: "Job-board listings only where they add roles, and always labelled as such.",
     cta_primary: "Get started ↗",
     cta_secondary: "Browse live jobs",
@@ -5567,7 +5528,7 @@ var I18N = {
     boards_h2_hl: "Apple and Google",
     boards_h2_suffix: "don't post there first.",
     boards_copy1: "They post on their own career pages first. We read those pages and link every role to the employer's own application page.",
-    boards_copy2: "A job board only shows what someone paid to upload. Top companies post on their own ATS, and the role is filled on day one.",
+    boards_copy2: "Job boards get the role later, if at all. Recruiters read the early applications first.",
     filters_tag: "Your move",
     filters_ask: "What do you have to do?",
     filters_h2_prefix: "Find the",
@@ -5699,7 +5660,7 @@ var I18N = {
     hero_h1_highlight: "vraiment éligible",
     hero_h1_suffix: "",
     hero_sub1: "Directement depuis la page carrière de l'employeur.",
-    hero_sub2: "Des milliers de pages carrières, relues plusieurs fois par jour.",
+    hero_sub2: "Les nouveaux postes en quelques heures, avant les sites d'emploi.",
     hero_sub3: "Des annonces de sites d'emploi seulement quand elles ajoutent des offres, et toujours signalées comme telles.",
     cta_primary: "Commencer ↗",
     cta_secondary: "Voir les offres en ligne",
@@ -5726,7 +5687,7 @@ var I18N = {
     boards_h2_hl: "Apple et Google",
     boards_h2_suffix: "n'y publient pas en premier.",
     boards_copy1: "Ils publient d'abord sur leurs propres pages carrières. Nous lisons ces pages et relions chaque offre à la page de candidature de l'employeur.",
-    boards_copy2: "Un site d'emploi ne montre que ce que quelqu'un a payé pour publier. Les meilleures entreprises publient sur leur propre ATS, et le poste est pourvu dès le premier jour.",
+    boards_copy2: "Les sites d'emploi reçoivent le poste plus tard, voire jamais. Les recruteurs lisent d'abord les premières candidatures.",
     filters_tag: "À vous de jouer",
     filters_ask: "Que devez-vous faire ?",
     filters_h2_prefix: "Trouvez le",
@@ -5858,7 +5819,7 @@ var I18N = {
     hero_h1_highlight: "wirklich infrage kommen",
     hero_h1_suffix: "",
     hero_sub1: "Direkt von der Karriereseite des Arbeitgebers.",
-    hero_sub2: "Tausende Karriereseiten, mehrmals täglich neu gelesen.",
+    hero_sub2: "Neue Stellen binnen Stunden, bevor Jobbörsen sie haben.",
     hero_sub3: "Einträge von Jobbörsen nur, wenn sie Stellen ergänzen, und immer als solche gekennzeichnet.",
     cta_primary: "Loslegen ↗",
     cta_secondary: "Aktuelle Jobs ansehen",
@@ -5885,7 +5846,7 @@ var I18N = {
     boards_h2_hl: "Apple und Google",
     boards_h2_suffix: "posten dort nicht zuerst.",
     boards_copy1: "Sie veröffentlichen zuerst auf ihren eigenen Karriereseiten. Wir lesen diese Seiten und verlinken jede Stelle auf die Bewerbungsseite des Arbeitgebers.",
-    boards_copy2: "Eine Jobbörse zeigt nur, wofür jemand bezahlt hat. Top-Unternehmen veröffentlichen auf ihrem eigenen ATS, und die Stelle ist am ersten Tag besetzt.",
+    boards_copy2: "Jobbörsen bekommen die Stelle später oder nie. Recruiter lesen die frühen Bewerbungen zuerst.",
     filters_tag: "Ihr Zug",
     filters_ask: "Was müssen Sie tun?",
     filters_h2_prefix: "Finden Sie den",
@@ -6017,7 +5978,7 @@ var I18N = {
     hero_h1_highlight: "realmente cumples los requisitos",
     hero_h1_suffix: "",
     hero_sub1: "Directamente de la página de empleo de la propia empresa.",
-    hero_sub2: "Miles de páginas de empleo de empresas, releídas varias veces al día.",
+    hero_sub2: "Puestos nuevos en cuestión de horas, antes que los portales de empleo.",
     hero_sub3: "Anuncios de portales de empleo solo cuando suman ofertas, y siempre señalados como tales.",
     cta_primary: "Empezar ↗",
     cta_secondary: "Ver empleos activos",
@@ -6044,7 +6005,7 @@ var I18N = {
     boards_h2_hl: "Apple y Google",
     boards_h2_suffix: "no publican ahí primero.",
     boards_copy1: "Publican primero en sus propias páginas de empleo. Leemos esas páginas y enlazamos cada oferta a la página de candidatura de la empresa.",
-    boards_copy2: "Un portal de empleo solo muestra lo que alguien pagó por publicar. Las mejores empresas publican en su propio ATS, y el puesto se cubre el primer día.",
+    boards_copy2: "Los portales de empleo reciben el puesto más tarde, si es que lo reciben. Los reclutadores leen primero las primeras solicitudes.",
     filters_tag: "Tu turno",
     filters_ask: "¿Qué tienes que hacer?",
     filters_h2_prefix: "Encuentra el",
@@ -6176,7 +6137,7 @@ var I18N = {
     hero_h1_highlight: "realmente se qualifica",
     hero_h1_suffix: "",
     hero_sub1: "Direto da página de carreiras do próprio empregador.",
-    hero_sub2: "Milhares de páginas de carreiras, relidas várias vezes por dia.",
+    hero_sub2: "Vagas novas em poucas horas, antes dos sites de vagas.",
     hero_sub3: "Anúncios de sites de vagas só quando acrescentam vagas, e sempre identificados como tal.",
     cta_primary: "Começar ↗",
     cta_secondary: "Ver vagas abertas",
@@ -6203,7 +6164,7 @@ var I18N = {
     boards_h2_hl: "Apple e Google",
     boards_h2_suffix: "não publicam lá primeiro.",
     boards_copy1: "Elas publicam primeiro nas próprias páginas de carreiras. Lemos essas páginas e ligamos cada vaga à página de candidatura da empresa.",
-    boards_copy2: "Um site de vagas só mostra o que alguém pagou para publicar. As melhores empresas publicam em seu próprio ATS, e a vaga é preenchida no primeiro dia.",
+    boards_copy2: "Os sites de vagas recebem a vaga mais tarde, se recebem. Recrutadores leem primeiro as candidaturas que chegam cedo.",
     filters_tag: "Sua vez",
     filters_ask: "O que você precisa fazer?",
     filters_h2_prefix: "Encontre o",
@@ -6335,7 +6296,7 @@ var I18N = {
     hero_h1_highlight: "hai davvero i requisiti",
     hero_h1_suffix: "",
     hero_sub1: "Direttamente dalla pagina carriere del datore di lavoro.",
-    hero_sub2: "Migliaia di pagine carriere, rilette più volte al giorno.",
+    hero_sub2: "Nuovi ruoli in poche ore, prima delle bacheche di annunci.",
     hero_sub3: "Annunci dei portali di lavoro solo quando aggiungono offerte, e sempre indicati come tali.",
     cta_primary: "Inizia ↗",
     cta_secondary: "Sfoglia le offerte attive",
@@ -6362,7 +6323,7 @@ var I18N = {
     boards_h2_hl: "Apple e Google",
     boards_h2_suffix: "non pubblicano lì per prime.",
     boards_copy1: "Pubblicano prima sulle proprie pagine carriere. Leggiamo quelle pagine e colleghiamo ogni offerta alla pagina di candidatura dell'azienda.",
-    boards_copy2: "Una bacheca annunci mostra solo ciò per cui qualcuno ha pagato. Le migliori aziende pubblicano sul proprio ATS, e il ruolo viene coperto il primo giorno.",
+    boards_copy2: "Le bacheche di annunci ricevono il ruolo più tardi, se lo ricevono. I recruiter leggono prima le candidature arrivate presto.",
     filters_tag: "Tocca a te",
     filters_ask: "Cosa devi fare?",
     filters_h2_prefix: "Trova il",
@@ -6494,7 +6455,7 @@ var I18N = {
     hero_h1_highlight: "echt in aanmerking komt",
     hero_h1_suffix: "",
     hero_sub1: "Rechtstreeks van de carrièrepagina van de werkgever zelf.",
-    hero_sub2: "Duizenden carrièrepagina's, meerdere keren per dag opnieuw gelezen.",
+    hero_sub2: "Nieuwe functies binnen enkele uren, vóór de vacaturesites.",
     hero_sub3: "Vacatures van vacaturesites alleen als ze iets toevoegen, en altijd als zodanig gemarkeerd.",
     cta_primary: "Aan de slag ↗",
     cta_secondary: "Bekijk actuele vacatures",
@@ -6521,7 +6482,7 @@ var I18N = {
     boards_h2_hl: "Apple en Google",
     boards_h2_suffix: "posten daar niet als eerste.",
     boards_copy1: "Ze plaatsen eerst op hun eigen carrièrepagina's. Wij lezen die pagina's en linken elke vacature naar de sollicitatiepagina van de werkgever.",
-    boards_copy2: "Een vacaturesite toont alleen wat iemand betaald heeft om te plaatsen. Topbedrijven plaatsen op hun eigen ATS, en de functie is op dag één vervuld.",
+    boards_copy2: "Vacaturesites krijgen de functie later, of nooit. Recruiters lezen de vroege sollicitaties eerst.",
     filters_tag: "Aan jou de beurt",
     filters_ask: "Wat moet je doen?",
     filters_h2_prefix: "Vind de",
@@ -6653,7 +6614,7 @@ var I18N = {
     hero_h1_highlight: "あなたが本当に応募できる",
     hero_h1_suffix: "求人だけ。",
     hero_sub1: "採用企業の公式採用ページから直接。",
-    hero_sub2: "数千の企業採用ページを、1日に何度も読み直します。",
+    hero_sub2: "新しい求人を公開から数時間で。求人サイトより先に。",
     hero_sub3: "求人サイトの掲載は、求人が増える場合のみ。必ずその旨を表示します。",
     cta_primary: "はじめる ↗",
     cta_secondary: "募集中の求人を見る",
@@ -6680,7 +6641,7 @@ var I18N = {
     boards_h2_hl: "AppleやGoogle",
     boards_h2_suffix: "そこには最初に載せません。",
     boards_copy1: "まず自社の採用ページに掲載します。私たちはそのページを読み、すべての求人を企業自身の応募ページにリンクします。",
-    boards_copy2: "求人サイトは誰かがお金を払って掲載したものしか表示しません。トップ企業は自社のATSに掲載し、初日にポジションが埋まります。",
+    boards_copy2: "求人サイトに載るのは後になってから、あるいは載りません。採用担当者は早く届いた応募から読みます。",
     filters_tag: "あなたの番",
     filters_ask: "あなたがすべきことは？",
     filters_h2_prefix: "あなたが探している",
@@ -6812,7 +6773,7 @@ var I18N = {
     hero_h1_highlight: "你真正符合条件的",
     hero_h1_suffix: "职位。",
     hero_sub1: "直接来自雇主自己的招聘页面。",
-    hero_sub2: "数千个公司招聘页面,每天重新读取多次。",
+    hero_sub2: "新职位上线几小时内即可看到，比招聘网站更早。",
     hero_sub3: "只在能补充职位时收录招聘网站的信息,并始终明确标注。",
     cta_primary: "开始使用 ↗",
     cta_secondary: "浏览在招职位",
@@ -6839,7 +6800,7 @@ var I18N = {
     boards_h2_hl: "苹果和谷歌",
     boards_h2_suffix: "不会先在那里发布。",
     boards_copy1: "他们先在自己的招聘页面发布。我们读取这些页面,并把每个职位链接到雇主自己的申请页面。",
-    boards_copy2: "招聘网站只显示别人付费上传的内容。顶尖公司在自己的ATS上发布，职位在第一天就会被填满。",
+    boards_copy2: "招聘网站上架得更晚，甚至根本不上架。招聘方会先看最早的申请。",
     filters_tag: "轮到你了",
     filters_ask: "你需要做什么？",
     filters_h2_prefix: "找到那个",
@@ -6971,7 +6932,7 @@ var I18N = {
     hero_h1_highlight: "실제로 지원 자격이 되는",
     hero_h1_suffix: "채용공고만.",
     hero_sub1: "고용주의 채용 페이지에서 직접.",
-    hero_sub2: "수천 개의 기업 채용 페이지를 하루에도 여러 번 다시 읽습니다.",
+    hero_sub2: "새 채용 공고를 게시 후 몇 시간 안에, 구인 사이트보다 먼저.",
     hero_sub3: "채용 사이트 공고는 공고를 더해 줄 때만 싣고, 항상 그렇다고 표시합니다.",
     cta_primary: "시작하기 ↗",
     cta_secondary: "채용 중인 공고 보기",
@@ -6998,7 +6959,7 @@ var I18N = {
     boards_h2_hl: "애플과 구글",
     boards_h2_suffix: "거기에 먼저 올리지 않습니다.",
     boards_copy1: "자사 채용 페이지에 먼저 올립니다. 우리는 그 페이지를 읽고 모든 공고를 기업의 지원 페이지로 연결합니다.",
-    boards_copy2: "구인 사이트는 누군가 돈을 내고 올린 것만 보여줍니다. 최고의 기업들은 자체 ATS에 올리고, 첫날에 자리가 채워집니다.",
+    boards_copy2: "구인 사이트에는 나중에 올라오거나 아예 올라오지 않습니다. 채용 담당자는 먼저 도착한 지원서부터 읽습니다.",
     filters_tag: "당신의 차례",
     filters_ask: "무엇을 해야 할까요?",
     filters_h2_prefix: "당신이 찾고 있는",
@@ -7130,7 +7091,7 @@ var I18N = {
     hero_h1_highlight: "действительно подходите",
     hero_h1_suffix: "",
     hero_sub1: "Напрямую со страницы вакансий самого работодателя.",
-    hero_sub2: "Тысячи карьерных страниц компаний, перечитываем несколько раз в день.",
+    hero_sub2: "Новые вакансии через несколько часов после публикации, раньше job-сайтов.",
     hero_sub3: "Объявления с сайтов вакансий только когда они добавляют вакансии, и всегда с пометкой.",
     cta_primary: "Начать ↗",
     cta_secondary: "Смотреть открытые вакансии",
@@ -7157,7 +7118,7 @@ var I18N = {
     boards_h2_hl: "Apple и Google",
     boards_h2_suffix: "не публикуют там первыми.",
     boards_copy1: "Они сначала публикуют на своих карьерных страницах. Мы читаем эти страницы и ведём каждую вакансию на страницу отклика работодателя.",
-    boards_copy2: "Job-сайт показывает только то, за что кто-то заплатил. Топовые компании публикуют на своей ATS, и позиция закрывается в первый же день.",
+    boards_copy2: "На job-сайты вакансия попадает позже или не попадает вовсе. Рекрутеры сначала читают ранние отклики.",
     filters_tag: "Ваш ход",
     filters_ask: "Что вам нужно сделать?",
     filters_h2_prefix: "Найдите",
@@ -7289,7 +7250,7 @@ var I18N = {
     hero_h1_highlight: "أنت مؤهل لها فعلًا",
     hero_h1_suffix: "",
     hero_sub1: "مباشرة من صفحة الوظائف الخاصة بصاحب العمل.",
-    hero_sub2: "آلاف صفحات التوظيف للشركات، نعيد قراءتها عدة مرات يوميًا.",
+    hero_sub2: "وظائف جديدة خلال ساعات من نشرها، قبل مواقع الوظائف.",
     hero_sub3: "إعلانات مواقع الوظائف فقط حين تضيف وظائف، ومع إشارة واضحة إلى ذلك دائمًا.",
     cta_primary: "ابدأ ↗",
     cta_secondary: "تصفّح الوظائف المتاحة",
@@ -7316,7 +7277,7 @@ var I18N = {
     boards_h2_hl: "آبل وجوجل",
     boards_h2_suffix: "لا تنشر هناك أولًا.",
     boards_copy1: "تنشر أولًا على صفحات التوظيف الخاصة بها. نقرأ تلك الصفحات ونربط كل وظيفة بصفحة التقديم لدى صاحب العمل.",
-    boards_copy2: "يعرض موقع الوظائف فقط ما دفع أحدهم لرفعه. تنشر الشركات الكبرى على نظام ATS الخاص بها، ويتم شغل الوظيفة في اليوم الأول.",
+    boards_copy2: "تصل الوظيفة إلى مواقع الوظائف لاحقًا، إن وصلت أصلًا. ويقرأ مسؤولو التوظيف الطلبات المبكرة أولًا.",
     filters_tag: "دورك الآن",
     filters_ask: "ماذا عليك أن تفعل؟",
     filters_h2_prefix: "اعثر على",
@@ -7448,7 +7409,7 @@ var I18N = {
     hero_h1_highlight: "benar-benar sesuai syarat Anda",
     hero_h1_suffix: "",
     hero_sub1: "Langsung dari halaman karier milik pemberi kerja.",
-    hero_sub2: "Ribuan halaman karier perusahaan, dibaca ulang beberapa kali sehari.",
+    hero_sub2: "Lowongan baru dalam hitungan jam, sebelum situs lowongan mendapatkannya.",
     hero_sub3: "Lowongan dari situs lowongan hanya jika menambah peran, dan selalu ditandai.",
     cta_primary: "Mulai ↗",
     cta_secondary: "Lihat lowongan aktif",
@@ -7475,7 +7436,7 @@ var I18N = {
     boards_h2_hl: "Apple dan Google",
     boards_h2_suffix: "tidak memposting di sana lebih dulu.",
     boards_copy1: "Mereka memposting di halaman karier sendiri lebih dulu. Kami membaca halaman itu dan menautkan setiap lowongan ke halaman lamaran perusahaan.",
-    boards_copy2: "Situs lowongan hanya menampilkan apa yang dibayar seseorang untuk diunggah. Perusahaan top memposting di ATS mereka sendiri, dan posisi terisi pada hari pertama.",
+    boards_copy2: "Situs lowongan mendapatkannya belakangan, kalau pun dapat. Perekrut membaca lamaran yang masuk lebih awal terlebih dahulu.",
     filters_tag: "Giliran Anda",
     filters_ask: "Apa yang perlu Anda lakukan?",
     filters_h2_prefix: "Temukan",
@@ -7607,7 +7568,7 @@ var I18N = {
     hero_h1_highlight: "thực sự đủ điều kiện",
     hero_h1_suffix: "",
     hero_sub1: "Trực tiếp từ trang tuyển dụng của chính nhà tuyển dụng.",
-    hero_sub2: "Hàng nghìn trang tuyển dụng của công ty, đọc lại nhiều lần mỗi ngày.",
+    hero_sub2: "Vị trí mới chỉ vài giờ sau khi đăng, trước cả các trang tuyển dụng.",
     hero_sub3: "Tin từ trang tuyển dụng chỉ khi bổ sung việc làm, và luôn được ghi rõ.",
     cta_primary: "Bắt đầu ↗",
     cta_secondary: "Xem việc làm đang tuyển",
@@ -7634,7 +7595,7 @@ var I18N = {
     boards_h2_hl: "Apple và Google",
     boards_h2_suffix: "không đăng ở đó trước.",
     boards_copy1: "Họ đăng trước trên trang tuyển dụng của chính mình. Chúng tôi đọc các trang đó và liên kết mỗi việc tới trang ứng tuyển của công ty.",
-    boards_copy2: "Trang tuyển dụng chỉ hiển thị những gì ai đó trả tiền để đăng. Các công ty hàng đầu đăng trên ATS riêng của họ, và vị trí được lấp đầy ngay trong ngày đầu tiên.",
+    boards_copy2: "Các trang tuyển dụng nhận vị trí muộn hơn, nếu có. Nhà tuyển dụng đọc những hồ sơ đến sớm trước.",
     filters_tag: "Đến lượt bạn",
     filters_ask: "Bạn cần làm gì?",
     filters_h2_prefix: "Tìm",
@@ -7766,7 +7727,7 @@ var I18N = {
     hero_h1_highlight: "Gerçekten başvurabileceğiniz",
     hero_h1_suffix: "işler.",
     hero_sub1: "Doğrudan işverenin kendi kariyer sayfasından.",
-    hero_sub2: "Binlerce şirket kariyer sayfası, günde birkaç kez yeniden okunuyor.",
+    hero_sub2: "Yeni ilanlar yayına girdikten saatler sonra, iş ilanı sitelerinden önce.",
     hero_sub3: "İş ilanı sitelerinden ilanlar yalnızca yeni ilan eklediklerinde ve her zaman öyle etiketlenerek.",
     cta_primary: "Başla ↗",
     cta_secondary: "Açık ilanlara göz at",
@@ -7793,7 +7754,7 @@ var I18N = {
     boards_h2_hl: "Apple ve Google",
     boards_h2_suffix: "oraya önce ilan vermiyor.",
     boards_copy1: "Önce kendi kariyer sayfalarında yayınlarlar. Biz o sayfaları okur, her ilanı işverenin kendi başvuru sayfasına bağlarız.",
-    boards_copy2: "Bir iş ilanı sitesi yalnızca birinin ücret ödeyip yüklediğini gösterir. En iyi şirketler kendi ATS'lerinde ilan verir ve pozisyon ilk günde doldurulur.",
+    boards_copy2: "İş ilanı siteleri ilanı sonra alır, hatta hiç almaz. İşe alımcılar önce erken gelen başvuruları okur.",
     filters_tag: "Sıra sizde",
     filters_ask: "Ne yapmanız gerekiyor?",
     filters_h2_prefix: "Tam olarak",
@@ -7925,7 +7886,7 @@ var I18N = {
     hero_h1_highlight: "naprawdę się kwalifikujesz",
     hero_h1_suffix: "",
     hero_sub1: "Prosto ze strony kariery samego pracodawcy.",
-    hero_sub2: "Tysiące stron kariery firm, czytane od nowa kilka razy dziennie.",
+    hero_sub2: "Nowe oferty w ciągu kilku godzin, zanim trafią na portale z ofertami.",
     hero_sub3: "Ogłoszenia z portali tylko wtedy, gdy dodają oferty, i zawsze oznaczone jako takie.",
     cta_primary: "Zacznij ↗",
     cta_secondary: "Przeglądaj aktualne oferty",
@@ -7952,7 +7913,7 @@ var I18N = {
     boards_h2_hl: "Apple i Google",
     boards_h2_suffix: "nie publikują tam najpierw.",
     boards_copy1: "Najpierw publikują na własnych stronach kariery. Czytamy te strony i łączymy każdą ofertę ze stroną aplikacji pracodawcy.",
-    boards_copy2: "Portal z ofertami pokazuje tylko to, za co ktoś zapłacił. Najlepsze firmy publikują na własnym ATS, a stanowisko jest obsadzane pierwszego dnia.",
+    boards_copy2: "Portale z ofertami dostają ofertę później albo wcale. Rekruterzy najpierw czytają wczesne zgłoszenia.",
     filters_tag: "Twój ruch",
     filters_ask: "Co musisz zrobić?",
     filters_h2_prefix: "Znajdź",
