@@ -15,10 +15,17 @@
   "verdict": "ok"
  },
  "first_seen": "2026-11-15T02:19:51Z",
- "history": [],
+ "history": [
+  {
+   "at": "2026-12-20T02:22:11Z",
+   "from": "overflow",
+   "to": "closed"
+  }
+ ],
  "id": "092793990b",
  "location": "Remote, Canada; Remote, Poland; Remote, United Kingdom",
  "location_scope": "remote",
+ "note": "Posting gone upstream (greenhouse HTTP 404), swept 2026-12-14.",
  "posted_at": "2026-08-19",
  "reasons": [
   "role family: AI / agent engineering (+22)",
@@ -27,11 +34,11 @@
  ],
  "score": 60,
  "source": "board:greenhouse",
- "status": "overflow",
+ "status": "closed",
  "tier": "mass",
  "title": "Backend Engineer (Python),AI Engineering: Agent Foundations",
  "track": "ai-eng",
- "updated_at": "2026-12-04T02:33:12Z",
+ "updated_at": "2026-12-20T02:22:11Z",
  "url": "https://job-boards.greenhouse.io/gitlab/jobs/8704363002",
  "work_mode": "remote"
 }

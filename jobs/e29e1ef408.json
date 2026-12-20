@@ -21,6 +21,11 @@
    "at": "2026-12-04T14:19:27Z",
    "from": "scored",
    "to": "tailored"
+  },
+  {
+   "at": "2026-12-20T02:22:11Z",
+   "from": "tailored",
+   "to": "closed"
   }
  ],
  "hold_reason": "",
@@ -28,6 +33,7 @@
  "jd_match": 0.81,
  "location": "Remote - EMEA",
  "location_scope": "remote",
+ "note": "Posting gone upstream (ashby posting id absent from a readable board), swept 2026-12-14.",
  "packet": "applications/e29e1ef408",
  "posted_at": "2026-07-14",
  "reasons": [
@@ -37,11 +43,11 @@
  ],
  "score": 70,
  "source": "board:ashby",
- "status": "tailored",
+ "status": "closed",
  "tier": "mass",
  "title": "Full Stack Engineer: Retail Media",
  "track": "full-stack",
- "updated_at": "2026-12-06T09:00:04Z",
+ "updated_at": "2026-12-20T02:22:11Z",
  "url": "https://jobs.ashbyhq.com/constructor/815739c5-aba3-4b08-af02-57e0057a46b0",
  "work_mode": "remote"
 }

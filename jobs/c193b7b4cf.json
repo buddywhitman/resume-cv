@@ -13,10 +13,17 @@
   "verdict": "stretch"
  },
  "first_seen": "2026-11-14T05:41:29Z",
- "history": [],
+ "history": [
+  {
+   "at": "2026-12-20T02:22:11Z",
+   "from": "overflow",
+   "to": "closed"
+  }
+ ],
  "id": "c193b7b4cf",
  "location": "Bangalore, India",
  "location_scope": "india",
+ "note": "Posting gone upstream (greenhouse HTTP 404), swept 2026-12-14.",
  "posted_at": "2026-10-28",
  "reasons": [
   "role family: systems / backend / distributed (+20)",
@@ -25,11 +32,11 @@
  ],
  "score": 64,
  "source": "board:greenhouse",
- "status": "overflow",
+ "status": "closed",
  "tier": "mass",
  "title": "Software Engineer, Delivery : Release",
  "track": "backend",
- "updated_at": "2026-12-04T02:32:57Z",
+ "updated_at": "2026-12-20T02:22:11Z",
  "url": "https://job-boards.greenhouse.io/gitlab/jobs/8916232002",
  "work_mode": null
 }

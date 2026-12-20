@@ -13,10 +13,17 @@
   "verdict": "stretch"
  },
  "first_seen": "2026-11-15T02:19:52Z",
- "history": [],
+ "history": [
+  {
+   "at": "2026-12-20T02:22:11Z",
+   "from": "overflow",
+   "to": "closed"
+  }
+ ],
  "id": "e4f76894df",
  "location": "Remote, Israel; Remote, United Kingdom",
  "location_scope": "remote",
+ "note": "Posting gone upstream (greenhouse HTTP 404), swept 2026-12-14.",
  "posted_at": "2026-08-20",
  "reasons": [
   "role family: systems / backend / distributed (+20)",
@@ -25,11 +32,11 @@
  ],
  "score": 58,
  "source": "board:greenhouse",
- "status": "overflow",
+ "status": "closed",
  "tier": "mass",
  "title": "Intermediate Software Engineer, Security Factory: Vulnerability Management ",
  "track": "backend",
- "updated_at": "2026-12-04T02:21:58Z",
+ "updated_at": "2026-12-20T02:22:11Z",
  "url": "https://job-boards.greenhouse.io/gitlab/jobs/8688078002",
  "work_mode": "remote"
 }

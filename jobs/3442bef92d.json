@@ -23,6 +23,11 @@
    "at": "2026-11-24T15:38:06Z",
    "from": "overflow",
    "to": "tailored"
+  },
+  {
+   "at": "2026-12-20T02:22:11Z",
+   "from": "tailored",
+   "to": "closed"
   }
  ],
  "hold_reason": "",
@@ -30,6 +35,7 @@
  "jd_match": 0.824,
  "location": "Home based - Worldwide",
  "location_scope": "remote",
+ "note": "Posting gone upstream (greenhouse HTTP 404), swept 2026-12-14.",
  "packet": "applications/3442bef92d",
  "posted_at": "2026-11-16",
  "reasons": [
@@ -40,11 +46,11 @@
  "role_type": "new_grad",
  "score": 73,
  "source": "board:greenhouse",
- "status": "tailored",
+ "status": "closed",
  "tier": "mass",
  "title": "Graduate Software Engineer, Open Source and Linux, Canonical Ubuntu",
  "track": "backend",
- "updated_at": "2026-12-06T09:03:52Z",
+ "updated_at": "2026-12-20T02:22:11Z",
  "url": "https://job-boards.greenhouse.io/canonical/jobs/8379825",
  "work_mode": "remote"
 }

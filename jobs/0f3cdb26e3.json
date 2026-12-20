@@ -29,6 +29,11 @@
    "at": "2026-11-16T12:18:19Z",
    "from": "scored",
    "to": "tailored"
+  },
+  {
+   "at": "2026-12-20T02:22:11Z",
+   "from": "tailored",
+   "to": "closed"
   }
  ],
  "hold_reason": "",
@@ -36,6 +41,7 @@
  "jd_match": 0.769,
  "location": "The Netherlands (Remote)",
  "location_scope": "nl",
+ "note": "Posting gone upstream (ashby posting id absent from a readable board), swept 2026-12-14.",
  "packet": "applications/0f3cdb26e3",
  "posted_at": "2026-11-14",
  "reasons": [
@@ -47,7 +53,7 @@
  "role_type": "mid",
  "score": 71,
  "source": "employed",
- "status": "tailored",
+ "status": "closed",
  "tech_stack": [
   "python",
   "aws",
@@ -61,7 +67,7 @@
  "tier": "mass",
  "title": "Data Platform Engineer",
  "track": "platform",
- "updated_at": "2026-12-06T09:03:25Z",
+ "updated_at": "2026-12-20T02:22:11Z",
  "url": "https://jobs.ashbyhq.com/clickhouse/6d2d05da-c1f4-4ff6-9d02-a30306940857",
  "visa_likelihood": 0.8,
  "work_mode": "remote",

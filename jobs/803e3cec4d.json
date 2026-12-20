@@ -1,0 +1,22 @@
+{
+ "ats": "ashby",
+ "company": "Lumilens",
+ "dedupe_key": "lumilensseniorembeddedfirmwareengineer",
+ "first_seen": "2026-12-20T02:21:45Z",
+ "history": [],
+ "id": "803e3cec4d",
+ "location": "Bengaluru, India",
+ "location_scope": "india",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "score": 0,
+ "source": "web",
+ "status": "skipped",
+ "tier": "skip",
+ "title": "Senior Embedded Firmware Engineer",
+ "track": null,
+ "updated_at": "2026-12-20T02:21:45Z",
+ "url": "https://jobs.ashbyhq.com/lumilens/c463e5ab-69de-40c1-b4bd-7c133a0ed9fd",
+ "work_mode": null
+}

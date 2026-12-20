@@ -133,6 +133,13 @@
   "source": "posting text: \"valued at $15 billion\"",
   "stage": "Late stage"
  },
+ "Arago": {
+  "checked": "2026-12-20",
+  "kind": "startup",
+  "raised_musd": 26.0,
+  "source": "https://www.eenewseurope.com/en/paris-ai-photonic-processor-designer-arago-raises-26m/",
+  "stage": "Seed"
+ },
  "Ares Management": {
   "checked": "2026-11-24",
   "kind": "established",

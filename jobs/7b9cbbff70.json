@@ -13,11 +13,18 @@
   "verdict": "unknown"
  },
  "first_seen": "2026-11-17T02:18:01Z",
- "history": [],
+ "history": [
+  {
+   "at": "2026-12-20T02:22:11Z",
+   "from": "needs_check",
+   "to": "closed"
+  }
+ ],
  "id": "7b9cbbff70",
  "jd_failures": 1,
  "location": "Remote",
  "location_scope": "remote",
+ "note": "Posting gone upstream (greenhouse HTTP 404), swept 2026-12-14.",
  "posted_at": "2026-10-26",
  "reasons": [
   "role family: systems / backend / distributed (+20)",
@@ -26,11 +33,11 @@
  ],
  "score": 64,
  "source": "board:greenhouse",
- "status": "needs_check",
+ "status": "closed",
  "tier": "mass",
  "title": "Software Engineer, Elixir - Telephony",
  "track": "backend",
- "updated_at": "2026-12-20T02:19:26Z",
+ "updated_at": "2026-12-20T02:22:11Z",
  "url": "https://job-boards.greenhouse.io/telnyx54/jobs/8044090003",
  "work_mode": "remote"
 }

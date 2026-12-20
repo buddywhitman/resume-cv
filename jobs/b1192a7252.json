@@ -3,13 +3,15 @@
  "company": "Kanini Zohorecruit In",
  "dedupe_key": "kaninizohorecruitinkaninisoftwaresolutionsaiplatformengineerremotejob",
  "elig": {
-  "checked_with_jd": false,
+  "checked_with_jd": true,
+  "contractor_route": false,
   "needs": [
-   "jd"
+   "stage"
   ],
   "reasons": [
-   "unknown: could not read the description (page text too short)"
+   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more"
   ],
+  "remote": true,
   "verdict": "unknown"
  },
  "first_seen": "2026-12-04T14:20:34Z",
@@ -29,7 +31,7 @@
  "tier": "mass",
  "title": "KANINI Software Solutions - AI Platform Engineer - Remote Job",
  "track": "platform",
- "updated_at": "2026-12-20T02:20:54Z",
+ "updated_at": "2026-12-20T02:22:23Z",
  "url": "https://kanini.zohorecruit.in/jobs/careers/2887000028214072/AI-Platform-Engineer",
  "work_mode": null
 }

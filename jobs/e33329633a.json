@@ -14,10 +14,17 @@
   "verdict": "stretch"
  },
  "first_seen": "2026-11-12T17:10:56Z",
- "history": [],
+ "history": [
+  {
+   "at": "2026-12-20T02:22:11Z",
+   "from": "overflow",
+   "to": "closed"
+  }
+ ],
  "id": "e33329633a",
  "location": "London, UK",
  "location_scope": "abroad",
+ "note": "Posting gone upstream (greenhouse HTTP 404), swept 2026-12-14.",
  "posted_at": "2026-10-06",
  "reasons": [
   "role family: AI / agent engineering (+22)",
@@ -27,11 +34,11 @@
  ],
  "score": 66,
  "source": "board:greenhouse",
- "status": "overflow",
+ "status": "closed",
  "tier": "deep",
  "title": "Applied AI Engineer, Beneficial Deployments (Clinical Development, Rare and Neglected Diseases)",
  "track": "ai-eng",
- "updated_at": "2026-12-04T02:32:26Z",
+ "updated_at": "2026-12-20T02:22:11Z",
  "url": "https://job-boards.greenhouse.io/anthropic/jobs/5445760008",
  "work_mode": null
 }

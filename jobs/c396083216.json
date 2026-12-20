@@ -14,10 +14,17 @@
  },
  "employment_type": "FullTime",
  "first_seen": "2026-12-15T02:14:13Z",
- "history": [],
+ "history": [
+  {
+   "at": "2026-12-20T02:22:11Z",
+   "from": "overflow",
+   "to": "closed"
+  }
+ ],
  "id": "c396083216",
  "location": "United Kingdom",
  "location_scope": "abroad",
+ "note": "Posting gone upstream (ashby posting id absent from a readable board), swept 2026-12-14.",
  "posted_at": "2026-12-14",
  "reasons": [
   "role family: full-stack / product engineering (+32)",
@@ -27,11 +34,11 @@
  ],
  "score": 76,
  "source": "board:ashby",
- "status": "overflow",
+ "status": "closed",
  "tier": "deep",
  "title": "Full-Stack Engineer (Frontend Leaning) - ElevenAI",
  "track": "full-stack",
- "updated_at": "2026-12-15T02:14:50Z",
+ "updated_at": "2026-12-20T02:22:11Z",
  "url": "https://jobs.ashbyhq.com/ElevenLabs/5f83c6ff-bc79-4199-ba59-6abab6d69567",
  "work_mode": "hybrid"
 }

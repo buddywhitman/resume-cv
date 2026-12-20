@@ -13,11 +13,18 @@
   "verdict": "unknown"
  },
  "first_seen": "2026-11-29T14:16:44Z",
- "history": [],
+ "history": [
+  {
+   "at": "2026-12-20T02:22:11Z",
+   "from": "needs_check",
+   "to": "closed"
+  }
+ ],
  "id": "6b26db9bda",
  "jd_failures": 1,
  "location": "Ireland (Remote-First)",
  "location_scope": "remote",
+ "note": "Posting gone upstream (greenhouse HTTP 404), swept 2026-12-14.",
  "posted_at": "2026-11-25",
  "reasons": [
   "role family: systems / backend / distributed (+20)",
@@ -27,11 +34,11 @@
  "role_type": "internship",
  "score": 67,
  "source": "board:greenhouse",
- "status": "needs_check",
+ "status": "closed",
  "tier": "mass",
  "title": "Software Engineering Intern (6-Month Placement: January – June 2027)",
  "track": "backend",
- "updated_at": "2026-12-20T02:19:20Z",
+ "updated_at": "2026-12-20T02:22:11Z",
  "url": "https://job-boards.greenhouse.io/globalizationpartners/jobs/8205550003",
  "work_mode": "remote"
 }

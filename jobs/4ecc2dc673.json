@@ -14,10 +14,17 @@
   "verdict": "stretch"
  },
  "first_seen": "2026-11-17T02:14:49Z",
- "history": [],
+ "history": [
+  {
+   "at": "2026-12-20T02:22:11Z",
+   "from": "overflow",
+   "to": "closed"
+  }
+ ],
  "id": "4ecc2dc673",
  "location": "London, UK",
  "location_scope": "abroad",
+ "note": "Posting gone upstream (greenhouse HTTP 404), swept 2026-12-14.",
  "posted_at": "2026-11-16",
  "reasons": [
   "role family: research (pre-doc, fellowships, research engineering) (+30)",
@@ -27,11 +34,11 @@
  ],
  "score": 74,
  "source": "board:greenhouse",
- "status": "overflow",
+ "status": "closed",
  "tier": "deep",
  "title": "Research Engineer, AI Monitoring",
  "track": "research",
- "updated_at": "2026-12-04T02:32:11Z",
+ "updated_at": "2026-12-20T02:22:11Z",
  "url": "https://job-boards.greenhouse.io/anthropic/jobs/5477416008",
  "work_mode": null
 }

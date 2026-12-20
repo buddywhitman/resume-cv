@@ -21,6 +21,11 @@
    "at": "2026-11-15T14:19:34Z",
    "from": "scored",
    "to": "tailored"
+  },
+  {
+   "at": "2026-12-20T02:22:11Z",
+   "from": "tailored",
+   "to": "closed"
   }
  ],
  "hold_reason": "",
@@ -28,6 +33,7 @@
  "jd_match": 0.846,
  "location": "Bangalore",
  "location_scope": "india",
+ "note": "Posting gone upstream (greenhouse HTTP 404), swept 2026-12-14.",
  "packet": "applications/a689ede2a1",
  "posted_at": "2026-06-15",
  "reasons": [
@@ -37,11 +43,11 @@
  ],
  "score": 64,
  "source": "board:greenhouse",
- "status": "tailored",
+ "status": "closed",
  "tier": "mass",
  "title": "Software Engineer- SDET 1",
  "track": "backend",
- "updated_at": "2026-12-06T08:54:40Z",
+ "updated_at": "2026-12-20T02:22:11Z",
  "url": "https://job-boards.greenhouse.io/blackduck/jobs/4965228008",
  "work_mode": null
 }

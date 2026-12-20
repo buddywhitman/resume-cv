@@ -15,10 +15,17 @@
  },
  "employment_type": "FullTime",
  "first_seen": "2026-11-12T17:10:43Z",
- "history": [],
+ "history": [
+  {
+   "at": "2026-12-20T02:22:11Z",
+   "from": "overflow",
+   "to": "closed"
+  }
+ ],
  "id": "fb9d4339e6",
  "location": "Paris",
  "location_scope": "abroad",
+ "note": "Posting gone upstream (ashby posting id absent from a readable board), swept 2026-12-14.",
  "posted_at": "2026-07-06",
  "reasons": [
   "role family: platform / infrastructure (+26)",
@@ -28,11 +35,11 @@
  ],
  "score": 70,
  "source": "board:ashby",
- "status": "overflow",
+ "status": "closed",
  "tier": "deep",
  "title": "Site Reliability Engineer, Fleet Health & Delivery",
  "track": "platform",
- "updated_at": "2026-12-04T02:32:17Z",
+ "updated_at": "2026-12-20T02:22:11Z",
  "url": "https://jobs.ashbyhq.com/mistral.ai/8edf24c6-7d7c-41eb-a7e9-cdc710704faf",
  "work_mode": "hybrid"
 }

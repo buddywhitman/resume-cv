@@ -1,0 +1,36 @@
+{
+ "ats": "ashby",
+ "company": "SPAN",
+ "dedupe_key": "spandevicesoftwareengineerfunctionalsafety",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "no: asks for 6+ years (- Senior: 6+ years writing production firmware in C and C++ for microcontrollers, with at ); the limit is 2",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
+ "first_seen": "2026-12-20T02:21:44Z",
+ "history": [],
+ "id": "f5a451b3b3",
+ "location": "Bengaluru",
+ "location_scope": "india",
+ "reasons": [
+  "role family: systems / backend / distributed (+20)",
+  "seniority None, yoe_min None (+16)",
+  "location: Bengaluru on-site (+20)"
+ ],
+ "score": 64,
+ "source": "web",
+ "status": "skipped",
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "Device - Software Engineer (Functional Safety)",
+ "track": "backend",
+ "updated_at": "2026-12-20T02:21:44Z",
+ "url": "https://jobs.ashbyhq.com/span/98107b13-239e-4c8e-9597-350ab676239e",
+ "work_mode": null
+}

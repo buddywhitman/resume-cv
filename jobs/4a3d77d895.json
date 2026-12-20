@@ -1,0 +1,22 @@
+{
+ "ats": "ashby",
+ "company": "Broccoli",
+ "dedupe_key": "broccolisoftwaredevelopmentengineeriiibangalore",
+ "first_seen": "2026-12-20T02:21:45Z",
+ "history": [],
+ "id": "4a3d77d895",
+ "location": "Bangalore, India",
+ "location_scope": "india",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "score": 0,
+ "source": "web",
+ "status": "skipped",
+ "tier": "skip",
+ "title": "Software Development Engineer III, Bangalore",
+ "track": null,
+ "updated_at": "2026-12-20T02:21:45Z",
+ "url": "https://jobs.ashbyhq.com/broccoli/e717ceb3-66b1-4db4-8820-6bd2de595ed4",
+ "work_mode": null
+}

@@ -75,3 +75,4 @@ Each line is a candidate for scraper/targets.json.
 - Interplay · `ashby:interplay` · not in the catalogue
 - The Global Talent Co · `ashby:the-global-talent-co` · not in the catalogue
 - Bjakcareer · `ashby:bjakcareer` · not in the catalogue
+- Dialpad · `greenhouse:dialpad` · not in the catalogue
