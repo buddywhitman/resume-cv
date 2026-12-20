@@ -9,6 +9,7 @@
 | [Appier](appier.md) | Established | 1 | 0 |
 | [Apple](apple.md) |  | 2 | 0 |
 | [Aptiv](aptiv.md) |  | 1 | 0 |
+| [Arago](arago.md) | Seed | 2 | 0 |
 | [Ares Management](ares-management.md) | Public | 1 | 0 |
 | [Axon](axon.md) | Public | 1 | 0 |
 | [Bio-Techne](bio-techne.md) |  | 1 | 0 |
@@ -18,7 +19,7 @@
 | [Bree](bree.md) | Raised $2M | 1 | 0 |
 | [Bretton AI](bretton-ai.md) | Raised $95M | 1 | 0 |
 | [BuildQ](buildq.md) |  | 1 | 0 |
-| [Canonical](canonical.md) |  | 1 | 0 |
+| [Canonical](canonical.md) |  | 2 | 0 |
 | [Caterpillar](caterpillar.md) |  | 2 | 0 |
 | [Celonis](celonis.md) | Series D | 1 | 0 |
 | [Cerebras](cerebras.md) | Public | 1 | 1 |
@@ -28,7 +29,7 @@
 | [Cloudflare](cloudflare.md) |  | 1 | 0 |
 | [Collabora](collabora.md) | Established | 2 | 0 |
 | [Commure](commure.md) |  | 1 | 0 |
-| [Constructor](constructor.md) |  | 1 | 0 |
+| [Constructor](constructor.md) |  | 2 | 0 |
 | [Cresta](cresta.md) | Series A or later (states $270M raised) | 1 | 0 |
 | [CrewAI](crewai.md) | Series A | 1 | 1 |
 | [CynLr](cynlr.md) |  | 2 | 0 |
