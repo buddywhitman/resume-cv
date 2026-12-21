@@ -1,6 +1,6 @@
 # Apply queue
 
-Updated 2026-12-21 14:16 UTC. 192 ready · 6 applied · 5 held. Open the résumé, open the posting, apply. Then tell the Job Hunt session `applied <id>`.
+Updated 2026-12-21 14:17 UTC. 191 ready · 6 applied · 5 held. Open the résumé, open the posting, apply. Then tell the Job Hunt session `applied <id>`.
 
 ## Reach out first, then apply (research and messages written) (40)
 
@@ -55,7 +55,7 @@ Updated 2026-12-21 14:16 UTC. 192 ready · 6 applied · 5 held. Open the résum�
 | 73 | OpenAI | Software Engineer, Infrastructure Security | US - Remote | [apply](https://jobs.ashbyhq.com/openai/98ad9beb-4f91-496c-bd16-ac0b2a8d5bb2) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/194f48e76b/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/194f48e76b/answers.json) | `194f48e76b` |
 | 72 | Qualcomm | Voice AI Systems Engineer | Hyderabad, India | [apply](https://unstop.com/jobs/voice-ai-systems-engineer-qualcomm-1805102) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/b8bb57033e/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/b8bb57033e/answers.json) | `b8bb57033e` |
 
-## Mass tier (149)
+## Mass tier (148)
 
 | Score | Company | Role | Where | Links | Id |
 |---|---|---|---|---|---|
@@ -156,7 +156,6 @@ Updated 2026-12-21 14:16 UTC. 192 ready · 6 applied · 5 held. Open the résum�
 | 64 | Hevo Data | Associate SDE | Bangalore, India | [apply](https://jobs.lever.co/hevodata/4eccaf98-ba19-42ea-b040-e0976d4dadfe) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/fabc3fd46d/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/fabc3fd46d/answers.json) | `fabc3fd46d` |
 | 64 | Constructor | BackEnd Engineer: Experiments | Remote | [apply](https://jobs.ashbyhq.com/constructor/4e7cfde4-c2ba-4251-b95f-7bcf9793984a) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/46bcdc7454/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/46bcdc7454/answers.json) | `46bcdc7454` |
 | 64 | Toast | Software Engineer, Embedded Finance | Remote - Canada (contractor) | [apply](https://careers.toasttab.com/jobs?gh_jid=8379498) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/6e429e646b/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/6e429e646b/answers.json) | `6e429e646b` |
-| 64 | Parspec | Software Engineer - 1 (Backend) | Hybrid - Bangalore, India | [apply](https://jobs.ashbyhq.com/parspec/33854703-7d89-4bf1-9a08-9555f22cd21b) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/055b12ed85/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/055b12ed85/answers.json) | `055b12ed85` |
 | 64 | Project44 | Software Engineer 2 | Bangalore | [apply](https://job-boards.greenhouse.io/project44/jobs/7771208) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/142667a690/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/142667a690/answers.json) | `142667a690` |
 | 64 | PostHog | Site Reliability Engineer (US - Pacific time) | Remote (US) (contractor) | [apply](https://jobs.ashbyhq.com/PostHog/1464036f-94d5-4dbd-aef8-fe99246a26d4) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/45ffd674be/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/45ffd674be/answers.json) | `45ffd674be` |
 | 64 | Loft Orbital | ML Runtime Engineer | Toulouse, Occitanie | [apply](https://jobs.lever.co/loftorbital/7bf12750-6b1f-4bac-a1ab-6709d13c60fa) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/7fc8d95ca8/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/7fc8d95ca8/answers.json) | `7fc8d95ca8` |
@@ -213,11 +212,11 @@ Updated 2026-12-21 14:16 UTC. 192 ready · 6 applied · 5 held. Open the résum�
 
 ```
 {
- "skipped": 1441,
- "closed": 174,
+ "skipped": 1442,
+ "closed": 177,
  "overflow": 120,
- "tailored": 192,
- "needs_check": 86,
+ "tailored": 191,
+ "needs_check": 84,
  "applied": 6,
  "held": 5,
  "scored": 2,
