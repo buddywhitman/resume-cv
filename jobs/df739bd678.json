@@ -1,0 +1,38 @@
+{
+ "ats": "greenhouse",
+ "company": "Prolific",
+ "dedupe_key": "prolificembeddeduserresearcher6monthftc",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": true,
+  "needs": [
+   "stage"
+  ],
+  "reasons": [
+   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more",
+   "stretch: remote listed for 'uk' with no residency or authorisation requirement: apply as a contractor through your Indian company"
+  ],
+  "remote": true,
+  "verdict": "unknown"
+ },
+ "first_seen": "2026-12-21T02:15:09Z",
+ "history": [],
+ "id": "df739bd678",
+ "location": "Remote, UK",
+ "location_scope": "remote",
+ "posted_at": "2026-12-17",
+ "reasons": [
+  "role family: embedded / firmware / silicon software (+26)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, listed for uk: open through the contractor route unless the description closes it (+14)"
+ ],
+ "score": 64,
+ "source": "board:greenhouse",
+ "status": "needs_check",
+ "tier": "mass",
+ "title": "Embedded User Researcher (6 Month FTC)",
+ "track": "embedded",
+ "updated_at": "2026-12-21T02:15:49Z",
+ "url": "https://job-boards.eu.greenhouse.io/prolific/jobs/5083216101",
+ "work_mode": "remote"
+}
