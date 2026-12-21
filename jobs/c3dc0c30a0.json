@@ -1,6 +1,7 @@
 {
  "ats": "generic",
  "company": "Weekday 1",
+ "coverage": 1.0,
  "dedupe_key": "weekday1forwarddeployedengineer",
  "elig": {
   "checked_with_jd": true,
@@ -14,10 +15,20 @@
   "verdict": "stretch"
  },
  "first_seen": "2026-12-21T02:16:17Z",
- "history": [],
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-12-21T14:16:44Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
  "id": "c3dc0c30a0",
+ "jd_match": 0.667,
  "location": "Bengaluru, India",
  "location_scope": "india",
+ "packet": "applications/c3dc0c30a0",
  "posted_at": "2026-11-19",
  "reasons": [
   "role family: forward deployed / solutions (+35)",
@@ -26,11 +37,11 @@
  ],
  "score": 79,
  "source": "board:workable",
- "status": "scored",
+ "status": "tailored",
  "tier": "mass",
  "title": "Forward Deployed Engineer",
  "track": "forward-deployed",
- "updated_at": "2026-12-21T02:16:32Z",
+ "updated_at": "2026-12-21T14:16:44Z",
  "url": "https://apply.workable.com/j/623516FF34",
  "work_mode": null
 }

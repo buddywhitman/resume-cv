@@ -1,6 +1,7 @@
 {
  "ats": "generic",
  "company": "Weekday 1",
+ "coverage": 1.0,
  "dedupe_key": "weekday1gpuprogrammingsoftwareengineer",
  "elig": {
   "checked_with_jd": true,
@@ -15,10 +16,20 @@
   "verdict": "ok"
  },
  "first_seen": "2026-12-21T02:16:17Z",
- "history": [],
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-12-21T14:16:46Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
  "id": "39e5c386dc",
+ "jd_match": 0.786,
  "location": "India",
  "location_scope": "india",
+ "packet": "applications/39e5c386dc",
  "posted_at": "2026-11-23",
  "reasons": [
   "role family: inference / ML systems / HPC / kernels (+35)",
@@ -27,11 +38,11 @@
  ],
  "score": 72,
  "source": "board:workable",
- "status": "scored",
+ "status": "tailored",
  "tier": "mass",
  "title": "GPU Programming Software Engineer",
  "track": "ml-infra",
- "updated_at": "2026-12-21T02:16:57Z",
+ "updated_at": "2026-12-21T14:16:46Z",
  "url": "https://apply.workable.com/j/62BDC9AEB2",
  "work_mode": "hybrid"
 }

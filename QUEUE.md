@@ -1,6 +1,6 @@
 # Apply queue
 
-Updated 2026-12-21 02:19 UTC. 190 ready · 6 applied · 5 held. Open the résumé, open the posting, apply. Then tell the Job Hunt session `applied <id>`.
+Updated 2026-12-21 14:16 UTC. 192 ready · 6 applied · 5 held. Open the résumé, open the posting, apply. Then tell the Job Hunt session `applied <id>`.
 
 ## Reach out first, then apply (research and messages written) (40)
 
@@ -55,7 +55,7 @@ Updated 2026-12-21 02:19 UTC. 190 ready · 6 applied · 5 held. Open the résum�
 | 73 | OpenAI | Software Engineer, Infrastructure Security | US - Remote | [apply](https://jobs.ashbyhq.com/openai/98ad9beb-4f91-496c-bd16-ac0b2a8d5bb2) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/194f48e76b/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/194f48e76b/answers.json) | `194f48e76b` |
 | 72 | Qualcomm | Voice AI Systems Engineer | Hyderabad, India | [apply](https://unstop.com/jobs/voice-ai-systems-engineer-qualcomm-1805102) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/b8bb57033e/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/b8bb57033e/answers.json) | `b8bb57033e` |
 
-## Mass tier (147)
+## Mass tier (149)
 
 | Score | Company | Role | Where | Links | Id |
 |---|---|---|---|---|---|
@@ -68,6 +68,7 @@ Updated 2026-12-21 02:19 UTC. 190 ready · 6 applied · 5 held. Open the résum�
 | 79 | StarTree | Software Engineer SRE | India | [apply](https://job-boards.greenhouse.io/startree/jobs/6147925004) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/a39709741e/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/a39709741e/answers.json) | `a39709741e` |
 | 79 | Finn | Forward Deployed Engineer | Bangalore Urban (Remote) | [apply](https://wellfound.com/jobs/4637063-forward-deployed-engineer) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/36790d443e/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/36790d443e/answers.json) | `36790d443e` |
 | 79 | Collabora | Linux Kernel Consultant (Remote/Anywhere) | Remote | [apply](https://jobs.lever.co/collabora/fb757480-1900-48c6-b903-2db192408c63) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/08e3c7e37e/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/08e3c7e37e/answers.json) | `08e3c7e37e` |
+| 79 | Weekday 1 | Forward Deployed Engineer | Bengaluru, India | [apply](https://apply.workable.com/j/623516FF34) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/c3dc0c30a0/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/c3dc0c30a0/answers.json) | `c3dc0c30a0` |
 | 79 | Tavus | Multimodal AI Model Optimization Research Engineer | Remote | [apply](https://jobs.ashbyhq.com/tavus/08ba99c2-3cc2-4d7f-8c4c-b16a1900a88d) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/904df7b30f/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/904df7b30f/answers.json) | `904df7b30f` |
 | 79 | CynLr | Solutions Engineering | Bengaluru | [apply](https://jobs.ashbyhq.com/cynlr/691a208a-1c8d-43df-b29f-af86d8a1bce8) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/f6a35ba00c/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/f6a35ba00c/answers.json) | `f6a35ba00c` |
 | 79 | Vitalize | Solutions Engineer, UKG | Remote | [apply](https://jobs.ashbyhq.com/vitalize/e6ff80cf-2096-462a-a47d-4a6de616c1a6) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/b5ffc9f09c/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/b5ffc9f09c/answers.json) | `b5ffc9f09c` |
@@ -104,6 +105,7 @@ Updated 2026-12-21 02:19 UTC. 190 ready · 6 applied · 5 held. Open the résum�
 | 73 | Databricks | Associate Forward Deployed Engineer (FDE)  | Remote - Brazil; Sao Paulo, Brazil (contractor) | [apply](https://databricks.com/company/careers/open-positions/job?gh_jid=8686204002) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/144c83e589/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/144c83e589/answers.json) | `144c83e589` |
 | 73 | Skydio | Solutions Engineer - State, Local, Educational (SLED) | US Remote (contractor) | [apply](https://jobs.ashbyhq.com/skydio/3a04cc3a-0474-4500-8c61-330e25da45f8) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/7ac3b4ad64/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/7ac3b4ad64/answers.json) | `7ac3b4ad64` |
 | 72 | HighRadius | Forward Deployed Engineer (AP) | Hyderabad, Telangana, India | [apply](https://www.highradius.com/about/careers-list?gh_jid=7601743003) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/35bfc0e01d/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/35bfc0e01d/answers.json) | `35bfc0e01d` |
+| 72 | Weekday 1 | GPU Programming Software Engineer | India | [apply](https://apply.workable.com/j/62BDC9AEB2) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/39e5c386dc/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/39e5c386dc/answers.json) | `39e5c386dc` |
 | 71 | GE HealthCare | Embedded Software Engineer (m/f/d) | Munster | [apply](https://gehc.wd5.myworkdayjobs.com/en-US/gehc_externalsite/job/Munster/Embedded-Software-Engineer--m-f-d-_R4048326-1) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/b04d86c2fe/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/b04d86c2fe/answers.json) | `b04d86c2fe` |
 | 70 | Collabora | Embedded Linux Consultant Engineer (Remote/Anywhere) | Remote | [apply](https://jobs.lever.co/collabora/1d10fee4-5504-4abb-a623-276c926aad03) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/be53a8b95a/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/be53a8b95a/answers.json) | `be53a8b95a` |
 | 70 | GitLab | Fullstack Engineer, Source Code: Repository Services (Ruby)  | Remote, Canada (contractor) | [apply](https://job-boards.greenhouse.io/gitlab/jobs/8922427002) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/1c9a6792f6/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/1c9a6792f6/answers.json) | `1c9a6792f6` |
@@ -214,11 +216,11 @@ Updated 2026-12-21 02:19 UTC. 190 ready · 6 applied · 5 held. Open the résum�
  "skipped": 1441,
  "closed": 174,
  "overflow": 120,
- "tailored": 190,
+ "tailored": 192,
  "needs_check": 86,
  "applied": 6,
  "held": 5,
- "scored": 4,
+ "scored": 2,
  "watch": 1
 }
 ```
