@@ -1,0 +1,193 @@
+{
+ "title": "GPU Programming Software Engineer",
+ "company": "Weekday 1",
+ "titles_shown": {
+  "exp-guaq": {
+   "shown": "Chief Technology Officer (GPU Programming Software Engineer)",
+   "official": "Chief Technology Officer",
+   "why": "function added in parentheses (lead role keeps its title)"
+  },
+  "exp-fettle": {
+   "shown": "GPU Programming Software Engineer",
+   "official": "Founding Engineer",
+   "why": "mirrors the posting's role words"
+  },
+  "exp-teachafy": {
+   "shown": "Machine Learning Engineer",
+   "official": "Machine Learning Engineer",
+   "why": "profile title kept (mirror cap of 2 reached)"
+  }
+ },
+ "tracks": [
+  "ml-infra",
+  "backend",
+  "platform"
+ ],
+ "pages": 1,
+ "fill": 0.976,
+ "keywords": {
+  "jd_keywords_evidenced": [
+   "C++",
+   "CUDA",
+   "Profiling",
+   "LLM",
+   "LLMs",
+   "evaluation",
+   "GPU",
+   "Benchmarking",
+   "Kernel",
+   "performance optimization",
+   "Accessibility"
+  ],
+  "on_page": [
+   "C++",
+   "CUDA",
+   "Profiling",
+   "LLM",
+   "LLMs",
+   "evaluation",
+   "GPU",
+   "Benchmarking",
+   "Kernel",
+   "performance optimization",
+   "Accessibility"
+  ],
+  "missing_with_evidence": [],
+  "jd_keywords_without_evidence": [
+   "Large Language Models",
+   "GPUs",
+   "HPC"
+  ],
+  "coverage": 1.0,
+  "jd_match": 0.786
+ },
+ "bullets": [
+  {
+   "id": "exp-guaq.01",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-guaq.33",
+   "entry": "exp-guaq",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.20",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.17",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.13",
+   "entry": "exp-fettle",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "exp-fettle.02",
+   "entry": "exp-fettle",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-dcpr.06",
+   "entry": "exp-teachafy",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "exp-teachafy.07",
+   "entry": "exp-teachafy",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "proj-hft.01",
+   "entry": "proj-hft",
+   "grade": "V",
+   "status": "ship"
+  },
+  {
+   "id": "proj-homelab.01",
+   "entry": "proj-homelab",
+   "grade": "A",
+   "status": "ship"
+  },
+  {
+   "id": "oss.01",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "oss.05",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  },
+  {
+   "id": "oss.02",
+   "entry": "oss",
+   "grade": "R",
+   "status": "ship"
+  }
+ ],
+ "claims_allowed": [
+  "ship",
+  "ship-labelled",
+  "stretch"
+ ],
+ "section_order": [
+  "open_source",
+  "experience",
+  "projects",
+  "skills",
+  "education",
+  "publications"
+ ],
+ "context_warnings": [],
+ "jd_terms": {
+  "shared_on_page": [
+   "gpu",
+   "architecture",
+   "cuda",
+   "llm",
+   "profiling",
+   "benchmarking"
+  ],
+  "in_kb_not_on_page": [
+   "gpu kernels",
+   "nvidia",
+   "large",
+   "models"
+  ],
+  "repeated_in_jd_not_in_kb": [
+   "optimize gpu-based",
+   "kernels and shaders",
+   "gpu architecture",
+   "usd per hour",
+   "scientific computing",
+   "programming machine learning",
+   "performance optimization",
+   "parallel computing",
+   "machine learning acceleration",
+   "high-performance computing",
+   "graphics programming machine",
+   "gpu programming technologies",
+   "cuda webgpu glsl"
+  ]
+ },
+ "gate": {
+  "passed": true,
+  "problems": []
+ }
+}

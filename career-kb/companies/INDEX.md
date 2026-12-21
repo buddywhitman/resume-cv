@@ -88,7 +88,6 @@
 | [OpenSesame](opensesame.md) |  | 1 | 0 |
 | [P&G - Procter & Gamble](p-g-procter-gamble.md) |  | 1 | 0 |
 | [Palantir](palantir.md) |  | 1 | 0 |
-| [Parspec](parspec.md) | Series A | 1 | 0 |
 | [Poolside](poolside.md) | Series B | 1 | 0 |
 | [PostHog](posthog.md) | Public | 1 | 0 |
 | [Precisionmedicinegroup](precisionmedicinegroup.md) |  | 1 | 0 |
@@ -138,6 +137,7 @@
 | [Waabi](waabi.md) |  | 2 | 0 |
 | [Warp](warp.md) | Series B | 1 | 0 |
 | [Wayam AI](wayam-ai.md) |  | 1 | 1 |
+| [Weekday 1](weekday-1.md) |  | 2 | 0 |
 | [Wellborn Tech](wellborn-tech.md) |  | 1 | 0 |
 | [York Solutions (client: Target)](york-solutions-client-target.md) |  | 1 | 1 |
 | [Zeit AI](zeit-ai.md) |  | 1 | 0 |

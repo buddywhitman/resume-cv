@@ -1,0 +1,60 @@
+                                                       Pulkit Kumar
++91 90030 37804 | pulkit.talks@gmail.com | buddywhitman.vercel.app | linkedin.com/in/buddywhitman | github.com/buddywhitman
+                            GPU Programming Software Engineer · GPU · performance optimization
+                  Bengaluru, India (IST, UTC+5:30) · Available immediately for remote roles (4+ h overlap with EU / US-East).
+Systems engineer working on LLM inference: contributed scheduler preemption to vLLM (P99 TTFT 991 → 779 ms) and parallel
+speculative decoding to SGLang (1.6-3.2x faster draft kernel); ran a production voice-AI stack for hospitals at <800 ms first response;
+built a C++20 matching engine at 27 ns p99.
+OPEN SOURCE
+  Contributed FlowPrefill to vLLM's v1 scheduler: CUDA-event sub-chunk prefill preemption with a starvation bound found during
+  benchmarking, cutting P99 TTFT 21% (991 → 779 ms) and mean TTFT 8.5% on Qwen3-1.7B at zero added host syncs.
+  Contributed on-the-fly Ising-energy evaluation inside JPMorgan QOKit's CUDA kernel (popcount parity), 4.9x faster at 18 qubits and
+  up to 256 MB less VRAM at 26.
+  Contributed P-EAGLE parallel speculative drafting to SGLang: a fused Triton kernel that builds all K draft inputs in one launch (1.6-3.2x
+  faster than the PyTorch reference) plus host-sync-free dynamic speculation length.
+EXPERIENCE
+Chief Technology Officer (GPU Programming Software Engineer)                                                            Jul 2026 - Present
+Guaq AI                                                                                                                      Bengaluru, IN
+  Built and run a live index of 616K+ job postings read directly from 14,395 employer applicant-tracking boards through 49 source
+  integrations, with 92% re-verified live each week.
+  Authored 94% of a 615-commit codebase (~179K lines) with 2,690 automated tests and 30 architecture decision records.
+GPU Programming Software Engineer                                                                                     Jan 2026 - Jun 2026
+Fettle                                                                                                                      Hyderabad, IN
+  Took a hospital voice agent from a managed-platform prototype to a self-hosted trilingual production stack in four months, cutting
+  first-response latency from ~4 s to under 800 ms and CPU by 30% on a 4 GB host.
+  Built an LLM post-call analysis pipeline (transcript in S3 → structured JSON outcome, escalation and revisit flags → WhatsApp follow-
+  ups via the Meta WABA templates).
+  Wrote crash-safe call concurrency: per-call Redis TTL locks (SET NX EX 600) counted as live keys, replacing a counter that leaked slots
+  whenever a SIP call failed before its room existed. This ended "stalled campaign" deadlocks.
+  Added multi-thread consultations with LLM-generated case titles, doctor unread tracking, multimodal image intake via S3, and a
+  prompt the doctor can version without a deploy.
+Machine Learning Engineer                                                                                             Jul 2025 - Dec 2025
+Teachafy Labs                                                                                                                Bengaluru, IN
+  Wrote LLM OCR that turns Hindi-English scanned regulatory circulars and their tables into structured English Markdown, with retries
+  and per-page fault isolation.
+  Cut the shared OCR pipeline’s wasted Gemini calls 17% and duplicate uploads 16% by fixing distributed-lock semantics, verified on a
+  3-replica benchmark.
+PROJECTS
+HFT engine (C++20)
+  Built a C++20 matching engine with a wait-free SPSC ingress ring and an allocation-free price-time order book (integer ticks, flat L1-
+  resident price ladder): 15 ns SPSC p99, 27 ns match p99 and 57M ops/s, measured with RDTSC and perf counters on a pinned core.
+Self-hosted Linux infrastructure (homelab)
+  Built a two-node SLURM + OpenMPI 5.0.7 cluster with CUDA-aware MPI (an RTX 3070 Ti node under WSL2 plus a bare-metal Linux
+  node) and verified it end to end with GPU device-buffer MPI tests.
+SKILLS
+ML / AI: Benchmarking, CUDA, GPU, LLM, evaluation, LLMs, OpenAI API, AI agents, LiveKit Agents, PyTorch, RAG
+Systems: Kernel, Profiling, performance optimization, TCP/IP, lock-free data structures
+Languages: C++, Python, Bash, C, LaTeX, SQL, TypeScript, Verilog
+Frontend: Accessibility, Core Web Vitals, React, Tailwind CSS
+Backend & Data: Redis, FastAPI, OAuth 2.0/2.1, PostgreSQL, REST APIs, web scraping, BigQuery, Celery, Django
+EDUCATION
+Manipal Institute of Technology (MAHE), Manipal                                                            Jul 2023 - Jul 2027 (expected)
+B.Tech, Electrical & Electronics Engineering (graduating July 2027); Minor in Data Science (MAHE × Johns Hopkins BSPH)
+PUBLICATIONS, PATENTS & HONOURS
+  IEEE VTC 2026 (first author): Physics-Informed Stochastic Receding Horizon Control for Energy Management in Solar Racing
+  Scientific Reports (Springer Nature) 2026: Multimodal Emotion-Adaptive Biofeedback System · Applied Psychophysiology and
+  Biofeedback (Springer Nature) 2026: pilot RCT on autonomic regulation and stress (co-author)
+  AISTATS 2027 submission, first author (causal inference, under review)
+  3 Indian provisional patents · Finalist (top 30 of 13K+ teams), Emergent x YC VibeCon 2026 · 8 awards, ESVC 2025-26 (Best Engineering
+  Design twice)
+
