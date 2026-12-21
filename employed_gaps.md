@@ -77,3 +77,4 @@ Each line is a candidate for scraper/targets.json.
 - Bjakcareer · `ashby:bjakcareer` · not in the catalogue
 - Dialpad · `greenhouse:dialpad` · not in the catalogue
 - Hoplynk · `ashby:hoplynk` · not in the catalogue
+- Stackyak · `workable:stackyak` · not in the catalogue

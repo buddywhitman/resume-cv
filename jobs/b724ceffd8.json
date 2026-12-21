@@ -1,0 +1,22 @@
+{
+ "ats": "greenhouse",
+ "company": "Kimchi",
+ "dedupe_key": "kimchiseniormlengineerkimchiinferencestackoptimization",
+ "first_seen": "2026-12-21T14:17:10Z",
+ "history": [],
+ "id": "b724ceffd8",
+ "location": "Austria; France; Germany; Italy; Netherlands; Poland; Spain; United Kingdom",
+ "location_scope": "abroad",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "score": 0,
+ "source": "web",
+ "status": "skipped",
+ "tier": "skip",
+ "title": "Senior ML Engineer | Kimchi (Inference Stack Optimization)",
+ "track": null,
+ "updated_at": "2026-12-21T14:17:10Z",
+ "url": "https://job-boards.greenhouse.io/kimchi/jobs/4451244009",
+ "work_mode": null
+}

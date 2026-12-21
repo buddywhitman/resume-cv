@@ -17,10 +17,17 @@
  },
  "employment_type": "Full-Time",
  "first_seen": "2026-11-24T14:18:29Z",
- "history": [],
+ "history": [
+  {
+   "at": "2026-12-21T14:17:33Z",
+   "from": "needs_check",
+   "to": "closed"
+  }
+ ],
  "id": "e4dd0120ad",
  "location": "Remote",
  "location_scope": "remote",
+ "note": "Posting gone upstream (lever HTTP 404), swept 2026-12-14.",
  "reasons": [
   "role family: systems / backend / distributed (+20)",
   "seniority None, yoe_min None (+16)",
@@ -28,11 +35,11 @@
  ],
  "score": 64,
  "source": "board:lever",
- "status": "needs_check",
+ "status": "closed",
  "tier": "mass",
  "title": "Middle Backend Developer (Node.js)",
  "track": "backend",
- "updated_at": "2026-12-21T14:16:34Z",
+ "updated_at": "2026-12-21T14:17:33Z",
  "url": "https://jobs.lever.co/masterborn-2/7145dd89-1fd6-4300-896d-08b84340c56b",
  "work_mode": "remote"
 }

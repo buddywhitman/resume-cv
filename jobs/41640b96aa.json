@@ -16,10 +16,17 @@
   "verdict": "unknown"
  },
  "first_seen": "2026-12-11T02:16:36Z",
- "history": [],
+ "history": [
+  {
+   "at": "2026-12-21T14:17:33Z",
+   "from": "needs_check",
+   "to": "closed"
+  }
+ ],
  "id": "41640b96aa",
  "location": "France, Remote",
  "location_scope": "remote",
+ "note": "Posting gone upstream (greenhouse HTTP 404), swept 2026-12-14.",
  "posted_at": "2026-08-24",
  "reasons": [
   "role family: platform / infrastructure (+26)",
@@ -28,11 +35,11 @@
  ],
  "score": 64,
  "source": "board:greenhouse",
- "status": "needs_check",
+ "status": "closed",
  "tier": "mass",
  "title": "Infrastructure Engineer",
  "track": "platform",
- "updated_at": "2026-12-21T14:16:34Z",
+ "updated_at": "2026-12-21T14:17:33Z",
  "url": "https://job-boards.greenhouse.io/dataiku/jobs/6148066004",
  "work_mode": "remote"
 }

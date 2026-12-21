@@ -20,6 +20,11 @@
    "at": "2026-11-27T02:21:24Z",
    "from": "scored",
    "to": "tailored"
+  },
+  {
+   "at": "2026-12-21T14:17:33Z",
+   "from": "tailored",
+   "to": "closed"
   }
  ],
  "hold_reason": "",
@@ -27,6 +32,7 @@
  "jd_match": 0.833,
  "location": "Hybrid - Bangalore, India",
  "location_scope": "india",
+ "note": "Posting gone upstream (ashby posting id absent from a readable board), swept 2026-12-14.",
  "packet": "applications/055b12ed85",
  "reasons": [
   "role family: systems / backend / distributed (+20)",
@@ -35,11 +41,11 @@
  ],
  "score": 64,
  "source": "web",
- "status": "tailored",
+ "status": "closed",
  "tier": "mass",
  "title": "Software Engineer - 1 (Backend)",
  "track": "backend",
- "updated_at": "2026-12-06T08:58:06Z",
+ "updated_at": "2026-12-21T14:17:33Z",
  "url": "https://jobs.ashbyhq.com/parspec/33854703-7d89-4bf1-9a08-9555f22cd21b",
  "work_mode": null
 }
