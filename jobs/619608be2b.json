@@ -1,0 +1,36 @@
+{
+ "ats": "generic",
+ "company": "Weekday 1",
+ "dedupe_key": "weekday1productengineer",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
+   "stretch: asks for up to 2 years (Minimum 2+ years of professional experience in software engineering and building productio)"
+  ],
+  "remote": false,
+  "verdict": "stretch"
+ },
+ "first_seen": "2026-12-21T02:16:18Z",
+ "history": [],
+ "id": "619608be2b",
+ "location": "Mumbai, India",
+ "location_scope": "india",
+ "posted_at": "2026-11-19",
+ "reasons": [
+  "role family: full-stack / product engineering (+32)",
+  "seniority None, yoe_min None (+16)",
+  "location: India on-site, not Bengaluru (+13)"
+ ],
+ "score": 69,
+ "source": "board:workable",
+ "status": "overflow",
+ "tier": "mass",
+ "title": "Product Engineer",
+ "track": "full-stack",
+ "updated_at": "2026-12-21T02:18:35Z",
+ "url": "https://apply.workable.com/j/46D17EB805",
+ "work_mode": null
+}

@@ -1,0 +1,24 @@
+{
+ "ats": "gem",
+ "company": "Better Auth",
+ "dedupe_key": "betterauthsoftwareengineeragentauthplatform",
+ "first_seen": "2026-12-21T02:16:10Z",
+ "history": [],
+ "id": "c73c7bfc09",
+ "location": "San Francisco, United States",
+ "location_scope": "abroad",
+ "reasons": [
+  "role family: systems / backend / distributed (+20)",
+  "seniority None, yoe_min None (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)"
+ ],
+ "score": 49,
+ "source": "web",
+ "status": "skipped",
+ "tier": "skip",
+ "title": "Software Engineer — Agent Auth Platform",
+ "track": "backend",
+ "updated_at": "2026-12-21T02:16:10Z",
+ "url": "https://jobs.gem.com/better-auth/am9icG9zdDolRAASDi1AfiWP69n3RVBV",
+ "work_mode": null
+}

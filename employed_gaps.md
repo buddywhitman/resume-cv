@@ -76,3 +76,4 @@ Each line is a candidate for scraper/targets.json.
 - The Global Talent Co · `ashby:the-global-talent-co` · not in the catalogue
 - Bjakcareer · `ashby:bjakcareer` · not in the catalogue
 - Dialpad · `greenhouse:dialpad` · not in the catalogue
+- Hoplynk · `ashby:hoplynk` · not in the catalogue

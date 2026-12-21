@@ -1,0 +1,37 @@
+{
+ "ats": "generic",
+ "company": "Weekday 1",
+ "dedupe_key": "weekday1gpuprogrammingsoftwareengineer",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "ok: India-based: no work authorisation issue",
+   "ok: remote: available from 2026-12",
+   "ok: posting states pay of about 219.6 LPA (usd 50–120 per hour), at or above the 12 LPA floor"
+  ],
+  "remote": true,
+  "verdict": "ok"
+ },
+ "first_seen": "2026-12-21T02:16:17Z",
+ "history": [],
+ "id": "39e5c386dc",
+ "location": "India",
+ "location_scope": "india",
+ "posted_at": "2026-11-23",
+ "reasons": [
+  "role family: inference / ML systems / HPC / kernels (+35)",
+  "seniority None, yoe_min None (+16)",
+  "location: India on-site, not Bengaluru (+13)"
+ ],
+ "score": 72,
+ "source": "board:workable",
+ "status": "scored",
+ "tier": "mass",
+ "title": "GPU Programming Software Engineer",
+ "track": "ml-infra",
+ "updated_at": "2026-12-21T02:16:57Z",
+ "url": "https://apply.workable.com/j/62BDC9AEB2",
+ "work_mode": "hybrid"
+}

@@ -1,0 +1,38 @@
+{
+ "ats": "generic",
+ "company": "Weekday 1",
+ "dedupe_key": "weekday1softwareengineeropensourcecontributor",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [
+   "stage"
+  ],
+  "reasons": [
+   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "unknown"
+ },
+ "first_seen": "2026-12-21T02:16:19Z",
+ "history": [],
+ "id": "59d23cf564",
+ "location": "India",
+ "location_scope": "india",
+ "posted_at": "2026-10-19",
+ "reasons": [
+  "role family: systems / backend / distributed (+20)",
+  "seniority None, yoe_min None (+16)",
+  "location: India on-site, not Bengaluru (+13)"
+ ],
+ "score": 57,
+ "source": "board:workable",
+ "status": "needs_check",
+ "tier": "mass",
+ "title": "Software Engineer (Open Source Contributor)",
+ "track": "backend",
+ "updated_at": "2026-12-21T02:18:35Z",
+ "url": "https://apply.workable.com/j/F2E04604DD",
+ "work_mode": "hybrid"
+}

@@ -1,0 +1,39 @@
+{
+ "ats": "generic",
+ "company": "Weekday 1",
+ "dedupe_key": "weekday1forwarddeploymentengineer",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [
+   "stage"
+  ],
+  "reasons": [
+   "unknown: no funding stage or round on file and the posting states neither funding nor pay of 12 LPA or more",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that",
+   "stretch: asks for up to 2 years (Experience: 2+ yrs)"
+  ],
+  "remote": false,
+  "verdict": "unknown"
+ },
+ "first_seen": "2026-12-21T02:16:17Z",
+ "history": [],
+ "id": "9c23628456",
+ "location": "Bengaluru, India",
+ "location_scope": "india",
+ "posted_at": "2026-09-29",
+ "reasons": [
+  "role family: forward deployed / solutions (+35)",
+  "seniority None, yoe_min None (+16)",
+  "location: Bengaluru on-site (+20)"
+ ],
+ "score": 79,
+ "source": "board:workable",
+ "status": "needs_check",
+ "tier": "mass",
+ "title": "Forward Deployment Engineer",
+ "track": "forward-deployed",
+ "updated_at": "2026-12-21T02:16:40Z",
+ "url": "https://apply.workable.com/j/9EB532529D",
+ "work_mode": null
+}
