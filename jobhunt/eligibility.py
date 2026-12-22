@@ -90,6 +90,38 @@ DEGREE_BLOCK = [
 IMMEDIATE = re.compile(r"immediate (joiner|joining|start)|join(ing)? immediately|start immediately|available to (start|join) (immediately|asap|right away)|notice period[^.\n]{0,30}(\b(0|15|30)\b|immediate)|(can|able to) join within \d+ (days|weeks)", re.I)
 RETURNING = re.compile(r"return(ing)? to (school|university|college|your (studies|degree|program))|must have at least one (more )?(semester|quarter|term|year) (of school |of study )?(remaining|left)|penultimate[- ]year|(graduating|graduation|expected to graduate|graduate) (date )?(in|between|after|no earlier than)[^.\n]{0,40}20(2[89]|3\d)|not (in (your|their)|a) final[- ]year", re.I)
 
+# ───────────── spoken languages and time-zone windows ─────────────
+# Languages the posting can demand that the candidate does not hold at working level. Names are matched case-sensitively
+# (so the verb "polish" never counts); English and Hindi are the candidate's working languages (config eligibility.languages).
+LANG_NAMES = ("German|French|Japanese|Korean|Mandarin|Cantonese|Chinese|Spanish|Portuguese|Italian|Dutch|Polish|Arabic|Russian|Swedish|Danish|Norwegian|Finnish|"
+              "Turkish|Vietnamese|Thai|Indonesian|Bahasa|Hebrew|Czech|Hungarian|Romanian|Greek|Ukrainian|Tagalog|Filipino|"
+              "Tamil|Telugu|Marathi|Bengali|Gujarati|Malayalam|Punjabi|Kannada|Urdu|Odia")
+LANG_CUE = r"(?:fluen\w*|(?<!react )(?<!cloud )(?<!cloud-)native|proficien\w*|bilingual|business[- ]level|conversational|working knowledge|command (?:of|over)|spoken|written|verbal|speak(?:er|ers|ing)?|language skills?|mother tongue|JLPT\s?N[1-3]|\bC[12]\b|\bB2\b)"
+LANG_RX = re.compile(r"(?:" + LANG_CUE + r"[^.\n;]{0,50}?\b(?-i:" + LANG_NAMES + r")\b|\b(?-i:" + LANG_NAMES + r")\b[^.\n;]{0,40}?" + LANG_CUE + r")", re.I)
+LANG_ONE = re.compile(r"\b(" + LANG_NAMES + r")\b")
+LANG_SOFT = re.compile(r"nice to have|bonus|preferred|a plus|\bplus\b|good to have|desirable|advantage|an asset|not required|optional|\bor\b[^.\n]{0,20}\bequivalent", re.I)
+LANG_LEARN = re.compile(r"\b(learn|learning|willing(ness)? to|open to)\b", re.I)          # "a commitment to learn French" asks for none yet
+LANG_TITLE = re.compile(r"^[^.]{0,80}\b(manager|engineer|specialist|representative|executive|analyst|developer|associate|consultant|agent|recruiter|writer|designer|lead|director)\b[^.]{0,40}$", re.I)  # a listing title on a careers-page dump
+LANG_HEAD_SOFT = re.compile(r"^\W*(nice to have|bonus|preferred|good to have|what would be a plus|extra credit|desirable)", re.I)
+LANG_HEAD_HARD = re.compile(r"^\W*(requirements?|qualifications?|what you('ll| will)? (need|bring)|must have|you have|who you are|minimum|basic qualifications)", re.I)
+
+# Hours east of UTC for the places a posting names when it fences the working day.
+TZ_ZONES = [
+    (r"us east(?:ern)?(?: coast)?|east coast|eastern (?:time|standard)|\b(?:est|edt)\b", (-5, -5)),
+    (r"us west(?:ern)?(?: coast)?|west coast|pacific (?:time|standard)|\b(?:pst|pdt)\b", (-8, -8)),
+    (r"us central|central (?:time|standard)\b|\b(?:cst|cdt)\b|\bmst\b|mountain time", (-7, -6)),
+    (r"north america|(?:us|u\.s\.|americas?) time ?zones?|(?<=hours in the )(?:us|u\.s\.|united states)\b|(?<=hours in )u\.s\.", (-8, -5)),
+    (r"central europe(?:an)?|\b(?:cet|cest)\b", (1, 2)),
+    (r"\b(?:gmt|bst|wet)\b|(?<=hours in the )(?:uk|united kingdom)\b", (0, 1)),
+    (r"eastern europe(?:an)?|\beet\b", (2, 3)),
+    (r"europe(?:an)?|\beu\b|\bemea\b", (0, 2)),
+]
+TZ_OPEN = re.compile(r"\b(apac|asia|india|\bist\b|singapore|australia|sydney|global|worldwide|any time ?zone|all time ?zones|flexible (on|with|about) time ?zones?|time ?zone[- ]flexible)\b|utc ?\+ ?(5|6|7|8|9)", re.I)
+TZ_CUE = re.compile(r"time ?zones?|working hours|business hours|office hours|overlap|\bhours\b|work(?:ed)? from|executed from|operate|\b(?:est|edt|pst|pdt|cst|cet|cest|eet|gmt|utc)\b", re.I)
+TZ_NOT = re.compile(r"\b(aws|gcp|azure|region|regions|data ?cent(er|re)s?|servers?|clusters?|customers? (in|across)|offices? in|our offices)\b", re.I)
+TZ_HARD = re.compile(r"required|\bmust\b|need(?:s|ed)? to|mandatory|\bonly\b|essential|have to|ability to operate|hours are", re.I)
+TZ_UTC = re.compile(r"(?:utc|gmt) ?([+-]) ?(\d{1,2})(?::(\d\d))?", re.I)
+
 
 def cfg():
     return kb.config().get("eligibility") or {}
@@ -408,6 +440,58 @@ def cohort_years(text):
         years.update(int(y) for y in re.findall(r"20\d\d", m.group(1)))
     return {y for y in years if 2020 <= y <= 2032}
 
+def language_blockers(text):
+    """Spoken languages the posting requires that the candidate does not hold at working level. → sorted list of names.
+    A language named as a nice-to-have, in a bonus section or beside 'or equivalent' does not count."""
+    held = {x.lower() for x in (cfg().get("languages") or ["English", "Hindi"])}
+    found, soft_section = set(), False
+    for line in text.split("\n"):
+        st = line.strip()
+        if len(st) < 90 and len(st.split()) <= 6:
+            if LANG_HEAD_SOFT.search(st):
+                soft_section = True
+            elif LANG_HEAD_HARD.search(st):
+                soft_section = False
+        if soft_section or LANG_SOFT.search(line) or LANG_LEARN.search(line) or (len(st.split()) <= 9 and LANG_TITLE.search(st)):
+            continue
+        for m in LANG_RX.finditer(line):
+            for n in LANG_ONE.findall(m.group(0)):
+                if n.lower() not in held:
+                    found.add(n)
+    return sorted(found)
+
+
+def tz_window(text):
+    """The time-zone window a posting fences the working day into, when it does: (low, high, hard, quote) in hours east of UTC,
+    or None. Windows that name the candidate's own part of the world (APAC, India, 'any time zone') are not fences."""
+    best = None
+    for sent in re.split(r"(?<=[.!?])\s+|\n+", text):
+        low = sent.lower()
+        if not TZ_CUE.search(low) or TZ_NOT.search(low) or TZ_OPEN.search(low):
+            continue
+        spans = []
+        for m in TZ_UTC.finditer(low):
+            off = (1 if m.group(1) == "+" else -1) * (int(m.group(2)) + (int(m.group(3) or 0) / 60))
+            spans.append((off, off))
+        for rx, span in TZ_ZONES:
+            if re.search(rx, low):
+                spans.append(span)
+                low = re.sub(rx, " ", low)             # "us east coast" must not also count as "us"
+        if not spans:
+            continue
+        lo, hi = min(a for a, _ in spans), max(b for _, b in spans)
+        hard = bool(TZ_HARD.search(sent))
+        if best is None or (hard, hi - lo) > (best[2], best[1] - best[0]):
+            best = (lo, hi, hard, re.sub(r"\s+", " ", sent.strip())[:110])
+    return best
+
+
+def tz_gap(window):
+    """Hours between the candidate's local time and the nearest edge of the window (0 when it falls inside or within tolerance)."""
+    me = float(cfg().get("utc_offset", 5.5))
+    lo, hi = window[0], window[1]
+    return max(0.0, lo - me, me - hi)
+
 
 # ───────────── the check ─────────────
 def check(job, text=None):
@@ -484,6 +568,21 @@ def check(job, text=None):
             else:
                 add("no", "on-site abroad with no stated visa sponsorship")
 
+
+    # 1b. A remote role fenced into a time-zone window that leaves India out ("anywhere between the US East Coast and Europe",
+    #     "European time zones required"). The listing says Remote, so step 1 passes it; the window is in the description.
+    if remote and not india and text:
+        win = tz_window(text)
+        if win:
+            gap = tz_gap(win)
+            limit = float(E.get("max_tz_gap_hours", 3))
+            facts["tz_window"] = {"from_utc": win[0], "to_utc": win[1], "gap_hours": round(gap, 1), "quote": win[3]}
+            if gap > limit:
+                if win[2]:
+                    add("no", "remote, but the working window (UTC%+g to UTC%+g: '%s') is %.1f h from India time, over the %g h limit" % (win[0], win[1], win[3], gap, limit))
+                else:
+                    add("stretch", "remote with a preferred time-zone window (UTC%+g to UTC%+g: '%s') %.1f h from India time: ask about overlap hours" % (win[0], win[1], win[3], gap))
+
     # 2. Timing. Remote from Dec 2026. In-office full-time from May 2027 (a graduate by then). Internships: remote only,
     #    and only ones that run before May 2027; from May the candidate takes permanent, new-grad, contract or founding roles.
     start = start_signal(text) if text else None
@@ -524,6 +623,10 @@ def check(job, text=None):
             add("no", "targets the %s graduating cohort; you graduate in %d" % ("/".join(map(str, sorted(yrs))), grad[0]))
         elif yrs:
             add("ok", "names the %d graduating cohort" % grad[0])
+        langs = language_blockers(text)
+        facts["languages_required"] = langs
+        if langs:
+            add("no", "requires spoken %s; you work in English and Hindi" % ", ".join(langs))
         for rx, why in DEGREE_BLOCK:
             if re.search(rx, low):
                 add("no", why)
@@ -613,6 +716,21 @@ def selftest():
         ("master's-only enrolment noun form", dict(base, role_type=None, location="Remote", work_mode="remote"), "Requirements\nCurrent enrolment in a master's programme is required.", "no"),
         ("must be legally resident in Germany", dict(base, location="Remote", work_mode="remote"), "You must be legally resident in Germany.", "no"),
         ("open to residents of Canada only", dict(base, location="Remote", work_mode="remote"), "This role is open to residents of Canada only.", "no"),
+        ("window US East to Europe with European hours required is a no (ElevenLabs)", dict(base, company="ElevenLabs", location="Remote", work_mode="remote", location_scope="remote", tier="deep", role_type=None), "Location\nThis role is remote-first, so it can be executed from anywhere between the US East Coast and Europe, with the ability to operate in European timezones required and flexibility for customer timezones when deals need it.", "no"),
+        ("window of European time zones, UTC offsets", dict(base, company="Harvey", location="Remote", work_mode="remote", role_type=None), "You will work within UTC+0 to UTC+2 hours; overlap with the team is required.", "no"),
+        ("US time zones preferred is a stretch", dict(base, company="Harvey", location="Remote", work_mode="remote", role_type=None), "We prefer candidates whose working hours overlap with US Pacific time.", "stretch"),
+        ("window that includes APAC passes", dict(base, company="Harvey", location="Remote", work_mode="remote", role_type=None), "Work from anywhere between Europe and APAC time zones.", "ok"),
+        ("any time zone passes", dict(base, company="Harvey", location="Remote", work_mode="remote", role_type=None), "We are a global team and work across any time zone.", "ok"),
+        ("EU window on a cloud region is not a window", dict(base, company="Harvey", location="Remote", work_mode="remote", role_type=None), "You will run clusters in AWS US East and EU regions.", "ok"),
+        ("Gulf time zone is within reach", dict(base, company="Harvey", location="Remote", work_mode="remote", role_type=None), "Based in the UAE; working hours in UTC+4 are required.", "ok"),
+        ("window rule does not apply to India roles", dict(base, role_type=None), "Our Bengaluru team works hours that overlap with Europe and the US East Coast.", "stretch"),
+        ("fluent German required", dict(base), "Requirements\nFluent German and English are required.\nYour 2027 new grad class.", "no"),
+        ("business-level Japanese required", dict(base), "Business-level Japanese (JLPT N2) is required for this team.", "no"),
+        ("native Tamil speaker required", dict(base), "Tamil proficiency is required for customer calls.", "no"),
+        ("French as a bonus passes", dict(base), "Requirements\nPython.\nNice to have\nFluent French is a plus.", "ok"),
+        ("fluent in English and Hindi passes", dict(base), "Fluent in English and Hindi is required.", "ok"),
+        ("70+ languages in the product blurb passes", dict(base), "We generate speech across 70+ languages including French, German and Japanese.", "ok"),
+        ("programming languages and 'native' apps pass", dict(base), "React Native and cloud-native systems; Python and Go; you polish rough edges.", "ok"),
         ("US on-site, sponsors", dict(base, location="San Francisco, CA | New York City, NY", role_type=None), "We do sponsor visas!", "no"),
     ]
     bad = 0

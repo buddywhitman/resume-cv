@@ -39,7 +39,7 @@ Every role in both tiers passes this gate before any tailoring or research. It r
 
 Verdicts map to statuses: `ok`/`stretch` → `scored`; `watch` → `watch`; `unknown` → `needs_check`; `no` → `skipped`.
 Only `scored` roles get packets. `python jobhunt/tracker.py elig <id>` explains any verdict.
-`python jobhunt/eligibility.py --selftest` runs the rule tests.
+`python jobhunt/eligibility.py --selftest` runs the rule tests. Besides authorisation, timing, cohort, experience and funding, the gate rejects postings that require a spoken language other than English or Hindi, and remote postings fenced into a time-zone window far from IST (config `eligibility.languages`, `utc_offset`, `max_tz_gap_hours`).
 
 ## Scripted scout (no model tokens)
 `python jobhunt/run.py scout [--packets N]` does feed, eligibility, packets and sync; `run.py status` summarises. `queries.py next --n 6` gives the
