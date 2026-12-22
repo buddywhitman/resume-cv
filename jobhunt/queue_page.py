@@ -9,6 +9,7 @@ import json
 import os
 import re
 
+import contacts
 import tracker
 
 REPO = "https://github.com/buddywhitman/resume-cv"          # change when the vault moves to its own repository
@@ -49,6 +50,8 @@ def rows():
             "outreach": outreach_text(d),
             "research": os.path.exists(os.path.join(d, "research.md")),
             "sent": j.get("outreach_sent") or "", "referral": j.get("referral_outreach") or "", "gmail": bool(j.get("gmail_tracking")),
+            "elig": {"verdict": e.get("verdict") or "", "reasons": list(e.get("reasons") or []), "contractor": bool(e.get("contractor_route"))},
+            "contacts": contacts.packet(j["id"]),
             "applied_at": (j.get("applied_at") or "")[:10], "deadline": j.get("deadline") or "", "deep": bool(j.get("deep_ready")),
         })
     out.sort(key=lambda r: (r["status"] not in READY, r["deadline"] or "9999", bool(not r["outreach"]), r["tier"] != "deep", -r["score"]))
@@ -99,6 +102,7 @@ p{margin:0;color:var(--mute)}.how{display:grid;grid-template-columns:repeat(auto
 .co{font-weight:600}.ti{min-width:0;flex:1 1 220px}.meta{font-size:.8rem;color:var(--mute)}.chip{font-size:.72rem;background:var(--chip);border-radius:20px;padding:1px 8px;white-space:nowrap}
 .chip.w{color:var(--warn)}.act{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 details{border-top:1px dashed var(--line);padding-top:6px}summary{cursor:pointer;font-size:.85rem;color:var(--accent)}
+/* contacts */.ct{padding:6px 0;border-top:1px dashed var(--line)}.ct b{font-weight:600}.elg{margin:4px 0}
 pre{white-space:pre-wrap;font-family:var(--body);font-size:.86rem;margin:8px 0 0;overflow-wrap:anywhere}
 """
 
@@ -127,6 +131,24 @@ function draw(){const L=$('#list');L.textContent='';let n=0;
   const ap=el.querySelector('.ap');ap.textContent=mine[r.id]?'Undo applied':'I applied';if(mine[r.id]&&mine[r.id]!=='repo'&&mine[r.id]!==1)ap.title='Saved in this browser only ('+mine[r.id]+'). Press Copy applied note and paste it into the Job Hunt session.';ap.onclick=async()=>{const undo=!!mine[r.id];ap.disabled=true;ap.textContent='Saving...';const res=await record(r,undo?'undo':'applied');
    if(undo)delete mine[r.id];else mine[r.id]=res;try{localStorage.setItem('applied',JSON.stringify(mine))}catch(e){}draw()};
   el.querySelector('.tell').onclick=e=>copy('applied '+r.id+' ('+r.company+', '+r.title+')',e.target);
+  {const e=r.elig||{},c=r.contacts||{people:[],other_emails:[]};
+   const el2=document.createElement('details');el2.open=!c.people.length&&!r.outreach;
+   const named=c.people.filter(p=>p.hiring_contact!==false);
+   el2.innerHTML='<summary></summary><div class="meta elg"></div><div class="cts"></div>';
+   el2.querySelector('summary').textContent='Eligibility: '+(e.verdict||'not checked')+' · '+named.length+' named contact'+(named.length===1?'':'s')+(c.other_emails.length||c.people.some(p=>p.emails.length)?' · email on file':'');
+   el2.querySelector('.elg').textContent=(e.reasons||[]).join('; ')||'No reasons stored.';
+   const box=el2.querySelector('.cts');
+   if(!c.people.length){const p=document.createElement('p');p.className='meta';p.textContent=c.placeholders?'No named contact yet: the drafts still say <first name>.':'No named contact found yet.';box.append(p)}
+   for(const p of c.people){const w=document.createElement('div');w.className='ct';
+    w.innerHTML='<b></b> <span class="meta"></span><div class="act"></div>';
+    w.querySelector('b').textContent=p.name;w.querySelector('.meta').textContent=p.role+(p.hiring_contact===false?' (not a hiring contact)':'');
+    const a=w.querySelector('.act');
+    for(const u of p.sources){const l=document.createElement('a');l.href=u;l.target='_blank';l.rel='noopener';l.textContent='source: '+u.replace('https://','').replace('http://','').slice(0,40);a.append(l)}
+    for(const m of p.emails){const l=document.createElement('a');l.href='mailto:'+m;l.textContent=m;a.append(l)}
+    if(p.note){const b=document.createElement('button');b.textContent='Copy note';b.onclick=ev=>copy(p.note,ev.target);a.append(b)}
+    box.append(w)}
+   if(c.other_emails.length){const p=document.createElement('p');p.className='meta';p.textContent='Other addresses in the packet: ';for(const m of c.other_emails){const l=document.createElement('a');l.href='mailto:'+m;l.textContent=m;p.append(l,' ')}box.append(p)}
+   el.append(el2)}
   if(r.outreach){const d=document.createElement('details');d.innerHTML='<summary>Outreach messages and send order</summary><div class="act" style="margin-top:6px"><button>Copy all</button><a target="_blank" rel="noopener">Research notes</a></div><pre></pre>';
    d.querySelector('pre').textContent=r.outreach;d.querySelector('button').onclick=e=>copy(r.outreach,e.target);d.querySelector('a').href=r.research;el.append(d)}
   L.append(el)}
@@ -138,7 +160,7 @@ $('#q').oninput=e=>{q=e.target.value.toLowerCase();draw()};draw();
 
 def page(rs, stats):
     data = {"rows": [{**{k: r[k] for k in ("id", "company", "title", "location", "tier", "score", "track", "match", "url", "posted", "verdict",
-                                             "note", "contractor", "outreach", "deadline", "deep", "referral", "gmail", "applied_at", "status")},
+                                             "note", "contractor", "outreach", "elig", "contacts", "deadline", "deep", "referral", "gmail", "applied_at", "status")},
                       "done": r["status"] in DONE, "cv": link(r["id"], "resume.pdf", True), "answers": link(r["id"], "answers.json"),
                       "research": link(r["id"], "research.md")} for r in rs if r["status"] in READY + DONE]}
     by = stats.get("by_status") or {}
