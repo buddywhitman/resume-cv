@@ -1,0 +1,46 @@
+{
+ "ats": "greenhouse",
+ "company": "Tubi",
+ "coverage": 1.0,
+ "dedupe_key": "tubisoftwaredeveloper",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": true,
+  "needs": [],
+  "reasons": [
+   "stretch: remote listed for 'usa' with no residency or authorisation requirement: apply as a contractor through your Indian company"
+  ],
+  "remote": true,
+  "verdict": "stretch"
+ },
+ "first_seen": "2026-12-22T17:06:51Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-12-22T17:07:13Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "52ac46b297",
+ "jd_match": 0.778,
+ "location": "USA - Remote",
+ "location_scope": "remote",
+ "packet": "applications/52ac46b297",
+ "posted_at": "2026-12-21",
+ "reasons": [
+  "role family: systems / backend / distributed (+20)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, listed for usa: open through the contractor route unless the description closes it (+14)"
+ ],
+ "score": 58,
+ "source": "board:greenhouse",
+ "status": "tailored",
+ "tier": "mass",
+ "title": "Software Developer",
+ "track": "backend",
+ "updated_at": "2026-12-22T17:07:13Z",
+ "url": "https://job-boards.greenhouse.io/tubitv/jobs/8507265",
+ "work_mode": "remote"
+}

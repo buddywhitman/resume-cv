@@ -1,6 +1,6 @@
 # Apply queue
 
-Updated 2026-12-22 16:25 UTC. 187 ready · 6 applied · 5 held. Open the résumé, open the posting, apply. Then tell the Job Hunt session `applied <id>`.
+Updated 2026-12-22 17:07 UTC. 188 ready · 6 applied · 5 held. Open the résumé, open the posting, apply. Then tell the Job Hunt session `applied <id>`.
 
 ## Reach out first, then apply (research and messages written) (40)
 
@@ -55,7 +55,7 @@ Updated 2026-12-22 16:25 UTC. 187 ready · 6 applied · 5 held. Open the résum�
 | 73 | OpenAI | Software Engineer, Infrastructure Security | US - Remote | [apply](https://jobs.ashbyhq.com/openai/98ad9beb-4f91-496c-bd16-ac0b2a8d5bb2) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/194f48e76b/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/194f48e76b/answers.json) | `194f48e76b` |
 | 72 | Qualcomm | Voice AI Systems Engineer | Hyderabad, India | [apply](https://unstop.com/jobs/voice-ai-systems-engineer-qualcomm-1805102) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/b8bb57033e/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/b8bb57033e/answers.json) | `b8bb57033e` |
 
-## Mass tier (144)
+## Mass tier (145)
 
 | Score | Company | Role | Where | Links | Id |
 |---|---|---|---|---|---|
@@ -183,6 +183,7 @@ Updated 2026-12-22 16:25 UTC. 187 ready · 6 applied · 5 held. Open the résum�
 | 58 | Toast | Software Engineer, Toast Delivery Services | Remote, US (contractor) | [apply](https://careers.toasttab.com/jobs?gh_jid=8167216) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/ae36590a8e/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/ae36590a8e/answers.json) | `ae36590a8e` |
 | 58 | Render | Software Engineer, Dev Velocity (all levels) | Remote: United States (contractor) | [apply](https://jobs.ashbyhq.com/render/a3f88090-5e37-43a7-b392-04b02056db6d) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/7e9398011a/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/7e9398011a/answers.json) | `7e9398011a` |
 | 58 | Stripe | Software Engineer, Metronome Infrastructure | Toronto, Vancouver, Canada-Remote | [apply](https://stripe.com/jobs/search?gh_jid=8231439) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/a7366f86eb/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/a7366f86eb/answers.json) | `a7366f86eb` |
+| 58 | Tubi | Software Developer | USA - Remote (contractor) | [apply](https://job-boards.greenhouse.io/tubitv/jobs/8507265) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/52ac46b297/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/52ac46b297/answers.json) | `52ac46b297` |
 | 58 | Mendix | Junior Software Developer | Rotterdam | [apply](https://jobs.lever.co/mendix/7cbae919-1705-4737-9b0e-a942dd1451b3) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/e1e8ddcb05/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/e1e8ddcb05/answers.json) | `e1e8ddcb05` |
 | 58 | Reddit | Front End Software Engineer, Consumer Engineering | Remote - United States | [apply](https://job-boards.greenhouse.io/reddit/jobs/8147559) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/fa7a7ce906/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/fa7a7ce906/answers.json) | `fa7a7ce906` |
 | 58 | Upstart | Software Engineer, Delivery | United States | Remote | [apply](https://careers.upstart.com/jobs?gh_jid=8159614) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/5c60bf9782/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/5c60bf9782/answers.json) | `5c60bf9782` |
@@ -210,8 +211,8 @@ Updated 2026-12-22 16:25 UTC. 187 ready · 6 applied · 5 held. Open the résum�
 {
  "skipped": 1444,
  "closed": 185,
- "overflow": 120,
- "tailored": 187,
+ "overflow": 122,
+ "tailored": 188,
  "needs_check": 82,
  "applied": 6,
  "held": 5,

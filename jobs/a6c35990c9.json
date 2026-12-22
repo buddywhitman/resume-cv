@@ -1,0 +1,38 @@
+{
+ "ats": "greenhouse",
+ "company": "Tailscale",
+ "dedupe_key": "tailscalesoftwareengineerprivilegedaccessmanagementandproxies",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": false,
+  "needs": [],
+  "reasons": [
+   "ok: remote and open to contractors or hires outside its home region",
+   "ok: remote: available from 2026-12",
+   "ok: posting states pay of about 192.2 LPA ($218,420 — $302,840 cad), at or above the 12 LPA floor"
+  ],
+  "remote": true,
+  "verdict": "ok"
+ },
+ "first_seen": "2026-12-22T17:05:30Z",
+ "history": [],
+ "id": "a6c35990c9",
+ "location": "Remote (Canada)",
+ "location_scope": "remote",
+ "posted_at": "2026-12-22",
+ "reasons": [
+  "role family: systems / backend / distributed (+20)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, listed for canada: open through the contractor route unless the description closes it (+14)",
+  "deep target: Scale AI (+15)"
+ ],
+ "score": 73,
+ "source": "board:greenhouse",
+ "status": "overflow",
+ "tier": "deep",
+ "title": "Software Engineer, Privileged Access Management and Proxies",
+ "track": "backend",
+ "updated_at": "2026-12-22T17:07:01Z",
+ "url": "https://job-boards.greenhouse.io/tailscale/jobs/4766339005",
+ "work_mode": "remote"
+}
