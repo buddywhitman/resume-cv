@@ -2,9 +2,10 @@
 
 - Posting: https://jobs.ashbyhq.com/fieldguide/47a2afc4-1075-4378-83bb-714543b6c272
 - Location: San Francisco, CA or Remote (USA) (remote)
-- Status: **tailored** · tier mass · score 58 · eligibility stretch
+- Status: **closed** · tier mass · score 58 · eligibility stretch
 - Deep prepared: no
 - Tracker id: `cb4bcf1bfd` (state branch `jobhunt-state`, `applications/cb4bcf1bfd/`)
+- Note: Posting gone upstream (ashby posting id absent from a readable board), swept 2026-12-14.
 - Eligibility reasons: stretch: remote listed for 'san francisco  ca or    usa' with no residency or authorisation requirement: apply as a contractor through your Indian company
 
 ## What is in this folder

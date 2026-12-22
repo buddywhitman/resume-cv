@@ -42,7 +42,6 @@
 | [Ema](ema.md) |  | 2 | 0 |
 | [Enterpret](enterpret.md) |  | 1 | 0 |
 | [Esri](esri.md) |  | 1 | 0 |
-| [Fieldguide](fieldguide.md) |  | 2 | 0 |
 | [Finn](finn.md) |  | 1 | 0 |
 | [Finni Health](finni-health.md) | Series B | 1 | 0 |
 | [Future plc](future-plc.md) |  | 1 | 0 |
@@ -71,7 +70,6 @@
 | [Loft Orbital](loft-orbital.md) |  | 2 | 0 |
 | [Luma AI](luma-ai.md) | Series C | 2 | 0 |
 | [Masabi](masabi.md) | Series B | 1 | 0 |
-| [Mastra](mastra.md) | Raised $35M | 1 | 0 |
 | [Matrice AI](matrice-ai.md) | Seed | 3 | 0 |
 | [Medtronic](medtronic.md) |  | 1 | 0 |
 | [Mendix](mendix.md) |  | 1 | 0 |
@@ -88,7 +86,6 @@
 | [OpenSesame](opensesame.md) |  | 1 | 0 |
 | [P&G - Procter & Gamble](p-g-procter-gamble.md) |  | 1 | 0 |
 | [Palantir](palantir.md) |  | 1 | 0 |
-| [Poolside](poolside.md) | Series B | 1 | 0 |
 | [PostHog](posthog.md) | Public | 1 | 0 |
 | [Precisionmedicinegroup](precisionmedicinegroup.md) |  | 1 | 0 |
 | [Project44](project44.md) |  | 1 | 0 |

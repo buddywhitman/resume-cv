@@ -2,9 +2,10 @@
 
 - Posting: https://jobs.ashbyhq.com/poolside/1f2a733a-a3fe-48fe-bf61-1425eddb30f6
 - Location: Remote (EMEA) (remote)
-- Status: **tailored** · tier mass · score 73 · eligibility stretch
+- Status: **closed** · tier mass · score 73 · eligibility stretch
 - Deep prepared: no
 - Tracker id: `020ef10870` (state branch `jobhunt-state`, `applications/020ef10870/`)
+- Note: Posting gone upstream (ashby posting id absent from a readable board), swept 2026-12-14.
 - Eligibility reasons: stretch: remote listed for 'emea' with no residency or authorisation requirement: apply as a contractor through your Indian company
 
 ## What is in this folder
