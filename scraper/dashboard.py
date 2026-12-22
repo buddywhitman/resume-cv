@@ -72,6 +72,7 @@ import position_swap
 import campus
 import briefs
 import reel_pack
+import campus_seats
 import links
 import surveys
 import coverage_requests
@@ -1861,7 +1862,7 @@ def _schema_fingerprint() -> str:
     parts = [inspect.getsource(init_db_schema), JOBS_FULL_SCHEMA_SQL, JOBS_TRGM_SQL,
              risk_engine.RISK_TABLES_SQL, device_manager.SCHEMA_SQL, _entities.SCHEMA_SQL,
              orgs.SCHEMA_SQL, employer_pilot.SCHEMA_SQL, api_keys.SCHEMA_SQL, company_alerts.SCHEMA_SQL,
-             company_alerts.NOTICES_SQL, coverage_requests.SCHEMA_SQL, campus.SCHEMA_SQL, briefs.SCHEMA_SQL, SETTINGS_SCHEMA_SQL,
+             company_alerts.NOTICES_SQL, coverage_requests.SCHEMA_SQL, campus.SCHEMA_SQL, campus_seats.SCHEMA_SQL, briefs.SCHEMA_SQL, SETTINGS_SCHEMA_SQL,
              apply_tracking.SCHEMA_SQL, ADMIN_EMAIL, ADMIN_PASSWORD_HASH, surveys.SCHEMA_SQL]
     return hashlib.sha256("\x00".join(parts).encode("utf-8")).hexdigest()
 
@@ -1931,6 +1932,7 @@ def init_db_schema():
                 cur.execute(position_swap.SCHEMA_SQL)
                 cur.execute(coverage_requests.SCHEMA_SQL)
                 cur.execute(campus.SCHEMA_SQL)
+                cur.execute(campus_seats.SCHEMA_SQL)
                 cur.execute(briefs.SCHEMA_SQL)
                 cur.execute(surveys.SCHEMA_SQL)
             except Exception as e:
@@ -3749,6 +3751,29 @@ def api_index() -> dict:
         },
         "enterprise": "hello@guaqai.me",
     }
+
+
+def campus_seat_for(cur, clerk_id):
+    """The running campus-pilot seat this person holds (campus_seats.py), or None. Never raises:
+    a failed read means no seat, so a pilot outage costs the student the pilot, never anyone
+    else's access."""
+    # A savepoint, so a failed read (the table missing on an old database) neither aborts nor
+    # rolls back the caller's transaction.
+    try:
+        cur.execute("SAVEPOINT campus_seat")
+    except Exception:
+        return None
+    try:
+        seat = campus_seats.active_seat(cur, clerk_id)
+        cur.execute("RELEASE SAVEPOINT campus_seat")
+        return seat
+    except Exception as e:
+        try:
+            cur.execute("ROLLBACK TO SAVEPOINT campus_seat")
+        except Exception:
+            pass
+        log.warning("campus seat read failed: %s", e)
+        return None
 
 
 def tier_allows(plan_tier: str, feature: str) -> bool:
@@ -6653,12 +6678,13 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             "(SELECT merged_into FROM users WHERE clerk_id = %s),"
                             "(SELECT id FROM users WHERE clerk_id = %s))", (cid, cid))
                 row = cur.fetchone()
+                seat = campus_seat_for(cur, cid) if row and row[0] not in ("pro", "ultimate") else None
             conn.rollback()
         finally:
             db_pool.putconn(conn)
         if not row:
             return "anon"
-        return "paid" if row[0] in ("pro", "ultimate") else "free"
+        return "paid" if campus_seats.effective_tier(row[0], seat) in ("pro", "ultimate") else "free"
 
     def _free_visible(self, clerk_id, rows, key="id", with_left=False, surface=""):
         """The rows a free or anonymous visitor may see: their ledger plus any free slots
@@ -7064,6 +7090,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     # Follows `merged_into`: someone who paid on their email identity and
                     # arrives on their Google one is the same customer.
                     row = canonical_user(cur, clerk_id)
+                    seat = campus_seat_for(cur, clerk_id) if row and (row[2] or "free") == "free" else None
             finally:
                 db_pool.putconn(conn)
         except Exception:
@@ -7072,7 +7099,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
             return "free"
         _uid, _cid, tier, _is_pro = row
         # plan_tier is the only entitlement. is_pro is a stale legacy flag (see the feed).
-        return tier or "free"
+        # A running campus-pilot seat counts as Pro (campus_seats.effective_tier).
+        return campus_seats.effective_tier(tier or "free", seat)
 
     def intel_role(self, conn, clerk_id: str):
         """`admin` / `analyst` when this caller may use hiring intelligence, else None.
@@ -8158,6 +8186,26 @@ class DashboardHandler(BaseHTTPRequestHandler):
             return
 
         # Campus pilot kit (BL-22, campus.py): the placement-team demo with labelled sample data.
+        elif path.startswith("/campus/join/") and path.count("/") == 3:
+            # A campus pilot's invite link (campus_seats.py). Never indexed: the token is the key.
+            token = path.split("/")[3]
+            cohort = None
+            if db_pool:
+                conn = db_pool.getconn()
+                try:
+                    with conn.cursor() as cur:
+                        cohort = campus_seats.by_token(cur, token)
+                    conn.rollback()
+                except Exception as e:
+                    log.warning("campus join lookup failed: %s", e)
+                finally:
+                    db_pool.putconn(conn)
+            page = campus_seats.render_join(cohort)
+            self._noindex = True
+            self.send_html(_render_site_page("campus", page["title"], "Join your college's placement pilot on Employed.",
+                                             page["body"], default_light=True),
+                           status=200 if page["found"] else 404)
+            return
         elif path in ("/campus", "/campus/"):
             if path.endswith("/"):
                 self.send_response(301)
@@ -8612,6 +8660,12 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             (user_id, is_pro, plan_tier, ref_code, coins, friends,
                              is_suspended, susp_reason, susp_until, appeal_text,
                              appeal_at) = u_row
+                            # A running campus-pilot seat makes the plan Pro for the feed and alerts
+                            # (campus_seats.py); the app hides every paywall while it lasts.
+                            _seat = campus_seat_for(cur, clerk_id) if plan_tier not in ("pro", "ultimate") else None
+                            if _seat:
+                                user_info["campus_seat"] = _seat
+                            plan_tier = campus_seats.effective_tier(plan_tier, _seat)
                             user_info["is_pro"] = plan_tier in ("pro", "ultimate") or ENABLE_DEV_BYPASS
                             user_info["plan_tier"] = plan_tier if not ENABLE_DEV_BYPASS else "pro"
                             if not ref_code:
@@ -8876,6 +8930,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             # The payment webhook writes plan_tier and is_pro together, and
                             # reconcile_subscriptions.py re-checks the legacy rows with Dodo.
                             if (u_row[2] or "free") in ("pro", "ultimate"): is_pro_access = True
+                            elif campus_seat_for(cur, user_clerk_id):
+                                is_pro_access = True        # a running campus-pilot seat
                             resume_text = _strip_nuls(u_row[1] or "")
                             if not ENABLE_DEV_BYPASS:
                                 plan_tier = u_row[2] or "free"
@@ -9518,6 +9574,21 @@ class DashboardHandler(BaseHTTPRequestHandler):
             finally:
                 if conn:
                     db_pool.putconn(conn)
+        elif path == "/api/admin/campus/cohorts":
+            # Campus pilot cohorts with their invite links and seats taken (campus_seats.py).
+            if not self.require_admin_auth():
+                return
+            conn = db_pool.getconn()
+            try:
+                with conn.cursor() as cur:
+                    rows = campus_seats.admin_list(cur)
+                conn.rollback()
+            finally:
+                db_pool.putconn(conn)
+            for r in rows:
+                r["join_url"] = campus_seats.join_url(PUBLIC_BASE_URL, r)
+            self.send_json({"cohorts": rows})
+            return
         elif path == "/api/admin/campus-pilots":
             # Pilot requests from /campus, newest first. Name and phone live only here.
             if not self.require_admin_auth():
@@ -11457,6 +11528,67 @@ class DashboardHandler(BaseHTTPRequestHandler):
             finally:
                 if conn:
                     db_pool.putconn(conn)
+            return
+        if path == "/api/campus/join":
+            # A student claims a campus pilot seat after signing in (campus_seats.join). The
+            # browser kept the invite token and their batch from /campus/join/<token>.
+            clerk_id = self.resolve_clerk_id((body or {}).get("clerk_id", "dev_admin"))
+            if self.refuse_anonymous_write(clerk_id):
+                return
+            b = body or {}
+            conn = db_pool.getconn()
+            try:
+                with conn.cursor() as cur:
+                    ok, msg, cohort = campus_seats.join(cur, str(b.get("token") or ""), clerk_id, b.get("batch_year"),
+                                                        str(b.get("degree") or ""), str(b.get("branch") or ""))
+                conn.commit() if ok else conn.rollback()
+            except Exception as e:
+                conn.rollback()
+                log.warning("campus join failed: %s", e)
+                self.send_json({"error": "Could not join right now. Try again in a minute."}, 500)
+                return
+            finally:
+                db_pool.putconn(conn)
+            if ok:
+                analytics.capture("seat_joined", clerk_id, institution_id=cohort["id"])
+                self.send_json({"ok": True, "message": msg, "institution": cohort["name"],
+                                "ends_on": cohort["ends_on"].isoformat()})
+            else:
+                self.send_json({"ok": False, "error": msg}, 400 if cohort else 404)
+            return
+        if path == "/api/admin/campus/cohorts":
+            # Create a cohort (an institution's pilot) and its invite link, or change one:
+            # {"id": n, "active": false} revokes it, {"id": n, "rotate": true} issues a new link.
+            if not self.require_admin_auth():
+                return
+            b = body or {}
+            conn = db_pool.getconn()
+            try:
+                with conn.cursor() as cur:
+                    if b.get("id"):
+                        changed = campus_seats.set_active(cur, int(b["id"]), bool(b.get("active", True)),
+                                                          rotate=bool(b.get("rotate")))
+                        conn.commit()
+                        self.send_json({"ok": changed}, 200 if changed else 404)
+                        return
+                    ends = b.get("ends_on")
+                    c = campus_seats.create_cohort(
+                        cur, str(b.get("name") or ""),
+                        ends_on=datetime.date.fromisoformat(ends) if ends else None,
+                        batch_year=int(b["batch_year"]) if b.get("batch_year") else None,
+                        degrees=b.get("degrees") or (), branches=b.get("branches") or (),
+                        seat_limit=int(b.get("seat_limit") or campus_seats.SEAT_LIMIT),
+                        org_id=int(b["org_id"]) if b.get("org_id") else None, created_by="admin")
+                conn.commit()
+            except ValueError as e:
+                conn.rollback()
+                self.send_json({"error": str(e)}, 400)
+                return
+            finally:
+                db_pool.putconn(conn)
+            analytics.capture("invite_link_created", "campus-admin", institution_id=c["id"])
+            c["starts_on"], c["ends_on"] = c["starts_on"].isoformat(), c["ends_on"].isoformat()
+            self.send_json({**c, "join_url": campus_seats.join_url(PUBLIC_BASE_URL, c)}, 201)
             return
         if path == "/api/campus/pilot-request":
             # "Start a 90-day pilot" on /campus (campus.py). Public: a placement officer has no

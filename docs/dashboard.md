@@ -1026,6 +1026,10 @@ The page has no price; the pilot terms are sent after the call. Events: `campus_
 email) is specified in docs/plan/bl-22-campus-pilot.md.
 
 
+Slice 2 part A (2026-12-22): invite links `/campus/join/<token>`, student seats and the pilot
+entitlement (`campus_seats.py`): a running seat makes the feed, map, alerts and paywalls Pro without
+touching `plan_tier`. Detail: docs/plan/bl-22-campus-pilot.md, "Slice 2, part A".
+
 Page v2 (2026-12-20): role switch (placement head, HoD, provost), three-way skill gap
 (employers vs syllabus vs resumes), per-apply prep steps, readiness by school and an opt-in
 white-label placements preview, all from `campus.sample()` (still sample data). The first

@@ -5303,6 +5303,31 @@ async function registerDevice(){
   } catch (e) { /* non-fatal: the server just scores without a device history */ }
 }
 
+// A campus pilot invite (/campus/join/<token>, campus_seats.py) leaves the token and the
+// student's batch in localStorage; it is claimed here once they are signed in, the way a
+// referral link is. A link that has ended or is full is forgotten after saying so once.
+function claimCampusSeat(){
+  var raw = null, v = null;
+  try { raw = localStorage.getItem("guaq.campusJoin"); } catch (e) {}
+  if (!raw || !state.user) return;
+  try { v = JSON.parse(raw); } catch (e) { return; }
+  authFetch("/api/campus/join", { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(Object.assign({ clerk_id: state.user.id }, v)) })
+    .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(d){ return { ok: r.ok, status: r.status, d: d }; }); })
+    .then(function(x){
+      if (x.ok && x.d.ok) {
+        try { localStorage.removeItem("guaq.campusJoin"); } catch (e) {}
+        state.paid = true; state.planTier = "pro";
+        state.campusSeat = { name: x.d.institution, ends_on: x.d.ends_on };
+        renderTierCta();
+        toast(x.d.message + " Every role is open to you until " + x.d.ends_on + ".");
+        if (typeof fetchBackendJobs === "function") fetchBackendJobs({ silent: true });
+      } else if (x.status === 400 || x.status === 404) {
+        try { localStorage.removeItem("guaq.campusJoin"); } catch (e) {}
+        if (x.d && x.d.error) toast(x.d.error);
+      }
+    }).catch(function(){});
+}
 async function authFetch(url, opts){
   opts = opts || {};
   var extra = {};
@@ -22696,7 +22721,9 @@ async function bootApp(){
             }
             state.paid = !!prof.is_pro;
             state.planTier = prof.plan_tier || (prof.is_pro ? "pro" : "free");
+            state.campusSeat = prof.campus_seat || null;
             renderTierCta();
+            claimCampusSeat();
             // Ties every later event to this account, so funnels can follow one person
             // across sessions instead of counting anonymous devices.
             state.onboarded = !!prof.onboarding_completed;

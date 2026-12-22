@@ -57,6 +57,35 @@ free plan. A licence counts in MRR as one twelfth of the invoiced amount, only o
 - **Outcomes** come from BL-26 (one weekly prompt per tracked application). Published only above 200
   logged applications in total.
 
+## Slice 2, part A: invite link, seats, entitlement (2026-12-22)
+
+Shipped in `scraper/campus_seats.py`. Part B (batch dashboard with the minimum cell of 5, weekly
+email, syllabus and resume rollups, opt-in per-student view) is still to build.
+
+- **Cohort** (`campus_cohorts`): one institution's pilot. Display name, batch year, degrees,
+  branches, seat limit (300), start and end dates (90 days by default), a revocable, rotatable
+  invite token, optional `org_id`. Created by `POST /api/admin/campus/cohorts`
+  (`{"name", "batch_year", "degrees", "branches", "seat_limit", "ends_on", "org_id"}`), which
+  returns the `join_url`; `{"id", "active": false}` revokes it, `{"id", "rotate": true}` issues a
+  new link. `GET /api/admin/campus/cohorts` lists cohorts with seats taken. Event `invite_link_created`.
+- **Invite link** `/campus/join/<token>` (noindex): the institution's name, end date and three
+  choices (graduating year, degree, branch; only the ones the cohort restricts). Submitting keeps
+  them in the browser (`guaq.campusJoin`) and opens the app; after sign-in the app claims the seat
+  (`POST /api/campus/join`, signed-in only). An ended, revoked or rotated link shows "This invite
+  link has ended" (404).
+- **Seat** (`campus_seats`): one student in one cohort; ended, never deleted. The cohort row is
+  locked while a seat is granted, so two students cannot both take the last seat; rejoining keeps
+  the seat and updates the batch. Event `seat_joined` with `institution_id`.
+- **Entitlement**: while the cohort is active and today is inside its dates, the student's plan is
+  Pro for the feed, the map's role list, alerts and the app's paywalls
+  (`campus_seats.effective_tier`, read in `plan_tier_for`, `_map_tier`, `/api/user/profile` and the
+  feed). It never lowers a paid plan, never grants Ultimate (referrals) or any intel access, and
+  writes nothing to `plan_tier` (that stays webhook-only, docs/billing.md). When the pilot ends the
+  student is simply on their own plan again, saved roles and tracker untouched (acceptance test 5).
+  The lookup runs in a savepoint: a failed read means no seat, never a broken request.
+- Tested on Postgres: create, join, wrong branch refused, limit enforced, rejoin, revoke, rotate
+  (old link dead, seats kept), expiry. Unit tests: `tests/test_campus_seats.py`.
+
 ## Page v2 (2026-12-20)
 
 The /campus page now sells cohort skill-gap telemetry, not a placement dashboard alone
