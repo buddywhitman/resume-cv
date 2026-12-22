@@ -2,7 +2,7 @@
  "applied_at": "2026-12-02T12:04:14.505Z",
  "ats": "generic",
  "company": "Microsoft",
- "contacts": 0,
+ "contacts": 2,
  "coverage": 1.0,
  "dedupe_key": "microsoftcareerssoftwareengineeringic2",
  "deep_ready": true,
@@ -55,7 +55,7 @@
  "tier": "deep",
  "title": "Software Engineering IC2",
  "track": "backend",
- "updated_at": "2026-12-02T14:22:33Z",
+ "updated_at": "2026-12-22T16:25:34Z",
  "url": "https://apply.careers.microsoft.com/careers/job/1970393557069836?domain=microsoft.com&hl=en",
  "work_mode": null
 }

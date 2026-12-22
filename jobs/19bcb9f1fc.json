@@ -1,7 +1,7 @@
 {
  "ats": "ashby",
  "company": "Anyscale",
- "contacts": 0,
+ "contacts": 3,
  "coverage": 1.0,
  "dedupe_key": "anyscalesoftwareengineerraycore",
  "deep_ready": true,
@@ -52,7 +52,7 @@
  "tier_before_gate": "deep",
  "title": "Software Engineer, Ray Core",
  "track": "backend",
- "updated_at": "2026-12-08T15:25:51Z",
+ "updated_at": "2026-12-22T16:25:34Z",
  "url": "https://jobs.ashbyhq.com/anyscale/8b29c5e5-d56f-4c52-8887-a6a1827cf042",
  "work_mode": null
 }

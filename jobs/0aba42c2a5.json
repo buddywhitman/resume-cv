@@ -1,7 +1,7 @@
 {
  "ats": "ashby",
  "company": "Cerebras",
- "contacts": 0,
+ "contacts": 2,
  "coverage": 1.0,
  "dedupe_key": "cerebrasfullstackmachinelearningengineer",
  "deep_ready": true,
@@ -45,7 +45,7 @@
  "tier": "deep",
  "title": "Full Stack Machine Learning Engineer",
  "track": "full-stack",
- "updated_at": "2026-12-06T08:48:39Z",
+ "updated_at": "2026-12-22T16:25:34Z",
  "url": "https://jobs.ashbyhq.com/cerebras/c2198d42-ccad-4bee-aa43-83027aa5e46e",
  "work_mode": "hybrid"
 }

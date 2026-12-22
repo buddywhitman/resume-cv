@@ -36,3 +36,11 @@ Hi <first name>, fellow MIT Manipal (EEE, 2027). I build embedded firmware: STM3
 ## Not to say
 - No Wi-Fi/Bluetooth stack or Linux kernel work: none on file. No pay figure. No venue or reviewer status for the causal paper.
 - Do not describe this as permanent. Ask.
+
+## Named contacts found 2026-12-22 (DRAFT, nothing sent; each <=280 characters)
+
+**Prashant Kota** (258 characters)
+Hi Prashant, I'm applying for the Young Graduate Trainee role (HRC1902607) in Infineon's Wi-Fi software team. I led electronics for MIT Manipal's solar car: STM32H7 on FreeRTOS, 40+ CAN drivers, a FreeRTOS fix adopted upstream. Is a July 2027 start workable?
+
+**Shripathi Prabhu** (260 characters)
+Hi Shripathi, I'm applying for the Young Graduate Trainee role in ICW (HRC1902607). I built STM32H7 FreeRTOS firmware with 40+ CAN drivers for MIT Manipal's solar car. What does a trainee own first on the Wi-Fi and Bluetooth product line? Graduating July 2027.

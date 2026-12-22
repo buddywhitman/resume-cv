@@ -33,3 +33,7 @@ people_todo:
 
 ## Form (Eightfold, sign-in needed; questions not readable without an account)
 Expect: résumé upload (`Pulkit_Kumar_Resume_Microsoft_Software_Engineering_Ic2.pdf`), work authorisation in India (yes, Indian citizen, no sponsorship), willingness to work in Hyderabad (yes, from May 2027; remote before), notice period / earliest start (see eligibility above), background-check consent, phone +919003037804.
+
+## People found 2026-12-22 (public sources; replaces the people_todo above)
+- **Sankar Nemani**, engineering leader on Microsoft IQ, hiring in Hyderabad. Source: His LinkedIn hiring post (shared 2026-07) says he is growing the Microsoft IQ engineering team in Seattle, Atlanta, Vancouver and Hyderabad: https://linkedin.com/in/sankar-nemani-0126624. Verify he owns this IC2 requisition.
+- **Surya Teja Josyula**, Senior PM, Real-Time Intelligence and IQ in Microsoft Fabric, Hyderabad. Source: Crunchbase profile (Hyderabad, Aug 2024-): https://www.crunchbase.com/person/surya-josyula-teja ; his public GitHub work on Fabric IQ ontology programmatic update, reposted by Vikas Pinnuri and Supriya Chintala on LinkedIn: https://linkedin.com/in/surya-teja-josyula.

@@ -37,3 +37,7 @@ Wayam AI: no person is named anywhere public. Searched the company name, its sit
 
 ## Named contacts, 2026-12-14
 Wayam AI: unchanged, no person is named anywhere public (site pages and five searches). Only tech@wayam.ai is published.
+
+## People found 2026-12-22 (public sources; replaces the people_todo above)
+- **Mriganka Dey**, founding engineer / Founder's Office product engineer, Wayam AI, Bengaluru. Source: GitHub profile (company: Wayam AI, "founding engineer"): https://github.com/mrigankad ; LinkedIn: https://linkedin.com/in/mriganka-dey-ai. Works on Wayam's accelerators. Studied at Sikkim Manipal (SMIT), not MIT Manipal: do not claim alumni ties.
+- **Arka Bera**, Wayam AI (role not shown publicly). Source: Listed as an employee on Wayam AI's LinkedIn company page (https://linkedin.com/company/wayam-ai; https://in.linkedin.com/in/arka-bera-1b2ab6211). Verify on LinkedIn that they are on delivery or engineering before sending.

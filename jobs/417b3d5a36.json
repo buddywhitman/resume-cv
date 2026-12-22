@@ -1,6 +1,7 @@
 {
  "ats": "generic",
  "company": "Wayam AI",
+ "contacts": 2,
  "coverage": 1.0,
  "dedupe_key": "wayamaiforwarddeployedengineercareers",
  "deep_ready": true,
@@ -50,7 +51,7 @@
  "tier_before_gate": "mass",
  "title": "Forward Deployed Engineer",
  "track": "forward-deployed",
- "updated_at": "2026-12-06T08:49:09Z",
+ "updated_at": "2026-12-22T16:25:34Z",
  "url": "https://www.wayam.ai/careers/forward-deployed-engineer",
  "work_mode": null
 }

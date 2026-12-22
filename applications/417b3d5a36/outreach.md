@@ -16,3 +16,11 @@ Pulkit
 
 ## Day-5 follow-up (<=50 words)
 Hi <first name>, following up on my Forward Deployed Engineer note. Happy to share a short write-up of the hospital deployment (scope, pilot, measured result). Is July 2027 workable for the role?
+
+## Named contacts found 2026-12-22 (DRAFT, nothing sent; each <=280 characters)
+
+**Mriganka Dey** (268 characters)
+Hi Mriganka, I'm applying for Wayam's Forward Deployed Engineer role. I took a hospital voice agent to production (first response ~4 s to under 800 ms) and built a Frappe-Supabase sync with 109 tests. Which accelerator does an FDE take out first? Graduating July 2027.
+
+**Arka Bera** (237 characters)
+Hi Arka, I'm applying for Wayam's Forward Deployed Engineer role. I deployed a trilingual hospital voice agent and a client ERP sync with measured results. Who runs the delivery team, and is a July 2027 start workable? Remote until then.

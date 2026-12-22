@@ -38,3 +38,7 @@ York Solutions: the recruiter who wrote to the owner is the only person; no name
 
 ## Named contacts, 2026-12-14
 York Solutions: unchanged, the recruiter who wrote to the owner is the only person; no end-client engineer is public.
+
+## People found 2026-12-22 (public sources; replaces the people_todo above)
+- **Vishwa Pranay**, Senior Technical Recruiter, York Solutions (sent the InMail). Source: His own LinkedIn message of 2026-11-30 and profile: https://linkedin.com/in/vishwa-pranay-33a0301a2. He is the recruiter, not a Target engineer.
+- **Sakthi Venkatesh**, Senior Technical Recruiter, York Solutions, Bengaluru (Java, Cloud, Data). Source: LinkedIn profile: https://linkedin.com/in/sakthi-venkatesh-69087586. Verify he is on the Target account before sending.

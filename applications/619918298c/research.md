@@ -33,3 +33,7 @@ Posting facts: department "ES ICW ENG WFS SW" (embedded software for Infineon's 
 
 ## Gaps (do not claim)
 Wi-Fi/Bluetooth stack or firmware work, Linux kernel or driver work (your kernel contributions are not done yet, per answers.yaml), Zephyr/ModusToolbox, secure embedded, PICO.
+
+## People found 2026-12-22 (public sources; replaces the people_todo above)
+- **Prashant Kota**, Director Software Engineering (WiFi), Infineon, Bengaluru. Source: LinkedIn: https://linkedin.com/in/prashant-kota-35827910 (title shown in search; confirm still current). Team match with department ES ICW ENG WFS SW is likely but unconfirmed.
+- **Shripathi Prabhu**, Senior SW Project Manager, ICW products (Wi-Fi 6/6E, Bluetooth 5.3), Infineon Bengaluru. Source: LinkedIn: https://linkedin.com/in/Shripathi-prabhu-pmp%C2%AE-ipma-c%C2%AE-79197b16 (profile dated 2025-07; Bengaluru, ICW products).
