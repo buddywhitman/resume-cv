@@ -1111,6 +1111,12 @@
   "source": "https://letsdatascience.com/news/mirendil-raises-1b-series-a-led-by-kleiner-perkins-and-clear-0a1377df",
   "stage": "Series A"
  },
+ "Mixpanel": {
+  "checked": "2026-12-22",
+  "kind": "startup",
+  "source": "posting text: \"backed by $277m\"",
+  "stage": "Raised $277M"
+ },
  "Momentic": {
   "checked": "2026-12-10",
   "kind": "startup",

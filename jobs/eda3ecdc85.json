@@ -1,0 +1,39 @@
+{
+ "ats": "generic",
+ "company": "Harness",
+ "dedupe_key": "harnessforwarddeployedengineerimplementationengineering",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "no: in-office in the United States: a work visa for a new graduate without a US degree depends on the H-1B lottery (config eligibility.abroad_onsite.exclude)",
+   "stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
+ "first_seen": "2026-12-22T14:15:00Z",
+ "history": [],
+ "hold_reason": "not eligible: in-office in the United States: a work visa for a new graduate without a US degree depends on the H-1B lottery (config eligibility.abroad_onsite.exclude)",
+ "id": "eda3ecdc85",
+ "location": "Chicago, Illinois, United States; New York, New York, United States; San Francisco, California, United States",
+ "location_scope": "abroad",
+ "packet": "applications/eda3ecdc85",
+ "posted_at": "2026-09-25",
+ "reasons": [
+  "role family: forward deployed / solutions (+35)",
+  "seniority None, yoe_min None (+16)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)"
+ ],
+ "score": 64,
+ "source": "board:greenhouse",
+ "status": "skipped",
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "Forward Deployed Engineer (Implementation Engineering)",
+ "track": "forward-deployed",
+ "updated_at": "2026-12-22T14:18:56Z",
+ "url": "https://www.harness.io/company/jobs/apply?gh_jid=5249738007&gh_jid=5249738007",
+ "work_mode": null
+}

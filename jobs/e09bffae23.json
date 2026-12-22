@@ -1,0 +1,35 @@
+{
+ "ats": "generic",
+ "company": "Nebius",
+ "dedupe_key": "nebiussitereliabilityengineergpuclusterqualificationperformance",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": true,
+  "needs": [],
+  "reasons": [
+   "stretch: remote listed for 'amsterdam  netherlands      europe' with no residency or authorisation requirement: apply as a contractor through your Indian company"
+  ],
+  "remote": true,
+  "verdict": "stretch"
+ },
+ "first_seen": "2026-12-22T14:16:50Z",
+ "history": [],
+ "id": "e09bffae23",
+ "location": "Amsterdam, Netherlands; Remote - Europe",
+ "location_scope": "remote",
+ "posted_at": "2026-12-18",
+ "reasons": [
+  "role family: platform / infrastructure (+26)",
+  "seniority None, yoe_min None (+16)",
+  "location: remote, listed for amsterdam  netherlands      eu: open through the contractor route unless the description closes it (+14)"
+ ],
+ "score": 64,
+ "source": "board:greenhouse",
+ "status": "overflow",
+ "tier": "mass",
+ "title": "Site Reliability Engineer - GPU Cluster Qualification & Performance",
+ "track": "platform",
+ "updated_at": "2026-12-22T14:18:44Z",
+ "url": "https://careers.nebius.com?gh_jid=5084571101",
+ "work_mode": "remote"
+}
