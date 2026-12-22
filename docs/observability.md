@@ -236,6 +236,8 @@ here no longer exists in the code.
 | `campus_demo_viewed` | server | a /campus request (the campus pilot demo, BL-22), cookieless like `blog_view`, with agent type, referrer source and `utm_source` |
 | `brief_viewed` | server | a /brief/<kind>/<slug> request (a shareable VC or placement brief, briefs.py), cookieless like `blog_view`, with agent type and referrer source |
 | `pilot_requested` | server | "Start a 90-day pilot" on /campus stored a new request (a repeat within a day is not counted): `request_id`, `students`, `batch`, `degree`, `branch`, `utm_source`. Never the name, college, phone or email, which stay in `campus_pilot_requests` |
+| `invite_link_created` | server | An admin created a campus pilot cohort and its invite link (`POST /api/admin/campus/cohorts`): `institution_id` (the cohort id). Never the institution's name |
+| `seat_joined` | server | A signed-in student claimed a seat from a campus invite link (`POST /api/campus/join`): `institution_id`. Repeats by the same student update the seat and are captured again |
 | `reel_hero_shown` | browser | a reel, story, DM or bio visitor (`utm_medium` reel/story/dm/bio or a reel `utm_source`) saw the map-first landing hero instead of the product video (D3, #445): `place`, `utm_source`, `utm_content` |
 | `landing_intent_applied` | browser | the first feed after sign-up opened on what the visitor's link asked for (D3): `applied` and `missed` (the intent keys the profile's feed could and could not honour), `keys`, `utm_source`, `utm_content` |
 | `landing_intent_cleared` | browser | "Show my whole feed" on the intent banner |
