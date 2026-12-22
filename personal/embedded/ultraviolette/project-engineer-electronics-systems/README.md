@@ -3,7 +3,7 @@
 - Posting: https://ultraviolette.zohorecruit.in/jobs/Careers/89246000009914069/Project-Engineer-Electronics-Systems
 - Location: Bangalore North, India (india)
 - Status: **tailored** · tier deep · score 85 · eligibility stretch
-- Deep prepared: yes
+- Deep prepared: yes · contacts: 3
 - Tracker id: `84234ceefd` (state branch `jobhunt-state`, `applications/84234ceefd/`)
 - Eligibility reasons: stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that; stretch: asks for up to 2 years (• 1–2 years of experience in a program, project, or product engineering role; strong inter)
 

@@ -22,3 +22,7 @@ Posting: https://jobs.ashbyhq.com/openai/80c40695-5cd7-4206-96b6-873158a8e696
 ## People
 people_todo: LinkedIn people search: company "OpenAI", keywords "consulting" engineer OR "founding engineer", posted about hiring in the last 30 days.
 people_todo: LinkedIn people search: company "OpenAI", school "Manipal Institute of Technology".
+
+## People found 2026-12-22 (public sources; replaces the people_todo above)
+- **Dhruv Jayanth**, leads AI for consulting at OpenAI (product team). Source: His X post, 2026-11-06, announcing the founding full-stack hiring: https://x.com/dhruvjayanth/status/2118724806900117549 (Sherwin Wu replied "Come work with Dhruv on building AI for consulting"). Verify on LinkedIn: linkedin.com/in/dhruvjayanth.
+- **Tobias Büschel**, Deployment Lead and FDE at OpenAI; posted this role. Source: His LinkedIn post (2026-11-09) and X post (2026-11-08) hiring for the role: https://x.com/TobiasBueschel/status/2119516513921011838 ; https://de.linkedin.com/in/tbueschel. Names Dhruv as a teammate.

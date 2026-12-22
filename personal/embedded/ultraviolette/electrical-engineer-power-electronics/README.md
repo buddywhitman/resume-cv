@@ -3,7 +3,7 @@
 - Posting: https://ultraviolette.zohorecruit.in/jobs/Careers/89246000009914057/Electrical-Engineer-Power-Electronics
 - Location: Bangalore, India (india)
 - Status: **tailored** · tier deep · score 85 · eligibility stretch
-- Deep prepared: yes
+- Deep prepared: yes · contacts: 3
 - Tracker id: `7bb0067693` (state branch `jobhunt-state`, `applications/7bb0067693/`)
 - Eligibility reasons: stretch: in-office role with no start date stated; you can be in the office from 2027-05 and remote before that; stretch: asks for up to 2 years (B.E./B.Tech/B.Sc or M.E./M.Tech/M.Sc in Electrical Engineering + 2 years or more of releva)
 

@@ -1,0 +1,128 @@
+[
+ {
+  "label": "First Name",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Last Name",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Preferred First Name",
+  "required": false,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Email",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Phone",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Resume/CV",
+  "required": true,
+  "type": "input_file",
+  "options": []
+ },
+ {
+  "label": "Cover Letter",
+  "required": false,
+  "type": "input_file",
+  "options": []
+ },
+ {
+  "label": "LinkedIn Profile",
+  "required": true,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Website",
+  "required": false,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Will you now or in the future require sponsorship to work within the United States?",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "Yes",
+   "No"
+  ]
+ },
+ {
+  "label": "How did you hear about this opportunity?",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "Above the Law",
+   "Campus Recruitment",
+   "Conference",
+   "Current Fox Employee",
+   "Facebook",
+   "Former Employee (Tubi)",
+   "Glassdoor",
+   "Google (Job Search)",
+   "HackerNews",
+   "Indeed",
+   "Indeed - Sponsored",
+   "Job Fair",
+   "Law 360",
+   "Law Crossing",
+   "Law Jobs",
+   "LinkedIn (Social Media)",
+   "Maimai",
+   "Meetup",
+   "Otta",
+   "TechMeme",
+   "Twitter",
+   "Zhihu",
+   "Other"
+  ]
+ },
+ {
+  "label": "Are you currently employed or have you been employed with Tubi or any Tubi affiliates?",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "Yes",
+   "No"
+  ]
+ },
+ {
+  "label": "If referred by a Tubi or Fox employee, please include the referrer's Tubi or Fox email address.",
+  "required": false,
+  "type": "input_text",
+  "options": []
+ },
+ {
+  "label": "Do you have experience with React, Vue.js, core web and browser concepts, HTML, CSS, and JavaScript, including building scalable web applications and integrating frontend applications with backend services through RESTful APIs?",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "Yes",
+   "No"
+  ]
+ },
+ {
+  "label": "Do you have experience using Git and collaborative development workflows, optimizing and debugging web application performance, and communicating complex technical, architectural, and organizational problems with proposed iterative solutions?",
+  "required": true,
+  "type": "multi_value_single_select",
+  "options": [
+   "Yes",
+   "No"
+  ]
+ }
+]

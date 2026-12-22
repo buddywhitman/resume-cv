@@ -1,0 +1,184 @@
+{
+ "summary": {
+  "ready": 11,
+  "review": 1,
+  "hold": 3
+ },
+ "holds": [
+  "Are you currently employed or have you been employed with Tubi or any Tubi affiliates?",
+  "Do you have experience with React, Vue.js, core web and browser concepts, HTML, CSS, and JavaScript, including building scalable web applications and integrating frontend applications with backend services through RESTful APIs?"
+ ],
+ "answers": [
+  {
+   "question": "First Name",
+   "required": true,
+   "type": "input_text",
+   "options": [],
+   "answer": "Pulkit",
+   "status": "ready",
+   "source": "identity"
+  },
+  {
+   "question": "Last Name",
+   "required": true,
+   "type": "input_text",
+   "options": [],
+   "answer": "Kumar",
+   "status": "ready",
+   "source": "identity"
+  },
+  {
+   "question": "Preferred First Name",
+   "required": false,
+   "type": "input_text",
+   "options": [],
+   "answer": "Pulkit",
+   "status": "ready",
+   "source": "identity"
+  },
+  {
+   "question": "Email",
+   "required": true,
+   "type": "input_text",
+   "options": [],
+   "answer": "pulkit.talks@gmail.com",
+   "status": "ready",
+   "source": "identity"
+  },
+  {
+   "question": "Phone",
+   "required": true,
+   "type": "input_text",
+   "options": [],
+   "answer": "+919003037804",
+   "status": "ready",
+   "source": "identity.phone_e164"
+  },
+  {
+   "question": "Resume/CV",
+   "required": true,
+   "type": "input_file",
+   "options": [],
+   "answer": "[attach resume.pdf from this folder]",
+   "status": "ready",
+   "source": "packet"
+  },
+  {
+   "question": "Cover Letter",
+   "required": false,
+   "type": "input_file",
+   "options": [],
+   "answer": null,
+   "status": "hold",
+   "source": "write from research.md (answers.yaml short_answers.why_this_role_template)"
+  },
+  {
+   "question": "LinkedIn Profile",
+   "required": true,
+   "type": "input_text",
+   "options": [],
+   "answer": "https://linkedin.com/in/buddywhitman",
+   "status": "ready",
+   "source": "identity.links"
+  },
+  {
+   "question": "Website",
+   "required": false,
+   "type": "input_text",
+   "options": [],
+   "answer": "https://buddywhitman.vercel.app",
+   "status": "ready",
+   "source": "identity.links"
+  },
+  {
+   "question": "Will you now or in the future require sponsorship to work within the United States?",
+   "required": true,
+   "type": "multi_value_single_select",
+   "options": [
+    "Yes",
+    "No"
+   ],
+   "answer": "No, for a remote engagement from India. Yes, only if the role requires relocating.",
+   "status": "review",
+   "source": "work_authorization.remote_contractor"
+  },
+  {
+   "question": "How did you hear about this opportunity?",
+   "required": true,
+   "type": "multi_value_single_select",
+   "options": [
+    "Above the Law",
+    "Campus Recruitment",
+    "Conference",
+    "Current Fox Employee",
+    "Facebook",
+    "Former Employee (Tubi)",
+    "Glassdoor",
+    "Google (Job Search)",
+    "HackerNews",
+    "Indeed",
+    "Indeed - Sponsored",
+    "Job Fair",
+    "Law 360",
+    "Law Crossing",
+    "Law Jobs",
+    "LinkedIn (Social Media)",
+    "Maimai",
+    "Meetup",
+    "Otta",
+    "TechMeme",
+    "Twitter",
+    "Zhihu",
+    "Other"
+   ],
+   "answer": "Company careers page",
+   "status": "ready",
+   "source": "how_did_you_hear"
+  },
+  {
+   "question": "Are you currently employed or have you been employed with Tubi or any Tubi affiliates?",
+   "required": true,
+   "type": "multi_value_single_select",
+   "options": [
+    "Yes",
+    "No"
+   ],
+   "answer": null,
+   "status": "hold",
+   "source": "no canonical answer: draft from research.md and add it to answers.yaml if it will recur"
+  },
+  {
+   "question": "If referred by a Tubi or Fox employee, please include the referrer's Tubi or Fox email address.",
+   "required": false,
+   "type": "input_text",
+   "options": [],
+   "answer": "pulkit.talks@gmail.com",
+   "status": "ready",
+   "source": "identity"
+  },
+  {
+   "question": "Do you have experience with React, Vue.js, core web and browser concepts, HTML, CSS, and JavaScript, including building scalable web applications and integrating frontend applications with backend services through RESTful APIs?",
+   "required": true,
+   "type": "multi_value_single_select",
+   "options": [
+    "Yes",
+    "No"
+   ],
+   "answer": null,
+   "status": "hold",
+   "source": "no canonical answer: draft from research.md and add it to answers.yaml if it will recur"
+  },
+  {
+   "question": "Do you have experience using Git and collaborative development workflows, optimizing and debugging web application performance, and communicating complex technical, architectural, and organizational problems with proposed iterative solutions?",
+   "required": true,
+   "type": "multi_value_single_select",
+   "options": [
+    "Yes",
+    "No"
+   ],
+   "answer": "On a 50TB OCR pipeline I benchmarked every release against real documents and found that a lint cleanup had dropped the f-prefix from 21 strings. Every page of a PDF was written to the same path, so multi-page documents were OCR'd as their last page N times, and every file shared one lock. I fixed it, added an AST test that fails CI on the pattern, and measured the fix: 2.61x throughput at 3 replicas with exactly-once delivery.",
+   "status": "ready",
+   "source": "short_answers.hardest_bug"
+  }
+ ]
+}

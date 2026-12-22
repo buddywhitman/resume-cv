@@ -20,3 +20,11 @@ Pulkit Kumar
 
 **Follow-up, day 5 (33 words)**
 Hi <first name>, one more data point: Employed's MCP server ships inside ChatGPT, Claude, Copilot and Cursor, so I have built for people working in someone else's tool. Glad to walk through it.
+
+## Named contacts found 2026-12-22 (DRAFT, nothing sent; each <=280 characters)
+
+**Dhruv Jayanth** (272 characters)
+Hi Dhruv, I saw your post on building AI for consulting. I built Employed solo (127 onboardings in 19 days; MCP server inside ChatGPT, Claude, Copilot) and ERP agents used at 17+ institutions. Applying for the founding full-stack role, from India. Could I ask 2 questions?
+
+**Tobias Büschel** (264 characters)
+Hi Tobias, I saw your post on the founding full-stack Consulting role. I built Employed solo and shipped its MCP server inside ChatGPT and Claude, plus ERP agents for 17+ institutions. I'm in India: is remote workable for this team? Happy to send a short write-up.

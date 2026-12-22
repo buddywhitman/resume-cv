@@ -125,6 +125,7 @@
 | [Toast](toast.md) |  | 2 | 0 |
 | [Tower Research Capital](tower-research-capital.md) |  | 1 | 0 |
 | [True Vet Solutions](true-vet-solutions.md) | Raised $350M | 2 | 0 |
+| [Tubi](tubi.md) |  | 1 | 0 |
 | [Ultraviolette](ultraviolette.md) | Series E | 3 | 2 |
 | [Unilever](unilever.md) |  | 1 | 0 |
 | [Upstart](upstart.md) |  | 2 | 0 |

@@ -31,3 +31,11 @@ Hi <first name>, if a referral is possible, the job id is 200066417 and my résu
 ## Notes
 - Do not mention Cosmos DB experience: there is none in career-kb. If asked, say you have used Pinecone, Qdrant and PostgreSQL and would learn Cosmos DB's vector search.
 - PR states, if the conversation turns to open source: vLLM "PR open"; SGLang "contributed".
+
+## Named contacts found 2026-12-22 (DRAFT, nothing sent; each <=280 characters)
+
+**Sankar Nemani** (252 characters)
+Hi Sankar, your post on growing the Microsoft IQ team caught my eye. I built RAG with ~98% page-level citation accuracy and an OAuth 2.1 MCP server listed for Copilot. Applying for IC2 in Hyderabad. Is a May-July 2027 start workable? Remote until then.
+
+**Surya Teja Josyula** (247 characters)
+Hi Surya, your programmatic ontology update for Fabric IQ is the repeatable semantic-layer idea I work with: I keep a Power BI TMDL model as code with 38 DAX measures. Applying for IC2 on Microsoft IQ in Hyderabad. Who should I ask about the team?
