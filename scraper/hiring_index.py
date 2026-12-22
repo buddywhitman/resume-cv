@@ -1471,7 +1471,8 @@ def _vs_slug(skill: str) -> str:
 
 
 def _cat_label(cat: str) -> str:
-    return cat.replace("_", " ").title()
+    from vendors import category_label
+    return category_label(cat)
 
 
 def vs_pairs(s: dict) -> list:
@@ -1502,7 +1503,7 @@ def vs_urls(s: dict) -> list:
 def _vs_sentence(s: dict, cat: str, a: dict, b: dict) -> str:
     la, lb = skill_label(a["skill"]), skill_label(b["skill"])
     gap = (a.get("share_now_pct") or 0) - (b.get("share_now_pct") or 0)
-    return (f"On {s['as_of']}, job postings named {la} in {a['share_now_pct']:.1f}% of {_cat_label(cat).lower()} "
+    return (f"On {s['as_of']}, job postings named {la} in {a['share_now_pct']:.1f}% of {_cat_label(cat)} "
             f"mentions and {lb} in {b['share_now_pct']:.1f}%, a gap of {gap:.1f} points. Over 30 days {la} moved "
             f"{a['share_change_pts']:+.2f} points and {lb} {b['share_change_pts']:+.2f}.")
 
@@ -1536,7 +1537,7 @@ def render_vs(s: dict, slug: str, base_url: str) -> dict | None:
         ch = r.get("share_change_pts") or 0
         cls = "up" if ch > 0 else "dn" if ch < 0 else ""
         return (f'<div class="vs-card"><div class="k">{_e(label)}</div><b>{r["share_now_pct"]:.1f}%</b>'
-                f'<div class="m">of {_e(_cat_label(cat).lower())} mentions · <span class="{cls}">{ch:+.2f} pts</span> in 30 days · '
+                f'<div class="m">of {_e(_cat_label(cat))} mentions · <span class="{cls}">{ch:+.2f} pts</span> in 30 days · '
                 f'{int(r.get("mentions_now") or 0):,} mentions</div></div>')
 
     answer = _vs_sentence(s, cat, a, b)
@@ -1550,10 +1551,10 @@ def render_vs(s: dict, slug: str, base_url: str) -> dict | None:
             f"<h1>{_e(la)} vs {_e(lb)}: who employers are hiring for</h1>"
             f'<div class="vs-pair">{card(a, la)}{card(b, lb)}</div>'
             f'<p class="vs-ans">{_e(answer)}</p>'
-            f'<h2>All of {_e(_cat_label(cat).lower())}</h2>{_vendor_table((s.get("vendors") or {}).get(cat, []))}'
+            f'<h2>All of {_e(_cat_label(cat))}</h2>{_vendor_table((s.get("vendors") or {}).get(cat, []))}'
             '<p><a class="btn primary" href="/intel">See which companies are switching</a> '
             f'<a class="btn" href="/jobs">Find roles that ask for {_e(la)}</a></p>'
-            + (f'<h2>More {_e(_cat_label(cat).lower())} comparisons</h2><ul class="vs-more">{more}</ul>' if more else "")
+            + (f'<h2>More {_e(_cat_label(cat))} comparisons</h2><ul class="vs-more">{more}</ul>' if more else "")
             + '<p class="hub-meta">Share of mentions within the category, on the same employers on both dates, '
               'read from employers\' own job boards. Share of hiring demand, not of revenue or installs.</p>')
     return {"title": job_hubs.fit_title(f"{la} vs {lb}: hiring demand {s['as_of'][:7]}", f"{la} vs {lb} hiring demand"),
