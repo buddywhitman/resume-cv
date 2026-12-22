@@ -119,7 +119,8 @@ TZ_ZONES = [
 TZ_OPEN = re.compile(r"\b(apac|asia|india|\bist\b|singapore|australia|sydney|global|worldwide|any time ?zone|all time ?zones|flexible (on|with|about) time ?zones?|time ?zone[- ]flexible)\b|utc ?\+ ?(5|6|7|8|9)", re.I)
 TZ_CUE = re.compile(r"time ?zones?|working hours|business hours|office hours|overlap|\bhours\b|work(?:ed)? from|executed from|operate|\b(?:est|edt|pst|pdt|cst|cet|cest|eet|gmt|utc)\b", re.I)
 TZ_NOT = re.compile(r"\b(aws|gcp|azure|region|regions|data ?cent(er|re)s?|servers?|clusters?|customers? (in|across)|offices? in|our offices)\b", re.I)
-TZ_HARD = re.compile(r"required|\bmust\b|need(?:s|ed)? to|mandatory|\bonly\b|essential|have to|ability to operate|hours are", re.I)
+TZ_LOCATED = re.compile(r"\b(?:physically )?(?:based|located|reside[sd]?|resident|residing|live|living)\b", re.I)
+TZ_SOFT = re.compile(r"prefer\w*|ideally|nice to have|a plus|bonus|\bor\b[^.]{0,20}\boffices?\b", re.I)
 TZ_UTC = re.compile(r"(?:utc|gmt) ?([+-]) ?(\d{1,2})(?::(\d\d))?", re.I)
 
 
@@ -462,8 +463,9 @@ def language_blockers(text):
 
 
 def tz_window(text):
-    """The time-zone window a posting fences the working day into, when it does: (low, high, hard, quote) in hours east of UTC,
-    or None. Windows that name the candidate's own part of the world (APAC, India, 'any time zone') are not fences."""
+    """The time-zone window a posting names: (low, high, located, quote) in hours east of UTC, or None. `located` is True when
+    it is a residence rule ("must be based in North America", "physically based in GMT and EST timezones"); working hours alone
+    never reject (owner 2026-12-22: all hours are fine). Windows that name the candidate's own part of the world (APAC, India, 'any time zone') are not fences."""
     best = None
     for sent in re.split(r"(?<=[.!?])\s+|\n+", text):
         low = sent.lower()
@@ -480,14 +482,14 @@ def tz_window(text):
         if not spans:
             continue
         lo, hi = min(a for a, _ in spans), max(b for _, b in spans)
-        hard = bool(TZ_HARD.search(sent))
+        hard = bool(TZ_LOCATED.search(sent)) and not TZ_SOFT.search(sent)      # residence, not just hours
         if best is None or (hard, hi - lo) > (best[2], best[1] - best[0]):
             best = (lo, hi, hard, re.sub(r"\s+", " ", sent.strip())[:110])
     return best
 
 
 def tz_gap(window):
-    """Hours between the candidate's local time and the nearest edge of the window (0 when it falls inside or within tolerance)."""
+    """Hours between the candidate's local time and the nearest edge of the window (0 when India falls inside it)."""
     me = float(cfg().get("utc_offset", 5.5))
     lo, hi = window[0], window[1]
     return max(0.0, lo - me, me - hi)
@@ -569,19 +571,15 @@ def check(job, text=None):
                 add("no", "on-site abroad with no stated visa sponsorship")
 
 
-    # 1b. A remote role fenced into a time-zone window that leaves India out ("anywhere between the US East Coast and Europe",
-    #     "European time zones required"). The listing says Remote, so step 1 passes it; the window is in the description.
+    # 1b. A remote role that must be filled from inside a time-zone band that leaves India out ("physically based in GMT and EST
+    #     timezones", "must be based in North America"). Working hours alone never reject: the candidate works any hours.
     if remote and not india and text:
         win = tz_window(text)
         if win:
             gap = tz_gap(win)
-            limit = float(E.get("max_tz_gap_hours", 3))
-            facts["tz_window"] = {"from_utc": win[0], "to_utc": win[1], "gap_hours": round(gap, 1), "quote": win[3]}
-            if gap > limit:
-                if win[2]:
-                    add("no", "remote, but the working window (UTC%+g to UTC%+g: '%s') is %.1f h from India time, over the %g h limit" % (win[0], win[1], win[3], gap, limit))
-                else:
-                    add("stretch", "remote with a preferred time-zone window (UTC%+g to UTC%+g: '%s') %.1f h from India time: ask about overlap hours" % (win[0], win[1], win[3], gap))
+            facts["tz_window"] = {"from_utc": win[0], "to_utc": win[1], "gap_hours": round(gap, 1), "located": win[2], "quote": win[3]}
+            if win[2] and gap > 0:
+                add("no", "remote, but the person must be based in a time-zone band that excludes India (UTC%+g to UTC%+g: '%s')" % (win[0], win[1], win[3]))
 
     # 2. Timing. Remote from Dec 2026. In-office full-time from May 2027 (a graduate by then). Internships: remote only,
     #    and only ones that run before May 2027; from May the candidate takes permanent, new-grad, contract or founding roles.
@@ -716,13 +714,16 @@ def selftest():
         ("master's-only enrolment noun form", dict(base, role_type=None, location="Remote", work_mode="remote"), "Requirements\nCurrent enrolment in a master's programme is required.", "no"),
         ("must be legally resident in Germany", dict(base, location="Remote", work_mode="remote"), "You must be legally resident in Germany.", "no"),
         ("open to residents of Canada only", dict(base, location="Remote", work_mode="remote"), "This role is open to residents of Canada only.", "no"),
-        ("window US East to Europe with European hours required is a no (ElevenLabs)", dict(base, company="ElevenLabs", location="Remote", work_mode="remote", location_scope="remote", tier="deep", role_type=None), "Location\nThis role is remote-first, so it can be executed from anywhere between the US East Coast and Europe, with the ability to operate in European timezones required and flexibility for customer timezones when deals need it.", "no"),
-        ("window of European time zones, UTC offsets", dict(base, company="Harvey", location="Remote", work_mode="remote", role_type=None), "You will work within UTC+0 to UTC+2 hours; overlap with the team is required.", "no"),
-        ("US time zones preferred is a stretch", dict(base, company="Harvey", location="Remote", work_mode="remote", role_type=None), "We prefer candidates whose working hours overlap with US Pacific time.", "stretch"),
+        ("hours US East to Europe alone do not reject (ElevenLabs)", dict(base, company="ElevenLabs", location="Remote", work_mode="remote", location_scope="remote", tier="deep", role_type=None), "Location\nThis role is remote-first, so it can be executed from anywhere between the US East Coast and Europe, with the ability to operate in European timezones required and flexibility for customer timezones when deals need it.", "ok"),
+        ("daytime US hours do not reject (Roboflow)", dict(base, location="Remote", work_mode="remote", role_type=None), "Roboflow primarily operates during the daytime hours in the US and there are some synchronous meetings you will be expected to attend each week.", "ok"),
+        ("physically based in GMT and EST timezones is a no (Junction)", dict(base, company="Junction", location="Remote", work_mode="remote", role_type=None), "- We only hire folks physically based in GMT and EST timezones", "no"),
+        ("must be based in North America is a no (GitLab)", dict(base, company="GitLab", location="Remote", work_mode="remote", role_type=None), "You will need to be based in North America and available during the team's core hours. Those hours overlap with North American time zones.", "no"),
+        ("preferably based in Europe is not a no", dict(base, company="Harvey", location="Remote", work_mode="remote", role_type=None), "Ideally based in European time zones, though not required.", "ok"),
+        ("UTC offsets as hours only", dict(base, company="Harvey", location="Remote", work_mode="remote", role_type=None), "You will work within UTC+0 to UTC+2 hours; overlap with the team is required.", "ok"),
         ("window that includes APAC passes", dict(base, company="Harvey", location="Remote", work_mode="remote", role_type=None), "Work from anywhere between Europe and APAC time zones.", "ok"),
         ("any time zone passes", dict(base, company="Harvey", location="Remote", work_mode="remote", role_type=None), "We are a global team and work across any time zone.", "ok"),
         ("EU window on a cloud region is not a window", dict(base, company="Harvey", location="Remote", work_mode="remote", role_type=None), "You will run clusters in AWS US East and EU regions.", "ok"),
-        ("Gulf time zone is within reach", dict(base, company="Harvey", location="Remote", work_mode="remote", role_type=None), "Based in the UAE; working hours in UTC+4 are required.", "ok"),
+        ("Gulf hours are fine", dict(base, company="Harvey", location="Remote", work_mode="remote", role_type=None), "Working hours in UTC+4 are required.", "ok"),
         ("window rule does not apply to India roles", dict(base, role_type=None), "Our Bengaluru team works hours that overlap with Europe and the US East Coast.", "stretch"),
         ("fluent German required", dict(base), "Requirements\nFluent German and English are required.\nYour 2027 new grad class.", "no"),
         ("business-level Japanese required", dict(base), "Business-level Japanese (JLPT N2) is required for this team.", "no"),
