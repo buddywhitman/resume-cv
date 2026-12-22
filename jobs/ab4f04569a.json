@@ -1,0 +1,24 @@
+{
+ "ats": "ashby",
+ "company": "Overview",
+ "dedupe_key": "overviewapplicationengineerbengaluru",
+ "first_seen": "2026-12-22T14:19:23Z",
+ "history": [],
+ "id": "ab4f04569a",
+ "location": "Bengaluru",
+ "location_scope": "india",
+ "reasons": [
+  "role family: none (+6)",
+  "seniority None, yoe_min None (+16)",
+  "location: Bengaluru on-site (+20)"
+ ],
+ "score": 50,
+ "source": "web",
+ "status": "skipped",
+ "tier": "skip",
+ "title": "Application Engineer, Bengaluru",
+ "track": null,
+ "updated_at": "2026-12-22T14:19:23Z",
+ "url": "https://jobs.ashbyhq.com/overview/771d32f3-5c04-44c2-b0a0-de1ddb4c6b43",
+ "work_mode": null
+}

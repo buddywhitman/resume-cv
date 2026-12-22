@@ -17,10 +17,17 @@
  },
  "employment_type": "Full time (Remote)",
  "first_seen": "2026-11-14T05:42:11Z",
- "history": [],
+ "history": [
+  {
+   "at": "2026-12-22T14:19:31Z",
+   "from": "needs_check",
+   "to": "closed"
+  }
+ ],
  "id": "aca46eddfa",
  "location": "Mumbai, MH",
  "location_scope": "india",
+ "note": "Posting gone upstream (lever HTTP 404), swept 2026-12-14.",
  "reasons": [
   "role family: full-stack / product engineering (+32)",
   "seniority None, yoe_min None (+16)",
@@ -28,11 +35,11 @@
  ],
  "score": 69,
  "source": "board:lever",
- "status": "needs_check",
+ "status": "closed",
  "tier": "mass",
  "title": "Full Stack Product Engineer, Agent Native",
  "track": "full-stack",
- "updated_at": "2026-12-22T14:18:51Z",
+ "updated_at": "2026-12-22T14:19:31Z",
  "url": "https://jobs.lever.co/mactores/d928d43f-80ac-42f2-bb85-c717cefc83cb",
  "work_mode": "hybrid"
 }

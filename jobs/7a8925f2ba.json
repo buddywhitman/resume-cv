@@ -1,0 +1,36 @@
+{
+ "ats": "ashby",
+ "company": "Applied Intuition",
+ "dedupe_key": "appliedintuitionforwarddeployedengineernewgrad2027",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "no: in-office in the United States: a work visa for a new graduate without a US degree depends on the H-1B lottery (config eligibility.abroad_onsite.exclude)"
+  ],
+  "remote": false,
+  "verdict": "no"
+ },
+ "first_seen": "2026-12-22T14:19:23Z",
+ "history": [],
+ "id": "7a8925f2ba",
+ "location": "Sunnyvale",
+ "location_scope": "abroad",
+ "reasons": [
+  "role family: forward deployed / solutions (+35)",
+  "seniority new_grad, yoe_min None (+25)",
+  "location: abroad on-site: needs stated sponsorship (checked against the description) (+5)"
+ ],
+ "role_type": "new_grad",
+ "score": 73,
+ "source": "web",
+ "status": "skipped",
+ "tier": "skip",
+ "tier_before_gate": "mass",
+ "title": "Forward Deployed Engineer - New Grad (2027)",
+ "track": "forward-deployed",
+ "updated_at": "2026-12-22T14:19:23Z",
+ "url": "https://jobs.ashbyhq.com/applied/31140958-d768-452c-8498-0b1c7f403943",
+ "work_mode": null
+}

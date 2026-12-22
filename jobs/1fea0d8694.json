@@ -23,6 +23,11 @@
    "at": "2026-12-11T02:17:15Z",
    "from": "scored",
    "to": "tailored"
+  },
+  {
+   "at": "2026-12-22T14:19:31Z",
+   "from": "tailored",
+   "to": "closed"
   }
  ],
  "hold_reason": "",
@@ -30,6 +35,7 @@
  "jd_match": 0.8,
  "location": "Remote",
  "location_scope": "remote",
+ "note": "Posting gone upstream (ashby posting id absent from a readable board), swept 2026-12-14.",
  "packet": "applications/1fea0d8694",
  "posted_at": "2026-12-09",
  "reasons": [
@@ -39,11 +45,11 @@
  ],
  "score": 76,
  "source": "board:ashby",
- "status": "tailored",
+ "status": "closed",
  "tier": "mass",
  "title": "Product Engineer",
  "track": "full-stack",
- "updated_at": "2026-12-11T02:17:15Z",
+ "updated_at": "2026-12-22T14:19:31Z",
  "url": "https://jobs.ashbyhq.com/Mastra/3b06208b-34fe-4dda-b409-ee3fd9305cc3",
  "work_mode": "remote"
 }

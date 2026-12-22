@@ -21,6 +21,11 @@
    "at": "2026-12-10T14:18:06Z",
    "from": "scored",
    "to": "tailored"
+  },
+  {
+   "at": "2026-12-22T14:19:31Z",
+   "from": "tailored",
+   "to": "closed"
   }
  ],
  "hold_reason": "",
@@ -28,6 +33,7 @@
  "jd_match": 0.95,
  "location": "San Francisco, CA or Remote (USA)",
  "location_scope": "remote",
+ "note": "Posting gone upstream (ashby posting id absent from a readable board), swept 2026-12-14.",
  "packet": "applications/23d757a80c",
  "posted_at": "2026-09-17",
  "reasons": [
@@ -37,11 +43,11 @@
  ],
  "score": 67,
  "source": "board:ashby",
- "status": "tailored",
+ "status": "closed",
  "tier": "mass",
  "title": "Software Engineer, Internal Audit (All Levels)",
  "track": "backend",
- "updated_at": "2026-12-10T14:18:06Z",
+ "updated_at": "2026-12-22T14:19:31Z",
  "url": "https://jobs.ashbyhq.com/fieldguide/c7af5e2a-7522-4c8c-91f0-2c3542d42548",
  "work_mode": "remote"
 }

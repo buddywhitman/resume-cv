@@ -21,6 +21,11 @@
    "at": "2026-12-05T02:16:40Z",
    "from": "scored",
    "to": "tailored"
+  },
+  {
+   "at": "2026-12-22T14:19:31Z",
+   "from": "tailored",
+   "to": "closed"
   }
  ],
  "hold_reason": "",
@@ -28,6 +33,7 @@
  "jd_match": 0.923,
  "location": "Remote (EMEA)",
  "location_scope": "remote",
+ "note": "Posting gone upstream (ashby posting id absent from a readable board), swept 2026-12-14.",
  "packet": "applications/020ef10870",
  "posted_at": "2026-07-15",
  "reasons": [
@@ -37,11 +43,11 @@
  ],
  "score": 73,
  "source": "board:ashby",
- "status": "tailored",
+ "status": "closed",
  "tier": "mass",
  "title": "Member of Engineering (Inference Infrastructure)",
  "track": "ml-infra",
- "updated_at": "2026-12-06T09:00:29Z",
+ "updated_at": "2026-12-22T14:19:31Z",
  "url": "https://jobs.ashbyhq.com/poolside/1f2a733a-a3fe-48fe-bf61-1425eddb30f6",
  "work_mode": "remote"
 }

@@ -17,10 +17,17 @@
   "verdict": "unknown"
  },
  "first_seen": "2026-12-09T02:15:27Z",
- "history": [],
+ "history": [
+  {
+   "at": "2026-12-22T14:19:31Z",
+   "from": "needs_check",
+   "to": "closed"
+  }
+ ],
  "id": "211ba6b639",
  "location": "Mumbai",
  "location_scope": "india",
+ "note": "Posting gone upstream (greenhouse HTTP 404), swept 2026-12-14.",
  "posted_at": "2026-12-06",
  "reasons": [
   "role family: forward deployed / solutions (+35)",
@@ -29,11 +36,11 @@
  ],
  "score": 72,
  "source": "board:greenhouse",
- "status": "needs_check",
+ "status": "closed",
  "tier": "mass",
  "title": "AI Solutions Engineer",
  "track": "forward-deployed",
- "updated_at": "2026-12-22T14:18:51Z",
+ "updated_at": "2026-12-22T14:19:31Z",
  "url": "https://job-boards.greenhouse.io/quberesearchandtechnologies/jobs/8964905002",
  "work_mode": null
 }

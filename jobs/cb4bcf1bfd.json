@@ -21,6 +21,11 @@
    "at": "2026-12-10T14:18:39Z",
    "from": "scored",
    "to": "tailored"
+  },
+  {
+   "at": "2026-12-22T14:19:31Z",
+   "from": "tailored",
+   "to": "closed"
   }
  ],
  "hold_reason": "",
@@ -28,6 +33,7 @@
  "jd_match": 0.833,
  "location": "San Francisco, CA or Remote (USA)",
  "location_scope": "remote",
+ "note": "Posting gone upstream (ashby posting id absent from a readable board), swept 2026-12-14.",
  "packet": "applications/cb4bcf1bfd",
  "posted_at": "2026-01-07",
  "reasons": [
@@ -37,11 +43,11 @@
  ],
  "score": 58,
  "source": "board:ashby",
- "status": "tailored",
+ "status": "closed",
  "tier": "mass",
  "title": "Software Engineer (All Levels)",
  "track": "backend",
- "updated_at": "2026-12-10T14:18:39Z",
+ "updated_at": "2026-12-22T14:19:31Z",
  "url": "https://jobs.ashbyhq.com/fieldguide/47a2afc4-1075-4378-83bb-714543b6c272",
  "work_mode": "remote"
 }

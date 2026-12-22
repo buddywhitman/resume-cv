@@ -16,10 +16,17 @@
  },
  "employment_type": "FullTime",
  "first_seen": "2026-12-01T14:15:49Z",
- "history": [],
+ "history": [
+  {
+   "at": "2026-12-22T14:19:31Z",
+   "from": "overflow",
+   "to": "closed"
+  }
+ ],
  "id": "d4b2fbd5ba",
  "location": "Sydney",
  "location_scope": "abroad",
+ "note": "Posting gone upstream (ashby posting id absent from a readable board), swept 2026-12-14.",
  "posted_at": "2026-12-01",
  "reasons": [
   "role family: AI / agent engineering (+22)",
@@ -29,11 +36,11 @@
  ],
  "score": 66,
  "source": "board:ashby",
- "status": "overflow",
+ "status": "closed",
  "tier": "deep",
  "title": "Applied AI Engineer, Proof of Values, Neurips APAC",
  "track": "ai-eng",
- "updated_at": "2026-12-04T02:32:32Z",
+ "updated_at": "2026-12-22T14:19:31Z",
  "url": "https://jobs.ashbyhq.com/mistral.ai/e0061bf9-af3b-4fc4-b39c-5b9928abd184",
  "work_mode": "hybrid"
 }
