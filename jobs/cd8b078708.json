@@ -1,0 +1,22 @@
+{
+ "ats": "greenhouse",
+ "company": "Alpaca",
+ "dedupe_key": "alpacastaffsoftwareengineernewmarketssingaporesea",
+ "first_seen": "2026-12-22T17:08:00Z",
+ "history": [],
+ "id": "cd8b078708",
+ "location": "Remote - Singapore, Remote - APAC",
+ "location_scope": "remote",
+ "reasons": [
+  "title outside target seniority/function"
+ ],
+ "score": 0,
+ "source": "web",
+ "status": "skipped",
+ "tier": "skip",
+ "title": "Staff Software Engineer - New Markets Singapore/SEA",
+ "track": null,
+ "updated_at": "2026-12-22T17:08:00Z",
+ "url": "https://job-boards.greenhouse.io/alpaca/jobs/6172699004",
+ "work_mode": "remote"
+}
