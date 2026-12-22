@@ -49,6 +49,7 @@ FACTS = {
 }
 
 LIVE_KEYS = ("live_postings", "boards", "employers", "location_scopes", "panel_days")
+OPTIONAL_LIVE = ("new_24h",)
 
 
 def apply_live(live: dict | None) -> bool:
@@ -61,6 +62,7 @@ def apply_live(live: dict | None) -> bool:
     if not live or any(live.get(k) is None for k in LIVE_KEYS + ("as_of",)):
         return False
     FACTS.update({k: live[k] for k in LIVE_KEYS}, as_of=live["as_of"])
+    FACTS.update({k: live[k] for k in OPTIONAL_LIVE if live.get(k) is not None})
     DAYS_JS = _days_js()
     return True
 
@@ -254,6 +256,16 @@ PAGE_CSS = """
 .b2b a:focus-visible,.b2b button:focus-visible,.b2b summary:focus-visible{outline:3px solid var(--violet);outline-offset:2px}
 .b2b .b-hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:40px;align-items:start;padding-top:44px}
 .b2b .b-cta-row{display:flex;flex-wrap:wrap;gap:12px}
+.b2b .b-seek{margin:14px 0 0;font-weight:700}.b2b .b-seek a{color:var(--link,var(--violet))}
+.b2b .b-tele{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:0;margin:32px 0 6px;border:var(--bd);background:var(--surface);box-shadow:var(--sh)}
+.b2b .b-tile{display:flex;flex-direction:column;gap:2px;padding:14px 16px;border-right:1px solid var(--line-soft);border-bottom:1px solid var(--line-soft);color:var(--text);text-decoration:none;min-width:0}
+.b2b .b-tile:hover{background:var(--surface-2)}
+.b2b .b-tile .b-tk{font:700 12px/1.3 'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.b2b .b-tile b{font:800 clamp(24px,2.6vw,32px)/1.1 'Bricolage Grotesque',sans-serif}
+.b2b .b-tile .b-tc{font-size:13px;line-height:1.4;color:var(--muted)}
+.b2b .b-steps.b-fly{grid-template-columns:repeat(3,minmax(0,1fr))}
+.b2b .b-fly b{display:block;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:17px;margin:8px 0 4px}
+@media (max-width:760px){.b2b .b-steps.b-fly{grid-template-columns:1fr}}
 .b2b .b-cta-row .btn{display:inline-block}
 .b2b .b-sheet{background:var(--surface);border:var(--bd);box-shadow:var(--sh-lg)}
 .b2b .b-sheet-h{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 16px;border-bottom:var(--bd);
@@ -378,7 +390,44 @@ TABS_JS = """
 """
 
 
-def _hero(f) -> str:
+def _signed(v, unit="%") -> str:
+    return "" if v is None else f"{v:+.1f}{unit}"
+
+
+def movers(snap: dict | None, n: int = 3) -> list:
+    """The n products whose share of their category moved most in 30 days, each with 50+ mentions.
+    Read from the daily index snapshot; empty when there is none, so nothing is ever made up."""
+    rows = []
+    for cat, vs in ((snap or {}).get("vendors") or {}).items():
+        for r in vs:
+            if (r.get("mentions_now") or 0) >= 50 and r.get("share_change_pts") is not None:
+                rows.append((abs(r["share_change_pts"]), cat, r))
+    rows.sort(key=lambda x: -x[0])
+    return [(cat, r) for _a, cat, r in rows[:n]]
+
+
+def _telemetry(f, snap) -> str:
+    """The live strip under the hero: the index, today's panel and the three biggest product moves."""
+    from vendors import category_label, skill_label
+    tiles = []
+    if snap:
+        tiles.append(("Hiring Index", f"{snap['index']:.1f}",
+                      f"{_signed((snap.get('chg') or {}).get('30'))} in 30 days, base 100", "/index"))
+    tiles.append(("Live roles", _n(f["live_postings"]), f"on {_n(f['boards'])} employer boards", "/jobs"))
+    if f.get("new_24h"):
+        tiles.append(("New in 24 hours", _n(f["new_24h"]), "first seen on the employer's own board", "/jobs"))
+    for cat, r in movers(snap):
+        label = category_label(cat)
+        tiles.append((skill_label(r["skill"]), f"{r['share_change_pts']:+.2f} pts",
+                      f"share of {label} mentions, 30 days", "/index/vendors"))
+    cells = "".join(f'<a class="b-tile" href="{_e(u)}"><span class="b-tk">{_e(k)}</span><b>{_e(v)}</b>'
+                    f'<span class="b-tc">{_e(c)}</span></a>' for k, v, c, u in tiles)
+    asof = f"Index and products as of {_e(snap['as_of'])}; " if snap else ""
+    return (f'<div class="b-tele" role="group" aria-label="Live figures">{cells}</div>'
+            f'<p class="b-asof">{asof}roles and boards as of {_e(f["as_of"])}.</p>')
+
+
+def _hero(f, snap=None) -> str:
     rows = [
         ("Live postings", _n(f["live_postings"]), f"Read from the employer's own board. Not a count of employers or of people."),
         ("Employer boards", _n(f["boards"]), f"{_n(f['employers'])} employer names; {f['location_scopes']} location scopes."),
@@ -389,25 +438,40 @@ def _hero(f) -> str:
     rows_html = "".join(
         f'<div class="b-row"><span class="b-l">{_e(l)}</span><span class="b-v">{_e(v)}</span><span class="b-c">{_e(c)}</span></div>'
         for l, v, c in rows)
-    cover = _mailto("Coverage report request",
-                    "Organisation:\nNames, sectors or region to cover:\nWhat you want to measure:\nNumber of analysts:\n")
+    diff = _mailto("Hiring diff request",
+                   "Organisation:\nCompanies, programme or region to compare:\nWhat decision it feeds:\n")
     return f"""
 <div class="b-hero">
   <div>
-    <h1>Hiring shows what a company is building before its filings do.</h1>
-    <p class="b-lede">Live roles from {_n(f['boards'])} employers' own hiring systems, resolved to {_n(f['tickers'])} tickers and read daily.
-    Same-store indices, so a board we add never fakes a surge. By API or daily Parquet.</p>
+    <h1>Live hiring data from {_n(f['boards'])} employer boards, read every day.</h1>
+    <p class="b-lede">Same-store hiring, skill shifts and visa signals, read straight from employers' own hiring systems.
+    Published once a day and never revised. By API, daily Parquet or a one-page brief.</p>
     <div class="b-cta-row">
-      <a class="btn primary" href="{_e(cover)}">Get a coverage report for your names</a>
-      <a class="btn" href="#buy">How buying works</a>
+      <a class="btn primary" href="/index">Explore the live index</a>
+      <a class="btn" href="{_e(diff)}">Get a hiring diff for your names</a>
     </div>
-    <p class="b-asof" style="margin-top:14px">Postings, boards and history as of {_e(f['as_of'])}; tickers and exports as of {_e(f['ledger_as_of'])}.</p>
+    <p class="b-seek"><a href="/">Looking for a job? Search live roles &rarr;</a></p>
   </div>
   <div class="b-sheet" role="group" aria-label="The panel today">
     <div class="b-sheet-h">The panel today <span>as of {_e(f['as_of'])}</span></div>
     {rows_html}
   </div>
-</div>"""
+</div>
+{_telemetry(f, snap)}"""
+
+
+def _flywheel(f) -> str:
+    steps = [
+        ("Read at the source", f"{_n(f['boards'])} employer boards and applicant-tracking systems, read daily. No aggregators, no reposts."),
+        ("Used by job seekers and AI assistants", "People search the same roles here and through Claude, ChatGPT and Cursor, so a stale or wrong row gets reported and fixed."),
+        ("Sold as intelligence", "The cleaned panel becomes same-store indices, skill shares and visa signals for funds, universities and governments."),
+    ]
+    items = "".join(f"<li><b>{_e(t)}</b>{_e(d)}</li>" for t, d in steps)
+    return f"""
+<section id="why" aria-labelledby="h-why">
+  <h2 id="h-why">Why the data company runs a job board</h2>
+  <ol class="b-steps b-fly">{items}</ol>
+</section>"""
 
 
 def _segments() -> str:
@@ -635,13 +699,13 @@ def _contact() -> str:
 </section>"""
 
 
-def page(base: str) -> tuple[str, str, str, list]:
+def page(base: str, snap: dict | None = None) -> tuple[str, str, str, list]:
     """(title, meta description, body html, json-ld blocks) for /hiring-intelligence."""
     f = FACTS
-    title = "Hiring intelligence for research desks and funds"
+    title = "Live hiring data from employers' own boards"
     description = (f"Daily hiring panel from {_n(f['boards'])} employer boards, mapped to {_n(f['tickers'])} tickers, "
                    "by API and Parquet, with same-store indices and stated limits. 30-day trial.")
-    body = (f'<div class="b2b-wrap">{_hero(f)}{_audience_chooser()}{_segments()}{_delivery(f)}{_vendors()}{_method()}{_plans()}'
+    body = (f'<div class="b2b-wrap">{_hero(f, snap)}{_audience_chooser()}{_flywheel(f)}{_segments()}{_delivery(f)}{_vendors()}{_method()}{_plans()}'
             f'{_faq()}{_contact()}</div><button type="button" class="b-theme" id="b2bTheme">Dark mode</button><script>{TABS_JS}</script><script>{FORM_JS}</script><script>{DAYS_JS}</script>')
     body = _live(body)
     url = f"{base}/{SLUG}"

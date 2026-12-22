@@ -576,6 +576,20 @@ Eligibility is pragmatic, not only the stated degree level:
 - **Level:** anyone past study with a year or more of experience never sees internships (keyed on `still_studying`, not `stage == "professional"`). Anyone still studying never sees a title stating seniority (`SENIOR_TITLE_SQL` / `feed_index.SENIOR_TITLE_RE`: senior, sr, principal, director, VP, chief, "head of", lead (not "lead gen"), staff + an engineering-ladder noun (not "Staff Nurse")), whatever `role_type` the row carries.
 - **Field of study** (`feed_index.STRICT_GATES`, `SOFT_GATES`): strict fields (physician, nursing, pharma, biotech, veterinary, counsel/litigation) need the matching study field; soft fields (engineering, data/AI, IB/markets/finance, accounting, tax) need it OR proof of work (two of the person's skills in the posting, or one at a startup); everything else (design, media, sales, ops, people, hospitality, IT support...) is open to all. A gate applies only when the row's requirement is real (`education_field` inferred, or a stated education level), never to a field the person picked, and not when the profile has no field of study. Off in the SQL-parity audit (`field_gates=False`). `gated` in the response and `feed_served` counts what was held back.
 
+### Job-board re-posts yield to the employer's own posting (D1, #443, 2026-12-22)
+
+`FeedIndex.agg_twin_mask` marks aggregator rows (LinkedIn, Unstop, ...) that we also hold from the
+employer's own board, and `eligibility` drops them, so a re-post can never outrank or duplicate the
+employer's page. A twin is the same employer and title after normalising (`_norm_company` drops
+legal suffixes and punctuation; `_norm_title` drops brackets, requisition ids and long numbers),
+in the same location scope, or any scope when the re-post states none. A re-post with no direct
+twin stays, labelled "via a job board" (`via_board`): it is how employers we cannot read directly
+(India's graduate employers) reach the feed. Only employers that have re-posts are examined; the
+normalised text is memoised on the shared vocabularies, so a refresh only normalises new values.
+`sync_alive` clears the cached mask, so when the employer's own posting closes, the re-post comes
+back. Public numbers were already direct-only (`LIVE_DIRECT`). Tests:
+`tests/test_feed_aggregator_twins.py`.
+
 ### Search
 - `/api/search/suggest?q=`: titles, employers, fields, cities and what an abbreviation stands for ("blr" -> Bengaluru, "bpo" -> customer support), ranked by live-role counts, prefix matches doubled (`feed_index.suggest`). The box debounces the server search to 350 ms (Enter runs it at once) and shows suggestions after 120 ms, with keyboard navigation.
 - Misspellings: `correct_query` replaces a word seen in fewer than 20 live roles (and not the start of a common word, a skill, company, city or synonym) with the closest common title word by rapidfuzz ratio (>= 80), and a rare real word with a 100x more common neighbour ("analist" -> "analyst"). The response carries `search_corrected`; the feed says "Showing results for ...".

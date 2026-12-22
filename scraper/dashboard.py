@@ -14592,11 +14592,10 @@ def _render_b2b_page(audience, today, ix_asof=None, demo_state=None):
         title, description, body, ld = b2b_pages.audience_page(audience, PUBLIC_BASE_URL)
         body = demo_videos.decorate_landing(body, audience)
     else:
-        title, description, body, ld = b2b_pages.page(PUBLIC_BASE_URL)
         snap = hiring_index._SNAP["data"]
-        if ix_asof and snap and snap["as_of"] == ix_asof:
-            # At the top of the page, above the hero.
-            body = body.replace('<div class="b2b-wrap">', '<div class="b2b-wrap">' + hiring_index.teaser(snap), 1)
+        # The live strip under the hero reads the same snapshot /index shows (never a stale one).
+        title, description, body, ld = b2b_pages.page(
+            PUBLIC_BASE_URL, snap if ix_asof and snap and snap["as_of"] == ix_asof else None)
     slug = b2b_pages.SLUG + ("/" + audience if audience else "")
     return _render_site_page(slug, title, description, body, jsonld=ld,
                              wide=True, extra_css=b2b_pages.PAGE_CSS, default_light=True,
