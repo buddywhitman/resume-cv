@@ -311,6 +311,19 @@ Rules specific to this workspace: thin programmes widen in labelled steps with t
 peers are compared on market demand only; every list is dense or says exactly why it is empty and what to do; secondary controls sit behind a Filters button below 700 px; cards are native
 `<details>` (`iaCollapseCard`, `iaCollapsible`), tables collapse into labelled rows on phones (`iaTableCards`); dropdowns act the moment a value is chosen (the one shared picker: `iaCombo` for a single choice, `iaChipField` for chips; local option lists or remote `lm_search` kinds, strict or free).
 
+## `/intel` as the data-engine front door (2026-12-22)
+
+`/intel` is the link for decks, cold email and accelerator forms; `/` stays the job-seeker page.
+The hero leads with the panel (`b2b_pages._hero`): boards read daily, CTAs to `/index` and a
+hiring-diff request, and a "Looking for a job?" link back to `/`. Under it a live strip
+(`_telemetry`) shows the Hiring Index and its 30-day change, live roles, roles first seen in the
+last 24 hours (`public_numbers.build_b2b` `new_24h`, optional: the tile is left out when the read
+failed) and the three largest 30-day product share moves with 50+ mentions (`b2b_pages.movers`,
+from the same index snapshot `/index` serves; no snapshot, no index tiles). Then the four team
+doors, a three-step "why the data company runs a job board" block (`_flywheel`), and the rest of
+the page as before. Category names read through `vendors.category_label`. Tests:
+`tests/test_b2b_front_door.py`.
+
 ## Shareable briefs: `/brief/vc/<slug>` and `/brief/uni/<slug>` (2026-12-20)
 
 One printable page to send a partner or a placement head before a call (`scraper/briefs.py`).

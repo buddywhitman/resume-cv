@@ -199,6 +199,17 @@ SKILL_LABEL: dict[str, str] = {
 }
 
 
+# A category as it reads inside a sentence ("share of data platform mentions"), acronyms kept.
+CATEGORY_LABEL = {"ai_ml": "AI and ML", "bi": "BI", "data_eng": "data engineering", "data_platform": "data platform",
+                  "database": "database", "eda": "EDA", "enterprise_app": "enterprise app", "fintech": "fintech",
+                  "infra": "infrastructure", "language": "language", "observability": "observability",
+                  "security": "security"}
+
+
+def category_label(cat: str) -> str:
+    return CATEGORY_LABEL.get(cat) or cat.replace("_", " ")
+
+
 def skill_label(tag) -> str:
     t = str(tag or "")
     return SKILL_LABEL.get(t.lower()) or (t[:1].upper() + t[1:] if t.islower() and len(t) > 3 else t)
