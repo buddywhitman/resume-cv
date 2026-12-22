@@ -72,6 +72,7 @@ import position_swap
 import campus
 import briefs
 import reel_pack
+import adopters
 import campus_seats
 import links
 import surveys
@@ -8121,6 +8122,24 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 return
             self._cache_public = 600
             self.send_html(render_b2b_page())
+        elif path.rstrip("/") == "/intel/adopters" or (path.startswith("/intel/adopters/") and path.count("/") == 3):
+            # Who just started hiring for a tool (adopters.py): the GTM trigger list's public face.
+            if path.endswith("/"):
+                self.send_response(301)
+                self.send_header("Location", path.rstrip("/"))
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return
+            page = render_adopters_page(path.split("/")[3] if path.count("/") == 3 else None)
+            if page is None:
+                self.send_html(render_b2b_page(), status=404)
+                return
+            page, thin = page
+            if thin:
+                self._noindex = True    # no employer to show today: not a page for search engines
+            self._cache_public = 3600
+            self.send_html(page)
+            return
         elif path.startswith("/media/demo/") and path.count("/") == 4:
             _, _, _, aud, fname = path.split("/")
             demo_videos.serve(self, aud, fname)
@@ -9538,6 +9557,25 @@ class DashboardHandler(BaseHTTPRequestHandler):
                            cache_control=_PUBLIC_CACHE)
             return
 
+        elif path == "/api/admin/adopters.csv":
+            # The full trigger list for outbound: every employer that newly named ?tool= (adopters.py).
+            if not self.require_admin_auth():
+                return
+            tool = adopters.SLUG_TO_TOOL.get((query.get("tool") or [""])[0].strip().lower())
+            if not tool:
+                self.send_json({"error": "Unknown tool.", "tools": sorted(adopters.SLUG_TO_TOOL)}, 400)
+                return
+            country = (query.get("country") or [""])[0].strip().lower() or None
+            conn = db_pool.getconn()
+            try:
+                with conn.cursor() as cur:
+                    cur.execute("SET LOCAL statement_timeout = '30s'")
+                res = adopters.find(conn, tool, country, limit=500)
+                conn.rollback()
+            finally:
+                db_pool.putconn(conn)
+            self.send_text(adopters.to_csv(res), "text/csv; charset=utf-8")
+            return
         elif path == "/api/admin/reel-pack":
             # This week's reel data pack (reel_pack.py), kept six hours: five lists with hooks.
             if not self.require_admin_auth():
@@ -14602,6 +14640,30 @@ def _render_b2b_page(audience, today, ix_asof=None, demo_state=None):
                              header=_b2b_header("/" + slug))
 
 
+def render_adopters_page(slug_=None):
+    """(html, thin) for /intel/adopters and /intel/adopters/<tool>; None for an unknown tool or no
+    database. thin: no employer to list today (the route marks it noindex)."""
+    thin = False
+    if slug_ is None:
+        page = adopters.render_index(PUBLIC_BASE_URL)
+        path = "intel/adopters"
+    else:
+        tool = adopters.SLUG_TO_TOOL.get(slug_)
+        if not tool or not db_pool:
+            return None
+        try:
+            res = adopters.cached(db_pool, tool)
+        except Exception as e:
+            log.warning("adopters read failed for %s: %s", tool, e)
+            return None
+        page = adopters.render(res, PUBLIC_BASE_URL, b2b_pages.SALES_EMAIL)
+        path = "intel/adopters/" + slug_
+        thin = page["thin"]
+    return _render_site_page(path, page["title"], page["description"], page["body"], jsonld=page["jsonld"],
+                             wide=True, extra_css=b2b_pages.PAGE_CSS, default_light=True,
+                             header=_b2b_header("/intel")), thin
+
+
 def render_demo_page(audience):
     """/intel/<audience>/demo: the main demo video with captions and chapters; None until uploaded."""
     a = b2b_pages.AUDIENCES[audience]
@@ -14854,6 +14916,8 @@ def generate_sitemap_xml() -> str:
           "<changefreq>weekly</changefreq><priority>0.7</priority></url>" for s in b2b_pages.AUDIENCE_SLUGS),
         *(f"  <url><loc>{PUBLIC_BASE_URL}{p}</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>"
           for p in help_pages.sitemap_paths()),
+        *(f"  <url><loc>{PUBLIC_BASE_URL}{p}</loc><changefreq>daily</changefreq><priority>0.5</priority></url>"
+          for p in adopters.urls()),
         f"  <url><loc>{PUBLIC_BASE_URL}/connectors</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>",
         f"  <url><loc>{PUBLIC_BASE_URL}/support</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>",
         f"  <url><loc>{PUBLIC_BASE_URL}/campus</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>",
