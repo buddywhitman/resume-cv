@@ -823,6 +823,12 @@
   "source": "posting text: \"1000 employees\"",
   "stage": "Established"
  },
+ "IDT Belarus": {
+  "checked": "2026-12-22",
+  "kind": "established",
+  "source": "posting text: \"listed on the nyse\"",
+  "stage": "Public"
+ },
  "IFS": {
   "checked": "2026-11-14",
   "kind": "established",
