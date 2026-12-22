@@ -874,6 +874,7 @@ def _audience_chooser() -> str:
 <section id="audiences" aria-labelledby="h-aud">
   <h2 id="h-aud">Choose your team</h2>
   <nav class="b-aud" aria-label="Audiences">{cards}</nav>
+  <p class="b-seek"><a href="/intel/adopters">For sales teams: who just started hiring for a tool &rarr;</a></p>
 </section>"""
 
 

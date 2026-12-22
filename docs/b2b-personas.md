@@ -324,6 +324,27 @@ doors, a three-step "why the data company runs a job board" block (`_flywheel`),
 the page as before. Category names read through `vendors.category_label`. Tests:
 `tests/test_b2b_front_door.py`.
 
+## New adopters (GTM triggers): `/intel/adopters/<tool>` and `/api/admin/adopters.csv` (2026-12-22)
+
+"Who just started hiring for Snowflake?" is the trigger outbound sales buys from intent vendors; a
+role that names a tool is budget already spent on it. `adopters.find(conn, tool, country=None)`
+reads `company_daily.by_skill` (the jobs' `tech_stack` tags, the same keys as `vendors.VENDOR_DEFS`):
+employers whose live roles name the tool on the latest observed day and named it on no day in the
+`LOOKBACK` (60) days up to the start of the `DAYS` (14) window. Same-store: the employer must be
+observed at the start of the window too, and boards added inside it (`intel._new_board_companies`)
+are left out. A tool the tagger learned inside the window returns a note, not a list. `first_seen`
+is the first day inside the window the tool appears.
+
+- `/intel/adopters` lists every tool by category; `/intel/adopters/<tool>` shows the top
+  `PUBLIC_ROWS` (5) employers by name and the rest as unnamed rows (the names are not in the HTML),
+  with a mailto for the full list. Cached `TTL_S` (6 h) per tool, statement timeout 15 s; in the
+  sitemap. A tool page with no employer to list (or a note) is served `noindex`.
+- `GET /api/admin/adopters.csv?tool=<slug>&country=<scope>` (admin): up to 500 rows, CSV.
+
+Tests: `tests/test_adopters.py`. The SQL was exercised on Postgres with scratch `company_daily` rows
+(long-time user, never-user, new adopter, new adopter in another country, new board): only the two
+new adopters come back, with the right first-seen days.
+
 ## Shareable briefs: `/brief/vc/<slug>` and `/brief/uni/<slug>` (2026-12-20)
 
 One printable page to send a partner or a placement head before a call (`scraper/briefs.py`).
