@@ -9,6 +9,7 @@ import numpy as np
 
 LINE = 46                                   # characters per caption line
 _model = None
+SITE = "jobs dot g u a q a i dot me".split()
 
 
 def _norm(w):
@@ -69,6 +70,12 @@ def spelled(words):
         else:
             out.append([w, s, e])
         run = bool(letter) and len(w) == 1
+    for i in range(len(out) - len(SITE) + 1):   # the voice spells the address; the reader sees it written
+        part = out[i:i + len(SITE)]
+        if [_norm(w) for w, _, _ in part] == SITE:
+            tail = part[-1][0][len(SITE[-1]):]
+            out[i:i + len(SITE)] = [["jobs.guaqai.me" + tail, part[0][1], part[-1][2]]]
+            break
     return out
 
 
@@ -134,6 +141,8 @@ if __name__ == "__main__":
     assert [w for w, _, _ in got] == ["News", "shows", "five", "headlines."], got
     assert got[2][1:] == [0.8, 1.2], got
     assert [w for w, _, _ in spelled([[c, 0, 1] for c in "for N A A C and".split()])] == ["for", "NAAC", "and"]
+    url = spelled([[w, k, k + 1] for k, w in enumerate("at jobs dot g u a q a i dot me.".split())])
+    assert url == [["at", 0, 1], ["jobs.guaqai.me.", 1, 11]], url
     two = lines([[w, 0, 1] for w in "Most regional plans start from last year's survey.".split()])
     assert [len(c) for c in two] == [6, 2], two
     print("ok")
