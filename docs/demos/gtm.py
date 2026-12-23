@@ -1,10 +1,10 @@
-"""GTM films: one per audience plus one for everyone. ~50 s, narration-led, no screen recording.
+"""GTM films: one per audience, one for sales and marketing teams, one for everyone. ~50 s, narration-led, no screen recording.
 
 Scenes are simplified product views and charts drawn in gtm_film.html, driven by numbers copied from the live index
 (14 Dec 2026) and by named public research. Every figure's origin is listed in gtm-evidence.md: change both together.
 A time written "@word" (or "@word#2", "@word+0.4") means "when the narrator says it".
 
-Run: python docs/demos/gtm.py [edu gov vc quant all]          -> .agent/demo-videos/employed-<name>-gtm.mp4 + srt/vtt
+Run: python docs/demos/gtm.py [edu gov vc quant saas all]          -> .agent/demo-videos/employed-<name>-gtm.mp4 + srt/vtt
      python docs/demos/gtm.py --stills <name> [t ...]         -> .agent/demo-videos/gtm/<name>/still-*.png (fast check)
      python docs/demos/gtm.py --hero [name ...]            -> .agent/demo-videos/gtm/<name>/hero.mp4 (used by web.py)
 """
@@ -129,6 +129,33 @@ FILMS = {
              p=dict(value="6 Sep", label="2026, the first day of the daily panel", parts=[dict(k="Coverage", v="Employers observed, every day", at="@starts"), dict(k="Sector and headquarters", v="Marked sourced or inferred", at="@september"), dict(k="Newly added boards", v="Left out of like-for-like change", at="@short")])),
         dict(type="end", bg="cream", say="Read the method first. Then the signal. Employed, at jobs dot g u a q a i dot me.",
              p=dict(who="for public markets", urlAt="@employed", lines=[L("Read the method first.", "@read"), L("Then the <span class='hl'>signal</span>.", "@then")], size=140)),
+    ]),
+    "saas": dict(reveal=1, scenes=[
+        dict(type="grids", bg="cream", say="Ninety-two percent of winning vendors were on the buyer's shortlist from day one. And nearly sixty percent of the journey is over before anyone talks to sales.",
+             p=dict(src="6sense, 2026 B2B Buyer Experience Report. 4,611 buyers.", items=[
+                 dict(n=92, label="of winning vendors were on the shortlist on day one", color=INK, at="@ninety-two"),
+                 dict(n=59, label="of the journey is over before first contact with a seller", color=VIOLET, at="@nearly")])),
+        dict(type="line", bg="lime", say="The demo request comes late. The job posting doesn't.", quiet=True,
+             p=dict(size=140, lines=[L("The demo request", "@demo"), L("comes late.", "@comes"), L("The <span class='hl'>job posting</span> doesn't.", "@job")])),
+        dict(type="table", bg="cream", say="This fortnight, twenty-four employers began asking for Databricks. In the sixty days before, not one of their roles mentioned it.",
+             p=dict(view="New adopters", meta="Databricks, 6 to 20 Dec 2026", title="Just started hiring for it", cols="1fr 270px 300px 330px", right=[1, 2, 3], at="@twenty-four", hiCol=3, hiAt="@not", pad=15,
+                    head=["Employer", "First named", "Roles naming it", "In the 60 days before"], foot="Six of 24. Employed index, 20 Dec 2026.", rows=[
+                        [n, d, str(k), "0"] for n, d, k in (("Twilio", "16 Dec", 2), ("Farfetch", "9 Dec", 2), ("Figma", "15 Dec", 1), ("Waymo", "9 Dec", 1), ("Rocket Lab", "9 Dec", 1), ("Qualtrics", "15 Dec", 1))])),
+        dict(type="bars", bg="cream", say="Step back, and it is your whole category. Which product employers name when they hire. Snowflake, sixty-one percent. Databricks, fifty-three. Then everyone chasing them.",
+             p=dict(view="Vendor share", meta="1,405 employers hiring for a data platform", title="Which one do they name?", at="@which", suf="%", max=61, cols="280px 1fr 150px 330px", foot=f"An employer can name more than one. Share of hiring demand, not of revenue. {AS_OF}.", rows=[
+                 dict(label=n, v=v, note=f"{e} employers", color=c) for n, v, e, c in (("Snowflake", 60.6, 852, VIOLET), ("Databricks", 53.1, 746, VIOLET), ("BigQuery", 35.3, 496, INK), ("Redshift", 23.7, 333, INK), ("Synapse", 13.4, 188, INK), ("ClickHouse", 12.7, 178, INK))])),
+        dict(type="table", bg="cream", say="And how it moves. The same employers, thirty days apart. Small names show up here first. DuckDB went from forty-two mentions to fifty-five.",
+             p=dict(view="Vendor trend", meta="Same employers on both days", title="Mentions in live roles", cols="1fr 260px 260px 260px", right=[1, 2, 3], at="@same", hiCol=3, hiAt="@small", pad=17, head=["Product", "13 Nov", "13 Dec", "Change"], foot="Newly added career boards left out. Employed index, 13 Dec 2026.", rows=[
+                 [n, f"{a:,}", f"{b:,}", f"{100 * (b / a - 1):+.0f}%".replace("-0%", "0%")] for n, a, b in (("DuckDB", 42, 55), ("Snowflake", 4124, 4327), ("ClickHouse", 525, 550), ("Databricks", 4912, 5080), ("BigQuery", 1508, 1504))])),
+        dict(type="cities", bg="cream", say="Then look at the competitor itself. MongoDB has fresh roles in ten cities. Seoul. Madrid. Munich. It reads like a territory plan.",
+             p=dict(kicker="Competitor view", company="MongoDB", sub="Cities where every live role was first seen in the last 30 days. First ten shown. " + AS_OF + ".", at="@fresh", step=.17,
+                    cities=["Seoul", "Madrid", "Munich", "Seattle", "Barcelona", "Hong Kong", "Shanghai", "Brisbane", "Raleigh", "Detroit"])),
+        dict(type="cite", bg="violet", say="No guesswork about who might be interested. The employer wrote it down, and we show you the rule.",
+             p=dict(value="24", label="employers newly asking for Databricks", parts=[
+                 dict(k="Counts when", v="A live role names the product", at="@guesswork"), dict(k="And", v="None did in the 60 days before", at="@interested"),
+                 dict(k="Left out", v="Career boards we only just added", at="@wrote"), dict(k="Not a claim about", v="Revenue or installed base", at="@show")])),
+        dict(type="end", bg="cream", say="Someone is hiring the team that will run what you sell. Be on their day one list. Employed, at jobs dot g u a q a i dot me.",
+             p=dict(who="for sales and marketing teams", urlAt="@employed", size=122, lines=[L("Someone is hiring the team", "@someone"), L("that will run what you sell.", "@run"), L("Be on their <span class='hl'>day one</span> list.", "@be")])),
     ]),
     "all": dict(reveal=1, scenes=[
         dict(type="job", bg="cream", say="A job posting looks like a small thing. But someone argued for it. Someone found the money. Someone decided it couldn't wait.",
