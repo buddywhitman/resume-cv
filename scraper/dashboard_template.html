@@ -1691,6 +1691,26 @@ body.map-view .filters-bar,body.map-view #appFilters,body.map-view #refreshFeedB
 @media (min-width:1301px){
   body.map-view .shell.has-sel,body.map-view .shell.no-filters.has-sel{grid-template-columns:minmax(0,1fr) minmax(480px,38%)}
 }
+/* Map view is the whole window: the header and the count and view switch float over it as
+   cards, and the map's own panels start below them (--map-head and --map-top, measured in
+   fitMapCard). Nothing scrolls behind the map. */
+body.map-view{overflow:hidden}
+body.map-view .site-footer,body.map-view #todayList,body.map-view .list-head .sort,body.map-view .list-head .phone-tools,body.map-view .list-head .filters-collapse{display:none!important}
+body.map-view .feed-map{position:fixed;inset:0;z-index:15;height:auto!important;margin:0;padding:0;border:0;box-shadow:none}
+body.map-view .jmapp .jm{border:0}
+body.map-view #view-app header.site-header{position:fixed;left:10px;right:10px;top:10px;transform:none;border:var(--bd);box-shadow:var(--sh);background:var(--surface)}
+body.map-view #s-feed .list-head.list-head{position:fixed;left:10px;top:var(--map-head,84px);z-index:20;width:max-content;max-width:calc(100vw - 20px);min-height:0;flex-wrap:nowrap;gap:12px;margin:0;padding:6px 8px 6px 12px;background:var(--surface);border:var(--bd);box-shadow:var(--sh)}
+body.map-view .list-head .count{flex:0 1 auto;white-space:nowrap}
+body.map-view .list-head .views-wrap{margin:0}
+body.map-view #list>.notice-bar{position:fixed;left:10px;bottom:36px;z-index:18;max-width:min(420px,calc(100vw - 20px));margin:0}
+body.map-view #view-app .tabs.open{top:calc(var(--map-head,126px) - 8px)}   /* the menu opens under the floating header */
+body.map-view .jm-sidetab{top:var(--map-top,142px)}
+body.map-view .jm-side{top:var(--map-top,142px);left:10px;bottom:10px;border:2px solid var(--line);box-shadow:var(--sh)}
+body.map-view .jm-side.off{transform:translateX(calc(-100% - 20px))}
+@media (min-width:701px){
+  body.map-view .jm-panel{top:var(--map-head,84px);right:10px;bottom:10px;border:2px solid var(--line);box-shadow:var(--sh);transform:translateX(calc(100% + 20px))}
+  body.map-view .jm-panel.on{transform:none}
+}
 .jmapp{flex:1 1 auto;min-height:0;height:auto;--jm-bg:#dfe8ec;--jm-land:#faf7ee;--jm-coast:#b9b19a;--jm-line:var(--ink);--jm-ink:var(--text);--jm-surface:var(--surface);--jm-muted:var(--muted,#5b554f)}
 /* Swipe deck (phones). */
 .swipe{display:flex;flex-direction:column;height:calc(100dvh - 250px);min-height:380px;max-height:640px}
@@ -10269,18 +10289,26 @@ function mapHTML(list){
   setTimeout(mountAppMap, 0);
   return '<div class="feed-map"><div id="jmApp" class="jmapp"></div></div>';
 }
-// Size the map card so its bottom bar ends inside the viewport (measured from where it sits on
-// the page, so scrolling does not resize it): shorter map on a short screen, taller on a tall one.
+// The map fills the window (CSS); what floats over it is measured, because the header wraps to
+// two rows on narrow screens and in longer languages. --map-head is where the count and view
+// switch sit, --map-top where the map's own panels may start.
 function fitMapCard(){
-  var card = document.querySelector(".feed-map");
-  if (!card) return;
-  var top = card.getBoundingClientRect().top + window.scrollY;
-  card.style.height = Math.max(400, Math.min(820, window.innerHeight - top - 14)) + "px";
+  if (!document.body.classList.contains("map-view")) return;
+  var hdr = document.querySelector("#view-app header.site-header"), row = document.querySelector("#s-feed .list-head");
+  var root = document.documentElement.style;
+  if (hdr) root.setProperty("--map-head", Math.round(hdr.getBoundingClientRect().bottom + 8) + "px");
+  if (row) root.setProperty("--map-top", Math.round(row.getBoundingClientRect().bottom + 8) + "px");
+  if (window.ResizeObserver && !fitMapCard.watching) {
+    fitMapCard.watching = new ResizeObserver(function(){ fitMapCard(); });
+    if (hdr) fitMapCard.watching.observe(hdr);
+    if (row) fitMapCard.watching.observe(row);
+  }
 }
 window.addEventListener("resize", fitMapCard);
 function mountAppMap(){
   var host = $("jmApp");
   if (!host) return;
+  window.scrollTo(0, 0);      // the map is the window: nothing above it to scroll back to
   fitMapCard();
   if (JM_ROOT) { host.appendChild(JM_ROOT); return; }
   function go(){
