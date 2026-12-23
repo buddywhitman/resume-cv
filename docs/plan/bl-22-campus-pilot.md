@@ -86,6 +86,25 @@ email, syllabus and resume rollups, opt-in per-student view) is still to build.
 - Tested on Postgres: create, join, wrong branch refused, limit enforced, rejoin, revoke, rotate
   (old link dead, seats kept), expiry. Unit tests: `tests/test_campus_seats.py`.
 
+## Slice 2, part B: batch report and weekly email (2026-12-23)
+
+Shipped in `scraper/campus_report.py`.
+
+- **Report page** `/campus/report/<token>` (noindex): students joined, active and applying in the last
+  7 days, applications by role type, open entry-level roles in India per branch, and a skill table
+  (share of live postings asking, share of resumes showing, whether the syllabus has it, next step).
+  Student counts under 5 are not shown; resume shares need 5 resumes and 5 students with the skill.
+  There is no per-student row.
+- **Access** is a capability link, not an org sign-in: pilot institutions have no Clerk organisation
+  yet, and the page holds only aggregates. It is returned as `report_url` by the admin cohort API and
+  rotated with the invite link. Move it behind the org role when institutions have accounts.
+- **Syllabus**: pasted as text on the report page; only recognised skill names are stored.
+- **Weekly email**: Monday 09:40 IST to `report_email` (set on the cohort through the admin API),
+  from the same query as the page.
+- Not built: "top reasons a role was not open" (needs a per-role eligibility reason), outcomes
+  (published only above 200 logged applications), per-student view and the white-label placements page
+  (both wait on reviewed consent wording).
+
 ## Page v2 (2026-12-20)
 
 The /campus page now sells cohort skill-gap telemetry, not a placement dashboard alone
