@@ -574,10 +574,11 @@ def render(spec: dict, index: dict, base: str, jobs_index: dict | None = None, s
     host_html = (f'<div class="mh-skel" role="status"><span>Loading the street map…</span></div><noscript>{svg}</noscript>'
                  if script_url else svg)
     body = f"""
+<div class="mh-stage"><div class="mh-head">
 <nav class="hub-crumbs">{' › '.join(f'<a href="{_e(u)}">{_e(lbl)}</a>' for u, lbl in _crumbs(spec, index))}</nav>
 <h1>{_e(h1)}</h1>
-<p class="hub-lede">{_e(lede)}</p>
-<figure class="mh-fig"><div id="jmhost" class="mh-live" data-lat="{live[0]}" data-lng="{live[1]}" data-z="{live[2]}">{host_html}</div><figcaption>{_e(note)}</figcaption></figure>{live_js}
+<p class="hub-lede">{_e(lede)}</p></div>
+<figure class="mh-fig"><div id="jmhost" class="mh-live" data-lat="{live[0]}" data-lng="{live[1]}" data-z="{live[2]}">{host_html}</div><figcaption>{_e(note)}</figcaption></figure></div>{live_js}
 <div class="hub-stats">{stat_html}</div>
 <div class="mh-cta"><a class="mh-btn" href="{_e(_feed_link(spec))}" data-carry>Find roles for you →</a>{twin_html}</div>
 <p class="mh-share">Share this map: <a href="{_e(url)}">{_e(url.split('://', 1)[-1])}</a></p>
@@ -643,6 +644,20 @@ MAP_CSS = """
 .mh-btn.alt{background:var(--surface,#fff);color:var(--text,#14110F);font-weight:700}
 .mh-btn:hover,.mh-btn:focus-visible{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--line,#14110F)}
 @media (max-width:560px){.mh-cta{flex-direction:column}.mh-btn{width:100%}}
+/* The map is edge to edge and, on a wide screen, the height of the window, with the title as a
+   card over its lower left (the widget's own panels sit above that card). */
+html{overflow-x:clip}
+.mh-stage{position:relative;width:100vw;margin-left:calc(50% - 50vw)}
+.mh-head{padding:0 24px}
+.mh-stage .mh-fig{margin:10px 0 6px;border-width:2px 0}
+@media (min-width:901px){
+  .hub-doc:has(.mh-stage){padding-top:0}
+  .mh-stage .mh-fig{margin-top:0}
+  .mh-stage .mh-live{height:calc(100dvh - 66px);min-height:520px}
+  .mh-head{position:absolute;left:12px;top:calc(100dvh - 66px - 12px);transform:translateY(-100%);z-index:6;box-sizing:border-box;width:min(380px,32vw);padding:10px 14px 12px;background:var(--surface,#fff);border:2px solid var(--line,#14110F);box-shadow:4px 4px 0 var(--line,#14110F)}
+  .mh-head h1{font-size:22px;margin:6px 0}
+  .mh-head .hub-lede{font-size:13px;line-height:1.45;margin:0}
+}
 .mh-live{height:min(72vh,640px);min-height:420px;position:relative;--jm-bg:#dfe8ec;--jm-land:#faf7ee;--jm-coast:#b9b19a;--jm-line:var(--line,#14110F);--jm-ink:var(--text,#14110F);--jm-surface:var(--surface,#fff);--jm-muted:var(--muted,#5b554f)}
 .mh-live>svg,.mh-live>noscript>svg{position:absolute;inset:0;width:100%;height:100%;max-height:none}
 .mh-skel{position:absolute;inset:0;display:grid;place-items:center;border:2px solid var(--line,#14110F);background:linear-gradient(100deg,var(--jm-bg) 30%,var(--jm-land) 50%,var(--jm-bg) 70%) 0 0/300% 100%;animation:mhsk 1.6s linear infinite}

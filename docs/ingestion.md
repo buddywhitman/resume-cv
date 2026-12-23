@@ -596,6 +596,7 @@ merged into campuses within `CAMPUS_KM`):
 | `data/offices_osm.json` | `fetch_osm_city_offices.py` (Overpass) | hosted runner | top 300 employers x 27 cities |
 | `data/offices_<code>.json.gz`, `data/parks_<code>.json.gz` | `extract_osm_campuses.py` (pyosmium) | `campus-extract.yml`, hosted runner | a whole country |
 | `data/offices_ats.json.gz` | `harvest_ats_offices.py` (SmartRecruiters posting addresses) | `ats-offices.yml`, hosted runner | every SmartRecruiters employer, worldwide |
+| `data/park_tenants.json` | hand-curated from published tech-park tenant lists (ELCITA roll, landlords, directories), source and date per park | edited in a PR | India; used only for an employer with no other office within 40 km of the park |
 | `data/offices_ov_<code>.json.gz` | `extract_overture_places.py` (DuckDB on the S3 release) | same workflow, `iso` input | a whole country |
 
 `extract_osm_campuses.py` reads a Geofabrik extract (the workflow pre-filters it with `osmium tags-filter`
