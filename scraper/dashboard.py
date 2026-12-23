@@ -15034,6 +15034,7 @@ def _hub_shell(page: dict) -> str:
 </main>
 {_SITE_FOOTER}
 <script>{_LEGAL_THEME_JS}</script>
+{job_hubs.analytics_tag(POSTHOG_KEY, POSTHOG_HOST)}
 </body>
 </html>"""
 
