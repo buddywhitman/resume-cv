@@ -35,11 +35,11 @@ python docs/demos/captions.py                 # self-check of the caption aligne
 
 ## GTM films
 
-`gtm.py` builds five ~60 s story films (`edu`, `gov`, `vc`, `quant`, `all`): one hook, the evidence, the product, a close. No screen recording: `gtm_film.html` draws simplified product views from real index answers, `gtm_score.py` writes the music, and every cue is tied to a spoken word (`"@word"`). Every figure's origin is in `gtm-evidence.md`.
+`gtm.py` builds six ~60 s story films (`edu`, `gov`, `vc`, `quant`, `saas`, `all`): one hook, the evidence, the product, a close. No screen recording: `gtm_film.html` draws simplified product views from real index answers, `gtm_score.py` writes the music, and every cue is tied to a spoken word (`"@word"`). Every figure's origin is in `gtm-evidence.md`.
 
 ```bash
 python docs/demos/gtm.py --stills edu 5 12 30     # check frames in seconds
-python docs/demos/gtm.py edu gov vc quant all     # .agent/demo-videos/employed-<name>-gtm.mp4
+python docs/demos/gtm.py edu gov vc quant saas all   # .agent/demo-videos/employed-<name>-gtm.mp4
 python docs/demos/web.py                          # web files; the GTM film becomes teaser.mp4
 ```
 

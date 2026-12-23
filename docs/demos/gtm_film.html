@@ -84,7 +84,7 @@ const T = {
       `<div class="row" style="grid-template-columns:${p.cols||'330px 1fr 170px 330px'};padding:${p.pad||15}px 14px;margin:0 -14px"><span>${x.label}</span><span style="height:34px;display:block;padding-right:30px"><i style="display:block;height:100%;background:${x.color||'#14110F'}"></i></span><span class="r n v"></span><span class="r nt">${x.note||''}</span></div>`).join('')}</div>${p.foot ? `<div class="ft" style="font-size:27px;color:var(--mute);margin-top:24px;font-weight:500">${p.foot}</div>` : ''}`)}</div></div>`;
     const w = r.querySelector('.wr'), R = $$(r, '.row');
     return t => { up(w, tw(t, .1, .9), 80); R.forEach((n, i) => { const x = p.rows[i], q = tw(t, x.at ?? (p.at + i*.13), 1.1);
-      n.querySelector('i').style.width = 100*x.v/mx*q + '%'; n.querySelector('.v').textContent = fmt(x.v*q); n.style.opacity = .15 + .85*cl(q*3);
+      n.querySelector('i').style.width = 100*x.v/mx*q + '%'; n.querySelector('.v').textContent = fmt(x.v*q) + (p.suf||''); n.style.opacity = .15 + .85*cl(q*3);
       const h = x.hi != null ? tw(t, x.hi, .5) : 0; n.querySelector('.nt').style.opacity = x.noteAt != null ? tw(t, x.noteAt, .5) : cl(q*2-1);
       n.style.background = h ? `linear-gradient(90deg,#CCFF33 ${h*100}%,transparent 0)` : ''; }); };
   },
