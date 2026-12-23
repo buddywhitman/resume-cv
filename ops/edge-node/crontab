@@ -63,3 +63,5 @@
 
 # --- guaqai.me website -----------------------------------------------------------------
 5   *    *   *   *    cd /home/buddywhitman/guaq-ai/main && git pull --ff-only -q && /home/buddywhitman/.nvm/versions/node/v24.15.0/bin/node scripts/build-blog.mjs >> /home/buddywhitman/ops/logs/guaqai-blog-build.log 2>&1
+# Campus pilot batch reports, Monday mornings (campus_report.py).
+40 9    *   *   1    docker exec job-scraper-dashboard nice -n 10 python /app/campus_report.py >> /home/buddywhitman/ops/logs/employed-campus.log 2>&1

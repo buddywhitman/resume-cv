@@ -73,6 +73,7 @@ import campus
 import briefs
 import reel_pack
 import adopters
+import campus_report
 import campus_seats
 import links
 import surveys
@@ -8225,6 +8226,30 @@ class DashboardHandler(BaseHTTPRequestHandler):
                                              page["body"], default_light=True),
                            status=200 if page["found"] else 404)
             return
+        elif path.startswith("/campus/report/") and path.count("/") == 3:
+            # The officer's batch report (campus_report.py): aggregates only, opened by its link.
+            token = path.split("/")[3]
+            report = None
+            if db_pool:
+                conn = db_pool.getconn()
+                try:
+                    with conn.cursor() as cur:
+                        cohort = campus_seats.by_officer_token(cur, token)
+                        report = campus_report.build(cur, cohort) if cohort else None
+                    conn.rollback()
+                except Exception as e:
+                    conn.rollback()
+                    log.warning("campus report failed: %s", e)
+                finally:
+                    db_pool.putconn(conn)
+            if report:
+                analytics.capture("dashboard_viewed", "campus-officer", institution_id=cohort["id"])
+            page = campus_report.render(report, token)
+            self._noindex = True
+            self.send_html(_render_site_page("campus", page["title"], "Batch report for a campus pilot.",
+                                             page["body"], wide=True, default_light=True),
+                           status=200 if page["found"] else 404)
+            return
         elif path in ("/campus", "/campus/"):
             if path.endswith("/"):
                 self.send_response(301)
@@ -11594,6 +11619,27 @@ class DashboardHandler(BaseHTTPRequestHandler):
             else:
                 self.send_json({"ok": False, "error": msg}, 400 if cohort else 404)
             return
+        if path == "/api/campus/syllabus":
+            # The report link is the credential. Only recognised skill names are kept.
+            b = body or {}
+            conn = db_pool.getconn()
+            try:
+                with conn.cursor() as cur:
+                    cohort = campus_seats.by_officer_token(cur, str(b.get("token") or ""))
+                    n = campus_report.store_syllabus(cur, cohort["id"], str(b.get("text") or "")) if cohort else 0
+                conn.commit()
+            except Exception as e:
+                conn.rollback()
+                log.warning("campus syllabus failed: %s", e)
+                self.send_json({"error": "Could not read that right now. Try again in a minute."}, 500)
+                return
+            finally:
+                db_pool.putconn(conn)
+            if not cohort:
+                self.send_json({"ok": False, "error": "This report link is not valid."}, 404)
+            else:
+                self.send_json({"ok": True, "skills": n})
+            return
         if path == "/api/admin/campus/cohorts":
             # Create a cohort (an institution's pilot) and its invite link, or change one:
             # {"id": n, "active": false} revokes it, {"id": n, "rotate": true} issues a new link.
@@ -11604,10 +11650,18 @@ class DashboardHandler(BaseHTTPRequestHandler):
             try:
                 with conn.cursor() as cur:
                     if b.get("id"):
-                        changed = campus_seats.set_active(cur, int(b["id"]), bool(b.get("active", True)),
-                                                          rotate=bool(b.get("rotate")))
+                        cid = int(b["id"])
+                        if "report_email" in b:          # set the weekly address; the link stays as it is
+                            officer = campus_seats.set_report(cur, cid, str(b.get("report_email") or ""))
+                            changed = officer is not None
+                        else:
+                            changed = campus_seats.set_active(cur, cid, bool(b.get("active", True)),
+                                                              rotate=bool(b.get("rotate")))
+                            officer = campus_seats.set_report(cur, cid) if changed else None
                         conn.commit()
-                        self.send_json({"ok": changed}, 200 if changed else 404)
+                        self.send_json({"ok": changed, **({"report_url": campus_report.report_url(
+                            PUBLIC_BASE_URL, {"officer_token": officer})} if officer else {})},
+                            200 if changed else 404)
                         return
                     ends = b.get("ends_on")
                     c = campus_seats.create_cohort(
@@ -11617,6 +11671,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         degrees=b.get("degrees") or (), branches=b.get("branches") or (),
                         seat_limit=int(b.get("seat_limit") or campus_seats.SEAT_LIMIT),
                         org_id=int(b["org_id"]) if b.get("org_id") else None, created_by="admin")
+                    officer = campus_seats.set_report(cur, c["id"], str(b.get("report_email") or ""))
                 conn.commit()
             except ValueError as e:
                 conn.rollback()
@@ -11626,7 +11681,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 db_pool.putconn(conn)
             analytics.capture("invite_link_created", "campus-admin", institution_id=c["id"])
             c["starts_on"], c["ends_on"] = c["starts_on"].isoformat(), c["ends_on"].isoformat()
-            self.send_json({**c, "join_url": campus_seats.join_url(PUBLIC_BASE_URL, c)}, 201)
+            self.send_json({**c, "join_url": campus_seats.join_url(PUBLIC_BASE_URL, c),
+                            "report_url": campus_report.report_url(PUBLIC_BASE_URL, {"officer_token": officer})}, 201)
             return
         if path == "/api/campus/pilot-request":
             # "Start a 90-day pilot" on /campus (campus.py). Public: a placement officer has no
