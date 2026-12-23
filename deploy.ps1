@@ -42,6 +42,7 @@ $Files = @(
     "hiring_index.py",
     "map_pins.py",
     "jobmap.js",
+    "consent.js",
     "blog_data.py",
     "email_alerts.py",
     "webhook_handlers.py",

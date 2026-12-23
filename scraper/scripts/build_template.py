@@ -5,6 +5,7 @@
     src/tokens.css   the design tokens (colours, type scale); built in front of app.css
     src/app.css      the shell's one big stylesheet
     src/app.js       the shell's one big script
+    consent.js       the analytics banner, shared with dashboard.py's _GTM_HEAD
 
 dashboard_template.html is the committed, generated artifact the server and the test suite
 read, exactly as before. Edit the files in src/, then run:
@@ -25,16 +26,19 @@ SRC = ROOT / "src"
 OUT = ROOT / "dashboard_template.html"
 CSS_MARK = "/*@include app.css*/"
 JS_MARK = "/*@include app.js*/"
+# The consent banner lives beside the server: dashboard.py reads the same file for every other page.
+CONSENT_MARK = "/*@include consent.js*/"
 
 
 def assemble() -> str:
     shell = (SRC / "shell.html").read_text(encoding="utf-8")
     css = (SRC / "tokens.css").read_text(encoding="utf-8") + (SRC / "app.css").read_text(encoding="utf-8")
     js = (SRC / "app.js").read_text(encoding="utf-8")
-    if shell.count(CSS_MARK) != 1 or shell.count(JS_MARK) != 1:
+    consent = (ROOT / "consent.js").read_text(encoding="utf-8").rstrip("\n")
+    if shell.count(CSS_MARK) != 1 or shell.count(JS_MARK) != 1 or shell.count(CONSENT_MARK) != 1:
         raise SystemExit("shell.html must hold each include marker exactly once")
     # str.replace with a callable-free literal: no regex escapes to trip on in the content.
-    return shell.replace(CSS_MARK, css).replace(JS_MARK, js)
+    return shell.replace(CONSENT_MARK, consent).replace(CSS_MARK, css).replace(JS_MARK, js)
 
 
 def main(argv) -> int:

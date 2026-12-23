@@ -4186,6 +4186,7 @@ function applyLang(){
   var lang = currentLang();
   document.documentElement.lang = lang;
   document.documentElement.dir = RTL_LANGS.indexOf(lang) > -1 ? "rtl" : "ltr";
+  try { window.dispatchEvent(new Event("guaq:lang")); } catch (e) {}   // the consent banner re-reads it
   document.querySelectorAll("[data-i18n]").forEach(function(el){
     var k = el.getAttribute("data-i18n");
     // The English text already in the markup IS the fallback, captured once so repeated

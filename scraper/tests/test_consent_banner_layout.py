@@ -1,5 +1,5 @@
 """The analytics-consent banner: Decline and Accept stay together on one row, never one per line,
-and nothing is clipped by a fixed height (both copies: the app shell and the server-rendered pages)."""
+and nothing is clipped by a fixed height (one script serves the app shell and the server pages)."""
 import os
 import unittest
 
@@ -13,9 +13,9 @@ def _read(name):
 
 class ConsentBannerLayout(unittest.TestCase):
     def test_buttons_are_one_group(self):
-        for name in ("dashboard_template.html", "dashboard.py"):
+        for name in ("dashboard_template.html", "consent.js"):
             src = _read(name)
-            self.assertIn("display:flex;gap:8px;margin-left:auto;flex:none", src, name)
+            self.assertIn("display:flex;gap:8px;margin-inline-start:auto;flex:none", src, name)
             self.assertNotIn("max-height:120px;overflow:auto", src, name)
 
 
