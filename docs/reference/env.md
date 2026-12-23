@@ -3,10 +3,15 @@
 
 # Environment variables
 
-Every variable the code reads (188; 75 explained nowhere else yet). Defaults are as written in code. Secrets have no default and are never logged.
+Every variable the code reads (193; 75 explained nowhere else yet). Defaults are as written in code. Secrets have no default and are never logged.
 
 | Variable | Default in code | Read in | Explained in |
 | --- | --- | --- | --- |
+| `ACTIVATION_DAILY_CAP` | "15" | activation_email.py | docs/dashboard.md |
+| `ACTIVATION_DIGEST_GAP_DAYS` | "3" | activation_email.py | docs/dashboard.md |
+| `ACTIVATION_IDLE_DAYS` | "3" | activation_email.py | docs/dashboard.md |
+| `ACTIVATION_SECOND_DAYS` | "10" | activation_email.py | docs/dashboard.md |
+| `ACTIVATION_WINDOW_DAYS` | "30" | activation_email.py | docs/dashboard.md |
 | `ADAPTIVE_CADENCE` | "1" | scraper.py | - |
 | `ADMIN_EMAIL` | "admin@marketintel.local" | dashboard.py | docs/adr/008-real-auth-honest-data-and-consolidated-schema.md, docs/dashboard.md, docs/deployment/edge_node.md |
 | `ADMIN_PASSWORD` | (none) | apply_tracking.py, dashboard.py, oauth_flow.py | docs/adr/008-real-auth-honest-data-and-consolidated-schema.md, docs/dashboard.md, docs/mcp-connector.md |
@@ -35,7 +40,7 @@ Every variable the code reads (188; 75 explained nowhere else yet). Defaults are
 | `DASHBOARD_ADMISSION_WAIT_S` | "5" | dashboard.py | - |
 | `DASHBOARD_HANDOFF` | (none) | handoff.py | docs/deployment/deploy-and-ci.md |
 | `DASHBOARD_MAX_CONCURRENT_REQUESTS` | "48" | dashboard.py | - |
-| `DATABASE_URL` | ""; "postgresql://localhost/job_alerts"; (none); (required) | backfill_descriptions.py, briefs.py, channel_poster.py, coverage_worker.py +54 | CLAUDE.md, docs/compliance/breach-response-runbook.md, docs/dashboard.md |
+| `DATABASE_URL` | ""; "postgresql://localhost/job_alerts"; (none); (required) | activation_email.py, backfill_descriptions.py, briefs.py, channel_poster.py +55 | CLAUDE.md, docs/compliance/breach-response-runbook.md, docs/dashboard.md |
 | `DATASETS_DIR` | (none) | datasets.py | docs/datasets.md |
 | `DB_MANY_QUERIES` | "25" | db_timing.py | docs/observability.md |
 | `DB_POOL_MAX` | "75" | dashboard.py | - |

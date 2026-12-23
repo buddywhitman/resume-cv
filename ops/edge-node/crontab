@@ -40,6 +40,8 @@
 5   *    *   *   *    docker exec job-scraper-dashboard nice -n 10 python /app/channel_poster.py --max 4 >> /home/buddywhitman/ops/logs/employed-channel.log 2>&1
 # Reminders after the digest so the Resend day total already counts it (reminder_email.py reads it).
 30 11   *   *   *    docker exec job-scraper-dashboard nice -n 10 python /app/reminder_email.py >> /home/buddywhitman/ops/logs/employed-reminders.log 2>&1
+# Matched roles for new free accounts that went quiet; after the reminders, same Resend day total.
+50 11   *   *   *    docker exec job-scraper-dashboard nice -n 10 python /app/activation_email.py >> /home/buddywhitman/ops/logs/employed-activation.log 2>&1
 
 # --- Employed: ops console sampling ----------------------------------------------------
 *   *    *   *   *    /home/buddywhitman/ops/bin/ops_stats_tick.sh >/dev/null 2>&1
