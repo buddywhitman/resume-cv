@@ -25,7 +25,7 @@ def code(*names: str) -> str:
     return "\n".join((SCRAPER / n).read_text(encoding="utf-8") for n in names if (SCRAPER / n).exists())
 
 
-CLIENT = code("src/shell.html", "src/app.js", "jobmap.js", "dashboard.py")
+CLIENT = code("src/shell.html", "src/app.js", "consent.js", "jobmap.js", "dashboard.py")
 
 # (marker in the code, files it is looked for in, name the privacy policy must use)
 VENDORS = [
