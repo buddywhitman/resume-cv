@@ -1,6 +1,6 @@
 # Apply queue
 
-Updated 2026-12-22 17:07 UTC. 188 ready · 6 applied · 5 held. Open the résumé, open the posting, apply. Then tell the Job Hunt session `applied <id>`.
+Updated 2026-12-23 02:16 UTC. 189 ready · 6 applied · 5 held. Open the résumé, open the posting, apply. Then tell the Job Hunt session `applied <id>`.
 
 ## Reach out first, then apply (research and messages written) (40)
 
@@ -55,7 +55,7 @@ Updated 2026-12-22 17:07 UTC. 188 ready · 6 applied · 5 held. Open the résum�
 | 73 | OpenAI | Software Engineer, Infrastructure Security | US - Remote | [apply](https://jobs.ashbyhq.com/openai/98ad9beb-4f91-496c-bd16-ac0b2a8d5bb2) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/194f48e76b/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/194f48e76b/answers.json) | `194f48e76b` |
 | 72 | Qualcomm | Voice AI Systems Engineer | Hyderabad, India | [apply](https://unstop.com/jobs/voice-ai-systems-engineer-qualcomm-1805102) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/b8bb57033e/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/b8bb57033e/answers.json) | `b8bb57033e` |
 
-## Mass tier (145)
+## Mass tier (146)
 
 | Score | Company | Role | Where | Links | Id |
 |---|---|---|---|---|---|
@@ -139,6 +139,7 @@ Updated 2026-12-22 17:07 UTC. 188 ready · 6 applied · 5 held. Open the résum�
 | 66 | Matrice AI | ML Engineer (Computer Vision - All Levels) | India (Remote) | [apply](https://matrice.ai/careers/job?id=ml-engineer) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/8db09e8c88/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/8db09e8c88/answers.json) | `8db09e8c88` |
 | 66 | Future plc | Applied AI Engineer | Remote  | [apply](https://job-boards.greenhouse.io/future/jobs/4745515005) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/3acf4a5b20/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/3acf4a5b20/answers.json) | `3acf4a5b20` |
 | 66 | Bree | Machine Learning Engineer, Underwriting | Remote | [apply](https://jobs.ashbyhq.com/bree/f33dd42a-6a68-495d-baa6-2830ca9e5834) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/e51b6c33e6/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/e51b6c33e6/answers.json) | `e51b6c33e6` |
+| 66 | ‎ConnectWise | Software Engineer I | Mumbai | [apply](https://job-boards.greenhouse.io/connectwise/jobs/4751439005) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/c27e666c0a/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/c27e666c0a/answers.json) | `c27e666c0a` |
 | 66 | Mercedes-Benz Group | AI Engineer- AI Native Engineering | India-Karnataka-Bangalore | [apply](https://tas-daimler.taleo.net/careersection/ex/jobdetail.ftl?job=MER0004AAR) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/7ae741745e/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/7ae741745e/answers.json) | `7ae741745e` |
 | 66 | Google | Cloud AI Engineer | Bangalore, India, Gurgaon, India, Pune,  | [apply](https://unstop.com/jobs/cloud-ai-engineer-google-1805714) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/b23388c790/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/b23388c790/answers.json) | `b23388c790` |
 | 66 | Infosys | AI Engineer | Bangalore, India | [apply](https://unstop.com/jobs/ai-engineer-infosys-1800570) · [résumé](https://github.com/buddywhitman/resume-cv/raw/jobhunt-state/applications/6d2e4a22e3/resume.pdf) · [answers](https://github.com/buddywhitman/resume-cv/blob/jobhunt-state/applications/6d2e4a22e3/answers.json) | `6d2e4a22e3` |
@@ -209,10 +210,10 @@ Updated 2026-12-22 17:07 UTC. 188 ready · 6 applied · 5 held. Open the résum�
 
 ```
 {
- "skipped": 1444,
+ "skipped": 1445,
  "closed": 185,
  "overflow": 122,
- "tailored": 188,
+ "tailored": 189,
  "needs_check": 82,
  "applied": 6,
  "held": 5,

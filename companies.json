@@ -1879,5 +1879,11 @@
   "kind": "startup",
   "source": "posting text: \"investment - bringing us to a $5.2bn\"",
   "stage": "Raised $5200M"
+ },
+ "‎ConnectWise": {
+  "checked": "2026-12-23",
+  "kind": "established",
+  "source": "posting text: \"3,000 colleagues\"",
+  "stage": "Established"
  }
 }

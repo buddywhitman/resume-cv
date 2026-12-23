@@ -1,0 +1,49 @@
+{
+ "ats": "greenhouse",
+ "company": "‎ConnectWise",
+ "coverage": 1.0,
+ "dedupe_key": "connectwisesoftwareengineeri",
+ "elig": {
+  "checked_with_jd": true,
+  "contractor_route": null,
+  "needs": [],
+  "reasons": [
+   "ok: India-based: no work authorisation issue",
+   "ok: graduate-intake role: a mid-2027 start is the normal case",
+   "ok: established employer (established): the startup funding rule does not apply"
+  ],
+  "remote": false,
+  "verdict": "ok"
+ },
+ "first_seen": "2026-12-23T02:15:01Z",
+ "gate": "PASS",
+ "history": [
+  {
+   "at": "2026-12-23T02:16:44Z",
+   "from": "scored",
+   "to": "tailored"
+  }
+ ],
+ "hold_reason": "",
+ "id": "c27e666c0a",
+ "jd_match": 0.714,
+ "location": "Mumbai",
+ "location_scope": "india",
+ "packet": "applications/c27e666c0a",
+ "posted_at": "2026-11-30",
+ "reasons": [
+  "role family: systems / backend / distributed (+20)",
+  "seniority new_grad, yoe_min None (+25)",
+  "location: India on-site, not Bengaluru (+13)"
+ ],
+ "role_type": "new_grad",
+ "score": 66,
+ "source": "board:greenhouse",
+ "status": "tailored",
+ "tier": "mass",
+ "title": "Software Engineer I",
+ "track": "backend",
+ "updated_at": "2026-12-23T02:16:44Z",
+ "url": "https://job-boards.greenhouse.io/connectwise/jobs/4751439005",
+ "work_mode": null
+}
