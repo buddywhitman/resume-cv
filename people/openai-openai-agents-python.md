@@ -1,0 +1,53 @@
+# openai/openai-agents-python 
+From public commit history, 2026-12-23. A person's recent commit subjects are the line of work to open a message with.
+
+- **Kazuhiro Sera · openai.com**: 621 commits here, last 2026-12-22 · seratch@openai.com
+  - fix: allow RunState.add_input before a pending handoff
+  - docs: remove the duplicate examples and documentation links from the README
+  - feat: configure the input format for initial guardrails
+  - fix: derive missing token totals in Chat Completions
+- **Justin Beckwith · openai.com**: 121 commits here, last 2026-12-18 · jbeckwith@openai.com
+  - Document VoicePipeline and Realtime defaults in Agents SDK 0.28.0
+  - fix(deps): update LiteLLM, filelock, and dnspython in uv.lock
+  - examples: use GPT-6 Luna for Live order delegation
+  - docs: fix the logprobs example and refresh Codex and tool calling models
+- **Mark Stuart · openai.com**: 104 commits here, last 2026-12-05 · markstuart@openai.com
+  - docs: explain how session IDs affect sandbox memory
+  - docs: show how to wrap async function tools
+  - docs: explain how handoff filters affect streamed events
+  - fix(models): explain unexpected responses to non-streaming Chat Completions calls
+- **Abdulrahman Alfozan · openai.com**: 6 commits here, last 2026-05-07 · alfozan@openai.com
+  - Fix Responses extra_args collision with omitted kwargs
+  - fix: add GPT-5.5 aliases to sandbox compaction
+  - Update examples and defaults to GPT-5.5
+  - docs: clarify lazy skill source host paths
+- **td · openai.com**: 3 commits here, last 2026-10-19 · td@openai.com
+  - docs(sandbox): remove Runloop provider guidance
+  - feat(sandbox): remove Runloop provider
+  - fix: raise MCP minimum to 1.21.2 for Pydantic and OAuth compatibility
+- **dhavalkapil-oai · openai.com**: 3 commits here, last 2026-10-22 · dhavalkapil@openai.com
+  - [sandbox-hardening] Avoid loading startup files during workspace operations
+  - [sandbox-hardening] Block Launch Services in the macOS local sandbox
+  - fix: warn about unhandled computer safety checks
+- **qiyaoq-oai · openai.com**: 2 commits here, last 2026-06-05 · qiyaoq@openai.com
+  - fix: expose sandbox error retryability
+  - feat: support sandbox extra path grants
+- **Alex Chang · openai.com**: 2 commits here, last 2026-08-26 · apcha@openai.com
+  - [agents] Reject unpaired function outputs in Chat Completions
+  - fix: preserve scripted annotation streaming across Python SDK releases
+- **viyatb-oai · openai.com**: 2 commits here, last 2026-09-23 · viyatb@openai.com
+  - fix(sandbox): check sandbox apply_patch approval scope
+  - fix(codex): preserve resume argument ordering
+- **ashwinnathan-openai · openai.com**: 2 commits here, last 2026-11-17 · ashwinnathan@openai.com
+  - fix: preserve pending async calls in committed sessions
+  - fix: preserve pending input history across streamed retries
+- **Andi Liu · openai.com**: 1 commits here, last 2026-04-27 · andi@openai.com
+  - [sandbox] Raise Phase 2 memory consolidation turn limit
+- **Drew Hintz · openai.com**: 1 commits here, last 2026-05-13 · hintz@openai.com
+  - [codex] Harden release tag workflow
+- **Adrian · openai.com**: 1 commits here, last 2026-05-18 · adrian.bravo@openai.com
+  - Runtime handling updates
+- **lionel-oai · openai.com**: 1 commits here, last 2026-05-26 · lionel@openai.com
+  - Support Realtime custom voice objects
+- **Kevin Whinnery · openai.com**: 1 commits here, last 2026-12-01 · kwhinnery@openai.com
+  - docs: use GPT-6.2 Sol in SDK examples
