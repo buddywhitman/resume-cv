@@ -46,6 +46,12 @@ CREATE TABLE IF NOT EXISTS campus_seats (
     UNIQUE (cohort_id, clerk_id)
 );
 CREATE INDEX IF NOT EXISTS idx_campus_seats_clerk ON campus_seats (clerk_id) WHERE ended_at IS NULL;
+-- Part B (campus_report.py): the officer's report link, weekly address and syllabus skills.
+ALTER TABLE campus_cohorts ADD COLUMN IF NOT EXISTS officer_token TEXT;
+ALTER TABLE campus_cohorts ADD COLUMN IF NOT EXISTS report_email TEXT;
+ALTER TABLE campus_cohorts ADD COLUMN IF NOT EXISTS last_report_at TIMESTAMPTZ;
+ALTER TABLE campus_cohorts ADD COLUMN IF NOT EXISTS syllabus_skills TEXT[];
+CREATE UNIQUE INDEX IF NOT EXISTS idx_campus_cohorts_officer ON campus_cohorts (officer_token);
 """
 
 PILOT_DAYS = 90
@@ -172,11 +178,48 @@ def admin_list(cur) -> list:
 
 def set_active(cur, cohort_id: int, active: bool, rotate: bool = False) -> bool:
     if rotate:
-        cur.execute("UPDATE campus_cohorts SET is_active = %s, token = %s WHERE id = %s",
-                    (active, secrets.token_urlsafe(18), cohort_id))
+        cur.execute("UPDATE campus_cohorts SET is_active = %s, token = %s, officer_token = %s WHERE id = %s",
+                    (active, secrets.token_urlsafe(18), secrets.token_urlsafe(24), cohort_id))
     else:
         cur.execute("UPDATE campus_cohorts SET is_active = %s WHERE id = %s", (active, cohort_id))
     return cur.rowcount == 1
+
+
+_REPORT_COLS = _COLS + ", officer_token, report_email, last_report_at, syllabus_skills"
+
+
+def _report_row(r) -> dict | None:
+    if not r:
+        return None
+    d = dict(zip([c.strip() for c in _REPORT_COLS.split(",")], r))
+    d["degrees"], d["branches"] = list(d["degrees"] or []), list(d["branches"] or [])
+    return d
+
+
+def by_officer_token(cur, token: str) -> dict | None:
+    """The cohort behind a report link. A revoked cohort's report is closed too; an ended one is
+    still readable."""
+    if not TOKEN_RE.match(token or ""):
+        return None
+    cur.execute(f"SELECT {_REPORT_COLS} FROM campus_cohorts WHERE officer_token = %s AND is_active", (token,))
+    return _report_row(cur.fetchone())
+
+
+def running(cur, today: datetime.date | None = None) -> list:
+    today = today or datetime.date.today()
+    cur.execute(f"""SELECT {_REPORT_COLS} FROM campus_cohorts
+                    WHERE is_active AND starts_on <= %s AND ends_on >= %s ORDER BY id""", (today, today))
+    return [_report_row(r) for r in cur.fetchall()]
+
+
+def set_report(cur, cohort_id: int, email: str | None = None) -> str | None:
+    """Give a cohort its report link (if it has none) and, when passed, its weekly address."""
+    if email is not None:
+        cur.execute("UPDATE campus_cohorts SET report_email = %s WHERE id = %s", (email.strip()[:254] or None, cohort_id))
+    cur.execute("""UPDATE campus_cohorts SET officer_token = COALESCE(officer_token, %s)
+                   WHERE id = %s RETURNING officer_token""", (secrets.token_urlsafe(24), cohort_id))
+    r = cur.fetchone()
+    return r[0] if r else None
 
 
 def join_url(base: str, cohort: dict) -> str:

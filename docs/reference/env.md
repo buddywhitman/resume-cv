@@ -35,7 +35,7 @@ Every variable the code reads (188; 75 explained nowhere else yet). Defaults are
 | `DASHBOARD_ADMISSION_WAIT_S` | "5" | dashboard.py | - |
 | `DASHBOARD_HANDOFF` | (none) | handoff.py | docs/deployment/deploy-and-ci.md |
 | `DASHBOARD_MAX_CONCURRENT_REQUESTS` | "48" | dashboard.py | - |
-| `DATABASE_URL` | ""; "postgresql://localhost/job_alerts"; (none); (required) | backfill_descriptions.py, briefs.py, channel_poster.py, coverage_worker.py +54 | CLAUDE.md, docs/compliance/breach-response-runbook.md, docs/dashboard.md |
+| `DATABASE_URL` | ""; "postgresql://localhost/job_alerts"; (none); (required) | backfill_descriptions.py, briefs.py, campus_report.py, channel_poster.py +55 | CLAUDE.md, docs/compliance/breach-response-runbook.md, docs/dashboard.md |
 | `DATASETS_DIR` | (none) | datasets.py | docs/datasets.md |
 | `DB_MANY_QUERIES` | "25" | db_timing.py | docs/observability.md |
 | `DB_POOL_MAX` | "75" | dashboard.py | - |
@@ -145,7 +145,7 @@ Every variable the code reads (188; 75 explained nowhere else yet). Defaults are
 | `POSTHOG_PERSONAL_API_KEY` | "" | account_deletion.py, ops_integrations.py | docs/compliance/remediation-status-2026-11-16.md, scraper/env.example |
 | `POSTHOG_PROJECT_ID` | "" | account_deletion.py, ops_integrations.py | docs/compliance/remediation-status-2026-11-16.md, scraper/env.example |
 | `POSTHOG_WEBHOOK_SECRET` | "" | webhook_handlers.py | - |
-| `PUBLIC_BASE_URL` | "https://jobs.guaqai.me" | briefs.py, campaign_email.py, channel_poster.py, dashboard.py +6 | scraper/env.example |
+| `PUBLIC_BASE_URL` | "https://jobs.guaqai.me" | briefs.py, campaign_email.py, campus_report.py, channel_poster.py +7 | scraper/env.example |
 | `QUERY_CAPTURE` | "" | db_timing.py | docs/deployment/deploy-and-ci.md, docs/observability.md |
 | `R2_PREFIX` | "v1" | datasets.py | docs/datasets.md |
 | `RECONCILE_EXCLUDE_CLERK_IDS` | "" | reconcile_subscriptions.py | - |
