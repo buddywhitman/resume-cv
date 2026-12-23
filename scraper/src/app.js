@@ -6214,18 +6214,26 @@ function mapHTML(list){
   setTimeout(mountAppMap, 0);
   return '<div class="feed-map"><div id="jmApp" class="jmapp"></div></div>';
 }
-// Size the map card so its bottom bar ends inside the viewport (measured from where it sits on
-// the page, so scrolling does not resize it): shorter map on a short screen, taller on a tall one.
+// The map fills the window (CSS); what floats over it is measured, because the header wraps to
+// two rows on narrow screens and in longer languages. --map-head is where the count and view
+// switch sit, --map-top where the map's own panels may start.
 function fitMapCard(){
-  var card = document.querySelector(".feed-map");
-  if (!card) return;
-  var top = card.getBoundingClientRect().top + window.scrollY;
-  card.style.height = Math.max(400, Math.min(820, window.innerHeight - top - 14)) + "px";
+  if (!document.body.classList.contains("map-view")) return;
+  var hdr = document.querySelector("#view-app header.site-header"), row = document.querySelector("#s-feed .list-head");
+  var root = document.documentElement.style;
+  if (hdr) root.setProperty("--map-head", Math.round(hdr.getBoundingClientRect().bottom + 8) + "px");
+  if (row) root.setProperty("--map-top", Math.round(row.getBoundingClientRect().bottom + 8) + "px");
+  if (window.ResizeObserver && !fitMapCard.watching) {
+    fitMapCard.watching = new ResizeObserver(function(){ fitMapCard(); });
+    if (hdr) fitMapCard.watching.observe(hdr);
+    if (row) fitMapCard.watching.observe(row);
+  }
 }
 window.addEventListener("resize", fitMapCard);
 function mountAppMap(){
   var host = $("jmApp");
   if (!host) return;
+  window.scrollTo(0, 0);      // the map is the window: nothing above it to scroll back to
   fitMapCard();
   if (JM_ROOT) { host.appendChild(JM_ROOT); return; }
   function go(){

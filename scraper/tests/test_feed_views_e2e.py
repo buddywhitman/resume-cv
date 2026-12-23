@@ -95,6 +95,14 @@ async def desktop(browser, base, ck):
     await page.wait_for_selector(".jm-p", timeout=30000)
     pins = await page.locator(".jm-p").count()
     ck.check(pins > 0, f"desktop: the map draws pins ({pins})")
+    box = await page.evaluate("""(() => { const r = document.querySelector('.feed-map').getBoundingClientRect();
+        const h = document.querySelector('#view-app header.site-header').getBoundingClientRect();
+        const row = document.querySelector('#s-feed .list-head').getBoundingClientRect();
+        return {map: [r.left, r.top, r.width, r.height], win: [innerWidth, innerHeight],
+                under: h.bottom <= row.top, page: document.documentElement.scrollHeight}; })()""")
+    ck.check(box["map"] == [0, 0] + box["win"], f"desktop: the map fills the window ({box['map']})")
+    ck.check(box["under"], "desktop: the view switch floats below the header, not over it")
+    ck.check(box["page"] <= box["win"][1], f"desktop: nothing scrolls behind the map ({box['page']})")
     await page.mouse.move(500, 500)
     await page.mouse.wheel(0, -1500)
     await page.wait_for_timeout(600)
