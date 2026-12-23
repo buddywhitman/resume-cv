@@ -163,14 +163,19 @@ logged, never a 500. Dodo's own retries of the charge are unchanged.
 
 - The plans sheet shows each paid plan with two buttons, monthly and yearly, and each one starts its own
   checkout (`data-interval`). Yearly appears only when `available_intervals()` can sell it.
-- The 5-year plan (-45%) is no longer sold: `OFFERED_INTERVALS` is monthly and annual, and
-  `create_checkout` refuses `5y`. Its price arithmetic stays, because existing 5-year mandates rely on it.
-  `SELL_5Y_PLANS=1` brings it back.
-- **Not changed yet: the yearly price.** BL-09 asks for Pro at ₹1,499 a year. The annual price is still
-  12 months less 20% (₹1,910 for Pro in India). Changing it means changing the annual product price in
-  Dodo in the same step (`python dodo_payments.py sync --apply`); otherwise the page and the charge
-  disagree. That is an owner step, done together with the founder-approved prices in other currencies
-  (BL-18).
+- **The 5-year plans are gone (2026-12-22):** not offered, not priced, not created or synced, and
+  `create_checkout` refuses `5y`. `LEGACY_PRODUCT_IDS` (`DODO_PRODUCT_*_5Y`) is read only by
+  `tier_for_product`, so a renewal or cancellation webhook for a subscription someone already holds
+  still maps to its tier.
+- **Yearly prices are set in Dodo, not here (2026-12-22).** The owner re-priced the annual products in
+  the Dodo dashboard. `read_live_prices` reads each annual product's base (USD) price and its
+  per-country localized prices; `interval_amount` uses them for the page (`pricing_table`, with the
+  saving worked out from the real amounts) and for the India mandate ceiling, so the page and the
+  charge agree. Cached 6 hours (`LIVE_TTL_S`), warmed at startup (`startup_check`) and refreshed in the
+  background; until the first read, or if Dodo is unreachable, the old formula (12 months less 20%)
+  stands in. A rule in a different currency from the band's is ignored. `sync_products` skips annual
+  products entirely (`DODO_PRICED_INTERVALS`), so a sync never writes over the owner's prices; monthly
+  prices are still set in this file and pushed by `sync --apply`.
 
 ## Price research: exit question, Van Westendorp, fake doors (BL-20, 2026-12-16)
 
