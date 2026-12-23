@@ -1,0 +1,5 @@
+# Deep-tier override for OpenAI · Applied AI Engineer (Sydney). Facts and numbers from career-kb only.
+headline: "Applied AI Engineer · production LLM systems, evaluation, forward-deployed delivery"
+summary: "Forward-deployed AI engineer: took a hospital voice agent to self-hosted production (first response ~4 s to under 800 ms), built cited RAG at ~98% accuracy, shipped an MCP server in 10+ agent marketplaces, and contributes to vLLM."
+extra_keywords: ["evaluation", "production", "latency", "agents", "retrieval", "reliability"]
+pin_bullets: [exp-fettle.20, exp-guaq.19]
