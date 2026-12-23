@@ -98,6 +98,11 @@ def _localities():
                             _PARK_KEYS.add(w)
             except Exception:
                 continue
+        for park in park_tenants():                 # a tenant list's park the OSM files do not name
+            w = tuple(_words(park["park"]))
+            if w and w not in names:
+                names[w] = [(float(park["lat"]), float(park["lng"]))]
+                _PARK_KEYS.add(w)
         _LOCALITIES = (names, max_km, max((len(k) for k in names), default=0))
     return _LOCALITIES
 
@@ -201,6 +206,31 @@ def osm_offices():
                 out += [(o["company"], o["label"], o["lat"], o["lng"]) for o in json.load(f).get("offices", [])]
         except Exception:
             continue
+    return out
+
+
+def park_tenants() -> list:
+    """The parks of data/park_tenants.json, each with the employers a published list places there."""
+    try:
+        with open(os.path.join(os.path.dirname(__file__), "data", "park_tenants.json"), encoding="utf-8") as f:
+            return json.load(f).get("parks", [])
+    except Exception:
+        return []
+
+
+def tenant_offices(offices) -> list:
+    """(company, park, lat, lng) rows from the tenant lists, the weakest evidence there is: only for
+    an employer with no office of its own within OFFICE_CITY_KM of that park. A stated address or a
+    mapped building always wins over "a list says they are in this park"."""
+    known = defaultdict(list)
+    for company, _label, lat, lng in offices:
+        known[employer_key(company)].append((float(lat), float(lng)))
+    out = []
+    for park in park_tenants():
+        pt = (float(park["lat"]), float(park["lng"]))
+        for company in park.get("tenants", []):
+            if not any(_km(pt, o) <= OFFICE_CITY_KM for o in known.get(employer_key(company), ())):
+                out.append((company, park["park"], pt[0], pt[1]))
     return out
 
 
@@ -437,7 +467,8 @@ def _build_from_db(pool, logo_for=None) -> dict:
         conn.rollback()
     finally:
         pool.putconn(conn)
-    return build(rows, list(offices) + osm_offices(), logo_for)
+    offices = list(offices) + osm_offices()
+    return build(rows, offices + tenant_offices(offices), logo_for)
 
 
 def get_index(pool, logo_for=None):

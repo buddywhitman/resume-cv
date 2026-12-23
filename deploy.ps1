@@ -154,6 +154,7 @@ $Files = @(
     "data/land_mask.json",
     "data/localities.json",
     "data/offices_osm.json",
+    "data/park_tenants.json",
     "data/districts_in.json.gz",
     "data/parks_in.json.gz",
     "data/offices_in.json.gz",
