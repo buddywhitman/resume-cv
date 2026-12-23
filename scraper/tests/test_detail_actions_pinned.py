@@ -13,8 +13,12 @@ class DetailActions(unittest.TestCase):
         self.assertIn("position:sticky", rule)
         self.assertIn("bottom:0", rule)
 
-    def test_card_apply_hidden_where_pane_is_beside_list(self):
-        self.assertIn("@media (min-width:1301px){article.card:not(.jrow) .verified-row .btn.primary[data-apply]{display:none}}", TPL)
+    def test_card_apply_hidden_only_on_the_open_card(self):
+        # Only the card whose pane is open drops its Apply. Hiding it on every card at
+        # 1301px+ left free users with no Apply anywhere until they opened a role.
+        self.assertIn('@media (min-width:1301px){.shell.has-sel article.card[aria-current="true"]:not(.jrow) '
+                      '.verified-row .btn.primary[data-apply]{display:none}}', TPL)
+        self.assertNotIn("@media (min-width:1301px){article.card:not(.jrow) .verified-row .btn.primary[data-apply]{display:none}}", TPL)
 
     def test_visa_estimate_has_no_internal_basis_key(self):
         i = TPL.index('else if (j.visa_odds != null && j.visa_odds >= 0.5)')
