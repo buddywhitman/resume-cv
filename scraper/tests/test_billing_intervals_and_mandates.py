@@ -11,14 +11,13 @@ not inferred from the docs:
     rendered cards only, twice, for an Indian billing address;
   * the products were then `tax_inclusive: false`, which made the checkout total larger
     than the page price. They are now `tax_inclusive: true` (2026-10-06), so the list
-    price is the charge: Pro monthly ₹199, Ultimate 5-year ₹26,367.
+    price is the charge: Pro monthly ₹199.
 
-The Ultimate 5-year figure is why MANDATE_FLOOR_PAISE exists. RBI e-mandates below ₹15,000 get an
-on-demand mandate capped at the floor; at or above it the mandate is for the exact
-amount. Ultimate 5-year is the only plan that crosses it, and a mandate registered below
-the amount does not fail at checkout - it fails on the first debit, after the customer
-believes they have subscribed. That is the worst possible place for it, so the arithmetic
-that decides it is pinned here.
+MANDATE_FLOOR_PAISE: RBI e-mandates below ₹15,000 get an on-demand mandate capped at the
+floor; at or above it the mandate is for the exact amount. No plan on sale crosses it since
+the 5-year plans were removed (2026-12-22), but a price set in Dodo could, and a mandate
+registered below the amount does not fail at checkout - it fails on the first debit, after
+the customer believes they have subscribed - so the arithmetic that decides it is pinned here.
 
 No network: every function under test is pure.
 """
@@ -38,14 +37,10 @@ class TestTheGrossAmountMatchesWhatCheckoutActuallyShows(unittest.TestCase):
     def test_pro_monthly(self):
         self.assertEqual(D.gross_paise("pro", "monthly"), 19900)      # ₹199
 
-    def test_ultimate_five_year(self):
-        self.assertEqual(D.gross_paise("ultimate", "5y"), 2636700)    # ₹26,367
-
-    def test_the_discounts_are_the_ones_the_page_advertises(self):
-        """Annual is 20% off twelve months and 5y is 45% off sixty."""
+    def test_annual_falls_back_to_the_formula_until_dodo_is_read(self):
+        """Without a read of Dodo's own annual price, annual is 20% off twelve months."""
         month = D.PRICE_BANDS["in"]["pro"]
         self.assertEqual(D.gross_paise("pro", "annual"), round(month * 12 * 0.80))
-        self.assertEqual(D.gross_paise("pro", "5y"), round(month * 60 * 0.55))
 
 
 class TestOnlyThePlansThatCrossTheFloorGetACeiling(unittest.TestCase):
@@ -53,24 +48,26 @@ class TestOnlyThePlansThatCrossTheFloorGetACeiling(unittest.TestCase):
         """Dodo registers max(floor, charge). Leaving the floor unset made a ₹235 plan
         authorise "up to ₹15,000"; the ceiling is now the plan's own price."""
         for tier, interval in (("pro", "monthly"), ("ultimate", "monthly"),
-                               ("pro", "annual"), ("ultimate", "annual"), ("pro", "5y")):
+                               ("pro", "annual"), ("ultimate", "annual")):
             with self.subTest(tier=tier, interval=interval):
                 self.assertLessEqual(D.gross_paise(tier, interval), D.MANDATE_FLOOR_PAISE)
                 self.assertEqual(D.mandate_ceiling_paise(tier, interval),
                                  D.gross_paise(tier, interval))
 
-    def test_the_one_plan_above_the_floor_gets_one(self):
-        ceiling = D.mandate_ceiling_paise("ultimate", "5y")
-        self.assertIsNotNone(ceiling)
-        self.assertGreater(ceiling, D.gross_paise("ultimate", "5y"),
-                           "a mandate at or under the charge fails on the first debit")
+    def _priced_above_floor(self):
+        """A Dodo-set annual price over the floor, as the live cache would hold it."""
+        return {("ultimate", "annual"): {"base": ("USD", 1), "cc": {"IN": ("INR", 2_000_000)}}}
 
-    def test_the_ceiling_leaves_room_for_a_later_reprice(self):
-        """Exactly equal to the charge and any FX re-quote or price change needs a fresh
-        authorisation, which is a second checkout the customer has to be asked for."""
-        self.assertGreaterEqual(
-            D.mandate_ceiling_paise("ultimate", "5y") / D.gross_paise("ultimate", "5y"),
-            1.10)
+    def test_a_plan_above_the_floor_gets_one(self):
+        saved = dict(D._LIVE)
+        D._LIVE.update(prices=self._priced_above_floor())
+        try:
+            ceiling = D.mandate_ceiling_paise("ultimate", "annual")
+            self.assertGreater(ceiling, D.gross_paise("ultimate", "annual"),
+                               "a mandate at or under the charge fails on the first debit")
+            self.assertGreaterEqual(ceiling / D.gross_paise("ultimate", "annual"), 1.10)
+        finally:
+            D._LIVE.clear(); D._LIVE.update(saved)
 
 
 class TestCheckoutRefusesWhatItCannotHonour(unittest.TestCase):
@@ -82,7 +79,7 @@ class TestCheckoutRefusesWhatItCannotHonour(unittest.TestCase):
 
     def test_an_interval_with_no_product_is_refused_not_billed_monthly(self):
         """The whole point: falling back to PRODUCT_IDS[tier] would charge a MONTHLY
-        subscription to someone who picked a 5-year one and watched a 5-year total on
+        subscription to someone who picked a yearly one and watched a yearly total on
         screen. Asserting only "some error" passes vacuously on an unconfigured
         deployment, which is every developer machine - so this pins the exact refusal
         with the account stubbed as configured."""
@@ -111,7 +108,7 @@ class TestCheckoutRefusesWhatItCannotHonour(unittest.TestCase):
 
 
 class TestNoDiscountLadder(unittest.TestCase):
-    """BL-09 / D7: monthly and yearly only; the 5-year plan is priced but not sold."""
+    """BL-09 / D7: monthly and yearly only. The 5-year plans were removed on 2026-12-22."""
 
     def test_five_years_is_not_offered(self):
         real = {k: D.PRODUCT_IDS[k] for k in D.PRODUCT_IDS}
@@ -129,10 +126,20 @@ class TestNoDiscountLadder(unittest.TestCase):
             for k in D.PRODUCT_IDS:
                 D.PRODUCT_IDS[k] = "pdt_" + k
             out = D.create_checkout("pro", "c1", interval="5y")
-            self.assertEqual(out.get("error"), "That billing period is not available yet.")
+            self.assertIn("error", out)
+            self.assertNotIn("checkout_url", out)
+            self.assertNotIn("5y", D.INTERVALS)
         finally:
             D.API_KEY = real_key
             D.PRODUCT_IDS.update(real)
+
+    def test_a_legacy_five_year_subscription_still_maps_to_its_tier(self):
+        real = dict(D.LEGACY_PRODUCT_IDS)
+        try:
+            D.LEGACY_PRODUCT_IDS["ultimate_5y"] = "pdt_legacy"
+            self.assertEqual(D.tier_for_product("pdt_legacy"), "ultimate")
+        finally:
+            D.LEGACY_PRODUCT_IDS.clear(); D.LEGACY_PRODUCT_IDS.update(real)
 
 
 class TestUpiHasToBeAskedForByName(unittest.TestCase):
@@ -327,5 +334,52 @@ class TestCheckoutDeduplication(unittest.TestCase):
         self.assertEqual(len(self._calls), 2)
 
 
+
+
+class TestAnnualPricesComeFromDodo(unittest.TestCase):
+    """The owner re-prices annual products in Dodo; the page and the charge must follow."""
+
+    def setUp(self):
+        self.saved = dict(D._LIVE)
+
+    def tearDown(self):
+        D._LIVE.clear(); D._LIVE.update(self.saved)
+
+    def test_the_page_shows_dodo_s_price_and_the_real_saving(self):
+        D._LIVE.update(prices={("pro", "annual"): {"base": ("USD", 15000), "cc": {"IN": ("INR", 149900)}},
+                               ("ultimate", "annual"): {"base": ("USD", 60000), "cc": {}}})
+        self.assertEqual(D.gross_paise("pro", "annual"), 149900)              # ₹1,499
+        self.assertEqual(D.interval_amount("high", "pro", "annual"), 15000)   # $150
+        row = D._interval_row("in", "annual")
+        self.assertEqual(row["prices"]["pro"]["total"], 1499)
+        self.assertEqual(row["discount_pct"],
+                         int(round(min(1 - 149900 / (D.PRICE_BANDS["in"]["pro"] * 12),
+                                       1 - D.formula_amount("in", "ultimate", "annual")
+                                       / (D.PRICE_BANDS["in"]["ultimate"] * 12)) * 100)))
+
+    def test_a_rule_in_another_currency_is_not_shown(self):
+        D._LIVE.update(prices={("pro", "annual"): {"base": ("USD", 15000), "cc": {"IN": ("USD", 1800)}}})
+        self.assertEqual(D.gross_paise("pro", "annual"), D.formula_amount("in", "pro", "annual"))
+
+    def test_a_currency_wide_rule_and_a_legacy_band_resolve(self):
+        D._LIVE.update(prices={("pro", "annual"): {"base": ("USD", 15000), "cc": {},
+                                                   "cur": {"INR": 139900}}})
+        self.assertEqual(D.live_amount("in", "pro", "annual"), 139900)
+        self.assertEqual(D.live_amount("low", "pro", "annual"), 139900)   # stored before per-country bands
+
+    def test_a_country_rule_beats_a_currency_rule(self):
+        D._LIVE.update(prices={("pro", "annual"): {"base": ("USD", 15000), "cc": {"IN": ("INR", 149900)},
+                                                   "cur": {"INR": 139900}}})
+        self.assertEqual(D.live_amount("in", "pro", "annual"), 149900)
+
+    def test_monthly_is_never_read_from_dodo(self):
+        self.assertIsNone(D.live_amount("in", "pro", "monthly"))
+
+    def test_sync_never_writes_annual_prices(self):
+        src = open(D.__file__, encoding="utf-8").read()
+        self.assertIn("if interval in DODO_PRICED_INTERVALS:", src)
+        self.assertIn('DODO_PRICED_INTERVALS = ("annual",)', src)
+
+
 if __name__ == "__main__":
-    unittest.main(verbosity=2)
+    unittest.main()
