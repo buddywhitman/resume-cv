@@ -1719,9 +1719,11 @@ body.map-view .filters-bar,body.map-view #appFilters,body.map-view #refreshFeedB
    (design brief F4; on phone the pane is the full-screen sheet, so this is F5's bottom bar). */
 .detail-actions{display:flex;gap:9px;margin:22px -16px 0;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));
   position:sticky;bottom:0;z-index:2;background:var(--bg);border-top:1px solid var(--line-soft)}
-/* The detail pane sits beside the list from 1301px, so a card's own Apply is a second copy
-   of the pane's (design brief F1): the card is a summary you click to open. */
-@media (min-width:1301px){article.card:not(.jrow) .verified-row .btn.primary[data-apply]{display:none}}
+/* From 1301px the detail pane sits beside the list, so the open card's Apply is a second
+   copy of the pane's (design brief F1) and only that card drops it. Every other card keeps
+   its own: the pane is empty until a card is opened, and hiding Apply on all of them left
+   a signed-in free user with no way to reach the employer's page from the feed. */
+@media (min-width:1301px){.shell.has-sel article.card[aria-current="true"]:not(.jrow) .verified-row .btn.primary[data-apply]{display:none}}
 .detail .sec-h{margin-bottom:10px}
 .detail .kvlist{margin-bottom:6px}
 .elig{border:var(--bd);background:var(--surface);padding:14px;margin:16px 0;box-shadow:var(--sh)}

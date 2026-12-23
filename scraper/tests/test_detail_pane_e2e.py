@@ -230,8 +230,20 @@ async def run():
             c.ok("no empty 'Pick a job' column is reserved", await page.evaluate(
                 "getComputedStyle(document.querySelector('.detail')).display === 'none'"))
 
+            # Every card keeps an Apply while no pane is open (it was hidden on all of
+            # them at this width, so the employer's page was unreachable from the feed).
+            visible_apply = ("[...document.querySelectorAll('#list .card [data-apply]')]"
+                             ".filter(e => e.offsetParent).length")
+            n_cards = await page.evaluate("document.querySelectorAll('#list article.card').length")
+            n_apply = await page.evaluate(visible_apply)
+            c.ok("every card has a visible Apply with nothing selected", n_cards and n_apply == n_cards,
+                 f"{n_apply} of {n_cards} cards")
+
             await page.evaluate("document.querySelectorAll('#list .card')[0].click()")
             await page.wait_for_timeout(350)
+            c.ok("only the open card drops its Apply (the pane has one)",
+                 await page.evaluate(visible_apply) == n_cards - 1,
+                 f"{await page.evaluate(visible_apply)} of {n_cards}")
             cols_sel = await page.evaluate(
                 "getComputedStyle(document.querySelector('.shell')).gridTemplateColumns")
             c.ok("selecting a job opens a third column", len(cols_sel.split()) == 3,
