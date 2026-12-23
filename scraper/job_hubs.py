@@ -560,6 +560,62 @@ def _fmt_pay(lo, hi, cur, per) -> str:
     return f"{(cur or '').upper()} {rng}{('/' + per) if per else ''}".strip()
 
 
+LIST_BREAK = 8          # roles shown before the first Pro call to action
+
+
+def _cta_band(spec: dict, placement: str) -> str:
+    """The free sign-up and the Pro plans, side by side. `plans=1` opens the pricing table."""
+    link = _cta_link(spec)
+    return ('<aside class="hub-band"><p><b>Free shows your top 10 matches.</b> Pro shows every role you\'re '
+            'eligible for and alerts you the moment a company posts.</p><p class="hub-band-btns">'
+            f'<a class="btn primary" href="{_e(link)}" data-carry data-cta="free" data-placement="{placement}">Start free</a>'
+            f'<a class="btn" href="{_e(link + "&plans=1")}" data-carry data-cta="plans" data-placement="{placement}">See Pro plans</a>'
+            '</p></aside>')
+
+
+def _listing(items: list, spec: dict) -> str:
+    """The role list with a call to action after the first few and another at the end."""
+    out = f'<ol class="hub-list">{"".join(items[:LIST_BREAK])}</ol>'
+    if len(items) > LIST_BREAK:
+        out += (_cta_band(spec, "middle")
+                + f'<ol class="hub-list" start="{LIST_BREAK + 1}">{"".join(items[LIST_BREAK:])}</ol>')
+    return out + _cta_band(spec, "end")
+
+
+def analytics_tag(key: str, host: str) -> str:
+    """PostHog for the public hub pages: the same loader and consent rule as the app (nothing
+    past the tab, and no replay, until the banner is accepted). Empty without a key."""
+    if not key:
+        return ""
+    return ("<script>" + HUB_ANALYTICS_JS.replace("__K__", json.dumps(key)).replace("__H__", json.dumps(host))
+            + "</script>")
+
+
+HUB_ANALYTICS_JS = """(function(){
+var K=__K__,H=__H__,q=[],ready=false,ok=false;
+try{ok=localStorage.getItem('guaq.consent')==='granted'}catch(e){}
+function ev(n,p){if(ready)window.posthog.capture(n,p);else q.push([n,p])}
+(function(h,o){var p=h.posthog=h.posthog||[];p._i=[];p.init=function(k,c,n){var s=o.createElement('script');s.type='text/javascript';s.async=true;s.src=c.api_host+'/static/array.js';o.head.appendChild(s);p._i.push([k,c,n]);};})(window,document);
+function start(){
+  window.posthog.init(K,{api_host:H,defaults:'2026-05-30',persistence:ok?'localStorage+cookie':'sessionStorage',
+    disable_session_recording:!ok,session_recording:{maskAllInputs:true},capture_pageview:true,capture_pageleave:true,
+    capture_performance:true,autocapture:{dom_event_allowlist:['click']},
+    loaded:function(ph){ready=true;q.forEach(function(e){ph.capture(e[0],e[1])});q=[];
+      window.addEventListener('guaq:consent',function(){try{ph.set_config({persistence:'localStorage+cookie',disable_session_recording:false});ph.startSessionRecording()}catch(e){}})}});
+}
+function page(){var m=document.getElementById('hubMeta');return{hub_path:location.pathname.slice(0,120),hub_type:m?m.dataset.type:'other',open_roles:m?+m.dataset.roles||0:0}}
+function ready_(){
+  document.addEventListener('click',function(e){
+    var a=e.target.closest&&e.target.closest('a');if(!a)return;var p=page();
+    if(a.dataset.cta){p.cta=a.dataset.cta;p.placement=a.dataset.placement||'';ev('hub_cta_clicked',p)}
+    else if(a.closest('.hub-job')){ev('hub_role_clicked',p)}
+  },true);
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ready_);else ready_();
+if(window.requestIdleCallback)window.requestIdleCallback(start,{timeout:4000});else setTimeout(start,1500);
+})();"""
+
+
 def render(spec: dict, data: dict, index: dict, base: str) -> dict:
     """Title, description, canonical URL, body HTML and JSON-LD for one hub."""
     if spec["kind"] == "company":
@@ -631,13 +687,14 @@ def render(spec: dict, data: dict, index: dict, base: str) -> dict:
         f"<h3>{_e(q)}</h3><p>{_e(a)}</p>" for q, a in faq)
 
     body = f"""
+<div id="hubMeta" hidden data-type="{_e(spec["kind"])}" data-roles="{n}"></div>
 <nav class="hub-crumbs"><a href="/jobs">Jobs</a>{''.join(f' › <a href="{_e(u)}">{_e(l)}</a>' for u, l in _crumbs(spec)[1:])}</nav>
 <h1>{_e(what)} {_e(where)}</h1>
 <p class="hub-lede">{_e(desc)}</p>
 <div class="hub-stats">{stat_html}</div>
-<p class="hub-cta"><a href="{_e(_cta_link(spec))}" data-carry>See only the roles you're eligible for →</a> Free: Employed filters by work authorisation, location, seniority and field.</p>
+<p class="hub-cta"><a href="{_e(_cta_link(spec))}" data-carry data-cta="free" data-placement="top">See only the roles you're eligible for →</a> Free: Employed filters by work authorisation, location, seniority and field.</p>
 <h2>Newest {min(LISTING_SIZE, n)} of {n:,} roles</h2>
-<ol class="hub-list">{''.join(items)}</ol>
+{_listing(items, spec)}
 {faq_html}
 {rel_html}
 <p class="hub-meta">Source: Employed's index of live roles on employers' own career sites and applicant-tracking systems. Last checked {as_of}.</p>
@@ -676,7 +733,7 @@ def _job_items(rows) -> str:
             f'<span class="hub-co">{_e(loc)}{" · " + day if day else ""}</span>'
             + (f'<span class="hub-tags">{" · ".join(_e(x) for x in tags)}</span>' if tags else "")
             + "</li>")
-    return "".join(items)
+    return items
 
 
 def render_company(spec: dict, data: dict, index: dict, base: str) -> dict:
@@ -720,14 +777,15 @@ def render_company(spec: dict, data: dict, index: dict, base: str) -> dict:
                   for s_, c in others)
     faq_html = "<h2>Questions</h2>" + "".join(f"<h3>{_e(q)}</h3><p>{_e(a)}</p>" for q, a in faq)
     body = f"""
+<div id="hubMeta" hidden data-type="company" data-roles="{n}"></div>
 <nav class="hub-crumbs"><a href="/jobs">Jobs</a> › {_e(name)}</nav>
 <h1>{_e(name)} jobs</h1>
 <p class="hub-lede">{_e(lede)}</p>
 <div class="hub-stats">{stats}</div>
-<p class="hub-cta"><a href="{_e(_cta_link(spec))}" data-carry>Get {_e(name)} roles you're eligible for →</a> Free: alerts the hour {_e(name)} posts, filtered by work authorisation, location and level.</p>
+<p class="hub-cta"><a href="{_e(_cta_link(spec))}" data-carry data-cta="free" data-placement="top">Get {_e(name)} roles you're eligible for →</a> Free: alerts the hour {_e(name)} posts, filtered by work authorisation, location and level.</p>
 {f'<p class="hub-chips">{chips}</p>' if chips else ''}
 <h2>Newest {min(LISTING_SIZE, n)} of {n:,} roles</h2>
-<ol class="hub-list">{_job_items(data["rows"])}</ol>
+{_listing(_job_items(data["rows"]), spec)}
 {faq_html}
 {f'<h2>Other employers hiring now</h2><ul class="hub-links">{rel}</ul>' if rel else ''}
 <p class="hub-meta">Source: {_e(name)}'s own careers site, read by Employed. Last checked {as_of}.</p>
@@ -853,7 +911,9 @@ def render_root(index: dict, base: str) -> dict:
     co_html = ('<section class="hub-place"><h2>Employers hiring the most</h2><ul class="hub-cos">'
                + "".join(f'<li><a href="{_e(url_for({"kind": "company", "slug": s_}))}">{_e(c["name"])}</a> <span>{c["n"]:,}</span></li>'
                          for s_, c in cos) + "</ul></section>") if cos else ""
-    body = (f'<h1>Jobs by country and field</h1><p class="hub-lede">{_e(desc)}</p>' + topic_html + co_html + "".join(blocks))
+    body = (f'<div id="hubMeta" hidden data-type="root" data-roles="{total}"></div>'
+            f'<h1>Jobs by country and field</h1><p class="hub-lede">{_e(desc)}</p>'
+            + _cta_band({"kind": "root"}, "top") + topic_html + co_html + "".join(blocks))
     jsonld = [{"@context": "https://schema.org", "@type": "CollectionPage", "name": title,
                "description": desc, "url": base + "/jobs"}]
     return {"title": title, "description": desc, "canonical": base + "/jobs", "body": body,
@@ -878,6 +938,11 @@ HUB_CSS = """
 .hub-stat{margin:0;border:1.5px solid var(--line,#14110F);padding:10px 12px;background:var(--surface,#fff);font-size:15px}
 .hub-stat b{font-size:22px;margin-right:4px}
 .hub-cta a{font-weight:700}
+.hub-band{margin:22px 0;padding:14px 16px;border:2px solid var(--line,#14110F);background:var(--surface,#fff);
+  display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between}
+.hub-band p{margin:0}.hub-band>p:first-child{flex:1 1 320px;line-height:1.5}
+.hub-band-btns{display:flex;flex-wrap:wrap;gap:10px}
+.hub-band .btn{text-decoration:none;padding:10px 16px}
 .hub-list{padding-left:20px}.hub-job{margin:0 0 12px}.hub-job a{font-weight:600}
 .hub-co,.hub-tags{display:block;font-size:13px;opacity:.85}
 .hub-links{columns:2;padding-left:18px}.hub-links span{opacity:.7;font-size:12px}

@@ -17,7 +17,7 @@ ROOT = HERE.parent
 sys.path.insert(0, str(ROOT))
 
 DOC = ROOT.parent / "docs" / "observability.md"
-CLIENT_FILES = [ROOT / "src" / "app.js", ROOT / "jobmap.js", ROOT / "index_chart.py"]
+CLIENT_FILES = [ROOT / "src" / "app.js", ROOT / "jobmap.js", ROOT / "index_chart.py", ROOT / "job_hubs.py"]
 SERVER_GLOBS = ["*.py"]
 
 CLIENT_PATTERNS = [

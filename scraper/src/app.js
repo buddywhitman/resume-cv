@@ -4592,6 +4592,16 @@ window.addEventListener("load", function(){
 //
 // Hidden until the data lands (see the `hidden` attribute in the markup). A placeholder
 // price shown to someone about to pay, then swapped, is worse than a beat of nothing.
+// A "See Pro plans" link from a public hub page (?plans=1): the pricing table for a visitor,
+// the plan sheet for someone already signed in. Once per load.
+var WANT_PLANS = /[?&]plans=1(&|$)/.test(location.search);
+function openWantedPlans(signedIn){
+  if (!WANT_PLANS) return;
+  WANT_PLANS = false;
+  if (signedIn) { openPaywall("hub"); return; }
+  var sec = $("pricing");
+  if (sec && !sec.hidden) sec.scrollIntoView();
+}
 function renderLandingPricing(d){
   var sec = $("pricing"), grid = $("priceGrid"), tog = $("priceToggle"), note = $("priceNote");
   if (!sec || !grid || !d || !d.plans) return;
@@ -4650,6 +4660,7 @@ function renderLandingPricing(d){
   // The two "Pricing" links point at this section; until it exists they led nowhere.
   document.querySelectorAll("[data-needs-pricing]").forEach(function(a){ a.style.display = ""; });
   try { fitLandingNav(); } catch (e) {}
+  if (!state.user) openWantedPlans(false);
 }
 var LANDING_INTERVAL = "monthly";
 
@@ -18578,6 +18589,7 @@ async function bootApp(){
         handleCheckoutReturn(state.user.id);
         resumePendingCheckout();
         resumePendingApply();
+        openWantedPlans(true);
 
         // Only show the org switcher for users who actually belong to an organization -
         // mounting it unconditionally gave every individual user a second, redundant
