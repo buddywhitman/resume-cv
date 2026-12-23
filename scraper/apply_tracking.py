@@ -37,7 +37,7 @@ from datetime import datetime, timedelta, timezone
 SURFACES = (
     "feed_exact", "feed_similar", "feed_search", "feed_lucky", "feed_newest",
     "tracker", "notifications", "company", "shared_link",
-    "digest_email", "digest_telegram", "role_alert_email", "role_alert_telegram",
+    "digest_email", "digest_telegram", "role_alert_email", "role_alert_telegram", "activation_email",
     "api", "mcp", "other",
 )
 # Surfaces that are the feed itself: the ones "out of how many exact / similar" applies to.
