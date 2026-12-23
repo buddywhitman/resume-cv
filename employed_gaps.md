@@ -78,3 +78,4 @@ Each line is a candidate for scraper/targets.json.
 - Dialpad · `greenhouse:dialpad` · not in the catalogue
 - Hoplynk · `ashby:hoplynk` · not in the catalogue
 - Stackyak · `workable:stackyak` · not in the catalogue
+- Liquid Ai · `ashby:liquid-ai` · not in the catalogue

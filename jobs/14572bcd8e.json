@@ -16,10 +16,17 @@
  },
  "employment_type": "FullTime",
  "first_seen": "2026-11-14T05:43:43Z",
- "history": [],
+ "history": [
+  {
+   "at": "2026-12-23T02:17:24Z",
+   "from": "overflow",
+   "to": "closed"
+  }
+ ],
  "id": "14572bcd8e",
  "location": "Remote, Global",
  "location_scope": "remote",
+ "note": "Posting gone upstream (ashby posting id absent from a readable board), swept 2026-12-14.",
  "posted_at": "2026-09-02",
  "reasons": [
   "role family: platform / infrastructure (+26)",
@@ -28,11 +35,11 @@
  ],
  "score": 70,
  "source": "board:ashby",
- "status": "overflow",
+ "status": "closed",
  "tier": "mass",
  "title": "Platform Engineer - Compute Capacity",
  "track": "platform",
- "updated_at": "2026-12-04T02:32:17Z",
+ "updated_at": "2026-12-23T02:17:24Z",
  "url": "https://jobs.ashbyhq.com/supabase/4eb14408-51e6-4c58-812a-3782d5c0b045",
  "work_mode": "remote"
 }

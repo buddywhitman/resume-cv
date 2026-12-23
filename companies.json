@@ -455,6 +455,13 @@
   "source": "https://dallasinnovates.com/planos-databahn-raises-40m-series-b-led-by-insight-partners/",
   "stage": "Series B"
  },
+ "Dataiku": {
+  "checked": "2026-12-23",
+  "kind": "startup",
+  "raised_musd": 400.0,
+  "source": "https://techcrunch.com/2021/08/05/dataiku-gets-400m-at-a-4-6b-valuation-led-by-tiger-global/",
+  "stage": "Series E"
+ },
  "Deccan AI": {
   "checked": "2026-12-02",
   "india": true,
@@ -1579,12 +1586,12 @@
   "stage": "Raised $14M"
  },
  "Simplismart": {
-  "checked": "2026-12-01",
+  "checked": "2026-12-23",
   "india": true,
   "kind": "startup",
-  "raised_musd": 21.0,
-  "source": "https://inc42.com/buzz/simplismart-bags-14-mn-to-expand-ai-inference-platform/",
-  "stage": "Series B"
+  "raised_musd": 14.0,
+  "source": "https://dealstreetasia.com/stories/dallas-venture-capital-simplismart-499431",
+  "stage": "Series A"
  },
  "Slash": {
   "checked": "2026-12-10",
