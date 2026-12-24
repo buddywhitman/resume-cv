@@ -64,6 +64,29 @@ async def test_dark_mode_contrast():
             assert contrast >= 4.5, f"contrast {contrast:.2f}:1 fails WCAG AA (need >= 4.5:1)"
             print("  [OK] Dark-mode referral card text meets WCAG AA contrast.")
 
+            # Popovers only show on hover or a tap, so no page sweep ever read them: "Your asks"
+            # was black text on a black card. Put each kind on the page and read it in dark mode.
+            worst = await page.evaluate("""() => {
+                const rgb = s => (s.match(/[\\d.]+/g) || []).map(Number);
+                const lum = c => { const [r, g, b] = c.slice(0, 3).map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+                const bgOf = el => { for (; el; el = el.parentElement) { const c = rgb(getComputedStyle(el).backgroundColor); if (c.length === 3 || c[3] > 0.5) return c; } return [20, 17, 15]; };
+                const host = document.createElement('div');
+                host.innerHTML = '<span class="asks-wrap open"><span class="asks-pop"><b>Your asks</b><span class="asks-row ok"><i>y</i>Level</span><span class="asks-row no"><i>n</i>City</span><span class="asks-row na"><i>?</i>Visa</span></span></span>' +
+                    '<div class="sortmenu" role="menu"><button type="button" role="menuitem">Newest</button></div>' +
+                    '<div class="acct-pop"><a href="#">Account</a></div>';
+                document.body.appendChild(host);
+                const out = [];
+                host.querySelectorAll('.asks-pop, .asks-pop *, .sortmenu button, .acct-pop a').forEach(el => {
+                    if (!Array.from(el.childNodes).some(n => n.nodeType === 3 && n.textContent.trim())) return;
+                    const a = lum(rgb(getComputedStyle(el).color)), b = lum(bgOf(el));
+                    out.push([(Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05), el.textContent.trim().slice(0, 30)]);
+                });
+                host.remove();
+                return out.sort((x, y) => x[0] - y[0])[0];
+            }""")
+            print(f"  dark-mode popovers: lowest contrast {worst[0]:.2f}:1 ({worst[1]!r})")
+            assert worst[0] >= 3.0, f"popover text is unreadable in dark mode: {worst}"
+
             await page.close()
             await browser.close()
         print("\n[OK] DARK MODE CONTRAST VERIFIED")
