@@ -57,8 +57,8 @@ class Routing(unittest.TestCase):
     def setUp(self):
         self.ix = M.build_index(rows())
 
-    def test_every_listed_url_resolves_to_its_own_spec(self):
-        urls = [u for u, _m in M.all_urls(self.ix)]
+    def test_every_page_url_resolves_to_its_own_spec(self):
+        urls = [M.url_for(s) for s in M.all_specs(self.ix)]
         self.assertIn("/map", urls)
         self.assertIn("/map/india/bangalore", urls)
         self.assertIn(f"/map/india/{ENG}", urls)
@@ -68,6 +68,13 @@ class Routing(unittest.TestCase):
             spec = M.resolve(u, self.ix)
             self.assertIsNotNone(spec, u)
             self.assertEqual(M.url_for(spec), u)
+
+    def test_field_slices_are_served_but_kept_out_of_the_sitemap(self):
+        urls = [u for u, _m in M.all_urls(self.ix)]
+        self.assertIn("/map/india", urls)
+        self.assertIn("/map/india/bangalore", urls)
+        self.assertNotIn(f"/map/india/{ENG}", urls)
+        self.assertNotIn(f"/map/india/hyderabad/{ENG}", urls)
 
     def test_thin_or_unknown_paths_are_404(self):
         for u in ("/map/france", "/map/united-states", "/map/india/atlantis", "/map/visa-sponsorship/india",
@@ -85,7 +92,7 @@ class Render(unittest.TestCase):
         self.ix = M.build_index(rows())
 
     def test_pages_render_with_map_canonical_and_valid_jsonld(self):
-        for u, _m in M.all_urls(self.ix):
+        for u in [M.url_for(s) for s in M.all_specs(self.ix)]:
             page = M.render(M.resolve(u, self.ix), self.ix, "https://jobs.example")
             self.assertEqual(page["canonical"], "https://jobs.example" + u)
             self.assertIn('<svg class="mh-svg"', page["body"])
@@ -94,6 +101,8 @@ class Render(unittest.TestCase):
             self.assertTrue(page["og_image"].endswith(".png"))
             for block in page["jsonld"]:
                 json.loads(json.dumps(block))
+            indexed = u in [x for x, _m in M.all_urls(self.ix)]
+            self.assertEqual("noindex, follow" in page.get("head_extra", ""), not indexed, u)
 
     def test_the_dotted_sketch_is_only_for_visitors_without_javascript(self):
         # With the street map coming, the box holds a loading placeholder; the dotted SVG would
@@ -168,8 +177,9 @@ class CityEntryLevel(unittest.TestCase):
         spec = M.resolve("/map/india/bangalore/entry-level", self.ix)
         self.assertEqual(spec["kind"], "centry")
         self.assertEqual(M.url_for(spec), "/map/india/bangalore/entry-level")
-        self.assertIn("/map/india/bangalore/entry-level", [u for u, _m in M.all_urls(self.ix)])
+        self.assertNotIn("/map/india/bangalore/entry-level", [u for u, _m in M.all_urls(self.ix)])
         page = M.render(spec, self.ix, "https://jobs.example")
+        self.assertIn("noindex", page["head_extra"])
         self.assertIn("Entry-level jobs and internships", page["title"])
         self.assertIn("18 live entry-level", page["body"])
 

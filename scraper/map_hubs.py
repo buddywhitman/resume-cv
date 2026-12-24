@@ -278,9 +278,16 @@ def all_specs(index: dict) -> list:
     return out
 
 
+# Field and level slices of a place (cell, ccell, centry) list the same roles as a /jobs hub
+# and carry little text of their own, so search engines are asked not to index them. They stay
+# linked and usable; only the place-level and visa / entry-level maps compete in search.
+INDEXED_KINDS = frozenset({"root", "country", "city", "visa", "entry"})
+
+
 def all_urls(index: dict) -> list:
-    """(url, lastmod) for every map page, for the sitemap and IndexNow."""
-    return [(url_for(s), _bucket_for(s, index).get("seen") or index["built_at"]) for s in all_specs(index)]
+    """(url, lastmod) for every indexable map page, for the sitemap and IndexNow."""
+    return [(url_for(s), _bucket_for(s, index).get("seen") or index["built_at"])
+            for s in all_specs(index) if s["kind"] in INDEXED_KINDS]
 
 
 def _bucket_for(spec: dict, index: dict) -> dict:
@@ -595,8 +602,11 @@ def render(spec: dict, index: dict, base: str, jobs_index: dict | None = None, s
         {"@context": "https://schema.org", "@type": "CollectionPage", "name": h1,
          "description": meta_desc, "url": url, "dateModified": ref.isoformat()},
     ]
-    return {"title": title, "description": meta_desc, "canonical": url, "body": body,
+    page = {"title": title, "description": meta_desc, "canonical": url, "body": body,
             "jsonld": jsonld, "modified": ref, "og_image": base + og_path(spec)}
+    if k not in INDEXED_KINDS:
+        page["head_extra"] = '<meta name="robots" content="noindex, follow">'
+    return page
 
 
 def _related(spec: dict, index: dict) -> list:

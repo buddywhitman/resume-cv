@@ -452,6 +452,13 @@ plus a crawlable city/country list, the top employers, related maps, a link to i
 twin (the listing layer, so the two sets never duplicate each other's content) and a CTA to
 `/feed?view=map` (the feed honours `?view=` and remembers it).
 
+**What search engines index (2026-12-24):** only the root, country, city and visa / entry-level
+maps (`map_hubs.INDEXED_KINDS`) are in the sitemap and IndexNow. Field and level slices
+(`/map/<country>/<field>`, `/map/<country>/<city>/<field>`, `.../entry-level`) repeat the roles
+on a `/jobs` hub with little text of their own, so they serve `noindex, follow`. They were more
+than half the sitemap when organic impressions on jobs.guaqai.me fell about 95% on 2026-12-20,
+just after the December core update.
+
 - **Placement is `geo.job_place`, the feed map's own rule:** a role is on the map only when
   its location names a city resolving to one country that agrees with its stored scope.
   Remote, several-city and unplaceable roles stay off, and each country page says how many.
