@@ -204,10 +204,35 @@ async def check(base):
         was = await page.evaluate("Math.round(window.scrollY)")
         await page.evaluate("document.querySelector('.acct-item[data-go=\"profile\"]').click()")
         await page.wait_for_timeout(600)
+
+        async def back_to(y):
+            try:
+                await page.wait_for_function(f"Math.abs(window.scrollY - {y}) <= 2", timeout=10000)
+            except Exception:
+                pass
+            return await page.evaluate(
+                "[Math.round(scrollY), location.pathname, document.body.className, document.documentElement.scrollHeight]")
+
         await page.go_back()
-        await page.wait_for_timeout(800)
-        now = await page.evaluate("Math.round(window.scrollY)")
-        ok(was > 0 and abs(now - was) <= 2, f"back: the feed returns to where it was ({was} -> {now})")
+        now = await back_to(was)
+        ok(was > 0 and abs(now[0] - was) <= 2, f"back: the feed returns to where it was ({was} -> {now})")
+        # With a job open, Back from another screen must land on the same place, not restart.
+        await page.locator("#list [data-job]").first.click()
+        await page.wait_for_timeout(500)
+        await page.evaluate("window.scrollTo(0, 300)")
+        await page.wait_for_timeout(300)
+        held = await page.evaluate("Math.round(window.scrollY)")
+        await page.evaluate("document.querySelector('.acct-item[data-go=\"profile\"]').click()")
+        await page.wait_for_timeout(600)
+        ok(await page.evaluate("!document.body.classList.contains('detail-open')"),
+           "back: an open job does not lock scrolling on other screens")
+        await page.go_back()
+        now = await back_to(held)
+        ok(abs(now[0] - held) <= 2, f"back: returns beside the open job ({held} -> {now})")
+        await page.keyboard.press("Escape")
+        await page.wait_for_timeout(500)
+        await page.evaluate(f"window.scrollTo(0, {was})")
+        await page.wait_for_timeout(300)
         await page.goto(base + "/jobs", wait_until="domcontentloaded")
         await page.wait_for_timeout(600)
         await page.go_back(wait_until="domcontentloaded")

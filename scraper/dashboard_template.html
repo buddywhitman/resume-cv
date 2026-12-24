@@ -16708,12 +16708,14 @@ function restoreScroll(y){
   var events = ["wheel", "touchstart", "keydown", "pointerdown"];
   function stop(){ stopped = true; events.forEach(function(t){ window.removeEventListener(t, stop); }); }
   events.forEach(function(t){ window.addEventListener(t, stop, { passive: true }); });
-  // The content may still be arriving, so keep trying until the page is tall enough,
-  // and give up the moment the person scrolls or clicks.
+  // The content may still be arriving or redrawing, so keep the place until it has held for
+  // a moment, and give up the moment the person scrolls or clicks.
+  var held = 0;
   (function tick(){
     if (stopped) return;
-    window.scrollTo(0, y);
-    if (Math.abs(window.scrollY - y) > 2 && Date.now() < until) requestAnimationFrame(tick);
+    if (Math.abs(window.scrollY - y) > 2) { window.scrollTo(0, y); held = 0; }
+    else if (!held) held = Date.now();
+    if (Date.now() < until && (!held || Date.now() - held < 1200)) requestAnimationFrame(tick);
     else stop();
   })();
 }
@@ -16753,6 +16755,8 @@ function go(s, opts){
     } catch (e) { /* file:// and other opaque origins reject this; navigation still works */ }
   }
   state.screen = s;
+  // An open job locks the page's scroll below 1301px; that lock belongs to the feed only.
+  document.body.classList.toggle("detail-open", s === "feed" && state.sel !== null);
   setScreenTitle(s);
   ["feed", "saved", "refer", "feedback", "notifications", "profile", "settings", "api", "resources"].forEach(function(x){
     var el = $("s-" + x);
@@ -21702,8 +21706,14 @@ window.addEventListener("popstate", function(e){
   // Back leaving the app entirely (it used to land on the pre-sign-in landing page and
   // re-bootstrap, which is the "couple seconds lag" that was reported).
   var goingToJob = e.state && e.state.job != null;
-  if (state.sel !== null && !goingToJob) { closeDetail({ fromPopstate: true }); return; }
-  if (goingToJob) { openJob(e.state.job); return; }
+  if (state.sel !== null && !goingToJob && state.screen === "feed") { closeDetail({ fromPopstate: true }); return; }
+  if (goingToJob) {
+    // Back from another screen onto an open job: return to the feed where it was, adding
+    // nothing to history, and open the job only if it is not the one already open.
+    if (state.screen !== "feed") go("feed", { history: "none" });
+    if (state.sel !== e.state.job) openJob(e.state.job, { fromPopstate: true });
+    return;
+  }
   var s = (e.state && e.state.screen) || screenForPath(location.pathname);
   go(s, { history: "none" });
 });
@@ -21775,7 +21785,7 @@ document.addEventListener("keydown", function(e){
    Back button skipped straight past the feed to whatever preceded it - the pre-sign-in
    landing page - which then re-bootstrapped the whole app. Now Back closes the sheet,
    which is what Back means when something is open on top of the page. */
-function openJob(id){
+function openJob(id, opts){
   if (state.screen !== "feed") go("feed");
   var wasOpen = state.sel !== null;
   state.sel = id;
@@ -21798,7 +21808,7 @@ function openJob(id){
   if (dt) dt.focus({ preventScroll: true });
   // Only push once per open - re-tapping another card while the sheet is up replaces
   // rather than stacking, or Back would have to be pressed once per card viewed.
-  if (window.history && window.history.pushState) {
+  if (!(opts && opts.fromPopstate) && window.history && window.history.pushState) {
     try {
       var st = { screen: "feed", job: id };
       if (wasOpen) window.history.replaceState(st, "", location.pathname);
