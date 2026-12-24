@@ -14153,6 +14153,10 @@ function otherChips(key){
 // which list is active.
 var _obSeen = {}, _obStepAt = 0;
 function obTrackStep(k, i, total){
+  // A render behind a closed wizard is not a view: the page used to render it once at boot,
+  // which counted every landing visitor as having seen, and abandoned, the resume screen.
+  var wrap = $("obWrap");
+  if (!wrap || !wrap.classList.contains("on")) return;
   _obStepAt = Date.now();
   if (_obSeen[k]) return;   // a re-render (a pick, a resize) is not a new view
   _obSeen[k] = true;
@@ -22938,7 +22942,6 @@ applyLang();
 setTimeout(maybeSuggestLang, 1200);
 renderFilters();
 renderDetail();
-renderOnboard();
 wireHeroVideo();
 // No fetchFeedbackIdeas() here any more: every signed-out landing visit paid ~1.1s for a
 // board nobody was looking at. go("feedback") fetches it when the screen opens.
