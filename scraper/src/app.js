@@ -9742,6 +9742,61 @@ function renderResources(){
   }).join("") + '</ul><p><a href="/blogs">' + esc(tl("All guides")) + ' →</a></p>';
 }
 
+// Skills backed by the person's own public GitHub work (work_evidence.py). Private to them.
+var EVIDENCE = null;
+function evidenceCall(path, post){
+  var id = state.user ? state.user.id : "dev_admin";
+  return authFetch(post ? path : path + "?clerk_id=" + encodeURIComponent(id), post ? { method: "POST",
+    headers: { "Content-Type": "application/json" }, body: JSON.stringify({ clerk_id: id }) } : undefined)
+    .then(function(r){ return r.json().then(function(j){ if (!r.ok) throw new Error(j.error || "failed"); return j; }); });
+}
+function loadEvidence(){
+  evidenceCall("/api/evidence").then(function(d){ EVIDENCE = d; renderEvidence(); }).catch(function(){});
+}
+function renderEvidence(){
+  var box = $("evidenceBox");
+  if (!box || !EVIDENCE) return;
+  var g = EVIDENCE.github;
+  if (!g) {
+    box.innerHTML = '<section class="gm" aria-labelledby="evH"><h2 id="evH">' + esc(tl("Your evidence")) + '</h2><p>' +
+      esc(tl("Back up your skills with your own public work. Only you see it.")) + '</p>' +
+      '<button type="button" class="btn sm" id="evAdd">' + esc(tl("Add GitHub")) + '</button></section>';
+    return;
+  }
+  var chips = (EVIDENCE.skills || []).map(function(s){
+    var ok = s.state === "corroborated";
+    return '<li><b>' + esc(s.skill) + '</b><span class="gm-note">' + esc(ok ? s.proof : tl("Self-attested. Not seen in public work, which does not count against you.")) + '</span></li>';
+  }).join("");
+  box.innerHTML = '<section class="gm" aria-labelledby="evH"><div class="gm-h"><h2 id="evH">' + esc(tl("Your evidence")) + '</h2>' +
+    '<span><button type="button" class="btn sm" id="evAdd">' + esc(tl("Check again")) + '</button> ' +
+    '<button type="button" class="linkbtn" id="evDrop">' + esc(tl("Remove")) + '</button></span></div>' +
+    '<p><a href="' + esc(g.url) + '" target="_blank" rel="noopener">' + esc(g.login) + '</a> · ' +
+    esc(g.repos + " " + tl("repositories of your own") + " · " + g.merged_prs + " " + tl("merged pull requests")) +
+    (g.languages.length ? " · " + esc(g.languages.join(", ")) : "") + '</p>' +
+    (chips ? '<ul>' + chips + '</ul>' : '<p class="hint">' + esc(tl("Add skills to your profile to see which your work backs up.")) + '</p>') +
+    '</section>';
+}
+function addEvidence(){
+  var btn = $("evAdd");
+  if (btn) { btn.disabled = true; btn.textContent = tl("Checking"); }
+  evidenceCall("/api/evidence/refresh", true).then(function(d){
+    if (d.connect) {
+      // Connecting through Clerk proves the account is theirs; we never ask for a username.
+      var u = window.Clerk && window.Clerk.user;
+      if (!u) throw new Error(tl("Sign in to connect GitHub."));
+      return u.createExternalAccount({ strategy: d.connect, redirectUrl: location.origin + "/profile" }).then(function(acc){
+        var next = acc && acc.verification && acc.verification.externalVerificationRedirectURL;
+        if (next) location.assign(String(next));
+      });
+    }
+    EVIDENCE = d; renderEvidence();
+  }).catch(function(e){ renderEvidence(); toast(e.message); });
+}
+document.addEventListener("click", function(e){
+  if (e.target.id === "evAdd") addEvidence();
+  else if (e.target.id === "evDrop") evidenceCall("/api/evidence/remove", true).then(function(d){ EVIDENCE = d; renderEvidence(); });
+});
+
 function fetchApplications(){
   return authFetch("/api/user/applications?clerk_id=" +
                    encodeURIComponent(state.user ? state.user.id : "dev_admin"))
@@ -12556,7 +12611,7 @@ function go(s, opts){
   if (s === "refer") renderRefer();
   if (s === "feedback") { renderFeedback(); fetchFeedbackIdeas(); }
   if (s === "notifications") loadNotifications();
-  if (s === "profile") renderProfile();
+  if (s === "profile") { renderProfile(); loadEvidence(); }
   if (s === "settings") { renderProfile(); loadNotifications(); if (state.notifPrefs) renderNotifPrefsCard(); else loadNotificationPrefs(); }
   if (s === "api") renderProfile();
   if (s === "resources") loadResources();

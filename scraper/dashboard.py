@@ -72,6 +72,7 @@ import apply_tracking
 import position_swap
 import campus
 import gmail_tracker
+import work_evidence
 import briefs
 import reel_pack
 import adopters
@@ -1889,7 +1890,7 @@ def _schema_fingerprint() -> str:
              orgs.SCHEMA_SQL, employer_pilot.SCHEMA_SQL, api_keys.SCHEMA_SQL, company_alerts.SCHEMA_SQL,
              company_alerts.NOTICES_SQL, coverage_requests.SCHEMA_SQL, campus.SCHEMA_SQL, campus_seats.SCHEMA_SQL, briefs.SCHEMA_SQL, SETTINGS_SCHEMA_SQL,
              apply_tracking.SCHEMA_SQL, ADMIN_EMAIL, ADMIN_PASSWORD_HASH, surveys.SCHEMA_SQL, ops_crm.SCHEMA_SQL,
-             gmail_tracker.SCHEMA_SQL]
+             gmail_tracker.SCHEMA_SQL, work_evidence.SCHEMA_SQL]
     return hashlib.sha256("\x00".join(parts).encode("utf-8")).hexdigest()
 
 
@@ -1963,6 +1964,7 @@ def init_db_schema():
                 cur.execute(surveys.SCHEMA_SQL)
                 cur.execute(ops_crm.SCHEMA_SQL)
                 cur.execute(gmail_tracker.SCHEMA_SQL)
+                cur.execute(work_evidence.SCHEMA_SQL)
             except Exception as e:
                 conn.rollback()
                 log.warning("apply tracking schema not applied (%s)", e)
@@ -7738,7 +7740,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
         self.end_headers()
 
     def _gmail(self, work):
-        """Run a gmail_tracker call in one transaction and answer with what it returns."""
+        """Run one tracker or evidence call in a transaction and answer with what it returns."""
         conn = db_pool.getconn() if db_pool else None
         if not conn:
             self.send_json({"error": "database unavailable"}, 503)
@@ -10377,6 +10379,14 @@ class DashboardHandler(BaseHTTPRequestHandler):
         # row; a job that has since been purged/deactivated still returns its tracked
         # status with whatever fields survive (LEFT JOIN, not INNER) rather than the
         # user's own application history silently losing entries.
+        elif path == "/api/evidence":
+            clerk_id = self.resolve_clerk_id(query.get("clerk_id", ["dev_admin"])[0])
+            if clerk_id == "dev_admin" and not ENABLE_DEV_BYPASS:
+                self.send_json({"github": None, "skills": []})
+                return
+            self._gmail(lambda cur: work_evidence.view(cur, clerk_id))
+            return
+
         elif path == "/api/gmail/status":
             clerk_id = self.resolve_clerk_id(query.get("clerk_id", ["dev_admin"])[0])
             if not gmail_tracker.enabled() or (clerk_id == "dev_admin" and not ENABLE_DEV_BYPASS):
@@ -12811,6 +12821,27 @@ class DashboardHandler(BaseHTTPRequestHandler):
                                          **gmail_tracker.status(cur, clerk_id)})
             else:
                 self._gmail(lambda cur: gmail_tracker.disconnect(cur, clerk_id) or gmail_tracker.status(cur, clerk_id))
+            return
+
+        elif path in ("/api/evidence/refresh", "/api/evidence/remove"):
+            clerk_id = self.resolve_clerk_id(body.get("clerk_id", "dev_admin"))
+            if self.refuse_anonymous_write(clerk_id):
+                return
+            if path == "/api/evidence/remove":
+                self._gmail(lambda cur: work_evidence.remove(cur, clerk_id) or work_evidence.view(cur, clerk_id))
+                return
+            try:
+                token = clerk_oauth.get_provider_token(clerk_id, "oauth_github")
+                found = work_evidence.collect(token) if token else None
+            except Exception as e:
+                log.warning("work evidence read failed for %s: %s", clerk_id, e)
+                self.send_json({"error": "GitHub could not be read. Try again in a minute."}, 502)
+                return
+            if not found:
+                self.send_json({"connect": "oauth_github"})
+                return
+            analytics.capture("evidence_added", clerk_id, source="github")
+            self._gmail(lambda cur: work_evidence.save(cur, clerk_id, found) or work_evidence.view(cur, clerk_id))
             return
 
         elif path == "/api/user/applications/remove":

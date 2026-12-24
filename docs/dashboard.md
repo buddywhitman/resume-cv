@@ -1263,3 +1263,13 @@ look.
   `dev_admin` excluded). Early (3 days or less and 3 opens or fewer), Older or popular
   (over 21 days or 15 or more opens), otherwise Some interest. Always labelled a proxy:
   no ATS gives applicant counts.
+
+## Work evidence on the profile (`work_evidence.py`, 2026-12-24)
+
+The first slice of the claim-to-evidence passport. The profile's "Your evidence" card reads the person's own public
+GitHub work with the token of the account they signed in with or connected through Clerk (no typed usernames, so
+nobody can attach someone else's work): own repositories without forks, their languages and topics, and merged
+public pull requests. Profile skills that match are "corroborated" with the reason; the rest are "self-attested",
+which is not a mark against anyone. Stored in `work_evidence`, shown only to the person, removed with the account.
+Not yet: other sources, onboarding, sharing with employers.
+

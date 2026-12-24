@@ -142,6 +142,7 @@ here no longer exists in the code.
 
 | Event | Side | Fired when |
 |---|---|---|
+| `evidence_added` | server | a person added work evidence to their profile: `source` (`github`) |
 | `gmail_connected` | server | a person connected Gmail to their tracker; no mail content is ever sent |
 | `signed_in` | browser | first profile load of a browser session |
 | `onboarding_step_viewed` | browser | an onboarding step is shown; carries the experiment variants for `resume-step` (BL-19) |

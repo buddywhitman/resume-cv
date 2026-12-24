@@ -31,7 +31,7 @@ BY_CLERK_ID = ["tracked_companies", "company_alert_notifications", "user_notices
                "email_alert_state", "feedback_votes", "apply_events", "intel_user_settings",
                "role_alert_state", "company_alert_sync_state", "digest_sends", "campaign_sends",
                "feed_daily", "api_trial_usage", "api_keys", "device_profiles", "risk_ip_log",
-               "organization_members", "gmail_updates", "gmail_links"]
+               "organization_members", "gmail_updates", "gmail_links", "work_evidence"]
 # Rows that must stay as records: the user's text and contact details are blanked, the row
 # (ticket number, report) remains. Support tickets and replies are handled in delete_data.
 REPORTS = ["reported_roles", "reported_feedback"]   # reporter_clerk_id / reporter_email
