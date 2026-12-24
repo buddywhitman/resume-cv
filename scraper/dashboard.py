@@ -8474,6 +8474,11 @@ class DashboardHandler(BaseHTTPRequestHandler):
         elif path in ("/api/map/pins", "/api/map/place", "/api/map/jobs", "/api/map/home"):
             self._handle_map_api(path, query)
             return
+        elif path == "/api/build":
+            # The app script this server is serving now. An open tab compares it with its own.
+            get_dashboard_html()
+            self.send_json({"app": _APP_JS.get("current")}, cache_control="no-store")
+            return
         elif path == "/healthz":
             ok, detail = False, "no database pool"
             if db_pool:

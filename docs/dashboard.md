@@ -538,6 +538,10 @@ just after the December core update.
 | `campus_report.py` | The campus pilot's cohort report and weekly email: aggregates only, small cells suppressed. |
 | `mem0_store.py` | Agent memory (mem0) in its own `mem0` schema on the edge Postgres, with local embeddings; configured by `MEM0_DATABASE_URL`. |
 
+**Open tabs and releases.** A tab left open keeps the old app script. When it comes back into
+view it asks `/api/build` for the script name now served: after 30 minutes away it reloads, else
+the next screen change is a full page load (`checkBuild` in `src/app.js`).
+
 ## Identity and write rules (pre-v1 security pass)
 
 **Ops console sign-in (`/admin`).** Either the admin email and password, or an Employed
