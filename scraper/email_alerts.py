@@ -25,11 +25,13 @@ import sys
 import urllib.error
 import urllib.request
 from datetime import datetime, timedelta, timezone
+from email.utils import parseaddr
 
 log = logging.getLogger("job_scraper.email_alerts")
 
 RESEND_API_KEY = os.getenv("RESEND_API_KEY", "")
 FROM_ADDRESS = os.getenv("ALERTS_FROM", "Employed by Guaq AI <alerts@guaqai.me>")
+BREVO_API_KEY = os.getenv("BREVO_API_KEY", "")
 PUBLIC_BASE_URL = os.getenv("PUBLIC_BASE_URL", "https://jobs.guaqai.me").rstrip("/")
 UA = "EmployedAlerts/1.0 (+https://jobs.guaqai.me)"
 
@@ -157,6 +159,33 @@ def send_campaign(to: str, subject: str, text: str, html_body: str,
                  "Content-Type": "application/json", "User-Agent": UA})
     with urllib.request.urlopen(req, timeout=20) as resp:
         return json.loads(resp.read().decode("utf-8")).get("id", "")
+
+
+def send_marketing(to: str, subject: str, text: str, html_body: str,
+                   from_address: str | None = None, reply_to: str | None = None,
+                   headers: dict | None = None) -> str:
+    """Marketing and re-engagement mail: Brevo when BREVO_API_KEY is set (300 a day free, so
+    bulk sends do not eat the Resend allowance that account mail and alerts need), else Resend.
+    Same signature and contract as send_campaign."""
+    if not BREVO_API_KEY:
+        return send_campaign(to, subject, text, html_body, from_address, reply_to, headers)
+    name, address = parseaddr(from_address or FROM_ADDRESS)
+    body = {"sender": {"name": name or "Employed by Guaq AI", "email": address},
+            "to": [{"email": to}], "subject": subject, "textContent": text,
+            "htmlContent": html_body, "tags": ["campaign"]}
+    if reply_to:
+        body["replyTo"] = {"email": parseaddr(reply_to)[1]}
+    if headers:
+        body["headers"] = headers
+    req = urllib.request.Request(
+        "https://api.brevo.com/v3/smtp/email", data=json.dumps(body).encode("utf-8"), method="POST",
+        headers={"api-key": BREVO_API_KEY, "Content-Type": "application/json", "User-Agent": UA})
+    with urllib.request.urlopen(req, timeout=20) as resp:
+        return json.loads(resp.read().decode("utf-8")).get("messageId", "")
+
+
+def can_send_marketing() -> bool:
+    return bool(BREVO_API_KEY or RESEND_API_KEY)
 
 
 def run_due(conn, now: datetime | None = None, sender=None) -> dict:

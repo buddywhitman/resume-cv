@@ -3,7 +3,7 @@
 
 # Environment variables
 
-Every variable the code reads (195; 74 explained nowhere else yet). Defaults are as written in code. Secrets have no default and are never logged.
+Every variable the code reads (196; 74 explained nowhere else yet). Defaults are as written in code. Secrets have no default and are never logged.
 
 | Variable | Default in code | Read in | Explained in |
 | --- | --- | --- | --- |
@@ -29,6 +29,7 @@ Every variable the code reads (195; 74 explained nowhere else yet). Defaults are
 | `AXIOM_TOKEN` | "" | axiom_sink.py, ops_integrations.py | docs/deployment/edge_node.md, scraper/env.example |
 | `BRASSRING_DAYFIRST` | "false" | scraper.py | - |
 | `BRASSRING_DELAY` | "0.25" | scraper.py | - |
+| `BREVO_API_KEY` | "" | email_alerts.py | docs/dashboard.md, scraper/env.example |
 | `CLERK_FRONTEND_API` | "clerk.guaqai.me" | dashboard.py, security_engine.py | docs/adr/008-real-auth-honest-data-and-consolidated-schema.md, docs/dashboard.md, docs/deployment/beta.md |
 | `CLERK_PUBLISHABLE_KEY` | "pk_live_Y2xlcmsuZ3VhcWFpLm1lJA" | dashboard.py | docs/dashboard.md, docs/deployment/beta.md, scraper/env.example |
 | `CLERK_SECRET_KEY` | "" | account_deletion.py, clerk_oauth.py, clerk_orgs.py, dashboard.py +1 | docs/deployment/beta.md, scraper/env.example |

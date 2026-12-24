@@ -981,6 +981,11 @@ reload paints from `sessionStorage`; canonical keys; batch without a connection;
 
 ## Email budget (Resend free tier: 100 a day, 3,000 a month)
 
+**Two providers (2026-12-24).** Account mail, alerts, digests and exports stay on Resend.
+Campaigns and re-engagement mail use `email_alerts.send_marketing`: Brevo (300 a day free) when
+`BREVO_API_KEY` is set, else Resend. Brevo's own bounces and complaints are suppressed on its
+side and are not fed back into `email_suppressions`.
+
 | Mail | Cadence |
 |---|---|
 | Role digest | Free quarterly, Pro monthly, Ultimate weekly. At most `DIGEST_DAILY_EMAIL_CAP` (default 30) emails per daily run, paid then most overdue first; the rest roll to the next day. |
