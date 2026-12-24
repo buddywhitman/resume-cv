@@ -36,16 +36,15 @@
 
 | Script | When | Does | Log |
 |---|---|---|---|
-| `bin/peak_hours.sh on\|off` | 15:30 / 20:30 IST | smaller CPU caps for the worker and beta during the visitor peak (10:00-15:00 UTC) | `peak-hours.log` |
 | `bin/cpu_budget.sh` | sourced | `host_busy_pct`, `wait_for_headroom` for batch steps (docs/deployment/edge_node.md, "CPU budget") | - |
-| `bin/backfill_tick.sh` | every 10 min | restarts the in-container description refresh loop (`rb3.sh`) if it died | `employed-backfill.log` |
+| `bin/backfill_tick.sh` | 09:40, 21:40, boot | restarts the in-container description refresh loop (`rb3.sh`) if it died | `employed-backfill.log` |
 | `bin/maintenance.sh daily\|weekly\|monthly` | 06:30 / Sun 06:45 / 1st 07:15 | discovery, repair, retag, panel snapshot, market export; pushes `targets.json` back to git via `~/guaq-ai/employed/targets-sync` | `employed-maintenance.log` |
-| `bin/ops_stats_tick.sh` | every minute | container CPU/memory samples for the ops console | (writes to Postgres) |
+| `bin/ops_stats_tick.sh` | 09:10, 21:10, boot | container CPU/memory samples for the ops console | (writes to Postgres) |
 | `bin/pg_backup.sh` | 02:30 | `pg_dump` of `job_alerts`, 3 daily + 1 weekly | `backup-postgres.log` |
 | `bin/events_db_backup.sh` | 02:45 | dump of the events database | `backup-events.log` |
-| `bin/watchdog.sh` | every 30 min | `/healthz`, fresh jobs in 26h, backup age, disk; emails on a change of state | `watchdog.log`, state `state/watchdog.state` |
+| `bin/watchdog.sh` | 09:15, 21:15, boot | `/healthz`, fresh jobs in 26h, backup age, disk; emails on a change of state | `watchdog.log`, state `state/watchdog.state` |
 | `bin/housekeeping.sh` | boot + hourly :17 | catch-up backup if the newest is over 26h old, prunes `.env` backups and old audit rows, rotates `~/ops/logs`, writes `state/backup-status.txt` | `housekeeping.log` |
-| `bin/runner_watchdog.sh` | every 10 min | restarts the Actions runner if it died or stopped polling | `~/actions-runner/watchdog.log` |
+| `bin/runner_watchdog.sh` | 09:20, 21:20, boot | restarts the Actions runner if it died or stopped polling | `~/actions-runner/watchdog.log` |
 | `bin/notify.sh` | sourced by the above | email via Resend to `ADMIN_EMAIL` (ntfy best-effort) | `notify.log` |
 | crontab lines | 04:30 + 20:30 IST / 03:30 / 09:30 | scrape + role alerts, subscription reconcile, digest emails | `employed-scraper.log`, `employed-role-alerts.log`, `employed-reconcile.log`, `employed-digest.log` |
 | crontab lines | Sun 04:00 | Docker image and build-cache prune | `docker-prune.log` |
