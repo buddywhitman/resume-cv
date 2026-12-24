@@ -951,7 +951,7 @@ reload paints from `sessionStorage`; canonical keys; batch without a connection;
 | Company-alert digest (`email_alerts.py`) | Ultimate weekly, Pro monthly. |
 | Watchlist surge (`intel_alerts.py`) | At most weekly per user. |
 | Application reminders (`reminder_email.py`) | At most one batched email per person a week; runs 11:30 IST after the digest, at most `REMINDER_DAILY_CAP` (15) a day and never past `RESEND_DAILY_TOTAL` (100) minus `REMINDER_RESERVE` (55) minus what Resend says went out today. If Resend cannot be read it sends nothing. |
-| New-account nudge (`activation_email.py`) | Free accounts 3 to 30 days old that stopped visiting: top 5 matches after 3 idle days and once more 10 days later, never a third. Runs 11:50 IST, at most `ACTIVATION_DAILY_CAP` (15) a day, under the same `RESEND_DAILY_TOTAL` - `REMINDER_RESERVE` gate as reminders. Off with "role digest" email. Timings: `ACTIVATION_IDLE_DAYS` (3), `ACTIVATION_SECOND_DAYS` (10), `ACTIVATION_WINDOW_DAYS` (30), `ACTIVATION_DIGEST_GAP_DAYS` (3, no nudge that soon after a digest). |
+| Come-back emails (`activation_email.py`) | Free accounts that stopped visiting, one of three: kept roles that are still open (weekly at most); accounts under 30 days, top 5 matches after 3 idle days and once more 10 days later; older accounts idle 14 days, at most twice. Never two within 4 days. |
 | Outreach (#227) | At most 10 a weekday, sent by hand. |
 
 That is about 30 digests plus 10 outreach a day, leaving about 60 for alerts and account mail.

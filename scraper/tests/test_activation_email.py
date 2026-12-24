@@ -29,6 +29,26 @@ class Due(unittest.TestCase):
         self.assertTrue(A.due(0, None, NOW - 4 * DAY, NOW - 5 * DAY, NOW))
 
 
+class Letter(unittest.TestCase):
+    def _letter(self, idle=5, age=9, new=0, last_any=None, dormant=0, tracker=None, last_dormant=None, kept=False):
+        return A.letter(NOW, NOW - idle * DAY, NOW - age * DAY, new, last_any, dormant, tracker,
+                        last_dormant, None, kept)
+
+    def test_a_kept_role_that_is_still_open_comes_first_and_weekly(self):
+        self.assertEqual(self._letter(kept=True), "tracker")
+        self.assertEqual(self._letter(age=90, kept=True, tracker=NOW - 8 * DAY, last_any=NOW - 8 * DAY), "tracker")
+        self.assertEqual(self._letter(age=90, idle=5, kept=True, tracker=NOW - 6 * DAY, last_any=NOW - 6 * DAY), "")
+
+    def test_older_quiet_accounts_hear_twice_at_most(self):
+        self.assertEqual(self._letter(idle=20, age=90), "dormant")
+        self.assertEqual(self._letter(idle=10, age=90), "")
+        self.assertEqual(self._letter(idle=60, age=90, dormant=2), "")
+        self.assertEqual(self._letter(idle=30, age=90, dormant=1, last_dormant=NOW - 10 * DAY), "")
+
+    def test_never_two_letters_within_four_days(self):
+        self.assertEqual(self._letter(kept=True, last_any=NOW - 2 * DAY), "")
+
+
 class Send(unittest.TestCase):
     ROLES = [{"id": 7, "title": "Data Analyst", "company": "Acme", "url": "https://acme.test/7"},
              {"id": 8, "title": "SRE", "company": "Beta", "url": "https://beta.test/8"}]
@@ -42,7 +62,7 @@ class Send(unittest.TestCase):
         return conn, cur
 
     def test_sends_tracked_matches_once_and_records_it(self):
-        conn, cur = self._conn([("u1", "a@example.com", 0, None, None, NOW - 5 * DAY)])
+        conn, cur = self._conn([("u1", "a@example.com", 0, None, None, NOW - 5 * DAY, NOW - 9 * DAY, 0, None, None)])
         send = mock.MagicMock()
         with mock.patch.object(A.notification_prefs, "is_enabled", return_value=True), \
                 mock.patch.object(A, "budget", return_value=5), mock.patch.object(A.analytics, "capture") as cap:
@@ -57,7 +77,7 @@ class Send(unittest.TestCase):
         cap.assert_called_once()
 
     def test_no_profile_or_no_budget_sends_nothing(self):
-        person = [("u1", "a@example.com", 0, None, None, NOW - 5 * DAY)]
+        person = [("u1", "a@example.com", 0, None, None, NOW - 5 * DAY, NOW - 9 * DAY, 0, None, None)]
         for feed, left, key in ((lambda c, n: [], 5, "no_matches"), (lambda c, n: self.ROLES, 0, "deferred")):
             conn, _ = self._conn(person)
             send = mock.MagicMock()
