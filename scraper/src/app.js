@@ -4325,7 +4325,7 @@ function maybeSuggestLang(){
   // The analytics-consent banner is pinned to the bottom at the maximum z-index, and on a
   // phone it covered this bar's buttons. Sit above it while it is showing.
   function place(){
-    var cb = document.querySelector("[role=dialog][aria-label='Analytics consent']");
+    var cb = document.querySelector("#guaq-consent");
     var lift = (cb && cb.getClientRects().length) ? (window.innerHeight - cb.getBoundingClientRect().top + 12) : 16;
     bar.style.bottom = Math.max(16, lift) + "px";
   }
@@ -15170,7 +15170,7 @@ function iaTour(persona, auto){
     var s = steps[i], el = target(s), vw = window.innerWidth, vh = window.innerHeight, pw = pop.offsetWidth, ph = pop.offsetHeight;
     // The analytics-consent banner sits above everything at the bottom (max z-index); keep
     // the card above it, or its buttons are unclickable until the banner is answered.
-    var cb = document.querySelector("[role=dialog][aria-label='Analytics consent']");
+    var cb = document.querySelector("#guaq-consent");
     if (cb && cb.getClientRects().length) vh = Math.max(ph + 24, cb.getBoundingClientRect().top - 4);   // fixed: offsetParent is null
     if (!el) { spot.style.display = "none"; pop.style.left = Math.max(12, (vw - pw) / 2) + "px"; pop.style.top = Math.max(12, (vh - ph) / 2) + "px"; return; }
     var r = el.getBoundingClientRect(), pad = 6;

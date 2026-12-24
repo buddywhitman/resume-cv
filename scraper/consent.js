@@ -25,7 +25,7 @@ tr:['Analitik ve anonim oturum kayıtlarına izin verilsin mi?','Siteyi gelişti
 pl:['Zezwolić na analitykę i anonimowe nagrania sesji?','Czy możemy używać narzędzi analitycznych (Google Tag Manager, Microsoft Clarity) i nagrywać zanonimizowane sesje (PostHog), aby ulepszać stronę?','Szczegóły','Odrzuć','Akceptuj']};
 function lang(){var l=(document.documentElement.lang||'').slice(0,2).toLowerCase(),s='';
 if(l&&l!=='en'&&T[l])return l;try{s=localStorage.getItem('guaq_lang')||''}catch(e){}return T[s]?s:'en'}
-function ask(){var b=document.createElement('div');b.setAttribute('role','dialog');
+function ask(){var b=document.createElement('div');b.setAttribute('role','dialog');b.id='guaq-consent';
 var dk=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches,bg=dk?'#1b1916':'#FFF9EC',fg=dk?'#FFF9EC':'#14120f';
 b.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:2147483000;max-width:560px;max-height:45vh;overflow:auto;margin:0 auto;padding:10px 12px;background:'+bg+';color:'+fg+';border:2px solid '+fg+';border-radius:10px;box-shadow:4px 4px 0 '+fg+';font-size:14px;line-height:1.4;font-family:inherit;display:flex;gap:8px;flex-wrap:wrap;align-items:center;box-sizing:border-box';
 var sm=window.matchMedia&&matchMedia('(max-width:640px)').matches;if(sm){var t=b.style;t.left=t.right=t.bottom='0';t.maxWidth='none';t.borderRadius='0';t.borderWidth='2px 0 0';t.boxShadow='none';t.padding='8px 12px';t.fontSize='13px';t.gap='8px 10px'}
