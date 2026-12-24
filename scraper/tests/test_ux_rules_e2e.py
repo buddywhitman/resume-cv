@@ -232,14 +232,17 @@ async def check(base):
         await page.keyboard.press("Escape")
         await page.wait_for_timeout(500)
         await page.evaluate(f"window.scrollTo(0, {was})")
-        await page.wait_for_timeout(300)
+        await page.wait_for_timeout(1500)   # closing the job may still be putting its own place back
+        # Where the reader really is as they leave, which is what Back has to return to.
+        left = await page.evaluate("Math.round(window.scrollY)")
         await page.goto(base + "/jobs", wait_until="domcontentloaded")
         await page.wait_for_timeout(600)
         await page.go_back(wait_until="domcontentloaded")
         await page.wait_for_function("!!window.__guaqTest && !document.querySelector('#list .sk')", timeout=20000)
-        now = await back_to(was)
+        now = await back_to(left)
         kept = await page.evaluate("[performance.getEntriesByType('navigation')[0].type, location.search]")
-        ok(abs(now[0] - was) <= 2, f"back: returning from another page lands on the same spot ({was} -> {now} {kept})")
+        ok(left > 0 and abs(now[0] - left) <= 2,
+           f"back: returning from another page lands on the same spot ({left} -> {now} {kept})")
         await ctx.close()
         await browser.close()
     return fails
