@@ -1,18 +1,18 @@
 name: Publish scheduled blog posts
 
 # Posts are compiled into scraper/blog_data.py ahead of time, and a post dated in the future
-# is withheld from that build (see build_blogs.py). This job rebuilds hourly; when a post has
-# come due and the live site does not serve it yet, the rebuilt file is deployed from this
-# runner. Nothing is pushed: main is protected and only takes releases from beta
-# (docs/releasing.md), so the rebuild is committed in this throwaway checkout only, because
-# deploy_manual.sh ships HEAD. CI's deploy job runs the same rebuild before it ships, so a
-# release never takes a published post back down. When nothing is due it does nothing.
+# is withheld from that build (see build_blogs.py). This job rebuilds hourly; when a due post
+# is missing from the live site it deploys the rebuilt file straight from this checkout.
+# It never pushes: main requires a pull request (ruleset "main", 15 Dec 2026), so the old
+# commit-and-push step was rejected with GH013 and nothing went live (issue #654). The copy
+# of blog_data.py on main is refreshed by content pull requests; when a main deploy ships an
+# older copy, the workflow_run trigger below puts the due posts back.
 #
 # Hourly rather than every 4 hours: the eligibility cluster (BLOGSFORGEO/) targets 3 fixed
 # daily slots (09:00/14:00/19:00 IST), and a 4-hour poll could leave a 09:00 post invisible
 # until as late as 13:00. Hourly keeps every post within ~30 min of its stated time.
 #
-# Runs on the edge node's self-hosted runner: no GitHub-hosted minutes at all.
+# Runs on the edge node's self-hosted runner (no GitHub-hosted minutes) and deploys from there.
 on:
   schedule:
     # Two minutes past each half hour: GitHub drops scheduled runs under load (no run between 8 Dec 20:18 and
@@ -20,6 +20,11 @@ on:
     # the concurrency group serialises them; the second finds nothing due and does nothing.
     - cron: "7,37 * * * *"
   workflow_dispatch:
+  # A deploy of main carries main's committed blog_data.py, which can be behind the due posts.
+  workflow_run:
+    workflows: ["Scraper CI"]
+    types: [completed]
+    branches: [main]
 
 permissions:
   contents: read
@@ -50,36 +55,30 @@ jobs:
           sparse-checkout: ""
       - name: Rebuild blog_data.py
         run: python3 scraper/scripts/maintenance/build_blogs.py
-      - name: Commit and deploy if a post is due
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Deploy if a due post is not live
         run: |
-          python3 - <<'PY'
-          import sys; sys.path.insert(0, 'scraper')
+          cat > /tmp/blog_missing.py <<'PY'
+          import json, sys
+          sys.path.insert(0, 'scraper')
           import blog_data as b
           if not b.BLOG_SCHEDULED:
-              print('::warning title=Blog queue empty::No scheduled posts left (last build %s). Add dated posts to scraper/content/blogs/.' % b.BLOG_AS_OF)
+              print('::warning title=Blog queue empty::No scheduled posts left (last build %s). Add dated posts to scraper/content/blogs/.' % b.BLOG_AS_OF, file=sys.stderr)
+          live = {p['slug'] for p in json.load(sys.stdin)['posts']}
+          print(' '.join(s for s in b.BLOG_SLUGS if s not in live))
           PY
-          # The checkout is main as released; the rebuild adds what has come due since. Deploy
-          # only when the newest due post is missing on the live site (this also repairs a
-          # deploy that shipped an older file: issue #406, 8 Dec 2026).
-          newest=$(python3 -c "import sys; sys.path.insert(0, 'scraper'); import blog_data as b; print(b.BLOG_SLUGS[0])")
-          code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "https://jobs.guaqai.me/blogs/$newest" || true)
-          if [ "$code" = "200" ]; then echo "Nothing due"; exit 0; fi
-          echo "Live site returns $code for newest post $newest: deploying"
+          index=$(curl -sf --retry 3 --retry-delay 10 --max-time 30 "https://jobs.guaqai.me/blogs/index.json?t=$(date +%s)")
+          missing=$(printf '%s' "$index" | python3 /tmp/blog_missing.py)
+          if [ -z "$missing" ]; then echo "Nothing due"; exit 0; fi
+          echo "Due but not live: $missing"
+          # deploy_manual.sh ships committed files (git archive HEAD), so commit here without pushing.
           if ! git diff --quiet -- scraper/blog_data.py; then
-            # Local only, never pushed: deploy_manual.sh ships HEAD, not the working tree.
-            git -c user.name=blog-publish -c user.email=blog-publish@localhost commit -q -m "local: publish due post(s)" -- scraper/blog_data.py
+            git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -q -m "content(blog): publish scheduled post(s)" scraper/blog_data.py
           fi
-          # Deploy from this runner directly: it is the edge node, so no hosted minutes are
-          # spent on a unit-test job just to copy one regenerated file.
+          # Deploy from this runner directly: it is the edge node.
           EDGE_LOCAL=1 bash scripts/deploy_manual.sh
           # Tell IndexNow engines (Bing, Yandex, Seznam, Naver) about the new URLs. Best effort.
           python3 scraper/scripts/maintenance/ping_indexnow.py || echo "IndexNow ping failed (non-fatal)"
-          # WebSub for Google (which ignores IndexNow): the feed names this hub, so a publish
-          # ping makes Google fetch it within minutes. Best effort.
-          curl -fsS -X POST https://pubsubhubbub.appspot.com/ -d hub.mode=publish \
-            -d hub.url=https://jobs.guaqai.me/blogs/feed.xml || echo "WebSub ping failed (non-fatal)"
       - name: Open an alert issue on failure
         if: failure()
         working-directory: .
