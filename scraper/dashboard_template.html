@@ -1271,15 +1271,23 @@ body.detail-open{overflow:hidden}
 .opts.col{flex-direction:column;align-items:stretch;gap:8px}
 /* BL-16 Weekly Hunt Plan (#weekPlan, top of the tracker). */
 .hunt-plan{margin:0 0 18px;padding:14px 16px;border:var(--bd);border-radius:12px;background:var(--surface)}
-.plan-steps{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:10px}
-.plan-step{display:grid;gap:6px}
-.plan-t{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;font-weight:600}
-.plan-t .hint{font-weight:400}
-.plan-n{display:inline-grid;place-items:center;min-width:22px;height:22px;border:var(--bd);border-radius:50%;font-size:var(--fs-12)}
+.plan-steps{list-style:none;margin:8px 0 0;padding:0}
+.plan-step{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;padding:12px 0;border-top:1px solid var(--line-soft)}
+.plan-step:last-child{padding-bottom:0}
+.plan-t{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;font-size:var(--fs-15);font-weight:700;line-height:24px}
+.plan-t .hint{font-weight:400;margin:0}
+.plan-n{display:inline-grid;place-items:center;width:24px;height:24px;border:var(--bd);border-radius:50%;font-size:var(--fs-12);font-weight:700}
 .plan-step.done .plan-t{opacity:.7}
-.plan-roles{margin:0;padding-left:30px;display:grid;gap:6px;font-size:var(--fs-14)}
-.plan-roles .co{opacity:.75}
-.plan-acts{display:inline-flex;gap:6px;margin-left:6px}
+.plan-roles{list-style:none;margin:6px 0 0;padding:0;font-size:var(--fs-14)}
+.plan-roles li{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:36px;padding:3px 0;line-height:1.4}
+.plan-r{min-width:0;overflow-wrap:anywhere}
+.plan-r .linkbtn{text-align:left}
+.plan-roles .co{color:var(--muted);margin-left:4px}
+.plan-acts{display:inline-flex;flex:none;gap:6px}
+.plan-main>.hint{margin:4px 0 10px;font-size:var(--fs-14);max-width:62ch}
+.hunt-plan .btn.sm{min-width:64px;min-height:32px;padding:4px 14px;font-size:var(--fs-13);box-shadow:2px 2px 0 var(--line)}
+.hunt-plan .btn.sm:hover{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--line)}
+@media (max-width:640px){.hunt-plan .btn.sm{min-width:48px;min-height:40px;padding:6px 12px}.plan-roles li{min-height:44px}}
 .linkbtn{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}
 .opt.route{display:flex;flex-direction:column;align-items:flex-start;gap:3px;
   text-align:left;padding:9px 11px;width:100%}
@@ -1727,7 +1735,14 @@ body.map-view .jm-side.off{transform:translateX(calc(-100% - 20px))}
 .swipe-meta{display:flex;justify-content:space-between;gap:10px;font-size:var(--fs-13);color:var(--muted);margin-bottom:8px;flex:none}
 .swipe-stage{position:relative;flex:1;min-height:0;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .swipe-card{position:absolute;inset:0;overflow:hidden;touch-action:none;overscroll-behavior:contain;background:var(--surface);border:var(--bd);box-shadow:var(--sh);padding:18px 16px 24px;will-change:transform;transform-origin:50% 90%}
-.pf-ref{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.pf-ref .field{width:11em;max-width:100%;min-height:44px}
+.pf-ref{display:flex;gap:8px;flex-wrap:wrap}
+.pf-ref .field{flex:1 1 12em;min-width:0;min-height:44px;padding:10px 12px;border:var(--bd);background:var(--bg);color:var(--text);font:inherit;font-size:var(--fs-15)}
+.pf-ref .field:focus-visible{outline:2px solid var(--text);outline-offset:1px}
+/* Plan and referral code: a pair of equal height, the action along the bottom of each. */
+#s-profile .grid2>.pf.pf-stack{flex-direction:column;align-items:stretch;justify-content:space-between}
+#s-profile .grid2>.pf.pf-stack>div:first-child{padding-right:0}
+.pf-actions{display:flex;gap:8px;flex-wrap:wrap}
+#s-profile #pfReset{white-space:nowrap}
 .swipe-stage{overflow-x:clip}
 .swipe-card.coach{transition:transform .36s cubic-bezier(.2,.8,.2,1)}
 .swipe-card.coach .sw-tag{transition:opacity .2s}
@@ -3856,15 +3871,16 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
 
       <!-- Design brief O5: how much of the profile the feed is using, before the grid. -->
       <p class="pf-meter" id="pfMeter" role="status"></p>
-      <div class="grid2" id="pfRows"></div>
+      <div class="grid2" id="pfRows">
+        <div class="pf" id="pfSetup"><div><span class="k" data-tl="Setup">Setup</span><div class="v" data-tl="Change your answers">Change your answers</div></div>
+          <button class="btn warning" id="pfReset" data-tl="Redo onboarding">Redo onboarding</button></div>
+      </div>
       <div class="grid2 u-mt16">
-        <div class="pf"><div><span class="k" data-tl="Plan">Plan</span><div class="v" id="planLabel">Free preview</div></div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">
+        <div class="pf pf-stack"><div><span class="k" data-tl="Plan">Plan</span><div class="v" id="planLabel">Free preview</div></div>
+          <div class="pf-actions">
             <button class="btn premium" id="pfUpgrade">★ Upgrade</button>
           </div></div>
-        <div class="pf"><div><span class="k" data-tl="Setup">Setup</span><div class="v" data-tl="Change your answers">Change your answers</div></div>
-          <button class="btn warning" id="pfReset" data-tl="Redo onboarding">Redo onboarding</button></div>
-        <div class="pf"><div><span class="k" data-tl="Referral code">Referral code</span><div class="v" data-tl="Joined through a friend?">Joined through a friend?</div></div>
+        <div class="pf pf-stack"><div><span class="k" data-tl="Referral code">Referral code</span><div class="v" data-tl="Joined through a friend?">Joined through a friend?</div></div>
           <form class="pf-ref" id="pfRefForm"><input class="field" id="pfRefInput" placeholder="ref_1a2b3c4d" autocapitalize="off" autocomplete="off" spellcheck="false" aria-label="Referral code"><button class="btn" type="submit" data-tl="Apply code">Apply code</button></form></div>
       </div>
 
@@ -11604,12 +11620,12 @@ function renderPlan(){
       title = esc(tl("Apply to {n} roles that fit you").replace("{n}", target)) + ' <span class="hint">' +
         esc(tl("{a} of {n} this week").replace("{a}", Math.min(applied, target)).replace("{n}", target)) + '</span>';
       body = '<ul class="plan-roles">' + s.roles.map(function(j){
-        return '<li><button type="button" class="linkbtn" data-detail="' + j.id + '" data-plan-role="1">' + esc(j.role) + '</button> <span class="co">' + esc(j.co || "") + '</span></li>';
+        return '<li><span class="plan-r"><button type="button" class="linkbtn" data-detail="' + j.id + '" data-plan-role="1">' + esc(j.role) + '</button> <span class="co">' + esc(j.co || "") + '</span></span></li>';
       }).join("") + '</ul>';
     } else if (s.k === "confirm") {
       title = esc((s.apps.length === 1 ? tl("Did you apply? 1 role you opened") : tl("Did you apply? {n} roles you opened").replace("{n}", s.apps.length)));
       body = '<ul class="plan-roles">' + s.apps.slice(0, 6).map(function(a){
-        return '<li>' + esc(appTitle(a)) + ' <span class="plan-acts"><button class="btn sm" data-app-applied="' + a.job_id + '">' + esc(tl("Yes")) +
+        return '<li><span class="plan-r">' + esc(appTitle(a)) + '</span><span class="plan-acts"><button class="btn sm" data-app-applied="' + a.job_id + '">' + esc(tl("Yes")) +
           '</button><button class="btn sm" data-app-notapplied="' + a.job_id + '">' + esc(tl("No")) + '</button></span></li>';
       }).join("") + '</ul>';
     } else if (s.k === "follow_up") {
@@ -11617,7 +11633,7 @@ function renderPlan(){
       done = !left.length;
       title = esc((s.apps.length === 1 ? tl("Follow up on 1 application from more than a week ago") : tl("Follow up on {n} applications from more than a week ago").replace("{n}", s.apps.length)));
       body = '<ul class="plan-roles">' + left.slice(0, 6).map(function(a){
-        return '<li>' + esc(appTitle(a)) + ' <button class="btn sm" data-plan-fu="' + a.job_id + '">' + esc(tl("Done")) + '</button></li>';
+        return '<li><span class="plan-r">' + esc(appTitle(a)) + '</span><span class="plan-acts"><button class="btn sm" data-plan-fu="' + a.job_id + '">' + esc(tl("Done")) + '</button></span></li>';
       }).join("") + '</ul>';
     } else {
       done = !!st.resume;
@@ -11629,8 +11645,8 @@ function renderPlan(){
       st.reported = st.reported || {}; st.reported[s.k] = 1; planSave(plan.week, st);
       track("plan_step_done", { step: s.k, week: plan.week, plan_tier: state.planTier || "free" });
     }
-    return '<li class="plan-step' + (done ? ' done' : '') + '"><div class="plan-t"><span class="plan-n" aria-hidden="true">' + (done ? "✓" : (i + 1)) + '</span>' +
-      title + (done ? '<span class="sr-only"> (' + esc(tl("done")) + ')</span>' : '') + '</div>' + (done && s.k !== "apply" ? "" : body) + '</li>';
+    return '<li class="plan-step' + (done ? ' done' : '') + '"><span class="plan-n" aria-hidden="true">' + (done ? "✓" : (i + 1)) + '</span><div class="plan-main"><div class="plan-t">' +
+      title + (done ? '<span class="sr-only"> (' + esc(tl("done")) + ')</span>' : '') + '</div>' + (done && s.k !== "apply" ? "" : body) + '</div></li>';
   }).join("");
   box.hidden = false;
   box.innerHTML = '<section class="hunt-plan" aria-labelledby="planH"><h2 id="planH" class="u-fs18-mb6">' + esc(tl("Your plan this week")) + '</h2>' +
@@ -13093,6 +13109,14 @@ function renderProfile(){
       Math.round(used / Math.max(1, answerable.length) * 100) + '%"></i></span>';
   }
 
+  // Redo onboarding sits beside "Working abroad": the pair goes last and starts in the left
+  // column, so when the other cards are odd in number one of them moves below the pair.
+  var abroad = rows.filter(function(r){ return r[1] === "Working abroad"; });
+  var others = rows.filter(function(r){ return r[1] !== "Working abroad"; });
+  var tail = others.length % 2 ? others.splice(-1, 1) : [];
+  var setupAt = others.length + abroad.length;
+  rows = others.concat(abroad, tail);
+  var setupCard = $("pfSetup");
   $("pfRows").innerHTML = rows.map(function(r){
     // An unset answer is one button that names what it adds ("Add work authorisation"),
     // not "Not set" plus a small Edit link in the corner (design brief O5).
@@ -13115,6 +13139,7 @@ function renderProfile(){
            pfValue(r[1], r[2]) + '</div>' +
            edit + '</div>';
   }).join("");
+  if (setupCard) $("pfRows").insertBefore(setupCard, $("pfRows").children[setupAt] || null);
   renderLayoutCard();
   // Reset to the status view every time Profile is (re)opened, so "Change chat ID" is a
   // deliberate action rather than a state that leaks in from a previous visit.

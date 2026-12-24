@@ -7491,12 +7491,12 @@ function renderPlan(){
       title = esc(tl("Apply to {n} roles that fit you").replace("{n}", target)) + ' <span class="hint">' +
         esc(tl("{a} of {n} this week").replace("{a}", Math.min(applied, target)).replace("{n}", target)) + '</span>';
       body = '<ul class="plan-roles">' + s.roles.map(function(j){
-        return '<li><button type="button" class="linkbtn" data-detail="' + j.id + '" data-plan-role="1">' + esc(j.role) + '</button> <span class="co">' + esc(j.co || "") + '</span></li>';
+        return '<li><span class="plan-r"><button type="button" class="linkbtn" data-detail="' + j.id + '" data-plan-role="1">' + esc(j.role) + '</button> <span class="co">' + esc(j.co || "") + '</span></span></li>';
       }).join("") + '</ul>';
     } else if (s.k === "confirm") {
       title = esc((s.apps.length === 1 ? tl("Did you apply? 1 role you opened") : tl("Did you apply? {n} roles you opened").replace("{n}", s.apps.length)));
       body = '<ul class="plan-roles">' + s.apps.slice(0, 6).map(function(a){
-        return '<li>' + esc(appTitle(a)) + ' <span class="plan-acts"><button class="btn sm" data-app-applied="' + a.job_id + '">' + esc(tl("Yes")) +
+        return '<li><span class="plan-r">' + esc(appTitle(a)) + '</span><span class="plan-acts"><button class="btn sm" data-app-applied="' + a.job_id + '">' + esc(tl("Yes")) +
           '</button><button class="btn sm" data-app-notapplied="' + a.job_id + '">' + esc(tl("No")) + '</button></span></li>';
       }).join("") + '</ul>';
     } else if (s.k === "follow_up") {
@@ -7504,7 +7504,7 @@ function renderPlan(){
       done = !left.length;
       title = esc((s.apps.length === 1 ? tl("Follow up on 1 application from more than a week ago") : tl("Follow up on {n} applications from more than a week ago").replace("{n}", s.apps.length)));
       body = '<ul class="plan-roles">' + left.slice(0, 6).map(function(a){
-        return '<li>' + esc(appTitle(a)) + ' <button class="btn sm" data-plan-fu="' + a.job_id + '">' + esc(tl("Done")) + '</button></li>';
+        return '<li><span class="plan-r">' + esc(appTitle(a)) + '</span><span class="plan-acts"><button class="btn sm" data-plan-fu="' + a.job_id + '">' + esc(tl("Done")) + '</button></span></li>';
       }).join("") + '</ul>';
     } else {
       done = !!st.resume;
@@ -7516,8 +7516,8 @@ function renderPlan(){
       st.reported = st.reported || {}; st.reported[s.k] = 1; planSave(plan.week, st);
       track("plan_step_done", { step: s.k, week: plan.week, plan_tier: state.planTier || "free" });
     }
-    return '<li class="plan-step' + (done ? ' done' : '') + '"><div class="plan-t"><span class="plan-n" aria-hidden="true">' + (done ? "✓" : (i + 1)) + '</span>' +
-      title + (done ? '<span class="sr-only"> (' + esc(tl("done")) + ')</span>' : '') + '</div>' + (done && s.k !== "apply" ? "" : body) + '</li>';
+    return '<li class="plan-step' + (done ? ' done' : '') + '"><span class="plan-n" aria-hidden="true">' + (done ? "✓" : (i + 1)) + '</span><div class="plan-main"><div class="plan-t">' +
+      title + (done ? '<span class="sr-only"> (' + esc(tl("done")) + ')</span>' : '') + '</div>' + (done && s.k !== "apply" ? "" : body) + '</div></li>';
   }).join("");
   box.hidden = false;
   box.innerHTML = '<section class="hunt-plan" aria-labelledby="planH"><h2 id="planH" class="u-fs18-mb6">' + esc(tl("Your plan this week")) + '</h2>' +
@@ -8980,6 +8980,14 @@ function renderProfile(){
       Math.round(used / Math.max(1, answerable.length) * 100) + '%"></i></span>';
   }
 
+  // Redo onboarding sits beside "Working abroad": the pair goes last and starts in the left
+  // column, so when the other cards are odd in number one of them moves below the pair.
+  var abroad = rows.filter(function(r){ return r[1] === "Working abroad"; });
+  var others = rows.filter(function(r){ return r[1] !== "Working abroad"; });
+  var tail = others.length % 2 ? others.splice(-1, 1) : [];
+  var setupAt = others.length + abroad.length;
+  rows = others.concat(abroad, tail);
+  var setupCard = $("pfSetup");
   $("pfRows").innerHTML = rows.map(function(r){
     // An unset answer is one button that names what it adds ("Add work authorisation"),
     // not "Not set" plus a small Edit link in the corner (design brief O5).
@@ -9002,6 +9010,7 @@ function renderProfile(){
            pfValue(r[1], r[2]) + '</div>' +
            edit + '</div>';
   }).join("");
+  if (setupCard) $("pfRows").insertBefore(setupCard, $("pfRows").children[setupAt] || null);
   renderLayoutCard();
   // Reset to the status view every time Profile is (re)opened, so "Change chat ID" is a
   // deliberate action rather than a state that leaks in from a previous visit.

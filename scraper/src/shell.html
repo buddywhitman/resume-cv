@@ -1014,15 +1014,16 @@
 
       <!-- Design brief O5: how much of the profile the feed is using, before the grid. -->
       <p class="pf-meter" id="pfMeter" role="status"></p>
-      <div class="grid2" id="pfRows"></div>
+      <div class="grid2" id="pfRows">
+        <div class="pf" id="pfSetup"><div><span class="k" data-tl="Setup">Setup</span><div class="v" data-tl="Change your answers">Change your answers</div></div>
+          <button class="btn warning" id="pfReset" data-tl="Redo onboarding">Redo onboarding</button></div>
+      </div>
       <div class="grid2 u-mt16">
-        <div class="pf"><div><span class="k" data-tl="Plan">Plan</span><div class="v" id="planLabel">Free preview</div></div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">
+        <div class="pf pf-stack"><div><span class="k" data-tl="Plan">Plan</span><div class="v" id="planLabel">Free preview</div></div>
+          <div class="pf-actions">
             <button class="btn premium" id="pfUpgrade">★ Upgrade</button>
           </div></div>
-        <div class="pf"><div><span class="k" data-tl="Setup">Setup</span><div class="v" data-tl="Change your answers">Change your answers</div></div>
-          <button class="btn warning" id="pfReset" data-tl="Redo onboarding">Redo onboarding</button></div>
-        <div class="pf"><div><span class="k" data-tl="Referral code">Referral code</span><div class="v" data-tl="Joined through a friend?">Joined through a friend?</div></div>
+        <div class="pf pf-stack"><div><span class="k" data-tl="Referral code">Referral code</span><div class="v" data-tl="Joined through a friend?">Joined through a friend?</div></div>
           <form class="pf-ref" id="pfRefForm"><input class="field" id="pfRefInput" placeholder="ref_1a2b3c4d" autocapitalize="off" autocomplete="off" spellcheck="false" aria-label="Referral code"><button class="btn" type="submit" data-tl="Apply code">Apply code</button></form></div>
       </div>
 

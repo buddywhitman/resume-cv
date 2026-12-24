@@ -180,6 +180,21 @@ async def check(base):
                 plans_now = await page.evaluate(SHOWN, "#tierCta:not([hidden]), [data-pay], #pfUpgrade, #pfUpgradeBanner")
             ok(plans_now, f"{w} feed: the plans within two clicks")
             await ctx.close()
+        # Profile card pairs and the weekly plan (owner, 2026-12-24).
+        ctx, page = await new_page(browser, 1280, 900)
+        await page.goto(base + "/profile?e2e_bypass=1", wait_until="domcontentloaded")
+        await page.wait_for_selector("#pfRows #pfSetup + *, #pfRows > .pf + #pfSetup", timeout=20000)
+        await page.wait_for_timeout(1500)
+        box = await page.evaluate("""() => { const r = e => e.getBoundingClientRect();
+          const setup = document.querySelector('#pfSetup'), abroad = setup.previousElementSibling,
+            pair = [...document.querySelectorAll('.pf-stack')];
+          return { abroad: abroad.textContent, sameRow: Math.abs(r(abroad).top - r(setup).top) < 2,
+            pairRow: Math.abs(r(pair[0]).top - r(pair[1]).top) < 2, pairHeight: Math.abs(r(pair[0]).height - r(pair[1]).height) < 2,
+            fieldWide: r(document.querySelector('#pfRefInput')).width > 200 }; }""")
+        ok("Working abroad" in box["abroad"] and box["sameRow"], "profile: Redo onboarding sits beside Working abroad")
+        ok(box["pairRow"] and box["pairHeight"], "profile: Plan and Referral code are a pair of equal height")
+        ok(box["fieldWide"], "profile: the referral code field has room to type")
+        await ctx.close()
         await browser.close()
     return fails
 
