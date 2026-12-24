@@ -6801,7 +6801,13 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     db_pool.putconn(conn)
             self.send_json(out, cache_control="private, no-store")
             return
+        filters = map_pins.parse_filters(query)
+        if any(k in filters for k in map_pins.EXTRA) and self._map_tier() == "anon":
+            filters = {k: v for k, v in filters.items() if k not in map_pins.EXTRA}
         if path == "/api/map/pins":
+            if filters:
+                self.send_json({"n": map_pins.counts(idx, filters)}, cache_control="private, max-age=300")
+                return
             # The same bytes for everyone, so the edge and the browser keep them: a viral link
             # sends thousands of visitors here and none of them reaches Postgres.
             body = idx["pins_gz"] if self.supports_gzip() else idx["pins"]
@@ -6839,11 +6845,14 @@ class DashboardHandler(BaseHTTPRequestHandler):
             at = (float(query["lat"][0]), float(query["lng"][0])) if "lat" in query and "lng" in query else None
         except ValueError:
             at = None
-        rows = map_pins.jobs(db_pool, idx, key, co, 20, offset, at) or []
+        rows = map_pins.jobs(db_pool, idx, key, co, 20, offset, at, filters) or []
         pin = None
         if co and at is not None:       # one building's pin: its own count, not the employer's whole city
             pin = next((x for x in p["pins"] if x["co"] == co and map_pins._pt4((x["lat"], x["lng"])) == map_pins._pt4(at)), None)
         total = (pin["n"] if pin else next((x["n"] for x in p["pins"] if x["co"] == co), p["n"])) if co else p["n"]
+        if filters:
+            # A city's filtered total is counted; one employer's is not, so page until a short page.
+            total = map_pins.counts(idx, filters).get(key, 0) if not co else offset + len(rows) + (len(rows) == 20)
         gate, left = None, None
         if tier != "paid":
             # The map has its own ten a day, counted per visitor across every pin - not per

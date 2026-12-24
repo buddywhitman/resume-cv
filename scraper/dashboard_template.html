@@ -10471,7 +10471,9 @@ function mountAppMap(){
   function go(){
     if (!window.JobMap || !$("jmApp")) return;
     var signedIn = !!(window.Clerk && Clerk.user) || !!state.user;
-    window._jmApi = JobMap.mount($("jmApp"), { geolocate: true, fetch: authFetch, signinHref: "/feed?view=map",
+    window._jmApi = JobMap.mount($("jmApp"), { geolocate: true, fetch: authFetch, signinHref: "/feed?view=map", float: true,
+      onList: function(){ var b = document.querySelector('[data-view="table"]'); if (b) b.click(); },
+      onMenu: function(){ var b = $("navHamburger"); if (b) b.click(); },
       track: function(n, p){ track(n, p); }, applyGate: applyGateOn(),
       auth: { state: isPaidPlan() ? "paid" : (signedIn ? "free" : "anon"),
         signIn: function(){ toast(tl("Sign in free to open the application. Your place is kept.")); window.openClerkAuth("sign-up"); },
