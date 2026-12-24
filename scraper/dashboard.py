@@ -15133,7 +15133,7 @@ def render_campus_page():
     """/campus: the campus pilot demo (BL-22), in the site shell."""
     return _render_site_page("campus", campus.TITLE, campus.DESCRIPTION, campus.page_body(), wide=True,
                              extra_css=b2b_pages.PAGE_CSS + campus.PAGE_CSS, default_light=True,
-                             header=_b2b_header("/campus"))
+                             header=_b2b_header("/intel/universities"))
 
 
 _REEL_PACK: dict = {}

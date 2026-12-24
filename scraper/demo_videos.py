@@ -363,11 +363,6 @@ def hero_image(slug: str) -> str:
     return f"/assets/{p.name}?v={int(p.stat().st_mtime)}" if p.is_file() else ""
 
 
-def campus_link(slug: str) -> str:
-    """The universities pages also point at the interactive campus sample."""
-    return '<a class="btn" href="/campus">Try the live campus demo</a>' if slug == "universities" else ""
-
-
 def decorate_landing(body: str, slug: str) -> str:
     """Fill the <!--vh-open-->, <!--vh-close-->, <!--vh-cta--> markers of b2b_pages.audience_page
     and add the reveal-on-scroll layer. The demo button appears only for an uploaded demo."""
@@ -379,8 +374,8 @@ def decorate_landing(body: str, slug: str) -> str:
                    f'style="background-image:url({e(image)})"></div><div class="vh-shade"></div><div class="vh-in">')
         closing = "</div></section>"
     if has_demo(slug):
-        cta = f'<a class="btn" href="/intel/{slug}/demo">Watch the demo</a>'
-    cta += campus_link(slug)
+        label = "Walkthrough" if slug == "universities" else "Watch the demo"
+        cta = f'<a class="btn" href="/intel/{slug}/demo">{label}</a>'
     body = (body.replace("<!--vh-open-->", opening).replace("<!--vh-close-->", closing + film_html(slug))
             .replace("<!--vh-cta-->", cta))
     return body + f"<style>{LANDING_CSS}</style><script>{REVEAL_JS}</script>"
@@ -439,11 +434,14 @@ def watch_page(slug: str, nav: str, short: str, base: str):
         chap_html = f'<aside aria-labelledby="dvCh"><h2 id="dvCh">Chapters</h2><ol class="dv-ch">{items}</ol></aside>'
     teaser = (f'<a class="btn" href="{e(media_url(slug, "teaser.mp4"))}">Watch the short film</a>'
               if path_for(slug, "teaser.mp4") else "")
+    about = f'href="/intel/{slug}">About this workspace</a>'
+    row_start = (f'<a class="btn primary" href="/campus">View live demo</a><a class="btn" {about}'
+                 if slug == "universities" else f'<a class="btn primary" {about}')
     body = (f'<div class="b2b-wrap dv-wrap"><p class="b-crumb"><a class="u" href="/intel">Hiring intelligence</a> / '
             f'<a class="u" href="/intel/{slug}">{e(nav)}</a> / Demo</p>'
             f'<h1>{e(name)}</h1><p class="b-lede">{e(desc)}</p>'
             f'<div class="dv-grid"><div>{vid}</div>{chap_html}</div>'
-            f'<div class="dv-row"><a class="btn primary" href="/intel/{slug}">About this workspace</a>{campus_link(slug)}{teaser}'
+            f'<div class="dv-row">{row_start}{teaser}'
             f'<button type="button" class="btn" id="dvShare">Share this demo</button></div></div>'
             f'<script>{WATCH_JS}</script>')
     ld = {"@context": "https://schema.org", "@type": "VideoObject", "name": name, "description": desc,

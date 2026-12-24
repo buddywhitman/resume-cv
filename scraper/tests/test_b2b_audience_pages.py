@@ -56,13 +56,14 @@ class TestAudiencePages(unittest.TestCase):
             self.assertIn(f'href="{p}"', h)
 
     def test_every_organisation_page_carries_the_same_section_nav(self):
-        # Owner, 2026-12-24: /adopters had drifted from the audience pages and /campus was unlinked.
+        # Owner, 2026-12-24: /adopters had drifted from the audience pages. Later the same day /campus
+        # left the section nav: the universities page links it as its main button.
         def nav(h):
             found = re.search(r'<nav class="b-sub".*?</nav>', h, re.S)
             self.assertIsNotNone(found, "no section nav")
             return re.findall(r'href="([^"]+)"', found.group(0))
         expected = nav(dashboard.render_b2b_page("universities"))
-        self.assertIn("/campus", expected)
+        self.assertNotIn("/campus", expected)
         self.assertIn("/intel/adopters", expected)
         pages = {"hub": dashboard.render_b2b_page(), "campus": dashboard.render_campus_page(),
                  "adopters": dashboard.render_adopters_page()[0], "help": dashboard.render_help_page()}
