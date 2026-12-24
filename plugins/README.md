@@ -69,4 +69,4 @@ docs/                  install guide and marketplace research
 
 ## Version, license, changes
 
-Version 1.2.0. MIT licensed, see [LICENSE](LICENSE). Release notes in [CHANGELOG.md](CHANGELOG.md). Report security issues as described in [SECURITY.md](SECURITY.md).
+Version 1.5.1. MIT licensed, see [LICENSE](LICENSE). Release notes in [CHANGELOG.md](CHANGELOG.md). Report security issues as described in [SECURITY.md](SECURITY.md).

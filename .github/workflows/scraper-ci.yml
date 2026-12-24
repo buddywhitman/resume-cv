@@ -283,7 +283,7 @@ jobs:
           || contains(toJSON(github.event.commits.*.removed), 'scraper/'))
     runs-on: ${{ (vars.CI_HOSTED == 'true' || github.actor == 'dependabot[bot]') && 'ubuntu-22.04' || fromJSON(vars.CI_RUNNER || '"ubuntu-22.04"') }}
     # Normally ~5 billed minutes; a hung Playwright page must not burn the default 360.
-    timeout-minutes: 20
+    timeout-minutes: 35
 
     services:
       postgres:

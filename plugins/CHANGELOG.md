@@ -2,6 +2,11 @@
 
 All notable changes to this plugin bundle. Versions follow semantic versioning; the version in every manifest is generated from one place (`scripts/build.py` in the source repository).
 
+## 1.5.1 (2026-12-24)
+
+- The bundle carries one image, the plugin icon, and no other file or text names one, so the Claude directory can check every file. Store screenshots and artwork are still added to the ChatGPT and MiniMax packages.
+- New in the mirror since 1.4.1: the `auto-apply`, `resume-tailor` and `hiring-intelligence` skills.
+
 ## 1.5.0 (2026-12-09)
 
 - New skill `hiring-intelligence` for organisation accounts: the four audiences (universities, government, private-markets investors, public-markets analysts), which endpoints each may call, per-audience workflows, entity keys, fact-versus-deduction rules, and how to handle 403 `audience_forbidden` and `workspace_pending`. Calls go through the `hiring_intel` tool, `guaq intel <endpoint> --param key=value`, or `GET /v1/intel/<name>`.

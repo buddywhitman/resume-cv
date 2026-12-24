@@ -9225,9 +9225,11 @@ class DashboardHandler(BaseHTTPRequestHandler):
                                     here = (j.get("band"), j.get("why"))
                                     if here != last:
                                         rung, last = rung + 1, here
-                                    ranked.append(((j.get("tier", 0), 1, rung), 0, -j["match"], i, j))
+                                    ranked.append(((j.get("tier", 0), 1, rung, False), 0, -j["match"], i, j))
                                     continue
-                                key = (j.get("tier", 0), 0, -j["match"])
+                                # Current listings first, as the index orders them.
+                                old = j.get("mins", 0) > feed_index.STALE_LISTING_DAYS * 1440
+                                key = (j.get("tier", 0), 0, old, -j["match"])
                                 n = company_seen.get((key, j["co"]), 0)
                                 company_seen[(key, j["co"])] = n + 1
                                 ranked.append((key, n, -j.get("rank", 0), j["checked_mins"], j))
