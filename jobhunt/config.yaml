@@ -36,6 +36,8 @@ eligibility:
                                             # (or the employer's EOR), so no visa or sponsorship is involved. Only a residency rule,
                                             # citizenship/clearance, or "no contractors" closes a remote role. A posting that asks for local
                                             # work authorisation is outreach-first (deep tier only): its form would auto-reject.
+  languages: [English, Hindi]               # working languages; a posting that requires any other spoken language is a no (Kannada is limited, the rest elementary)
+  utc_offset: 5.5                           # India time; a remote role that must be filled from inside a time-zone band excluding it is a no. Working hours alone never reject (owner: all hours are fine)
   graduation: "2027-07"                     # B.Tech; cohort-restricted postings must include 2027
   remote_from: "2026-12"
   onsite_fulltime_from: "2027-05"           # in-office or hybrid, permanent roles only (new grad, entry level, founding, contract)
