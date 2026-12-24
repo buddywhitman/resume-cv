@@ -4,33 +4,63 @@
   {
    "version": "1.8.7",
    "date": "2026-12-24",
-   "title": "Ops pipelines; fix map speed, hidden elements, dark popover, stale tab",
-   "summary": "Released 2026-12-24. 2 new feature(s), 1 bug fix(es).",
-   "features": [
-    {
-     "t": "Ops pipelines; fix map speed, hidden elements, dark popover, stale tabs",
-     "d": ""
-    },
-    {
-     "t": "/now page, console account sign-in, Brevo marketing mail, SEO fixes",
-     "d": ""
-    }
-   ],
+   "title": "The map answers a pin click quickly and shows progress",
+   "summary": "This release fixes slow and silent map pins, stale listings at the top of the feed and sign-up on getemployed.me.",
    "fixes": [
     {
-     "t": "Feed: old listings stop leading best match; one freshness word; map panel loads",
-     "d": ""
+     "t": "Slow map pins",
+     "d": "opening a busy city took seconds with nothing on screen. Roles now come from an ordered index, a progress bar shows while they load, and a failed load offers Try again."
+    },
+    {
+     "t": "Old listings first",
+     "d": "old postings no longer lead Best match."
+    },
+    {
+     "t": "Sign-up on getemployed.me",
+     "d": "choosing Sign up did nothing. It now takes you to sign-in."
+    },
+    {
+     "t": "An open tab after a release",
+     "d": "a tab left open kept running the old version. It now picks up the new one when you come back to it."
+    },
+    {
+     "t": "Today's list",
+     "d": "Hide and Show work again."
+    },
+    {
+     "t": "Your asks in dark mode",
+     "d": "the card that appears on hover was black on black. It is readable now."
     }
    ],
    "improvements": [
     {
-     "t": "Db: partial index for the feed's active-id read",
-     "d": ""
+     "t": "Filters button",
+     "d": "it sits before the result count, where your eye starts."
+    },
+    {
+     "t": "One word for freshness",
+     "d": "listings say when they were last checked on the employer's source."
+    },
+    {
+     "t": "Privacy policy",
+     "d": "it now names Brevo, which sends some of our emails."
     }
    ],
    "internal": [
     {
-     "t": "Deps: bump seven dependencies and steady the performance check",
+     "t": "A /now page is built for testing. Nobody is redirected to it.",
+     "d": ""
+    },
+    {
+     "t": "Operations console: account sign-in and pipeline views.",
+     "d": ""
+    },
+    {
+     "t": "Search and agent discovery changes, plugin bundle 1.5.1, blog posts for 25 to 27 December.",
+     "d": ""
+    },
+    {
+     "t": "Database index for the feed's active roles, dependency updates, a steadier performance check.",
      "d": ""
     }
    ]
