@@ -7568,6 +7568,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
             preload = getattr(self, "_preload", None)
             if preload:
                 self.send_header("Link", f"</static/{preload}>; rel=preload; as=script")
+            if urllib.parse.urlsplit(getattr(self, "path", "")).path == "/":
+                self.send_header("Link", HOME_LINK_HEADER)     # RFC 8288, for agents
         if getattr(self, "_noindex", False):
             self.send_header("X-Robots-Tag", "noindex, nofollow, noarchive")
         self.send_header("X-Content-Type-Options", "nosniff")
@@ -8125,6 +8127,25 @@ class DashboardHandler(BaseHTTPRequestHandler):
         # MICROSOFT_IDENTITY_ASSOCIATION; neither set means 404.
         elif path == "/.well-known/microsoft-identity-association.json":
             self.send_text(MICROSOFT_IDENTITY_ASSOCIATION, "application/json", max_age=3600, allow_cors=True)
+            return
+
+        elif path == "/.well-known/api-catalog":
+            import oauth_flow
+            self.send_text(json.dumps(oauth_flow.api_catalog(PUBLIC_BASE_URL)),
+                           "application/linkset+json", max_age=3600, allow_cors=True)
+            return
+
+        elif path == "/.well-known/mcp/server-card.json":
+            import guaq_mcp
+            import oauth_flow
+            self.send_text(json.dumps(oauth_flow.server_card(PUBLIC_BASE_URL, guaq_mcp.SERVER_INFO)),
+                           "application/json", max_age=3600, allow_cors=True)
+            return
+
+        elif path == "/auth.md":
+            import oauth_flow
+            self.send_text(oauth_flow.auth_md(PUBLIC_BASE_URL), "text/markdown; charset=utf-8",
+                           max_age=3600, allow_cors=True)
             return
 
         elif path == "/.well-known/openai-apps-challenge":
@@ -14944,6 +14965,10 @@ AI_CRAWLERS = ("GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-S
                # Gemini answers from Google's own index (Googlebot) and Vertex AI grounding
                # (Google-CloudVertexBot); GoogleOther is Google's research/one-off fetcher.
                "Googlebot", "GoogleOther", "Google-CloudVertexBot")
+
+
+HOME_LINK_HEADER = ('</.well-known/api-catalog>; rel="api-catalog", </openapi.json>; rel="service-desc", '
+                    '</docs>; rel="service-doc", </llms.txt>; rel="describedby"')
 
 
 def _robots_txt() -> str:

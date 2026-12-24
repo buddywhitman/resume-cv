@@ -9139,6 +9139,12 @@ window.openClerkAuth = function(mode, _t0){
     var box = el && el.closest && el.closest("section, header, footer, nav, dialog, .sheet");
     track("auth_opened", { mode: mode, section: box ? String(box.className || box.tagName).split(" ")[0].toLowerCase() : "", in_app: IN_APP || "" });
   }
+  // getemployed.me serves this same site. Sign-in lives on jobs.guaqai.me, the domain Clerk knows,
+  // so every sign-in button there hands over to it.
+  if (/(^|\.)getemployed\.me$/i.test((window.location || {}).hostname || "")) {
+    location.assign("https://jobs.guaqai.me/" + (mode === "sign-up" ? "sign-up" : "sign-in") + location.search);
+    return;
+  }
   if (IN_APP && !_inAppAck && !_t0 && showInAppAuth(mode)) return;
   if (!_t0) _authAsk = { mode: mode, at: Date.now(), tries: 0 };
   // A redirect back from Google reloads this page: show the loading screen, not the landing.
@@ -22604,7 +22610,7 @@ function clerkUnavailable(why){
     $("view-app").style.display = "none";
     ensureLandingLight();
     var note = $("authSlow");
-    if (note) note.style.display = "";
+    if (note && !/getemployed\.me$/i.test(location.hostname)) note.style.display = "";
     schedulePostHog();
     return;
   }

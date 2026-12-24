@@ -502,7 +502,67 @@ def authorization_server_metadata(base: str) -> dict[str, Any]:
         "revocation_endpoint_auth_methods_supported": TOKEN_AUTH_METHODS,
         "code_challenge_methods_supported": ["S256"],
         "service_documentation": base + "/connectors",
+        # Auth.md discovery: how an agent registers is ordinary dynamic client registration.
+        "agent_auth": {"skill": base + "/auth.md", "register_uri": base + "/oauth/register"},
     }
+
+
+def api_catalog(base: str) -> dict[str, Any]:
+    """RFC 9727: the two ways in, the REST API and the MCP connector."""
+    return {"linkset": [
+        {"anchor": base + "/v1",
+         "service-desc": [{"href": base + "/openapi.json", "type": "application/json"}],
+         "service-doc": [{"href": base + "/docs", "type": "text/html"}],
+         "status": [{"href": base + "/healthz", "type": "application/json"}]},
+        {"anchor": base + "/mcp",
+         "service-desc": [{"href": base + "/.well-known/mcp/server-card.json", "type": "application/json"}],
+         "service-doc": [{"href": base + "/connectors", "type": "text/html"}]},
+    ]}
+
+
+def server_card(base: str, info: dict) -> dict[str, Any]:
+    return {
+        "serverInfo": {"name": info["name"], "title": info.get("title", ""), "version": info["version"]},
+        "description": "Live jobs from employers' own career sites, hiring profiles, and the signed-in "
+                       "person's profile, feed and application tracker.",
+        "documentationUrl": base + "/connectors",
+        "transport": {"type": "streamable-http", "endpoint": base + "/mcp"},
+        "capabilities": {"tools": {"listChanged": False}, "resources": {"listChanged": False}},
+        "authentication": {"required": True, "schemes": ["oauth2", "bearer"],
+                           "metadata": base + "/.well-known/oauth-protected-resource/mcp"},
+    }
+
+
+def auth_md(base: str) -> str:
+    return f"""# auth.md: Employed by Guaq AI
+
+How an AI agent or client signs in to the Employed job index.
+
+## Who this is for
+
+Agents acting for one person: searching jobs, and reading or updating that person's own profile,
+saved roles and alerts. Nothing here applies to jobs or contacts anyone.
+
+## MCP connector ({base}/mcp)
+
+OAuth 2.1 authorization code flow with PKCE (S256) and dynamic client registration.
+
+- Register: `POST {base}/oauth/register`
+- Authorise: `{base}/oauth/authorize` (the person signs in and approves)
+- Token: `POST {base}/oauth/token`, revoke: `POST {base}/oauth/revoke`
+- Metadata: {base}/.well-known/oauth-authorization-server and {base}/.well-known/oauth-protected-resource/mcp
+- Scopes: `{"`, `".join(RESOURCE_SCOPES)}`
+
+## REST API ({base}/v1)
+
+An API key from {base}/profile, sent as `Authorization: Bearer <key>` or `X-API-Key`.
+Reference: {base}/docs and {base}/openapi.json.
+
+## Limits and revocation
+
+Plans and daily quotas are listed at {base}/docs. The person can revoke a key or disconnect a
+client at any time from their profile. Support: support@guaqai.me
+"""
 
 
 def openid_configuration(base: str) -> dict[str, Any]:
