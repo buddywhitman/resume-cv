@@ -2552,6 +2552,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
 .widen-note .notice-x:hover,.widen-note .notice-x:focus-visible{background:var(--surface-2)}
 #appNotice{margin:12px 24px 0}
 #appNotice:empty{display:none}
+.hero-reassure{margin:14px 0 0;font-size:var(--fs-14);color:var(--c-cream);text-align:center}
 .auth-slow{margin-top:14px;font-size:var(--fs-14);color:var(--cream);opacity:.9}
 .auth-slow button{font:inherit;font-weight:700;text-decoration:underline;color:inherit;
   background:none;border:0;padding:0 2px;cursor:pointer}

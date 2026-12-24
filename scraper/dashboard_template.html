@@ -2758,6 +2758,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
 .widen-note .notice-x:hover,.widen-note .notice-x:focus-visible{background:var(--surface-2)}
 #appNotice{margin:12px 24px 0}
 #appNotice:empty{display:none}
+.hero-reassure{margin:14px 0 0;font-size:var(--fs-14);color:var(--c-cream);text-align:center}
 .auth-slow{margin-top:14px;font-size:var(--fs-14);color:var(--cream);opacity:.9}
 .auth-slow button{font:inherit;font-weight:700;text-decoration:underline;color:inherit;
   background:none;border:0;padding:0 2px;cursor:pointer}
@@ -3026,12 +3027,13 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
         <span class="s" data-i18n="hero_sub1">Straight from the employer's own careers page.</span> <span class="s" data-i18n="hero_sub2">New roles within hours of going live, before job boards get them.</span>
       </p>
       <div class="acts">
-        <button onclick="openClerkAuth('sign-up')" class="btn primary big" data-i18n="cta_primary">Get started ↗</button>
+        <button onclick="openClerkAuth('sign-up')" class="btn primary big" data-i18n="hero_cta">See my matches, free ↗</button>
         <!-- BL-05, jobs first: the second hero action was an anchor to the explainer below
              (still in the nav as "For job seekers"), so the only way to see a single job
              from this page was to make an account. /jobs is the public, signed-out list. -->
         <a href="/jobs" id="heroBrowse" class="btn cream big" data-i18n="cta_secondary">Browse live jobs</a>
       </div>
+      <p class="hero-reassure" data-i18n="hero_reassure">No card needed. Start from your CV or a few questions.</p>
       <!-- Shown only when Clerk has not loaded in time (see clerkUnavailable()). The
            visitor stays on this page rather than being dropped into the app as a shared
            anonymous identity. -->
@@ -5647,6 +5649,8 @@ var I18N = {
     hero_sub2: "New roles within hours of going live, before job boards get them.",
     hero_sub3: "Job-board listings only where they add roles, and always labelled as such.",
     cta_primary: "Get started ↗",
+    hero_cta: "See my matches, free ↗",
+    hero_reassure: "No card needed. Start from your CV or a few questions.",
     cta_secondary: "Browse live jobs",
     hero_caption_prefix: "Indexing",
     hero_caption_mid: "open positions across",
@@ -5806,6 +5810,8 @@ var I18N = {
     hero_sub2: "Les nouveaux postes en quelques heures, avant les sites d'emploi.",
     hero_sub3: "Des annonces de sites d'emploi seulement quand elles ajoutent des offres, et toujours signalées comme telles.",
     cta_primary: "Commencer ↗",
+    hero_cta: "Voir mes offres, gratuit ↗",
+    hero_reassure: "Sans carte bancaire. Partez de votre CV ou de quelques questions.",
     cta_secondary: "Voir les offres en ligne",
     hero_caption_prefix: "Indexation de",
     hero_caption_mid: "postes ouverts sur",
@@ -5965,6 +5971,8 @@ var I18N = {
     hero_sub2: "Neue Stellen binnen Stunden, bevor Jobbörsen sie haben.",
     hero_sub3: "Einträge von Jobbörsen nur, wenn sie Stellen ergänzen, und immer als solche gekennzeichnet.",
     cta_primary: "Loslegen ↗",
+    hero_cta: "Meine Treffer ansehen, gratis ↗",
+    hero_reassure: "Keine Karte nötig. Start mit Lebenslauf oder ein paar Fragen.",
     cta_secondary: "Aktuelle Jobs ansehen",
     hero_caption_prefix: "Wir indizieren",
     hero_caption_mid: "offene Stellen bei",
@@ -6124,6 +6132,8 @@ var I18N = {
     hero_sub2: "Puestos nuevos en cuestión de horas, antes que los portales de empleo.",
     hero_sub3: "Anuncios de portales de empleo solo cuando suman ofertas, y siempre señalados como tales.",
     cta_primary: "Empezar ↗",
+    hero_cta: "Ver mis ofertas, gratis ↗",
+    hero_reassure: "Sin tarjeta. Empieza con tu CV o con unas preguntas.",
     cta_secondary: "Ver empleos activos",
     hero_caption_prefix: "Indexando",
     hero_caption_mid: "puestos abiertos en",
@@ -6283,6 +6293,8 @@ var I18N = {
     hero_sub2: "Vagas novas em poucas horas, antes dos sites de vagas.",
     hero_sub3: "Anúncios de sites de vagas só quando acrescentam vagas, e sempre identificados como tal.",
     cta_primary: "Começar ↗",
+    hero_cta: "Ver minhas vagas, grátis ↗",
+    hero_reassure: "Sem cartão. Comece pelo currículo ou por algumas perguntas.",
     cta_secondary: "Ver vagas abertas",
     hero_caption_prefix: "Indexando",
     hero_caption_mid: "vagas abertas em",
@@ -6442,6 +6454,8 @@ var I18N = {
     hero_sub2: "Nuovi ruoli in poche ore, prima delle bacheche di annunci.",
     hero_sub3: "Annunci dei portali di lavoro solo quando aggiungono offerte, e sempre indicati come tali.",
     cta_primary: "Inizia ↗",
+    hero_cta: "Vedi le offerte per me, gratis ↗",
+    hero_reassure: "Nessuna carta richiesta. Parti dal CV o da qualche domanda.",
     cta_secondary: "Sfoglia le offerte attive",
     hero_caption_prefix: "Indicizzazione di",
     hero_caption_mid: "posizioni aperte su",
@@ -6601,6 +6615,8 @@ var I18N = {
     hero_sub2: "Nieuwe functies binnen enkele uren, vóór de vacaturesites.",
     hero_sub3: "Vacatures van vacaturesites alleen als ze iets toevoegen, en altijd als zodanig gemarkeerd.",
     cta_primary: "Aan de slag ↗",
+    hero_cta: "Bekijk mijn matches, gratis ↗",
+    hero_reassure: "Geen betaalkaart nodig. Begin met je cv of een paar vragen.",
     cta_secondary: "Bekijk actuele vacatures",
     hero_caption_prefix: "We indexeren",
     hero_caption_mid: "openstaande vacatures bij",
@@ -6760,6 +6776,8 @@ var I18N = {
     hero_sub2: "新しい求人を公開から数時間で。求人サイトより先に。",
     hero_sub3: "求人サイトの掲載は、求人が増える場合のみ。必ずその旨を表示します。",
     cta_primary: "はじめる ↗",
+    hero_cta: "自分に合う求人を無料で見る ↗",
+    hero_reassure: "カード不要。履歴書か、いくつかの質問から始められます。",
     cta_secondary: "募集中の求人を見る",
     hero_caption_prefix: "インデックス済み：",
     hero_caption_mid: "件の求人（対象：",
@@ -6919,6 +6937,8 @@ var I18N = {
     hero_sub2: "新职位上线几小时内即可看到，比招聘网站更早。",
     hero_sub3: "只在能补充职位时收录招聘网站的信息,并始终明确标注。",
     cta_primary: "开始使用 ↗",
+    hero_cta: "免费查看适合我的职位 ↗",
+    hero_reassure: "无需银行卡。用简历或回答几个问题即可开始。",
     cta_secondary: "浏览在招职位",
     hero_caption_prefix: "已索引",
     hero_caption_mid: "个空缺职位，覆盖",
@@ -7078,6 +7098,8 @@ var I18N = {
     hero_sub2: "새 채용 공고를 게시 후 몇 시간 안에, 구인 사이트보다 먼저.",
     hero_sub3: "채용 사이트 공고는 공고를 더해 줄 때만 싣고, 항상 그렇다고 표시합니다.",
     cta_primary: "시작하기 ↗",
+    hero_cta: "내 맞춤 공고 무료로 보기 ↗",
+    hero_reassure: "카드 없이, 이력서나 몇 가지 질문으로 시작하세요.",
     cta_secondary: "채용 중인 공고 보기",
     hero_caption_prefix: "색인 중",
     hero_caption_mid: "개의 채용 공고 -",
@@ -7237,6 +7259,8 @@ var I18N = {
     hero_sub2: "Новые вакансии через несколько часов после публикации, раньше job-сайтов.",
     hero_sub3: "Объявления с сайтов вакансий только когда они добавляют вакансии, и всегда с пометкой.",
     cta_primary: "Начать ↗",
+    hero_cta: "Мои вакансии, бесплатно ↗",
+    hero_reassure: "Карта не нужна. Начните с резюме или пары вопросов.",
     cta_secondary: "Смотреть открытые вакансии",
     hero_caption_prefix: "Индексируем",
     hero_caption_mid: "открытых вакансий на",
@@ -7396,6 +7420,8 @@ var I18N = {
     hero_sub2: "وظائف جديدة خلال ساعات من نشرها، قبل مواقع الوظائف.",
     hero_sub3: "إعلانات مواقع الوظائف فقط حين تضيف وظائف، ومع إشارة واضحة إلى ذلك دائمًا.",
     cta_primary: "ابدأ ↗",
+    hero_cta: "اعرض وظائفي مجانًا ↗",
+    hero_reassure: "لا حاجة لبطاقة. ابدأ من سيرتك الذاتية أو ببضعة أسئلة.",
     cta_secondary: "تصفّح الوظائف المتاحة",
     hero_caption_prefix: "نقوم بفهرسة",
     hero_caption_mid: "وظيفة شاغرة عبر",
@@ -7555,6 +7581,8 @@ var I18N = {
     hero_sub2: "Lowongan baru dalam hitungan jam, sebelum situs lowongan mendapatkannya.",
     hero_sub3: "Lowongan dari situs lowongan hanya jika menambah peran, dan selalu ditandai.",
     cta_primary: "Mulai ↗",
+    hero_cta: "Lihat lowongan saya, gratis ↗",
+    hero_reassure: "Tanpa kartu. Mulai dari CV atau beberapa pertanyaan.",
     cta_secondary: "Lihat lowongan aktif",
     hero_caption_prefix: "Mengindeks",
     hero_caption_mid: "posisi terbuka di",
@@ -7714,6 +7742,8 @@ var I18N = {
     hero_sub2: "Vị trí mới chỉ vài giờ sau khi đăng, trước cả các trang tuyển dụng.",
     hero_sub3: "Tin từ trang tuyển dụng chỉ khi bổ sung việc làm, và luôn được ghi rõ.",
     cta_primary: "Bắt đầu ↗",
+    hero_cta: "Xem việc hợp với tôi, miễn phí ↗",
+    hero_reassure: "Không cần thẻ. Bắt đầu từ CV hoặc vài câu hỏi.",
     cta_secondary: "Xem việc làm đang tuyển",
     hero_caption_prefix: "Đang lập chỉ mục",
     hero_caption_mid: "vị trí đang tuyển tại",
@@ -7873,6 +7903,8 @@ var I18N = {
     hero_sub2: "Yeni ilanlar yayına girdikten saatler sonra, iş ilanı sitelerinden önce.",
     hero_sub3: "İş ilanı sitelerinden ilanlar yalnızca yeni ilan eklediklerinde ve her zaman öyle etiketlenerek.",
     cta_primary: "Başla ↗",
+    hero_cta: "Bana uygun ilanlar, ücretsiz ↗",
+    hero_reassure: "Kart gerekmez. CV'nle veya birkaç soruyla başla.",
     cta_secondary: "Açık ilanlara göz at",
     hero_caption_prefix: "Dizinleniyor:",
     hero_caption_mid: "açık pozisyon,",
@@ -8032,6 +8064,8 @@ var I18N = {
     hero_sub2: "Nowe oferty w ciągu kilku godzin, zanim trafią na portale z ofertami.",
     hero_sub3: "Ogłoszenia z portali tylko wtedy, gdy dodają oferty, i zawsze oznaczone jako takie.",
     cta_primary: "Zacznij ↗",
+    hero_cta: "Zobacz moje oferty, za darmo ↗",
+    hero_reassure: "Bez karty. Zacznij od CV lub kilku pytań.",
     cta_secondary: "Przeglądaj aktualne oferty",
     hero_caption_prefix: "Indeksujemy",
     hero_caption_mid: "otwartych stanowisk na",
@@ -9076,6 +9110,13 @@ function wireClerkChunkRetry(){ window.addEventListener("unhandledrejection", fu
 }); }
 
 window.openClerkAuth = function(mode, _t0){
+  // Which button asked for sign-in: the step between a landing visit and a sign-in that was
+  // otherwise only visible as raw clicks.
+  if (!_t0) {
+    var el = window.event && window.event.target;
+    var box = el && el.closest && el.closest("section, header, footer, nav, dialog, .sheet");
+    track("auth_opened", { mode: mode, section: box ? String(box.className || box.tagName).split(" ")[0].toLowerCase() : "", in_app: IN_APP || "" });
+  }
   if (IN_APP && !_inAppAck && !_t0 && showInAppAuth(mode)) return;
   if (!_t0) _authAsk = { mode: mode, at: Date.now(), tries: 0 };
   // A redirect back from Google reloads this page: show the loading screen, not the landing.
