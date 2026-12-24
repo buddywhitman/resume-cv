@@ -7,11 +7,11 @@ Every variable the code reads (194; 75 explained nowhere else yet). Defaults are
 
 | Variable | Default in code | Read in | Explained in |
 | --- | --- | --- | --- |
-| `ACTIVATION_DAILY_CAP` | "15" | activation_email.py | docs/dashboard.md |
-| `ACTIVATION_DIGEST_GAP_DAYS` | "3" | activation_email.py | docs/dashboard.md |
-| `ACTIVATION_IDLE_DAYS` | "3" | activation_email.py | docs/dashboard.md |
-| `ACTIVATION_SECOND_DAYS` | "10" | activation_email.py | docs/dashboard.md |
-| `ACTIVATION_WINDOW_DAYS` | "30" | activation_email.py | docs/dashboard.md |
+| `ACTIVATION_DAILY_CAP` | "15" | activation_email.py | scraper/env.example |
+| `ACTIVATION_DIGEST_GAP_DAYS` | "3" | activation_email.py | scraper/env.example |
+| `ACTIVATION_IDLE_DAYS` | "3" | activation_email.py | scraper/env.example |
+| `ACTIVATION_SECOND_DAYS` | "10" | activation_email.py | scraper/env.example |
+| `ACTIVATION_WINDOW_DAYS` | "30" | activation_email.py | scraper/env.example |
 | `ADAPTIVE_CADENCE` | "1" | scraper.py | - |
 | `ADMIN_EMAIL` | "admin@marketintel.local" | dashboard.py | docs/adr/008-real-auth-honest-data-and-consolidated-schema.md, docs/dashboard.md, docs/deployment/edge_node.md |
 | `ADMIN_PASSWORD` | (none) | apply_tracking.py, dashboard.py, oauth_flow.py | docs/adr/008-real-auth-honest-data-and-consolidated-schema.md, docs/dashboard.md, docs/mcp-connector.md |
