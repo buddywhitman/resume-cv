@@ -89,7 +89,7 @@ applicant-tracking systems, {_BOARDS}, filtered by role, seniority, location, wo
 signals, each with a link to the employer's own application page. It also reaches your own
 account, so you can do in the chat what the web app's Profile, Feed and Saved tabs do: set up or
 edit your profile (paste a CV and let the assistant fill it in), read your ranked feed, save roles
-and track their status, and follow employers. The connector tools never apply for you (the optional auto-apply skill does that in your own browser, with your approval), and it cannot delete your
+and track their status, and follow employers. The connector tools never apply for you, and it cannot delete your
 account, see your API keys or touch billing.</p>
 
 <h2>Connect</h2>
@@ -108,17 +108,16 @@ registration is supported, with discovery at
 <p>Programmatic access without a browser: send an API key from your profile page as
 <code>Authorization: Bearer guaq_sk_...</code>.</p>
 
-<h2 id="apply-pipeline">Tailor a resume and apply, end to end</h2>
-<p>The published plugin bundles two skills that turn discovery into applications, with you in control:</p>
+<h2 id="apply-pipeline">Tailor a resume to each role</h2>
+<p>The published plugin takes you from discovery to a tailored resume. You apply on the employer's own page:</p>
 <ol>
 <li><strong>Discover</strong> with the connector: <code>job-search-from-resume</code> saves your profile and ranks live roles from <code>get_my_feed</code> and <code>search_jobs</code>.</li>
 <li><strong>Tailor</strong> with <code>resume-tailor</code>: maps each requirement to a fact you gave, drafts a one-page resume and a short cover note, and never adds skills or numbers you did not state.</li>
-<li><strong>Apply</strong> with <code>auto-apply</code>: drives your own signed-in browser (Claude's browser, Chrome extension, Playwright MCP or the agent's built-in browser) to fill the employer's own form from an answers sheet you approve once. It pauses for your approval before every submit, stops at CAPTCHAs, logins and questions it cannot answer truthfully, and keeps to a daily cap you set.</li>
 <li><strong>Track</strong> with <code>track_job</code>: each role is recorded as applied, or not applied with the reason, so the Tracker tab matches what was sent.</li>
 </ol>
 <p>Install the plugin: in Claude Code run <code>/plugin marketplace add Guaq-AI/employed-plugins</code>, then <code>/plugin install employed</code>; ChatGPT, Cursor, Copilot, Kiro and the other agents install it from the same repository at
 <a href="https://github.com/Guaq-AI/employed-plugins">github.com/Guaq-AI/employed-plugins</a>, or add the server URL above as a connector with no skills.
-The connector tools themselves never apply for you; only the browser step does, and only with your approval.</p>
+Neither the connector nor the plugin applies for you.</p>
 
 <h2>What you can ask</h2>
 <ul>{prompts}</ul>

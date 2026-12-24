@@ -162,3 +162,13 @@ Open Graph tags. Tests: `tests/test_legal_pages.py` `CrawlerFiles`.
 
 ## `hiring_intel` and the audience gate (2026-12-09)
 `hiring_intel` (organisation seats only) fronts `/v1/intel/<name>`. Its `endpoint` enum is every name in `dashboard.INTEL_API_DOCS` except `roles`, `facets`, `company`, `overview`, `technologies`, `vendors` and `flow`, which other tools already serve (`search_jobs`, `count_jobs`, `company_profile`, `market_signal`); `tests/test_b2b_docs_sync.py` pins that split. A seat sees its organisation's audience endpoints plus the shared ones: another audience's endpoint answers `403 audience_forbidden`, an organisation with no audience yet `403 workspace_pending` (rules in [b2b-personas.md](b2b-personas.md), "Endpoint index by audience"). Not exposed as tools, on purpose: `POST /api/intel/syllabus/parse` (file upload) and `POST /api/intel/coverage-request` (a write on the organisation's behalf) and `POST /api/intel/coverage-status`; both stay web-only. The hiring-signals endpoint (#441) and the NSE mapping (#422) are not on `main` yet; add them when they are.
+
+## Usage analytics (PostHog MCP analytics)
+
+`/mcp` issues no `Mcp-Session-Id`, so each HTTP request stands alone. While PostHog is configured, every tool
+takes two optional arguments, both removed before the tool runs: `context` (why the agent is calling, sent as
+`$mcp_intent`, emails and phone numbers redacted) and `conversation_id` (returned as a JSON text block after a
+call and echoed back, so calls group into one `$session_id`). A client's own id in `_meta` wins (ChatGPT sends
+one and is not asked for ours). With no `context`, the intent is built from the tool's title and closed-list
+filters, never typed text (`$mcp_intent_source = inferred`). `MCP_ANALYTICS_ARGS=off` removes both arguments:
+use it if a directory review objects to parameters the tool itself does not need.

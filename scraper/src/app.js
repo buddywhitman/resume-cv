@@ -8407,7 +8407,7 @@ function mcpGuideHTML(key, open){
              'PASTE_YOUR_KEY_HERE.') + '</span>' +
       '<div class="mcp-copy"><code id="mcpPrompt">' + esc(setup) + '</code>' +
       '<button class="btn sm" data-copy-src="mcpPrompt" data-copy-msg="Setup prompt copied.">Copy prompt</button></div></li>' +
-      '<li><b>Tailor and apply.</b> <span class="s">The plugin\'s <code>resume-tailor</code> and <code>auto-apply</code> skills turn a shortlist into applications: they tailor your resume to each role from facts you give, fill the employer\'s own form in your signed-in browser, ask you before every submit, and log each one to your Tracker. Install: <code>/plugin marketplace add Guaq-AI/employed-plugins</code> (Claude Code), or add it from the repository for Cursor, Copilot, Codex and others.</span>' +
+      '<li><b>Tailor.</b> <span class="s">The plugin\'s <code>resume-tailor</code> skill turns a shortlist into a tailored resume and cover note for each role from facts you give; you apply on the employer\'s own page and log it to your Tracker. Install: <code>/plugin marketplace add Guaq-AI/employed-plugins</code> (Claude Code), or add it from the repository for Cursor, Copilot, Codex and others.</span>' +
         '<div class="mcp-chips">' +
           ['Claude','ChatGPT','Cursor','Copilot','Codex'].map(function(n){ var lg = MCP_LOGO[n] ? '<svg class="mcp-logo" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="' + MCP_LOGO[n] + '"/></svg>' : ''; return '<a class="mcp-chip" href="/connectors#apply-pipeline" target="_blank" rel="noopener">' + lg + 'Add to ' + n + '</a>'; }).join("") +
         '<a class="mcp-chip alt" href="https://github.com/Guaq-AI/employed-plugins" target="_blank" rel="noopener">All plugins on GitHub</a></div></li>' +

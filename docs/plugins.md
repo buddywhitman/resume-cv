@@ -12,6 +12,6 @@
 - The root `.claude-plugin/marketplace.json` (`/plugin marketplace add buddywhitman/resume-cv`) points at `./plugins`, so the old install path keeps working.
 
 
-## Resume tailoring and auto-apply skills
+## Resume tailoring skill
 
-`skills/resume-tailor` and `skills/auto-apply` (listed in `SKILLS` in `plugins/scripts/build.py`) chain with `job-search-from-resume` and `application-tracker`: discover via the connector, tailor from a user-approved fact base, fill the employer's own form in the user's signed-in browser, pause for approval before every submit, stop at CAPTCHAs and logins, respect a daily cap, and record the result with `track_job`. The connector itself stays read/track only. The `/connectors` page section `#apply-pipeline` explains it to users.
+`skills/resume-tailor` chains with `job-search-from-resume` and `application-tracker`: discover via the connector, tailor from a user-approved fact base, then the user applies on the employer's own page and records it with `track_job`. Do not add a skill that drives a browser on other sites or submits applications: the Claude directory refused the bundle for one (`DP_TAG_BAN`, and `DP_TAG_BOUNCE` because the README says it never applies for you), 2026-12-24.

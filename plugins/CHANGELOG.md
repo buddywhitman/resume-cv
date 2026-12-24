@@ -2,6 +2,11 @@
 
 All notable changes to this plugin bundle. Versions follow semantic versioning; the version in every manifest is generated from one place (`scripts/build.py` in the source repository).
 
+## 1.5.2 (2026-12-24)
+
+- Removed the `auto-apply` skill, which drove the user's signed-in browser. No part of the bundle operates other websites or submits applications.
+- The README says what the connector records about a tool call: an optional short reason and a conversation id, for usage analytics.
+
 ## 1.5.1 (2026-12-24)
 
 - The bundle carries one image, the plugin icon, and no other file or text names one, so the Claude directory can check every file. Store screenshots and artwork are still added to the ChatGPT and MiniMax packages.
