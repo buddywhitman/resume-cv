@@ -30,7 +30,6 @@ CLIENT = code("src/shell.html", "src/app.js", "consent.js", "jobmap.js", "dashbo
 # (marker in the code, files it is looked for in, name the privacy policy must use)
 VENDORS = [
     ("us.i.posthog.com", CLIENT, "PostHog"),
-    ("googletagmanager.com", CLIENT, "Google Tag Manager"),
     ("clarity.ms", CLIENT, "Microsoft Clarity"),
     ("fonts.googleapis.com", CLIENT, "Google Fonts"),
     ("logos.hunter.io", CLIENT, "Hunter"),

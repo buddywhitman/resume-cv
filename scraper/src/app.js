@@ -938,7 +938,6 @@ var PH_ON = PH_KEY.indexOf("__") !== 0;
 var PH_READY = false, PH_PENDING = [];
 // One event bus for every analytics destination (docs/observability.md, "Product events").
 //   PostHog   every event; cookieless until consent (see initPostHog's persistence).
-//   GA4       the funnel events below, through GTM's dataLayer, only after consent.
 //   Clarity   the same events as recording markers, only after consent.
 // Sentry owns server errors and PostHog owns browser exceptions, so nothing here goes to
 // Sentry. Throttled at the source, because the free tiers bill per event and a double
@@ -967,20 +966,8 @@ function _trackAllowed(name, props){
   _trackLast[name] = now; _trackLast[sig] = now;
   return ++_trackN <= TRACK_PAGE_CAP;
 }
-// GA4 parameters: primitives only, at most 25, strings cut to 100 characters (GA4's limits).
-function _gaParams(props){
-  var out = {}, n = 0;
-  Object.keys(props || {}).forEach(function(k){
-    var v = props[k];
-    if (n >= 24 || v == null || typeof v === "object" || typeof v === "function") return;
-    out[k.replace(/[^A-Za-z0-9_]/g, "_").slice(0, 40)] = typeof v === "string" ? v.slice(0, 100) : v;
-    n++;
-  });
-  return out;
-}
 function mirrorEvent(name, props){
   if (!MIRROR_EVENTS[name] || !analyticsConsented()) return;
-  try { if (window.dataLayer) window.dataLayer.push(Object.assign({ event: name }, _gaParams(props))); } catch (e) {}
   try { if (window.clarity) window.clarity("event", name); } catch (e) {}
 }
 // E2E only (?e2e_bypass=1, which the server honours only with ENABLE_DEV_BYPASS): the
@@ -1028,14 +1015,13 @@ function track(name, props){
   try { window.posthog.capture(name, props); }
   catch (e) {}
 }
-// The person behind the events. PostHog gets the id and the properties; GA4 gets the id as
-// user_id and Clarity gets it as its custom id (Clarity hashes it in the browser) plus the
+// The person behind the events. PostHog gets the id and the properties; Clarity gets its
+// custom id (Clarity hashes it in the browser) plus the
 // plan as a tag, both only after consent and re-sent when consent arrives later.
 var _lastIdentity = null;
 function mirrorIdentity(){
   if (!_lastIdentity || !analyticsConsented()) return;
   var id = _lastIdentity[0], props = _lastIdentity[1] || {};
-  try { if (window.dataLayer) window.dataLayer.push({ event: "identify", user_id: id, plan_tier: props.plan_tier || props.plan || "" }); } catch (e) {}
   try {
     if (window.clarity) {
       window.clarity("identify", id);

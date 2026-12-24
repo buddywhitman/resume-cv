@@ -56,7 +56,7 @@ class CompactConsent(unittest.TestCase):
         for lang, five in strings.items():
             self.assertEqual(len(five), 5, lang)
             self.assertTrue(all(five), lang)
-            for tool in ("Google Tag Manager", "Microsoft Clarity", "PostHog"):
+            for tool in ("Microsoft Clarity", "PostHog"):
                 self.assertIn(tool, five[1], lang)        # the full sentence names each tool
 
     def test_the_app_re_reads_the_banner_when_the_language_changes(self):

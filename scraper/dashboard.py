@@ -14877,17 +14877,16 @@ _LEGAL_LANG_JS = """
 """ % json.dumps(_LEGAL_LANGS, ensure_ascii=False)
 
 # Applied before first paint, so a dark-mode visitor does not see a flash of the light page.
-# Google Tag Manager, as supplied. Module constants, not f-string text: the script has braces.
+# Analytics loader. A module constant, not f-string text: the script has braces.
 # Date of the privacy policy text a person accepts on finishing onboarding (legal/privacy-policy.html).
 PRIVACY_NOTICE_VERSION = "privacy-2026-11-16"
 with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "consent.js"), encoding="utf-8") as _f:
     _CONSENT_JS = _f.read().rstrip("\n")        # one banner for the app shell and every other page
-_GTM_HEAD = ("<!-- Analytics: GTM + Microsoft Clarity (project yx1ahvib3e) load only after consent -->\n"
+_GTM_HEAD = ("<!-- Analytics: Microsoft Clarity (project zy20d3rnq1) loads only after consent -->\n"
              "<script>" + _CONSENT_JS + "</script>")
 # /docs is a pre-built literal, not one of the f-string pages that interpolate _GTM_HEAD:
 # it used to load Microsoft Clarity unconditionally, before anyone answered the banner.
 DOCS_HTML = DOCS_HTML.replace("</head>", _GTM_HEAD + "\n</head>", 1)
-# No <noscript> GTM iframe: it would load Google without consent.
 _GTM_BODY = ""
 
 _LEGAL_THEME_HEAD = (
@@ -15249,7 +15248,9 @@ _ROBOTS_ALLOW = ("/", "/bot", "/blogs/", "/jobs/", "/connectors", "/support", "/
                  "/llms.txt", "/llms-full.txt", "/.well-known/", "/assets/")
 _ROBOTS_DISALLOW = ("/api/", "/v1/", "/admin", "/onboarding/", "/feed", "/saved",
                     "/referrals", "/feedback", "/profile", "/settings", "/api-mcp", "/webhook/", "/api/webhooks/",
-                    "/go/", "/mcp", "/oauth/", "/cdn-cgi/")
+                    "/go/", "/mcp", "/oauth/", "/cdn-cgi/",
+                    # Field and level slices of a city map: never indexed, and most of the map's URLs.
+                    "/map/*/*/*", "/*?*e2e_bypass")
 AI_CRAWLERS = ("GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-SearchBot",
                "Claude-User", "PerplexityBot", "Perplexity-User", "Google-Extended",
                "Applebot-Extended", "Bingbot", "DuckAssistBot", "Meta-ExternalAgent",
@@ -15677,6 +15678,47 @@ def render_job_hub(path: str):
         _hub_refresh_async(key, lambda: _render_job_hub_fresh(spec, index, key, wait_s=120))
         return stale
     return _render_job_hub_fresh(spec, index, key)
+
+
+HUB_PREWARM_PAUSE_S = float(os.getenv("HUB_PREWARM_PAUSE_S", "3"))
+
+
+def prewarm_hubs(index=None, pause=HUB_PREWARM_PAUSE_S) -> int:
+    """Render and keep every listed /jobs page that has no saved copy, one at a time.
+
+    A page nobody has opened is built on request, only HUB_COLD_RENDERS at once; the rest get a
+    503, which search crawlers walking the sitemap recorded as server errors (2026-12-24). This
+    never waits for a slot, so a visitor always comes first."""
+    index = index or (job_hubs.get_index(db_pool) if db_pool else None)
+    if not index:
+        return 0
+    built = 0
+    for url, _lastmod in job_hubs.all_urls(index):
+        spec = job_hubs.resolve(url, index)
+        if not spec or spec["kind"] == "root":
+            continue
+        key = "hub:" + job_hubs.url_for(spec)
+        if _hub_disk_path(key).exists():
+            continue
+        try:
+            if _render_job_hub_fresh(spec, index, key, wait_s=0) not in (None, HUB_BUSY):
+                built += 1
+        except Exception:
+            log.exception("hub prewarm failed for %s", key)
+        time.sleep(pause)
+    return built
+
+
+def _prewarm_hubs_forever(first_delay=600, interval=6 * 3600):
+    time.sleep(first_delay)
+    while True:
+        try:
+            n = prewarm_hubs()
+            if n:
+                log.info("hub prewarm: built %d pages", n)
+        except Exception as e:  # never let it die
+            log.warning("hub prewarm: %s", e)
+        time.sleep(interval)
 
 
 def render_map_hub(path: str):
@@ -18182,6 +18224,8 @@ def run_server(port=8050):
     # the time to be fully warm; one that serves at once keeps the short bound.
     _first.join(timeout=90 if hw["ready_file"] else 12)
     threading.Thread(target=_warm_public_caches_forever, kwargs={"first_delay": 240}, daemon=True).start()
+    if not IS_BETA:
+        threading.Thread(target=_prewarm_hubs_forever, name="hub-prewarm", daemon=True).start()
     # Beta has no real traffic and no personal data, and every deploy restarts it: the warm pass
     # (about a dozen heavy panel queries, a minute for the coverage scan alone) then ran on
     # each restart in both containers and sat at the top of the edge node CPU. Prod waits

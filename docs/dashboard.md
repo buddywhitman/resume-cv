@@ -411,7 +411,7 @@ pages, `seo_description` for blog posts); a self canonical; no horizontal scroll
 real (blog posts, hubs, watch pages), never a deploy timestamp. Videos are indexed only on
 watch pages: `/demo` and `/demo/assistant` (`WATCH_PAGES`, `VideoObject` JSON-LD, video
 sitemap entries); the landing hero stays a muted loop. Microsoft Clarity (project
-yx1ahvib3e) rides in `_GTM_HEAD` and the template head. Check with
+zy20d3rnq1) rides in `_GTM_HEAD` and the template head. Check with
 `python scripts/audits/seo_audit.py` (prod) or `--base http://127.0.0.1:<port> --all` (local);
 it exits 1 on any finding.
 
@@ -1273,3 +1273,11 @@ public pull requests. Profile skills that match are "corroborated" with the reas
 which is not a mark against anyone. Stored in `work_evidence`, shown only to the person, removed with the account.
 Not yet: other sources, onboarding, sharing with employers.
 
+
+## Hub pages built ahead of crawlers (2026-12-24)
+
+A `/jobs` page with no saved copy is built on request, `HUB_COLD_RENDERS` at a time, and the rest answer 503.
+Search Console counted 43 server errors and Bing reported limited crawl capacity. `prewarm_hubs()` builds every
+listed page that has no saved copy, one every `HUB_PREWARM_PAUSE_S` seconds, never waiting for a render slot, at
+start-up plus ten minutes and every six hours after. `robots.txt` also keeps crawlers off the field and level
+slices of city maps (`/map/*/*/*`), which are never indexed and were most of the map's URLs.

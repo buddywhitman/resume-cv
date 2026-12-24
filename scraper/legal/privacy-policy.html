@@ -29,7 +29,7 @@
 <li>Usage analytics: which pages and features you use and how far you get through sign-up, onboarding and checkout, collected through PostHog. Until you accept analytics in the banner, PostHog keeps no cookie and forgets you when you close the tab. Some events (sign-up, payments, applications you record, the answers above) are sent from our servers and are linked to your account whatever you choose in the banner, because we need them to run and bill the Service.</li>
 <li>Session replays: if you accept analytics in the banner, PostHog records how pages are used (clicks, scrolling, page changes) so we can see where people get stuck. Anything you type into a form is masked.</li>
 <li>Session insights: how pages are used (clicks, scrolling, page views), collected through Microsoft Clarity, which masks text you type. Only if you accept analytics in the banner.</li>
-<li>Google Analytics: if you accept analytics in the banner, Google Tag Manager loads Google Analytics, which records page views and the events above. When you are signed in we pass your account id (not your name or email) and plan to Google Analytics and Microsoft Clarity so their reports count people, not browsers.</li>
+<li>When you are signed in and have accepted analytics, we pass your account id (not your name or email) and plan to Microsoft Clarity so its reports count people, not browsers.</li>
 <li>Company logos and the map: logos next to jobs are loaded from Hunter (logos.hunter.io) and map tiles from OpenFreeMap, so those services see your IP address when your browser fetches them. Fonts are loaded from Google Fonts.</li>
 <li>Error reports: technical details about errors you encounter, collected through Sentry. These can include the page address and your browser type.</li>
 <li>Country: the country your connection comes from, provided by Cloudflare, so we can show prices in your local currency. We use it for display only. The price you pay is set by the billing country of your payment method.</li>
@@ -72,7 +72,7 @@
 <li>Microsoft Clarity, for session insights. Loads only if you accept analytics in the banner.</li>
 <li>Sentry, for error reports.</li>
 <li>Cloudflare, for hosting, security and the country detection described above.</li>
-<li>Google (Tag Manager and Analytics), for usage analytics. Loads only if you accept analytics in the banner; you can decline and the Service works the same. Google also serves our fonts, and Google sign-in if you use it.</li>
+<li>Google, which serves our fonts, and Google sign-in if you use it.</li>
 <li>GitHub, LinkedIn and Microsoft, only if you sign in with them.</li>
 <li>Hunter (company logos) and OpenFreeMap (map tiles), which see the IP address your browser fetches them from.</li>
 <li>Axiom, for server logs, which include your account id and the IP address of each request.</li>
