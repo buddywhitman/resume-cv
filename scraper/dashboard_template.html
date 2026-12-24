@@ -29,7 +29,7 @@ tr:['Analitik ve anonim oturum kayıtlarına izin verilsin mi?','Siteyi gelişti
 pl:['Zezwolić na analitykę i anonimowe nagrania sesji?','Czy możemy używać narzędzi analitycznych (Google Tag Manager, Microsoft Clarity) i nagrywać zanonimizowane sesje (PostHog), aby ulepszać stronę?','Szczegóły','Odrzuć','Akceptuj']};
 function lang(){var l=(document.documentElement.lang||'').slice(0,2).toLowerCase(),s='';
 if(l&&l!=='en'&&T[l])return l;try{s=localStorage.getItem('guaq_lang')||''}catch(e){}return T[s]?s:'en'}
-function ask(){var b=document.createElement('div');b.setAttribute('role','dialog');
+function ask(){var b=document.createElement('div');b.setAttribute('role','dialog');b.id='guaq-consent';
 var dk=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches,bg=dk?'#1b1916':'#FFF9EC',fg=dk?'#FFF9EC':'#14120f';
 b.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:2147483000;max-width:560px;max-height:45vh;overflow:auto;margin:0 auto;padding:10px 12px;background:'+bg+';color:'+fg+';border:2px solid '+fg+';border-radius:10px;box-shadow:4px 4px 0 '+fg+';font-size:14px;line-height:1.4;font-family:inherit;display:flex;gap:8px;flex-wrap:wrap;align-items:center;box-sizing:border-box';
 var sm=window.matchMedia&&matchMedia('(max-width:640px)').matches;if(sm){var t=b.style;t.left=t.right=t.bottom='0';t.maxWidth='none';t.borderRadius='0';t.borderWidth='2px 0 0';t.boxShadow='none';t.padding='8px 12px';t.fontSize='13px';t.gap='8px 10px'}
@@ -8430,7 +8430,7 @@ function maybeSuggestLang(){
   // The analytics-consent banner is pinned to the bottom at the maximum z-index, and on a
   // phone it covered this bar's buttons. Sit above it while it is showing.
   function place(){
-    var cb = document.querySelector("[role=dialog][aria-label='Analytics consent']");
+    var cb = document.querySelector("#guaq-consent");
     var lift = (cb && cb.getClientRects().length) ? (window.innerHeight - cb.getBoundingClientRect().top + 12) : 16;
     bar.style.bottom = Math.max(16, lift) + "px";
   }
@@ -19377,7 +19377,7 @@ function iaTour(persona, auto){
     var s = steps[i], el = target(s), vw = window.innerWidth, vh = window.innerHeight, pw = pop.offsetWidth, ph = pop.offsetHeight;
     // The analytics-consent banner sits above everything at the bottom (max z-index); keep
     // the card above it, or its buttons are unclickable until the banner is answered.
-    var cb = document.querySelector("[role=dialog][aria-label='Analytics consent']");
+    var cb = document.querySelector("#guaq-consent");
     if (cb && cb.getClientRects().length) vh = Math.max(ph + 24, cb.getBoundingClientRect().top - 4);   // fixed: offsetParent is null
     if (!el) { spot.style.display = "none"; pop.style.left = Math.max(12, (vw - pw) / 2) + "px"; pop.style.top = Math.max(12, (vh - ph) / 2) + "px"; return; }
     var r = el.getBoundingClientRect(), pad = 6;
