@@ -327,7 +327,7 @@ the page as before. Category names read through `vendors.category_label`. Tests:
 ## New adopters (GTM triggers): `/intel/adopters/<tool>` and `/api/admin/adopters.csv` (2026-12-22)
 
 "Who just started hiring for Snowflake?" is the trigger outbound sales buys from intent vendors; a
-role that names a tool is budget already spent on it. `adopters.find(conn, tool, country=None)`
+role that names a tool is budget already spent on it. `adopters.compute_all(conn)`
 reads `company_daily.by_skill` (the jobs' `tech_stack` tags, the same keys as `vendors.VENDOR_DEFS`):
 employers whose live roles name the tool on the latest observed day and named it on no day in the
 `LOOKBACK` (60) days up to the start of the `DAYS` (14) window. Same-store: the employer must be
@@ -337,9 +337,15 @@ is the first day inside the window the tool appears.
 
 - `/intel/adopters` lists every tool by category; `/intel/adopters/<tool>` shows the top
   `PUBLIC_ROWS` (5) employers by name and the rest as unnamed rows (the names are not in the HTML),
-  with a mailto for the full list. Cached `TTL_S` (6 h) per tool, statement timeout 15 s; in the
-  sitemap. A tool page with no employer to list (or a note) is served `noindex`.
-- `GET /api/admin/adopters.csv?tool=<slug>&country=<scope>` (admin): up to 500 rows, CSV.
+  with a mailto for the full list. In the sitemap; a tool page with no employer to list (or a note) is
+  served `noindex`.
+- Requests never scan the panel. `adopters.refresh()` computes every tool in one pass (one query per
+  snapshot day, 30 s timeout each) and stores it in `adopters_cache`; a background thread runs it at
+  dashboard start and when a request finds the stored copy older than `TTL_S` (1 h), and it does the
+  work only when the panel has a newer observed day. A failed read serves the last good result; with
+  none yet the page is a 503 with `Retry-After`, never a 404.
+- `/intel/adopters` shows the sales film when `demo_store/saas/teaser.mp4` exists (docs/demo-videos.md).
+- `GET /api/admin/adopters.csv?tool=<slug>&country=<scope>` (admin): every row, CSV, from the same stored result.
 
 Tests: `tests/test_adopters.py`. The SQL was exercised on Postgres with scratch `company_daily` rows
 (long-time user, never-user, new adopter, new adopter in another country, new board): only the two

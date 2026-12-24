@@ -7477,7 +7477,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
         if body and self.command != "HEAD":
             self.wfile.write(body)
 
-    def send_html(self, html: str, status=200):
+    def send_html(self, html: str, status=200, retry_after=None):
         if IS_BETA and "</body>" in html:
             html = html.replace("</body>", _BETA_BADGE + "</body>", 1)
         body_bytes = html.encode("utf-8")
@@ -7514,6 +7514,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
 
         self.send_response(status)
         self.send_header("Content-Type", "text/html; charset=utf-8")
+        if retry_after:
+            self.send_header("Retry-After", str(retry_after))
         if private:
             self.send_header("Cache-Control", "no-cache, no-store, must-revalidate, max-age=0")
             self.send_header("Pragma", "no-cache")
@@ -8131,7 +8133,12 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 self.send_header("Content-Length", "0")
                 self.end_headers()
                 return
-            page = render_adopters_page(path.split("/")[3] if path.count("/") == 3 else None)
+            try:
+                page = render_adopters_page(path.split("/")[3] if path.count("/") == 3 else None)
+            except adopters.Unavailable:
+                self._noindex = True
+                self.send_html(render_b2b_page(), status=503, retry_after=120)
+                return
             if page is None:
                 self.send_html(render_b2b_page(), status=404)
                 return
@@ -9591,14 +9598,11 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 self.send_json({"error": "Unknown tool.", "tools": sorted(adopters.SLUG_TO_TOOL)}, 400)
                 return
             country = (query.get("country") or [""])[0].strip().lower() or None
-            conn = db_pool.getconn()
             try:
-                with conn.cursor() as cur:
-                    cur.execute("SET LOCAL statement_timeout = '30s'")
-                res = adopters.find(conn, tool, country, limit=500)
-                conn.rollback()
-            finally:
-                db_pool.putconn(conn)
+                res = adopters.cached(db_pool, tool, country)
+            except adopters.Unavailable:
+                self.send_json({"error": "Still computing. Retry in two minutes."}, 503)
+                return
             self.send_text(adopters.to_csv(res), "text/csv; charset=utf-8")
             return
         elif path == "/api/admin/reel-pack":
@@ -14701,7 +14705,7 @@ def _render_b2b_page(audience, today, ix_asof=None, demo_state=None):
 
 def render_adopters_page(slug_=None):
     """(html, thin) for /intel/adopters and /intel/adopters/<tool>; None for an unknown tool or no
-    database. thin: no employer to list today (the route marks it noindex)."""
+    database; raises adopters.Unavailable while there is no result yet. thin: no employer to list today (the route marks it noindex)."""
     thin = False
     if slug_ is None:
         page = adopters.render_index(PUBLIC_BASE_URL)
@@ -14710,11 +14714,7 @@ def render_adopters_page(slug_=None):
         tool = adopters.SLUG_TO_TOOL.get(slug_)
         if not tool or not db_pool:
             return None
-        try:
-            res = adopters.cached(db_pool, tool)
-        except Exception as e:
-            log.warning("adopters read failed for %s: %s", tool, e)
-            return None
+        res = adopters.cached(db_pool, tool)     # raises adopters.Unavailable: 503, not 404
         page = adopters.render(res, PUBLIC_BASE_URL, b2b_pages.SALES_EMAIL)
         path = "intel/adopters/" + slug_
         thin = page["thin"]
@@ -17595,6 +17595,8 @@ def run_server(port=8050):
         threading.Thread(target=_warm_intel_forever, kwargs={"first_delay": 300}, daemon=True).start()
     threading.Thread(target=dodo_payments.startup_check, daemon=True).start()
     start_feed_index()
+    if db_pool:
+        adopters.refresh_async(db_pool)     # so the first visitor after a deploy has a result
     if hw["ready_file"]:
         # Hold off accept() until the feed index is loaded (the snapshot makes that seconds),
         # then tell the supervisor, which retires the old worker. Bounded: a missing index

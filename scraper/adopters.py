@@ -16,20 +16,25 @@ import csv
 import datetime
 import html
 import io
+import json
+import logging
 import threading
 import time
 
+import demo_videos
 import vendors
 
 DAYS = 14            # "just started": the tool appears within this many days
 LOOKBACK = 60        # and in none of the employer's roles for this many days before that
-LIMIT = 20
 PUBLIC_ROWS = 5
-TTL_S = 6 * 3600
+TTL_S = 3600           # in-process copy of the stored result
+RETRY_S = 600          # minimum gap between background refreshes
 
 TOOLS = list(vendors.VENDOR_DEFS)
 _CACHE: dict = {}
 _LOCK = threading.Lock()
+_TRIED = 0.0
+log = logging.getLogger(__name__)
 
 
 def slug(tool: str) -> str:
@@ -53,75 +58,135 @@ def _days(cur):
     return d1, cur.fetchone()[0]
 
 
-def find(conn, tool: str, country: str | None = None, limit: int = LIMIT) -> dict:
-    """{"tool", "as_of", "since", "rows": [{company, mentions, open_roles, first_seen}], "total", "note"}."""
+def compute_all(conn) -> dict:
+    """{tool: {"tool", "as_of", "since", "rows", "total", "note", "country"}} for every tool in one
+    pass over the panel: one short indexed query per snapshot day, so no statement runs long
+    on the box that also serves users. rows: {company, mentions, open_roles, first_seen, countries}."""
     import intel
     with conn.cursor() as cur:
+        cur.execute("SET statement_timeout = '30s'")
         d1, d0 = _days(cur)
-        out = {"tool": tool, "as_of": d1.isoformat() if d1 else None, "since": d0.isoformat() if d0 else None,
-               "rows": [], "total": 0, "note": None, "country": country}
+        out = {t: {"tool": t, "as_of": d1.isoformat() if d1 else None, "since": d0.isoformat() if d0 else None,
+                   "rows": [], "total": 0, "note": None if d0 else "Not enough history yet.", "country": None}
+               for t in TOOLS}
         if not d0:
-            out["note"] = "Not enough history yet."
             return out
+        cur.execute("""SELECT company, by_skill, open_roles, by_country FROM company_daily
+                       WHERE snapshot_date = %s AND observed AND by_skill IS NOT NULL""", (d1,))
+        now = cur.fetchall()
+        cur.execute("SELECT company FROM company_daily WHERE snapshot_date = %s AND observed", (d0,))
+        seen = {r[0] for r in cur.fetchall()}
+        before: dict = {}     # company -> tools it named in the window up to d0
+        first: dict = {}      # (company, tool) -> first day after d0 that names it
+        known: set = set()    # tools the tagger produced anywhere before d0
         lo = d0 - datetime.timedelta(days=LOOKBACK)
-        cur.execute("""SELECT 1 FROM company_daily WHERE snapshot_date BETWEEN %s AND %s
-                       AND by_skill ? %s LIMIT 1""", (lo, d0, tool))
-        if not cur.fetchone():
-            out["note"] = (f"{label(tool)} was not tagged anywhere before {d0.isoformat()}, so a new mention "
-                           "cannot be told apart from a new word in the tagger.")
-            return out
-        excl = intel._new_board_companies(conn, d0, d1)
-        ctry = "AND (n.by_country->>%(c)s) ~ '^[0-9]+$' AND (n.by_country->>%(c)s)::int > 0" if country else ""
-        cur.execute(f"""
-            WITH now_ AS (
-                SELECT company, (by_skill->>%(t)s)::int AS k, open_roles, by_country
-                FROM company_daily
-                WHERE snapshot_date = %(d1)s AND observed AND (by_skill->>%(t)s) ~ '^[0-9]+$'
-                  AND (by_skill->>%(t)s)::int > 0),
-            before AS (
-                SELECT DISTINCT company FROM company_daily
-                WHERE snapshot_date BETWEEN %(lo)s AND %(d0)s AND by_skill ? %(t)s),
-            seen AS (SELECT company FROM company_daily WHERE snapshot_date = %(d0)s AND observed)
-            SELECT n.company, n.k, n.open_roles, COUNT(*) OVER () AS total
-            FROM now_ n JOIN seen USING (company)
-            WHERE n.company NOT IN (SELECT company FROM before) AND n.company <> ALL(%(excl)s) {ctry}
-            ORDER BY n.k DESC, n.open_roles DESC, n.company
-            LIMIT %(lim)s""", {"t": tool, "d1": d1, "d0": d0, "lo": lo, "excl": excl, "c": country,
-                               "lim": limit})
-        rows = cur.fetchall()
-        out["total"] = rows[0][3] if rows else 0
-        names = [r[0] for r in rows]
-        first = {}
-        if names:
-            cur.execute("""SELECT company, MIN(snapshot_date) FROM company_daily
-                           WHERE snapshot_date > %s AND snapshot_date <= %s AND company = ANY(%s)
-                             AND by_skill ? %s GROUP BY 1""", (d0, d1, names, tool))
-            first = {c: d.isoformat() for c, d in cur.fetchall()}
-        out["rows"] = [{"company": c, "mentions": k, "open_roles": n, "first_seen": first.get(c)}
-                       for c, k, n, _t in rows]
+        for day in (lo + datetime.timedelta(days=i) for i in range((d1 - lo).days + 1)):
+            cur.execute("""SELECT company, ARRAY(SELECT jsonb_object_keys(by_skill)) FROM company_daily
+                           WHERE snapshot_date = %s AND by_skill IS NOT NULL""", (day,))
+            for company, tools in cur.fetchall():
+                if day <= d0:
+                    known.update(tools)
+                    before.setdefault(company, set()).update(tools)
+                else:
+                    for t in tools:
+                        first.setdefault((company, t), day.isoformat())
+    excl = set(intel._new_board_companies(conn, d0, d1))
+    for t in TOOLS:
+        if t not in known:
+            out[t]["note"] = (f"{label(t)} was not tagged anywhere before {d0.isoformat()}, so a new mention "
+                              "cannot be told apart from a new word in the tagger.")
+    for company, skills, open_roles, by_country in now:
+        if company not in seen or company in excl:
+            continue
+        had = before.get(company, ())
+        for t, k in skills.items():
+            if t in out and t in known and t not in had and int(k) > 0:
+                out[t]["rows"].append({
+                    "company": company, "mentions": int(k), "open_roles": open_roles,
+                    "first_seen": first.get((company, t)),
+                    "countries": [c for c, n in (by_country or {}).items() if int(n) > 0]})
+    for res in out.values():
+        res["rows"].sort(key=lambda r: (-r["mentions"], -r["open_roles"], r["company"]))
+        res["total"] = len(res["rows"])
     return out
 
 
-def cached(pool, tool: str, country: str | None = None) -> dict | None:
-    """find() at most once per TTL_S per (tool, country); one reader per key, others wait for it."""
-    key = (tool, country)
-    hit = _CACHE.get(key)
-    if hit and time.time() - hit[0] < TTL_S:
-        return hit[1]
+class Unavailable(Exception):
+    """No result for this tool yet: the route answers 503 with Retry-After, never 404."""
+
+
+def refresh(conn) -> None:
+    """Recompute every tool and store it, unless the panel has no newer day than what is stored."""
+    with conn.cursor() as cur:
+        cur.execute("CREATE TABLE IF NOT EXISTS adopters_cache "
+                    "(tool TEXT PRIMARY KEY, as_of DATE, payload JSONB NOT NULL)")
+        d1, _ = _days(cur)
+        cur.execute("SELECT COUNT(*), MIN(as_of) FROM adopters_cache")
+        n, stored = cur.fetchone()
+    conn.commit()
+    if n >= len(TOOLS) and stored == d1:
+        return
+    res = compute_all(conn)
+    with conn.cursor() as cur:
+        for t, r in res.items():
+            cur.execute("""INSERT INTO adopters_cache (tool, as_of, payload) VALUES (%s, %s, %s)
+                           ON CONFLICT (tool) DO UPDATE SET as_of = EXCLUDED.as_of, payload = EXCLUDED.payload""",
+                        (t, r["as_of"], json.dumps(r)))
+        cur.execute("RESET statement_timeout")
+    conn.commit()
+
+
+def refresh_async(pool) -> None:
+    """refresh() in a background thread: one at a time, and at most once per RETRY_S."""
+    global _TRIED
     with _LOCK:
-        hit = _CACHE.get(key)
-        if hit and time.time() - hit[0] < TTL_S:
-            return hit[1]
-        conn = pool.getconn()
+        if time.time() - _TRIED < RETRY_S:
+            return
+        _TRIED = time.time()
+
+    def run():
         try:
-            with conn.cursor() as cur:
-                cur.execute("SET LOCAL statement_timeout = '15s'")
-            res = find(conn, tool, country)
-            conn.rollback()
-        finally:
-            pool.putconn(conn)
-        _CACHE[key] = (time.time(), res)
-        return res
+            conn = pool.getconn()
+            try:
+                refresh(conn)
+            except Exception:
+                conn.rollback()
+                raise
+            finally:
+                pool.putconn(conn)
+        except Exception as e:
+            log.warning("adopters refresh failed: %s", e)
+
+    threading.Thread(target=run, name="adopters-refresh", daemon=True).start()
+
+
+def cached(pool, tool: str, country: str | None = None) -> dict:
+    """The stored result for a tool; a failed or slow read serves the last good one. Never runs the
+    panel scan in the request: a stale or missing result starts refresh_async()."""
+    hit = _CACHE.get(tool)
+    if not hit or time.time() - hit[0] >= TTL_S:
+        refresh_async(pool)
+        try:
+            conn = pool.getconn()
+            try:
+                with conn.cursor() as cur:
+                    cur.execute("SET LOCAL statement_timeout = '5s'")
+                    cur.execute("SELECT payload FROM adopters_cache WHERE tool = %s", (tool,))
+                    row = cur.fetchone()
+            finally:
+                conn.rollback()
+                pool.putconn(conn)
+            if row:
+                hit = _CACHE[tool] = (time.time(), row[0])
+        except Exception as e:
+            log.warning("adopters read failed for %s: %s", tool, e)
+    if not hit:
+        raise Unavailable(tool)
+    res = hit[1]
+    if country:
+        rows = [r for r in res["rows"] if country in r.get("countries", ())]
+        res = {**res, "rows": rows, "total": len(rows), "country": country}
+    return res
 
 
 def to_csv(res: dict) -> str:
@@ -150,6 +215,7 @@ CSS = """
 .ad-tools{display:flex;flex-wrap:wrap;gap:8px;padding:0;list-style:none}
 .ad-tools a{display:inline-block;padding:6px 10px;border:1px solid color-mix(in srgb,currentColor 35%,transparent);text-decoration:none}
 .ad-scroll{overflow-x:auto;max-width:100%}
+.ad-film{display:block;width:100%;max-width:720px;aspect-ratio:16/9;margin:0 0 24px;background:#000}
 .ad-wrap{padding-top:28px}.ad-wrap .ad-tools{margin:0 0 22px}.ad-wrap .hub-lede{max-width:80ch}
 @media (max-width:640px){.ad-t th,.ad-t td{padding:8px 6px}.ad-t .ad-open{display:none}}
 """
@@ -174,7 +240,7 @@ def render(res: dict, base: str, sales_email: str) -> dict:
                 f"{res['as_of']}, after none of their roles named it in the {LOOKBACK} days before. "
                 "Read from each employer's own job board; same employers on both dates.") if n else (
                 f"No employer newly named {lab} between {res['since']} and {res['as_of']}.")
-        shown, locked = res["rows"][:PUBLIC_ROWS], res["rows"][PUBLIC_ROWS:]
+        shown, locked = res["rows"][:PUBLIC_ROWS], res["rows"][PUBLIC_ROWS:20]
         body_rows = "".join(
             f'<tr><td>{_e(r["company"])}</td><td class="n">{r["mentions"]}</td><td class="n ad-open">{r["open_roles"]}</td>'
             f'<td class="n">{_e(r["first_seen"] or "")}</td></tr>' for r in shown)
@@ -212,6 +278,15 @@ def render(res: dict, base: str, sales_email: str) -> dict:
                             "read from their own job boards.")[:160]}
 
 
+def _film() -> str:
+    """The sales film, once demo_store/saas/teaser.mp4 is uploaded (never committed)."""
+    if not demo_videos.path_for("adopters", "teaser.mp4"):
+        return ""
+    return ('<video class="ad-film" controls preload="metadata" playsinline '
+            'aria-label="New adopters: 30-second film for sales teams">'
+            f'<source src="{_e(demo_videos.media_url("adopters", "teaser.mp4"))}" type="video/mp4"></video>')
+
+
 def render_index(base: str) -> dict:
     groups: dict = {}
     for t in TOOLS:
@@ -224,7 +299,7 @@ def render_index(base: str) -> dict:
             '<nav class="hub-crumbs"><a href="/intel">Hiring intelligence</a> / New adopters</nav>'
             "<h1>Who just started hiring for a tool</h1>"
             f'<p class="hub-lede">Employers whose live roles name a product they did not name in the {LOOKBACK} days before. '
-            "A role that asks for a tool is a budget already spent on it.</p>" + blocks)
+            "A role that asks for a tool is a budget already spent on it.</p>" + _film() + blocks)
     body = body.replace("</style>", '</style><div class="ad-wrap">', 1) + "</div>"
     return {"title": "Who just started hiring for a tool", "canonical": f"{base}/intel/adopters", "body": body,
             "jsonld": [], "description": "Employers that newly named a product in their live job postings, by tool, "

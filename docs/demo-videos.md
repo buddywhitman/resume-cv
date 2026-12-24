@@ -15,6 +15,8 @@ bind-mounted into the container, so no compose change is needed.
 | `/intel/investors` | `vc` |
 | `/intel/markets` | `quant` |
 
+`saas/teaser.mp4` is the sales film on `/intel/adopters` (URL slug `adopters`); it has no demo page.
+
 Each folder may hold `main.mp4`, `teaser.mp4`, `hero.mp4`, `hero.webm`, `poster.jpg`, `captions.vtt`
 and `chapters.json` (`[{"t": seconds, "title": "..."}]`). Only these names are served. A missing file
 hides its feature; nothing errors.
