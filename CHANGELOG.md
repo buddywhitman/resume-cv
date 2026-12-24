@@ -2,6 +2,29 @@
 
 Every production release, newest first. Generated from each promotion pull request (docs/releasing.md); edit the PR body, not this file.
 
+## [1.8.7] - 2026-12-24
+
+**Ops pipelines; fix map speed, hidden elements, dark popover, stale tab**
+
+Released 2026-12-24. 2 new feature(s), 1 bug fix(es).
+
+### Features
+
+- **Ops pipelines; fix map speed, hidden elements, dark popover, stale tabs**
+- **/now page, console account sign-in, Brevo marketing mail, SEO fixes**
+
+### Bug fixes
+
+- **Feed: old listings stop leading best match; one freshness word; map panel loads**
+
+### Improvements
+
+- **Db: partial index for the feed's active-id read**
+
+### Under the hood
+
+- **Deps: bump seven dependencies and steady the performance check**
+
 ## [1.8.6] - 2026-12-24
 
 **Free accounts see 15 matches and apply to 10 a day**
