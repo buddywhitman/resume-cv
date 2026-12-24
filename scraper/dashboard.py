@@ -77,6 +77,7 @@ import campus_report
 import campus_seats
 import instant_feed
 import links
+import ops_crm
 import surveys
 import coverage_requests
 import liveness
@@ -1885,7 +1886,7 @@ def _schema_fingerprint() -> str:
              risk_engine.RISK_TABLES_SQL, device_manager.SCHEMA_SQL, _entities.SCHEMA_SQL,
              orgs.SCHEMA_SQL, employer_pilot.SCHEMA_SQL, api_keys.SCHEMA_SQL, company_alerts.SCHEMA_SQL,
              company_alerts.NOTICES_SQL, coverage_requests.SCHEMA_SQL, campus.SCHEMA_SQL, campus_seats.SCHEMA_SQL, briefs.SCHEMA_SQL, SETTINGS_SCHEMA_SQL,
-             apply_tracking.SCHEMA_SQL, ADMIN_EMAIL, ADMIN_PASSWORD_HASH, surveys.SCHEMA_SQL]
+             apply_tracking.SCHEMA_SQL, ADMIN_EMAIL, ADMIN_PASSWORD_HASH, surveys.SCHEMA_SQL, ops_crm.SCHEMA_SQL]
     return hashlib.sha256("\x00".join(parts).encode("utf-8")).hexdigest()
 
 
@@ -1957,6 +1958,7 @@ def init_db_schema():
                 cur.execute(campus_seats.SCHEMA_SQL)
                 cur.execute(briefs.SCHEMA_SQL)
                 cur.execute(surveys.SCHEMA_SQL)
+                cur.execute(ops_crm.SCHEMA_SQL)
             except Exception as e:
                 conn.rollback()
                 log.warning("apply tracking schema not applied (%s)", e)
@@ -9704,6 +9706,36 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 return
             self.send_text(adopters.to_csv(res), "text/csv; charset=utf-8")
             return
+        elif path in ("/api/admin/crm", "/api/admin/crm.csv"):
+            if not self.require_admin_auth():
+                return
+            pipeline = (query.get("pipeline", ["sales"])[0] or "sales").lower()
+            if pipeline not in ops_crm.PIPELINES:
+                self.send_json({"error": "unknown pipeline"}, 400)
+                return
+            conn = None
+            try:
+                conn = db_pool.getconn()
+                with conn.cursor() as cur:
+                    rows = ops_crm.list_rows(cur, pipeline)
+                    due = ops_crm.due_counts(cur, datetime.date.today())
+                conn.commit()
+            except Exception as e:
+                if conn:
+                    conn.rollback()
+                log.warning("crm read failed: %s", e)
+                self.send_json({"error": "could not read the pipeline"}, 500)
+                return
+            finally:
+                if conn:
+                    db_pool.putconn(conn)
+            if path.endswith(".csv"):
+                self.send_text(ops_crm.to_csv(rows), "text/csv; charset=utf-8")
+                return
+            self.send_json({"pipeline": pipeline, "pipelines": ops_crm.PIPELINES, "rows": rows,
+                            "due": due, "today": datetime.date.today().isoformat()},
+                           cache_control="private, no-store")
+            return
         elif path == "/api/admin/reel-pack":
             # This week's reel data pack (reel_pack.py), kept six hours: five lists with hooks.
             if not self.require_admin_auth():
@@ -13343,6 +13375,58 @@ class DashboardHandler(BaseHTTPRequestHandler):
         # record of why. Update only touches coins_granted (the field an admin would
         # actually be correcting); id, referrer and referred stay fixed to keep the
         # ledger's identity intact.
+        elif path in ("/api/admin/crm", "/api/admin/link"):
+            if not self.require_admin_auth():
+                return
+            # JSON only: a form on a sibling subdomain can send the cookie but not this type.
+            if not (self.headers.get("Content-Type", "") or "").startswith("application/json"):
+                self.send_json({"error": "send JSON"}, 415)
+                return
+            if path == "/api/admin/link":
+                utm = {f"utm_{k}": str(body[k]).strip() for k in ("source", "medium", "campaign", "content", "term")
+                       if str(body.get(k) or "").strip()}
+                intent = {k: str(body[k]).strip().lower() for k in links.INTENT_KEYS if str(body.get(k) or "").strip()}
+                try:
+                    url = links.build(utm, intent, surface=str(body.get("surface") or "auto"), base=PUBLIC_BASE_URL)
+                except ValueError as e:
+                    self.send_json({"error": str(e)}, 400)
+                    return
+                self.send_json({"url": url})
+                return
+            action = body.get("action")
+            conn = None
+            try:
+                conn = db_pool.getconn()
+                with conn.cursor() as cur:
+                    if action == "save":
+                        out = {"id": ops_crm.save(cur, body.get("row") or {})}
+                    elif action == "delete":
+                        ops_crm.delete(cur, body.get("id"))
+                        out = {"ok": True}
+                    elif action == "import":
+                        rows = ops_crm.from_csv(str(body.get("csv") or ""), str(body.get("pipeline") or ""))
+                        for row in rows:
+                            ops_crm.save(cur, row)
+                        out = {"imported": len(rows)}
+                    else:
+                        raise ValueError("unknown action")
+                conn.commit()
+            except (ValueError, TypeError) as e:
+                if conn:
+                    conn.rollback()
+                self.send_json({"error": str(e)}, 400)
+                return
+            except Exception as e:
+                if conn:
+                    conn.rollback()
+                log.warning("crm write failed: %s", e)
+                self.send_json({"error": "could not save"}, 500)
+                return
+            finally:
+                if conn:
+                    db_pool.putconn(conn)
+            self.send_json(out)
+            return
         elif path == "/api/admin/manage-referral":
             if not self.require_admin_auth():
                 return
@@ -16234,6 +16318,12 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
       font-weight:500;border-bottom:2px solid transparent;margin-bottom:-1px;border-radius:6px 6px 0 0}
     nav.views a:hover{color:var(--ink);background:var(--panel)}
     nav.views a[aria-current="page"]{color:var(--ink);border-bottom-color:var(--accent)}
+    .crm-bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:12px 0}
+    .crm-bar [aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+    .crm-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+    .crm-form label{font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+    .crm-form input,.crm-form select,.crm-form textarea,#crmCsv{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit;font-size:13px}
+    .crm-actions{align-self:end}
 
     /* Support tickets */
     tr.is-open td{background:rgba(53,214,196,.08)}
@@ -16270,11 +16360,13 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
     <a href="#support">Support &amp; moderation</a>
     <a href="#growth">Growth &amp; billing</a>
     <a href="#integrations">Integrations</a>
+    <a href="#pipelines">Pipelines</a>
   </nav>
 
   <div class="kpis" id="kpis"></div>
   <div id="panels"></div>
   <div id="livePane" hidden></div>
+  <div id="crmPane" hidden></div>
 
   <script>
   var D = null;
@@ -16304,6 +16396,8 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
     });
     document.getElementById("kpis").hidden = v !== "overview";
     document.getElementById("livePane").hidden = v !== "live";
+    document.getElementById("crmPane").hidden = v !== "pipelines";
+    if (v === "pipelines") loadCrm();
     setLivePolling(v === "live");
     document.querySelectorAll("details.panel").forEach(function(d){
       d.hidden = d.dataset.view !== v;
@@ -17678,6 +17772,100 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
     });
     loadRisk();
   }
+
+  // ---- Pipelines: sales, marketing, fundraising, grants, partnerships (ops_crm.py) ----
+  var CRM = {pipeline: "sales", data: null, edit: null};
+  var CRM_COLS = [["org","Organisation"],["contact_name","Contact"],["contact_email","Email"],
+    ["stage","Stage"],["amount_note","Value or amount"],["next_action","Next action"],
+    ["next_action_at","By (date)"],["owner","Owner"],["source_url","Source link"],["notes","Notes"]];
+  async function crmPost(path, payload){
+    var res = await fetch(path, {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(payload)});
+    var out = await res.json().catch(function(){ return {error: "HTTP " + res.status}; });
+    if (!res.ok) throw new Error(out.error || "HTTP " + res.status);
+    return out;
+  }
+  async function loadCrm(){
+    var pane = document.getElementById("crmPane");
+    try{
+      var res = await fetch("/api/admin/crm?pipeline=" + CRM.pipeline);
+      CRM.data = await res.json();
+      if (CRM.data.error) throw new Error(CRM.data.error);
+      renderCrm();
+    }catch(e){ pane.innerHTML = '<div class="empty">Could not load the pipeline: ' + esc(e.message) + '</div>'; }
+  }
+  function crmField(key, label, value){
+    var id = "crm_" + key, v = esc(value || "");
+    if (key === "stage")
+      return '<label>' + label + '<select id="' + id + '">' + CRM.data.pipelines[CRM.pipeline].map(function(s){
+        return '<option' + (s === value ? " selected" : "") + '>' + esc(s) + '</option>'; }).join("") + '</select></label>';
+    if (key === "notes") return '<label>' + label + '<textarea id="' + id + '" rows="3">' + v + '</textarea></label>';
+    var type = key === "next_action_at" ? "date" : key === "contact_email" ? "email" : "text";
+    return '<label>' + label + '<input id="' + id + '" type="' + type + '" value="' + v + '"></label>';
+  }
+  function renderCrm(){
+    var d = CRM.data, edit = CRM.edit || {};
+    var chips = Object.keys(d.pipelines).map(function(p){
+      var due = d.due[p] ? ' <span class="pill warn">' + d.due[p] + ' due</span>' : "";
+      return '<button class="btn" data-crm-pipeline="' + p + '" aria-pressed="' + (p === CRM.pipeline) + '">' +
+        esc(p.charAt(0).toUpperCase() + p.slice(1)) + due + '</button>';
+    }).join(" ");
+    var list = table(["Organisation","Contact","Stage","Next action","Owner",""], d.rows, function(r){
+      var late = r.next_action_at && r.next_action_at <= d.today && ["won","lost","done","dropped","closed","passed","awarded","rejected"].indexOf(r.stage) < 0;
+      var link = /^https?:\/\//i.test(r.source_url || "") ? ' <a href="' + esc(r.source_url) + '" target="_blank" rel="noopener noreferrer">↗</a>' : "";
+      return ['<td><strong>' + esc(r.org) + '</strong>' + link + (r.amount_note ? '<br><span class="hint">' + esc(r.amount_note) + '</span>' : "") + '</td>',
+        '<td>' + esc(r.contact_name || "") + (r.contact_email ? '<br><a href="mailto:' + esc(r.contact_email) + '">' + esc(r.contact_email) + '</a>' : "") + '</td>',
+        '<td>' + esc(r.stage) + '</td>',
+        '<td>' + esc(r.next_action || "") + (r.next_action_at ? '<br><span class="pill ' + (late ? "bad" : "ok") + '">' + esc(r.next_action_at) + '</span>' : "") + '</td>',
+        '<td>' + esc(r.owner || "") + '</td>',
+        '<td><button class="btn" data-crm-edit="' + r.id + '">Edit</button></td>'];
+    });
+    document.getElementById("crmPane").innerHTML =
+      '<div class="crm-bar">' + chips + '<span class="spacer"></span><a class="btn" href="/api/admin/crm.csv?pipeline=' + CRM.pipeline + '">Export CSV</a></div>' +
+      list +
+      '<details class="panel"' + (CRM.edit ? " open" : "") + '><summary>' + (edit.id ? "Edit " + esc(edit.org) : "Add to " + esc(CRM.pipeline)) + '</summary><div class="body">' +
+      '<form id="crmForm" class="crm-form">' + CRM_COLS.map(function(c){ return crmField(c[0], c[1], edit[c[0]]); }).join("") +
+      '<div class="crm-actions"><button class="btn" type="submit">Save</button>' +
+      (edit.id ? ' <button class="btn" type="button" id="crmCancel">Cancel</button> <button class="btn" type="button" id="crmDelete">Delete</button>' : "") +
+      '</div></form><div id="crmMsg" role="status"></div></div></details>' +
+      '<details class="panel"><summary>Import CSV <span class="hint">header line with org, contact_name, contact_email, stage, next_action, next_action_at, owner, notes</span></summary><div class="body">' +
+      '<textarea id="crmCsv" rows="5" aria-label="CSV to import" style="width:100%"></textarea><br><button class="btn" type="button" id="crmImport">Import into ' + esc(CRM.pipeline) + '</button></div></details>' +
+      '<details class="panel"><summary>Tracking link <span class="hint">campaign links that land on the right roles</span></summary><div class="body"><form id="linkForm" class="crm-form">' +
+      [["source","Source (e.g. ig_bio)"],["medium","Medium (e.g. reel)"],["campaign","Campaign (l2_batch_2612)"],["content","Content id (R001)"],
+       ["place","Country slug (india)"],["city","City slug"],["field","Field slug"],["level","Level (entry)"],["company","Company"],["view","View (map)"]]
+      .map(function(f){ return '<label>' + f[1] + '<input name="' + f[0] + '"></label>'; }).join("") +
+      '<div class="crm-actions"><button class="btn" type="submit">Build link</button></div></form><p id="linkOut" class="mono" role="status"></p></div></details>';
+  }
+  document.getElementById("crmPane").addEventListener("click", async function(e){
+    var b = e.target.closest("button"); if (!b) return;
+    var msg = document.getElementById("crmMsg");
+    try{
+      if (b.dataset.crmPipeline){ CRM.pipeline = b.dataset.crmPipeline; CRM.edit = null; return loadCrm(); }
+      if (b.dataset.crmEdit){ CRM.edit = CRM.data.rows.filter(function(r){ return String(r.id) === b.dataset.crmEdit; })[0]; return renderCrm(); }
+      if (b.id === "crmCancel"){ CRM.edit = null; return renderCrm(); }
+      if (b.id === "crmDelete" && window.confirm("Delete " + CRM.edit.org + " from " + CRM.pipeline + "?")){
+        await crmPost("/api/admin/crm", {action:"delete", id: CRM.edit.id}); CRM.edit = null; return loadCrm(); }
+      if (b.id === "crmImport"){
+        var out = await crmPost("/api/admin/crm", {action:"import", pipeline: CRM.pipeline, csv: document.getElementById("crmCsv").value});
+        window.alert("Imported " + out.imported + " rows."); return loadCrm(); }
+    }catch(err){ if (msg) msg.textContent = err.message; window.alert(err.message); }
+  });
+  document.getElementById("crmPane").addEventListener("submit", async function(e){
+    e.preventDefault();
+    try{
+      if (e.target.id === "linkForm"){
+        var data = {}; new FormData(e.target).forEach(function(v, k){ data[k] = v; });
+        var out = await crmPost("/api/admin/link", data);
+        document.getElementById("linkOut").textContent = out.url; return; }
+      var row = {pipeline: CRM.pipeline};
+      CRM_COLS.forEach(function(c){ row[c[0]] = document.getElementById("crm_" + c[0]).value; });
+      if (CRM.edit) row.id = CRM.edit.id;
+      await crmPost("/api/admin/crm", {action:"save", row: row});
+      CRM.edit = null; loadCrm();
+    }catch(err){
+      var target = document.getElementById(e.target.id === "linkForm" ? "linkOut" : "crmMsg");
+      target.textContent = err.message;
+    }
+  });
 
   async function load(){
     try{

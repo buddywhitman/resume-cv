@@ -456,6 +456,15 @@ referrer or the Instagram user agent (`instant_feed.wants_now`; `?full=1`, `?ref
   that says so. At most three roles per employer; aggregator re-posts are left out.
 - `noindex` (it differs by visitor). Rows are cached ten minutes per place and field.
 
+## Ops console pipelines (ops_crm.py, 2026-12-24)
+
+The `#pipelines` view holds the team's sales, marketing, fundraising, grants and partnership
+rows (`ops_leads`): stage, next action and date, owner, source link. Rows due today or overdue
+are counted on each pipeline. CSV import is all or nothing; export neutralises spreadsheet
+formulas. A tracking-link form there builds campaign links with `links.build`. Admin only; JSON
+writes only. **Rows live in Postgres and never in this repository.** A demo builder with
+document upload is not built.
+
 ## Public job maps: `/map` (map_hubs.py, 2026-12-08)
 
 The visual, shareable twin of the `/jobs` hubs, made for links that travel (reels, DMs,
