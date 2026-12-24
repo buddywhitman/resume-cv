@@ -7966,7 +7966,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
             if verify_admin_session(self.cookies().get("adm_session", "")):
                 self.send_html(ADMIN_PORTAL_HTML)
             else:
-                self.send_html(ADMIN_LOGIN_HTML, status=401)
+                self.send_html(admin_login_page(), status=401)
             return
 
         elif path == "/admin/logout":
@@ -11457,8 +11457,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
         if path == "/admin/login":
             if admin_login_locked(client_ip):
                 log.warning("admin login refused (locked out) from %s", client_ip)
-                self.send_html(ADMIN_LOGIN_HTML.replace(
-                    "<!--ERR-->",
+                self.send_html(admin_login_page(
                     '<p class="err" role="alert">Too many attempts. Try again in 15 minutes.</p>'
                 ), status=429)
                 return
@@ -11475,8 +11474,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 # was right is not something an unauthenticated caller gets to learn.
                 log.warning("admin login failed from %s", self.get_client_ip())
                 record_admin_failure(client_ip)
-                self.send_html(ADMIN_LOGIN_HTML.replace(
-                    "<!--ERR-->",
+                self.send_html(admin_login_page(
                     '<p class="err" role="alert">That email and password did not match.</p>'
                 ), status=401)
                 return
@@ -11487,6 +11485,39 @@ class DashboardHandler(BaseHTTPRequestHandler):
                              self.admin_cookie_header(issue_admin_session()))
             self.send_header("Content-Length", "0")
             self.end_headers()
+            return
+
+        # 0a. The console's "signed in with your Employed account" door. The Bearer header is
+        # the whole credential (no cross-site form can set one); the role is read server-side.
+        if path == "/admin/clerk-login":
+            role = None
+            conn = None
+            try:
+                claimed = self.headers.get("X-Clerk-User-Id", "") or ""
+                if self.headers.get("Authorization", "").startswith("Bearer ") and claimed and db_pool:
+                    clerk_id = self.resolve_clerk_id(claimed)
+                    if clerk_id and clerk_id not in SYNTHETIC_IDENTITIES:
+                        conn = db_pool.getconn()
+                        with conn.cursor() as cur:
+                            role = self.platform_role(cur, clerk_id)
+                        conn.commit()
+            except Exception as e:
+                log.warning("admin Clerk sign-in failed: %s", e)
+            finally:
+                if conn:
+                    db_pool.putconn(conn)
+            if role != "admin":
+                self.send_json({"error": "not_admin"}, 403)
+                return
+            log.info("admin sign-in with Clerk from %s", self.get_client_ip())
+            body_bytes = b'{"ok": true}'
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Set-Cookie", self.admin_cookie_header(issue_admin_session()))
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Content-Length", str(len(body_bytes)))
+            self.end_headers()
+            self.wfile.write(body_bytes)
             return
 
         # 0b. Resume import - pre-fills onboarding fields from an uploaded resume or a
@@ -16011,8 +16042,10 @@ ADMIN_LOGIN_HTML = """<!DOCTYPE html>
 <body>
   <form method="POST" action="/admin/login">
     <h1>Ops console</h1>
-    <p class="sub">Staff access. Signed-in owners reach this without a second password.</p>
+    <p class="sub">Staff access. Sign in with your Employed account, or with the admin password.</p>
     <!--ERR-->
+    <button type="button" id="clerkBtn" hidden>Continue with Google or your Employed account</button>
+    <p class="sub" id="clerkMsg" role="status" hidden></p>
     <div>
       <label for="email">Admin email</label>
       <input id="email" name="email" type="email" autocomplete="username" required autofocus>
@@ -16021,12 +16054,53 @@ ADMIN_LOGIN_HTML = """<!DOCTYPE html>
       <label for="password">Password</label>
       <input id="password" name="password" type="password" autocomplete="current-password" required>
     </div>
-    <button type="submit">Sign in</button>
+    <button type="submit">Sign in with password</button>
+    <a href="/?view=intel">Open the hiring intelligence workspace →</a>
     <a href="/">← Back to the app</a>
   </form>
+  <!--CLERK-->
 </body>
 </html>
 """
+
+# Loaded on the sign-in page only when Clerk is configured. A platform admin who is already
+# signed in to the app goes straight through; anyone else is told which account they are on.
+_ADMIN_CLERK_HTML = """<script defer crossorigin="anonymous" src="https://__CLERK_FRONTEND_API__/npm/@clerk/ui@1.47.2/dist/ui.browser.js"></script>
+  <script defer crossorigin="anonymous" data-clerk-publishable-key="__CLERK_PUBLISHABLE_KEY__" src="https://__CLERK_FRONTEND_API__/npm/@clerk/clerk-js@6.50.1/dist/clerk.browser.js"></script>
+  <script>
+  window.addEventListener("load", async function () {
+    var btn = document.getElementById("clerkBtn"), msg = document.getElementById("clerkMsg");
+    function say(t) { msg.textContent = t; msg.hidden = !t; }
+    try {
+      await window.Clerk.load(window.__internal_ClerkUICtor ? { ui: { ClerkUI: window.__internal_ClerkUICtor } } : {});
+    } catch (e) { return; }
+    btn.hidden = false;
+    async function enter() {
+      var token = await window.Clerk.session.getToken();
+      var res = await fetch("/admin/clerk-login", { method: "POST",
+        headers: { "Authorization": "Bearer " + token, "X-Clerk-User-Id": window.Clerk.user.id } });
+      if (res.ok) { location.replace("/admin"); return; }
+      var who = window.Clerk.user.primaryEmailAddress;
+      say((who ? who.emailAddress : "This account") + " is not a platform admin.");
+      btn.textContent = "Use a different account";
+      btn.onclick = async function () { await window.Clerk.signOut(); location.reload(); };
+    }
+    btn.onclick = function () {
+      if (window.Clerk.user) { enter(); return; }
+      window.Clerk.openSignIn({ forceRedirectUrl: "/admin", signUpForceRedirectUrl: "/admin" });
+    };
+    if (window.Clerk.user) enter();
+  });
+  </script>"""
+
+
+def admin_login_page(error_html: str = "") -> str:
+    clerk = ""
+    if CLERK_PUBLISHABLE_KEY and CLERK_FRONTEND_API:
+        clerk = (_ADMIN_CLERK_HTML.replace("__CLERK_PUBLISHABLE_KEY__", CLERK_PUBLISHABLE_KEY)
+                 .replace("__CLERK_FRONTEND_API__", CLERK_FRONTEND_API))
+    return ADMIN_LOGIN_HTML.replace("<!--ERR-->", error_html).replace("<!--CLERK-->", clerk)
+
 
 ADMIN_PORTAL_HTML = """<!DOCTYPE html>
 <html lang="en" data-theme="dark">

@@ -529,6 +529,11 @@ just after the December core update.
 | `mem0_store.py` | Agent memory (mem0) in its own `mem0` schema on the edge Postgres, with local embeddings; configured by `MEM0_DATABASE_URL`. |
 
 ## Identity and write rules (pre-v1 security pass)
+
+**Ops console sign-in (`/admin`).** Either the admin email and password, or an Employed
+account whose verified role is `admin`: the sign-in page loads Clerk, and `POST
+/admin/clerk-login` exchanges the Bearer session for the same `adm_session` cookie (2026-12-24;
+before this the page ignored an existing Clerk session and always asked for the password).
 - **A request-supplied email is never identity.** `platform_role`, account merges and org-seat binding all
   read `users.verified_email` (from Clerk webhooks, else the Clerk Backend API via `verified_email_for`).
   Previously setting your profile email to the admin's address made you admin, and merge-by-email let
