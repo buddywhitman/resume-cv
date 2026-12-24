@@ -131,6 +131,9 @@ class GapTests(unittest.TestCase):
         body = campus.page_body()
         for v in ("placement", "hod", "provost"):
             self.assertIn(f'data-cpview="{v}"', body)
+        # Owner, 2026-12-24: the page opens on the HoD or dean view.
+        self.assertIn('data-cpview="hod" aria-pressed="true"', body)
+        self.assertIn('data-view="hod"', body)
         self.assertIn("window.CP_FIRST=", body)
         self.assertNotIn("</script><", body.split("window.CP_FIRST=")[1].split(";(function")[0])
 

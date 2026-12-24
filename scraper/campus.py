@@ -558,7 +558,7 @@ def page_body() -> str:
                     for v in range(y - 1, y + 4))
     first = json.dumps(sample()).replace("</", "<\\/")
     tree = json.dumps({f: specialisations(f) for f in DISCIPLINES}).replace("</", "<\\/")
-    pills = "".join(f'<button type="button" class="cp-pill" data-cpview="{k}" aria-pressed="{str(k == "placement").lower()}">{v}</button>'
+    pills = "".join(f'<button type="button" class="cp-pill" data-cpview="{k}" aria-pressed="{str(k == "hod").lower()}">{v}</button>'
                     for k, v in _VIEWS)
     fields = _options({f: v[0] for f, v in DISCIPLINES.items()}, "engineering")
     return f"""
@@ -588,7 +588,7 @@ A view each for the placement head, the HoD and leadership.</p>
 </form>
 </section>
 
-<section id="cpDash" class="cp-dash" data-view="placement">
+<section id="cpDash" class="cp-dash" data-view="hod">
 <div class="cp-dash-top">
 <h2 id="cpDashH">Sample</h2>
 <div class="cp-pills" role="group" aria-label="View as">{pills}</div>
