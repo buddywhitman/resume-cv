@@ -9691,7 +9691,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
         elif path == "/api/campus/sample":
             # The /campus demo dashboard: made-up numbers from the batch typed, never a DB read.
             q1 = lambda k: (query.get(k) or [None])[0]   # noqa: E731
-            self.send_json(campus.sample(q1("batch"), q1("degree"), q1("branch"), q1("students")),
+            self.send_json(campus.sample(q1("batch"), q1("field"), q1("spec"), q1("students"),
+                                         q1("level"), q1("geo")),
                            cache_control=_PUBLIC_CACHE)
             return
 

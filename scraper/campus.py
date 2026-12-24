@@ -38,93 +38,187 @@ BRANCHES = {
     "management": "Management", "other": "Other",
 }
 
-# Sample shape only: a plausible weekly open-role range and the role mix each branch tends to
-# apply to. These make the demo look like a real batch; none of it is shown as a fact.
-_ROLE_RANGE = {
-    "cse": (900, 1400), "it": (800, 1250), "ai_ds": (500, 900), "ece": (380, 650), "eee": (240, 420),
-    "mech": (180, 340), "civil": (90, 200), "chem": (60, 150), "biotech": (50, 120),
-    "commerce": (300, 520), "management": (350, 600), "other": (150, 300),
+# The disciplines a campus teaches and their specialisations. Each specialisation lists the
+# skills entry-level postings ask for with the course that would carry each, then the newer
+# skills no course carries yet. Sample shape only: real pilots compute this from live postings.
+DISCIPLINES = {
+    "engineering": ("Engineering", "Graduate engineer", {
+        "cse": ("Computer science and IT",
+                "Python:Programming;Data structures and algorithms:Data structures;SQL:Databases;Git:Software engineering;REST APIs:Web technologies;Cloud basics:Distributed systems",
+                "LLM application development:Software engineering;Platform engineering:Distributed systems"),
+        "ai_ds": ("AI and data science",
+                  "Python:Programming;Statistics:Probability and statistics;SQL:Databases;Machine learning:Machine learning;Data pipelines:Big data;Model evaluation:Machine learning",
+                  "Retrieval and agent systems:Machine learning;LLM evaluation:Natural language processing"),
+        "ece": ("Electronics and communication",
+                "Embedded C:Microprocessors;Microcontrollers:Embedded systems;Communication protocols:Embedded systems;Verilog:Digital design;PCB design:Electronics lab;MATLAB:Signals and systems",
+                "RISC-V design:Digital design;Edge AI on microcontrollers:Embedded systems"),
+        "eee": ("Electrical",
+                "Power systems analysis:Power systems;MATLAB and Simulink:Control systems;PLC programming:Industrial drives;Electrical CAD:Machines lab;Protection and relays:Switchgear;Python:Programming",
+                "Battery management systems:Power electronics;Grid-scale storage:Power systems"),
+        "mech": ("Mechanical",
+                 "SolidWorks or CATIA:Machine drawing;GD&T:Manufacturing processes;Simulation (FEA):Finite element methods;Lean basics:Industrial engineering;AutoCAD:Machine drawing;Excel and data analysis:Industrial engineering",
+                 "EV thermal management:Heat transfer;Digital twins:CAD and CAM"),
+        "civil": ("Civil",
+                  "AutoCAD:Building drawing;STAAD or ETABS:Structural analysis;Project scheduling:Construction management;Quantity surveying:Estimation;GIS:Surveying;Site safety:Construction management",
+                  "Building information modelling (BIM):Building drawing;Low-carbon materials:Concrete technology"),
+        "chem": ("Chemical",
+                 "Process simulation:Process design;Process safety:Plant safety;P&ID reading:Instrumentation;Mass and energy balances:Process calculations;Quality systems:Plant design;Excel and data analysis:Process calculations",
+                 "Green hydrogen processes:Reaction engineering;Carbon capture:Mass transfer"),
+    }),
+    "medicine": ("Medicine and dentistry", "Resident medical officer", {
+        "mbbs": ("MBBS / MD",
+                 "Clinical assessment:Clinical postings;Emergency care (BLS, ACLS):Emergency medicine;Electronic medical records:Community medicine;Patient communication:Clinical postings;Pharmacology in practice:Pharmacology;Research methods:Community medicine",
+                 "Telemedicine consultation:Community medicine;Clinical decision support tools:Medicine"),
+        "dental": ("Dentistry",
+                   "Restorative procedures:Conservative dentistry;Infection control:Oral pathology;Patient counselling:Public health dentistry;Radiograph reading:Oral radiology;Endodontics:Conservative dentistry;Practice records:Public health dentistry",
+                   "CAD/CAM dentistry:Prosthodontics;Clear aligner planning:Orthodontics"),
+    }),
+    "nursing": ("Nursing", "Staff nurse", {
+        "general": ("General nursing",
+                    "Medication administration:Medical-surgical nursing;Vital signs and triage:Fundamentals;Infection control:Microbiology;Patient documentation:Fundamentals;BLS:Medical-surgical nursing;IV therapy:Medical-surgical nursing",
+                    "Nursing informatics:Fundamentals;Remote patient monitoring:Community health"),
+        "critical": ("Critical care",
+                     "Ventilator care:Critical care;ACLS:Critical care;Haemodynamic monitoring:Critical care;Infection control:Microbiology;Patient documentation:Nursing management;Emergency triage:Medical-surgical nursing",
+                     "Tele-ICU workflows:Critical care;Early warning score systems:Nursing management"),
+    }),
+    "health": ("Health sciences", "Clinical associate", {
+        "pharmacy": ("Pharmacy",
+                     "Drug dispensing:Hospital pharmacy;Pharmacovigilance:Pharmacology;GMP and documentation:Pharmaceutics;Regulatory submissions:Jurisprudence;Clinical data entry:Clinical pharmacy;Analytical instruments (HPLC):Pharmaceutical analysis",
+                     "Real-world evidence:Clinical pharmacy;AI-assisted safety case processing:Pharmacology"),
+        "physio": ("Physiotherapy",
+                   "Musculoskeletal assessment:Orthopaedics;Exercise prescription:Exercise therapy;Electrotherapy:Electrotherapy;Neuro rehabilitation:Neurology;Patient documentation:Community physiotherapy;Sports injury care:Sports physiotherapy",
+                   "Tele-rehabilitation:Community physiotherapy;Wearable motion analysis:Biomechanics"),
+        "public_health": ("Public health",
+                          "Epidemiology:Epidemiology;Biostatistics:Biostatistics;Survey design:Research methods;Programme monitoring:Health management;R or Stata:Biostatistics;Report writing:Research methods",
+                          "Health data interoperability (ABDM, FHIR):Health management;Climate and health analysis:Environmental health"),
+    }),
+    "management": ("Management", "Management trainee", {
+        "general": ("General management / MBA",
+                    "Advanced Excel:Business analytics;Business writing:Communication;Stakeholder management:Organisational behaviour;SQL:Business analytics;Project management:Operations;Presenting:Communication",
+                    "AI workflow design:Business analytics;Product analytics:Marketing"),
+        "marketing": ("Marketing",
+                      "Digital advertising:Marketing management;Market research:Research methods;CRM tools:Sales management;Content writing:Communication;Excel and data analysis:Marketing analytics;SEO:Digital marketing",
+                      "AI search visibility (GEO):Digital marketing;Marketing mix modelling:Marketing analytics"),
+        "hr": ("Human resources",
+               "Recruiting and screening:Talent acquisition;Employment law basics:Labour law;HRIS tools:HR systems;Excel and reporting:HR analytics;Onboarding design:Training and development;Payroll basics:Compensation",
+               "Skills-based hiring:Talent acquisition;People analytics:HR analytics"),
+        "ops": ("Operations and supply chain",
+                "Advanced Excel:Operations research;Inventory planning:Supply chain;SAP or ERP:Enterprise systems;Lean basics:Quality management;Logistics:Supply chain;SQL:Enterprise systems",
+                "Supply chain control towers:Supply chain;Scope 3 emissions tracking:Quality management"),
+    }),
+    "commerce": ("Commerce and finance", "Finance analyst", {
+        "accounting": ("Accounting and audit",
+                       "Tally or accounting software:Financial accounting;GST and TDS:Taxation;Advanced Excel:Business statistics;Auditing standards:Auditing;Financial reporting:Corporate accounting;Reconciliations:Financial accounting",
+                       "Continuous audit with analytics:Auditing;ESG and BRSR reporting:Corporate accounting"),
+        "finance": ("Finance and banking",
+                    "Financial modelling:Financial management;Valuation:Investment analysis;Advanced Excel:Business statistics;SQL:Business statistics;Credit analysis:Banking;Power BI or Tableau:Business statistics",
+                    "Python for finance:Business statistics;Digital public infrastructure payments:Banking"),
+        "economics": ("Economics",
+                      "Econometrics:Econometrics;R or Python:Econometrics;Excel and data analysis:Statistics;Policy briefs:Public economics;Survey data:Statistics;Data visualisation:Statistics",
+                      "Causal inference:Econometrics;Alternative data analysis:Statistics"),
+    }),
+    "hospitality": ("Hospitality", "Operations trainee", {
+        "hotel": ("Hotel operations",
+                  "Property management systems:Front office;Guest service recovery:Front office;Revenue management:Hotel accounting;Food safety:Food production;Housekeeping standards:Accommodation operations;Excel and reporting:Hotel accounting",
+                  "Dynamic pricing tools:Hotel accounting;Sustainable operations:Accommodation operations"),
+        "culinary": ("Culinary arts",
+                     "Food safety (HACCP):Food science;Kitchen costing:Food production;Bakery and patisserie:Bakery;Menu planning:Food production;Inventory control:Stores;Allergen management:Food science",
+                     "Plant-forward menus:Food production;Cloud kitchen operations:Stores"),
+        "aviation": ("Aviation and travel",
+                     "Ground operations:Airport operations;Reservation systems (GDS):Ticketing;Safety and security:Aviation safety;Customer handling:Communication;Dangerous goods awareness:Aviation safety;Excel and reporting:Airport operations",
+                     "Biometric boarding workflows:Airport operations;Sustainable travel reporting:Tourism management"),
+    }),
+    "architecture": ("Architecture and planning", "Junior architect", {
+        "arch": ("Architecture",
+                 "Revit:Building construction;AutoCAD:Architectural drawing;SketchUp and rendering:Design studio;Building codes:Professional practice;Working drawings:Building construction;Site coordination:Professional practice",
+                 "Computational design:Design studio;Net-zero building analysis:Climatology"),
+        "urban": ("Urban planning",
+                  "GIS:Surveying;Land use planning:Planning studio;Transport modelling:Transport planning;Policy review:Planning law;Data analysis:Statistics;Stakeholder consultation:Planning studio",
+                  "Urban digital twins:Planning studio;Climate resilience planning:Environmental planning"),
+    }),
+    "physical_sci": ("Physical and natural sciences", "Research associate", {
+        "physics": ("Physics",
+                    "Python or MATLAB:Computational physics;Instrumentation:Physics lab;Data analysis:Computational physics;Optics:Optics;Electronics:Electronics lab;Technical writing:Project",
+                    "Quantum programming:Quantum mechanics;Semiconductor process basics:Solid state physics"),
+        "chemistry": ("Chemistry",
+                      "Analytical instruments (HPLC, GC):Analytical chemistry;Lab safety:Laboratory;GLP and documentation:Laboratory;Organic synthesis:Organic chemistry;Data analysis:Physical chemistry;Quality control:Analytical chemistry",
+                      "Computational chemistry:Physical chemistry;Battery materials characterisation:Inorganic chemistry"),
+        "biology": ("Life sciences",
+                    "Lab techniques (PCR, ELISA):Molecular biology;Cell culture:Cell biology;Python or R:Biostatistics;GLP and documentation:Laboratory;Statistics:Biostatistics;Bioinformatics tools:Bioinformatics",
+                    "Single-cell analysis:Bioinformatics;CRISPR workflows:Genetics"),
+        "maths": ("Mathematics and statistics",
+                  "Statistics:Statistical inference;Python or R:Computing;SQL:Computing;Excel and data analysis:Applied statistics;Modelling:Operations research;Technical writing:Project",
+                  "Probabilistic programming:Statistical inference;Actuarial analytics:Applied statistics"),
+    }),
+    "humanities": ("Humanities and social sciences", "Programme associate", {
+        "languages": ("Languages and literature",
+                      "Editing and proofreading:Writing;Content writing:Writing;Translation:Translation studies;Research:Research methods;Presenting:Communication;CMS tools:Writing",
+                      "AI content review:Writing;Localisation tools:Translation studies"),
+        "psychology": ("Psychology",
+                       "Psychological assessment:Psychometrics;Counselling skills:Counselling;Research methods:Research methods;SPSS or R:Statistics;Report writing:Practicum;Ethics and consent:Practicum",
+                       "Digital mental health tools:Counselling;UX research:Research methods"),
+        "policy": ("Political science and policy",
+                   "Policy analysis:Public policy;Report writing:Research methods;Data analysis:Statistics;Stakeholder mapping:Public administration;Research:Research methods;Presenting:Communication",
+                   "AI and technology policy:Public policy;Geospatial analysis for policy:Statistics"),
+    }),
+    "media": ("Mass media and communication", "Content producer", {
+        "journalism": ("Journalism",
+                       "News writing:Reporting;Fact checking:Media ethics;Video editing:Broadcast journalism;Social media publishing:Digital media;Interviewing:Reporting;SEO:Digital media",
+                       "AI-output verification:Media ethics;Data journalism:Reporting"),
+        "film": ("Film and TV production",
+                 "Video editing:Post-production;Camera operation:Cinematography;Sound design:Audiography;Scripting:Screenwriting;Production scheduling:Production;Colour grading:Post-production",
+                 "Virtual production:Cinematography;Generative video workflows:Post-production"),
+        "advertising": ("Advertising and PR",
+                        "Copywriting:Copywriting;Media planning:Media planning;Campaign analytics:Research;Client communication:Public relations;Social media publishing:Digital media;Design tools:Visual communication",
+                        "Creator partnership management:Public relations;AI search visibility (GEO):Digital media"),
+    }),
+    "design": ("Design and creative", "Junior designer", {
+        "product": ("Product and UX design",
+                    "Figma:Interaction design;User research:Design research;Prototyping:Interaction design;Design systems:Visual design;Usability testing:Design research;Accessibility:Visual design",
+                    "Designing AI interactions:Interaction design;Design tokens in code:Visual design"),
+        "graphic": ("Graphic and motion",
+                    "Adobe Illustrator:Typography;Adobe Photoshop:Image making;Motion graphics:Motion design;Brand systems:Branding;Layout:Typography;Video editing:Motion design",
+                    "Generative design workflows:Image making;Real-time 3D for brands:Motion design"),
+        "fashion": ("Fashion",
+                    "Pattern making:Pattern making;Textile knowledge:Textile science;Tech packs:Production;CLO 3D:Fashion illustration;Merchandising:Merchandising;Sourcing:Production",
+                    "Digital sampling:Fashion illustration;Circular design:Textile science"),
+    }),
+    "law": ("Law", "Legal associate", {
+        "corporate": ("Corporate law",
+                      "Contract drafting:Drafting;Legal research:Research methods;Company law compliance:Company law;Due diligence:Corporate law;Client memos:Drafting;Regulatory filings:Company law",
+                      "Data protection (DPDP) compliance:Information technology law;AI contract review tools:Drafting"),
+        "litigation": ("Litigation",
+                       "Pleadings drafting:Drafting;Legal research:Research methods;Court procedure:Civil procedure;Evidence handling:Evidence;Client interviewing:Clinical course;Moot advocacy:Clinical course",
+                       "Online dispute resolution:Arbitration;Digital evidence:Evidence"),
+    }),
 }
-_MIX = {
-    "software": ("cse", "it", "ai_ds", "ece", "eee", "other"),
-    "data and analytics": ("cse", "it", "ai_ds", "commerce", "management", "other"),
-    "hardware and embedded": ("ece", "eee", "mech"),
-    "core engineering": ("mech", "civil", "chem", "eee", "biotech"),
-    "consulting and business analyst": ("commerce", "management", "cse", "it", "mech", "other"),
-    "sales and operations": ("commerce", "management", "mech", "civil", "other"),
-    "research and lab": ("biotech", "chem", "ai_ds"),
-}
+
+LEVELS = {"all": "All levels", "diploma": "Diploma", "ug": "Undergraduate", "pg": "Postgraduate", "phd": "Doctorate"}
+GEOS = {"india": "All India", "bengaluru": "Bengaluru", "delhi": "Delhi NCR", "mumbai": "Mumbai",
+        "hyderabad": "Hyderabad", "pune": "Pune", "chennai": "Chennai", "abroad": "Outside India"}
+STAGES = ("To contact", "Contacted", "Meeting booked", "Visiting campus", "Not this year")
+
+# Sample shape only: these make the demo look like a real institution; none is shown as a fact.
+_LEVEL_SHARE = {"all": 1.0, "diploma": .2, "ug": .62, "pg": .28, "phd": .05}
+_GEO_SHARE = {"india": 1.0, "bengaluru": .24, "delhi": .2, "mumbai": .15, "hyderabad": .13, "pune": .1,
+              "chennai": .09, "abroad": .35}
+_ROLE_RANGE = {"engineering": (600, 1400), "medicine": (120, 300), "nursing": (180, 420), "health": (100, 320),
+               "management": (350, 700), "commerce": (300, 620), "hospitality": (140, 360),
+               "architecture": (60, 180), "physical_sci": (70, 220), "humanities": (80, 240),
+               "media": (90, 260), "design": (120, 320), "law": (70, 190)}
 # Why a role in the batch's field was not open to them. Never CGPA or backlogs (rule 2).
 _REASONS = (
     "asks for a higher degree",
     "asks for 2 or more years of experience",
-    "asks for a different branch",
+    "asks for a different specialisation",
     "graduating year outside the posting's range",
     "needs work authorisation in another country",
 )
-
-# The skills an entry-level posting in each field tends to ask for, for the sample skill-gap
-# view. Real pilots compute these from live postings, the syllabus the college uploads and the
-# resumes students import; here they only give the demo a believable shape.
-_SKILLS = {
-    "software": ("Python", "Data structures and algorithms", "SQL", "Git", "REST APIs", "Cloud basics",
-                 "A web framework", "Unit testing", "Docker", "Machine learning basics"),
-    "electronics": ("Embedded C", "Microcontrollers", "Communication protocols (I2C, SPI, UART)", "PCB design",
-                    "Verilog", "Linux", "MATLAB", "Python"),
-    "core": ("AutoCAD", "SolidWorks or CATIA", "GD&T", "Simulation (ANSYS)", "Excel and data analysis",
-             "Lean and Six Sigma basics", "Project scheduling", "Python"),
-    "business": ("Advanced Excel", "SQL", "Power BI or Tableau", "Financial modelling", "Business writing",
-                 "CRM tools", "Python basics", "Presenting to clients"),
-    "life": ("Lab techniques (PCR, ELISA)", "Python or R", "Statistics", "GLP and documentation",
-             "Bioinformatics tools", "Excel and data analysis"),
-}
-_FIELD = {"cse": "software", "it": "software", "ai_ds": "software", "ece": "electronics", "eee": "electronics",
-          "mech": "core", "civil": "core", "chem": "core", "biotech": "life", "commerce": "business",
-          "management": "business", "other": "business"}
-# One concrete next step per skill: free, finishable, and something a student can show.
-_PREP = {
-    "Python": "Solve 30 easy problems, then automate one task you do by hand",
-    "Data structures and algorithms": "Two weeks of daily timed problems on arrays, trees and graphs",
-    "SQL": "Answer 20 questions on a public dataset with joins and window functions",
-    "Git": "Put a project on GitHub with a clean history and a README",
-    "REST APIs": "Build a small API with auth and tests, deploy it free",
-    "Cloud basics": "Deploy that API on a free cloud tier; take the free fundamentals exam",
-    "A web framework": "Ship a three-page app with a form and a database",
-    "Unit testing": "Add tests to your best project until it reaches 70% coverage",
-    "Docker": "Containerise your project and run it with one command",
-    "Machine learning basics": "Train and explain one model on a public dataset",
-    "Embedded C": "Write drivers for a sensor on a low-cost dev board",
-    "Microcontrollers": "Build one interrupt-driven project and document the timing",
-    "Communication protocols (I2C, SPI, UART)": "Read a sensor over I2C and log it over UART",
-    "PCB design": "Lay out a two-layer board in a free EDA tool",
-    "Verilog": "Simulate a UART or a FIFO with a testbench",
-    "Linux": "Do your next project entirely from the command line",
-    "MATLAB": "Model and plot one control or signal problem end to end",
-    "AutoCAD": "Redraw three standard parts to drawing standards",
-    "SolidWorks or CATIA": "Model an assembly of five parts with drawings",
-    "GD&T": "Annotate one drawing with full GD&T callouts",
-    "Simulation (ANSYS)": "Run one static and one thermal study, write up the results",
-    "Excel and data analysis": "Build a pivot-table report from a public dataset",
-    "Lean and Six Sigma basics": "Map one process you know and cut a step from it",
-    "Project scheduling": "Schedule a small build with dependencies and a critical path",
-    "Advanced Excel": "Build a model with lookups, scenarios and charts",
-    "Power BI or Tableau": "Publish one dashboard from a public dataset",
-    "Financial modelling": "Build a three-statement model for a listed company",
-    "Business writing": "Rewrite one long report as a one-page brief",
-    "CRM tools": "Take a free CRM admin course and set up a pipeline",
-    "Python basics": "Automate one spreadsheet task you repeat",
-    "Presenting to clients": "Record a five-minute pitch and cut it to three",
-    "Lab techniques (PCR, ELISA)": "Write up one protocol you ran, with controls and results",
-    "Python or R": "Analyse one public study's data and reproduce a figure",
-    "Statistics": "Run and explain a t-test and a regression on real data",
-    "GLP and documentation": "Turn one lab notebook entry into a GLP-style record",
-    "Bioinformatics tools": "Run a BLAST and an alignment on a public sequence set",
-}
-_SAMPLE_ROLE = {"software": "Graduate software engineer", "electronics": "Graduate embedded engineer",
-                "core": "Graduate engineer trainee", "business": "Business analyst (graduate)",
-                "life": "Research associate"}
+_ROLE_TYPES = ("Graduate roles", "Internships", "Junior roles", "Apprenticeships")
+_PREP_STEPS = ("{}: build one small project that uses it and publish it",
+               "{}: finish a free course and keep the certificate",
+               "{}: use it on a coursework task and write up what you did")
 _CITIES = ("Bengaluru", "Hyderabad", "Pune", "Chennai", "Gurugram", "Mumbai", "Noida", "Remote")
-_READINESS_BRANCHES = ("cse", "ece", "mech", "civil", "commerce")
 
 
 def _clean_key(raw, allowed: dict, default: str) -> str:
@@ -149,28 +243,33 @@ def clean_students(raw, lo: int = 10, hi: int = 1000) -> int:
     return max(lo, min(hi, n))
 
 
-def sample(batch=None, degree=None, branch=None, students=None) -> dict:
-    """A sample batch dashboard. Deterministic per input so a refresh shows the same numbers."""
+def specialisations(field: str) -> dict:
+    return {k: v[0] for k, v in DISCIPLINES[field][2].items()}
+
+
+def _pairs(text: str) -> list:
+    return [tuple(x.split(":", 1)) for x in text.split(";")]
+
+
+def sample(batch=None, field=None, spec=None, students=None, level=None, geo=None) -> dict:
+    """A sample dashboard. Deterministic per input so a refresh shows the same numbers."""
     batch = clean_batch(batch)
-    degree = _clean_key(degree, DEGREES, "btech")
-    branch = _clean_key(branch, BRANCHES, "cse")
+    field = _clean_key(field, DISCIPLINES, "engineering")
+    specs = specialisations(field)
+    spec = _clean_key(spec, specs, next(iter(specs)))
     students = clean_students(students)
-    seed = int(hashlib.sha256(f"{batch}|{degree}|{branch}|{students}".encode()).hexdigest()[:12], 16)
+    level = _clean_key(level, LEVELS, "all")
+    geo = _clean_key(geo, GEOS, "india")
+    seed = int(hashlib.sha256(f"{batch}|{field}|{spec}|{students}|{level}|{geo}".encode()).hexdigest()[:12], 16)
     r = random.Random(seed)
+    scale = _LEVEL_SHARE[level] * _GEO_SHARE[geo]
 
     joined = round(students * r.uniform(0.62, 0.86))
     active = round(joined * r.uniform(0.55, 0.8))
     applications = round(active * r.uniform(2.2, 4.0))
-    lo, hi = _ROLE_RANGE[branch]
-    open_roles = r.randint(lo, hi)
-    if degree in ("mtech", "msc", "mca", "mba"):
-        open_roles = round(open_roles * 0.8)
-    elif degree in ("diploma", "bcom", "bsc"):
-        open_roles = round(open_roles * 0.6)
-
-    cats = [c for c, branches in _MIX.items() if branch in branches] or ["software"]
-    weights = [r.uniform(0.4, 1.0) * (2.2 if i == 0 else 1) for i, _ in enumerate(cats)]
-    by_category = _split(applications, cats, weights)
+    lo, hi = _ROLE_RANGE[field]
+    open_roles = max(3, round(r.randint(lo, hi) * scale))
+    by_category = _split(applications, _ROLE_TYPES, [r.uniform(.4, 1.0) * (2.2 if i == 0 else 1) for i in range(4)])
 
     reasons = list(_REASONS)
     r.shuffle(reasons)
@@ -189,30 +288,39 @@ def sample(batch=None, degree=None, branch=None, students=None) -> dict:
     interviews = round(replies * r.uniform(0.3, 0.55))
     offers = round(interviews * r.uniform(0.1, 0.3))
 
-    label = f"{batch} {DEGREES[degree]} {BRANCHES[branch]}"
-    reason_top = not_eligible[0]["reason"]
-    gap = _skill_gap(r, branch, students)
-    field = _FIELD[branch]
+    field_label, role_title, _ = DISCIPLINES[field]
+    label = f"{batch} {specs[spec]}"
+    gap = _skill_gap(r, field, spec)
     asks = [g["skill"] for g in gap[:5]]
     has = set(r.sample(asks, k=2))
-    prep = {"role": _SAMPLE_ROLE[field], "asks": asks,
-            "has": [a for a in asks if a in has],
-            "steps": [{"skill": a, "do": _PREP.get(a, "Build one project that uses it")} for a in asks if a not in has]}
-    readiness = [_readiness(seed, b, degree) for b in _READINESS_BRANCHES]
+    prep = {"role": role_title, "asks": asks, "has": [a for a in asks if a in has],
+            "steps": [{"skill": a, "do": _PREP_STEPS[i % len(_PREP_STEPS)].format(a)}
+                      for i, a in enumerate(x for x in asks if x not in has)]}
     placed = [{"initials": f"{r.choice('ADKMNPRSTV')}.{r.choice('ABGJKMPRSV')}.",
-               "role": r.choice(cats).capitalize(), "city": r.choice(_CITIES)} for _ in range(6)]
+               "role": role_title, "city": r.choice(_CITIES)} for _ in range(6)]
+    market = _market(batch, level, geo)
+    mine = next(m for m in market if m["field"] == field)
+    t = random.Random(f"trend|{seed}")
+    begin = mine["open_roles"] / (1 + mine["change_30d"] / 100 * 2.5)
+    trend = [max(1, round(begin + (mine["open_roles"] - begin) * i / 11 + t.uniform(-.04, .04) * mine["open_roles"]))
+             for i in range(12)]
+    trend[-1] = mine["open_roles"]
+    reason_top = not_eligible[0]["reason"]
     return {
         "sample": True,
-        "batch": batch, "degree": degree, "branch": branch, "students": students, "label": label,
-        "joined": joined, "active": active, "applications": applications,
-        "open_roles": open_roles,
+        "batch": batch, "field": field, "spec": spec, "level": level, "geo": geo, "students": students,
+        "label": label, "field_label": field_label, "geo_label": GEOS[geo], "level_label": LEVELS[level],
+        "joined": joined, "active": active, "applications": applications, "open_roles": open_roles,
         "by_category": by_category,
         "not_eligible": not_eligible,
         "weekly_applications": weeks,
         "outcomes": {"replies": replies, "interviews": interviews, "offers": offers},
         "skill_gap": gap,
+        "courses": _courses(gap),
         "prep": prep,
-        "readiness": readiness,
+        "employers": _employers(r, students, geo, gap),
+        "market": market,
+        "trend": trend,
         "placed": placed,
         "email": {
             "subject": f"Your college: {active} students active, {applications} applications this week",
@@ -223,45 +331,93 @@ def sample(batch=None, degree=None, branch=None, students=None) -> dict:
     }
 
 
-def _skill_gap(r: random.Random, branch: str, students: int) -> list[dict]:
+def _skill_gap(r: random.Random, field: str, spec: str) -> list[dict]:
     """Employers' ask vs the syllabus vs students' resumes, per skill, with the action it implies.
 
-    demand: share of entry-level postings in the field that ask for the skill.
+    demand: share of entry-level postings in the specialisation that ask for the skill.
     taught: "taught", "elective" or "not taught" in the syllabus.
     resumes: share of the batch's imported resumes that list it.
+    emerging: asked for more each month and in no course yet.
     """
+    _label, core, new = DISCIPLINES[field][2][spec]
     rows = []
-    skills = _SKILLS[_FIELD[branch]]
-    for i, sk in enumerate(skills):
-        demand = round(r.uniform(18, 72) * (1.0 if i < 5 else 0.7))
-        taught = "taught" if r.random() < 0.75 - 0.07 * i else ("elective" if r.random() < 0.4 else "not taught")
+    for i, (skill, course) in enumerate(_pairs(core)):
+        demand = round(r.uniform(30, 74) - i * 2)
+        taught = "taught" if r.random() < 0.8 - 0.09 * i else ("elective" if r.random() < 0.4 else "not taught")
         base = {"taught": 0.75, "elective": 0.4, "not taught": 0.15}[taught]
         resumes = max(2, min(95, round(demand * base * r.uniform(0.6, 1.3))))
         if taught == "not taught" and demand >= 30:
-            action, owner = "Add to the syllabus or a lab", "hod"
+            action, owner = f"Add to {course} or a lab", "hod"
         elif taught != "not taught" and resumes < demand * 0.6:
             action, owner = "Students learn it but do not show it", "placement"
         elif taught == "not taught":
             action, owner = "Point students to a free course", "placement"
         else:
             action, owner = "In line with demand", ""
-        rows.append({"skill": sk, "demand": demand, "taught": taught, "resumes": resumes,
-                     "action": action, "owner": owner, "do": _PREP.get(sk, "")})
+        rows.append({"skill": skill, "course": course, "demand": demand, "taught": taught, "resumes": resumes,
+                     "action": action, "owner": owner, "emerging": False})
+    for skill, course in _pairs(new):
+        rows.append({"skill": skill, "course": course, "demand": round(r.uniform(9, 24)), "taught": "not taught",
+                     "resumes": round(r.uniform(1, 8)), "action": f"New ask: a short module under {course}",
+                     "owner": "hod", "emerging": True})
     rows.sort(key=lambda d: -d["demand"])
     return rows
 
 
-def _readiness(seed: int, branch: str, degree: str) -> dict:
-    r = random.Random(f"{seed}|{branch}")
-    lo, hi = _ROLE_RANGE[branch]
-    roles = r.randint(lo, hi)
-    if degree in ("diploma", "bcom", "bsc"):
-        roles = round(roles * 0.6)
-    gap = _skill_gap(r, branch, 100)
-    missing = next((g["skill"] for g in gap if g["owner"] == "hod"), None) or next(
-        (g["skill"] for g in gap if g["owner"]), gap[0]["skill"])
-    return {"branch": BRANCHES[branch], "open_roles": roles, "change_30d": round(r.uniform(-12, 28)),
-            "entry_share": round(r.uniform(14, 38)), "top_missing": missing}
+def _courses(gap: list) -> list[dict]:
+    """Course by course: which asked skills it carries, and what would close its gap."""
+    by: dict = {}
+    for g in gap:
+        by.setdefault(g["course"], []).append(g)
+    out = []
+    for course, rows in by.items():
+        core = [g for g in rows if not g["emerging"]]
+        missing = [g["skill"] for g in core if g["taught"] == "not taught"]
+        unshown = [g["skill"] for g in core if g["taught"] != "not taught" and g["resumes"] < g["demand"] * 0.6]
+        new = [g["skill"] for g in rows if g["emerging"]]
+        covered = sum(1 for g in rows if g["taught"] != "not taught")
+        steps = ([f"Add {', '.join(missing)}"] if missing else []) + \
+                ([f"Assess {', '.join(unshown)} with a graded project"] if unshown else []) + \
+                ([f"Pilot a module on {', '.join(new)}"] if new else [])
+        out.append({"course": course, "skills": [g["skill"] for g in rows],
+                    "asked": max(g["demand"] for g in rows), "covered": covered, "total": len(rows),
+                    "change": "; ".join(steps) or "Keep as it is"})
+    out.sort(key=lambda c: (c["covered"] / c["total"], -c["asked"]))
+    return out
+
+
+def _employers(r: random.Random, students: int, geo: str, gap: list) -> list[dict]:
+    """Made-up employers and contacts for the placement cell's outreach list."""
+    taught = sum(g["demand"] for g in gap if g["taught"] != "not taught") / (sum(g["demand"] for g in gap) or 1)
+    n = min(8, 4 + students // 100)
+    rows = []
+    for i in range(n):
+        city = GEOS[geo] if geo not in ("india", "abroad") else r.choice(_CITIES[:-1])
+        rows.append({"name": f"Sample employer {chr(65 + i)}", "open_roles": r.randint(2, 40), "city": city,
+                     "level": r.choice(("Internships", "Graduate roles", "1 to 3 years")),
+                     "fit": max(20, min(96, round(100 * taught + r.uniform(-18, 14)))),
+                     "asks": [g["skill"] for g in r.sample(gap, 3)],
+                     "contact": f"{r.choice('ADKMNPRSTV')}. {r.choice(('Rao', 'Iyer', 'Khan', 'Das', 'Nair', 'Shah'))}",
+                     "contact_role": r.choice(("University recruiting", "Talent lead", "Hiring manager"))})
+    rows.sort(key=lambda e: -(e["fit"] * e["open_roles"]))
+    return rows
+
+
+def _market(batch: int, level: str, geo: str) -> list[dict]:
+    """Every discipline side by side, for leadership."""
+    rows = []
+    for field, (label, _role, specs) in DISCIPLINES.items():
+        r = random.Random(f"market|{batch}|{field}|{level}|{geo}")
+        lo, hi = _ROLE_RANGE[field]
+        change = round(r.uniform(-14, 28))
+        newest = _pairs(r.choice(list(specs.values()))[2])[0][0]
+        rows.append({"field": field, "label": label,
+                     "open_roles": max(3, round(r.randint(lo, hi) * len(specs) * .6 * _LEVEL_SHARE[level] * _GEO_SHARE[geo])),
+                     "change_30d": change, "entry_share": round(r.uniform(12, 40)),
+                     "sentiment": "Rising" if change > 8 else ("Steady" if change > -4 else "Cooling"),
+                     "new_skill": newest})
+    rows.sort(key=lambda d: -d["open_roles"])
+    return rows
 
 
 def _split(total: int, keys, weights) -> list[dict]:
@@ -294,6 +450,8 @@ CREATE TABLE IF NOT EXISTS campus_pilot_requests (
     updated_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 CREATE INDEX IF NOT EXISTS idx_campus_pilot_requests_created ON campus_pilot_requests (created_at DESC);
+ALTER TABLE campus_pilot_requests ADD COLUMN IF NOT EXISTS field TEXT;
+ALTER TABLE campus_pilot_requests ADD COLUMN IF NOT EXISTS specialisation TEXT;
 """
 
 _EMAIL = re.compile(r"^[^@\s]{1,64}@[^@\s]{1,190}\.[a-z]{2,24}$", re.I)
@@ -329,6 +487,8 @@ def normalise_request(body: dict) -> tuple[dict, list]:
     out["degree"] = _clean_key(body.get("degree"), DEGREES, "") or None
     out["branch"] = _clean_key(body.get("branch"), BRANCHES, "") or None
     out["students"] = clean_students(body.get("students"), 1, 100000) if body.get("students") else None
+    out["field"] = _clean_key(body.get("field"), DISCIPLINES, "") or None
+    out["spec"] = _clean_key(body.get("spec"), specialisations(out["field"]), "") or None if out["field"] else None
     return out, errors
 
 
@@ -348,11 +508,12 @@ def record_request(conn, req: dict) -> dict:
             return {"id": row[0], "repeat": True}
         cur.execute("""
             INSERT INTO campus_pilot_requests (name, college, phone, email, role, batch, degree, branch,
-                                               students, note, utm_source)
-            VALUES (%s, %s, %s, NULLIF(%s, ''), NULLIF(%s, ''), %s, %s, %s, %s, NULLIF(%s, ''), NULLIF(%s, ''))
+                                               students, note, utm_source, field, specialisation)
+            VALUES (%s, %s, %s, NULLIF(%s, ''), NULLIF(%s, ''), %s, %s, %s, %s, NULLIF(%s, ''), NULLIF(%s, ''), %s, %s)
             RETURNING id
         """, (req["name"], req["college"], req["phone"], req["email"], req["role"], req["batch"],
-              req["degree"], req["branch"], req["students"], req["note"], req["utm_source"]))
+              req["degree"], req["branch"], req["students"], req["note"], req["utm_source"],
+              req.get("field"), req.get("spec")))
         rid = cur.fetchone()[0]
     conn.commit()
     return {"id": rid, "repeat": False}
@@ -362,7 +523,7 @@ def admin_list(conn, limit: int = 200) -> dict:
     with conn.cursor() as cur:
         cur.execute("""
             SELECT id, name, college, phone, email, role, batch, degree, branch, students, note,
-                   utm_source, status, times, created_at
+                   utm_source, status, times, created_at, field, specialisation
               FROM campus_pilot_requests ORDER BY created_at DESC LIMIT %s
         """, (max(1, min(1000, int(limit))),))
         cols = [d[0] for d in cur.description]
@@ -396,16 +557,18 @@ def page_body() -> str:
     years = "".join(f'<option value="{v}"{" selected" if v == y + 1 else ""}>{v}</option>'
                     for v in range(y - 1, y + 4))
     first = json.dumps(sample()).replace("</", "<\\/")
+    tree = json.dumps({f: specialisations(f) for f in DISCIPLINES}).replace("</", "<\\/")
     pills = "".join(f'<button type="button" class="cp-pill" data-cpview="{k}" aria-pressed="{str(k == "placement").lower()}">{v}</button>'
                     for k, v in _VIEWS)
+    fields = _options({f: v[0] for f, v in DISCIPLINES.items()}, "engineering")
     return f"""
 <section class="cp-hero">
 <div class="cp-hero-copy">
 <p class="cp-kicker">For universities and colleges</p>
 <h1>Close the gap between what you teach and who is hiring.</h1>
 <p class="cp-lede">Live employer demand from {boards}, set against your syllabus and your students' resumes.
-One view for the placement cell, the HoD and leadership.</p>
-<div class="cp-cta"><a class="cp-btn" href="#pilot">Start a 90-day pilot</a><a class="cp-btn cp-ghost" href="#cpDash">See a sample batch</a></div>
+A view each for the placement head, the HoD and leadership.</p>
+<div class="cp-cta"><a class="cp-btn" href="#pilot">Start a 90-day pilot</a><a class="cp-btn cp-ghost" href="#cpDash">See a sample</a></div>
 </div>
 <ul class="cp-proof">
 <li><b>Skill gap, three ways</b><span>Employers' ask, your syllabus, your students' resumes.</span></li>
@@ -415,38 +578,66 @@ One view for the placement cell, the HoD and leadership.</p>
 </section>
 
 <section class="cp-try" aria-labelledby="cpTryH">
-<h2 id="cpTryH" class="cp-vh">Pick a batch</h2>
+<h2 id="cpTryH" class="cp-vh">Choose a programme</h2>
 <form id="cpDemo" class="cp-row">
+<label>Discipline<select name="field">{fields}</select></label>
+<label>Specialisation<select name="spec">{_options(specialisations("engineering"), "cse")}</select></label>
 <label>Graduating year<select name="batch">{years}</select></label>
-<label>Degree<select name="degree">{_options(DEGREES, "btech")}</select></label>
-<label>Branch<select name="branch">{_options(BRANCHES, "cse")}</select></label>
 <label>Students<input name="students" type="number" min="10" max="1000" value="120" inputmode="numeric"></label>
-<button type="submit" class="cp-btn">Update</button>
+<span class="cp-busy" id="cpBusy" role="status"></span>
 </form>
 </section>
 
-<section id="cpDash" class="cp-dash" data-view="placement" aria-live="polite">
+<section id="cpDash" class="cp-dash" data-view="placement">
 <div class="cp-dash-top">
-<h2 id="cpDashH">Sample batch</h2>
+<h2 id="cpDashH">Sample</h2>
 <div class="cp-pills" role="group" aria-label="View as">{pills}</div>
 </div>
-<p class="cp-ribbon" role="note"><b>Sample data.</b> Made up to show the layout. Pilot numbers are batch-level and come from your own students.</p>
+<p class="cp-ribbon" role="note"><b>Sample data.</b> Made up to show the layout, including every employer and contact. Pilot numbers come from live postings and your own students.</p>
+
+<div data-for="placement">
 <div class="cp-stats" id="cpStats"></div>
 <div class="cp-grid">
-<div class="cp-card cp-span2" data-for="hod provost placement"><h3>Skill gap: employers vs syllabus vs resumes</h3>
-<div class="cp-legend"><span class="k-d">Employers ask</span><span class="k-r">Resumes show</span><span class="k-t">Syllabus</span></div>
-<div id="cpGap" class="cp-gap"></div></div>
-<div class="cp-card" data-for="placement hod"><h3>Before they apply</h3><div id="cpPrep"></div></div>
-<div class="cp-card" data-for="placement"><h3>Applications by role type</h3><div id="cpCats"></div></div>
-<div class="cp-card" data-for="provost hod placement"><h3>Readiness by school</h3><div id="cpReady"></div></div>
-<div class="cp-card" data-for="placement provost"><h3>Why a role was out of reach</h3><div id="cpWhy"></div></div>
-<div class="cp-card" data-for="placement provost"><h3>Applications per week</h3><div id="cpWeeks" class="cp-weeks"></div></div>
-<div class="cp-card" data-for="placement provost"><h3>Outcomes students logged</h3><div id="cpOut"></div></div>
-<div class="cp-card cp-span2" data-for="placement provost"><h3>Your placements page</h3>
+<div class="cp-card cp-span2"><h3>Employers to approach</h3>
+<p class="cp-small">Ranked by how much of their ask your syllabus already covers. Edit the stage, add your own contacts; this sample stays in your browser.</p>
+<div class="cp-tw"><table class="cp-table cp-crm"><thead><tr><th>Employer</th><th>Hiring</th><th>Fit</th><th>Contact</th><th>Stage</th><th><span class="cp-vh">Remove</span></th></tr></thead><tbody id="cpCrm"></tbody></table></div>
+<form id="cpAdd" class="cp-add"><input name="name" placeholder="Employer" aria-label="Employer" required maxlength="80"><input name="contact" placeholder="Contact name" aria-label="Contact name" maxlength="80"><input name="contact_role" placeholder="Their role" aria-label="Their role" maxlength="80"><button type="submit" class="cp-btn cp-ghost">Add contact</button></form></div>
+<div class="cp-card"><h3>Before students apply</h3><div id="cpPrep"></div></div>
+<div class="cp-card"><h3>Applications by role type</h3><div id="cpCats"></div></div>
+<div class="cp-card"><h3>Why a role was out of reach</h3><div id="cpWhy"></div></div>
+<div class="cp-card"><h3>Applications per week</h3><div id="cpWeeks" class="cp-weeks"></div></div>
+<div class="cp-card"><h3>Outcomes students logged</h3><div id="cpOut"></div></div>
+<div class="cp-card"><h3>Monday email to the placement cell</h3><p class="cp-subj" id="cpSubj"></p><p id="cpBody"></p></div>
+<div class="cp-card cp-span2"><h3>Your placements page</h3>
 <p class="cp-small">Off-campus offers students choose to share, counted as your placements. Your logo and colours; no Employed branding.</p>
 <div id="cpPlaced" class="cp-placed"></div></div>
-<div class="cp-card cp-span2" data-for="placement"><h3>Monday email to the placement cell</h3>
-<p class="cp-subj" id="cpSubj"></p><p id="cpBody"></p></div>
+</div>
+</div>
+
+<div data-for="hod">
+<div class="cp-stats" id="cpHodStats"></div>
+<div class="cp-grid">
+<div class="cp-card cp-span2"><h3>Skill gap: employers vs syllabus vs resumes</h3>
+<div class="cp-legend"><span class="k-d">Employers ask</span><span class="k-r">Resumes show</span></div>
+<div id="cpGap" class="cp-gap"></div></div>
+<div class="cp-card cp-span2"><h3>Course audit</h3>
+<p class="cp-small">Weakest coverage first.</p>
+<div class="cp-tw"><table class="cp-table cp-courses"><thead><tr><th>Course</th><th>Asked in postings</th><th>Covered</th><th>What to change</th></tr></thead><tbody id="cpCourses"></tbody></table></div></div>
+</div>
+</div>
+
+<div data-for="provost">
+<div class="cp-row cp-narrow">
+<label>Education level<select name="level" form="cpDemo">{_options(LEVELS, "all")}</select></label>
+<label>Geography<select name="geo" form="cpDemo">{_options(GEOS, "india")}</select></label>
+</div>
+<div class="cp-stats" id="cpTopStats"></div>
+<div class="cp-grid">
+<div class="cp-card cp-span2"><h3 id="cpTrendH">Open roles, last 12 weeks</h3><div id="cpTrend" class="cp-trend"></div></div>
+<div class="cp-card cp-span2"><h3>Every discipline</h3>
+<p class="cp-small">Choose a row to see its trend and programmes.</p>
+<div class="cp-tw"><table class="cp-table cp-market"><thead><tr><th>Discipline</th><th>Open roles</th><th>30 days</th><th>Entry level</th><th>Sentiment</th><th>Newest ask</th></tr></thead><tbody id="cpMarket"></tbody></table></div></div>
+</div>
 </div>
 </section>
 
@@ -478,7 +669,7 @@ Students pay nothing during the pilot. We never sell student data.</p></div>
 <p id="cpPilotStatus" class="cp-status" role="status"></p>
 </form>
 </section>
-<script>window.CP_FIRST={first};{PAGE_JS}</script>
+<script>window.CP_FIRST={first};window.CP_TREE={tree};window.CP_STAGES={json.dumps(list(STAGES))};{PAGE_JS}</script>
 """
 
 
@@ -522,6 +713,24 @@ PAGE_CSS = """
 .cp-dash[data-view=hod] [data-for]:not([data-for~=hod]),
 .cp-dash[data-view=provost] [data-for]:not([data-for~=provost]),
 .cp-dash[data-view=placement] [data-for]:not([data-for~=placement]){display:none}
+.cp-busy{font-size:var(--fs-13,13px);color:var(--muted);align-self:center;min-width:6em}
+.cp-narrow{margin:0 0 12px}
+.cp-g.new .cp-sk::after{content:"New, not taught yet";display:block;width:max-content;margin-top:3px;font-size:var(--fs-12,12px);font-weight:700;padding:1px 8px;border-radius:999px;background:var(--violet);color:#fff}
+.cp-try .cp-row,.cp-dash .cp-row{display:flex}
+.cp-table.cp-crm,.cp-table.cp-courses,.cp-table.cp-market{table-layout:auto;min-width:640px}
+.cp-table.cp-crm th,.cp-table.cp-crm td,.cp-table.cp-courses th,.cp-table.cp-courses td,.cp-table.cp-market th,.cp-table.cp-market td{width:auto;vertical-align:top}
+.cp-table.cp-crm th:first-child,.cp-table.cp-crm td:first-child,.cp-table.cp-courses th:first-child,.cp-table.cp-courses td:first-child{width:34%;min-width:12em}
+.cp-table.cp-courses td:last-child,.cp-table.cp-courses th:last-child{width:34%}
+.cp-stat b span{font-size:inherit;color:inherit}
+.cp-stat b .cp-up{color:#13734A}.cp-stat b .cp-dn{color:#A3261F}
+:root[data-theme=dark] .cp-stat b .cp-up{color:#5FE08C}:root[data-theme=dark] .cp-stat b .cp-dn{color:#FF8078}
+.cp-crm select,.cp-add input{font:inherit;font-size:var(--fs-13,13px);padding:7px 9px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:var(--text);min-width:0}
+.cp-x{font:inherit;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text);min-width:32px;min-height:32px;cursor:pointer}
+.cp-add{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:8px;margin-top:10px}
+.cp-market tr{cursor:pointer}.cp-market tr[aria-current=true] td{background:var(--surface-2);font-weight:700}
+.cp-market button{font:inherit;font-weight:inherit;border:0;background:none;color:inherit;padding:0;text-align:left;cursor:pointer;text-decoration:underline}
+.cp-trend svg{display:block;width:100%;height:auto;max-height:220px}
+.cp-trend text{font-size:12px;fill:var(--muted)}
 .cp-card h3{font-size:var(--fs-16,16px);margin:0 0 12px}
 .cp-legend{display:flex;flex-wrap:wrap;gap:14px;font-size:var(--fs-13,13px);margin:-4px 0 10px}
 .cp-legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
@@ -582,6 +791,7 @@ PAGE_CSS = """
   .cp-g{grid-template-columns:minmax(0,1fr) 6.5em}
   .cp-g .bars,.cp-g .act{grid-column:1/-1}
   .cp-placed{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .cp-add{grid-template-columns:1fr}
   .cp-hero,.cp-try,.cp-dash,.cp-how,.cp-pilot{padding:0 16px}
   .cp-hero{padding-top:28px}
 }
@@ -594,31 +804,69 @@ PAGE_JS = r"""
   function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function n(v){return Number(v).toLocaleString('en-IN');}
   function cap(s){s=String(s);return s.charAt(0).toUpperCase()+s.slice(1);}
+  function signed(v){return '<span class="'+(v>=0?'cp-up':'cp-dn')+'">'+(v>=0?'+':'')+v+'%</span>';}
   var last=null;
   function bars(rows,key,val,unit){
     var max=Math.max.apply(null,rows.map(function(r){return r[val];}))||1;
     return rows.map(function(r){return '<div class="cp-bar"><span>'+esc(cap(r[key]))+'</span><b>'+n(r[val])+(unit||'')+'</b><i style="width:'+Math.max(3,Math.round(100*r[val]/max))+'%"></i></div>';}).join('');
   }
+  function stats(id,list){$(id).innerHTML=list.map(function(s){return '<div class="cp-stat"><b>'+s[0]+'</b><span>'+esc(s[1])+'</span></div>';}).join('');}
+
+  // The outreach list: the sample employers plus whatever the visitor adds, kept in their browser.
+  function crmKey(){return 'cp.crm.'+last.field+'.'+last.spec;}
+  function crmState(){try{return JSON.parse(localStorage.getItem(crmKey()))||{};}catch(_){return {};}}
+  function crmSave(s){try{localStorage.setItem(crmKey(),JSON.stringify(s));}catch(_){}}
+  function crmRows(){
+    var s=crmState(), own=s.own||[], gone=s.gone||[], stage=s.stage||{};
+    return own.concat(last.employers).filter(function(e){return gone.indexOf(e.name)<0;})
+      .map(function(e){return Object.assign({},e,{stage:stage[e.name]||window.CP_STAGES[0]});});
+  }
+  function crm(){
+    $('cpCrm').innerHTML=crmRows().map(function(e){
+      return '<tr><td><b>'+esc(e.name)+'</b>'+(e.asks?'<span class="cp-gapnote">Asks '+esc(e.asks.join(', '))+'</span>':'<span class="cp-gapnote">Added by you</span>')+'</td>'+
+        '<td>'+(e.open_roles?n(e.open_roles)+' roles<span class="cp-gapnote">'+esc(e.level)+', '+esc(e.city)+'</span>':'-')+'</td>'+
+        '<td class="n">'+(e.fit?e.fit+'%':'-')+'</td>'+
+        '<td>'+esc(e.contact||'-')+'<span class="cp-gapnote">'+esc(e.contact_role||'')+'</span></td>'+
+        '<td><select data-stage="'+esc(e.name)+'" aria-label="Stage for '+esc(e.name)+'">'+window.CP_STAGES.map(function(x){return '<option'+(x===e.stage?' selected':'')+'>'+esc(x)+'</option>';}).join('')+'</select></td>'+
+        '<td><button type="button" class="cp-x" data-drop="'+esc(e.name)+'" aria-label="Remove '+esc(e.name)+'">&times;</button></td></tr>';
+    }).join('')||'<tr><td colspan="6">No employers. Add one below.</td></tr>';
+  }
+
+  function trend(d){
+    var v=d.trend, mx=Math.max.apply(null,v)||1, W=Math.max(320,$('cpTrend').clientWidth||640), H=200, pad=28;
+    var pts=v.map(function(y,i){return [pad+i*(W-2*pad)/(v.length-1), H-pad-(H-2*pad)*y/mx];});
+    $('cpTrendH').textContent=d.field_label+': open roles, last 12 weeks';
+    $('cpTrend').innerHTML='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Open roles went from '+v[0]+' to '+v[v.length-1]+' in 12 weeks">'+
+      '<polyline fill="none" stroke="var(--violet)" stroke-width="3" points="'+pts.map(function(p){return p.join(',');}).join(' ')+'"/>'+
+      pts.map(function(p,i){return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="3.5" fill="var(--violet)"><title>Week '+(i+1)+': '+n(v[i])+'</title></circle>';}).join('')+
+      '<text x="'+pad+'" y="'+(H-6)+'">12 weeks ago: '+n(v[0])+'</text><text x="'+(W-pad)+'" y="'+(H-6)+'" text-anchor="end">This week: '+n(v[v.length-1])+'</text></svg>';
+  }
+
   function render(d){
     last=d;
-    $('cpDashH').textContent='Sample batch: '+d.label;
-    $('cpStats').innerHTML=[[d.joined+' of '+d.students,'students joined'],[n(d.active),'active this week'],
-      [n(d.open_roles),'open roles they can apply to'],[n(d.applications),'applications this week']]
-      .map(function(s){return '<div class="cp-stat"><b>'+s[0]+'</b><span>'+s[1]+'</span></div>';}).join('');
+    $('cpDashH').textContent='Sample: '+d.label;
+    stats('cpStats',[[d.joined+' of '+d.students,'students joined'],[n(d.active),'active this week'],
+      [n(d.open_roles),'open roles they can apply to'],[n(d.applications),'applications this week']]);
+    var missing=d.skill_gap.filter(function(g){return !g.emerging&&g.taught==='not taught';}).length;
+    var fresh=d.skill_gap.filter(function(g){return g.emerging;}).length;
+    var taught=d.skill_gap.filter(function(g){return g.taught!=='not taught';}).length;
+    stats('cpHodStats',[[d.courses.length,'courses checked'],[Math.round(100*taught/d.skill_gap.length)+'%','of asked skills taught'],
+      [missing,'asked skills missing'],[fresh,'new asks in no course']]);
     var gmax=Math.max.apply(null,d.skill_gap.map(function(g){return Math.max(g.demand,g.resumes);}))||1;
     function gw(v){return Math.max(2,Math.round(100*v/gmax));}
-    $('cpGap').innerHTML=d.skill_gap.slice(0,8).map(function(g){
-      return '<div class="cp-g"><span class="cp-sk">'+esc(g.skill)+'</span>'+
+    $('cpGap').innerHTML=d.skill_gap.map(function(g){
+      return '<div class="cp-g'+(g.emerging?' new':'')+'"><span class="cp-sk">'+esc(g.skill)+'</span>'+
         '<span class="bars" title="Employers ask '+g.demand+'%, resumes show '+g.resumes+'%"><i class="d" style="width:'+gw(g.demand)+'%"></i><i class="r" style="width:'+gw(g.resumes)+'%"></i></span>'+
         '<span class="tg'+(g.taught==='not taught'?' no':'')+'">'+esc(cap(g.taught))+'</span>'+
-        '<span class="act"><b>'+esc(g.action)+'</b>'+(g.owner&&g.do?'<span>'+esc(g.do)+'</span>':'')+'</span></div>';
+        '<span class="act"><b>'+esc(g.action)+'</b></span></div>';
     }).join('');
-    $('cpReady').innerHTML='<div class="cp-tw"><table class="cp-table"><thead><tr><th>School and top gap</th><th>Open roles</th><th>30 days</th></tr></thead><tbody>'+
-      d.readiness.map(function(x){return '<tr><td>'+esc(x.branch)+'<span class="cp-gapnote">'+esc(x.top_missing)+'</span></td><td class="n">'+n(x.open_roles)+'</td><td class="n '+(x.change_30d>=0?'cp-up':'cp-dn')+'">'+(x.change_30d>=0?'+':'')+x.change_30d+'%</td></tr>';}).join('')+'</tbody></table></div>';
+    $('cpCourses').innerHTML=d.courses.map(function(c){
+      return '<tr><td><b>'+esc(c.course)+'</b><span class="cp-gapnote">'+esc(c.skills.join(', '))+'</span></td><td class="n">'+c.asked+'%</td><td class="n">'+c.covered+' of '+c.total+'</td><td>'+esc(c.change)+'</td></tr>';
+    }).join('');
     var p=d.prep;
     $('cpPrep').innerHTML='<p class="cp-prep-role">'+esc(p.role)+'</p><div class="cp-chips">'+
       p.asks.map(function(a){return '<span class="cp-chip'+(p.has.indexOf(a)>-1?' ok':'')+'">'+(p.has.indexOf(a)>-1?'&#10003; ':'')+esc(a)+'</span>';}).join('')+
-      '</div><ol class="cp-steps">'+p.steps.map(function(s){return '<li><b>'+esc(s.skill)+':</b> '+esc(s.do)+'</li>';}).join('')+'</ol>';
+      '</div><ol class="cp-steps">'+p.steps.map(function(s){return '<li>'+esc(s.do)+'</li>';}).join('')+'</ol>';
     $('cpCats').innerHTML=bars(d.by_category,'category','applications');
     $('cpWhy').innerHTML=bars(d.not_eligible,'reason','share','%');
     var w=d.weekly_applications, mx=Math.max.apply(null,w)||1;
@@ -627,21 +875,66 @@ PAGE_JS = r"""
     $('cpPlaced').innerHTML=d.placed.map(function(x){return '<div class="cp-pc"><b>'+esc(x.initials)+'</b><span>'+esc(x.role)+'</span><span class="cp-small">'+esc(x.city)+'</span></div>';}).join('');
     $('cpSubj').textContent='Subject: '+d.email.subject;
     $('cpBody').textContent=d.email.body;
+    var total=0, weighted=0, entry=0, rising=0;
+    d.market.forEach(function(m){total+=m.open_roles; weighted+=m.change_30d*m.open_roles; entry+=m.entry_share*m.open_roles; if(m.sentiment==='Rising') rising++;});
+    stats('cpTopStats',[[n(total),'open roles, '+d.geo_label+', '+d.level_label.toLowerCase()],[signed(Math.round(weighted/total)),'change in 30 days'],
+      [Math.round(entry/total)+'%','entry level'],[rising+' of '+d.market.length,'disciplines rising']]);
+    $('cpMarket').innerHTML=d.market.map(function(m){
+      return '<tr data-field="'+m.field+'"'+(m.field===d.field?' aria-current="true"':'')+'><td><button type="button">'+esc(m.label)+'</button></td><td class="n">'+n(m.open_roles)+'</td><td class="n">'+signed(m.change_30d)+'</td><td class="n">'+m.entry_share+'%</td><td>'+esc(m.sentiment)+'</td><td>'+esc(m.new_skill)+'</td></tr>';
+    }).join('');
+    trend(d);
+    crm();
   }
   if(window.CP_FIRST) render(window.CP_FIRST);
-  var dash=$('cpDash');
+  var dash=$('cpDash'), demo=$('cpDemo'), timer=null, asked=0;
+  // Every choice applies itself; there is no button to press.
+  function refresh(wait){
+    clearTimeout(timer);
+    timer=setTimeout(function(){
+      var mine=++asked, q=new URLSearchParams(new FormData(demo)).toString();
+      $('cpBusy').textContent='Updating';
+      fetch('/api/campus/sample?'+q,{headers:{'Accept':'application/json'}}).then(function(r){return r.json();})
+        .then(function(d){if(mine!==asked) return; render(d); $('cpBusy').textContent='';})
+        .catch(function(){if(mine===asked) $('cpBusy').textContent='Could not update';});
+    }, wait||0);
+  }
+  function specs(){
+    var f=demo.elements.field.value, list=window.CP_TREE[f]||{};
+    demo.elements.spec.innerHTML=Object.keys(list).map(function(k){return '<option value="'+k+'">'+esc(list[k])+'</option>';}).join('');
+  }
+  if(demo){
+    demo.addEventListener('submit',function(e){e.preventDefault(); refresh();});
+    document.addEventListener('change',function(e){
+      var t=e.target; if(t.form!==demo) return;
+      if(t.name==='field') specs();
+      refresh();
+    });
+    demo.elements.students.addEventListener('input',function(){refresh(400);});
+  }
   document.addEventListener('click',function(e){
-    var b=e.target.closest('[data-cpview]'); if(!b) return;
-    dash.setAttribute('data-view',b.getAttribute('data-cpview'));
-    [].forEach.call(document.querySelectorAll('[data-cpview]'),function(x){x.setAttribute('aria-pressed',String(x===b));});
+    var b=e.target.closest('[data-cpview]');
+    if(b){
+      dash.setAttribute('data-view',b.getAttribute('data-cpview'));
+      if(b.getAttribute('data-cpview')==='provost'&&last) setTimeout(function(){trend(last);},0);
+      [].forEach.call(document.querySelectorAll('[data-cpview]'),function(x){x.setAttribute('aria-pressed',String(x===b));});
+      return;
+    }
+    var row=e.target.closest('#cpMarket tr[data-field]');
+    if(row){demo.elements.field.value=row.getAttribute('data-field'); specs(); refresh(); return;}
+    var drop=e.target.closest('[data-drop]');
+    if(drop){var s=crmState(), name=drop.getAttribute('data-drop'); s.gone=(s.gone||[]).concat(name); s.own=(s.own||[]).filter(function(x){return x.name!==name;}); crmSave(s); crm();}
   });
-  var demo=$('cpDemo');
-  if(demo) demo.addEventListener('submit',function(e){
+  document.addEventListener('change',function(e){
+    var sel=e.target.closest('[data-stage]'); if(!sel) return;
+    var s=crmState(); s.stage=s.stage||{}; s.stage[sel.getAttribute('data-stage')]=sel.value; crmSave(s);
+  });
+  var add=$('cpAdd');
+  if(add) add.addEventListener('submit',function(e){
     e.preventDefault();
-    var q=new URLSearchParams(new FormData(demo)).toString();
-    fetch('/api/campus/sample?'+q,{headers:{'Accept':'application/json'}}).then(function(r){return r.json();})
-      .then(function(d){render(d);})
-      .catch(function(){});
+    var name=add.elements.name.value.trim(); if(!name){add.elements.name.focus(); return;}
+    var s=crmState();
+    s.own=[{name:name,contact:add.elements.contact.value.trim(),contact_role:add.elements.contact_role.value.trim()}].concat((s.own||[]).filter(function(x){return x.name!==name;}));
+    s.gone=(s.gone||[]).filter(function(x){return x!==name;}); crmSave(s); add.reset(); crm();
   });
   var f=$('cpPilot');
   if(f) f.addEventListener('submit',function(e){
@@ -649,7 +942,7 @@ PAGE_JS = r"""
     if(f.elements._honey.value) return;
     var st=$('cpPilotStatus'), btn=f.querySelector('button[type=submit]');
     var body={}; new FormData(f).forEach(function(v,k){if(k!=='_honey') body[k]=v;});
-    if(last){body.batch=last.batch;body.degree=last.degree;body.branch=last.branch;body.students=last.students;}
+    if(last){body.batch=last.batch;body.field=last.field;body.spec=last.spec;body.students=last.students;}
     try{var u=new URLSearchParams(location.search).get('utm_source'); if(u) body.utm_source=u;}catch(_){}
     btn.disabled=true; st.textContent='Sending...';
     fetch('/api/campus/pilot-request',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(body)})
