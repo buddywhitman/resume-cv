@@ -201,24 +201,3 @@ Sorted: deadline first, then deep tier, then fit score. Each folder holds the r�
 |  | Wellborn Tech | [Rust Developer (3-month contract, WFH)](https://wellborntech.in) | skip | tailored |  | [rust-developer-3-month-contract-wfh](software/wellborn-tech/rust-developer-3-month-contract-wfh) |
 |  | Google | [Software Engineer, Security/Privacy](https://www.google.com/about/careers/applications/jobs/results/142947946210435782) | skip | tailored | yes | [software-engineer-security-privacy](research-govt/google/software-engineer-security-privacy) |
 |  | SimForge | [Senior Machine Learning Engineer](https://freehire.me/jobs/senior-machine-learning-engineer-simforge-hckhnt33) | skip | tailored | yes | [senior-machine-learning-engineer](software/simforge/senior-machine-learning-engineer) |
-
-<!-- ssot-okf:begin -->
-855 documents in 9 folders.
-
-## Folders
-
-- ai · 185 documents
-- embedded · 51 documents
-- finance · 33 documents
-- hardware · 29 documents
-- master · 14 documents
-- platforms · 120 documents
-- research-govt · 65 documents
-- skills · 18 documents
-- software · 338 documents
-
-## Documents
-
-- [BITSPilani Recruiter List](./BITSPilani-Recruiter-List.pdf)
-- [Profile](./Profile.pdf)
-<!-- ssot-okf:end -->

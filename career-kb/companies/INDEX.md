@@ -139,23 +139,3 @@
 | [Wellborn Tech](wellborn-tech.md) |  | 1 | 0 |
 | [York Solutions (client: Target)](york-solutions-client-target.md) |  | 1 | 1 |
 | [Zeit AI](zeit-ai.md) |  | 1 | 0 |
-
-<!-- ssot-okf:begin -->
-182 documents.
-
-## Documents
-
-- [ab inbev](./ab-inbev.md)
-- [aiprise](./aiprise.md)
-- [anthropic](./anthropic.md)
-- [anybotics](./anybotics.md)
-- [anyscale](./anyscale.md)
-- [appier](./appier.md)
-- [apple](./apple.md)
-- [applied intuition](./applied-intuition.md)
-- [aptiv](./aptiv.md)
-- [ares management](./ares-management.md)
-- [axon](./axon.md)
-- [barclays](./barclays.md)
-- … and 170 more in this folder
-<!-- ssot-okf:end -->
