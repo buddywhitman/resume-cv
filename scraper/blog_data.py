@@ -5,7 +5,7 @@ Edit markdown source in scraper/content/blogs/*.md and run:
     python scraper/scripts/maintenance/build_blogs.py
 """
 
-BLOG_AS_OF = '2026-12-24T03:47:38Z'
+BLOG_AS_OF = '2026-12-24T04:48:54Z'
 
 BLOG_SCHEDULED = (('bosch-india-graduate-apprentice-fresher-programs', '2026-12-25T03:30:00Z'), ('genpact-fresher-jobs-nextgen-campus-program', '2026-12-24T13:30:00Z'), ('internships-in-india-december-2026', '2026-12-25T03:30:00Z'), ('job-offer-asking-for-money-deposit-fraud-india', '2026-12-25T08:30:00Z'), ('wipro-fresher-programs-elite-turbo-wilp', '2026-12-24T08:30:00Z'))
 
@@ -6082,10 +6082,10 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                        'eligibility criteria '
                                                        'in this series.</p>'},
   'reapplication-cooldown-period-indian-it-companies': { 'slug': 'reapplication-cooldown-period-indian-it-companies',
-                                                         'title': 'Rejected '
-                                                                  'Once? The '
-                                                                  'Reapplication '
-                                                                  'Cooldown at '
+                                                         'title': 'Cooling '
+                                                                  'Period '
+                                                                  'After '
+                                                                  'Rejection: '
                                                                   'TCS, '
                                                                   'Infosys and '
                                                                   'Others',
@@ -6119,40 +6119,41 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                                         'triggers '
                                                                         'the '
                                                                         'clock.',
-                                                         'seo_title': 'Reapplication '
-                                                                      'Cooldowns '
-                                                                      'at TCS, '
-                                                                      'Infosys '
-                                                                      'and '
-                                                                      'Others',
-                                                         'seo_description': 'Most '
-                                                                            'large '
-                                                                            'Indian '
-                                                                            'IT '
-                                                                            'employers '
-                                                                            'make '
-                                                                            'you '
-                                                                            'wait '
+                                                         'seo_title': 'Infosys '
+                                                                      'and TCS '
+                                                                      'Cooling '
+                                                                      'Period '
+                                                                      'After '
+                                                                      'Rejection',
+                                                         'seo_description': 'The '
+                                                                            'cooling '
+                                                                            'period '
                                                                             'after '
                                                                             'a '
-                                                                            'rejection, '
+                                                                            'rejection '
+                                                                            'is '
                                                                             'commonly '
                                                                             '6 '
-                                                                            'months '
+                                                                            'months, '
                                                                             'and '
+                                                                            'reported '
                                                                             'closer '
                                                                             'to '
                                                                             '9 '
                                                                             'at '
                                                                             'Infosys. '
-                                                                            'Here '
-                                                                            'is '
-                                                                            'what '
+                                                                            'What '
                                                                             'starts '
                                                                             'the '
-                                                                            'clock.',
+                                                                            'clock '
+                                                                            'and '
+                                                                            'whether '
+                                                                            'a '
+                                                                            'new '
+                                                                            'email '
+                                                                            'helps.',
                                                          'published_at': '2026-10-14T07:30:00Z',
-                                                         'updated_at': '2026-10-14T07:30:00Z',
+                                                         'updated_at': '2026-12-24T05:00:00Z',
                                                          'author': { 'name': 'Guaq '
                                                                              'AI '
                                                                              'Research '
@@ -56346,9 +56347,8 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                              'other eligibility criteria in '
                                              'this series.\n',
   'reapplication-cooldown-period-indian-it-companies': '---\n'
-                                                       'title: "Rejected Once? '
-                                                       'The Reapplication '
-                                                       'Cooldown at TCS, '
+                                                       'title: "Cooling Period '
+                                                       'After Rejection: TCS, '
                                                        'Infosys and Others"\n'
                                                        'slug: '
                                                        '"reapplication-cooldown-period-indian-it-companies"\n'
@@ -56363,23 +56363,21 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                                        "closer to 9. Here's "
                                                        'what actually triggers '
                                                        'the clock."\n'
-                                                       'seo_title: '
-                                                       '"Reapplication '
-                                                       'Cooldowns at TCS, '
-                                                       'Infosys and Others"\n'
-                                                       'seo_description: "Most '
-                                                       'large Indian IT '
-                                                       'employers make you '
-                                                       'wait after a '
-                                                       'rejection, commonly 6 '
-                                                       'months and closer to 9 '
-                                                       'at Infosys. Here is '
-                                                       'what starts the '
-                                                       'clock."\n'
+                                                       'seo_title: "Infosys '
+                                                       'and TCS Cooling Period '
+                                                       'After Rejection"\n'
+                                                       'seo_description: "The '
+                                                       'cooling period after a '
+                                                       'rejection is commonly '
+                                                       '6 months, and reported '
+                                                       'closer to 9 at '
+                                                       'Infosys. What starts '
+                                                       'the clock and whether '
+                                                       'a new email helps."\n'
                                                        'published_at: '
                                                        '"2026-10-14T07:30:00Z"\n'
                                                        'updated_at: '
-                                                       '"2026-10-14T07:30:00Z"\n'
+                                                       '"2026-12-24T05:00:00Z"\n'
                                                        'author:\n'
                                                        '  name: "Guaq AI '
                                                        'Research Team"\n'
@@ -81102,7 +81100,7 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
 BLOG_INDEX_JSON = """{
   "version": "1.0",
   "total_posts": 115,
-  "generated_at": "2026-12-24T03:30:00Z",
+  "generated_at": "2026-12-24T05:00:00Z",
   "posts": [
     {
       "slug": "amd-india-jobs-freshers",
@@ -83686,10 +83684,10 @@ BLOG_INDEX_JSON = """{
     },
     {
       "slug": "reapplication-cooldown-period-indian-it-companies",
-      "title": "Rejected Once? The Reapplication Cooldown at TCS, Infosys and Others",
+      "title": "Cooling Period After Rejection: TCS, Infosys and Others",
       "description": "Most major Indian IT employers enforce a cooling-off period after a rejection \u2014 commonly 6 months, though Infosys has been reported at closer to 9. Here's what actually triggers the clock.",
       "published_at": "2026-10-14T07:30:00Z",
-      "updated_at": "2026-10-14T07:30:00Z",
+      "updated_at": "2026-12-24T05:00:00Z",
       "url": "https://jobs.guaqai.me/blogs/reapplication-cooldown-period-indian-it-companies",
       "markdown_url": "https://jobs.guaqai.me/blogs/reapplication-cooldown-period-indian-it-companies.md",
       "author": {
@@ -83914,7 +83912,7 @@ BLOG_FEED_XML = """<?xml version="1.0" encoding="UTF-8"?>
     <link>https://jobs.guaqai.me/blogs</link>
     <description>Empirical analysis, ATS engineering audits, and tech hiring reports from Employed by Guaq AI.</description>
     <language>en</language>
-    <lastBuildDate>Thu, 24 Dec 2026 03:30:00 +0000</lastBuildDate>
+    <lastBuildDate>Thu, 24 Dec 2026 05:00:00 +0000</lastBuildDate>
     <atom:link href="https://jobs.guaqai.me/blogs/feed.xml" rel="self" type="application/rss+xml" />
     <atom:link href="https://pubsubhubbub.appspot.com/" rel="hub" />
     <item>
@@ -86427,7 +86425,7 @@ BLOG_FEED_XML = """<?xml version="1.0" encoding="UTF-8"?>
 <p>These figures are drawn from eligibility notifications and candidate-question threads as of 12 October 2026, not a single primary policy document — gap tolerance is applied with some discretion even where a number is published, and your specific circumstances and documentation matter more here than in most other eligibility criteria in this series.</p>]]></content:encoded>
     </item>
     <item>
-      <title>Rejected Once? The Reapplication Cooldown at TCS, Infosys and Others</title>
+      <title>Cooling Period After Rejection: TCS, Infosys and Others</title>
       <link>https://jobs.guaqai.me/blogs/reapplication-cooldown-period-indian-it-companies</link>
       <guid isPermaLink="true">https://jobs.guaqai.me/blogs/reapplication-cooldown-period-indian-it-companies</guid>
       <pubDate>Wed, 14 Oct 2026 07:30:00 +0000</pubDate>
