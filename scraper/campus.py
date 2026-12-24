@@ -753,7 +753,7 @@ PAGE_CSS = """
 .cp-weeks .wk{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;height:100%;min-width:0}
 .cp-weeks .wk span{text-align:center;font-size:var(--fs-12,12px);margin-bottom:4px;color:var(--text)}
 .cp-weeks .wk i{display:block;background:var(--violet);border-radius:6px 6px 0 0;min-height:4px}
-.cp-tw{overflow-x:auto;max-width:100%}
+.cp-tw{position:relative;overflow-x:auto;max-width:100%}
 .cp-table{width:100%;min-width:0;border-collapse:collapse;font-size:var(--fs-14,14px);table-layout:fixed;color:var(--text)}
 .cp-table th,.cp-table td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line);white-space:normal;min-width:0}
 .cp-table th+th,.cp-table td+td{width:6.5em}
@@ -784,10 +784,10 @@ PAGE_CSS = """
 .cp-status{grid-column:1/-1;margin:0;font-size:var(--fs-14,14px)}
 .cp-honey{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
 @media (max-width:900px){
-  .cp-hero,.cp-how{grid-template-columns:1fr;gap:24px}
+  .cp-hero,.cp-how{grid-template-columns:minmax(0,1fr);gap:24px}
   .cp-hero{padding-top:32px}
   .cp-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .cp-grid,.cp-form{grid-template-columns:1fr}
+  .cp-grid,.cp-form{grid-template-columns:minmax(0,1fr)}
   .cp-g{grid-template-columns:minmax(0,1fr) 6.5em}
   .cp-g .bars,.cp-g .act{grid-column:1/-1}
   .cp-placed{grid-template-columns:repeat(3,minmax(0,1fr))}
