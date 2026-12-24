@@ -1718,6 +1718,8 @@ body.map-view .jm-side.off{transform:translateX(calc(-100% - 20px))}
 .swipe-meta{display:flex;justify-content:space-between;gap:10px;font-size:var(--fs-13);color:var(--muted);margin-bottom:8px;flex:none}
 .swipe-stage{position:relative;flex:1;min-height:0;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .swipe-card{position:absolute;inset:0;overflow:hidden;touch-action:none;overscroll-behavior:contain;background:var(--surface);border:var(--bd);box-shadow:var(--sh);padding:18px 16px 24px;will-change:transform;transform-origin:50% 90%}
+.swipe-card.coach{transition:transform .36s cubic-bezier(.2,.8,.2,1)}
+.swipe-card.coach .sw-tag{transition:opacity .2s}
 .swipe-card.snap{transition:transform .16s cubic-bezier(.2,.8,.2,1),opacity .16s}
 .swipe-card .sw-head{display:flex;gap:13px;align-items:flex-start}
 .swipe-card .sw-head .role{font-size:var(--fs-20);line-height:1.15}
@@ -3826,7 +3828,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
           <!-- The cap is written in by renderProfile from what the API reported, because
                FREE_TIER_ROWS is an env var and this sentence said 8 while the server
                served 15 and the pricing card beside it said 15. -->
-          <p class="sub u-m0" id="pfBandCopy"><span class="s" id="pfBandFree">Free preview shows the first 10 matches.</span> <span class="s">Pro and Ultimate show every role that matches you.</span></p>
+          <p class="sub u-m0" id="pfBandCopy"><span class="s" id="pfBandFree">Free shows your top 15 matches, with 10 applications a day.</span> <span class="s">Pro and Ultimate show every role that matches you.</span></p>
         </div>
         <!-- "Upgrade", not "Get Premium": there is no Premium. The plans are free, pro and
              ultimate everywhere it matters - PLAN_TIERS, the checkout, the webhook that
@@ -5528,7 +5530,7 @@ var I18N = {
     count_job: "{n} job",
     count_jobs: "{n} jobs",
     retry: "Retry",
-    sort_label: "Sort", view_label: "View", view_table: "Table", view_cards: "Cards", view_map: "Map", view_swipe: "Swipe", swipe_skip: "Skip", swipe_super: "Super like", swipe_more: "Read more", swipe_less: "Show less",
+    sort_label: "Sort", view_label: "View", view_table: "Table", view_cards: "Cards", view_map: "Map", view_swipe: "Swipe", swipe_skip: "Skip", swipe_more: "Read more", swipe_less: "Show less",
     col_role: "Role", col_company: "Company", col_place: "Location", col_posted: "Posted ago", col_match: "Match", col_pay: "Pay", map_world: "World", map_fit: "Zoom to roles", map_note: "On the map: {a} of {b} roles loaded. The rest are remote, in several places, or name no single city.", swipe_hint: "Swipe right to save, left to skip.", swipe_done: "You have seen every role loaded.",
     career_pages_word: "career pages",
     load_failed_sub: "Check your connection and try again.",
@@ -5687,7 +5689,7 @@ var I18N = {
     count_job: "{n} offre",
     count_jobs: "{n} offres",
     retry: "Réessayer",
-    sort_label: "Trier", view_label: "Affichage", view_table: "Tableau", view_cards: "Cartes", view_map: "Carte", view_swipe: "Glisser", swipe_skip: "Passer", swipe_super: "Super like", swipe_more: "Voir plus", swipe_less: "Voir moins",
+    sort_label: "Trier", view_label: "Affichage", view_table: "Tableau", view_cards: "Cartes", view_map: "Carte", view_swipe: "Glisser", swipe_skip: "Passer", swipe_more: "Voir plus", swipe_less: "Voir moins",
     col_role: "Poste", col_company: "Entreprise", col_place: "Lieu", col_posted: "Publié", col_match: "Correspondance", col_pay: "Salaire", map_world: "Monde", map_fit: "Zoomer sur les offres", map_note: "Sur la carte : {a} des {b} offres chargées. Les autres sont à distance, sur plusieurs sites ou sans ville précise.", swipe_hint: "Glissez à droite pour enregistrer, à gauche pour passer.", swipe_done: "Vous avez vu toutes les offres chargées.",
     career_pages_word: "pages carrières",
     load_failed_sub: "Vérifiez votre connexion et réessayez.",
@@ -5846,7 +5848,7 @@ var I18N = {
     count_job: "{n} Stelle",
     count_jobs: "{n} Stellen",
     retry: "Erneut versuchen",
-    sort_label: "Sortieren", view_label: "Ansicht", view_table: "Tabelle", view_cards: "Karten", view_map: "Karte", view_swipe: "Wischen", swipe_skip: "Überspringen", swipe_super: "Super-Like", swipe_more: "Mehr lesen", swipe_less: "Weniger",
+    sort_label: "Sortieren", view_label: "Ansicht", view_table: "Tabelle", view_cards: "Karten", view_map: "Karte", view_swipe: "Wischen", swipe_skip: "Überspringen", swipe_more: "Mehr lesen", swipe_less: "Weniger",
     col_role: "Stelle", col_company: "Unternehmen", col_place: "Ort", col_posted: "Veröffentlicht", col_match: "Passung", col_pay: "Gehalt", map_world: "Welt", map_fit: "Auf Stellen zoomen", map_note: "Auf der Karte: {a} von {b} geladenen Stellen. Die übrigen sind remote, an mehreren Orten oder ohne eindeutige Stadt.", swipe_hint: "Nach rechts wischen zum Speichern, nach links zum Überspringen.", swipe_done: "Sie haben alle geladenen Stellen gesehen.",
     career_pages_word: "Karriereseiten",
     load_failed_sub: "Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
@@ -6005,7 +6007,7 @@ var I18N = {
     count_job: "{n} empleo",
     count_jobs: "{n} empleos",
     retry: "Reintentar",
-    sort_label: "Ordenar", view_label: "Vista", view_table: "Tabla", view_cards: "Tarjetas", view_map: "Mapa", view_swipe: "Deslizar", swipe_skip: "Saltar", swipe_super: "Súper me gusta", swipe_more: "Leer más", swipe_less: "Ver menos",
+    sort_label: "Ordenar", view_label: "Vista", view_table: "Tabla", view_cards: "Tarjetas", view_map: "Mapa", view_swipe: "Deslizar", swipe_skip: "Saltar", swipe_more: "Leer más", swipe_less: "Ver menos",
     col_role: "Puesto", col_company: "Empresa", col_place: "Ubicación", col_posted: "Publicado", col_match: "Coincidencia", col_pay: "Salario", map_world: "Mundo", map_fit: "Acercar a las ofertas", map_note: "En el mapa: {a} de {b} ofertas cargadas. El resto son remotas, en varios lugares o sin una ciudad concreta.", swipe_hint: "Desliza a la derecha para guardar, a la izquierda para saltar.", swipe_done: "Has visto todas las ofertas cargadas.",
     career_pages_word: "páginas de empleo",
     load_failed_sub: "Revisa tu conexión e inténtalo de nuevo.",
@@ -6164,7 +6166,7 @@ var I18N = {
     count_job: "{n} vaga",
     count_jobs: "{n} vagas",
     retry: "Tentar novamente",
-    sort_label: "Ordenar", view_label: "Visualização", view_table: "Tabela", view_cards: "Cartões", view_map: "Mapa", view_swipe: "Deslizar", swipe_skip: "Pular", swipe_super: "Super curtir", swipe_more: "Ler mais", swipe_less: "Ver menos",
+    sort_label: "Ordenar", view_label: "Visualização", view_table: "Tabela", view_cards: "Cartões", view_map: "Mapa", view_swipe: "Deslizar", swipe_skip: "Pular", swipe_more: "Ler mais", swipe_less: "Ver menos",
     col_role: "Vaga", col_company: "Empresa", col_place: "Local", col_posted: "Publicada", col_match: "Compatibilidade", col_pay: "Salário", map_world: "Mundo", map_fit: "Aproximar das vagas", map_note: "No mapa: {a} de {b} vagas carregadas. As demais são remotas, em vários locais ou sem uma cidade definida.", swipe_hint: "Deslize para a direita para salvar e para a esquerda para pular.", swipe_done: "Você viu todas as vagas carregadas.",
     career_pages_word: "páginas de carreira",
     load_failed_sub: "Verifique sua conexão e tente novamente.",
@@ -6323,7 +6325,7 @@ var I18N = {
     count_job: "{n} offerta",
     count_jobs: "{n} offerte",
     retry: "Riprova",
-    sort_label: "Ordina", view_label: "Vista", view_table: "Tabella", view_cards: "Schede", view_map: "Mappa", view_swipe: "Scorri", swipe_skip: "Salta", swipe_super: "Super like", swipe_more: "Leggi di più", swipe_less: "Mostra meno",
+    sort_label: "Ordina", view_label: "Vista", view_table: "Tabella", view_cards: "Schede", view_map: "Mappa", view_swipe: "Scorri", swipe_skip: "Salta", swipe_more: "Leggi di più", swipe_less: "Mostra meno",
     col_role: "Ruolo", col_company: "Azienda", col_place: "Luogo", col_posted: "Pubblicato", col_match: "Corrispondenza", col_pay: "Retribuzione", map_world: "Mondo", map_fit: "Zoom sulle offerte", map_note: "Sulla mappa: {a} di {b} offerte caricate. Le altre sono da remoto, in più sedi o senza una città precisa.", swipe_hint: "Scorri a destra per salvare, a sinistra per saltare.", swipe_done: "Hai visto tutte le offerte caricate.",
     career_pages_word: "pagine carriere",
     load_failed_sub: "Controlla la connessione e riprova.",
@@ -6482,7 +6484,7 @@ var I18N = {
     count_job: "{n} vacature",
     count_jobs: "{n} vacatures",
     retry: "Opnieuw proberen",
-    sort_label: "Sorteren", view_label: "Weergave", view_table: "Tabel", view_cards: "Kaarten", view_map: "Kaart", view_swipe: "Swipen", swipe_skip: "Overslaan", swipe_super: "Super like", swipe_more: "Meer lezen", swipe_less: "Minder",
+    sort_label: "Sorteren", view_label: "Weergave", view_table: "Tabel", view_cards: "Kaarten", view_map: "Kaart", view_swipe: "Swipen", swipe_skip: "Overslaan", swipe_more: "Meer lezen", swipe_less: "Minder",
     col_role: "Functie", col_company: "Bedrijf", col_place: "Locatie", col_posted: "Geplaatst", col_match: "Match", col_pay: "Salaris", map_world: "Wereld", map_fit: "Inzoomen op vacatures", map_note: "Op de kaart: {a} van {b} geladen vacatures. De rest is remote, op meerdere plekken of noemt geen enkele stad.", swipe_hint: "Swipe naar rechts om op te slaan, naar links om over te slaan.", swipe_done: "Je hebt alle geladen vacatures gezien.",
     career_pages_word: "vacaturepagina's",
     load_failed_sub: "Controleer je verbinding en probeer het opnieuw.",
@@ -6641,7 +6643,7 @@ var I18N = {
     count_job: "{n}件の求人",
     count_jobs: "{n}件の求人",
     retry: "再試行",
-    sort_label: "並べ替え", view_label: "表示", view_table: "表", view_cards: "カード", view_map: "地図", view_swipe: "スワイプ", swipe_skip: "スキップ", swipe_super: "スーパーライク", swipe_more: "もっと見る", swipe_less: "閉じる",
+    sort_label: "並べ替え", view_label: "表示", view_table: "表", view_cards: "カード", view_map: "地図", view_swipe: "スワイプ", swipe_skip: "スキップ", swipe_more: "もっと見る", swipe_less: "閉じる",
     col_role: "職種", col_company: "企業", col_place: "勤務地", col_posted: "掲載", col_match: "一致度", col_pay: "給与", map_world: "世界", map_fit: "求人に拡大", map_note: "地図上: 読み込んだ{b}件中{a}件。残りはリモート、複数拠点、または都市が特定できない求人です。", swipe_hint: "右にスワイプで保存、左でスキップ。", swipe_done: "読み込んだ求人をすべて見ました。",
     career_pages_word: "件の採用ページ",
     load_failed_sub: "接続を確認して、もう一度お試しください。",
@@ -6800,7 +6802,7 @@ var I18N = {
     count_job: "{n}个职位",
     count_jobs: "{n}个职位",
     retry: "重试",
-    sort_label: "排序", view_label: "视图", view_table: "表格", view_cards: "卡片", view_map: "地图", view_swipe: "滑动", swipe_skip: "跳过", swipe_super: "超级喜欢", swipe_more: "展开", swipe_less: "收起",
+    sort_label: "排序", view_label: "视图", view_table: "表格", view_cards: "卡片", view_map: "地图", view_swipe: "滑动", swipe_skip: "跳过", swipe_more: "展开", swipe_less: "收起",
     col_role: "职位", col_company: "公司", col_place: "地点", col_posted: "发布", col_match: "匹配度", col_pay: "薪资", map_world: "全球", map_fit: "缩放到职位", map_note: "地图上：已加载 {b} 个职位中的 {a} 个。其余为远程、多地点或未注明具体城市。", swipe_hint: "向右滑动保存，向左滑动跳过。", swipe_done: "你已看完所有已加载的职位。",
     career_pages_word: "个招聘页面",
     load_failed_sub: "请检查网络连接后重试。",
@@ -6959,7 +6961,7 @@ var I18N = {
     count_job: "{n}개 채용",
     count_jobs: "{n}개 채용",
     retry: "다시 시도",
-    sort_label: "정렬", view_label: "보기", view_table: "표", view_cards: "카드", view_map: "지도", view_swipe: "스와이프", swipe_skip: "건너뛰기", swipe_super: "슈퍼 좋아요", swipe_more: "더 보기", swipe_less: "접기",
+    sort_label: "정렬", view_label: "보기", view_table: "표", view_cards: "카드", view_map: "지도", view_swipe: "스와이프", swipe_skip: "건너뛰기", swipe_more: "더 보기", swipe_less: "접기",
     col_role: "직무", col_company: "회사", col_place: "위치", col_posted: "게시", col_match: "일치도", col_pay: "급여", map_world: "세계", map_fit: "채용 위치로 확대", map_note: "지도 표시: 불러온 {b}개 중 {a}개. 나머지는 원격, 여러 지역 또는 특정 도시가 없는 공고입니다.", swipe_hint: "오른쪽으로 밀면 저장, 왼쪽으로 밀면 건너뜁니다.", swipe_done: "불러온 공고를 모두 보셨습니다.",
     career_pages_word: "개 채용 페이지",
     load_failed_sub: "연결을 확인한 뒤 다시 시도하세요.",
@@ -7118,7 +7120,7 @@ var I18N = {
     count_job: "Вакансий: {n}",
     count_jobs: "Вакансий: {n}",
     retry: "Повторить",
-    sort_label: "Сортировка", view_label: "Вид", view_table: "Таблица", view_cards: "Карточки", view_map: "Карта", view_swipe: "Свайп", swipe_skip: "Пропустить", swipe_super: "Суперлайк", swipe_more: "Подробнее", swipe_less: "Свернуть",
+    sort_label: "Сортировка", view_label: "Вид", view_table: "Таблица", view_cards: "Карточки", view_map: "Карта", view_swipe: "Свайп", swipe_skip: "Пропустить", swipe_more: "Подробнее", swipe_less: "Свернуть",
     col_role: "Должность", col_company: "Компания", col_place: "Место", col_posted: "Опубликовано", col_match: "Совпадение", col_pay: "Оплата", map_world: "Мир", map_fit: "Приблизить к вакансиям", map_note: "На карте: {a} из {b} загруженных вакансий. Остальные удалённые, в нескольких местах или без конкретного города.", swipe_hint: "Свайп вправо — сохранить, влево — пропустить.", swipe_done: "Вы просмотрели все загруженные вакансии.",
     career_pages_word: "карьерных страниц",
     load_failed_sub: "Проверьте подключение и попробуйте снова.",
@@ -7277,7 +7279,7 @@ var I18N = {
     count_job: "{n} وظيفة",
     count_jobs: "{n} وظيفة",
     retry: "إعادة المحاولة",
-    sort_label: "ترتيب", view_label: "العرض", view_table: "جدول", view_cards: "بطاقات", view_map: "خريطة", view_swipe: "سحب", swipe_skip: "تخطي", swipe_super: "إعجاب مميز", swipe_more: "اقرأ المزيد", swipe_less: "عرض أقل",
+    sort_label: "ترتيب", view_label: "العرض", view_table: "جدول", view_cards: "بطاقات", view_map: "خريطة", view_swipe: "سحب", swipe_skip: "تخطي", swipe_more: "اقرأ المزيد", swipe_less: "عرض أقل",
     col_role: "الوظيفة", col_company: "الشركة", col_place: "الموقع", col_posted: "تاريخ النشر", col_match: "التطابق", col_pay: "الأجر", map_world: "العالم", map_fit: "التكبير على الوظائف", map_note: "على الخريطة: {a} من {b} وظيفة محمّلة. الباقي عن بُعد أو في عدة أماكن أو بلا مدينة محددة.", swipe_hint: "اسحب يمينًا للحفظ ويسارًا للتخطي.", swipe_done: "لقد شاهدت كل الوظائف المحمّلة.",
     career_pages_word: "صفحة توظيف",
     load_failed_sub: "تحقق من اتصالك وحاول مرة أخرى.",
@@ -7436,7 +7438,7 @@ var I18N = {
     count_job: "{n} lowongan",
     count_jobs: "{n} lowongan",
     retry: "Coba lagi",
-    sort_label: "Urutkan", view_label: "Tampilan", view_table: "Tabel", view_cards: "Kartu", view_map: "Peta", view_swipe: "Geser", swipe_skip: "Lewati", swipe_super: "Super suka", swipe_more: "Selengkapnya", swipe_less: "Lebih sedikit",
+    sort_label: "Urutkan", view_label: "Tampilan", view_table: "Tabel", view_cards: "Kartu", view_map: "Peta", view_swipe: "Geser", swipe_skip: "Lewati", swipe_more: "Selengkapnya", swipe_less: "Lebih sedikit",
     col_role: "Posisi", col_company: "Perusahaan", col_place: "Lokasi", col_posted: "Diposting", col_match: "Kecocokan", col_pay: "Gaji", map_world: "Dunia", map_fit: "Perbesar ke lowongan", map_note: "Di peta: {a} dari {b} lowongan yang dimuat. Sisanya remote, di beberapa tempat, atau tanpa kota tertentu.", swipe_hint: "Geser ke kanan untuk menyimpan, ke kiri untuk melewati.", swipe_done: "Anda sudah melihat semua lowongan yang dimuat.",
     career_pages_word: "halaman karier",
     load_failed_sub: "Periksa koneksi Anda lalu coba lagi.",
@@ -7595,7 +7597,7 @@ var I18N = {
     count_job: "{n} việc làm",
     count_jobs: "{n} việc làm",
     retry: "Thử lại",
-    sort_label: "Sắp xếp", view_label: "Chế độ xem", view_table: "Bảng", view_cards: "Thẻ", view_map: "Bản đồ", view_swipe: "Vuốt", swipe_skip: "Bỏ qua", swipe_super: "Siêu thích", swipe_more: "Xem thêm", swipe_less: "Thu gọn",
+    sort_label: "Sắp xếp", view_label: "Chế độ xem", view_table: "Bảng", view_cards: "Thẻ", view_map: "Bản đồ", view_swipe: "Vuốt", swipe_skip: "Bỏ qua", swipe_more: "Xem thêm", swipe_less: "Thu gọn",
     col_role: "Vị trí", col_company: "Công ty", col_place: "Địa điểm", col_posted: "Đăng", col_match: "Mức phù hợp", col_pay: "Lương", map_world: "Thế giới", map_fit: "Phóng to vào việc làm", map_note: "Trên bản đồ: {a} trong {b} việc làm đã tải. Số còn lại là từ xa, ở nhiều nơi hoặc không nêu thành phố cụ thể.", swipe_hint: "Vuốt phải để lưu, vuốt trái để bỏ qua.", swipe_done: "Bạn đã xem hết các việc làm đã tải.",
     career_pages_word: "trang tuyển dụng",
     load_failed_sub: "Hãy kiểm tra kết nối và thử lại.",
@@ -7754,7 +7756,7 @@ var I18N = {
     count_job: "{n} ilan",
     count_jobs: "{n} ilan",
     retry: "Tekrar dene",
-    sort_label: "Sırala", view_label: "Görünüm", view_table: "Tablo", view_cards: "Kartlar", view_map: "Harita", view_swipe: "Kaydır", swipe_skip: "Geç", swipe_super: "Süper beğen", swipe_more: "Devamını oku", swipe_less: "Daha az",
+    sort_label: "Sırala", view_label: "Görünüm", view_table: "Tablo", view_cards: "Kartlar", view_map: "Harita", view_swipe: "Kaydır", swipe_skip: "Geç", swipe_more: "Devamını oku", swipe_less: "Daha az",
     col_role: "Pozisyon", col_company: "Şirket", col_place: "Konum", col_posted: "Yayın", col_match: "Uyum", col_pay: "Ücret", map_world: "Dünya", map_fit: "İlanlara yakınlaş", map_note: "Haritada: yüklenen {b} ilandan {a} tanesi. Diğerleri uzaktan, birden çok yerde veya belirli bir şehir belirtmiyor.", swipe_hint: "Kaydetmek için sağa, geçmek için sola kaydırın.", swipe_done: "Yüklenen tüm ilanları gördünüz.",
     career_pages_word: "kariyer sayfası",
     load_failed_sub: "Bağlantınızı kontrol edip tekrar deneyin.",
@@ -7913,7 +7915,7 @@ var I18N = {
     count_job: "{n} oferta",
     count_jobs: "Ofert: {n}",
     retry: "Spróbuj ponownie",
-    sort_label: "Sortuj", view_label: "Widok", view_table: "Tabela", view_cards: "Karty", view_map: "Mapa", view_swipe: "Przesuń", swipe_skip: "Pomiń", swipe_super: "Super polubienie", swipe_more: "Czytaj więcej", swipe_less: "Mniej",
+    sort_label: "Sortuj", view_label: "Widok", view_table: "Tabela", view_cards: "Karty", view_map: "Mapa", view_swipe: "Przesuń", swipe_skip: "Pomiń", swipe_more: "Czytaj więcej", swipe_less: "Mniej",
     col_role: "Stanowisko", col_company: "Firma", col_place: "Lokalizacja", col_posted: "Opublikowano", col_match: "Dopasowanie", col_pay: "Wynagrodzenie", map_world: "Świat", map_fit: "Przybliż do ofert", map_note: "Na mapie: {a} z {b} wczytanych ofert. Pozostałe są zdalne, w kilku miejscach lub bez konkretnego miasta.", swipe_hint: "Przesuń w prawo, aby zapisać, w lewo, aby pominąć.", swipe_done: "Obejrzano wszystkie wczytane oferty.",
     career_pages_word: "stron kariery",
     load_failed_sub: "Sprawdź połączenie i spróbuj ponownie.",
@@ -10320,7 +10322,8 @@ function mountAppMap(){
         signIn: function(){ toast(tl("Sign in free to open the application. Your place is kept.")); window.openClerkAuth("sign-up"); },
         saved: function(id){ return !!state.saved[id]; },
         save: function(id){ if (!state.saved[id]) { state.saved[id] = true; state.savedOrder.unshift(id); persistBookmark(id, true); $("savedN").textContent = state.savedOrder.length; toast(tl("Saved to your list")); } },
-        upgrade: function(){ openPaywall("map"); } },
+        upgrade: function(){ openPaywall("map"); },
+        canApply: function(id){ return claimApply(id, "map"); } },
       tl: tl, report: function(id){ openReportRole(id); }, share: function(id){ shareJob(id); } });
     JM_ROOT = $("jmApp").firstChild;
   }
@@ -10360,7 +10363,7 @@ function swipeHTML(list){
       '<button type="button" class="sw-more" data-swmore="1">' + esc(state.swipeMore ? t('swipe_less') : t('swipe_more')) + '</button>' +
     '</article></div>' +
     '<div class="swipe-bar"><button type="button" class="btn sw-b-skip" data-swipe="skip" aria-label="' + esc(t("swipe_skip")) + '" title="' + esc(t("swipe_skip")) + '">' + ico('<path d="M6 6l12 12M18 6L6 18"/>') + '</button>' +
-      '<button type="button" class="btn primary sw-b-apply" data-swipe="super" title="' + esc(t("swipe_super")) + '">' + esc(t("apply")) + ' \u2197</button>' +
+      '<button type="button" class="btn primary sw-b-apply" data-swipe="super" title="' + esc(t("apply")) + '">' + esc(t("apply")) + ' \u2197</button>' +
       '<button type="button" class="btn sw-b-save" data-swipe="save" aria-label="' + esc(t("save_btn")) + '" title="' + esc(t("save_btn")) + '">' + ico('<path d="M7 4h10a1 1 0 011 1v15l-6-4-6 4V5a1 1 0 011-1z"/>') + '</button></div></div>';
 }
 // Postings pack skills and experience into the title ("Engineer- Java, Scala, Hadoop, Spark-1-2yrs").
@@ -10387,13 +10390,10 @@ function swipeStep(dir){
   var list = swipeDeck(visible()), i = state.swipeIdx || 0, j = list[i];
   if (!j) return;
   swipeSeenAdd(j.id);
-  if ((dir === "save" || dir === "super") && !state.saved[j.id]) {
+  if (dir === "save" && !state.saved[j.id]) {   // Apply is tracked as its own status
     var b = document.querySelector('#swipeStage [data-save="' + j.id + '"]');
     if (b) b.click();
   }
-  // Super like: the employer's own application page, straight into a background tab, so the
-  // swipe stack keeps going while the application waits in the next tab.
-  if (dir === "super") doApply(j.id, { background: true });
   state.swipeEnter = true;      // the deck dropped this role, so the same index is the next one
   if (state.hasMore && i + 10 >= list.length) fetchNextPage();
   renderList();
@@ -10425,6 +10425,13 @@ function swipeFly(dir){
   var el = document.querySelector("#swipeStage .swipe-card");
   var verdict = dir === "drop" ? "skip" : dir;
   if (!el || el._gone) return swipeStep(verdict);
+  // Apply opens the employer's page inside the gesture (later would be blocked as a pop-up).
+  // At the free limit the card stays and the plans sheet opens.
+  if (dir === "super" && !doApply(+el.getAttribute("data-job"), { surface: "swipe" })) {
+    el.classList.add("snap"); el.style.transform = "";
+    [].forEach.call(el.querySelectorAll(".sw-tag"), function(x){ x.style.opacity = 0; });
+    return;
+  }
   el._gone = true;
   var W = window.innerWidth || 400, H = window.innerHeight || 700, tf;
   if (dir === "save") tf = "translateX(" + (W * 1.2) + "px) rotate(" + (W / 25) + "deg)";
@@ -10464,6 +10471,36 @@ function fitSwipe(){
   var top = el.getBoundingClientRect().top + (window.scrollY || 0);
   el.style.height = Math.max(300, Math.round(vh - top - 10)) + "px";
 }
+// First time on the deck: the card leans each of the four ways with that way's word on it
+// (save, skip, apply, get referrals), so the gestures are learned without reading anything.
+// Once per device; any touch ends it.
+function coachSwipe(stage, el, tags){
+  if (window.innerWidth > 900) return;
+  if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  try {
+    if (localStorage.getItem("guaq.swipeCoached")) return;
+    localStorage.setItem("guaq.swipeCoached", "1");
+  } catch (e) { return; }
+  var moves = ["translateX(64px) rotate(5deg)", "translateX(-64px) rotate(-5deg)", "translateY(-56px)", "translateY(56px)"];
+  var i = 0, timer = null;
+  function show(n){ tags.forEach(function(tag, k){ if (tag) tag.style.opacity = k === n ? 1 : 0; }); }
+  function stop(){
+    clearTimeout(timer);
+    el.classList.remove("coach"); el.style.transform = ""; show(-1);
+    stage.removeEventListener("pointerdown", stop, true);
+  }
+  function step(){
+    if (!el.isConnected || el._gone || i >= moves.length * 2) return stop();
+    var out = i % 2 === 0, n = i >> 1;
+    el.style.transform = out ? moves[n] : "";
+    show(out ? n : -1);
+    i++;
+    timer = setTimeout(step, out ? 750 : 300);
+  }
+  el.classList.add("coach");
+  stage.addEventListener("pointerdown", stop, true);
+  timer = setTimeout(step, 600);
+}
 var _fitSwipeWired = false;
 function wireSwipe(){
   var stage = $("swipeStage");
@@ -10481,6 +10518,7 @@ function wireSwipe(){
     state.swipeEnter = false;
     if (!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) el.classList.add("enter");
   }
+  coachSwipe(stage, el, [tagS, tagK, tagL, tagR]);
   var x0 = null, y0 = 0, dx = 0, dy = 0, t0 = 0, mode = "", id = null, vert = false;
   stage.addEventListener("pointerdown", function(e){
     if (e.target.closest("button,a,input,select")) return;
@@ -10575,9 +10613,10 @@ function noteFeedView(list, total){
   _feedSeen.sig = sig; _feedSeen.depth = 0;
   var props = { total: total, shown: list.length, view: feedView(), sort: (state.f && state.f.sort) || "match",
                 filters_n: feedFiltersN(), searched: !!state.q, plan_tier: state.planTier || "free",
-                exact: state.exactTotal == null ? null : state.exactTotal, signed_in: !!state.user };
+                exact: state.exactTotal == null ? null : state.exactTotal, signed_in: !!state.user,
+                apply_left: state.applyQuota ? state.applyQuota.left : null };
   track("feed_viewed", props);
-  if (!list.length) track("empty_feed_shown", Object.assign({ reason: state.freeLocked ? "free_locked" : "no_match" }, props));
+  if (!list.length) track("empty_feed_shown", Object.assign({ reason: "no_match" }, props));
 }
 function noteJobOpened(id){
   if (_feedSeen.opened[id]) return;
@@ -10685,13 +10724,6 @@ function renderList(){
 
   noteFeedView(list, total);
   if (!list.length) {
-    if (state.freeLocked) {
-      // The free ten were already shown for other filters today, so nothing new can appear here.
-      box.innerHTML = '<div class="empty"><div class="big">Your free roles for today are on another view.</div>' +
-        '<p><span class="s">Free accounts see ten roles a day, and these filters match none of them. Clear the filters to see them again, or upgrade to see every match.</span></p>' +
-        '<p><button class="btn" id="clearF2">Clear filters</button> <button class="btn primary" data-pay="1">See plans</button></p></div>';
-      return;
-    }
     box.innerHTML = '<div class="empty"><div class="big">' + esc(t("nothing_matches")) + '</div><p><span class="s">' + esc(t("loosen_filter")) + '</span></p>' +
       '<p class="empty-act"><button class="btn primary" id="clearF2">Clear filters</button> <a class="btn" data-go="profile" href="/profile">Edit profile</a></p></div>';
     return;
@@ -10728,9 +10760,9 @@ function renderList(){
   if (!state.paid && hidden > 0 && state.shown >= list.length) {
     html += '<div class="feed-upgrade" role="region" aria-label="Upgrade for more roles">' +
       '<div class="big">' + hidden.toLocaleString() + ' more roles match you.</div>' +
-      '<p class="u-mb14"><span class="s">Free shows the first ' +
-      (state.freeRows || 10) + ', ranked best-match first. Pro and Ultimate show every role ' +
-      'you are eligible for.</span></p>' +
+      '<p class="u-mb14"><span class="s">Free shows your top ' +
+      (state.freeRows || 15) + ' matches, with ' + ((state.applyQuota || {}).limit || 10) +
+      ' applications a day. Pro and Ultimate show every role you are eligible for.</span></p>' +
       '<button type="button" class="btn premium" data-pay="1">★ See all ' +
       (state.totalCount || list.length).toLocaleString() + ' roles</button></div>';
   }
@@ -11076,7 +11108,9 @@ function openPaywall(trigger){
   sheet.classList.add("on");
   if (already) return;
   _paywall = { trigger: trigger || "other", at: Date.now(), checkout: false };
-  if (trigger !== "first_apply" && $("shPayH")) $("shPayH").textContent = tl("Get the fresh ones first.");
+  if ($("shPayH")) $("shPayH").textContent = trigger === "apply_limit"
+    ? "You have used today's " + ((state.applyQuota || {}).limit || 10) + " free applications."
+    : tl("Get the fresh ones first.");
   track("paywall_shown", Object.assign({ trigger: _paywall.trigger, plan_tier: state.planTier || "free",
                            signed_in: !!state.user, total: (typeof RAW_JOBS !== "undefined" ? RAW_JOBS.length : 0) },
                            expProps("paywall")));
@@ -12966,7 +13000,8 @@ function renderProfile(){
   }
   var freeLine = $("pfBandFree");
   if (freeLine) {
-    freeLine.textContent = "Free preview shows the first " + (state.freeRows || 10) + " matches.";
+    freeLine.textContent = "Free shows your top " + (state.freeRows || 15) + " matches, with " +
+      ((state.applyQuota || {}).limit || 10) + " applications a day.";
   }
   // Nothing left to sell someone on Ultimate, so the upsell band goes away for them. Pro
   // is not the top of the ladder, though - it used to get the same disabled "Premium
@@ -13181,22 +13216,11 @@ document.addEventListener("click", function(e){
   if (!a) return;
   var id = +a.getAttribute("data-visit-job");
   if (!id) return;
+  if (!claimApply(id, "tracker")) { e.preventDefault(); return; }
   recordApply(id, { surface: "tracker" });
   track("apply_clicked", { surface: "tracker" });
 }, true);
 
-// A link opened the way ctrl/cmd-click does, so it lands in a background tab and the page the
-// person is on keeps focus. Falls back to a normal new tab where the browser will not allow it.
-function openBackgroundTab(url){
-  try {
-    var a = document.createElement("a"), mac = /Mac|iPhone|iPad/.test(navigator.platform || "");
-    a.href = url; a.target = "_blank"; a.rel = "noopener"; a.style.display = "none";
-    document.body.appendChild(a);
-    a.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, view: window,
-                                              ctrlKey: !mac, metaKey: mac }));
-    document.body.removeChild(a);
-  } catch (e) { window.open(url, "_blank", "noopener"); }
-}
 // D6 (#448): Apply asks a signed-out visitor to sign in (free) first. Browsing stays open:
 // the gate sits on the one action that produces an application, so every apply has an
 // account behind it (tracker, "did you apply?", alerts). Signed-out visitors apply only from
@@ -13232,21 +13256,51 @@ function resumePendingApply(){
     el.classList.remove("on", "act");
     var known = (typeof RAW_JOBS !== "undefined") && RAW_JOBS.some(function(d){ return d.id === p.id; });
     if (known) doApply(p.id, {});
-    else window.open("/go/" + p.id + "?s=" + (p.surface === "swipe" ? "swipe" : "feed"), "_blank", "noopener");
+    else if (claimApply(p.id, p.surface || "feed")) window.open("/go/" + p.id + "?s=" + (p.surface === "swipe" ? "swipe" : "feed"), "_blank", "noopener");
   };
   clearTimeout(toast._t);
   toast._t = setTimeout(function(){ el.classList.remove("on", "act"); }, 20000);
 }
 
+// Free accounts apply to a set number of different roles a day (free_reveals.py); the next one
+// opens the plans sheet instead. The feed sends the count and the roles already counted.
+function setApplyQuota(d){
+  if (!d || d.apply_limit == null || d.is_pro) { state.applyQuota = null; return; }
+  var ids = {};
+  (d.apply_ids || []).forEach(function(x){ ids[x] = 1; });
+  state.applyQuota = { limit: d.apply_limit, left: d.apply_left, ids: ids };
+}
+// Decided inside the click from that count (a tab opened after a network wait is blocked as a
+// pop-up); the server records it and sends back the truth. Opening a counted role again is free.
+function claimApply(id, surface){
+  var q = state.applyQuota;
+  if (!q || isPaidPlan()) return true;
+  if (!q.ids[id]) {
+    if (q.left <= 0) {
+      track("apply_blocked", { surface: surface, job_id: id, limit: q.limit });
+      openPaywall("apply_limit");
+      return false;
+    }
+    q.ids[id] = 1; q.left--;
+  }
+  authFetch("/api/apply/claim", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ job_id: id, clerk_id: state.user ? state.user.id : "dev_admin" }) })
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(d){ if (d && d.apply_ids) setApplyQuota(d); })
+    .catch(function(){});
+  return true;
+}
+// The role's employer page in a new tab, in front. False when the free limit stopped it.
 function doApply(id, opts){
   opts = opts || {};
   var j = RAW_JOBS.filter(function(d){ return d.id === id; })[0];
-  if (!j) return;
+  if (!j) return false;
+  var surface = opts.surface || "feed";
+  if (!claimApply(id, surface)) return false;
   // Opened at once, exactly as before: the click never waits on a network call. Whether the role
   // is still up is verified in the background (docs/liveness.md); if the employer has taken it down,
   // the card goes and a message says why. noopener stays: the page we open is third-party content.
-  if (opts.background) openBackgroundTab("/go/" + id + "?s=swipe");
-  else window.open("/go/" + id + "?s=feed", "_blank", "noopener");
+  window.open("/go/" + id + "?s=" + surface, "_blank", "noopener");
   fetch("/api/job/" + encodeURIComponent(id) + "/live", {cache: "no-store"})
     .then(function(r){ return r.ok ? r.json() : {state: "unknown"}; })
     .then(function(res){
@@ -13256,8 +13310,9 @@ function doApply(id, opts){
       if (card && card.parentNode) card.parentNode.removeChild(card);
     })
     .catch(function(){});
-  toast(opts.background ? "Super liked " + j.co + ": the application page is open in another tab."
-                        : "Opened " + j.co + " career page in a new tab.");
+  var n = state.applyQuota ? state.applyQuota.left : null;
+  var left = n == null ? "" : " " + n + (n === 1 ? " free application" : " free applications") + " left today.";
+  toast("Applying to " + j.co + ": their application page is open." + left);
   var ctx = applyContext(j);
   recordApply(id, ctx);
   // The event this whole product exists to produce. Company and role are the two
@@ -13276,32 +13331,11 @@ function doApply(id, opts){
   // the career page tab that already opened.
   trackApplication(id, "visited", "", "apply_click");
   state.seen++;
-  // BL-10: no paywall on the third Apply click any more. Three clicks are not three
-  // applications (most of those tabs close at "create an account"), and interrupting
-  // someone on their way to an employer's page is the worst moment to sell. The offer
-  // now comes after the first application they confirm: see offerAfterFirstApply().
+  // No paywall on an Apply that is allowed: interrupting someone on their way to an
+  // employer's page is the worst moment to sell. The plans sheet opens only at the free limit.
+  return true;
 }
 
-// BL-10: the upgrade offer follows the first application the person confirms ("Yes, I
-// applied", from the prompt or the tracker), once per browser. That is the moment the
-// product has demonstrably worked for them, so the offer reads as "more of this", not as
-// a gate in front of something they have not had yet.
-function offerAfterFirstApply(){
-  if (state.paid || (state.planTier && state.planTier !== "free")) return;
-  var applied = Object.keys(state.applications || {}).filter(function(k){
-    return (state.applications[k] || {}).status === "applied";
-  }).length;
-  if (applied !== 1) return;
-  try {
-    if (localStorage.getItem("guaq.pwFirstApply")) return;
-    localStorage.setItem("guaq.pwFirstApply", String(Date.now()));
-  } catch (e) {}
-  setTimeout(function(){
-    var h = $("shPayH");
-    if (h) h.textContent = tl("First application in. See every role that fits you.");
-    openPaywall("first_apply");
-  }, 900);
-}
 
 // ---- BL-20: the exit question, the price questions and the fake doors (surveys.py) ----
 // Asked of signed-in people only (the answers are stored against the account), at most once
@@ -13517,7 +13551,6 @@ function trackApplication(jobId, status, remarks, source){
             { source: source || "other", from: prev, match: jj.match, category: jj.category,
               level: jj.level, src: jj.src, plan_tier: state.planTier || "free" });
     }
-    if (res && res.success && status === "applied" && prev !== "applied") offerAfterFirstApply();
     if (res && res.success && status === "applied" && prev !== "applied") loadFakeDoor().then(function(){ if (state.screen === "saved") renderSaved(); });
     if (res && res.success && source && source !== "apply_click") {
       // A person telling us what happened after the click: the tracker's whole point.
@@ -16045,8 +16078,8 @@ function applyFeedResponse(data, askedQ, t0, fromCache, fromSnapshot){
     try { closed = sessionStorage.getItem("guaq.widenedClosed") === "1"; } catch (e) {}
     state.widenedNote = !closed;
   }
-  state.freeRows = data.free_tier_rows || 10;
-  state.freeLocked = !!data.free_locked && !data.is_pro;
+  state.freeRows = data.free_tier_rows || 15;
+  if (!fromSnapshot) setApplyQuota(data);
   state.loading = false;
   state.refreshedAt = new Date();
   if ($("list")) $("list").classList.remove("updating");

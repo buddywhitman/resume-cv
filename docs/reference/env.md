@@ -3,7 +3,7 @@
 
 # Environment variables
 
-Every variable the code reads (193; 75 explained nowhere else yet). Defaults are as written in code. Secrets have no default and are never logged.
+Every variable the code reads (194; 75 explained nowhere else yet). Defaults are as written in code. Secrets have no default and are never logged.
 
 | Variable | Default in code | Read in | Explained in |
 | --- | --- | --- | --- |
@@ -94,9 +94,10 @@ Every variable the code reads (193; 75 explained nowhere else yet). Defaults are
 | `FORCE_SCHEMA_INIT` | (none) | dashboard.py | docs/observability.md |
 | `FREE_API_TRIAL_CALLS` | "0" | api_keys.py | docs/mcp-connector.md |
 | `FREE_API_TRIAL_ENDS` | "2026-11-12" | api_keys.py | docs/mcp-connector.md |
+| `FREE_APPLY_LIMIT` | "10" | free_reveals.py | docs/billing.md, docs/dashboard.md, scraper/env.example |
 | `FREE_REVEAL_SALT` | "employed-free-reveals-v1" | free_reveals.py | - |
 | `FREE_REVEAL_WINDOW_DAYS` | "1" | free_reveals.py | - |
-| `FREE_TIER_ROWS` | "10"; "15" | dashboard.py, digest.py, free_reveals.py | docs/dashboard.md, scraper/env.example |
+| `FREE_TIER_ROWS` | "15" | digest.py, free_reveals.py | docs/billing.md, docs/dashboard.md, scraper/env.example |
 | `GITHUB_ACTIONS` | (none) | research_ledger.py | - |
 | `GITHUB_SHA` | (none) | research_ledger.py | - |
 | `GITHUB_TOKEN` | "" | scraper.py | CLAUDE.md, docs/releasing.md, scraper/env.example |

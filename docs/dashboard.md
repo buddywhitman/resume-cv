@@ -484,7 +484,7 @@ twin (the listing layer, so the two sets never duplicate each other's content) a
 `scraper/jobmap.js` is one map used by both: MapLibre GL (cdnjs, pinned 4.7.1) drawing OpenStreetMap vector tiles from OpenFreeMap (`tiles.openfreemap.org`, free, no key), so countries, states, counties, cities and areas are named at every zoom. Our pins sit on top as DOM markers: MapLibre's built-in clustering merges overlapping pins into count bubbles that split recursively as you zoom. The viewer's browser fetches tiles directly, so OpenFreeMap sees their IP (a sub-processor entry in docs/compliance). Attribution is shown by the style. Employers sharing a city point are spread on a small spiral so they separate at high zoom; named offices use their real points. Geolocation needs `Permissions-Policy: geolocation=(self)`.
 
 - `map_pins.py` builds, off the request path every 6 hours (warmed at startup), one pin per city and, per city, one pin per employer. `/api/map/pins` is identical for everyone (gzip, ETag, `s-maxage=3600`, stale-while-revalidate a day), so a viral link costs the database nothing. `/api/map/place?k=` is one city's employer pins, fetched only when the viewer zooms in (z >= 6.5) and cached the same way. `/api/map/jobs` lists the roles behind a pin and is the only per-visitor call.
-- Limits: logged-out visitors see 3 roles per pin then "Find roles for you"; free accounts see 10 then the upgrade modal (the same `FREE_TIER_ROWS` as the feed); Pro and Ultimate page through everything. The limits are applied in `/api/map/jobs`, never in the pins.
+- Limits: logged-out visitors see 3 roles per pin then "Find roles for you"; free accounts see up to 15 distinct roles across pins (`FREE_TIER_ROWS`), then the upgrade modal; Pro and Ultimate page through everything. The limits are applied in `/api/map/jobs`, never in the pins.
 - A role naming several places (`;` or `|` separated) is pinned in each. Named offices (`company_offices`, bulk-loaded with `scripts/maintenance/import_offices.py`) split one employer's campuses into separate pins when a posting's location text contains the office label.
 - **Real buildings, not the city centre.** Offices come from two places: the `company_offices` table and `scraper/data/offices_osm.json`, built by `scripts/maintenance/fetch_osm_city_offices.py`. That script makes one Overpass request per city for every named office, office/industrial building, works and industrial site. It matches each one to the employers the map has in that city: name, operator or brand starting with the employer's name or its stem, followed by a word break. Shops, couriers and showrooms are dropped. It needs no database: the employers come from `/api/map/place`. Run it off the edge node; it resumes per city. Data (c) OpenStreetMap contributors, ODbL.
 - **Which pin a role goes to** (`map_pins.build`), best evidence first:
@@ -526,7 +526,7 @@ something nothing acts on.
 - **Eligibility excludes; preferences and chips rank.** Only a stated requirement the person
   fails removes a role; every preference orders the feed (`feed_rank_sql`), and the feed pages
   through the whole eligible set. See ARCHITECTURE.md §8.1.
-- **The free tier is enforced by not sending the rows** (`FREE_TIER_ROWS`, default 10). It
+- **The free tier is enforced by not sending the rows** (`FREE_TIER_ROWS`, at least 15). It
   used to ship every row and hide the tail with `list.slice(0, 8)` in the browser, which
   put the paid product one devtools Network tab away. `tier_allows()` is the single gate;
   the referral finder is Ultimate-only and its endpoint previously checked nothing at all.
@@ -994,14 +994,12 @@ lives in the `vc_home` tab (`iaPostLm` posts long lists). Shared `iaSkillBrowser
 
 ## The free tier's ten roles (free_reveals.py)
 
-A free account and an anonymous visitor each have one ledger of the roles the product has shown them,
-capped at `FREE_TIER_ROWS` (10) in total across the feed, the map pins and the swipe stack. Once it
-is full, nothing new is shown anywhere: the same roles reappear wherever they are asked for, and a
-different pin, filter, sort, page or onboarding answer cannot reveal another ten. Signed-in accounts
-are keyed by account, anonymous visitors by a salted hash of the address (not the user agent, which
-is one header from a fresh ledger). A role leaves the ledger when the employer takes it down and
-after 30 days. The ledger fails closed: if it cannot be read, nothing is shown. Public `/jobs` hub
-pages are SEO pages and are not part of the product's free allowance.
+**Free accounts (2026-12-24).** Every feed, table and swipe list is its own best `FREE_TIER_ROWS`
+(at least 15) matches; the gate is on Apply (`FREE_APPLY_LIMIT`, 10 different roles a day; see
+docs/billing.md). Only the map keeps a ledger of shown roles, so its pins cannot be walked one by
+one: signed-in accounts are keyed by account, anonymous visitors by a salted hash of the address
+(not the user agent, which is one header from a fresh ledger). Public `/jobs` hub pages are SEO
+pages and are not part of the product's free allowance.
 
 **Map scope rule (specific first, general last).** A posting's roles appear at the most specific place the evidence supports, and only the general ones are shared: (1) the office its text names; (2) the employer's offices near a district it names; (3) every office the employer has in the named city; (4) for a posting that names only a country, or a place we cannot read, every office the employer has in that country (`map_pins._country_targets`, run after all specific placements; an office needs a placed city within 40 km to belong to a country). Clicking an office pin lists that building's roles plus the general ones, never another building's: `/api/map/jobs?k=&co=&lat=&lng=` filters with `map_pins.row_targets`, the same rule `build()` uses.
 

@@ -2929,7 +2929,7 @@ NEW_GRAD_HORIZON_MONTHS = 18
 
 # Rows a free account sees. Enforced server-side in /api/jobs - see the comment there for
 # why sending the full list and hiding it in the browser is not a paywall.
-FREE_TIER_ROWS = int(os.getenv("FREE_TIER_ROWS", "10"))
+FREE_TIER_ROWS = free_reveals.CAP            # roles a free account sees in any list (at least 15)
 # Tiers, cheapest first. `ultimate` adds the referral-contact finder on top of pro's
 # unlimited feed; `plan_tier` is set from the payment webhook, never by the client.
 PLAN_TIERS = ("free", "pro", "ultimate")
@@ -6688,6 +6688,23 @@ class DashboardHandler(BaseHTTPRequestHandler):
             return "anon"
         return "paid" if campus_seats.effective_tier(row[0], seat) in ("pro", "ultimate") else "free"
 
+    def _apply_quota(self, clerk_id):
+        """{apply_limit, apply_left, apply_ids} for a free visitor; {} if it cannot be read,
+        which leaves Apply open rather than locking someone out on our error."""
+        conn = db_pool.getconn() if db_pool else None
+        if not conn:
+            return {}
+        try:
+            ids = free_reveals.applied(conn, free_reveals.visitor_key(clerk_id, self.get_client_ip(), "apply"))
+            return {"apply_limit": free_reveals.APPLY_LIMIT,
+                    "apply_left": max(0, free_reveals.APPLY_LIMIT - len(ids)), "apply_ids": ids}
+        except Exception as e:
+            conn.rollback()
+            log.warning(f"[free] apply quota not read: {e}")
+            return {}
+        finally:
+            db_pool.putconn(conn)
+
     def _free_visible(self, clerk_id, rows, key="id", with_left=False, surface=""):
         """The rows a free or anonymous visitor may see: their ledger plus any free slots
         (free_reveals.py). Fails closed: when the ledger cannot be read, show nothing rather
@@ -9233,13 +9250,15 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             if _sk and position_swap.apply(jobs, _sk, getattr(scored_jobs, "exact_total", None)):
                                 swap_k = _sk
                                 position_swap.VIEWS.note(datetime.datetime.now(datetime.timezone.utc).date(), _sk)
-                        free_locked = False
+                        apply_quota = {}
                         if not is_pro_access:
-                            # One ledger per visitor, shared with the map: the same ten roles
-                            # wherever they are asked for, never a fresh ten because a filter,
-                            # sort, page or pin changed (free_reveals.py).
-                            jobs = self._free_visible(user_clerk_id, jobs, key="id")
-                            free_locked = len(jobs) < min(FREE_TIER_ROWS, total_eligible)
+                            # Every list is its own best FREE_TIER_ROWS; the gate is on Apply
+                            # (free_reveals.py), so no view can come back nearly empty.
+                            jobs = jobs[:FREE_TIER_ROWS]
+                            apply_quota = self._apply_quota(user_clerk_id)
+                            log.info("[free] feed visitor=%s shown=%d eligible=%d apply_left=%s",
+                                     free_reveals.visitor_key(user_clerk_id, self.get_client_ip()),
+                                     len(jobs), total_eligible, apply_quota.get("apply_left"))
 
                         self.send_json({
                             "jobs": jobs,
@@ -9254,9 +9273,9 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             "plan_tier": plan_tier,
                             "paywall_triggered": paywall_triggered,
                             "swap_k": swap_k,
-                            # True when the free ten were already shown for other filters, so
-                            # this view holds fewer than ten of its own.
-                            "free_locked": free_locked,
+                            # Free accounts only: apply_limit, apply_left and the ids already
+                            # counted today (opening one of those again is free).
+                            **apply_quota,
                             # Paging through the whole eligible set: the browser asks for
                             # page + 1 while has_more, as the reader scrolls.
                             "page": getattr(scored_jobs, "page", 0),
@@ -12407,6 +12426,40 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     db_pool.putconn(conn)
             return
 
+        elif path == "/api/apply/claim":
+            # One Apply click by a signed-in account: counted against the free daily limit.
+            # The browser has already decided from its own copy of the count (a tab has to be
+            # opened inside the click), so this records it and answers with the truth.
+            clerk_id = self.resolve_clerk_id(body.get("clerk_id", "dev_admin"))
+            if self.refuse_anonymous_write(clerk_id):
+                return
+            try:
+                job_id = int(body.get("job_id"))
+            except (TypeError, ValueError):
+                self.send_json({"error": "job_id is required."}, 400)
+                return
+            if self._map_tier() == "paid":
+                self.send_json({"allowed": True})
+                return
+            conn = db_pool.getconn() if db_pool else None
+            if not conn:
+                self.send_json({"allowed": True})
+                return
+            visitor = free_reveals.visitor_key(clerk_id, self.get_client_ip(), "apply")
+            try:
+                allowed, ids = free_reveals.claim_apply(conn, visitor, job_id)
+            except Exception as e:
+                conn.rollback()
+                log.warning(f"[free] apply claim failed: {e}")
+                self.send_json({"allowed": True})
+                return
+            finally:
+                db_pool.putconn(conn)
+            left = max(0, free_reveals.APPLY_LIMIT - len(ids))
+            log.info("[free] apply visitor=%s job=%d allowed=%s left=%d", visitor, job_id, allowed, left)
+            self.send_json({"allowed": allowed, "apply_left": left, "apply_ids": ids,
+                            "apply_limit": free_reveals.APPLY_LIMIT})
+
         elif path == "/api/user/applications":
             # Upserts the tracked status for one job - used both for the automatic
             # "Apply -> mark as Applied" on every real apply-click, and for a manual
@@ -14898,7 +14951,7 @@ entry-level, and how many show pay.
 - Local stdio server: `npx -y employed-mcp`; plugin packages at https://github.com/Guaq-AI/employed-plugins
 
 ## Plans
-- Free: the top 10 matches for the signed-in profile, eligibility filters, saved applications, a quarterly email digest
+- Free: the top 15 matches for the signed-in profile with 10 applications a day, eligibility filters, saved applications, a quarterly email digest
 - Pro: every role the profile is eligible for, alerts for any company, monthly email digests, API / CLI / connector access
 - Ultimate: everything in Pro, weekly email digests, referral contacts for individual roles, bulk export
 {{TRIAL_LINE}}

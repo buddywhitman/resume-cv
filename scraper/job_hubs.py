@@ -566,7 +566,7 @@ LIST_BREAK = 8          # roles shown before the first Pro call to action
 def _cta_band(spec: dict, placement: str) -> str:
     """The free sign-up and the Pro plans, side by side. `plans=1` opens the pricing table."""
     link = _cta_link(spec)
-    return ('<aside class="hub-band"><p><b>Free shows your top 10 matches.</b> Pro shows every role you\'re '
+    return ('<aside class="hub-band"><p><b>Free shows your top 15 matches, with 10 applications a day.</b> Pro shows every role you\'re '
             'eligible for and alerts you the moment a company posts.</p><p class="hub-band-btns">'
             f'<a class="btn primary" href="{_e(link)}" data-carry data-cta="free" data-placement="{placement}">Start free</a>'
             f'<a class="btn" href="{_e(link + "&plans=1")}" data-carry data-cta="plans" data-placement="{placement}">See Pro plans</a>'

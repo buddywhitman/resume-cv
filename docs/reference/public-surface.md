@@ -59,7 +59,7 @@ What the product exposes and promises, read from the code. Each section names it
 
 Benefit lines on the pricing table (`dodo_payments.PLAN_FEATURES`):
 
-- **free**: Your top 10 matches, ranked for you; Eligibility filters; Save and track applications
+- **free**: Your top 15 matches, 10 applications a day; Eligibility filters; Save and track applications
 - **pro**: Every role you're eligible for - no 10-match cap; Alerts for any company, not just your list - notified the moment they post; API access (500 calls a day); Everything in Free
 - **ultimate**: Everything in Pro; Referral contacts at the company, for any role; Outreach messages drafted for you; API access (2,000 calls a day)
 

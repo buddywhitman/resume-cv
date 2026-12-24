@@ -72,23 +72,22 @@ class SignedOutCheckout(unittest.TestCase):
         self.assertIn("resumePendingCheckout();", signed_in[:4000])
 
 
-class PaywallAfterFirstApply(unittest.TestCase):
-    """BL-10: the plans sheet follows the first confirmed application, not the third
-    Apply click on the way to an employer's page."""
+class PaywallOnlyAtTheApplyLimit(unittest.TestCase):
+    """The plans sheet never interrupts an allowed Apply; it opens on the eleventh of the day."""
 
-    def test_apply_click_no_longer_opens_the_paywall(self):
-        fn = body_of(tpl(), "function doApply(id, opts)")
-        self.assertNotIn("openPaywall(", fn)
+    def test_an_allowed_apply_opens_no_paywall(self):
+        self.assertNotIn("openPaywall(", body_of(tpl(), "function doApply(id, opts)"))
 
-    def test_first_confirmed_apply_offers_once(self):
+    def test_nothing_opens_it_after_a_confirmed_application(self):
+        self.assertNotIn("offerAfterFirstApply", tpl())
+
+    def test_the_limit_opens_it_and_stops_the_tab(self):
         src = tpl()
-        self.assertIn('status === "applied" && prev !== "applied") offerAfterFirstApply()',
-                      body_of(src, "function trackApplication(jobId, status, remarks, source)"))
-        fn = body_of(src, "function offerAfterFirstApply()")
-        self.assertIn("applied !== 1", fn)
-        self.assertIn('"guaq.pwFirstApply"', fn)
-        self.assertIn('openPaywall("first_apply")', fn)
-        self.assertIn("state.paid", fn)
+        claim = body_of(src, "function claimApply(id, surface)")
+        self.assertIn('openPaywall("apply_limit")', claim)
+        self.assertIn("return false", claim)
+        apply = body_of(src, "function doApply(id, opts)")
+        self.assertLess(apply.index("claimApply(id, surface)"), apply.index("window.open("))
 
 
 if __name__ == "__main__":
