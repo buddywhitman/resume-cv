@@ -2965,6 +2965,7 @@ PLAN_TIERS = ("free", "pro", "ultimate")
 # dashboard_template.html - a path here that the client does not know opens the feed, and
 # a path the client pushes that is missing here 404s on reload, which is worse.
 APP_SCREEN_PATHS = frozenset({
+    "/resources",
     "/feed", "/saved", "/referrals", "/feedback", "/notifications", "/profile", "/profile/edit",
     "/settings", "/api-mcp",
 })

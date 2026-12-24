@@ -3,7 +3,7 @@
 
 # Environment variables
 
-Every variable the code reads (197; 74 explained nowhere else yet). Defaults are as written in code. Secrets have no default and are never logged.
+Every variable the code reads (199; 74 explained nowhere else yet). Defaults are as written in code. Secrets have no default and are never logged.
 
 | Variable | Default in code | Read in | Explained in |
 | --- | --- | --- | --- |
@@ -102,6 +102,8 @@ Every variable the code reads (197; 74 explained nowhere else yet). Defaults are
 | `GITHUB_ACTIONS` | (none) | research_ledger.py | - |
 | `GITHUB_SHA` | (none) | research_ledger.py | - |
 | `GITHUB_TOKEN` | "" | scraper.py | CLAUDE.md, docs/releasing.md, scraper/env.example |
+| `GMAIL_CLIENT_ID` | "" | gmail_tracker.py | docs/plan/gmail-tracker-feasibility.md, scraper/env.example |
+| `GMAIL_CLIENT_SECRET` | "" | gmail_tracker.py | docs/plan/gmail-tracker-feasibility.md, scraper/env.example |
 | `GROQ_API_KEY` | "" | mem0_store.py | - |
 | `GUAQ_API_BASE` | ""; "https://jobs.guaqai.me" | guaq_cli.py, guaq_client.py, guaq_mcp.py | - |
 | `GUAQ_API_KEY` | "" | guaq_cli.py, guaq_client.py, guaq_mcp.py | docs/adr/026-frictionless-mcp-and-cli-packaging.md |
@@ -182,7 +184,7 @@ Every variable the code reads (197; 74 explained nowhere else yet). Defaults are
 | `SCRAPE_CONCURRENCY` | "12" | scraper.py | docs/ARCHITECTURE.md, docs/adr/014-concurrent-scraping-and-config-precedence.md, docs/ingestion.md |
 | `SCRAPE_ROLE_TYPE` | "all"; default | scraper.py | docs/adr/011-ingest-time-classification-and-full-role-coverage.md, docs/adr/012-new-grad-tier-and-classification-accuracy.md, docs/adr/014-concurrent-scraping-and-config-precedence.md |
 | `SCRAPE_SHARDS` | "1" | scraper.py | docs/ingestion.md |
-| `SECRETS_ENC_KEY` | "" | secret_box.py | docs/dashboard.md, docs/plan/gmail-tracker-feasibility.md, scraper/env.example |
+| `SECRETS_ENC_KEY` | "" | gmail_tracker.py, secret_box.py | docs/dashboard.md, docs/plan/gmail-tracker-feasibility.md, scraper/env.example |
 | `SENTRY_DSN` | "" | telemetry.py | docs/dashboard.md, docs/handoff.md, docs/observability.md |
 | `SENTRY_ENVIRONMENT` | "production" | telemetry.py | scraper/env.example |
 | `SENTRY_PROFILE_SAMPLE_RATE` | "0.1" | telemetry.py | scraper/env.example |

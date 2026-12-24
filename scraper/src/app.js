@@ -9689,6 +9689,59 @@ document.addEventListener("click", function(e){
   }
 });
 
+// Resources: the published guides, ordered for this person by plain tag and title matches.
+var RESOURCES = null;
+function loadResources(){
+  renderResources();
+  if (RESOURCES) return;
+  fetch("/blogs/index.json").then(function(r){ return r.json(); }).then(function(d){
+    RESOURCES = (d.posts || []).filter(function(p){ return Date.parse(p.published_at) <= Date.now(); });
+    renderResources();
+  }).catch(function(){ RESOURCES = []; renderResources(); });
+}
+var COUNTRY_TAG = { india: "india", us: "united-states", uk: "united-kingdom" };
+function resourceWants(){
+  var p = state.profile || {}, wants = [];
+  (p.cities || []).forEach(function(c){
+    var key = String(c).toLowerCase().replace(/[^a-z]+/g, "-");
+    wants.push({ tag: key === "bangalore" ? "bengaluru" : key, weight: 4, why: titleCase(c) });
+  });
+  (p.location_countries || []).forEach(function(c){ if (COUNTRY_TAG[c]) wants.push({ tag: COUNTRY_TAG[c], weight: 2, why: placeLabel(c) }); });
+  var words = {};
+  (p.categories || []).forEach(function(c){ String(c).split(/[\/_]/).forEach(function(w){ if (w.length > 3 && w !== "engineering") words[w] = 1; }); });
+  (p.skills || []).forEach(function(s){ if (String(s).length > 2) words[String(s).toLowerCase()] = 1; });
+  Object.keys(words).forEach(function(w){ wants.push({ tag: w, weight: 3, why: titleCase(w), inTitle: true }); });
+  if (p.grad_year || p.stage === "college" || p.stage === "recent") {
+    wants.push({ tag: "freshers", weight: 3, why: tl("Early career") });
+    wants.push({ tag: "eligibility", weight: 2, why: tl("Eligibility") });
+  }
+  wants.push({ tag: "job-search", weight: 1, why: tl("Job search") });
+  wants.push({ tag: "applications", weight: 1, why: tl("Applications") });
+  return wants;
+}
+function rankResources(posts, wants){
+  return posts.map(function(p){
+    var score = 0, why = [];
+    wants.forEach(function(w){
+      var hit = (p.tags || []).indexOf(w.tag) > -1 ||
+        (w.inTitle && (" " + p.title.toLowerCase() + " ").indexOf(" " + w.tag + " ") > -1);
+      if (hit) { score += w.weight; if (why.indexOf(w.why) < 0) why.push(w.why); }
+    });
+    return { post: p, score: score, why: why.slice(0, 3) };
+  }).sort(function(a, b){ return b.score - a.score || Date.parse(b.post.published_at) - Date.parse(a.post.published_at); });
+}
+function renderResources(){
+  var box = $("resList");
+  if (!box) return;
+  if (!RESOURCES) { box.innerHTML = '<p class="hint" role="status">' + esc(tl("Loading")) + '</p>'; return; }
+  if (!RESOURCES.length) { box.innerHTML = '<p class="hint">' + esc(tl("Could not load the guides.")) + ' <a href="/blogs">' + esc(tl("Open the blog")) + '</a></p>'; return; }
+  box.innerHTML = '<ul class="res">' + rankResources(RESOURCES, resourceWants()).slice(0, 10).map(function(r){
+    var p = r.post;
+    return '<li><a href="/blogs/' + esc(p.slug) + '">' + esc(p.title) + '</a><p>' + esc(p.description) + '</p><span class="res-meta">' +
+      (r.why.length ? esc(tl("For you:") + " " + r.why.join(", ")) + " · " : "") + esc(p.reading_time_minutes + " " + tl("min read")) + '</span></li>';
+  }).join("") + '</ul><p><a href="/blogs">' + esc(tl("All guides")) + ' →</a></p>';
+}
+
 function fetchApplications(){
   return authFetch("/api/user/applications?clerk_id=" +
                    encodeURIComponent(state.user ? state.user.id : "dev_admin"))
@@ -12395,7 +12448,7 @@ function restoreFiltersPref(){
 var ORG_TYPE_LABEL = { mnc: "MNC", startup: "Startup", large_company: "Large company" };
 var SCREEN_PATHS = { feed: "/feed", saved: "/saved", refer: "/referrals",
                      feedback: "/feedback", notifications: "/notifications",
-                     profile: "/profile", settings: "/settings", api: "/api-mcp" };
+                     profile: "/profile", settings: "/settings", api: "/api-mcp", resources: "/resources" };
 function screenForPath(p){
   p = (p || "/").replace(/\/+$/, "") || "/";
   if (p === "/profile/edit") return "profile";
@@ -12408,7 +12461,7 @@ function screenForPath(p){
 // tab or history entry that says where it leads). Labels match the nav.
 var SCREEN_TITLES = {feed: "Your feed", saved: "Tracker", refer: "Invite friends",
   feedback: "Feedback", notifications: "Notifications", profile: "Profile",
-  settings: "Settings", api: "API and MCP"};
+  settings: "Settings", api: "API and MCP", resources: "Resources"};
 function setScreenTitle(s){
   var label = SCREEN_TITLES[s] || SCREEN_TITLES.feed;
   try { document.title = label + " · Employed"; } catch (e) {}
@@ -12489,7 +12542,7 @@ function go(s, opts){
   }
   state.screen = s;
   setScreenTitle(s);
-  ["feed", "saved", "refer", "feedback", "notifications", "profile", "settings", "api"].forEach(function(x){
+  ["feed", "saved", "refer", "feedback", "notifications", "profile", "settings", "api", "resources"].forEach(function(x){
     var el = $("s-" + x);
     if (el) el.classList.toggle("on", x === s);
   });
@@ -12506,6 +12559,7 @@ function go(s, opts){
   if (s === "profile") renderProfile();
   if (s === "settings") { renderProfile(); loadNotifications(); if (state.notifPrefs) renderNotifPrefsCard(); else loadNotificationPrefs(); }
   if (s === "api") renderProfile();
+  if (s === "resources") loadResources();
   if (stay) return;
   window.scrollTo(0, 0);
   if (histMode === "none" && SCROLL[s]) restoreScroll(SCROLL[s]);

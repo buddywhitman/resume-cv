@@ -1067,6 +1067,12 @@ body.detail-open{overflow:hidden}
 .hunt-plan{margin:0 0 18px;padding:14px 16px;border:var(--bd);border-radius:12px;background:var(--surface)}
 .plan-steps{list-style:none;margin:8px 0 0;padding:0}
 .gm{margin:0 0 18px;padding:14px 16px;border:var(--bd);border-radius:12px;background:var(--surface);display:grid;gap:10px;justify-items:start}
+/* Four tabs do not fit beside the search between these widths: the last two keep their icons. */
+@media (min-width:1101px) and (max-width:1340px){#tabs .tab[data-go=resources] span,#tabs .tab[data-go=feedback] span{display:none}}
+.res{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:10px}
+.res li{border:var(--bd);background:var(--surface);padding:13px 16px}
+.res a{font-weight:800}.res p{margin:4px 0;font-size:var(--fs-14);line-height:1.45}
+.res-meta{font-size:var(--fs-13);color:var(--muted)}
 .gm h2{font-size:var(--fs-18);margin:0}.gm p{margin:0}
 .gm .btn{padding:7px 14px;font-size:var(--fs-14)}.gm-ok a{text-decoration:underline}
 .gm-h{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;width:100%}

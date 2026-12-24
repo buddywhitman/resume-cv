@@ -1273,6 +1273,12 @@ body.detail-open{overflow:hidden}
 .hunt-plan{margin:0 0 18px;padding:14px 16px;border:var(--bd);border-radius:12px;background:var(--surface)}
 .plan-steps{list-style:none;margin:8px 0 0;padding:0}
 .gm{margin:0 0 18px;padding:14px 16px;border:var(--bd);border-radius:12px;background:var(--surface);display:grid;gap:10px;justify-items:start}
+/* Four tabs do not fit beside the search between these widths: the last two keep their icons. */
+@media (min-width:1101px) and (max-width:1340px){#tabs .tab[data-go=resources] span,#tabs .tab[data-go=feedback] span{display:none}}
+.res{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:10px}
+.res li{border:var(--bd);background:var(--surface);padding:13px 16px}
+.res a{font-weight:800}.res p{margin:4px 0;font-size:var(--fs-14);line-height:1.45}
+.res-meta{font-size:var(--fs-13);color:var(--muted)}
 .gm h2{font-size:var(--fs-18);margin:0}.gm p{margin:0}
 .gm .btn{padding:7px 14px;font-size:var(--fs-14)}.gm-ok a{text-decoration:underline}
 .gm-h{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;width:100%}
@@ -3566,7 +3572,8 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
       <nav class="tabs" id="tabs">
         <button class="tab" data-go="feed" aria-current="true"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h10"/></svg><span data-i18n="feed">Feed</span></button>
         <button class="tab" data-go="saved" aria-current="false"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span data-i18n="saved">Tracker</span><span class="n" id="savedN">0</span></button>
-        <button class="tab" data-go="feedback" aria-current="false"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span data-i18n="feedback">Community</span></button>
+        <button class="tab" data-go="resources" aria-current="false" aria-label="Resources" title="Resources"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h6v16H5zM13 4h6v16h-6z"/></svg><span data-tl="Resources">Resources</span></button>
+        <button class="tab" data-go="feedback" aria-current="false" aria-label="Community" title="Community"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span data-i18n="feedback">Community</span></button>
         <!-- Company alert notifications (company_alerts.py). Same shape as Tracker
              immediately above: a plain .tab with a live count badge, so it collapses
              into the hamburger panel exactly like every other tab here - no separate
@@ -3734,6 +3741,15 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
       <div id="weekPlan" hidden></div>
       <div id="gmailBox" hidden></div>
       <div id="savedList"></div>
+    </div>
+  </div>
+
+  <!-- Screen: Resources -->
+  <div class="screen" id="s-resources">
+    <div class="pane wrapmid">
+      <div class="sec-h u-fs22" data-tl="Resources">Resources</div>
+      <p class="sub"><span class="s" data-tl="Guides on getting hired, picked from your profile.">Guides on getting hired, picked from your profile.</span></p>
+      <div id="resList"></div>
     </div>
   </div>
 
@@ -13828,6 +13844,59 @@ document.addEventListener("click", function(e){
   }
 });
 
+// Resources: the published guides, ordered for this person by plain tag and title matches.
+var RESOURCES = null;
+function loadResources(){
+  renderResources();
+  if (RESOURCES) return;
+  fetch("/blogs/index.json").then(function(r){ return r.json(); }).then(function(d){
+    RESOURCES = (d.posts || []).filter(function(p){ return Date.parse(p.published_at) <= Date.now(); });
+    renderResources();
+  }).catch(function(){ RESOURCES = []; renderResources(); });
+}
+var COUNTRY_TAG = { india: "india", us: "united-states", uk: "united-kingdom" };
+function resourceWants(){
+  var p = state.profile || {}, wants = [];
+  (p.cities || []).forEach(function(c){
+    var key = String(c).toLowerCase().replace(/[^a-z]+/g, "-");
+    wants.push({ tag: key === "bangalore" ? "bengaluru" : key, weight: 4, why: titleCase(c) });
+  });
+  (p.location_countries || []).forEach(function(c){ if (COUNTRY_TAG[c]) wants.push({ tag: COUNTRY_TAG[c], weight: 2, why: placeLabel(c) }); });
+  var words = {};
+  (p.categories || []).forEach(function(c){ String(c).split(/[\/_]/).forEach(function(w){ if (w.length > 3 && w !== "engineering") words[w] = 1; }); });
+  (p.skills || []).forEach(function(s){ if (String(s).length > 2) words[String(s).toLowerCase()] = 1; });
+  Object.keys(words).forEach(function(w){ wants.push({ tag: w, weight: 3, why: titleCase(w), inTitle: true }); });
+  if (p.grad_year || p.stage === "college" || p.stage === "recent") {
+    wants.push({ tag: "freshers", weight: 3, why: tl("Early career") });
+    wants.push({ tag: "eligibility", weight: 2, why: tl("Eligibility") });
+  }
+  wants.push({ tag: "job-search", weight: 1, why: tl("Job search") });
+  wants.push({ tag: "applications", weight: 1, why: tl("Applications") });
+  return wants;
+}
+function rankResources(posts, wants){
+  return posts.map(function(p){
+    var score = 0, why = [];
+    wants.forEach(function(w){
+      var hit = (p.tags || []).indexOf(w.tag) > -1 ||
+        (w.inTitle && (" " + p.title.toLowerCase() + " ").indexOf(" " + w.tag + " ") > -1);
+      if (hit) { score += w.weight; if (why.indexOf(w.why) < 0) why.push(w.why); }
+    });
+    return { post: p, score: score, why: why.slice(0, 3) };
+  }).sort(function(a, b){ return b.score - a.score || Date.parse(b.post.published_at) - Date.parse(a.post.published_at); });
+}
+function renderResources(){
+  var box = $("resList");
+  if (!box) return;
+  if (!RESOURCES) { box.innerHTML = '<p class="hint" role="status">' + esc(tl("Loading")) + '</p>'; return; }
+  if (!RESOURCES.length) { box.innerHTML = '<p class="hint">' + esc(tl("Could not load the guides.")) + ' <a href="/blogs">' + esc(tl("Open the blog")) + '</a></p>'; return; }
+  box.innerHTML = '<ul class="res">' + rankResources(RESOURCES, resourceWants()).slice(0, 10).map(function(r){
+    var p = r.post;
+    return '<li><a href="/blogs/' + esc(p.slug) + '">' + esc(p.title) + '</a><p>' + esc(p.description) + '</p><span class="res-meta">' +
+      (r.why.length ? esc(tl("For you:") + " " + r.why.join(", ")) + " · " : "") + esc(p.reading_time_minutes + " " + tl("min read")) + '</span></li>';
+  }).join("") + '</ul><p><a href="/blogs">' + esc(tl("All guides")) + ' →</a></p>';
+}
+
 function fetchApplications(){
   return authFetch("/api/user/applications?clerk_id=" +
                    encodeURIComponent(state.user ? state.user.id : "dev_admin"))
@@ -16534,7 +16603,7 @@ function restoreFiltersPref(){
 var ORG_TYPE_LABEL = { mnc: "MNC", startup: "Startup", large_company: "Large company" };
 var SCREEN_PATHS = { feed: "/feed", saved: "/saved", refer: "/referrals",
                      feedback: "/feedback", notifications: "/notifications",
-                     profile: "/profile", settings: "/settings", api: "/api-mcp" };
+                     profile: "/profile", settings: "/settings", api: "/api-mcp", resources: "/resources" };
 function screenForPath(p){
   p = (p || "/").replace(/\/+$/, "") || "/";
   if (p === "/profile/edit") return "profile";
@@ -16547,7 +16616,7 @@ function screenForPath(p){
 // tab or history entry that says where it leads). Labels match the nav.
 var SCREEN_TITLES = {feed: "Your feed", saved: "Tracker", refer: "Invite friends",
   feedback: "Feedback", notifications: "Notifications", profile: "Profile",
-  settings: "Settings", api: "API and MCP"};
+  settings: "Settings", api: "API and MCP", resources: "Resources"};
 function setScreenTitle(s){
   var label = SCREEN_TITLES[s] || SCREEN_TITLES.feed;
   try { document.title = label + " · Employed"; } catch (e) {}
@@ -16628,7 +16697,7 @@ function go(s, opts){
   }
   state.screen = s;
   setScreenTitle(s);
-  ["feed", "saved", "refer", "feedback", "notifications", "profile", "settings", "api"].forEach(function(x){
+  ["feed", "saved", "refer", "feedback", "notifications", "profile", "settings", "api", "resources"].forEach(function(x){
     var el = $("s-" + x);
     if (el) el.classList.toggle("on", x === s);
   });
@@ -16645,6 +16714,7 @@ function go(s, opts){
   if (s === "profile") renderProfile();
   if (s === "settings") { renderProfile(); loadNotifications(); if (state.notifPrefs) renderNotifPrefsCard(); else loadNotificationPrefs(); }
   if (s === "api") renderProfile();
+  if (s === "resources") loadResources();
   if (stay) return;
   window.scrollTo(0, 0);
   if (histMode === "none" && SCROLL[s]) restoreScroll(SCROLL[s]);

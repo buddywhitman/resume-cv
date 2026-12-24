@@ -700,7 +700,8 @@
       <nav class="tabs" id="tabs">
         <button class="tab" data-go="feed" aria-current="true"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h10"/></svg><span data-i18n="feed">Feed</span></button>
         <button class="tab" data-go="saved" aria-current="false"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span data-i18n="saved">Tracker</span><span class="n" id="savedN">0</span></button>
-        <button class="tab" data-go="feedback" aria-current="false"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span data-i18n="feedback">Community</span></button>
+        <button class="tab" data-go="resources" aria-current="false" aria-label="Resources" title="Resources"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h6v16H5zM13 4h6v16h-6z"/></svg><span data-tl="Resources">Resources</span></button>
+        <button class="tab" data-go="feedback" aria-current="false" aria-label="Community" title="Community"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span data-i18n="feedback">Community</span></button>
         <!-- Company alert notifications (company_alerts.py). Same shape as Tracker
              immediately above: a plain .tab with a live count badge, so it collapses
              into the hamburger panel exactly like every other tab here - no separate
@@ -868,6 +869,15 @@
       <div id="weekPlan" hidden></div>
       <div id="gmailBox" hidden></div>
       <div id="savedList"></div>
+    </div>
+  </div>
+
+  <!-- Screen: Resources -->
+  <div class="screen" id="s-resources">
+    <div class="pane wrapmid">
+      <div class="sec-h u-fs22" data-tl="Resources">Resources</div>
+      <p class="sub"><span class="s" data-tl="Guides on getting hired, picked from your profile.">Guides on getting hired, picked from your profile.</span></p>
+      <div id="resList"></div>
     </div>
   </div>
 
