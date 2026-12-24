@@ -188,6 +188,8 @@ if(document.body)ask();else document.addEventListener('DOMContentLoaded',ask);})
   --c-lime:#CCFF33;
   --c-lime-pale:#EAFFB0;
   --c-green:#0A8F5B;
+  --c-green-dk:#0B7048;
+  --c-blue-dk:#2460B8;
   --c-violet-dk:#4A21C7;
   --c-violet-lt:#7A4DF5;
   --c-amber-dk:#B45309;
@@ -1303,6 +1305,7 @@ body.detail-open{overflow:hidden}
 .feed-upgrade{margin-top:16px;padding:20px;border:var(--bd);border-radius:0;background:color-mix(in srgb,var(--surface) 80%,transparent);box-shadow:var(--sh)}
 .niche-veil{position:absolute;inset:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:8px;padding:12px;background:color-mix(in srgb,var(--bg) 62%,transparent)}
 .hint{font-size:var(--fs-12);color:var(--muted);line-height:1.45;margin-top:8px}
+.filter-foot p.hint{font-size:var(--fs-13)}
 /* Literal pagination under the feed: full width, first/last and five either side. */
 .pager{display:flex;flex-direction:column;gap:10px;margin:18px 0 6px;width:100%;box-sizing:border-box;max-width:100%}
 .pg-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;width:100%}
@@ -1763,8 +1766,8 @@ body.map-view .jm-side.off{transform:translateX(calc(-100% - 20px))}
 .swipe-card .sw-tag.like{top:auto;bottom:16px}
 .swipe-card .sw-tag.save{color:var(--c-green);left:14px;transform:rotate(-6deg)}.swipe-card .sw-tag.skip{color:var(--c-red);right:14px;transform:rotate(6deg)}
 .swipe-card .sw-tag.save,.swipe-card .sw-tag.skip,.swipe-card .sw-tag.like,.swipe-card .sw-tag.refs{border-color:var(--c-white);color:var(--c-white)}
-.swipe-card .sw-tag.save{background:color-mix(in srgb,var(--c-green) 78%,var(--c-ink))}.swipe-card .sw-tag.skip{background:var(--c-red)}
-.swipe-card .sw-tag.like{background:color-mix(in srgb,var(--c-blue) 72%,var(--c-ink))}.swipe-card .sw-tag.refs{background:var(--c-violet-dk)}
+.swipe-card .sw-tag.save{background:var(--c-green-dk)}.swipe-card .sw-tag.skip{background:var(--c-red)}
+.swipe-card .sw-tag.like{background:var(--c-blue-dk)}.swipe-card .sw-tag.refs{background:var(--c-violet-dk)}
 .swipe-bar{flex:none;display:grid;grid-template-columns:52px 1fr 52px;gap:8px;margin-top:8px}
 .swipe-bar .btn{min-height:48px}
 .swipe-bar .sw-b-apply{font-size:var(--fs-16);font-weight:800}
