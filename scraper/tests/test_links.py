@@ -96,7 +96,7 @@ class CarryTests(unittest.TestCase):
         self.assertTrue(map_hubs._feed_link({"kind": "root"}).startswith("/feed?view=map"))
         self.assertIn('data-carry>Find roles for you', open(os.path.join(HERE, "map_hubs.py")).read())
         hubs = open(os.path.join(HERE, "job_hubs.py")).read()
-        self.assertIn('data-carry data-cta="free" data-placement="top">See only', hubs)
+        self.assertIn('data-carry data-cta="free" \'\n            f\'data-placement="top"', hubs)
 
 
 class WiringTests(unittest.TestCase):

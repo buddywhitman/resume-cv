@@ -36,6 +36,14 @@ class HubCallsToAction(unittest.TestCase):
         self.assertIn('data-cta="plans"', out)
         self.assertEqual(out.count("plans=1"), 1)
 
+    def test_first_button_phone_bar_and_follow_on_link_are_tracked_sign_ups(self):
+        out = links.carry(job_hubs._hero(self.SPEC, "Show roles") + job_hubs._sticky(self.SPEC), "utm_source=newsletter")
+        self.assertEqual(out.count("utm_source=newsletter"), 2)
+        for placement in ("top", "sticky"):
+            self.assertIn(f'data-cta="free" data-placement="{placement}"', out)
+        # The link under an opened role is a copy of the bar's, re-labelled for the funnel.
+        self.assertIn("setAttribute('data-placement','after_role')", out)
+
     def test_no_key_means_no_script(self):
         self.assertEqual(job_hubs.analytics_tag("", "https://us.i.posthog.com"), "")
 
