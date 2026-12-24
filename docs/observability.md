@@ -142,6 +142,7 @@ here no longer exists in the code.
 
 | Event | Side | Fired when |
 |---|---|---|
+| `gmail_connected` | server | a person connected Gmail to their tracker; no mail content is ever sent |
 | `signed_in` | browser | first profile load of a browser session |
 | `onboarding_step_viewed` | browser | an onboarding step is shown; carries the experiment variants for `resume-step` (BL-19) |
 | `deadline_selected` | browser | "When do you want a job by?" answered (BL-17): `deadline` (`this_month`, `3_months`, `this_year`, `just_looking`) |

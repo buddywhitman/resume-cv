@@ -21,6 +21,7 @@ import signal
 import threading
 import urllib.parse
 import datetime
+from http.cookies import SimpleCookie
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from html.parser import HTMLParser
 import html as _html
@@ -70,6 +71,7 @@ import api_keys
 import apply_tracking
 import position_swap
 import campus
+import gmail_tracker
 import briefs
 import reel_pack
 import adopters
@@ -1886,7 +1888,8 @@ def _schema_fingerprint() -> str:
              risk_engine.RISK_TABLES_SQL, device_manager.SCHEMA_SQL, _entities.SCHEMA_SQL,
              orgs.SCHEMA_SQL, employer_pilot.SCHEMA_SQL, api_keys.SCHEMA_SQL, company_alerts.SCHEMA_SQL,
              company_alerts.NOTICES_SQL, coverage_requests.SCHEMA_SQL, campus.SCHEMA_SQL, campus_seats.SCHEMA_SQL, briefs.SCHEMA_SQL, SETTINGS_SCHEMA_SQL,
-             apply_tracking.SCHEMA_SQL, ADMIN_EMAIL, ADMIN_PASSWORD_HASH, surveys.SCHEMA_SQL, ops_crm.SCHEMA_SQL]
+             apply_tracking.SCHEMA_SQL, ADMIN_EMAIL, ADMIN_PASSWORD_HASH, surveys.SCHEMA_SQL, ops_crm.SCHEMA_SQL,
+             gmail_tracker.SCHEMA_SQL]
     return hashlib.sha256("\x00".join(parts).encode("utf-8")).hexdigest()
 
 
@@ -1959,6 +1962,7 @@ def init_db_schema():
                 cur.execute(briefs.SCHEMA_SQL)
                 cur.execute(surveys.SCHEMA_SQL)
                 cur.execute(ops_crm.SCHEMA_SQL)
+                cur.execute(gmail_tracker.SCHEMA_SQL)
             except Exception as e:
                 conn.rollback()
                 log.warning("apply tracking schema not applied (%s)", e)
@@ -7732,6 +7736,54 @@ class DashboardHandler(BaseHTTPRequestHandler):
         self.send_header("Cache-Control", "no-cache, no-store, must-revalidate, max-age=0")
         self.end_headers()
 
+    def _gmail(self, work):
+        """Run a gmail_tracker call in one transaction and answer with what it returns."""
+        conn = db_pool.getconn() if db_pool else None
+        if not conn:
+            self.send_json({"error": "database unavailable"}, 503)
+            return
+        try:
+            with conn.cursor() as cur:
+                out = work(cur)
+            conn.commit()
+            self.send_json(out, cache_control="no-store")
+        except gmail_tracker.GmailError as e:
+            conn.rollback()
+            self.send_json({"error": str(e)}, 502)
+        except Exception:
+            conn.rollback()
+            log.exception("gmail tracker request failed")
+            self.send_json({"error": "Something went wrong. Try again."}, 500)
+        finally:
+            db_pool.putconn(conn)
+
+    def _handle_gmail_callback(self, query: dict) -> None:
+        cookie = SimpleCookie(self.headers.get("Cookie", ""))
+        nonce = cookie["gm_state"].value if "gm_state" in cookie else ""
+        clerk_id = gmail_tracker.read_state((query.get("state") or [""])[0], nonce)
+        code = (query.get("code") or [""])[0]
+        outcome = "failed"
+        if clerk_id and code and gmail_tracker.enabled() and db_pool:
+            conn = db_pool.getconn()
+            try:
+                refresh = gmail_tracker.exchange_code(code, PUBLIC_BASE_URL)
+                with conn.cursor() as cur:
+                    gmail_tracker.connect(cur, clerk_id, refresh)
+                conn.commit()
+                outcome = "connected"
+                analytics.capture("gmail_connected", clerk_id)
+            except Exception as e:
+                conn.rollback()
+                log.warning("gmail connect failed: %s", e)
+            finally:
+                db_pool.putconn(conn)
+        self.send_response(302)
+        self.send_header("Location", f"/saved?gmail={outcome}")
+        self.send_header("Set-Cookie", "gm_state=; Path=/oauth/gmail/; Max-Age=0; HttpOnly")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+
     def do_OPTIONS(self):
         self.send_response(200)
         self.send_cors_headers()
@@ -10324,6 +10376,18 @@ class DashboardHandler(BaseHTTPRequestHandler):
         # row; a job that has since been purged/deactivated still returns its tracked
         # status with whatever fields survive (LEFT JOIN, not INNER) rather than the
         # user's own application history silently losing entries.
+        elif path == "/api/gmail/status":
+            clerk_id = self.resolve_clerk_id(query.get("clerk_id", ["dev_admin"])[0])
+            if not gmail_tracker.enabled() or (clerk_id == "dev_admin" and not ENABLE_DEV_BYPASS):
+                self.send_json({"enabled": False, "connected": False, "updates": []})
+                return
+            self._gmail(lambda cur: gmail_tracker.status(cur, clerk_id))
+            return
+
+        elif path == gmail_tracker.CALLBACK_PATH:
+            self._handle_gmail_callback(query)
+            return
+
         elif path == "/api/user/fake-door":
             # BL-20: whether the fake-door run is on and this account's price per feature
             # (surveys.py). Who sees a tile is decided in the page.
@@ -12710,6 +12774,42 @@ class DashboardHandler(BaseHTTPRequestHandler):
             except Exception as e:
                 log.warning(f"application status update failed for {clerk_id}: {e}")
                 self.send_json({"error": str(e)}, 500)
+            return
+
+        elif path in ("/api/gmail/connect", "/api/gmail/sync", "/api/gmail/update", "/api/gmail/disconnect"):
+            clerk_id = self.resolve_clerk_id(body.get("clerk_id", "dev_admin"))
+            if self.refuse_anonymous_write(clerk_id):
+                return
+            if not gmail_tracker.enabled():
+                self.send_json({"error": "Email tracking is not available yet."}, 404)
+                return
+            if path == "/api/gmail/connect":
+                if body.get("consent") is not True:
+                    self.send_json({"error": "Tick the box to agree first."}, 400)
+                    return
+                # The cookie ties the Google round trip to this browser: without it a link made
+                # for one account could connect another person's mailbox to it.
+                nonce = secrets.token_urlsafe(18)
+                url = gmail_tracker.auth_url(clerk_id, PUBLIC_BASE_URL, nonce)
+                payload = json.dumps({"url": url}).encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Cache-Control", "no-store")
+                self.send_header("Set-Cookie", f"gm_state={nonce}; Path=/oauth/gmail/; Max-Age="
+                                               f"{gmail_tracker.STATE_TTL_S}; HttpOnly; SameSite=Lax"
+                                               + ("; Secure" if PUBLIC_BASE_URL.startswith("https") else ""))
+                self.send_header("Content-Length", str(len(payload)))
+                self.end_headers()
+                self.wfile.write(payload)
+                return
+            if path == "/api/gmail/sync":
+                self._gmail(lambda cur: {**gmail_tracker.sync(cur, clerk_id), **gmail_tracker.status(cur, clerk_id)})
+            elif path == "/api/gmail/update":
+                self._gmail(lambda cur: {"ok": gmail_tracker.resolve(cur, clerk_id, str(body.get("id") or ""),
+                                                                     str(body.get("action") or "")),
+                                         **gmail_tracker.status(cur, clerk_id)})
+            else:
+                self._gmail(lambda cur: gmail_tracker.disconnect(cur, clerk_id) or gmail_tracker.status(cur, clerk_id))
             return
 
         elif path == "/api/user/applications/remove":

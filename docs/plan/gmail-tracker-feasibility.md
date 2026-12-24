@@ -1,6 +1,7 @@
 # Updating the tracker from a job seeker's email: feasibility
 
-Status: proposal, 2026-12-23. Nothing is built. The goal is that when an employer writes "we've
+Status, 2026-12-24: the owner chose option C (Gmail API) and it is built (`scraper/gmail_tracker.py`), off until a
+Google OAuth client is configured; see "What is built" below. The comparison is the 2026-12-23 proposal. The goal is that when an employer writes "we've
 received your application", "please take this assessment" or "we won't be moving forward", the
 matching row in the person's tracker moves to that stage without them typing it.
 
@@ -74,3 +75,19 @@ status only listed test users (at most 100) can connect and their access expires
 ([audience rules](https://support.google.com/cloud/answer/15549945)), and an unverified published app
 is capped at 100 users who see a warning screen
 ([app states](https://developers.google.com/identity/protocols/oauth2/production-readiness/overview)).
+
+## What is built (2026-12-24)
+
+`gmail_tracker.py`, the card on the tracker screen and the privacy policy section. It searches only the sender
+domains of application systems, reads sender, subject and preview, stores employer, stage and date, applies a
+stage only when exactly one tracked role matches and the move is forward, and offers undo. Sync runs when the
+tracker is opened (at most every six hours) or on "Check now"; there is no background job yet.
+
+To switch it on (owner):
+
+1. In Google Cloud, enable the Gmail API and create a web OAuth client with redirect URI
+   `https://jobs.guaqai.me/oauth/gmail/callback`; add the `gmail.readonly` scope on the consent screen.
+2. Set `GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET` and `SECRETS_ENC_KEY` in production.
+3. Add yourself as a test user. In testing status at most 100 listed users can connect and access lapses after
+   seven days; public use needs restricted-scope verification and the yearly security assessment above.
+

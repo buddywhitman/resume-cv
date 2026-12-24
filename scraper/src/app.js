@@ -9616,6 +9616,79 @@ function trackApplication(jobId, status, remarks, source){
 // server-side, at whatever status. Called lazily when the tab is opened (same pattern
 // as Feedback's fetchFeedbackIdeas), not on every page load - a returning user's
 // application history has no reason to be fetched before they ever look at it.
+// Updating the tracker from the person's own Gmail (gmail_tracker.py). Hidden until the server
+// has a Google client; nothing is read without the box being ticked.
+var GMAIL = null;
+var GMAIL_STAGE = { applied: "Application received", oa: "Assessment", phone_screen: "Phone screen",
+  technical_interview: "Interview", behavioral_interview: "Interview", onsite: "Final round",
+  offer: "Offer", rejected: "Not moving forward" };
+function gmailCall(path, body){
+  var id = state.user ? state.user.id : "dev_admin";
+  var opts = body === undefined ? undefined : { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(Object.assign({ clerk_id: id }, body)) };
+  return authFetch(body === undefined ? path + "?clerk_id=" + encodeURIComponent(id) : path, opts)
+    .then(function(r){ return r.json().then(function(j){ if (!r.ok) throw new Error(j.error || "failed"); return j; }); });
+}
+function loadGmail(){
+  gmailCall("/api/gmail/status").then(function(d){
+    GMAIL = d; renderGmail();
+    if (d.connected && d.stale) syncGmail(true);
+  }).catch(function(){});
+}
+function syncGmail(quiet){
+  var btn = $("gmailSync");
+  if (btn) { btn.disabled = true; btn.textContent = tl("Checking"); }
+  gmailCall("/api/gmail/sync", {}).then(function(d){
+    GMAIL = d; renderGmail();
+    if (d.applied) { fetchApplications(); toast(tl("Updated {n} from your email").replace("{n}", d.applied)); }
+    else if (!quiet) toast(tl("No new stages in your email"));
+  }).catch(function(e){ renderGmail(); if (!quiet) toast(e.message); });
+}
+function renderGmail(){
+  var box = $("gmailBox");
+  if (!box) return;
+  if (!GMAIL || !GMAIL.enabled) { box.hidden = true; box.innerHTML = ""; return; }
+  box.hidden = false;
+  if (!GMAIL.connected) {
+    box.innerHTML = '<section class="gm" aria-labelledby="gmH"><h2 id="gmH">' + esc(tl("Let your email update this list")) + '</h2>' +
+      '<p>' + esc(tl("Connect the Gmail you apply with. When an employer's application system writes to you, the role moves to that stage.")) + '</p>' +
+      '<label class="gm-ok"><input type="checkbox" id="gmailAgree"> <span>' + esc(tl("I agree that Employed reads the sender, subject and preview of recent mail from application systems, and keeps only the employer, the stage and the date.")) +
+      ' <a href="/privacy-policy">' + esc(tl("Privacy policy")) + '</a></span></label>' +
+      '<button type="button" class="btn sm" id="gmailConnect">' + esc(tl("Connect Gmail")) + '</button></section>';
+    return;
+  }
+  var rows = (GMAIL.updates || []).map(function(u){
+    var what = (u.company || "") + " · " + tl(GMAIL_STAGE[u.stage] || u.stage) + (u.date ? " · " + u.date : "");
+    var note = u.state === "applied" ? tl("Moved in your list") : tl("Not matched to a role here");
+    return '<li><span><b>' + esc(what) + '</b><span class="gm-note">' + esc(note) + '</span></span>' +
+      (u.state === "applied" ? '<button type="button" class="linkbtn" data-gmail="undo" data-id="' + esc(u.id) + '">' + esc(tl("Undo")) + '</button>'
+        : '<button type="button" class="linkbtn" data-gmail="dismiss" data-id="' + esc(u.id) + '">' + esc(tl("Dismiss")) + '</button>') + '</li>';
+  }).join("");
+  box.innerHTML = '<section class="gm" aria-labelledby="gmH"><div class="gm-h"><h2 id="gmH">' + esc(tl("From your email")) + '</h2>' +
+    '<span><button type="button" class="btn sm" id="gmailSync">' + esc(tl("Check now")) + '</button> ' +
+    '<button type="button" class="linkbtn" id="gmailOff">' + esc(tl("Disconnect Gmail")) + '</button></span></div>' +
+    (rows ? '<ul>' + rows + '</ul>' : '<p class="hint">' + esc(tl("Nothing yet. New application mail shows up here.")) + '</p>') + '</section>';
+}
+document.addEventListener("click", function(e){
+  var t = e.target;
+  if (t.id === "gmailConnect") {
+    var ok = $("gmailAgree");
+    if (!ok || !ok.checked) { toast(tl("Tick the box to agree first")); if (ok) ok.focus(); return; }
+    t.disabled = true;
+    gmailCall("/api/gmail/connect", { consent: true }).then(function(d){ location.assign(d.url); })
+      .catch(function(err){ t.disabled = false; toast(err.message); });
+  } else if (t.id === "gmailSync") {
+    syncGmail(false);
+  } else if (t.id === "gmailOff") {
+    gmailCall("/api/gmail/disconnect", {}).then(function(d){ GMAIL = d; renderGmail(); toast(tl("Gmail disconnected")); })
+      .catch(function(err){ toast(err.message); });
+  } else if (t.dataset && t.dataset.gmail) {
+    gmailCall("/api/gmail/update", { id: t.dataset.id, action: t.dataset.gmail }).then(function(d){
+      GMAIL = d; renderGmail(); fetchApplications();
+    }).catch(function(err){ toast(err.message); });
+  }
+});
+
 function fetchApplications(){
   return authFetch("/api/user/applications?clerk_id=" +
                    encodeURIComponent(state.user ? state.user.id : "dev_admin"))
@@ -12426,7 +12499,7 @@ function go(s, opts){
   // Close the mobile hamburger dropdown on navigation.
   $("tabs").classList.remove("open");
   $("navHamburger").setAttribute("aria-expanded", "false");
-  if (s === "saved") { renderSaved(); fetchApplications(); }
+  if (s === "saved") { renderSaved(); fetchApplications(); loadGmail(); }
   if (s === "refer") renderRefer();
   if (s === "feedback") { renderFeedback(); fetchFeedbackIdeas(); }
   if (s === "notifications") loadNotifications();

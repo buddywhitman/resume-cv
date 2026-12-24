@@ -49,6 +49,8 @@ def collect(cur, user_id: int, clerk_id: str) -> dict:
         data["support_tickets"] = _rows(cur, "support_tickets", "clerk_id", clerk_id)
         data["support_ticket_replies"] = [
             r for tid in ticket_ids for r in _rows(cur, "support_ticket_replies", "ticket_id", tid)]
+    for link in data.get("gmail_links", []):
+        link.pop("refresh_token", None)   # a credential, not the person's data
     for table in (t for t in account_deletion.REPORTS if t in have):
         data[table] = _rows(cur, table, "reporter_clerk_id", clerk_id)
     cur.execute("SELECT email, name, resume_text, plan_tier, created_at, consent_version, consent_at FROM users WHERE id = %s;",

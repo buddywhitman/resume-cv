@@ -38,6 +38,7 @@ $Files = @(
     "skill_catalogue.json",
     "legal_pages.py",
     "ops_crm.py",
+    "gmail_tracker.py",
     "job_hubs.py",
     "map_hubs.py",
     "instant_feed.py",
