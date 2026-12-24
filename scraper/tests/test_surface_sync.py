@@ -36,6 +36,7 @@ import gen_reference  # noqa: E402
 
 # Public routes that are not in the static sitemap on purpose.
 NOT_INDEXED = {
+    "/now": "lists roles near the visitor, so there is no one page to index (noindex)",
     "/employers": "noindex: the employer pilot workspace, reached from the footer",
     "/hiring-intelligence": "same page as /intel with rel=canonical to /intel",
     "/b2b": "301 to /intel",

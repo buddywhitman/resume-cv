@@ -441,6 +441,20 @@ link down to it; it links up to both, to the place's other sponsored fields and 
 field's sponsored roles in other places. The sign-up link carries `visa=1` with the place and
 field. Tests: `tests/test_visa_field_hubs.py`.
 
+## The no-onboarding page: `/now` (instant_feed.py, 2026-12-24)
+
+For reel, story, DM and Instagram traffic, which arrives on a phone inside an app's browser.
+`/` answers 302 to `/now` for a signed-out visitor with a reel/DM UTM, an instagram.com
+referrer or the Instagram user agent (`instant_feed.wants_now`; `?full=1`, `?ref=`, `?view=`,
+`?plans=` or any other UTM keeps the home page).
+
+- Country and city come from Cloudflare's visitor-location headers. Early-career roles by
+  default, one-tap field chips, no form, no sign-in: Apply goes through `/go/<id>?s=instant`.
+- **Never fewer than ten roles** while the index has them: city, then the rest of the country,
+  then remote, then other fields, more experience and finally elsewhere, each under a heading
+  that says so. At most three roles per employer; aggregator re-posts are left out.
+- `noindex` (it differs by visitor). Rows are cached ten minutes per place and field.
+
 ## Public job maps: `/map` (map_hubs.py, 2026-12-08)
 
 The visual, shareable twin of the `/jobs` hubs, made for links that travel (reels, DMs,

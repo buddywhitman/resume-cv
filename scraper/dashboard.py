@@ -75,6 +75,7 @@ import reel_pack
 import adopters
 import campus_report
 import campus_seats
+import instant_feed
 import links
 import surveys
 import coverage_requests
@@ -7916,6 +7917,17 @@ class DashboardHandler(BaseHTTPRequestHandler):
         if path == "/assets/employer-workspace.js":
             self._send_employer_js()
             return
+        if path == "/" and instant_feed.wants_now(
+                urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query),
+                self.headers.get("User-Agent", ""), self.headers.get("Referer", ""),
+                self.headers.get("Cookie", ""), links.is_reel):
+            _qs = urllib.parse.urlparse(self.path).query
+            self.send_response(302)
+            self.send_header("Location", "/now" + ("?" + _qs if _qs else ""))
+            self.send_header("Cache-Control", "private, no-store")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
         if path == "/" or path in APP_SCREEN_PATHS or path in ONBOARDING_STEP_PATHS:
             html = get_dashboard_html()
             # Start the app script's fetch with the HTML (and let Cloudflare send it as a
@@ -8619,6 +8631,13 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 return
             self._cache_public = 600
             self.send_html(links.carry(page, urllib.parse.urlparse(self.path).query))
+            return
+
+        elif path == "/now":
+            query = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+            _track_blog_view(self, "hub", path, event="hub_view")
+            self.send_html(render_now(query, self.headers.get("CF-IPCountry", ""),
+                                      self.headers.get("CF-IPCity", "")))
             return
 
         elif path == "/llms.txt":
@@ -15429,6 +15448,34 @@ def render_map_hub(path: str):
     out = _hub_shell(page)
     set_cached_response(key, out, ttl_seconds=job_hubs.PAGE_TTL_S)
     return out
+
+
+def render_now(query: dict, country_header: str, city_header: str) -> str:
+    """/now (instant_feed.py): the page for this visitor's place. The rows are cached per place
+    and field, so a reel that lands thousands of people in one city reads Postgres once."""
+    scope, city = instant_feed.visitor(country_header, city_header)
+    field, early = instant_feed.params(query)
+    key = f"now:{scope}:{(city or '').lower()}:{field}:{int(early)}"
+    sections = get_cached_response(key, ttl_seconds=600)
+    if sections is None and db_pool:
+        conn = None
+        try:
+            conn = db_pool.getconn()
+            with conn.cursor() as cur:
+                sections = instant_feed.fetch(cur, scope, city, field, early)
+            conn.commit()
+            set_cached_response(key, sections, ttl_seconds=600)
+        except Exception as e:
+            if conn:
+                conn.rollback()
+            log.warning(f"/now could not list roles for {key}: {e}")
+        finally:
+            if conn:
+                db_pool.putconn(conn)
+    carried = urllib.parse.urlencode(links.carry_params(urllib.parse.urlencode(query, doseq=True)))
+    carried = urllib.parse.urlencode([(k, v) for k, v in urllib.parse.parse_qsl(carried)
+                                      if k.startswith("utm_")])
+    return _hub_shell(instant_feed.render(sections or [], scope, city, field, early, PUBLIC_BASE_URL, carried))
 
 
 def render_hub_404() -> str:
