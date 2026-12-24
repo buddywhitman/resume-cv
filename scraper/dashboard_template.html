@@ -10887,6 +10887,7 @@ function renderList(){
   // caller, so a future filter cannot forget to do it.
   var sig = JSON.stringify([state.f, state.q, state.totalCount]);
   if (sig !== state._feedSig) { state._feedSig = sig; state.shown = FEED_PAGE; state.swipeIdx = 0; state.mapCity = null; }
+  if (RETURN && RETURN.path === location.pathname) state.shown = Math.max(RETURN.shown || 0, FEED_PAGE);
   state.shown = Math.min(Math.max(state.shown || FEED_PAGE, FEED_PAGE), list.length);
   // Pages: the whole page is laid out (it is at most 200 rows), with the pager under it.
   if (pagedLayout()) state.shown = list.length;
@@ -10952,6 +10953,7 @@ function renderList(){
   wireFeedPaging(list.length);   // with no "show more" row it only drops the old observer
   if (view === "swipe") wireSwipe();
   renderLive();
+  if (view !== "map" && view !== "swipe") resumeReturn();
 }
 
 // How many cards are laid out at once. Not a page of results - everything below the cut
@@ -16487,11 +16489,54 @@ document.addEventListener("visibilitychange", function(){
   if (document.visibilityState === "hidden") { BUILD.hiddenAt = Date.now(); return; }
   checkBuild(BUILD.hiddenAt ? Date.now() - BUILD.hiddenAt : 0);
 });
+// Back lands where you came from (owner, 2026-12-24). Within the app each screen's scroll is
+// remembered and restored on Back; a tab click still opens at the top. Leaving the app for a
+// public page and coming back reloads it, so the place is kept in sessionStorage as well.
+var SCROLL = {};
+if (window.history && "scrollRestoration" in window.history) window.history.scrollRestoration = "manual";
+function restoreScroll(y){
+  var until = Date.now() + 4000, stopped = false;
+  var events = ["wheel", "touchstart", "keydown", "pointerdown"];
+  function stop(){ stopped = true; events.forEach(function(t){ window.removeEventListener(t, stop); }); }
+  events.forEach(function(t){ window.addEventListener(t, stop, { passive: true }); });
+  // The content may still be arriving, so keep trying until the page is tall enough,
+  // and give up the moment the person scrolls or clicks.
+  (function tick(){
+    if (stopped) return;
+    window.scrollTo(0, y);
+    if (Math.abs(window.scrollY - y) > 2 && Date.now() < until) requestAnimationFrame(tick);
+    else stop();
+  })();
+}
+var RETURN = (function(){
+  try {
+    var nav = performance.getEntriesByType("navigation")[0];
+    var saved = JSON.parse(sessionStorage.getItem("guaq.back") || "null");
+    sessionStorage.removeItem("guaq.back");
+    if (!saved || !nav || (nav.type !== "back_forward" && nav.type !== "reload")) return null;
+    return saved.path === location.pathname && saved.y > 0 ? saved : null;
+  } catch (e) { return null; }
+})();
+window.addEventListener("pagehide", function(){
+  try {
+    sessionStorage.setItem("guaq.back", JSON.stringify(
+      { path: location.pathname, y: Math.round(window.scrollY), shown: state.shown || 0 }));
+  } catch (e) {}
+});
+function resumeReturn(){
+  if (!RETURN || RETURN.path !== location.pathname) return;
+  var y = RETURN.y;
+  RETURN = null;
+  restoreScroll(y);
+}
 function go(s, opts){
   if (BUILD.stale && !(opts && opts.history === "none")) { location.assign(SCREEN_PATHS[s] || "/feed"); return; }
   if (s !== "feed") document.body.classList.remove("map-view");
   var histMode = (opts && opts.history) || "push";
   var path = SCREEN_PATHS[s] || "/feed";
+  // Popping back onto the screen already showing (closing a job) must not move the page.
+  var stay = histMode === "none" && state.screen === s;
+  if (state.screen && state.screen !== s) SCROLL[state.screen] = window.scrollY;
   if (window.history && window.history.pushState && location.pathname !== path) {
     try {
       if (histMode === "push") window.history.pushState({ screen: s }, "", path);
@@ -16517,7 +16562,10 @@ function go(s, opts){
   if (s === "profile") renderProfile();
   if (s === "settings") { renderProfile(); loadNotifications(); if (state.notifPrefs) renderNotifPrefsCard(); else loadNotificationPrefs(); }
   if (s === "api") renderProfile();
+  if (stay) return;
   window.scrollTo(0, 0);
+  if (histMode === "none" && SCROLL[s]) restoreScroll(SCROLL[s]);
+  else if (s !== "feed") resumeReturn();   // the feed resumes once its rows are drawn
 }
 
 // Called wherever the shell is revealed, by any of the sign-in paths. Opens the screen
