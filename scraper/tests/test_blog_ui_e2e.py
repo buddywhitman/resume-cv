@@ -15,6 +15,9 @@ import time
 import urllib.request
 from pathlib import Path
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from server_wait import wait_listening
+
 HERE = Path(__file__).resolve().parent
 SCRAPER_DIR = HERE.parent
 
@@ -59,14 +62,7 @@ async def main():
     )
 
     try:
-        # Wait for server
-        for _ in range(40):
-            time.sleep(0.2)
-            try:
-                urllib.request.urlopen(f"{base}/blogs", timeout=2)
-                break
-            except Exception:
-                pass
+        wait_listening(port, proc)
 
         async with async_playwright() as p:
             browser = await p.chromium.launch(headless=True)

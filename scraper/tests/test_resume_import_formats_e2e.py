@@ -28,6 +28,9 @@ import urllib.request
 import zipfile
 from pathlib import Path
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from server_wait import wait_listening
+
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 PORT = 8098
@@ -140,12 +143,13 @@ class ImportFormatsBase(unittest.TestCase):
             env.setdefault("ADMIN_PASSWORD", "resume-import-pw")
             cls.proc = subprocess.Popen(
                 [sys.executable, str(DASHBOARD_PY), "--port", str(PORT)], env=env)
-            time.sleep(3)
+            wait_listening(PORT, cls.proc)
 
     @classmethod
     def tearDownClass(cls):
         if cls.proc:
             cls.proc.terminate()
+            cls.proc.wait(timeout=15)   # the next suite reuses the port
 
     def assertPrefills(self, status, body, expected_subset=None):
         self.assertEqual(status, 200, body)

@@ -12,6 +12,9 @@ import time
 from pathlib import Path
 from playwright.async_api import async_playwright
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from server_wait import wait_listening
+
 PORT = 8098
 BASE_URL = f"http://localhost:{PORT}"
 DASHBOARD_PY = Path(__file__).parent.parent / "dashboard.py"
@@ -28,7 +31,7 @@ async def test_full_ui_e2e():
     env["ADMIN_EMAIL"] = ADMIN_EMAIL
     env["ADMIN_PASSWORD"] = ADMIN_PASSWORD
     proc = subprocess.Popen([sys.executable, str(DASHBOARD_PY), "--port", str(PORT)], env=env)
-    time.sleep(3.0)
+    wait_listening(PORT, proc)
 
     try:
         async with async_playwright() as p:
@@ -257,6 +260,7 @@ async def test_full_ui_e2e():
 
     finally:
         proc.terminate()
+        proc.wait(timeout=15)   # the next suite reuses the port
 
 
 if __name__ == "__main__":

@@ -15,6 +15,9 @@ from pathlib import Path
 
 from playwright.async_api import async_playwright
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from server_wait import wait_listening
+
 PORT = 8098
 BASE = f"http://localhost:{PORT}"
 DASHBOARD = Path(__file__).parent.parent / "dashboard.py"
@@ -87,7 +90,7 @@ async def main():
     env.setdefault("ADMIN_EMAIL", "e2e-owner@test.local")
     env.setdefault("ADMIN_PASSWORD", "e2e-test-password")
     proc = subprocess.Popen([sys.executable, str(DASHBOARD), "--port", str(PORT)], env=env)
-    time.sleep(4)
+    wait_listening(PORT, proc)
     try:
         async with async_playwright() as p:
             browser = await p.chromium.launch(headless=True)
@@ -336,6 +339,7 @@ async def main():
         except Exception:
             pass
         proc.terminate()
+        proc.wait(timeout=15)   # the next suite reuses the port
 
 
 if __name__ == "__main__":
