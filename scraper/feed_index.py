@@ -1055,6 +1055,9 @@ _EPOCH_HI = 4102444800          # 2100-01-01
 # penalty (suitability_scorer.age_penalty).
 _RECENCY_DAYS = np.array([3, 7, 14, 30, 60, 120])
 _RECENCY_PTS = np.array([0, -6, -12, -18, -24, -36, -48], dtype=np.int32)
+# Points alone did not stop a 140-day-old posting leading Best match, so within each match group
+# anything listed in the last STALE_LISTING_DAYS goes ahead of anything older.
+STALE_LISTING_DAYS = 60
 
 
 # --- who can realistically be considered: field-of-study gates ------------------------------
@@ -1888,15 +1891,16 @@ class Engine:
         else:
             # One packed int64 key, one stable argsort (a lexsort over eight keys cost several
             # times more on the widest feeds). Most significant first:
-            #   tier 1 bit | band 2 | skills 2 | closeness 10 | rank 18 (descending) | age 30
+            #   tier 1 bit | band 2 | old listing 1 | skills 2 | closeness 9 | rank 18 (descending) | age 30
             # Exact rows carry zeros in the loosening fields, so they order by rank then age.
-            loose = np.where(exact, 0, np.minimum(closeness.astype(np.int64), 1023))
+            loose = np.where(exact, 0, np.minimum(closeness.astype(np.int64), 511))
             k_sk = np.where(exact, 0, 3 + sk_key).astype(np.int64)          # 0..3, skills first
             # Age is the posting date where the employer states one, else when we first saw it.
             age = np.clip(age_s.astype(np.int64), 0, (1 << 30) - 1)
             fresh_rank = rank + _RECENCY_PTS[np.searchsorted(_RECENCY_DAYS, age // 86400)]
             k_rank = (_RANK_SPAN - 1 - np.clip(fresh_rank.astype(np.int64) + _RANK_OFFSET, 0, _RANK_SPAN - 1))
-            skey = ((tier.astype(np.int64) << 62) | (band.astype(np.int64) << 60) | (k_sk << 58)
+            old = (age // 86400 > STALE_LISTING_DAYS).astype(np.int64)
+            skey = ((tier.astype(np.int64) << 62) | (band.astype(np.int64) << 60) | (old << 59) | (k_sk << 57)
                    | (loose << 48) | (k_rank << 30) | age)
             order = np.argsort(skey, kind="stable")
         # One row per identical posting. An employer that posts the same role several times

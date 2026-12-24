@@ -177,6 +177,9 @@ CREATE INDEX IF NOT EXISTS idx_jobs_target_id ON jobs(target_id);
 CREATE INDEX IF NOT EXISTS idx_jobs_active_scraped ON jobs (is_active, scraped_at DESC);
 CREATE INDEX IF NOT EXISTS idx_jobs_domain ON jobs (industry_domain);
 CREATE INDEX IF NOT EXISTS idx_jobs_company ON jobs (company);
+-- The map's pin panel asks for the live rows at a few location strings; unindexed it read every
+-- live row (p95 18 s on the edge, 24 Dec 2026).
+CREATE INDEX IF NOT EXISTS idx_jobs_live_location ON jobs (location) WHERE is_active;
 CREATE INDEX IF NOT EXISTS idx_jobs_role_type ON jobs (role_type);
 CREATE INDEX IF NOT EXISTS idx_jobs_location_scope ON jobs (location_scope);
 CREATE INDEX IF NOT EXISTS idx_jobs_work_arrangement ON jobs (work_arrangement);

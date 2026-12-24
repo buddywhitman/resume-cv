@@ -288,13 +288,22 @@ function mount(host, opts){
         .then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
           st.busy = false; if (seq !== panelSeq) return;   // a newer pin was opened meanwhile
           var sk = plist.querySelectorAll(".jm-sk"); for (var q = 0; q < sk.length; q++) sk[q].remove(); plist.removeAttribute("aria-busy");
-          if (!d) { st.done = true; return; }
+          if (!d) { st.done = true; if (!st.off) loadFailed(); return; }
           d.jobs.forEach(function(j){ plist.insertAdjacentHTML("beforeend", item(j, c)); });
           st.off += d.jobs.length;
           if (d.total != null) ptitle.textContent = (co ? co + " · " : "") + c.name + " · " + d.total.toLocaleString();
           if (d.left != null) noteLeft(d.left);
           if (d.gate || !d.more) { st.done = true; if (d.gate && auth.state !== "paid") plist.insertAdjacentHTML("beforeend", cta(d, !st.off)); }
-        }).catch(function(){ st.busy = false; });
+        }).catch(function(){
+          st.busy = false; if (seq !== panelSeq) return;
+          var sk = plist.querySelectorAll(".jm-sk"); for (var q = 0; q < sk.length; q++) sk[q].remove(); plist.removeAttribute("aria-busy");
+          if (!st.off) loadFailed();
+        });
+    }
+    // A failed request used to leave the panel empty, which read as "no roles here".
+    function loadFailed(){
+      plist.insertAdjacentHTML("beforeend", '<div class="jm-cta" role="alert"><b>' + esc(T("These roles did not load")) + '</b><br><button type="button" class="jm-retry">' + esc(T("Try again")) + '</button></div>');
+      plist.querySelector(".jm-retry").onclick = function(){ openPanel(c, co, office, at); };
     }
     plist.onscroll = function(){ if (plist.scrollTop + plist.clientHeight > plist.scrollHeight - 160) more(); };
     more();
