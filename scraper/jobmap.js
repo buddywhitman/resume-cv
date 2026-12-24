@@ -280,7 +280,7 @@ function mount(host, opts){
   var seg = { w: -1, l: -1 }, WORKS = ["On-site", "Hybrid", "Remote"], LEVELS = ["Entry level", "Junior", "Experienced"];
   // Signed in: the rest of the filters. [query key, heading, [[value, label]], pick one or many]
   var MORE = [
-    ["age", "Posted", [["1", "Past 24 hours"], ["7", "Past week"], ["30", "Past month"]], false],
+    ["age", "First seen", [["1", "Past 24 hours"], ["7", "Past week"], ["30", "Past month"]], false],
     ["visa", "Visa", [["1", "States visa sponsorship"]], false],
     ["role", "Seniority", [["internship", "Internship"], ["new_grad", "New grad"], ["junior", "Junior"], ["mid", "Mid level"], ["senior", "Senior"], ["lead_exec", "Lead or exec"], ["founding_engineer", "Founding engineer"]], true],
     ["type", "Job type", [["full_time", "Full time"], ["part_time", "Part time"], ["contract", "Contract"], ["internship", "Internship"], ["apprenticeship", "Apprenticeship"], ["trainee", "Trainee"], ["fellowship", "Fellowship"], ["freelance", "Freelance"]], true],
