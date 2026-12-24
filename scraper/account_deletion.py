@@ -31,7 +31,7 @@ BY_CLERK_ID = ["tracked_companies", "company_alert_notifications", "user_notices
                "email_alert_state", "feedback_votes", "apply_events", "intel_user_settings",
                "role_alert_state", "company_alert_sync_state", "digest_sends", "campaign_sends",
                "feed_daily", "api_trial_usage", "api_keys", "device_profiles", "risk_ip_log",
-               "organization_members"]
+               "organization_members", "gmail_updates", "gmail_links", "work_evidence"]
 # Rows that must stay as records: the user's text and contact details are blanked, the row
 # (ticket number, report) remains. Support tickets and replies are handled in delete_data.
 REPORTS = ["reported_roles", "reported_feedback"]   # reporter_clerk_id / reporter_email
@@ -40,6 +40,11 @@ REPORTS = ["reported_roles", "reported_feedback"]   # reporter_clerk_id / report
 def delete_data(cur, user_id: int, clerk_id: str) -> dict:
     """Remove the user's personal data. Runs inside the caller's transaction."""
     counts = {}
+    cur.execute("SELECT to_regclass('gmail_links') IS NOT NULL;")
+    there = cur.fetchone()
+    if there and there[0]:
+        import gmail_tracker
+        gmail_tracker.disconnect(cur, clerk_id)   # revokes at Google before the rows go
     # Some tables are created lazily by their own module; skip any that do not exist yet
     # rather than abort the whole transaction.
     cur.execute("SELECT table_name FROM information_schema.tables WHERE table_schema = current_schema();")

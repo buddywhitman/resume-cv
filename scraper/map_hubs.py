@@ -15,6 +15,7 @@ Everything comes from one aggregate, rebuilt every few hours off the request pat
 render does no SQL.
 """
 import datetime
+import json
 import os
 import threading
 import time
@@ -282,12 +283,26 @@ def all_specs(index: dict) -> list:
 # and carry little text of their own, so search engines are asked not to index them. They stay
 # linked and usable; only the place-level and visa / entry-level maps compete in search.
 INDEXED_KINDS = frozenset({"root", "country", "city", "visa", "entry"})
+# And of those, only a city or a sponsorship / entry-level map with enough on it (2026-12-24).
+MAP_INDEX_MIN_CITY = 200
+MAP_INDEX_MIN_SPECIAL = 50
+
+
+def indexable(spec: dict, index: dict) -> bool:
+    k = spec["kind"]
+    if k not in INDEXED_KINDS:
+        return False
+    if k == "city":
+        return index["cities"][(spec["scope"], spec["city"])]["n"] >= MAP_INDEX_MIN_CITY
+    if k in ("visa", "entry"):
+        return index[k].get(spec["scope"], 0) >= MAP_INDEX_MIN_SPECIAL
+    return True
 
 
 def all_urls(index: dict) -> list:
     """(url, lastmod) for every indexable map page, for the sitemap and IndexNow."""
     return [(url_for(s), _bucket_for(s, index).get("seen") or index["built_at"])
-            for s in all_specs(index) if s["kind"] in INDEXED_KINDS]
+            for s in all_specs(index) if indexable(s, index)]
 
 
 def _bucket_for(spec: dict, index: dict) -> dict:
@@ -503,6 +518,11 @@ def _feed_link(spec: dict) -> str:
     return "/feed?view=map" + ("&" + q if q else "")
 
 
+def _js(value: str) -> str:
+    """A string literal that is safe inside an inline <script>."""
+    return json.dumps(value).replace("<", "\\u003c")
+
+
 def render(spec: dict, index: dict, base: str, jobs_index: dict | None = None, script_url: str = "") -> dict:
     what, where = subject(spec, index)
     b = _bucket_for(spec, index)
@@ -572,9 +592,14 @@ def render(spec: dict, index: dict, base: str, jobs_index: dict | None = None, s
     live_js = (f'<script src="{_e(script_url)}" defer></script><script>'
                "addEventListener('DOMContentLoaded',function(){var h=document.getElementById('jmhost');"
                "if(!h||!window.JobMap)return;var la=h.dataset.lat,ln=h.dataset.lng;"
-               "JobMap.mount(h,{focus:la?{lat:+la,lng:+ln,z:+h.dataset.z}:null,geolocate:!la,auth:{state:'anon'},"
+               f"JobMap.mount(h,{{signinHref:{_js(_feed_link(spec))},"
+               "focus:la?{lat:+la,lng:+ln,z:+h.dataset.z}:null,geolocate:!la,auth:{state:'anon'},"
                f"applyGate:{'true' if APPLY_SIGNIN_GATE else 'false'}}});}});"
                "</script>") if script_url else ""
+    share_js = ("<script>document.addEventListener('click',function(e){var b=e.target.closest('[data-mapshare]');if(!b)return;"
+                "var u=b.getAttribute('data-mapshare');if(navigator.share){navigator.share({title:document.title,url:u}).catch(function(){});return;}"
+                "if(navigator.clipboard)navigator.clipboard.writeText(u).then(function(){b.textContent='Link copied';},function(){b.textContent=u;});"
+                "else b.textContent=u;});</script>")
     # With the interactive map coming, the box shows a quiet placeholder until the street map is
     # drawn; the dotted sketch is for visitors without JavaScript only (and crawlers), never a
     # stand-in someone tries to zoom.
@@ -584,10 +609,11 @@ def render(spec: dict, index: dict, base: str, jobs_index: dict | None = None, s
 <div class="mh-stage"><div class="mh-head">
 <nav class="hub-crumbs">{' › '.join(f'<a href="{_e(u)}">{_e(lbl)}</a>' for u, lbl in _crumbs(spec, index))}</nav>
 <h1>{_e(h1)}</h1>
-<p class="hub-lede">{_e(lede)}</p></div>
-<figure class="mh-fig"><div id="jmhost" class="mh-live" data-lat="{live[0]}" data-lng="{live[1]}" data-z="{live[2]}">{host_html}</div><figcaption>{_e(note)}</figcaption></figure></div>{live_js}
+<p class="hub-lede">{_e(lede)}</p>
+<div class="mh-acts"><a class="mh-btn" href="{_e(_feed_link(spec))}" data-carry>See jobs for you →</a><button type="button" class="mh-btn alt" data-mapshare="{_e(url)}?utm_source=share&amp;utm_medium=map">Share</button></div></div>
+<figure class="mh-fig"><div id="jmhost" class="mh-live" data-lat="{live[0]}" data-lng="{live[1]}" data-z="{live[2]}">{host_html}</div><figcaption>{_e(note)}</figcaption></figure></div>{live_js}{share_js}
 <div class="hub-stats">{stat_html}</div>
-<div class="mh-cta"><a class="mh-btn" href="{_e(_feed_link(spec))}" data-carry>Find roles for you →</a>{twin_html}</div>
+<div class="mh-cta"><a class="mh-btn" href="{_e(_feed_link(spec))}" data-carry>See jobs for you →</a>{twin_html}</div>
 <p class="mh-share">Share this map: <a href="{_e(url)}">{_e(url.split('://', 1)[-1])}</a></p>
 <h2>{list_h2}</h2>
 <ul class="hub-links">{places_html}</ul>
@@ -604,7 +630,7 @@ def render(spec: dict, index: dict, base: str, jobs_index: dict | None = None, s
     ]
     page = {"title": title, "description": meta_desc, "canonical": url, "body": body,
             "jsonld": jsonld, "modified": ref, "og_image": base + og_path(spec)}
-    if k not in INDEXED_KINDS:
+    if not indexable(spec, index):
         page["head_extra"] = '<meta name="robots" content="noindex, follow">'
     return page
 
@@ -660,6 +686,22 @@ html{overflow-x:clip}
 .mh-stage{position:relative;width:100vw;margin-left:calc(50% - 50vw)}
 .mh-head{padding:0 24px}
 .mh-stage .mh-fig{margin:10px 0 6px;border-width:2px 0}
+.mh-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.mh-acts .mh-btn{min-height:40px;padding:6px 14px;font:800 14px/1.2 inherit;font-family:inherit;cursor:pointer}
+/* Phones: the map takes the screen. The heading is a short strip above it, and the sign-up
+   button is the one docked over the map. */
+@media (max-width:900px){
+  .hub-doc:has(.mh-stage){padding-top:0}
+  .mh-stage{display:flex;flex-direction:column;height:calc(100dvh - 66px);min-height:520px}
+  .mh-head{padding:6px 16px 8px}
+  .mh-head .hub-crumbs{display:none}
+  .mh-head h1{font-size:18px;margin:4px 0}
+  .mh-head .hub-lede{font-size:13px;line-height:1.4;margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .mh-head .mh-acts{display:none}
+  .mh-stage .mh-fig{flex:1;min-height:0;display:flex;flex-direction:column;margin:0}
+  .mh-stage .mh-live{flex:1;height:auto;min-height:0}
+  .mh-stage figcaption{display:none}
+}
 @media (min-width:901px){
   .hub-doc:has(.mh-stage){padding-top:0}
   .mh-stage .mh-fig{margin-top:0}
@@ -667,6 +709,8 @@ html{overflow-x:clip}
   .mh-head{position:absolute;left:12px;top:calc(100dvh - 66px - 12px);transform:translateY(-100%);z-index:6;box-sizing:border-box;width:min(380px,32vw);padding:10px 14px 12px;background:var(--surface,#fff);border:2px solid var(--line,#14110F);box-shadow:4px 4px 0 var(--line,#14110F)}
   .mh-head h1{font-size:22px;margin:6px 0}
   .mh-head .hub-lede{font-size:13px;line-height:1.45;margin:0}
+  /* The card already has the sign-up button. */
+  .mh-stage .jm-dock{display:none}
 }
 .mh-live{height:min(72vh,640px);min-height:420px;position:relative;--jm-bg:#dfe8ec;--jm-land:#faf7ee;--jm-coast:#b9b19a;--jm-line:var(--line,#14110F);--jm-ink:var(--text,#14110F);--jm-surface:var(--surface,#fff);--jm-muted:var(--muted,#5b554f)}
 .mh-live>svg,.mh-live>noscript>svg{position:absolute;inset:0;width:100%;height:100%;max-height:none}

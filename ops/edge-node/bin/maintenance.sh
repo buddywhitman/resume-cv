@@ -123,7 +123,7 @@ case "$PROFILE" in
     run intel_alerts        10 intel_alerts.py --send
     # Bulk daily Parquet panels for /v1/datasets (and the R2 mirror when R2_* is set).
     # Rewrites the newest two panel days; read-only against both databases. See docs/datasets.md.
-    run datasets            30 datasets.py
+    run datasets            90 datasets.py
     ;;
   weekly)
     # THE self-improvement loop: aggregator postings link straight at employers' own

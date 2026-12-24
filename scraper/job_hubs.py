@@ -32,6 +32,12 @@ HUB_MIN_PLACE = 30          # roles before a country gets a page
 HUB_MIN_CELL = 15           # roles before a country x field gets a page
 HUB_MIN_SPECIAL = 10        # stated-sponsorship / entry-level roles before those hubs exist
 HUB_MIN_COMPANY = 10        # live direct roles before an employer gets /jobs/at/<employer>
+# A page exists from the HUB_MIN_* above, but is offered to search engines only from these.
+# 2026-12-20: Google stopped indexing almost the whole site, which then listed about 19,000
+# templated place and field pages; many held a few dozen roles and little else of their own.
+HUB_INDEX_MIN_CELL = 100
+HUB_INDEX_MIN_SPECIAL = 50
+HUB_INDEX_MIN_COMPANY = 25
 # Enough to show the page is real and current, and to be cited; the full, filtered list is the product.
 LISTING_SIZE = 25
 INDEX_TTL_S = 3600
@@ -386,24 +392,42 @@ def url_for(spec: dict) -> str:
     return f"/jobs/{'visa-sponsorship' if k == 'visa' else 'entry-level'}/{place}"
 
 
+def indexable(spec: dict, index: dict) -> bool:
+    """Whether a hub holds enough to be worth a search result. Thin ones stay up and linked."""
+    k = spec["kind"]
+    if k == "cell":
+        return index["cell"].get((spec["scope"], spec["field"]), 0) >= HUB_INDEX_MIN_CELL
+    if k == "vfield":
+        return index.get("vcell", {}).get((spec["scope"], spec["field"]), 0) >= HUB_INDEX_MIN_SPECIAL
+    if k in ("visa", "entry"):
+        return index[k].get(spec["scope"], 0) >= HUB_INDEX_MIN_SPECIAL
+    if k == "company":
+        return index.get("company", {}).get(spec["slug"], {}).get("n", 0) >= HUB_INDEX_MIN_COMPANY
+    return True
+
+
 def all_urls(index: dict) -> list:
-    """(url, lastmod) for every hub, for the sitemap."""
+    """(url, lastmod) for every indexable hub, for the sitemap and IndexNow."""
     out = [("/jobs", index["built_at"])]
     for sc in index["place"]:
         out.append((url_for({"kind": "place", "scope": sc}), index["fresh"].get(sc)))
     for (sc, field) in index["cell"]:
-        out.append((url_for({"kind": "cell", "scope": sc, "field": field}), index["fresh"].get(sc)))
+        if indexable({"kind": "cell", "scope": sc, "field": field}, index):
+            out.append((url_for({"kind": "cell", "scope": sc, "field": field}), index["fresh"].get(sc)))
     for path_ in index.get("topic", {}):
         out.append((url_for({"kind": "topic", "field": path_}), index["built_at"]))
     for f in index.get("gfield", {}):
         out.append((url_for({"kind": "gfield", "field": f}), index["built_at"]))
     for kind in ("visa", "entry"):
         for sc in index[kind]:
-            out.append((url_for({"kind": kind, "scope": sc}), index["fresh"].get(sc)))
+            if indexable({"kind": kind, "scope": sc}, index):
+                out.append((url_for({"kind": kind, "scope": sc}), index["fresh"].get(sc)))
     for (sc, field) in index.get("vcell", {}):
-        out.append((url_for({"kind": "vfield", "scope": sc, "field": field}), index["fresh"].get(sc)))
+        if indexable({"kind": "vfield", "scope": sc, "field": field}, index):
+            out.append((url_for({"kind": "vfield", "scope": sc, "field": field}), index["fresh"].get(sc)))
     for slug, c in index.get("company", {}).items():
-        out.append((url_for({"kind": "company", "slug": slug}), c["seen"]))
+        if indexable({"kind": "company", "slug": slug}, index):
+            out.append((url_for({"kind": "company", "slug": slug}), c["seen"]))
     return out
 
 
@@ -641,8 +665,13 @@ if(window.requestIdleCallback)window.requestIdleCallback(start,{timeout:4000});e
 
 def render(spec: dict, data: dict, index: dict, base: str) -> dict:
     """Title, description, canonical URL, body HTML and JSON-LD for one hub."""
-    if spec["kind"] == "company":
-        return render_company(spec, data, index, base)
+    page = (render_company if spec["kind"] == "company" else _render_place)(spec, data, index, base)
+    if not indexable(spec, index):
+        page["head_extra"] = '<meta name="robots" content="noindex, follow">'
+    return page
+
+
+def _render_place(spec: dict, data: dict, index: dict, base: str) -> dict:
     what, where = subject(spec)
     n, seen = data["n"], data["seen"]
     ref = seen or index["built_at"]

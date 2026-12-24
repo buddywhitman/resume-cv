@@ -19,15 +19,15 @@ DASH = open(os.path.join(HERE, "dashboard.py"), encoding="utf-8").read()
 
 class SampleTests(unittest.TestCase):
     def test_sample_is_labelled_and_deterministic(self):
-        a = campus.sample(2027, "btech", "cse", 120)
-        b = campus.sample(2027, "btech", "cse", 120)
+        a = campus.sample(2027, "engineering", "cse", 120)
+        b = campus.sample(2027, "engineering", "cse", 120)
         self.assertTrue(a["sample"])
         self.assertEqual(a, b)
 
     def test_numbers_are_consistent(self):
-        for branch in campus.BRANCHES:
-            for degree in ("btech", "mba", "diploma"):
-                d = campus.sample(2027, degree, branch, 300)
+        for field in campus.DISCIPLINES:
+            for spec in campus.specialisations(field):
+                d = campus.sample(2027, field, spec, 300, "ug", "pune")
                 self.assertLessEqual(d["joined"], d["students"])
                 self.assertLessEqual(d["active"], d["joined"])
                 self.assertEqual(sum(c["applications"] for c in d["by_category"]), d["applications"])
@@ -40,8 +40,8 @@ class SampleTests(unittest.TestCase):
 
     def test_bad_input_is_clamped_not_echoed(self):
         d = campus.sample("<script>", "nope", "x' OR 1=1", "abc")
-        self.assertEqual(d["degree"], "btech")
-        self.assertEqual(d["branch"], "cse")
+        self.assertEqual(d["field"], "engineering")
+        self.assertEqual(d["spec"], "cse")
         self.assertEqual(d["students"], 120)
         self.assertNotIn("<script>", str(d))
         self.assertEqual(campus.sample(2027, "btech", "cse", 99999)["students"], 1000)
@@ -76,7 +76,7 @@ class PageTests(unittest.TestCase):
 
 class GapTests(unittest.TestCase):
     def test_three_way_gap_and_actions(self):
-        d = campus.sample(2027, "btech", "cse", 120)
+        d = campus.sample(2027, "engineering", "cse", 120)
         g = d["skill_gap"]
         self.assertGreaterEqual(len(g), 6)
         self.assertEqual([x["demand"] for x in g], sorted((x["demand"] for x in g), reverse=True))
@@ -87,21 +87,53 @@ class GapTests(unittest.TestCase):
                 self.assertEqual(x["owner"], "hod")
 
     def test_prep_lists_only_missing_skills(self):
-        p = campus.sample(2027, "btech", "ece", 80)["prep"]
+        p = campus.sample(2027, "engineering", "ece", 80)["prep"]
         self.assertEqual({s["skill"] for s in p["steps"]}, set(p["asks"]) - set(p["has"]))
         self.assertTrue(all(s["do"] for s in p["steps"]))
 
-    def test_readiness_and_placed_name_no_one(self):
-        d = campus.sample(2027, "mba", "management", 60)
-        self.assertEqual(len(d["readiness"]), 5)
+    def test_every_specialisation_has_new_asks_nobody_teaches(self):
+        for field in campus.DISCIPLINES:
+            for spec in campus.specialisations(field):
+                new = [g for g in campus.sample(2027, field, spec)["skill_gap"] if g["emerging"]]
+                self.assertEqual(len(new), 2, (field, spec))
+                self.assertTrue(all(g["taught"] == "not taught" for g in new))
+
+    def test_specialisations_follow_the_discipline(self):
+        d = campus.sample(2027, "nursing", "cse")
+        self.assertIn(d["spec"], campus.specialisations("nursing"))
+        for name in ("engineering", "medicine", "hospitality", "management", "commerce", "nursing", "health",
+                     "architecture", "physical_sci", "humanities", "media", "design"):
+            self.assertIn(name, campus.DISCIPLINES)
+
+    def test_leadership_view_narrows_by_level_and_place(self):
+        def total(**kw):
+            return sum(m["open_roles"] for m in campus.sample(2027, "engineering", "cse", 120, **kw)["market"])
+        self.assertLess(total(level="pg"), total(level="all"))
+        self.assertLess(total(geo="pune"), total(geo="india"))
+        self.assertEqual(campus.sample()["trend"][-1],
+                         next(m["open_roles"] for m in campus.sample()["market"] if m["field"] == "engineering"))
+
+    def test_employers_and_placed_are_made_up(self):
+        d = campus.sample(2027, "management", "general", 60)
+        for e in d["employers"]:
+            self.assertTrue(e["name"].startswith("Sample employer "), e["name"])
         for x in d["placed"]:
             self.assertRegex(x["initials"], r"^[A-Z]\.[A-Z]\.$")
             self.assertNotIn("company", x)   # no employer is invented for a sample student
+
+    def test_choices_apply_without_a_button(self):
+        body = campus.page_body()
+        self.assertNotIn(">Update</button>", body)
+        for name in ("field", "spec", "batch", "students", "level", "geo"):
+            self.assertIn(f'name="{name}"', body)
 
     def test_page_has_role_views_and_first_render(self):
         body = campus.page_body()
         for v in ("placement", "hod", "provost"):
             self.assertIn(f'data-cpview="{v}"', body)
+        # Owner, 2026-12-24: the page opens on the HoD or dean view.
+        self.assertIn('data-cpview="hod" aria-pressed="true"', body)
+        self.assertIn('data-view="hod"', body)
         self.assertIn("window.CP_FIRST=", body)
         self.assertNotIn("</script><", body.split("window.CP_FIRST=")[1].split(";(function")[0])
 

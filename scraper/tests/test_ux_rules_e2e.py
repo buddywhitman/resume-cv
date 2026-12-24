@@ -180,6 +180,70 @@ async def check(base):
                 plans_now = await page.evaluate(SHOWN, "#tierCta:not([hidden]), [data-pay], #pfUpgrade, #pfUpgradeBanner")
             ok(plans_now, f"{w} feed: the plans within two clicks")
             await ctx.close()
+        # Profile card pairs and the weekly plan (owner, 2026-12-24).
+        ctx, page = await new_page(browser, 1280, 900)
+        await page.goto(base + "/profile?e2e_bypass=1", wait_until="domcontentloaded")
+        await page.wait_for_selector("#pfRows #pfSetup + *, #pfRows > .pf + #pfSetup", timeout=20000)
+        await page.wait_for_timeout(1500)
+        box = await page.evaluate("""() => { const r = e => e.getBoundingClientRect();
+          const setup = document.querySelector('#pfSetup'), abroad = setup.previousElementSibling,
+            pair = [...document.querySelectorAll('.pf-stack')];
+          return { abroad: abroad.textContent, sameRow: Math.abs(r(abroad).top - r(setup).top) < 2,
+            pairRow: Math.abs(r(pair[0]).top - r(pair[1]).top) < 2, pairHeight: Math.abs(r(pair[0]).height - r(pair[1]).height) < 2,
+            fieldWide: r(document.querySelector('#pfRefInput')).width > 200 }; }""")
+        ok("Working abroad" in box["abroad"] and box["sameRow"], "profile: Redo onboarding sits beside Working abroad")
+        ok(box["pairRow"] and box["pairHeight"], "profile: Plan and Referral code are a pair of equal height")
+        ok(box["fieldWide"], "profile: the referral code field has room to type")
+        await ctx.close()
+        # Back lands where you came from: inside the app, and after leaving it for another page.
+        ctx, page = await new_page(browser, 1280, 800)
+        await open_feed(page, base)
+        await page.wait_for_timeout(1500)
+        await page.evaluate("window.scrollTo(0, 700)")
+        await page.wait_for_timeout(300)
+        was = await page.evaluate("Math.round(window.scrollY)")
+        await page.evaluate("document.querySelector('.acct-item[data-go=\"profile\"]').click()")
+        await page.wait_for_timeout(600)
+
+        async def back_to(y):
+            try:
+                await page.wait_for_function(f"Math.abs(window.scrollY - {y}) <= 2", timeout=10000)
+            except Exception:
+                pass
+            return await page.evaluate(
+                "[Math.round(scrollY), location.pathname, document.body.className, document.documentElement.scrollHeight]")
+
+        await page.go_back()
+        now = await back_to(was)
+        ok(was > 0 and abs(now[0] - was) <= 2, f"back: the feed returns to where it was ({was} -> {now})")
+        # With a job open, Back from another screen must land on the same place, not restart.
+        await page.locator("#list [data-job]").first.click()
+        await page.wait_for_timeout(500)
+        await page.evaluate("window.scrollTo(0, 300)")
+        await page.wait_for_timeout(300)
+        held = await page.evaluate("Math.round(window.scrollY)")
+        await page.evaluate("document.querySelector('.acct-item[data-go=\"profile\"]').click()")
+        await page.wait_for_timeout(600)
+        ok(await page.evaluate("!document.body.classList.contains('detail-open')"),
+           "back: an open job does not lock scrolling on other screens")
+        await page.go_back()
+        now = await back_to(held)
+        ok(abs(now[0] - held) <= 2, f"back: returns beside the open job ({held} -> {now})")
+        await page.keyboard.press("Escape")
+        await page.wait_for_timeout(500)
+        await page.evaluate(f"window.scrollTo(0, {was})")
+        await page.wait_for_timeout(1500)   # closing the job may still be putting its own place back
+        # Where the reader really is as they leave, which is what Back has to return to.
+        left = await page.evaluate("Math.round(window.scrollY)")
+        await page.goto(base + "/jobs", wait_until="domcontentloaded")
+        await page.wait_for_timeout(600)
+        await page.go_back(wait_until="domcontentloaded")
+        await page.wait_for_function("!!window.__guaqTest && !document.querySelector('#list .sk')", timeout=20000)
+        now = await back_to(left)
+        kept = await page.evaluate("[performance.getEntriesByType('navigation')[0].type, location.search]")
+        ok(left > 0 and abs(now[0] - left) <= 2,
+           f"back: returning from another page lands on the same spot ({left} -> {now} {kept})")
+        await ctx.close()
         await browser.close()
     return fails
 

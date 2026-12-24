@@ -1065,15 +1065,38 @@ body.detail-open{overflow:hidden}
 .opts.col{flex-direction:column;align-items:stretch;gap:8px}
 /* BL-16 Weekly Hunt Plan (#weekPlan, top of the tracker). */
 .hunt-plan{margin:0 0 18px;padding:14px 16px;border:var(--bd);border-radius:12px;background:var(--surface)}
-.plan-steps{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:10px}
-.plan-step{display:grid;gap:6px}
-.plan-t{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;font-weight:600}
-.plan-t .hint{font-weight:400}
-.plan-n{display:inline-grid;place-items:center;min-width:22px;height:22px;border:var(--bd);border-radius:50%;font-size:var(--fs-12)}
+.plan-steps{list-style:none;margin:8px 0 0;padding:0}
+.gm{margin:0 0 18px;padding:14px 16px;border:var(--bd);border-radius:12px;background:var(--surface);display:grid;gap:10px;justify-items:start}
+/* Four tabs do not fit beside the search between these widths: the last two keep their icons. */
+@media (min-width:1101px) and (max-width:1340px){#tabs .tab[data-go=resources] span,#tabs .tab[data-go=feedback] span{display:none}}
+.res{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:10px}
+.res li{border:var(--bd);background:var(--surface);padding:13px 16px}
+.res a{font-weight:800}.res p{margin:4px 0;font-size:var(--fs-14);line-height:1.45}
+.res-meta{font-size:var(--fs-13);color:var(--muted)}
+.gm h2{font-size:var(--fs-18);margin:0}.gm p{margin:0}
+.gm .btn{padding:7px 14px;font-size:var(--fs-14)}.gm-ok a{text-decoration:underline}
+.gm-h{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;width:100%}
+.gm-ok{display:flex;gap:8px;align-items:flex-start;font-size:var(--fs-14);max-width:70ch}
+.gm-ok input{width:18px;height:18px;margin-top:2px;flex:none}
+.gm ul{list-style:none;margin:0;padding:0;width:100%}
+.gm li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--line-soft);font-size:var(--fs-14)}
+.gm-note{display:block;color:var(--muted);font-size:var(--fs-13)}
+.plan-step{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;padding:12px 0;border-top:1px solid var(--line-soft)}
+.plan-step:last-child{padding-bottom:0}
+.plan-t{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;font-size:var(--fs-15);font-weight:700;line-height:24px}
+.plan-t .hint{font-weight:400;margin:0}
+.plan-n{display:inline-grid;place-items:center;width:24px;height:24px;border:var(--bd);border-radius:50%;font-size:var(--fs-12);font-weight:700}
 .plan-step.done .plan-t{opacity:.7}
-.plan-roles{margin:0;padding-left:30px;display:grid;gap:6px;font-size:var(--fs-14)}
-.plan-roles .co{opacity:.75}
-.plan-acts{display:inline-flex;gap:6px;margin-left:6px}
+.plan-roles{list-style:none;margin:6px 0 0;padding:0;font-size:var(--fs-14)}
+.plan-roles li{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:36px;padding:3px 0;line-height:1.4}
+.plan-r{min-width:0;overflow-wrap:anywhere}
+.plan-r .linkbtn{text-align:left}
+.plan-roles .co{color:var(--muted);margin-left:4px}
+.plan-acts{display:inline-flex;flex:none;gap:6px}
+.plan-main>.hint{margin:4px 0 10px;font-size:var(--fs-14);max-width:62ch}
+.hunt-plan .btn.sm{min-width:64px;min-height:32px;padding:4px 14px;font-size:var(--fs-13);box-shadow:2px 2px 0 var(--line)}
+.hunt-plan .btn.sm:hover{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--line)}
+@media (max-width:640px){.hunt-plan .btn.sm{min-width:48px;min-height:40px;padding:6px 12px}.plan-roles li{min-height:44px}}
 .linkbtn{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}
 .opt.route{display:flex;flex-direction:column;align-items:flex-start;gap:3px;
   text-align:left;padding:9px 11px;width:100%}
@@ -1521,7 +1544,14 @@ body.map-view .jm-side.off{transform:translateX(calc(-100% - 20px))}
 .swipe-meta{display:flex;justify-content:space-between;gap:10px;font-size:var(--fs-13);color:var(--muted);margin-bottom:8px;flex:none}
 .swipe-stage{position:relative;flex:1;min-height:0;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .swipe-card{position:absolute;inset:0;overflow:hidden;touch-action:none;overscroll-behavior:contain;background:var(--surface);border:var(--bd);box-shadow:var(--sh);padding:18px 16px 24px;will-change:transform;transform-origin:50% 90%}
-.pf-ref{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.pf-ref .field{width:11em;max-width:100%;min-height:44px}
+.pf-ref{display:flex;gap:8px;flex-wrap:wrap}
+.pf-ref .field{flex:1 1 12em;min-width:0;min-height:44px;padding:10px 12px;border:var(--bd);background:var(--bg);color:var(--text);font:inherit;font-size:var(--fs-15)}
+.pf-ref .field:focus-visible{outline:2px solid var(--text);outline-offset:1px}
+/* Plan and referral code: a pair of equal height, the action along the bottom of each. */
+#s-profile .grid2>.pf.pf-stack{flex-direction:column;align-items:stretch;justify-content:space-between}
+#s-profile .grid2>.pf.pf-stack>div:first-child{padding-right:0}
+.pf-actions{display:flex;gap:8px;flex-wrap:wrap}
+#s-profile #pfReset{white-space:nowrap}
 .swipe-stage{overflow-x:clip}
 .swipe-card.coach{transition:transform .36s cubic-bezier(.2,.8,.2,1)}
 .swipe-card.coach .sw-tag{transition:opacity .2s}

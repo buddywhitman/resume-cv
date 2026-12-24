@@ -700,7 +700,8 @@
       <nav class="tabs" id="tabs">
         <button class="tab" data-go="feed" aria-current="true"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h10"/></svg><span data-i18n="feed">Feed</span></button>
         <button class="tab" data-go="saved" aria-current="false"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span data-i18n="saved">Tracker</span><span class="n" id="savedN">0</span></button>
-        <button class="tab" data-go="feedback" aria-current="false"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span data-i18n="feedback">Community</span></button>
+        <button class="tab" data-go="resources" aria-current="false" aria-label="Resources" title="Resources"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h6v16H5zM13 4h6v16h-6z"/></svg><span data-tl="Resources">Resources</span></button>
+        <button class="tab" data-go="feedback" aria-current="false" aria-label="Community" title="Community"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span data-i18n="feedback">Community</span></button>
         <!-- Company alert notifications (company_alerts.py). Same shape as Tracker
              immediately above: a plain .tab with a live count badge, so it collapses
              into the hamburger panel exactly like every other tab here - no separate
@@ -866,7 +867,17 @@
       <p class="sub"><span class="s">Roles you saved and the applications you have in progress, from first look to offer.</span> <span class="s">We keep checking whether they are still open.</span></p>
       <!-- BL-16: the Weekly Hunt Plan (renderPlan, hunt_plan.py). -->
       <div id="weekPlan" hidden></div>
+      <div id="gmailBox" hidden></div>
       <div id="savedList"></div>
+    </div>
+  </div>
+
+  <!-- Screen: Resources -->
+  <div class="screen" id="s-resources">
+    <div class="pane wrapmid">
+      <div class="sec-h u-fs22" data-tl="Resources">Resources</div>
+      <p class="sub"><span class="s" data-tl="Guides on getting hired, picked from your profile.">Guides on getting hired, picked from your profile.</span></p>
+      <div id="resList"></div>
     </div>
   </div>
 
@@ -1014,17 +1025,20 @@
 
       <!-- Design brief O5: how much of the profile the feed is using, before the grid. -->
       <p class="pf-meter" id="pfMeter" role="status"></p>
-      <div class="grid2" id="pfRows"></div>
+      <div class="grid2" id="pfRows">
+        <div class="pf" id="pfSetup"><div><span class="k" data-tl="Setup">Setup</span><div class="v" data-tl="Change your answers">Change your answers</div></div>
+          <button class="btn warning" id="pfReset" data-tl="Redo onboarding">Redo onboarding</button></div>
+      </div>
       <div class="grid2 u-mt16">
-        <div class="pf"><div><span class="k" data-tl="Plan">Plan</span><div class="v" id="planLabel">Free preview</div></div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">
+        <div class="pf pf-stack"><div><span class="k" data-tl="Plan">Plan</span><div class="v" id="planLabel">Free preview</div></div>
+          <div class="pf-actions">
             <button class="btn premium" id="pfUpgrade">★ Upgrade</button>
           </div></div>
-        <div class="pf"><div><span class="k" data-tl="Setup">Setup</span><div class="v" data-tl="Change your answers">Change your answers</div></div>
-          <button class="btn warning" id="pfReset" data-tl="Redo onboarding">Redo onboarding</button></div>
-        <div class="pf"><div><span class="k" data-tl="Referral code">Referral code</span><div class="v" data-tl="Joined through a friend?">Joined through a friend?</div></div>
+        <div class="pf pf-stack"><div><span class="k" data-tl="Referral code">Referral code</span><div class="v" data-tl="Joined through a friend?">Joined through a friend?</div></div>
           <form class="pf-ref" id="pfRefForm"><input class="field" id="pfRefInput" placeholder="ref_1a2b3c4d" autocapitalize="off" autocomplete="off" spellcheck="false" aria-label="Referral code"><button class="btn" type="submit" data-tl="Apply code">Apply code</button></form></div>
       </div>
+
+      <div id="evidenceBox" class="u-mt16"></div>
 
       <!-- Design brief O5: the upsell comes after the profile, not before it. -->
       <div class="premiumband u-mt16">

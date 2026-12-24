@@ -613,8 +613,11 @@ _CUR = ' aria-current="page"'
 
 def subnav_html(current: str = "") -> str:
     """The hiring-intelligence section nav, a second header row on those pages only."""
-    links = [("Overview", f"/{SLUG}")] + [(a["slug"].title(), f"/{SLUG}/{a['slug']}") for a in AUDIENCES.values()] + [
-        ("Skills", f"/{SLUG}#skills"), ("API docs", "/docs"), ("Employers", "/employers")]
+    links = [("Overview", f"/{SLUG}")]
+    for a in AUDIENCES.values():
+        links.append((a["slug"].title(), f"/{SLUG}/{a['slug']}"))
+    links += [("New adopters", "/intel/adopters"), ("Skills", f"/{SLUG}#skills"), ("API docs", "/docs"),
+              ("Employers", "/employers")]
     items = "".join(
         f'<a href="{h}"{_CUR if h == current else ""}>{_e(t)}</a>' for t, h in links)
     return (f'<nav class="b-sub" aria-label="Hiring intelligence"><div class="wrap">{items}'
@@ -896,6 +899,13 @@ def audience_page(slug: str, base: str) -> tuple[str, str, str, list]:
     others = "".join(f'<li><a class="u" href="/{SLUG}/{o["slug"]}">{_e(o["nav"])}</a></li>'
                      for o in AUDIENCES.values() if o["slug"] != slug)
     faq_html = "".join(f"<details><summary>{_e(q)}</summary><p>{_e(x)}</p></details>" for q, x in faq)
+    if slug == "universities":
+        # Owner, 2026-12-24: the campus demo is the main button; the trial button goes to the contact form.
+        buttons = ('<a class="btn primary" href="/campus">View live demo</a><!--vh-cta-->'
+                   f'<a class="btn" href="/{SLUG}#contact">Start with a free trial</a>')
+    else:
+        buttons = (f'<a class="btn primary" href="{_e(cta)}">Get a free coverage report</a>\n'
+                   '      <a class="btn" href="#plan">Start with a free trial</a><!--vh-cta-->')
     body = f"""<div class="b2b-wrap">
 <p class="b-crumb"><a class="u" href="/{SLUG}">Hiring intelligence</a> / {_e(a['nav'])}</p>
 <!--vh-open--><div class="b-hero" style="padding-top:20px">
@@ -903,8 +913,7 @@ def audience_page(slug: str, base: str) -> tuple[str, str, str, list]:
     <h1>{_e(a['h1'])}</h1>
     <p class="b-lede">{_e(a['lede'])}</p>
     <div class="b-cta-row">
-      <a class="btn primary" href="{_e(cta)}">Get a free coverage report</a>
-      <a class="btn" href="#plan">Start with a free trial</a><!--vh-cta-->
+      {buttons}
     </div>
     <p class="b-asof" style="margin-top:14px">Figures as of {_e(f['as_of'])}. Built for: {_e(a['who'])}</p>
   </div>
