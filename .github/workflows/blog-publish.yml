@@ -77,6 +77,9 @@ jobs:
           fi
           # Deploy from this runner directly: it is the edge node.
           EDGE_LOCAL=1 bash scripts/deploy_manual.sh
+          # WebSub for Google (which ignores IndexNow). Best effort.
+          curl -fsS -X POST https://pubsubhubbub.appspot.com/ -d hub.mode=publish \
+            -d hub.url=https://jobs.guaqai.me/blogs/feed.xml || echo "WebSub ping failed (non-fatal)"
           # Tell IndexNow engines (Bing, Yandex, Seznam, Naver) about the new URLs. Best effort.
           python3 scraper/scripts/maintenance/ping_indexnow.py || echo "IndexNow ping failed (non-fatal)"
       - name: Open an alert issue on failure

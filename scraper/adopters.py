@@ -215,7 +215,6 @@ CSS = """
 .ad-tools{display:flex;flex-wrap:wrap;gap:8px;padding:0;list-style:none}
 .ad-tools a{display:inline-block;padding:6px 10px;border:1px solid color-mix(in srgb,currentColor 35%,transparent);text-decoration:none}
 .ad-scroll{overflow-x:auto;max-width:100%}
-.ad-film{display:block;width:100%;max-width:720px;aspect-ratio:16/9;margin:0 0 24px;background:#000}
 .ad-wrap{padding-top:28px}.ad-wrap .ad-tools{margin:0 0 22px}.ad-wrap .hub-lede{max-width:80ch}
 @media (max-width:640px){.ad-t th,.ad-t td{padding:8px 6px}.ad-t .ad-open{display:none}}
 """
@@ -278,15 +277,6 @@ def render(res: dict, base: str, sales_email: str) -> dict:
                             "read from their own job boards.")[:160]}
 
 
-def _film() -> str:
-    """The sales film, once demo_store/saas/teaser.mp4 is uploaded (never committed)."""
-    if not demo_videos.path_for("adopters", "teaser.mp4"):
-        return ""
-    return ('<video class="ad-film" controls preload="metadata" playsinline '
-            'aria-label="New adopters: 30-second film for sales teams">'
-            f'<source src="{_e(demo_videos.media_url("adopters", "teaser.mp4"))}" type="video/mp4"></video>')
-
-
 def render_index(base: str) -> dict:
     groups: dict = {}
     for t in TOOLS:
@@ -299,10 +289,10 @@ def render_index(base: str) -> dict:
             '<nav class="hub-crumbs"><a href="/intel">Hiring intelligence</a> / New adopters</nav>'
             "<h1>Who just started hiring for a tool</h1>"
             f'<p class="hub-lede">Employers whose live roles name a product they did not name in the {LOOKBACK} days before. '
-            "A role that asks for a tool is a budget already spent on it.</p>" + _film() + blocks)
+            "A role that asks for a tool is a budget already spent on it.</p>" + demo_videos.film_html("adopters") + blocks)
     body = body.replace("</style>", '</style><div class="ad-wrap">', 1) + "</div>"
     return {"title": "Who just started hiring for a tool", "canonical": f"{base}/intel/adopters", "body": body,
-            "jsonld": [], "description": "Employers that newly named a product in their live job postings, by tool, "
+            "jsonld": demo_videos.film_meta("adopters", base)[0], "description": "Employers that newly named a product in their live job postings, by tool, "
                                          "read from their own job boards."}
 
 

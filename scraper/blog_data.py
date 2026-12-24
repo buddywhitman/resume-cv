@@ -5,7 +5,7 @@ Edit markdown source in scraper/content/blogs/*.md and run:
     python scraper/scripts/maintenance/build_blogs.py
 """
 
-BLOG_AS_OF = '2026-12-24T04:48:54Z'
+BLOG_AS_OF = '2026-12-24T05:32:46Z'
 
 BLOG_SCHEDULED = (('bosch-india-graduate-apprentice-fresher-programs', '2026-12-25T03:30:00Z'), ('genpact-fresher-jobs-nextgen-campus-program', '2026-12-24T13:30:00Z'), ('internships-in-india-december-2026', '2026-12-25T03:30:00Z'), ('job-offer-asking-for-money-deposit-fraud-india', '2026-12-25T08:30:00Z'), ('wipro-fresher-programs-elite-turbo-wilp', '2026-12-24T08:30:00Z'))
 

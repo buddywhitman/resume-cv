@@ -59,6 +59,42 @@ class Base(unittest.TestCase):
             self.put(folder, n, d)
 
 
+class Films(Base):
+    def upload(self, folder):
+        self.put(folder, "teaser.mp4", b"t" * 50)
+        self.put(folder, "teaser.jpg", b"j" * 20)
+        self.put(folder, "teaser.vtt", b"WEBVTT\n\n00:00.400 --> 00:03.000\nThe demo request\ncomes late.\n\n00:05.000 --> 00:06.000\nThe job posting doesn't.\n")
+
+    def test_transcript_drops_cue_timings(self):
+        self.upload("edu")
+        self.assertEqual(demo_videos.transcript("universities"), "The demo request comes late. The job posting doesn't.")
+
+    def test_every_page_has_a_player_that_loads_nothing_until_played(self):
+        for slug in demo_videos.FILMS:
+            self.assertEqual(demo_videos.film_html(slug), "")
+            self.upload(demo_videos.FOLDERS[slug])
+        dashboard._render_b2b_page.cache_clear()
+        for slug, (page, _t, _d) in demo_videos.FILMS.items():
+            html_ = (dashboard.render_adopters_page(None)[0] if slug == "adopters"
+                     else dashboard.render_b2b_page(None if slug == "all" else slug))
+            self.assertIn('<video controls preload="none"', html_, page)
+            self.assertNotIn("autoplay", html_.split('class="film"')[1].split("</section>")[0], page)
+            self.assertIn(f"/media/demo/{slug}/teaser.jpg?v=", html_, page)
+            self.assertIn('"VideoObject"', html_, page)
+            self.assertIn('property="og:video"', html_, page)
+            self.assertIn("The job posting doesn&#x27;t.", html_, page)
+
+    def test_sitemap_adds_video_to_the_existing_url_and_llms_lists_it(self):
+        for slug in demo_videos.FILMS:
+            self.upload(demo_videos.FOLDERS[slug])
+        xml = demo_videos.film_sitemap(dashboard.generate_sitemap_xml(), dashboard.PUBLIC_BASE_URL)
+        for page, title, _d in demo_videos.FILMS.values():
+            self.assertEqual(xml.count(f"<loc>{dashboard.PUBLIC_BASE_URL}{page}</loc>"), 1)
+            entry = xml.split(f"<loc>{dashboard.PUBLIC_BASE_URL}{page}</loc>")[1].split("</url>")[0]
+            self.assertIn("<video:content_loc>", entry)
+            self.assertIn(title, demo_videos.llms_lines(BASE, b2b_pages.AUDIENCES))
+
+
 class RangeParsing(unittest.TestCase):
     def test_variants(self):
         p = demo_videos.parse_range

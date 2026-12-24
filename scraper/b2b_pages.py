@@ -705,7 +705,7 @@ def page(base: str, snap: dict | None = None) -> tuple[str, str, str, list]:
     title = "Live hiring data from employers' own boards"
     description = (f"Daily hiring panel from {_n(f['boards'])} employer boards, mapped to {_n(f['tickers'])} tickers, "
                    "by API and Parquet, with same-store indices and stated limits. 30-day trial.")
-    body = (f'<div class="b2b-wrap">{_hero(f, snap)}{_audience_chooser()}{_flywheel(f)}{_segments()}{_delivery(f)}{_vendors()}{_method()}{_plans()}'
+    body = (f'<div class="b2b-wrap">{_hero(f, snap)}<!--film-->{_audience_chooser()}{_flywheel(f)}{_segments()}{_delivery(f)}{_vendors()}{_method()}{_plans()}'
             f'{_faq()}{_contact()}</div><button type="button" class="b-theme" id="b2bTheme">Dark mode</button><script>{TABS_JS}</script><script>{FORM_JS}</script><script>{DAYS_JS}</script>')
     body = _live(body)
     url = f"{base}/{SLUG}"
