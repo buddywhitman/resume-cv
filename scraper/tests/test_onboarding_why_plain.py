@@ -36,7 +36,7 @@ class TestWhyIsPlainText(unittest.TestCase):
     def test_steps_whose_second_sentence_matters_keep_it(self):
         m = re.search(r"var OB_WHY_WHOLE = \[([^\]]*)\]", TPL)
         keep = m.group(1)
-        for k in ("confirm", "resume", "referral", "routes"):
+        for k in ("confirm", "resume", "routes"):
             self.assertIn('"%s"' % k, keep)
 
     def test_split_regex_takes_the_first_sentence(self):

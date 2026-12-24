@@ -233,7 +233,8 @@ jobs:
           python -m unittest tests.test_admin_issue_api_key tests.test_admin_session_and_suspension tests.test_application_tracking_e2e tests.test_feedback_votes tests.test_record_target_health_drift tests.test_phase0_storage_e2e tests.test_remote_unreachable tests.test_resume_import_e2e tests.test_resume_import_formats_e2e tests.test_static_assets_e2e tests.test_support_tickets_e2e tests.test_referral_e2e tests.test_user_notices tests.test_remote_mcp_and_oauth_e2e tests.test_mcp_connector_routes tests.test_report_roles_and_feedback -v
           python dashboard.py --port 8050 &
           DASH_PID=$!
-          sleep 3
+          # Wait for it to listen: a fixed 3s lost on a busy runner and failed all ten tests at once.
+          for i in $(seq 1 90); do curl -s -o /dev/null http://127.0.0.1:8050/ && break; sleep 1; done
           TEST_BASE_URL=http://127.0.0.1:8050 python -m unittest tests.test_comprehensive_e2e -v
           kill $DASH_PID
 

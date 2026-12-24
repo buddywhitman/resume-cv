@@ -201,3 +201,20 @@ Events: `survey_shown`, `survey_dismissed`, `survey_sent`, `fake_door_clicked` (
 `survey_recorded`, `waitlist_joined` (server); see docs/observability.md. Read results with
 `SELECT survey, answers FROM user_surveys` and `SELECT feature, price_shown, count(*) FROM
 feature_waitlist GROUP BY 1, 2`.
+
+## What a free account gets (2026-12-24)
+
+* Every list is its own best `FREE_TIER_ROWS` matches (at least 15). No per-day ledger on the feed.
+* `FREE_APPLY_LIMIT` (10) different roles a day can be applied to. The eleventh opens the plans
+  sheet (`paywall_shown` with `trigger=apply_limit`). Opening a counted role again is free.
+* The plans sheet never opens on an allowed Apply, or after one.
+* The map still keeps a ledger of the roles it has shown (`free_reveals.py`).
+
+**Debugging one person.** In Axiom: `['employed-server'] | where message contains '[free]' and
+message contains 'u:<clerk id>'` shows each feed served (`shown`, `eligible`, `apply_left`) and each
+apply claim (`allowed`, `left`). In PostHog: `feed_viewed` carries `shown`, `total`, `plan_tier`,
+`apply_left`; `apply_blocked` marks the limit.
+
+Why it changed: the old ten-a-day feed ledger left people with one or two roles. The onboarding
+wizard loaded a feed behind itself with a blank profile, those ten filled the ledger, and the real
+feed could show only the overlap.

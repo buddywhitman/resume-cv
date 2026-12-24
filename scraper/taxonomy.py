@@ -1514,6 +1514,8 @@ def filter_skills(skills, category_path: str, title: str = ""):
 
 
 def classify_category(title: str, description: str = "") -> str:
+    if _TEST_ROLE_RE.search(title or ""):
+        return "engineering/software/qa"
     path = _classify_category(title, description)
     if description and (not path or path in GEO_OVERRIDABLE) \
             and len(_geo_desc_terms(description)) >= _GEO_MIN_DESC_TERMS:
@@ -1528,6 +1530,10 @@ def category_candidates(title: str, description: str = "", k: int = 3) -> list:
     ranked: list = []
     _classify_category(title, description, _ranked=ranked)
     return ranked[:max(1, int(k))]
+
+
+# A test role is a test role whatever it tests: "Data Science SDET" is not a data scientist.
+_TEST_ROLE_RE = re.compile(r"\b(?:sdet|engineer in test|test automation engineer|qa (?:engineer|analyst|automation))\b", re.I)
 
 
 def _classify_category(title: str, description: str = "", _ranked: list | None = None) -> str:

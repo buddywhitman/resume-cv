@@ -141,7 +141,7 @@ class TestLiveMatchCount(unittest.TestCase):
         # In the sticky footer beside Next since design brief O1, not under the question.
         i = TPL.index("var countHTML = ")
         body = TPL[i:TPL.index(";\n", i)]
-        self.assertIn('["resume", "referral", "confirm"].indexOf(k) === -1', body)
+        self.assertIn('["resume", "confirm"].indexOf(k) === -1', body)
         self.assertIn('id="obMatchCount"', body)
 
     def test_query_maps_categories_cities_modes_and_routes_to_real_filter_params(self):

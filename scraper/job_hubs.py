@@ -566,11 +566,33 @@ LIST_BREAK = 8          # roles shown before the first Pro call to action
 def _cta_band(spec: dict, placement: str) -> str:
     """The free sign-up and the Pro plans, side by side. `plans=1` opens the pricing table."""
     link = _cta_link(spec)
-    return ('<aside class="hub-band"><p><b>Free shows your top 10 matches.</b> Pro shows every role you\'re '
-            'eligible for and alerts you the moment a company posts.</p><p class="hub-band-btns">'
+    return ('<aside class="hub-band"><p><b>Free shows your top 15 matches, with 10 applications a day.</b> Pro shows every role you\'re '
+            'eligible for and tells you when a company you follow posts.</p><p class="hub-band-btns">'
             f'<a class="btn primary" href="{_e(link)}" data-carry data-cta="free" data-placement="{placement}">Start free</a>'
             f'<a class="btn" href="{_e(link + "&plans=1")}" data-carry data-cta="plans" data-placement="{placement}">See Pro plans</a>'
             '</p></aside>')
+
+
+def _hero(spec: dict, label: str) -> str:
+    """The first sign-up button, under the lede: most visitors arrive from search or an AI answer
+    on a phone and leave without scrolling to the listing."""
+    return (f'<div class="hub-hero"><a class="btn primary" href="{_e(_cta_link(spec))}" data-carry data-cta="free" '
+            f'data-placement="top">{_e(label)} →</a>'
+            '<p>Filtered by your work authorisation, location and level. Free, no card.</p></div>')
+
+
+# A phone-width bar that appears once the first button has scrolled away, and a follow-on link under
+# the role a visitor has just opened (it opens in a new tab, so this page is still here afterwards).
+HUB_NUDGE_JS = """(function(){var h=document.querySelector('.hub-hero'),s=document.querySelector('.hub-sticky');if(!h||!s)return;
+if(window.IntersectionObserver)new IntersectionObserver(function(e){s.hidden=e[0].isIntersecting||e[0].boundingClientRect.top>0}).observe(h);
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('.hub-job a:not(.hub-after)');if(!a)return;
+var n=document.querySelector('.hub-after');if(!n){n=s.querySelector('a').cloneNode(true);n.className='hub-after';n.setAttribute('data-placement','after_role');n.textContent='Get more like this, matched to you →'}
+a.parentNode.appendChild(n)});})();"""
+
+
+def _sticky(spec: dict) -> str:
+    return (f'<div class="hub-sticky" hidden><a class="btn primary" href="{_e(_cta_link(spec))}" data-carry data-cta="free" '
+            f'data-placement="sticky">Show my matches →</a></div><script>{HUB_NUDGE_JS}</script>')
 
 
 def _listing(items: list, spec: dict) -> str:
@@ -691,12 +713,13 @@ def render(spec: dict, data: dict, index: dict, base: str) -> dict:
 <nav class="hub-crumbs"><a href="/jobs">Jobs</a>{''.join(f' › <a href="{_e(u)}">{_e(l)}</a>' for u, l in _crumbs(spec)[1:])}</nav>
 <h1>{_e(what)} {_e(where)}</h1>
 <p class="hub-lede">{_e(desc)}</p>
+{_hero(spec, "Show roles I can apply to")}
 <div class="hub-stats">{stat_html}</div>
-<p class="hub-cta"><a href="{_e(_cta_link(spec))}" data-carry data-cta="free" data-placement="top">See only the roles you're eligible for →</a> Free: Employed filters by work authorisation, location, seniority and field.</p>
 <h2>Newest {min(LISTING_SIZE, n)} of {n:,} roles</h2>
 {_listing(items, spec)}
 {faq_html}
 {rel_html}
+{_sticky(spec)}
 <p class="hub-meta">Source: Employed's index of live roles on employers' own career sites and applicant-tracking systems. Last checked {as_of}.</p>
 """
     jsonld = [
@@ -781,14 +804,15 @@ def render_company(spec: dict, data: dict, index: dict, base: str) -> dict:
 <nav class="hub-crumbs"><a href="/jobs">Jobs</a> › {_e(name)}</nav>
 <h1>{_e(name)} jobs</h1>
 <p class="hub-lede">{_e(lede)}</p>
+{_hero(spec, "Which of these can I apply to?")}
 <div class="hub-stats">{stats}</div>
-<p class="hub-cta"><a href="{_e(_cta_link(spec))}" data-carry data-cta="free" data-placement="top">Get {_e(name)} roles you're eligible for →</a> Free: alerts the hour {_e(name)} posts, filtered by work authorisation, location and level.</p>
 {f'<p class="hub-chips">{chips}</p>' if chips else ''}
 <h2>Newest {min(LISTING_SIZE, n)} of {n:,} roles</h2>
 {_listing(_job_items(data["rows"]), spec)}
 {faq_html}
 {f'<h2>Other employers hiring now</h2><ul class="hub-links">{rel}</ul>' if rel else ''}
 <p class="hub-meta">Source: {_e(name)}'s own careers site, read by Employed. Last checked {as_of}.</p>
+{_sticky(spec)}
 """
     jsonld = [
         {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
@@ -938,6 +962,18 @@ HUB_CSS = """
 .hub-stat{margin:0;border:1.5px solid var(--line,#14110F);padding:10px 12px;background:var(--surface,#fff);font-size:15px}
 .hub-stat b{font-size:22px;margin-right:4px}
 .hub-cta a{font-weight:700}
+.hub-hero{margin:16px 0}.hub-hero .btn{display:inline-block;text-decoration:none;padding:13px 20px;font-size:16px}
+.hub-hero p{margin:10px 0 0;font-size:13px;opacity:.85}
+.hub-sticky{display:none}
+.hub-after{display:block;margin-top:6px;font-size:14px;font-weight:700}
+@media(max-width:640px){
+.hub-hero .btn{display:block;text-align:center}
+.hub-stats{grid-template-columns:repeat(3,1fr);gap:6px;margin:14px 0}
+.hub-stat{padding:8px;font-size:12px;line-height:1.3}.hub-stat b{display:block;font-size:19px}
+.hub-sticky:not([hidden]){display:block;position:fixed;left:0;right:0;bottom:0;z-index:40;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:var(--surface,#fff);border-top:2px solid var(--line,#14110F)}
+.hub-sticky .btn{display:block;text-align:center;text-decoration:none;padding:12px}
+body{padding-bottom:76px}
+}
 .hub-band{margin:22px 0;padding:14px 16px;border:2px solid var(--line,#14110F);background:var(--surface,#fff);
   display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between}
 .hub-band p{margin:0}.hub-band>p:first-child{flex:1 1 320px;line-height:1.5}
@@ -959,6 +995,7 @@ HUB_CSS = """
 .hub-links a,.hub-place p a,.hub-crumbs a{display:inline-flex;align-items:center;min-height:32px}
 .hub-place p a{margin:0 14px 4px 0}
 .hub-job a,.hub-cta a{display:inline-block;padding:6px 0}
+.hub-job a.hub-after{display:flex;align-items:center;min-height:32px}
 }
 """
 

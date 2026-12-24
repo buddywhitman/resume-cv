@@ -3,15 +3,15 @@
 
 # Environment variables
 
-Every variable the code reads (193; 75 explained nowhere else yet). Defaults are as written in code. Secrets have no default and are never logged.
+Every variable the code reads (194; 75 explained nowhere else yet). Defaults are as written in code. Secrets have no default and are never logged.
 
 | Variable | Default in code | Read in | Explained in |
 | --- | --- | --- | --- |
-| `ACTIVATION_DAILY_CAP` | "15" | activation_email.py | docs/dashboard.md |
-| `ACTIVATION_DIGEST_GAP_DAYS` | "3" | activation_email.py | docs/dashboard.md |
-| `ACTIVATION_IDLE_DAYS` | "3" | activation_email.py | docs/dashboard.md |
-| `ACTIVATION_SECOND_DAYS` | "10" | activation_email.py | docs/dashboard.md |
-| `ACTIVATION_WINDOW_DAYS` | "30" | activation_email.py | docs/dashboard.md |
+| `ACTIVATION_DAILY_CAP` | "15" | activation_email.py | scraper/env.example |
+| `ACTIVATION_DIGEST_GAP_DAYS` | "3" | activation_email.py | scraper/env.example |
+| `ACTIVATION_IDLE_DAYS` | "3" | activation_email.py | scraper/env.example |
+| `ACTIVATION_SECOND_DAYS` | "10" | activation_email.py | scraper/env.example |
+| `ACTIVATION_WINDOW_DAYS` | "30" | activation_email.py | scraper/env.example |
 | `ADAPTIVE_CADENCE` | "1" | scraper.py | - |
 | `ADMIN_EMAIL` | "admin@marketintel.local" | dashboard.py | docs/adr/008-real-auth-honest-data-and-consolidated-schema.md, docs/dashboard.md, docs/deployment/edge_node.md |
 | `ADMIN_PASSWORD` | (none) | apply_tracking.py, dashboard.py, oauth_flow.py | docs/adr/008-real-auth-honest-data-and-consolidated-schema.md, docs/dashboard.md, docs/mcp-connector.md |
@@ -94,9 +94,10 @@ Every variable the code reads (193; 75 explained nowhere else yet). Defaults are
 | `FORCE_SCHEMA_INIT` | (none) | dashboard.py | docs/observability.md |
 | `FREE_API_TRIAL_CALLS` | "0" | api_keys.py | docs/mcp-connector.md |
 | `FREE_API_TRIAL_ENDS` | "2026-11-12" | api_keys.py | docs/mcp-connector.md |
+| `FREE_APPLY_LIMIT` | "10" | free_reveals.py | docs/billing.md, docs/dashboard.md, scraper/env.example |
 | `FREE_REVEAL_SALT` | "employed-free-reveals-v1" | free_reveals.py | - |
 | `FREE_REVEAL_WINDOW_DAYS` | "1" | free_reveals.py | - |
-| `FREE_TIER_ROWS` | "10"; "15" | dashboard.py, digest.py, free_reveals.py | docs/dashboard.md, scraper/env.example |
+| `FREE_TIER_ROWS` | "15" | digest.py, free_reveals.py | docs/billing.md, docs/dashboard.md, scraper/env.example |
 | `GITHUB_ACTIONS` | (none) | research_ledger.py | - |
 | `GITHUB_SHA` | (none) | research_ledger.py | - |
 | `GITHUB_TOKEN` | "" | scraper.py | CLAUDE.md, docs/releasing.md, scraper/env.example |

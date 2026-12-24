@@ -7,7 +7,7 @@
      landing page is kept invisible until Clerk says otherwise (class removed on sign-out, on an
      anonymous result, or after a 12 s failsafe). Without it the redirect showed the landing page for
      the second or two Clerk takes to load. -->
-<script>(function(){try{if(localStorage.getItem("guaq.hadSession")==="1"){var d=document.documentElement;d.classList.add("had-session");setTimeout(function(){d.classList.remove("had-session")},12000)}}catch(e){}})()</script>
+<script>(function(){try{if(localStorage.getItem("guaq.hadSession")==="1"||sessionStorage.getItem("guaq.authPending")==="1"||/(?:^|; )__client_uat(?:_[\w-]+)?=[1-9]/.test(document.cookie)||/[?&#]__clerk_/.test(location.href)){var d=document.documentElement;d.classList.add("had-session");setTimeout(function(){d.classList.remove("had-session")},12000)}}catch(e){}})()</script>
 <!-- Applies a saved theme choice, or leaves data-theme unset so the CSS's own
      @media (prefers-color-scheme: dark) fallback decides - before any paint, so there is
      no flash of the wrong theme. Two bugs this replaces: the markup used to hardcode
@@ -188,12 +188,13 @@
         <span class="s" data-i18n="hero_sub1">Straight from the employer's own careers page.</span> <span class="s" data-i18n="hero_sub2">New roles within hours of going live, before job boards get them.</span>
       </p>
       <div class="acts">
-        <button onclick="openClerkAuth('sign-up')" class="btn primary big" data-i18n="cta_primary">Get started ↗</button>
+        <button onclick="openClerkAuth('sign-up')" class="btn primary big" data-i18n="hero_cta">See my matches, free ↗</button>
         <!-- BL-05, jobs first: the second hero action was an anchor to the explainer below
              (still in the nav as "For job seekers"), so the only way to see a single job
              from this page was to make an account. /jobs is the public, signed-out list. -->
         <a href="/jobs" id="heroBrowse" class="btn cream big" data-i18n="cta_secondary">Browse live jobs</a>
       </div>
+      <p class="hero-reassure" data-i18n="hero_reassure">No card needed. Start from your CV or a few questions.</p>
       <!-- Shown only when Clerk has not loaded in time (see clerkUnavailable()). The
            visitor stays on this page rather than being dropped into the app as a shared
            anonymous identity. -->
@@ -1021,6 +1022,8 @@
           </div></div>
         <div class="pf"><div><span class="k" data-tl="Setup">Setup</span><div class="v" data-tl="Change your answers">Change your answers</div></div>
           <button class="btn warning" id="pfReset" data-tl="Redo onboarding">Redo onboarding</button></div>
+        <div class="pf"><div><span class="k" data-tl="Referral code">Referral code</span><div class="v" data-tl="Joined through a friend?">Joined through a friend?</div></div>
+          <form class="pf-ref" id="pfRefForm"><input class="field" id="pfRefInput" placeholder="ref_1a2b3c4d" autocapitalize="off" autocomplete="off" spellcheck="false" aria-label="Referral code"><button class="btn" type="submit" data-tl="Apply code">Apply code</button></form></div>
       </div>
 
       <!-- Design brief O5: the upsell comes after the profile, not before it. -->
@@ -1031,7 +1034,7 @@
           <!-- The cap is written in by renderProfile from what the API reported, because
                FREE_TIER_ROWS is an env var and this sentence said 8 while the server
                served 15 and the pricing card beside it said 15. -->
-          <p class="sub u-m0" id="pfBandCopy"><span class="s" id="pfBandFree">Free preview shows the first 10 matches.</span> <span class="s">Pro and Ultimate show every role that matches you.</span></p>
+          <p class="sub u-m0" id="pfBandCopy"><span class="s" id="pfBandFree">Free shows your top 15 matches, with 10 applications a day.</span> <span class="s">Pro and Ultimate show every role that matches you.</span></p>
         </div>
         <!-- "Upgrade", not "Get Premium": there is no Premium. The plans are free, pro and
              ultimate everywhere it matters - PLAN_TIERS, the checkout, the webhook that

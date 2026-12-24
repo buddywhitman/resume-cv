@@ -9,6 +9,9 @@ import subprocess
 import os
 from pathlib import Path
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from server_wait import wait_listening
+
 PORT = 8092
 BASE_URL = f"http://localhost:{PORT}"
 DASHBOARD_PY = Path(__file__).parent.parent / "dashboard.py"
@@ -29,12 +32,13 @@ class TestE2EAllUserPersonas(unittest.TestCase):
         env["ADMIN_EMAIL"] = ADMIN_EMAIL
         env["ADMIN_PASSWORD"] = ADMIN_PASSWORD
         cls.server_proc = subprocess.Popen([sys.executable, str(DASHBOARD_PY), "--port", str(PORT)], env=env)
-        time.sleep(2.5)
+        wait_listening(PORT, cls.server_proc)
 
     @classmethod
     def tearDownClass(cls):
         if cls.server_proc:
             cls.server_proc.terminate()
+            cls.server_proc.wait(timeout=15)   # the next suite reuses the port
 
     def test_persona_1_free_tier_retail_customer(self):
         """User Story 1: Free Tier Retail Candidate exploring platform, paywall, & theme settings."""

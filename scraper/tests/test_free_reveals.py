@@ -1,4 +1,4 @@
-"""The free tier's ten roles are one per-visitor ledger, not a per-endpoint slice."""
+"""The map's ledger of shown roles, and the daily application limit (free_reveals.py)."""
 import unittest
 
 import free_reveals as fr
@@ -71,31 +71,54 @@ class AdmitTests(unittest.TestCase):
     def test_walking_pin_to_pin_never_exceeds_ten_distinct_roles(self):
         conn, seen = _Conn(), set()
         for start in range(0, 500, 7):                              # many pins / filters / sorts
-            vis, withheld = fr.admit(conn, "a:x", range(start, start + 20))
+            vis, withheld = fr.admit(conn, "a:x", range(start, start + 20), 10)
             seen.update(vis)
         self.assertLessEqual(len(seen), 10)
         self.assertEqual(seen, conn.db["held"])
 
     def test_withheld_count_is_reported(self):
         conn = _Conn(held=range(1, 11))
-        vis, withheld = fr.admit(conn, "a:x", [1, 2, 99, 98])
+        vis, withheld = fr.admit(conn, "a:x", [1, 2, 99, 98], 10)
         self.assertEqual((vis, withheld), ([1, 2], 2))
 
     def test_feed_never_shows_a_free_account_nothing_while_it_has_matches(self):
         conn = _Conn(held=range(1, 11))             # the day's ten went on other roles
-        vis, withheld, left = fr.admit_left(conn, "u:x", [101, 102, 103], rotate=True)
+        vis, withheld, left = fr.admit_left(conn, "u:x", [101, 102, 103], 10, rotate=True)
         self.assertEqual(vis, [101, 102, 103])
         self.assertLessEqual(len(conn.db["held"]), 10)
 
     def test_without_rotate_the_map_stays_gated(self):
         conn = _Conn(held=range(1, 11))
-        vis, withheld, left = fr.admit_left(conn, "u:x:map", [101, 102])
+        vis, withheld, left = fr.admit_left(conn, "u:x:map", [101, 102], 10)
         self.assertEqual((vis, left), ([], 0))
 
     def test_rotate_keeps_what_is_still_in_the_list(self):
         conn = _Conn(held=range(1, 11))
-        vis, _, _ = fr.admit_left(conn, "u:x", [3, 4, 101], rotate=True)
+        vis, _, _ = fr.admit_left(conn, "u:x", [3, 4, 101], 10, rotate=True)
         self.assertEqual(vis, [3, 4])               # still the same roles; no new ones let in
+
+
+class ApplyLimitTests(unittest.TestCase):
+    """Ten different roles a day; the eleventh is refused; a counted role reopens freely."""
+
+    def test_the_limit_is_ten_and_the_free_list_is_at_least_fifteen(self):
+        self.assertEqual(fr.APPLY_LIMIT, 10)
+        self.assertGreaterEqual(fr.CAP, 15)
+
+    def test_the_eleventh_different_role_is_refused(self):
+        conn = _Conn()
+        for job in range(1, 11):
+            self.assertTrue(fr.claim_apply(conn, "u:x|apply", job)[0])
+        allowed, ids = fr.claim_apply(conn, "u:x|apply", 11)
+        self.assertFalse(allowed)
+        self.assertEqual(len(ids), 10)
+        self.assertNotIn(11, conn.db["held"])
+
+    def test_opening_a_counted_role_again_is_free(self):
+        conn = _Conn(held=range(1, 11))
+        allowed, ids = fr.claim_apply(conn, "u:x|apply", 3)
+        self.assertTrue(allowed)
+        self.assertEqual(len(ids), 10)
 
 
 if __name__ == "__main__":

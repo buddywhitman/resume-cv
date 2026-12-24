@@ -17,6 +17,10 @@ import sys
 import time
 from pathlib import Path
 from playwright.async_api import async_playwright
+import os
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from server_wait import wait_listening
 
 PORT = 8097
 BASE_URL = f"http://localhost:{PORT}/?e2e_bypass=1"
@@ -121,7 +125,7 @@ async def test_ui_filter_combinations():
     print("=" * 70)
 
     proc = subprocess.Popen([sys.executable, str(DASHBOARD_PY), "--port", str(PORT)])
-    time.sleep(2.5)
+    wait_listening(PORT, proc)
 
     try:
         async with async_playwright() as p:
@@ -264,6 +268,7 @@ async def test_ui_filter_combinations():
 
     finally:
         proc.terminate()
+        proc.wait(timeout=15)   # the next suite reuses the port
 
 
 if __name__ == "__main__":

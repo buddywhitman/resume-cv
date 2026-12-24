@@ -167,7 +167,9 @@ here no longer exists in the code.
 | `plan_step_done` | browser | a plan step is complete, once per step per week: `step` (`apply` when this week's applications reach the target, `confirm`, `follow_up`, `resume`), `week`, `plan_tier` (BL-16) |
 | `apply_abandoned` | browser | the reason given in the "why not" dialog |
 | `tracker_status_changed` | browser | any tracker status change made by the person |
-| `paywall_shown` | browser | the plans sheet opens, with `trigger` (BL-03): `first_apply` (after the first confirmed application, once per browser, BL-10), `feed_gate`, `filter_gate`, `map`, `referral_contacts`, `company_alerts`, `api_button`, `api_card`, `api_trial`, `profile`, `tier_cta`, `account_menu` |
+| `paywall_shown` | browser | the plans sheet opens, with `trigger` (BL-03): `apply_limit` (the eleventh different role applied to in a day), `feed_gate`, `filter_gate`, `map`, `referral_contacts`, `company_alerts`, `api_button`, `api_card`, `api_trial`, `profile`, `tier_cta`, `account_menu` |
+| `referral_redeemed` | browser | a code is applied from the profile, with `status` (accepted, invalid_code, self_referral, already_used, account_too_old) |
+| `apply_blocked` | browser | a free account's Apply was stopped at the daily limit, with `surface`, `job_id`, `limit` |
 | `paywall_dismissed` | browser | it closes without a checkout, with `trigger` and `open_s` (BL-03) |
 | `survey_shown` | browser | a BL-20 question opens: `survey` (`exit` after "Maybe later" on the plans sheet, at most once a month per browser; `price`, the four Van Westendorp prices offered right after), `trigger` (what opened the plans sheet), `segment` (`in`, `us`, `other`) |
 | `survey_dismissed` | browser | it closes unanswered: `survey`, `how` (`skip` or `empty`), `segment` (BL-20) |
@@ -196,6 +198,9 @@ here no longer exists in the code.
 | `plan_activated_seen` | browser | the page saw the new plan after a return, with `wait_s` |
 | `resume_import` | browser | a résumé import finishes (`ok: true`, field names) or fails (`ok: false`, `status`, `kind`: gdoc, gdrive, dropbox, linkedin, other or file; never the link) |
 | `resume_import_link_failed` | browser | a résumé link import failed (BL-06), with `status` and `kind`; never the link |
+| `auth_opened` | browser | a button asked for sign-in or sign-up: `mode`, `section` (the part of the page the button sits in), `in_app` (in-app browser name, if any) |
+| `$mcp_tool_call` | server | one hosted-connector tool call, in PostHog MCP Analytics' own shape: `$mcp_tool_name`, `$mcp_is_error`, `$mcp_error_type`, `$mcp_duration_ms`, client headers. No arguments or results |
+| `$mcp_initialize` | server | an MCP client connecting: client name, version and protocol revision |
 | `signin_failed` | browser | sign-in could not open (BL-08): `reason` is `clerk_not_loaded` (12 s without Clerk), `chunk_load` (a Clerk UI chunk failed three times) or `open_failed`, with `webview_app` |
 | `referral_contacts_opened` | browser | an Ultimate user asked for referral contacts on a role (BL-12), with `job_id` |
 | `referral_contacts_error` | browser | that request did not give contacts: `reason` is `upgrade_required`, `empty` or `failed`, with `status` and `job_id` |
@@ -244,8 +249,8 @@ here no longer exists in the code.
 | `landing_intent_applied` | browser | the first feed after sign-up opened on what the visitor's link asked for (D3): `applied` and `missed` (the intent keys the profile's feed could and could not honour), `keys`, `utm_source`, `utm_content` |
 | `landing_intent_cleared` | browser | "Show my whole feed" on the intent banner |
 | `hub_view` | server | a job hub page request, cookieless |
-| `activation_email_sent` | server | the matched-roles email to a new account that went quiet: `nudge` (1 or 2), `roles` |
-| `hub_cta_clicked` | browser | a sign-up or "See Pro plans" link on a `/jobs` hub: `cta` (`free`, `plans`), `placement` (`top`, `middle`, `end`), `hub_type`, `hub_path`, `open_roles` |
+| `activation_email_sent` | server | a come-back email to a free account that went quiet: `letter` (tracker, new, dormant), `nudge`, `roles` |
+| `hub_cta_clicked` | browser | a sign-up or "See Pro plans" link on a `/jobs` hub: `cta` (`free`, `plans`), `placement` (`top`, `middle`, `end`, `sticky` = the phone bar, `after_role` = under a role just opened), `hub_type`, `hub_path`, `open_roles` |
 | `hub_role_clicked` | browser | a role on a `/jobs` hub opened on the employer's site: `hub_type`, `hub_path`, `open_roles` |
 | `feed_served` | server (Axiom only) | one per feed request |
 | `filter_applied` | server (Axiom only) | one per filter-pane request |

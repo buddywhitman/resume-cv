@@ -14,6 +14,9 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from server_wait import wait_listening
+
 PORT = 8099
 BASE = f"http://localhost:{PORT}"
 DASHBOARD_PY = Path(__file__).parent.parent / "dashboard.py"
@@ -34,7 +37,7 @@ class TestResumeImportE2E(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.proc = subprocess.Popen([sys.executable, str(DASHBOARD_PY), "--port", str(PORT)])
-        time.sleep(2.5)
+        wait_listening(PORT, cls.proc)
 
     @classmethod
     def tearDownClass(cls):

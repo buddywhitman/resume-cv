@@ -360,6 +360,9 @@ function mount(host, opts){
       if (auth.signIn) auth.signIn(); else location.href = opts.signinHref || "/feed?view=map";
       return;
     }
+    // A free account at its daily application limit gets the plans sheet, not the tab.
+    if (ap && auth.state === "free" && auth.canApply &&
+        !auth.canApply(+((ap.getAttribute("href").match(/\/go\/(\d+)/) || [])[1] || 0))) { e.preventDefault(); return; }
     if (ap) ev("map_apply_click", { tier: auth.state });
     if (e.target.closest(".jm-dock a, .jm-cta a")) ev("map_signin_click", {});
   });
