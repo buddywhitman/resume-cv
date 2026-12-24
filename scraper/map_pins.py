@@ -520,22 +520,37 @@ def place(index: dict, key: str):
     return (index or {}).get("by_city", {}).get(key)
 
 
+# A whole city, newest listed first. Each location string gives at most offset+limit rows straight
+# off idx_jobs_live_loc_recent, so a city of 18,000 roles costs about the same as a village.
+CITY_JOBS_SQL = f"""
+SELECT j.id, j.title, j.company, j.location, j.role_type, COALESCE(j.posted_at, ''),
+       EXTRACT(EPOCH FROM (NOW() - j.scraped_at))::int / 60, NULL, j.work_arrangement
+FROM unnest(%s::text[]) AS l(loc)
+CROSS JOIN LATERAL (
+    SELECT id, title, company, location, role_type, posted_at, scraped_at, work_arrangement
+    FROM jobs WHERE {job_hubs.LIVE_DIRECT} AND location = l.loc
+    ORDER BY scraped_at DESC, id DESC LIMIT %s
+) AS j
+ORDER BY j.scraped_at DESC, j.id DESC
+LIMIT %s OFFSET %s
+"""
+# One employer in a city: the employer is the selective side.
 JOBS_SQL = f"""
 SELECT id, title, company, location, role_type, COALESCE(posted_at, ''),
-       EXTRACT(EPOCH FROM (NOW() - COALESCE(last_seen_at, scraped_at)))::int / 60, NULL, work_arrangement
+       EXTRACT(EPOCH FROM (NOW() - scraped_at))::int / 60, NULL, work_arrangement
 FROM jobs
-WHERE {job_hubs.LIVE_DIRECT} AND location = ANY(%s) {{co}}
-ORDER BY COALESCE(last_seen_at, scraped_at) DESC, id DESC
+WHERE {job_hubs.LIVE_DIRECT} AND location = ANY(%s) AND company = %s
+ORDER BY scraped_at DESC, id DESC
 LIMIT %s OFFSET %s
 """
 # One employer's roles in a city plus its country-wide ones, for filtering down to one office.
 OFFICE_JOBS_SQL = f"""
 SELECT id, title, company, location, role_type, COALESCE(posted_at, ''),
-       EXTRACT(EPOCH FROM (NOW() - COALESCE(last_seen_at, scraped_at)))::int / 60, location_scope, work_arrangement
+       EXTRACT(EPOCH FROM (NOW() - scraped_at))::int / 60, location_scope, work_arrangement
 FROM jobs
 WHERE {job_hubs.LIVE_DIRECT} AND company = %s AND location IS NOT NULL AND location <> ''
   AND (location = ANY(%s) OR location_scope = %s)
-ORDER BY COALESCE(last_seen_at, scraped_at) DESC, id DESC
+ORDER BY scraped_at DESC, id DESC
 LIMIT 3000
 """
 
@@ -607,9 +622,10 @@ def _jobs_uncached(pool, index: dict, key: str, company: str = "", limit: int = 
         with conn.cursor() as cur:
             if company and at is not None:
                 cur.execute(OFFICE_JOBS_SQL, [company, p["locs"], p["cc"]])
+            elif company:
+                cur.execute(JOBS_SQL, [p["locs"], company, limit, offset])
             else:
-                sql = JOBS_SQL.format(co="AND company = %s" if company else "")
-                cur.execute(sql, [p["locs"]] + ([company] if company else []) + [limit, offset])
+                cur.execute(CITY_JOBS_SQL, [p["locs"], offset + limit, limit, offset])
             rows = cur.fetchall()
         conn.rollback()
     finally:

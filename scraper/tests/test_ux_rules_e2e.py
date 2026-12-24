@@ -124,6 +124,11 @@ async def check(base):
                 ok(not r["small"], f"{w} {path}: running text >= {MIN_BODY_PX}px {r['small']}")
                 ok(not r["tight"], f"{w} {path}: line height >= {MIN_LINE_HEIGHT} {r['tight']}")
                 ok(r["justified"] == 0, f"{w} {path}: no justified text")
+                shown = await page.evaluate(
+                    "[...document.querySelectorAll('[hidden]')].filter(e => getComputedStyle(e).display !== 'none' "
+                    "&& !e.parentElement.closest('[hidden]') && !e.matches('.hero-fs-close,script,style,template'))"
+                    ".map(e => e.tagName + '#' + e.id)")
+                ok(not shown, f"{w} {path}: nothing marked hidden is visible {shown}")
                 ok(len(r["primary"]) <= MAX_PRIMARY,
                    f"{w} {path}: <= {MAX_PRIMARY} primary buttons in the first screen {r['primary']}")
                 await ctx.close()

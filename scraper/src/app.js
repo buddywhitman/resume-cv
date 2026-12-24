@@ -12331,7 +12331,26 @@ function setScreenTitle(s){
   var h = document.getElementById("appH1");
   if (h) h.textContent = label;
 }
+// A tab left open across a release kept running the old script for days, old bugs included.
+// When this tab comes back into view it asks what the server serves now: after a long absence
+// it reloads at once, otherwise the next screen change is a full page load.
+var BUILD = { own: ((document.querySelector('script[src^="/static/app."]') || {}).src || "").split("/").pop(),
+  stale: false, asked: 0, hiddenAt: 0 };
+function checkBuild(away){
+  if (!BUILD.own || Date.now() - BUILD.asked < 5 * 60e3) return;
+  BUILD.asked = Date.now();
+  fetch("/api/build", { cache: "no-store" }).then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
+    if (!d || !d.app || d.app === BUILD.own) return;
+    BUILD.stale = true;
+    if (away > 30 * 60e3) location.reload();
+  }).catch(function(){});
+}
+document.addEventListener("visibilitychange", function(){
+  if (document.visibilityState === "hidden") { BUILD.hiddenAt = Date.now(); return; }
+  checkBuild(BUILD.hiddenAt ? Date.now() - BUILD.hiddenAt : 0);
+});
 function go(s, opts){
+  if (BUILD.stale && !(opts && opts.history === "none")) { location.assign(SCREEN_PATHS[s] || "/feed"); return; }
   if (s !== "feed") document.body.classList.remove("map-view");
   var histMode = (opts && opts.history) || "push";
   var path = SCREEN_PATHS[s] || "/feed";

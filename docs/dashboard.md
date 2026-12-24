@@ -456,6 +456,15 @@ referrer or the Instagram user agent (`instant_feed.wants_now`; `?full=1`, `?ref
   that says so. At most three roles per employer; aggregator re-posts are left out.
 - `noindex` (it differs by visitor). Rows are cached ten minutes per place and field.
 
+## Ops console pipelines (ops_crm.py, 2026-12-24)
+
+The `#pipelines` view holds the team's sales, marketing, fundraising, grants and partnership
+rows (`ops_leads`): stage, next action and date, owner, source link. Rows due today or overdue
+are counted on each pipeline. CSV import is all or nothing; export neutralises spreadsheet
+formulas. A tracking-link form there builds campaign links with `links.build`. Admin only; JSON
+writes only. **Rows live in Postgres and never in this repository.** A demo builder with
+document upload is not built.
+
 ## Public job maps: `/map` (map_hubs.py, 2026-12-08)
 
 The visual, shareable twin of the `/jobs` hubs, made for links that travel (reels, DMs,
@@ -528,6 +537,10 @@ just after the December core update.
 | `secret_box.py` | Encrypts secrets that must be read back (for example a user's Telegram bot token) with the `SECRETS_ENC_KEY` Fernet key. |
 | `campus_report.py` | The campus pilot's cohort report and weekly email: aggregates only, small cells suppressed. |
 | `mem0_store.py` | Agent memory (mem0) in its own `mem0` schema on the edge Postgres, with local embeddings; configured by `MEM0_DATABASE_URL`. |
+
+**Open tabs and releases.** A tab left open keeps the old app script. When it comes back into
+view it asks `/api/build` for the script name now served: after 30 minutes away it reloads, else
+the next screen change is a full page load (`checkBuild` in `src/app.js`).
 
 ## Identity and write rules (pre-v1 security pass)
 

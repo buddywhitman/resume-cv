@@ -37,6 +37,7 @@ $Files = @(
     "localized_prices.json",
     "skill_catalogue.json",
     "legal_pages.py",
+    "ops_crm.py",
     "job_hubs.py",
     "map_hubs.py",
     "instant_feed.py",

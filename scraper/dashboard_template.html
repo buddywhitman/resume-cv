@@ -1430,10 +1430,13 @@ body.detail-open{overflow:hidden}
 .b{font-size:var(--fs-12);font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:4px 8px;border:2px solid var(--line);color:var(--text);background:var(--surface-2)}
 .b.fresh{background:var(--lime);color:var(--ink)}
 .b.match{background:var(--violet);color:var(--c-cream)}
+/* `hidden` means hidden. Any author `display` rule beats the browser's own [hidden] style,
+   which left the "Hide" button on Today's list doing nothing. */
+[hidden]:not(.hero-fs-close){display:none!important}
 .asks-wrap{position:relative;display:inline-flex}
 .b.asks-i{display:inline-flex;align-items:center;gap:5px;cursor:help;font-family:inherit}
 .asks-pop{display:none;position:absolute;z-index:30;top:calc(100% + 6px);left:0;min-width:200px;max-width:260px;
-  background:var(--surface);color:var(--ink);border:var(--bd);box-shadow:var(--sh);padding:10px 12px;
+  background:var(--surface);color:var(--text);border:var(--bd);box-shadow:var(--sh);padding:10px 12px;
   text-transform:none;letter-spacing:0;font-size:var(--fs-13);font-weight:600;line-height:1.35}
 .asks-pop>b{display:block;font-size:var(--fs-12);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px;color:var(--muted)}
 .asks-row{display:flex;gap:8px;align-items:baseline;padding:2px 0}
@@ -1484,7 +1487,7 @@ body.detail-open{overflow:hidden}
 @media (min-width:901px){
   .list-head .count{order:0}
   .list-head .sort{order:1;margin-left:4px}
-  .list-head .filters-collapse{order:2}
+  .list-head .filters-collapse{order:-1}
   .list-head .views-wrap{order:3;margin-left:auto}
 }
 /* Count and toggles stay put while the list scrolls. */
@@ -3685,7 +3688,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
       <section class="pane">
         <!-- Only ever says "Show filters": the Hide control lives on the pane itself (see
              renderFilters), and a button inside a display:none pane cannot bring it back. -->
-        <div class="list-head"><span class="count" id="count" aria-live="polite">Loading…</span><button class="btn sm filters-collapse" id="filtersCollapse" aria-expanded="false" aria-controls="appFilters" data-i18n="show_filters">Show filters</button><span class="sort" id="sort"></span><span class="views-wrap" id="views"></span></div>
+        <div class="list-head"><button class="btn sm filters-collapse" id="filtersCollapse" aria-expanded="false" aria-controls="appFilters" data-i18n="show_filters">Show filters</button><span class="count" id="count" aria-live="polite">Loading…</span><span class="sort" id="sort"></span><span class="views-wrap" id="views"></span></div>
         <!-- BL-15: Today's list, up to five new exact matches (renderToday). -->
         <div id="todayList" hidden></div>
         <div id="list"></div>
@@ -16441,7 +16444,26 @@ function setScreenTitle(s){
   var h = document.getElementById("appH1");
   if (h) h.textContent = label;
 }
+// A tab left open across a release kept running the old script for days, old bugs included.
+// When this tab comes back into view it asks what the server serves now: after a long absence
+// it reloads at once, otherwise the next screen change is a full page load.
+var BUILD = { own: ((document.querySelector('script[src^="/static/app."]') || {}).src || "").split("/").pop(),
+  stale: false, asked: 0, hiddenAt: 0 };
+function checkBuild(away){
+  if (!BUILD.own || Date.now() - BUILD.asked < 5 * 60e3) return;
+  BUILD.asked = Date.now();
+  fetch("/api/build", { cache: "no-store" }).then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
+    if (!d || !d.app || d.app === BUILD.own) return;
+    BUILD.stale = true;
+    if (away > 30 * 60e3) location.reload();
+  }).catch(function(){});
+}
+document.addEventListener("visibilitychange", function(){
+  if (document.visibilityState === "hidden") { BUILD.hiddenAt = Date.now(); return; }
+  checkBuild(BUILD.hiddenAt ? Date.now() - BUILD.hiddenAt : 0);
+});
 function go(s, opts){
+  if (BUILD.stale && !(opts && opts.history === "none")) { location.assign(SCREEN_PATHS[s] || "/feed"); return; }
   if (s !== "feed") document.body.classList.remove("map-view");
   var histMode = (opts && opts.history) || "push";
   var path = SCREEN_PATHS[s] || "/feed";
