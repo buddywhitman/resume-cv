@@ -444,6 +444,7 @@ field. Tests: `tests/test_visa_field_hubs.py`.
 ## The no-onboarding page: `/now` (instant_feed.py, 2026-12-24)
 
 For reel, story, DM and Instagram traffic, which arrives on a phone inside an app's browser.
+**Nobody is redirected yet**: the page is reachable only at `/now`. With `NOW_REDIRECT=1`,
 `/` answers 302 to `/now` for a signed-out visitor with a reel/DM UTM, an instagram.com
 referrer or the Instagram user agent (`instant_feed.wants_now`; `?full=1`, `?ref=`, `?view=`,
 `?plans=` or any other UTM keeps the home page).

@@ -12,12 +12,15 @@ the one-tap field chips) changes what is listed.
 from __future__ import annotations
 
 import html
+import os
 import re
 from datetime import datetime, timezone
 
 import job_hubs
 import taxonomy
 
+# Sending "/" visitors here is off until the owner has tried the page: NOW_REDIRECT=1 turns it on.
+REDIRECT_ON = os.getenv("NOW_REDIRECT", "") == "1"
 MIN_ROLES = 10          # keep widening until there are at least this many
 WANT_ROLES = 20         # stop adding steps once there are this many
 PER_COMPANY = 3

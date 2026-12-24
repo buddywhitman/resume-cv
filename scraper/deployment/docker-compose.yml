@@ -64,6 +64,7 @@ services:
       - RESEND_API_KEY=${RESEND_API_KEY:-}
       # Marketing and re-engagement mail (email_alerts.send_marketing); unset keeps it on Resend.
       - BREVO_API_KEY=${BREVO_API_KEY:-}
+      - NOW_REDIRECT=${NOW_REDIRECT:-}
       - RESEND_WEBHOOK_SECRET=${RESEND_WEBHOOK_SECRET:-}
       - ALERTS_FROM=${ALERTS_FROM:-Employed by Guaq AI <alerts@guaqai.me>}
       # PostHog sends no signature, so this shared secret is the only proof of origin.

@@ -3,7 +3,7 @@
 
 # Environment variables
 
-Every variable the code reads (196; 74 explained nowhere else yet). Defaults are as written in code. Secrets have no default and are never logged.
+Every variable the code reads (197; 74 explained nowhere else yet). Defaults are as written in code. Secrets have no default and are never logged.
 
 | Variable | Default in code | Read in | Explained in |
 | --- | --- | --- | --- |
@@ -138,6 +138,7 @@ Every variable the code reads (196; 74 explained nowhere else yet). Defaults are
 | `MCP_WIDGET_DOMAIN` | "" | mcp_widget.py | - |
 | `MEM0_DATABASE_URL` | (required) | mem0_store.py | docs/dashboard.md |
 | `MEM_GUARD_PCT` | "85" | ops_progress.py | - |
+| `NOW_REDIRECT` | "" | instant_feed.py | docs/dashboard.md, scraper/env.example |
 | `NO_PROXY` | (required) | mem0_store.py | - |
 | `OAUTH_EXTRA_REDIRECT_HOSTS` | "" | oauth_flow.py | docs/mcp-connector.md |
 | `OAUTH_SIGNING_SECRET` | (none) | oauth_flow.py | docs/mcp-connector.md |

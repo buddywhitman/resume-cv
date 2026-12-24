@@ -7917,7 +7917,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
         if path == "/assets/employer-workspace.js":
             self._send_employer_js()
             return
-        if path == "/" and instant_feed.wants_now(
+        if path == "/" and instant_feed.REDIRECT_ON and instant_feed.wants_now(
                 urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query),
                 self.headers.get("User-Agent", ""), self.headers.get("Referer", ""),
                 self.headers.get("Cookie", ""), links.is_reel):
