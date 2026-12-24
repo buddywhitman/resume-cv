@@ -198,3 +198,5 @@ Sender: Pulkit Kumar via Resend (founder accepted the Resend acceptable-use risk
 
 ## India private universities (2026-12-08 and 12-10)
 40 first touches to placement-cell role mailboxes (lookalike list). 37 delivered, 3 bounced (careers@thakureducation.org, placements@cmrcet.ac.in, career@vpmthane.org: do not contact). Two bounces in the 12-10 batch triggered the stop rule, so 5 routes were held: placement@gujaratuniversity.ac.in, placement@sal.edu.in, placements@adit.ac.in, placement@saveetha.ac.in, placement@gat.ac.in. Generic info@ and contact@ mailboxes held for the founder. Touch 2 due 12-13 (batch 1) and 12-15 (batch 2).
+
+2026-12-10 abroad batch 3: 25 careers services (Malaysia, Canada, US), all delivered or sent, no bounces. Touch 2 due 2026-12-15. 7 routes still unsent (generic or registrar mailboxes held). Total abroad first touches: 82.
