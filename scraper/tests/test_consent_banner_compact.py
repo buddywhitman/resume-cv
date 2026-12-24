@@ -35,7 +35,7 @@ def _strings(js):
 class CompactConsent(unittest.TestCase):
     def _check(self, js):
         self.assertIn("matchMedia('(max-width:640px)')", js)
-        self.assertIn("Allow analytics and anonymised session replays?", js)
+        self.assertIn("Allow analytics and session replays?", js)
         self.assertIn("t.borderRadius='0'", js)
         self.assertNotIn("nowrap", js)                  # long sentences wrap, never squeeze
         self.assertIn("flex:1 1 '+(sm?'180px':'260px')+';min-width:0", js)

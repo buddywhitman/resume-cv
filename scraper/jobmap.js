@@ -46,6 +46,44 @@ var CSS = ".jm{position:relative;width:100%;height:100%;min-height:380px;overflo
 ".jm-dock.sheet.off{transform:translateY(110%)}.jm-dock.sheet b{font-size:15px}.jm-dock.sheet span{font-size:13px;color:#4a463f}" +
 "@media (prefers-reduced-motion:reduce){.jm-dock{transition:none}}" +
 "@media (max-width:700px){.jm-panel{top:auto;height:62%;width:100%;border-left:0;border-top:2px solid #14110F;transform:translateY(102%)}}";
+// The public map on a phone (opts.float): laid out the way a phone map app is. The map is the whole
+// screen; everything over it floats with a margin, and nothing is a full-width bar.
+var GM_CSS = "body:has(.mh-stage .jm.gm){margin:0;padding:0!important}body:has(.mh-stage .jm.gm) header{display:none!important}" +
+"body:has(.mh-stage .jm.gm) .hub-doc{padding:0!important;max-width:none!important}" +
+".mh-stage:has(.jm.gm){width:100%;margin:0;height:100dvh;min-height:420px}" +
+".mh-stage:has(.jm.gm) .mh-head{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);padding:0}" +
+".mh-stage:has(.jm.gm) .mh-fig{margin:0;border:0}.mh-stage .mh-live:has(.jm.gm){height:100dvh;min-height:420px}" +
+// In the app the header and the view switch give way to the same floating controls; the menu
+// they held opens from the round button in the search pill.
+"body.map-view:has(.jm.gm){--map-head:66px}body.map-view:has(.jm.gm) #view-app header.site-header{visibility:hidden}" +
+"body.map-view:has(.jm.gm) #view-app .tabs.open{visibility:visible;z-index:60;left:10px!important;right:10px!important;width:auto!important;bottom:auto!important;height:auto!important;min-height:0!important;max-height:calc(100dvh - 90px);overflow:auto;border-radius:20px;box-shadow:0 4px 16px rgba(0,0,0,.3)}body.map-view:has(.jm.gm) #s-feed .list-head.list-head{display:none!important}" +
+"body.map-view:has(.jm.gm) .feed-map{z-index:40}" +
+".jm.gm{border:0;font-family:Roboto,system-ui,sans-serif;--g-bg:#fff;--g-ink:#202124;--g-sub:#5f6368;--g-line:#e8eaed;--g-sh:0 1px 3px rgba(0,0,0,.3),0 4px 8px rgba(0,0,0,.15)}" +
+"html[data-theme=dark] .jm.gm{--g-bg:#202124;--g-ink:#e8eaed;--g-sub:#9aa0a6;--g-line:#3c4043}" +
+".jm.gm .jm-side,.jm.gm .jm-sidetab,.jm.gm .jm-dock,.jm.gm .maplibregl-ctrl-zoom-in,.jm.gm .maplibregl-ctrl-zoom-out,.jm.gm .maplibregl-ctrl-group{display:none!important}" +
+".gm-bar{position:absolute;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top));z-index:7;display:flex;align-items:center;gap:8px;height:48px;padding:0 6px;background:var(--g-bg);color:var(--g-ink);border-radius:24px;box-shadow:var(--g-sh)}" +
+".gm-home{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#c8ff2e;color:#14110F;font:800 19px Georgia,serif;text-decoration:none}" +
+".gm-bar input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--g-ink);font:400 16px Roboto,system-ui,sans-serif}.gm-bar input::placeholder{color:var(--g-sub)}" +
+".gm-in{border:0;cursor:pointer;flex:none;height:36px;display:grid;place-items:center;padding:0 14px;border-radius:18px;background:var(--g-ink);color:var(--g-bg);font-weight:600;font-size:13px;text-decoration:none}" +
+".gm-sug{position:absolute;left:12px;right:12px;top:calc(64px + env(safe-area-inset-top));z-index:9;margin:0;padding:6px 0;list-style:none;background:var(--g-bg);color:var(--g-ink);border-radius:16px;box-shadow:var(--g-sh);max-height:50%;overflow:auto}.gm-sug[hidden]{display:none}" +
+".gm-sug{box-sizing:border-box}.gm-sug li{margin:0!important;padding:0!important;border:0!important;list-style:none}" +
+".gm-sug button{box-sizing:border-box;margin:0;display:flex;justify-content:space-between;gap:12px;width:100%;border:0;background:transparent;color:inherit;text-align:left;font:400 15px Roboto,system-ui,sans-serif;padding:12px 18px;cursor:pointer}.gm-sug small{color:var(--g-sub);white-space:nowrap}" +
+".gm-chips{position:absolute;left:0;right:0;top:calc(66px + env(safe-area-inset-top));z-index:6;display:flex;gap:8px;overflow-x:auto;padding:2px 12px 8px;scrollbar-width:none;touch-action:pan-x}.gm-chips::-webkit-scrollbar{display:none}" +
+".gm-chips button{flex:none;height:34px;padding:0 14px;border:0;border-radius:17px;background:var(--g-bg);color:var(--g-ink);box-shadow:0 1px 3px rgba(0,0,0,.3);font:500 13.5px Roboto,system-ui,sans-serif;cursor:pointer}.gm-chips button[aria-pressed=true]{background:#14110F;color:#c8ff2e}" +
+".gm-sheet{position:absolute;left:8px;right:8px;bottom:8px;max-height:68%;z-index:10;display:flex;flex-direction:column;background:var(--g-bg);color:var(--g-ink);border-radius:20px;box-shadow:var(--g-sh);overflow:hidden}.gm-sheet[hidden]{display:none}" +
+".gm-scroll{overflow:auto;padding:14px 16px;touch-action:pan-y;overscroll-behavior:contain}.gm-scroll h4{margin:14px 0 8px;font:700 14px Roboto,system-ui,sans-serif}.gm-scroll h4:first-child{margin-top:0}.gm-scroll p{margin:0 0 12px;color:var(--g-sub)}.gm-scroll .r{display:flex;flex-wrap:wrap;gap:8px}" +
+".gm-sheet .r button,.gm-foot button{margin:0;border:1px solid var(--g-line);border-radius:18px;background:var(--g-bg);color:var(--g-ink);font:500 13.5px Roboto,system-ui,sans-serif;padding:8px 14px;cursor:pointer}.gm-sheet .r button[aria-pressed=true]{background:#c8ff2e;border-color:#c8ff2e;color:#14110F}" +
+".gm-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-top:1px solid var(--g-line)}" +
+".gm-fabs{position:absolute;right:12px;bottom:calc(28px + env(safe-area-inset-bottom));z-index:6;display:flex;flex-direction:column;align-items:flex-end;gap:12px}" +
+".gm-me{width:48px;height:48px;border:0;border-radius:16px;background:var(--g-bg);color:var(--g-ink);box-shadow:var(--g-sh);display:grid;place-items:center;cursor:pointer}" +
+".gm-go{display:flex;align-items:center;height:52px;padding:0 20px;border-radius:18px;background:#c8ff2e;color:#14110F;box-shadow:var(--g-sh);font-weight:700;font-size:14.5px;text-decoration:none}" +
+"body:has(#guaq-consent) .jm.gm .gm-fabs{bottom:120px}" +
+"body:has(.jm.gm) #guaq-consent{left:10px!important;right:10px!important;bottom:10px!important;border:0!important;border-radius:18px!important;box-shadow:0 2px 12px rgba(0,0,0,.3)!important}" +
+"body .jm.gm .jm-panel,body.map-view .jm.gm .jm-panel{top:auto;height:62%;left:8px;right:8px;width:auto;bottom:8px;border:0;border-radius:20px;box-shadow:var(--g-sh);overflow:hidden;transform:translateY(110%)}body .jm.gm .jm-panel.on,body.map-view .jm.gm .jm-panel.on{transform:none;z-index:9}" +
+".jm.gm .jm-note{left:12px;right:auto;border-radius:8px}.jm.gm .jm-note.near{left:12px;right:72px;bottom:96px;border:0;border-radius:12px;box-shadow:var(--g-sh)}" +
+".jm.gm .jm-ph{border-bottom:1px solid var(--g-line)}.jm.gm .jm-ph button{width:36px;height:36px;padding:0;border:0;border-radius:50%;background:var(--g-line);font-size:20px}" +
+".jm.gm .jm-it{border-bottom-color:var(--g-line)}.jm.gm .jm-it a,.jm.gm .jm-it button{border:1px solid var(--g-line);border-radius:18px;padding:5px 16px}.jm.gm .jm-it a{border-color:#c8ff2e}.jm.gm .jm-it .ic{padding:5px 12px}" +
+".jm.gm .jm-p{box-shadow:0 1px 4px rgba(0,0,0,.35);border-width:1.5px}.jm.gm .jm-p.c{box-shadow:0 1px 4px rgba(0,0,0,.35)}";
 function addCss(){ if (document.getElementById("jm-css")) return; var s = document.createElement("style"); s.id = "jm-css"; s.textContent = CSS; document.head.appendChild(s); }
 function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
 function logo(co, dom, cls){
@@ -84,6 +122,7 @@ function mount(host, opts){
     '<aside class="jm-side" aria-label="' + esc(T("Map filters")) + '"><div class="jm-sh"><b>' + esc(T("Explore")) + '</b><button data-side-toggle aria-label="' + esc(T("Hide the filters panel")) + '" title="' + esc(T("Hide the filters panel")) + '">\u2039</button></div>' +
     '<div class="jm-sb"><h4>' + esc(T("Where")) + '</h4><button class="near" data-near>\u25ce ' + esc(T("Near me")) + '</button>' +
     '<h4>' + esc(T("What can I apply for?")) + '</h4><div class="r" data-g="w"></div><h4>' + esc(T("How experienced are you?")) + '</h4><div class="r" data-g="l"></div><p data-segn></p>' +
+    (auth.state === "anon" ? "" : '<div data-more></div>') +
     // Signed out: the filters an account adds, shown locked with the one way to unlock them.
     (auth.state === "anon" ? '<div class="jm-lock"><div class="jm-blur" aria-hidden="true"><h4>' + esc(T("More filters")) + '</h4><div class="r">' +
       ["Field", "Your skills", "Visa sponsorship", "Posted this week"].map(function(l){ return '<span>' + esc(T(l)) + '</span>'; }).join("") +
@@ -92,6 +131,67 @@ function mount(host, opts){
     '</div></aside>' +
     '<div class="jm-panel" role="dialog" aria-label="' + esc(T("Roles here")) + '"><div class="jm-ph"><b></b><button data-x aria-label="' + esc(T("Close")) + '">×</button></div><div class="jm-prog" role="status" hidden><i></i><span></span></div><div class="jm-pl"></div></div><div class="jm-dock off"></div></div>';
   var root = host.firstChild, panel = root.querySelector(".jm-panel"), plist = panel.querySelector(".jm-pl"), ptitle = panel.querySelector("b");
+  var floating = !!(opts.float && window.matchMedia && matchMedia("(max-width:900px)").matches);
+  function floatUi(){
+    if (!document.getElementById("jm-gm-css")) { var st = document.createElement("style"); st.id = "jm-gm-css"; st.textContent = GM_CSS; document.head.appendChild(st); }
+    root.classList.add("gm");
+    var go = esc(opts.signinHref || "/feed?view=map");
+    root.insertAdjacentHTML("beforeend",
+      '<div class="gm-bar" role="search"><a class="gm-home" href="/" aria-label="Employed home">E</a>' +
+      '<input type="search" enterkeyhint="search" autocomplete="off" placeholder="' + esc(T("Search a city")) + '" aria-label="' + esc(T("Search a city")) + '">' +
+      (auth.state === "anon" || !opts.onList ? '<a class="gm-in" href="' + go + '">' + esc(T("Sign in")) + '</a>'
+        : '<button type="button" class="gm-in" data-list>' + esc(T("List")) + '</button>') + '</div>' +
+      '<ul class="gm-sug" hidden></ul><div class="gm-chips" data-chips></div>' +
+      '<div class="gm-sheet" role="dialog" aria-label="' + esc(T("Filters")) + '" hidden></div>' +
+      '<div class="gm-fabs"><button type="button" class="gm-me" data-me aria-label="' + esc(T("Near me")) + '"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg></button>' +
+      (auth.state === "anon" ? '<a class="gm-go" href="' + go + '">' + esc(T("See jobs for you")) + ' \u2192</a>' : '') + '</div>');
+    var list = root.querySelector("[data-list]"); if (list) list.onclick = function(){ opts.onList(); };
+    if (opts.onMenu) root.querySelector(".gm-home").addEventListener("click", function(e){ e.preventDefault(); e.stopPropagation(); setTimeout(opts.onMenu, 0); });
+    var input = root.querySelector(".gm-bar input"), sug = root.querySelector(".gm-sug");
+    function matches(){
+      var q = input.value.trim().toLowerCase(); if (q.length < 2) return [];
+      return cities.filter(function(c){ return String(c.name || "").toLowerCase().indexOf(q) === 0; })
+        .sort(function(a, b){ return b.n - a.n; }).slice(0, 6);
+    }
+    function pick(c){ input.value = c.name; sug.hidden = true; input.blur(); touched = true; if (map) map.flyTo({ center: [c.lng, c.lat], zoom: 10 }); }
+    input.addEventListener("input", function(){
+      var found = matches(); sug.hidden = !found.length;
+      sug.innerHTML = found.map(function(c, i){ return '<li><button type="button" data-i="' + i + '"><span>' + esc(c.name) + '</span><small>' + fmt(c.n) + ' ' + esc(T("roles")) + '</small></button></li>'; }).join("");
+      sug.onclick = function(e){ var b = e.target.closest("[data-i]"); if (b) pick(found[+b.getAttribute("data-i")]); };
+    });
+    input.addEventListener("keydown", function(e){ if (e.key === "Enter") { var f = matches()[0]; if (f) pick(f); } });
+    root.querySelector("[data-me]").addEventListener("click", function(){ touched = true; locate(true); });
+    root.querySelector("[data-chips]").addEventListener("click", function(e){
+      if (e.target.closest("[data-sheet]")) { sheetOpen = !sheetOpen; sheetDraw(); return; }
+      var b = e.target.closest("[data-c]"); if (!b) return;
+      var p = b.getAttribute("data-c").split(":"), v = +p[1]; seg[p[0]] = seg[p[0]] === v ? -1 : v; segApply(); chipsDraw();
+    });
+    var sheet = root.querySelector(".gm-sheet");
+    sheet.addEventListener("click", function(e){
+      var b = e.target.closest("button"); if (!b) return;
+      if (b.hasAttribute("data-done")) { sheetOpen = false; return sheetDraw(); }
+      if (b.hasAttribute("data-clear")) { picked = {}; seg.w = seg.l = -1; }
+      else { var f = b.getAttribute("data-f").split(":"); toggle(f[0], f[1]); }
+      segApply(); chipsDraw();
+    });
+    chipsDraw();
+  }
+  var sheetOpen = false;
+  function sheetDraw(){
+    var sheet = root.querySelector(".gm-sheet"); if (!sheet) return;
+    sheet.hidden = !sheetOpen; if (!sheetOpen) return;
+    var at = sheet.querySelector(".gm-scroll"), top = at ? at.scrollTop : 0;
+    sheet.innerHTML = '<div class="gm-scroll">' + (auth.state === "anon"
+      ? '<h4>' + esc(T("More filters")) + '</h4><p>' + esc(T("Free account. Filter by field, skills, visa and date.")) + '</p><a class="gm-go" href="' + esc(opts.signinHref || "/feed?view=map") + '">' + esc(T("Sign in")) + '</a>'
+      : moreHtml()) + '</div><div class="gm-foot"><button type="button" data-clear>' + esc(T("Clear")) + '</button><b>' + matchTotal().toLocaleString() + ' ' + esc(T("roles")) + '</b><button type="button" data-done>' + esc(T("Done")) + '</button></div>';
+    sheet.querySelector(".gm-scroll").scrollTop = top;
+  }
+  function chipsDraw(){
+    var row = root.querySelector("[data-chips]"); if (!row) return;
+    var n = Object.keys(picked).length;
+    row.innerHTML = '<button type="button" data-sheet aria-pressed="' + (n > 0) + '">\u2630 ' + esc(T("Filters")) + (n ? " \u00b7 " + n : "") + '</button>' + [["l", LEVELS], ["w", WORKS]].map(function(g){ return g[1].map(function(lbl, i){
+      return '<button type="button" data-c="' + g[0] + ':' + i + '" aria-pressed="' + (seg[g[0]] === i) + '">' + esc(T(lbl)) + '</button>'; }).join(""); }).join("");
+  }
   // The prompt along the bottom of the map. Paid: never. Signed out: one button, always.
   // Free: nothing here; once their ten map roles are used the roles panel blurs and asks to upgrade.
   var dock = root.querySelector(".jm-dock");
@@ -178,9 +278,37 @@ function mount(host, opts){
   // already carries (s = [work, level, roles]), so asking costs the server nothing. A posting that does
   // not state its work type or level is never guessed into a bucket; it only counts under "Any".
   var seg = { w: -1, l: -1 }, WORKS = ["On-site", "Hybrid", "Remote"], LEVELS = ["Entry level", "Junior", "Experienced"];
-  function segOn(){ return seg.w >= 0 || seg.l >= 0; }
+  // Signed in: the rest of the filters. [query key, heading, [[value, label]], pick one or many]
+  var MORE = [
+    ["age", "First seen", [["1", "Past 24 hours"], ["7", "Past week"], ["30", "Past month"]], false],
+    ["visa", "Visa", [["1", "States visa sponsorship"]], false],
+    ["role", "Seniority", [["internship", "Internship"], ["new_grad", "New grad"], ["junior", "Junior"], ["mid", "Mid level"], ["senior", "Senior"], ["lead_exec", "Lead or exec"], ["founding_engineer", "Founding engineer"]], true],
+    ["type", "Job type", [["full_time", "Full time"], ["part_time", "Part time"], ["contract", "Contract"], ["internship", "Internship"], ["apprenticeship", "Apprenticeship"], ["trainee", "Trainee"], ["fellowship", "Fellowship"], ["freelance", "Freelance"]], true],
+    ["field", "Field", [["tech", "Software"], ["data", "Data"], ["ai_ml", "AI and ML"], ["devops_cloud", "DevOps and cloud"], ["security", "Security"], ["embedded", "Embedded"], ["hardware_engineering", "Hardware"], ["product", "Product"], ["design_media", "Design and media"], ["business", "Business and sales"], ["marketing", "Marketing"], ["finance", "Finance"], ["consulting", "Consulting"], ["operations", "Operations"], ["hr_people", "HR and people"], ["law_policy", "Law and policy"], ["life_sciences", "Life sciences"], ["research", "Research"]], true]];
+  var picked = {}, serverN = null, filterSeq = 0;
+  function extraOn(){ return Object.keys(picked).length > 0; }
+  function segOn(){ return seg.w >= 0 || seg.l >= 0 || extraOn(); }
+  function filterQuery(){
+    var q = [];
+    if (seg.w >= 0) q.push("w=" + seg.w); if (seg.l >= 0) q.push("l=" + seg.l);
+    MORE.forEach(function(g){ if (picked[g[0]]) q.push(g[0] + "=" + picked[g[0]].join(",")); });
+    return q.join("&");
+  }
+  function toggle(key, value){
+    var many = false; MORE.forEach(function(g){ if (g[0] === key) many = g[3]; });
+    var have = picked[key] || [], on = have.indexOf(value) >= 0;
+    var next = on ? have.filter(function(v){ return v !== value; }) : (many ? have.concat(value) : [value]);
+    if (next.length) picked[key] = next; else delete picked[key];
+  }
+  function moreHtml(){
+    return MORE.map(function(g){ return '<h4>' + esc(T(g[1])) + '</h4><div class="r">' + g[2].map(function(o){
+      return '<button type="button" data-f="' + g[0] + ':' + o[0] + '" aria-pressed="' + ((picked[g[0]] || []).indexOf(o[0]) >= 0) + '">' + esc(T(o[1])) + '</button>'; }).join("") + '</div>'; }).join("");
+  }
+  function matchTotal(){ var tot = 0; cities.forEach(function(c){ tot += cn(c); }); return tot; }
   function cn(c){
     if (!segOn()) return c.n;
+    if (serverN) return serverN[c.k] || 0;
+    if (extraOn()) return c.n;
     var t = 0; (c.s || [[3, 3, c.n]]).forEach(function(x){ if ((seg.w < 0 || x[0] === seg.w) && (seg.l < 0 || x[1] === seg.l)) t += x[2]; });
     return t;
   }
@@ -196,6 +324,7 @@ function mount(host, opts){
     if (open) segDraw();
     if (remember) try { localStorage.setItem("jm.side", open ? "1" : "0"); } catch (x) {}
   }
+  if (floating) floatUi();
   var sidePref = null; try { sidePref = localStorage.getItem("jm.side"); } catch (x) {}
   sideSet(sidePref === "1" && host.clientWidth >= 760);
   function segDraw(){
@@ -203,14 +332,24 @@ function mount(host, opts){
       root.querySelector('[data-g="' + g[0] + '"]').innerHTML = ["Any"].concat(g[1]).map(function(lbl, i){ lbl = T(lbl);
         return '<button type="button" data-sv="' + g[0] + ':' + (i - 1) + '" aria-pressed="' + (seg[g[0]] === i - 1) + '">' + lbl + '</button>'; }).join("");
     });
-    var tot = 0; cities.forEach(function(c){ tot += cn(c); });
+    var more = root.querySelector("[data-more]"); if (more) more.innerHTML = moreHtml();
+    var tot = matchTotal();
     root.querySelector("[data-segn]").textContent = segOn()
       ? tot.toLocaleString() + " " + T("roles match. Postings that do not say their work type or level are left out. Zoom in for the full list in each city.")
       : T("Pick what suits you and the map shows only the places with matching roles.");
   }
-  function segApply(){
-    segDraw(); if (segOn()) ev("map_filter", { work: seg.w, level: seg.l });
+  function redraw(){
+    segDraw(); if (typeof sheetDraw === "function") sheetDraw();
     if (map && ready) { setCities(); Object.keys(markers).forEach(function(id){ markers[id].remove(); delete markers[id]; }); refresh(); }
+  }
+  function segApply(){
+    if (segOn()) ev("map_filter", { work: seg.w, level: seg.l, more: Object.keys(picked).join(",") });
+    // Work and level alone are counted here from the shared pins; anything more asks the server.
+    var seq = ++filterSeq; serverN = null;
+    panel.classList.remove("on"); root.classList.remove("pan");
+    if (extraOn()) (opts.fetch || fetch)("/api/map/pins?" + filterQuery(), { credentials: "same-origin" })
+      .then(function(r){ return r.ok ? r.json() : null; }).then(function(d){ if (d && seq === filterSeq) { serverN = d.n; redraw(); } });
+    redraw();
     sideTab.textContent = segOn() ? "\u2630 " + T("Filters") + " \u00b7 on" : "\u2630 " + T("Filters");
   }
   var byKey = function(){ var o = {}; cities.forEach(function(c){ o[c.k] = c; }); return o; };
@@ -301,7 +440,7 @@ function mount(host, opts){
     var st = { off: 0, done: false, busy: false }, seq = (panelSeq = (panelSeq || 0) + 1);
     function more(){
       if (st.busy || st.done) return; st.busy = true; waiting(true);
-      (opts.fetch || fetch)("/api/map/jobs?k=" + encodeURIComponent(c.k) + "&co=" + encodeURIComponent(co || "") + (at ? "&lat=" + at[1] + "&lng=" + at[0] : "") + "&offset=" + st.off, { credentials: "same-origin" })
+      (opts.fetch || fetch)("/api/map/jobs?k=" + encodeURIComponent(c.k) + "&co=" + encodeURIComponent(co || "") + (at ? "&lat=" + at[1] + "&lng=" + at[0] : "") + "&offset=" + st.off + (segOn() ? "&" + filterQuery() : ""), { credentials: "same-origin" })
         .then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
           st.busy = false; if (seq !== panelSeq) return;   // a newer pin was opened meanwhile
           waiting(false);

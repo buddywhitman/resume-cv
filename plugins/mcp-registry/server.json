@@ -3,7 +3,7 @@
   "name": "me.guaqai.jobs/employed",
   "title": "Employed by Guaq AI",
   "description": "Live jobs from employers' own ATS boards, hiring profiles, your profile, tracker.",
-  "version": "1.5.1",
+  "version": "1.5.2",
   "websiteUrl": "https://jobs.guaqai.me",
   "repository": {
     "url": "https://github.com/Guaq-AI/employed-plugins",

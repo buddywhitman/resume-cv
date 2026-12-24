@@ -187,6 +187,19 @@ class IndexNow(unittest.TestCase):
         self.assertEqual(M.submit_indexnow(ix, "https://jobs.example", "k", post=lambda *a, **k: None), 0)
 
 
+
+class PhoneLayout(unittest.TestCase):
+    """Both maps float their controls on a phone; signing in only adds filters."""
+
+    def test_the_public_pages_and_the_app_ask_for_the_floating_layout(self):
+        here = os.path.join(os.path.dirname(__file__), "..")
+        self.assertIn("float:true", open(os.path.join(here, "map_hubs.py"), encoding="utf-8").read())
+        self.assertIn("float: true", open(os.path.join(here, "src", "app.js"), encoding="utf-8").read())
+        js = open(os.path.join(here, "jobmap.js"), encoding="utf-8").read()
+        for part in ("gm-bar", "gm-chips", "gm-fabs", "max-width:900px"):
+            self.assertIn(part, js)
+
+
 if __name__ == "__main__":
     unittest.main()
 

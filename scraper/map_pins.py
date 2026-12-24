@@ -37,10 +37,13 @@ MAX_LOCS_PER_CITY = 400
 _SPLIT = re.compile(r"\s*[;|]\s*|\s+/\s+")
 
 INDEX_SQL = f"""
-SELECT company, location, location_scope, COUNT(*), MAX(industry_domain), work_arrangement, role_type
+SELECT company, location, location_scope, COUNT(*), industry_domain, work_arrangement, role_type,
+       replace(employment_type, '-', '_'), visa_supported IS TRUE,
+       CASE WHEN scraped_at > NOW() - INTERVAL '1 day' THEN 1 WHEN scraped_at > NOW() - INTERVAL '7 days' THEN 7
+            WHEN scraped_at > NOW() - INTERVAL '30 days' THEN 30 ELSE 0 END
 FROM jobs
 WHERE {job_hubs.LIVE_DIRECT} AND location IS NOT NULL AND location <> ''
-GROUP BY 1, 2, 3, 6, 7
+GROUP BY 1, 2, 3, 5, 6, 7, 8, 9, 10
 """
 OFFICES_SQL = "SELECT company, label, lat, lng FROM company_offices"
 
@@ -60,6 +63,88 @@ def segment(arrangement, role_type) -> tuple:
     w = WORK.index(a) if a in WORK else 3
     r = (role_type or "").strip().lower()
     return w, (LEVEL_OF.get(r, 2) if r else 3)
+
+
+# The signed-in map's extra filters, beyond work and level. Closed vocabularies: a value outside
+# them is dropped, so nothing typed reaches the SQL or the cache key.
+LEVEL_ROLES = (("internship", "new_grad"), ("junior",))      # level 2 is every other stated type
+FIELDS = ("tech", "data", "ai_ml", "devops_cloud", "security", "embedded", "hardware_engineering", "product",
+          "design_media", "business", "marketing", "finance", "consulting", "operations", "hr_people",
+          "law_policy", "life_sciences", "research")
+ROLES = ("internship", "new_grad", "junior", "mid", "senior", "lead_exec", "founding_engineer")
+JOB_TYPES = ("full_time", "part_time", "contract", "internship", "apprenticeship", "trainee", "fellowship", "freelance")
+AGES = (1, 7, 30)
+EXTRA = ("field", "role", "type", "visa", "age")             # offered to signed-in people only
+
+
+def parse_filters(query: dict) -> dict:
+    """{} when nothing is asked. query is parse_qs output: w=0..2, l=0..2, field/role/type=a,b,
+    visa=1, age=1|7|30."""
+    out = {}
+    for k in ("w", "l"):
+        v = (query.get(k) or [""])[0]
+        if v in ("0", "1", "2"):
+            out[k] = int(v)
+    for k, allowed in (("field", FIELDS), ("role", ROLES), ("type", JOB_TYPES)):
+        picked = tuple(sorted(set((query.get(k) or [""])[0].split(",")) & set(allowed)))
+        if picked:
+            out[k] = picked
+    if (query.get("visa") or [""])[0] == "1":
+        out["visa"] = True
+    age = (query.get("age") or [""])[0]
+    if age in ("1", "7", "30"):
+        out["age"] = int(age)
+    return out
+
+
+def where(filters: dict) -> tuple:
+    """(SQL to append to a jobs WHERE, its parameters)."""
+    sql, args = [], []
+    if "w" in filters:
+        sql.append("work_arrangement = %s"); args.append(WORK[filters["w"]])
+    if "l" in filters:
+        if filters["l"] < 2:
+            sql.append("role_type = ANY(%s)"); args.append(list(LEVEL_ROLES[filters["l"]]))
+        else:
+            sql.append("role_type <> '' AND role_type <> ALL(%s)"); args.append([r for g in LEVEL_ROLES for r in g])
+    for key, column in (("field", "industry_domain"), ("role", "role_type"),
+                        ("type", "replace(employment_type, '-', '_')")):
+        if key in filters:
+            sql.append(f"{column} = ANY(%s)"); args.append(list(filters[key]))
+    if filters.get("visa"):
+        sql.append("visa_supported IS TRUE")
+    if "age" in filters:
+        sql.append("scraped_at > NOW() - make_interval(days => %s)"); args.append(filters["age"])
+    return "".join(f" AND {c}" for c in sql), args
+
+
+def _matches(facet: tuple, filters: dict) -> bool:
+    w, l, field, role, kind, visa, age = facet
+    return (("w" not in filters or w == filters["w"]) and ("l" not in filters or l == filters["l"])
+            and ("field" not in filters or field in filters["field"])
+            and ("role" not in filters or role in filters["role"])
+            and ("type" not in filters or kind in filters["type"])
+            and (not filters.get("visa") or visa)
+            and ("age" not in filters or 0 < age <= filters["age"]))
+
+
+_COUNTS = {}
+
+
+def counts(index: dict, filters: dict) -> dict:
+    """{city key: matching roles}, cities with none left out. Cached per index build."""
+    key = (index.get("built"), tuple(sorted(filters.items())))
+    hit = _COUNTS.get(key)
+    if hit is None:
+        hit = {}
+        for k, facets in index.get("facets", {}).items():
+            n = sum(v for f, v in facets.items() if _matches(f, filters))
+            if n:
+                hit[k] = n
+        if len(_COUNTS) >= 200:
+            _COUNTS.clear()
+        _COUNTS[key] = hit
+    return hit
 
 
 def _words(text: str) -> list:
@@ -365,6 +450,8 @@ def build(rows, offices=(), logo_for=None) -> dict:
     for row in rows:
         company, loc, sc, n, domain = row[:5]
         sg = segment(row[5], row[6]) if len(row) > 6 else (3, 3)
+        facet = sg + ((domain or "", row[6] or "", row[7] or "", bool(row[8]), row[9]) if len(row) > 9
+                      else (domain or "", (row[6] or "") if len(row) > 6 else "", "", False, 0))
         parts = [p for p in _SPLIT.split(loc) if p] or [loc]
         seen, placed = set(), False
         for part in parts:
@@ -383,8 +470,10 @@ def build(rows, offices=(), logo_for=None) -> dict:
                 continue
             seen.update(idents)
             c = cities.setdefault(city_key, {"k": city_key, "pt": pt, "scope": csc, "n": 0,
-                                             "cos": {}, "locs": Counter(), "seg": Counter()})
+                                             "cos": {}, "locs": Counter(), "seg": Counter(),
+                                             "facets": Counter()})
             c["seg"][sg] += n
+            c["facets"][facet] += n
             name_votes[city_key][seg.title()] += n
             c["n"] += n
             c["locs"][loc] += n
@@ -396,18 +485,19 @@ def build(rows, offices=(), logo_for=None) -> dict:
                 co["w"] += n / len(targets)     # clusters add weights, so a role counts once
                 co["of"] = max(co["of"], len(targets))
         if not placed:
-            pending.append((company, sc, n, sg))
+            pending.append((company, sc, n, sg, facet))
     # Country-wide postings (location text we could not place, scope known): the employer's every
     # office in that country, after all the specific placements above.
     homes = _office_homes(by_company, cities)
     wide = {}
-    for company, sc, n, sg in pending:
+    for company, sc, n, sg, facet in pending:
         key = (employer_key(company), (sc or "").lower())
         if key not in wide:
-            wide[key] = (company, _country_targets(by_company, homes, company, sc), Counter())
+            wide[key] = (company, _country_targets(by_company, homes, company, sc), Counter(), Counter())
         wide[key][2]["n"] += n
         wide[key][2][sg] += n
-    for company, targets, cnt in wide.values():
+        wide[key][3][facet] += n
+    for company, targets, cnt, facets in wide.values():
         n = cnt["n"]
         segs = {k: v for k, v in cnt.items() if k != "n"}
         for pin_name, pin_pt, _area in targets:
@@ -421,6 +511,7 @@ def build(rows, offices=(), logo_for=None) -> dict:
             c["n"] += n
             for sg, v in segs.items():
                 c["seg"][sg] += v
+            c["facets"].update(facets)
     out_cities, by_city = [], {}
     for ck, c in cities.items():
         top = sorted(c["cos"].values(), key=lambda x: -x["n"])
@@ -448,7 +539,7 @@ def build(rows, offices=(), logo_for=None) -> dict:
     for c in out_cities:            # out_cities is sorted by roles, so the first per country is its densest
         top_cc.setdefault(c["cc"], c)
     return {"pins": payload, "pins_gz": gzip.compress(payload, compresslevel=9),
-            "by_city": by_city, "top_cc": top_cc, "by_company": by_company, "homes": homes, "cities": out_cities, "built": time.time()}
+            "by_city": by_city, "facets": {k: c["facets"] for k, c in cities.items()}, "top_cc": top_cc, "by_company": by_company, "homes": homes, "cities": out_cities, "built": time.time()}
 
 
 def _build_from_db(pool, logo_for=None) -> dict:
@@ -528,7 +619,7 @@ SELECT j.id, j.title, j.company, j.location, j.role_type, COALESCE(j.posted_at, 
 FROM unnest(%s::text[]) AS l(loc)
 CROSS JOIN LATERAL (
     SELECT id, title, company, location, role_type, posted_at, scraped_at, work_arrangement
-    FROM jobs WHERE {job_hubs.LIVE_DIRECT} AND location = l.loc
+    FROM jobs WHERE {job_hubs.LIVE_DIRECT} AND location = l.loc{{extra}}
     ORDER BY scraped_at DESC, id DESC LIMIT %s
 ) AS j
 ORDER BY j.scraped_at DESC, j.id DESC
@@ -539,7 +630,7 @@ JOBS_SQL = f"""
 SELECT id, title, company, location, role_type, COALESCE(posted_at, ''),
        EXTRACT(EPOCH FROM (NOW() - scraped_at))::int / 60, NULL, work_arrangement
 FROM jobs
-WHERE {job_hubs.LIVE_DIRECT} AND location = ANY(%s) AND company = %s
+WHERE {job_hubs.LIVE_DIRECT} AND location = ANY(%s) AND company = %s{{extra}}
 ORDER BY scraped_at DESC, id DESC
 LIMIT %s OFFSET %s
 """
@@ -549,7 +640,7 @@ SELECT id, title, company, location, role_type, COALESCE(posted_at, ''),
        EXTRACT(EPOCH FROM (NOW() - scraped_at))::int / 60, location_scope, work_arrangement
 FROM jobs
 WHERE {job_hubs.LIVE_DIRECT} AND company = %s AND location IS NOT NULL AND location <> ''
-  AND (location = ANY(%s) OR location_scope = %s)
+  AND (location = ANY(%s) OR location_scope = %s){{extra}}
 ORDER BY scraped_at DESC, id DESC
 LIMIT 3000
 """
@@ -582,11 +673,13 @@ _JOBS_MAX = 600
 _jobs_guard = threading.Lock()
 
 
-def jobs(pool, index: dict, key: str, company: str = "", limit: int = 20, offset: int = 0, at=None):
+def jobs(pool, index: dict, key: str, company: str = "", limit: int = 20, offset: int = 0, at=None,
+         filters=None):
     """Cached five minutes and single-flight per pin: a viral link sends hundreds of people to the
     same few pins, and each used to run its own query (the office query reads up to 3,000 rows).
     The free-tier gate is applied by the caller after this, so the cache holds no per-visitor data."""
-    ck = (key, company, int(limit), int(offset), _pt4(at) if at is not None else None)
+    filters = filters or {}
+    ck = (key, company, int(limit), int(offset), _pt4(at) if at is not None else None, tuple(sorted(filters.items())))
     now = time.time()
     hit = _JOBS_CACHE.get(ck)
     if hit and hit[0] > now:
@@ -597,7 +690,7 @@ def jobs(pool, index: dict, key: str, company: str = "", limit: int = 20, offset
         hit = _JOBS_CACHE.get(ck)
         if hit and hit[0] > time.time():
             return hit[1]
-        out = _jobs_uncached(pool, index, key, company, limit, offset, at)
+        out = _jobs_uncached(pool, index, key, company, limit, offset, at, filters)
         if out is not None:
             with _jobs_guard:
                 if len(_JOBS_CACHE) >= _JOBS_MAX:
@@ -608,7 +701,8 @@ def jobs(pool, index: dict, key: str, company: str = "", limit: int = 20, offset
         return out
 
 
-def _jobs_uncached(pool, index: dict, key: str, company: str = "", limit: int = 20, offset: int = 0, at=None):
+def _jobs_uncached(pool, index: dict, key: str, company: str = "", limit: int = 20, offset: int = 0, at=None,
+                   filters=None):
     """The roles at one city (optionally one employer, optionally one office pin `at` = (lat, lng)).
     At an office pin: the roles tied to that building plus the general ones (city or country
     only), never another building's. Rows for the client to draw as cards."""
@@ -617,15 +711,16 @@ def _jobs_uncached(pool, index: dict, key: str, company: str = "", limit: int = 
         return None
     limit = max(1, min(int(limit), 50))
     offset = max(0, int(offset))
+    extra, args = where(filters or {})
     conn = pool.getconn()
     try:
         with conn.cursor() as cur:
             if company and at is not None:
-                cur.execute(OFFICE_JOBS_SQL, [company, p["locs"], p["cc"]])
+                cur.execute(OFFICE_JOBS_SQL.format(extra=extra), [company, p["locs"], p["cc"], *args])
             elif company:
-                cur.execute(JOBS_SQL, [p["locs"], company, limit, offset])
+                cur.execute(JOBS_SQL.format(extra=extra), [p["locs"], company, *args, limit, offset])
             else:
-                cur.execute(CITY_JOBS_SQL, [p["locs"], offset + limit, limit, offset])
+                cur.execute(CITY_JOBS_SQL.format(extra=extra), [p["locs"], *args, offset + limit, limit, offset])
             rows = cur.fetchall()
         conn.rollback()
     finally:
