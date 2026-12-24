@@ -6,6 +6,7 @@ import re
 import struct
 import sys
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import map_hubs as M  # noqa: E402
@@ -70,11 +71,18 @@ class Routing(unittest.TestCase):
             self.assertEqual(M.url_for(spec), u)
 
     def test_field_slices_are_served_but_kept_out_of_the_sitemap(self):
-        urls = [u for u, _m in M.all_urls(self.ix)]
+        with mock.patch.object(M, "MAP_INDEX_MIN_CITY", 1):
+            urls = [u for u, _m in M.all_urls(self.ix)]
         self.assertIn("/map/india", urls)
         self.assertIn("/map/india/bangalore", urls)
         self.assertNotIn(f"/map/india/{ENG}", urls)
         self.assertNotIn(f"/map/india/hyderabad/{ENG}", urls)
+
+    def test_a_small_city_map_is_served_but_not_offered_to_search(self):
+        # 2026-12-20: Google dropped the site; thin templated pages stay up but unindexed.
+        self.assertNotIn("/map/india/bangalore", [u for u, _m in M.all_urls(self.ix)])
+        page = M.render(M.resolve("/map/india/bangalore", self.ix), self.ix, "https://jobs.example")
+        self.assertIn("noindex, follow", page["head_extra"])
 
     def test_thin_or_unknown_paths_are_404(self):
         for u in ("/map/france", "/map/united-states", "/map/india/atlantis", "/map/visa-sponsorship/india",
@@ -169,6 +177,9 @@ class IndexNow(unittest.TestCase):
         ix = M.build_index(rows())
         sent = []
         M._indexnow["at"] = 0.0
+        patch = mock.patch.object(M, "MAP_INDEX_MIN_CITY", 1)
+        patch.start()
+        self.addCleanup(patch.stop)
         n = M.submit_indexnow(ix, "https://jobs.example", "k", post=lambda req, timeout: sent.append(req))
         self.assertEqual(n, len(M.all_urls(ix)))
         body = json.loads(sent[0].data)

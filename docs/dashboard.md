@@ -483,6 +483,12 @@ on a `/jobs` hub with little text of their own, so they serve `noindex, follow`.
 than half the sitemap when organic impressions on jobs.guaqai.me fell about 95% on 2026-12-20,
 just after the December core update.
 
+Size is a second gate on both trees. A city map is indexed from `MAP_INDEX_MIN_CITY` (200) roles,
+a country × field `/jobs` hub from `job_hubs.HUB_INDEX_MIN_CELL` (100), visa and entry-level
+pages from 50, employer pages from 25. Smaller pages are still served and linked, with
+`noindex, follow`. By 2026-12-24 Search Console reported most of the site, the home page
+included, as "Crawled - currently not indexed" while fetching and canonicals were fine.
+
 - **Placement is `geo.job_place`, the feed map's own rule:** a role is on the map only when
   its location names a city resolving to one country that agrees with its stored scope.
   Remote, several-city and unplaceable roles stay off, and each country page says how many.

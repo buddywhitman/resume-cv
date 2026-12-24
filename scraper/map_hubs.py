@@ -283,12 +283,26 @@ def all_specs(index: dict) -> list:
 # and carry little text of their own, so search engines are asked not to index them. They stay
 # linked and usable; only the place-level and visa / entry-level maps compete in search.
 INDEXED_KINDS = frozenset({"root", "country", "city", "visa", "entry"})
+# And of those, only a city or a sponsorship / entry-level map with enough on it (2026-12-24).
+MAP_INDEX_MIN_CITY = 200
+MAP_INDEX_MIN_SPECIAL = 50
+
+
+def indexable(spec: dict, index: dict) -> bool:
+    k = spec["kind"]
+    if k not in INDEXED_KINDS:
+        return False
+    if k == "city":
+        return index["cities"][(spec["scope"], spec["city"])]["n"] >= MAP_INDEX_MIN_CITY
+    if k in ("visa", "entry"):
+        return index[k].get(spec["scope"], 0) >= MAP_INDEX_MIN_SPECIAL
+    return True
 
 
 def all_urls(index: dict) -> list:
     """(url, lastmod) for every indexable map page, for the sitemap and IndexNow."""
     return [(url_for(s), _bucket_for(s, index).get("seen") or index["built_at"])
-            for s in all_specs(index) if s["kind"] in INDEXED_KINDS]
+            for s in all_specs(index) if indexable(s, index)]
 
 
 def _bucket_for(spec: dict, index: dict) -> dict:
@@ -616,7 +630,7 @@ def render(spec: dict, index: dict, base: str, jobs_index: dict | None = None, s
     ]
     page = {"title": title, "description": meta_desc, "canonical": url, "body": body,
             "jsonld": jsonld, "modified": ref, "og_image": base + og_path(spec)}
-    if k not in INDEXED_KINDS:
+    if not indexable(spec, index):
         page["head_extra"] = '<meta name="robots" content="noindex, follow">'
     return page
 

@@ -3,6 +3,7 @@ import datetime
 import os
 import sys
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import job_hubs as H  # noqa: E402
@@ -34,7 +35,8 @@ class VisaFieldHubs(unittest.TestCase):
         self.assertIsNone(H.resolve(f"/jobs/visa-sponsorship/united-kingdom/{sw}", {**INDEX, "vcell": {}}))
 
     def test_sitemap_lists_each_page_once(self):
-        urls = [u for u, _m in H.all_urls(INDEX)]
+        with mock.patch.object(H, "HUB_INDEX_MIN_SPECIAL", 10):
+            urls = [u for u, _m in H.all_urls(INDEX)]
         self.assertIn(f"/jobs/visa-sponsorship/united-kingdom/{H.FIELDS[SW][0]}", urls)
         self.assertEqual(len(urls), len(set(urls)))
 
