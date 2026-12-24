@@ -41,7 +41,7 @@ Every variable the code reads (200; 74 explained nowhere else yet). Defaults are
 | `DASHBOARD_ADMISSION_WAIT_S` | "5" | dashboard.py | - |
 | `DASHBOARD_HANDOFF` | (none) | handoff.py | docs/deployment/deploy-and-ci.md |
 | `DASHBOARD_MAX_CONCURRENT_REQUESTS` | "48" | dashboard.py | - |
-| `DATABASE_URL` | ""; "postgresql://localhost/job_alerts"; (none); (required) | activation_email.py, backfill_descriptions.py, briefs.py, campus_report.py +56 | CLAUDE.md, docs/dashboard.md, docs/database.md |
+| `DATABASE_URL` | ""; "postgresql://localhost/job_alerts"; (none); (required) | activation_email.py, backfill_descriptions.py, briefs.py, campus_report.py +57 | CLAUDE.md, docs/dashboard.md, docs/database.md |
 | `DATASETS_DIR` | (none) | datasets.py | docs/datasets.md |
 | `DB_MANY_QUERIES` | "25" | db_timing.py | docs/observability.md |
 | `DB_POOL_MAX` | "75" | dashboard.py | - |
