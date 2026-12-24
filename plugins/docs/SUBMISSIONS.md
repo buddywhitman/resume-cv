@@ -266,6 +266,14 @@ Steps that need the Microsoft accounts (after the server change is deployed):
 
 Forks created for these: buddywhitman/{zcode-plugins, extensions, opencode-anomalyco, awesome-opencode, oz-skills, hermes-agent, devin-marketplace}. Note: upstream opencode has a branch named `docs`, so a fork branch named `docs/...` is rejected ("directory file conflict").
 
+## Status 2026-12-24 (bundle 1.5.1)
+
+- MCP Registry 1.5.1 published (DNS auth on guaqai.me; the TXT record was removed afterwards).
+- Public repos employed-plugins and employed-dsh synced.
+- zai-org/zcode-plugins#92 bumped to 1.5.1; CognitionAI/devin-marketplace#86 pinned to employed-plugins 4a2aa9d.
+- Open: ZCode #92, Devin #86, Warp #33, Hermes #137846, Cline #2960, OpenHands #768.
+- Closed without merge: OpenCode #55151, awesome-opencode #855, GrokBot icon #59.
+
 ## Pull requests on third-party repos (drafts, do not open without confirmation)
 
 ### Devin: CognitionAI/devin-marketplace
