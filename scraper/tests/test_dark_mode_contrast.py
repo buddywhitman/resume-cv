@@ -14,6 +14,9 @@ from pathlib import Path
 
 from playwright.async_api import async_playwright
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from server_wait import wait_listening
+
 PORT = 8093
 BASE_URL = f"http://localhost:{PORT}/"
 DASHBOARD_PY = Path(__file__).parent.parent / "dashboard.py"
@@ -21,7 +24,7 @@ DASHBOARD_PY = Path(__file__).parent.parent / "dashboard.py"
 
 async def test_dark_mode_contrast():
     proc = subprocess.Popen([sys.executable, str(DASHBOARD_PY), "--port", str(PORT)])
-    time.sleep(3.0)
+    wait_listening(PORT, proc)
     try:
         async with async_playwright() as p:
             browser = await p.chromium.launch(headless=True)
@@ -32,7 +35,7 @@ async def test_dark_mode_contrast():
             await page.wait_for_timeout(150)
 
             colors = await page.evaluate("""() => {
-                const card = document.querySelector('.trio.plain .card');
+                const card = document.querySelector('.trio .card');
                 const h3 = card.querySelector('h3');
                 function toRgb(s) {
                     const m = s.match(/\\d+/g).map(Number);

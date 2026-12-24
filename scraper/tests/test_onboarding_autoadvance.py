@@ -33,7 +33,7 @@ class TestGenericPickAutoAdvanceIsAllowlisted(unittest.TestCase):
     def test_leadership_track_is_on_the_autoadvance_allowlist(self):
         i = TPL.index("if (b.dataset.pick) {")
         block = TPL[i:TPL.index("\n  }", i)]
-        self.assertIn('["leadership_track"].indexOf(b.dataset.pick)', block)
+        self.assertIn('["leadership_track", "job_deadline"].indexOf(b.dataset.pick)', block)
 
     def test_education_is_not_on_the_allowlist(self):
         """A level pick alone is not the complete answer for the education screen -

@@ -201,7 +201,7 @@ class TestMatchCount(unittest.TestCase):
     def test_scored_count_is_captured_before_the_free_tier_slice(self):
         """After the slice it would just repeat shown_count and tell the UI nothing."""
         i_capture = self.src.index("scored_count = len(jobs)")
-        i_slice = self.src.index("jobs = self._free_visible(")
+        i_slice = self.src.index("jobs = jobs[:FREE_TIER_ROWS]")
         self.assertLess(i_capture, i_slice)
 
 

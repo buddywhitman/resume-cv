@@ -2,7 +2,6 @@
 
 Live job search for AI agents. [Employed by Guaq AI](https://jobs.guaqai.me) indexes roles verified on employers' own applicant-tracking boards (Greenhouse, Lever, Workday, Ashby, SmartRecruiters and more). This plugin connects your agent to it, so you can ask for jobs in plain language and get live roles with the employer's own apply link.
 
-<img src="assets/icon-512.png" alt="Employed by Guaq AI logo" width="96" height="96">
 
 ## What you get
 
@@ -64,8 +63,7 @@ Read the [privacy policy](https://jobs.guaqai.me/privacy-policy) and [terms](htt
 plugin.json, mcp.json  Agent Plugins 1.0.0 (Copilot CLI, Cursor, Kiro, Codex, Hermes, Qwen)
 .cursor-plugin/ .kimi-plugin/ .qoder-plugin/ .zcode-plugin/ .devin-plugin/ .minimax-plugin/ .plugin/   per-platform manifests
 skills/ agents/ commands/   shared content
-assets/ screenshots/   icons and store screenshots
-mcp-registry/          server.json for the official MCP Registry
+assets/              the plugin icon
 docs/                  install guide and marketplace research
 ```
 

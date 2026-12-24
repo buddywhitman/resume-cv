@@ -37,7 +37,7 @@ from datetime import datetime, timedelta, timezone
 SURFACES = (
     "feed_exact", "feed_similar", "feed_search", "feed_lucky", "feed_newest",
     "tracker", "notifications", "company", "shared_link",
-    "digest_email", "digest_telegram", "role_alert_email", "role_alert_telegram",
+    "digest_email", "digest_telegram", "role_alert_email", "role_alert_telegram", "activation_email",
     "api", "mcp", "other",
 )
 # Surfaces that are the feed itself: the ones "out of how many exact / similar" applies to.
@@ -89,9 +89,14 @@ CREATE TABLE IF NOT EXISTS feed_daily (
 # ---------------------------------------------------------------------------------------
 # Signed redirect links (email / Telegram)
 # ---------------------------------------------------------------------------------------
+# Random per process when nothing is configured, never a constant in source: a known
+# fallback would let anyone sign apply links. Links then stop verifying at restart.
+_EPHEMERAL_SECRET = os.urandom(32)
+
+
 def _secret() -> bytes:
     return (os.getenv("APPLY_LINK_SECRET") or os.getenv("EMAIL_UNSUB_SECRET")
-            or os.getenv("ADMIN_PASSWORD") or "dev-only-apply-secret").encode("utf-8")
+            or os.getenv("ADMIN_PASSWORD") or "").encode("utf-8") or _EPHEMERAL_SECRET
 
 
 def sign(clerk_id: str, job_id, surface: str) -> str:
@@ -168,6 +173,7 @@ def normalise(payload: dict) -> dict:
         "searched": bool(payload.get("searched")),
         "filtered": bool(payload.get("filtered")),
         "tz_offset_min": _int(payload.get("tz_offset_min"), -840, 840),
+        "swap_k": _int(payload.get("swap_k"), 2, 5),
     }
 
 
@@ -194,18 +200,57 @@ def record(cur, clerk_id: str, ev: dict, now: datetime | None = None) -> int | N
     cur.execute("""
         INSERT INTO apply_events (clerk_id, job_id, surface, section, band, rank, match,
                                   exact_total, feed_total, rendered_exact, rendered_similar,
-                                  searched, filtered, tz_offset_min, local_hour, local_dow, created_at)
-        VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) RETURNING id;
+                                  searched, filtered, tz_offset_min, local_hour, local_dow, created_at, swap_k)
+        VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) RETURNING id;
     """, (clerk_id or None, ev["job_id"], ev["surface"], ev.get("section"), ev.get("band"),
           ev.get("rank"), ev.get("match"), ev.get("exact_total"), ev.get("feed_total"),
           ev.get("rendered_exact"), ev.get("rendered_similar"), ev.get("searched"),
-          ev.get("filtered"), off, hour, dow, now))
+          ev.get("filtered"), off, hour, dow, now, ev.get("swap_k")))
     return cur.fetchone()[0]
 
 
 # ---------------------------------------------------------------------------------------
 # Feed impressions, aggregated in memory
 # ---------------------------------------------------------------------------------------
+class OpenCounts:
+    """BL-15's odds proxy: how many people on Employed opened each role (pressed Apply) in
+    the last OPEN_WINDOW_DAYS. No ATS tells us how many applied, so this is the closest
+    first-party signal we have, and the page labels it a proxy.
+
+    The feed reads get() from memory; refresh() is one GROUP BY run off the request path by
+    the dashboard's background loop, at most every `interval` seconds. Only roles with at
+    least one open are kept, so the dict stays small."""
+
+    WINDOW_DAYS = 14
+
+    def __init__(self, interval: float = 600.0):
+        self.interval = interval
+        self._counts = {}
+        self._last = None
+
+    def due(self) -> bool:
+        return self._last is None or time.monotonic() - self._last >= self.interval
+
+    def refresh(self, cur) -> int:
+        cur.execute(
+            "SELECT job_id, COUNT(DISTINCT COALESCE(clerk_id, 'anon:' || id::text)) "
+            "FROM apply_events WHERE created_at > NOW() - make_interval(days => %s) "
+            "AND (clerk_id IS NULL OR clerk_id <> 'dev_admin') GROUP BY job_id",
+            (self.WINDOW_DAYS,))
+        self._counts = {int(j): int(n) for j, n in cur.fetchall()}
+        self._last = time.monotonic()
+        return len(self._counts)
+
+    def get(self, job_id) -> int:
+        try:
+            return self._counts.get(int(job_id), 0)
+        except (TypeError, ValueError):
+            return 0
+
+
+OPENS = OpenCounts()
+
+
 class FeedDaily:
     """Per person per day: feeds served and the largest exact / total counts seen.
 

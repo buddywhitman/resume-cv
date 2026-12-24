@@ -109,6 +109,10 @@ CREATE TABLE IF NOT EXISTS email_deliveries (
     status      TEXT NOT NULL,
     updated_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+-- Who the email went to and what it was (notify_events.py), so the Resend webhook can credit
+-- an open or a click to a person. Kept in step with notify_events.SCHEMA_SQL.
+ALTER TABLE email_deliveries ADD COLUMN IF NOT EXISTS clerk_id TEXT;
+ALTER TABLE email_deliveries ADD COLUMN IF NOT EXISTS topic TEXT;
 
 -- Dodo subscription state the app needs between webhooks. past_due_ends_at is the deadline
 -- of a grace window: Dodo sends it on subscription.past_due and does not return it from the API.

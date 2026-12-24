@@ -31,7 +31,7 @@ Deletion path column refers to `account_deletion.py` (`BY_USER_ID` lines 21-22, 
 | `api_trial_usage` | 47, `api_keys` 29, `api_usage` 189 | `clerk_id`, key hash (64 hex = sha256, hashed), key name, `org_key` (1 non-null) | not touched | no | keys hashed: good |
 | `organizations` | 4, `organization_members` 6 | `billing_email`, member `email`, `clerk_id`, `invite_token` (6 of 6 non-null, plain TEXT) | not touched | no | invite tokens stored plain |
 | `admin_users` | 3 | `email`, `password_hash` | n/a | n/a | hashed (hex-looking digest prefixes; algorithm not verified here) |
-| `digest_sends` 884, `campaign_sends` 79, `email_deliveries` 1141, `company_alert_sync_state` 3, `role_alert_state` 5, `feed_daily` 503 (est) | | `clerk_id` linkage; `email_deliveries` holds provider email id, kind, status, no address | partial | no | |
+| `digest_sends` 884, `campaign_sends` 79, `email_deliveries` 1141, `company_alert_sync_state` 3, `role_alert_state` 5, `feed_daily` 503 (est) | | `clerk_id` linkage; `email_deliveries` holds provider email id, kind, status, and since 2026-12-16 the recipient `clerk_id` and `topic` so Resend open and click events are credited to the account (`notify_events.py`), no address | partial | no | |
 | `email_unsubscribes` | 8 | `email` plain | not touched | no | needed to honor suppression; hash like `email_suppressions` would be better |
 | `email_suppressions` | 90 | `address_hash` only | n/a | n/a | hashed: good |
 | `dodo_subscription_status` | 7 | `customer_id`, `subscription_id` | not touched | no | financial records, retained for tax |

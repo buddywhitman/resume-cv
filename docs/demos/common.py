@@ -8,7 +8,7 @@ import subprocess
 
 import overlay
 
-EDGE = "buddywhitman@192.168.1.200"
+EDGE = "edge-node"          # ssh alias: LAN first, Tailscale otherwise
 BASE = "https://jobs.guaqai.me"
 # Demo orgs created for testing (e2e-edu / e2e-gov / e2e-vc / e2e-quant). No customer data.
 USERS = {"edu": ("user_3MuARcmY33KHzvyUMx63W4uvwQ1", "edu_home"), "gov": ("user_3MuARu0MEvTTRTtIz9sBd8mVfIh", "gov_home"),
@@ -46,10 +46,10 @@ def tickets(personas):
     return json.loads(r.stdout.strip().splitlines()[-1])
 
 
-def sign_in(browser, persona, ticket, *, video_dir=None, size=(1920, 1146), scheme="light", mobile=False, cache=None):
+def sign_in(browser, persona, ticket, *, video_dir=None, size=(1920, 1146), scheme="light", mobile=False, cache=None, scale=1):
     """New context signed in as the demo seat; returns (context, page, t0_monotonic)."""
     import time
-    kw = dict(viewport={"width": size[0], "height": size[1]}, locale="en-US", color_scheme=scheme)
+    kw = dict(viewport={"width": size[0], "height": size[1]}, locale="en-US", color_scheme=scheme, device_scale_factor=scale)
     if mobile:
         kw.update(is_mobile=True, has_touch=True, device_scale_factor=2)
     ctx = browser.new_context(**kw)

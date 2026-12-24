@@ -317,7 +317,7 @@ def compile_markdown_to_html(markdown_body: str) -> tuple[str, list[dict], int]:
                 f'<div class="code-block">'
                 f'<div class="code-header"><span class="code-lang">{lang_label}</span>'
                 f'<button class="copy-code-btn" type="button" aria-label="Copy code">Copy</button></div>'
-                f'<pre><code class="language-{lang_label}">{code_escaped}</code></pre>'
+                f'<pre tabindex="0"><code class="language-{lang_label}">{code_escaped}</code></pre>'
                 f'</div>'
             )
             continue
@@ -498,6 +498,7 @@ def generate_rss_feed(posts: list[dict], build_dt: datetime) -> str:
     <language>en</language>
     <lastBuildDate>{build_rfc822}</lastBuildDate>
     <atom:link href="{PUBLIC_BASE_URL}/blogs/feed.xml" rel="self" type="application/rss+xml" />
+    <atom:link href="https://pubsubhubbub.appspot.com/" rel="hub" />
 {joined_items}
   </channel>
 </rss>

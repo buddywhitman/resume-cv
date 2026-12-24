@@ -75,6 +75,10 @@ def build_b2b(cur) -> dict:
     boards = cur.fetchone()[0]
     cur.execute("SELECT COUNT(DISTINCT snapshot_date) FROM company_daily")
     days = cur.fetchone()[0]
+    # Roles first seen in the last 24 hours (scraped_at is first seen; docs/liveness.md).
+    cur.execute("SELECT COUNT(*) FROM jobs WHERE is_active = TRUE AND is_aggregator IS NOT TRUE "
+                "AND scraped_at >= NOW() - INTERVAL '24 hours'")
+    new_24h = cur.fetchone()[0]
     return {"as_of": datetime.datetime.now(datetime.timezone.utc).date().isoformat(),
             "live_postings": b["live_postings"], "employers": b["employers"], "boards": boards,
-            "location_scopes": b["countries"], "panel_days": days}
+            "location_scopes": b["countries"], "panel_days": days, "new_24h": new_24h}

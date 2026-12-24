@@ -14,6 +14,9 @@ from pathlib import Path
 
 from playwright.async_api import async_playwright
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from server_wait import wait_listening
+
 PORT = 8099
 BASE = os.environ.get("TEST_BASE_URL") or f"http://localhost:{PORT}"
 DASHBOARD = Path(__file__).parent.parent / "dashboard.py"
@@ -43,10 +46,24 @@ def ours(msg):
 
 
 async def settle(page, tab):
-    await page.wait_for_function(
-        """(t) => { const s = document.querySelector(`#intelScreen > section[data-itab='${t}']`);
-                    return s && !s.hidden && s.innerText.trim().length > 20 && !s.querySelector('.ia-skel') && !s.querySelector('.intel-wait'); }""",
-        arg=tab, timeout=60000)
+    try:
+        await page.wait_for_function(
+            """(t) => { const s = document.querySelector(`#intelScreen > section[data-itab='${t}']`);
+                        // A collapsed card does not load until opened, so only cards with a box count.
+                    const w = s ? [...s.querySelectorAll('.intel-wait')].filter(e => e.getClientRects().length) : [];
+                    if (w[0]) w[0].scrollIntoView({behavior: 'instant', block: 'center'});  // lazy cards load near the viewport; smooth scroll never arrives when restarted each poll
+                    return s && !s.hidden && s.innerText.trim().length > 20 && !s.querySelector('.ia-skel') && !w.length; }""",
+            arg=tab, timeout=60000, polling=250)
+    except Exception:
+        # CI-only hang: say which tab never settled and what it showed.
+        state = await page.evaluate("""(t) => { const s = document.querySelector(`#intelScreen > section[data-itab='${t}']`);
+            return s ? [s.hidden, !!s.querySelector('.ia-skel'), s.querySelectorAll('.intel-wait').length, s.innerText.slice(0, 300)] : null; }""", tab)
+        cards = await page.evaluate("""() => [[...document.querySelectorAll('.intel-wait')].map(e => {
+            const h = e.closest('[id]'), r = e.getBoundingClientRect();
+            return [h && h.id, e.getClientRects().length, Math.round(r.top), window.innerHeight]; }),
+            window.IA && [IA.persona, IA._legacy, IA.q.length, JSON.stringify(IA.stats)]]""")
+        raise AssertionError(f"tab {tab} never settled: [hidden, skeleton, waiting cards, text] = {state}\n"
+                             f"waiting [id, boxes, top, viewport] and IA = {cards}\npending requests = {page.pending}")
     await page.wait_for_timeout(400)
 
 
@@ -54,6 +71,10 @@ async def new_page(browser, width, scheme, persona, height=None):
     ctx = await browser.new_context(viewport={"width": width, "height": height or (900 if width > 600 else 800)}, color_scheme=scheme)
     page = await ctx.new_page()
     errors = []
+    page.pending = []  # unanswered intel reads, printed if a tab never settles
+    page.on("request", lambda q: page.pending.append(q.url.split("/api/")[1][:120]) if "/api/intel/" in q.url else None)
+    for ev in ("requestfinished", "requestfailed"):
+        page.on(ev, lambda q: page.pending.remove(q.url.split("/api/")[1][:120]) if "/api/intel/" in q.url and q.url.split("/api/")[1][:120] in page.pending else None)
     page.on("console", lambda m: errors.append(m.text) if m.type == "error" and ours(m.text) else None)
     page.on("pageerror", lambda e: errors.append("PAGEERROR " + str(e)))
     r = await ctx.request.post(f"{BASE}/api/intel/settings", data={"clerk_id": "dev_admin", "settings": {"persona": persona, "tours_done": [persona]}})
@@ -65,11 +86,12 @@ async def new_page(browser, width, scheme, persona, height=None):
 
 
 async def go(page, tab, mobile=False):
+    root = "#iaDrawer" if mobile else "#iaNav"
     if mobile:
-        await page.click("#iaBurger")
-        await page.click(f"#iaDrawer [data-itab='{tab}']")
-    else:
-        await page.click(f"#iaNav [data-itab='{tab}']")
+        await page.click("#iaHdrBurger")
+    if not await page.locator(f"{root} [data-itab='{tab}']").is_visible():
+        await page.click(f"{root} .ia-side-more > summary")   # shared tools sit folded under "More tools"
+    await page.click(f"{root} [data-itab='{tab}']")
     await settle(page, tab)
 
 
@@ -82,7 +104,7 @@ async def main():
         env.setdefault("ADMIN_EMAIL", "e2e-owner@test.local")
         env.setdefault("ADMIN_PASSWORD", "e2e-test-password")
         proc = subprocess.Popen([sys.executable, str(DASHBOARD), "--port", str(PORT)], env=env)
-        time.sleep(4)
+        wait_listening(PORT, proc)
     try:
         async with async_playwright() as p:
             browser = await p.chromium.launch(headless=True)
@@ -154,7 +176,7 @@ async def main():
                     ctx, page, errors = await new_page(browser, width, scheme, "vc")
                     assert not await page.locator("#iaNav").is_visible()
                     assert await page.locator("#iaNavSel").count() == 0, "the tab dropdown is gone"
-                    burger = page.locator("#iaBurger")
+                    burger = page.locator("#iaHdrBurger")
                     assert await burger.is_visible()
                     bb = await burger.bounding_box()
                     assert bb["width"] >= 44 and bb["height"] >= 44, bb
@@ -171,7 +193,7 @@ async def main():
                     assert items and min(items) >= 44, items
                     await page.keyboard.press("Escape")
                     await page.wait_for_function("() => !document.getElementById('iaDrawer').classList.contains('ia-on')")
-                    assert await page.evaluate("() => document.activeElement && document.activeElement.id") == "iaBurger", "focus did not return to the menu button"
+                    assert await page.evaluate("() => document.activeElement && document.activeElement.id") == "iaHdrBurger", "focus did not return to the menu button"
                     # Backdrop closes it as well.
                     await burger.click()
                     await page.wait_for_selector("#iaDrawer.ia-on")
@@ -219,7 +241,7 @@ async def main():
                     if width == 375:
                         await go(page, "vc_home", mobile=True)
                         await page.screenshot(path=str(SHOTS / f"mobile_375_{scheme}_vc_home.png"))
-                        await page.click("#iaBurger")
+                        await page.click("#iaHdrBurger")
                         await page.wait_for_selector("#iaDrawer.ia-on")
                         await page.wait_for_timeout(300)
                         await page.screenshot(path=str(SHOTS / f"mobile_375_{scheme}_drawer.png"))
@@ -249,6 +271,7 @@ async def main():
     finally:
         if proc:
             proc.terminate()
+            proc.wait(timeout=15)   # the next suite reuses the port
 
 
 if __name__ == "__main__":

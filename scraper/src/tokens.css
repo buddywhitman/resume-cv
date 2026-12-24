@@ -1,0 +1,74 @@
+
+:root{
+  --ink:#14110F;--cream:#FFF9EC;--violet:#6C3BF4;--lime:#CCFF33;
+  --c-link-lt:#4A2FB8;--c-link-dk:#B9A6FF;
+  /* --link: violet as TEXT (links, small labels). Violet itself fails on the dark ground (2.1 to 3.2:1). */
+  --link:var(--c-link-lt);
+  --turq:#1DE9B6;--muted:#544F47;
+  /* RETIRED: --pink (#FF4F81) and --yellow (#FFD300). Testers called them out by name
+     ("mustard and pink are not good", "we are only cool colours"). The palette is
+     violet, lime and turquoise on ink/cream; urgency is expressed by inverting ink and
+     cream rather than by reaching for a warm hue. Do not reintroduce them.
+     EXCEPTION (2026-09-21, explicit product-owner request): the final landing-page CTA
+     slide (.cta) gets one warm accent, --flame, so the closing slide reads as distinct
+     from the lime/turq sections above it instead of blending in. Scoped to that one use. */
+  --flame:#FF5A1F;
+  --bg:#FFF9EC;--surface:#FFFFFF;--surface-2:#F3EFE3;--line:#14110F;
+  --text:#14110F;
+  /* CALM PASS (third report of "the UI is too overstimulating", after the dark-mode
+     shadow fix). The palette was never the problem - the *weight* is. Three things
+     shouted at once on every element: a 2.5px pure-ink border, a hard 4-6px offset
+     shadow in pure ink, and a full-chroma lime fill on every selected chip. Stacked
+     across a screen of ~30 cards that is roughly 90 hard-edged rectangles competing
+     for attention, none of which is the thing the user came for.
+     What changed, and what deliberately did not:
+       - borders keep the same colour but drop to 1.5px and sit at 62% alpha, so the
+         structure still reads without every box outlining itself in black;
+       - the offset shadow keeps its geometry (it is the brand's signature) at a
+         fraction of the contrast - depth, not a second outline;
+       - --lime WAS kept at full strength for the one primary action per view (Apply),
+         on the reasoning that testers had never objected to it. 2026-10-07: the first
+         person to actually say so did - full-brightness #CCFF33 against this theme's
+         near-black ground reads as fluorescent, the same "overstimulating" complaint
+         this file already tracks for shadows and borders. Dimmed below, dark mode only;
+         light mode's --lime is untouched, so the brand mark on cream is unchanged.
+     Do not re-brighten this without a fresh complaint saying the dim version is wrong -
+     this is the fourth pass at the same family of complaint. */
+  --line-soft:rgba(20,17,15,.62);
+  --sh:3px 3px 0 rgba(20,17,15,.16);--sh-lg:5px 5px 0 rgba(20,17,15,.16);
+  --bd:1.5px solid var(--line-soft);--top-h:64px;--ctl-h:40px;
+  --lime-soft:#EDF7C8;
+}
+
+/* DESIGN TOKENS (restructure slice 6 / design brief). Constants never redefined in a theme, so
+   replacing a literal with one of these can never change how a colour renders in dark mode.
+   Add a token here before using a new colour or size: tests/test_design_tokens.py counts the
+   raw literals left in app.css and fails if the number grows. */
+:root{
+  --c-ink:#14110F;
+  --c-cream:#FFF9EC;
+  --c-white:#FFFFFF;
+  --c-blue:#2F7CF6;
+  --c-blue-2:#2A78D6;
+  --c-blue-3:#3987E5;
+  --c-red:#C0392B;
+  --c-red-2:#B42318;
+  --c-lime:#CCFF33;
+  --c-lime-pale:#EAFFB0;
+  --c-green:#0A8F5B;
+  --c-green-dk:#0B7048;
+  --c-blue-dk:#2460B8;
+  --c-violet-dk:#4A21C7;
+  --c-violet-lt:#7A4DF5;
+  --c-amber-dk:#B45309;
+  --c-amber:#D97706;
+  --c-amber-xdk:#92400E;
+  --c-sand:#EFE7D2;
+  --c-black:#000000;
+  --c-near-black:#111111;
+  --c-gold:#FFC247;
+  --c-magenta:#D12B8F;
+  /* type scale: ten steps (22 is the section heading), plus four display sizes */
+  --fs-11:11px;--fs-12:12px;--fs-13:13px;--fs-14:14px;--fs-15:15px;--fs-16:16px;--fs-18:18px;--fs-20:20px;--fs-22:22px;--fs-24:24px;
+  --fs-d1:34px;--fs-d2:40px;--fs-d3:44px;--fs-d4:54px;
+}

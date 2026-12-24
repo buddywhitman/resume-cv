@@ -113,10 +113,12 @@ services:
       - DODO_WEBHOOK_KEY=${DODO_WEBHOOK_KEY:-}
       - DODO_PRODUCT_PRO=${DODO_PRODUCT_PRO:-}
       - DODO_PRODUCT_ULTIMATE=${DODO_PRODUCT_ULTIMATE:-}
-      # Annual / 5-year commitments. Each is its own Dodo product; unset, that interval
-      # simply never appears on the pricing page.
+      # Yearly plans. Each is its own Dodo product, priced in Dodo (the page reads the
+      # price from it); unset, that interval never appears on the pricing page.
       - DODO_PRODUCT_PRO_ANNUAL=${DODO_PRODUCT_PRO_ANNUAL:-}
       - DODO_PRODUCT_ULTIMATE_ANNUAL=${DODO_PRODUCT_ULTIMATE_ANNUAL:-}
+      # Legacy 5-year products (no longer sold): only so an existing subscription's
+      # webhooks still map to a tier. Leave unset if nobody holds one.
       - DODO_PRODUCT_PRO_5Y=${DODO_PRODUCT_PRO_5Y:-}
       - DODO_PRODUCT_ULTIMATE_5Y=${DODO_PRODUCT_ULTIMATE_5Y:-}
       # Analytics. Unset means the page ships no third-party script at all.

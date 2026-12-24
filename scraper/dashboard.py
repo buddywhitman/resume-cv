@@ -28,6 +28,7 @@ from pathlib import Path
 import psycopg2
 import psycopg2.extras          # Json() for the jsonb columns; not pulled in by `import psycopg2`
 import psycopg2.errors          # QueryCanceled, for superseded feed builds
+import db_timing              # per-request query count/time, slow-query log, CI capture
 from psycopg2 import pool
 from dotenv import load_dotenv
 
@@ -41,7 +42,7 @@ from sector_adapters import (
     SECTOR_DOMAINS,
     get_all_supported_domains,
 )
-from suitability_scorer import score_job_match, extract_resume_skills, KIND_ROLE_MAP, EMPLOYMENT_TYPE_ROLE_MAP, wanted_role_types
+from suitability_scorer import score_job_match, asks_met, extract_resume_skills, KIND_ROLE_MAP, EMPLOYMENT_TYPE_ROLE_MAP, wanted_role_types
 from security_engine import (verify_ppp_eligibility, admin_manage_user,
                              verify_clerk_session_token, verify_clerk_webhook,
                              verify_dodo_webhook)
@@ -53,6 +54,7 @@ import audience_access
 from legal_pages import LEGAL_PAGES
 import connector_pages
 import b2b_pages
+import demo_videos
 import help_pages
 from blog_data import (
     BLOG_POSTS,
@@ -66,6 +68,15 @@ from blog_data import (
 from html import escape as _esc
 import api_keys
 import apply_tracking
+import position_swap
+import campus
+import briefs
+import reel_pack
+import adopters
+import campus_report
+import campus_seats
+import links
+import surveys
 import coverage_requests
 import liveness
 import company_alerts
@@ -96,6 +107,8 @@ import inference
 import dodo_payments
 import telemetry
 import analytics
+import notify_events
+import billing_events
 
 # Order matters here and got it wrong twice, both silently.
 #
@@ -188,15 +201,30 @@ SUPPORT_EMAIL = os.getenv("SUPPORT_EMAIL", "support@guaqai.me")
 ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD")
 if not ADMIN_PASSWORD:
     # No hardcoded fallback password - a known default checked into source is a
-    # standing vulnerability. Generate one per-process-start and log it once instead;
-    # set ADMIN_PASSWORD explicitly for a stable password across restarts.
+    # standing vulnerability. Generate one per process start so admin login is simply
+    # unusable until ADMIN_PASSWORD is set. The value is never written to the log: logs
+    # are shipped to Axiom and read by more people than should hold the admin password.
+    # A developer at a terminal gets it on stderr instead.
     ADMIN_PASSWORD = secrets.token_urlsafe(18)
-    log.warning(
-        "ADMIN_PASSWORD not set - generated a one-time admin password for this run: %s "
-        "(set ADMIN_PASSWORD in the environment for a stable password across restarts)",
-        ADMIN_PASSWORD,
-    )
-ADMIN_PASSWORD_HASH = hashlib.sha256(ADMIN_PASSWORD.encode("utf-8")).hexdigest()
+    log.warning("ADMIN_PASSWORD is not set - admin login is disabled for this run "
+                "(set ADMIN_PASSWORD in the environment to enable it)")
+    try:
+        if sys.stderr.isatty():
+            sys.stderr.write("[dev] one-time admin password for this run: %s\n" % ADMIN_PASSWORD)
+    except Exception:
+        pass
+
+
+def admin_password_hash(password: str) -> str:
+    """PBKDF2-HMAC-SHA256 with a per-deployment salt. This is what admin_users stores and
+    what the login compares, so a copy of that table (or a backup of it) no longer yields
+    the password to a table of unsalted SHA-256 hashes. The 200k iterations cost ~60 ms,
+    and admin login is already rate-limited."""
+    salt = ("guaq-admin|" + (ADMIN_EMAIL or "admin")).encode("utf-8")
+    return hashlib.pbkdf2_hmac("sha256", (password or "").encode("utf-8"), salt, 200_000).hex()
+
+
+ADMIN_PASSWORD_HASH = admin_password_hash(ADMIN_PASSWORD)
 
 # --- Admin session cookie -----------------------------------------------------------
 # HTTP Basic Auth cannot be logged out of, and that is not a UI bug to work around - it
@@ -420,6 +448,66 @@ def _build_stats_live():
     return ({"total_jobs": total_jobs, "total_targets": total_targets,
              "scraped_24h": scraped_24h, "fresh_jobs": scraped_24h,
              "numbers": numbers}, ok)
+
+
+# The landing page's product shot is one real posting, not a mockup (design brief P2): a
+# role first seen this week, re-confirmed on the employer's own board in the last day, that
+# states visa sponsorship and has enough extracted requirements to fill "What the posting
+# asks for". Picked from the newest rows through idx_jobs_active_scraped, never a full scan.
+def _landing_sample_sql() -> str:
+    return (
+    "SELECT " + ", ".join(CARD_COLUMNS) + " FROM ("
+    "  SELECT * FROM jobs WHERE is_active AND scraped_at >= NOW() - INTERVAL '7 days'"
+    "  ORDER BY scraped_at DESC LIMIT 4000) j "
+    "WHERE closed_at IS NULL AND NOT COALESCE(is_aggregator, FALSE) AND visa_supported IS TRUE"
+    " AND last_seen_at >= NOW() - INTERVAL '24 hours'"
+    " AND education_req IS NOT NULL AND education_req NOT IN ('', 'unspecified')"
+    " AND cardinality(tech_stack) >= 3 AND location IS NOT NULL AND category_path IS NOT NULL"
+    " AND char_length(title) BETWEEN 8 AND 60 "
+    "ORDER BY last_seen_at DESC LIMIT 60")
+
+
+def _landing_sample_score(card: dict) -> tuple:
+    """Prefer the posting with the most stated facts; ties go to the freshest check."""
+    facts = sum(bool(x) for x in (card.get("salary"), card.get("yoe_min"), card.get("seniority"),
+                                  card.get("category_name"), card.get("posted_known")))
+    return (facts, min(len(card.get("tech_stack") or []), 6), -(card.get("checked_mins") or 0))
+
+
+def _landing_card(card: dict) -> dict:
+    """The public fields only: no match score (there is no profile to match), no tracker state."""
+    drop = {"match", "asks", "reviewed", "applied", "tier", "rank", "exact", "band", "why"}
+    return {k: v for k, v in card.items() if k not in drop}
+
+
+def _build_landing_sample():
+    """(payload, ok). An empty payload when nothing qualifies: the page then hides the shot."""
+    if not db_pool:
+        return {"job": None}, False
+    try:
+        conn = db_pool.getconn()
+        try:
+            with conn.cursor() as cur:
+                cur.execute(_landing_sample_sql())
+                rows = cur.fetchall()
+            conn.rollback()
+        finally:
+            db_pool.putconn(conn)
+    except Exception as e:
+        log.warning(f"landing sample read failed: {e}")
+        return {"job": None}, False
+    now_ts = datetime.datetime.now(datetime.timezone.utc)
+    prefs = scoring_prefs("")
+    cards = []
+    for row in rows:
+        try:
+            cards.append(_card(row, {"rank": 0, "tier": 0, "exact": None, "band": None, "why": ""},
+                               prefs, ELIGIBILITY_ROUTES, "", now_ts))
+        except Exception as e:
+            log.debug(f"landing sample row skipped: {e}")
+    if not cards:
+        return {"job": None}, True
+    return {"job": _landing_card(max(cards, key=_landing_sample_score))}, True
 
 
 def _build_taxonomy_payload():
@@ -1406,6 +1494,10 @@ def _warm_public_caches_once():
             set_cached_response("stats_live", payload, ttl_seconds=900)
     with _single_flight("taxonomy_payload"):
         set_cached_response("taxonomy_payload", _build_taxonomy_payload(), ttl_seconds=900)
+    with _single_flight("landing_sample"):
+        payload, ok = _build_landing_sample()
+        if ok:
+            set_cached_response("landing_sample", payload, ttl_seconds=3600)
     # The public hub indexes (/jobs, /map): built here after a restart, so the first crawler
     # or reel visitor never waits on a cold aggregation. Fresh ones return at once.
     if db_pool:
@@ -1447,6 +1539,19 @@ def _warm_public_caches_forever(interval=240, first_delay=20):
 _APP_JS: dict = {}            # "app.<hash>.js" -> (raw bytes, gzip bytes)
 APP_JS_MIN_BYTES = 50_000
 _INLINE_SCRIPT_RE = re.compile(r"<script>(.*?)</script>", re.S)
+
+
+_STYLE_BLOCK_RE = re.compile(r"(<style[^>]*>)(.*?)(</style>)", re.S)
+_CSS_COMMENT_RE = re.compile(r"/\*.*?\*/", re.S)
+
+
+def _strip_style_comments(html: str) -> str:
+    """Drop CSS comments from the shell's inline <style> blocks before serving.
+
+    The stylesheet carries long design-history comments (~54KB of its ~210KB) that every first
+    visit downloaded inside the HTML. They stay in src/app.css for people; the browser never needs
+    them. The stylesheet has no string containing "/*", which test_html_etag checks."""
+    return _STYLE_BLOCK_RE.sub(lambda m: m.group(1) + _CSS_COMMENT_RE.sub("", m.group(2)) + m.group(3), html)
 
 
 def _externalize_app_script(html: str) -> str:
@@ -1599,7 +1704,7 @@ def get_dashboard_html() -> str:
         html = (html.replace("__CLERK_PUBLISHABLE_KEY__", CLERK_PUBLISHABLE_KEY)
                     .replace("__CLERK_FRONTEND_API__", CLERK_FRONTEND_API)
                     .replace("__PUBLIC_BASE_URL__", PUBLIC_BASE_URL))
-        html = _externalize_app_script(html)
+        html = _externalize_app_script(_strip_style_comments(html))
         set_cached_response("dashboard_html", html, ttl_seconds=60)
         return html
     return "<h1>PotentiallyEmployed Dashboard Loading...</h1>"
@@ -1732,7 +1837,9 @@ def init_pool(retries: Optional[int] = None, min_conn: Optional[int] = None, max
     _retries = DB_POOL_RETRIES if retries is None else retries
     for _attempt in range(_retries):
         try:
-            db_pool = _LeakProofPool(psycopg2.pool.ThreadedConnectionPool(_min, _max, DB_DSN))
+            # Every cursor timed: Server-Timing db entry, slow-query log, CI query capture.
+            db_pool = _LeakProofPool(psycopg2.pool.ThreadedConnectionPool(
+                _min, _max, DB_DSN, connection_factory=db_timing.TimedConnection))
             return db_pool
         except Exception as e:
             if _attempt == _retries - 1:
@@ -1757,8 +1864,8 @@ def _schema_fingerprint() -> str:
     parts = [inspect.getsource(init_db_schema), JOBS_FULL_SCHEMA_SQL, JOBS_TRGM_SQL,
              risk_engine.RISK_TABLES_SQL, device_manager.SCHEMA_SQL, _entities.SCHEMA_SQL,
              orgs.SCHEMA_SQL, employer_pilot.SCHEMA_SQL, api_keys.SCHEMA_SQL, company_alerts.SCHEMA_SQL,
-             company_alerts.NOTICES_SQL, coverage_requests.SCHEMA_SQL, SETTINGS_SCHEMA_SQL,
-             apply_tracking.SCHEMA_SQL, ADMIN_EMAIL, ADMIN_PASSWORD_HASH]
+             company_alerts.NOTICES_SQL, coverage_requests.SCHEMA_SQL, campus.SCHEMA_SQL, campus_seats.SCHEMA_SQL, briefs.SCHEMA_SQL, SETTINGS_SCHEMA_SQL,
+             apply_tracking.SCHEMA_SQL, ADMIN_EMAIL, ADMIN_PASSWORD_HASH, surveys.SCHEMA_SQL]
     return hashlib.sha256("\x00".join(parts).encode("utf-8")).hexdigest()
 
 
@@ -1824,7 +1931,12 @@ def init_db_schema():
             # losing these costs analytics, never the feed.
             try:
                 cur.execute(apply_tracking.SCHEMA_SQL)
+                cur.execute(position_swap.SCHEMA_SQL)
                 cur.execute(coverage_requests.SCHEMA_SQL)
+                cur.execute(campus.SCHEMA_SQL)
+                cur.execute(campus_seats.SCHEMA_SQL)
+                cur.execute(briefs.SCHEMA_SQL)
+                cur.execute(surveys.SCHEMA_SQL)
             except Exception as e:
                 conn.rollback()
                 log.warning("apply tracking schema not applied (%s)", e)
@@ -1908,6 +2020,10 @@ def init_db_schema():
                 -- matters because Dodo's subscription metadata still names it.
                 ALTER TABLE users ADD COLUMN IF NOT EXISTS merged_into INT;
                 CREATE INDEX IF NOT EXISTS idx_users_merged_into ON users (merged_into);
+                -- The admin appeals queue: only users with an open appeal, oldest first. A
+                -- partial index stays as small as the queue however many users there are.
+                CREATE INDEX IF NOT EXISTS idx_users_open_appeals ON users (appeal_submitted_at)
+                    WHERE appeal_text IS NOT NULL;
                 CREATE INDEX IF NOT EXISTS idx_users_email_lower ON users (LOWER(email));
                 -- The email Clerk has VERIFIED for this identity. Written only from a
                 -- signed Clerk webhook or Clerk's Backend API - never from a request body.
@@ -1925,6 +2041,12 @@ def init_db_schema():
                 ALTER TABLE users ADD COLUMN IF NOT EXISTS dodo_subscription_id TEXT;
 
                 CREATE INDEX IF NOT EXISTS idx_users_clerk_id ON users (clerk_id);
+                -- Referral lookups by code (case-insensitive at onboarding, exact when a code
+                -- is renamed) and the referrer join in the admin view. Unindexed, each one
+                -- read every user (tests/check_query_plans.py).
+                CREATE INDEX IF NOT EXISTS idx_users_referral_code_lower ON users (LOWER(referral_code));
+                CREATE INDEX IF NOT EXISTS idx_users_referred_by_code ON users (referred_by_code)
+                    WHERE referred_by_code IS NOT NULL;
 
                 CREATE TABLE IF NOT EXISTS active_sessions (
                     id SERIAL PRIMARY KEY,
@@ -2033,6 +2155,10 @@ def init_db_schema():
                 -- Germany, so they must want a visa' is wrong for everyone who
                 -- meant a remote contract instead.
                 ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS eligibility_routes TEXT[];
+                -- BL-17 (master plan 3.2/3.3): how soon they want a job, and when a US
+                -- status with an end date runs out ('YYYY-MM'). Neither filters the feed.
+                ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS job_deadline TEXT;
+                ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS permission_end TEXT;
 
                 CREATE TABLE IF NOT EXISTS referrals (
                     id SERIAL PRIMARY KEY,
@@ -2072,6 +2198,8 @@ def init_db_schema():
                 );
                 CREATE INDEX IF NOT EXISTS idx_referral_rewards_referrer
                     ON referral_rewards (referrer_user_id);
+                CREATE INDEX IF NOT EXISTS idx_referral_rewards_code
+                    ON referral_rewards (referral_code);
                 -- The free tier's ten roles per visitor, across every surface (free_reveals.py).
                 CREATE TABLE IF NOT EXISTS free_reveals (
                     visitor TEXT NOT NULL,
@@ -2272,6 +2400,9 @@ def init_db_schema():
                 );
                 CREATE INDEX IF NOT EXISTS idx_reported_roles_status
                     ON reported_roles (status, created_at DESC);
+                -- A user's own reports: their data export and account deletion.
+                CREATE INDEX IF NOT EXISTS idx_reported_roles_reporter
+                    ON reported_roles (reporter_clerk_id);
 
                 CREATE TABLE IF NOT EXISTS reported_feedback (
                     id SERIAL PRIMARY KEY,
@@ -2798,7 +2929,7 @@ NEW_GRAD_HORIZON_MONTHS = 18
 
 # Rows a free account sees. Enforced server-side in /api/jobs - see the comment there for
 # why sending the full list and hiding it in the browser is not a paywall.
-FREE_TIER_ROWS = int(os.getenv("FREE_TIER_ROWS", "10"))
+FREE_TIER_ROWS = free_reveals.CAP            # roles a free account sees in any list (at least 15)
 # Tiers, cheapest first. `ultimate` adds the referral-contact finder on top of pro's
 # unlimited feed; `plan_tier` is set from the payment webhook, never by the client.
 PLAN_TIERS = ("free", "pro", "ultimate")
@@ -2819,7 +2950,7 @@ APP_SCREEN_PATHS = frozenset({
 ONBOARDING_STEP_PATHS = frozenset({
     "/onboarding/" + k for k in (
         "resume", "confirm", "stage", "education", "grad", "college", "exp", "leadership",
-        "categories", "workauth", "location", "routes", "employment", "skills", "referral",
+        "categories", "deadline", "workauth", "location", "routes", "employment", "skills", "referral",
     )
 })
 
@@ -2847,7 +2978,7 @@ def best_tier(tiers) -> str:
 def load_profile_preferences(cur, user_id: int) -> dict | None:
     """The stored profile for one user, in the shape the client and the feed read. None when the user
     has no preferences row yet. Used by the profile route and by the digest, so both rank the same profile."""
-    cur.execute("SELECT status, college, branch, cgpa, exp_min, exp_max, skills, fields, cities, modes, kinds, pay_min, pay_max, onboarding_completed, telegram_chat_id, COALESCE(telegram_enabled, FALSE), education_level, education_status, stage, field_of_study, grad_month, grad_year, categories, work_auth, location_countries, employment_types, leadership_track, eligibility_routes FROM user_preferences WHERE user_id = %s;", (user_id,))
+    cur.execute("SELECT status, college, branch, cgpa, exp_min, exp_max, skills, fields, cities, modes, kinds, pay_min, pay_max, onboarding_completed, telegram_chat_id, COALESCE(telegram_enabled, FALSE), education_level, education_status, stage, field_of_study, grad_month, grad_year, categories, work_auth, location_countries, employment_types, leadership_track, eligibility_routes, job_deadline, permission_end FROM user_preferences WHERE user_id = %s;", (user_id,))
     p_row = cur.fetchone()
     if not p_row:
         return None
@@ -2855,7 +2986,8 @@ def load_profile_preferences(cur, user_id: int) -> dict | None:
      cities, modes, kinds, pay_min, pay_max, ob_done, tg_chat, tg_on,
      edu_level, edu_status, stage, field_of_study, grad_month,
      grad_year, categories, work_auth, location_countries,
-     employment_types, leadership_track, eligibility_routes) = p_row
+     employment_types, leadership_track, eligibility_routes,
+     job_deadline, permission_end) = p_row
     preferences = {
         "status": status or "Student",
         "college": college or "",
@@ -2880,6 +3012,8 @@ def load_profile_preferences(cur, user_id: int) -> dict | None:
         "employment_types": employment_types or [],
         "leadership_track": leadership_track or "",
         "routes": eligibility_routes or [],
+        "job_deadline": job_deadline or "",
+        "permission_end": permission_end or "",
         # Inside preferences: every profile-card value rides one object.
         "telegram": {"chat_id": tg_chat or "", "enabled": bool(tg_on)},
     }
@@ -2940,7 +3074,7 @@ def digest_feed_for(cur, clerk_id: str, n: int) -> list[dict]:
     for j in list(scored)[:n]:
         out.append({"id": j.get("id"), "title": j.get("role", ""), "company": j.get("co", ""),
                     "url": j.get("url", ""), "match": j.get("match"),
-                    "exact": j.get("exact")})
+                    "exact": j.get("exact"), "category": j.get("category_name") or j.get("field") or ""})
     return out
 
 def canonical_user(cur, clerk_id: str):
@@ -2995,6 +3129,25 @@ def _referred_by_code_for(cur, canonical_id: int, own_code) -> str | None:
                 "AND referred_by_code IS NOT NULL LIMIT 1;", (canonical_id,))
     row = cur.fetchone()
     return row[0] if row else None
+
+
+def referral_verdict(cur, raw_code: str, own_id, already_referred: bool, fresh_account: bool, is_free: bool):
+    """(what to tell the person, the code to store or None) for a referral code they gave."""
+    def refuse(status, message):
+        return {"submitted": True, "status": status, "message": message}, None
+    code = raw_code.strip().lower()
+    cur.execute("SELECT id FROM users WHERE LOWER(referral_code) = %s", (code,))
+    referrer = cur.fetchone()
+    if not referrer:
+        return refuse("invalid_code", f"Referral code '{raw_code}' was not found. Please verify the code and try again.")
+    if own_id and referrer[0] == own_id:
+        return refuse("self_referral", "You cannot use your own referral code.")
+    if already_referred:
+        return refuse("already_used", "A referral code has already been applied to your account.")
+    if not fresh_account or not is_free:
+        return refuse("account_too_old", "Referral codes can only be applied to newly created accounts (within 24 hours of signup).")
+    return {"submitted": True, "status": "accepted",
+            "message": "Referral code accepted! Thank you for joining through your friend."}, code
 
 
 def grant_referral_reward(cur, referred_user_id: int) -> dict | None:
@@ -3187,6 +3340,18 @@ def verified_email_for(cur, clerk_id: str) -> str:
     else:
         _clerk_lookup_failed_at[clerk_id] = time.time()
     return email
+
+
+def _send_billing_event(bill: dict, webhook_id: str = "", clerk_id: str = "") -> None:
+    """Send one billing_events.analytics_for() result. Never raises into the webhook."""
+    try:
+        who = clerk_id or bill["distinct_id"]
+        analytics.capture(bill["event"], who, insert_id=(f"dodo:{webhook_id}" if webhook_id else None),
+                          timestamp=bill.get("timestamp"), **bill["properties"])
+        if bill.get("set") or bill.get("set_once"):
+            analytics.identify(who, set_once=bill.get("set_once") or None, **(bill.get("set") or {}))
+    except Exception as e:
+        log.debug("billing analytics failed: %s", e)
 
 
 def apply_dodo_event(ident: dict):
@@ -3609,6 +3774,29 @@ def api_index() -> dict:
     }
 
 
+def campus_seat_for(cur, clerk_id):
+    """The running campus-pilot seat this person holds (campus_seats.py), or None. Never raises:
+    a failed read means no seat, so a pilot outage costs the student the pilot, never anyone
+    else's access."""
+    # A savepoint, so a failed read (the table missing on an old database) neither aborts nor
+    # rolls back the caller's transaction.
+    try:
+        cur.execute("SAVEPOINT campus_seat")
+    except Exception:
+        return None
+    try:
+        seat = campus_seats.active_seat(cur, clerk_id)
+        cur.execute("RELEASE SAVEPOINT campus_seat")
+        return seat
+    except Exception as e:
+        try:
+            cur.execute("ROLLBACK TO SAVEPOINT campus_seat")
+        except Exception:
+            pass
+        log.warning("campus seat read failed: %s", e)
+        return None
+
+
 def tier_allows(plan_tier: str, feature: str) -> bool:
     """Single place that answers "does this plan include X".
 
@@ -3698,6 +3886,25 @@ def authorised_scopes(prefs: dict) -> list[str]:
 # the old model those roles were unreachable - `international` demanded evidence of visa
 # sponsorship, which such an employer has no reason to ever mention.
 ELIGIBILITY_ROUTES = ("authorized", "sponsored", "borderless")
+# BL-17: "When do you want a job by?" (master plan 3.2), stored as the button's key.
+JOB_DEADLINES = ("this_month", "3_months", "this_year", "just_looking")
+
+
+def onboarding_person_props(job_deadline, permission_end, work_auth) -> dict:
+    """The BL-17 answers as PostHog person properties, set server-side (not gated on the
+    cookie banner, like every other server event). Only keys that were answered."""
+    props = {}
+    if job_deadline:
+        props["job_deadline"] = job_deadline
+    us = [v for v in ((work_auth or {}).get("us") or []) if v != "authorised"]
+    if us:
+        props["us_work_status"] = ",".join(sorted(us))
+    if permission_end:
+        props["permission_end"] = permission_end
+        y, m = (int(x) for x in permission_end.split("-"))
+        t = datetime.date.today()
+        props["permission_months_left"] = (y - t.year) * 12 + (m - t.month)
+    return props
 
 # The application-tracking pipeline. Order matters for the UI (rendered as a ladder,
 # earliest first) but nothing here enforces moving forward-only - "rejected" can follow
@@ -4980,7 +5187,7 @@ def build_feed_relaxed(cur, args: dict, min_rows: int = FEED_MIN_ROWS, exact: bo
     wide = build_scored_jobs(cur, **args, routes_as_rank=True)
     if wide.match_total <= first.match_total:
         return first
-    wide.relaxed = ["where you can work (roles you can take first)"]
+    wide.relaxed = ["work authorisation"]
     return wide
 
 
@@ -5342,6 +5549,8 @@ def _card(row, meta: dict, user_prefs: dict, routes, resume_text: str, now_ts) -
         born = scraped_at if scraped_at.tzinfo else scraped_at.replace(tzinfo=datetime.timezone.utc)
     job_meta["age_days"] = max(0, (now_ts - born).days)
     suitability = score_job_match(resume_text, title, "", tracks, job_meta, user_prefs)
+    # The card says "Meets 3 of 4 asks" (design brief F3); `match` stays for sorting.
+    asks = asks_met(job_meta, user_prefs)
 
     # Age is the employer's clock when we know it, ours only when we don't.
     #
@@ -5447,10 +5656,15 @@ def _card(row, meta: dict, user_prefs: dict, routes, resume_text: str, now_ts) -
         "geo": geo.job_geo(location, m_loc),
         "mode": mode,
         "match": suitability,
+        "asks": asks,
         "mins": mins_ago,
         # True when `mins` is measured from the employer's own posting date. False
         # means we only know when we first saw it, and the card says so.
         "posted_known": posted_known,
+        # BL-15: people on Employed who opened this role in the last 14 days (Apply clicks,
+        # apply_tracking.OPENS). The page turns it and the posting age into an odds proxy;
+        # it is never an applicant count, which no ATS gives us.
+        "opened": apply_tracking.OPENS.get(job_id),
         # When we last confirmed the row, which is a different fact from when the
         # employer posted it. "verified live · checked 2h ago" needs this one; using
         # `mins` there would claim we re-checked it the day it was posted.
@@ -6485,12 +6699,30 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             "(SELECT merged_into FROM users WHERE clerk_id = %s),"
                             "(SELECT id FROM users WHERE clerk_id = %s))", (cid, cid))
                 row = cur.fetchone()
+                seat = campus_seat_for(cur, cid) if row and row[0] not in ("pro", "ultimate") else None
             conn.rollback()
         finally:
             db_pool.putconn(conn)
         if not row:
             return "anon"
-        return "paid" if row[0] in ("pro", "ultimate") else "free"
+        return "paid" if campus_seats.effective_tier(row[0], seat) in ("pro", "ultimate") else "free"
+
+    def _apply_quota(self, clerk_id):
+        """{apply_limit, apply_left, apply_ids} for a free visitor; {} if it cannot be read,
+        which leaves Apply open rather than locking someone out on our error."""
+        conn = db_pool.getconn() if db_pool else None
+        if not conn:
+            return {}
+        try:
+            ids = free_reveals.applied(conn, free_reveals.visitor_key(clerk_id, self.get_client_ip(), "apply"))
+            return {"apply_limit": free_reveals.APPLY_LIMIT,
+                    "apply_left": max(0, free_reveals.APPLY_LIMIT - len(ids)), "apply_ids": ids}
+        except Exception as e:
+            conn.rollback()
+            log.warning(f"[free] apply quota not read: {e}")
+            return {}
+        finally:
+            db_pool.putconn(conn)
 
     def _free_visible(self, clerk_id, rows, key="id", with_left=False, surface=""):
         """The rows a free or anonymous visitor may see: their ledger plus any free slots
@@ -6853,6 +7085,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
             if signed:
                 analytics.capture("apply_recorded", clerk, job_id=job_id, surface=surface,
                                   section=None, rank=query.get("r", [None])[0])
+                notify_events.notification_clicked(clerk, surface, job_id, query.get("r", [None])[0])
             self.send_response(302)
             self.send_header("Location", dest)
             self.send_header("Cache-Control", "no-store")
@@ -6895,6 +7128,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     # Follows `merged_into`: someone who paid on their email identity and
                     # arrives on their Google one is the same customer.
                     row = canonical_user(cur, clerk_id)
+                    seat = campus_seat_for(cur, clerk_id) if row and (row[2] or "free") == "free" else None
             finally:
                 db_pool.putconn(conn)
         except Exception:
@@ -6903,7 +7137,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
             return "free"
         _uid, _cid, tier, _is_pro = row
         # plan_tier is the only entitlement. is_pro is a stale legacy flag (see the feed).
-        return tier or "free"
+        # A running campus-pilot seat counts as Pro (campus_seats.effective_tier).
+        return campus_seats.effective_tier(tier or "free", seat)
 
     def intel_role(self, conn, clerk_id: str):
         """`admin` / `analyst` when this caller may use hiring intelligence, else None.
@@ -7060,7 +7295,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 email, _, password = decoded.partition(":")
                 if (email.strip().lower() == (ADMIN_EMAIL or "").strip().lower()
                         and hmac.compare_digest(
-                            hashlib.sha256(password.encode("utf-8")).hexdigest(),
+                            admin_password_hash(password),
                             ADMIN_PASSWORD_HASH)):
                     return True
             except Exception:
@@ -7214,7 +7449,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
 
         if hasattr(self, "_req_start_time"):
             dur_ms = (time.perf_counter() - self._req_start_time) * 1000
-            self.send_header("Server-Timing", f"total;dur={dur_ms:.1f}")
+            db = db_timing.server_timing()
+            self.send_header("Server-Timing", f"total;dur={dur_ms:.1f}" + (", " + db if db else ""))
 
         self.send_header("Connection", "close")
         self.close_connection = True
@@ -7243,7 +7479,41 @@ class DashboardHandler(BaseHTTPRequestHandler):
     # per distinct page body instead (a handful of pages: shell, docs, legal, 404).
     _gzip_cache: dict = {}
 
-    def send_html(self, html: str, status=200):
+    def _send_index_warming(self, path):
+        """/index before today's snapshot is in memory (right after a restart, or while a
+        failed build waits to retry). Was an empty 503, which a person saw as a blank white
+        page. Still 503 + Retry-After for crawlers and feed readers; a browser gets a page
+        that says what is happening and reloads itself (the Refresh header, no script)."""
+        if path.endswith((".json", ".xml", ".md", ".csv")) or not path.startswith(("/index", "/jobs")):
+            body, ctype = b"", "text/plain; charset=utf-8"
+        elif path.startswith("/jobs"):
+            # A hub with no saved copy while every render slot is busy (HUB_BUSY).
+            body = _hub_shell({
+                "title": "This page is loading", "canonical": f"{PUBLIC_BASE_URL}{path}",
+                "description": "Live job counts for this page are being prepared.", "jsonld": [],
+                "body": '<h1>This page is loading</h1><p class="hub-lede">'
+                        'Its live job counts are being prepared. This page reloads itself in a minute. '
+                        'Meanwhile, <a href="/feed">open your feed</a>.</p>'}).encode("utf-8")
+            ctype = "text/html; charset=utf-8"
+        else:
+            body = _hub_shell({
+                "title": "Today's hiring index is loading", "canonical": f"{PUBLIC_BASE_URL}/index",
+                "description": "The daily hiring index is being prepared.", "jsonld": [],
+                "body": '<h1>Today\'s hiring index is loading</h1><p class="hub-lede">'
+                        'The figures are being prepared. This page reloads itself in a minute. '
+                        'Meanwhile, <a href="/jobs">browse live jobs</a>.</p>'}).encode("utf-8")
+            ctype = "text/html; charset=utf-8"
+        self.send_response(503)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Retry-After", "120" if path.startswith("/jobs") else "300")
+        self.send_header("Refresh", "60")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        if body and self.command != "HEAD":
+            self.wfile.write(body)
+
+    def send_html(self, html: str, status=200, retry_after=None):
         if IS_BETA and "</body>" in html:
             html = html.replace("</body>", _BETA_BADGE + "</body>", 1)
         body_bytes = html.encode("utf-8")
@@ -7280,6 +7550,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
 
         self.send_response(status)
         self.send_header("Content-Type", "text/html; charset=utf-8")
+        if retry_after:
+            self.send_header("Retry-After", str(retry_after))
         if private:
             self.send_header("Cache-Control", "no-cache, no-store, must-revalidate, max-age=0")
             self.send_header("Pragma", "no-cache")
@@ -7289,19 +7561,23 @@ class DashboardHandler(BaseHTTPRequestHandler):
             # the page becomes eligible for the back/forward cache, which no-store forbids.
             # Public pages that are the same for everyone (job hubs) may be cached outright.
             public = getattr(self, "_cache_public", 0)
-            self.send_header("Cache-Control", f"public, max-age={public}" if public and status == 200
-                             else "no-cache")
+            self.send_header("Cache-Control",
+                             f"public, max-age={public}, stale-while-revalidate=86400"
+                             if public and status == 200 else "no-cache")
             self.send_header("ETag", etag)
             preload = getattr(self, "_preload", None)
             if preload:
                 self.send_header("Link", f"</static/{preload}>; rel=preload; as=script")
+        if getattr(self, "_noindex", False):
+            self.send_header("X-Robots-Tag", "noindex, nofollow, noarchive")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("X-Frame-Options", "DENY")
         self.send_header("X-XSS-Protection", "1; mode=block")
         self.send_security_headers()
         if hasattr(self, "_req_start_time"):
             dur_ms = (time.perf_counter() - self._req_start_time) * 1000
-            self.send_header("Server-Timing", f"total;dur={dur_ms:.1f}")
+            db = db_timing.server_timing()
+            self.send_header("Server-Timing", f"total;dur={dur_ms:.1f}" + (", " + db if db else ""))
         self.send_header("Connection", "close")
         self.close_connection = True
 
@@ -7451,6 +7727,13 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 # nothing downstream depends on this being logged as an error.
                 if not raw.strip():
                     return {}
+                # A form post is not a broken JSON body. RFC 6749 requires the OAuth token
+                # and revoke endpoints to take application/x-www-form-urlencoded, and every
+                # connector does: those callers read self._raw_body as a form when this
+                # returns {}. Trying JSON first logged a warning on every token exchange.
+                ctype = (self.headers.get("Content-Type") or "").split(";")[0].strip().lower()
+                if ctype == "application/x-www-form-urlencoded":
+                    return {}
                 return _strip_nuls(json.loads(raw.decode("utf-8")))
         except Exception as exc:
             # Request bodies can contain credentials and applicant data.
@@ -7482,6 +7765,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
         thread piling onto a database pool that is already full. Under a launch spike this
         is what keeps the server answering at all."""
         self._req_start_time = time.perf_counter()
+        db_timing.begin(getattr(self, "path", ""))
         if _request_slots.acquire(timeout=DASHBOARD_ADMISSION_WAIT_S):
             return True
         body = json.dumps({"error": "Busy",
@@ -7877,6 +8161,49 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 return
             self._cache_public = 600
             self.send_html(render_b2b_page())
+        elif path.rstrip("/") == "/intel/adopters" or (path.startswith("/intel/adopters/") and path.count("/") == 3):
+            # Who just started hiring for a tool (adopters.py): the GTM trigger list's public face.
+            if path.endswith("/"):
+                self.send_response(301)
+                self.send_header("Location", path.rstrip("/"))
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return
+            try:
+                page = render_adopters_page(path.split("/")[3] if path.count("/") == 3 else None)
+            except adopters.Unavailable:
+                self._noindex = True
+                self.send_html(render_b2b_page(), status=503, retry_after=120)
+                return
+            if page is None:
+                self.send_html(render_b2b_page(), status=404)
+                return
+            page, thin = page
+            if thin:
+                self._noindex = True    # no employer to show today: not a page for search engines
+            self._cache_public = 3600
+            self.send_html(page)
+            return
+        elif path.startswith("/media/demo/") and path.count("/") == 4:
+            _, _, _, aud, fname = path.split("/")
+            demo_videos.serve(self, aud, fname)
+            return
+        elif (path.startswith("/intel/") and path.rstrip("/").endswith("/demo")
+              and path.split("/")[2:3] and path.split("/")[2] in b2b_pages.AUDIENCES):
+            aud = path.split("/")[2]
+            if path.endswith("/") or path.count("/") != 3:
+                self.send_response(301)
+                self.send_header("Location", f"/intel/{aud}/demo")
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return
+            page = render_demo_page(aud)
+            if page is None:
+                self.send_html(render_b2b_page(aud), status=404)
+                return
+            self._cache_public = 600
+            self.send_html(page)
+            return
         elif (path.rstrip("/").startswith(("/intel/", "/hiring-intelligence/"))
               and path.rstrip("/").split("/")[-1] in b2b_pages.AUDIENCES):
             if path.endswith("/"):
@@ -7919,6 +8246,89 @@ class DashboardHandler(BaseHTTPRequestHandler):
 
         elif path in ("/support", "/support/"):
             self.send_html(render_connector_page("support"))
+            return
+
+        # Campus pilot kit (BL-22, campus.py): the placement-team demo with labelled sample data.
+        elif path.startswith("/campus/join/") and path.count("/") == 3:
+            # A campus pilot's invite link (campus_seats.py). Never indexed: the token is the key.
+            token = path.split("/")[3]
+            cohort = None
+            if db_pool:
+                conn = db_pool.getconn()
+                try:
+                    with conn.cursor() as cur:
+                        cohort = campus_seats.by_token(cur, token)
+                    conn.rollback()
+                except Exception as e:
+                    log.warning("campus join lookup failed: %s", e)
+                finally:
+                    db_pool.putconn(conn)
+            page = campus_seats.render_join(cohort)
+            self._noindex = True
+            self.send_html(_render_site_page("campus", page["title"], "Join your college's placement pilot on Employed.",
+                                             page["body"], default_light=True),
+                           status=200 if page["found"] else 404)
+            return
+        elif path.startswith("/campus/report/") and path.count("/") == 3:
+            # The officer's batch report (campus_report.py): aggregates only, opened by its link.
+            token = path.split("/")[3]
+            report = None
+            if db_pool:
+                conn = db_pool.getconn()
+                try:
+                    with conn.cursor() as cur:
+                        cohort = campus_seats.by_officer_token(cur, token)
+                        report = campus_report.build(cur, cohort) if cohort else None
+                    conn.rollback()
+                except Exception as e:
+                    conn.rollback()
+                    log.warning("campus report failed: %s", e)
+                finally:
+                    db_pool.putconn(conn)
+            if report:
+                analytics.capture("dashboard_viewed", "campus-officer", institution_id=cohort["id"])
+            page = campus_report.render(report, token)
+            self._noindex = True
+            self.send_html(_render_site_page("campus", page["title"], "Batch report for a campus pilot.",
+                                             page["body"], wide=True, default_light=True),
+                           status=200 if page["found"] else 404)
+            return
+        elif path in ("/campus", "/campus/"):
+            if path.endswith("/"):
+                self.send_response(301)
+                self.send_header("Location", "/campus")
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return
+            _track_blog_view(self, "campus", event="campus_demo_viewed")
+            self._cache_public = 600
+            self.send_html(render_campus_page())
+            return
+
+        # Shareable one-page briefs (briefs.py): unlisted, noindex, live numbers on every open.
+        elif path.startswith("/brief/"):
+            parts = path.strip("/").split("/")
+            brief = None
+            if len(parts) == 3 and db_pool:
+                conn = None
+                try:
+                    conn = db_pool.getconn()
+                    brief = briefs.load(conn, parts[1], parts[2])
+                except Exception as e:
+                    log.warning("brief load failed: %s", e)
+                finally:
+                    if conn:
+                        db_pool.putconn(conn)
+            self._noindex = True
+            if not brief:
+                self.send_html(_render_site_page("brief", "Brief not found", "This brief link is not valid.",
+                                                 '<div class="brief"><h1>This brief link is not valid.</h1>'
+                                                 '<p class="sub">Ask whoever sent it for a fresh one.</p></div>',
+                                                 extra_css=briefs.PAGE_CSS, wide=True,
+                                                 head_extra='<meta name="robots" content="noindex, nofollow">'), 404)
+                return
+            _track_blog_view(self, "brief", event="brief_viewed")
+            self.send_html(render_brief_page(brief))
             return
 
         elif path == "/demo" or path in ("/demo/", "/demo/assistant", "/demo/assistant/"):
@@ -7974,6 +8384,22 @@ class DashboardHandler(BaseHTTPRequestHandler):
         # 2c. Static product media the landing page embeds (real screenshots/demo
         # clips). See send_asset() for why this can't be tricked into serving anything
         # outside scraper/assets/.
+        elif path.startswith("/assets/site-") and path.endswith(".css"):
+            # A stale hash (a page cached across a deploy) still gets today's CSS, briefly cached.
+            # Pre-gzipped once at import (217 KB -> ~35 KB); the perf budget fails on plain text.
+            gzip_ok = self.supports_gzip()
+            body = _SITE_CSS_GZ if gzip_ok else _SITE_CSS_BYTES
+            self.send_response(200)
+            self.send_header("Content-Type", "text/css; charset=utf-8")
+            self.send_header("Cache-Control", "public, max-age=31536000, immutable" if path == _SITE_CSS_HREF
+                             else "public, max-age=300")
+            self.send_header("Vary", "Accept-Encoding")
+            if gzip_ok:
+                self.send_header("Content-Encoding", "gzip")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
         elif path.startswith("/assets/jobmap") and path.endswith(".js"):
             self._serve_jobmap_js(path)
             return
@@ -8054,13 +8480,10 @@ class DashboardHandler(BaseHTTPRequestHandler):
             self.wfile.write(png)
             return
 
-        elif path in ("/index", "/index/", "/index.json", "/index.md", "/index/feed.xml", "/index/board.json"):
+        elif path in ("/index", "/index/", "/index.json", "/index.md", "/index.csv", "/index/feed.xml", "/index/board.json"):
             snap = hiring_index.get_snapshot(db_pool, wait=False) if db_pool else None
             if snap is None:
-                self.send_response(503)
-                self.send_header("Retry-After", "300")
-                self.send_header("Content-Length", "0")
-                self.end_headers()
+                self._send_index_warming(path)
                 return
             if path == "/index/":
                 self.send_response(301)
@@ -8078,11 +8501,14 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     out = _IX_HTML[k] = hiring_index.board_json(snap)
                 self.send_text(out, "application/json; charset=utf-8", max_age=3600)
                 return
+            if path == "/index.csv":
+                self.send_text(hiring_index.to_csv(snap), "text/csv; charset=utf-8", max_age=3600, allow_cors=True)
+                return
             if path == "/index/feed.xml":
                 self.send_text(hiring_index.to_rss(snap, PUBLIC_BASE_URL), "application/rss+xml; charset=utf-8", max_age=3600)
                 return
             if path == "/index.md":
-                self.send_text(hiring_index.to_markdown(snap), "text/markdown; charset=utf-8", max_age=3600)
+                self.send_text(hiring_index.to_markdown(snap, PUBLIC_BASE_URL), "text/markdown; charset=utf-8", max_age=3600)
                 return
             self._cache_public = 3600
             self.send_html(_ix_html("index", snap, lambda: hiring_index.render(snap, PUBLIC_BASE_URL)))
@@ -8090,11 +8516,27 @@ class DashboardHandler(BaseHTTPRequestHandler):
 
         elif path.startswith("/index/") and path not in ("/index/feed.xml", "/index/board.json"):
             snap = hiring_index.get_snapshot(db_pool, wait=False) if db_pool else None
+            if snap is None:
+                # Cold start: the section may well exist once the snapshot loads, so this
+                # is "not yet" (503), not "no such page" (404, which crawlers drop).
+                self._send_index_warming(path)
+                return
             seg = path[len("/index/"):].rstrip("/")
             html_out = None
             if snap is not None:
                 if seg == "archive":
                     html_out = _ix_html("archive", snap, lambda: hiring_index.render_archive(snap, PUBLIC_BASE_URL))
+                elif seg.startswith("vs/"):
+                    hit = hiring_index.vs_lookup(snap, seg[3:])
+                    if hit and hit[0] != seg[3:]:
+                        # One URL per pair: the reversed order redirects to the canonical one.
+                        self.send_response(301)
+                        self.send_header("Location", "/index/vs/" + hit[0])
+                        self.send_header("Content-Length", "0")
+                        self.end_headers()
+                        return
+                    if hit:
+                        html_out = _ix_html("vs:" + hit[0], snap, lambda: hiring_index.render_vs(snap, hit[0], PUBLIC_BASE_URL))
                 elif seg in hiring_index.SECTIONS:
                     html_out = _ix_html("section:" + seg, snap, lambda: hiring_index.render_section(snap, seg, PUBLIC_BASE_URL))
                 elif re.fullmatch(r"20\d\d-(0[1-9]|1[0-2])", seg) and seg in (snap.get("issues") or {}):
@@ -8113,17 +8555,22 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 return
             if isinstance(page, dict):
                 self.send_response(301)
-                self.send_header("Location", page["redirect"])
+                _qs = urllib.parse.urlparse(self.path).query
+                self.send_header("Location", page["redirect"] + ("?" + _qs if _qs else ""))
                 self.send_header("Cache-Control", "public, max-age=86400")
                 self.send_header("Content-Length", "0")
                 self.end_headers()
                 return
             self._cache_public = 600
-            self.send_html(page)
+            # D3 (#445): a reel or DM link's UTM and intent ride on to the page's app link.
+            self.send_html(links.carry(page, urllib.parse.urlparse(self.path).query))
             return
 
         elif path == "/jobs" or path.startswith("/jobs/"):
             page = render_job_hub(path.rstrip("/") or "/jobs")
+            if page is HUB_BUSY:
+                self._send_index_warming(path)
+                return
             # Cookieless, like blog_view: the hub pages are where search traffic lands, and
             # they carry no PostHog script, so this is the only record of that channel.
             _track_blog_view(self, "hub", path, event="hub_view")
@@ -8131,7 +8578,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 self.send_html(render_hub_404(), status=404)
                 return
             self._cache_public = 600
-            self.send_html(page)
+            self.send_html(links.carry(page, urllib.parse.urlparse(self.path).query))
             return
 
         elif path == "/llms.txt":
@@ -8186,6 +8633,18 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     # A failed read is returned (as absent, not as a number) but never cached.
                     if ok:
                         set_cached_response("stats_live", cached, ttl_seconds=900)
+            self.send_json(cached, cache_control=_PUBLIC_CACHE)
+            return
+
+        elif path == "/api/landing/sample":
+            cached = get_cached_response("landing_sample", ttl_seconds=3600)
+            if cached is None:
+                with _single_flight("landing_sample"):
+                    cached = get_cached_response("landing_sample", ttl_seconds=3600)
+                    if cached is None:
+                        cached, ok = _build_landing_sample()
+                        if ok:
+                            set_cached_response("landing_sample", cached, ttl_seconds=3600)
             self.send_json(cached, cache_control=_PUBLIC_CACHE)
             return
 
@@ -8288,6 +8747,12 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             (user_id, is_pro, plan_tier, ref_code, coins, friends,
                              is_suspended, susp_reason, susp_until, appeal_text,
                              appeal_at) = u_row
+                            # A running campus-pilot seat makes the plan Pro for the feed and alerts
+                            # (campus_seats.py); the app hides every paywall while it lasts.
+                            _seat = campus_seat_for(cur, clerk_id) if plan_tier not in ("pro", "ultimate") else None
+                            if _seat:
+                                user_info["campus_seat"] = _seat
+                            plan_tier = campus_seats.effective_tier(plan_tier, _seat)
                             user_info["is_pro"] = plan_tier in ("pro", "ultimate") or ENABLE_DEV_BYPASS
                             user_info["plan_tier"] = plan_tier if not ENABLE_DEV_BYPASS else "pro"
                             if not ref_code:
@@ -8388,7 +8853,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
             self.send_json({"domains": get_all_supported_domains(), "fields": UI_FIELD_LABELS,
                             "kinds": UI_KIND_LABELS, "levels": UI_LEVEL_LABELS,
                             "locations": _live_location_options(),
-                            "education": [[v, lbl] for v, lbl in UI_EDUCATION_LEVELS]})
+                            "education": [[v, lbl] for v, lbl in UI_EDUCATION_LEVELS]},
+                           cache_control=_PUBLIC_CACHE)  # same for every visitor; asked on every first visit
             return
 
         # 6b. The onboarding + filter vocabulary: the category tree, geography, fields of
@@ -8429,7 +8895,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     log.warning(f"onboarding popularity read failed: {e}")
                     cached = {}
                 set_cached_response("onboarding_popularity", cached, ttl_seconds=60)
-            self.send_json(cached)
+            self.send_json(cached, cache_control=_PUBLIC_CACHE)
             return
 
         # 7. Jobs Feed API
@@ -8551,6 +9017,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             # The payment webhook writes plan_tier and is_pro together, and
                             # reconcile_subscriptions.py re-checks the legacy rows with Dodo.
                             if (u_row[2] or "free") in ("pro", "ultimate"): is_pro_access = True
+                            elif campus_seat_for(cur, user_clerk_id):
+                                is_pro_access = True        # a running campus-pilot seat
                             resume_text = _strip_nuls(u_row[1] or "")
                             if not ENABLE_DEV_BYPASS:
                                 plan_tier = u_row[2] or "free"
@@ -8793,13 +9261,23 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         # devtools Network tab away for anyone who looked. A paywall the
                         # server does not enforce is not a paywall.
                         paywall_triggered = not is_pro_access and total_eligible > FREE_TIER_ROWS
-                        free_locked = False
+                        # Position-bias experiment (position_swap.py): off unless
+                        # POSITION_SWAP_RATE is set. Paid, first page, default sort, no search.
+                        swap_k = None
+                        if (is_pro_access and not search_query and page_no == 0 and sort_by == "match"):
+                            _sk = position_swap.choose(user_clerk_id, datetime.datetime.now(datetime.timezone.utc).date())
+                            if _sk and position_swap.apply(jobs, _sk, getattr(scored_jobs, "exact_total", None)):
+                                swap_k = _sk
+                                position_swap.VIEWS.note(datetime.datetime.now(datetime.timezone.utc).date(), _sk)
+                        apply_quota = {}
                         if not is_pro_access:
-                            # One ledger per visitor, shared with the map: the same ten roles
-                            # wherever they are asked for, never a fresh ten because a filter,
-                            # sort, page or pin changed (free_reveals.py).
-                            jobs = self._free_visible(user_clerk_id, jobs, key="id")
-                            free_locked = len(jobs) < min(FREE_TIER_ROWS, total_eligible)
+                            # Every list is its own best FREE_TIER_ROWS; the gate is on Apply
+                            # (free_reveals.py), so no view can come back nearly empty.
+                            jobs = jobs[:FREE_TIER_ROWS]
+                            apply_quota = self._apply_quota(user_clerk_id)
+                            log.info("[free] feed visitor=%s shown=%d eligible=%d apply_left=%s",
+                                     free_reveals.visitor_key(user_clerk_id, self.get_client_ip()),
+                                     len(jobs), total_eligible, apply_quota.get("apply_left"))
 
                         self.send_json({
                             "jobs": jobs,
@@ -8813,9 +9291,10 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             "is_pro": is_pro_access,
                             "plan_tier": plan_tier,
                             "paywall_triggered": paywall_triggered,
-                            # True when the free ten were already shown for other filters, so
-                            # this view holds fewer than ten of its own.
-                            "free_locked": free_locked,
+                            "swap_k": swap_k,
+                            # Free accounts only: apply_limit, apply_left and the ids already
+                            # counted today (opening one of those again is free).
+                            **apply_quota,
                             # Paging through the whole eligible set: the browser asks for
                             # page + 1 while has_more, as the reader scrolls.
                             "page": getattr(scored_jobs, "page", 0),
@@ -9141,6 +9620,96 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     db_pool.putconn(conn)
             return
 
+        elif path == "/api/campus/sample":
+            # The /campus demo dashboard: made-up numbers from the batch typed, never a DB read.
+            q1 = lambda k: (query.get(k) or [None])[0]   # noqa: E731
+            self.send_json(campus.sample(q1("batch"), q1("degree"), q1("branch"), q1("students")),
+                           cache_control=_PUBLIC_CACHE)
+            return
+
+        elif path == "/api/admin/adopters.csv":
+            # The full trigger list for outbound: every employer that newly named ?tool= (adopters.py).
+            if not self.require_admin_auth():
+                return
+            tool = adopters.SLUG_TO_TOOL.get((query.get("tool") or [""])[0].strip().lower())
+            if not tool:
+                self.send_json({"error": "Unknown tool.", "tools": sorted(adopters.SLUG_TO_TOOL)}, 400)
+                return
+            country = (query.get("country") or [""])[0].strip().lower() or None
+            try:
+                res = adopters.cached(db_pool, tool, country)
+            except adopters.Unavailable:
+                self.send_json({"error": "Still computing. Retry in two minutes."}, 503)
+                return
+            self.send_text(adopters.to_csv(res), "text/csv; charset=utf-8")
+            return
+        elif path == "/api/admin/reel-pack":
+            # This week's reel data pack (reel_pack.py), kept six hours: five lists with hooks.
+            if not self.require_admin_auth():
+                return
+            hit = _REEL_PACK.get("v")
+            if hit and time.time() - hit[0] < 6 * 3600 and not query.get("fresh"):
+                self.send_json(hit[1])
+                return
+            conn = None
+            try:
+                conn = db_pool.getconn()
+                largest = reel_pack.largest_employers(conn)
+                conn.commit()
+            except Exception as e:
+                log.warning("reel pack employers failed: %s", e)
+                largest = []
+            finally:
+                if conn:
+                    db_pool.putconn(conn)
+            pack = reel_pack.build(_intel_fetch, largest)
+            _REEL_PACK["v"] = (time.time(), pack)
+            self.send_json(pack)
+        elif path == "/api/admin/briefs":
+            # Every brief made, newest first, with how often each was opened.
+            if not self.require_admin_auth():
+                return
+            conn = None
+            try:
+                conn = db_pool.getconn()
+                self.send_json(briefs.admin_list(conn, int(query.get("limit", ["200"])[0] or 200)))
+            except Exception as e:
+                log.warning("admin briefs failed: %s", e)
+                self.send_json({"error": str(e)}, 500)
+            finally:
+                if conn:
+                    db_pool.putconn(conn)
+        elif path == "/api/admin/campus/cohorts":
+            # Campus pilot cohorts with their invite links and seats taken (campus_seats.py).
+            if not self.require_admin_auth():
+                return
+            conn = db_pool.getconn()
+            try:
+                with conn.cursor() as cur:
+                    rows = campus_seats.admin_list(cur)
+                conn.rollback()
+            finally:
+                db_pool.putconn(conn)
+            for r in rows:
+                r["join_url"] = campus_seats.join_url(PUBLIC_BASE_URL, r)
+            self.send_json({"cohorts": rows})
+            return
+        elif path == "/api/admin/campus-pilots":
+            # Pilot requests from /campus, newest first. Name and phone live only here.
+            if not self.require_admin_auth():
+                return
+            conn = None
+            try:
+                conn = db_pool.getconn()
+                self.send_json(campus.admin_list(conn, int(query.get("limit", ["200"])[0] or 200)))
+            except Exception as e:
+                log.warning("admin campus pilots failed: %s", e)
+                self.send_json({"error": str(e)}, 500)
+            finally:
+                if conn:
+                    db_pool.putconn(conn)
+            return
+
         elif path == "/api/admin/coverage-requests":
             # Employers analysts asked us to cover, most-requested first (coverage_requests.py).
             if not self.require_admin_auth():
@@ -9324,7 +9893,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     rec = cur.fetchone()
                     cols = ["country", "method", "currency", "upi_id", "paypal_email", "account_holder",
                             "bank_name", "swift_bic", "iban", "account_number", "routing", "bank_country"]
-                    payout = referral_payouts.mask(dict(zip(cols, rec))) if rec else None
+                    payout = referral_payouts.mask(referral_payouts.unseal_record(dict(zip(cols, rec)))) if rec else None
                     self.send_json({"payout": payout, "reward": referral_payouts.REWARD_NOTE}, 200)
             finally:
                 db_pool.putconn(conn)
@@ -9423,7 +9992,10 @@ class DashboardHandler(BaseHTTPRequestHandler):
                                     "message": "Hiring intelligence requires an organisation seat."},
                                    status=403)
                     return
-            _cached_intel = get_cached_response("org_hiring_intel", ttl_seconds=60)
+            # Live postings only, every aggregate: the sector, seniority and role-type splits
+            # used to count every row ever scraped, closed ones included, under an "active
+            # roles" label. They move once per scrape, so fifteen minutes is fresh.
+            _cached_intel = get_cached_response("org_hiring_intel", ttl_seconds=900)
             if _cached_intel is not None:
                 self.send_json(dict(_cached_intel, org_id=org_id))
                 return
@@ -9455,7 +10027,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
 
                         cur.execute("""
                         SELECT COALESCE(industry_domain, 'unclassified'), COUNT(*) as cnt
-                        FROM jobs GROUP BY industry_domain ORDER BY cnt DESC LIMIT 5;
+                        FROM jobs WHERE is_active = TRUE GROUP BY industry_domain ORDER BY cnt DESC LIMIT 5;
                         """)
                         for row in cur.fetchall():
                             intel_data["sector_velocity"][row[0]] = f"{row[1]} active roles"
@@ -9468,13 +10040,13 @@ class DashboardHandler(BaseHTTPRequestHandler):
                                 WHEN yoe_min BETWEEN 3 AND 5 THEN 'Mid (3-5 YOE)'
                                 ELSE 'Senior (5+ YOE)'
                             END as exp_bracket, COUNT(*) as cnt
-                        FROM jobs GROUP BY exp_bracket ORDER BY cnt DESC;
+                        FROM jobs WHERE is_active = TRUE GROUP BY exp_bracket ORDER BY cnt DESC;
                         """)
                         intel_data["experience_spread"] = {row[0]: row[1] for row in cur.fetchall()}
 
                         cur.execute("""
                         SELECT COALESCE(role_type, 'unclassified'), COUNT(*) as cnt
-                        FROM jobs GROUP BY role_type ORDER BY cnt DESC;
+                        FROM jobs WHERE is_active = TRUE GROUP BY role_type ORDER BY cnt DESC;
                         """)
                         intel_data["role_types"] = {row[0]: row[1] for row in cur.fetchall()}
 
@@ -9518,7 +10090,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         intel_data["ats_market_share"] = dict(sorted(ats_counts.items(), key=lambda kv: -kv[1])[:8])
 
                     db_pool.putconn(conn)
-                    set_cached_response("org_hiring_intel", intel_data, ttl_seconds=60)
+                    set_cached_response("org_hiring_intel", intel_data, ttl_seconds=900)
                 self.send_json(intel_data)
             except Exception as e:
                 self.send_json({"error": str(e)}, 500)
@@ -9551,7 +10123,9 @@ class DashboardHandler(BaseHTTPRequestHandler):
             # price band it also feeds is display-only and the real charge is resolved by
             # Dodo from the billing country instead.
             table["country"] = (self.headers.get("CF-IPCountry", "") or "").upper()[:2]
-            self.send_json(table)
+            # Per visitor (it follows their IP), so never shared at the edge - but the same
+            # browser asking again within five minutes gets the same answer.
+            self.send_json(table, cache_control="private, max-age=300")
             return
 
         elif path == "/api/pricing/ppp":
@@ -9561,7 +10135,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
             table = dodo_payments.pricing_table(band)
             plans = {p["tier"]: p["amount"] for p in table["plans"]}
             self.send_json({
-                "eligible_for_ppp": band == "low",
+                "eligible_for_ppp": dodo_payments.PRICE_BANDS.get(band, {}).get("tier", "high") != "high",
                 "country": self.client_country() or "",
                 "currency": table["currency"],
                 "pro_monthly": plans.get("pro"),
@@ -9651,6 +10225,13 @@ class DashboardHandler(BaseHTTPRequestHandler):
         # row; a job that has since been purged/deactivated still returns its tracked
         # status with whatever fields survive (LEFT JOIN, not INNER) rather than the
         # user's own application history silently losing entries.
+        elif path == "/api/user/fake-door":
+            # BL-20: whether the fake-door run is on and this account's price per feature
+            # (surveys.py). Who sees a tile is decided in the page.
+            clerk_id = self.resolve_clerk_id(query.get("clerk_id", ["dev_admin"])[0])
+            self.send_json(surveys.fake_door_config(clerk_id))
+            return
+
         elif path == "/api/user/applications":
             clerk_id = self.resolve_clerk_id(query.get("clerk_id", ["dev_admin"])[0])
             if clerk_id == "dev_admin" and not ENABLE_DEV_BYPASS:
@@ -10033,7 +10614,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         "referrer_signups": r[16],
                         # Where to pay the referrer, in full. This route is admin-only; it is never
                         # returned to the user, who sees masked details on their own profile.
-                        "referrer_payout": ({k: v for k, v in r[17].items() if k not in ("user_id", "updated_at")}
+                        "referrer_payout": ({k: v for k, v in referral_payouts.unseal_record(r[17]).items()
+                                             if k not in ("user_id", "updated_at")}
                                             if r[17] else None),
                     } for r in cur.fetchall()]
 
@@ -10617,7 +11199,11 @@ class DashboardHandler(BaseHTTPRequestHandler):
             msg = self.parse_body_json()
             port = getattr(self.server, "server_port", 8050)
             client = Guaq(auth_key, f"http://127.0.0.1:{port}")
-            res = mcp_transport.handle_direct_http_mcp(client, msg)
+            user_id = ""
+            if auth_key.startswith("guaq_oauth_"):
+                import oauth_flow
+                user_id = (oauth_flow.validate_oauth_token(auth_key) or {}).get("clerk_id", "")
+            res = mcp_transport.handle_direct_http_mcp(client, msg, mcp_transport.caller_for(self.headers, user_id))
             if res is None:
                 # Only notifications or responses in the body: 202 Accepted, no body.
                 self.send_response(202)
@@ -10821,7 +11407,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
             password = form.get("password", [""])[0] or ""
             ok = (email.lower() == (ADMIN_EMAIL or "").strip().lower()
                   and hmac.compare_digest(
-                      hashlib.sha256(password.encode("utf-8")).hexdigest(),
+                      admin_password_hash(password),
                       ADMIN_PASSWORD_HASH))
             if not ok:
                 # Same message for a wrong address and a wrong password: which of the two
@@ -10852,9 +11438,10 @@ class DashboardHandler(BaseHTTPRequestHandler):
             if self.refuse_anonymous_write(
                     self.resolve_clerk_id(body.get("clerk_id", "dev_admin"))):
                 return
+            _link = body.get("resume_url") or body.get("google_doc_url") or ""
             try:
-                if body.get("google_doc_url"):
-                    text = resume_parser.fetch_google_doc_text(body["google_doc_url"])
+                if _link:
+                    text = resume_parser.fetch_resume_link_text(_link)
                 else:
                     filename = body.get("filename", "")
                     data_b64 = body.get("data_base64", "")
@@ -10866,7 +11453,12 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 fields = resume_parser.parse_profile_fields(text)
                 self.send_json({"fields": fields})
             except ValueError as e:
-                self.send_json({"error": str(e)}, status=400)
+                # Logged by category, never the link or the file name: these 400s were
+                # invisible until 15 Dec 2026, which is how 71 of them went unnoticed.
+                log.info("resume import refused (%s): %s",
+                         resume_parser.link_kind(_link) if _link else "file", str(e)[:120])
+                self.send_json({"error": str(e), "kind": resume_parser.link_kind(_link) if _link else "file"},
+                               status=400)
             except Exception as e:
                 log.error(f"Error in /api/onboarding/import-resume: {e}")
                 self.send_json({"error": "Could not read that resume."}, status=400)
@@ -11004,6 +11596,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     email = (cur.fetchone() or [""])[0] or ""
                     notification_prefs.set_enabled(cur, row[1], channel, category,
                                                    bool(body.get("enabled", True)), email=email)
+                    if bool(body.get("enabled", True)):
+                        notify_events.alert_created(row[1], category, channel)
                 conn.commit()
                 with conn.cursor() as cur:
                     prefs = notification_prefs.all_prefs(cur, row[1], email=email)
@@ -11025,6 +11619,151 @@ class DashboardHandler(BaseHTTPRequestHandler):
             finally:
                 db_pool.putconn(conn)
             return
+        if path == "/api/admin/briefs":
+            # Make a shareable brief: {"kind": "vc"|"uni", "title", ...} (briefs.normalise).
+            if not self.require_admin_auth():
+                return
+            conn = None
+            try:
+                conn = db_pool.getconn()
+                out = briefs.create(conn, str((body or {}).get("kind") or ""), body or {}, created_by="admin")
+                out["url"] = PUBLIC_BASE_URL.rstrip("/") + out["url"]
+                self.send_json(out, 201)
+            except ValueError as e:
+                self.send_json({"error": "invalid", "message": str(e)}, 400)
+            except Exception as e:
+                log.warning("admin brief create failed: %s", e)
+                self.send_json({"error": str(e)}, 500)
+            finally:
+                if conn:
+                    db_pool.putconn(conn)
+            return
+        if path == "/api/campus/join":
+            # A student claims a campus pilot seat after signing in (campus_seats.join). The
+            # browser kept the invite token and their batch from /campus/join/<token>.
+            clerk_id = self.resolve_clerk_id((body or {}).get("clerk_id", "dev_admin"))
+            if self.refuse_anonymous_write(clerk_id):
+                return
+            b = body or {}
+            conn = db_pool.getconn()
+            try:
+                with conn.cursor() as cur:
+                    ok, msg, cohort = campus_seats.join(cur, str(b.get("token") or ""), clerk_id, b.get("batch_year"),
+                                                        str(b.get("degree") or ""), str(b.get("branch") or ""))
+                conn.commit() if ok else conn.rollback()
+            except Exception as e:
+                conn.rollback()
+                log.warning("campus join failed: %s", e)
+                self.send_json({"error": "Could not join right now. Try again in a minute."}, 500)
+                return
+            finally:
+                db_pool.putconn(conn)
+            if ok:
+                analytics.capture("seat_joined", clerk_id, institution_id=cohort["id"])
+                self.send_json({"ok": True, "message": msg, "institution": cohort["name"],
+                                "ends_on": cohort["ends_on"].isoformat()})
+            else:
+                self.send_json({"ok": False, "error": msg}, 400 if cohort else 404)
+            return
+        if path == "/api/campus/syllabus":
+            # The report link is the credential. Only recognised skill names are kept.
+            b = body or {}
+            conn = db_pool.getconn()
+            try:
+                with conn.cursor() as cur:
+                    cohort = campus_seats.by_officer_token(cur, str(b.get("token") or ""))
+                    n = campus_report.store_syllabus(cur, cohort["id"], str(b.get("text") or "")) if cohort else 0
+                conn.commit()
+            except Exception as e:
+                conn.rollback()
+                log.warning("campus syllabus failed: %s", e)
+                self.send_json({"error": "Could not read that right now. Try again in a minute."}, 500)
+                return
+            finally:
+                db_pool.putconn(conn)
+            if not cohort:
+                self.send_json({"ok": False, "error": "This report link is not valid."}, 404)
+            else:
+                self.send_json({"ok": True, "skills": n})
+            return
+        if path == "/api/admin/campus/cohorts":
+            # Create a cohort (an institution's pilot) and its invite link, or change one:
+            # {"id": n, "active": false} revokes it, {"id": n, "rotate": true} issues a new link.
+            if not self.require_admin_auth():
+                return
+            b = body or {}
+            conn = db_pool.getconn()
+            try:
+                with conn.cursor() as cur:
+                    if b.get("id"):
+                        cid = int(b["id"])
+                        if "report_email" in b:          # set the weekly address; the link stays as it is
+                            officer = campus_seats.set_report(cur, cid, str(b.get("report_email") or ""))
+                            changed = officer is not None
+                        else:
+                            changed = campus_seats.set_active(cur, cid, bool(b.get("active", True)),
+                                                              rotate=bool(b.get("rotate")))
+                            officer = campus_seats.set_report(cur, cid) if changed else None
+                        conn.commit()
+                        self.send_json({"ok": changed, **({"report_url": campus_report.report_url(
+                            PUBLIC_BASE_URL, {"officer_token": officer})} if officer else {})},
+                            200 if changed else 404)
+                        return
+                    ends = b.get("ends_on")
+                    c = campus_seats.create_cohort(
+                        cur, str(b.get("name") or ""),
+                        ends_on=datetime.date.fromisoformat(ends) if ends else None,
+                        batch_year=int(b["batch_year"]) if b.get("batch_year") else None,
+                        degrees=b.get("degrees") or (), branches=b.get("branches") or (),
+                        seat_limit=int(b.get("seat_limit") or campus_seats.SEAT_LIMIT),
+                        org_id=int(b["org_id"]) if b.get("org_id") else None, created_by="admin")
+                    officer = campus_seats.set_report(cur, c["id"], str(b.get("report_email") or ""))
+                conn.commit()
+            except ValueError as e:
+                conn.rollback()
+                self.send_json({"error": str(e)}, 400)
+                return
+            finally:
+                db_pool.putconn(conn)
+            analytics.capture("invite_link_created", "campus-admin", institution_id=c["id"])
+            c["starts_on"], c["ends_on"] = c["starts_on"].isoformat(), c["ends_on"].isoformat()
+            self.send_json({**c, "join_url": campus_seats.join_url(PUBLIC_BASE_URL, c),
+                            "report_url": campus_report.report_url(PUBLIC_BASE_URL, {"officer_token": officer})}, 201)
+            return
+        if path == "/api/campus/pilot-request":
+            # "Start a 90-day pilot" on /campus (campus.py). Public: a placement officer has no
+            # account yet. A lead for the founder, never a provisioned org.
+            if (body or {}).get("_honey"):
+                self.send_json({"ok": True})
+                return
+            req, bad = campus.normalise_request(body or {})
+            if bad:
+                self.send_json({"error": "invalid", "fields": bad}, status=400)
+                return
+            conn = None
+            try:
+                conn = db_pool.getconn()
+                out = campus.record_request(conn, req)
+            except Exception as e:
+                log.warning("campus pilot request failed: %s", e)
+                if conn:
+                    conn.rollback()
+                self.send_json({"error": "not_saved"}, status=500)
+                return
+            finally:
+                if conn:
+                    db_pool.putconn(conn)
+            if not out["repeat"]:
+                try:
+                    analytics.capture("pilot_requested", "campus-anonymous", request_id=out["id"],
+                                      students=req["students"], degree=req["degree"], branch=req["branch"],
+                                      batch=req["batch"], utm_source=req["utm_source"],
+                                      **{"$process_person_profile": False})
+                except Exception:
+                    pass
+            self.send_json({"ok": True})
+            return
+
         if path == "/api/intel/coverage-request":
             # "Request coverage" for names portfolio mode could not find (coverage_requests.py).
             clerk_id = self.resolve_clerk_id(body.get("clerk_id", "dev_admin"))
@@ -11245,7 +11984,14 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         return
                     cols = ["country", "method", "currency", "upi_id", "paypal_email", "account_holder",
                             "bank_name", "swift_bic", "iban", "account_number", "routing", "bank_country"]
-                    vals = [record.get(c, "") or None for c in cols]
+                    try:
+                        sealed = referral_payouts.seal_record(record)
+                    except RuntimeError:
+                        # No SECRETS_ENC_KEY: refuse rather than keep bank details in plaintext.
+                        self.send_json({"error": "Payout details cannot be stored right now. "
+                                                 "Please try again later."}, 503)
+                        return
+                    vals = [sealed.get(c, "") or None for c in cols]
                     cur.execute(
                         "INSERT INTO referral_payout_details (user_id, " + ", ".join(cols) + ", updated_at) "
                         "VALUES (%s, " + ", ".join(["%s"] * len(cols)) + ", NOW()) "
@@ -11315,6 +12061,17 @@ class DashboardHandler(BaseHTTPRequestHandler):
             leadership_track = (body.get("leadership_track") or "").strip().lower()
             if leadership_track not in ("ic", "manager"):
                 leadership_track = None
+            # BL-17. None = the key was not sent (an older cached client): keep what is
+            # stored. "" = sent and cleared.
+            job_deadline = permission_end = None
+            if "job_deadline" in body:
+                job_deadline = str(body.get("job_deadline") or "").strip().lower()
+                if job_deadline not in JOB_DEADLINES:
+                    job_deadline = ""
+            if "permission_end" in body:
+                permission_end = str(body.get("permission_end") or "").strip()
+                if not re.fullmatch(r"20\d\d-(0[1-9]|1[0-2])", permission_end):
+                    permission_end = ""
             # The wizard now autosaves this same payload after every step (not just at
             # the end) so a browser-back or an abandoned tab doesn't lose progress -
             # but every prior write to this endpoint unconditionally set
@@ -11365,37 +12122,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         is_free = bool((not existing) or existing[4])
 
                         if raw_referred_by:
-                            cur.execute("SELECT id FROM users WHERE LOWER(referral_code) = %s", (referred_by,))
-                            referrer = cur.fetchone()
-                            if not referrer:
-                                ref_info.update({
-                                    "status": "invalid_code",
-                                    "message": f"Referral code '{raw_referred_by}' was not found. Please verify the code and try again."
-                                })
-                                referred_by = None
-                            elif own_id and referrer[0] == own_id:
-                                ref_info.update({
-                                    "status": "self_referral",
-                                    "message": "You cannot use your own referral code."
-                                })
-                                referred_by = None
-                            elif already_referred:
-                                ref_info.update({
-                                    "status": "already_used",
-                                    "message": "A referral code has already been applied to your account."
-                                })
-                                referred_by = None
-                            elif not fresh_account or not is_free:
-                                ref_info.update({
-                                    "status": "account_too_old",
-                                    "message": "Referral codes can only be applied to newly created accounts (within 24 hours of signup)."
-                                })
-                                referred_by = None
-                            else:
-                                ref_info.update({
-                                    "status": "accepted",
-                                    "message": "Referral code accepted! Thank you for joining through your friend."
-                                })
+                            ref_info, referred_by = referral_verdict(cur, raw_referred_by, own_id,
+                                                                     already_referred, fresh_account, is_free)
                         else:
                             referred_by = None
 
@@ -11441,10 +12169,11 @@ class DashboardHandler(BaseHTTPRequestHandler):
                                 education_level, education_status, stage, field_of_study,
                                 grad_month, grad_year, categories, work_auth,
                                 location_countries, employment_types, leadership_track,
-                                eligibility_routes, onboarding_completed
+                                eligibility_routes, onboarding_completed,
+                                job_deadline, permission_end
                             )
                             VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s,
-                                    %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                                    %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
                             ON CONFLICT (user_id) DO UPDATE SET
                                 status = EXCLUDED.status,
                                 college = EXCLUDED.college,
@@ -11471,7 +12200,9 @@ class DashboardHandler(BaseHTTPRequestHandler):
                                 employment_types = EXCLUDED.employment_types,
                                 leadership_track = EXCLUDED.leadership_track,
                                 eligibility_routes = EXCLUDED.eligibility_routes,
-                                onboarding_completed = EXCLUDED.onboarding_completed;
+                                onboarding_completed = EXCLUDED.onboarding_completed,
+                                job_deadline = COALESCE(EXCLUDED.job_deadline, user_preferences.job_deadline),
+                                permission_end = COALESCE(EXCLUDED.permission_end, user_preferences.permission_end);
                             """,
                             (user_id, status_val, college, branch, cgpa, exp[0] if len(exp)>0 else 0, exp[1] if len(exp)>1 else 3,
                              skills, fields, cities, modes, kinds, pay[0] if len(pay)>0 else 0, pay[1] if len(pay)>1 else 1000,
@@ -11482,11 +12213,15 @@ class DashboardHandler(BaseHTTPRequestHandler):
                              # as tech_stack vs certifications on the jobs table.
                              psycopg2.extras.Json(work_auth),
                              location_countries, employment_types, leadership_track,
-                             eligibility_routes, onboarding_completed)
+                             eligibility_routes, onboarding_completed,
+                             job_deadline, permission_end)
                         )
                         record_preference_write(cur, user_id, "onboarding",
                                                 self.get_client_ip(),
                                                 self.headers.get("User-Agent", ""))
+                        _pp = onboarding_person_props(job_deadline, permission_end, work_auth)
+                        if _pp and clerk_id != "dev_admin":
+                            analytics.identify(clerk_id, **_pp)
                         if onboarding_completed:  # completing onboarding is the notice-and-accept step
                             cur.execute("UPDATE users SET consent_version = %s, consent_at = NOW() "
                                         "WHERE id = %s AND consent_at IS NULL;",
@@ -11640,6 +12375,133 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     db_pool.putconn(conn)
             return
 
+        elif path in ("/api/user/survey", "/api/user/waitlist"):
+            # BL-20: the exit and price questions, and a fake-door click (surveys.py). Stored
+            # first-party: the person typed the answer in on purpose, so it does not depend
+            # on the analytics consent banner. Never fails loudly: the page has moved on.
+            clerk_id = self.resolve_clerk_id(body.get("clerk_id", "dev_admin"))
+            if self.refuse_anonymous_write(clerk_id):
+                return
+            conn = None
+            try:
+                conn = db_pool.getconn() if db_pool else None
+                if path == "/api/user/survey":
+                    survey, answers, err = surveys.normalise(body)
+                    if err:
+                        self.send_json({"error": err}, 400)
+                        return
+                    if conn:
+                        with conn.cursor() as cur:
+                            surveys.record(cur, clerk_id, survey, answers)
+                        conn.commit()
+                    analytics.capture("survey_recorded", clerk_id, survey=survey,
+                                      reason=answers.get("reason"), segment=answers.get("segment"))
+                    self.send_json({"recorded": bool(conn)})
+                else:
+                    feature = str(body.get("feature") or "")
+                    if feature not in surveys.FAKE_DOORS:
+                        self.send_json({"error": "Unknown feature."}, 400)
+                        return
+                    price, currency = surveys.price_cell(clerk_id, feature), surveys.FAKE_DOORS[feature][1]
+                    if conn:
+                        with conn.cursor() as cur:
+                            price, currency = surveys.join_waitlist(cur, clerk_id, feature)
+                        conn.commit()
+                    analytics.capture("waitlist_joined", clerk_id, feature=feature,
+                                      price_shown=price, currency=currency)
+                    self.send_json({"recorded": bool(conn), "price": price, "currency": currency})
+            except Exception as e:
+                if conn:
+                    conn.rollback()
+                log.warning(f"survey answer not recorded for {clerk_id}: {e}")
+                self.send_json({"recorded": False}, 200)
+            finally:
+                if conn:
+                    db_pool.putconn(conn)
+            return
+
+        elif path == "/api/referrals/redeem":
+            # A friend's code entered from the profile (it used to be an onboarding screen).
+            clerk_id = self.resolve_clerk_id(body.get("clerk_id", "dev_admin"))
+            if self.refuse_anonymous_write(clerk_id):
+                return
+            raw = str(body.get("code") or "").strip()[:64]
+            if not raw:
+                self.send_json({"error": "Enter a referral code."}, 400)
+                return
+            conn = db_pool.getconn() if db_pool else None
+            if not conn:
+                self.send_json({"error": "database unavailable"}, 503)
+                return
+            notice = None
+            try:
+                with conn.cursor() as cur:
+                    cur.execute("SELECT id, referred_by_code, created_at > NOW() - INTERVAL '24 hours', "
+                                "COALESCE(plan_tier, 'free') = 'free' AND NOT COALESCE(is_pro, FALSE) "
+                                "FROM users WHERE clerk_id = %s", (clerk_id,))
+                    me = cur.fetchone()
+                    if not me:
+                        self.send_json({"error": "Profile not found - reload and try again."}, 400)
+                        return
+                    ref_info, code = referral_verdict(cur, raw, me[0], bool(me[1]), bool(me[2]), bool(me[3]))
+                    if code:
+                        cur.execute("UPDATE users SET referred_by_code = %s WHERE id = %s AND referred_by_code IS NULL",
+                                    (code, me[0]))
+                        cur.execute("SELECT id, clerk_id FROM users WHERE LOWER(referral_code) = %s", (code,))
+                        rr = cur.fetchone()
+                        if rr:
+                            company_alerts.add_notice(
+                                cur, rr[1], "referral", "A friend signed up with your link",
+                                "They have joined. You'll be paid when they subscribe to Pro or Ultimate. "
+                                "Add your payout details on your profile so we can pay you.", "")
+                            notice = user_notify.contact_for(cur, rr[0])
+                conn.commit()
+            except Exception as e:
+                conn.rollback()
+                log.warning(f"referral redeem failed: {e}")
+                self.send_json({"error": "Could not apply that code."}, 500)
+                return
+            finally:
+                db_pool.putconn(conn)
+            if notice:
+                user_notify.deliver(notice[0], notice[1], "A friend signed up with your link",
+                                    "They have joined. You'll be paid when they subscribe to Pro or Ultimate.")
+            self.send_json({"referral": ref_info})
+
+        elif path == "/api/apply/claim":
+            # One Apply click by a signed-in account: counted against the free daily limit.
+            # The browser has already decided from its own copy of the count (a tab has to be
+            # opened inside the click), so this records it and answers with the truth.
+            clerk_id = self.resolve_clerk_id(body.get("clerk_id", "dev_admin"))
+            if self.refuse_anonymous_write(clerk_id):
+                return
+            try:
+                job_id = int(body.get("job_id"))
+            except (TypeError, ValueError):
+                self.send_json({"error": "job_id is required."}, 400)
+                return
+            if self._map_tier() == "paid":
+                self.send_json({"allowed": True})
+                return
+            conn = db_pool.getconn() if db_pool else None
+            if not conn:
+                self.send_json({"allowed": True})
+                return
+            visitor = free_reveals.visitor_key(clerk_id, self.get_client_ip(), "apply")
+            try:
+                allowed, ids = free_reveals.claim_apply(conn, visitor, job_id)
+            except Exception as e:
+                conn.rollback()
+                log.warning(f"[free] apply claim failed: {e}")
+                self.send_json({"allowed": True})
+                return
+            finally:
+                db_pool.putconn(conn)
+            left = max(0, free_reveals.APPLY_LIMIT - len(ids))
+            log.info("[free] apply visitor=%s job=%d allowed=%s left=%d", visitor, job_id, allowed, left)
+            self.send_json({"allowed": allowed, "apply_left": left, "apply_ids": ids,
+                            "apply_limit": free_reveals.APPLY_LIMIT})
+
         elif path == "/api/user/applications":
             # Upserts the tracked status for one job - used both for the automatic
             # "Apply -> mark as Applied" on every real apply-click, and for a manual
@@ -11697,11 +12559,22 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         RETURNING history, updated_at;
                     """, (user_id, job_id, status, entry))
                     history, updated = cur.fetchone()
+                    # BL-04: apply_count / first_apply_at on the person, so every funnel can be
+                    # cut by "has applied" without a join. Counted here, where the row lands,
+                    # because the browser only knows this tab's clicks.
+                    applies = None
+                    if source == "apply_click" and from_status is None:
+                        cur.execute("SELECT COUNT(*) FROM user_job_applications WHERE user_id = %s"
+                                    " AND status <> 'saved';", (user_id,))
+                        applies = int(cur.fetchone()[0])
                 conn.commit()
                 db_pool.putconn(conn)
                 analytics.capture("application_status_updated", clerk_id, job_id=job_id, status=status,
                                   from_status=from_status, source=source,
                                   manual=source not in ("apply_click",))
+                if applies is not None and clerk_id != "dev_admin":
+                    analytics.identify(clerk_id, set_once={"first_apply_at": datetime.date.today().isoformat()},
+                                       apply_count=applies)
                 self.send_json({"success": True, "status": status, "history": history,
                                "updated_at": updated.isoformat() if updated else None})
             except Exception as e:
@@ -11945,6 +12818,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             (row[0], chat_id or None, enabled)
                         )
                         conn.commit()
+                        if enabled:
+                            notify_events.alert_created(clerk_id, "telegram", "telegram")
                     db_pool.putconn(conn)
 
                 test_sent = None
@@ -12605,7 +13480,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                                   "organisation seat.", "upgrade_required": True,
                          "tier": (ent or {}).get("tier", "free")}, 403)
                     return
-                if len(api_keys.list_keys(conn, clerk_id, org_key)) >= 10:
+                if api_keys.active_key_count(conn, clerk_id, org_key) >= 10:
                     self.send_json({"error": "You already have 10 keys. Revoke one first."},
                                    400)
                     return
@@ -12642,6 +13517,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 if body.get("track"):
                     fields = body.get("fields")
                     tracked = company_alerts.track(conn, clerk_id, body["track"], fields)
+                    notify_events.alert_created(clerk_id, "company", fields=len(fields or []))
                     self.send_json({"tracked": tracked, "tracked_details": company_alerts.list_tracked_details(conn, clerk_id)})
                     return
                 if body.get("update_fields"):
@@ -12674,6 +13550,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     return
                 enabled = bool(body.get("enabled"))
                 email_alerts.set_enabled(conn, clerk_id, enabled)
+                if enabled:
+                    notify_events.alert_created(clerk_id, "company_alerts", "email")
                 self.send_json({"enabled": enabled,
                                 "cadence_days": email_alerts.CADENCE_DAYS.get(plan)})
             except Exception as e:
@@ -12746,7 +13624,23 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 self.send_json({"error": "no usable fingerprint components"}, 400)
                 return
             try:
+                # Seat limit. Refuses THIS DEVICE and nothing else - the account keeps
+                # working everywhere it already worked, and the user clears it themselves
+                # by revoking a device they no longer use. The predecessor suspended the
+                # whole account on a third device, which cost paying customers their
+                # access for buying a laptop.
+                #
+                # Asked BEFORE the device is recorded. touch_device inserts the row, and
+                # authorize() waves through any device it already knows, so recording
+                # first made every device "known" and the limit could never refuse one.
+                auth = {"allowed": True, "reason": "unchecked", "devices": [], "limit": device_manager.DEVICE_LIMIT}
                 if db_pool and clerk_id != "dev_admin":
+                    _c = db_pool.getconn()
+                    try:
+                        auth = device_manager.authorize(_c, clerk_id, device_id)
+                    finally:
+                        db_pool.putconn(_c)
+                if db_pool and clerk_id != "dev_admin" and auth.get("allowed", True):
                     conn = db_pool.getconn()
                     try:
                         risk_engine.touch_device(
@@ -12755,18 +13649,6 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             self.get_client_ip(), _ASN_CACHE.get(self.get_client_ip(), ""))
                     finally:
                         db_pool.putconn(conn)
-                # Seat limit. Refuses THIS DEVICE and nothing else - the account keeps
-                # working everywhere it already worked, and the user clears it themselves
-                # by revoking a device they no longer use. The predecessor suspended the
-                # whole account on a third device, which cost paying customers their
-                # access for buying a laptop.
-                auth = {"allowed": True, "reason": "unchecked", "devices": [], "limit": device_manager.DEVICE_LIMIT}
-                if db_pool and clerk_id != "dev_admin":
-                    _c = db_pool.getconn()
-                    try:
-                        auth = device_manager.authorize(_c, clerk_id, device_id)
-                    finally:
-                        db_pool.putconn(_c)
                 self.send_json({"device_id": device_id,
                                 "device_authorized": auth.get("allowed", True),
                                 "device_limit": auth.get("limit"),
@@ -12976,15 +13858,18 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             _d.get("total_amount"), _d.get("currency"),
                             _d.get("payment_method"), _d.get("charge_type"),
                             _d.get("error_code"), _d.get("error_message"))
-                analytics.capture("payment_failed", ident["clerk_id"] or ident["customer_id"] or "dodo",
-                                  dodo_event=ident["type"], error_code=_d.get("error_code"),
-                                  payment_method=_d.get("payment_method"),
-                                  charge_type=_d.get("charge_type"),
-                                  amount=_d.get("total_amount"), currency=_d.get("currency"))
             # Every verified Dodo event is recorded, including the ones we don't act on yet
             # (payment.succeeded / payment.failed / subscription.past_due). That gives a
             # per-event audit trail, and a retry is recognised by its webhook-id.
             _wid = self.headers.get("webhook-id", "") or ""
+            # BL-02: the billing fact as an analytics event, keyed to the Clerk id. Events
+            # that name the account (payments, subscriptions) go now; refunds and disputes
+            # carry only a payment id, so they go once apply_dodo_event has resolved who.
+            # The webhook-id is the event's insert id, so Dodo's retries are one event.
+            _bill = billing_events.analytics_for(evt, ident)
+            if _bill and (ident["clerk_id"] or ident["type"] not in dodo_payments.REVOKING_EVENTS):
+                _send_billing_event(_bill, _wid)
+                _bill = None
             _first_delivery = False
             if _wid and db_pool:
                 _rc = db_pool.getconn()
@@ -13026,9 +13911,13 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 self.send_json({"error": "could not apply"}, 500)
                 return
             if result is None:
+                if _bill:
+                    _send_billing_event(_bill, _wid)
                 self.send_json({"received": True, "applied": False})
                 return
             clerk_id, new_tier, direction = result
+            if _bill:
+                _send_billing_event(_bill, _wid, clerk_id)
             log.info(f"Dodo webhook {ident['type']}: {clerk_id} -> {new_tier}")
             # The conversion the browser never sees. The page can report a click on
             # Upgrade; only this knows whether money changed hands, and it arrives
@@ -13152,6 +14041,21 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     clerk_id = data.get("id")
                     emails = data.get("email_addresses") or []
                     email = emails[0].get("email_address", "") if emails else ""
+                    if clerk_id:
+                        # The sign-up itself, server-side and consent-free (no cookie, no
+                        # address sent): the top of every funnel, which the browser misses
+                        # whenever Clerk finishes the sign-up on its own hosted pages.
+                        _sp = analytics.clerk_signup(data)
+                        _ts = None
+                        try:
+                            _ts = datetime.datetime.fromtimestamp(int(data.get("created_at")) / 1000, datetime.timezone.utc)
+                        except (TypeError, ValueError):
+                            pass
+                        analytics.capture("user_signed_up", clerk_id,
+                                          insert_id=(f"clerk:{svix_id}" if svix_id else None),
+                                          timestamp=_ts, **_sp)
+                        analytics.identify(clerk_id, set_once={
+                            "signup_at": (_ts or datetime.datetime.now(datetime.timezone.utc)).date().isoformat(), **_sp})
                     if clerk_id and db_pool:
                         conn = db_pool.getconn()
                         try:
@@ -13177,6 +14081,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     # nothing did it before. Payment records are kept, detached, as books.
                     clerk_id = data.get("id")
                     if clerk_id and clerk_id not in SYNTHETIC_IDENTITIES:
+                        analytics.capture("user_deleted", clerk_id,
+                                          insert_id=(f"clerk:{svix_id}" if svix_id else None))
                         if not db_pool:
                             self.send_json({"error": "database unavailable"}, 503)
                             return
@@ -13212,7 +14118,70 @@ class DashboardHandler(BaseHTTPRequestHandler):
 # ==============================================================================
 # ADMIN PORTAL HTML (Minimal Dark SaaS)
 # ==============================================================================
-DOCS_HTML = '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<script>(function(){try{var t=localStorage.getItem("guaq.theme");if(!t)return;document.documentElement.setAttribute("data-theme",t);document.addEventListener("DOMContentLoaded",function(){var m=document.querySelector("meta[name=theme-color]");if(m)m.setAttribute("content",t==="dark"?"#14110F":"#FFF9EC");});}catch(e){}})();</script>\n<title>API &amp; User Docs - Employed by Guaq AI</title>\n<meta name="description" content="Full API reference, filters, fields, client libraries, and user guides for jobs.guaqai.me.">\n<meta name="theme-color" content="#FFF9EC">\n<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&family=Hanken+Grotesk:wght@400..800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">\n<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 32 32\'%3E%3Cg transform=\'rotate(-4 16 16)\'%3E%3Crect x=\'4\' y=\'5\' width=\'24\' height=\'23\' fill=\'%2314110F\'/%3E%3Crect x=\'2.5\' y=\'3\' width=\'24\' height=\'23\' fill=\'%23CCFF33\' stroke=\'%2314110F\' stroke-width=\'2.5\'/%3E%3Ctext x=\'14.5\' y=\'21.5\' font-family=\'Georgia,serif\' font-size=\'19\' font-weight=\'bold\' fill=\'%2314110F\' text-anchor=\'middle\'%3EE%3C/text%3E%3C/g%3E%3C/svg%3E">\n<style>\n:root{\n  --ink:#14110F;--cream:#FFF9EC;--violet:#6C3BF4;--lime:#CCFF33;--turq:#1DE9B6;--muted:#544F47;\n  --bg:#FFF9EC;--surface:#FFFFFF;--surface-2:#F3EFE3;--line:#14110F;--text:#14110F;\n  --line-soft:rgba(20,17,15,.62);\n  --sh:3px 3px 0 rgba(20,17,15,.16);--sh-lg:5px 5px 0 rgba(20,17,15,.16);\n  --bd:1.5px solid var(--line-soft);\n  --lime-soft:#EDF7C8;\n  --ok:#0E8A5F;--warn:#9C6317;--bad:#B23A2E;\n}\n:root[data-theme="dark"]{\n  --bg:#14110F;--surface:#211D19;--surface-2:#2C2721;--line:#FFF9EC;--text:#FFF9EC;--muted:#BDB4A6;\n  --line-soft:rgba(255,249,236,.42);\n  --sh:3px 3px 0 rgba(255,249,236,.13);--sh-lg:5px 5px 0 rgba(255,249,236,.13);\n  --bd:1.5px solid var(--line-soft);\n  --lime-soft:rgba(204,255,51,.16);\n  --ok:#4FD69B;--warn:#E0A548;--bad:#E86A5C;\n}\n@media (prefers-color-scheme: dark){\n  :root:not([data-theme="light"]){\n    --bg:#14110F;--surface:#211D19;--surface-2:#2C2721;--line:#FFF9EC;--text:#FFF9EC;--muted:#BDB4A6;\n    --line-soft:rgba(255,249,236,.42);\n    --sh:3px 3px 0 rgba(255,249,236,.13);--sh-lg:5px 5px 0 rgba(255,249,236,.13);\n    --bd:1.5px solid var(--line-soft);--lime-soft:rgba(204,255,51,.16);\n    --ok:#4FD69B;--warn:#E0A548;--bad:#E86A5C;\n  }\n}\n*{margin:0;padding:0;box-sizing:border-box}\nhtml{scroll-behavior:smooth}\nbody{background:var(--bg);color:var(--text);font-family:\'Hanken Grotesk\',system-ui,sans-serif;\n  font-size:15px;line-height:1.6}\nh1,h2,h3,.disp{font-family:\'Bricolage Grotesque\',system-ui,sans-serif;font-weight:800;\n  letter-spacing:-.01em;text-wrap:balance}\ncode,pre,.mono{font-family:\'JetBrains Mono\',ui-monospace,monospace}\na{color:var(--violet)}\n.wrap{max-width:1180px;margin:0 auto;padding:0 22px}\n.shell{display:grid;grid-template-columns:250px 1fr;gap:0;min-height:100vh}\nheader.top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:var(--bd);\n  padding:14px 22px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;grid-column:1/-1}\n/* Same wordmark as the landing page and the app shell, down to the border weight,\n   the offset shadow and the -4deg tilt. It was a separate 17px rounded-corner\n   variant with a 1.5px border and no shadow -- close enough to pass until the two\n   are seen in one session, which is exactly what clicking Docs does. */\n.logo{display:inline-flex;align-items:baseline;gap:0;text-decoration:none;color:var(--text);\n  font-family:\'Bricolage Grotesque\',sans-serif;font-weight:800;font-size:21px;\n  letter-spacing:-.04em;white-space:nowrap}\n.emp-box{background:var(--lime);border:2px solid var(--ink);color:var(--ink);\n  padding:0 5px;box-shadow:2px 2px 0 var(--ink);transform:rotate(-4deg);\n  display:inline-block;margin-right:-1px;line-height:1.1;font-size:23px}\nheader.top .navr{margin-left:auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap}\n.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:9px;\n  border:var(--bd);background:var(--surface);color:var(--text);text-decoration:none;\n  font-weight:700;font-size:13px;box-shadow:var(--sh);white-space:nowrap}\n.btn.primary{background:var(--lime);border-color:var(--ink)}\n:root[data-theme="dark"] .btn.primary,\n@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn.primary{border-color:var(--line)}}\n\nnav.side{border-right:var(--bd);padding:22px 14px;position:sticky;top:57px;\n  align-self:start;height:calc(100vh - 57px);overflow-y:auto}\nnav.side .grp{margin-bottom:18px}\nnav.side .grp-h{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);\n  font-weight:700;padding:0 10px;margin-bottom:6px}\nnav.side a{display:block;padding:6px 10px;border-radius:7px;color:var(--text);\n  text-decoration:none;font-size:13.5px;font-weight:600}\nnav.side a:hover{background:var(--surface-2)}\n\n/* min-width:0 overrides the grid item\'s default min-width:auto, which otherwise sizes\n   this column to fit the WIDEST unbreakable content inside it (a `pre` code sample\'s\n   longest line) rather than shrinking to the actual track width - the classic CSS Grid\n   overflow trap. Without it, every `overflow-x:auto` below is dead code: the box that\n   was supposed to scroll internally never gets narrow enough to need to, and the whole\n   page scrolls sideways instead. Found on this exact page at 390px. */\nmain{padding:32px 0 100px;min-width:0}\nmain .wrap{max-width:none;margin:0;padding:0 clamp(16px,3.2vw,44px)}\nsection{margin-bottom:52px;scroll-margin-top:70px}\nsection h2{font-size:26px;margin-bottom:6px}\nsection h3{font-size:18px;margin:24px 0 8px}\nsection > p.lede{color:var(--muted);font-size:15.5px;margin-bottom:18px;max-width:none}\np{margin-bottom:12px;max-width:none}\nul,ol{margin:0 0 14px 22px}\nli{margin-bottom:5px}\n\n.card{border:var(--bd);border-radius:12px;background:var(--surface);box-shadow:var(--sh);\n  padding:18px 20px;margin-bottom:16px}\n.hero-card{background:var(--surface);border:var(--bd);border-radius:14px;box-shadow:var(--sh-lg);\n  padding:26px 24px;margin-bottom:30px}\n\npre{background:var(--ink);color:var(--cream);border-radius:10px;padding:16px 18px;\n  overflow-x:auto;font-size:13px;line-height:1.55;margin:12px 0;max-width:100%}\n:root[data-theme="dark"] pre,\n@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) pre{background:#0A0908;border:1px solid var(--line-soft)}}\ncode:not(pre code){background:var(--surface-2);border-radius:4px;padding:1px 6px;font-size:13px;\n  overflow-wrap:anywhere}\n\n.endpoint{border:var(--bd);border-radius:12px;margin-bottom:22px;overflow:hidden}\n.endpoint-h{display:flex;align-items:center;gap:10px;padding:12px 16px;background:var(--surface-2);\n  flex-wrap:wrap}\n.method{font-family:\'JetBrains Mono\',monospace;font-weight:700;font-size:12px;padding:3px 9px;\n  border-radius:6px;background:var(--lime);color:var(--ink);border:1.5px solid var(--ink)}\n.endpoint-path{font-family:\'JetBrains Mono\',monospace;font-weight:600;font-size:14px}\n.endpoint-body{padding:16px}\n.tier-pill{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;\n  border:1.5px solid var(--line-soft);margin-left:auto}\n.tier-pill.pro{color:var(--warn);border-color:var(--warn)}\n.tier-pill.ultimate{color:var(--violet);border-color:var(--violet)}\n.tier-pill.org{color:var(--turq);border-color:var(--turq)}\n\ntable.reftable{width:100%;border-collapse:collapse;font-size:13.5px;margin:10px 0 18px}\ntable.reftable th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.05em;\n  color:var(--muted);padding:7px 10px;border-bottom:1.5px solid var(--line-soft)}\ntable.reftable td{padding:8px 10px;border-bottom:1px solid var(--line-soft);vertical-align:top}\ntable.reftable td.f{font-family:\'JetBrains Mono\',monospace;font-weight:600;white-space:nowrap}\n.req{color:var(--bad);font-weight:700;font-size:11px}\n.opt{color:var(--muted);font-size:11px}\n.tblwrap{overflow-x:auto;max-width:100%}\n\n.callout{border-left:3px solid var(--violet);background:var(--surface-2);border-radius:0 10px 10px 0;\n  padding:12px 16px;margin:14px 0;font-size:14px}\n.callout.warn{border-left-color:var(--warn)}\n.callout.ok{border-left-color:var(--ok)}\n\n.plancards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:16px 0}\n.plancard{border:var(--bd);border-radius:12px;padding:16px;background:var(--surface)}\n.plancard h4{font-family:\'Bricolage Grotesque\',sans-serif;font-size:15px;margin-bottom:6px}\n.plancard .n{font-size:22px;font-weight:800;font-family:\'Bricolage Grotesque\',sans-serif}\n.plancard ul{margin:8px 0 0 18px;font-size:12.5px;color:var(--muted)}\n\nfooter.docsfoot{border-top:var(--bd);padding:26px 0;margin-top:40px;font-size:13px;color:var(--muted)}\n\n@media (max-width:880px){\n  .shell{grid-template-columns:1fr}\n  nav.side{position:static;height:auto;border-right:none;border-bottom:var(--bd)}\n}\n/* header.top already wraps (flex-wrap) as the backstop that actually prevents overflow -\n   this just keeps it tidy at very narrow widths, matching the app shell\'s own header,\n   which hides its lower-priority buttons below a breakpoint for the same reason. */\n@media (max-width:480px){\n  /* These were display:none, which is why the copy/download/enterprise buttons were missing on a phone. Copy-as-Markdown is arguably MORE useful there, not less: it is how the page gets into an assistant. The header already wraps, so they only need to be small enough to wrap tidily. */\n  .navr{gap:8px}\n  .navr .btn{padding:7px 10px;font-size:12.5px}\n}\n</style>\n</head>\n<body>\n<div class="shell">\n  <header class="top">\n    <a href="/" class="logo"><span class="emp-box">E</span>mployed docs</a>\n    <div class="navr">\n      <a class="btn" href="/#enterprise">For enterprise</a>\n      <a class="btn" id="copymd" href="/docs.md">Copy as Markdown</a>\n      <a class="btn" id="dlmd" href="/docs.md" download="employed-docs.md">Download .md</a>\n      <button class="btn" id="themeBtn" type="button" aria-label="Switch theme" style="cursor:pointer"><svg viewBox="0 0 24 24" width="14" height="14" style="fill:none;stroke:currentColor;stroke-width:2.2"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg></button>\n      <a class="btn primary" href="/">Open the app ↗</a>\n    </div>\n  </header>\n\n  <nav class="side">\n    <div class="grp">\n      <div class="grp-h">Guides</div>\n      <a href="#getting-started">Getting started</a>\n      <a href="#how-matching-works">How matching works</a>\n      <a href="#eligibility">Remote &amp; visa eligibility</a>\n      <a href="#dates">Posted vs. seen</a>\n      <a href="#alerts">Telegram alerts</a>\n    </div>\n    <div class="grp">\n      <div class="grp-h">Agents</div>\n      <a href="#agents">Overview &amp; Connectors</a>\n      <a href="#marketplaces">Marketplaces &amp; Browse UIs</a>\n      <a href="#apply-pipeline">Tailor &amp; apply</a>\n      <a href="#prompts">Example Prompts</a>\n    </div>\n    <div class="grp">\n      <div class="grp-h">API reference</div>\n      <a href="#api-overview">Overview</a>\n      <a href="#auth">Authentication</a>\n      <a href="#plans">Plans &amp; quota</a>\n      <a href="#filters">Filter reference</a>\n      <a href="#ep-jobs">GET /v1/jobs</a>\n      <a href="#ep-jobs-count">GET /v1/jobs/count</a>\n      <a href="#ep-jobs-id">GET /v1/jobs/{id}</a>\n      <a href="#ep-companies">GET /v1/companies</a>\n      <a href="#ep-companies-name">GET /v1/companies/{name}</a>\n      <a href="#ep-export">GET /v1/export</a>\n      <a href="#ep-signals">GET /v1/signals/{name}</a>\n      <a href="#ep-intel">GET /v1/intel/{name}</a>\n      <a href="#ep-datasets">GET /v1/datasets</a>\n      <a href="#ep-meta">GET /v1/meta</a>\n      <a href="#fields">Job field reference</a>\n      <a href="#errors">Errors</a>\n    </div>\n    <div class="grp">\n      <div class="grp-h">Support</div>\n      <a href="#support">Get help</a>\n    </div>\n  </nav>\n\n  <main>\n   <div class="wrap">\n\n    <div class="hero-card">\n      <h1 style="font-size:34px;margin-bottom:8px">Docs</h1>\n      <p class="lede" style="margin-bottom:0">Everything for using the product day to day, and everything\n      for building against the API - one live index, updated continuously from real employer\n      career pages.</p>\n    </div>\n\n    <section id="getting-started">\n      <h2>Getting started</h2>\n      <p class="lede">The web app needs nothing beyond signing in. The API needs a Pro or Ultimate plan\n      and a key.</p>\n      <ol>\n        <li>Sign in at <a href="/">jobs.guaqai.me</a> and complete onboarding - your work\n        authorisation, categories and location answers drive matching and eligibility filtering\n        automatically; nothing else on this page is required to use the feed.</li>\n        <li>For API access: upgrade to Pro or Ultimate from your Profile screen.</li>\n        <li>Open <b>Profile → API access</b> and click <b>Create key</b>. The key\n        (<code>guaq_sk_...</code>) is shown exactly once - copy it immediately. Losing it means\n        revoking and issuing a new one; the plaintext is never stored, so nobody, including us,\n        can show it to you again.</li>\n        <li>Send it as <code>Authorization: Bearer guaq_sk_...</code> on every request.</li>\n      </ol>\n      <pre>curl -H "Authorization: Bearer guaq_sk_..." \\\n  "https://jobs.guaqai.me/v1/jobs?domain=tech&location_scope=india&limit=10"</pre>\n    </section>\n\n    <section id="how-matching-works">\n      <h2>How matching works</h2>\n      <p class="lede">The feed you see in the app is scored per-person against your résumé and profile\n      answers. The API is not - it is a plain filtered read of the same underlying rows, with no\n      similarity score, because a script or a notebook has no résumé to score against.</p>\n      <p>In the app, seniority and category preferences carry real weight in ranking - much more than\n      a raw keyword match - because they are things you stated explicitly, and a title alone (with no\n      description text behind most listings) is a thin, noisy signal on its own. A stated fact always\n      outranks a deduced one.</p>\n    </section>\n\n    <section id="eligibility">\n      <h2>Remote &amp; visa eligibility</h2>\n      <p class="lede">"Remote" is not one thing, and the feed does not treat it as one. Two independent\n      questions decide whether a role is actually reachable for you:</p>\n      <ul>\n        <li><b>Where the work happens</b> - on-site, hybrid, or remote (<code>work_mode</code> /\n        <code>work_arrangement</code>).</li>\n        <li><b>What makes you allowed to take it</b> - one of three routes, all of which can apply at\n        once and are chosen as checkboxes in the app, never a single either/or toggle:\n          <ul>\n            <li><b>Authorized</b> - countries you are already permitted to work in (your onboarding\n            answer). A stated refusal to hire outside your country is respected even on a remote\n            posting: "US Remote" still requires US work authorisation.</li>\n            <li><b>Sponsored</b> - abroad, if the employer sponsors a visa. Ranked by how explicitly\n            the posting says so, never by a guess dressed as a fact: a posting that <i>states</i>\n            sponsorship always outranks one merely judged likely, and a stated refusal is always\n            excluded outright.</li>\n            <li><b>Borderless</b> - remote for a foreign employer with no visa involved at all (an\n            employer-of-record or contractor arrangement). Deliberately narrow: this requires the\n            posting to actually say it hires globally, never just "remote" plus a contract role - a\n            great many ordinary remote-but-domestic contract postings would otherwise be\n            miscategorised as visa-free.</li>\n          </ul>\n        </li>\n      </ul>\n      <div class="callout">Via the API, use <code>visa=stated</code> for postings that explicitly say\n      they sponsor, <code>visa=likely</code> to widen to ones judged probable from context (an inferred\n      signal, never presented as a fact), or <code>visa=refused</code> for postings that explicitly\n      rule it out. Omit it and every row is returned regardless of what it says about visas.</div>\n    </section>\n\n    <section id="dates">\n      <h2>Posted vs. seen</h2>\n      <p class="lede">Two different clocks, both preserved rather than collapsed into one.</p>\n      <p><code>posted_at</code> is the employer\'s own stated date, when the posting states one -\n      <code>null</code> when it does not, never defaulted to "today". <code>scraped_at</code> is when\n      this platform first found the row; <code>last_seen_at</code> is the most recent time it was\n      re-confirmed still live on the employer\'s board. A posting can be freshly re-confirmed\n      (<code>last_seen_at</code> just now) while having been originally posted weeks ago\n      (<code>posted_at</code>) - that is normal, and the two should not be read as contradicting each\n      other.</p>\n    </section>\n\n    <section id="alerts">\n      <h2>Telegram alerts</h2>\n      <p class="lede">Connect a Telegram chat from <b>Profile → Manage alerts</b> to get new matches\n      pushed to you instead of checking the feed. Provide your chat ID (message\n      <a href="https://t.me/userinfobot" target="_blank" rel="noopener">@userinfobot</a> to get it,\n      after pressing Start on our bot first - Telegram refuses to message a chat that has never\n      started a conversation with the bot), send a test, and toggle alerts on. Disabling alerts keeps\n      your chat ID on file so turning them back on needs no re-entry.</p>\n    </section>\n\n    <hr style="border:none;border-top:var(--bd);margin:40px 0">\n\n    <section id="agents">\n      <h2>Agents</h2>\n      <div id="clients"></div>\n      <p class="lede">Choose your setup: Remote MCP (Server-Sent Events &amp; Streamable HTTP), Public OAuth 2.0 Code Flow, Universal Agent Skill, Claude Code Plugin Marketplace, Google Antigravity, Cursor, Windsurf, Cline/Roo, or CLI.</p>\n      <div class="callout ok"><b>Why Bundled Connectors (Skills + CLI) Beat Raw MCP:</b><br>      • <b>Zero Parameter Hallucination:</b> Raw MCP only exposes parameter names; LLMs guess invalid values like <code>visa=yes</code> (must be <code>stated</code>, <code>likely</code>, or <code>refused</code>) or <code>location_scope=in</code> (must be <code>india</code>). The bundled Skill teaches the exact filter taxonomy.<br>      • <b>Zero Permission Hangs:</b> Project-scoped (<code>.mcp.json</code>) configurations require interactive approval prompts that silently stall if opened from subfolders. User-scoped connectors and Skills run immediately.<br>      • <b>Execution Fallback:</b> When JSON-RPC bridges disconnect or time out, agents with terminal tools execute <code>npx -y employed-mcp</code> CLI seamlessly without failing the user request.</div>\n      <pre>curl -o guaq_client.py https://jobs.guaqai.me/v1/client\ncurl -o guaq_cli.py    https://jobs.guaqai.me/v1/cli\n# both saved beside each other - the CLI imports the shared client\nexport GUAQ_API_KEY=guaq_sk_...\npython guaq_cli.py jobs --domain tech --location-scope india --limit 10</pre>\n      <h3>1. Remote MCP Server: SSE &amp; Streamable HTTP</h3>\n      <p>Connect directly over the web without installing Python or local node dependencies. Compatible with Claude Desktop, Claude for Work, and remote agent hosts:</p>\n      <pre># Server-Sent Events (SSE) Transport:\nURL:    https://jobs.guaqai.me/mcp/sse\nHeader: Authorization: Bearer guaq_sk_... (or OAuth Bearer token)\n\n# Streamable HTTP (Stateless JSON-RPC):\nPOST:   https://jobs.guaqai.me/mcp</pre>\n      <p>In <code>claude_desktop_config.json</code> or any remote MCP client config:</p>\n      <pre>{\n  "mcpServers": {\n    "employed-remote": {\n      "url": "https://jobs.guaqai.me/mcp/sse",\n      "transport": "sse",\n      "headers": { "Authorization": "Bearer guaq_sk_..." }\n    }\n  }\n}</pre>\n\n      <h3>2. Public OAuth 2.0 Authorization Code Flow</h3>\n      <p>For applications, Claude Connectors, or agent platforms requiring standard OAuth 2.0 authentication alongside direct API keys:</p>\n      <pre>Authorization URL: https://jobs.guaqai.me/oauth/authorize\nToken URL:         https://jobs.guaqai.me/oauth/token\nScopes:            read:jobs\n\n# Social Profile &amp; Connected Accounts (via Clerk getUserOauthAccessToken):\nGET /api/user/social-profile   # Returns verified GitHub, Google, or LinkedIn profile data</pre>\n\n      <h3>3. Universal Agent Skills (Claude Code, Codex, Cursor, Antigravity)</h3>\n      <p>Install the universal Agent Skill teaching any LLM the exact ATS query taxonomy:</p>\n      <pre># Universal Skills CLI (Claude Code, Cursor, Windsurf, etc.)\nnpx skills add buddywhitman/resume-cv --skill employed-jobs\n\n# OpenAI Codex\nnpx agent-skills-cli add buddywhitman/resume-cv --agent codex --skill employed-jobs</pre>\n\n      <h3>4. Claude Code Plugin Marketplace (Recommended)</h3>\n      <p>Install both the MCP tools and Agent Skill in one step via Claude Code\'s plugin manager:</p>\n      <pre># Add our official marketplace, then install the employed plugin:\n/plugin marketplace add buddywhitman/resume-cv\n/plugin install employed@employed-marketplace\n\n# Or run globally via user scope (zero approval prompts everywhere):\nclaude mcp add --scope user employed --env GUAQ_API_KEY=guaq_sk_... -- npx -y employed-mcp\n# (Windows PowerShell: quote the "--" separator: claude mcp add --scope user employed ... "--" npx -y employed-mcp)</pre>\n\n      <h3>5. Google Antigravity (AGY) Plugin</h3>\n      <p>Antigravity automatically discovers the bundled plugin in your workspace under <code>.agents/plugins/employed/</code>. To install globally across all workspaces:</p>\n      <pre># Symlink or copy to Antigravity global plugins:\n# macOS/Linux:  ~/.gemini/config/plugins/employed\n# Windows:      %USERPROFILE%\\.gemini\\config\\plugins\\employed</pre>\n\n      <h3>6. Cursor Rules &amp; MCP</h3>\n      <p>Cursor automatically reads our bundled rule in <code>.cursor/rules/employed.mdc</code>. To enable native MCP tool calling, add to <code>~/.cursor/mcp.json</code>:</p>\n      <pre>{\n  "mcpServers": {\n    "employed": {\n      "command": "npx",\n      "args": ["-y", "employed-mcp"],\n      "env": { "GUAQ_API_KEY": "guaq_sk_..." }\n    }\n  }\n}</pre>\n\n      <h3>7. Windsurf Cascade Rules &amp; MCP</h3>\n      <p>Windsurf reads <code>.windsurfrules</code> from the workspace. Add MCP server to <code>~/.codeium/windsurf/mcp_config.json</code>:</p>\n      <pre>{\n  "mcpServers": {\n    "employed": {\n      "command": "npx",\n      "args": ["-y", "employed-mcp"],\n      "env": { "GUAQ_API_KEY": "guaq_sk_..." }\n    }\n  }\n}</pre>\n\n      <h3>8. Cline &amp; Roo Code (VS Code Extensions)</h3>\n      <p>Add to <code>cline_mcp_settings.json</code> or <code>roo_code_mcp_settings.json</code>:</p>\n      <pre>{\n  "mcpServers": {\n    "employed": {\n      "command": "npx",\n      "args": ["-y", "employed-mcp"],\n      "env": { "GUAQ_API_KEY": "guaq_sk_..." },\n      "disabled": false,\n      "autoApprove": ["api_meta", "search_jobs", "count_jobs", "get_job", "list_companies", "company_profile", "market_signal"]\n    }\n  }\n}</pre>\n\n      <h3>9. ChatGPT &amp; Custom GPTs (OpenAPI 3.1 Actions)</h3>\n      <p>Import our public OpenAPI 3.1 specification directly into ChatGPT Builder Actions:</p>\n      <pre>Schema URL:  https://jobs.guaqai.me/openapi.json\nAuth Type:   API Key -> Bearer (Header: Authorization: Bearer guaq_sk_...)\nPrivacy URL: https://jobs.guaqai.me/privacy</pre>\n\n      <h3>10. Standalone CLI &amp; Smithery / Multi-Client Installer</h3>\n      <p>Query live postings directly from your shell or configure any client interactively:</p>\n      <pre># Smithery automated installer:\nnpx -y @smithery/cli mcp add employed-mcp\n\n# Interactive multi-client installer:\nnpx -y mcp-add employed-mcp\n\n# Standalone CLI execution:\nexport GUAQ_API_KEY=guaq_sk_...\nnpx -y employed-mcp jobs --domain tech --location-scope india --limit 10\nnpx -y employed-mcp count --company "Jane Street" --role-type new_grad\nnpx -y employed-mcp company "Stripe"\nnpx -y employed-mcp signals gcc</pre>\n\n      <h3>11. Direct Python (Stdlib-Only, No Node)</h3>\n      <p>On locked-down environments without Node or npm registry access, download the Python files directly:</p>\n      <pre>mkdir -p ~/guaq &amp;&amp; cd ~/guaq\ncurl -o guaq_client.py https://jobs.guaqai.me/v1/client\ncurl -o guaq_mcp.py    https://jobs.guaqai.me/v1/mcp\nclaude mcp add --scope user employed --env GUAQ_API_KEY=guaq_sk_... -- python3 /Users/you/guaq/guaq_mcp.py\n# Windows: "command": "python", "args": ["C:/Users/you/guaq/guaq_mcp.py"]\n# Either way: paths must be absolute - MCP hosts do not start in your folder.\n# Restart the host after editing its config.</pre>\n    </section>\n\n    <section id="marketplaces">\n      <h2>Marketplaces &amp; Browse UIs</h2>\n      <p class="lede">How Employed is discovered and listed across agent directories, plugin marketplaces, and GUI stores.</p>\n      <div class="card">\n        <h3>1. Claude Connectors &amp; Claude Code Marketplace</h3>\n        <p><b>Claude.ai Connectors Browse UI:</b> Anthropic curates certified connectors in Claude for Work/Enterprise. Our remote hosted SSE endpoint (<code>https://jobs.guaqai.me/mcp/sse</code>), Public OAuth 2.0 flow (<code>/oauth/authorize</code> &amp; <code>/oauth/token</code>), and published Privacy Policy/Terms satisfy Anthropic developer connector partnership requirements.</p>\n        <p><b>Claude Code Default Marketplace:</b> By default, Claude Code queries the official Anthropic plugin registry. Anyone can discover and install our connector immediately by adding the marketplace (<code>/plugin marketplace add buddywhitman/resume-cv</code>). To appear in the default un-namespaced browse list, submit a PR to the official Claude Code plugin index repo referencing <code>buddywhitman/resume-cv</code>.</p>\n        <p><b>Smithery &amp; Community Registries:</b> Employed is configured with <code>smithery.yaml</code> at repository root and npm package, indexable via Smithery (<code>smithery.ai</code>), Glama (<code>glama.ai/mcp</code>), PulseMCP (<code>pulsemcp.com</code>), and AgentSkills (<code>agentskills.io</code>).</p>\n      </div>\n      <div class="card">\n        <h3>2. Google Antigravity (AGY) Customizations</h3>\n        <p><b>Local &amp; Project UI:</b> Antigravity automatically detects bundled plugins in <code>.agents/plugins/employed/</code>.</p>\n        <p><b>Global Settings UI:</b> Copying or symlinking to <code>~/.gemini/config/plugins/employed</code> makes Employed show up globally across all Antigravity workspaces and plugin management UIs.</p>\n        <p><b>Ecosystem Registry:</b> Contributed via the Antigravity community plugin index.</p>\n      </div>\n      <div class="card">\n        <h3>3. ChatGPT / OpenAI Codex &amp; GPT Store</h3>\n        <p>OpenAI deprecated legacy plugins in favor of <b>Custom GPTs with Actions</b> in the <b>GPT Store</b>. Anyone can publish a verified Custom GPT using Employed in 4 steps:</p>\n        <ol>\n          <li><b>Create GPT:</b> Open ChatGPT → Explore GPTs → Create. Title: "Employed - Live ATS Job Search &amp; Radar".</li>\n          <li><b>Import Action:</b> Under Actions, choose "Import from URL" and input <code>https://jobs.guaqai.me/openapi.json</code>. Set Authentication to Bearer or OAuth 2.0.</li>\n          <li><b>Verify Domain:</b> Under Builder Profile, verify <code>jobs.guaqai.me</code> via DNS TXT record (<code>openai-domain-verification=...</code>).</li>\n          <li><b>Publish to GPT Store:</b> Add Privacy Policy URL (<code>https://jobs.guaqai.me/privacy</code>) and publish to "Public". The GPT will appear in search results across ChatGPT.</li>\n        </ol>\n      </div>\n    </section>\n\n    <section id="apply-pipeline">\n      <h2>Tailor a resume and apply, end to end</h2>\n      <p class="lede">The plugin bundles skills that chain discovery, tailoring and applying, with you approving every submit.</p>\n      <ol>\n        <li><b>Discover</b> (<code>job-search-from-resume</code>): saves your profile and ranks live roles through the Employed connector (<code>get_my_feed</code>, <code>search_jobs</code>).</li>\n        <li><b>Tailor</b> (<code>resume-tailor</code>): maps each posting requirement to a fact you gave, drafts a one-page resume and short cover note, never inventing skills or numbers.</li>\n        <li><b>Apply</b> (<code>auto-apply</code>): in your own signed-in browser (Claude browser or Chrome extension, Playwright MCP, Cursor or Codex browser tools) it fills the employer\'s own form from an answers sheet you approve once, pauses before every submit, stops at CAPTCHAs, logins and questions it cannot answer truthfully, and keeps to a daily cap.</li>\n        <li><b>Track</b> (<code>track_job</code>): each role is logged as applied, or not applied with the reason, so the Tracker matches what was sent.</li>\n      </ol>\n      <p>Install in Claude Code with <code>/plugin marketplace add Guaq-AI/employed-plugins</code>; other agents install from <a href="https://github.com/Guaq-AI/employed-plugins">github.com/Guaq-AI/employed-plugins</a>. Details: <a href="/connectors#apply-pipeline">/connectors</a>.</p>\n    </section>\n\n    <section id="prompts">\n      <h2>Example Prompts</h2>\n      <p class="lede">Because Employed indexes live positions directly from 17+ ATS platforms with deep deterministic metadata (days open, posting flow, tri-state visa verification, function mix, GCC intensity), prompts can uncover insights impossible on standard aggregators.</p>\n      <div class="card">\n        <h3>1. The "Acute Hiring Pain" Cold-Pitch Arbitrage</h3>\n        <p>Standard job seekers apply to the freshest postings alongside thousands of applicants. This prompt targets roles where the employer has acute hiring bottlenecks and is flexible on requirements.</p>\n        <pre>Inspect &lt;Employer&gt;\'s hiring profile using company &lt;Employer&gt;. Find all engineering roles where days_open exceeds 45 days. Identify the specific tech stack and requirements for those prolonged vacancies, and draft a high-leverage outreach pitch directly addressing that hiring bottleneck.</pre>\n      </div>\n      <div class="card">\n        <h3>2. The "Visa Truth-Teller" (Bypassing Sponsorship Ghosting)</h3>\n        <p>Most job aggregators show generic "equal opportunity" disclaimers, causing visa-requiring applicants to waste hours applying to employers that silently auto-reject at ATS intake.</p>\n        <pre>Find early-career backend engineering roles in the US where visa is strictly stated (contractually stated sponsorship, not inferred), with yoe_min &lt;= 2. Exclude any listing where work_mode is remote unless it explicitly supports borderless hiring. Give me the direct apply ATS URLs.</pre>\n      </div>\n      <div class="card">\n        <h3>3. Stealth Corporate Expansion &amp; Offshore GCC Radar</h3>\n        <p>ATS job creation is the earliest public leading indicator of corporate strategy, often appearing months before quarterly earnings calls.</p>\n        <pre>Run signals gcc and identify multinational enterprises with the highest hiring acceleration in Indian Global Capability Centers over the past 8 weeks. For the top 3, check company &lt;Name&gt; to analyze their local function_mix (core engineering vs operations). Which legacy enterprises are quietly migrating core R&amp;D offshore?</pre>\n      </div>\n      <div class="card">\n        <h3>4. The Non-Tech Enterprise Campus Arbitrage</h3>\n        <p>Thousands of students compete for the same Big Tech campus portals. Meanwhile, Fortune 500 industrial and retail giants have massive engineering budgets and far lower applicant density.</p>\n        <pre>Query live campus listings using jobs with --campus true --grad-year 2026 --domain industrial,retail,energy --role-type new_grad. Group them by employer and highlight which ones require zero prior years of experience (yoe_min=0) and state relocation assistance.</pre>\n      </div>\n      <div class="card">\n        <h3>5. Startup Runway &amp; Stealth Freeze Detector</h3>\n        <p>Evaluate startup offer stability and private market health by checking real hiring momentum.</p>\n        <pre>Check &lt;StartupName&gt; using company &lt;StartupName&gt;. Analyze their 8-week posting_flow and avg_days_open. Has their rate of new postings dropped to zero while existing roles sit unclosed? Tell me whether the hiring velocity indicates acceleration, steady replacement, or an impending stealth freeze.</pre>\n      </div>\n      <div class="card">\n        <h3>6. Tech Stack Migration &amp; Enterprise Rewrite Radar</h3>\n        <p>Discover established enterprises quietly modernizing their architecture to Rust, Go, or Kubernetes for B2B devtool sales, recruiting, or contract bidding.</p>\n        <pre>Query the live index for companies in finance or healthcare with active postings requiring tech=rust or tech=kubernetes. Check their seniority_mix and longest_open_roles. Which established enterprises are undergoing major architectural rewrites, and which specific teams are leading the initiative?</pre>\n      </div>\n    </section>\n\n    <hr style="border:none;border-top:var(--bd);margin:40px 0">\n\n    <section id="api-overview">\n      <h2>API overview</h2>\n      <p class="lede">One plain, filtered, cursor-paginated read of the live jobs index. No résumé\n      scoring, no 1,500-row scoring window - every row your filters match is reachable, in a stable\n      order, resumable with a cursor.</p>\n      <div class="callout ok"><b>Absent filters never exclude.</b> Every parameter below is optional,\n      and omitting one always widens the result, never narrows it by a default you did not ask for.\n      The one place this needs care is <code>visa</code> - most postings say nothing about\n      sponsorship at all, and that silence is not a "no".</div>\n      <p>Base URL: <code>https://jobs.guaqai.me/v1</code>. Machine-readable index (no key required)\n      at <a href="/v1">/v1</a>.</p>\n      <p>Official client libraries &amp; specifications: <a href="/v1/client">Python Client (<code>/v1/client</code>)</a> · <a href="/v1/cli">Python CLI (<code>/v1/cli</code>)</a> · <a href="/v1/mcp">Python MCP Server (<code>/v1/mcp</code>)</a> · <a href="/openapi.json">OpenAPI 3.1 (<code>/openapi.json</code>)</a> · <a href="/docs.md">Markdown Docs (<code>/docs.md</code>)</a>.</p>\n    </section>\n\n    <section id="auth">\n      <h2>Authentication</h2>\n      <p class="lede">Any one of these three, checked in this order:</p>\n      <table class="reftable"><thead><tr><th>Method</th><th>Example</th></tr></thead><tbody>\n        <tr><td class="f">Authorization header</td><td><code>Authorization: Bearer guaq_sk_...</code></td></tr>\n        <tr><td class="f">Custom header</td><td><code>X-API-Key: guaq_sk_...</code></td></tr>\n        <tr><td class="f">Query parameter</td><td><code>?api_key=guaq_sk_...</code></td></tr>\n      </tbody></table>\n      <p>The header form is recommended - a URL with a key in it ends up in shell history and server\n      logs. The query form exists because it is the only one that works pasted straight into a\n      browser tab.</p>\n      <div class="callout warn">Keys are shown once, at creation, and only the SHA-256 hash is ever\n      stored. If you lose one, revoke it from Profile and issue a new one - there is no way for\n      support to recover a lost plaintext key, by design.</div>\n    </section>\n\n    <section id="plans">\n      <h2>Plans &amp; quota</h2>\n      <p class="lede">The API is a paid surface - there is no free-tier API access. Every response\n      carries <code>X-RateLimit-Used</code> and <code>X-RateLimit-Limit</code> headers so a script\n      can back off before being refused rather than after.</p>\n      <div class="plancards">\n        <div class="plancard"><h4>Pro</h4><div class="n">500<span style="font-size:12px"> calls/day</span></div>\n          <ul><li>Max 100 rows per page</li><li>No bulk export</li><li>No market signals</li></ul></div>\n        <div class="plancard"><h4>Ultimate</h4><div class="n">2,000<span style="font-size:12px"> calls/day</span></div>\n          <ul><li>Max 1,000 rows per page</li><li>Bulk export (jsonl/csv/parquet)</li><li>No market signals</li></ul></div>\n        <div class="plancard"><h4>Organisation seat</h4><div class="n">per tier</div>\n          <ul><li>Max 5,000 rows per page</li><li>Bulk export included</li><li>Market signals included</li></ul></div>\n      </div>\n      <p>Quota is counted server-side, per key, per UTC day - not per account and not per IP, so one\n      leaked key can be revoked without touching every other key you hold, and one address behind a\n      shared NAT is never throttled by someone else\'s usage.</p>\n    </section>\n\n    <section id="filters">\n      <h2>Filter reference</h2>\n      <p class="lede">Every filter below applies to <code>/v1/jobs</code>, <code>/v1/jobs/count</code>,\n      <code>/v1/companies</code>, and <code>/v1/export</code> - the same <code>WHERE</code> the row\n      count, the row list, and the bulk export all agree on. List-valued filters accept either\n      repeated params (<code>?domain=tech&amp;domain=finance</code>) or one comma-separated value\n      (<code>?domain=tech,finance</code>) - both are equivalent.</p>\n      <div class="tblwrap"><table class="reftable">\n      <thead><tr><th>Param</th><th>Type</th><th>Required</th><th>Behaviour</th></tr></thead>\n      <tbody>\n        <tr><td class="f">q</td><td>string</td><td class="opt">optional</td>\n          <td>Substring match against title OR company (case-insensitive).</td></tr>\n        <tr><td class="f">company</td><td>string list</td><td class="opt">optional</td>\n          <td>Exact match (case-insensitive), any of the given names.</td></tr>\n        <tr><td class="f">target_id</td><td>string list</td><td class="opt">optional</td>\n          <td>Exact match on the internal source-board id.</td></tr>\n        <tr><td class="f">domain</td><td>string list</td><td class="opt">optional</td>\n          <td>industry_domain - see <a href="#ep-meta">/v1/meta</a> for the full vocabulary.</td></tr>\n        <tr><td class="f">category</td><td>string list</td><td class="opt">optional</td>\n          <td>Taxonomy path (e.g. <code>engineering/software</code>). A parent path matches every\n          child path AND the parent\'s own uncategorised rows - dropping the parent\'s own rows is how\n          a category filter quietly loses real jobs.</td></tr>\n        <tr><td class="f">role_type</td><td>string list</td><td class="opt">optional</td>\n          <td>internship, new_grad, junior, mid, senior, lead_exec, founding_engineer.</td></tr>\n        <tr><td class="f">employment_type</td><td>string list</td><td class="opt">optional</td>\n          <td>full_time, part_time, internship, contract, and the others in\n          <a href="#ep-meta">/v1/meta</a>.</td></tr>\n        <tr><td class="f">seniority</td><td>string list</td><td class="opt">optional</td>\n          <td>The employer\'s own stated seniority word (e.g. "vp", "principal"), when present -\n          different from the normalised <code>role_type</code> ladder.</td></tr>\n        <tr><td class="f">leadership</td><td>string list</td><td class="opt">optional</td>\n          <td><code>ic</code> or <code>manager</code>. Orthogonal to seniority - a Staff Engineer and\n          an Engineering Manager sit at the same rung and are different jobs.</td></tr>\n        <tr><td class="f">org_type</td><td>string list</td><td class="opt">optional</td>\n          <td>startup, midsize, mnc, unspecified.</td></tr>\n        <tr><td class="f">education</td><td>string list</td><td class="opt">optional</td>\n          <td>education_req - bachelors, masters, phd, unspecified, etc.</td></tr>\n        <tr><td class="f">location_scope</td><td>string list</td><td class="opt">optional</td>\n          <td>Lowercase market bucket: <code>india</code>, <code>us</code>, <code>uk</code>, <code>sg</code>, or a lowercase ISO code for anywhere else (<code>de</code>, <code>ca</code>, <code>jp</code>…); also <code>remote</code> / <code>multiple</code> / <code>unspecified</code>. India is <code>india</code> (not <code>in</code>), the UK is <code>uk</code> (not <code>gb</code>).</td></tr>\n        <tr><td class="f">work_mode</td><td>string list</td><td class="opt">optional</td>\n          <td>on_site, hybrid, remote, unspecified - maps to the <code>work_arrangement</code> field\n          in the response.</td></tr>\n        <tr><td class="f">city</td><td>string list</td><td class="opt">optional</td>\n          <td>Substring match against the free-text location, including known spelling variants\n          (e.g. Bangalore/Bengaluru) - never exact-equality, since the source text is scraped and\n          unnormalised.</td></tr>\n        <tr><td class="f">tech</td><td>string list</td><td class="opt">optional</td>\n          <td>Overlap against <code>tech_stack</code> (case-insensitive).</td></tr>\n        <tr><td class="f">visa</td><td>enum</td><td class="opt">optional</td>\n          <td><code>stated</code> (posting explicitly says it sponsors) · <code>likely</code> (stated\n          OR judged probable - an inferred signal) · <code>refused</code> (explicitly rules it out).\n          Omitted, every row matches regardless of what it says about sponsorship.</td></tr>\n        <tr><td class="f">campus</td><td>boolean</td><td class="opt">optional</td>\n          <td>true/1/yes or false/0/no. Restricts to (or excludes) postings sourced from a\n          student/early-careers board.</td></tr>\n        <tr><td class="f">yoe_min</td><td>integer</td><td class="opt">optional</td>\n          <td>Keeps roles that ask for <b>at least</b> this many years (<code>job.yoe_min ≥ value</code>)\n          - i.e. this raises the floor and excludes junior roles below it.</td></tr>\n        <tr><td class="f">yoe_max</td><td>integer</td><td class="opt">optional</td>\n          <td>Keeps roles that ask for <b>at most</b> this many years (<code>job.yoe_min ≤ value</code>)\n          - i.e. this caps how senior a role\'s stated requirement may be.</td></tr>\n        <tr><td class="f">grad_year</td><td>integer</td><td class="opt">optional</td>\n          <td>Matches a role whose primary cohort year equals this, or whose full list of named\n          cohorts includes it (some postings name more than one, e.g. "2026/2027 batch").</td></tr>\n        <tr><td class="f">seen_after</td><td>ISO date</td><td class="opt">optional</td>\n          <td><code>last_seen_at ≥</code> this date - postings re-confirmed live on/after this date.</td></tr>\n        <tr><td class="f">scraped_after</td><td>ISO date</td><td class="opt">optional</td>\n          <td><code>scraped_at ≥</code> this date - postings first discovered on/after this date. Use\n          this, not <code>posted_at</code> (which reflects the employer\'s own possibly-older date),\n          when what you want is "new to the index since I last checked".</td></tr>\n        <tr><td class="f">active</td><td>boolean</td><td class="opt">optional, default true</td>\n          <td>false includes roles that have since been retired/closed as well as live ones.</td></tr>\n        <tr><td class="f">limit</td><td>integer</td><td class="opt">optional, default 50</td>\n          <td>Rows per page. Capped at your plan\'s <code>max_page_size</code> - see <a href="#plans">Plans</a>.\n          Above the cap, the endpoint returns <code>403</code> rather than silently truncating.</td></tr>\n        <tr><td class="f">cursor</td><td>integer</td><td class="opt">optional</td>\n          <td>The <code>next_cursor</code> from a previous page. Pages by descending <code>id</code>,\n          which stays correct under concurrent inserts - a new row gets a higher id and simply is not\n          in a page you already fetched.</td></tr>\n      </tbody></table></div>\n    </section>\n\n    <section id="ep-jobs">\n      <h2>Endpoints</h2>\n      <div class="endpoint">\n        <div class="endpoint-h"><span class="method">GET</span><span class="endpoint-path">/v1/jobs</span></div>\n        <div class="endpoint-body">\n          <p>The filtered, paginated list. Accepts every filter in the <a href="#filters">reference\n          above</a> plus <code>limit</code> and <code>cursor</code>.</p>\n          <pre>{\n  "data": [ { "id": 8123456, "company": "Acme Corp", "title": "Backend Engineer",\n              "url": "https://...", "location": "Bengaluru, India",\n              "posted_at": "2026-09-10", "scraped_at": "2026-09-11T03:12:00Z",\n              "last_seen_at": "2026-09-13T02:30:00Z", "is_active": true,\n              "industry_domain": "tech", "category_path": "engineering/software/backend",\n              "role_type": "mid", "seniority_label": null, "leadership": "ic",\n              "employment_type": "full_time", "yoe_min": 3, "grad_year": null,\n              "education_req": "bachelors", "clearance_req": "none",\n              "work_arrangement": "hybrid", "location_scope": "india",\n              "visa_supported": null, "visa_likelihood": 0.15, "visa_basis": "country_prior",\n              "relocation_supported": false, "tech_stack": ["python", "postgresql"],\n              "org_type": "startup", "is_campus": false, "target_id": "acme-corp",\n              "inferred_signals": ["visa"] } ],\n  "next_cursor": 8123455,\n  "has_more": true\n}</pre>\n        </div>\n      </div>\n    </section>\n\n    <section id="ep-jobs-count">\n      <div class="endpoint">\n        <div class="endpoint-h"><span class="method">GET</span><span class="endpoint-path">/v1/jobs/count</span></div>\n        <div class="endpoint-body">\n          <p>Same filters as <code>/v1/jobs</code>, no pagination params. Kept as a separate call\n          because it is the expensive half of a page, and most callers paging through a result do\n          not want to pay for a full count on every page.</p>\n          <pre>{ "count": 4821 }</pre>\n        </div>\n      </div>\n    </section>\n\n    <section id="ep-jobs-id">\n      <div class="endpoint">\n        <div class="endpoint-h"><span class="method">GET</span><span class="endpoint-path">/v1/jobs/{id}</span></div>\n        <div class="endpoint-body">\n          <p>One posting by its integer id. Same field shape as one item of <code>/v1/jobs</code>\'s\n          <code>data</code> array. <code>404</code> if the id does not exist.</p>\n        </div>\n      </div>\n    </section>\n\n    <section id="ep-companies">\n      <div class="endpoint">\n        <div class="endpoint-h"><span class="method">GET</span><span class="endpoint-path">/v1/companies</span></div>\n        <div class="endpoint-body">\n          <p>Employers matching the same filters, grouped, with their live role count - the list a\n          caller needs to know what a subsequent <code>company=</code> filter will actually match.\n          Accepts <code>limit</code> (default 200, max 5,000) plus the standard filters.</p>\n          <pre>{ "data": [ { "company": "Acme Corp", "open_roles": 42,\n    "last_seen": "2026-09-13T02:30:00Z", "geographies": 6 } ] }</pre>\n        </div>\n      </div>\n    </section>\n\n    <section id="ep-companies-name">\n      <div class="endpoint">\n        <div class="endpoint-h"><span class="method">GET</span><span class="endpoint-path">/v1/companies/{name}</span>\n          <span class="tier-pill">any paid plan</span></div>\n        <div class="endpoint-body">\n          <p>One employer\'s hiring profile, computed live from their current open postings.\n          URL-encode the company name.</p>\n          <pre>{\n  "company": "Acme Corp", "open_roles": 42, "distinct_locations": 6,\n  "avg_days_open": 18.4,\n  "seniority_mix": { "mid": 20, "senior": 12, "new_grad": 10 },\n  "function_mix": { "engineering": 25, "sales": 8, "operations": 9 },\n  "top_cities": { "bengaluru": 15, "remote": 9 },\n  "tech_stack": { "python": 14, "kubernetes": 9 },\n  "longest_open_roles": [ { "title": "Staff SRE", "location": "Remote", "days_open": 61 } ],\n  "posting_flow": {\n    "company": "Acme Corp",\n    "series": [ { "week": "2026-08-24", "posted": 6 } ],\n    "window_days": 56, "survivorship_safe": true,\n    "caveat": "Counts roles by the employer\'s own posted_at. Only postings still live now are counted, so older weeks undercount by however many of that week\'s roles have since closed."\n  }\n}</pre>\n          <p class="opt" style="font-size:12.5px">All counts are over currently-live postings only -\n          this is a snapshot, not a historical archive of every role ever posted.</p>\n        </div>\n      </div>\n    </section>\n\n    <section id="ep-export">\n      <div class="endpoint">\n        <div class="endpoint-h"><span class="method">GET</span><span class="endpoint-path">/v1/export</span>\n          <span class="tier-pill ultimate">Ultimate / org</span></div>\n        <div class="endpoint-body">\n          <p>Bulk pull of the same filters, streamed - not assembled in memory, so a 300k-row export\n          does not require buffering the whole result set. Add <code>format=jsonl|csv|parquet</code>\n          (default <code>jsonl</code>). Parquet needs <code>pyarrow</code> on the server side; if\n          unavailable the endpoint returns <code>503</code> with a message to use jsonl/csv instead,\n          both of which pandas and polars read directly.</p>\n          <pre>curl -H "Authorization: Bearer guaq_sk_..." \\\n  "https://jobs.guaqai.me/v1/export?domain=tech&format=parquet" -o jobs.parquet</pre>\n        </div>\n      </div>\n    </section>\n\n    <section id="ep-signals">\n      <div class="endpoint">\n        <div class="endpoint-h"><span class="method">GET</span><span class="endpoint-path">/v1/signals/{name}</span>\n          <span class="tier-pill org">Organisation seat only</span></div>\n        <div class="endpoint-body">\n          <p>Market-intelligence views over the live index, sold per organisation seat rather than as\n          a consumer add-on. <code>name</code> is one of:</p>\n          <div class="tblwrap"><table class="reftable">\n          <thead><tr><th>Name</th><th>Params</th><th>What it returns</th></tr></thead>\n          <tbody>\n            <tr><td class="f">overview</td><td class="opt">none</td><td>Market-wide summary plus scrape-panel health.</td></tr>\n            <tr><td class="f">technologies</td><td class="f">limit</td><td>Technology adoption ranking across live postings.</td></tr>\n            <tr><td class="f">vendors</td><td class="f">category</td><td>ATS/vendor market share within a category; categories listed in the response.</td></tr>\n            <tr><td class="f">flow</td><td class="f">company, weeks</td><td>Posting velocity over time, optionally scoped to one company.</td></tr>\n            <tr><td class="f">india</td><td class="opt">none</td><td>India-specific hiring overview.</td></tr>\n            <tr><td class="f">gcc</td><td class="f">limit</td><td>Global-capability-centre hiring intensity by employer.</td></tr>\n            <tr><td class="f">quant</td><td class="f">city</td><td>Quant/finance talent market signals.</td></tr>\n            <tr><td class="f">it_services</td><td class="opt">none</td><td>Headcount-proxy signal for IT-services firms.</td></tr>\n            <tr><td class="f">semis</td><td class="opt">none</td><td>Semiconductor hiring-cycle signal.</td></tr>\n            <tr><td class="f">baskets</td><td class="opt">none</td><td>Pre-defined NSE-listed sector baskets.</td></tr>\n            <tr><td class="f">sector</td><td class="f">tickers (required), label</td><td>A custom index built from the given tickers.</td></tr>\n            <tr><td class="f">function_mix</td><td class="f">ticker (required)</td><td>How one company\'s hiring mix by function has shifted.</td></tr>\n          </tbody></table></div>\n          <p>An individual Pro/Ultimate key gets <code>403 upgrade_required</code> here - signals ship\n          with an organisation seat. Contact <a href="mailto:hello@guaqai.me">hello@guaqai.me</a>.</p>\n        </div>\n      </div>\n    </section>\n\n    <section id="ep-intel">\n      <div class="endpoint">\n        <div class="endpoint-h"><span class="method">GET</span><span class="endpoint-path">/v1/intel/{name}</span>\n          <span class="tier-pill org">Organisation seat only</span></div>\n        <div class="endpoint-body">\n          <p>The hiring-intelligence workspace over your key: the same numbers, from the same cache. Every trend is a chained same-store index over our daily panel, so a careers board we added or repaired never reads as hiring. Entity keys are <code>T:&lt;ticker&gt;</code>, <code>P:&lt;parent&gt;</code>, <code>S:&lt;sector&gt;</code>, <code>I:&lt;industry&gt;</code> (append <code>|sourced</code> to drop inferred classifications), <code>C:&lt;company&gt;</code> or an employer name. <code>GET /v1/intel</code> lists the endpoints.</p>\n          <p><strong>Audiences.</strong> An organisation has one audience (university, government, private_markets or public_markets) and a seat sees that workspace&#39;s endpoints plus the shared ones, on the web and over a key. An endpoint outside it returns <code>403 {"error": "audience_forbidden", "audience": ...}</code>; an organisation with no audience set yet returns <code>403 {"error": "workspace_pending"}</code>. <code>GET /v1/intel</code> lists only the endpoints your key may call. Web-only, session-authenticated (not on <code>/v1</code>): <code>POST /api/intel/syllabus/parse</code> (read a syllabus file into skill terms), <code>POST /api/intel/coverage-request</code> (ask for employers a portfolio could not resolve, by name, website or domain) and <code>POST /api/intel/coverage-status</code> (where each request stands: queued, searching, found_board, live or no_board), and the <code>POST</code> form of <code>lm_portfolio</code>, <code>lm_resolve</code>, <code>lm_portfolio_skills</code> and <code>lm_radar</code> for long lists.</p>\n          <div class="tblwrap"><table class="reftable">\n          <thead><tr><th>Name</th><th>Params</th><th>What it returns</th></tr></thead>\n          <tbody>\n            <tr><td class="f">tickers</td><td class="f">days</td><td>Every ticker we map to employers, with open roles and same-store change.</td></tr>\n            <tr><td class="f">sectors</td><td class="f">days, level=sector|industry</td><td>Every GICS sector or industry with open roles, same-store change, and how many employers are sourced (constituent lists) vs inferred.</td></tr>\n            <tr><td class="f">entity</td><td class="f">key</td><td>Resolve T:NVDA, P:Alphabet or C:Stripe to the employers it covers.</td></tr>\n            <tr><td class="f">series</td><td class="f">entity, days, dim, key</td><td>Daily chained same-store index for an entity, a slice (country, city, function, seniority, skill) or the whole market.</td></tr>\n            <tr><td class="f">compare</td><td class="f">entity (comma-separated), days, dim, key</td><td>Up to eight entities on one axis, plus each one&#39;s function mix.</td></tr>\n            <tr><td class="f">movers</td><td class="f">kind, group, days, key, min_base, limit, entity, include_coverage</td><td>Largest surges and declines between snapshots, by employer, ticker or market slice. Coverage changes are left out unless asked for.</td></tr>\n            <tr><td class="f">geography</td><td class="f">entity, days, level</td><td>Where an entity or the market is hiring, by country or city.</td></tr>\n            <tr><td class="f">visa / visa_series</td><td class="f">group, country, min_roles, entity, days</td><td>Stated visa-sponsorship share now and over time. Inferred sponsorship is never mixed in.</td></tr>\n            <tr><td class="f">skills</td><td class="f">skills, entity, days</td><td>Share-of-mentions momentum per skill, measured from the last tagging change.</td></tr>\n            <tr><td class="f">visa_breaks</td><td class="f">country, entity, days, min_roles, at, limit</td><td>Dated shifts in the stated sponsorship share, same-store, with a bootstrap p-value. Each row&#39;s <code>coverage</code> says whether our own board or re-tag events fall within 2 days: such a break is not evidence of policy.</td></tr>\n            <tr><td class="f">skill_trends</td><td class="f">days, limit, min_mentions, entity, category</td><td>Emerging, declining and new skills by share of all mentions; with a vendor category, vendor share within it.</td></tr>\n            <tr><td class="f">lm_meta</td><td class="f">none</td><td>Persona analytics from the live index start here: vocabularies, concept and programme presets, limits. The other <code>lm_*</code> take the common filters country, city, function, category, seniority, education, yoe, level, arrangement, skill, entity, sector, funding_stage, listed, hq.</td></tr>\n            <tr><td class="f">lm_breakdown / lm_skills / lm_concepts / lm_curriculum</td><td class="f">by, focus, c, taught, programme, limit</td><td>Universities: demand pivots, ranked skills, concept demand and syllabus coverage.</td></tr>\n            <tr><td class="f">lm_employers</td><td class="f">sort, limit, min_roles</td><td>Employers ranked, with sourced headquarters and inferred home labelled apart. Growth that cannot be stated is null with <code>growth_flag</code>.</td></tr>\n            <tr><td class="f">lm_flow</td><td class="f">by, keys, weeks, forecast, country, city, function, seniority, education, level, skill</td><td>Weekly first-seen postings (new boards excluded) with an optional damped-trend forecast and 80% interval. A city&#39;s history starts when we read that city at scale.</td></tr>\n            <tr><td class="f">lm_region / lm_regions / lm_fdi / lm_clusters</td><td class="f">country, city, regions, peers, candidates, within, weights</td><td>Government: region scorecards, foreign employers and prospects, cluster ranking.</td></tr>\n            <tr><td class="f">lm_portfolio / lm_peers / lm_screener / lm_market_map / lm_radar</td><td class="f">companies, company, peers, listed, min_roles, min_base, kw, sort</td><td>Investors: portfolio hiring, peer benchmark, private-company screener, theme map and threat radar.</td></tr>\n            <tr><td class="f">lm_search / lm_resolve / lm_portfolio_skills</td><td class="f">kind, q, companies, companies_nl, kw, limit</td><td>Pickers and portfolio mode: typeahead over every employer and place (aliases included), a resolution status per pasted company name, and the skills, vendor and keyword mentions in a portfolio&#39;s postings.</td></tr>\n            <tr><td class="f">lm_concept_check / lm_skill_tree</td><td class="f">c, q, sort, filters</td><td>Concept builder and skill browser: a live count and how a custom concept is matched, sample postings, suggestions when it is thin, and skills grouped by taxonomy area.</td></tr>\n            <tr><td class="f">lm_programmes / lm_programme / lm_programme_compare</td><td class="f">q, plevel, programme, programmes, taught, scope, city, country</td><td>Universities: the tiered programme catalogue (level, discipline, programme, specialisation) and per-programme demand: live entry roles, employers, cities, skills taught vs demanded, education fit, internships, stated entry salary, batches, trend, abroad roles.</td></tr>\n            <tr><td class="f">lm_unit / lm_unit_compare / lm_match / lm_skill_groups</td><td class="f">unit, units, terms, q, sort, area, priority_cities</td><td>Universities: demand for a campus, school or department you define and side-by-side units; how a custom skill is matched before saving; every tracked skill grouped by area. Market-side data only.</td></tr>\n            <tr><td class="f">lm_employers</td><td class="f">sort, limit, min_roles</td><td>Employers ranked, with sourced headquarters and inferred home labelled apart. Growth that cannot be stated is null with <code>growth_flag</code>.</td></tr>\n            <tr><td class="f">lm_flow</td><td class="f">by, keys, weeks, forecast, country, city, function, seniority, education, level, skill</td><td>Weekly first-seen postings (new boards excluded) with an optional damped-trend forecast and 80% interval. A city&#39;s history starts when we read that city at scale.</td></tr>\n            <tr><td class="f">lm_region / lm_regions / lm_fdi / lm_clusters</td><td class="f">country, city, regions, peers, candidates, within, weights</td><td>Government: region scorecards, foreign employers and prospects, cluster ranking.</td></tr>\n            <tr><td class="f">lm_portfolio / lm_peers / lm_screener / lm_market_map / lm_radar</td><td class="f">companies, company, peers, listed, min_roles, min_base, kw, sort</td><td>Investors: portfolio hiring, peer benchmark, private-company screener, theme map and threat radar.</td></tr>\n            <tr><td class="f">lifecycle</td><td class="f">entity (required), days</td><td>Days open, share closed the same day, repost rate.</td></tr>\n            <tr><td class="f">earnings</td><td class="f">none</td><td>Hiring before each earnings report next to the share move. Descriptive only.</td></tr>\n            <tr><td class="f">roles / facets</td><td class="f">the /v1/jobs filters, entity</td><td>The live postings behind any view, and their facet counts.</td></tr>\n            <tr><td class="f">overview, company, vendors, technologies, flow, news</td><td class="f">as in the workspace</td><td>The remaining workspace views.</td></tr>\n          </tbody></table></div>\n          <p>Trial organisations see 30 days of history (<code>days</code> is clamped); paid organisations see the whole panel. CLI: <code>guaq intel series --entity T:NVDA --days 90</code>. Python: <code>Guaq(key).intel(&quot;compare&quot;, entity=[&quot;T:NVDA&quot;, &quot;T:AMD&quot;])</code>.</p>\n        </div>\n      </div>\n    </section>\n\n    <section id="ep-datasets">\n      <div class="endpoint">\n        <div class="endpoint-h"><span class="method">GET</span><span class="endpoint-path">/v1/datasets[/{name}[/{file}]]</span>\n          <span class="tier-pill org">Team and Enterprise organisations</span></div>\n        <div class="endpoint-body">\n          <p>Daily point-in-time Parquet panels in a Hive layout (<code>&lt;dataset&gt;/date=YYYY-MM-DD/part-0.parquet</code>), readable as one table by polars, DuckDB, pandas, Spark, Athena or a Snowflake external stage. The catalog lists every partition with rows, bytes and sha256.</p>\n          <div class="tblwrap"><table class="reftable">\n          <thead><tr><th>Dataset</th><th>Grain</th><th>What</th></tr></thead>\n          <tbody>\n            <tr><td class="f">company_daily</td><td>employer x day</td><td>Open roles, opened, closed, median age, ticker mapping, coverage_step and first_seen flags.</td></tr>\n            <tr><td class="f">company_breakdown</td><td>employer x day x dimension x key</td><td>Roles by function, seniority, country, city, skill and stated visa.</td></tr>\n            <tr><td class="f">market_breakdown</td><td>day x dimension x key</td><td>Market totals, raw and with coverage changes removed.</td></tr>\n            <tr><td class="f">entity_map</td><td>employer x day</td><td>Security master as of each day: issuer, ticker, exchange, country, parent.</td></tr>\n            <tr><td class="f">ticker_features</td><td>ticker x day</td><td>Chained same-store hiring index, 7d and 28d change, coverage events, knowledge_ts.</td></tr>\n            <tr><td class="f">earnings_events</td><td>report</td><td>Hiring before each earnings report next to the share move.</td></tr>\n          </tbody></table></div>\n          <p>Counts are raw; drop rows flagged <code>coverage_step</code> or <code>first_seen</code> to rebuild same-store series. Files may redirect to a short-lived S3-compatible link. CLI: <code>guaq datasets company_daily --download ./employed --since 2026-10-01</code>, then <code>pl.scan_parquet(&quot;employed/company_daily/**/*.parquet&quot;, hive_partitioning=True)</code>.</p>\n        </div>\n      </div>\n    </section>\n\n    <section id="ep-meta">\n      <div class="endpoint">\n        <div class="endpoint-h"><span class="method">GET</span><span class="endpoint-path">/v1/meta</span></div>\n        <div class="endpoint-body">\n          <p>Your own plan, quota, and the exact vocabularies the filters above accept - the\n          authoritative list, since these are extended over time.</p>\n          <pre>{\n  "tier": "ultimate", "scope": "user",\n  "entitlements": { "api_calls_per_day": 2000, "max_page_size": 1000,\n                    "bulk_export": true, "signals": false },\n  "calls_today": 42, "quota": 2000,\n  "job_fields": [ "id", "company", "title", "..." ],\n  "domains": [ "tech", "finance", "..." ],\n  "role_types": [ "internship", "new_grad", "junior", "mid", "senior", "lead_exec", "founding_engineer" ],\n  "employment_types": [ "full_time", "..." ],\n  "cities": [ "bangalore", "..." ],\n  "freshness": { "as_of": "...", "last_read_at": "...", "share_read_24h": 0.0,\n                 "median_age_hours": 0.0, "postings_first_seen_24h": 0,\n                 "first_seen_per_day": [ ... ], "sources": [ { "source": "...", "median_age_hours": 0.0 } ] }\n}</pre>\n          <p><code>freshness</code> states how old the data is: when the newest board was read, the share of boards read in the last 24 hours, the median board age in hours, and the same per source type. Cached for two minutes.</p>\n        </div>\n      </div>\n    </section>\n\n    <section id="fields">\n      <h2>Job field reference</h2>\n      <p class="lede">Every field <code>/v1/jobs</code>, <code>/v1/jobs/{id}</code>, and\n      <code>/v1/export</code> return. Adding a field here is additive and safe to depend on; a field\n      is never silently renamed or removed once shipped.</p>\n      <div class="tblwrap"><table class="reftable">\n      <thead><tr><th>Field</th><th>Type</th><th>Meaning</th></tr></thead>\n      <tbody>\n        <tr><td class="f">id</td><td>integer</td><td>Stable row id. Use as the pagination cursor.</td></tr>\n        <tr><td class="f">company</td><td>string</td><td>Employer name.</td></tr>\n        <tr><td class="f">title</td><td>string</td><td>Posting title, cleaned of location/date/salary text some sources mash in.</td></tr>\n        <tr><td class="f">url</td><td>string</td><td>The apply link.</td></tr>\n        <tr><td class="f">location</td><td>string or null</td><td>Free-text, as scraped - not normalised, which is why <code>city=</code> filters by substring rather than equality.</td></tr>\n        <tr><td class="f">posted_at</td><td>string (YYYY-MM-DD) or null</td><td>Employer-stated date. <code>null</code> means not stated - never defaulted to today.</td></tr>\n        <tr><td class="f">scraped_at</td><td>timestamp</td><td>When this platform first found the row.</td></tr>\n        <tr><td class="f">last_seen_at</td><td>timestamp</td><td>Most recent re-confirmation that the posting is still live.</td></tr>\n        <tr><td class="f">is_active</td><td>boolean</td><td>False once the posting is retired/closed.</td></tr>\n        <tr><td class="f">industry_domain</td><td>string</td><td>Coarse field, e.g. tech, finance, life_sciences - see /v1/meta.</td></tr>\n        <tr><td class="f">category_path</td><td>string or null</td><td>Finer taxonomy path, e.g. <code>engineering/software/backend</code>.</td></tr>\n        <tr><td class="f">role_type</td><td>string</td><td>Seniority rung - internship, new_grad, junior, mid, senior, lead_exec, founding_engineer.</td></tr>\n        <tr><td class="f">seniority_label</td><td>string or null</td><td>The employer\'s own word (e.g. "vp"), kept alongside the normalised ladder since the two don\'t always agree.</td></tr>\n        <tr><td class="f">leadership</td><td>string or null</td><td><code>ic</code> or <code>manager</code>; unknown for roles where it doesn\'t clearly apply (e.g. Product Manager).</td></tr>\n        <tr><td class="f">employment_type</td><td>string</td><td>full_time, part_time, internship, contract, and others - see /v1/meta.</td></tr>\n        <tr><td class="f">yoe_min</td><td>integer</td><td>Minimum years of experience the posting asks for. 0 for internship/new_grad.</td></tr>\n        <tr><td class="f">grad_year</td><td>integer or null</td><td>Named graduation cohort, when the posting states one.</td></tr>\n        <tr><td class="f">education_req</td><td>string</td><td>bachelors, masters, phd, unspecified, etc.</td></tr>\n        <tr><td class="f">clearance_req</td><td>string</td><td>A stated security-clearance requirement, or "none".</td></tr>\n        <tr><td class="f">work_arrangement</td><td>string or null</td><td>on_site, hybrid, remote, or unspecified.</td></tr>\n        <tr><td class="f">location_scope</td><td>string or null</td><td>Lowercase market bucket: <code>india</code>, <code>us</code>, <code>uk</code>, <code>sg</code>, or a lowercase ISO code for anywhere else (<code>de</code>, <code>ca</code>, <code>jp</code>…); also <code>remote</code> / <code>multiple</code> / <code>unspecified</code>. India is <code>india</code> (not <code>in</code>), the UK is <code>uk</code> (not <code>gb</code>).</td></tr>\n        <tr><td class="f">visa_supported</td><td>boolean or null</td><td>Tri-state: true = posting states it sponsors, false = posting states it does not, null = not mentioned. Never a fact fabricated from silence.</td></tr>\n        <tr><td class="f">visa_likelihood</td><td>float or null</td><td>0–1 estimate used only when <code>visa_supported</code> is null - an inference, not a statement.</td></tr>\n        <tr><td class="f">visa_basis</td><td>string or null</td><td>Which signal produced the likelihood estimate.</td></tr>\n        <tr><td class="f">relocation_supported</td><td>boolean</td><td>Whether the posting states relocation assistance.</td></tr>\n        <tr><td class="f">tech_stack</td><td>string array</td><td>Canonical technology/skill tokens detected in the posting.</td></tr>\n        <tr><td class="f">org_type</td><td>string or null</td><td>startup, midsize, mnc, or unspecified.</td></tr>\n        <tr><td class="f">is_campus</td><td>boolean</td><td>Sourced from a student/early-careers board rather than the employer\'s general listing.</td></tr>\n        <tr><td class="f">target_id</td><td>string</td><td>Internal id of the source board this posting came from - useful for grouping postings by source.</td></tr>\n        <tr><td class="f">inferred_signals</td><td>string array</td><td>Which of the above fields were DEDUCED rather than read directly from the posting text (e.g. <code>["visa","education"]</code>) - a stated fact is always ranked above a deduced one wherever this applies.</td></tr>\n      </tbody></table></div>\n    </section>\n\n    <section id="errors">\n      <h2>Errors</h2>\n      <p class="lede">Every error is JSON with an <code>error</code> string. Some carry extra context -\n      <code>upgrade_required</code> and <code>tier</code> when a plan is the blocker,\n      <code>quota</code>/<code>used</code> when it\'s the daily limit.</p>\n      <table class="reftable"><thead><tr><th>Status</th><th>Meaning</th></tr></thead><tbody>\n        <tr><td class="f">400</td><td>Malformed filter value (e.g. a non-integer <code>yoe_min</code>).</td></tr>\n        <tr><td class="f">401</td><td>Missing, malformed, unknown, or revoked API key.</td></tr>\n        <tr><td class="f">403</td><td>Key is valid but the plan doesn\'t include this endpoint, or <code>limit</code> exceeds your plan\'s page-size cap.</td></tr>\n        <tr><td class="f">404</td><td>The id/company/signal named doesn\'t exist.</td></tr>\n        <tr><td class="f">429</td><td>Daily quota exhausted. Resets at 00:00 UTC.</td></tr>\n        <tr><td class="f">503</td><td>A dependency needed for this request isn\'t available on this deployment (e.g. Parquet export without pyarrow installed).</td></tr>\n      </tbody></table>\n    </section>\n\n    <section id="support">\n      <h2>Get help</h2>\n      <p class="lede">Two ways to reach us, and one way to track what happens after.</p>\n      <ul>\n        <li><b>Sign in and raise a ticket</b> from <b>Profile → Support</b>. You\'ll see the full\n        reply thread and current status right there - nothing gets lost in an inbox.</li>\n        <li><b>Email <a href="mailto:support@guaqai.me">support@guaqai.me</a></b> directly for\n        anything that doesn\'t need an account, including sign-in problems.</li>\n        <li><b>Enterprise / market-intelligence enquiries:</b>\n        <a href="mailto:hello@guaqai.me">hello@guaqai.me</a>.</li>\n      </ul>\n    </section>\n\n   </div>\n   <footer class="docsfoot"><div class="wrap">\n     <p>Employed by Guaq AI · <a href="/">jobs.guaqai.me</a> ·\n     <a href="mailto:support@guaqai.me">support@guaqai.me</a></p>\n   </div></footer>\n  </main>\n</div>\n<script>\n/* Plain link first: /docs.md is a real URL, so without JS, without clipboard permission,\n   or over plain http this still hands the reader the file. The handler only upgrades it. */\ndocument.getElementById("copymd").addEventListener("click", function(e){\n  if (!navigator.clipboard) return;\n  e.preventDefault();\n  var b = this;\n  fetch("/docs.md").then(function(r){ return r.text(); })\n    .then(function(t){ return navigator.clipboard.writeText(t); })\n    .then(function(){\n      b.textContent = "Copied";\n      setTimeout(function(){ b.textContent = "Copy as Markdown"; }, 1600);\n    })\n    .catch(function(){ location.href = "/docs.md"; });\n});\ndocument.getElementById("themeBtn").addEventListener("click", function(){\n  var attr = document.documentElement.getAttribute("data-theme");\n  var curDark = attr ? attr === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;\n  var next = curDark ? "light" : "dark";\n  document.documentElement.setAttribute("data-theme", next);\n  try { localStorage.setItem("guaq.theme", next); } catch (e) {}\n  var meta = document.querySelector("meta[name=theme-color]");\n  if (meta) meta.setAttribute("content", next === "dark" ? "#14110F" : "#FFF9EC");\n});\n</script>\n</body>\n</html>\n'
+DOCS_HTML = '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<script>(function(){try{var t=localStorage.getItem("guaq.theme");if(!t)return;document.documentElement.setAttribute("data-theme",t);document.addEventListener("DOMContentLoaded",function(){var m=document.querySelector("meta[name=theme-color]");if(m)m.setAttribute("content",t==="dark"?"#14110F":"#FFF9EC");});}catch(e){}})();</script>\n<title>API &amp; User Docs - Employed by Guaq AI</title>\n<meta name="description" content="Full API reference, filters, fields, client libraries, and user guides for jobs.guaqai.me.">\n<meta name="theme-color" content="#FFF9EC">\n<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&family=Hanken+Grotesk:wght@400..800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">\n<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 32 32\'%3E%3Cg transform=\'rotate(-4 16 16)\'%3E%3Crect x=\'4\' y=\'5\' width=\'24\' height=\'23\' fill=\'%2314110F\'/%3E%3Crect x=\'2.5\' y=\'3\' width=\'24\' height=\'23\' fill=\'%23CCFF33\' stroke=\'%2314110F\' stroke-width=\'2.5\'/%3E%3Ctext x=\'14.5\' y=\'21.5\' font-family=\'Georgia,serif\' font-size=\'19\' font-weight=\'bold\' fill=\'%2314110F\' text-anchor=\'middle\'%3EE%3C/text%3E%3C/g%3E%3C/svg%3E">\n<style>\n:root{\n  --ink:#14110F;--cream:#FFF9EC;--violet:#6C3BF4;--link:#4A2FB8;--lime:#CCFF33;--turq:#1DE9B6;--muted:#544F47;\n  --bg:#FFF9EC;--surface:#FFFFFF;--surface-2:#F3EFE3;--line:#14110F;--text:#14110F;\n  --line-soft:rgba(20,17,15,.62);\n  --sh:3px 3px 0 rgba(20,17,15,.16);--sh-lg:5px 5px 0 rgba(20,17,15,.16);\n  --bd:1.5px solid var(--line-soft);\n  --lime-soft:#EDF7C8;\n  --ok:#0E8A5F;--warn:#9C6317;--bad:#B23A2E;\n}\n:root[data-theme="dark"]{\n  --link:#B9A6FF;--bg:#14110F;--surface:#211D19;--surface-2:#2C2721;--line:#FFF9EC;--text:#FFF9EC;--muted:#BDB4A6;\n  --line-soft:rgba(255,249,236,.42);\n  --sh:3px 3px 0 rgba(255,249,236,.13);--sh-lg:5px 5px 0 rgba(255,249,236,.13);\n  --bd:1.5px solid var(--line-soft);\n  --lime-soft:rgba(204,255,51,.16);\n  --ok:#4FD69B;--warn:#E0A548;--bad:#E86A5C;\n}\n@media (prefers-color-scheme: dark){\n  :root:not([data-theme="light"]){\n    --link:#B9A6FF;--bg:#14110F;--surface:#211D19;--surface-2:#2C2721;--line:#FFF9EC;--text:#FFF9EC;--muted:#BDB4A6;\n    --line-soft:rgba(255,249,236,.42);\n    --sh:3px 3px 0 rgba(255,249,236,.13);--sh-lg:5px 5px 0 rgba(255,249,236,.13);\n    --bd:1.5px solid var(--line-soft);--lime-soft:rgba(204,255,51,.16);\n    --ok:#4FD69B;--warn:#E0A548;--bad:#E86A5C;\n  }\n}\n*{margin:0;padding:0;box-sizing:border-box}\nhtml{scroll-behavior:smooth}\nbody{background:var(--bg);color:var(--text);font-family:\'Hanken Grotesk\',system-ui,sans-serif;\n  font-size:15px;line-height:1.6}\nh1,h2,h3,.disp{font-family:\'Bricolage Grotesque\',system-ui,sans-serif;font-weight:800;\n  letter-spacing:-.01em;text-wrap:balance}\ncode,pre,.mono{font-family:\'JetBrains Mono\',ui-monospace,monospace}\na{color:var(--link)}\n.wrap{max-width:1180px;margin:0 auto;padding:0 22px}\n.shell{display:grid;grid-template-columns:250px 1fr;gap:0;min-height:100vh}\nheader.top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:var(--bd);\n  padding:14px 22px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;grid-column:1/-1}\n/* Same wordmark as the landing page and the app shell, down to the border weight,\n   the offset shadow and the -4deg tilt. It was a separate 17px rounded-corner\n   variant with a 1.5px border and no shadow -- close enough to pass until the two\n   are seen in one session, which is exactly what clicking Docs does. */\n.logo{display:inline-flex;align-items:baseline;gap:0;text-decoration:none;color:var(--text);\n  font-family:\'Bricolage Grotesque\',sans-serif;font-weight:800;font-size:21px;\n  letter-spacing:-.04em;white-space:nowrap}\n.emp-box{background:var(--lime);border:2px solid var(--ink);color:var(--ink);\n  padding:0 5px;box-shadow:2px 2px 0 var(--ink);transform:rotate(-4deg);\n  display:inline-block;margin-right:-1px;line-height:1.1;font-size:23px}\nheader.top .navr{margin-left:auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap}\n.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:9px;\n  border:var(--bd);background:var(--surface);color:var(--text);text-decoration:none;\n  font-weight:700;font-size:13px;box-shadow:var(--sh);white-space:nowrap}\n.btn.primary{background:var(--lime);border-color:var(--ink)}\n:root[data-theme="dark"] .btn.primary,\n@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn.primary{border-color:var(--line)}}\n\nnav.side{border-right:var(--bd);padding:22px 14px;position:sticky;top:57px;\n  align-self:start;height:calc(100vh - 57px);overflow-y:auto}\nnav.side .grp{margin-bottom:18px}\nnav.side .grp-h{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);\n  font-weight:700;padding:0 10px;margin-bottom:6px}\nnav.side a{display:block;padding:6px 10px;border-radius:7px;color:var(--text);\n  text-decoration:none;font-size:13.5px;font-weight:600}\nnav.side a:hover{background:var(--surface-2)}\n\n/* min-width:0 overrides the grid item\'s default min-width:auto, which otherwise sizes\n   this column to fit the WIDEST unbreakable content inside it (a `pre` code sample\'s\n   longest line) rather than shrinking to the actual track width - the classic CSS Grid\n   overflow trap. Without it, every `overflow-x:auto` below is dead code: the box that\n   was supposed to scroll internally never gets narrow enough to need to, and the whole\n   page scrolls sideways instead. Found on this exact page at 390px. */\nmain{padding:32px 0 100px;min-width:0}\nmain .wrap{max-width:none;margin:0;padding:0 clamp(16px,3.2vw,44px)}\nsection{margin-bottom:52px;scroll-margin-top:70px}\nsection h2{font-size:26px;margin-bottom:6px}\nsection h3{font-size:18px;margin:24px 0 8px}\nsection > p.lede{color:var(--muted);font-size:15.5px;margin-bottom:18px;max-width:none}\np{margin-bottom:12px;max-width:none}\nul,ol{margin:0 0 14px 22px}\nli{margin-bottom:5px}\n\n.card{border:var(--bd);border-radius:12px;background:var(--surface);box-shadow:var(--sh);\n  padding:18px 20px;margin-bottom:16px}\n.hero-card{background:var(--surface);border:var(--bd);border-radius:14px;box-shadow:var(--sh-lg);\n  padding:26px 24px;margin-bottom:30px}\n\npre{background:var(--ink);color:var(--cream);border-radius:10px;padding:16px 18px;\n  overflow-x:auto;font-size:13px;line-height:1.55;margin:12px 0;max-width:100%}\n:root[data-theme="dark"] pre,\n@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) pre{background:#0A0908;border:1px solid var(--line-soft)}}\ncode:not(pre code){background:var(--surface-2);border-radius:4px;padding:1px 6px;font-size:13px;\n  overflow-wrap:anywhere}\n\n.endpoint{border:var(--bd);border-radius:12px;margin-bottom:22px;overflow:hidden}\n.endpoint-h{display:flex;align-items:center;gap:10px;padding:12px 16px;background:var(--surface-2);\n  flex-wrap:wrap}\n.method{font-family:\'JetBrains Mono\',monospace;font-weight:700;font-size:12px;padding:3px 9px;\n  border-radius:6px;background:var(--lime);color:var(--ink);border:1.5px solid var(--ink)}\n.endpoint-path{font-family:\'JetBrains Mono\',monospace;font-weight:600;font-size:14px}\n.endpoint-body{padding:16px}\n.tier-pill{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;\n  border:1.5px solid var(--line-soft);margin-left:auto}\n.tier-pill.pro{color:var(--warn);border-color:var(--warn)}\n.tier-pill.ultimate{color:var(--link);border-color:var(--link)}\n.tier-pill.org{color:#0B6E58;border-color:var(--turq)}\n:root[data-theme=dark] .tier-pill.org{color:var(--turq)}\n@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .tier-pill.org{color:var(--turq)}}\n\ntable.reftable{width:100%;border-collapse:collapse;font-size:13.5px;margin:10px 0 18px}\ntable.reftable th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.05em;\n  color:var(--muted);padding:7px 10px;border-bottom:1.5px solid var(--line-soft)}\ntable.reftable td{padding:8px 10px;border-bottom:1px solid var(--line-soft);vertical-align:top}\ntable.reftable td.f{font-family:\'JetBrains Mono\',monospace;font-weight:600;white-space:nowrap}\n.req{color:var(--bad);font-weight:700;font-size:11px}\n.opt{color:var(--muted);font-size:11px}\n.tblwrap{overflow-x:auto;max-width:100%}\n\n.callout{border-left:3px solid var(--violet);background:var(--surface-2);border-radius:0 10px 10px 0;\n  padding:12px 16px;margin:14px 0;font-size:14px}\n.callout.warn{border-left-color:var(--warn)}\n.callout.ok{border-left-color:var(--ok)}\n\n.plancards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:16px 0}\n.plancard{border:var(--bd);border-radius:12px;padding:16px;background:var(--surface)}\n.plancard h3{font-family:\'Bricolage Grotesque\',sans-serif;font-size:15px;margin-bottom:6px}\n.plancard .n{font-size:22px;font-weight:800;font-family:\'Bricolage Grotesque\',sans-serif}\n.plancard ul{margin:8px 0 0 18px;font-size:14px;line-height:1.5;color:var(--muted)}\n\nfooter.docsfoot{border-top:var(--bd);padding:26px 0;margin-top:40px;font-size:13px;color:var(--muted)}\n\n@media (max-width:880px){\n  .shell{grid-template-columns:1fr}\n  nav.side{position:static;height:auto;border-right:none;border-bottom:var(--bd)}\n}\n/* header.top already wraps (flex-wrap) as the backstop that actually prevents overflow -\n   this just keeps it tidy at very narrow widths, matching the app shell\'s own header,\n   which hides its lower-priority buttons below a breakpoint for the same reason. */\n@media (max-width:480px){\n  /* These were display:none, which is why the copy/download/enterprise buttons were missing on a phone. Copy-as-Markdown is arguably MORE useful there, not less: it is how the page gets into an assistant. The header already wraps, so they only need to be small enough to wrap tidily. */\n  .navr{gap:8px}\n  .navr .btn{padding:7px 10px;font-size:12.5px}\n}\n</style>\n</head>\n<body>\n<div class="shell">\n  <header class="top">\n    <a href="/" class="logo"><span class="emp-box">E</span>mployed docs</a>\n    <div class="navr">\n      <a class="btn" href="/#enterprise">For enterprise</a>\n      <a class="btn" id="copymd" href="/docs.md">Copy as Markdown</a>\n      <a class="btn" id="dlmd" href="/docs.md" download="employed-docs.md">Download .md</a>\n      <button class="btn" id="themeBtn" type="button" aria-label="Switch theme" style="cursor:pointer"><svg viewBox="0 0 24 24" width="14" height="14" style="fill:none;stroke:currentColor;stroke-width:2.2"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg></button>\n      <a class="btn primary" href="/">Open the app ↗</a>\n    </div>\n  </header>\n\n  <nav class="side">\n    <div class="grp">\n      <div class="grp-h">Guides</div>\n      <a href="#getting-started">Getting started</a>\n      <a href="#how-matching-works">How matching works</a>\n      <a href="#eligibility">Remote &amp; visa eligibility</a>\n      <a href="#dates">Posted vs. seen</a>\n      <a href="#alerts">Telegram alerts</a>\n    </div>\n    <div class="grp">\n      <div class="grp-h">Agents</div>\n      <a href="#agents">Overview &amp; Connectors</a>\n      <a href="#marketplaces">Marketplaces &amp; Browse UIs</a>\n      <a href="#apply-pipeline">Tailor &amp; apply</a>\n      <a href="#prompts">Example Prompts</a>\n    </div>\n    <div class="grp">\n      <div class="grp-h">API reference</div>\n      <a href="#api-overview">Overview</a>\n      <a href="#auth">Authentication</a>\n      <a href="#plans">Plans &amp; quota</a>\n      <a href="#filters">Filter reference</a>\n      <a href="#ep-jobs">GET /v1/jobs</a>\n      <a href="#ep-jobs-count">GET /v1/jobs/count</a>\n      <a href="#ep-jobs-id">GET /v1/jobs/{id}</a>\n      <a href="#ep-companies">GET /v1/companies</a>\n      <a href="#ep-companies-name">GET /v1/companies/{name}</a>\n      <a href="#ep-export">GET /v1/export</a>\n      <a href="#ep-signals">GET /v1/signals/{name}</a>\n      <a href="#ep-intel">GET /v1/intel/{name}</a>\n      <a href="#ep-datasets">GET /v1/datasets</a>\n      <a href="#ep-meta">GET /v1/meta</a>\n      <a href="#fields">Job field reference</a>\n      <a href="#errors">Errors</a>\n    </div>\n    <div class="grp">\n      <div class="grp-h">Support</div>\n      <a href="#support">Get help</a>\n    </div>\n  </nav>\n\n  <main>\n   <div class="wrap">\n\n    <div class="hero-card">\n      <h1 style="font-size:34px;margin-bottom:8px">Docs</h1>\n      <p class="lede" style="margin-bottom:0">Everything for using the product day to day, and everything\n      for building against the API - one live index, updated continuously from real employer\n      career pages.</p>\n    </div>\n\n    <section id="getting-started">\n      <h2>Getting started</h2>\n      <p class="lede">The web app needs nothing beyond signing in. The API needs a Pro or Ultimate plan\n      and a key.</p>\n      <ol>\n        <li>Sign in at <a href="/">jobs.guaqai.me</a> and complete onboarding - your work\n        authorisation, categories and location answers drive matching and eligibility filtering\n        automatically; nothing else on this page is required to use the feed.</li>\n        <li>For API access: upgrade to Pro or Ultimate from your Profile screen.</li>\n        <li>Open <b>Profile → API access</b> and click <b>Create key</b>. The key\n        (<code>guaq_sk_...</code>) is shown exactly once - copy it immediately. Losing it means\n        revoking and issuing a new one; the plaintext is never stored, so nobody, including us,\n        can show it to you again.</li>\n        <li>Send it as <code>Authorization: Bearer guaq_sk_...</code> on every request.</li>\n      </ol>\n      <pre tabindex="0">curl -H "Authorization: Bearer guaq_sk_..." \\\n  "https://jobs.guaqai.me/v1/jobs?domain=tech&location_scope=india&limit=10"</pre>\n    </section>\n\n    <section id="how-matching-works">\n      <h2>How matching works</h2>\n      <p class="lede">The feed you see in the app is scored per-person against your résumé and profile\n      answers. The API is not - it is a plain filtered read of the same underlying rows, with no\n      similarity score, because a script or a notebook has no résumé to score against.</p>\n      <p>In the app, seniority and category preferences carry real weight in ranking - much more than\n      a raw keyword match - because they are things you stated explicitly, and a title alone (with no\n      description text behind most listings) is a thin, noisy signal on its own. A stated fact always\n      outranks a deduced one.</p>\n    </section>\n\n    <section id="eligibility">\n      <h2>Remote &amp; visa eligibility</h2>\n      <p class="lede">"Remote" is not one thing, and the feed does not treat it as one. Two independent\n      questions decide whether a role is actually reachable for you:</p>\n      <ul>\n        <li><b>Where the work happens</b> - on-site, hybrid, or remote (<code>work_mode</code> /\n        <code>work_arrangement</code>).</li>\n        <li><b>What makes you allowed to take it</b> - one of three routes, all of which can apply at\n        once and are chosen as checkboxes in the app, never a single either/or toggle:\n          <ul>\n            <li><b>Authorized</b> - countries you are already permitted to work in (your onboarding\n            answer). A stated refusal to hire outside your country is respected even on a remote\n            posting: "US Remote" still requires US work authorisation.</li>\n            <li><b>Sponsored</b> - abroad, if the employer sponsors a visa. Ranked by how explicitly\n            the posting says so, never by a guess dressed as a fact: a posting that <i>states</i>\n            sponsorship always outranks one merely judged likely, and a stated refusal is always\n            excluded outright.</li>\n            <li><b>Borderless</b> - remote for a foreign employer with no visa involved at all (an\n            employer-of-record or contractor arrangement). Deliberately narrow: this requires the\n            posting to actually say it hires globally, never just "remote" plus a contract role - a\n            great many ordinary remote-but-domestic contract postings would otherwise be\n            miscategorised as visa-free.</li>\n          </ul>\n        </li>\n      </ul>\n      <div class="callout">Via the API, use <code>visa=stated</code> for postings that explicitly say\n      they sponsor, <code>visa=likely</code> to widen to ones judged probable from context (an inferred\n      signal, never presented as a fact), or <code>visa=refused</code> for postings that explicitly\n      rule it out. Omit it and every row is returned regardless of what it says about visas.</div>\n    </section>\n\n    <section id="dates">\n      <h2>Posted vs. seen</h2>\n      <p class="lede">Two different clocks, both preserved rather than collapsed into one.</p>\n      <p><code>posted_at</code> is the employer\'s own stated date, when the posting states one -\n      <code>null</code> when it does not, never defaulted to "today". <code>scraped_at</code> is when\n      this platform first found the row; <code>last_seen_at</code> is the most recent time it was\n      re-confirmed still live on the employer\'s board. A posting can be freshly re-confirmed\n      (<code>last_seen_at</code> just now) while having been originally posted weeks ago\n      (<code>posted_at</code>) - that is normal, and the two should not be read as contradicting each\n      other.</p>\n    </section>\n\n    <section id="alerts">\n      <h2>Telegram alerts</h2>\n      <p class="lede">Connect a Telegram chat from <b>Profile → Manage alerts</b> to get new matches\n      pushed to you instead of checking the feed. Provide your chat ID (message\n      <a href="https://t.me/userinfobot" target="_blank" rel="noopener">@userinfobot</a> to get it,\n      after pressing Start on our bot first - Telegram refuses to message a chat that has never\n      started a conversation with the bot), send a test, and toggle alerts on. Disabling alerts keeps\n      your chat ID on file so turning them back on needs no re-entry.</p>\n    </section>\n\n    <hr style="border:none;border-top:var(--bd);margin:40px 0">\n\n    <section id="agents">\n      <h2>Agents</h2>\n      <div id="clients"></div>\n      <p class="lede">Choose your setup: Remote MCP (Server-Sent Events &amp; Streamable HTTP), Public OAuth 2.0 Code Flow, Universal Agent Skill, Claude Code Plugin Marketplace, Google Antigravity, Cursor, Windsurf, Cline/Roo, or CLI.</p>\n      <div class="callout ok"><b>Why Bundled Connectors (Skills + CLI) Beat Raw MCP:</b><br>      • <b>Zero Parameter Hallucination:</b> Raw MCP only exposes parameter names; LLMs guess invalid values like <code>visa=yes</code> (must be <code>stated</code>, <code>likely</code>, or <code>refused</code>) or <code>location_scope=in</code> (must be <code>india</code>). The bundled Skill teaches the exact filter taxonomy.<br>      • <b>Zero Permission Hangs:</b> Project-scoped (<code>.mcp.json</code>) configurations require interactive approval prompts that silently stall if opened from subfolders. User-scoped connectors and Skills run immediately.<br>      • <b>Execution Fallback:</b> When JSON-RPC bridges disconnect or time out, agents with terminal tools execute <code>npx -y employed-mcp</code> CLI seamlessly without failing the user request.</div>\n      <pre tabindex="0">curl -o guaq_client.py https://jobs.guaqai.me/v1/client\ncurl -o guaq_cli.py    https://jobs.guaqai.me/v1/cli\n# both saved beside each other - the CLI imports the shared client\nexport GUAQ_API_KEY=guaq_sk_...\npython guaq_cli.py jobs --domain tech --location-scope india --limit 10</pre>\n      <h3>1. Remote MCP Server: SSE &amp; Streamable HTTP</h3>\n      <p>Connect directly over the web without installing Python or local node dependencies. Compatible with Claude Desktop, Claude for Work, and remote agent hosts:</p>\n      <pre tabindex="0"># Server-Sent Events (SSE) Transport:\nURL:    https://jobs.guaqai.me/mcp/sse\nHeader: Authorization: Bearer guaq_sk_... (or OAuth Bearer token)\n\n# Streamable HTTP (Stateless JSON-RPC):\nPOST:   https://jobs.guaqai.me/mcp</pre>\n      <p>In <code>claude_desktop_config.json</code> or any remote MCP client config:</p>\n      <pre tabindex="0">{\n  "mcpServers": {\n    "employed-remote": {\n      "url": "https://jobs.guaqai.me/mcp/sse",\n      "transport": "sse",\n      "headers": { "Authorization": "Bearer guaq_sk_..." }\n    }\n  }\n}</pre>\n\n      <h3>2. Public OAuth 2.0 Authorization Code Flow</h3>\n      <p>For applications, Claude Connectors, or agent platforms requiring standard OAuth 2.0 authentication alongside direct API keys:</p>\n      <pre tabindex="0">Authorization URL: https://jobs.guaqai.me/oauth/authorize\nToken URL:         https://jobs.guaqai.me/oauth/token\nScopes:            read:jobs\n\n# Social Profile &amp; Connected Accounts (via Clerk getUserOauthAccessToken):\nGET /api/user/social-profile   # Returns verified GitHub, Google, or LinkedIn profile data</pre>\n\n      <h3>3. Universal Agent Skills (Claude Code, Codex, Cursor, Antigravity)</h3>\n      <p>Install the universal Agent Skill teaching any LLM the exact ATS query taxonomy:</p>\n      <pre tabindex="0"># Universal Skills CLI (Claude Code, Cursor, Windsurf, etc.)\nnpx skills add buddywhitman/resume-cv --skill employed-jobs\n\n# OpenAI Codex\nnpx agent-skills-cli add buddywhitman/resume-cv --agent codex --skill employed-jobs</pre>\n\n      <h3>4. Claude Code Plugin Marketplace (Recommended)</h3>\n      <p>Install both the MCP tools and Agent Skill in one step via Claude Code\'s plugin manager:</p>\n      <pre tabindex="0"># Add our official marketplace, then install the employed plugin:\n/plugin marketplace add buddywhitman/resume-cv\n/plugin install employed@employed-marketplace\n\n# Or run globally via user scope (zero approval prompts everywhere):\nclaude mcp add --scope user employed --env GUAQ_API_KEY=guaq_sk_... -- npx -y employed-mcp\n# (Windows PowerShell: quote the "--" separator: claude mcp add --scope user employed ... "--" npx -y employed-mcp)</pre>\n\n      <h3>5. Google Antigravity (AGY) Plugin</h3>\n      <p>Antigravity automatically discovers the bundled plugin in your workspace under <code>.agents/plugins/employed/</code>. To install globally across all workspaces:</p>\n      <pre tabindex="0"># Symlink or copy to Antigravity global plugins:\n# macOS/Linux:  ~/.gemini/config/plugins/employed\n# Windows:      %USERPROFILE%\\.gemini\\config\\plugins\\employed</pre>\n\n      <h3>6. Cursor Rules &amp; MCP</h3>\n      <p>Cursor automatically reads our bundled rule in <code>.cursor/rules/employed.mdc</code>. To enable native MCP tool calling, add to <code>~/.cursor/mcp.json</code>:</p>\n      <pre tabindex="0">{\n  "mcpServers": {\n    "employed": {\n      "command": "npx",\n      "args": ["-y", "employed-mcp"],\n      "env": { "GUAQ_API_KEY": "guaq_sk_..." }\n    }\n  }\n}</pre>\n\n      <h3>7. Windsurf Cascade Rules &amp; MCP</h3>\n      <p>Windsurf reads <code>.windsurfrules</code> from the workspace. Add MCP server to <code>~/.codeium/windsurf/mcp_config.json</code>:</p>\n      <pre tabindex="0">{\n  "mcpServers": {\n    "employed": {\n      "command": "npx",\n      "args": ["-y", "employed-mcp"],\n      "env": { "GUAQ_API_KEY": "guaq_sk_..." }\n    }\n  }\n}</pre>\n\n      <h3>8. Cline &amp; Roo Code (VS Code Extensions)</h3>\n      <p>Add to <code>cline_mcp_settings.json</code> or <code>roo_code_mcp_settings.json</code>:</p>\n      <pre tabindex="0">{\n  "mcpServers": {\n    "employed": {\n      "command": "npx",\n      "args": ["-y", "employed-mcp"],\n      "env": { "GUAQ_API_KEY": "guaq_sk_..." },\n      "disabled": false,\n      "autoApprove": ["api_meta", "search_jobs", "count_jobs", "get_job", "list_companies", "company_profile", "market_signal"]\n    }\n  }\n}</pre>\n\n      <h3>9. ChatGPT &amp; Custom GPTs (OpenAPI 3.1 Actions)</h3>\n      <p>Import our public OpenAPI 3.1 specification directly into ChatGPT Builder Actions:</p>\n      <pre tabindex="0">Schema URL:  https://jobs.guaqai.me/openapi.json\nAuth Type:   API Key -> Bearer (Header: Authorization: Bearer guaq_sk_...)\nPrivacy URL: https://jobs.guaqai.me/privacy</pre>\n\n      <h3>10. Standalone CLI &amp; Smithery / Multi-Client Installer</h3>\n      <p>Query live postings directly from your shell or configure any client interactively:</p>\n      <pre tabindex="0"># Smithery automated installer:\nnpx -y @smithery/cli mcp add employed-mcp\n\n# Interactive multi-client installer:\nnpx -y mcp-add employed-mcp\n\n# Standalone CLI execution:\nexport GUAQ_API_KEY=guaq_sk_...\nnpx -y employed-mcp jobs --domain tech --location-scope india --limit 10\nnpx -y employed-mcp count --company "Jane Street" --role-type new_grad\nnpx -y employed-mcp company "Stripe"\nnpx -y employed-mcp signals gcc</pre>\n\n      <h3>11. Direct Python (Stdlib-Only, No Node)</h3>\n      <p>On locked-down environments without Node or npm registry access, download the Python files directly:</p>\n      <pre tabindex="0">mkdir -p ~/guaq &amp;&amp; cd ~/guaq\ncurl -o guaq_client.py https://jobs.guaqai.me/v1/client\ncurl -o guaq_mcp.py    https://jobs.guaqai.me/v1/mcp\nclaude mcp add --scope user employed --env GUAQ_API_KEY=guaq_sk_... -- python3 /Users/you/guaq/guaq_mcp.py\n# Windows: "command": "python", "args": ["C:/Users/you/guaq/guaq_mcp.py"]\n# Either way: paths must be absolute - MCP hosts do not start in your folder.\n# Restart the host after editing its config.</pre>\n    </section>\n\n    <section id="marketplaces">\n      <h2>Marketplaces &amp; Browse UIs</h2>\n      <p class="lede">How Employed is discovered and listed across agent directories, plugin marketplaces, and GUI stores.</p>\n      <div class="card">\n        <h3>1. Claude Connectors &amp; Claude Code Marketplace</h3>\n        <p><b>Claude.ai Connectors Browse UI:</b> Anthropic curates certified connectors in Claude for Work/Enterprise. Our remote hosted SSE endpoint (<code>https://jobs.guaqai.me/mcp/sse</code>), Public OAuth 2.0 flow (<code>/oauth/authorize</code> &amp; <code>/oauth/token</code>), and published Privacy Policy/Terms satisfy Anthropic developer connector partnership requirements.</p>\n        <p><b>Claude Code Default Marketplace:</b> By default, Claude Code queries the official Anthropic plugin registry. Anyone can discover and install our connector immediately by adding the marketplace (<code>/plugin marketplace add buddywhitman/resume-cv</code>). To appear in the default un-namespaced browse list, submit a PR to the official Claude Code plugin index repo referencing <code>buddywhitman/resume-cv</code>.</p>\n        <p><b>Smithery &amp; Community Registries:</b> Employed is configured with <code>smithery.yaml</code> at repository root and npm package, indexable via Smithery (<code>smithery.ai</code>), Glama (<code>glama.ai/mcp</code>), PulseMCP (<code>pulsemcp.com</code>), and AgentSkills (<code>agentskills.io</code>).</p>\n      </div>\n      <div class="card">\n        <h3>2. Google Antigravity (AGY) Customizations</h3>\n        <p><b>Local &amp; Project UI:</b> Antigravity automatically detects bundled plugins in <code>.agents/plugins/employed/</code>.</p>\n        <p><b>Global Settings UI:</b> Copying or symlinking to <code>~/.gemini/config/plugins/employed</code> makes Employed show up globally across all Antigravity workspaces and plugin management UIs.</p>\n        <p><b>Ecosystem Registry:</b> Contributed via the Antigravity community plugin index.</p>\n      </div>\n      <div class="card">\n        <h3>3. ChatGPT / OpenAI Codex &amp; GPT Store</h3>\n        <p>OpenAI deprecated legacy plugins in favor of <b>Custom GPTs with Actions</b> in the <b>GPT Store</b>. Anyone can publish a verified Custom GPT using Employed in 4 steps:</p>\n        <ol>\n          <li><b>Create GPT:</b> Open ChatGPT → Explore GPTs → Create. Title: "Employed - Live ATS Job Search &amp; Radar".</li>\n          <li><b>Import Action:</b> Under Actions, choose "Import from URL" and input <code>https://jobs.guaqai.me/openapi.json</code>. Set Authentication to Bearer or OAuth 2.0.</li>\n          <li><b>Verify Domain:</b> Under Builder Profile, verify <code>jobs.guaqai.me</code> via DNS TXT record (<code>openai-domain-verification=...</code>).</li>\n          <li><b>Publish to GPT Store:</b> Add Privacy Policy URL (<code>https://jobs.guaqai.me/privacy</code>) and publish to "Public". The GPT will appear in search results across ChatGPT.</li>\n        </ol>\n      </div>\n    </section>\n\n    <section id="apply-pipeline">\n      <h2>Tailor a resume and apply, end to end</h2>\n      <p class="lede">The plugin bundles skills that chain discovery, tailoring and applying, with you approving every submit.</p>\n      <ol>\n        <li><b>Discover</b> (<code>job-search-from-resume</code>): saves your profile and ranks live roles through the Employed connector (<code>get_my_feed</code>, <code>search_jobs</code>).</li>\n        <li><b>Tailor</b> (<code>resume-tailor</code>): maps each posting requirement to a fact you gave, drafts a one-page resume and short cover note, never inventing skills or numbers.</li>\n        <li><b>Apply</b> (<code>auto-apply</code>): in your own signed-in browser (Claude browser or Chrome extension, Playwright MCP, Cursor or Codex browser tools) it fills the employer\'s own form from an answers sheet you approve once, pauses before every submit, stops at CAPTCHAs, logins and questions it cannot answer truthfully, and keeps to a daily cap.</li>\n        <li><b>Track</b> (<code>track_job</code>): each role is logged as applied, or not applied with the reason, so the Tracker matches what was sent.</li>\n      </ol>\n      <p>Install in Claude Code with <code>/plugin marketplace add Guaq-AI/employed-plugins</code>; other agents install from <a href="https://github.com/Guaq-AI/employed-plugins">github.com/Guaq-AI/employed-plugins</a>. Details: <a href="/connectors#apply-pipeline">/connectors</a>.</p>\n    </section>\n\n    <section id="prompts">\n      <h2>Example Prompts</h2>\n      <p class="lede">Because Employed indexes live positions directly from 17+ ATS platforms with deep deterministic metadata (days open, posting flow, tri-state visa verification, function mix, GCC intensity), prompts can uncover insights impossible on standard aggregators.</p>\n      <div class="card">\n        <h3>1. The "Acute Hiring Pain" Cold-Pitch Arbitrage</h3>\n        <p>Standard job seekers apply to the freshest postings alongside thousands of applicants. This prompt targets roles where the employer has acute hiring bottlenecks and is flexible on requirements.</p>\n        <pre tabindex="0">Inspect &lt;Employer&gt;\'s hiring profile using company &lt;Employer&gt;. Find all engineering roles where days_open exceeds 45 days. Identify the specific tech stack and requirements for those prolonged vacancies, and draft a high-leverage outreach pitch directly addressing that hiring bottleneck.</pre>\n      </div>\n      <div class="card">\n        <h3>2. The "Visa Truth-Teller" (Bypassing Sponsorship Ghosting)</h3>\n        <p>Most job aggregators show generic "equal opportunity" disclaimers, causing visa-requiring applicants to waste hours applying to employers that silently auto-reject at ATS intake.</p>\n        <pre tabindex="0">Find early-career backend engineering roles in the US where visa is strictly stated (contractually stated sponsorship, not inferred), with yoe_min &lt;= 2. Exclude any listing where work_mode is remote unless it explicitly supports borderless hiring. Give me the direct apply ATS URLs.</pre>\n      </div>\n      <div class="card">\n        <h3>3. Stealth Corporate Expansion &amp; Offshore GCC Radar</h3>\n        <p>ATS job creation is the earliest public leading indicator of corporate strategy, often appearing months before quarterly earnings calls.</p>\n        <pre tabindex="0">Run signals gcc and identify multinational enterprises with the highest hiring acceleration in Indian Global Capability Centers over the past 8 weeks. For the top 3, check company &lt;Name&gt; to analyze their local function_mix (core engineering vs operations). Which legacy enterprises are quietly migrating core R&amp;D offshore?</pre>\n      </div>\n      <div class="card">\n        <h3>4. The Non-Tech Enterprise Campus Arbitrage</h3>\n        <p>Thousands of students compete for the same Big Tech campus portals. Meanwhile, Fortune 500 industrial and retail giants have massive engineering budgets and far lower applicant density.</p>\n        <pre tabindex="0">Query live campus listings using jobs with --campus true --grad-year 2026 --domain industrial,retail,energy --role-type new_grad. Group them by employer and highlight which ones require zero prior years of experience (yoe_min=0) and state relocation assistance.</pre>\n      </div>\n      <div class="card">\n        <h3>5. Startup Runway &amp; Stealth Freeze Detector</h3>\n        <p>Evaluate startup offer stability and private market health by checking real hiring momentum.</p>\n        <pre tabindex="0">Check &lt;StartupName&gt; using company &lt;StartupName&gt;. Analyze their 8-week posting_flow and avg_days_open. Has their rate of new postings dropped to zero while existing roles sit unclosed? Tell me whether the hiring velocity indicates acceleration, steady replacement, or an impending stealth freeze.</pre>\n      </div>\n      <div class="card">\n        <h3>6. Tech Stack Migration &amp; Enterprise Rewrite Radar</h3>\n        <p>Discover established enterprises quietly modernizing their architecture to Rust, Go, or Kubernetes for B2B devtool sales, recruiting, or contract bidding.</p>\n        <pre tabindex="0">Query the live index for companies in finance or healthcare with active postings requiring tech=rust or tech=kubernetes. Check their seniority_mix and longest_open_roles. Which established enterprises are undergoing major architectural rewrites, and which specific teams are leading the initiative?</pre>\n      </div>\n    </section>\n\n    <hr style="border:none;border-top:var(--bd);margin:40px 0">\n\n    <section id="api-overview">\n      <h2>API overview</h2>\n      <p class="lede">One plain, filtered, cursor-paginated read of the live jobs index. No résumé\n      scoring, no 1,500-row scoring window - every row your filters match is reachable, in a stable\n      order, resumable with a cursor.</p>\n      <div class="callout ok"><b>Absent filters never exclude.</b> Every parameter below is optional,\n      and omitting one always widens the result, never narrows it by a default you did not ask for.\n      The one place this needs care is <code>visa</code> - most postings say nothing about\n      sponsorship at all, and that silence is not a "no".</div>\n      <p>Base URL: <code>https://jobs.guaqai.me/v1</code>. Machine-readable index (no key required)\n      at <a href="/v1">/v1</a>.</p>\n      <p>Official client libraries &amp; specifications: <a href="/v1/client">Python Client (<code>/v1/client</code>)</a> · <a href="/v1/cli">Python CLI (<code>/v1/cli</code>)</a> · <a href="/v1/mcp">Python MCP Server (<code>/v1/mcp</code>)</a> · <a href="/openapi.json">OpenAPI 3.1 (<code>/openapi.json</code>)</a> · <a href="/docs.md">Markdown Docs (<code>/docs.md</code>)</a>.</p>\n    </section>\n\n    <section id="auth">\n      <h2>Authentication</h2>\n      <p class="lede">Any one of these three, checked in this order:</p>\n      <table class="reftable"><thead><tr><th>Method</th><th>Example</th></tr></thead><tbody>\n        <tr><td class="f">Authorization header</td><td><code>Authorization: Bearer guaq_sk_...</code></td></tr>\n        <tr><td class="f">Custom header</td><td><code>X-API-Key: guaq_sk_...</code></td></tr>\n        <tr><td class="f">Query parameter</td><td><code>?api_key=guaq_sk_...</code></td></tr>\n      </tbody></table>\n      <p>The header form is recommended - a URL with a key in it ends up in shell history and server\n      logs. The query form exists because it is the only one that works pasted straight into a\n      browser tab.</p>\n      <div class="callout warn">Keys are shown once, at creation, and only the SHA-256 hash is ever\n      stored. If you lose one, revoke it from Profile and issue a new one - there is no way for\n      support to recover a lost plaintext key, by design.</div>\n    </section>\n\n    <section id="plans">\n      <h2>Plans &amp; quota</h2>\n      <p class="lede">The API is a paid surface - there is no free-tier API access. Every response\n      carries <code>X-RateLimit-Used</code> and <code>X-RateLimit-Limit</code> headers so a script\n      can back off before being refused rather than after.</p>\n      <div class="plancards">\n        <div class="plancard"><h3>Pro</h3><div class="n">500<span style="font-size:12px"> calls/day</span></div>\n          <ul><li>Max 100 rows per page</li><li>No bulk export</li><li>No market signals</li></ul></div>\n        <div class="plancard"><h3>Ultimate</h3><div class="n">2,000<span style="font-size:12px"> calls/day</span></div>\n          <ul><li>Max 1,000 rows per page</li><li>Bulk export (jsonl/csv/parquet)</li><li>No market signals</li></ul></div>\n        <div class="plancard"><h3>Organisation seat</h3><div class="n">per tier</div>\n          <ul><li>Max 5,000 rows per page</li><li>Bulk export included</li><li>Market signals included</li></ul></div>\n      </div>\n      <p>Quota is counted server-side, per key, per UTC day - not per account and not per IP, so one\n      leaked key can be revoked without touching every other key you hold, and one address behind a\n      shared NAT is never throttled by someone else\'s usage.</p>\n    </section>\n\n    <section id="filters">\n      <h2>Filter reference</h2>\n      <p class="lede">Every filter below applies to <code>/v1/jobs</code>, <code>/v1/jobs/count</code>,\n      <code>/v1/companies</code>, and <code>/v1/export</code> - the same <code>WHERE</code> the row\n      count, the row list, and the bulk export all agree on. List-valued filters accept either\n      repeated params (<code>?domain=tech&amp;domain=finance</code>) or one comma-separated value\n      (<code>?domain=tech,finance</code>) - both are equivalent.</p>\n      <div class="tblwrap" tabindex="0"><table class="reftable">\n      <thead><tr><th>Param</th><th>Type</th><th>Required</th><th>Behaviour</th></tr></thead>\n      <tbody>\n        <tr><td class="f">q</td><td>string</td><td class="opt">optional</td>\n          <td>Substring match against title OR company (case-insensitive).</td></tr>\n        <tr><td class="f">company</td><td>string list</td><td class="opt">optional</td>\n          <td>Exact match (case-insensitive), any of the given names.</td></tr>\n        <tr><td class="f">target_id</td><td>string list</td><td class="opt">optional</td>\n          <td>Exact match on the internal source-board id.</td></tr>\n        <tr><td class="f">domain</td><td>string list</td><td class="opt">optional</td>\n          <td>industry_domain - see <a href="#ep-meta">/v1/meta</a> for the full vocabulary.</td></tr>\n        <tr><td class="f">category</td><td>string list</td><td class="opt">optional</td>\n          <td>Taxonomy path (e.g. <code>engineering/software</code>). A parent path matches every\n          child path AND the parent\'s own uncategorised rows - dropping the parent\'s own rows is how\n          a category filter quietly loses real jobs.</td></tr>\n        <tr><td class="f">role_type</td><td>string list</td><td class="opt">optional</td>\n          <td>internship, new_grad, junior, mid, senior, lead_exec, founding_engineer.</td></tr>\n        <tr><td class="f">employment_type</td><td>string list</td><td class="opt">optional</td>\n          <td>full_time, part_time, internship, contract, and the others in\n          <a href="#ep-meta">/v1/meta</a>.</td></tr>\n        <tr><td class="f">seniority</td><td>string list</td><td class="opt">optional</td>\n          <td>The employer\'s own stated seniority word (e.g. "vp", "principal"), when present -\n          different from the normalised <code>role_type</code> ladder.</td></tr>\n        <tr><td class="f">leadership</td><td>string list</td><td class="opt">optional</td>\n          <td><code>ic</code> or <code>manager</code>. Orthogonal to seniority - a Staff Engineer and\n          an Engineering Manager sit at the same rung and are different jobs.</td></tr>\n        <tr><td class="f">org_type</td><td>string list</td><td class="opt">optional</td>\n          <td>startup, midsize, mnc, unspecified.</td></tr>\n        <tr><td class="f">education</td><td>string list</td><td class="opt">optional</td>\n          <td>education_req - bachelors, masters, phd, unspecified, etc.</td></tr>\n        <tr><td class="f">location_scope</td><td>string list</td><td class="opt">optional</td>\n          <td>Lowercase market bucket: <code>india</code>, <code>us</code>, <code>uk</code>, <code>sg</code>, or a lowercase ISO code for anywhere else (<code>de</code>, <code>ca</code>, <code>jp</code>…); also <code>remote</code> / <code>multiple</code> / <code>unspecified</code>. India is <code>india</code> (not <code>in</code>), the UK is <code>uk</code> (not <code>gb</code>).</td></tr>\n        <tr><td class="f">work_mode</td><td>string list</td><td class="opt">optional</td>\n          <td>on_site, hybrid, remote, unspecified - maps to the <code>work_arrangement</code> field\n          in the response.</td></tr>\n        <tr><td class="f">city</td><td>string list</td><td class="opt">optional</td>\n          <td>Substring match against the free-text location, including known spelling variants\n          (e.g. Bangalore/Bengaluru) - never exact-equality, since the source text is scraped and\n          unnormalised.</td></tr>\n        <tr><td class="f">tech</td><td>string list</td><td class="opt">optional</td>\n          <td>Overlap against <code>tech_stack</code> (case-insensitive).</td></tr>\n        <tr><td class="f">visa</td><td>enum</td><td class="opt">optional</td>\n          <td><code>stated</code> (posting explicitly says it sponsors) · <code>likely</code> (stated\n          OR judged probable - an inferred signal) · <code>refused</code> (explicitly rules it out).\n          Omitted, every row matches regardless of what it says about sponsorship.</td></tr>\n        <tr><td class="f">campus</td><td>boolean</td><td class="opt">optional</td>\n          <td>true/1/yes or false/0/no. Restricts to (or excludes) postings sourced from a\n          student/early-careers board.</td></tr>\n        <tr><td class="f">yoe_min</td><td>integer</td><td class="opt">optional</td>\n          <td>Keeps roles that ask for <b>at least</b> this many years (<code>job.yoe_min ≥ value</code>)\n          - i.e. this raises the floor and excludes junior roles below it.</td></tr>\n        <tr><td class="f">yoe_max</td><td>integer</td><td class="opt">optional</td>\n          <td>Keeps roles that ask for <b>at most</b> this many years (<code>job.yoe_min ≤ value</code>)\n          - i.e. this caps how senior a role\'s stated requirement may be.</td></tr>\n        <tr><td class="f">grad_year</td><td>integer</td><td class="opt">optional</td>\n          <td>Matches a role whose primary cohort year equals this, or whose full list of named\n          cohorts includes it (some postings name more than one, e.g. "2026/2027 batch").</td></tr>\n        <tr><td class="f">seen_after</td><td>ISO date</td><td class="opt">optional</td>\n          <td><code>last_seen_at ≥</code> this date - postings re-confirmed live on/after this date.</td></tr>\n        <tr><td class="f">scraped_after</td><td>ISO date</td><td class="opt">optional</td>\n          <td><code>scraped_at ≥</code> this date - postings first discovered on/after this date. Use\n          this, not <code>posted_at</code> (which reflects the employer\'s own possibly-older date),\n          when what you want is "new to the index since I last checked".</td></tr>\n        <tr><td class="f">active</td><td>boolean</td><td class="opt">optional, default true</td>\n          <td>false includes roles that have since been retired/closed as well as live ones.</td></tr>\n        <tr><td class="f">limit</td><td>integer</td><td class="opt">optional, default 50</td>\n          <td>Rows per page. Capped at your plan\'s <code>max_page_size</code> - see <a href="#plans">Plans</a>.\n          Above the cap, the endpoint returns <code>403</code> rather than silently truncating.</td></tr>\n        <tr><td class="f">cursor</td><td>integer</td><td class="opt">optional</td>\n          <td>The <code>next_cursor</code> from a previous page. Pages by descending <code>id</code>,\n          which stays correct under concurrent inserts - a new row gets a higher id and simply is not\n          in a page you already fetched.</td></tr>\n      </tbody></table></div>\n    </section>\n\n    <section id="ep-jobs">\n      <h2>Endpoints</h2>\n      <div class="endpoint">\n        <div class="endpoint-h"><span class="method">GET</span><span class="endpoint-path">/v1/jobs</span></div>\n        <div class="endpoint-body">\n          <p>The filtered, paginated list. Accepts every filter in the <a href="#filters">reference\n          above</a> plus <code>limit</code> and <code>cursor</code>.</p>\n          <pre tabindex="0">{\n  "data": [ { "id": 8123456, "company": "Acme Corp", "title": "Backend Engineer",\n              "url": "https://...", "location": "Bengaluru, India",\n              "posted_at": "2026-09-10", "scraped_at": "2026-09-11T03:12:00Z",\n              "last_seen_at": "2026-09-13T02:30:00Z", "is_active": true,\n              "industry_domain": "tech", "category_path": "engineering/software/backend",\n              "role_type": "mid", "seniority_label": null, "leadership": "ic",\n              "employment_type": "full_time", "yoe_min": 3, "grad_year": null,\n              "education_req": "bachelors", "clearance_req": "none",\n              "work_arrangement": "hybrid", "location_scope": "india",\n              "visa_supported": null, "visa_likelihood": 0.15, "visa_basis": "country_prior",\n              "relocation_supported": false, "tech_stack": ["python", "postgresql"],\n              "org_type": "startup", "is_campus": false, "target_id": "acme-corp",\n              "inferred_signals": ["visa"] } ],\n  "next_cursor": 8123455,\n  "has_more": true\n}</pre>\n        </div>\n      </div>\n    </section>\n\n    <section id="ep-jobs-count">\n      <div class="endpoint">\n        <div class="endpoint-h"><span class="method">GET</span><span class="endpoint-path">/v1/jobs/count</span></div>\n        <div class="endpoint-body">\n          <p>Same filters as <code>/v1/jobs</code>, no pagination params. Kept as a separate call\n          because it is the expensive half of a page, and most callers paging through a result do\n          not want to pay for a full count on every page.</p>\n          <pre tabindex="0">{ "count": 4821 }</pre>\n        </div>\n      </div>\n    </section>\n\n    <section id="ep-jobs-id">\n      <div class="endpoint">\n        <div class="endpoint-h"><span class="method">GET</span><span class="endpoint-path">/v1/jobs/{id}</span></div>\n        <div class="endpoint-body">\n          <p>One posting by its integer id. Same field shape as one item of <code>/v1/jobs</code>\'s\n          <code>data</code> array. <code>404</code> if the id does not exist.</p>\n        </div>\n      </div>\n    </section>\n\n    <section id="ep-companies">\n      <div class="endpoint">\n        <div class="endpoint-h"><span class="method">GET</span><span class="endpoint-path">/v1/companies</span></div>\n        <div class="endpoint-body">\n          <p>Employers matching the same filters, grouped, with their live role count - the list a\n          caller needs to know what a subsequent <code>company=</code> filter will actually match.\n          Accepts <code>limit</code> (default 200, max 5,000) plus the standard filters.</p>\n          <pre tabindex="0">{ "data": [ { "company": "Acme Corp", "open_roles": 42,\n    "last_seen": "2026-09-13T02:30:00Z", "geographies": 6 } ] }</pre>\n        </div>\n      </div>\n    </section>\n\n    <section id="ep-companies-name">\n      <div class="endpoint">\n        <div class="endpoint-h"><span class="method">GET</span><span class="endpoint-path">/v1/companies/{name}</span>\n          <span class="tier-pill">any paid plan</span></div>\n        <div class="endpoint-body">\n          <p>One employer\'s hiring profile, computed live from their current open postings.\n          URL-encode the company name.</p>\n          <pre tabindex="0">{\n  "company": "Acme Corp", "open_roles": 42, "distinct_locations": 6,\n  "avg_days_open": 18.4,\n  "seniority_mix": { "mid": 20, "senior": 12, "new_grad": 10 },\n  "function_mix": { "engineering": 25, "sales": 8, "operations": 9 },\n  "top_cities": { "bengaluru": 15, "remote": 9 },\n  "tech_stack": { "python": 14, "kubernetes": 9 },\n  "longest_open_roles": [ { "title": "Staff SRE", "location": "Remote", "days_open": 61 } ],\n  "posting_flow": {\n    "company": "Acme Corp",\n    "series": [ { "week": "2026-08-24", "posted": 6 } ],\n    "window_days": 56, "survivorship_safe": true,\n    "caveat": "Counts roles by the employer\'s own posted_at. Only postings still live now are counted, so older weeks undercount by however many of that week\'s roles have since closed."\n  }\n}</pre>\n          <p class="opt" style="font-size:14px;line-height:1.5">All counts are over currently-live postings only -\n          this is a snapshot, not a historical archive of every role ever posted.</p>\n        </div>\n      </div>\n    </section>\n\n    <section id="ep-export">\n      <div class="endpoint">\n        <div class="endpoint-h"><span class="method">GET</span><span class="endpoint-path">/v1/export</span>\n          <span class="tier-pill ultimate">Ultimate / org</span></div>\n        <div class="endpoint-body">\n          <p>Bulk pull of the same filters, streamed - not assembled in memory, so a 300k-row export\n          does not require buffering the whole result set. Add <code>format=jsonl|csv|parquet</code>\n          (default <code>jsonl</code>). Parquet needs <code>pyarrow</code> on the server side; if\n          unavailable the endpoint returns <code>503</code> with a message to use jsonl/csv instead,\n          both of which pandas and polars read directly.</p>\n          <pre tabindex="0">curl -H "Authorization: Bearer guaq_sk_..." \\\n  "https://jobs.guaqai.me/v1/export?domain=tech&format=parquet" -o jobs.parquet</pre>\n        </div>\n      </div>\n    </section>\n\n    <section id="ep-signals">\n      <div class="endpoint">\n        <div class="endpoint-h"><span class="method">GET</span><span class="endpoint-path">/v1/signals/{name}</span>\n          <span class="tier-pill org">Organisation seat only</span></div>\n        <div class="endpoint-body">\n          <p>Market-intelligence views over the live index, sold per organisation seat rather than as\n          a consumer add-on. <code>name</code> is one of:</p>\n          <div class="tblwrap" tabindex="0"><table class="reftable">\n          <thead><tr><th>Name</th><th>Params</th><th>What it returns</th></tr></thead>\n          <tbody>\n            <tr><td class="f">overview</td><td class="opt">none</td><td>Market-wide summary plus scrape-panel health.</td></tr>\n            <tr><td class="f">technologies</td><td class="f">limit</td><td>Technology adoption ranking across live postings.</td></tr>\n            <tr><td class="f">vendors</td><td class="f">category</td><td>ATS/vendor market share within a category; categories listed in the response.</td></tr>\n            <tr><td class="f">flow</td><td class="f">company, weeks</td><td>Posting velocity over time, optionally scoped to one company.</td></tr>\n            <tr><td class="f">india</td><td class="opt">none</td><td>India-specific hiring overview.</td></tr>\n            <tr><td class="f">gcc</td><td class="f">limit</td><td>Global-capability-centre hiring intensity by employer.</td></tr>\n            <tr><td class="f">quant</td><td class="f">city</td><td>Quant/finance talent market signals.</td></tr>\n            <tr><td class="f">it_services</td><td class="opt">none</td><td>Headcount-proxy signal for IT-services firms.</td></tr>\n            <tr><td class="f">semis</td><td class="opt">none</td><td>Semiconductor hiring-cycle signal.</td></tr>\n            <tr><td class="f">baskets</td><td class="opt">none</td><td>Pre-defined NSE-listed sector baskets.</td></tr>\n            <tr><td class="f">sector</td><td class="f">tickers (required), label</td><td>A custom index built from the given tickers.</td></tr>\n            <tr><td class="f">function_mix</td><td class="f">ticker (required)</td><td>How one company\'s hiring mix by function has shifted.</td></tr>\n          </tbody></table></div>\n          <p>An individual Pro/Ultimate key gets <code>403 upgrade_required</code> here - signals ship\n          with an organisation seat. Contact <a href="mailto:hello@guaqai.me">hello@guaqai.me</a>.</p>\n        </div>\n      </div>\n    </section>\n\n    <section id="ep-intel">\n      <div class="endpoint">\n        <div class="endpoint-h"><span class="method">GET</span><span class="endpoint-path">/v1/intel/{name}</span>\n          <span class="tier-pill org">Organisation seat only</span></div>\n        <div class="endpoint-body">\n          <p>The hiring-intelligence workspace over your key: the same numbers, from the same cache. Every trend is a chained same-store index over our daily panel, so a careers board we added or repaired never reads as hiring. Entity keys are <code>T:&lt;ticker&gt;</code>, <code>P:&lt;parent&gt;</code>, <code>S:&lt;sector&gt;</code>, <code>I:&lt;industry&gt;</code> (append <code>|sourced</code> to drop inferred classifications), <code>C:&lt;company&gt;</code> or an employer name. <code>GET /v1/intel</code> lists the endpoints.</p>\n          <p><strong>Audiences.</strong> An organisation has one audience (university, government, private_markets or public_markets) and a seat sees that workspace&#39;s endpoints plus the shared ones, on the web and over a key. An endpoint outside it returns <code>403 {"error": "audience_forbidden", "audience": ...}</code>; an organisation with no audience set yet returns <code>403 {"error": "workspace_pending"}</code>. <code>GET /v1/intel</code> lists only the endpoints your key may call. Web-only, session-authenticated (not on <code>/v1</code>): <code>POST /api/intel/syllabus/parse</code> (read a syllabus file into skill terms), <code>POST /api/intel/coverage-request</code> (ask for employers a portfolio could not resolve, by name, website or domain) and <code>POST /api/intel/coverage-status</code> (where each request stands: queued, searching, found_board, live or no_board), and the <code>POST</code> form of <code>lm_portfolio</code>, <code>lm_resolve</code>, <code>lm_portfolio_skills</code> and <code>lm_radar</code> for long lists.</p>\n          <div class="tblwrap" tabindex="0"><table class="reftable">\n          <thead><tr><th>Name</th><th>Params</th><th>What it returns</th></tr></thead>\n          <tbody>\n            <tr><td class="f">tickers</td><td class="f">days</td><td>Every ticker we map to employers, with open roles and same-store change.</td></tr>\n            <tr><td class="f">sectors</td><td class="f">days, level=sector|industry</td><td>Every GICS sector or industry with open roles, same-store change, and how many employers are sourced (constituent lists) vs inferred.</td></tr>\n            <tr><td class="f">entity</td><td class="f">key</td><td>Resolve T:NVDA, P:Alphabet or C:Stripe to the employers it covers.</td></tr>\n            <tr><td class="f">series</td><td class="f">entity, days, dim, key</td><td>Daily chained same-store index for an entity, a slice (country, city, function, seniority, skill) or the whole market.</td></tr>\n            <tr><td class="f">compare</td><td class="f">entity (comma-separated), days, dim, key</td><td>Up to eight entities on one axis, plus each one&#39;s function mix.</td></tr>\n            <tr><td class="f">movers</td><td class="f">kind, group, days, key, min_base, limit, entity, include_coverage</td><td>Largest surges and declines between snapshots, by employer, ticker or market slice. Coverage changes are left out unless asked for.</td></tr>\n            <tr><td class="f">geography</td><td class="f">entity, days, level</td><td>Where an entity or the market is hiring, by country or city.</td></tr>\n            <tr><td class="f">visa / visa_series</td><td class="f">group, country, min_roles, entity, days</td><td>Stated visa-sponsorship share now and over time. Inferred sponsorship is never mixed in.</td></tr>\n            <tr><td class="f">skills</td><td class="f">skills, entity, days</td><td>Share-of-mentions momentum per skill, measured from the last tagging change.</td></tr>\n            <tr><td class="f">visa_breaks</td><td class="f">country, entity, days, min_roles, at, limit</td><td>Dated shifts in the stated sponsorship share, same-store, with a bootstrap p-value. Each row&#39;s <code>coverage</code> says whether our own board or re-tag events fall within 2 days: such a break is not evidence of policy.</td></tr>\n            <tr><td class="f">skill_trends</td><td class="f">days, limit, min_mentions, entity, category</td><td>Emerging, declining and new skills by share of all mentions; with a vendor category, vendor share within it.</td></tr>\n            <tr><td class="f">lm_meta</td><td class="f">none</td><td>Persona analytics from the live index start here: vocabularies, concept and programme presets, limits. The other <code>lm_*</code> take the common filters country, city, function, category, seniority, education, yoe, level, arrangement, skill, entity, sector, funding_stage, listed, hq.</td></tr>\n            <tr><td class="f">lm_breakdown / lm_skills / lm_concepts / lm_curriculum</td><td class="f">by, focus, c, taught, programme, limit</td><td>Universities: demand pivots, ranked skills, concept demand and syllabus coverage.</td></tr>\n            <tr><td class="f">lm_employers</td><td class="f">sort, limit, min_roles</td><td>Employers ranked, with sourced headquarters and inferred home labelled apart. Growth that cannot be stated is null with <code>growth_flag</code>.</td></tr>\n            <tr><td class="f">lm_flow</td><td class="f">by, keys, weeks, forecast, country, city, function, seniority, education, level, skill</td><td>Weekly first-seen postings (new boards excluded) with an optional damped-trend forecast and 80% interval. A city&#39;s history starts when we read that city at scale.</td></tr>\n            <tr><td class="f">lm_region / lm_regions / lm_fdi / lm_clusters</td><td class="f">country, city, regions, peers, candidates, within, weights</td><td>Government: region scorecards, foreign employers and prospects, cluster ranking.</td></tr>\n            <tr><td class="f">lm_portfolio / lm_peers / lm_screener / lm_market_map / lm_radar</td><td class="f">companies, company, peers, listed, min_roles, min_base, kw, sort</td><td>Investors: portfolio hiring, peer benchmark, private-company screener, theme map and threat radar.</td></tr>\n            <tr><td class="f">lm_search / lm_resolve / lm_portfolio_skills</td><td class="f">kind, q, companies, companies_nl, kw, limit</td><td>Pickers and portfolio mode: typeahead over every employer and place (aliases included), a resolution status per pasted company name, and the skills, vendor and keyword mentions in a portfolio&#39;s postings.</td></tr>\n            <tr><td class="f">lm_concept_check / lm_skill_tree</td><td class="f">c, q, sort, filters</td><td>Concept builder and skill browser: a live count and how a custom concept is matched, sample postings, suggestions when it is thin, and skills grouped by taxonomy area.</td></tr>\n            <tr><td class="f">lm_programmes / lm_programme / lm_programme_compare</td><td class="f">q, plevel, programme, programmes, taught, scope, city, country</td><td>Universities: the tiered programme catalogue (level, discipline, programme, specialisation) and per-programme demand: live entry roles, employers, cities, skills taught vs demanded, education fit, internships, stated entry salary, batches, trend, abroad roles.</td></tr>\n            <tr><td class="f">lm_unit / lm_unit_compare / lm_match / lm_skill_groups</td><td class="f">unit, units, terms, q, sort, area, priority_cities</td><td>Universities: demand for a campus, school or department you define and side-by-side units; how a custom skill is matched before saving; every tracked skill grouped by area. Market-side data only.</td></tr>\n            <tr><td class="f">lm_employers</td><td class="f">sort, limit, min_roles</td><td>Employers ranked, with sourced headquarters and inferred home labelled apart. Growth that cannot be stated is null with <code>growth_flag</code>.</td></tr>\n            <tr><td class="f">lm_flow</td><td class="f">by, keys, weeks, forecast, country, city, function, seniority, education, level, skill</td><td>Weekly first-seen postings (new boards excluded) with an optional damped-trend forecast and 80% interval. A city&#39;s history starts when we read that city at scale.</td></tr>\n            <tr><td class="f">lm_region / lm_regions / lm_fdi / lm_clusters</td><td class="f">country, city, regions, peers, candidates, within, weights</td><td>Government: region scorecards, foreign employers and prospects, cluster ranking.</td></tr>\n            <tr><td class="f">lm_portfolio / lm_peers / lm_screener / lm_market_map / lm_radar</td><td class="f">companies, company, peers, listed, min_roles, min_base, kw, sort</td><td>Investors: portfolio hiring, peer benchmark, private-company screener, theme map and threat radar.</td></tr>\n            <tr><td class="f">lifecycle</td><td class="f">entity (required), days</td><td>Days open, share closed the same day, repost rate.</td></tr>\n            <tr><td class="f">earnings</td><td class="f">none</td><td>Hiring before each earnings report next to the share move. Descriptive only.</td></tr>\n            <tr><td class="f">roles / facets</td><td class="f">the /v1/jobs filters, entity</td><td>The live postings behind any view, and their facet counts.</td></tr>\n            <tr><td class="f">overview, company, vendors, technologies, flow, news</td><td class="f">as in the workspace</td><td>The remaining workspace views.</td></tr>\n          </tbody></table></div>\n          <p>Trial organisations see 30 days of history (<code>days</code> is clamped); paid organisations see the whole panel. CLI: <code>guaq intel series --entity T:NVDA --days 90</code>. Python: <code>Guaq(key).intel(&quot;compare&quot;, entity=[&quot;T:NVDA&quot;, &quot;T:AMD&quot;])</code>.</p>\n        </div>\n      </div>\n    </section>\n\n    <section id="ep-datasets">\n      <div class="endpoint">\n        <div class="endpoint-h"><span class="method">GET</span><span class="endpoint-path">/v1/datasets[/{name}[/{file}]]</span>\n          <span class="tier-pill org">Team and Enterprise organisations</span></div>\n        <div class="endpoint-body">\n          <p>Daily point-in-time Parquet panels in a Hive layout (<code>&lt;dataset&gt;/date=YYYY-MM-DD/part-0.parquet</code>), readable as one table by polars, DuckDB, pandas, Spark, Athena or a Snowflake external stage. The catalog lists every partition with rows, bytes and sha256.</p>\n          <div class="tblwrap" tabindex="0"><table class="reftable">\n          <thead><tr><th>Dataset</th><th>Grain</th><th>What</th></tr></thead>\n          <tbody>\n            <tr><td class="f">company_daily</td><td>employer x day</td><td>Open roles, opened, closed, median age, ticker mapping, coverage_step and first_seen flags.</td></tr>\n            <tr><td class="f">company_breakdown</td><td>employer x day x dimension x key</td><td>Roles by function, seniority, country, city, skill and stated visa.</td></tr>\n            <tr><td class="f">market_breakdown</td><td>day x dimension x key</td><td>Market totals, raw and with coverage changes removed.</td></tr>\n            <tr><td class="f">entity_map</td><td>employer x day</td><td>Security master as of each day: issuer, ticker, exchange, country, parent.</td></tr>\n            <tr><td class="f">ticker_features</td><td>ticker x day</td><td>Chained same-store hiring index, 7d and 28d change, coverage events, knowledge_ts.</td></tr><tr><td class="f">ticker_signals</td><td>ticker x day</td><td>Hiring momentum: 7d and 28d change and a z-score of this week\'s change against the ticker\'s own earlier weeks; blank with a reason under 8 baseline days or across a coverage event. Ordinal, not a p-value.</td></tr>\n            <tr><td class="f">earnings_events</td><td>report</td><td>Hiring before each earnings report next to the share move.</td></tr>\n          </tbody></table></div>\n          <p>Counts are raw; drop rows flagged <code>coverage_step</code> or <code>first_seen</code> to rebuild same-store series. Files may redirect to a short-lived S3-compatible link. CLI: <code>guaq datasets company_daily --download ./employed --since 2026-10-01</code>, then <code>pl.scan_parquet(&quot;employed/company_daily/**/*.parquet&quot;, hive_partitioning=True)</code>.</p>\n        </div>\n      </div>\n    </section>\n\n    <section id="ep-meta">\n      <div class="endpoint">\n        <div class="endpoint-h"><span class="method">GET</span><span class="endpoint-path">/v1/meta</span></div>\n        <div class="endpoint-body">\n          <p>Your own plan, quota, and the exact vocabularies the filters above accept - the\n          authoritative list, since these are extended over time.</p>\n          <pre tabindex="0">{\n  "tier": "ultimate", "scope": "user",\n  "entitlements": { "api_calls_per_day": 2000, "max_page_size": 1000,\n                    "bulk_export": true, "signals": false },\n  "calls_today": 42, "quota": 2000,\n  "job_fields": [ "id", "company", "title", "..." ],\n  "domains": [ "tech", "finance", "..." ],\n  "role_types": [ "internship", "new_grad", "junior", "mid", "senior", "lead_exec", "founding_engineer" ],\n  "employment_types": [ "full_time", "..." ],\n  "cities": [ "bangalore", "..." ],\n  "freshness": { "as_of": "...", "last_read_at": "...", "share_read_24h": 0.0,\n                 "median_age_hours": 0.0, "postings_first_seen_24h": 0,\n                 "first_seen_per_day": [ ... ], "sources": [ { "source": "...", "median_age_hours": 0.0 } ] }\n}</pre>\n          <p><code>freshness</code> states how old the data is: when the newest board was read, the share of boards read in the last 24 hours, the median board age in hours, and the same per source type. Cached for two minutes.</p>\n        </div>\n      </div>\n    </section>\n\n    <section id="fields">\n      <h2>Job field reference</h2>\n      <p class="lede">Every field <code>/v1/jobs</code>, <code>/v1/jobs/{id}</code>, and\n      <code>/v1/export</code> return. Adding a field here is additive and safe to depend on; a field\n      is never silently renamed or removed once shipped.</p>\n      <div class="tblwrap" tabindex="0"><table class="reftable">\n      <thead><tr><th>Field</th><th>Type</th><th>Meaning</th></tr></thead>\n      <tbody>\n        <tr><td class="f">id</td><td>integer</td><td>Stable row id. Use as the pagination cursor.</td></tr>\n        <tr><td class="f">company</td><td>string</td><td>Employer name.</td></tr>\n        <tr><td class="f">title</td><td>string</td><td>Posting title, cleaned of location/date/salary text some sources mash in.</td></tr>\n        <tr><td class="f">url</td><td>string</td><td>The apply link.</td></tr>\n        <tr><td class="f">location</td><td>string or null</td><td>Free-text, as scraped - not normalised, which is why <code>city=</code> filters by substring rather than equality.</td></tr>\n        <tr><td class="f">posted_at</td><td>string (YYYY-MM-DD) or null</td><td>Employer-stated date. <code>null</code> means not stated - never defaulted to today.</td></tr>\n        <tr><td class="f">scraped_at</td><td>timestamp</td><td>When this platform first found the row.</td></tr>\n        <tr><td class="f">last_seen_at</td><td>timestamp</td><td>Most recent re-confirmation that the posting is still live.</td></tr>\n        <tr><td class="f">is_active</td><td>boolean</td><td>False once the posting is retired/closed.</td></tr>\n        <tr><td class="f">industry_domain</td><td>string</td><td>Coarse field, e.g. tech, finance, life_sciences - see /v1/meta.</td></tr>\n        <tr><td class="f">category_path</td><td>string or null</td><td>Finer taxonomy path, e.g. <code>engineering/software/backend</code>.</td></tr>\n        <tr><td class="f">role_type</td><td>string</td><td>Seniority rung - internship, new_grad, junior, mid, senior, lead_exec, founding_engineer.</td></tr>\n        <tr><td class="f">seniority_label</td><td>string or null</td><td>The employer\'s own word (e.g. "vp"), kept alongside the normalised ladder since the two don\'t always agree.</td></tr>\n        <tr><td class="f">leadership</td><td>string or null</td><td><code>ic</code> or <code>manager</code>; unknown for roles where it doesn\'t clearly apply (e.g. Product Manager).</td></tr>\n        <tr><td class="f">employment_type</td><td>string</td><td>full_time, part_time, internship, contract, and others - see /v1/meta.</td></tr>\n        <tr><td class="f">yoe_min</td><td>integer</td><td>Minimum years of experience the posting asks for. 0 for internship/new_grad.</td></tr>\n        <tr><td class="f">grad_year</td><td>integer or null</td><td>Named graduation cohort, when the posting states one.</td></tr>\n        <tr><td class="f">education_req</td><td>string</td><td>bachelors, masters, phd, unspecified, etc.</td></tr>\n        <tr><td class="f">clearance_req</td><td>string</td><td>A stated security-clearance requirement, or "none".</td></tr>\n        <tr><td class="f">work_arrangement</td><td>string or null</td><td>on_site, hybrid, remote, or unspecified.</td></tr>\n        <tr><td class="f">location_scope</td><td>string or null</td><td>Lowercase market bucket: <code>india</code>, <code>us</code>, <code>uk</code>, <code>sg</code>, or a lowercase ISO code for anywhere else (<code>de</code>, <code>ca</code>, <code>jp</code>…); also <code>remote</code> / <code>multiple</code> / <code>unspecified</code>. India is <code>india</code> (not <code>in</code>), the UK is <code>uk</code> (not <code>gb</code>).</td></tr>\n        <tr><td class="f">visa_supported</td><td>boolean or null</td><td>Tri-state: true = posting states it sponsors, false = posting states it does not, null = not mentioned. Never a fact fabricated from silence.</td></tr>\n        <tr><td class="f">visa_likelihood</td><td>float or null</td><td>0–1 estimate used only when <code>visa_supported</code> is null - an inference, not a statement.</td></tr>\n        <tr><td class="f">visa_basis</td><td>string or null</td><td>Which signal produced the likelihood estimate.</td></tr>\n        <tr><td class="f">relocation_supported</td><td>boolean</td><td>Whether the posting states relocation assistance.</td></tr>\n        <tr><td class="f">tech_stack</td><td>string array</td><td>Canonical technology/skill tokens detected in the posting.</td></tr>\n        <tr><td class="f">org_type</td><td>string or null</td><td>startup, midsize, mnc, or unspecified.</td></tr>\n        <tr><td class="f">is_campus</td><td>boolean</td><td>Sourced from a student/early-careers board rather than the employer\'s general listing.</td></tr>\n        <tr><td class="f">target_id</td><td>string</td><td>Internal id of the source board this posting came from - useful for grouping postings by source.</td></tr>\n        <tr><td class="f">inferred_signals</td><td>string array</td><td>Which of the above fields were DEDUCED rather than read directly from the posting text (e.g. <code>["visa","education"]</code>) - a stated fact is always ranked above a deduced one wherever this applies.</td></tr>\n      </tbody></table></div>\n    </section>\n\n    <section id="errors">\n      <h2>Errors</h2>\n      <p class="lede">Every error is JSON with an <code>error</code> string. Some carry extra context -\n      <code>upgrade_required</code> and <code>tier</code> when a plan is the blocker,\n      <code>quota</code>/<code>used</code> when it\'s the daily limit.</p>\n      <table class="reftable"><thead><tr><th>Status</th><th>Meaning</th></tr></thead><tbody>\n        <tr><td class="f">400</td><td>Malformed filter value (e.g. a non-integer <code>yoe_min</code>).</td></tr>\n        <tr><td class="f">401</td><td>Missing, malformed, unknown, or revoked API key.</td></tr>\n        <tr><td class="f">403</td><td>Key is valid but the plan doesn\'t include this endpoint, or <code>limit</code> exceeds your plan\'s page-size cap.</td></tr>\n        <tr><td class="f">404</td><td>The id/company/signal named doesn\'t exist.</td></tr>\n        <tr><td class="f">429</td><td>Daily quota exhausted. Resets at 00:00 UTC.</td></tr>\n        <tr><td class="f">503</td><td>A dependency needed for this request isn\'t available on this deployment (e.g. Parquet export without pyarrow installed).</td></tr>\n      </tbody></table>\n    </section>\n\n    <section id="support">\n      <h2>Get help</h2>\n      <p class="lede">Two ways to reach us, and one way to track what happens after.</p>\n      <ul>\n        <li><b>Sign in and raise a ticket</b> from <b>Profile → Support</b>. You\'ll see the full\n        reply thread and current status right there - nothing gets lost in an inbox.</li>\n        <li><b>Email <a href="mailto:support@guaqai.me">support@guaqai.me</a></b> directly for\n        anything that doesn\'t need an account, including sign-in problems.</li>\n        <li><b>Enterprise / market-intelligence enquiries:</b>\n        <a href="mailto:hello@guaqai.me">hello@guaqai.me</a>.</li>\n      </ul>\n    </section>\n\n   </div>\n   <footer class="docsfoot"><div class="wrap">\n     <p>Employed by Guaq AI · <a href="/">jobs.guaqai.me</a> ·\n     <a href="mailto:support@guaqai.me">support@guaqai.me</a></p>\n   </div></footer>\n  </main>\n</div>\n<script>\n/* Plain link first: /docs.md is a real URL, so without JS, without clipboard permission,\n   or over plain http this still hands the reader the file. The handler only upgrades it. */\ndocument.getElementById("copymd").addEventListener("click", function(e){\n  if (!navigator.clipboard) return;\n  e.preventDefault();\n  var b = this;\n  fetch("/docs.md").then(function(r){ return r.text(); })\n    .then(function(t){ return navigator.clipboard.writeText(t); })\n    .then(function(){\n      b.textContent = "Copied";\n      setTimeout(function(){ b.textContent = "Copy as Markdown"; }, 1600);\n    })\n    .catch(function(){ location.href = "/docs.md"; });\n});\ndocument.getElementById("themeBtn").addEventListener("click", function(){\n  var attr = document.documentElement.getAttribute("data-theme");\n  var curDark = attr ? attr === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;\n  var next = curDark ? "light" : "dark";\n  document.documentElement.setAttribute("data-theme", next);\n  try { localStorage.setItem("guaq.theme", next); } catch (e) {}\n  var meta = document.querySelector("meta[name=theme-color]");\n  if (meta) meta.setAttribute("content", next === "dark" ? "#14110F" : "#FFF9EC");\n});\n</script>\n</body>\n</html>\n'
+
+# Design brief P1: Docs wore its own header and token set. It now carries the shared public
+# header (b2b_pages.header_html), with the rules that header needs scoped to header.site-header
+# so they cannot touch the docs layout, and the docs-only actions (Copy as Markdown, Download)
+# moved into the page's title card. The element ids the page script looks up are unchanged.
+_DOCS_HEADER_CSS = """
+:root{--top-h:64px;--ctl-h:40px}
+header.site-header{position:sticky;top:0;z-index:70;background:var(--bg);border-bottom:var(--bd);grid-column:1/-1}
+header.site-header .nav{display:flex;align-items:center;gap:16px;min-height:var(--top-h);padding:0 24px}
+header.site-header .logo{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:24px;display:flex;align-items:baseline;letter-spacing:-.04em;white-space:nowrap;min-width:0;color:var(--text);text-decoration:none}
+header.site-header .logo .emp-box{font-size:26px;padding:0 5px;margin-right:-1px}
+header.site-header .logo .emp-text{text-transform:lowercase;font-size:25px;margin-left:1px}
+header.site-header .logo-by{font-size:13px;opacity:.6;font-weight:500;letter-spacing:0;margin-left:8px}
+header.site-header .nav .links{margin-left:auto;display:flex;align-items:center;gap:18px;flex:none}
+header.site-header .nav .links a.n{font-weight:700;font-size:14.5px;white-space:nowrap;color:var(--text);text-decoration:none;padding:6px 4px}
+header.site-header .nav .links a.n:hover{background:var(--lime);color:var(--ink)}
+header.site-header .nav-actions{display:flex;align-items:center;gap:10px;margin-left:18px;flex:none}
+header.site-header .nav:not(.collapsed) .nav-actions{margin-left:0}
+header.site-header .btn{padding:10px 18px;font-size:14px;border-radius:0;box-shadow:var(--sh)}
+header.site-header .btn.primary{box-shadow:3px 3px 0 var(--ink);color:var(--ink)}
+header.site-header .nav:not(.collapsed) .hamburger-btn{display:none}
+header.site-header .icon-btn{width:var(--ctl-h);height:var(--ctl-h);border:var(--bd);background:var(--surface);display:grid;place-items:center;flex:none;box-shadow:2px 2px 0 var(--line);cursor:pointer;color:var(--text)}
+header.site-header .icon-btn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2.2}
+header.site-header .menu-cta{display:none}
+header.site-header .hamburger-btn .ico-close{display:none}
+header.site-header .hamburger-btn[aria-expanded="true"] .ico-burger{display:none}
+header.site-header .hamburger-btn[aria-expanded="true"] .ico-close{display:block}
+header.site-header .nav.collapsed{position:relative;flex-wrap:nowrap;gap:8px;padding:0 14px}
+header.site-header .nav.collapsed .nav-actions{gap:8px;margin-left:auto}
+header.site-header .nav.collapsed .nav-actions .btn{padding:8px 12px}
+header.site-header .b-hdr .hamburger-btn,header.site-header .nav.collapsed .hamburger-btn{margin-left:0;padding:10px}
+header.site-header .nav.collapsed .logo{font-size:22px}
+header.site-header .nav.collapsed .logo .emp-text{font-size:22px}
+header.site-header .nav.collapsed .logo .emp-box{font-size:23px}
+header.site-header .nav.collapsed .links{display:none}
+header.site-header .nav.collapsed .links.open{display:flex;position:fixed;top:var(--top-h);left:0;right:0;bottom:0;background:var(--bg);z-index:65;flex-direction:column;padding:8px 28px 28px;margin-left:0;gap:0;overflow-y:auto}
+header.site-header .nav.collapsed .links.open a.n{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(26px,7vw,38px);padding:22px 6px;white-space:normal;border-bottom:2px solid var(--line-soft)}
+header.site-header .nav.collapsed .links.open .menu-cta{display:flex;gap:12px;margin-top:auto;padding-top:22px;flex-wrap:wrap}
+header.site-header .nav.collapsed .links.open .menu-cta .btn{flex:1 1 150px;justify-content:center;font-size:19px;font-weight:800;padding:16px 18px}
+nav.side{top:var(--top-h);height:calc(100vh - var(--top-h))}
+.doc-tools{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+@media (max-width:860px){.doc-tools .btn{padding:8px 12px}}
+"""
+_DOCS_THEME_BTN = (
+    '<button class="icon-btn" id="themeBtn" type="button" aria-label="Switch theme">'
+    '<svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg></button>')
+
+
+def _docs_with_shared_header(html: str) -> str:
+    start = html.index('<header class="top">')
+    end = html.index("</header>", start) + len("</header>")
+    header = b2b_pages.header_html(_SITE_LOGO, extra_actions=_DOCS_THEME_BTN)
+    tools = ('<div class="doc-tools"><a class="btn" id="copymd" href="/docs.md">Copy as Markdown</a>'
+             '<a class="btn" id="dlmd" href="/docs.md" download="employed-docs.md">Download .md</a></div>')
+    html = html[:start] + header + html[end:]
+    marker = "career pages.</p>\n    </div>"
+    if marker not in html:
+        raise AssertionError("docs title card changed; update _docs_with_shared_header")
+    html = html.replace(marker, "career pages.</p>\n      " + tools + "\n    </div>", 1)
+    # Header rules, after the page's own so the shared header wins where they meet.
+    return html.replace("</style>", b2b_pages.HEADER_CSS + _DOCS_HEADER_CSS + "</style>", 1)
+
+
 
 # ── The same page, as Markdown ───────────────────────────────────────────────────
 #
@@ -13389,7 +14358,7 @@ def docs_markdown() -> str:
     global _DOCS_MD_CACHE
     if _DOCS_MD_CACHE is None:
         p = _DocsToMarkdown()
-        p.feed(DOCS_HTML)
+        p.feed(re.sub(r'<div class="doc-tools">.*?</div>', "", DOCS_HTML, count=1, flags=re.S))
         p.close()
         _DOCS_MD_CACHE = ("<!-- " + _DocsToMarkdown.SITE + "/docs -->\n\n" +
                           "\n\n".join(p.blocks) + "\n")
@@ -13406,6 +14375,35 @@ DOCS_HTML = DOCS_HTML.replace(
     '<meta charset="UTF-8">\n<link rel="canonical" href="'
     + os.getenv("PUBLIC_BASE_URL", "https://jobs.guaqai.me").rstrip("/") + '/docs">\n',
     1)
+
+
+def _mcp_tools_section() -> str:
+    """The MCP tool reference on /docs, generated from guaq_mcp.TOOLS.
+
+    It used to be hand-written and named 8 of the 20 tools; /docs.md and /llms-full.txt are
+    converted from this page, so agents reading them never learned the account tools existed.
+    Generated, a tool added to the server is documented in the same change
+    (tests/test_surface_sync.py)."""
+    import html as _h
+    import guaq_mcp as _g
+    rows = []
+    for t in _g.TOOLS:
+        desc = re.split(r"(?<=[.!?])\s", (t.get("description") or "").strip(), maxsplit=1)[0]
+        props = (t.get("inputSchema") or {}).get("properties") or {}
+        args = ", ".join(f"<code>{_h.escape(k)}</code>" for k in props) or "none"
+        who = "Signed in" if t["name"] in _g.ACCOUNT_TOOLS else "Any key"
+        rows.append(f"<tr><td class=\"f\">{_h.escape(t['name'])}</td><td>{_h.escape(desc)}</td>"
+                    f"<td>{args}</td><td>{who}</td></tr>")
+    return ('<section id="mcp-tools">\n      <h2>MCP tools</h2>\n'
+            '      <p class="lede">Every tool the Employed MCP server offers, from the server\'s own '
+            f'definitions ({len(_g.TOOLS)} tools). "Signed in" tools act on the connected '
+            'person\'s own profile, tracker and alerts; none applies to jobs or contacts employers.</p>\n'
+            '      <div class="tblwrap" tabindex="0"><table class="reftable"><thead><tr><th>Tool</th><th>What it does</th><th>Arguments</th>'
+            '<th>Needs</th></tr></thead><tbody>' + "".join(rows) + '</tbody></table></div>\n    </section>\n\n    ')
+
+
+DOCS_HTML = DOCS_HTML.replace('<section id="apply-pipeline">', _mcp_tools_section() + '<section id="apply-pipeline">', 1)
+DOCS_HTML = DOCS_HTML.replace('<a href="#apply-pipeline">', '<a href="#mcp-tools">MCP tools</a>\n      <a href="#apply-pipeline">', 1)
 
 
 def legal_page_html(title, updated, body_html):
@@ -13473,24 +14471,32 @@ def _site_links(markup: str) -> str:
 
 _SITE_CSS = "\n".join(re.findall(r"<style[^>]*>(.*?)</style>", _SITE_TEMPLATE, re.S))
 _SITE_FONTS = re.search(r'<link href="https://fonts\.googleapis\.com[^>]*>', _SITE_TEMPLATE)
-_SITE_HEADER = _site_links(re.search(r'<header class="site-header">.*?</header>',
-                                     _SITE_TEMPLATE, re.S).group(0)
-                           .replace('class="wrap nav collapsed"', 'class="wrap nav"'))
-# Legal pages carry no language picker: the legal copy is English only, so a picker there only
-# confused people (the page switched language, then showed English again).
-_SITE_HEADER = re.sub(r'<label class="sr-only" for="langPick">.*?</select>\s*</span>', '', _SITE_HEADER, flags=re.S)
-_SITE_HEADER = _SITE_HEADER.replace('<div class="menu-lang" id="menuLang"></div>', '')
+# One header for every public page outside the app (design brief P1), built by
+# b2b_pages.header_html around the landing page's own logo. The hiring-intelligence pages
+# use the same header with their entry point marked current and a section sub-nav.
+# Legal pages carry no language picker: the legal copy is English only.
+_SITE_LOGO = _site_links(re.search(r'<a href="#" class="logo".*?</a>', _SITE_TEMPLATE, re.S).group(0))
 # Dark-mode toggle to the left of Sign in, on every site page (legal, hubs, index, blog).
 # _LEGAL_THEME_JS wires it up and keeps the choice in localStorage.
 _THEME_BTN = ('<button type="button" class="icon-btn" id="legalThemeBtn" aria-label="Switch to dark mode" '
-              'title="Dark mode" style="margin-right:8px"></button>')
-_SITE_HEADER = _SITE_HEADER.replace('<button onclick="openClerkAuth(\'sign-in\')" class="btn primary"',
-                                    _THEME_BTN + '<button onclick="openClerkAuth(\'sign-in\')" class="btn primary"', 1)
+              'title="Dark mode"></button>')
+_SITE_HEADER = b2b_pages.header_html(_SITE_LOGO, extra_actions=_THEME_BTN)
+DOCS_HTML = _docs_with_shared_header(DOCS_HTML)  # needs _SITE_LOGO, defined just above
+_SITE_CSS = _SITE_CSS + "\n" + b2b_pages.HEADER_CSS
+# Served once as a cached stylesheet instead of inlined into every public page. Inline it was
+# ~200 KB in front of the <h1> on every /index, /jobs, /map, blog and legal page: 2/3 of each
+# page, re-sent on every view and every crawl (about 18,000 hub hits a day), and the first
+# thing a size-capped AI fetcher read. The name carries a content hash, so it is cached for a
+# year and a deploy that changes the CSS changes the URL.
+_SITE_CSS_BYTES = _SITE_CSS.encode("utf-8")
+_SITE_CSS_GZ = gzip.compress(_SITE_CSS_BYTES, compresslevel=9)
+_SITE_CSS_HREF = "/assets/site-" + hashlib.sha1(_SITE_CSS.encode("utf-8")).hexdigest()[:12] + ".css"
+SITE_CSS_TAG = f'<link rel="stylesheet" href="{_SITE_CSS_HREF}">'
 _SITE_FOOTER = _site_links(re.search(r"<footer>.*?</footer>", _SITE_TEMPLATE, re.S).group(0))
 
 # Only the legal body needs styling beyond the site's own CSS.
 _LEGAL_CSS = """
-.legal-doc{max-width:720px;margin:0 auto;padding:40px 16px 72px;overflow-wrap:anywhere}
+.legal-doc{max-width:1180px;margin:0 auto;padding:40px 24px 72px;overflow-wrap:anywhere}
 .legal-doc h1{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(26px,5vw,32px);
   line-height:1.2;margin:0 0 24px}
 .legal-doc h2{font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:20px;margin:32px 0 8px;line-height:1.3}
@@ -13498,6 +14504,9 @@ _LEGAL_CSS = """
 .legal-doc p,.legal-doc li{color:var(--text)}
 .legal-doc ul{padding-left:22px;margin:8px 0}
 .legal-doc a{color:var(--link,#4A2FB8)}
+.legal-doc table{min-width:0;color:var(--text)}
+.legal-doc th,.legal-doc td{border-bottom:1px solid var(--line-soft);padding:10px 12px}
+.legal-doc code{color:inherit}
 .legal-skip{position:absolute;left:16px;top:-48px;background:var(--text);color:var(--bg);
   padding:8px 14px;z-index:10;text-decoration:none}
 .legal-skip:focus{top:12px}
@@ -13557,7 +14566,10 @@ _LEGAL_LANG_JS = """
 # Google Tag Manager, as supplied. Module constants, not f-string text: the script has braces.
 # Date of the privacy policy text a person accepts on finishing onboarding (legal/privacy-policy.html).
 PRIVACY_NOTICE_VERSION = "privacy-2026-11-16"
-_GTM_HEAD = "<!-- Analytics: GTM + Microsoft Clarity (project yx1ahvib3e) load only after consent -->\n" + '<script>(function(){var K=\'guaq.consent\',v=null;try{v=localStorage.getItem(K)}catch(e){}\nfunction load(){\n(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({\'gtm.start\':new Date().getTime(),event:\'gtm.js\'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!=\'dataLayer\'?\'&l=\'+l:\'\';j.async=true;j.src=\'https://www.googletagmanager.com/gtm.js?id=\'+i+dl;f.parentNode.insertBefore(j,f);})(window,document,\'script\',\'dataLayer\',\'GTM-N7Z3FWL4\');\n(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src=\'https://www.clarity.ms/tag/\'+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,\'clarity\',\'script\',\'yx1ahvib3e\');}\nif(v===\'granted\'){load();return}\nif(v===\'denied\')return;\nfunction ask(){var b=document.createElement(\'div\');b.setAttribute(\'role\',\'dialog\');b.setAttribute(\'aria-label\',\'Analytics consent\');\nvar dk=window.matchMedia&&matchMedia(\'(prefers-color-scheme: dark)\').matches,bg=dk?\'#1b1916\':\'#FFF9EC\',fg=dk?\'#FFF9EC\':\'#14120f\';\nb.style.cssText=\'position:fixed;left:12px;right:12px;bottom:12px;z-index:2147483000;max-width:560px;max-height:45vh;overflow:auto;margin:0 auto;padding:10px 12px;background:\'+bg+\';color:\'+fg+\';border:2px solid \'+fg+\';border-radius:10px;box-shadow:4px 4px 0 \'+fg+\';font-size:14px;line-height:1.4;font-family:inherit;display:flex;gap:8px;flex-wrap:wrap;align-items:center;box-sizing:border-box\';\nvar bs=\'padding:7px 14px;font:inherit;font-weight:700;cursor:pointer;border-radius:8px;border:2px solid \'+fg+\';min-height:36px;\';\nb.innerHTML=\'<span style="flex:1 1 260px">Can we use analytics (Google Tag Manager, Microsoft Clarity) and record anonymised session replays (PostHog) to improve the site? <a href="/cookie-policy" style="color:inherit;text-decoration:underline">Details</a></span><span style="display:flex;gap:8px;margin-left:auto;flex:none"><button type="button" data-c="denied" style="\'+bs+\'background:\'+bg+\';color:\'+fg+\'">Decline</button><button type="button" data-c="granted" style="\'+bs+\'background:#CCFF33;color:#14120f">Accept</button></span>\';\nvar pad=document.body.style.paddingBottom;\nb.onclick=function(e){var c=e.target.getAttribute&&e.target.getAttribute(\'data-c\');if(!c)return;try{localStorage.setItem(K,c)}catch(x){}b.remove();document.body.style.paddingBottom=pad;if(c===\'granted\'){load();try{window.dispatchEvent(new Event(\'guaq:consent\'))}catch(x){}}};\ndocument.body.appendChild(b);document.body.style.paddingBottom=(b.offsetHeight+24)+\'px\'}\nif(document.body)ask();else document.addEventListener(\'DOMContentLoaded\',ask);})();</script>'
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "consent.js"), encoding="utf-8") as _f:
+    _CONSENT_JS = _f.read().rstrip("\n")        # one banner for the app shell and every other page
+_GTM_HEAD = ("<!-- Analytics: GTM + Microsoft Clarity (project yx1ahvib3e) load only after consent -->\n"
+             "<script>" + _CONSENT_JS + "</script>")
 # /docs is a pre-built literal, not one of the f-string pages that interpolate _GTM_HEAD:
 # it used to load Microsoft Clarity unconditionally, before anyone answered the banner.
 DOCS_HTML = DOCS_HTML.replace("</head>", _GTM_HEAD + "\n</head>", 1)
@@ -13603,7 +14615,8 @@ def render_legal_page(slug):
 
 
 def _render_site_page(slug, title_text, description, body, jsonld=None, wide=False, extra_css="",
-                      header=None, default_light=False):
+                      header=None, default_light=False, head_extra="", og_image=None,
+                      og_type="website"):
     """A static page in the site's own header, footer, fonts and theme. `body` is trusted
     HTML built by the caller (legal text is escaped line by line before it gets here).
     `jsonld`: optional list of schema.org blocks for answer engines. `wide` swaps the 720px
@@ -13625,13 +14638,14 @@ def _render_site_page(slug, title_text, description, body, jsonld=None, wide=Fal
 <title>{_esc(job_hubs.fit_title(title_text, suffix=" - Employed by Guaq AI"))}</title>
 <meta name="description" content="{_esc(description)}">
 <link rel="canonical" href="{PUBLIC_BASE_URL}/{slug}">
-<meta property="og:type" content="website">
+<meta property="og:type" content="{og_type}">
 <meta property="og:site_name" content="Employed by Guaq AI">
 <meta property="og:title" content="{_esc(title_text)}">
 <meta property="og:description" content="{_esc(description)}">
 <meta property="og:url" content="{PUBLIC_BASE_URL}/{slug}">
-<meta property="og:image" content="{PUBLIC_BASE_URL}/assets/hero-product.jpg">
+<meta property="og:image" content="{_esc(og_image or PUBLIC_BASE_URL + "/assets/hero-product.jpg")}">
 <meta name="twitter:card" content="summary_large_image">
+{head_extra}
 {ld}
 <meta name="theme-color" content="#FFF9EC">
 {_LEGAL_THEME_HEAD}
@@ -13639,7 +14653,7 @@ def _render_site_page(slug, title_text, description, body, jsonld=None, wide=Fal
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 {fonts}
-<style>{_SITE_CSS}</style>
+{SITE_CSS_TAG}
 <style>{_LEGAL_CSS}</style>
 {page_css}
 </head>
@@ -13698,7 +14712,7 @@ def render_watch_page(slug: str) -> str:
     other_url, other_label = w["other"]
     body = (f'<h1>{_esc(w["name"])}</h1>\n'
             f'<p>{_esc(w["description"])}</p>\n'
-            f'<video controls preload="metadata" playsinline poster="{w["poster"]}" '
+            f'<video controls preload="none" playsinline poster="{w["poster"]}" '
             f'width="{w["width"]}" height="{w["height"]}" style="width:100%;height:auto;border-radius:12px;'
             f'border:1.5px solid var(--line,#14110F);background:#14110F" '
             f'aria-label="{_esc(w["name"])}"><source src="{w["video"]}" type="video/mp4"></video>\n'
@@ -13715,7 +14729,12 @@ def render_watch_page(slug: str) -> str:
     return _render_site_page(slug, w["title"], w["description"], body, jsonld=jsonld)
 
 
-_B2B_HEADER = b2b_pages.header_html(re.search(r'<a [^>]*class="logo".*?</a>', _SITE_HEADER, re.S).group(0))
+def _b2b_header(current):
+    return b2b_pages.header_html(_SITE_LOGO, active="orgs", subnav=b2b_pages.subnav_html(current),
+                                 extra_actions=_THEME_BTN)
+
+
+_B2B_HEADER = _b2b_header("")
 
 
 _b2b_live_day = None
@@ -13758,24 +14777,63 @@ def render_b2b_page(audience=None):
     """The B2B page, rendered once per audience per day (its day counts move daily)."""
     refresh_b2b_facts()
     snap = hiring_index._SNAP["data"]
-    return _render_b2b_page(audience, datetime.date.today(), snap["as_of"] if snap and not audience else None)
+    return _render_b2b_page(audience, datetime.date.today(), snap["as_of"] if snap and not audience else None,
+                            demo_videos.state(audience or "all"))
 
 
 @functools.lru_cache(maxsize=16)
-def _render_b2b_page(audience, today, ix_asof=None):
+def _render_b2b_page(audience, today, ix_asof=None, demo_state=None):
     """/hiring-intelligence (and /hiring-intelligence/<audience>): b2b_pages.py in the site shell, full width."""
     if audience:
         title, description, body, ld = b2b_pages.audience_page(audience, PUBLIC_BASE_URL)
+        body = demo_videos.decorate_landing(body, audience)
+        film = audience
     else:
-        title, description, body, ld = b2b_pages.page(PUBLIC_BASE_URL)
+        film = "all"
         snap = hiring_index._SNAP["data"]
-        if ix_asof and snap and snap["as_of"] == ix_asof:
-            # At the top of the page, above the hero.
-            body = body.replace('<div class="b2b-wrap">', '<div class="b2b-wrap">' + hiring_index.teaser(snap), 1)
+        # The live strip under the hero reads the same snapshot /index shows (never a stale one).
+        title, description, body, ld = b2b_pages.page(
+            PUBLIC_BASE_URL, snap if ix_asof and snap and snap["as_of"] == ix_asof else None)
+        body = body.replace("<!--film-->", demo_videos.film_html("all"))
+    video_ld, head_extra, og_image = demo_videos.film_meta(film, PUBLIC_BASE_URL)
     slug = b2b_pages.SLUG + ("/" + audience if audience else "")
-    return _render_site_page(slug, title, description, body, jsonld=ld,
+    return _render_site_page(slug, title, description, body, jsonld=ld + video_ld,
                              wide=True, extra_css=b2b_pages.PAGE_CSS, default_light=True,
-                             header=_B2B_HEADER)
+                             header=_b2b_header("/" + slug), head_extra=head_extra, og_image=og_image)
+
+
+def render_adopters_page(slug_=None):
+    """(html, thin) for /intel/adopters and /intel/adopters/<tool>; None for an unknown tool or no
+    database; raises adopters.Unavailable while there is no result yet. thin: no employer to list today (the route marks it noindex)."""
+    thin = False
+    if slug_ is None:
+        page = adopters.render_index(PUBLIC_BASE_URL)
+        path = "intel/adopters"
+    else:
+        tool = adopters.SLUG_TO_TOOL.get(slug_)
+        if not tool or not db_pool:
+            return None
+        res = adopters.cached(db_pool, tool)     # raises adopters.Unavailable: 503, not 404
+        page = adopters.render(res, PUBLIC_BASE_URL, b2b_pages.SALES_EMAIL)
+        path = "intel/adopters/" + slug_
+        thin = page["thin"]
+    head_extra, og_image = demo_videos.film_meta("adopters", PUBLIC_BASE_URL)[1:] if slug_ is None else ("", None)
+    return _render_site_page(path, page["title"], page["description"], page["body"], jsonld=page["jsonld"],
+                             wide=True, extra_css=b2b_pages.PAGE_CSS, default_light=True,
+                             header=_b2b_header("/intel"), head_extra=head_extra, og_image=og_image), thin
+
+
+def render_demo_page(audience):
+    """/intel/<audience>/demo: the main demo video with captions and chapters; None until uploaded."""
+    a = b2b_pages.AUDIENCES[audience]
+    page = demo_videos.watch_page(audience, a["nav"], a["short"], PUBLIC_BASE_URL)
+    if not page:
+        return None
+    title, description, body, ld, head, og_image = page
+    return _render_site_page(f"{b2b_pages.SLUG}/{audience}/demo", title, description, body, jsonld=ld,
+                             wide=True, extra_css=b2b_pages.PAGE_CSS + demo_videos.WATCH_CSS,
+                             default_light=True, header=_B2B_HEADER, head_extra=head,
+                             og_image=og_image, og_type="video.other")
 
 
 def render_help_page(which=""):
@@ -13795,6 +14853,33 @@ def _render_help_page(which, today):
     return _render_site_page(slug, title, description, body, jsonld=ld,
                              wide=True, extra_css=b2b_pages.PAGE_CSS + help_pages.PAGE_CSS,
                              default_light=True, header=_B2B_HEADER)
+
+
+def render_campus_page():
+    """/campus: the campus pilot demo (BL-22), in the site shell."""
+    return _render_site_page("campus", campus.TITLE, campus.DESCRIPTION, campus.page_body(), wide=True,
+                             extra_css=campus.PAGE_CSS, default_light=True)
+
+
+_REEL_PACK: dict = {}
+
+
+def _intel_fetch(sub, query):
+    """(status, payload) for one intel read through the cache, on a pooled connection."""
+    conn = None
+    try:
+        conn = db_pool.getconn()
+        return intel_cached(conn, sub, query)
+    finally:
+        if conn:
+            db_pool.putconn(conn)
+
+
+def render_brief_page(brief):
+    """/brief/<kind>/<slug>: one printable page read live through the intel cache."""
+    title, description, body = briefs.render(brief, _intel_fetch)
+    return _render_site_page("brief", title, description, body, wide=True, extra_css=briefs.PAGE_CSS,
+                             head_extra='<meta name="robots" content="noindex, nofollow">')
 
 
 def render_connector_page(which):
@@ -13845,15 +14930,18 @@ INDEXNOW_KEY = os.getenv("INDEXNOW_KEY", "employed-indexnow-4a8b792c68f1418e9508
 # that is why it is generated, not written out by hand. (Cloudflare's managed AI-bot rule
 # still 403s ClaudeBot and GPTBot at the edge unless the WAF skip rule in
 # docs/mcp-connector.md is in place: robots.txt alone does not let them in.)
-_ROBOTS_ALLOW = ("/", "/bot", "/blogs/", "/jobs/", "/connectors", "/support", "/docs", "/intel", "/hiring-intelligence", "/index", "/help",
+_ROBOTS_ALLOW = ("/", "/bot", "/blogs/", "/jobs/", "/connectors", "/support", "/campus", "/docs", "/intel", "/hiring-intelligence", "/media/demo/", "/index", "/help",
                  "/llms.txt", "/llms-full.txt", "/.well-known/", "/assets/")
 _ROBOTS_DISALLOW = ("/api/", "/v1/", "/admin", "/onboarding/", "/feed", "/saved",
                     "/referrals", "/feedback", "/profile", "/settings", "/api-mcp", "/webhook/", "/api/webhooks/",
-                    "/go/", "/mcp", "/oauth/")
+                    "/go/", "/mcp", "/oauth/", "/cdn-cgi/")
 AI_CRAWLERS = ("GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-SearchBot",
                "Claude-User", "PerplexityBot", "Perplexity-User", "Google-Extended",
                "Applebot-Extended", "Bingbot", "DuckAssistBot", "Meta-ExternalAgent",
-               "MistralAI-User", "CCBot", "Amazonbot")
+               "MistralAI-User", "Meta-WebIndexer", "Meta-ExternalFetcher", "CCBot", "Amazonbot",
+               # Gemini answers from Google's own index (Googlebot) and Vertex AI grounding
+               # (Google-CloudVertexBot); GoogleOther is Google's research/one-off fetcher.
+               "Googlebot", "GoogleOther", "Google-CloudVertexBot")
 
 
 def _robots_txt() -> str:
@@ -13910,7 +14998,7 @@ entry-level, and how many show pay.
 - Local stdio server: `npx -y employed-mcp`; plugin packages at https://github.com/Guaq-AI/employed-plugins
 
 ## Plans
-- Free: the top 10 matches for the signed-in profile, eligibility filters, saved applications, a quarterly email digest
+- Free: the top 15 matches for the signed-in profile with 10 applications a day, eligibility filters, saved applications, a quarterly email digest
 - Pro: every role the profile is eligible for, alerts for any company, monthly email digests, API / CLI / connector access
 - Ultimate: everything in Pro, weekly email digests, referral contacts for individual roles, bulk export
 {{TRIAL_LINE}}
@@ -13945,7 +15033,8 @@ def llms_txt() -> str:
     refresh_b2b_facts()
     return (LLMS_TXT.replace("{BLOG_LINES}", blog_lines).replace("{TRIAL_LINE}\n", trial)
             .replace("{B2B_SECTION}", b2b_pages.llms_section(PUBLIC_BASE_URL).rstrip("\n") + "\n"
-                     + help_pages.llms_lines(PUBLIC_BASE_URL) + hiring_index.llms_lines(PUBLIC_BASE_URL)))
+                     + demo_videos.llms_lines(PUBLIC_BASE_URL, b2b_pages.AUDIENCES) + help_pages.llms_lines(PUBLIC_BASE_URL)
+                     + hiring_index.llms_lines(PUBLIC_BASE_URL, hiring_index._SNAP["data"])))
 
 
 def llms_full_markdown() -> str:
@@ -13953,7 +15042,9 @@ def llms_full_markdown() -> str:
     refresh_b2b_facts()
     parts = [docs_markdown()]
     parts.append("\n\n---\n\n" + b2b_pages.llms_section(PUBLIC_BASE_URL).rstrip("\n") + "\n"
-                 + help_pages.llms_lines(PUBLIC_BASE_URL))
+                 + demo_videos.llms_lines(PUBLIC_BASE_URL, b2b_pages.AUDIENCES) + help_pages.llms_lines(PUBLIC_BASE_URL))
+    if hiring_index._SNAP["data"]:
+        parts.append("\n\n---\n\n" + hiring_index.to_markdown(hiring_index._SNAP["data"], PUBLIC_BASE_URL))
     if BLOG_SLUGS:
         parts.append("\n\n---\n\n# Research & Blog Reports\n")
         for slug in BLOG_SLUGS:
@@ -13984,8 +15075,11 @@ def generate_sitemap_xml() -> str:
           "<changefreq>weekly</changefreq><priority>0.7</priority></url>" for s in b2b_pages.AUDIENCE_SLUGS),
         *(f"  <url><loc>{PUBLIC_BASE_URL}{p}</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>"
           for p in help_pages.sitemap_paths()),
+        *(f"  <url><loc>{PUBLIC_BASE_URL}{p}</loc><changefreq>daily</changefreq><priority>0.5</priority></url>"
+          for p in adopters.urls()),
         f"  <url><loc>{PUBLIC_BASE_URL}/connectors</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>",
         f"  <url><loc>{PUBLIC_BASE_URL}/support</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>",
+        f"  <url><loc>{PUBLIC_BASE_URL}/campus</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>",
     ]
     for slug, w in WATCH_PAGES.items():
         urls.append(
@@ -14021,14 +15115,18 @@ import hiring_index  # noqa: E402
 import map_pins  # noqa: E402
 job_hubs.INDEXNOW_TARGET.update(base=PUBLIC_BASE_URL, key=INDEXNOW_KEY)
 map_hubs.INDEXNOW_TARGET.update(base=PUBLIC_BASE_URL, key=INDEXNOW_KEY)
+hiring_index.INDEXNOW_TARGET.update(base=PUBLIC_BASE_URL, key=INDEXNOW_KEY)
 
 
 def sitemap_xml() -> str:
     """The static sitemap plus every job hub that currently has enough live roles, with the
     hub's real last-checked date as lastmod. Falls back to the static one without a DB."""
+    base_xml = SITEMAP_XML.replace("</urlset>", demo_videos.sitemap_entries(
+        PUBLIC_BASE_URL, b2b_pages.AUDIENCE_SLUGS) + "</urlset>")
+    base_xml = demo_videos.film_sitemap(base_xml, PUBLIC_BASE_URL)
     index = job_hubs.get_index(db_pool) if db_pool else None
     if not index:
-        return SITEMAP_XML
+        return base_xml
     urls = list(job_hubs.all_urls(index))
     _snap = hiring_index._SNAP["data"]
     if _snap:
@@ -14042,7 +15140,7 @@ def sitemap_xml() -> str:
         + (f"<lastmod>{m:%Y-%m-%d}</lastmod>" if m else "")
         + "<changefreq>daily</changefreq></url>\n"
         for u, m in urls)
-    return SITEMAP_XML.replace("</urlset>", extra + "</urlset>")
+    return base_xml.replace("</urlset>", extra + "</urlset>")
 
 
 _IX_HTML: dict = {}
@@ -14054,7 +15152,7 @@ def _ix_html(key: str, snap: dict, build) -> str:
     k = (key, snap.get("built_at"))
     hit = _IX_HTML.get(k)
     if hit is None:
-        if len(_IX_HTML) > 64:
+        if len(_IX_HTML) > 400:
             _IX_HTML.clear()
         hit = _IX_HTML[k] = _hub_shell(build())
     return hit
@@ -14082,10 +15180,11 @@ def _hub_shell(page: dict) -> str:
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 {fonts}
-<style>{_SITE_CSS}</style>
+{SITE_CSS_TAG}
 <style>{job_hubs.HUB_CSS}</style>
 {f"<style>{map_hubs.MAP_CSS}</style>" if page.get("map") else ""}
 {job_hubs.jsonld_tags(page["jsonld"])}
+{page.get("head_extra") or ""}
 </head>
 <body>
 {_GTM_BODY}
@@ -14095,13 +15194,151 @@ def _hub_shell(page: dict) -> str:
 </main>
 {_SITE_FOOTER}
 <script>{_LEGAL_THEME_JS}</script>
+{job_hubs.analytics_tag(POSTHOG_KEY, POSTHOG_HOST)}
 </body>
 </html>"""
 
 
+# Stale-while-revalidate for the hub pages. A hub that has not been opened inside
+# PAGE_TTL_S was rendered from cold on the next visit: one database read per hub, 17.8s
+# to first paint on /jobs/big-law in the design brief's measurement. Once a hub has been
+# rendered once, a visit after its cache entry expires now gets that last page straight
+# away while one background thread renders the fresh one. Bounded, so a crawler walking
+# every hub cannot grow it past _HUB_STALE_MAX pages.
+_HUB_STALE = _OrderedDict()
+_HUB_STALE_MAX = 400
+_HUB_STALE_LOCK = threading.Lock()
+_HUB_REFRESHING = set()
+
+# Behind the 400 in memory, every hub's last page is also kept gzipped on disk (about
+# 5,200 hubs at ~35 KB each), so a crawler walking the whole sitemap after a restart, or
+# after the memory copy was evicted, gets a page without a database read. Measured on
+# 2026-12-14: ~250 hub renders a day over 5 s and up to 189 s, and one burst of them held
+# enough connections that /api/jobs waited 10 s (the Axiom p95 monitor fired).
+_HUB_DISK = SCRAPER_DIR / ".cache" / "hubs"
+# How many hub pages may be rendered from the database at once, how long a visitor waits
+# for a slot before getting a 503 with Retry-After, and the per-query ceiling. Crawlers
+# retry a 503; a person's feed must never queue behind them.
+HUB_COLD_RENDERS = max(1, int(os.getenv("HUB_COLD_RENDERS", "2")))
+HUB_COLD_WAIT_S = float(os.getenv("HUB_COLD_WAIT_S", "6"))
+HUB_STATEMENT_TIMEOUT_MS = int(os.getenv("HUB_STATEMENT_TIMEOUT_MS", "15000"))
+_HUB_COLD = threading.BoundedSemaphore(HUB_COLD_RENDERS)
+HUB_BUSY = object()   # render_job_hub's answer when no slot freed up in time
+
+
+def _hub_disk_path(key):
+    return _HUB_DISK / (hashlib.sha1(key.encode("utf-8")).hexdigest() + ".html.gz")
+
+
+def _hub_disk_get(key):
+    try:
+        import gzip as _gz
+        return _gz.decompress(_hub_disk_path(key).read_bytes()).decode("utf-8")
+    except (OSError, EOFError, ValueError):
+        return None
+
+
+def _hub_disk_put(key, page):
+    path = _hub_disk_path(key)
+    try:
+        if page is None:
+            path.unlink(missing_ok=True)
+            return
+        import gzip as _gz
+        _HUB_DISK.mkdir(parents=True, exist_ok=True)
+        tmp = path.with_suffix(".tmp%d" % threading.get_ident())
+        tmp.write_bytes(_gz.compress(page.encode("utf-8"), 6))
+        os.replace(tmp, path)
+    except OSError as e:
+        log.warning("hub disk cache write failed for %s: %s", key, e)
+
+
+def _hub_stale_get(key):
+    with _HUB_STALE_LOCK:
+        page = _HUB_STALE.get(key)
+    if page is not None:
+        return page
+    page = _hub_disk_get(key)
+    if page is not None:
+        with _HUB_STALE_LOCK:
+            _HUB_STALE[key] = page
+            _HUB_STALE.move_to_end(key)
+            while len(_HUB_STALE) > _HUB_STALE_MAX:
+                _HUB_STALE.popitem(last=False)
+    return page
+
+
+def _hub_stale_put(key, page):
+    with _HUB_STALE_LOCK:
+        if page is None:
+            _HUB_STALE.pop(key, None)
+        else:
+            _HUB_STALE[key] = page
+            _HUB_STALE.move_to_end(key)
+            while len(_HUB_STALE) > _HUB_STALE_MAX:
+                _HUB_STALE.popitem(last=False)
+    _hub_disk_put(key, page)
+
+
+def _hub_refresh_async(key, render):
+    """Run render() once in the background; a second request for the same hub while it
+    runs does not start another."""
+    with _HUB_STALE_LOCK:
+        if key in _HUB_REFRESHING:
+            return False
+        _HUB_REFRESHING.add(key)
+
+    def run():
+        try:
+            render()
+        except Exception:
+            log.exception("hub refresh failed for %s", key)
+        finally:
+            with _HUB_STALE_LOCK:
+                _HUB_REFRESHING.discard(key)
+
+    threading.Thread(target=run, name="hub-swr", daemon=True).start()
+    return True
+
+
+def _render_job_hub_fresh(spec, index, key, wait_s=None):
+    """Render one hub from the database. Holds one of HUB_COLD_RENDERS slots while it reads;
+    returns HUB_BUSY when no slot frees up within `wait_s` (default HUB_COLD_WAIT_S)."""
+    if spec["kind"] == "root":
+        page = job_hubs.render_root(index, PUBLIC_BASE_URL)
+    else:
+        if not _HUB_COLD.acquire(timeout=HUB_COLD_WAIT_S if wait_s is None else wait_s):
+            return HUB_BUSY
+        try:
+            conn = db_pool.getconn()
+            try:
+                with conn.cursor() as cur:
+                    # One slow hub must not hold a connection for minutes (189 s seen).
+                    cur.execute("SET LOCAL statement_timeout = %s", (f"{HUB_STATEMENT_TIMEOUT_MS}ms",))
+                    data = job_hubs.page_data(cur, spec)
+                conn.rollback()
+            except psycopg2.errors.QueryCanceled:
+                conn.rollback()
+                log.warning("hub render hit the %d ms ceiling: %s", HUB_STATEMENT_TIMEOUT_MS, key)
+                return HUB_BUSY
+            finally:
+                db_pool.putconn(conn)
+        finally:
+            _HUB_COLD.release()
+        if not data["n"]:
+            _hub_stale_put(key, None)
+            return None
+        page = job_hubs.render(spec, data, index, PUBLIC_BASE_URL)
+    out = _hub_shell(page)
+    set_cached_response(key, out, ttl_seconds=job_hubs.PAGE_TTL_S)
+    _hub_stale_put(key, out)
+    return out
+
+
 def render_job_hub(path: str):
     """Full HTML for a /jobs hub, or None when it doesn't exist (or is too thin today).
-    Cached per hub: the numbers move only when a scrape or refresh lands."""
+    Cached per hub: the numbers move only when a scrape or refresh lands; after that a
+    visit is served the last page while a fresh one renders (see _HUB_STALE)."""
     if not db_pool:
         return None
     index = job_hubs.get_index(db_pool)
@@ -14114,22 +15351,13 @@ def render_job_hub(path: str):
     cached = get_cached_response(key, ttl_seconds=job_hubs.PAGE_TTL_S)
     if cached is not None:
         return cached
-    if spec["kind"] == "root":
-        page = job_hubs.render_root(index, PUBLIC_BASE_URL)
-    else:
-        conn = db_pool.getconn()
-        try:
-            with conn.cursor() as cur:
-                data = job_hubs.page_data(cur, spec)
-            conn.rollback()
-        finally:
-            db_pool.putconn(conn)
-        if not data["n"]:
-            return None
-        page = job_hubs.render(spec, data, index, PUBLIC_BASE_URL)
-    out = _hub_shell(page)
-    set_cached_response(key, out, ttl_seconds=job_hubs.PAGE_TTL_S)
-    return out
+    stale = _hub_stale_get(key)
+    if stale is not None:
+        # The background refresh waits its turn for a slot; it never competes with the
+        # visitor, who already has the last page.
+        _hub_refresh_async(key, lambda: _render_job_hub_fresh(spec, index, key, wait_s=120))
+        return stale
+    return _render_job_hub_fresh(spec, index, key)
 
 
 def render_map_hub(path: str):
@@ -14165,19 +15393,26 @@ def render_hub_404() -> str:
 
 # Blog styling and SSR rendering
 _BLOG_CSS = """
-:root{--blog-max-w:1120px;--prose-max-w:740px;--border:var(--line-soft,#E0DACB)}
-.blog-hub,.blog-layout{max-width:var(--blog-max-w);margin:0 auto;padding:40px 16px 80px;min-width:0;width:100%}
+:root{--blog-max-w:1180px;--prose-max-w:none;--border:var(--line-soft,#E0DACB)}
+.blog-hub,.blog-layout{max-width:var(--blog-max-w);margin:0 auto;padding:40px 24px 80px;min-width:0;width:100%}
 .blog-hero{text-align:center;margin-bottom:36px}
 .blog-hero h1{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(28px,6vw,44px);line-height:1.15;margin:0 0 12px}
 .blog-hero p{color:var(--muted,#544F47);font-size:18px;max-width:640px;margin:0 auto}
 .blog-tags-nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:28px 0 36px}
 .blog-tag-pill{padding:6px 14px;border-radius:999px;font-size:13px;font-weight:600;text-decoration:none;background:var(--surface-2,#F3EFE3);color:var(--text,#14110F);border:1px solid var(--border,#E0DACB);transition:all 0.15s ease}
+.blog-tags-nav:not(.all) .blog-tag-pill.extra{display:none}
+.blog-tags-more{cursor:pointer;font-family:inherit;background:transparent;border-style:dashed}
+.blog-tags-nav.all .blog-tags-more{order:999}
+.blog-tags-nav:not(.all){flex-wrap:nowrap;overflow-x:auto;justify-content:safe center;scrollbar-width:none;padding-bottom:4px}
+.blog-tags-nav:not(.all)::-webkit-scrollbar{display:none}
+.blog-tags-nav .blog-tag-pill{flex:0 0 auto}
+@media (max-width:640px){.blog-tags-nav>:first-child{order:-2}.blog-tags-nav:not(.all) .blog-tags-more{order:-1}}
 .blog-tag-pill:hover,.blog-tag-pill.active{background:var(--lime,#CCFF33);color:#14110F;border-color:#14110F}
 .blog-posts-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:24px;min-width:0;width:100%}
 .blog-card{display:flex;flex-direction:column;background:var(--surface,#FFF);border:1px solid var(--border,#E0DACB);border-radius:12px;padding:24px;text-decoration:none;color:inherit;transition:transform 0.15s ease,box-shadow 0.15s ease;min-width:0;width:100%;max-width:100%;box-sizing:border-box}
 .blog-card:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,0.06)}
 .blog-card-meta{display:flex;align-items:center;gap:12px;font-size:12px;color:var(--muted,#544F47);margin-bottom:12px}
-.blog-card-category{font-weight:700;text-transform:uppercase;color:var(--violet,#6C3BF4);letter-spacing:0.5px}
+.blog-card-category{font-weight:700;text-transform:uppercase;color:var(--link,#4A2FB8);letter-spacing:0.5px}
 .blog-card h2{font-family:'Bricolage Grotesque',sans-serif;font-size:20px;font-weight:700;line-height:1.3;margin:0 0 10px}
 .blog-card p{color:var(--muted,#544F47);font-size:14px;line-height:1.5;margin:0 0 16px;flex-grow:1}
 .blog-card-footer{display:flex;flex-direction:column;align-items:flex-start;gap:10px;font-size:13px;font-weight:500;border-top:1px solid var(--border,#E0DACB);padding-top:14px;color:var(--text,#14110F);min-width:0}
@@ -14210,7 +15445,7 @@ _BLOG_CSS = """
 .blog-toc li{margin-bottom:8px;line-height:1.4}
 .blog-toc li.toc-level-3{padding-left:14px;font-size:13px}
 .blog-toc a{color:var(--muted,#544F47);text-decoration:none;font-size:13px}
-.blog-toc a:hover{color:var(--violet,#6C3BF4);text-decoration:underline}
+.blog-toc a:hover{color:var(--link,#4A2FB8);text-decoration:underline}
 .blog-prose{max-width:var(--prose-max-w);min-width:0;line-height:1.75;font-size:16px;overflow-wrap:anywhere}
 .blog-prose h2{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:24px;margin:40px 0 16px;line-height:1.25}
 .blog-prose h3{font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:19px;margin:32px 0 12px;line-height:1.3}
@@ -14223,7 +15458,7 @@ _BLOG_CSS = """
 .blog-prose ul,.blog-prose ol{padding-left:24px;margin:16px 0 24px}
 .blog-prose li{margin-bottom:8px}
 .table-wrap{overflow-x:auto;margin:24px 0;border-radius:8px;border:1px solid var(--border,#E0DACB);min-width:0}
-.reftable{width:100%;border-collapse:collapse;font-size:14px;text-align:left}
+.reftable{width:100%;border-collapse:collapse;font-size:14px;text-align:left;color:var(--text,#14110F)}
 .reftable th,.reftable td{padding:10px 14px;border-bottom:1px solid var(--border,#E0DACB)}
 .reftable th{background:var(--surface-2,#F3EFE3);font-weight:700}
 .callout{border-left:4px solid var(--violet,#6C3BF4);background:var(--surface-2,#F3EFE3);border-radius:0 8px 8px 0;padding:16px 20px;margin:24px 0}
@@ -14240,7 +15475,7 @@ _BLOG_CSS = """
 .author-card{display:flex;gap:16px;align-items:center;background:var(--surface,#FFF);border:1px solid var(--border,#E0DACB);border-radius:10px;padding:20px;margin:40px 0}
 .author-avatar-mark{width:56px;height:56px;flex:0 0 56px;display:grid;place-items:center;background:var(--lime,#CCFF33);color:#14110F;border:2px solid #14110F;box-shadow:3px 3px 0 #14110F;transform:rotate(-4deg);font-family:Georgia,serif;font-size:37px;font-weight:800;line-height:1}
 .author-info h4{margin:0 0 4px;font-size:16px;font-weight:700}
-.author-role{margin:0 0 4px;font-size:13px;color:var(--violet,#6C3BF4);font-weight:600}
+.author-role{margin:0 0 4px;font-size:13px;color:var(--link,#4A2FB8);font-weight:600}
 .author-desc{margin:0;font-size:13px;color:var(--muted,#544F47)}
 .blog-live-callout{background:var(--surface,#FFF);border:2px solid var(--lime,#CCFF33);border-radius:10px;padding:24px;margin:40px 0;text-align:center}
 .blog-live-callout h3{font-family:'Bricolage Grotesque',sans-serif;font-size:20px;font-weight:800;margin:0 0 8px}
@@ -14292,6 +15527,9 @@ _BLOG_JS = """
 """
 
 
+BLOG_TAGS_TOP = 7      # topic pills shown before "All N topics" on /blogs
+
+
 def render_blog_hub(active_tag=None) -> str:
     fonts = _SITE_FONTS.group(0) if _SITE_FONTS else ""
     title = (job_hubs.fit_title(f"Posts tagged #{active_tag}", suffix=" | Employed Blog") if active_tag
@@ -14310,9 +15548,19 @@ def render_blog_hub(active_tag=None) -> str:
     tag_pills = []
     all_class = "blog-tag-pill active" if not active_tag else "blog-tag-pill"
     tag_pills.append(f'<a href="/blogs" class="{all_class}">All ({len(BLOG_SLUGS)})</a>')
-    for tag, slugs in sorted(BLOG_TAGS.items()):
-        cls = "blog-tag-pill active" if active_tag == tag else "blog-tag-pill"
+    # One row: All, the most-used tags (and the open one), then "All N topics". The other ~100
+    # stay in the page for crawlers and open in place; a wall of 100 pills pushed every post
+    # below the fold.
+    by_use = sorted(BLOG_TAGS.items(), key=lambda kv: (-len(kv[1]), kv[0]))
+    top = {t for t, _ in by_use[:BLOG_TAGS_TOP]} | ({active_tag} if active_tag else set())
+    for tag, slugs in [kv for kv in by_use if kv[0] in top] + [kv for kv in by_use if kv[0] not in top]:
+        cls = "blog-tag-pill" + (" active" if active_tag == tag else "") + ("" if tag in top else " extra")
         tag_pills.append(f'<a href="/blogs/tag/{_esc(tag)}" class="{cls}">#{_esc(tag)} ({len(slugs)})</a>')
+    n_extra = max(0, len(BLOG_TAGS) - len(top))
+    if n_extra:
+        tag_pills.insert(len(top) + 1,
+                         f'<button type="button" class="blog-tag-pill blog-tags-more" aria-expanded="false" '
+                         f'aria-controls="blogTags">All {len(BLOG_TAGS)} topics</button>')
     tags_html = "\n".join(tag_pills)
 
     # Cards
@@ -14369,7 +15617,7 @@ def render_blog_hub(active_tag=None) -> str:
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 {fonts}
-<style>{_SITE_CSS}</style>
+{SITE_CSS_TAG}
 <style>{_BLOG_CSS}</style>
 </head>
 <body>
@@ -14380,7 +15628,7 @@ def render_blog_hub(active_tag=None) -> str:
     <h1>Engineering &amp; Labor Market Intelligence</h1>
     <p>Empirical analyses of live hiring, read from {public_numbers.boards_phrase()}. Each post states the date of the data it uses.</p>
   </section>
-  <nav class="blog-tags-nav" aria-label="Topic filter">
+  <nav class="blog-tags-nav" id="blogTags" aria-label="Topic filter">
     {tags_html}
   </nav>
   <section class="blog-posts-grid">
@@ -14393,6 +15641,7 @@ def render_blog_hub(active_tag=None) -> str:
   </div>
 </main>
 {_SITE_FOOTER}
+<script>(function(){{var b=document.querySelector(".blog-tags-more");if(!b)return;var t=b.textContent;b.addEventListener("click",function(){{var on=document.getElementById("blogTags").classList.toggle("all");b.setAttribute("aria-expanded",on?"true":"false");b.textContent=on?"Fewer topics":t;}});}})();</script>
 <script>{_LEGAL_THEME_JS}</script>
 </body>
 </html>"""
@@ -14538,7 +15787,7 @@ def render_blog_post(slug: str) -> str:
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 {fonts}
-<style>{_SITE_CSS}</style>
+{SITE_CSS_TAG}
 <style>{_BLOG_CSS}</style>
 </head>
 <body>
@@ -15043,7 +16292,7 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
 
   function table(cols, rows, cell){
     if (!rows || !rows.length) return '<div class="empty">Nothing to show.</div>';
-    return '<div class="tblwrap"><table><thead><tr>' +
+    return '<div class="tblwrap" tabindex="0"><table><thead><tr>' +
       cols.map(function(c){ return '<th>'+esc(c)+'</th>'; }).join("") +
       '</tr></thead><tbody>' + rows.map(function(r){
         return '<tr>' + cell(r).map(function(c){ return c; }).join("") + '</tr>';
@@ -16025,7 +17274,7 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
           '<div><b>Target Scraper:</b> ' + esc((d.role||{}).target_id || "n/a") + ' · active: ' + ((d.role||{}).is_active ? "yes" : "no") + '</div>' +
         '</div>' +
         '<div class="sect">Unified Trace (JSON)</div>' +
-        '<pre class="mono" id="debugTracePre" style="white-space:pre-wrap;font-size:11px;max-height:220px;overflow-y:auto;background:var(--bg);padding:10px;border-radius:6px">' +
+        '<pre class="mono" id="debugTracePre" tabindex="0" style="white-space:pre-wrap;font-size:11px;max-height:220px;overflow-y:auto;background:var(--bg);padding:10px;border-radius:6px">' +
           esc(d.debug_trace || "") +
         '</pre>' +
       '</div>';
@@ -16303,6 +17552,37 @@ def _flush_feed_daily_forever():
     the request path: the feed answers from memory and never waits on this write."""
     while True:
         time.sleep(apply_tracking.FEED_DAILY.interval)
+        if db_pool and position_swap.VIEWS._n:
+            sv, sconn = position_swap.VIEWS.take(), None
+            try:
+                sconn = db_pool.getconn()
+                with sconn.cursor() as scur:
+                    position_swap.flush(scur, sv)
+                sconn.commit()
+            except Exception as e:
+                if sconn:
+                    sconn.rollback()
+                position_swap.VIEWS.restore(sv)
+                log.warning("swap_views flush failed (%s); kept for the next try", e)
+            finally:
+                if sconn:
+                    db_pool.putconn(sconn)
+        if db_pool and apply_tracking.OPENS.due():
+            # BL-15 odds proxy: people who opened each role, recounted every ten minutes.
+            oconn = None
+            try:
+                oconn = db_pool.getconn()
+                with oconn.cursor() as ocur:
+                    apply_tracking.OPENS.refresh(ocur)
+                oconn.commit()
+            except Exception as e:
+                if oconn:
+                    oconn.rollback()
+                apply_tracking.OPENS._last = time.monotonic()
+                log.warning("open counts not refreshed (%s)", e)
+            finally:
+                if oconn:
+                    db_pool.putconn(oconn)
         if not db_pool or not apply_tracking.FEED_DAILY.due():
             continue
         rows = apply_tracking.FEED_DAILY.take()
@@ -16416,6 +17696,8 @@ def run_server(port=8050):
         threading.Thread(target=_warm_intel_forever, kwargs={"first_delay": 300}, daemon=True).start()
     threading.Thread(target=dodo_payments.startup_check, daemon=True).start()
     start_feed_index()
+    if db_pool:
+        adopters.refresh_async(db_pool)     # so the first visitor after a deploy has a result
     if hw["ready_file"]:
         # Hold off accept() until the feed index is loaded (the snapshot makes that seconds),
         # then tell the supervisor, which retires the old worker. Bounded: a missing index

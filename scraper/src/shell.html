@@ -1,0 +1,1274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- Analytics (GTM + Clarity) load only after the visitor accepts; see dashboard._GTM_HEAD -->
+<script>/*@include consent.js*/</script>
+<!-- A browser that has signed in here before is almost always about to land in the app, so the
+     landing page is kept invisible until Clerk says otherwise (class removed on sign-out, on an
+     anonymous result, or after a 12 s failsafe). Without it the redirect showed the landing page for
+     the second or two Clerk takes to load. -->
+<script>(function(){try{if(localStorage.getItem("guaq.hadSession")==="1"||sessionStorage.getItem("guaq.authPending")==="1"||/(?:^|; )__client_uat(?:_[\w-]+)?=[1-9]/.test(document.cookie)||/[?&#]__clerk_/.test(location.href)){var d=document.documentElement;d.classList.add("had-session");setTimeout(function(){d.classList.remove("had-session")},12000)}}catch(e){}})()</script>
+<!-- Applies a saved theme choice, or leaves data-theme unset so the CSS's own
+     @media (prefers-color-scheme: dark) fallback decides - before any paint, so there is
+     no flash of the wrong theme. Two bugs this replaces: the markup used to hardcode
+     data-theme="light" on <html>, which permanently defeated that fallback (every OS
+     dark-mode visitor got light mode, forever, until they found the toggle), and
+     toggleTheme() below never persisted its own change, so even a manual pick reverted
+     on the next reload. Inline and synchronous, first thing in <head>, is the standard
+     way to avoid the flash - anything async runs after first paint. -->
+<script>(function(){try{
+  var t = localStorage.getItem("guaq.dashboard_theme") || localStorage.getItem("guaq.theme");
+  if (!t) return;
+  var isApp = (location.pathname !== "/" && location.pathname !== "" && !location.pathname.startsWith("/docs")) ||
+              (location.search && (location.search.indexOf("e2e_bypass=1") > -1 || location.search.indexOf("signed_in=1") > -1));
+  if (isApp) {
+    document.documentElement.setAttribute("data-theme", t);
+    document.addEventListener("DOMContentLoaded", function(){
+      var meta = document.querySelector('meta[name=theme-color]');
+      if (meta) meta.setAttribute("content", t === "dark" ? "#14110F" : "#FFF9EC");
+    });
+  }
+}catch(e){}})();</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Employed by Guaq AI - jobs you're actually eligible for</title>
+<!-- Stated as what the product verifiably does. The previous copy ("the only place ...
+     every single listed job anywhere on the internet") is an absolute claim no index can
+     substantiate, and it sits in every search result and link preview. -->
+<!-- 25-160 characters: Bing Webmaster flags a meta description outside that range. -->
+<meta name="description" content="Jobs from 10,000+ company career pages, filtered to the ones you're eligible for by degree, graduation year, work authorisation and location.">
+<!-- Link previews. Referral links (/?r=...) are shared in WhatsApp and LinkedIn, which
+     render these tags as a card; without them a friend's invite arrived as a bare URL.
+     __PUBLIC_BASE_URL__ is substituted server-side (dashboard.py get_dashboard_html). -->
+<link rel="canonical" href="__PUBLIC_BASE_URL__/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Employed by Guaq AI">
+<meta property="og:url" content="__PUBLIC_BASE_URL__/">
+<meta property="og:title" content="Employed - jobs you're actually eligible for">
+<meta property="og:description" content="Straight from 10,000+ company career pages, filtered by your degree, graduation year, work authorisation and location.">
+<meta property="og:image" content="__PUBLIC_BASE_URL__/assets/hero-product.jpg">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="672">
+<meta property="og:image:alt" content="The Employed job feed, filtered to one person's eligibility">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Employed - jobs you're actually eligible for">
+<meta name="twitter:description" content="Straight from 10,000+ company career pages, filtered by your degree, graduation year, work authorisation and location.">
+<meta name="twitter:image" content="__PUBLIC_BASE_URL__/assets/hero-product.jpg">
+<meta name="theme-color" content="#FFF9EC">
+<!-- The hero poster is the landing page's LCP image. Preloaded at high priority so it is
+     not queued behind fonts and scripts on a 4G phone.
+     hero-demo.mp4/hero-poster.jpg both carry a ?v= cache-bust: Cloudflare's per-URL purge
+     (Custom Purge) was measured NOT reaching every edge POP even hours later - some POPs
+     kept serving a stale cached copy under the bare URL indefinitely while a query-string
+     variant correctly bypassed straight to origin. Bumping this number is now the actual
+     fix for "the hero video didn't update" - it changes the cache key everywhere at once,
+     rather than depending on a purge to propagate. BUMP THIS whenever either file changes. -->
+<link rel="preload" as="image" href="/assets/hero-poster.jpg?v=3" fetchpriority="high">
+<!-- Entity data for search and answer engines: who publishes this site and what it is. -->
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[
+{"@type":"Organization","@id":"__PUBLIC_BASE_URL__/#org","name":"Guaq AI","url":"https://guaqai.me","logo":"__PUBLIC_BASE_URL__/favicon.svg","email":"hello@guaqai.me","sameAs":["https://guaqai.me","https://www.linkedin.com/company/guaq-ai","https://www.instagram.com/guaq.ai","https://www.youtube.com/@employed-guaq-ai"]},
+{"@type":"WebSite","@id":"__PUBLIC_BASE_URL__/#site","name":"Employed by Guaq AI","alternateName":"Employed","url":"__PUBLIC_BASE_URL__/","publisher":{"@id":"__PUBLIC_BASE_URL__/#org"},"description":"Job search that lists live roles straight from employers' own career sites and applicant-tracking systems, filtered to the roles a person is eligible for by work authorisation, location, seniority and field."}]}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- Not render-blocking: a cross-origin stylesheet held first paint on every visit, worst
+     on mobile. display=swap already shows text in the fallback face until these arrive. -->
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&family=Hanken+Grotesk:wght@400..800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&family=Hanken+Grotesk:wght@400..800&display=swap" rel="stylesheet"></noscript>
+<!-- The wordmark's stylised E, as the tab icon. There was no favicon at all, so every tab
+     showed the browser's default globe and the product was unfindable in a row of tabs.
+     Inline SVG rather than a file: this template is served as one document with no static
+     asset route, and an <img>-shaped dependency would be one more thing to deploy. Colours
+     are the brand's own - lime ground, ink rule, ink letter - and the -4deg tilt matches
+     `.logo .emp-box` so the tab and the header read as the same mark. -->
+<!-- The crawlable copy first: search engines cannot show a favicon that only exists as a
+     data: URI. Browsers use the last matching link, so the inline one below still paints
+     the tab with no extra request. -->
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/brand/icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cg transform='rotate(-4 16 16)'%3E%3Crect x='4' y='5' width='24' height='23' fill='%2314110F'/%3E%3Crect x='2.5' y='3' width='24' height='23' fill='%23CCFF33' stroke='%2314110F' stroke-width='2.5'/%3E%3Ctext x='14.5' y='21.5' font-family='Georgia,serif' font-size='19' font-weight='bold' fill='%2314110F' text-anchor='middle'%3EE%3C/text%3E%3C/g%3E%3C/svg%3E">
+<style>/*@include app.css*/</style>
+</head>
+<body>
+<a class="skip-link" href="#list">Skip to job list</a>
+
+<!-- VIEW 1: LANDING PAGE -->
+<!-- Shown only while a returning visitor's session is being confirmed (html.had-session, set in <head>);
+     the landing page stays invisible then, and this stands in for the dashboard so the wait is a
+     skeleton of what is coming, not a blank page. Pure CSS, no script; removed with the class. -->
+<div id="bootSkel" aria-hidden="true">
+  <div class="bs-bar"><span class="bs-logo"><span class="emp-box">E</span><span class="emp-text">mployed</span></span><i></i><i></i><i></i></div>
+  <div class="bs-body">
+    <div class="bs-card"><i></i><i></i><i></i></div><div class="bs-card"><i></i><i></i><i></i></div>
+    <div class="bs-card"><i></i><i></i><i></i></div><div class="bs-card"><i></i><i></i><i></i></div>
+    <p class="bs-say"><span>Reading employers' career pages so you don't have to&hellip;</span><span>Asking employers if that role is still open&hellip;</span><span>Throwing out the jobs that need a visa you don't have&hellip;</span><span>Teaching the feed what you are eligible for&hellip;</span></p>
+  </div>
+</div>
+<div id="view-landing" style="display:block;">
+  <header class="site-header">
+    <!-- Ships collapsed and expands only if fitLandingNav() measures room for the row.
+         The other way round costs every phone a frame of the three-row header this
+         replaced; this way only a wide desktop briefly shows a hamburger. -->
+    <div class="wrap nav collapsed">
+      <a href="#" class="logo" aria-label="Employed by Guaq AI"><span class="emp-box">E</span><span class="emp-text">mployed</span> <span class="logo-by">by Guaq AI</span></a>
+      <!-- The five section links used to take a full second row of their own, making the
+           sticky header three rows tall. Same treatment the app shell already gives its
+           tabs: collapse into a menu, keep the row to one line. -->
+      <nav class="links" id="landingLinks">
+        <!-- One header for the whole public site (design brief P1): two entry points first,
+             then the job-seeker sections. Hiring-intelligence pages wear this same header
+             with their own section sub-nav underneath (b2b_pages.subnav_html). -->
+        <a href="#what" class="n n-entry" data-entry="seekers" data-i18n="nav_seekers">For job seekers</a>
+        <a href="/intel" class="n n-entry" data-entry="orgs" data-i18n="nav_orgs">For organisations</a>
+        <a href="#boards" class="n" data-i18n="nav_boards">Job boards</a>
+        <a href="#refer" class="n" data-i18n="nav_get_paid">Earn coins</a>
+        <a href="/docs" class="n" data-i18n="docs_link">Docs</a>
+        <a href="#pricing" class="n" data-i18n="nav_pricing" data-needs-pricing style="display:none">Pricing</a>
+        <!-- Only rendered in the open, full-viewport state (see .links.open .menu-cta
+             CSS) - the sign-up button anchored to the bottom of the panel, not another
+             link in the scrolling list. positionLandingLang() parks the language control
+             directly above it on mobile, so the menu holds everything the header row
+             cannot. One button: a "For organisations" twin sat beside it, repeating the
+             second link of the list a few centimetres above. -->
+        <div class="menu-lang" id="menuLang"></div>
+        <div class="menu-cta">
+          <button onclick="openClerkAuth('sign-up')" class="btn primary" data-i18n="cta_primary">Get started ↗</button>
+        </div>
+      </nav>
+      <!-- Outside the collapsible menu on purpose: language and sign-in are the two
+           controls someone arrives wanting, and burying the only sign-in entry point
+           behind a menu on the one device where it matters most is a conversion bug
+           dressed as tidiness. They stay on the first row at every width. -->
+      <div class="nav-actions">
+        <label class="sr-only" for="langPick">Language</label>
+        <span class="lang-pick-wrap">
+          <span class="lang-flag-chip" id="langPickFlag" aria-hidden="true"></span>
+          <select id="langPick" class="lang-pick" aria-label="Language"></select>
+        </span>
+        <!-- One button, not two. "Sign In" and "Go to platform" led to the same Clerk
+             modal and only differed in which tab it opened - and on a phone the pair
+             widened the sticky header enough to push the wordmark off. Clerk's combined
+             flow already routes an unrecognised email to sign-up, so a single entry point
+             loses nothing and one fewer decision is one fewer place to bounce. -->
+        <button onclick="openClerkAuth('sign-in')" class="btn primary" data-i18n="sign_in">Sign in ↗</button>
+      </div>
+      <!-- Extreme right, right of the language/sign-in pair - not between the logo and
+           them. `order` (see CSS) puts it after `.nav-actions` in the collapsed row
+           without moving language/sign-in out of their own fixed first-row position. -->
+      <button class="icon-btn hamburger-btn" id="landingHamburger" aria-label="Menu" aria-expanded="false" aria-controls="landingLinks">
+        <svg viewBox="0 0 24 24" class="ico-burger"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        <svg viewBox="0 0 24 24" class="ico-close"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+  </header>
+  <!-- The landing page's own <main> (axe landmark-one-main, region): display:contents, so
+       the sections lay out exactly as before. The app shell has its own #appMain. -->
+  <main id="landingMain" class="app-main">
+
+  <section class="hero">
+    <div class="wrap hero-inner">
+      <!-- The referred visitor's entry point. Sign-up, not sign-in: they do not have an
+           account yet, which is the entire premise of the link they clicked. The code
+           itself is deliberately not printed - it is the referrer's, it means nothing to
+           the person reading it, and it is server-validated at onboarding either way. -->
+      <div class="invite" id="inviteBar" hidden>
+        <!-- Two spans, not one bolded sentence: applyLang replaces textContent, so a <b>
+             nested inside a translated element is wiped on the first language switch. -->
+        <span class="t"><b data-i18n="invite_head">A friend invited you to Employed.</b> <span data-i18n="invite_sub">Make an account and your feed starts filling in.</span></span>
+        <!-- primary-outline, not primary: the band is already lime, and the lime button
+             the rest of the page uses for its main action disappears into it. -->
+        <button onclick="openClerkAuth('sign-up')" class="btn primary-outline" data-i18n="invite_cta">Create my account ↗</button>
+      </div>
+      <!-- Hidden until /api/stats/live reports a real, non-zero figure. It used to ship
+           "40,000+" in the markup and keep it whenever the live number was 0 or missing. -->
+      <span class="eyebrow" id="heroEyebrow" style="display:none"><span class="live-dailycount"></span> <span data-i18n="hero_eyebrow_suffix">listings checked in the last 24 hours</span></span>
+      <p class="hero-name" data-i18n="hero_sentence">Employed by Guaq AI is a job search service. It shows you only the roles you are eligible for, straight from company career pages.</p>
+      <h1 class="dsp lh"><span data-i18n="hero_h1_prefix">Jobs you're</span> <span class="hl" data-i18n="hero_h1_highlight">actually eligible</span> <span data-i18n="hero_h1_suffix">for.</span></h1>
+      <p class="sub">
+        <span class="s" data-i18n="hero_sub1">Straight from the employer's own careers page.</span> <span class="s" data-i18n="hero_sub2">New roles within hours of going live, before job boards get them.</span>
+      </p>
+      <div class="acts">
+        <button onclick="openClerkAuth('sign-up')" class="btn primary big" data-i18n="hero_cta">See my matches, free ↗</button>
+        <!-- BL-05, jobs first: the second hero action was an anchor to the explainer below
+             (still in the nav as "For job seekers"), so the only way to see a single job
+             from this page was to make an account. /jobs is the public, signed-out list. -->
+        <a href="/jobs" id="heroBrowse" class="btn cream big" data-i18n="cta_secondary">Browse live jobs</a>
+      </div>
+      <p class="hero-reassure" data-i18n="hero_reassure">No card needed. Start from your CV or a few questions.</p>
+      <!-- Shown only when Clerk has not loaded in time (see clerkUnavailable()). The
+           visitor stays on this page rather than being dropped into the app as a shared
+           anonymous identity. -->
+      <p class="auth-slow" id="authSlow" role="status" style="display:none">Sign-in is taking longer than usual. <button type="button" onclick="location.reload()">Retry</button></p>
+
+      <div class="slot">
+        <div class="bar"><b></b><b></b><b></b><span class="u">jobs.guaqai.me</span></div>
+        <!-- A real recording of the actual product (search, open a role, see its match
+             breakdown) - not a mockup. Static hero-product.jpg is both the poster shown
+             before playback starts and the fallback for a browser/crawler that can't
+             play the <video> at all. Muted+autoplay+playsinline is what lets it
+             autoplay at all on mobile Safari; loop keeps it going without a control
+             bar cluttering the hero. -->
+        <!-- Full screen + sound on request - see wireHeroVideo() for the reasoning. -->
+        <div class="drop wide media hero-video-wrap" id="heroVideoWrap">
+          <video autoplay muted loop playsinline poster="/assets/hero-poster.jpg?v=3" id="heroVideo"
+                 aria-label="A recording of the real product: searching, then opening a role to see why it matched">
+            <source data-src="/assets/hero-demo.mp4?v=3" type="video/mp4">
+          </video>
+          <button type="button" class="hero-fs-btn" id="heroFsBtn" aria-label="Watch with sound, full screen">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+          </button>
+          <button type="button" class="hero-fs-close" id="heroFsClose" aria-label="Exit full screen" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </div>
+        <p class="caption live-only" style="display:none"><span data-i18n="hero_caption_prefix">Indexing</span> <span class="live-jobcount"></span> <span data-i18n="hero_caption_mid">open positions across</span> <span class="live-targetcount"></span> <span data-i18n="hero_caption_suffix">employer career pages, re-read several times a day</span> - Greenhouse · Lever · Workday · Ashby · SmartRecruiters · RemoteOK</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="band"><div class="band-track" id="band"></div></div>
+
+  <section class="q" id="what">
+    <div class="wrap">
+      <div class="intro">
+        <div class="q-tag" data-i18n="what_tag">The obvious question</div>
+        <div class="ask" data-i18n="what_ask">What do we actually do?</div>
+        <h2 class="sr-only" id="whatSr" data-i18n="nav_what">What we do</h2>
+        <h2 class="dsp lh" id="whatCount" style="display:none"><span class="s"><span data-i18n="what_h2_prefix">We checked</span> <span class="hl live-dailycount"></span> <span data-i18n="what_h2_suffix">in the last 24 hours.</span></span></h2>
+        <div class="copy">
+          <p class="lead"><span class="s" data-i18n="what_copy1">New roles reach your feed on the next read of that employer's page, several times a day.</span> <span class="s"><strong data-i18n="what_copy2">So the only page you need to track is this one.</strong></span></p>
+        </div>
+      </div>
+
+      <!-- The product shot is one real posting from the live index (/api/landing/sample),
+           drawn with the feed's own card markup, beside the requirements read out of it.
+           Hidden unless the call returns a posting: no mockup stands in for it. -->
+      <div class="proof" id="landingProof" hidden>
+        <div class="proof-col">
+          <div class="proof-k" data-i18n="proof_card_k">A role in the feed right now</div>
+          <div class="lp-shot" id="lpCard"></div>
+        </div>
+        <div class="proof-col">
+          <div class="proof-k" data-i18n="proof_asks_k">What the posting asks for</div>
+          <div class="lp-asks" id="lpAsks"></div>
+          <p class="proof-note" data-i18n="proof_note">Read from the posting itself. Anything we deduced rather than read is marked "estimated".</p>
+        </div>
+      </div>
+
+      <div class="trio">
+        <div class="card">
+          <div class="k u-fs13">01</div>
+          <h3 class="u-m10-0-12" data-i18n="card1_title">Employer career pages</h3>
+          <p><span class="s" data-i18n="card1_desc">Read from each employer's own applicant-tracking system. Many of these roles never reach a job board.</span></p>
+        </div>
+        <div class="card">
+          <div class="k u-fs13">02</div>
+          <h3 class="u-m10-0-12" data-i18n="card2_title">Checked, then checked again</h3>
+          <p><span class="s" data-i18n="card2_desc">When an employer takes a role down, it leaves your feed. The same role on several sites shows once.</span></p>
+        </div>
+        <div class="card">
+          <div class="k u-fs13">03</div>
+          <h3 class="u-m10-0-12" data-i18n="card3_title">Straight to you</h3>
+          <p><span class="s" data-i18n="card3_desc">Matched to what you can actually apply for: level, place, visa and field.</span></p>
+        </div>
+      </div>
+
+      <div class="counts" id="landingCounts" hidden>
+        <!-- Each tile stays hidden until its live figure arrives and is non-zero. The third
+             tile ("0 reposts, ghost jobs and AI slop") was a promise no index can keep, so
+             it is gone rather than softened. -->
+        <div style="display:none">
+          <div class="n" id="stat-scraped"></div>
+          <div class="k" data-i18n="count1_label">Listings checked in the last 24 hours</div>
+        </div>
+        <div style="display:none">
+          <div class="n" id="stat-targets"></div>
+          <div class="k" data-i18n="count2_label">Employer career pages we read</div>
+        </div>
+      </div>
+
+      <div class="q-cta">
+        <button onclick="openClerkAuth('sign-up')" class="btn primary big" data-i18n="cta_primary">Get started ↗</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="q" id="boards">
+    <div class="wrap">
+      <div class="intro">
+        <div class="q-tag" data-i18n="boards_tag">Fair question</div>
+        <div class="ask" data-i18n="boards_ask">Why isn't Indeed, Naukri or Internshala the same as us?</div>
+        <h2 class="dsp lh"><span class="s"><span class="hl" data-i18n="boards_h2_hl">Apple and Google</span> <span data-i18n="boards_h2_suffix">don't post there first.</span></span></h2>
+        <div class="copy">
+          <p class="lead"><span class="s" data-i18n="boards_copy1">They post on their own career pages first. We read those pages and link every role to the employer's own application page.</span></p>
+          <p class="lead"><span class="s" data-i18n="boards_copy2">Job boards get the role later, if at all. Recruiters read the early applications first.</span></p>
+        </div>
+      </div>
+
+      <div class="vs">
+        <div class="panel them">
+          <div class="head">What a job board sees</div>
+          <div class="in">
+            <div class="stack">
+              <div class="row"><span class="k">Uploaded by employer</span>Listings the company paid to post there.</div>
+              <div class="row"><span class="k">Uploaded by employer</span>Listings from agencies and consultancies.</div>
+              <div class="row"><span class="k">Missing</span>Everything sitting on company career pages.</div>
+              <div class="row"><span class="k">Missing</span>Everything on Greenhouse, Lever, Workday and Ashby.</div>
+            </div>
+          </div>
+        </div>
+        <div class="panel us">
+          <div class="head">What Employed sees</div>
+          <div class="in">
+            <div class="clean">
+              <div class="row">Company career pages<span class="tick">live</span></div>
+              <div class="row">Greenhouse, Lever, Workday, Ashby<span class="tick">live</span></div>
+              <div class="row">Naukri, Indeed, Internshala and more<span class="tick">live</span></div>
+              <div class="row">LinkedIn listings and campus portals<span class="tick">live</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="q" id="filters">
+    <div class="wrap">
+      <div class="intro">
+        <div class="q-tag" data-i18n="filters_tag">Your move</div>
+        <div class="ask" data-i18n="filters_ask">What do you have to do?</div>
+        <h2 class="dsp lh"><span class="s"><span data-i18n="filters_h2_prefix">Find the</span> <span class="hl" data-i18n="filters_h2_hl">exact job</span> <span data-i18n="filters_h2_suffix">you are looking for.</span></span></h2>
+        <div class="copy">
+          <p class="lead"><span class="s" data-i18n="filters_copy1">Your relocation range. Your field. The type of work you want. Your experience level. Set it once.</span></p>
+          <p class="lead"><span class="s"><strong data-i18n="filters_copy2_strong">Be one of the very first to apply.</strong></span> <span class="s" data-i18n="filters_copy2_rest">Recruiters read applications in the order they arrive.</span></p>
+        </div>
+      </div>
+
+      <div class="chips">
+        <div class="chip"><span data-i18n="chip_cgpa">Relocation</span> <span class="v">your radius</span></div>
+        <div class="chip"><span data-i18n="chip_location">Field</span> <span class="v">your domain</span></div>
+        <div class="chip"><span data-i18n="chip_field">Type of work</span> <span class="v">your pick</span></div>
+        <div class="chip"><span data-i18n="chip_stipend">Experience</span> <span class="v">your level</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="q" id="refer">
+    <div class="wrap">
+      <div class="intro">
+        <div class="q-tag" data-i18n="refer_tag">Still deciding?</div>
+        <div class="ask" data-i18n="refer_ask">If we haven't convinced you yet</div>
+        <h2 class="dsp lh"><span class="s"><span data-i18n="refer_h2_prefix">Earn coins</span> <span class="hl" data-i18n="refer_h2_hl">while you search</span> <span data-i18n="refer_h2_suffix">for a job.</span></span></h2>
+        <div class="copy">
+          <p class="lead"><span class="s" data-i18n="refer_copy1">Every friend who subscribes earns you coins.</span> <span class="s"><strong data-i18n="refer_copy1b">Coins come off your next subscription payment, up to 25% off.</strong></span></p>
+          <p class="lead"><span class="s" data-i18n="refer_copy2">Start sharing it in your class group, hostel group, and placement group.</span></p>
+        </div>
+      </div>
+
+      <div class="bigstat">
+        <div class="pct">25%</div>
+        <div class="cap"><span class="s" data-i18n="bigstat_cap">off your next subscription payment, in coins from friends who subscribe.</span></div>
+      </div>
+
+
+      <div class="q-cta">
+        <button onclick="openClerkAuth('sign-up')" class="btn primary big" data-i18n="refer_cta">Get my referral link ↗</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRICING. Filled by renderLandingPricing() from /api/pricing, never from constants
+       here: the band is resolved server-side from the request IP (and a datacentre IP is
+       treated as the high band), so a price written into this markup would be the one
+       thing on the page that a VPN could change. The section stays hidden until that
+       call lands rather than flashing a placeholder number at someone about to pay. -->
+  <section class="q" id="pricing" hidden>
+    <div class="wrap">
+      <div class="intro">
+        <div class="q-tag" data-i18n="pricing_tag">The part everyone scrolls to</div>
+        <div class="ask" data-i18n="pricing_ask">What does it cost?</div>
+        <h2 class="dsp lh"><span class="s"><span data-i18n="pricing_h2_prefix">Less than</span> <span class="hl" data-i18n="pricing_h2_hl">one application fee</span><span data-i18n="pricing_h2_suffix">.</span></span></h2>
+      </div>
+      <!-- Only rendered when more than one interval is actually purchasable - see
+           dodo_payments.available_intervals(). A toggle with one option is furniture. -->
+      <div class="price-toggle" id="priceToggle" hidden></div>
+      <div class="price-grid" id="priceGrid"></div>
+      <p class="price-note" id="priceNote"></p>
+    </div>
+  </section>
+
+  <section class="cta" id="signup">
+    <div class="wrap">
+      <h2 class="dsp lh"><span class="s"><span data-i18n="cta2_h2_prefix">We will find the</span> <span class="hl" data-i18n="filters_h2_hl">exact job</span> <span data-i18n="cta2_h2_suffix">made for you.</span></span></h2>
+      <p><span class="s" data-i18n="cta2_copy">Open roles read from employers' own career pages, filtered to the ones you can apply for.</span></p>
+      <button onclick="openClerkAuth('sign-up')" class="btn primary big" data-i18n="cta_primary">Get started ↗</button>
+    </div>
+  </section>
+
+
+  <!-- ENTERPRISE / HIRING INTELLIGENCE.
+       Deliberately not a self-serve price card: seats, entitlements and the data
+       licence are negotiated, and putting a number here would either understate a
+       multi-seat desk or scare off a two-analyst shop. The consumer tiers stay
+       self-serve above; this is the only place that asks someone to talk to a human. -->
+  <!-- For organisations. The full pitch lives on /intel and /campus; a consumer page that
+       ends in a 200-word essay for fund analysts loses both readers. -->
+  <section class="wrap ent-band" id="enterprise">
+    <div class="ent-in">
+      <div class="ent-copy">
+        <span class="k">FOR FUNDS, UNIVERSITIES AND POLICY TEAMS</span>
+        <h2 class="dsp">The live hiring-intelligence engine behind this feed.</h2>
+        <p>Hiring moves before revenue does. Employer-level openings, skill demand and cohort skill-gap telemetry, from the same employer systems, by seat, API or bulk export.</p>
+        <p class="ent-call">Or call <a href="tel:+919003037804" id="entContactPhone">+91 90030 37804</a>.</p>
+      </div>
+      <div class="ent-acts">
+        <a class="btn primary" href="/intel" id="entDetailsLink">See hiring intelligence</a>
+        <a class="btn" href="/campus">Campus pilots</a>
+        <a class="btn" href="mailto:hello@guaqai.me?subject=Hiring%20intelligence%20enquiry" id="entContactEmail">Talk to sales</a>
+      </div>
+    </div>
+  </section>
+
+  </main>
+  <footer>
+    <div class="wrap">
+      <div class="f-top">
+        <div>
+          <a href="#" class="logo u-cvar---cream"><span class="emp-box">E</span><span class="emp-text">mployed</span> <span class="logo-by">by Guaq AI</span></a>
+          <p style="font-size:15px;margin-top:12px;max-width:34ch;color:#E7E1D3" data-i18n="footer_tagline">Jobs straight from company career pages, filtered to the ones you can actually apply for.</p>
+        </div>
+      <!-- Three columns, not two dead-end buttons: "Hiring Intelligence" and "Go to the
+           platform" were the header's own CTAs repeated at the bottom of the page, so
+           the footer had nothing in it a visitor couldn't already see above the fold.
+           Platform reuses the header's own translated nav keys (still no new strings
+           there); Company and Connect are the only genuinely new labels, so those are
+           the only ones worth 16 new i18n entries - the legal pages themselves ship
+           English-only, the way Stripe's and Vercel's do, because a machine-translated
+           refund policy is a liability nobody should ship silently. -->
+      <div class="f-cols">
+        <div class="f-col">
+          <h2 class="f-h" data-i18n="footer_col_platform">Platform</h2>
+          <a href="#what" data-i18n="nav_what">What we do</a>
+          <a href="#boards" data-i18n="nav_boards">Job boards</a>
+          <a href="#refer" data-i18n="nav_get_paid">Earn coins</a>
+          <a href="#pricing" data-i18n="nav_pricing" data-needs-pricing style="display:none">Pricing</a>
+          <a href="/docs" data-i18n="docs_link">Docs</a>
+          <a href="/intel" data-i18n="nav_orgs">For organisations</a>
+          <!-- The employer workspace: no longer a header link (design brief P1 keeps two
+               entry points there); it is in the hiring-intel sub-nav and here. -->
+          <a href="/employers" data-i18n="nav_employers">For employers</a>
+          <!-- Crawlable link into the public job hubs (job_hubs.py); the footer is shared
+               with the docs, legal and blog pages, so every public page links in. -->
+          <a href="/jobs" data-i18n="footer_jobs_by_country">Jobs by country</a>
+          <!-- The same hubs drawn as maps (map_hubs.py): the shareable, visual twin. -->
+          <a href="/map" data-i18n="footer_jobs_map">Job map</a>
+          <a href="/demo" data-i18n="footer_demo">Product demo</a>
+          <a href="/intel" data-i18n="for_enterprise">Hiring intel</a>
+        </div>
+        <div class="f-col">
+          <h2 class="f-h" data-i18n="footer_col_company">Company</h2>
+          <a href="/terms-of-service" data-i18n="footer_tos">Terms of Service</a>
+          <a href="/privacy-policy" data-i18n="footer_privacy">Privacy Policy</a>
+          <a href="/refund-policy" data-i18n="footer_refund">Refund Policy</a>
+          <a href="/eula" data-i18n="footer_eula">End User Licence</a>
+          <a href="/disclaimer" data-i18n="footer_disclaimer">Disclaimer</a>
+          <a href="/cookie-policy" data-i18n="footer_cookies">Cookie Policy</a>
+          <a href="/acceptable-use-policy" data-i18n="footer_aup">Acceptable Use</a>
+          <a href="/accessibility-statement" data-i18n="footer_a11y">Accessibility</a>
+          <a href="https://guaqai.me">guaqai.me ↗</a>
+        </div>
+        <div class="f-col">
+          <h2 class="f-h" data-i18n="footer_col_connect">Connect</h2>
+          <!-- Help first (replaces the bare email address), then the social and community
+               links as icons so the column never overflows. -->
+          <a href="/support" data-i18n="footer_support">Help &amp; support</a>
+          <span class="f-soc">
+            <a class="soc" href="https://www.linkedin.com/company/guaq-ai" rel="me noopener" target="_blank" aria-label="LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 10.5V17M8 7.2v.01M12 17v-3.5a2.2 2.2 0 014.4 0V17M12 10.5V17"/></svg></a>
+            <a class="soc" href="https://www.instagram.com/guaq.ai" rel="me noopener" target="_blank" aria-label="Instagram" title="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".7" fill="currentColor"/></svg></a>
+            <a class="soc" href="https://www.youtube.com/@employed-guaq-ai" rel="me noopener" target="_blank" aria-label="YouTube" title="YouTube"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor"/></svg></a>
+            <a class="soc" href="https://t.me/+ytklNaOtIew5NjNl" rel="me noopener" target="_blank" aria-label="Telegram community" title="Telegram community" data-tl-attr="title aria-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3L3 10.5l6 2.2 2.3 6.3 3-4.2 4.7 3.5z"/><path d="M9 12.7L21 3"/></svg></a>
+            <a class="soc" href="https://chat.whatsapp.com/LlPFaa6sqvaGGF1y5a5KNj" rel="me noopener" target="_blank" aria-label="WhatsApp community" title="WhatsApp community"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.6-4.8A9 9 0 1112 21a9 9 0 01-4.3-1.1z"/><path d="M9 8.5c.5 3 2.5 5 5.500 6l1.500-1.500-2-1-1 .7c-1-.4-1.800-1.200-2.200-2.200l.7-1z"/></svg></a>
+            <a class="soc" href="https://discord.gg/xWTYgtqp4q" rel="me noopener" target="_blank" aria-label="Discord community" title="Discord community"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7c3-1.500 7-1.500 10 0 2 3 3 6 3 10-2 1.500-4 2-5.500 2l-1-1.500M7 7c-3 3-3.500 6-3.500 10 2 1.500 4 2 5.500 2l1-1.500M9 12.500h.01M15 12.500h.01"/></svg></a>
+          </span>
+        </div>
+      </div>
+      </div>
+      <div class="f-base">
+        <span>© 2026 Employed · <span data-i18n="footer_copyright_suffix">Jobs straight from the source</span></span>
+        <!-- The same live counters the hero uses (filled by class, so these fill for
+             free), with the hero's own two labels around them. "Index updated
+             continuously" was a claim with nothing behind it; the counts are the
+             evidence, and they are the one thing on this page that changes while you
+             read it. Reusing hero_caption_mid/suffix rather than writing "open roles ·
+             career pages" keeps the footer translated in all 16 languages for nothing -
+             new English here would be the only untranslated line on the page. -->
+        <span class="live-only" style="display:none"><span class="live-jobcount"></span> <span data-i18n="hero_caption_mid">open positions across</span> <span class="live-targetcount"></span> <span data-i18n="hero_caption_suffix">employer career pages, re-read several times a day</span></span>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<!-- VIEW 2: GUIDED ONBOARDING WIZARD -->
+<div class="ob-wrap" id="obWrap" role="dialog" aria-modal="true" aria-labelledby="obTitle"><div class="ob" id="obBody"></div></div>
+
+
+<!-- VIEW 4: ORG HIRING INTEL SHELL -->
+<div id="view-org" style="display:none;">
+  <header class="site-header">
+    <div class="nav">
+      <a href="#" class="logo" aria-label="Employed by Guaq AI"><span class="emp-box">E</span><span class="emp-text">mployed</span> <span class="logo-by">by Guaq AI</span><span class="u-3ec9a87">FOR ORGS</span></a>
+      <div class="ia-ws" id="iaPersonas" role="group" aria-label="Workspace"></div>
+      <button type="button" class="ia-btn ia-tourbtn" id="iaTourBtn">Take the tour</button>
+      <div class="u-flex1"></div>
+      <label id="intel-workspace-picker" hidden>Organisation <select aria-label="Switch workspace"></select></label>
+      <div id="clerk-org-switcher-b2b" class="u-ml8"></div>
+      <div id="clerk-user-button-b2b" class="u-ml8"></div>
+      <button type="button" class="hamburger-btn ia-hdrburger" id="iaHdrBurger" aria-label="Open menu" aria-expanded="false" aria-controls="iaDrawer" aria-haspopup="dialog"><svg viewBox="0 0 24 24" class="ico-burger" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    </div>
+  </header>
+  <div class="screen on ia-shell" id="intelScreen">
+    <nav id="iaNav" class="ia-side" aria-label="Hiring intelligence sections"></nav>
+    <div class="ia-mbar" id="iaMbar">
+      <button type="button" class="icon-btn ia-burger" id="iaBurger" aria-label="Open sections menu" aria-expanded="false" aria-controls="iaDrawer" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" class="ico-burger" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <div class="ia-mb-cur" id="iaCurTab" aria-live="polite"></div>
+      <button type="button" class="ia-mb-btn" id="iaFiltBtn" aria-expanded="false" aria-controls="iaFilters" aria-haspopup="dialog" hidden>Filters<span class="ia-mb-n" id="iaFiltN" hidden></span></button>
+    </div>
+    <div class="ia-scrim" id="iaScrim"></div>
+    <aside class="ia-drawer" id="iaDrawer" role="dialog" aria-modal="true" aria-label="Sections">
+      <div class="ia-dr-head"><b>Menu</b><button type="button" class="icon-btn ia-burger" id="iaDrClose" aria-label="Close sections menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <div class="ia-dr-body"><div id="iaDrWs"></div><div id="iaDrAud"></div><div id="iaDrawerNav"></div></div>
+    </aside>
+    <div id="iaFilters" role="group" aria-label="Filters" hidden></div>
+    <section data-itab="overview">
+    <div style="display:flex; align-items:flex-end; gap:16px; flex-wrap:wrap; margin-bottom:8px;">
+      <div class="u-flex1-minw260">
+        <h2 style="font-size:30px; letter-spacing:-1px; margin-bottom:6px;">Hiring intel</h2>
+        <p class="sub u-fs15-m0" id="intelSubtitle">Loading market structure…</p>
+      </div>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <input id="intelCompany" placeholder="Company (e.g. NVIDIA)" class="u-15a4c6c">
+        <button class="btn" id="intelGo">Analyse</button>
+      </div>
+    </div>
+
+    <!-- Coverage banner. A hiring series that cannot distinguish "they stopped hiring"
+         from "we did not crawl them" is worse than no series, so the panel's own
+         coverage is shown on the page rather than buried. -->
+    <div id="intelCoverage" class="card u-p12-16-m16-0-fs13"><b>Panel coverage:</b> <span class="u-op_7">checking…</span></div>
+
+    <div class="grid2 u-m16-0-24">
+      <div class="pf"><div><span class="k">Live postings</span><div class="v" id="intelPool">–</div></div></div>
+      <div class="pf"><div><span class="k">Employers covered</span><div class="v" id="intelCos">–</div></div></div>
+    </div>
+
+    <div class="card ia-card" data-iacard="ov-index">
+      <div class="ia-cardhead"><div class="sec-h">Same-store hiring index</div>
+        <div class="ia-inline"><select id="iaOvDim" aria-label="Measure"><option value="total">All roles</option><option value="function">Function</option><option value="country">Country</option><option value="city">City</option><option value="seniority">Seniority</option><option value="skill">Skill</option></select>
+        <input id="iaOvKey" placeholder="e.g. engineering" aria-label="Value" disabled></div></div>
+      <div id="iaOvIndex"></div>
+      <p class="sub ia-small" id="iaOvIndexNote"></p>
+      <p class="sub ia-small">Each day's change is measured only over employers we read on both days, then chained (start of window = 100), so adding new employers to the index never shows up as hiring. Dashed lines mark days the index's own tagging changed.</p>
+    </div>
+    <div class="card ia-card" data-iacard="ov-movers">
+      <div class="sec-h">Countries that moved most this week</div>
+      <div id="iaOvMovers"></div>
+    </div>
+    <div class="card u-p20-mb24" data-iacard="ov-flow">
+      <div class="sec-h u-mb4" id="intelFlowHead">Roles posted per week</div>
+      <div id="intelFlow" class="intel-flow"><span class="intel-wait">Loading…</span></div>
+    </div>
+
+    <div id="intelCompanyPanel" style="display:none; margin-bottom:28px;">
+      <div class="sec-h u-mb12" id="intelCoName">Company</div>
+      <div class="grid2 u-mb16">
+        <div class="pf"><div><span class="k">Open roles</span><div class="v" id="intelCoOpen">–</div></div></div>
+        <div class="pf"><div><span class="k">Median days open</span><div class="v" id="intelCoAge">–</div></div></div>
+      </div>
+      <div class="card u-p20-mb20">
+        <div class="sec-h u-mb4">Roles this employer posted per week</div>
+        <div id="intelCoFlow" class="intel-flow"></div>
+      </div>
+      <div class="intel-grid">
+        <div class="card u-p20">
+          <div class="sec-h u-mb10">Seniority pyramid</div>
+          <div id="intelCoSeniority" class="kvlist"></div>
+          <p class="sub u-fs12-mt10">Senior-weighted hiring buys capability or backfills attrition; junior-weighted scales a known playbook. The same headcount delta, opposite readings.</p>
+        </div>
+        <div class="card u-p20">
+          <div class="sec-h u-mb10">Function mix</div>
+          <div id="intelCoFunction" class="kvlist"></div>
+        </div>
+        <div class="card u-p20">
+          <div class="sec-h u-mb10">Competing for the same talent</div>
+          <div id="intelCoCompetitors" class="kvlist"></div>
+          <p class="sub u-fs12-mt10">Derived from shared skill+city demand, not an industry label - it surfaces the bank competing with a chipmaker for the same engineers.</p>
+        </div>
+        <div class="card u-p20">
+          <div class="sec-h u-mb10">Hardest to fill</div>
+          <div id="intelCoLongest" class="kvlist"></div>
+          <p class="sub u-fs12-mt10">Reqs open far longer than this employer's median - the capability they cannot buy.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="intel-grid">
+      <div class="card u-p20" data-iacard="ov-vendors">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+          <div class="sec-h">Vendor share of wallet</div>
+          <select id="intelVendorCat" aria-label="Vendor category" style="padding:6px 8px; border:1px solid var(--ink); border-radius:6px; max-width:55%; display:none;"></select>
+        </div>
+        <div id="intelVendors" class="kvlist"></div>
+        <p class="sub u-fs12-mt10">Share of employers who run <em>any</em> product in the category - the competitive number, not a restatement of customer size.</p>
+      </div>
+      <div class="card u-p20" data-iacard="ov-market">
+        <div class="sec-h u-mb10">Market structure</div>
+        <div id="intelMarket" class="kvlist"><span class="intel-wait">Loading…</span></div>
+      </div>
+      <div class="card u-p20" data-iacard="ov-tech">
+        <div class="sec-h u-mb10">Technologies employers hire for</div>
+        <div id="intelTech" class="kvlist"><span class="intel-wait">Loading…</span></div>
+        <p class="sub u-fs12-mt10">Counted in distinct employers, not postings, so one large employer cannot outweigh many adopters.</p>
+      </div>
+    </div>
+    </section>
+    <section data-itab="watchlist" hidden></section>
+    <section data-itab="compare" hidden></section>
+    <section data-itab="movers" hidden></section>
+    <section data-itab="sectors" hidden></section>
+    <section data-itab="skills" hidden></section>
+    <section data-itab="geography" hidden></section>
+    <section data-itab="visa" hidden></section>
+    <section data-itab="roles" hidden></section>
+    <section data-itab="news" hidden></section>
+    <section data-itab="data" hidden></section>
+    <section data-itab="settings" hidden></section>
+  </div>
+</div>
+
+<!-- VIEW 2b: SUSPENDED ACCOUNT
+     The server has enforced this since suspensions existed: /api/jobs answers 403 and
+     /api/user/profile carries a `suspended` object with the reason. Nothing in this file
+     ever read either, so a suspended person got the whole app with an empty feed and no
+     explanation - reported as "I can still access all the tabs except with no roles
+     actually visible". A refusal must never render as an absence. -->
+<div id="view-suspended" style="display:none;">
+  <div class="susp-wrap">
+    <div class="susp-card">
+      <span class="susp-badge" id="suspBadge">Account suspended</span>
+      <h2 class="susp-title" id="suspTitle">Your account is suspended</h2>
+      <p class="susp-reason-label">Reason given</p>
+      <blockquote class="susp-reason" id="suspReason"></blockquote>
+      <p class="susp-until" id="suspUntil"></p>
+
+      <div id="suspAppealBox">
+        <h2>Think this is a mistake?</h2>
+        <p class="susp-help">Tell us what happened and a person will read it. You will get
+          a reply at the address on this account.</p>
+        <label class="sr-only" for="suspAppeal">Your appeal</label>
+        <textarea id="suspAppeal" rows="4" maxlength="2000"
+          placeholder="What happened, in your own words…"></textarea>
+        <div class="susp-actions">
+          <button class="btn primary" id="suspAppealBtn">Send appeal</button>
+          <a class="btn cream" id="suspMailto" href="#">Email support instead</a>
+        </div>
+        <p class="susp-msg" id="suspMsg" role="status"></p>
+      </div>
+
+      <div id="suspAppealSent" style="display:none;">
+        <h2>Appeal received</h2>
+        <p class="susp-help">We have your appeal and will reply by email. You do not need
+          to send it again.</p>
+        <blockquote class="susp-reason" id="suspAppealEcho"></blockquote>
+      </div>
+
+      <p class="susp-foot">Signed in as <span id="suspWho"></span> ·
+        <a href="#" id="suspSignOut">Sign out</a></p>
+    </div>
+  </div>
+</div>
+
+<!-- VIEW 3: FULL APP SHELL -->
+<div id="view-app" style="display:none;">
+  <header class="site-header">
+    <div class="nav">
+      <!-- A real href, not "#": /feed is a served route (APP_SCREEN_PATHS in
+           dashboard.py), so middle-click and ctrl-click open the feed in a new tab like
+           any link, and the plain click is intercepted below into an SPA screen swap. -->
+      <a href="/feed" class="logo" data-go="feed" aria-label="Employed by Guaq AI"><span class="emp-box">E</span><span class="emp-text">mployed</span> <span class="logo-by">by Guaq AI</span></a>
+      <nav class="tabs" id="tabs">
+        <button class="tab" data-go="feed" aria-current="true"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h10"/></svg><span data-i18n="feed">Feed</span></button>
+        <button class="tab" data-go="saved" aria-current="false"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span data-i18n="saved">Tracker</span><span class="n" id="savedN">0</span></button>
+        <button class="tab" data-go="feedback" aria-current="false"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span data-i18n="feedback">Community</span></button>
+        <!-- Company alert notifications (company_alerts.py). Same shape as Tracker
+             immediately above: a plain .tab with a live count badge, so it collapses
+             into the hamburger panel exactly like every other tab here - no separate
+             positioning rule needed, which is the whole "alignment issues under Profile"
+             failure mode from the last two header regressions (docs/profile.png,
+             docs/dashboard-hamburger.png). -->
+        <!-- Settings is the gear beside the theme toggle at every width, and Docs lives in the
+             Profile tab (a coloured card), so neither is a tab here any more. -->
+        <!-- No separate "Profile" tab: it and the Clerk avatar were two controls for one
+             idea sitting side by side in the same header, and on a phone they were two of
+             the six things competing for the row. The avatar IS the profile button now -
+             clicking it opens our own profile screen, and Clerk's account modal is reached
+             from "Manage account" inside it. -->
+        <!-- Account controls live inside #tabs (not after .searchwrap) so the hamburger's
+             open/close toggle on #tabs collapses them together with nav on narrow
+             viewports instead of leaving them stranded in the header row. -->
+        <button class="tab" id="refreshBtn" title="Check for new roles" data-tl-attr="title" data-i18n="refresh">Refresh</button>
+        <!-- Profile sits to the left of the language control (both in this collapsed
+             #tabs order on mobile/tablet and, via positionMenuBottom() below, in the
+             wide-viewport header) per explicit request for closer UI cohesiveness
+             between the two identity/preference controls. -->
+        <!-- The 8px gap from the language control is a WIDE-header concern and now lives
+             in CSS (.nav .tab#profileBtn) so the collapsed menu can drop it. As an inline
+             style it beat the media query outright - specificity, not cascade order -
+             and width:100% does not subtract a margin, so the row sat 8px right of every
+             other item in the stacked panel (docs/profile.png). -->
+        <button class="tab tab-api flashy" id="apiBtn" data-go="api" aria-current="false" title="Connect Claude, ChatGPT and other AI assistants, or use the API">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg>
+          <span data-tl="Use with AI">Use with AI</span></button>
+        <button class="tab" id="profileBtn" data-go="profile" aria-current="false"
+                aria-label="Your profile" title="Your profile"
+                style="display:flex;align-items:center;gap:7px">
+          <span id="avatarTile" class="co-tile u-w26-h26-fs12"></span>
+          <span class="cl-dot prof-dot" id="profDot" aria-hidden="true" hidden></span>
+          <span class="profile-word" data-tl="Profile">Profile</span>
+        </button>
+        <div id="clerk-user-button" style="display:none"></div>
+        <div id="clerk-org-switcher" style="display:none;margin-left:8px;"></div>
+        <!-- On mobile/tablet this stays inside #tabs, same reasoning as before: it
+             first lived in .searchwrap beside the theme toggle and at 360px pushed the
+             header to scrollWidth 409 (test_mobile_layout_e2e.py exists because of
+             that). positionMenuBottom() moves this and the theme toggle into .searchwrap, after
+             the theme toggle, ONLY above the ≤900px hamburger breakpoint - where there
+             is room for it and it can sit "right of the dark mode toggle" as asked,
+             without reintroducing the narrow-viewport overflow. -->
+        <label class="sr-only" for="langPickApp">Language</label>
+        <span class="lang-pick-wrap u-ml8" id="langPickAppWrap">
+          <span class="lang-flag-chip" id="langPickAppFlag" aria-hidden="true"></span>
+          <select id="langPickApp" class="lang-pick" aria-label="Language"></select>
+        </span>
+        <!-- Empty on purpose: positionMenuBottom() relocates the theme toggle and the
+             language picker in here on mobile/tablet, so both sit at the bottom of the
+             open full-viewport panel instead of outside it in .searchwrap - see that
+             function below and the CSS comment on #tabs .menu-bottom. -->
+        <div class="menu-bottom" id="menuBottom"></div>
+      </nav>
+      <!-- The header's persistent subscription CTA. A .nav flex child, not inside #tabs,
+           so it is never swept into the hamburger panel - it has its own responsive
+           show/hide + reordering in CSS (see .tier-cta media queries), independent of
+           the 1100px tabs-collapse breakpoint. No data-go here on purpose: a paid click
+           fires the confetti burst in place, a free click opens the SAME #shPay sheet
+           #pfUpgrade/#pfUpgradeBanner open (see the "tierCta" case in the click switch)
+           - this is the identical upgrade flow, not a second one, just reachable from
+           the header instead of only from Profile. -->
+      <button type="button" class="btn premium tier-cta" id="tierCta"
+              aria-label="Upgrade - see plans in Profile">
+        <span class="tier-star" aria-hidden="true">★</span>
+        <span id="tierCtaLabel">Upgrade</span>
+        <span class="tier-confetti" id="tierCtaConfetti" aria-hidden="true" hidden>🎉</span>
+      </button>
+      <div class="searchwrap">
+        <span class="qwrap"><span class="kbd-hint" id="kbdHint" aria-hidden="true"></span><input id="q" type="search" placeholder="Role, company or city" aria-label="Search jobs"
+               data-i18n-ph="search_ph" data-i18n-aria="search_label" autocomplete="off">
+          <span class="qsuggest" id="qSuggest" role="listbox" aria-label="Search suggestions" hidden></span></span>
+        <span class="acct-wrap" id="acctWrap">
+          <div class="acct-pop" id="acctPop" hidden>
+            <button type="button" class="acct-item" data-go="profile"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><span data-tl="Your profile">Your profile</span></button>
+            <!-- Two clicks to the plans at 1101-1440px, where the header CTA gives its room
+                 to the search box: it was avatar, Your profile, Get Ultimate. -->
+            <button type="button" class="acct-item" id="acctPlans" data-pay="account_menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg><span data-tl="Plans">Plans</span></button>
+            <div class="ctl-menu" id="ctlMenu">
+        <button class="icon-btn gear-btn" id="settingsBtn" data-go="settings" aria-label="Settings" title="Settings">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>
+        <span class="ic-lbl">Settings</span></button>
+        <button class="icon-btn cl-btn" id="changelogBtn" aria-label="What's new" title="What's new" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>
+          <span class="cl-dot" id="clDot" hidden></span>
+        <span class="ic-lbl">What's new</span></button>
+        <button class="icon-btn" id="notifBtn" data-go="notifications" aria-label="Notifications" title="Notifications">
+          <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 01-3.4 0"/></svg>
+          <span class="n notif-n" id="notifN" data-n="0">0</span>
+        <span class="ic-lbl">Notifications</span></button>
+        <a class="icon-btn" id="docsBtn" href="/docs" aria-label="Docs and automation" title="Docs and automation" data-tl-attr="title aria-label">
+          <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 016.5 17H20V3H6.5A2.5 2.5 0 004 5.5zM4 19.5A2.5 2.5 0 006.5 22H20v-5"/></svg>
+        <span class="ic-lbl">Docs</span></a>
+            </div>
+            <span class="ctl-pair" id="ctlPair">
+            <button class="icon-btn" id="themeBtn" aria-label="Switch theme">
+              <svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg>
+            </button>
+            <button class="icon-btn" id="referBtn" data-go="refer" aria-label="Invite friends" title="Invite friends">
+              <svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>
+            </button>
+            </span>
+          </div>
+        </span>
+        <button class="icon-btn hamburger-btn" id="navHamburger" aria-label="Menu" aria-expanded="false" aria-controls="tabs">
+          <svg viewBox="0 0 24 24" class="ico-burger"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          <svg viewBox="0 0 24 24" class="ico-close"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+
+  <!-- Account/payment notices: offline mode when sign-in is unavailable, plan
+       activation after checkout. Empty (and hidden by CSS) otherwise. -->
+  <div id="appNotice" role="status" aria-live="polite"></div>
+
+  <!-- One <main> per screen set (axe landmark-one-main), with display:contents so the
+       screens stay laid out exactly as before. The h1 names the current screen; go() sets it. -->
+  <main id="appMain" class="app-main" aria-labelledby="appH1">
+  <h1 id="appH1" class="sr-only">Your feed</h1>
+  <!-- Screen: Feed -->
+  <div class="screen on" id="s-feed">
+    <!-- One row, two controls. Refresh used to be a full-width "Refresh" tab buried in
+         the hamburger menu; on a phone the one place you want it is beside the filters
+         you just changed. Icon only - the word cost the Filters button the width it
+         needed and said nothing the icon doesn't. -->
+    <div class="filters-bar">
+      <button class="btn wide filters-toggle-btn" id="filtersToggleBtn" aria-expanded="false" aria-controls="appFilters" aria-label="Filters" title="Filters" data-i18n="filters">Filters</button>
+      <button class="btn icon-only" id="refreshFeedBtn" aria-label="Check for new roles" title="Check for new roles" data-tl-attr="title aria-label">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 11-2.64-6.36M21 3v6h-6"/></svg>
+      </button>
+    </div>
+    <!-- Progressive-profiling nudges (docs/onboarding-friction.md, Stage 4). One at a
+         time, earned by behaviour, never blocking the feed underneath - see
+         renderNudgeBanner()/checkNudges(). Empty and hidden until one actually fires. -->
+    <button type="button" class="btn" id="filtersClose" aria-label="Close filters" title="Close filters">&times;</button>
+    <div id="feedNudge" class="feed-nudge" style="display:none" role="status" aria-live="polite"></div>
+    <div class="shell">
+      <aside class="pane filters" id="appFilters"></aside>
+      <section class="pane">
+        <!-- Only ever says "Show filters": the Hide control lives on the pane itself (see
+             renderFilters), and a button inside a display:none pane cannot bring it back. -->
+        <div class="list-head"><span class="count" id="count" aria-live="polite">Loading…</span><button class="btn sm filters-collapse" id="filtersCollapse" aria-expanded="false" aria-controls="appFilters" data-i18n="show_filters">Show filters</button><span class="sort" id="sort"></span><span class="views-wrap" id="views"></span></div>
+        <!-- BL-15: Today's list, up to five new exact matches (renderToday). -->
+        <div id="todayList" hidden></div>
+        <div id="list"></div>
+        <!-- Cards appended by scrolling are announced here. Without it, a screen-reader
+             user gets no signal that anything happened - new content below the reading
+             position is silent. -->
+        <div id="feedStatus" class="sr-only" role="status" aria-live="polite"></div>
+      </section>
+      <aside class="pane detail" id="detail"></aside>
+    </div>
+  </div>
+
+  <!-- Screen: Saved -->
+  <div class="screen" id="s-saved">
+    <div class="pane wrapmid">
+      <div class="sec-h u-fs22">Your tracker</div>
+      <p class="sub"><span class="s">Roles you saved and the applications you have in progress, from first look to offer.</span> <span class="s">We keep checking whether they are still open.</span></p>
+      <!-- BL-16: the Weekly Hunt Plan (renderPlan, hunt_plan.py). -->
+      <div id="weekPlan" hidden></div>
+      <div id="savedList"></div>
+    </div>
+  </div>
+
+  <!-- Screen: Referrals -->
+  <div class="screen" id="s-refer">
+    <!-- Design brief A1: this screen imported the landing page's violet panel, giant number
+         and turquoise/lilac/lime step cards into the app. Now it is in the app's quiet
+         system: the link with a copy button first, then the two counts, then three plain
+         steps. Element ids are unchanged, so renderRefer() and the click handlers still fill it. -->
+    <div class="pane wrapmid">
+      <div class="sec-h u-fs22">Invite friends</div>
+      <p class="sub" id="refRateDesc">Every friend who subscribes adds coins to your balance. Coins come straight off your next subscription payment, up to 25% off.</p>
+      <div class="ref-link" id="linkArea">
+        <button class="btn primary" id="genLink">Generate my referral link</button>
+      </div>
+      <div class="ref-counts">
+        <div class="pf"><div><span class="k">Coins in your balance</span><div class="v" id="refRate">0</div></div></div>
+        <div class="pf"><div><span class="k">Friends joined</span><div class="v" id="refJoined">0</div></div></div>
+      </div>
+      <div class="sec-h u-mt26-fs18">How it works</div>
+      <ol class="ref-steps">
+        <li><b>Copy your link.</b> No forms, no approval, no waiting.</li>
+        <li><b>Share it where your friends are.</b> Anyone who joins through it is tagged to you.</li>
+        <li><b>Earn coins.</b> <span id="refStep3">When a friend you referred becomes a paying subscriber, coins are added to your balance automatically.</span></li>
+      </ol>
+    </div>
+  </div>
+
+  <!-- Screen: Feedback -->
+  <div class="screen" id="s-feedback">
+    <div class="pane wrapmid">
+      <div class="sec-h u-fs22">Community</div>
+      <div class="comm-links" role="list">
+        <a role="listitem" class="comm wa" href="https://chat.whatsapp.com/LlPFaa6sqvaGGF1y5a5KNj" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#25D366" d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2z"/><path fill="#fff" d="M8.6 7.2c.2-.4.4-.4.6-.4h.5c.2 0 .4 0 .6.5l.8 1.9c.1.2.1.4 0 .6l-.4.6c-.1.2-.3.3-.1.6.6 1 1.4 1.8 2.5 2.3.3.1.4.1.6-.1l.7-.8c.2-.2.4-.2.6-.1l1.8.9c.2.1.4.2.4.3 0 .2 0 .9-.5 1.4-.5.5-1.2.8-1.9.7-1.1-.1-2.6-.6-4.1-2-1.5-1.4-2.3-3-2.5-3.8-.2-.7 0-1.4.3-1.9z"/></svg><span>WhatsApp</span></a>
+        <a role="listitem" class="comm tg" href="https://t.me/+ytklNaOtIew5NjNl" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#27A7E7"/><path fill="#fff" d="M5.4 11.8l11.4-4.4c.5-.2 1 .1.8.9l-1.9 9c-.1.6-.5.8-1 .5l-2.9-2.1-1.4 1.4c-.2.2-.3.3-.6.3l.2-3 5.4-4.9c.2-.2 0-.3-.3-.1l-6.7 4.2-2.9-.9c-.6-.2-.6-.6.2-.9z"/></svg><span>Telegram</span></a>
+        <a role="listitem" class="comm dc" href="https://discord.gg/xWTYgtqp4q" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#5865F2"/><path fill="#fff" d="M17.6 7.2a12 12 0 00-3-.9l-.4.8a11 11 0 00-3.4 0l-.4-.8a12 12 0 00-3 .9C5.5 10 5 12.7 5.200 15.400a12 12 0 003.700 1.900l.8-1.300-1.200-.6.3-.2a8.600 8.600 0 007.400 0l.3.200-1.200.6.8 1.300a12 12 0 003.700-1.900c.3-3.100-.5-5.800-2.200-8.200zM9.700 13.800c-.7 0-1.300-.7-1.300-1.500s.6-1.500 1.300-1.500 1.300.7 1.300 1.500-.6 1.500-1.300 1.500zm4.600 0c-.7 0-1.300-.7-1.300-1.500s.6-1.500 1.300-1.500 1.300.7 1.300 1.500-.6 1.500-1.300 1.500z"/></svg><span>Discord</span></a>
+      </div>
+      <div class="sec-h u-fs18-mt22">Feedback and feature requests</div>
+      <p class="sub"><span class="s">Tell us what is broken or what you wish existed.</span> <span class="s">Vote on what everyone else asked for.</span></p>
+      <div class="fbform">
+        <textarea id="fbText" placeholder="What would make this better for you?" aria-label="Your feedback"></textarea>
+        <div style="display:flex;gap:10px;margin-top:12px;align-items:center;flex-wrap:wrap">
+          <span class="opts" data-kbd-group="opts" id="fbKind"></span>
+          <button class="btn primary u-mlauto" id="fbSend">Post it</button>
+        </div>
+      </div>
+      <div id="ideas"></div>
+    </div>
+  </div>
+
+  <!-- Screen: Notifications (company_alerts.py) -->
+  <div class="screen" id="s-notifications">
+    <div class="pane wrapmid">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+        <div class="sec-h u-fs22-m0">Notifications</div>
+        <button class="btn sm" id="notifMarkAllRead">Mark all read</button>
+      </div>
+      <p class="sub u-mb18"><span class="s">New roles at the companies you're tracking - manage the list from Profile → Interested in.</span></p>
+      <div id="notifList"></div>
+    </div>
+  </div>
+
+
+  <!-- Screen: Settings (Telegram alerts, notifications, support, account). Moved out of Profile;
+       the panels keep their ids, so every renderer that fills them works unchanged. -->
+  <div class="screen" id="s-settings">
+    <div class="pane wrapmid">
+      <div class="sec-h u-fs22" data-tl="Settings">Settings</div>
+      <p class="sub"><span class="s" data-tl="Alerts, notifications, support and your account.">Alerts, notifications, support and your account.</span></p>
+      <div class="sec-h u-fs18-mt20" data-tl="Feed layout">Feed layout</div>
+      <div class="grid2 u-mt10" id="setLayoutHost"></div>
+      <div class="sec-h u-fs18-mt20" data-tl="Notification preferences">Notification preferences</div>
+      <div class="pf" id="notifPrefsCard" style="display:block;margin-top:10px"></div>
+      <!-- Telegram alert delivery, as "Manage alerts" rather than a bare chat-ID field.
+           A raw input asks the same question every visit - what is your ID - with no way
+           to see whether alerts are actually on, or to turn them off without erasing the
+           ID and having to hunt it down again next time. This renders connected/
+           disconnected state explicitly, and a disable toggle that keeps the chat ID on
+           file. See renderTelegramPanel(). -->
+      <div class="pf" style="display:block;margin-top:16px" id="tgPanel"></div>
+
+      <!-- Support tickets, self-service and status-tracked. Before this the only route
+           to support was the enterprise mailto in the footer - fine for a sales enquiry,
+           opaque for "my alerts stopped working": the person had no way to see whether
+           anyone had read it, let alone what was said back. -->
+      <div class="pf" style="display:block;margin-top:16px" id="supportPanel"></div>
+
+      <!-- Account & devices.
+           There was no way to sign out. Anywhere. The header avatar was repurposed to
+           open this profile screen, and Clerk's UserButton - which carries "Manage
+           account" and "Sign out" - was left mounted inside a display:none div, so the
+           comment claiming sign-out "stays reachable" described something a user cannot
+           click. Reported as "there's no logout button in profile section anymore". -->
+      <div class="pf" style="display:block;margin-top:16px" id="accountPanel">
+        <span class="k" data-tl="Account">Account</span>
+        <div class="v u-m6-0-10" id="acctEmail">-</div>
+        <div id="deviceList" class="u-m10-0"></div>
+        <div id="deviceSlots" class="u-m10-0"></div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
+          <button class="btn admin" id="btnManageAccount" data-tl="Manage account">Manage account</button>
+          <!-- Paid plans only (renderProfile). Opens Dodo's customer portal: change the
+               card, switch or cancel the plan. Sits with the other account controls, not
+               in the upgrade modal. -->
+          <button class="btn admin" id="pfBilling" data-billing-portal="1" style="display:none" data-tl="Manage billing">Manage billing</button>
+          <button class="btn warning" id="btnSignOutOthers" data-tl="Sign out other devices">Sign out other devices</button>
+          <button class="btn warning u-fw700" id="btnSignOut" data-tl="Sign out">Sign out</button>
+          <button class="btn primary" id="btnExportData" data-tl="Export my data">Export my data</button>
+        </div>
+        <div class="danger-zone">
+          <button class="btn danger wide" id="btnDeleteAccount" data-tl="Delete my account">Delete my account</button>
+          <p class="s" role="note"><b data-tl="This cannot be undone.">This cannot be undone.</b> Your profile, saved roles, preferences and referral earnings are permanently erased. Export your data first if you want a copy.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<!-- PAYWALL SHEET & TOAST -->
+
+  <!-- Screen: API & MCP. The API access card moved here from Profile, with the connector help. -->
+  <div class="screen" id="s-api">
+    <div class="pane wrapmid">
+      <div class="sec-h u-fs22" data-tl="Use with AI">Use with AI</div>
+      <p class="sub"><span class="s">Use Employed from your own tools: the REST API, the command line, and the Claude and ChatGPT connector. Available on Pro and Ultimate.</span></p>
+      <div class="grid2 u-m16-0">
+        <a class="pf" style="display:block;text-decoration:none;color:inherit" href="/docs"><span class="k">Reference</span><div class="v">API and CLI docs</div></a>
+        <a class="pf" style="display:block;text-decoration:none;color:inherit" href="/connectors"><span class="k">Connector</span><div class="v">Add it to Claude or ChatGPT</div></a>
+        <a class="pf" style="display:block;text-decoration:none;color:inherit" href="/support"><span class="k">Help</span><div class="v">Setup help and troubleshooting</div></a>
+      </div>
+      <!-- API keys. The whole /v1 surface, the CLI and the MCP server are unreachable
+           without one, and there is no other way to get one: this panel is the only
+           issuer. A capability with no caller is the gap this codebase has already found
+           twice (the referral finder and Telegram alerts were both fully built server-
+           side with no UI at all while the upgrade sheet sold them). -->
+      <div class="pf" style="display:block;margin-top:16px" id="apiPanel"></div>
+
+
+    </div>
+  </div>
+
+  <!-- Screen: Profile -->
+  <div class="screen" id="s-profile">
+    <div class="pane wrapmid">
+      <div class="sec-h u-fs22" data-tl="Your profile">Your profile</div>
+      <p class="sub"><span class="s" data-tl="This is who you are, and it feeds your suitability match score.">This is who you are, and it feeds your suitability match score.</span></p>
+
+      <!-- Design brief O5: how much of the profile the feed is using, before the grid. -->
+      <p class="pf-meter" id="pfMeter" role="status"></p>
+      <div class="grid2" id="pfRows"></div>
+      <div class="grid2 u-mt16">
+        <div class="pf"><div><span class="k" data-tl="Plan">Plan</span><div class="v" id="planLabel">Free preview</div></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">
+            <button class="btn premium" id="pfUpgrade">★ Upgrade</button>
+          </div></div>
+        <div class="pf"><div><span class="k" data-tl="Setup">Setup</span><div class="v" data-tl="Change your answers">Change your answers</div></div>
+          <button class="btn warning" id="pfReset" data-tl="Redo onboarding">Redo onboarding</button></div>
+        <div class="pf"><div><span class="k" data-tl="Referral code">Referral code</span><div class="v" data-tl="Joined through a friend?">Joined through a friend?</div></div>
+          <form class="pf-ref" id="pfRefForm"><input class="field" id="pfRefInput" placeholder="ref_1a2b3c4d" autocapitalize="off" autocomplete="off" spellcheck="false" aria-label="Referral code"><button class="btn" type="submit" data-tl="Apply code">Apply code</button></form></div>
+      </div>
+
+      <!-- Design brief O5: the upsell comes after the profile, not before it. -->
+      <div class="premiumband u-mt16">
+        <div>
+          <span class="k">Go further</span>
+          <div class="sec-h u-m6-0-8-fs20" id="pfBandTitle">See every role that matches you</div>
+          <!-- The cap is written in by renderProfile from what the API reported, because
+               FREE_TIER_ROWS is an env var and this sentence said 8 while the server
+               served 15 and the pricing card beside it said 15. -->
+          <p class="sub u-m0" id="pfBandCopy"><span class="s" id="pfBandFree">Free shows your top 15 matches, with 10 applications a day.</span> <span class="s">Pro and Ultimate show every role that matches you.</span></p>
+        </div>
+        <!-- "Upgrade", not "Get Premium": there is no Premium. The plans are free, pro and
+             ultimate everywhere it matters - PLAN_TIERS, the checkout, the webhook that
+             writes plan_tier - and this button opens the sheet listing those two paid
+             ones, so naming a fourth tier here sold something nobody could buy. The
+             purple treatment stays; only the phantom name goes. -->
+        <button class="btn premium" id="pfUpgradeBanner">★ Upgrade</button>
+      </div>
+
+      <!-- Company-wise alerts (company_alerts.py). Same "Pro/Ultimate, upgrade CTA
+           when locked" shape as the API panel right above it. See renderCompanyAlerts(). -->
+      <div class="pf" style="display:block;margin-top:16px" id="companyAlertsPanel"></div>
+    </div>
+  </div>
+  </main>
+</div>
+
+<div class="sheet" id="shChangelog" role="dialog" aria-modal="true" aria-labelledby="clH">
+  <div class="panel cl-panel">
+    <div class="cl-head">
+      <div class="sec-h u-fs24-m0" id="clH" tabindex="-1">What's new</div>
+      <button class="btn sm u-p4-10-fs15" data-close="shChangelog" aria-label="Close">&#10005;</button>
+    </div>
+    <div class="cl-body" id="clBody" aria-live="polite">Loading&hellip;</div>
+  </div>
+</div>
+
+<div class="sheet" id="shPay" role="dialog" aria-modal="true" aria-labelledby="shPayH">
+  <div class="panel wide">
+    <div class="sec-h u-fs24" id="shPayH" tabindex="-1">Get the fresh ones first.</div>
+    <!-- Plain language, and only what is delivered today: Telegram alerts have no
+         scheduled sender yet, so they are not sold here (see the Telegram panel). -->
+    <p class="sub"><span class="s">The free preview shows your top matches.</span> <span class="s">A paid plan shows every role that matches you, and Ultimate adds people at each company you can ask for a referral, with a message to send them.</span></p>
+    <!-- Prices come from /api/pricing, which derives the band server-side from the
+         request's edge country and whether that address is a hosting/VPN network. The
+         browser never sends a country: the old endpoint took one off the query string,
+         so anyone could ask for Indian pricing by typing ?country=IN.
+         Checkout is created server-side from a tier name - the client never names a
+         product or an amount, or it could name a cheaper one. -->
+    <div id="pricingBox" class="pricegrid"></div>
+    <div class="hint" id="pricingNote"></div>
+    <button class="btn wide u-mt14" data-close="shPay" id="payLater">Maybe later</button>
+  </div>
+</div>
+
+<!-- BL-20: asked once, after "Maybe later" on the plans sheet (surveys.py). Step one is
+     "What stopped you today?"; step two, optional, is four monthly prices (Van Westendorp).
+     Answers are stored first-party: the person typed them in on purpose. -->
+<div class="sheet" id="shAsk" role="dialog" aria-modal="true" aria-labelledby="askH">
+  <div class="panel">
+    <div class="sec-h u-fs20" id="askH" tabindex="-1">What stopped you today?</div>
+    <p class="sub u-mb14" id="askSub"><span class="s">One tap. It helps us price this fairly.</span></p>
+    <div id="askBody"></div>
+    <div class="ask-row">
+      <button class="btn primary grow" id="askSend">Send</button>
+      <button class="btn" id="askSkip">Not now</button>
+    </div>
+  </div>
+</div>
+
+<!-- BL-20 fake door: a feature we have not built, at one price. The click is the
+     measurement; the sheet then says so plainly and adds the account email to the list. -->
+<div class="sheet" id="shDoor" role="dialog" aria-modal="true" aria-labelledby="doorH">
+  <div class="panel">
+    <div class="sec-h u-fs20" id="doorH" tabindex="-1">Not built yet</div>
+    <p class="sub"><span class="s">We have not finished building this. Leave your email and we will tell you when it is ready. You have not been charged and no card is needed.</span></p>
+    <p class="hint" id="doorEmail"></p>
+    <div class="ask-row">
+      <button class="btn primary grow" id="doorJoin">Tell me when it is ready</button>
+      <button class="btn" data-close="shDoor">No thanks</button>
+    </div>
+  </div>
+</div>
+
+<!-- Asked when someone says they opened a role and did not apply to it. The answer is
+     the one piece of feedback the feed cannot observe for itself: a role can look like a
+     match on every axis the tagger reads and still be wrong for a reason only the person
+     who read the posting knows. Answering is optional: Save with nothing picked records
+     "Not given", so nobody has to invent a category to get out of the dialog. -->
+<div class="sheet" id="shWhy" role="dialog" aria-modal="true" aria-labelledby="whyH">
+  <div class="panel">
+    <div class="sec-h u-fs20" id="whyH">What put you off?</div>
+    <p class="sub u-mb14"><span class="s">One tap. It tunes what we put in front of you.</span></p>
+    <div class="opts" id="whyOpts"></div>
+    <label class="sr-only" for="whyNote">Anything else</label>
+    <textarea id="whyNote" class="app-remarks u-mt12" rows="2"
+              placeholder="Anything else worth remembering about this one…"></textarea>
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <button class="btn primary grow" id="whySave">Save</button>
+      <button class="btn" data-close="shWhy">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Payout details and notification preferences: both opened from their Edit button on the
+     Profile grid (see editProfileStep's "payout"/"notifications" special cases), not from the
+     onboarding wizard - these two aren't onboarding questions. The card content itself
+     (#payoutCard/#notifPrefsCard) is unchanged from when it sat inline on the page; only its
+     home moved into a sheet, same as paywall/feedback already do. -->
+<div class="sheet" id="shPayout" role="dialog" aria-modal="true" aria-labelledby="shPayoutH">
+  <div class="panel">
+    <div class="sec-h u-fs20" id="shPayoutH">Payout details</div>
+    <div class="pf" id="payoutCard" style="display:block;border:none;box-shadow:none;padding:0;margin-top:10px"></div>
+    <button class="btn u-mt14" data-close="shPayout">Close</button>
+  </div>
+</div>
+
+
+<!-- BL-08: inside Instagram, Facebook, LinkedIn and other in-app browsers Google refuses
+     to sign anyone in (disallowed_useragent) and Clerk's UI chunks often fail to load. Say
+     so before the person hits the wall, and offer the way out. -->
+<div class="sheet" id="shInApp" role="dialog" aria-modal="true" aria-labelledby="shInAppH">
+  <div class="panel u-posrelative-mw440">
+    <div class="sec-h u-fs20-m0" id="shInAppH">Sign in from your browser</div>
+    <p class="sub inapp-msg"><span class="s" id="shInAppMsg">Google sign-in does not work inside this app's built-in browser.</span></p>
+    <div class="inapp-acts">
+      <a class="btn primary" id="shInAppOpen" href="#" rel="noopener">Open in browser</a>
+      <button class="btn" id="shInAppCopy" type="button">Copy link</button>
+      <button class="btn" id="shInAppContinue" type="button">Continue here with email</button>
+    </div>
+  </div>
+</div>
+<div class="sheet" id="shReferralConfirm" role="dialog" aria-modal="true" aria-labelledby="shRefConfH">
+  <div class="panel u-posrelative-mw440">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px">
+      <div>
+        <div class="sec-h u-fs20-m0" id="shRefConfH">Referral Code Status</div>
+        <div class="sub u-mt2-fs13" id="shRefConfSub"><span class="s"></span></div>
+      </div>
+      <button class="btn sm u-p4-9-fs14" id="shRefConfCloseBtn" data-close="shReferralConfirm" aria-label="Close">✕</button>
+    </div>
+    <div id="shRefConfMsg" class="u-4e51bc0"></div>
+    <div style="display:flex;gap:10px;justify-content:flex-end">
+      <button class="btn primary" id="shRefConfBtn">Continue</button>
+    </div>
+  </div>
+</div>
+
+<div class="sheet" id="shReportRole" role="dialog" aria-modal="true" aria-labelledby="shReportRoleH">
+  <div class="panel u-posrelative">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px">
+      <div>
+        <div class="sec-h u-fs20-m0" id="shReportRoleH">Report role</div>
+        <div class="sub u-mt2-fs13" id="repRoleSub"><span class="s"></span></div>
+      </div>
+      <button class="btn sm u-p4-9-fs14" data-close="shReportRole" aria-label="Close">✕</button>
+    </div>
+    <div class="u-mb14">
+      <label for="roleReportReason" style="font-size:12px;font-weight:700;display:block;margin-bottom:6px">Reason for reporting</label>
+      <select id="roleReportReason" class="opt select-styled u-60f76aa">
+        <option value="not_accepting_applications">Not accepting applications anymore</option>
+        <option value="not_claimed_role">Not the role it claimed to be</option>
+        <option value="not_eligible">Not eligible to apply to the role</option>
+        <option value="garbage_listing">Not even a role, just garbage</option>
+        <option value="not_claimed_company">Not the claimed company</option>
+        <option value="misclassified_mistagged">Misclassified / mistagged role</option>
+        <option value="other">Other issue</option>
+      </select>
+    </div>
+    <div id="roleFieldTags" class="report-complement-field" style="margin-bottom:14px;display:none">
+      <label for="roleReportTagsIn" style="font-size:12px;font-weight:700;display:block;margin-bottom:6px">Suggested correct tags / classification</label>
+      <input id="roleReportTagsIn" type="text" placeholder="e.g. Seniority level, tech stack (Python/React), remote mode, YOE..." class="u-a93009d">
+    </div>
+    <div id="roleFieldCompany" class="report-complement-field" style="margin-bottom:14px;display:none">
+      <label for="roleReportCoIn" style="font-size:12px;font-weight:700;display:block;margin-bottom:6px">Actual employer / recruiting agency name</label>
+      <input id="roleReportCoIn" type="text" placeholder="e.g. Staffing agency, recruiting firm, actual company..." class="u-a93009d">
+    </div>
+    <div id="roleFieldClosed" class="report-complement-field" style="margin-bottom:14px;display:none">
+      <label for="roleReportClosedIn" style="font-size:12px;font-weight:700;display:block;margin-bottom:6px">Application issue observed</label>
+      <input id="roleReportClosedIn" type="text" placeholder="e.g. 404 page, 'applications closed' banner, expired link..." style="width:100%;padding:10px;border:var(--bd);background:var(--surface);color:var(--text);font-size:13.5px">
+    </div>
+    <div id="roleFieldElig" class="report-complement-field" style="margin-bottom:14px;display:none">
+      <label for="roleReportEligIn" style="font-size:12px;font-weight:700;display:block;margin-bottom:6px">Ineligibility reason observed</label>
+      <input id="roleReportEligIn" type="text" placeholder="e.g. Requires active clearance, closed graduation year, internal only..." class="u-a93009d">
+    </div>
+    <div class="u-mb16">
+      <label for="roleReportNotesIn" style="font-size:12px;font-weight:700;display:block;margin-bottom:6px">Additional notes / comments (optional)</label>
+      <textarea id="roleReportNotesIn" rows="3" placeholder="Provide any extra details to help our team investigate..." class="u-6b9ddc9"></textarea>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:flex-end">
+      <button class="btn" data-close="shReportRole">Cancel</button>
+      <button class="btn primary" id="roleReportSubmitBtn">Submit report</button>
+    </div>
+  </div>
+</div>
+
+<div class="sheet" id="shReportFeedback" role="dialog" aria-modal="true" aria-labelledby="shReportFbH">
+  <div class="panel u-posrelative">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px">
+      <div>
+        <div class="sec-h u-fs20-m0" id="shReportFbH">Report feedback</div>
+        <div class="sub u-mt2-fs13" id="repFbSub"><span class="s"></span></div>
+      </div>
+      <button class="btn sm u-p4-9-fs14" data-close="shReportFeedback" aria-label="Close">✕</button>
+    </div>
+    <div class="u-mb14">
+      <label for="fbReportReason" style="font-size:12px;font-weight:700;display:block;margin-bottom:6px">Reason for reporting</label>
+      <select id="fbReportReason" class="opt select-styled u-60f76aa">
+        <option value="spam_advertising">Spam or commercial promotion</option>
+        <option value="harassment_hate">Harassment, hate speech, or abuse</option>
+        <option value="inappropriate_offensive">Inappropriate or offensive content</option>
+        <option value="misinformation">Misinformation or misleading</option>
+        <option value="doxxing_privacy">Personal information / privacy violation</option>
+        <option value="ip_infringement">Copyright or IP infringement</option>
+        <option value="other">Other policy violation</option>
+      </select>
+    </div>
+    <div class="u-mb16">
+      <label for="fbReportNotesIn" style="font-size:12px;font-weight:700;display:block;margin-bottom:6px">Additional context / explanation (optional)</label>
+      <textarea id="fbReportNotesIn" rows="3" placeholder="Tell us why this content violates community guidelines..." class="u-6b9ddc9"></textarea>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:flex-end">
+      <button class="btn" data-close="shReportFeedback">Cancel</button>
+      <button class="btn primary" id="fbReportSubmitBtn">Submit report</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+
+<!-- Clerk Authentication SDK Scripts -->
+<!-- __CLERK_FRONTEND_API__ / __CLERK_PUBLISHABLE_KEY__ are substituted server-side in
+     dashboard.py's get_dashboard_html() from CLERK_FRONTEND_API / CLERK_PUBLISHABLE_KEY,
+     defaulting to the dev instance this was built against. Swapping to a production Clerk
+     instance (a pk_live_ key + a custom domain, so the session cookie is first-party
+     instead of the third-party *.clerk.accounts.dev cookie browsers clear aggressively)
+     is a deploy-time env change now, not a template edit. -->
+<!-- Exact versions, not @1 / @5: the floating tags answer with a 307 to the current
+     release, one extra round trip per script before sign-in can start. Bump deliberately
+     (curl -sI the floating URL and read Location). -->
+<script defer crossorigin="anonymous" src="https://__CLERK_FRONTEND_API__/npm/@clerk/ui@1.47.2/dist/ui.browser.js" type="text/javascript"></script>
+<script defer crossorigin="anonymous" data-clerk-publishable-key="__CLERK_PUBLISHABLE_KEY__" src="https://__CLERK_FRONTEND_API__/npm/@clerk/clerk-js@6.50.1/dist/clerk.browser.js" type="text/javascript"></script>
+
+<script>/*@include app.js*/</script>
+</body>
+</html>

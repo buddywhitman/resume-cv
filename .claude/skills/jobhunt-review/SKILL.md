@@ -26,3 +26,5 @@ The point is a higher callback rate next week, not a status report.
 8. Write `.jobhunt-state/reviews/<YYYY-MM-DD>.md` with the tables and at most 5 recommended changes, each with the expected effect. `python jobhunt/tracker.py sync -m "weekly review"`.
 
 Report to the user in ≤ 12 lines: the funnel in one line, what is working, the 3 changes worth making, and the decisions only they can make.
+
+**Last step, always (also when you stop early, for example with no Gmail tools):** follow `.claude/skills/jobhunt-publish/SKILL.md` to refresh the Apply Queue artifact.

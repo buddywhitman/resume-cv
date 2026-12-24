@@ -51,6 +51,18 @@ class TestParseBodyJson(unittest.TestCase):
             self.assertNotIn("private-query", str(mock_warning.call_args))
             self.assertNotIn("malformed-private-body", str(mock_warning.call_args))
 
+    def test_a_form_post_is_not_logged_as_bad_json(self):
+        """RFC 6749 token and revoke requests are form-encoded by design; the OAuth routes
+        read _raw_body as a form when this returns {}. It logged a warning on each one."""
+        body = b"grant_type=authorization_code&code=abc&client_id=x"
+        handler = _FakeHandler(body)
+        handler.headers["Content-Type"] = "application/x-www-form-urlencoded; charset=utf-8"
+        handler.path = "/oauth/token"
+        with patch.object(dashboard.log, "warning") as mock_warning:
+            self.assertEqual(handler.parse_body_json(), {})
+            mock_warning.assert_not_called()
+        self.assertEqual(handler._raw_body, body)
+
     def test_valid_json_parses_normally(self):
         self.assertEqual(_FakeHandler(b'{"a": 1}').parse_body_json(), {"a": 1})
 

@@ -23,6 +23,10 @@ import tempfile
 import time
 from pathlib import Path
 from playwright.async_api import async_playwright
+import os
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from server_wait import wait_listening
 
 PORT = 8111
 BASE_URL = f"http://localhost:{PORT}/?e2e_bypass=1"
@@ -54,8 +58,8 @@ async def open_confirm(page, tmpdir):
             await page.locator("#navHamburger").click()
         await page.locator("#profileBtn").click()
         # Wide header: the avatar opens a menu; "Your profile" in it navigates.
-        if await page.locator("#acctPop .acct-item").is_visible():
-            await page.locator("#acctPop .acct-item").click()
+        if await page.locator("#acctPop .acct-item[data-go=\"profile\"]").is_visible():
+            await page.locator("#acctPop .acct-item[data-go=\"profile\"]").click()
         await page.wait_for_selector("#pfReset", timeout=10000)
         await page.locator("#pfReset").click()
     await page.wait_for_selector("#obResumeFile", state="attached", timeout=10000)
@@ -85,7 +89,7 @@ async def run():
     print("RUNNING E2E: ONBOARDING + FILTER PANE PICKERS")
     print("=" * 70)
     proc = subprocess.Popen([sys.executable, str(DASHBOARD_PY), "--port", str(PORT)])
-    time.sleep(3)
+    wait_listening(PORT, proc)
     try:
         with tempfile.TemporaryDirectory() as tmpdir:
             async with async_playwright() as p:
@@ -285,6 +289,7 @@ async def run():
                 print("=" * 70)
     finally:
         proc.terminate()
+        proc.wait(timeout=15)   # the next suite reuses the port
 
 
 if __name__ == "__main__":

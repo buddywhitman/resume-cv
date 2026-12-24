@@ -20,6 +20,9 @@ from pathlib import Path
 
 from playwright.async_api import async_playwright
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from server_wait import wait_listening
+
 PORT = 8097
 BASE_URL = f"http://localhost:{PORT}"
 DASHBOARD_PY = Path(__file__).parent.parent / "dashboard.py"
@@ -72,7 +75,7 @@ async def run():
     env.setdefault("ENABLE_DEV_BYPASS", "true")
     proc = subprocess.Popen([sys.executable, str(DASHBOARD_PY), "--port", str(PORT)], env=env,
                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    time.sleep(3.0)
+    wait_listening(PORT, proc)
     try:
         async with async_playwright() as p:
             browser = await launch(p)
@@ -82,8 +85,10 @@ async def run():
                 job_id = await card.get_attribute("data-job")
                 before = await page.locator(".card[data-job]").count()
 
+                # Wide desktop hides the card's Apply; selecting the card puts it in the detail pane.
+                await card.click()
                 async with page.expect_popup() as info:
-                    await page.locator(f'.card[data-job="{job_id}"] [data-apply]').click()
+                    await page.locator(f'[data-apply="{job_id}"]:visible').first.click()
                 popup = await info.value
                 # The tab is pointed at the real job at once: not about:blank while a check runs.
                 # Asserted immediately, with the check still in flight (it is delayed above).

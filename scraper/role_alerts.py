@@ -95,7 +95,7 @@ def telegram_text(roles: list, clerk_id: str = "") -> str:
             lines.append(f"• <a href=\"{html.escape(url, quote=True)}\">{html.escape(r['role'])}</a>{where}")
     if len(roles) > MAX_ROLES:
         lines.append(f"\n…and {len(roles) - MAX_ROLES} more in your Notifications tab.")
-    lines += ["", f"<a href=\"{PUBLIC_BASE_URL}/feed\">Open your feed</a> · /help for settings"]
+    lines += ["", f"<a href=\"{PUBLIC_BASE_URL}/feed?utm_source=role_alerts&amp;utm_medium=telegram\">Open your feed</a> · /help for settings"]
     text = "\n".join(lines)
     return text if len(text) <= 4000 else text[:3990].rsplit("\n", 1)[0] + "\n…"
 
@@ -117,7 +117,7 @@ def email_parts(roles: list, to_email: str, clerk_id: str = "") -> tuple:
             f'font-weight:700;color:{st["ink"]};text-decoration:none">{html.escape(r["role"])}</a>'
             f'<div class="email-company" style="font-family:{st["font_body"]};font-size:14px;color:{st["muted"]};margin-top:2px">'
             f'{html.escape(r["company"])}{" · " + html.escape(r["location"]) if r["location"] else ""}</div></td></tr>')
-    text_lines += ["", f"Open your feed: {PUBLIC_BASE_URL}/feed", f"Turn off these emails: {unsub}"]
+    text_lines += ["", f"Open your feed: {PUBLIC_BASE_URL}/feed?utm_source=role_alerts&utm_medium=email", f"Turn off these emails: {unsub}"]
     body = (f'<!doctype html><html lang="en"><head><meta charset="utf-8">'
             f'<meta name="color-scheme" content="light dark">'
             f'<meta name="supported-color-schemes" content="light dark">{digest.EMAIL_DARK_MODE_CSS}'
@@ -127,7 +127,7 @@ def email_parts(roles: list, to_email: str, clerk_id: str = "") -> tuple:
             f'class="email-card" style="max-width:600px;border:{st["border"]};box-shadow:{st["shadow"]}">{digest.header_html(st)}'
             f'<tr><td style="padding:22px 28px 8px"><h1 class="email-title" style="margin:0;font-family:{st["font_display"]};'
             f'font-size:22px;color:{st["ink"]}">{html.escape(subject(roles))}</h1></td></tr>{"".join(cards)}'
-            f'<tr><td style="padding:16px 28px 26px"><a href="{PUBLIC_BASE_URL}/feed" class="email-btn-primary" style="font-family:{st["font_body"]};'
+            f'<tr><td style="padding:16px 28px 26px"><a href="{PUBLIC_BASE_URL}/feed?utm_source=role_alerts&amp;utm_medium=email" class="email-btn-primary" style="font-family:{st["font_body"]};'
             f'font-weight:700;color:{st["ink"]};background:{st["lime"]};padding:10px 16px;border:{st["border"]};'
             f'text-decoration:none">Open your feed</a></td></tr><tr><td class="email-footer-band" style="padding:12px 28px;background:{st["ink"]};'
             f'font-family:{st["font_body"]};font-size:12px;color:{st["cream"]}">You follow these companies on '
@@ -141,6 +141,7 @@ def run(conn, send_email, send_telegram, now: datetime | None = None, dry_run: b
     """Deliver every account's pending alerts. Senders are injected (tests never send)."""
     import company_alerts
     import notification_prefs
+    import notify_events
     now = now or datetime.now(timezone.utc)
     report = {"accounts": 0, "sent": 0, "nothing_new": 0, "failed": 0}
     with conn.cursor() as cur:
@@ -177,8 +178,10 @@ def run(conn, send_email, send_telegram, now: datetime | None = None, dry_run: b
                 attempted += 1
                 text, body, headers = email_parts(roles, to_email, clerk_id)
                 try:
-                    send_email(to_email, subject(roles), text, body, headers)
+                    email_id = send_email(to_email, subject(roles), text, body, headers)
                     sent += 1
+                    notify_events.sent(cur, clerk_id, "role_alerts", "email", len(roles),
+                                       email_id=email_id if isinstance(email_id, str) else "", now=now)
                     cur.execute("INSERT INTO role_alert_state (clerk_id, sent_at, emailed_at) VALUES (%s, %s, %s) "
                                 "ON CONFLICT (clerk_id) DO UPDATE SET emailed_at = EXCLUDED.emailed_at;",
                                 (clerk_id, now, now))
@@ -189,6 +192,7 @@ def run(conn, send_email, send_telegram, now: datetime | None = None, dry_run: b
                 try:
                     if send_telegram(own_token, to_chat, telegram_text(roles, clerk_id)):
                         sent += 1
+                        notify_events.sent(None, clerk_id, "role_alerts", "telegram", len(roles), now=now)
                 except Exception as e:
                     log.warning("role alert telegram failed for %s: %s", clerk_id, e)
             # Delivered when any channel took it, or when the Notifications tab is the only

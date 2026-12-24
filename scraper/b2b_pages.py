@@ -49,6 +49,7 @@ FACTS = {
 }
 
 LIVE_KEYS = ("live_postings", "boards", "employers", "location_scopes", "panel_days")
+OPTIONAL_LIVE = ("new_24h",)
 
 
 def apply_live(live: dict | None) -> bool:
@@ -61,6 +62,7 @@ def apply_live(live: dict | None) -> bool:
     if not live or any(live.get(k) is None for k in LIVE_KEYS + ("as_of",)):
         return False
     FACTS.update({k: live[k] for k in LIVE_KEYS}, as_of=live["as_of"])
+    FACTS.update({k: live[k] for k in OPTIONAL_LIVE if live.get(k) is not None})
     DAYS_JS = _days_js()
     return True
 
@@ -230,14 +232,6 @@ PAGE_CSS = """
 .b2b .b-vcats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:24px 32px;margin-top:18px}
 .b2b .b-vcats .b-note{font-size:13px}
 .b2b .b-vend .b-p small{color:var(--muted);font-weight:600;display:inline-block;min-width:34px}
-.b-hdr .links a.n{white-space:nowrap}
-.b-hdr:not(.collapsed) .links{gap:16px}
-.b-hdr .hamburger-btn{display:none}
-.site-header .b-hdr:not(.collapsed) .links,.site-header .b-hdr .links.open{display:flex !important}
-.b-hdr .logo{flex:none}
-.b-hdr.collapsed .hamburger-btn{display:grid;place-items:center;order:2;margin-left:12px;width:auto;height:auto;padding:12px;border:var(--bd);background:var(--surface);box-shadow:var(--sh)}
-.b-hdr.collapsed .links.open .menu-cta{display:flex}
-@media (max-width:520px){.b-hdr .logo-by,.b-hdr .nav-actions .btn.primary{display:none}}
 .b2b{max-width:1180px;margin:0 auto;padding:0 24px 88px;overflow-wrap:anywhere}
 .b2b h1,.b2b h2,.b2b h3{font-family:'Bricolage Grotesque',sans-serif;color:var(--text)}
 .b2b h1{font-weight:800;font-size:clamp(32px,5.4vw,60px);line-height:1.04;letter-spacing:-.028em;margin:0;text-wrap:balance}
@@ -262,6 +256,16 @@ PAGE_CSS = """
 .b2b a:focus-visible,.b2b button:focus-visible,.b2b summary:focus-visible{outline:3px solid var(--violet);outline-offset:2px}
 .b2b .b-hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:40px;align-items:start;padding-top:44px}
 .b2b .b-cta-row{display:flex;flex-wrap:wrap;gap:12px}
+.b2b .b-seek{margin:14px 0 0;font-weight:700}.b2b .b-seek a{color:var(--link,var(--violet))}
+.b2b .b-tele{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:0;margin:32px 0 6px;border:var(--bd);background:var(--surface);box-shadow:var(--sh)}
+.b2b .b-tile{display:flex;flex-direction:column;gap:2px;padding:14px 16px;border-right:1px solid var(--line-soft);border-bottom:1px solid var(--line-soft);color:var(--text);text-decoration:none;min-width:0}
+.b2b .b-tile:hover{background:var(--surface-2)}
+.b2b .b-tile .b-tk{font:700 12px/1.3 'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.b2b .b-tile b{font:800 clamp(24px,2.6vw,32px)/1.1 'Bricolage Grotesque',sans-serif}
+.b2b .b-tile .b-tc{font-size:13px;line-height:1.4;color:var(--muted)}
+.b2b .b-steps.b-fly{grid-template-columns:repeat(3,minmax(0,1fr))}
+.b2b .b-fly b{display:block;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:17px;margin:8px 0 4px}
+@media (max-width:760px){.b2b .b-steps.b-fly{grid-template-columns:1fr}}
 .b2b .b-cta-row .btn{display:inline-block}
 .b2b .b-sheet{background:var(--surface);border:var(--bd);box-shadow:var(--sh-lg)}
 .b2b .b-sheet-h{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 16px;border-bottom:var(--bd);
@@ -287,7 +291,7 @@ PAGE_CSS = """
 .b2b .b-chips li{border:1px solid var(--line-soft);padding:2px 9px;font-size:13px;font-weight:700;background:var(--surface-2);margin:0}
 .b2b pre{margin:0 0 12px;padding:14px;background:var(--ink);color:#FFF9EC;font-size:13px;line-height:1.55;overflow-x:auto;max-width:100%;border:1px solid var(--line-soft)}
 :root[data-theme="dark"] .b2b pre{background:#0C0A09}
-.b2b pre code{font-family:ui-monospace,'Cascadia Mono',Menlo,Consolas,monospace;white-space:pre}
+.b2b pre code{color:inherit;font-family:ui-monospace,'Cascadia Mono',Menlo,Consolas,monospace;white-space:pre}
 .b2b .b-note{font-size:14px;line-height:1.5;color:var(--muted);border-left:3px solid var(--violet);padding-left:12px;margin:0}
 .b2b .b-tbl{overflow-x:auto;max-width:100%;border:var(--bd);background:var(--surface)}
 .b2b table{border-collapse:collapse;width:100%;font-size:14.5px;font-variant-numeric:tabular-nums}
@@ -386,7 +390,44 @@ TABS_JS = """
 """
 
 
-def _hero(f) -> str:
+def _signed(v, unit="%") -> str:
+    return "" if v is None else f"{v:+.1f}{unit}"
+
+
+def movers(snap: dict | None, n: int = 3) -> list:
+    """The n products whose share of their category moved most in 30 days, each with 50+ mentions.
+    Read from the daily index snapshot; empty when there is none, so nothing is ever made up."""
+    rows = []
+    for cat, vs in ((snap or {}).get("vendors") or {}).items():
+        for r in vs:
+            if (r.get("mentions_now") or 0) >= 50 and r.get("share_change_pts") is not None:
+                rows.append((abs(r["share_change_pts"]), cat, r))
+    rows.sort(key=lambda x: -x[0])
+    return [(cat, r) for _a, cat, r in rows[:n]]
+
+
+def _telemetry(f, snap) -> str:
+    """The live strip under the hero: the index, today's panel and the three biggest product moves."""
+    from vendors import category_label, skill_label
+    tiles = []
+    if snap:
+        tiles.append(("Hiring Index", f"{snap['index']:.1f}",
+                      f"{_signed((snap.get('chg') or {}).get('30'))} in 30 days, base 100", "/index"))
+    tiles.append(("Live roles", _n(f["live_postings"]), f"on {_n(f['boards'])} employer boards", "/jobs"))
+    if f.get("new_24h"):
+        tiles.append(("New in 24 hours", _n(f["new_24h"]), "first seen on the employer's own board", "/jobs"))
+    for cat, r in movers(snap):
+        label = category_label(cat)
+        tiles.append((skill_label(r["skill"]), f"{r['share_change_pts']:+.2f} pts",
+                      f"share of {label} mentions, 30 days", "/index/vendors"))
+    cells = "".join(f'<a class="b-tile" href="{_e(u)}"><span class="b-tk">{_e(k)}</span><b>{_e(v)}</b>'
+                    f'<span class="b-tc">{_e(c)}</span></a>' for k, v, c, u in tiles)
+    asof = f"Index and products as of {_e(snap['as_of'])}; " if snap else ""
+    return (f'<div class="b-tele" role="group" aria-label="Live figures">{cells}</div>'
+            f'<p class="b-asof">{asof}roles and boards as of {_e(f["as_of"])}.</p>')
+
+
+def _hero(f, snap=None) -> str:
     rows = [
         ("Live postings", _n(f["live_postings"]), f"Read from the employer's own board. Not a count of employers or of people."),
         ("Employer boards", _n(f["boards"]), f"{_n(f['employers'])} employer names; {f['location_scopes']} location scopes."),
@@ -397,26 +438,40 @@ def _hero(f) -> str:
     rows_html = "".join(
         f'<div class="b-row"><span class="b-l">{_e(l)}</span><span class="b-v">{_e(v)}</span><span class="b-c">{_e(c)}</span></div>'
         for l, v, c in rows)
-    cover = _mailto("Coverage report request",
-                    "Organisation:\nNames, sectors or region to cover:\nWhat you want to measure:\nNumber of analysts:\n")
+    diff = _mailto("Hiring diff request",
+                   "Organisation:\nCompanies, programme or region to compare:\nWhat decision it feeds:\n")
     return f"""
 <div class="b-hero">
   <div>
-    <h1>Hiring data from the employer's own careers page</h1>
-    <p class="b-lede">A daily panel of live roles read from {_n(f['boards'])} employer boards, resolved to {_n(f['tickers'])} tickers,
-    with same-store indices so a board we add never looks like a hiring surge. Delivered by API and as daily Parquet.
-    Every series is flagged where our own reading changed.</p>
+    <h1>Live hiring data from {_n(f['boards'])} employer boards, read every day.</h1>
+    <p class="b-lede">Same-store hiring, skill shifts and visa signals, read straight from employers' own hiring systems.
+    Published once a day and never revised. By API, daily Parquet or a one-page brief.</p>
     <div class="b-cta-row">
-      <a class="btn primary" href="{_e(cover)}">Get a coverage report for your names</a>
-      <a class="btn" href="#buy">How buying works</a>
+      <a class="btn primary" href="/index">Explore the live index</a>
+      <a class="btn" href="{_e(diff)}">Get a hiring diff for your names</a>
     </div>
-    <p class="b-asof" style="margin-top:14px">Postings, boards and history as of {_e(f['as_of'])}; tickers and exports as of {_e(f['ledger_as_of'])}. Coverage reports are free and carry no obligation.</p>
+    <p class="b-seek"><a href="/">Looking for a job? Search live roles &rarr;</a></p>
   </div>
   <div class="b-sheet" role="group" aria-label="The panel today">
     <div class="b-sheet-h">The panel today <span>as of {_e(f['as_of'])}</span></div>
     {rows_html}
   </div>
-</div>"""
+</div>
+{_telemetry(f, snap)}"""
+
+
+def _flywheel(f) -> str:
+    steps = [
+        ("Read at the source", f"{_n(f['boards'])} employer boards and applicant-tracking systems, read daily. No aggregators, no reposts."),
+        ("Used by job seekers and AI assistants", "People search the same roles here and through Claude, ChatGPT and Cursor, so a stale or wrong row gets reported and fixed."),
+        ("Sold as intelligence", "The cleaned panel becomes same-store indices, skill shares and visa signals for funds, universities and governments."),
+    ]
+    items = "".join(f"<li><b>{_e(t)}</b>{_e(d)}</li>" for t, d in steps)
+    return f"""
+<section id="why" aria-labelledby="h-why">
+  <h2 id="h-why">Why the data company runs a job board</h2>
+  <ol class="b-steps b-fly">{items}</ol>
+</section>"""
 
 
 def _segments() -> str:
@@ -435,15 +490,14 @@ def _segments() -> str:
   </div>
   <div>
     <ul class="b-chips" aria-label="Endpoints and datasets">{chips}</ul>
-    <pre><code>{_e(s['code'])}</code></pre>
+    <pre tabindex="0"><code>{_e(s['code'])}</code></pre>
     <p class="b-asof">Usual plan: {_e(s['tier'])}. Python client, CLI and MCP tool are on the <a class="b-u" href="/docs">documentation page</a>.</p>
   </div>
 </div>""")
     return f"""
 <section id="who" aria-labelledby="h-who">
   <h2 id="h-who">The question each team asks, and the call that answers it</h2>
-  <p>Every endpoint below exists today. Entity keys: <code>T:NVDA</code> ticker, <code>S:Financials</code> sector,
-  <code>I:Semiconductors</code> industry, <code>C:Name</code> employer. Add <code>|sourced</code> to drop inferred sector labels.</p>
+  <p>Every endpoint below is live today.</p>
   <div class="b-tabs" role="tablist" aria-label="Choose your team">{''.join(tabs)}</div>
   {''.join(panels)}
 </section>"""
@@ -459,11 +513,10 @@ def _delivery(f) -> str:
     return f"""
 <section id="delivery" aria-labelledby="h-delivery">
   <h2 id="h-delivery">Delivered the way research desks already work</h2>
-  <p>Six daily Hive-partitioned Parquet datasets (<code>name/date=YYYY-MM-DD/part-0.parquet</code>, zstd) with a sha256 <code>_catalog.json</code>,
-  readable from pandas, DuckDB, Polars or Spark. Every workspace view is also an endpoint under <code>/v1/intel</code> on an organisation API key.
-  Catalog read 2026-11-16, 64 daily partitions each.</p>
+  <p>Six daily Parquet datasets for pandas, DuckDB, Polars or Spark (Hive-partitioned, zstd, sha256 catalog), and every workspace view
+  as a <code>/v1/intel</code> endpoint. Catalog read 2026-11-16, 64 daily partitions each.</p>
   <div class="b-tbl"><table>
-    <thead><tr><th>Dataset</th><th class="b-r">Rows</th><th class="b-r">Size</th><th aria-label="Relative size"></th><th>What is in it</th></tr></thead>
+    <thead><tr><th>Dataset</th><th class="b-r">Rows</th><th class="b-r">Size</th><th><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">Relative size</span></th><th>What is in it</th></tr></thead>
     <tbody>{rows}</tbody>
   </table></div>
 </section>"""
@@ -482,8 +535,7 @@ def _vendors() -> str:
     return f"""
 <section id="skills" aria-labelledby="h-skills">
   <h2 id="h-skills">What skills data shows</h2>
-  <p>Share of mentions among the tools in each category on {until}, and the change in points since {since},
-  on the same employers on both days. Shares are measured after our last tagging change, so a change in how we read postings cannot fake a trend.</p>
+  <p>Each tool's share of its category on {until}, and the change since {since}, on the same employers both days.</p>
   <div class="b-vcats">{"".join(cards)}</div>
 </section>"""
 
@@ -512,7 +564,7 @@ def _plans() -> str:
     return f"""
 <section id="buy" aria-labelledby="h-buy">
   <h2 id="h-buy">How buying works</h2>
-  <p>We sell by conversation and invoice, not by card checkout. That keeps the data licence, the seats and the delivery matched to what you need.</p>
+  <p>By conversation and invoice, not card checkout, so the licence, seats and delivery fit what you need.</p>
   <ol class="b-steps">
     <li><b>Coverage report</b><p>You send the names, sectors or region. We reply with what we cover, how well, and where the gaps are. Free.</p></li>
     <li><b>30-day trial</b><p>We create a trial organisation with two seats and the API. You test the endpoints on your own questions.</p></li>
@@ -522,28 +574,84 @@ def _plans() -> str:
 </section>"""
 
 
-def header_html(logo: str) -> str:
-    """The enterprise header: B2B destinations only, none of the consumer landing links."""
+# The one public header (design brief P1). Every page outside the app wears it: job
+# hubs, blog, legal, help, connectors and the hiring-intelligence pages. Two entry points
+# lead ("For job seekers", "For organisations"), then the job-seeker sections; the
+# hiring-intelligence pages add their own section sub-nav as a second row. The landing
+# page carries the same links in the app template (it also has the language picker).
+HEADER_CSS = """
+.b-hdr .links a.n{white-space:nowrap}
+.b-hdr:not(.collapsed) .links{gap:16px}
+.b-hdr .hamburger-btn{display:none}
+.site-header .b-hdr:not(.collapsed) .links,.site-header .b-hdr .links.open{display:flex !important}
+.b-hdr .logo{flex:none}
+.b-hdr.collapsed .hamburger-btn{display:grid;place-items:center;order:2;margin-left:12px;width:auto;height:auto;padding:12px;border:var(--bd);background:var(--surface);box-shadow:var(--sh)}
+.b-hdr.collapsed .links.open .menu-cta{display:flex}
+.b-hdr .nav-actions{display:flex;align-items:center;gap:8px}
+.nav .links a.n-entry[aria-current="page"]{background:var(--lime-soft);color:var(--text);box-shadow:inset 0 -2px 0 var(--line)}
+.b-hdr:not(.collapsed) .links a.n-entry[data-entry="orgs"]{margin-right:8px}
+.b-hdr:not(.collapsed) .links a.n-entry[data-entry="orgs"]::after{content:"";position:absolute;right:-13px;top:20%;bottom:20%;border-right:1.5px solid var(--line-soft)}
+.b-hdr .links a.n-entry{position:relative}
+.b-sub{border-top:1.5px solid var(--line-soft);background:var(--surface-2)}
+.b-sub .wrap{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding-top:6px;padding-bottom:6px}
+.b-sub .wrap::-webkit-scrollbar{display:none}
+.b-sub a{flex:none;font-weight:700;font-size:14px;padding:7px 10px;color:var(--text);text-decoration:none;white-space:nowrap;min-height:32px;display:inline-flex;align-items:center}
+.b-sub a:hover{background:var(--lime-soft)}
+.b-sub a[aria-current="page"]{box-shadow:inset 0 -3px 0 var(--violet)}
+.b-sub .b-sub-cta{margin-left:auto;color:var(--link,#4A2FB8)}
+@media (max-width:520px){.b-hdr .logo-by{display:none}}
+"""
+
+ENTRY_LINKS = (("seekers", "For job seekers", "/"), ("orgs", "For organisations", f"/{SLUG}"))
+SEEKER_LINKS = (("Job boards", "/#boards"), ("Earn coins", "/#refer"), ("Docs", "/docs"))
+
+
+# Outside the f-strings below: a backslash inside an f-string expression is a SyntaxError
+# before Python 3.12, and CI runs 3.11.
+_CUR = ' aria-current="page"'
+
+
+def subnav_html(current: str = "") -> str:
+    """The hiring-intelligence section nav, a second header row on those pages only."""
     links = [("Overview", f"/{SLUG}")] + [(a["slug"].title(), f"/{SLUG}/{a['slug']}") for a in AUDIENCES.values()] + [
-        ("Skills", f"/{SLUG}#skills"), ("API docs", "/docs")]
-    nav = "".join(f'<a href="{h}" class="n">{_e(t)}</a>' for t, h in links)
+        ("Skills", f"/{SLUG}#skills"), ("API docs", "/docs"), ("Employers", "/employers")]
+    items = "".join(
+        f'<a href="{h}"{_CUR if h == current else ""}>{_e(t)}</a>' for t, h in links)
+    return (f'<nav class="b-sub" aria-label="Hiring intelligence"><div class="wrap">{items}'
+            f'<a class="b-sub-cta" href="/{SLUG}#contact">Get in touch</a></div></nav>')
+
+
+def header_html(logo: str, active: str = "", subnav: str = "", extra_actions: str = "") -> str:
+    """The public header. `active` is "seekers" or "orgs" (marks that entry point as the
+    current section), `subnav` a second row (subnav_html), `extra_actions` controls placed
+    before Sign in (the site pages' theme toggle)."""
+    entries = "".join(
+        f'<a href="{h}" class="n n-entry" data-entry="{k}"{_CUR if k == active else ""}>{_e(t)}</a>'
+        for k, t, h in ENTRY_LINKS)
+    rest = "".join(f'<a href="{h}" class="n">{_e(t)}</a>' for t, h in SEEKER_LINKS)
+    primary = (f'<a class="btn primary" href="/{SLUG}#contact">Get in touch</a>' if active == "orgs"
+               else '<a class="btn primary" href="/?auth=sign-up">Get started</a>')
     return f"""<header class="site-header"><div class="wrap nav b-hdr" id="bHdr">{logo}
-<nav class="links" id="bLinks" aria-label="Hiring intelligence">{nav}
-<div class="menu-cta"><a class="btn" href="/?auth=sign-in">Sign in</a><a class="btn primary" href="/{SLUG}#contact">Get in touch</a></div></nav>
-<div class="nav-actions"><a class="btn" href="/?auth=sign-in">Sign in</a><a class="btn primary" href="/{SLUG}#contact">Get in touch</a></div>
+<nav class="links" id="bLinks" aria-label="Site">{entries}{rest}
+<div class="menu-cta"><a class="btn" href="/?auth=sign-in">Sign in</a>{primary}</div></nav>
+<div class="nav-actions">{extra_actions}<a class="btn primary" href="/?auth=sign-in">Sign in</a></div>
 <button class="icon-btn hamburger-btn" id="bBurger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="bLinks">
 <svg viewBox="0 0 24 24" class="ico-burger" fill="none" stroke="currentColor"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
 <svg viewBox="0 0 24 24" class="ico-close" fill="none" stroke="currentColor"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-</div></header><script>{HEADER_JS}</script>"""
+</div>{subnav}</header><script>{HEADER_JS}</script>"""
 
 
 HEADER_JS = """
 (function(){
   var h=document.getElementById("bHdr"),l=document.getElementById("bLinks"),b=document.getElementById("bBurger");
   if(!h||!b) return;
-  function set(open){l.classList.toggle("open",open);b.setAttribute("aria-expanded",open?"true":"false");document.documentElement.style.overflow=open?"hidden":"";
-    document.documentElement.style.setProperty("--top-h",h.parentNode.getBoundingClientRect().bottom+"px");}
-  var mq=window.matchMedia("(max-width:1200px)");
+  // --top-h places the open menu under the nav row. It is also the row's min-height, so
+  // it is measured from the row alone (not the header, which has the sub-nav under it:
+  // that fed the sub-nav's height back into the row) and only while the menu is open.
+  var root=document.documentElement.style;
+  function set(open){l.classList.toggle("open",open);b.setAttribute("aria-expanded",open?"true":"false");root.overflow=open?"hidden":"";
+    if(open) root.setProperty("--top-h",h.getBoundingClientRect().bottom+"px"); else root.removeProperty("--top-h");}
+  var mq=window.matchMedia("(max-width:1020px)");
   function fit(){h.classList.toggle("collapsed",mq.matches);if(!mq.matches)set(false);}
   mq.addEventListener?mq.addEventListener("change",fit):mq.addListener(fit);fit();
   b.addEventListener("click",function(){set(!l.classList.contains("open"));});
@@ -570,8 +678,7 @@ def _contact() -> str:
   <div class="b-contact">
     <div>
       <h2 id="h-contact">Tell us the universe you cover</h2>
-      <p>Send the names or sectors, how many analysts need access, and what you want to measure. We reply with a coverage read on your names
-      and a quote. Email reaches the people who built the pipeline, not a queue.</p>
+      <p>Send your names or sectors and how many analysts need access. You get a coverage read and a quote from the people who built the pipeline.</p>
       <p><a class="btn primary" href="{_e(sales)}">Email {SALES_EMAIL}</a></p>
       <p><a class="btn" href="tel:{SALES_PHONE_TEL}">{SALES_PHONE_DISPLAY}</a></p>
       <p class="b-asof">Security reports and support: support@guaqai.me.</p>
@@ -592,13 +699,13 @@ def _contact() -> str:
 </section>"""
 
 
-def page(base: str) -> tuple[str, str, str, list]:
+def page(base: str, snap: dict | None = None) -> tuple[str, str, str, list]:
     """(title, meta description, body html, json-ld blocks) for /hiring-intelligence."""
     f = FACTS
-    title = "Hiring intelligence for research desks and funds"
+    title = "Live hiring data from employers' own boards"
     description = (f"Daily hiring panel from {_n(f['boards'])} employer boards, mapped to {_n(f['tickers'])} tickers, "
                    "by API and Parquet, with same-store indices and stated limits. 30-day trial.")
-    body = (f'<div class="b2b-wrap">{_hero(f)}{_audience_chooser()}{_segments()}{_delivery(f)}{_vendors()}{_method()}{_plans()}'
+    body = (f'<div class="b2b-wrap">{_hero(f, snap)}<!--film-->{_audience_chooser()}{_flywheel(f)}{_segments()}{_delivery(f)}{_vendors()}{_method()}{_plans()}'
             f'{_faq()}{_contact()}</div><button type="button" class="b-theme" id="b2bTheme">Dark mode</button><script>{TABS_JS}</script><script>{FORM_JS}</script><script>{DAYS_JS}</script>')
     body = _live(body)
     url = f"{base}/{SLUG}"
@@ -666,18 +773,18 @@ AUDIENCES = {
         "short": "See what employers ask of graduates, by place and field, and where your syllabus falls short.",
         "title": "Hiring intelligence for universities and colleges",
         "h1": "Teach what employers are asking for this term",
-        "lede": ("For deans, curriculum committees and placement offices: live entry-level demand by city, field and skill, "
-                 "read from employer careers pages, set against the programmes you upload."),
+        "lede": ("Live entry-level demand by city, field and skill, set against the programmes you teach. "
+                 "For deans, curriculum committees and placement offices."),
         "who": "Universities, colleges, bootcamps, placement and career offices, skilling missions.",
         "cases": [
-            ("Read your brochures and syllabi", "Upload a programme brochure, course plan or syllabus (PDF, DOCX or TXT). We read the programmes, courses and the skills they teach with fixed rules, no AI model, you confirm the result, and the file itself is never stored. No document yet? Pick from a taxonomy of degrees, levels and specialisations.", "Document upload and programme catalogue"),
-            ("Curriculum gap against entry-level demand", "See the share of entry-level postings that ask for at least one skill you teach, which demanded skills are missing, which are emerging, and which taught skills see little demand.", "Curriculum coverage and skills gap"),
-            ("Demand for each programme", "Live entry-level roles, employers, cities, internships, stated entry pay, named graduating years, trend and roles abroad that state visa sponsorship. Thin programmes widen in labelled steps, with the count shown.", "Programme insights"),
+            ("Read your brochures and syllabi", "Upload a brochure, course plan or syllabus (PDF, DOCX or TXT), or pick from our degree catalogue. Read by fixed rules, not an AI model; you confirm the result and the file is never stored.", "Document upload and programme catalogue"),
+            ("Curriculum gap against entry-level demand", "How many entry-level postings ask for a skill you teach, which demanded skills you miss, which are rising, and which taught skills nobody asks for.", "Curriculum coverage and skills gap"),
+            ("Demand for each programme", "Entry-level roles, employers, cities, internships, stated pay, graduating years and visa-sponsored roles abroad, per programme.", "Programme insights"),
             ("Programme, campus and peer comparison", "Set programmes, campuses or schools against each other, or against a peer you define, on market demand only.", "Compare"),
-            ("Tool and concept tracking", "Follow a vendor tool such as vLLM next to a concept such as distributed training, with entry, mid and experienced splits, top employers and weekly flow.", "Concept tracker, skills with co-occurrence"),
+            ("Tool and concept tracking", "Track a tool like vLLM beside a concept like distributed training: seniority split, top employers, weekly flow.", "Concept tracker, skills with co-occurrence"),
             ("Placement outreach lists", "Employers hiring entry-level roles in your region and fields, ranked by open roles and recent openings, with CSV export for the placement team.", "Employers table"),
             ("Programme and branch planning by region", "Compare regions side by side: function mix, entry share, top employers and skills, so a seat-intake decision rests on current demand.", "Region scorecards"),
-            ("Evidence for accreditation and funding reviews", "A printable report and a CSV that lists every figure with its basis and date, for NAAC, NIRF and funding files. Your own placement outcomes are never guessed.", "Report and evidence export"),
+            ("Evidence for accreditation and funding reviews", "A printable report and a CSV with every figure's basis and date, ready for NAAC, NIRF and funding files.", "Report and evidence export"),
         ],
         "faq": [
             ("Can this tell us which graduates get hired?", "No. It measures what employers are asking for in live postings. It does not track individuals or placement outcomes."),
@@ -690,13 +797,13 @@ AUDIENCES = {
         "short": "Scorecards for your region, a prospect list of employers expanding in peer regions, and cluster site ranking.",
         "title": "Hiring intelligence for government, policy and investment-promotion bodies",
         "h1": "Know which employers are growing, and where they are not yet",
-        "lede": ("For investment-promotion agencies, SEZ and industrial-park authorities, state industry departments and labour "
-                 "ministries: where each sector hires, who is expanding nearby, and what demand looks like next quarter."),
+        "lede": ("Where each sector hires, who is expanding next door, and what demand looks like next quarter. "
+                 "For investment-promotion agencies, SEZ and park authorities, and labour ministries."),
         "who": "Investment-promotion agencies, SEZ and park authorities, state IT and industry departments, labour ministries, research staff.",
         "cases": [
-            ("Regional scorecards", "Roles, entry and experienced share, function and sector mix, top employers and skills per region, with foreign employers shown by sourced headquarters and, separately and labelled, by inferred home.", "Region scorecards"),
+            ("Regional scorecards", "Roles, seniority, function and sector mix, top employers and skills per region. Foreign employers by sourced headquarters, with inferred home labelled separately.", "Region scorecards"),
             ("FDI radar", "Foreign employers present in your region, newly appearing entrants, and which are hiring in peer regions but not yet in yours.", "FDI radar"),
-            ("Prospect lists for outreach", "Employers ranked by size and growth that hire in peer regions or sectors and have no open roles in yours, exported to CSV for your promotion team.", "Prospect list"),
+            ("Prospect lists for outreach", "Growing employers hiring in peer regions with no roles in yours yet, ranked and exported to CSV.", "Prospect list"),
             ("SEZ and cluster site ranking", "Rank candidate cities or countries on demand, growth, experienced-talent share and competition, with the weights you chose shown on the page.", "Cluster ranking"),
             ("Experienced-talent demand forecasts", "Weekly new-posting flow with a damped-trend forecast and 80% interval, always shown with the history it extends.", "Flow and forecast"),
         ],
@@ -711,13 +818,11 @@ AUDIENCES = {
         "short": "Private-company portfolios of any size against competitors, a deal screener, thesis market maps and a threat radar.",
         "title": "Hiring intelligence for venture capital, private equity, angels and accelerators",
         "h1": "Watch hiring across your portfolio, your competitors and your thesis",
-        "lede": ("For private-market investors (VC, PE, angels, accelerators, family offices, corporate development): paste your whole "
-                 "portfolio, large or small, and see how each company hires against its peers and competitors, which skills and tools "
-                 "its postings ask for, who is breaking out, and who is quietly moving into its territory. Listed companies and "
-                 "funds are on the Public markets page."),
+        "lede": ("Paste your portfolio. See who is scaling, who is stalling and who is moving into their market, "
+                 "from the roles they post. For VC, PE, angels, accelerators and corporate development."),
         "who": "Venture capital, private equity, family offices, angel networks, accelerators, corporate development.",
         "cases": [
-            ("Any portfolio, any size", "Paste or upload a list of up to 500 companies, private or listed, of any size. Every name is matched to the employers we read and shown with its status; names we do not cover yet can be requested, and the whole portfolio gets aggregate hiring, locations, skills, vendor mentions and competitors with a CSV export.", "Portfolio board"),
+            ("Any portfolio, any size", "Up to 500 companies, private or listed. Each is matched to the boards we read; missing ones can be requested. Hiring, locations, skills, vendors and competitors, with CSV export.", "Portfolio board"),
             ("Portfolio against competitors", "Same-store 30 and 90 day change, function mix, executive share and new cities per portfolio company, ranked against auto-picked peers.", "Portfolio and peers"),
             ("Private-company deal screener", "Unlisted employers ranked by recent same-store growth with sector and function focus, to find who is scaling before a round is announced.", "Deal screener"),
             ("Thesis market maps", "Enter skills or keywords for a theme and see which companies hire for it, how focused they are and how fast they grow.", "Market map"),
@@ -735,14 +840,14 @@ AUDIENCES = {
         "short": "Point-in-time hiring features per ticker, same-store series, datasets and an API.",
         "title": "Hiring data for public-markets funds, quant and research desks",
         "h1": "A clean, point-in-time hiring feature per ticker",
-        "lede": ("For public-markets investors (hedge funds, HFT and systematic desks, investment banks, equity and macro research): a daily panel "
-                 "resolved to tickers, with the same-store chain, restatement flags and Parquet delivery."),
+        "lede": ("A daily hiring panel resolved to tickers: same-store chain, restatement flags, point-in-time keys, Parquet delivery. "
+                 "For hedge funds, systematic desks, banks and research."),
         "who": "Hedge funds, HFT, systematic managers, investment banks, equity research, macro.",
         "cases": [
             ("Ticker hiring features", "Chained same-store index, 7 and 28 day change and knowledge_ts per ticker, joinable to a price panel without look-ahead.", "Tickers and series"),
-            ("Same-store series", "A board we add or repair is excluded from the chain, so a coverage change never reads as a hiring surge. Raw counts are labelled raw.", "Same-store index"),
+            ("Same-store series", "Boards we add or repair stay out of the chain, so coverage never reads as a surge. Raw counts are labelled raw.", "Same-store index"),
             ("Movers, sectors and visa breaks", "Biggest changes by sector, industry and size band; stated visa-sponsorship shifts only, never inferred.", "Movers, sectors"),
-            ("Daily Parquet datasets", "Six Hive-partitioned datasets with a sha256 catalog, readable from pandas, DuckDB, Polars or Spark.", "Datasets"),
+            ("Daily Parquet datasets", "Seven Hive-partitioned datasets with a sha256 catalog, readable from pandas, DuckDB, Polars or Spark.", "Datasets"),
             ("API, client, CLI and MCP", "Every workspace view is an endpoint under /v1/intel on an organisation API key.", "Data and API"),
         ],
         "faq": [
@@ -768,8 +873,8 @@ def _audience_chooser() -> str:
     return f"""
 <section id="audiences" aria-labelledby="h-aud">
   <h2 id="h-aud">Choose your team</h2>
-  <p>The same panel, with a workspace and a page for each kind of buyer.</p>
   <nav class="b-aud" aria-label="Audiences">{cards}</nav>
+  <p class="b-seek"><a href="/intel/adopters">For sales teams: who just started hiring for a tool &rarr;</a></p>
 </section>"""
 
 
@@ -793,13 +898,13 @@ def audience_page(slug: str, base: str) -> tuple[str, str, str, list]:
     faq_html = "".join(f"<details><summary>{_e(q)}</summary><p>{_e(x)}</p></details>" for q, x in faq)
     body = f"""<div class="b2b-wrap">
 <p class="b-crumb"><a class="u" href="/{SLUG}">Hiring intelligence</a> / {_e(a['nav'])}</p>
-<div class="b-hero" style="padding-top:20px">
+<!--vh-open--><div class="b-hero" style="padding-top:20px">
   <div>
     <h1>{_e(a['h1'])}</h1>
     <p class="b-lede">{_e(a['lede'])}</p>
     <div class="b-cta-row">
       <a class="btn primary" href="{_e(cta)}">Get a free coverage report</a>
-      <a class="btn" href="#plan">Start with a free trial</a>
+      <a class="btn" href="#plan">Start with a free trial</a><!--vh-cta-->
     </div>
     <p class="b-asof" style="margin-top:14px">Figures as of {_e(f['as_of'])}. Built for: {_e(a['who'])}</p>
   </div>
@@ -809,7 +914,7 @@ def audience_page(slug: str, base: str) -> tuple[str, str, str, list]:
     <div class="b-row"><span class="b-l">Employer boards</span><span class="b-v">{_n(f['boards'])}</span><span class="b-c">{f['location_scopes']} location scopes.</span></div>
     <div class="b-row"><span class="b-l">Days of history</span><span class="b-v">{{DAYS}}</span><span class="b-c">Since {_e(f['panel_start'])}, updated daily.</span></div>
   </div>
-</div>
+</div><!--vh-close-->
 <section id="cases" aria-labelledby="h-cases">
   <h2 id="h-cases">What you can do with it</h2>
   <div class="b-uc">{cases}</div>
@@ -821,8 +926,8 @@ def audience_page(slug: str, base: str) -> tuple[str, str, str, list]:
 </section>
 <section id="plan" aria-labelledby="h-plan">
   <h2 id="h-plan">Free trial</h2>
-  <p>Start with a free 30-day trial organisation: {_e(trial['seats'])} seats and the API on your own questions.
-  After the trial we agree seats, history and daily Parquet delivery to fit your team, by conversation and invoice; there is no online checkout.</p>
+  <p>30 days free: {_e(trial['seats'])} seats and the API on your own questions. Then seats, history and Parquet delivery
+  sized to your team, by invoice.</p>
   <p class="b-cta-row"><a class="btn primary" href="{_e(cta)}">Email {SALES_EMAIL}</a><a class="btn" href="tel:{SALES_PHONE_TEL}">{SALES_PHONE_DISPLAY}</a></p>
 </section>
 <section id="faq" aria-labelledby="h-faq"><h2 id="h-faq">Questions we are asked first</h2>{faq_html}</section>

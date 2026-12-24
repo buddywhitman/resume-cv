@@ -158,3 +158,63 @@ customer at the address on the Dodo event, with a 24-hour customer-portal link t
 (or a pointer to Plan settings if the portal call fails). It sends only for a webhook-id the
 `webhook_events` table had not seen, so Dodo's redeliveries do not repeat it, and a failed send is
 logged, never a 500. Dodo's own retries of the charge are unchanged.
+
+## Monthly and yearly, side by side (D7 #449, BL-09, 2026-12-16)
+
+- The plans sheet shows each paid plan with two buttons, monthly and yearly, and each one starts its own
+  checkout (`data-interval`). Yearly appears only when `available_intervals()` can sell it.
+- **The 5-year plans are gone (2026-12-22):** not offered, not priced, not created or synced, and
+  `create_checkout` refuses `5y`. `LEGACY_PRODUCT_IDS` (`DODO_PRODUCT_*_5Y`) is read only by
+  `tier_for_product`, so a renewal or cancellation webhook for a subscription someone already holds
+  still maps to its tier.
+- **Yearly prices are set in Dodo, not here (2026-12-22).** The owner re-priced the annual products in
+  the Dodo dashboard. `read_live_prices` reads each annual product's base (USD) price and its
+  per-country localized prices; `interval_amount` uses them for the page (`pricing_table`, with the
+  saving worked out from the real amounts) and for the India mandate ceiling, so the page and the
+  charge agree. Cached 6 hours (`LIVE_TTL_S`), warmed at startup (`startup_check`) and refreshed in the
+  background; until the first read, or if Dodo is unreachable, the old formula (12 months less 20%)
+  stands in. A rule in a different currency from the band's is ignored. `sync_products` skips annual
+  products entirely (`DODO_PRICED_INTERVALS`), so a sync never writes over the owner's prices; monthly
+  prices are still set in this file and pushed by `sync --apply`.
+
+## Price research: exit question, Van Westendorp, fake doors (BL-20, 2026-12-16)
+
+`surveys.py`, stored first-party in `user_surveys` and `feature_waitlist` (the person typed the
+answer in, so it does not wait on the analytics banner):
+
+- **Exit question.** "Maybe later" on the plans sheet (`#payLater`, the only close that is a
+  decision) asks once a month per browser, signed-in free accounts only: "What stopped you
+  today?" with Price / I do not need it yet / I do not trust it will help / I could not pay /
+  Other (typed, kept server-side only, 300 characters).
+- **Van Westendorp.** Offered right after: four monthly prices (too cheap, bargain, getting
+  expensive, too expensive), in the band's currency. The intro line is the India copy for
+  INR bands and the visa-clock copy for US visitors. Out-of-order answers are kept and
+  flagged `consistent: false`.
+- **Fake doors.** On the tracker, after the first confirmed application: *Sponsor history*
+  for US visitors at USD 19 / 29 / 39 a month, *Introductions* for working people in India at
+  INR 399 / 499. The cell is a hash of the account id, so one person always sees one price.
+  Runs `FAKE_DOOR_START` (default 2027-01-11) for `FAKE_DOOR_DAYS` (21); never for Ultimate;
+  at most one tile a week. The click says the feature is not built, that nothing was charged
+  and no card is needed, and puts the account's own email on the list (no new email asked).
+
+Events: `survey_shown`, `survey_dismissed`, `survey_sent`, `fake_door_clicked` (browser) and
+`survey_recorded`, `waitlist_joined` (server); see docs/observability.md. Read results with
+`SELECT survey, answers FROM user_surveys` and `SELECT feature, price_shown, count(*) FROM
+feature_waitlist GROUP BY 1, 2`.
+
+## What a free account gets (2026-12-24)
+
+* Every list is its own best `FREE_TIER_ROWS` matches (at least 15). No per-day ledger on the feed.
+* `FREE_APPLY_LIMIT` (10) different roles a day can be applied to. The eleventh opens the plans
+  sheet (`paywall_shown` with `trigger=apply_limit`). Opening a counted role again is free.
+* The plans sheet never opens on an allowed Apply, or after one.
+* The map still keeps a ledger of the roles it has shown (`free_reveals.py`).
+
+**Debugging one person.** In Axiom: `['employed-server'] | where message contains '[free]' and
+message contains 'u:<clerk id>'` shows each feed served (`shown`, `eligible`, `apply_left`) and each
+apply claim (`allowed`, `left`). In PostHog: `feed_viewed` carries `shown`, `total`, `plan_tier`,
+`apply_left`; `apply_blocked` marks the limit.
+
+Why it changed: the old ten-a-day feed ledger left people with one or two roles. The onboarding
+wizard loaded a feed behind itself with a blank profile, those ten filled the ledger, and the real
+feed could show only the overlap.

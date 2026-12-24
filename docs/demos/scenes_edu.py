@@ -28,7 +28,7 @@ STEPS = [
     Step("open", prep=open_home("edu")),
     Step("snapshot", chapter="1. For group leadership: is the graduate market improving?", stories=("U1", "U2", "U4"),
          say="This is the universities workspace in Employed. Each chapter follows one role on campus, from group leadership to the professor planning next semester. "
-             "We start with leadership. Every figure comes from live postings on employers' own career pages. Today there are about one hundred ninety thousand entry-level roles, a quarter of all roles, "
+             "We start with leadership. Every figure comes from live postings on employers' own career pages. Today there are about two hundred thousand entry-level roles, a quarter of all roles, "
              "and about sixty-seven thousand were first seen in the last thirty days.",
          cap="For group leadership: live entry-level demand", focus=lambda pg: holder(pg, "Share of all roles", "New in 30 days"), zoom=1.2,
          cut="Employers hire graduates every day. This shows what for, live.", cutcap="Live graduate demand", facts=["Entry-level roles"]),
@@ -79,7 +79,7 @@ STEPS = [
          cap="Programmes, campuses and peers", show=tryit(lambda pg: click(pg, vis(pg, "Campus, school or peer"), 1500))),
     Step("insights", prep=tab("Programme insights"), chapter="4. For academic directors: what a degree should require", stories=("U19", "U20", "U21"),
          say="An academic director sets degree rules: internships, minors, exit points. Programme insights is the one-page market case for a programme. For the electronics programme we just saved, "
-             "about three thousand four hundred live entry-level roles, about four hundred twenty-five employers, and about a third of them internships. That tells you whether a mandatory internship is feasible. "
+             "about three thousand five hundred live entry-level roles, about four hundred thirty employers, and about a third of them internships. That tells you whether a mandatory internship is feasible. "
              "Every figure is labelled market side. None is a placement result.",
          cap="For academic directors: one programme's market", facts=["Entry-level roles"],
          cut="Pick a programme and see its roles, employers, cities and skills gap.", cutcap="Programme insights"),
@@ -117,7 +117,7 @@ STEPS = [
          cap="Geography for programme pages"),
     Step("tools-roles", prep=tab("Role explorer"), chapter="8. Everything else in the workspace", stories=("U23", "U29"),
          say="Role explorer lists the live roles behind any number, so a counsellor can show a student the actual postings, and every figure can be traced.", cap="Role explorer"),
-    Step("tools-news", prep=tab("News"), say="News gathers hiring headlines for the employers and sectors you follow.", cap="News"),
+    Step("tools-news", prep=both(tab("News"), news("Infosys")), say="News gathers hiring headlines for the employers and sectors you follow.", cap="News"),
     Step("tools-settings", prep=tab("Settings"), say="Settings keep your regions, programmes and saved concepts, so the workspace opens where you left it.", cap="Settings"),
     Step("help", prep=wait(300), say="Every screen has a help guide that explains what it measures and how to read it. Take the tour replays a short walkthrough.",
          cap="Built-in help and tour", show=tryit(help_guide)),

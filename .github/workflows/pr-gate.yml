@@ -1,0 +1,80 @@
+name: PR gate
+
+# The one check the beta and main rulesets require, so GitHub auto-merge has something to wait
+# for. Without a required check every PR counts as mergeable the moment it opens, and GitHub
+# refuses to arm auto-merge ("Pull request is in unstable status").
+#
+# Scraper CI is path-filtered, so a docs-only PR never gets a unit-tests run; requiring
+# unit-tests directly would leave those PRs blocked forever. This job runs on every PR: when the
+# PR touches a path Scraper CI watches, it waits for that run's jobs on the head commit and passes
+# only if none failed; otherwise it passes at once. Runs hosted (public repo: free minutes) and
+# never checks out the PR's code, so it executes nothing from the branch.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, labeled]
+    branches: [beta, main]
+
+# No cancel-in-progress: a draft opened and then marked ready fires two events on one commit,
+# and the cancelled first run showed up as a red ci-gate next to the green one. Each run polls
+# only its own head commit, so an older run finishing late changes nothing.
+
+permissions:
+  checks: read
+  actions: read
+  pull-requests: read
+  contents: read
+
+jobs:
+  ci-gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Wait for Scraper CI when it applies
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+          HEAD_REF: ${{ github.head_ref }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          # The promotion PR (release/next) carries what beta already tested; Scraper CI skips it.
+          if [ "$HEAD_REF" = "release/next" ]; then echo "promotion PR: nothing to wait for"; exit 0; fi
+          # Same watched paths as scraper-ci.yml's pull_request filter.
+          files=$(gh api --paginate "repos/$REPO/pulls/$PR/files?per_page=100" --jq '.[].filename')
+          watched=$(printf '%s\n' "$files" | grep -E '^(scraper/|deploy\.ps1$|scripts/(deploy_manual|secret_scan|ci_already_tested)\.sh$|\.github/workflows/scraper-ci\.yml$)' | grep -vE '^scraper/.*\.md$' || true)
+          if [ -z "$watched" ]; then echo "no path Scraper CI watches changed: pass"; exit 0; fi
+          echo "Scraper CI applies; waiting for its jobs on $SHA"
+          for i in $(seq 1 160); do
+            # A newer commit on the PR makes this run moot: GitHub gates the merge on the
+            # check of the current head. Without this, every force-push turned the old head's
+            # cancelled Scraper CI into a red ci-gate and a failure email.
+            head=$(gh api "repos/$REPO/pulls/$PR" --jq .head.sha)
+            if [ "$head" != "$SHA" ]; then echo "superseded by $head: nothing left to gate"; exit 0; fi
+            # Several events on one commit (opened, labeled, ready_for_review) each start a
+            # gate. The newest one decides (GitHub reads the latest check of a name); older
+            # ones step aside instead of polling for 40 minutes in parallel.
+            newer=$(gh api "repos/$REPO/actions/runs?head_sha=$SHA&event=pull_request&per_page=50" \
+              --jq "[.workflow_runs[] | select(.name==\"PR gate\" and .id > $RUN_ID)] | length")
+            if [ "$newer" -gt 0 ]; then echo "a newer gate run on $SHA decides"; exit 0; fi
+            # Only the latest run of each job counts: a run cancelled because the label
+            # started a fuller one is not a failure.
+            runs=$(gh api "repos/$REPO/commits/$SHA/check-runs?per_page=100" \
+              --jq '[.check_runs[] | select(.app.slug=="github-actions" and (.name=="unit-tests" or .name=="integration-tests" or (.name|startswith("browser"))))]
+                    | group_by(.name) | map(max_by(.id))')
+            n=$(jq 'length' <<<"$runs")
+            pending=$(jq '[.[]|select(.status!="completed")]|length' <<<"$runs")
+            # A job cancelled because a newer Scraper CI run on this commit replaced it (the
+            # full-ci label) is pending until that run has created its own jobs; it is a
+            # failure only once no Scraper CI run on this commit is still going.
+            active=$(gh api "repos/$REPO/actions/runs?head_sha=$SHA&event=pull_request&per_page=50" \
+              --jq '[.workflow_runs[] | select(.name=="Scraper CI" and .status!="completed")] | length')
+            cancelled=$(jq '[.[]|select(.status=="completed" and .conclusion=="cancelled")]|length' <<<"$runs")
+            if [ "$active" -gt 0 ]; then pending=$((pending + cancelled)); fi
+            bad=$(jq -r --argjson live "$active" '[.[]|select(.status=="completed" and (.conclusion|IN("success","skipped","neutral")|not) and ($live == 0 or .conclusion != "cancelled"))|"\(.name)=\(.conclusion)"]|join(" ")' <<<"$runs")
+            if [ -n "$bad" ]; then echo "::error::Scraper CI failed: $bad"; exit 1; fi
+            if [ "$n" -gt 0 ] && [ "$pending" -eq 0 ]; then echo "Scraper CI passed ($n jobs)"; exit 0; fi
+            sleep 15
+          done
+          echo "::error::Scraper CI did not finish within 40 minutes"; exit 1

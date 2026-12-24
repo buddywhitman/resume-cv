@@ -8,7 +8,12 @@ HERE = Path(__file__).resolve().parent.parent
 
 class SeoAttribution(unittest.TestCase):
     def test_hub_cta_has_utm(self):
-        self.assertIn("utm_source=seo&amp;utm_medium=hub", (HERE / "job_hubs.py").read_text(encoding="utf-8"))
+        # The hub's sign-up link keeps search attribution (and, since D3, the hub's own intent).
+        import job_hubs
+        sc = next(iter(job_hubs.PLACES))
+        link = job_hubs._cta_link({"kind": "place", "scope": sc})
+        self.assertTrue(link.startswith("/?utm_source=seo&utm_medium=hub&utm_campaign=jobs"), link)
+        self.assertIn('href="{_e(_cta_link(spec))}" data-carry', (HERE / "job_hubs.py").read_text(encoding="utf-8"))
 
     def test_blog_cta_has_utm_and_hub_tracked(self):
         s = (HERE / "dashboard.py").read_text(encoding="utf-8")

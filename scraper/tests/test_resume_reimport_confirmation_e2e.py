@@ -100,8 +100,8 @@ async def test_resume_reimport_shows_its_own_confirmation():
                 # step 0, which is "resume" outside editOnly.
                 await page.locator("#profileBtn").click()
                 # Wide header: the avatar opens a menu; "Your profile" in it navigates.
-                if await page.locator("#acctPop .acct-item").is_visible():
-                    await page.locator("#acctPop .acct-item").click()
+                if await page.locator("#acctPop .acct-item[data-go=\"profile\"]").is_visible():
+                    await page.locator("#acctPop .acct-item[data-go=\"profile\"]").click()
                 await page.wait_for_selector("#pfReset", timeout=10000)
                 await page.locator("#pfReset").click()
                 await page.wait_for_selector("#obResumeFile", state="attached", timeout=10000)

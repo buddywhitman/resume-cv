@@ -59,7 +59,7 @@ Each row is an issue labelled `decision`. The recommendation is what ships if no
 | D9 (#451) | Weekly email for free users | (a) none; (b) opt-in weekly digest of new eligible roles; (c) default-on | **(b)**: asked at sign-in, consent stored (DPDP) | 2027-01-05 |
 | D10 (#452) | Source-of-truth repository | (a) keep shipping in `resume-cv`; (b) finish the split to `Guaq-AI/employed` first | **(b) before the onboarding rewrite (W5)**. The split script exists; every week of delay adds merge debt | 2026-12-22 |
 | D11 (#453) | `/map` default geography | (a) world; (b) visitor's country by Cloudflare `CF-IPCountry` | **(a) for the canonical, crawlable `/map`; reels link `/map/india` directly**; the no-questions app map reads the country header | done in #442 |
-| D12 (#454) | Office-level geocoding beyond Bengaluru | (a) city-level everywhere; (b) office-level for the top cities | **(a) now**. Office-level only where a careers page states the address; never guess a campus | 2027-02-01 |
+| D12 (#454) | Office-level geocoding beyond Bengaluru | (a) city-level everywhere; (b) office-level for the top cities | **Decided 2026-12-22: the most accurate address available**: the employer's stated address, then a mapped building named for it, then a published tech-park tenant list; never a campus without evidence | 2027-02-01 |
 | D13 (#455) | MCP/API on the free plan | (a) none; (b) 50 read-only calls a month; (c) unlimited | **(b)**; full API, alerts API and datasets from Pro | 2027-01-12 |
 | D14 (#456) | Heavy compute placement | edge node, laptop or hosted runners | **Never the edge node** for LLMs or simulations (no ollama there). Persona simulators and the gold-label annotator run on the laptop (`ops/laptop/drain.py`) or on hosted runners inside the Free-plan budget | done (standing order) |
 
@@ -106,7 +106,7 @@ Each row is an issue labelled `decision`. The recommendation is what ships if no
 
 **Considerations:**
 - `/jobs` and `/map` stay complementary. `/jobs` is the listing layer; `/map` is the visual, shareable layer and links to its twin. They must never carry the same list of roles, or they compete for the same query.
-- **Next pages:** new-grad and entry-level by city (`/map/<country>/<city>` × persona); a finer land bitmap for country frames (0.5°, built offline by `build_city_coords.py`); hreflang only once pages are translated (today they are English-only, on purpose).
+- **Next pages:** new-grad and entry-level by city (`/map/<country>/<city>/entry-level`, shipped); a finer land bitmap for country frames (0.5° Natural Earth, `build_land_mask.py`, shipped); hreflang only once pages are translated (today they are English-only, on purpose).
 - **IndexNow** submits only from the production database. Bing feeds ChatGPT search and Copilot, so `/llms.txt` should list `/map` and `/jobs` roots.
 - **Measure:** Search Console and Bing Webmaster impressions per hub family, `seo_audit.py` clean on every release, and the share-image click-through from DMs (UTM).
 

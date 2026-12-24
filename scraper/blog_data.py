@@ -5,11 +5,11 @@ Edit markdown source in scraper/content/blogs/*.md and run:
     python scraper/scripts/maintenance/build_blogs.py
 """
 
-BLOG_AS_OF = '2026-12-22T06:03:18Z'
+BLOG_AS_OF = '2026-12-24T05:32:46Z'
 
-BLOG_SCHEDULED = (('bosch-india-graduate-apprentice-fresher-programs', '2026-12-25T03:30:00Z'), ('genpact-fresher-jobs-nextgen-campus-program', '2026-12-24T13:30:00Z'), ('hcl-techbee-after-class-12-fee-stipend-salary', '2026-12-24T03:30:00Z'), ('hcltech-amp-fresher-program-ascend-momentum-polaris', '2026-12-23T13:30:00Z'), ('how-many-job-postings-state-visa-sponsorship', '2026-12-22T13:30:00Z'), ('job-offer-asking-for-money-deposit-fraud-india', '2026-12-25T08:30:00Z'), ('kolkata-ahmedabad-jobs-for-freshers', '2026-12-23T08:30:00Z'), ('nvidia-india-jobs-freshers', '2026-12-23T03:30:00Z'), ('vlsi-chip-design-jobs-freshers-india', '2026-12-22T08:30:00Z'), ('wipro-fresher-programs-elite-turbo-wilp', '2026-12-24T08:30:00Z'))
+BLOG_SCHEDULED = (('bosch-india-graduate-apprentice-fresher-programs', '2026-12-25T03:30:00Z'), ('genpact-fresher-jobs-nextgen-campus-program', '2026-12-24T13:30:00Z'), ('internships-in-india-december-2026', '2026-12-25T03:30:00Z'), ('job-offer-asking-for-money-deposit-fraud-india', '2026-12-25T08:30:00Z'), ('wipro-fresher-programs-elite-turbo-wilp', '2026-12-24T08:30:00Z'))
 
-BLOG_SLUGS = ('micron-india-jobs-sanand-hyderabad', 'qualcomm-india-fresher-jobs-2027-campus-hire', 'is-indian-job-market-bad-freshers-2026', 'cisco-india-fresher-jobs', 'swiggy-fresher-jobs-early-careers', 'massachusetts-pay-range-job-posting-rule', 'most-common-entry-level-job-titles-india', 'cover-letter-india-freshers', 'new-jersey-pay-transparency-job-postings', 'product-manager-jobs-for-freshers-india', 'minnesota-salary-range-job-posting-rule', 'capgemini-off-campus-hiring-freshers', 'accenture-fresher-hiring-india', 'pay-fields-in-job-posting-data-research-checks', 'summer-internships-2027-is-it-too-late', 'uk-job-postings-that-show-salary', 'cognizant-genc-off-campus-hiring', 'government-internships-india-niti-drdo', 'california-job-posting-pay-scale-rule', 'ctc-to-in-hand-salary-freshers-india', 'nine-country-job-posting-scorecard-what-it-can-show', 'trainee-apprentice-graduate-engineer-trainee-jobs-india', 'do-job-postings-specify-batch-year-india', 'cvs-health-us-entry-level-tag-spot-check', 'do-entry-level-jobs-need-a-degree-india', 'germany-entry-level-job-postings-apprenticeships-definition', 'chennai-jobs-for-freshers', 'pune-jobs-for-freshers', 'new-york-pay-transparency-job-postings-remote', 'mumbai-jobs-for-freshers', 'uk-graduate-jobs-largest-entry-level-employers', 'pm-internship-scheme-should-you-join', 'infosys-off-campus-hiring-2026', 'us-entry-level-job-postings-what-the-tag-includes', 'delhi-ncr-jobs-for-freshers', 'one-employer-dominates-job-posting-count', 'hyderabad-jobs-for-freshers', 'bangalore-jobs-for-freshers', 'how-the-employed-hiring-index-works', 'job-posting-dates-posted-first-seen-last-seen', 'sap-jobs-for-freshers-india', 'how-to-check-job-posting-still-open', 'banks-hiring-freshers-india-goldman-jpmorgan-citi-dbs', 'big-four-fresher-jobs-india-ey-pwc', 'questions-to-ask-labour-market-data-vendor', 'core-engineering-jobs-for-freshers-india', 'remote-hybrid-job-postings-nine-countries', 'design-jobs-for-freshers-india', 'qa-testing-jobs-for-freshers-india', 'job-posting-data-point-in-time-look-ahead-bias', 'cybersecurity-jobs-for-freshers-india', 'job-posting-duplicates-vacancy-counts', 'cloud-devops-jobs-for-freshers-india', 'data-science-ai-jobs-for-freshers-india', 'ontario-job-posting-rules-2026-pay-ai-canadian-experience', 'marketing-content-jobs-for-freshers-india', 'washington-job-posting-pay-range-rule', 'customer-support-jobs-for-freshers-india', 'sales-business-development-jobs-for-freshers-india', 'job-posting-data-curriculum-review', 'non-tech-jobs-for-freshers-india', 'eu-pay-transparency-directive-job-applicants', 'hr-jobs-for-freshers-india', 'how-old-are-live-job-postings-india', 'job-posting-data-same-store-index', 'internships-in-india-where-they-are', 'do-us-job-postings-show-salary', 'who-is-hiring-freshers-india-now', 'software-engineer-fresher-skills-india', 'data-analyst-jobs-for-freshers-india', 'work-from-home-jobs-for-freshers-india', 'entry-level-jobs-by-city-india', 'tcs-fresher-hiring-2027-batch-status', 'india-entry-level-hiring-snapshot-december-2026', 'why-entry-level-jobs-ask-for-experience-india', 'deloitte-usi-analyst-eligibility-freshers', 'amazon-india-sde-eligibility-freshers', 'ltimindtree-eligibility-branch-batch-degree-criteria', 'hcltech-eligibility-branch-batch-degree-criteria', 'capgemini-eligibility-branch-batch-degree-criteria', 'cognizant-eligibility-branch-batch-degree-criteria', 'accenture-eligibility-branch-batch-degree-criteria', 'wipro-eligibility-branch-batch-degree-criteria', 'infosys-eligibility-branch-batch-degree-criteria', 'tcs-eligibility-branch-batch-degree-criteria', 'cgpa-to-percentage-converter-indian-universities', 'bsc-it-mathematics-software-jobs-india', 'diploma-lateral-entry-btech-placement-eligibility', 'online-distance-degrees-validity-it-jobs-india', 'tech-jobs-without-coding-dsa-freshers-india', 'applying-for-full-time-jobs-before-graduation-india', 'foreign-students-nri-eligibility-indian-it-jobs', 'medical-fitness-requirements-indian-it-companies', 'aicte-ugc-degree-recognition-off-campus-jobs', 'mtech-freshers-off-campus-eligibility-rules', 'immediate-joiner-notice-period-freshers-explained', 'bca-bsc-cs-graduates-sde-eligibility-india', '10th-12th-percentage-criteria-it-companies-india', 'education-gap-rules-indian-it-companies', 'reapplication-cooldown-period-indian-it-companies', 'batch-year-eligibility-cutoffs-indian-tech-hiring', 'backlog-rules-off-campus-hiring-drives-india', 'tech-companies-all-branches-allowed-directory', 'tech-companies-no-cgpa-cutoff-freshers', 'non-cs-engineering-branches-software-jobs-eligibility', 'early-career-tech-hiring-trends-2026', 'best-job-portals-for-freshers-india', 'state-of-ats-ingestion-460k-jobs')
+BLOG_SLUGS = ('amd-india-jobs-freshers', 'hcl-techbee-after-class-12-fee-stipend-salary', 'hcltech-amp-fresher-program-ascend-momentum-polaris', 'kolkata-ahmedabad-jobs-for-freshers', 'nvidia-india-jobs-freshers', 'how-many-job-postings-state-visa-sponsorship', 'vlsi-chip-design-jobs-freshers-india', 'micron-india-jobs-sanand-hyderabad', 'qualcomm-india-fresher-jobs-2027-campus-hire', 'is-indian-job-market-bad-freshers-2026', 'cisco-india-fresher-jobs', 'swiggy-fresher-jobs-early-careers', 'massachusetts-pay-range-job-posting-rule', 'most-common-entry-level-job-titles-india', 'cover-letter-india-freshers', 'new-jersey-pay-transparency-job-postings', 'product-manager-jobs-for-freshers-india', 'minnesota-salary-range-job-posting-rule', 'capgemini-off-campus-hiring-freshers', 'accenture-fresher-hiring-india', 'pay-fields-in-job-posting-data-research-checks', 'summer-internships-2027-is-it-too-late', 'uk-job-postings-that-show-salary', 'cognizant-genc-off-campus-hiring', 'government-internships-india-niti-drdo', 'california-job-posting-pay-scale-rule', 'ctc-to-in-hand-salary-freshers-india', 'nine-country-job-posting-scorecard-what-it-can-show', 'trainee-apprentice-graduate-engineer-trainee-jobs-india', 'do-job-postings-specify-batch-year-india', 'cvs-health-us-entry-level-tag-spot-check', 'do-entry-level-jobs-need-a-degree-india', 'germany-entry-level-job-postings-apprenticeships-definition', 'chennai-jobs-for-freshers', 'pune-jobs-for-freshers', 'new-york-pay-transparency-job-postings-remote', 'mumbai-jobs-for-freshers', 'uk-graduate-jobs-largest-entry-level-employers', 'pm-internship-scheme-should-you-join', 'infosys-off-campus-hiring-2026', 'us-entry-level-job-postings-what-the-tag-includes', 'delhi-ncr-jobs-for-freshers', 'one-employer-dominates-job-posting-count', 'hyderabad-jobs-for-freshers', 'bangalore-jobs-for-freshers', 'how-the-employed-hiring-index-works', 'job-posting-dates-posted-first-seen-last-seen', 'sap-jobs-for-freshers-india', 'how-to-check-job-posting-still-open', 'banks-hiring-freshers-india-goldman-jpmorgan-citi-dbs', 'big-four-fresher-jobs-india-ey-pwc', 'questions-to-ask-labour-market-data-vendor', 'core-engineering-jobs-for-freshers-india', 'remote-hybrid-job-postings-nine-countries', 'design-jobs-for-freshers-india', 'qa-testing-jobs-for-freshers-india', 'job-posting-data-point-in-time-look-ahead-bias', 'cybersecurity-jobs-for-freshers-india', 'job-posting-duplicates-vacancy-counts', 'cloud-devops-jobs-for-freshers-india', 'data-science-ai-jobs-for-freshers-india', 'ontario-job-posting-rules-2026-pay-ai-canadian-experience', 'marketing-content-jobs-for-freshers-india', 'washington-job-posting-pay-range-rule', 'customer-support-jobs-for-freshers-india', 'sales-business-development-jobs-for-freshers-india', 'job-posting-data-curriculum-review', 'non-tech-jobs-for-freshers-india', 'eu-pay-transparency-directive-job-applicants', 'hr-jobs-for-freshers-india', 'how-old-are-live-job-postings-india', 'job-posting-data-same-store-index', 'internships-in-india-where-they-are', 'do-us-job-postings-show-salary', 'who-is-hiring-freshers-india-now', 'software-engineer-fresher-skills-india', 'data-analyst-jobs-for-freshers-india', 'work-from-home-jobs-for-freshers-india', 'entry-level-jobs-by-city-india', 'tcs-fresher-hiring-2027-batch-status', 'india-entry-level-hiring-snapshot-december-2026', 'why-entry-level-jobs-ask-for-experience-india', 'deloitte-usi-analyst-eligibility-freshers', 'amazon-india-sde-eligibility-freshers', 'ltimindtree-eligibility-branch-batch-degree-criteria', 'hcltech-eligibility-branch-batch-degree-criteria', 'capgemini-eligibility-branch-batch-degree-criteria', 'cognizant-eligibility-branch-batch-degree-criteria', 'accenture-eligibility-branch-batch-degree-criteria', 'wipro-eligibility-branch-batch-degree-criteria', 'infosys-eligibility-branch-batch-degree-criteria', 'tcs-eligibility-branch-batch-degree-criteria', 'cgpa-to-percentage-converter-indian-universities', 'bsc-it-mathematics-software-jobs-india', 'diploma-lateral-entry-btech-placement-eligibility', 'online-distance-degrees-validity-it-jobs-india', 'tech-jobs-without-coding-dsa-freshers-india', 'applying-for-full-time-jobs-before-graduation-india', 'foreign-students-nri-eligibility-indian-it-jobs', 'medical-fitness-requirements-indian-it-companies', 'aicte-ugc-degree-recognition-off-campus-jobs', 'mtech-freshers-off-campus-eligibility-rules', 'immediate-joiner-notice-period-freshers-explained', 'bca-bsc-cs-graduates-sde-eligibility-india', '10th-12th-percentage-criteria-it-companies-india', 'education-gap-rules-indian-it-companies', 'reapplication-cooldown-period-indian-it-companies', 'batch-year-eligibility-cutoffs-indian-tech-hiring', 'backlog-rules-off-campus-hiring-drives-india', 'tech-companies-all-branches-allowed-directory', 'tech-companies-no-cgpa-cutoff-freshers', 'non-cs-engineering-branches-software-jobs-eligibility', 'early-career-tech-hiring-trends-2026', 'best-job-portals-for-freshers-india', 'state-of-ats-ingestion-460k-jobs')
 
 BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portals-for-freshers-india',
                                            'title': 'Best Job Portals for '
@@ -1430,7 +1430,8 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                 'class="copy-code-btn" '
                                                 'type="button" '
                                                 'aria-label="Copy '
-                                                'code">Copy</button></div><pre><code '
+                                                'code">Copy</button></div><pre '
+                                                'tabindex="0"><code '
                                                 'class="language-json">{\n'
                                                 '  &quot;title&quot;: '
                                                 '&quot;Staff Distributed '
@@ -1887,7 +1888,8 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                     'class="copy-code-btn" '
                                                     'type="button" '
                                                     'aria-label="Copy '
-                                                    'code">Copy</button></div><pre><code '
+                                                    'code">Copy</button></div><pre '
+                                                    'tabindex="0"><code '
                                                     'class="language-text">TypeScript '
                                                     '/ JavaScript   '
                                                     '████████████████████ '
@@ -6080,10 +6082,10 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                        'eligibility criteria '
                                                        'in this series.</p>'},
   'reapplication-cooldown-period-indian-it-companies': { 'slug': 'reapplication-cooldown-period-indian-it-companies',
-                                                         'title': 'Rejected '
-                                                                  'Once? The '
-                                                                  'Reapplication '
-                                                                  'Cooldown at '
+                                                         'title': 'Cooling '
+                                                                  'Period '
+                                                                  'After '
+                                                                  'Rejection: '
                                                                   'TCS, '
                                                                   'Infosys and '
                                                                   'Others',
@@ -6117,40 +6119,41 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                                         'triggers '
                                                                         'the '
                                                                         'clock.',
-                                                         'seo_title': 'Reapplication '
-                                                                      'Cooldowns '
-                                                                      'at TCS, '
-                                                                      'Infosys '
-                                                                      'and '
-                                                                      'Others',
-                                                         'seo_description': 'Most '
-                                                                            'large '
-                                                                            'Indian '
-                                                                            'IT '
-                                                                            'employers '
-                                                                            'make '
-                                                                            'you '
-                                                                            'wait '
+                                                         'seo_title': 'Infosys '
+                                                                      'and TCS '
+                                                                      'Cooling '
+                                                                      'Period '
+                                                                      'After '
+                                                                      'Rejection',
+                                                         'seo_description': 'The '
+                                                                            'cooling '
+                                                                            'period '
                                                                             'after '
                                                                             'a '
-                                                                            'rejection, '
+                                                                            'rejection '
+                                                                            'is '
                                                                             'commonly '
                                                                             '6 '
-                                                                            'months '
+                                                                            'months, '
                                                                             'and '
+                                                                            'reported '
                                                                             'closer '
                                                                             'to '
                                                                             '9 '
                                                                             'at '
                                                                             'Infosys. '
-                                                                            'Here '
-                                                                            'is '
-                                                                            'what '
+                                                                            'What '
                                                                             'starts '
                                                                             'the '
-                                                                            'clock.',
+                                                                            'clock '
+                                                                            'and '
+                                                                            'whether '
+                                                                            'a '
+                                                                            'new '
+                                                                            'email '
+                                                                            'helps.',
                                                          'published_at': '2026-10-14T07:30:00Z',
-                                                         'updated_at': '2026-10-14T07:30:00Z',
+                                                         'updated_at': '2026-12-24T05:00:00Z',
                                                          'author': { 'name': 'Guaq '
                                                                              'AI '
                                                                              'Research '
@@ -49599,6 +49602,618 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                             'Qualcomm&#x27;s '
                                                             'total '
                                                             'hiring.</p>'},
+  'how-many-job-postings-state-visa-sponsorship': { 'slug': 'how-many-job-postings-state-visa-sponsorship',
+                                                    'title': 'How Many Job '
+                                                             'Postings '
+                                                             'Actually Say '
+                                                             'They Sponsor '
+                                                             'Visas? US, UK, '
+                                                             'Canada, Germany',
+                                                    'description': 'Fewer than '
+                                                                   '1 in 300 '
+                                                                   'US job '
+                                                                   'postings '
+                                                                   'state that '
+                                                                   'they '
+                                                                   'sponsor '
+                                                                   'visas, '
+                                                                   'while 1 in '
+                                                                   '5 say they '
+                                                                   'will not. '
+                                                                   'Counts for '
+                                                                   'the US, '
+                                                                   'UK, Canada '
+                                                                   'and '
+                                                                   'Germany, '
+                                                                   'by level '
+                                                                   'and field.',
+                                                    'seo_title': 'Visa '
+                                                                 'Sponsorship '
+                                                                 'in Job '
+                                                                 'Postings: '
+                                                                 'US, UK, '
+                                                                 'Canada, '
+                                                                 'Germany',
+                                                    'seo_description': 'On 13 '
+                                                                       'December '
+                                                                       '2026, '
+                                                                       '0.29% '
+                                                                       'of '
+                                                                       '357,489 '
+                                                                       'live '
+                                                                       'US '
+                                                                       'postings '
+                                                                       'stated '
+                                                                       'visa '
+                                                                       'sponsorship '
+                                                                       'and '
+                                                                       '18% '
+                                                                       'refused '
+                                                                       'it. '
+                                                                       'UK, '
+                                                                       'Canada '
+                                                                       'and '
+                                                                       'Germany '
+                                                                       'compared, '
+                                                                       'plus '
+                                                                       'new '
+                                                                       'grad '
+                                                                       'and '
+                                                                       'software.',
+                                                    'published_at': '2026-12-22T13:30:00Z',
+                                                    'updated_at': '2026-12-22T13:30:00Z',
+                                                    'author': { 'name': 'Guaq '
+                                                                        'AI '
+                                                                        'Research '
+                                                                        'Team',
+                                                                'role': 'Career '
+                                                                        'and '
+                                                                        'Hiring '
+                                                                        'Research',
+                                                                'url': 'https://jobs.guaqai.me',
+                                                                'avatar_url': '/assets/brand/wordmark-light.png'},
+                                                    'category': 'Market '
+                                                                'Intelligence',
+                                                    'tags': [ 'visa-sponsorship',
+                                                              'h1b',
+                                                              'international-students',
+                                                              'uk-skilled-worker',
+                                                              'job-market-data'],
+                                                    'reading_time_minutes': 5,
+                                                    'word_count': 522,
+                                                    'featured': False,
+                                                    'og_image': 'https://jobs.guaqai.me/assets/hero-product.jpg',
+                                                    'faqs': [ { 'question': 'What '
+                                                                            'share '
+                                                                            'of '
+                                                                            'US '
+                                                                            'job '
+                                                                            'postings '
+                                                                            'say '
+                                                                            'they '
+                                                                            'sponsor '
+                                                                            'visas?',
+                                                                'answer': 'On '
+                                                                          '13 '
+                                                                          'December '
+                                                                          '2026, '
+                                                                          '1,020 '
+                                                                          'of '
+                                                                          '357,489 '
+                                                                          'live '
+                                                                          'US '
+                                                                          'postings '
+                                                                          'in '
+                                                                          'the '
+                                                                          'Employed '
+                                                                          'index '
+                                                                          'stated '
+                                                                          'that '
+                                                                          'the '
+                                                                          'employer '
+                                                                          'sponsors '
+                                                                          'visas: '
+                                                                          '0.29%. '
+                                                                          'Another '
+                                                                          '65,279 '
+                                                                          '(18.3%) '
+                                                                          'said '
+                                                                          'they '
+                                                                          'would '
+                                                                          'not '
+                                                                          'sponsor. '
+                                                                          'The '
+                                                                          'rest '
+                                                                          'did '
+                                                                          'not '
+                                                                          'say '
+                                                                          'either '
+                                                                          'way.'},
+                                                              { 'question': 'Do '
+                                                                            'US '
+                                                                            'new-grad '
+                                                                            'jobs '
+                                                                            'sponsor '
+                                                                            'visas?',
+                                                                'answer': 'Almost '
+                                                                          'none '
+                                                                          'say '
+                                                                          'so. '
+                                                                          'Only '
+                                                                          '4 '
+                                                                          'of '
+                                                                          '6,435 '
+                                                                          'live '
+                                                                          'US '
+                                                                          'new-grad '
+                                                                          'postings '
+                                                                          'stated '
+                                                                          'sponsorship, '
+                                                                          'while '
+                                                                          '1,679 '
+                                                                          '(26%) '
+                                                                          'said '
+                                                                          'they '
+                                                                          'would '
+                                                                          'not '
+                                                                          'sponsor. '
+                                                                          'Most '
+                                                                          'of '
+                                                                          'the '
+                                                                          'rest '
+                                                                          'are '
+                                                                          'silent, '
+                                                                          'which '
+                                                                          'is '
+                                                                          'not '
+                                                                          'a '
+                                                                          'refusal.'},
+                                                              { 'question': 'Is '
+                                                                            'the '
+                                                                            'UK '
+                                                                            'better '
+                                                                            'than '
+                                                                            'the '
+                                                                            'US '
+                                                                            'for '
+                                                                            'stated '
+                                                                            'visa '
+                                                                            'sponsorship?',
+                                                                'answer': 'Yes, '
+                                                                          'on '
+                                                                          'this '
+                                                                          'snapshot. '
+                                                                          '8.2% '
+                                                                          'of '
+                                                                          'live '
+                                                                          'UK '
+                                                                          'postings '
+                                                                          '(3,765 '
+                                                                          'of '
+                                                                          '45,887) '
+                                                                          'stated '
+                                                                          'sponsorship, '
+                                                                          'compared '
+                                                                          'with '
+                                                                          '0.29% '
+                                                                          'in '
+                                                                          'the '
+                                                                          'US. '
+                                                                          'UK '
+                                                                          'refusals '
+                                                                          'were '
+                                                                          'similar '
+                                                                          'to '
+                                                                          'the '
+                                                                          'US, '
+                                                                          'at '
+                                                                          '19.3%.'},
+                                                              { 'question': 'What '
+                                                                            'does '
+                                                                            'it '
+                                                                            'mean '
+                                                                            'if '
+                                                                            'a '
+                                                                            'job '
+                                                                            'posting '
+                                                                            'does '
+                                                                            'not '
+                                                                            'mention '
+                                                                            'visa '
+                                                                            'sponsorship?',
+                                                                'answer': 'Nothing '
+                                                                          'either '
+                                                                          'way. '
+                                                                          'Most '
+                                                                          'postings '
+                                                                          'are '
+                                                                          'silent. '
+                                                                          'Silence '
+                                                                          'is '
+                                                                          'not '
+                                                                          'a '
+                                                                          'refusal: '
+                                                                          'ask '
+                                                                          'the '
+                                                                          'recruiter, '
+                                                                          'and '
+                                                                          'check '
+                                                                          'the '
+                                                                          "employer's "
+                                                                          'past '
+                                                                          'sponsorship '
+                                                                          'filings '
+                                                                          'where '
+                                                                          'they '
+                                                                          'are '
+                                                                          'public.'}],
+                                                    'cross_links': [ { 'label': 'Foreign '
+                                                                                'students '
+                                                                                'and '
+                                                                                'NRIs: '
+                                                                                'eligibility '
+                                                                                'for '
+                                                                                'Indian '
+                                                                                'IT '
+                                                                                'jobs',
+                                                                       'url': '/blogs/foreign-students-nri-eligibility-indian-it-jobs'},
+                                                                     { 'label': 'UK '
+                                                                                'graduate '
+                                                                                'jobs: '
+                                                                                'the '
+                                                                                'largest '
+                                                                                'entry-level '
+                                                                                'employers',
+                                                                       'url': '/blogs/uk-graduate-jobs-largest-entry-level-employers'},
+                                                                     { 'label': 'How '
+                                                                                'the '
+                                                                                'Employed '
+                                                                                'hiring '
+                                                                                'index '
+                                                                                'works',
+                                                                       'url': '/blogs/how-the-employed-hiring-index-works'}],
+                                                    'data_sources': [ { '"Employed index': 'live '
+                                                                                           'postings '
+                                                                                           'on '
+                                                                                           '13 '
+                                                                                           'December '
+                                                                                           '2026 '
+                                                                                           'by '
+                                                                                           'country, '
+                                                                                           'with '
+                                                                                           'stated '
+                                                                                           'sponsorship '
+                                                                                           '(the '
+                                                                                           'posting '
+                                                                                           'says '
+                                                                                           'it '
+                                                                                           'sponsors) '
+                                                                                           'and '
+                                                                                           'refused '
+                                                                                           'sponsorship '
+                                                                                           '(the '
+                                                                                           'posting '
+                                                                                           'says '
+                                                                                           'it '
+                                                                                           'will '
+                                                                                           'not) '
+                                                                                           'counted '
+                                                                                           'separately."'}],
+                                                    'toc': [ { 'id': '1-what-we-counted',
+                                                               'text': '1. '
+                                                                       'What '
+                                                                       'we '
+                                                                       'counted',
+                                                               'level': 2},
+                                                             { 'id': '2-by-country',
+                                                               'text': '2. By '
+                                                                       'country',
+                                                               'level': 2},
+                                                             { 'id': '3-early-career-roles-in-the-us',
+                                                               'text': '3. '
+                                                                       'Early-career '
+                                                                       'roles '
+                                                                       'in the '
+                                                                       'US',
+                                                               'level': 2},
+                                                             { 'id': '4-software-engineering-in-the-us',
+                                                               'text': '4. '
+                                                                       'Software '
+                                                                       'engineering '
+                                                                       'in the '
+                                                                       'US',
+                                                               'level': 2},
+                                                             { 'id': '5-one-employer-half-the-us-total',
+                                                               'text': '5. One '
+                                                                       'employer, '
+                                                                       'half '
+                                                                       'the US '
+                                                                       'total',
+                                                               'level': 2},
+                                                             { 'id': '6-what-to-do-with-this',
+                                                               'text': '6. '
+                                                                       'What '
+                                                                       'to do '
+                                                                       'with '
+                                                                       'this',
+                                                               'level': 2},
+                                                             { 'id': 'limits',
+                                                               'text': 'Limits',
+                                                               'level': 2}],
+                                                    'html': '<p><strong>Fewer '
+                                                            'than 1 in 300 US '
+                                                            'job postings say '
+                                                            'they sponsor '
+                                                            'visas, and about '
+                                                            '1 in 5 say they '
+                                                            'will '
+                                                            'not.</strong> On '
+                                                            '13 December 2026, '
+                                                            '1,020 of 357,489 '
+                                                            'live US postings '
+                                                            'in the Employed '
+                                                            'index stated '
+                                                            'sponsorship '
+                                                            '(0.29%), and '
+                                                            '65,279 (18.3%) '
+                                                            'stated that the '
+                                                            'employer would '
+                                                            'not sponsor. The '
+                                                            'UK is the '
+                                                            'outlier: 8.2% of '
+                                                            'its postings say '
+                                                            'they '
+                                                            'sponsor.</p>\n'
+                                                            '<p>Checked on 13 '
+                                                            'December '
+                                                            '2026.</p>\n'
+                                                            '<h2 '
+                                                            'id="1-what-we-counted" '
+                                                            'class="blog-heading"><a '
+                                                            'href="#1-what-we-counted" '
+                                                            'class="heading-anchor" '
+                                                            'aria-hidden="true">#</a> '
+                                                            '1. What we '
+                                                            'counted</h2>\n'
+                                                            '<p>We count only '
+                                                            'what a posting '
+                                                            'says. A posting '
+                                                            '<strong>states '
+                                                            'sponsorship</strong> '
+                                                            'when its text '
+                                                            'says the employer '
+                                                            'sponsors visas. '
+                                                            'It '
+                                                            '<strong>refuses</strong> '
+                                                            'when the text '
+                                                            'says the employer '
+                                                            'will not sponsor, '
+                                                            'or that '
+                                                            'candidates must '
+                                                            'already be '
+                                                            'authorised to '
+                                                            'work without '
+                                                            'sponsorship. '
+                                                            'Everything else '
+                                                            'is '
+                                                            '<strong>silent</strong>. '
+                                                            'On our job pages '
+                                                            'we also show a '
+                                                            '&quot;likely&quot; '
+                                                            'signal inferred '
+                                                            'from the '
+                                                            'employer&#x27;s '
+                                                            'history, but this '
+                                                            'article leaves '
+                                                            'inferences '
+                                                            'out.</p>\n'
+                                                            '<h2 '
+                                                            'id="2-by-country" '
+                                                            'class="blog-heading"><a '
+                                                            'href="#2-by-country" '
+                                                            'class="heading-anchor" '
+                                                            'aria-hidden="true">#</a> '
+                                                            '2. By '
+                                                            'country</h2>\n'
+                                                            '<div '
+                                                            'class="table-wrap"><table '
+                                                            'class="reftable"><thead><tr><th>Country</th><th>Live '
+                                                            'postings</th><th>States '
+                                                            'sponsorship</th><th>Refuses</th></tr></thead><tbody><tr><td>United '
+                                                            'States</td><td>357,489</td><td>1,020 '
+                                                            '(0.29%)</td><td>65,279 '
+                                                            '(18.3%)</td></tr><tr><td>United '
+                                                            'Kingdom</td><td>45,887</td><td>3,765 '
+                                                            '(8.2%)</td><td>8,872 '
+                                                            '(19.3%)</td></tr><tr><td>Canada</td><td>25,215</td><td>12 '
+                                                            '(0.05%)</td><td>1,452 '
+                                                            '(5.8%)</td></tr><tr><td>Germany</td><td>21,011</td><td>38 '
+                                                            '(0.18%)</td><td>388 '
+                                                            '(1.8%)</td></tr></tbody></table></div>\n'
+                                                            '<p>Source: '
+                                                            'Employed index, '
+                                                            '13 December '
+                                                            '2026.</p>\n'
+                                                            '<p>The UK stands '
+                                                            'out because the '
+                                                            'Skilled Worker '
+                                                            'route makes many '
+                                                            'employers write '
+                                                            '&quot;visa '
+                                                            'sponsorship '
+                                                            'available&quot; '
+                                                            'in the posting. '
+                                                            'In Germany and '
+                                                            'Canada, most '
+                                                            'postings simply '
+                                                            'do not mention '
+                                                            'visas.</p>\n'
+                                                            '<h2 '
+                                                            'id="3-early-career-roles-in-the-us" '
+                                                            'class="blog-heading"><a '
+                                                            'href="#3-early-career-roles-in-the-us" '
+                                                            'class="heading-anchor" '
+                                                            'aria-hidden="true">#</a> '
+                                                            '3. Early-career '
+                                                            'roles in the '
+                                                            'US</h2>\n'
+                                                            '<div '
+                                                            'class="table-wrap"><table '
+                                                            'class="reftable"><thead><tr><th>US '
+                                                            'level</th><th>Live '
+                                                            'postings</th><th>States '
+                                                            'sponsorship</th><th>Refuses</th></tr></thead><tbody><tr><td>New '
+                                                            'grad</td><td>6,435</td><td>4</td><td>1,679 '
+                                                            '(26.1%)</td></tr><tr><td>Internship</td><td>11,505</td><td>17</td><td>2,224 '
+                                                            '(19.3%)</td></tr></tbody></table></div>\n'
+                                                            '<p>Entry-level '
+                                                            'postings refuse '
+                                                            'more often than '
+                                                            'the US average. '
+                                                            'Refusals are '
+                                                            'common in '
+                                                            'defence, '
+                                                            'government '
+                                                            'contracting and '
+                                                            'roles that need a '
+                                                            'security '
+                                                            'clearance. In the '
+                                                            'UK, 28 of 298 '
+                                                            'live new-grad '
+                                                            'postings stated '
+                                                            'sponsorship '
+                                                            '(9.4%).</p>\n'
+                                                            '<h2 '
+                                                            'id="4-software-engineering-in-the-us" '
+                                                            'class="blog-heading"><a '
+                                                            'href="#4-software-engineering-in-the-us" '
+                                                            'class="heading-anchor" '
+                                                            'aria-hidden="true">#</a> '
+                                                            '4. Software '
+                                                            'engineering in '
+                                                            'the US</h2>\n'
+                                                            '<p>Of 21,642 live '
+                                                            'US software '
+                                                            'engineering '
+                                                            'postings, 202 '
+                                                            'stated '
+                                                            'sponsorship '
+                                                            '(0.93%) and 6,597 '
+                                                            'refused (30.5%). '
+                                                            'Software is more '
+                                                            'likely than '
+                                                            'average to say '
+                                                            'either way, so '
+                                                            'you get more '
+                                                            'clear answers in '
+                                                            'software than in '
+                                                            'most fields.</p>\n'
+                                                            '<h2 '
+                                                            'id="5-one-employer-half-the-us-total" '
+                                                            'class="blog-heading"><a '
+                                                            'href="#5-one-employer-half-the-us-total" '
+                                                            'class="heading-anchor" '
+                                                            'aria-hidden="true">#</a> '
+                                                            '5. One employer, '
+                                                            'half the US '
+                                                            'total</h2>\n'
+                                                            '<p>In the US, '
+                                                            'Anthropic '
+                                                            'accounted for 549 '
+                                                            'of the 1,020 '
+                                                            'postings that '
+                                                            'stated '
+                                                            'sponsorship '
+                                                            '(54%), because '
+                                                            'its postings '
+                                                            'carry a standard '
+                                                            'line saying that '
+                                                            'it sponsors '
+                                                            'visas. A startup, '
+                                                            'Clera, Verkada, '
+                                                            'Raytheon and '
+                                                            'Caterpillar also '
+                                                            'had recent '
+                                                            'postings that '
+                                                            'state it. A '
+                                                            'single '
+                                                            'employer&#x27;s '
+                                                            'boilerplate can '
+                                                            'swing a national '
+                                                            'count, so treat '
+                                                            'the US figure as '
+                                                            'a lower bound on '
+                                                            'employer '
+                                                            'willingness, not '
+                                                            'as a measure of '
+                                                            'it.</p>\n'
+                                                            '<h2 '
+                                                            'id="6-what-to-do-with-this" '
+                                                            'class="blog-heading"><a '
+                                                            'href="#6-what-to-do-with-this" '
+                                                            'class="heading-anchor" '
+                                                            'aria-hidden="true">#</a> '
+                                                            '6. What to do '
+                                                            'with this</h2>\n'
+                                                            '<ol><li><strong>Silence '
+                                                            'is not a '
+                                                            'no.</strong> '
+                                                            'About 81% of US '
+                                                            'postings say '
+                                                            'nothing. Ask the '
+                                                            'recruiter '
+                                                            'early.</li><li><strong>Filter '
+                                                            'out clear '
+                                                            'refusals.</strong> '
+                                                            'That saves the '
+                                                            'most time: about '
+                                                            '1 in 5 US '
+                                                            'postings '
+                                                            'refuse.</li><li><strong>Use '
+                                                            'past '
+                                                            'behaviour.</strong> '
+                                                            'An employer that '
+                                                            'sponsored before '
+                                                            'will often do it '
+                                                            'again even when '
+                                                            'the posting is '
+                                                            'silent. Our '
+                                                            '&quot;likely&quot; '
+                                                            'signal is built '
+                                                            'on that and is '
+                                                            'labelled as an '
+                                                            'inference.</li></ol>\n'
+                                                            '<p>On the <a '
+                                                            'href="https://jobs.guaqai.me/feed">Employed '
+                                                            'feed</a> you can '
+                                                            'filter by visa '
+                                                            'sponsorship '
+                                                            '(stated, likely '
+                                                            'or refused).</p>\n'
+                                                            '<h2 id="limits" '
+                                                            'class="blog-heading"><a '
+                                                            'href="#limits" '
+                                                            'class="heading-anchor" '
+                                                            'aria-hidden="true">#</a> '
+                                                            'Limits</h2>\n'
+                                                            '<p>These are '
+                                                            'counts of live '
+                                                            'postings on 13 '
+                                                            'December 2026, '
+                                                            'not of hires or '
+                                                            'visa approvals. A '
+                                                            'posting can state '
+                                                            'sponsorship and '
+                                                            'still have '
+                                                            'limits, such as '
+                                                            'only for certain '
+                                                            'visa types. Our '
+                                                            'refusal and '
+                                                            'statement tags '
+                                                            'come from the '
+                                                            'posting text and '
+                                                            'can miss unusual '
+                                                            'wording.</p>'},
   'micron-india-jobs-sanand-hyderabad': { 'slug': 'micron-india-jobs-sanand-hyderabad',
                                           'title': 'Micron India Jobs: What '
                                                    'Sanand and Hyderabad Are '
@@ -49905,19 +50520,2216 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                   'that says &quot;2 '
                                                   'years&quot; may still '
                                                   'accept strong freshers; '
-                                                  'check each posting.</p>'}}
+                                                  'check each posting.</p>'},
+  'vlsi-chip-design-jobs-freshers-india': { 'slug': 'vlsi-chip-design-jobs-freshers-india',
+                                            'title': 'VLSI and Chip Design '
+                                                     'Jobs for Freshers in '
+                                                     'India: 1,000 Live Roles, '
+                                                     'Few Entry Doors',
+                                            'description': '1,000 live silicon '
+                                                           'design roles in '
+                                                           'India, but only 48 '
+                                                           'are internships, '
+                                                           'new-grad or '
+                                                           'junior. Where they '
+                                                           'are, who posts '
+                                                           'them and which '
+                                                           'skills they ask '
+                                                           'for.',
+                                            'seo_title': 'VLSI Jobs for '
+                                                         'Freshers in India: '
+                                                         'Live Roles, Cities, '
+                                                         'Skills',
+                                            'seo_description': '1,000 live '
+                                                               'chip design '
+                                                               'roles in India '
+                                                               'on 13 December '
+                                                               '2026: 48 open '
+                                                               'to freshers or '
+                                                               'juniors. '
+                                                               'Cities, '
+                                                               'employers, '
+                                                               'internships '
+                                                               'and skills '
+                                                               'from the '
+                                                               'Employed '
+                                                               'index.',
+                                            'published_at': '2026-12-22T08:30:00Z',
+                                            'updated_at': '2026-12-22T08:30:00Z',
+                                            'author': { 'name': 'Guaq AI '
+                                                                'Research Team',
+                                                        'role': 'Career and '
+                                                                'Hiring '
+                                                                'Research',
+                                                        'url': 'https://jobs.guaqai.me',
+                                                        'avatar_url': '/assets/brand/wordmark-light.png'},
+                                            'category': 'Career & Hiring',
+                                            'tags': [ 'vlsi',
+                                                      'semiconductors',
+                                                      'freshers',
+                                                      'india',
+                                                      'hardware'],
+                                            'reading_time_minutes': 5,
+                                            'word_count': 534,
+                                            'featured': False,
+                                            'og_image': 'https://jobs.guaqai.me/assets/hero-product.jpg',
+                                            'faqs': [ { 'question': 'How many '
+                                                                    'VLSI jobs '
+                                                                    'are open '
+                                                                    'in India '
+                                                                    'right '
+                                                                    'now?',
+                                                        'answer': 'On 13 '
+                                                                  'December '
+                                                                  '2026 the '
+                                                                  'Employed '
+                                                                  'index had '
+                                                                  '1,000 live '
+                                                                  'roles in '
+                                                                  'India '
+                                                                  'tagged as '
+                                                                  'silicon '
+                                                                  'design '
+                                                                  '(RTL, '
+                                                                  'verification, '
+                                                                  'physical '
+                                                                  'design, '
+                                                                  'DFT, analog '
+                                                                  'and '
+                                                                  'layout). '
+                                                                  '728 listed '
+                                                                  'Bengaluru '
+                                                                  'and 200 '
+                                                                  'Hyderabad.'},
+                                                      { 'question': 'Do VLSI '
+                                                                    'companies '
+                                                                    'hire '
+                                                                    'freshers '
+                                                                    'in India?',
+                                                        'answer': 'A few, '
+                                                                  'mostly '
+                                                                  'through '
+                                                                  'internships '
+                                                                  'and '
+                                                                  'apprenticeships. '
+                                                                  'Of the '
+                                                                  '1,000 '
+                                                                  'roles, 10 '
+                                                                  'were '
+                                                                  'internships '
+                                                                  'or '
+                                                                  'apprenticeships, '
+                                                                  '2 were '
+                                                                  'tagged new '
+                                                                  'grad and 36 '
+                                                                  'junior. '
+                                                                  'Most junior '
+                                                                  'roles ask '
+                                                                  'for 1 to 2 '
+                                                                  'years. '
+                                                                  'Senior and '
+                                                                  'mid-level '
+                                                                  'roles made '
+                                                                  'up 85% of '
+                                                                  'the total.'},
+                                                      { 'question': 'Which '
+                                                                    'skills do '
+                                                                    'VLSI job '
+                                                                    'postings '
+                                                                    'in India '
+                                                                    'ask for?',
+                                                        'answer': 'Python '
+                                                                  'appeared in '
+                                                                  '282 of the '
+                                                                  '1,000 '
+                                                                  'roles, '
+                                                                  'SystemVerilog '
+                                                                  'in 219 and '
+                                                                  'UVM in 174. '
+                                                                  'Static '
+                                                                  'timing '
+                                                                  'analysis, '
+                                                                  'DFT, '
+                                                                  'physical '
+                                                                  'design, '
+                                                                  'Perl or Tcl '
+                                                                  'scripting '
+                                                                  'and Cadence '
+                                                                  'or Synopsys '
+                                                                  'tools also '
+                                                                  'come up '
+                                                                  'often.'}],
+                                            'cross_links': [ { 'label': 'Qualcomm '
+                                                                        'India '
+                                                                        'fresher '
+                                                                        'jobs',
+                                                               'url': '/blogs/qualcomm-india-fresher-jobs-2027-campus-hire'},
+                                                             { 'label': 'Micron '
+                                                                        'India '
+                                                                        'jobs '
+                                                                        'in '
+                                                                        'Sanand '
+                                                                        'and '
+                                                                        'Hyderabad',
+                                                               'url': '/blogs/micron-india-jobs-sanand-hyderabad'},
+                                                             { 'label': 'Core '
+                                                                        'engineering '
+                                                                        'jobs '
+                                                                        'for '
+                                                                        'freshers '
+                                                                        'in '
+                                                                        'India',
+                                                               'url': '/blogs/core-engineering-jobs-for-freshers-india'}],
+                                            'data_sources': [ { '"Employed index': 'live '
+                                                                                   'roles '
+                                                                                   'under '
+                                                                                   'engineering/hardware/silicon '
+                                                                                   'with '
+                                                                                   'location '
+                                                                                   'India '
+                                                                                   'on '
+                                                                                   '13 '
+                                                                                   'December '
+                                                                                   '2026 '
+                                                                                   '(count '
+                                                                                   'and '
+                                                                                   'search '
+                                                                                   'queries)."'}],
+                                            'toc': [ { 'id': '1-the-numbers',
+                                                       'text': '1. The numbers',
+                                                       'level': 2},
+                                                     { 'id': '2-where-the-roles-are',
+                                                       'text': '2. Where the '
+                                                               'roles are',
+                                                       'level': 2},
+                                                     { 'id': '3-internships-and-apprenticeships-open-now',
+                                                       'text': '3. Internships '
+                                                               'and '
+                                                               'apprenticeships '
+                                                               'open now',
+                                                       'level': 2},
+                                                     { 'id': '4-junior-roles-that-take-1-to-2-years',
+                                                       'text': '4. Junior '
+                                                               'roles that '
+                                                               'take 1 to 2 '
+                                                               'years',
+                                                       'level': 2},
+                                                     { 'id': '5-skills-that-come-up-most',
+                                                       'text': '5. Skills that '
+                                                               'come up most',
+                                                       'level': 2},
+                                                     { 'id': '6-what-to-do-with-this',
+                                                       'text': '6. What to do '
+                                                               'with this',
+                                                       'level': 2},
+                                                     { 'id': 'limits',
+                                                       'text': 'Limits',
+                                                       'level': 2}],
+                                            'html': '<p><strong>India had '
+                                                    '1,000 live chip design '
+                                                    'roles in the Employed '
+                                                    'index on 13 December '
+                                                    '2026, but only 48 of them '
+                                                    'were internships, '
+                                                    'new-grad or junior '
+                                                    'roles.</strong> The other '
+                                                    '952 are mid-level, senior '
+                                                    'or lead roles. If you are '
+                                                    'an ECE or EEE fresher, '
+                                                    'internships and '
+                                                    'apprenticeships are the '
+                                                    'realistic first step, and '
+                                                    'verification is the role '
+                                                    'family with the most '
+                                                    'junior openings.</p>\n'
+                                                    '<p>Checked on 13 December '
+                                                    '2026.</p>\n'
+                                                    '<h2 id="1-the-numbers" '
+                                                    'class="blog-heading"><a '
+                                                    'href="#1-the-numbers" '
+                                                    'class="heading-anchor" '
+                                                    'aria-hidden="true">#</a> '
+                                                    '1. The numbers</h2>\n'
+                                                    '<p>&quot;Chip '
+                                                    'design&quot; here means '
+                                                    'roles that Employed tags '
+                                                    'under silicon design: RTL '
+                                                    'design, design '
+                                                    'verification, physical '
+                                                    'design, DFT, analog and '
+                                                    'mixed-signal circuit '
+                                                    'design and layout.</p>\n'
+                                                    '<div '
+                                                    'class="table-wrap"><table '
+                                                    'class="reftable"><thead><tr><th>Level</th><th>Live '
+                                                    'roles in '
+                                                    'India</th></tr></thead><tbody><tr><td>Internship '
+                                                    'or '
+                                                    'apprenticeship</td><td>10</td></tr><tr><td>New '
+                                                    'grad</td><td>2</td></tr><tr><td>Junior</td><td>36</td></tr><tr><td>Mid-level</td><td>252</td></tr><tr><td>Senior</td><td>598</td></tr><tr><td>Lead '
+                                                    'or '
+                                                    'executive</td><td>102</td></tr><tr><td><strong>Total</strong></td><td><strong>1,000</strong></td></tr></tbody></table></div>\n'
+                                                    '<p>Source: Employed '
+                                                    'index, 13 December 2026. '
+                                                    'Only 26 roles accept 1 '
+                                                    'year of experience or '
+                                                    'less.</p>\n'
+                                                    '<h2 '
+                                                    'id="2-where-the-roles-are" '
+                                                    'class="blog-heading"><a '
+                                                    'href="#2-where-the-roles-are" '
+                                                    'class="heading-anchor" '
+                                                    'aria-hidden="true">#</a> '
+                                                    '2. Where the roles '
+                                                    'are</h2>\n'
+                                                    '<div '
+                                                    'class="table-wrap"><table '
+                                                    'class="reftable"><thead><tr><th>City</th><th>Live '
+                                                    'roles</th></tr></thead><tbody><tr><td>Bengaluru</td><td>728</td></tr><tr><td>Hyderabad</td><td>200</td></tr><tr><td>Pune</td><td>61</td></tr><tr><td>Noida</td><td>38</td></tr><tr><td>Chennai</td><td>16</td></tr></tbody></table></div>\n'
+                                                    '<p>Bengaluru appears on '
+                                                    'almost three in four '
+                                                    'roles. A role listed in '
+                                                    'two cities counts in '
+                                                    'both, so the rows add up '
+                                                    'to more than 1,000. '
+                                                    'Hyderabad is second, with '
+                                                    'Micron, NVIDIA, Marvell '
+                                                    'and Analog Devices among '
+                                                    'the posters.</p>\n'
+                                                    '<h2 '
+                                                    'id="3-internships-and-apprenticeships-open-now" '
+                                                    'class="blog-heading"><a '
+                                                    'href="#3-internships-and-apprenticeships-open-now" '
+                                                    'class="heading-anchor" '
+                                                    'aria-hidden="true">#</a> '
+                                                    '3. Internships and '
+                                                    'apprenticeships open '
+                                                    'now</h2>\n'
+                                                    '<ul><li><strong>Cisco</strong>: '
+                                                    'ASIC Engineer spring '
+                                                    'internship, Bengaluru and '
+                                                    'Pune (posted 10 '
+                                                    'December). Its stack tags '
+                                                    'include SystemVerilog, '
+                                                    'UVM, Cadence tools and '
+                                                    'physical '
+                                                    'design.</li><li><strong>Synopsys</strong>: '
+                                                    'VLSI Digital Design and '
+                                                    'Verification '
+                                                    'apprenticeship '
+                                                    '(Bengaluru) and an '
+                                                    'Analog/Mixed-Signal '
+                                                    'Design apprenticeship '
+                                                    '(Hyderabad), both listed '
+                                                    'in early '
+                                                    'December.</li><li><strong>Marvell</strong>: '
+                                                    'Analog Design Intern and '
+                                                    'Analog Layout Intern '
+                                                    '(Bengaluru), and an FPGA '
+                                                    'systems modelling intern '
+                                                    '(Hyderabad).</li><li><strong>GlobalFoundries</strong>: '
+                                                    'Fab Engineering intern, '
+                                                    'Bengaluru.</li></ul>\n'
+                                                    '<h2 '
+                                                    'id="4-junior-roles-that-take-1-to-2-years" '
+                                                    'class="blog-heading"><a '
+                                                    'href="#4-junior-roles-that-take-1-to-2-years" '
+                                                    'class="heading-anchor" '
+                                                    'aria-hidden="true">#</a> '
+                                                    '4. Junior roles that take '
+                                                    '1 to 2 years</h2>\n'
+                                                    '<p>Most junior roles are '
+                                                    'in <strong>design '
+                                                    'verification</strong>: '
+                                                    'NVIDIA&#x27;s ASIC '
+                                                    'Verification Engineer '
+                                                    '(Bengaluru and Hyderabad, '
+                                                    '1 year), Intel&#x27;s '
+                                                    'Silicon Design '
+                                                    'Verification Engineer '
+                                                    '(Bengaluru, 1 year) and '
+                                                    'GPU Design Verification '
+                                                    'Engineer, and Analog '
+                                                    'Devices&#x27; Design '
+                                                    'Verification Engineer in '
+                                                    'Hyderabad. There are also '
+                                                    'physical design roles at '
+                                                    'Arm (1 year) and Intel, '
+                                                    'DFT roles at Arm and '
+                                                    'Intel, and an ASIC '
+                                                    'Engineer role at Cisco '
+                                                    'with 1 year.</p>\n'
+                                                    '<h2 '
+                                                    'id="5-skills-that-come-up-most" '
+                                                    'class="blog-heading"><a '
+                                                    'href="#5-skills-that-come-up-most" '
+                                                    'class="heading-anchor" '
+                                                    'aria-hidden="true">#</a> '
+                                                    '5. Skills that come up '
+                                                    'most</h2>\n'
+                                                    '<div '
+                                                    'class="table-wrap"><table '
+                                                    'class="reftable"><thead><tr><th>Skill</th><th>Roles '
+                                                    'that mention '
+                                                    'it</th></tr></thead><tbody><tr><td>Python</td><td>282</td></tr><tr><td>SystemVerilog</td><td>219</td></tr><tr><td>UVM</td><td>174</td></tr></tbody></table></div>\n'
+                                                    '<p>Verilog, static timing '
+                                                    'analysis, DFT, Perl or '
+                                                    'Tcl scripting and the '
+                                                    'Cadence and Synopsys '
+                                                    'tools come next. Python '
+                                                    'shows up more often than '
+                                                    'any HDL, because most '
+                                                    'flows are scripted.</p>\n'
+                                                    '<h2 '
+                                                    'id="6-what-to-do-with-this" '
+                                                    'class="blog-heading"><a '
+                                                    'href="#6-what-to-do-with-this" '
+                                                    'class="heading-anchor" '
+                                                    'aria-hidden="true">#</a> '
+                                                    '6. What to do with '
+                                                    'this</h2>\n'
+                                                    '<ol><li>Apply for '
+                                                    'internships and '
+                                                    'apprenticeships now. The '
+                                                    'ones above were posted in '
+                                                    'the last two '
+                                                    'weeks.</li><li>If you '
+                                                    'want to aim at junior '
+                                                    'roles, build a '
+                                                    'verification project: a '
+                                                    'UVM testbench for a small '
+                                                    'RTL block on a public '
+                                                    'repository is the closest '
+                                                    'match to what postings '
+                                                    'ask for.</li><li>Track '
+                                                    'roles at 1 year of '
+                                                    'experience as well as '
+                                                    'fresher roles. A 1-year '
+                                                    'minimum is often softer '
+                                                    'than a 2-year '
+                                                    'one.</li></ol>\n'
+                                                    '<p>See the live list on '
+                                                    'the <a '
+                                                    'href="https://jobs.guaqai.me/feed">Employed '
+                                                    'feed</a>, filtered to '
+                                                    'hardware.</p>\n'
+                                                    '<h2 id="limits" '
+                                                    'class="blog-heading"><a '
+                                                    'href="#limits" '
+                                                    'class="heading-anchor" '
+                                                    'aria-hidden="true">#</a> '
+                                                    'Limits</h2>\n'
+                                                    '<p>This is a snapshot of '
+                                                    'postings live on 13 '
+                                                    'December 2026, not a '
+                                                    'hiring forecast. '
+                                                    'Seniority comes from '
+                                                    'Employed&#x27;s tagging '
+                                                    'of each posting, so read '
+                                                    'each posting&#x27;s own '
+                                                    'requirements. Company '
+                                                    'counts depend on how each '
+                                                    'employer&#x27;s board is '
+                                                    'attributed. For example, '
+                                                    'Intel posts under more '
+                                                    'than one board name.</p>'},
+  'hcltech-amp-fresher-program-ascend-momentum-polaris': { 'slug': 'hcltech-amp-fresher-program-ascend-momentum-polaris',
+                                                           'title': 'HCLTech '
+                                                                    'AMP for '
+                                                                    'Freshers: '
+                                                                    'Ascend, '
+                                                                    'Momentum '
+                                                                    'and '
+                                                                    'Polaris '
+                                                                    'Explained',
+                                                           'description': "HCLTech's "
+                                                                          'AMP '
+                                                                          'hiring '
+                                                                          'page '
+                                                                          'lists '
+                                                                          'three '
+                                                                          'salary '
+                                                                          'levels '
+                                                                          'for '
+                                                                          'engineering '
+                                                                          'freshers, '
+                                                                          'the '
+                                                                          'Ascend '
+                                                                          'test '
+                                                                          'stages '
+                                                                          'and '
+                                                                          'its '
+                                                                          'own '
+                                                                          'marks '
+                                                                          'criteria. '
+                                                                          'What '
+                                                                          'it '
+                                                                          'says, '
+                                                                          'in '
+                                                                          'plain '
+                                                                          'terms.',
+                                                           'seo_title': 'HCLTech '
+                                                                        'AMP: '
+                                                                        'Ascend, '
+                                                                        'Momentum, '
+                                                                        'Polaris '
+                                                                        'Salaries',
+                                                           'seo_description': 'HCLTech '
+                                                                              'AMP '
+                                                                              'for '
+                                                                              'engineering '
+                                                                              'freshers: '
+                                                                              'three '
+                                                                              'salary '
+                                                                              'levels, '
+                                                                              'the '
+                                                                              'Ascend '
+                                                                              'test '
+                                                                              'stages, '
+                                                                              'off-campus '
+                                                                              'eligibility '
+                                                                              'and '
+                                                                              "HCLTech's "
+                                                                              'marks '
+                                                                              'criteria.',
+                                                           'published_at': '2026-12-23T13:30:00Z',
+                                                           'updated_at': '2026-12-23T13:30:00Z',
+                                                           'author': { 'name': 'Guaq '
+                                                                               'AI '
+                                                                               'Research '
+                                                                               'Team',
+                                                                       'role': 'Career '
+                                                                               'and '
+                                                                               'Hiring '
+                                                                               'Research',
+                                                                       'url': 'https://jobs.guaqai.me',
+                                                                       'avatar_url': '/assets/brand/wordmark-light.png'},
+                                                           'category': 'Career '
+                                                                       '& '
+                                                                       'Hiring',
+                                                           'tags': [ 'hcltech',
+                                                                     'freshers',
+                                                                     'off-campus',
+                                                                     'salary'],
+                                                           'reading_time_minutes': 4,
+                                                           'word_count': 348,
+                                                           'featured': False,
+                                                           'og_image': 'https://jobs.guaqai.me/assets/hero-product.jpg',
+                                                           'faqs': [ { 'question': 'What '
+                                                                                   'is '
+                                                                                   'HCLTech '
+                                                                                   'AMP?',
+                                                                       'answer': 'A '
+                                                                                 'merit-based '
+                                                                                 'selection '
+                                                                                 'process '
+                                                                                 'for '
+                                                                                 'fresh '
+                                                                                 'engineering '
+                                                                                 'graduates '
+                                                                                 'with '
+                                                                                 'three '
+                                                                                 'salary '
+                                                                                 'levels: '
+                                                                                 'Ascend, '
+                                                                                 'Momentum '
+                                                                                 'and '
+                                                                                 'Polaris.'},
+                                                                     { 'question': 'Can '
+                                                                                   'off-campus '
+                                                                                   'candidates '
+                                                                                   'apply '
+                                                                                   'for '
+                                                                                   'AMP?',
+                                                                       'answer': 'HCLTech '
+                                                                                 'says '
+                                                                                 'yes: '
+                                                                                 'all '
+                                                                                 'fresh '
+                                                                                 'engineering '
+                                                                                 'graduates '
+                                                                                 'who '
+                                                                                 'meet '
+                                                                                 'its '
+                                                                                 'minimum '
+                                                                                 'criteria '
+                                                                                 'are '
+                                                                                 'eligible, '
+                                                                                 'on '
+                                                                                 'or '
+                                                                                 'off '
+                                                                                 'campus.'},
+                                                                     { 'question': 'What '
+                                                                                   'is '
+                                                                                   'the '
+                                                                                   'Ascend '
+                                                                                   'salary?',
+                                                                       'answer': 'HCLTech '
+                                                                                 'states '
+                                                                                 '₹4.50 '
+                                                                                 'LPA, '
+                                                                                 'or '
+                                                                                 '₹3.75 '
+                                                                                 'LPA '
+                                                                                 'for '
+                                                                                 'Lucknow, '
+                                                                                 'Nagpur, '
+                                                                                 'Vijayawada '
+                                                                                 'and '
+                                                                                 'Madurai.'}],
+                                                           'cross_links': [ { 'label': 'Who '
+                                                                                       'is '
+                                                                                       'hiring '
+                                                                                       'freshers '
+                                                                                       'in '
+                                                                                       'India '
+                                                                                       'now',
+                                                                              'url': '/blogs/who-is-hiring-freshers-india-now'}],
+                                                           'data_sources': [ 'HCLTech '
+                                                                             'campus '
+                                                                             'hiring '
+                                                                             'page, '
+                                                                             'including '
+                                                                             'the '
+                                                                             'AMP '
+                                                                             'questions '
+                                                                             'and '
+                                                                             'answers, '
+                                                                             'read '
+                                                                             'on '
+                                                                             '15 '
+                                                                             'December '
+                                                                             '2026.',
+                                                                             { '"Employed index': 'HCLTech '
+                                                                                                  'India '
+                                                                                                  'roles, '
+                                                                                                  '5 '
+                                                                                                  'November '
+                                                                                                  'to '
+                                                                                                  '5 '
+                                                                                                  'December '
+                                                                                                  '2026."'}],
+                                                           'toc': [ { 'id': '1-the-three-levels',
+                                                                      'text': '1. '
+                                                                              'The '
+                                                                              'three '
+                                                                              'levels',
+                                                                      'level': 2},
+                                                                    { 'id': '2-the-ascend-test',
+                                                                      'text': '2. '
+                                                                              'The '
+                                                                              'Ascend '
+                                                                              'test',
+                                                                      'level': 2},
+                                                                    { 'id': '3-hcltechs-own-criteria',
+                                                                      'text': '3. '
+                                                                              "HCLTech's "
+                                                                              'own '
+                                                                              'criteria',
+                                                                      'level': 2},
+                                                                    { 'id': '4-off-campus-candidates',
+                                                                      'text': '4. '
+                                                                              'Off-campus '
+                                                                              'candidates',
+                                                                      'level': 2},
+                                                                    { 'id': '5-before-you-apply',
+                                                                      'text': '5. '
+                                                                              'Before '
+                                                                              'you '
+                                                                              'apply',
+                                                                      'level': 2},
+                                                                    { 'id': 'limits',
+                                                                      'text': 'Limits',
+                                                                      'level': 2}],
+                                                           'html': '<p><strong>HCLTech '
+                                                                   'AMP is a '
+                                                                   'selection '
+                                                                   'process '
+                                                                   'for fresh '
+                                                                   'engineering '
+                                                                   'graduates '
+                                                                   'where '
+                                                                   'everyone '
+                                                                   'who clears '
+                                                                   'it starts '
+                                                                   'at the '
+                                                                   'Ascend '
+                                                                   'level, '
+                                                                   'with a '
+                                                                   'route up '
+                                                                   'to two '
+                                                                   'higher '
+                                                                   'salary '
+                                                                   'levels.</strong> '
+                                                                   'HCLTech '
+                                                                   'says '
+                                                                   'off-campus '
+                                                                   'candidates '
+                                                                   'are '
+                                                                   'eligible '
+                                                                   'too. The '
+                                                                   'figures '
+                                                                   'below are '
+                                                                   'from its '
+                                                                   'own campus '
+                                                                   'hiring '
+                                                                   'page.</p>\n'
+                                                                   '<p>Checked '
+                                                                   'on 15 '
+                                                                   'December '
+                                                                   '2026.</p>\n'
+                                                                   '<h2 '
+                                                                   'id="1-the-three-levels" '
+                                                                   'class="blog-heading"><a '
+                                                                   'href="#1-the-three-levels" '
+                                                                   'class="heading-anchor" '
+                                                                   'aria-hidden="true">#</a> '
+                                                                   '1. The '
+                                                                   'three '
+                                                                   'levels</h2>\n'
+                                                                   '<p>On its '
+                                                                   '<a '
+                                                                   'href="https://www.hcltech.com/careers/campus-hiring">campus '
+                                                                   'hiring '
+                                                                   'page</a>, '
+                                                                   'HCLTech '
+                                                                   'lists:</p>\n'
+                                                                   '<div '
+                                                                   'class="table-wrap"><table '
+                                                                   'class="reftable"><thead><tr><th>Level</th><th>Salary '
+                                                                   'stated</th><th>Who '
+                                                                   'gets '
+                                                                   'it</th></tr></thead><tbody><tr><td>Ascend</td><td>₹4.50 '
+                                                                   'LPA (₹3.75 '
+                                                                   'LPA for '
+                                                                   'some '
+                                                                   'locations)</td><td>All '
+                                                                   'who clear '
+                                                                   'selection</td></tr><tr><td>Momentum</td><td>₹6.0 '
+                                                                   'LPA</td><td>From '
+                                                                   'the top '
+                                                                   '10% of '
+                                                                   'Ascend '
+                                                                   'candidates</td></tr><tr><td>Polaris</td><td>₹10.0 '
+                                                                   'LPA</td><td>From '
+                                                                   'the top '
+                                                                   '10% of '
+                                                                   'Ascend '
+                                                                   'candidates</td></tr></tbody></table></div>\n'
+                                                                   '<p>Source: '
+                                                                   '<a '
+                                                                   'href="https://www.hcltech.com/careers/campus-hiring">HCLTech</a>. '
+                                                                   'The lower '
+                                                                   'Ascend '
+                                                                   'figure '
+                                                                   'applies to '
+                                                                   'Lucknow, '
+                                                                   'Nagpur, '
+                                                                   'Vijayawada '
+                                                                   'and '
+                                                                   'Madurai.</p>\n'
+                                                                   '<h2 '
+                                                                   'id="2-the-ascend-test" '
+                                                                   'class="blog-heading"><a '
+                                                                   'href="#2-the-ascend-test" '
+                                                                   'class="heading-anchor" '
+                                                                   'aria-hidden="true">#</a> '
+                                                                   '2. The '
+                                                                   'Ascend '
+                                                                   'test</h2>\n'
+                                                                   '<p>HCLTech '
+                                                                   'describes '
+                                                                   '<a '
+                                                                   'href="https://www.hcltech.com/careers/campus-hiring">three '
+                                                                   'stages</a>: '
+                                                                   'a '
+                                                                   'cognitive '
+                                                                   'test of '
+                                                                   'about 90 '
+                                                                   'minutes, a '
+                                                                   'coding or '
+                                                                   'technical '
+                                                                   'test of 60 '
+                                                                   'to 90 '
+                                                                   'minutes, '
+                                                                   'and a '
+                                                                   'Versant '
+                                                                   'spoken and '
+                                                                   'listening '
+                                                                   'English '
+                                                                   'test. Only '
+                                                                   'those who '
+                                                                   'clear the '
+                                                                   'first two '
+                                                                   'go on to '
+                                                                   'Versant, '
+                                                                   'where it '
+                                                                   'asks for a '
+                                                                   'score of '
+                                                                   '46 to 56. '
+                                                                   'Technical '
+                                                                   'and HR '
+                                                                   'interviews '
+                                                                   'follow.</p>\n'
+                                                                   '<h2 '
+                                                                   'id="3-hcltechs-own-criteria" '
+                                                                   'class="blog-heading"><a '
+                                                                   'href="#3-hcltechs-own-criteria" '
+                                                                   'class="heading-anchor" '
+                                                                   'aria-hidden="true">#</a> '
+                                                                   '3. '
+                                                                   'HCLTech&#x27;s '
+                                                                   'own '
+                                                                   'criteria</h2>\n'
+                                                                   '<p>HCLTech '
+                                                                   'asks for '
+                                                                   'an <a '
+                                                                   'href="https://www.hcltech.com/careers/campus-hiring">engineering '
+                                                                   'degree in '
+                                                                   'any '
+                                                                   'branch</a> '
+                                                                   'and marks '
+                                                                   'of 70% or '
+                                                                   'above '
+                                                                   'throughout '
+                                                                   'Class 10, '
+                                                                   'Class 12 '
+                                                                   'and '
+                                                                   'graduation, '
+                                                                   'or 65% for '
+                                                                   'the four '
+                                                                   'locations '
+                                                                   'named '
+                                                                   'above. '
+                                                                   'These are '
+                                                                   'HCLTech&#x27;s '
+                                                                   'rules. '
+                                                                   'Employed '
+                                                                   'does not '
+                                                                   'filter '
+                                                                   'roles by '
+                                                                   'marks.</p>\n'
+                                                                   '<h2 '
+                                                                   'id="4-off-campus-candidates" '
+                                                                   'class="blog-heading"><a '
+                                                                   'href="#4-off-campus-candidates" '
+                                                                   'class="heading-anchor" '
+                                                                   'aria-hidden="true">#</a> '
+                                                                   '4. '
+                                                                   'Off-campus '
+                                                                   'candidates</h2>\n'
+                                                                   '<p><a '
+                                                                   'href="https://www.hcltech.com/careers/campus-hiring">HCLTech '
+                                                                   'says</a> '
+                                                                   'candidates '
+                                                                   'hired off '
+                                                                   'campus or '
+                                                                   'from '
+                                                                   'non-partner '
+                                                                   'colleges '
+                                                                   'take '
+                                                                   'mandatory '
+                                                                   'pre-joining '
+                                                                   'training '
+                                                                   'and an '
+                                                                   'assessment, '
+                                                                   'which can '
+                                                                   'raise an '
+                                                                   'Ascend '
+                                                                   'offer to a '
+                                                                   'higher '
+                                                                   'level.</p>\n'
+                                                                   '<h2 '
+                                                                   'id="5-before-you-apply" '
+                                                                   'class="blog-heading"><a '
+                                                                   'href="#5-before-you-apply" '
+                                                                   'class="heading-anchor" '
+                                                                   'aria-hidden="true">#</a> '
+                                                                   '5. Before '
+                                                                   'you '
+                                                                   'apply</h2>\n'
+                                                                   '<ol><li>Apply '
+                                                                   'only '
+                                                                   'through '
+                                                                   'HCLTech&#x27;s '
+                                                                   'own '
+                                                                   'pages.</li><li>Get '
+                                                                   'the salary '
+                                                                   'level and '
+                                                                   'location '
+                                                                   'in '
+                                                                   'writing.</li><li>Do '
+                                                                   'not assume '
+                                                                   'an '
+                                                                   'upgrade: '
+                                                                   'budget on '
+                                                                   'the Ascend '
+                                                                   'figure.</li></ol>\n'
+                                                                   '<p>The <a '
+                                                                   'href="https://jobs.guaqai.me/feed">Employed '
+                                                                   'index</a> '
+                                                                   'held 43 '
+                                                                   'HCLTech '
+                                                                   'India '
+                                                                   'roles '
+                                                                   'between 5 '
+                                                                   'November '
+                                                                   'and 5 '
+                                                                   'December '
+                                                                   '2026, only '
+                                                                   '2 of them '
+                                                                   'entry-level, '
+                                                                   'so it is '
+                                                                   'not a '
+                                                                   'measure of '
+                                                                   'HCLTech&#x27;s '
+                                                                   'fresher '
+                                                                   'hiring. '
+                                                                   'Other '
+                                                                   'employers&#x27; '
+                                                                   'entry-level '
+                                                                   'roles are '
+                                                                   'on <a '
+                                                                   'href="https://jobs.guaqai.me/feed">the '
+                                                                   'feed</a>.</p>\n'
+                                                                   '<h2 '
+                                                                   'id="limits" '
+                                                                   'class="blog-heading"><a '
+                                                                   'href="#limits" '
+                                                                   'class="heading-anchor" '
+                                                                   'aria-hidden="true">#</a> '
+                                                                   'Limits</h2>\n'
+                                                                   '<p>The '
+                                                                   'page is '
+                                                                   'HCLTech&#x27;s '
+                                                                   'marketing '
+                                                                   'and may '
+                                                                   'change '
+                                                                   'without '
+                                                                   'notice. We '
+                                                                   'have not '
+                                                                   'seen an '
+                                                                   'offer '
+                                                                   'letter, '
+                                                                   'the test '
+                                                                   'itself or '
+                                                                   'any '
+                                                                   'service '
+                                                                   'agreement '
+                                                                   'terms.</p>'},
+  'kolkata-ahmedabad-jobs-for-freshers': { 'slug': 'kolkata-ahmedabad-jobs-for-freshers',
+                                           'title': 'Kolkata and Ahmedabad '
+                                                    'Jobs for Freshers: What '
+                                                    'Is Actually Open',
+                                           'description': 'Kolkata had 904 '
+                                                          'live roles and '
+                                                          'Ahmedabad 759 on 13 '
+                                                          'December 2026. Only '
+                                                          'about 1 in 40 is a '
+                                                          'fresher or '
+                                                          'internship role. '
+                                                          'Who is hiring and '
+                                                          'in which fields.',
+                                           'seo_title': 'Kolkata and Ahmedabad '
+                                                        'Jobs for Freshers: '
+                                                        'Live Openings',
+                                           'seo_description': 'Kolkata: 904 '
+                                                              'live roles, 13 '
+                                                              'new grad, 10 '
+                                                              'internships. '
+                                                              'Ahmedabad: 759 '
+                                                              'live, 13 new '
+                                                              'grad, 12 '
+                                                              'internships. '
+                                                              'Employers and '
+                                                              'fields, '
+                                                              'Employed index, '
+                                                              '13 Dec 2026.',
+                                           'published_at': '2026-12-23T08:30:00Z',
+                                           'updated_at': '2026-12-23T08:30:00Z',
+                                           'author': { 'name': 'Guaq AI '
+                                                               'Research Team',
+                                                       'role': 'Career and '
+                                                               'Hiring '
+                                                               'Research',
+                                                       'url': 'https://jobs.guaqai.me',
+                                                       'avatar_url': '/assets/brand/wordmark-light.png'},
+                                           'category': 'Career & Hiring',
+                                           'tags': [ 'kolkata',
+                                                     'ahmedabad',
+                                                     'freshers',
+                                                     'city-guide',
+                                                     'india'],
+                                           'reading_time_minutes': 4,
+                                           'word_count': 478,
+                                           'featured': False,
+                                           'og_image': 'https://jobs.guaqai.me/assets/hero-product.jpg',
+                                           'faqs': [ { 'question': 'How many '
+                                                                   'fresher '
+                                                                   'jobs are '
+                                                                   'open in '
+                                                                   'Kolkata?',
+                                                       'answer': 'On 13 '
+                                                                 'December '
+                                                                 '2026 the '
+                                                                 'Employed '
+                                                                 'index had '
+                                                                 '904 live '
+                                                                 'roles '
+                                                                 'listing '
+                                                                 'Kolkata. 13 '
+                                                                 'were tagged '
+                                                                 'new grad and '
+                                                                 '10 were '
+                                                                 'internships '
+                                                                 'or '
+                                                                 'apprenticeships. '
+                                                                 'Another 182 '
+                                                                 'were junior '
+                                                                 'roles, which '
+                                                                 'usually ask '
+                                                                 'for up to 2 '
+                                                                 'years.'},
+                                                     { 'question': 'How many '
+                                                                   'fresher '
+                                                                   'jobs are '
+                                                                   'open in '
+                                                                   'Ahmedabad?',
+                                                       'answer': 'Ahmedabad '
+                                                                 'had 759 live '
+                                                                 'roles: 13 '
+                                                                 'tagged new '
+                                                                 'grad, 12 '
+                                                                 'internships '
+                                                                 'or '
+                                                                 'apprenticeships '
+                                                                 'and 138 '
+                                                                 'junior '
+                                                                 'roles.'},
+                                                     { 'question': 'Which '
+                                                                   'employers '
+                                                                   'hire '
+                                                                   'freshers '
+                                                                   'in Kolkata '
+                                                                   'and '
+                                                                   'Ahmedabad?',
+                                                       'answer': 'In Kolkata: '
+                                                                 'EY and PwC '
+                                                                 '(tax and CA '
+                                                                 'fresher '
+                                                                 'roles), '
+                                                                 'IQVIA '
+                                                                 '(Safety '
+                                                                 'Associate '
+                                                                 'Trainee), '
+                                                                 'Genpact '
+                                                                 '(interns), '
+                                                                 'Konecranes '
+                                                                 '(Diploma '
+                                                                 'Engineer '
+                                                                 'Trainee) and '
+                                                                 'Berger '
+                                                                 'Paints '
+                                                                 '(Executive '
+                                                                 'Trainee). In '
+                                                                 'Ahmedabad: '
+                                                                 'EY '
+                                                                 '(assurance '
+                                                                 'and tax), '
+                                                                 'Asian Paints '
+                                                                 'and Berger '
+                                                                 'Paints '
+                                                                 '(sales and '
+                                                                 'trainee '
+                                                                 'roles), S&P '
+                                                                 'Global '
+                                                                 '(apprentice) '
+                                                                 'and several '
+                                                                 'design and '
+                                                                 'content '
+                                                                 'roles at '
+                                                                 'smaller '
+                                                                 'firms.'}],
+                                           'cross_links': [ { 'label': 'Entry-level '
+                                                                       'jobs '
+                                                                       'by '
+                                                                       'city '
+                                                                       'in '
+                                                                       'India',
+                                                              'url': '/blogs/entry-level-jobs-by-city-india'},
+                                                            { 'label': 'Pune '
+                                                                       'jobs '
+                                                                       'for '
+                                                                       'freshers',
+                                                              'url': '/blogs/pune-jobs-for-freshers'},
+                                                            { 'label': 'Non-tech '
+                                                                       'jobs '
+                                                                       'for '
+                                                                       'freshers '
+                                                                       'in '
+                                                                       'India',
+                                                              'url': '/blogs/non-tech-jobs-for-freshers-india'}],
+                                           'data_sources': [ { '"Employed index': 'live '
+                                                                                  'roles '
+                                                                                  'whose '
+                                                                                  'location '
+                                                                                  'lists '
+                                                                                  'Kolkata '
+                                                                                  'or '
+                                                                                  'Ahmedabad '
+                                                                                  'on '
+                                                                                  '13 '
+                                                                                  'December '
+                                                                                  '2026 '
+                                                                                  '(count '
+                                                                                  'and '
+                                                                                  'search '
+                                                                                  'queries)."'}],
+                                           'toc': [ { 'id': '1-the-numbers',
+                                                      'text': '1. The numbers',
+                                                      'level': 2},
+                                                    { 'id': '2-kolkata-who-is-hiring-freshers',
+                                                      'text': '2. Kolkata: who '
+                                                              'is hiring '
+                                                              'freshers',
+                                                      'level': 2},
+                                                    { 'id': '3-ahmedabad-who-is-hiring-freshers',
+                                                      'text': '3. Ahmedabad: '
+                                                              'who is hiring '
+                                                              'freshers',
+                                                      'level': 2},
+                                                    { 'id': '4-what-this-means-for-you',
+                                                      'text': '4. What this '
+                                                              'means for you',
+                                                      'level': 2},
+                                                    { 'id': 'limits',
+                                                      'text': 'Limits',
+                                                      'level': 2}],
+                                           'html': '<p><strong>Kolkata had 904 '
+                                                   'live roles and Ahmedabad '
+                                                   '759 on 13 December 2026, '
+                                                   'but only about 1 in 40 was '
+                                                   'a fresher or internship '
+                                                   'role.</strong> In both '
+                                                   'cities the fresher roles '
+                                                   'lean towards tax, audit, '
+                                                   'sales and trainee '
+                                                   'programmes rather than '
+                                                   'software. Junior roles '
+                                                   'that take up to 2 years '
+                                                   'are far more common: 182 '
+                                                   'in Kolkata and 138 in '
+                                                   'Ahmedabad.</p>\n'
+                                                   '<p>Checked on 13 December '
+                                                   '2026.</p>\n'
+                                                   '<h2 id="1-the-numbers" '
+                                                   'class="blog-heading"><a '
+                                                   'href="#1-the-numbers" '
+                                                   'class="heading-anchor" '
+                                                   'aria-hidden="true">#</a> '
+                                                   '1. The numbers</h2>\n'
+                                                   '<div '
+                                                   'class="table-wrap"><table '
+                                                   'class="reftable"><thead><tr><th></th><th>Kolkata</th><th>Ahmedabad</th></tr></thead><tbody><tr><td>All '
+                                                   'live '
+                                                   'roles</td><td>904</td><td>759</td></tr><tr><td>New '
+                                                   'grad</td><td>13</td><td>13</td></tr><tr><td>Internship '
+                                                   'or '
+                                                   'apprenticeship</td><td>10</td><td>12</td></tr><tr><td>Junior '
+                                                   '(usually up to 2 '
+                                                   'years)</td><td>182</td><td>138</td></tr></tbody></table></div>\n'
+                                                   '<p>Source: Employed index, '
+                                                   '13 December 2026. A role '
+                                                   'listed in several cities '
+                                                   'counts in each.</p>\n'
+                                                   '<p>For scale, the <a '
+                                                   'href="/blogs/bangalore-jobs-for-freshers">Bengaluru '
+                                                   'guide</a> covers a city '
+                                                   'with many times more live '
+                                                   'roles. Kolkata and '
+                                                   'Ahmedabad are smaller '
+                                                   'markets where a '
+                                                   'fresher&#x27;s best '
+                                                   'options are fewer and more '
+                                                   'specific.</p>\n'
+                                                   '<h2 '
+                                                   'id="2-kolkata-who-is-hiring-freshers" '
+                                                   'class="blog-heading"><a '
+                                                   'href="#2-kolkata-who-is-hiring-freshers" '
+                                                   'class="heading-anchor" '
+                                                   'aria-hidden="true">#</a> '
+                                                   '2. Kolkata: who is hiring '
+                                                   'freshers</h2>\n'
+                                                   '<ul><li><strong>Big Four '
+                                                   'tax and audit:</strong> EY '
+                                                   'posted Transfer Pricing '
+                                                   'Consultant and Tax Analyst '
+                                                   'roles that accept '
+                                                   'freshers, and PwC had two '
+                                                   '&quot;CA fresher&quot; '
+                                                   'Associate '
+                                                   'roles.</li><li><strong>Healthcare '
+                                                   'and life '
+                                                   'sciences:</strong> '
+                                                   'IQVIA&#x27;s Safety '
+                                                   'Associate Trainee (full '
+                                                   'time, posted 9 December) '
+                                                   'and Fresenius Medical '
+                                                   'Care&#x27;s Engineer, '
+                                                   'Technical '
+                                                   'Services.</li><li><strong>Trainee '
+                                                   'programmes:</strong> '
+                                                   'Konecranes&#x27; Diploma '
+                                                   'Engineer Trainee and '
+                                                   'Berger Paints&#x27; '
+                                                   'Executive '
+                                                   'Trainee.</li><li><strong>Sales:</strong> '
+                                                   'Swiggy&#x27;s Sales '
+                                                   'Manager I and '
+                                                   'international voice sales '
+                                                   'roles at smaller '
+                                                   'firms.</li></ul>\n'
+                                                   '<p>Internships in Kolkata '
+                                                   'include Genpact&#x27;s '
+                                                   'intern roles at Imagine '
+                                                   'Tech Park (Power BI, '
+                                                   'Tableau and Excel are in '
+                                                   'the stack tags), plus IT '
+                                                   'sales, graphic design and '
+                                                   'growth internships at '
+                                                   'startups.</p>\n'
+                                                   '<h2 '
+                                                   'id="3-ahmedabad-who-is-hiring-freshers" '
+                                                   'class="blog-heading"><a '
+                                                   'href="#3-ahmedabad-who-is-hiring-freshers" '
+                                                   'class="heading-anchor" '
+                                                   'aria-hidden="true">#</a> '
+                                                   '3. Ahmedabad: who is '
+                                                   'hiring freshers</h2>\n'
+                                                   '<ul><li><strong>Audit and '
+                                                   'tax:</strong> EY&#x27;s '
+                                                   'Assurance Executive and a '
+                                                   'Global Compliance and '
+                                                   'Reporting consultant '
+                                                   'role.</li><li><strong>Paints '
+                                                   'and retail sales:</strong> '
+                                                   'Asian Paints (retail '
+                                                   'sales, colour academy '
+                                                   'technologist) and Berger '
+                                                   'Paints (Executive '
+                                                   'Trainee).</li><li><strong>Design '
+                                                   'and content:</strong> '
+                                                   'graphic designer, video '
+                                                   'editor, photographer and '
+                                                   'content writer roles at '
+                                                   'smaller firms, several '
+                                                   'posted in '
+                                                   'November.</li><li><strong>Technician '
+                                                   'and CAD:</strong> CAD '
+                                                   'Technician at Plowman '
+                                                   'Craven and a graduate '
+                                                   'trainee technician role at '
+                                                   'IMEG.</li></ul>\n'
+                                                   '<p>Internships and '
+                                                   'apprenticeships include an '
+                                                   'S&amp;P Global apprentice '
+                                                   'in insurance client '
+                                                   'services (hybrid), Cushman '
+                                                   '&amp; Wakefield '
+                                                   'apprentices, Valeo&#x27;s '
+                                                   'HSE intern, and HR, social '
+                                                   'media and business '
+                                                   'development internships at '
+                                                   'local firms.</p>\n'
+                                                   '<h2 '
+                                                   'id="4-what-this-means-for-you" '
+                                                   'class="blog-heading"><a '
+                                                   'href="#4-what-this-means-for-you" '
+                                                   'class="heading-anchor" '
+                                                   'aria-hidden="true">#</a> '
+                                                   '4. What this means for '
+                                                   'you</h2>\n'
+                                                   '<ol><li><strong>Software '
+                                                   'freshers:</strong> neither '
+                                                   'city has many posted '
+                                                   'entry-level software '
+                                                   'roles. Apply in Kolkata or '
+                                                   'Ahmedabad for junior '
+                                                   'roles, and widen your '
+                                                   'search to remote roles or '
+                                                   'to Pune and '
+                                                   'Bengaluru.</li><li><strong>Commerce '
+                                                   'and CA freshers:</strong> '
+                                                   'both cities have Big Four '
+                                                   'and corporate trainee '
+                                                   'openings right '
+                                                   'now.</li><li><strong>Look '
+                                                   'at junior roles '
+                                                   'too:</strong> a role '
+                                                   'asking for &quot;0 to 2 '
+                                                   'years&quot; is often open '
+                                                   'to a strong '
+                                                   'fresher.</li></ol>\n'
+                                                   '<p>Filter by city and '
+                                                   'level on the <a '
+                                                   'href="https://jobs.guaqai.me/feed">Employed '
+                                                   'feed</a>.</p>\n'
+                                                   '<h2 id="limits" '
+                                                   'class="blog-heading"><a '
+                                                   'href="#limits" '
+                                                   'class="heading-anchor" '
+                                                   'aria-hidden="true">#</a> '
+                                                   'Limits</h2>\n'
+                                                   '<p>These counts are live '
+                                                   'postings on 13 December '
+                                                   '2026 that we read from '
+                                                   'employers&#x27; own '
+                                                   'careers sites and a few '
+                                                   'large job boards. Many '
+                                                   'local employers in both '
+                                                   'cities hire without a '
+                                                   'public posting, so the '
+                                                   'real number of openings is '
+                                                   'higher than what any index '
+                                                   'can see.</p>'},
+  'nvidia-india-jobs-freshers': { 'slug': 'nvidia-india-jobs-freshers',
+                                  'title': 'NVIDIA India Jobs: 158 Live Roles, '
+                                           'Where They Are and How Freshers '
+                                           'Get In',
+                                  'description': 'NVIDIA had 158 live India '
+                                                 'roles on 13 December 2026, '
+                                                 'mostly in Bengaluru and '
+                                                 'Pune. None was tagged new '
+                                                 'grad. Which roles take 1 to '
+                                                 '2 years and what they ask '
+                                                 'for.',
+                                  'seo_title': 'NVIDIA India Jobs for '
+                                               'Freshers: Bengaluru, Pune, '
+                                               'Hyderabad',
+                                  'seo_description': 'NVIDIA India on 13 '
+                                                     'December 2026: 158 live '
+                                                     'roles, 121 in Bengaluru, '
+                                                     '50 in Pune. No new-grad '
+                                                     'roles; 36 junior roles, '
+                                                     'mostly chip '
+                                                     'verification. Employed '
+                                                     'index.',
+                                  'published_at': '2026-12-23T03:30:00Z',
+                                  'updated_at': '2026-12-23T03:30:00Z',
+                                  'author': { 'name': 'Guaq AI Research Team',
+                                              'role': 'Career and Hiring '
+                                                      'Research',
+                                              'url': 'https://jobs.guaqai.me',
+                                              'avatar_url': '/assets/brand/wordmark-light.png'},
+                                  'category': 'Career & Hiring',
+                                  'tags': [ 'nvidia',
+                                            'company-guide',
+                                            'semiconductors',
+                                            'bengaluru',
+                                            'pune'],
+                                  'reading_time_minutes': 4,
+                                  'word_count': 488,
+                                  'featured': False,
+                                  'og_image': 'https://jobs.guaqai.me/assets/hero-product.jpg',
+                                  'faqs': [ { 'question': 'How many NVIDIA '
+                                                          'jobs are open in '
+                                                          'India?',
+                                              'answer': '158 NVIDIA roles in '
+                                                        'India were live in '
+                                                        'the Employed index on '
+                                                        '13 December 2026: 121 '
+                                                        'listed Bengaluru, 50 '
+                                                        'Pune, 22 Hyderabad '
+                                                        'and 4 Gurugram. Some '
+                                                        'roles list more than '
+                                                        'one city. NVIDIA had '
+                                                        '2,501 live roles '
+                                                        'worldwide.'},
+                                            { 'question': 'Does NVIDIA hire '
+                                                          'freshers in India?',
+                                              'answer': 'Not through posted '
+                                                        'new-grad roles on '
+                                                        'this snapshot: none '
+                                                        'of the 158 India '
+                                                        'roles was tagged new '
+                                                        'grad, and 1 was an '
+                                                        'internship (a PhD '
+                                                        'intern role in AI for '
+                                                        'wireless). 36 were '
+                                                        'junior roles that ask '
+                                                        'for 1 to 2 years, '
+                                                        'mostly in chip design '
+                                                        'verification.'},
+                                            { 'question': 'What skills do '
+                                                          'NVIDIA India roles '
+                                                          'ask for?',
+                                              'answer': 'The junior India '
+                                                        'roles mostly ask for '
+                                                        'SystemVerilog, UVM '
+                                                        'and Verilog for '
+                                                        'verification, with '
+                                                        'Python and Perl or '
+                                                        'Tcl for scripting. '
+                                                        'Software roles in '
+                                                        'Pune and Bengaluru '
+                                                        'ask for C++, CUDA, '
+                                                        'Python, Kubernetes '
+                                                        'and Docker.'}],
+                                  'cross_links': [ { 'label': 'VLSI and chip '
+                                                              'design jobs for '
+                                                              'freshers in '
+                                                              'India',
+                                                     'url': '/blogs/vlsi-chip-design-jobs-freshers-india'},
+                                                   { 'label': 'Qualcomm India '
+                                                              'fresher jobs',
+                                                     'url': '/blogs/qualcomm-india-fresher-jobs-2027-campus-hire'},
+                                                   { 'label': 'Micron India '
+                                                              'jobs in Sanand '
+                                                              'and Hyderabad',
+                                                     'url': '/blogs/micron-india-jobs-sanand-hyderabad'}],
+                                  'data_sources': [ { '"Employed index': 'NVIDIA '
+                                                                         'roles '
+                                                                         'live '
+                                                                         'on '
+                                                                         '13 '
+                                                                         'December '
+                                                                         '2026 '
+                                                                         '(company '
+                                                                         'profile, '
+                                                                         'count '
+                                                                         'and '
+                                                                         'search '
+                                                                         'queries)."'}],
+                                  'toc': [ { 'id': '1-nvidia-at-a-glance',
+                                             'text': '1. NVIDIA at a glance',
+                                             'level': 2},
+                                           { 'id': '2-india-by-city',
+                                             'text': '2. India by city',
+                                             'level': 2},
+                                           { 'id': '3-the-1-to-2-year-roles',
+                                             'text': '3. The 1 to 2 year roles',
+                                             'level': 2},
+                                           { 'id': '4-internships',
+                                             'text': '4. Internships',
+                                             'level': 2},
+                                           { 'id': '5-how-to-apply',
+                                             'text': '5. How to apply',
+                                             'level': 2},
+                                           { 'id': 'limits',
+                                             'text': 'Limits',
+                                             'level': 2}],
+                                  'html': '<p><strong>NVIDIA had 158 live '
+                                          'roles in India on 13 December 2026 '
+                                          'and none of them was tagged new '
+                                          'grad.</strong> Most are in '
+                                          'Bengaluru (121) and Pune (50). The '
+                                          'nearest thing to a fresher door is '
+                                          'a set of 36 junior roles asking for '
+                                          '1 to 2 years, most of them in chip '
+                                          'design verification.</p>\n'
+                                          '<p>Checked on 13 December '
+                                          '2026.</p>\n'
+                                          '<h2 id="1-nvidia-at-a-glance" '
+                                          'class="blog-heading"><a '
+                                          'href="#1-nvidia-at-a-glance" '
+                                          'class="heading-anchor" '
+                                          'aria-hidden="true">#</a> 1. NVIDIA '
+                                          'at a glance</h2>\n'
+                                          '<p>NVIDIA had 2,501 live roles '
+                                          'worldwide across 441 locations in '
+                                          'the Employed index. Engineering is '
+                                          '69% of them and data and AI another '
+                                          '11%. By seniority: senior 66%, mid '
+                                          '12%, internship 8%, lead or '
+                                          'executive 6%, junior 5% and new '
+                                          'grad 2.5% (62 roles, nearly all '
+                                          'outside India). By the '
+                                          'employer&#x27;s own posting dates, '
+                                          'NVIDIA posted between about 100 and '
+                                          '210 roles a week from November to '
+                                          'early December.</p>\n'
+                                          '<p>The most frequently tagged '
+                                          'skills across all its roles are '
+                                          'Python (1,117 roles), C++ (602) and '
+                                          'CUDA (461).</p>\n'
+                                          '<h2 id="2-india-by-city" '
+                                          'class="blog-heading"><a '
+                                          'href="#2-india-by-city" '
+                                          'class="heading-anchor" '
+                                          'aria-hidden="true">#</a> 2. India '
+                                          'by city</h2>\n'
+                                          '<div class="table-wrap"><table '
+                                          'class="reftable"><thead><tr><th>City</th><th>Live '
+                                          'roles</th></tr></thead><tbody><tr><td>Bengaluru</td><td>121</td></tr><tr><td>Pune</td><td>50</td></tr><tr><td>Hyderabad</td><td>22</td></tr><tr><td>Gurugram</td><td>4</td></tr><tr><td>All '
+                                          'India</td><td>158</td></tr></tbody></table></div>\n'
+                                          '<p>Source: Employed index, 13 '
+                                          'December 2026. A role listed in two '
+                                          'cities counts in both.</p>\n'
+                                          '<p>By level, 99 of the 158 India '
+                                          'roles are senior and 36 are junior. '
+                                          '47 are software engineering and 32 '
+                                          'are hardware, and many verification '
+                                          'roles sit under general '
+                                          'engineering.</p>\n'
+                                          '<h2 id="3-the-1-to-2-year-roles" '
+                                          'class="blog-heading"><a '
+                                          'href="#3-the-1-to-2-year-roles" '
+                                          'class="heading-anchor" '
+                                          'aria-hidden="true">#</a> 3. The 1 '
+                                          'to 2 year roles</h2>\n'
+                                          '<p>Most junior India roles are in '
+                                          '<strong>design '
+                                          'verification</strong> in '
+                                          'Bengaluru:</p>\n'
+                                          '<ul><li>Verification Engineer, PCIE '
+                                          '(several openings, 1 to 2 '
+                                          'years)</li><li>ASIC Verification '
+                                          'Engineer, Bengaluru and Hyderabad '
+                                          '(1 year)</li><li>GPU Core Pipeline '
+                                          'IP Verification Engineer (1 to 2 '
+                                          'years)</li><li>Formal Verification '
+                                          'Engineer, Gurugram and Bengaluru (1 '
+                                          'year, posted 4 '
+                                          'December)</li><li>Power '
+                                          'Architecture Engineer (1 '
+                                          'year)</li></ul>\n'
+                                          '<p>These roles ask for '
+                                          'SystemVerilog, UVM and Verilog, '
+                                          'with Python and Perl or Tcl for '
+                                          'scripting. Outside hardware, there '
+                                          'are roles such as Software '
+                                          'Verification Engineer (Bengaluru, 2 '
+                                          'years, Python and Kubernetes) and '
+                                          'Software Test Developer for '
+                                          'robotics in Pune (2 years).</p>\n'
+                                          '<h2 id="4-internships" '
+                                          'class="blog-heading"><a '
+                                          'href="#4-internships" '
+                                          'class="heading-anchor" '
+                                          'aria-hidden="true">#</a> 4. '
+                                          'Internships</h2>\n'
+                                          '<p>On this snapshot the only India '
+                                          'internship was a PhD Intern role in '
+                                          'AI and ML for wireless systems in '
+                                          'Bengaluru. Internships that are '
+                                          'recruited only on campus never '
+                                          'reach a public board, so they '
+                                          'cannot show up here. Ask your '
+                                          'placement cell whether NVIDIA '
+                                          'visits.</p>\n'
+                                          '<h2 id="5-how-to-apply" '
+                                          'class="blog-heading"><a '
+                                          'href="#5-how-to-apply" '
+                                          'class="heading-anchor" '
+                                          'aria-hidden="true">#</a> 5. How to '
+                                          'apply</h2>\n'
+                                          '<ol><li>Apply on NVIDIA&#x27;s own '
+                                          'careers site (Workday). Most roles '
+                                          'above link straight to '
+                                          'it.</li><li>Treat 1-year roles as '
+                                          'within reach if you have a strong '
+                                          'verification project or a relevant '
+                                          'internship.</li><li>Watch Pune for '
+                                          'software roles: it has a third of '
+                                          'NVIDIA&#x27;s India openings, '
+                                          'mostly in systems software and AI '
+                                          'infrastructure.</li></ol>\n'
+                                          '<p>Follow new NVIDIA roles on the '
+                                          '<a '
+                                          'href="https://jobs.guaqai.me/feed">Employed '
+                                          'feed</a>.</p>\n'
+                                          '<h2 id="limits" '
+                                          'class="blog-heading"><a '
+                                          'href="#limits" '
+                                          'class="heading-anchor" '
+                                          'aria-hidden="true">#</a> '
+                                          'Limits</h2>\n'
+                                          '<p>These counts are NVIDIA&#x27;s '
+                                          'live postings on 13 December 2026, '
+                                          'not its hiring plans or headcount. '
+                                          'Seniority is tagged by Employed '
+                                          'from the posting text. NVIDIA posts '
+                                          'some India roles both on its own '
+                                          'board and through third-party '
+                                          'sites, so the same role can appear '
+                                          'twice; we keep the employer&#x27;s '
+                                          'own link where we can.</p>'},
+  'amd-india-jobs-freshers': { 'slug': 'amd-india-jobs-freshers',
+                               'title': 'AMD India Jobs: 230 Live Roles and '
+                                        'the 2-Year Door for Freshers',
+                               'description': 'AMD had 230 live India roles on '
+                                              '14 December 2026, in Bengaluru '
+                                              'and Hyderabad. No new-grad or '
+                                              'intern postings, but 51 roles '
+                                              'ask for 2 years or less. Where '
+                                              'they are.',
+                               'seo_title': 'AMD India Jobs for Freshers: '
+                                            'Bengaluru and Hyderabad',
+                               'seo_description': 'AMD India on 14 December '
+                                                  '2026: 230 live roles, 141 '
+                                                  'in Bengaluru, 86 in '
+                                                  'Hyderabad. No new-grad '
+                                                  'postings; 51 roles ask for '
+                                                  '2 years or less. Employed '
+                                                  'index.',
+                               'published_at': '2026-12-24T03:30:00Z',
+                               'updated_at': '2026-12-24T03:30:00Z',
+                               'author': { 'name': 'Guaq AI Research Team',
+                                           'role': 'Career and Hiring Research',
+                                           'url': 'https://jobs.guaqai.me',
+                                           'avatar_url': '/assets/brand/wordmark-light.png'},
+                               'category': 'Career & Hiring',
+                               'tags': [ 'amd',
+                                         'company-guide',
+                                         'semiconductors',
+                                         'bengaluru',
+                                         'hyderabad'],
+                               'reading_time_minutes': 4,
+                               'word_count': 543,
+                               'featured': False,
+                               'og_image': 'https://jobs.guaqai.me/assets/hero-product.jpg',
+                               'faqs': [ { 'question': 'How many AMD jobs are '
+                                                       'open in India?',
+                                           'answer': '230 AMD roles in India '
+                                                     'were live in the '
+                                                     'Employed index on 14 '
+                                                     'December 2026: 141 '
+                                                     'listed Bengaluru and 86 '
+                                                     'Hyderabad, with a few in '
+                                                     'Gurugram. AMD had 1,190 '
+                                                     'live roles worldwide.'},
+                                         { 'question': 'Does AMD hire freshers '
+                                                       'in India?',
+                                           'answer': 'Not through posted '
+                                                     'new-grad or internship '
+                                                     'roles on this snapshot: '
+                                                     'none of the 230 India '
+                                                     'roles was tagged new '
+                                                     'grad or internship. 51 '
+                                                     'roles asked for 2 years '
+                                                     'of experience or less, '
+                                                     'mostly in chip design, '
+                                                     'verification and systems '
+                                                     'software.'},
+                                         { 'question': 'What skills do AMD '
+                                                       'India roles ask for?',
+                                           'answer': 'Hardware roles ask for '
+                                                     'SystemVerilog, UVM, '
+                                                     'Verilog, RTL design and '
+                                                     'physical design, with '
+                                                     'Perl or Tcl scripting. '
+                                                     'Software roles ask for '
+                                                     'C++ and Python, and some '
+                                                     'for compilers, firmware, '
+                                                     'embedded Linux and GPU '
+                                                     'or AI performance '
+                                                     'work.'}],
+                               'cross_links': [ { 'label': 'NVIDIA India jobs '
+                                                           'for freshers',
+                                                  'url': '/blogs/nvidia-india-jobs-freshers'},
+                                                { 'label': 'VLSI and chip '
+                                                           'design jobs for '
+                                                           'freshers in India',
+                                                  'url': '/blogs/vlsi-chip-design-jobs-freshers-india'},
+                                                { 'label': 'Micron India jobs '
+                                                           'in Sanand and '
+                                                           'Hyderabad',
+                                                  'url': '/blogs/micron-india-jobs-sanand-hyderabad'}],
+                               'data_sources': [ { '"Employed index': 'AMD '
+                                                                      'roles '
+                                                                      'live on '
+                                                                      '14 '
+                                                                      'December '
+                                                                      '2026 '
+                                                                      '(company '
+                                                                      'profile, '
+                                                                      'count '
+                                                                      'and '
+                                                                      'search '
+                                                                      'queries)."'}],
+                               'toc': [ { 'id': '1-amd-at-a-glance',
+                                          'text': '1. AMD at a glance',
+                                          'level': 2},
+                                        { 'id': '2-india-by-city',
+                                          'text': '2. India by city',
+                                          'level': 2},
+                                        { 'id': '3-the-roles-that-ask-for-2-years-or-less',
+                                          'text': '3. The roles that ask for 2 '
+                                                  'years or less',
+                                          'level': 2},
+                                        { 'id': '4-internships-and-campus-hiring',
+                                          'text': '4. Internships and campus '
+                                                  'hiring',
+                                          'level': 2},
+                                        { 'id': '5-how-to-apply',
+                                          'text': '5. How to apply',
+                                          'level': 2},
+                                        { 'id': 'limits',
+                                          'text': 'Limits',
+                                          'level': 2}],
+                               'html': '<p><strong>AMD had 230 live roles in '
+                                       'India on 14 December 2026, and none of '
+                                       'them was tagged new grad or '
+                                       'internship.</strong> Bengaluru has 141 '
+                                       'and Hyderabad 86. The realistic door '
+                                       'for a recent graduate is a set of 51 '
+                                       'roles that ask for 2 years of '
+                                       'experience or less, most of them in '
+                                       'silicon design, verification and '
+                                       'systems software.</p>\n'
+                                       '<p>Checked on 14 December 2026.</p>\n'
+                                       '<h2 id="1-amd-at-a-glance" '
+                                       'class="blog-heading"><a '
+                                       'href="#1-amd-at-a-glance" '
+                                       'class="heading-anchor" '
+                                       'aria-hidden="true">#</a> 1. AMD at a '
+                                       'glance</h2>\n'
+                                       '<p>AMD had 1,190 live roles worldwide '
+                                       'across 71 locations in the Employed '
+                                       'index. Engineering is 69% of them, '
+                                       'data and AI 6% and product 6%. By '
+                                       'seniority: senior 49%, mid 40%, lead '
+                                       'or executive 10%, and junior, new grad '
+                                       'and internship together under 2%. By '
+                                       'the employer&#x27;s own posting dates, '
+                                       'AMD posted between about 95 and 190 '
+                                       'roles a week from November to early '
+                                       'December.</p>\n'
+                                       '<p>Its most frequently tagged skills '
+                                       'are Python (202 roles), C++ (160), '
+                                       'validation (127) and physical design '
+                                       '(98).</p>\n'
+                                       '<h2 id="2-india-by-city" '
+                                       'class="blog-heading"><a '
+                                       'href="#2-india-by-city" '
+                                       'class="heading-anchor" '
+                                       'aria-hidden="true">#</a> 2. India by '
+                                       'city</h2>\n'
+                                       '<div class="table-wrap"><table '
+                                       'class="reftable"><thead><tr><th>City</th><th>Live '
+                                       'roles</th></tr></thead><tbody><tr><td>Bengaluru</td><td>141</td></tr><tr><td>Hyderabad</td><td>86</td></tr><tr><td>All '
+                                       'India</td><td>230</td></tr></tbody></table></div>\n'
+                                       '<p>Source: Employed index, 14 December '
+                                       '2026. A role listed in two cities '
+                                       'counts in both; the remainder are in '
+                                       'Gurugram and other cities.</p>\n'
+                                       '<p>By level, 162 of the 230 India '
+                                       'roles are senior, 56 mid and 3 junior. '
+                                       'By function, 105 are hardware '
+                                       'engineering and 42 software '
+                                       'engineering, and more verification '
+                                       'roles sit under general '
+                                       'engineering.</p>\n'
+                                       '<h2 '
+                                       'id="3-the-roles-that-ask-for-2-years-or-less" '
+                                       'class="blog-heading"><a '
+                                       'href="#3-the-roles-that-ask-for-2-years-or-less" '
+                                       'class="heading-anchor" '
+                                       'aria-hidden="true">#</a> 3. The roles '
+                                       'that ask for 2 years or less</h2>\n'
+                                       '<p>51 India roles state 2 years or '
+                                       'less. They cluster in four areas:</p>\n'
+                                       '<ul><li><strong>Verification</strong>: '
+                                       'Design Verification Engineer '
+                                       '(Bengaluru and Hyderabad), SOC '
+                                       'Verification Engineer, CPU '
+                                       'Verification Engineer, Performance '
+                                       'Verification Engineer. SystemVerilog, '
+                                       'UVM, Verilog, with C++ and '
+                                       'Perl.</li><li><strong>Silicon '
+                                       'design</strong>: RTL Design Engineer '
+                                       'and SRAM Circuit Design Engineer in '
+                                       'Hyderabad, Silicon Design Engineer for '
+                                       'analog IO.</li><li><strong>Systems '
+                                       'software</strong>: C++ and Python '
+                                       'Developer, Compiler Optimization '
+                                       'Engineer, firmware (memory ABL) and '
+                                       'embedded Linux driver roles in '
+                                       'Bengaluru.</li><li><strong>Performance '
+                                       'and AI</strong>: AI Performance '
+                                       'Modeling Engineer and Competitive '
+                                       'System Power and Performance Engineer, '
+                                       'both in Bengaluru.</li></ul>\n'
+                                       '<p>There are also a few '
+                                       'non-engineering roles at this level, '
+                                       'such as a GRC Analyst in '
+                                       'Bengaluru.</p>\n'
+                                       '<h2 '
+                                       'id="4-internships-and-campus-hiring" '
+                                       'class="blog-heading"><a '
+                                       'href="#4-internships-and-campus-hiring" '
+                                       'class="heading-anchor" '
+                                       'aria-hidden="true">#</a> 4. '
+                                       'Internships and campus hiring</h2>\n'
+                                       '<p>No India internship was posted on '
+                                       'AMD&#x27;s public board on this '
+                                       'snapshot. Campus and intern hiring '
+                                       'that runs through placement cells '
+                                       'never reaches a public board, so it '
+                                       'cannot show up here. Ask your '
+                                       'placement cell whether AMD visits, and '
+                                       'keep an eye on the 2-year roles '
+                                       'above.</p>\n'
+                                       '<h2 id="5-how-to-apply" '
+                                       'class="blog-heading"><a '
+                                       'href="#5-how-to-apply" '
+                                       'class="heading-anchor" '
+                                       'aria-hidden="true">#</a> 5. How to '
+                                       'apply</h2>\n'
+                                       '<ol><li>Apply on AMD&#x27;s own '
+                                       'careers site. Every role above links '
+                                       'straight to it.</li><li>Treat 2-year '
+                                       'roles as within reach if you have a '
+                                       'strong verification or RTL project, a '
+                                       'tape-out course or a relevant '
+                                       'internship. Say so in the first lines '
+                                       'of your résumé.</li><li>If you are '
+                                       'software-first, the compiler, firmware '
+                                       'and C++ roles in Bengaluru are the '
+                                       'closest fit.</li></ol>\n'
+                                       '<p>Follow new AMD roles on the <a '
+                                       'href="https://jobs.guaqai.me/feed">Employed '
+                                       'feed</a>.</p>\n'
+                                       '<h2 id="limits" '
+                                       'class="blog-heading"><a href="#limits" '
+                                       'class="heading-anchor" '
+                                       'aria-hidden="true">#</a> Limits</h2>\n'
+                                       '<p>These counts are AMD&#x27;s live '
+                                       'postings on 14 December 2026, not its '
+                                       'hiring plans or headcount. Seniority '
+                                       'and years are read by Employed from '
+                                       'the posting text; a role that states '
+                                       'no years is not counted in the 51. '
+                                       'Some AMD roles appear several times '
+                                       'when the employer posts one opening '
+                                       'per team, so the number of distinct '
+                                       'jobs can be lower than the number of '
+                                       'postings.</p>'},
+  'hcl-techbee-after-class-12-fee-stipend-salary': { 'slug': 'hcl-techbee-after-class-12-fee-stipend-salary',
+                                                     'title': 'HCL TechBee '
+                                                              'After Class 12: '
+                                                              'Fee, Stipend, '
+                                                              'Salary and What '
+                                                              'to Check',
+                                                     'description': 'HCL '
+                                                                    'TechBee '
+                                                                    'trains '
+                                                                    'Class XII '
+                                                                    'students '
+                                                                    'for jobs '
+                                                                    'at '
+                                                                    'HCLTech. '
+                                                                    'The fee, '
+                                                                    'stipend, '
+                                                                    'maths '
+                                                                    'rule and '
+                                                                    'two '
+                                                                    'different '
+                                                                    'salary '
+                                                                    'figures '
+                                                                    'on the '
+                                                                    'official '
+                                                                    'page.',
+                                                     'seo_title': 'HCL TechBee '
+                                                                  'After 12th: '
+                                                                  'Fee, '
+                                                                  'Stipend and '
+                                                                  'Salary',
+                                                     'seo_description': 'HCL '
+                                                                        'TechBee: '
+                                                                        'program '
+                                                                        'fee, '
+                                                                        'monthly '
+                                                                        'stipend, '
+                                                                        'Class '
+                                                                        'XII '
+                                                                        'eligibility '
+                                                                        'and '
+                                                                        'the '
+                                                                        'salary '
+                                                                        'figures '
+                                                                        'the '
+                                                                        'official '
+                                                                        'page '
+                                                                        'states, '
+                                                                        'which '
+                                                                        'do '
+                                                                        'not '
+                                                                        'all '
+                                                                        'match.',
+                                                     'published_at': '2026-12-24T03:30:00Z',
+                                                     'updated_at': '2026-12-24T03:30:00Z',
+                                                     'author': { 'name': 'Guaq '
+                                                                         'AI '
+                                                                         'Research '
+                                                                         'Team',
+                                                                 'role': 'Career '
+                                                                         'and '
+                                                                         'Hiring '
+                                                                         'Research',
+                                                                 'url': 'https://jobs.guaqai.me',
+                                                                 'avatar_url': '/assets/brand/wordmark-light.png'},
+                                                     'category': 'Career & '
+                                                                 'Hiring',
+                                                     'tags': [ 'hcltech',
+                                                               'after-class-12',
+                                                               'early-careers',
+                                                               'salary'],
+                                                     'reading_time_minutes': 4,
+                                                     'word_count': 330,
+                                                     'featured': False,
+                                                     'og_image': 'https://jobs.guaqai.me/assets/hero-product.jpg',
+                                                     'faqs': [ { 'question': 'Is '
+                                                                             'HCL '
+                                                                             'TechBee '
+                                                                             'free?',
+                                                                 'answer': 'No. '
+                                                                           'The '
+                                                                           'official '
+                                                                           'page '
+                                                                           'lists '
+                                                                           'a '
+                                                                           'program '
+                                                                           'fee '
+                                                                           'of '
+                                                                           'INR '
+                                                                           '1.80 '
+                                                                           'lakh '
+                                                                           'for '
+                                                                           'IT '
+                                                                           'Services '
+                                                                           'and '
+                                                                           'INR '
+                                                                           '0.81 '
+                                                                           'lakh '
+                                                                           'for '
+                                                                           'Business '
+                                                                           'Process '
+                                                                           'Operations.'},
+                                                               { 'question': 'Is '
+                                                                             'there '
+                                                                             'a '
+                                                                             'stipend?',
+                                                                 'answer': 'The '
+                                                                           'page '
+                                                                           'states '
+                                                                           '₹10,000 '
+                                                                           'per '
+                                                                           'month '
+                                                                           'during '
+                                                                           'internship.'},
+                                                               { 'question': 'Is '
+                                                                             'maths '
+                                                                             'required?',
+                                                                 'answer': 'For '
+                                                                           'IT '
+                                                                           'roles, '
+                                                                           'a '
+                                                                           'minimum '
+                                                                           'of '
+                                                                           '60% '
+                                                                           'in '
+                                                                           'Mathematics '
+                                                                           'or '
+                                                                           'Business '
+                                                                           'Mathematics '
+                                                                           'in '
+                                                                           'Class '
+                                                                           'XII, '
+                                                                           'on '
+                                                                           'top '
+                                                                           'of '
+                                                                           'the '
+                                                                           'board-wise '
+                                                                           'overall '
+                                                                           'cut-off.'}],
+                                                     'cross_links': [ { 'label': 'HCLTech '
+                                                                                 'AMP '
+                                                                                 'for '
+                                                                                 'engineering '
+                                                                                 'freshers',
+                                                                        'url': '/blogs/hcltech-amp-fresher-program-ascend-momentum-polaris'}],
+                                                     'data_sources': [ 'HCL '
+                                                                       'TechBee '
+                                                                       'job '
+                                                                       'programs '
+                                                                       'page '
+                                                                       '(hcltechbee.com), '
+                                                                       'read '
+                                                                       'on 15 '
+                                                                       'December '
+                                                                       '2026.'],
+                                                     'toc': [ { 'id': '1-fee-stipend-and-salary',
+                                                                'text': '1. '
+                                                                        'Fee, '
+                                                                        'stipend '
+                                                                        'and '
+                                                                        'salary',
+                                                                'level': 2},
+                                                              { 'id': '2-the-mismatch-to-clear-up',
+                                                                'text': '2. '
+                                                                        'The '
+                                                                        'mismatch '
+                                                                        'to '
+                                                                        'clear '
+                                                                        'up',
+                                                                'level': 2},
+                                                              { 'id': '3-who-can-apply',
+                                                                'text': '3. '
+                                                                        'Who '
+                                                                        'can '
+                                                                        'apply',
+                                                                'level': 2},
+                                                              { 'id': '4-selection',
+                                                                'text': '4. '
+                                                                        'Selection',
+                                                                'level': 2},
+                                                              { 'id': '5-questions-to-ask-before-you-pay',
+                                                                'text': '5. '
+                                                                        'Questions '
+                                                                        'to '
+                                                                        'ask '
+                                                                        'before '
+                                                                        'you '
+                                                                        'pay',
+                                                                'level': 2},
+                                                              { 'id': 'limits',
+                                                                'text': 'Limits',
+                                                                'level': 2}],
+                                                     'html': '<p><strong>HCL '
+                                                             'TechBee is a '
+                                                             'paid training '
+                                                             'programme after '
+                                                             'Class XII that '
+                                                             'leads to '
+                                                             'full-time '
+                                                             'entry-level work '
+                                                             'at HCLTech for '
+                                                             'those who '
+                                                             'complete '
+                                                             'it.</strong> You '
+                                                             'pay a fee, '
+                                                             'receive a '
+                                                             'stipend during '
+                                                             'internship, and '
+                                                             'start on an '
+                                                             'entry salary. '
+                                                             'Ask which salary '
+                                                             'applies, because '
+                                                             'the official '
+                                                             'page shows two '
+                                                             'different '
+                                                             'figures.</p>\n'
+                                                             '<p>Checked on 15 '
+                                                             'December '
+                                                             '2026.</p>\n'
+                                                             '<h2 '
+                                                             'id="1-fee-stipend-and-salary" '
+                                                             'class="blog-heading"><a '
+                                                             'href="#1-fee-stipend-and-salary" '
+                                                             'class="heading-anchor" '
+                                                             'aria-hidden="true">#</a> '
+                                                             '1. Fee, stipend '
+                                                             'and salary</h2>\n'
+                                                             '<p>From the <a '
+                                                             'href="https://www.hcltechbee.com/job-programs/">TechBee '
+                                                             'page</a>:</p>\n'
+                                                             '<div '
+                                                             'class="table-wrap"><table '
+                                                             'class="reftable"><thead><tr><th>Item</th><th>IT '
+                                                             'Services</th><th>Business '
+                                                             'Process '
+                                                             'Operations</th></tr></thead><tbody><tr><td>Program '
+                                                             'fee</td><td>INR '
+                                                             '1.80 '
+                                                             'lakh</td><td>INR '
+                                                             '0.81 '
+                                                             'lakh</td></tr><tr><td>Starting '
+                                                             'salary '
+                                                             '(eligibility '
+                                                             'panel)</td><td>INR '
+                                                             '2.75 '
+                                                             'lakh</td><td>INR '
+                                                             '2.40 '
+                                                             'lakh</td></tr></tbody></table></div>\n'
+                                                             '<p>Source: <a '
+                                                             'href="https://www.hcltechbee.com/job-programs/">HCL '
+                                                             'TechBee</a>. The '
+                                                             'programme runs '
+                                                             'for 12 months '
+                                                             'with a stated '
+                                                             'stipend of '
+                                                             '₹10,000 per '
+                                                             'month during '
+                                                             'internship.</p>\n'
+                                                             '<h2 '
+                                                             'id="2-the-mismatch-to-clear-up" '
+                                                             'class="blog-heading"><a '
+                                                             'href="#2-the-mismatch-to-clear-up" '
+                                                             'class="heading-anchor" '
+                                                             'aria-hidden="true">#</a> '
+                                                             '2. The mismatch '
+                                                             'to clear '
+                                                             'up</h2>\n'
+                                                             '<p>The same <a '
+                                                             'href="https://www.hcltechbee.com/job-programs/">page</a> '
+                                                             'later says those '
+                                                             'who finish start '
+                                                             'as an Associate '
+                                                             'or IT Services '
+                                                             'professional on '
+                                                             '₹2.20 to 2.50 '
+                                                             'lakh per annum. '
+                                                             'That is lower '
+                                                             'than the '
+                                                             'eligibility '
+                                                             'panel. Get the '
+                                                             'figure for your '
+                                                             'batch and role '
+                                                             'in writing '
+                                                             'before paying '
+                                                             'anything.</p>\n'
+                                                             '<h2 '
+                                                             'id="3-who-can-apply" '
+                                                             'class="blog-heading"><a '
+                                                             'href="#3-who-can-apply" '
+                                                             'class="heading-anchor" '
+                                                             'aria-hidden="true">#</a> '
+                                                             '3. Who can '
+                                                             'apply</h2>\n'
+                                                             '<p><a '
+                                                             'href="https://www.hcltechbee.com/job-programs/">HCL '
+                                                             'says</a> '
+                                                             'candidates must '
+                                                             'be residents of '
+                                                             'India who passed '
+                                                             'Class XII in '
+                                                             '2026 or are '
+                                                             'appearing in '
+                                                             '2027. Board-wise '
+                                                             'minimum marks '
+                                                             'apply. IT roles '
+                                                             'need at least '
+                                                             '60% in '
+                                                             'Mathematics or '
+                                                             'Business '
+                                                             'Mathematics; '
+                                                             'without maths, '
+                                                             'non-IT associate '
+                                                             'roles remain '
+                                                             'open. These are '
+                                                             'HCL&#x27;s '
+                                                             'rules, not an '
+                                                             'Employed '
+                                                             'filter.</p>\n'
+                                                             '<h2 '
+                                                             'id="4-selection" '
+                                                             'class="blog-heading"><a '
+                                                             'href="#4-selection" '
+                                                             'class="heading-anchor" '
+                                                             'aria-hidden="true">#</a> '
+                                                             '4. '
+                                                             'Selection</h2>\n'
+                                                             '<p>The listed '
+                                                             'steps are '
+                                                             'registration, '
+                                                             'the HCL CAT '
+                                                             'aptitude test, '
+                                                             'an HR interview '
+                                                             'with essay '
+                                                             'grading, and the '
+                                                             'Versant language '
+                                                             'test (<a '
+                                                             'href="https://www.hcltechbee.com/job-programs/">source</a>).</p>\n'
+                                                             '<h2 '
+                                                             'id="5-questions-to-ask-before-you-pay" '
+                                                             'class="blog-heading"><a '
+                                                             'href="#5-questions-to-ask-before-you-pay" '
+                                                             'class="heading-anchor" '
+                                                             'aria-hidden="true">#</a> '
+                                                             '5. Questions to '
+                                                             'ask before you '
+                                                             'pay</h2>\n'
+                                                             '<ol><li>Is the '
+                                                             'fee refundable, '
+                                                             'and in which '
+                                                             'cases?</li><li>Is '
+                                                             'there a service '
+                                                             'agreement, and '
+                                                             'what happens if '
+                                                             'you '
+                                                             'leave?</li><li>Which '
+                                                             'higher education '
+                                                             'programme can '
+                                                             'you take, and '
+                                                             'who '
+                                                             'pays?</li><li>What '
+                                                             'happens if you '
+                                                             'do not complete '
+                                                             'the '
+                                                             'training?</li></ol>\n'
+                                                             '<p>For jobs that '
+                                                             'ask for no fee '
+                                                             'at all, compare '
+                                                             'entry-level '
+                                                             'roles on <a '
+                                                             'href="https://jobs.guaqai.me/feed">the '
+                                                             'Employed '
+                                                             'feed</a>.</p>\n'
+                                                             '<h2 id="limits" '
+                                                             'class="blog-heading"><a '
+                                                             'href="#limits" '
+                                                             'class="heading-anchor" '
+                                                             'aria-hidden="true">#</a> '
+                                                             'Limits</h2>\n'
+                                                             '<p>We read the '
+                                                             'public page '
+                                                             'only, not the '
+                                                             'brochure, fee '
+                                                             'terms or any '
+                                                             'agreement. We '
+                                                             'make no '
+                                                             'judgement on '
+                                                             'whether the '
+                                                             'programme is '
+                                                             'worth its '
+                                                             'fee.</p>'}}
 
-BLOG_TAGS = { 'micron': ['micron-india-jobs-sanand-hyderabad'],
-  'company-guide': [ 'micron-india-jobs-sanand-hyderabad',
+BLOG_TAGS = { 'amd': ['amd-india-jobs-freshers'],
+  'company-guide': [ 'amd-india-jobs-freshers',
+                     'nvidia-india-jobs-freshers',
+                     'micron-india-jobs-sanand-hyderabad',
                      'qualcomm-india-fresher-jobs-2027-campus-hire',
                      'cisco-india-fresher-jobs',
                      'swiggy-fresher-jobs-early-careers'],
-  'semiconductors': ['micron-india-jobs-sanand-hyderabad'],
-  'sanand': ['micron-india-jobs-sanand-hyderabad'],
-  'hyderabad': [ 'micron-india-jobs-sanand-hyderabad',
+  'semiconductors': [ 'amd-india-jobs-freshers',
+                      'nvidia-india-jobs-freshers',
+                      'vlsi-chip-design-jobs-freshers-india',
+                      'micron-india-jobs-sanand-hyderabad'],
+  'bengaluru': [ 'amd-india-jobs-freshers',
+                 'nvidia-india-jobs-freshers',
+                 'bangalore-jobs-for-freshers',
+                 'entry-level-jobs-by-city-india'],
+  'hyderabad': [ 'amd-india-jobs-freshers',
+                 'micron-india-jobs-sanand-hyderabad',
                  'hyderabad-jobs-for-freshers'],
-  'qualcomm': ['qualcomm-india-fresher-jobs-2027-campus-hire'],
-  'freshers': [ 'qualcomm-india-fresher-jobs-2027-campus-hire',
+  'hcltech': [ 'hcl-techbee-after-class-12-fee-stipend-salary',
+               'hcltech-amp-fresher-program-ascend-momentum-polaris',
+               'hcltech-eligibility-branch-batch-degree-criteria'],
+  'after-class-12': ['hcl-techbee-after-class-12-fee-stipend-salary'],
+  'early-careers': [ 'hcl-techbee-after-class-12-fee-stipend-salary',
+                     'swiggy-fresher-jobs-early-careers'],
+  'salary': [ 'hcl-techbee-after-class-12-fee-stipend-salary',
+              'hcltech-amp-fresher-program-ascend-momentum-polaris',
+              'pay-fields-in-job-posting-data-research-checks',
+              'uk-job-postings-that-show-salary',
+              'ctc-to-in-hand-salary-freshers-india',
+              'eu-pay-transparency-directive-job-applicants',
+              'do-us-job-postings-show-salary'],
+  'freshers': [ 'hcltech-amp-fresher-program-ascend-momentum-polaris',
+                'kolkata-ahmedabad-jobs-for-freshers',
+                'vlsi-chip-design-jobs-freshers-india',
+                'qualcomm-india-fresher-jobs-2027-campus-hire',
                 'is-indian-job-market-bad-freshers-2026',
                 'cisco-india-fresher-jobs',
                 'swiggy-fresher-jobs-early-careers',
@@ -49993,7 +52805,42 @@ BLOG_TAGS = { 'micron': ['micron-india-jobs-sanand-hyderabad'],
                 'tech-companies-no-cgpa-cutoff-freshers',
                 'non-cs-engineering-branches-software-jobs-eligibility',
                 'best-job-portals-for-freshers-india'],
-  'vlsi': ['qualcomm-india-fresher-jobs-2027-campus-hire'],
+  'off-campus': [ 'hcltech-amp-fresher-program-ascend-momentum-polaris',
+                  'capgemini-off-campus-hiring-freshers',
+                  'accenture-fresher-hiring-india',
+                  'cognizant-genc-off-campus-hiring',
+                  'do-job-postings-specify-batch-year-india',
+                  'infosys-off-campus-hiring-2026',
+                  'applying-for-full-time-jobs-before-graduation-india',
+                  'aicte-ugc-degree-recognition-off-campus-jobs',
+                  'mtech-freshers-off-campus-eligibility-rules',
+                  '10th-12th-percentage-criteria-it-companies-india',
+                  'education-gap-rules-indian-it-companies',
+                  'reapplication-cooldown-period-indian-it-companies',
+                  'batch-year-eligibility-cutoffs-indian-tech-hiring',
+                  'backlog-rules-off-campus-hiring-drives-india',
+                  'tech-companies-no-cgpa-cutoff-freshers',
+                  'non-cs-engineering-branches-software-jobs-eligibility',
+                  'best-job-portals-for-freshers-india'],
+  'kolkata': ['kolkata-ahmedabad-jobs-for-freshers'],
+  'ahmedabad': ['kolkata-ahmedabad-jobs-for-freshers'],
+  'city-guide': ['kolkata-ahmedabad-jobs-for-freshers'],
+  'india': [ 'kolkata-ahmedabad-jobs-for-freshers',
+             'vlsi-chip-design-jobs-freshers-india'],
+  'nvidia': ['nvidia-india-jobs-freshers'],
+  'pune': ['nvidia-india-jobs-freshers', 'pune-jobs-for-freshers'],
+  'visa-sponsorship': ['how-many-job-postings-state-visa-sponsorship'],
+  'h1b': ['how-many-job-postings-state-visa-sponsorship'],
+  'international-students': ['how-many-job-postings-state-visa-sponsorship'],
+  'uk-skilled-worker': ['how-many-job-postings-state-visa-sponsorship'],
+  'job-market-data': [ 'how-many-job-postings-state-visa-sponsorship',
+                       'most-common-entry-level-job-titles-india'],
+  'vlsi': [ 'vlsi-chip-design-jobs-freshers-india',
+            'qualcomm-india-fresher-jobs-2027-campus-hire'],
+  'hardware': ['vlsi-chip-design-jobs-freshers-india'],
+  'micron': ['micron-india-jobs-sanand-hyderabad'],
+  'sanand': ['micron-india-jobs-sanand-hyderabad'],
+  'qualcomm': ['qualcomm-india-fresher-jobs-2027-campus-hire'],
   'embedded-software': ['qualcomm-india-fresher-jobs-2027-campus-hire'],
   'job-market': ['is-indian-job-market-bad-freshers-2026'],
   'unemployment': ['is-indian-job-market-bad-freshers-2026'],
@@ -50005,7 +52852,6 @@ BLOG_TAGS = { 'micron': ['micron-india-jobs-sanand-hyderabad'],
   'software-engineering': [ 'cisco-india-fresher-jobs',
                             'software-engineer-fresher-skills-india'],
   'swiggy': ['swiggy-fresher-jobs-early-careers'],
-  'early-careers': ['swiggy-fresher-jobs-early-careers'],
   'global': [ 'massachusetts-pay-range-job-posting-rule',
               'new-jersey-pay-transparency-job-postings',
               'minnesota-salary-range-job-posting-rule',
@@ -50062,7 +52908,6 @@ BLOG_TAGS = { 'micron': ['micron-india-jobs-sanand-hyderabad'],
                    'why-entry-level-jobs-ask-for-experience-india',
                    'early-career-tech-hiring-trends-2026'],
   'india-jobs': ['most-common-entry-level-job-titles-india'],
-  'job-market-data': ['most-common-entry-level-job-titles-india'],
   'cover-letter': ['cover-letter-india-freshers'],
   'applications': [ 'cover-letter-india-freshers',
                     'how-to-check-job-posting-still-open',
@@ -50077,22 +52922,6 @@ BLOG_TAGS = { 'micron': ['micron-india-jobs-sanand-hyderabad'],
   'roles': ['product-manager-jobs-for-freshers-india'],
   'careers': ['product-manager-jobs-for-freshers-india'],
   'minnesota': ['minnesota-salary-range-job-posting-rule'],
-  'off-campus': [ 'capgemini-off-campus-hiring-freshers',
-                  'accenture-fresher-hiring-india',
-                  'cognizant-genc-off-campus-hiring',
-                  'do-job-postings-specify-batch-year-india',
-                  'infosys-off-campus-hiring-2026',
-                  'applying-for-full-time-jobs-before-graduation-india',
-                  'aicte-ugc-degree-recognition-off-campus-jobs',
-                  'mtech-freshers-off-campus-eligibility-rules',
-                  '10th-12th-percentage-criteria-it-companies-india',
-                  'education-gap-rules-indian-it-companies',
-                  'reapplication-cooldown-period-indian-it-companies',
-                  'batch-year-eligibility-cutoffs-indian-tech-hiring',
-                  'backlog-rules-off-campus-hiring-drives-india',
-                  'tech-companies-no-cgpa-cutoff-freshers',
-                  'non-cs-engineering-branches-software-jobs-eligibility',
-                  'best-job-portals-for-freshers-india'],
   'companies': [ 'capgemini-off-campus-hiring-freshers',
                  'accenture-fresher-hiring-india',
                  'cognizant-genc-off-campus-hiring',
@@ -50124,11 +52953,6 @@ BLOG_TAGS = { 'micron': ['micron-india-jobs-sanand-hyderabad'],
                           'job-posting-data-point-in-time-look-ahead-bias',
                           'job-posting-duplicates-vacancy-counts',
                           'job-posting-data-curriculum-review'],
-  'salary': [ 'pay-fields-in-job-posting-data-research-checks',
-              'uk-job-postings-that-show-salary',
-              'ctc-to-in-hand-salary-freshers-india',
-              'eu-pay-transparency-directive-job-applicants',
-              'do-us-job-postings-show-salary'],
   'research': ['pay-fields-in-job-posting-data-research-checks'],
   'internships': [ 'summer-internships-2027-is-it-too-late',
                    'government-internships-india-niti-drdo',
@@ -50225,7 +53049,6 @@ BLOG_TAGS = { 'micron': ['micron-india-jobs-sanand-hyderabad'],
               'bangalore-jobs-for-freshers',
               'internships-in-india-where-they-are',
               'entry-level-jobs-by-city-india'],
-  'pune': ['pune-jobs-for-freshers'],
   'new-york': ['new-york-pay-transparency-job-postings-remote'],
   'mumbai': ['mumbai-jobs-for-freshers'],
   'graduate-jobs': ['uk-graduate-jobs-largest-entry-level-employers'],
@@ -50248,8 +53071,6 @@ BLOG_TAGS = { 'micron': ['micron-india-jobs-sanand-hyderabad'],
                       'job-posting-data-point-in-time-look-ahead-bias',
                       'job-posting-duplicates-vacancy-counts'],
   'regional-analysis': ['one-employer-dominates-job-posting-count'],
-  'bengaluru': [ 'bangalore-jobs-for-freshers',
-                 'entry-level-jobs-by-city-india'],
   'bangalore': ['bangalore-jobs-for-freshers'],
   'hiring-index': ['how-the-employed-hiring-index-works'],
   'labour-market': ['how-the-employed-hiring-index-works'],
@@ -50335,7 +53156,6 @@ BLOG_TAGS = { 'micron': ['micron-india-jobs-sanand-hyderabad'],
   'deloitte': ['deloitte-usi-analyst-eligibility-freshers'],
   'amazon': ['amazon-india-sde-eligibility-freshers'],
   'ltimindtree': ['ltimindtree-eligibility-branch-batch-degree-criteria'],
-  'hcltech': ['hcltech-eligibility-branch-batch-degree-criteria'],
   'wipro': ['wipro-eligibility-branch-batch-degree-criteria'],
   'cgpa': [ 'cgpa-to-percentage-converter-indian-universities',
             'tech-companies-no-cgpa-cutoff-freshers'],
@@ -50375,7 +53195,13 @@ BLOG_TAGS = { 'micron': ['micron-india-jobs-sanand-hyderabad'],
   'data-audit': ['state-of-ats-ingestion-460k-jobs'],
   'ingestion': ['state-of-ats-ingestion-460k-jobs']}
 
-BLOG_CATEGORIES = { 'Career & Hiring': [ 'micron-india-jobs-sanand-hyderabad',
+BLOG_CATEGORIES = { 'Career & Hiring': [ 'amd-india-jobs-freshers',
+                       'hcl-techbee-after-class-12-fee-stipend-salary',
+                       'hcltech-amp-fresher-program-ascend-momentum-polaris',
+                       'kolkata-ahmedabad-jobs-for-freshers',
+                       'nvidia-india-jobs-freshers',
+                       'vlsi-chip-design-jobs-freshers-india',
+                       'micron-india-jobs-sanand-hyderabad',
                        'qualcomm-india-fresher-jobs-2027-campus-hire',
                        'cisco-india-fresher-jobs',
                        'swiggy-fresher-jobs-early-careers',
@@ -50434,7 +53260,8 @@ BLOG_CATEGORIES = { 'Career & Hiring': [ 'micron-india-jobs-sanand-hyderabad',
                        'non-cs-engineering-branches-software-jobs-eligibility',
                        'early-career-tech-hiring-trends-2026',
                        'best-job-portals-for-freshers-india'],
-  'Market Intelligence': [ 'is-indian-job-market-bad-freshers-2026',
+  'Market Intelligence': [ 'how-many-job-postings-state-visa-sponsorship',
+                           'is-indian-job-market-bad-freshers-2026',
                            'product-manager-jobs-for-freshers-india',
                            'pay-fields-in-job-posting-data-research-checks',
                            'summer-internships-2027-is-it-too-late',
@@ -53520,9 +56347,8 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                              'other eligibility criteria in '
                                              'this series.\n',
   'reapplication-cooldown-period-indian-it-companies': '---\n'
-                                                       'title: "Rejected Once? '
-                                                       'The Reapplication '
-                                                       'Cooldown at TCS, '
+                                                       'title: "Cooling Period '
+                                                       'After Rejection: TCS, '
                                                        'Infosys and Others"\n'
                                                        'slug: '
                                                        '"reapplication-cooldown-period-indian-it-companies"\n'
@@ -53537,23 +56363,21 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                                        "closer to 9. Here's "
                                                        'what actually triggers '
                                                        'the clock."\n'
-                                                       'seo_title: '
-                                                       '"Reapplication '
-                                                       'Cooldowns at TCS, '
-                                                       'Infosys and Others"\n'
-                                                       'seo_description: "Most '
-                                                       'large Indian IT '
-                                                       'employers make you '
-                                                       'wait after a '
-                                                       'rejection, commonly 6 '
-                                                       'months and closer to 9 '
-                                                       'at Infosys. Here is '
-                                                       'what starts the '
-                                                       'clock."\n'
+                                                       'seo_title: "Infosys '
+                                                       'and TCS Cooling Period '
+                                                       'After Rejection"\n'
+                                                       'seo_description: "The '
+                                                       'cooling period after a '
+                                                       'rejection is commonly '
+                                                       '6 months, and reported '
+                                                       'closer to 9 at '
+                                                       'Infosys. What starts '
+                                                       'the clock and whether '
+                                                       'a new email helps."\n'
                                                        'published_at: '
                                                        '"2026-10-14T07:30:00Z"\n'
                                                        'updated_at: '
-                                                       '"2026-10-14T07:30:00Z"\n'
+                                                       '"2026-12-24T05:00:00Z"\n'
                                                        'author:\n'
                                                        '  name: "Guaq AI '
                                                        'Research Team"\n'
@@ -76565,6 +79389,292 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                                   'ending 5 December 2026 and '
                                                   "are not Qualcomm's total "
                                                   'hiring.\n',
+  'how-many-job-postings-state-visa-sponsorship': '---\n'
+                                                  'title: "How Many Job '
+                                                  'Postings Actually Say They '
+                                                  'Sponsor Visas? US, UK, '
+                                                  'Canada, Germany"\n'
+                                                  'slug: '
+                                                  '"how-many-job-postings-state-visa-sponsorship"\n'
+                                                  'description: "Fewer than 1 '
+                                                  'in 300 US job postings '
+                                                  'state that they sponsor '
+                                                  'visas, while 1 in 5 say '
+                                                  'they will not. Counts for '
+                                                  'the US, UK, Canada and '
+                                                  'Germany, by level and '
+                                                  'field."\n'
+                                                  'seo_title: "Visa '
+                                                  'Sponsorship in Job '
+                                                  'Postings: US, UK, Canada, '
+                                                  'Germany"\n'
+                                                  'seo_description: "On 13 '
+                                                  'December 2026, 0.29% of '
+                                                  '357,489 live US postings '
+                                                  'stated visa sponsorship and '
+                                                  '18% refused it. UK, Canada '
+                                                  'and Germany compared, plus '
+                                                  'new grad and software."\n'
+                                                  'published_at: '
+                                                  '"2026-12-22T13:30:00Z"\n'
+                                                  'updated_at: '
+                                                  '"2026-12-22T13:30:00Z"\n'
+                                                  'author:\n'
+                                                  '  name: "Guaq AI Research '
+                                                  'Team"\n'
+                                                  '  role: "Career and Hiring '
+                                                  'Research"\n'
+                                                  '  url: '
+                                                  '"https://jobs.guaqai.me"\n'
+                                                  '  avatar_url: '
+                                                  '"/assets/brand/wordmark-light.png"\n'
+                                                  'category: "Market '
+                                                  'Intelligence"\n'
+                                                  'tags:\n'
+                                                  '  - "visa-sponsorship"\n'
+                                                  '  - "h1b"\n'
+                                                  '  - '
+                                                  '"international-students"\n'
+                                                  '  - "uk-skilled-worker"\n'
+                                                  '  - "job-market-data"\n'
+                                                  'reading_time_minutes: 5\n'
+                                                  'featured: false\n'
+                                                  'og_image: '
+                                                  '"https://jobs.guaqai.me/assets/hero-product.jpg"\n'
+                                                  'faqs:\n'
+                                                  '  - question: "What share '
+                                                  'of US job postings say they '
+                                                  'sponsor visas?"\n'
+                                                  '    answer: "On 13 December '
+                                                  '2026, 1,020 of 357,489 live '
+                                                  'US postings in the Employed '
+                                                  'index stated that the '
+                                                  'employer sponsors visas: '
+                                                  '0.29%. Another 65,279 '
+                                                  '(18.3%) said they would not '
+                                                  'sponsor. The rest did not '
+                                                  'say either way."\n'
+                                                  '  - question: "Do US '
+                                                  'new-grad jobs sponsor '
+                                                  'visas?"\n'
+                                                  '    answer: "Almost none '
+                                                  'say so. Only 4 of 6,435 '
+                                                  'live US new-grad postings '
+                                                  'stated sponsorship, while '
+                                                  '1,679 (26%) said they would '
+                                                  'not sponsor. Most of the '
+                                                  'rest are silent, which is '
+                                                  'not a refusal."\n'
+                                                  '  - question: "Is the UK '
+                                                  'better than the US for '
+                                                  'stated visa sponsorship?"\n'
+                                                  '    answer: "Yes, on this '
+                                                  'snapshot. 8.2% of live UK '
+                                                  'postings (3,765 of 45,887) '
+                                                  'stated sponsorship, '
+                                                  'compared with 0.29% in the '
+                                                  'US. UK refusals were '
+                                                  'similar to the US, at '
+                                                  '19.3%."\n'
+                                                  '  - question: "What does it '
+                                                  'mean if a job posting does '
+                                                  'not mention visa '
+                                                  'sponsorship?"\n'
+                                                  '    answer: "Nothing either '
+                                                  'way. Most postings are '
+                                                  'silent. Silence is not a '
+                                                  'refusal: ask the recruiter, '
+                                                  "and check the employer's "
+                                                  'past sponsorship filings '
+                                                  'where they are public."\n'
+                                                  'data_sources:\n'
+                                                  '  - "Employed index: live '
+                                                  'postings on 13 December '
+                                                  '2026 by country, with '
+                                                  'stated sponsorship (the '
+                                                  'posting says it sponsors) '
+                                                  'and refused sponsorship '
+                                                  '(the posting says it will '
+                                                  'not) counted separately."\n'
+                                                  'cross_links:\n'
+                                                  '  - label: "Foreign '
+                                                  'students and NRIs: '
+                                                  'eligibility for Indian IT '
+                                                  'jobs"\n'
+                                                  '    url: '
+                                                  '"/blogs/foreign-students-nri-eligibility-indian-it-jobs"\n'
+                                                  '  - label: "UK graduate '
+                                                  'jobs: the largest '
+                                                  'entry-level employers"\n'
+                                                  '    url: '
+                                                  '"/blogs/uk-graduate-jobs-largest-entry-level-employers"\n'
+                                                  '  - label: "How the '
+                                                  'Employed hiring index '
+                                                  'works"\n'
+                                                  '    url: '
+                                                  '"/blogs/how-the-employed-hiring-index-works"\n'
+                                                  '---\n'
+                                                  '\n'
+                                                  '**Fewer than 1 in 300 US '
+                                                  'job postings say they '
+                                                  'sponsor visas, and about 1 '
+                                                  'in 5 say they will not.** '
+                                                  'On 13 December 2026, 1,020 '
+                                                  'of 357,489 live US postings '
+                                                  'in the Employed index '
+                                                  'stated sponsorship (0.29%), '
+                                                  'and 65,279 (18.3%) stated '
+                                                  'that the employer would not '
+                                                  'sponsor. The UK is the '
+                                                  'outlier: 8.2% of its '
+                                                  'postings say they sponsor.\n'
+                                                  '\n'
+                                                  'Checked on 13 December '
+                                                  '2026.\n'
+                                                  '\n'
+                                                  '## 1. What we counted\n'
+                                                  '\n'
+                                                  'We count only what a '
+                                                  'posting says. A posting '
+                                                  '**states sponsorship** when '
+                                                  'its text says the employer '
+                                                  'sponsors visas. It '
+                                                  '**refuses** when the text '
+                                                  'says the employer will not '
+                                                  'sponsor, or that candidates '
+                                                  'must already be authorised '
+                                                  'to work without '
+                                                  'sponsorship. Everything '
+                                                  'else is **silent**. On our '
+                                                  'job pages we also show a '
+                                                  '"likely" signal inferred '
+                                                  "from the employer's "
+                                                  'history, but this article '
+                                                  'leaves inferences out.\n'
+                                                  '\n'
+                                                  '## 2. By country\n'
+                                                  '\n'
+                                                  '| Country | Live postings | '
+                                                  'States sponsorship | '
+                                                  'Refuses |\n'
+                                                  '|---|---|---|---|\n'
+                                                  '| United States | 357,489 | '
+                                                  '1,020 (0.29%) | 65,279 '
+                                                  '(18.3%) |\n'
+                                                  '| United Kingdom | 45,887 | '
+                                                  '3,765 (8.2%) | 8,872 '
+                                                  '(19.3%) |\n'
+                                                  '| Canada | 25,215 | 12 '
+                                                  '(0.05%) | 1,452 (5.8%) |\n'
+                                                  '| Germany | 21,011 | 38 '
+                                                  '(0.18%) | 388 (1.8%) |\n'
+                                                  '\n'
+                                                  'Source: Employed index, 13 '
+                                                  'December 2026.\n'
+                                                  '\n'
+                                                  'The UK stands out because '
+                                                  'the Skilled Worker route '
+                                                  'makes many employers write '
+                                                  '"visa sponsorship '
+                                                  'available" in the posting. '
+                                                  'In Germany and Canada, most '
+                                                  'postings simply do not '
+                                                  'mention visas.\n'
+                                                  '\n'
+                                                  '## 3. Early-career roles in '
+                                                  'the US\n'
+                                                  '\n'
+                                                  '| US level | Live postings '
+                                                  '| States sponsorship | '
+                                                  'Refuses |\n'
+                                                  '|---|---|---|---|\n'
+                                                  '| New grad | 6,435 | 4 | '
+                                                  '1,679 (26.1%) |\n'
+                                                  '| Internship | 11,505 | 17 '
+                                                  '| 2,224 (19.3%) |\n'
+                                                  '\n'
+                                                  'Entry-level postings refuse '
+                                                  'more often than the US '
+                                                  'average. Refusals are '
+                                                  'common in defence, '
+                                                  'government contracting and '
+                                                  'roles that need a security '
+                                                  'clearance. In the UK, 28 of '
+                                                  '298 live new-grad postings '
+                                                  'stated sponsorship (9.4%).\n'
+                                                  '\n'
+                                                  '## 4. Software engineering '
+                                                  'in the US\n'
+                                                  '\n'
+                                                  'Of 21,642 live US software '
+                                                  'engineering postings, 202 '
+                                                  'stated sponsorship (0.93%) '
+                                                  'and 6,597 refused (30.5%). '
+                                                  'Software is more likely '
+                                                  'than average to say either '
+                                                  'way, so you get more clear '
+                                                  'answers in software than in '
+                                                  'most fields.\n'
+                                                  '\n'
+                                                  '## 5. One employer, half '
+                                                  'the US total\n'
+                                                  '\n'
+                                                  'In the US, Anthropic '
+                                                  'accounted for 549 of the '
+                                                  '1,020 postings that stated '
+                                                  'sponsorship (54%), because '
+                                                  'its postings carry a '
+                                                  'standard line saying that '
+                                                  'it sponsors visas. A '
+                                                  'startup, Clera, Verkada, '
+                                                  'Raytheon and Caterpillar '
+                                                  'also had recent postings '
+                                                  'that state it. A single '
+                                                  "employer's boilerplate can "
+                                                  'swing a national count, so '
+                                                  'treat the US figure as a '
+                                                  'lower bound on employer '
+                                                  'willingness, not as a '
+                                                  'measure of it.\n'
+                                                  '\n'
+                                                  '## 6. What to do with this\n'
+                                                  '\n'
+                                                  '1. **Silence is not a no.** '
+                                                  'About 81% of US postings '
+                                                  'say nothing. Ask the '
+                                                  'recruiter early.\n'
+                                                  '2. **Filter out clear '
+                                                  'refusals.** That saves the '
+                                                  'most time: about 1 in 5 US '
+                                                  'postings refuse.\n'
+                                                  '3. **Use past behaviour.** '
+                                                  'An employer that sponsored '
+                                                  'before will often do it '
+                                                  'again even when the posting '
+                                                  'is silent. Our "likely" '
+                                                  'signal is built on that and '
+                                                  'is labelled as an '
+                                                  'inference.\n'
+                                                  '\n'
+                                                  'On the [Employed '
+                                                  'feed](https://jobs.guaqai.me/feed) '
+                                                  'you can filter by visa '
+                                                  'sponsorship (stated, likely '
+                                                  'or refused).\n'
+                                                  '\n'
+                                                  '## Limits\n'
+                                                  '\n'
+                                                  'These are counts of live '
+                                                  'postings on 13 December '
+                                                  '2026, not of hires or visa '
+                                                  'approvals. A posting can '
+                                                  'state sponsorship and still '
+                                                  'have limits, such as only '
+                                                  'for certain visa types. Our '
+                                                  'refusal and statement tags '
+                                                  'come from the posting text '
+                                                  'and can miss unusual '
+                                                  'wording.\n',
   'micron-india-jobs-sanand-hyderabad': '---\n'
                                         'title: "Micron India Jobs: What '
                                         'Sanand and Hyderabad Are Hiring For, '
@@ -76735,13 +79845,1436 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                         'tagged by Employed from the posting '
                                         'text, so a role that says "2 years" '
                                         'may still accept strong freshers; '
-                                        'check each posting.\n'}
+                                        'check each posting.\n',
+  'vlsi-chip-design-jobs-freshers-india': '---\n'
+                                          'title: "VLSI and Chip Design Jobs '
+                                          'for Freshers in India: 1,000 Live '
+                                          'Roles, Few Entry Doors"\n'
+                                          'slug: '
+                                          '"vlsi-chip-design-jobs-freshers-india"\n'
+                                          'description: "1,000 live silicon '
+                                          'design roles in India, but only 48 '
+                                          'are internships, new-grad or '
+                                          'junior. Where they are, who posts '
+                                          'them and which skills they ask '
+                                          'for."\n'
+                                          'seo_title: "VLSI Jobs for Freshers '
+                                          'in India: Live Roles, Cities, '
+                                          'Skills"\n'
+                                          'seo_description: "1,000 live chip '
+                                          'design roles in India on 13 '
+                                          'December 2026: 48 open to freshers '
+                                          'or juniors. Cities, employers, '
+                                          'internships and skills from the '
+                                          'Employed index."\n'
+                                          'published_at: '
+                                          '"2026-12-22T08:30:00Z"\n'
+                                          'updated_at: "2026-12-22T08:30:00Z"\n'
+                                          'author:\n'
+                                          '  name: "Guaq AI Research Team"\n'
+                                          '  role: "Career and Hiring '
+                                          'Research"\n'
+                                          '  url: "https://jobs.guaqai.me"\n'
+                                          '  avatar_url: '
+                                          '"/assets/brand/wordmark-light.png"\n'
+                                          'category: "Career & Hiring"\n'
+                                          'tags:\n'
+                                          '  - "vlsi"\n'
+                                          '  - "semiconductors"\n'
+                                          '  - "freshers"\n'
+                                          '  - "india"\n'
+                                          '  - "hardware"\n'
+                                          'reading_time_minutes: 5\n'
+                                          'featured: false\n'
+                                          'og_image: '
+                                          '"https://jobs.guaqai.me/assets/hero-product.jpg"\n'
+                                          'faqs:\n'
+                                          '  - question: "How many VLSI jobs '
+                                          'are open in India right now?"\n'
+                                          '    answer: "On 13 December 2026 '
+                                          'the Employed index had 1,000 live '
+                                          'roles in India tagged as silicon '
+                                          'design (RTL, verification, physical '
+                                          'design, DFT, analog and layout). '
+                                          '728 listed Bengaluru and 200 '
+                                          'Hyderabad."\n'
+                                          '  - question: "Do VLSI companies '
+                                          'hire freshers in India?"\n'
+                                          '    answer: "A few, mostly through '
+                                          'internships and apprenticeships. Of '
+                                          'the 1,000 roles, 10 were '
+                                          'internships or apprenticeships, 2 '
+                                          'were tagged new grad and 36 junior. '
+                                          'Most junior roles ask for 1 to 2 '
+                                          'years. Senior and mid-level roles '
+                                          'made up 85% of the total."\n'
+                                          '  - question: "Which skills do VLSI '
+                                          'job postings in India ask for?"\n'
+                                          '    answer: "Python appeared in 282 '
+                                          'of the 1,000 roles, SystemVerilog '
+                                          'in 219 and UVM in 174. Static '
+                                          'timing analysis, DFT, physical '
+                                          'design, Perl or Tcl scripting and '
+                                          'Cadence or Synopsys tools also come '
+                                          'up often."\n'
+                                          'data_sources:\n'
+                                          '  - "Employed index: live roles '
+                                          'under engineering/hardware/silicon '
+                                          'with location India on 13 December '
+                                          '2026 (count and search queries)."\n'
+                                          'cross_links:\n'
+                                          '  - label: "Qualcomm India fresher '
+                                          'jobs"\n'
+                                          '    url: '
+                                          '"/blogs/qualcomm-india-fresher-jobs-2027-campus-hire"\n'
+                                          '  - label: "Micron India jobs in '
+                                          'Sanand and Hyderabad"\n'
+                                          '    url: '
+                                          '"/blogs/micron-india-jobs-sanand-hyderabad"\n'
+                                          '  - label: "Core engineering jobs '
+                                          'for freshers in India"\n'
+                                          '    url: '
+                                          '"/blogs/core-engineering-jobs-for-freshers-india"\n'
+                                          '---\n'
+                                          '\n'
+                                          '**India had 1,000 live chip design '
+                                          'roles in the Employed index on 13 '
+                                          'December 2026, but only 48 of them '
+                                          'were internships, new-grad or '
+                                          'junior roles.** The other 952 are '
+                                          'mid-level, senior or lead roles. If '
+                                          'you are an ECE or EEE fresher, '
+                                          'internships and apprenticeships are '
+                                          'the realistic first step, and '
+                                          'verification is the role family '
+                                          'with the most junior openings.\n'
+                                          '\n'
+                                          'Checked on 13 December 2026.\n'
+                                          '\n'
+                                          '## 1. The numbers\n'
+                                          '\n'
+                                          '"Chip design" here means roles that '
+                                          'Employed tags under silicon design: '
+                                          'RTL design, design verification, '
+                                          'physical design, DFT, analog and '
+                                          'mixed-signal circuit design and '
+                                          'layout.\n'
+                                          '\n'
+                                          '| Level | Live roles in India |\n'
+                                          '|---|---|\n'
+                                          '| Internship or apprenticeship | 10 '
+                                          '|\n'
+                                          '| New grad | 2 |\n'
+                                          '| Junior | 36 |\n'
+                                          '| Mid-level | 252 |\n'
+                                          '| Senior | 598 |\n'
+                                          '| Lead or executive | 102 |\n'
+                                          '| **Total** | **1,000** |\n'
+                                          '\n'
+                                          'Source: Employed index, 13 December '
+                                          '2026. Only 26 roles accept 1 year '
+                                          'of experience or less.\n'
+                                          '\n'
+                                          '## 2. Where the roles are\n'
+                                          '\n'
+                                          '| City | Live roles |\n'
+                                          '|---|---|\n'
+                                          '| Bengaluru | 728 |\n'
+                                          '| Hyderabad | 200 |\n'
+                                          '| Pune | 61 |\n'
+                                          '| Noida | 38 |\n'
+                                          '| Chennai | 16 |\n'
+                                          '\n'
+                                          'Bengaluru appears on almost three '
+                                          'in four roles. A role listed in two '
+                                          'cities counts in both, so the rows '
+                                          'add up to more than 1,000. '
+                                          'Hyderabad is second, with Micron, '
+                                          'NVIDIA, Marvell and Analog Devices '
+                                          'among the posters.\n'
+                                          '\n'
+                                          '## 3. Internships and '
+                                          'apprenticeships open now\n'
+                                          '\n'
+                                          '- **Cisco**: ASIC Engineer spring '
+                                          'internship, Bengaluru and Pune '
+                                          '(posted 10 December). Its stack '
+                                          'tags include SystemVerilog, UVM, '
+                                          'Cadence tools and physical design.\n'
+                                          '- **Synopsys**: VLSI Digital Design '
+                                          'and Verification apprenticeship '
+                                          '(Bengaluru) and an '
+                                          'Analog/Mixed-Signal Design '
+                                          'apprenticeship (Hyderabad), both '
+                                          'listed in early December.\n'
+                                          '- **Marvell**: Analog Design Intern '
+                                          'and Analog Layout Intern '
+                                          '(Bengaluru), and an FPGA systems '
+                                          'modelling intern (Hyderabad).\n'
+                                          '- **GlobalFoundries**: Fab '
+                                          'Engineering intern, Bengaluru.\n'
+                                          '\n'
+                                          '## 4. Junior roles that take 1 to 2 '
+                                          'years\n'
+                                          '\n'
+                                          'Most junior roles are in **design '
+                                          "verification**: NVIDIA's ASIC "
+                                          'Verification Engineer (Bengaluru '
+                                          "and Hyderabad, 1 year), Intel's "
+                                          'Silicon Design Verification '
+                                          'Engineer (Bengaluru, 1 year) and '
+                                          'GPU Design Verification Engineer, '
+                                          "and Analog Devices' Design "
+                                          'Verification Engineer in Hyderabad. '
+                                          'There are also physical design '
+                                          'roles at Arm (1 year) and Intel, '
+                                          'DFT roles at Arm and Intel, and an '
+                                          'ASIC Engineer role at Cisco with 1 '
+                                          'year.\n'
+                                          '\n'
+                                          '## 5. Skills that come up most\n'
+                                          '\n'
+                                          '| Skill | Roles that mention it |\n'
+                                          '|---|---|\n'
+                                          '| Python | 282 |\n'
+                                          '| SystemVerilog | 219 |\n'
+                                          '| UVM | 174 |\n'
+                                          '\n'
+                                          'Verilog, static timing analysis, '
+                                          'DFT, Perl or Tcl scripting and the '
+                                          'Cadence and Synopsys tools come '
+                                          'next. Python shows up more often '
+                                          'than any HDL, because most flows '
+                                          'are scripted.\n'
+                                          '\n'
+                                          '## 6. What to do with this\n'
+                                          '\n'
+                                          '1. Apply for internships and '
+                                          'apprenticeships now. The ones above '
+                                          'were posted in the last two weeks.\n'
+                                          '2. If you want to aim at junior '
+                                          'roles, build a verification '
+                                          'project: a UVM testbench for a '
+                                          'small RTL block on a public '
+                                          'repository is the closest match to '
+                                          'what postings ask for.\n'
+                                          '3. Track roles at 1 year of '
+                                          'experience as well as fresher '
+                                          'roles. A 1-year minimum is often '
+                                          'softer than a 2-year one.\n'
+                                          '\n'
+                                          'See the live list on the [Employed '
+                                          'feed](https://jobs.guaqai.me/feed), '
+                                          'filtered to hardware.\n'
+                                          '\n'
+                                          '## Limits\n'
+                                          '\n'
+                                          'This is a snapshot of postings live '
+                                          'on 13 December 2026, not a hiring '
+                                          'forecast. Seniority comes from '
+                                          "Employed's tagging of each posting, "
+                                          "so read each posting's own "
+                                          'requirements. Company counts depend '
+                                          "on how each employer's board is "
+                                          'attributed. For example, Intel '
+                                          'posts under more than one board '
+                                          'name.\n',
+  'hcltech-amp-fresher-program-ascend-momentum-polaris': '---\n'
+                                                         'title: "HCLTech AMP '
+                                                         'for Freshers: '
+                                                         'Ascend, Momentum and '
+                                                         'Polaris Explained"\n'
+                                                         'slug: '
+                                                         '"hcltech-amp-fresher-program-ascend-momentum-polaris"\n'
+                                                         'description: '
+                                                         '"HCLTech\'s AMP '
+                                                         'hiring page lists '
+                                                         'three salary levels '
+                                                         'for engineering '
+                                                         'freshers, the Ascend '
+                                                         'test stages and its '
+                                                         'own marks criteria. '
+                                                         'What it says, in '
+                                                         'plain terms."\n'
+                                                         'seo_title: "HCLTech '
+                                                         'AMP: Ascend, '
+                                                         'Momentum, Polaris '
+                                                         'Salaries"\n'
+                                                         'seo_description: '
+                                                         '"HCLTech AMP for '
+                                                         'engineering '
+                                                         'freshers: three '
+                                                         'salary levels, the '
+                                                         'Ascend test stages, '
+                                                         'off-campus '
+                                                         'eligibility and '
+                                                         "HCLTech's marks "
+                                                         'criteria."\n'
+                                                         'published_at: '
+                                                         '"2026-12-23T13:30:00Z"\n'
+                                                         'updated_at: '
+                                                         '"2026-12-23T13:30:00Z"\n'
+                                                         'author:\n'
+                                                         '  name: "Guaq AI '
+                                                         'Research Team"\n'
+                                                         '  role: "Career and '
+                                                         'Hiring Research"\n'
+                                                         '  url: '
+                                                         '"https://jobs.guaqai.me"\n'
+                                                         '  avatar_url: '
+                                                         '"/assets/brand/wordmark-light.png"\n'
+                                                         'category: "Career & '
+                                                         'Hiring"\n'
+                                                         'tags:\n'
+                                                         '  - "hcltech"\n'
+                                                         '  - "freshers"\n'
+                                                         '  - "off-campus"\n'
+                                                         '  - "salary"\n'
+                                                         'reading_time_minutes: '
+                                                         '4\n'
+                                                         'featured: false\n'
+                                                         'og_image: '
+                                                         '"https://jobs.guaqai.me/assets/hero-product.jpg"\n'
+                                                         'faqs:\n'
+                                                         '  - question: "What '
+                                                         'is HCLTech AMP?"\n'
+                                                         '    answer: "A '
+                                                         'merit-based '
+                                                         'selection process '
+                                                         'for fresh '
+                                                         'engineering '
+                                                         'graduates with three '
+                                                         'salary levels: '
+                                                         'Ascend, Momentum and '
+                                                         'Polaris."\n'
+                                                         '  - question: "Can '
+                                                         'off-campus '
+                                                         'candidates apply for '
+                                                         'AMP?"\n'
+                                                         '    answer: "HCLTech '
+                                                         'says yes: all fresh '
+                                                         'engineering '
+                                                         'graduates who meet '
+                                                         'its minimum criteria '
+                                                         'are eligible, on or '
+                                                         'off campus."\n'
+                                                         '  - question: "What '
+                                                         'is the Ascend '
+                                                         'salary?"\n'
+                                                         '    answer: "HCLTech '
+                                                         'states ₹4.50 LPA, or '
+                                                         '₹3.75 LPA for '
+                                                         'Lucknow, Nagpur, '
+                                                         'Vijayawada and '
+                                                         'Madurai."\n'
+                                                         'data_sources:\n'
+                                                         '  - "HCLTech campus '
+                                                         'hiring page, '
+                                                         'including the AMP '
+                                                         'questions and '
+                                                         'answers, read on 15 '
+                                                         'December 2026."\n'
+                                                         '  - "Employed index: '
+                                                         'HCLTech India roles, '
+                                                         '5 November to 5 '
+                                                         'December 2026."\n'
+                                                         'cross_links:\n'
+                                                         '  - label: "Who is '
+                                                         'hiring freshers in '
+                                                         'India now"\n'
+                                                         '    url: '
+                                                         '"/blogs/who-is-hiring-freshers-india-now"\n'
+                                                         '---\n'
+                                                         '\n'
+                                                         '**HCLTech AMP is a '
+                                                         'selection process '
+                                                         'for fresh '
+                                                         'engineering '
+                                                         'graduates where '
+                                                         'everyone who clears '
+                                                         'it starts at the '
+                                                         'Ascend level, with a '
+                                                         'route up to two '
+                                                         'higher salary '
+                                                         'levels.** HCLTech '
+                                                         'says off-campus '
+                                                         'candidates are '
+                                                         'eligible too. The '
+                                                         'figures below are '
+                                                         'from its own campus '
+                                                         'hiring page.\n'
+                                                         '\n'
+                                                         'Checked on 15 '
+                                                         'December 2026.\n'
+                                                         '\n'
+                                                         '## 1. The three '
+                                                         'levels\n'
+                                                         '\n'
+                                                         'On its [campus '
+                                                         'hiring '
+                                                         'page](https://www.hcltech.com/careers/campus-hiring), '
+                                                         'HCLTech lists:\n'
+                                                         '\n'
+                                                         '| Level | Salary '
+                                                         'stated | Who gets it '
+                                                         '|\n'
+                                                         '|---|---|---|\n'
+                                                         '| Ascend | ₹4.50 LPA '
+                                                         '(₹3.75 LPA for some '
+                                                         'locations) | All who '
+                                                         'clear selection |\n'
+                                                         '| Momentum | ₹6.0 '
+                                                         'LPA | From the top '
+                                                         '10% of Ascend '
+                                                         'candidates |\n'
+                                                         '| Polaris | ₹10.0 '
+                                                         'LPA | From the top '
+                                                         '10% of Ascend '
+                                                         'candidates |\n'
+                                                         '\n'
+                                                         'Source: '
+                                                         '[HCLTech](https://www.hcltech.com/careers/campus-hiring). '
+                                                         'The lower Ascend '
+                                                         'figure applies to '
+                                                         'Lucknow, Nagpur, '
+                                                         'Vijayawada and '
+                                                         'Madurai.\n'
+                                                         '\n'
+                                                         '## 2. The Ascend '
+                                                         'test\n'
+                                                         '\n'
+                                                         'HCLTech describes '
+                                                         '[three '
+                                                         'stages](https://www.hcltech.com/careers/campus-hiring): '
+                                                         'a cognitive test of '
+                                                         'about 90 minutes, a '
+                                                         'coding or technical '
+                                                         'test of 60 to 90 '
+                                                         'minutes, and a '
+                                                         'Versant spoken and '
+                                                         'listening English '
+                                                         'test. Only those who '
+                                                         'clear the first two '
+                                                         'go on to Versant, '
+                                                         'where it asks for a '
+                                                         'score of 46 to 56. '
+                                                         'Technical and HR '
+                                                         'interviews follow.\n'
+                                                         '\n'
+                                                         "## 3. HCLTech's own "
+                                                         'criteria\n'
+                                                         '\n'
+                                                         'HCLTech asks for an '
+                                                         '[engineering degree '
+                                                         'in any '
+                                                         'branch](https://www.hcltech.com/careers/campus-hiring) '
+                                                         'and marks of 70% or '
+                                                         'above throughout '
+                                                         'Class 10, Class 12 '
+                                                         'and graduation, or '
+                                                         '65% for the four '
+                                                         'locations named '
+                                                         'above. These are '
+                                                         "HCLTech's rules. "
+                                                         'Employed does not '
+                                                         'filter roles by '
+                                                         'marks.\n'
+                                                         '\n'
+                                                         '## 4. Off-campus '
+                                                         'candidates\n'
+                                                         '\n'
+                                                         '[HCLTech '
+                                                         'says](https://www.hcltech.com/careers/campus-hiring) '
+                                                         'candidates hired off '
+                                                         'campus or from '
+                                                         'non-partner colleges '
+                                                         'take mandatory '
+                                                         'pre-joining training '
+                                                         'and an assessment, '
+                                                         'which can raise an '
+                                                         'Ascend offer to a '
+                                                         'higher level.\n'
+                                                         '\n'
+                                                         '## 5. Before you '
+                                                         'apply\n'
+                                                         '\n'
+                                                         '1. Apply only '
+                                                         "through HCLTech's "
+                                                         'own pages.\n'
+                                                         '2. Get the salary '
+                                                         'level and location '
+                                                         'in writing.\n'
+                                                         '3. Do not assume an '
+                                                         'upgrade: budget on '
+                                                         'the Ascend figure.\n'
+                                                         '\n'
+                                                         'The [Employed '
+                                                         'index](https://jobs.guaqai.me/feed) '
+                                                         'held 43 HCLTech '
+                                                         'India roles between '
+                                                         '5 November and 5 '
+                                                         'December 2026, only '
+                                                         '2 of them '
+                                                         'entry-level, so it '
+                                                         'is not a measure of '
+                                                         "HCLTech's fresher "
+                                                         'hiring. Other '
+                                                         "employers' "
+                                                         'entry-level roles '
+                                                         'are on [the '
+                                                         'feed](https://jobs.guaqai.me/feed).\n'
+                                                         '\n'
+                                                         '## Limits\n'
+                                                         '\n'
+                                                         'The page is '
+                                                         "HCLTech's marketing "
+                                                         'and may change '
+                                                         'without notice. We '
+                                                         'have not seen an '
+                                                         'offer letter, the '
+                                                         'test itself or any '
+                                                         'service agreement '
+                                                         'terms.\n',
+  'kolkata-ahmedabad-jobs-for-freshers': '---\n'
+                                         'title: "Kolkata and Ahmedabad Jobs '
+                                         'for Freshers: What Is Actually '
+                                         'Open"\n'
+                                         'slug: '
+                                         '"kolkata-ahmedabad-jobs-for-freshers"\n'
+                                         'description: "Kolkata had 904 live '
+                                         'roles and Ahmedabad 759 on 13 '
+                                         'December 2026. Only about 1 in 40 is '
+                                         'a fresher or internship role. Who is '
+                                         'hiring and in which fields."\n'
+                                         'seo_title: "Kolkata and Ahmedabad '
+                                         'Jobs for Freshers: Live Openings"\n'
+                                         'seo_description: "Kolkata: 904 live '
+                                         'roles, 13 new grad, 10 internships. '
+                                         'Ahmedabad: 759 live, 13 new grad, 12 '
+                                         'internships. Employers and fields, '
+                                         'Employed index, 13 Dec 2026."\n'
+                                         'published_at: '
+                                         '"2026-12-23T08:30:00Z"\n'
+                                         'updated_at: "2026-12-23T08:30:00Z"\n'
+                                         'author:\n'
+                                         '  name: "Guaq AI Research Team"\n'
+                                         '  role: "Career and Hiring '
+                                         'Research"\n'
+                                         '  url: "https://jobs.guaqai.me"\n'
+                                         '  avatar_url: '
+                                         '"/assets/brand/wordmark-light.png"\n'
+                                         'category: "Career & Hiring"\n'
+                                         'tags:\n'
+                                         '  - "kolkata"\n'
+                                         '  - "ahmedabad"\n'
+                                         '  - "freshers"\n'
+                                         '  - "city-guide"\n'
+                                         '  - "india"\n'
+                                         'reading_time_minutes: 4\n'
+                                         'featured: false\n'
+                                         'og_image: '
+                                         '"https://jobs.guaqai.me/assets/hero-product.jpg"\n'
+                                         'faqs:\n'
+                                         '  - question: "How many fresher jobs '
+                                         'are open in Kolkata?"\n'
+                                         '    answer: "On 13 December 2026 the '
+                                         'Employed index had 904 live roles '
+                                         'listing Kolkata. 13 were tagged new '
+                                         'grad and 10 were internships or '
+                                         'apprenticeships. Another 182 were '
+                                         'junior roles, which usually ask for '
+                                         'up to 2 years."\n'
+                                         '  - question: "How many fresher jobs '
+                                         'are open in Ahmedabad?"\n'
+                                         '    answer: "Ahmedabad had 759 live '
+                                         'roles: 13 tagged new grad, 12 '
+                                         'internships or apprenticeships and '
+                                         '138 junior roles."\n'
+                                         '  - question: "Which employers hire '
+                                         'freshers in Kolkata and Ahmedabad?"\n'
+                                         '    answer: "In Kolkata: EY and PwC '
+                                         '(tax and CA fresher roles), IQVIA '
+                                         '(Safety Associate Trainee), Genpact '
+                                         '(interns), Konecranes (Diploma '
+                                         'Engineer Trainee) and Berger Paints '
+                                         '(Executive Trainee). In Ahmedabad: '
+                                         'EY (assurance and tax), Asian Paints '
+                                         'and Berger Paints (sales and trainee '
+                                         'roles), S&P Global (apprentice) and '
+                                         'several design and content roles at '
+                                         'smaller firms."\n'
+                                         'data_sources:\n'
+                                         '  - "Employed index: live roles '
+                                         'whose location lists Kolkata or '
+                                         'Ahmedabad on 13 December 2026 (count '
+                                         'and search queries)."\n'
+                                         'cross_links:\n'
+                                         '  - label: "Entry-level jobs by city '
+                                         'in India"\n'
+                                         '    url: '
+                                         '"/blogs/entry-level-jobs-by-city-india"\n'
+                                         '  - label: "Pune jobs for freshers"\n'
+                                         '    url: '
+                                         '"/blogs/pune-jobs-for-freshers"\n'
+                                         '  - label: "Non-tech jobs for '
+                                         'freshers in India"\n'
+                                         '    url: '
+                                         '"/blogs/non-tech-jobs-for-freshers-india"\n'
+                                         '---\n'
+                                         '\n'
+                                         '**Kolkata had 904 live roles and '
+                                         'Ahmedabad 759 on 13 December 2026, '
+                                         'but only about 1 in 40 was a fresher '
+                                         'or internship role.** In both cities '
+                                         'the fresher roles lean towards tax, '
+                                         'audit, sales and trainee programmes '
+                                         'rather than software. Junior roles '
+                                         'that take up to 2 years are far more '
+                                         'common: 182 in Kolkata and 138 in '
+                                         'Ahmedabad.\n'
+                                         '\n'
+                                         'Checked on 13 December 2026.\n'
+                                         '\n'
+                                         '## 1. The numbers\n'
+                                         '\n'
+                                         '| | Kolkata | Ahmedabad |\n'
+                                         '|---|---|---|\n'
+                                         '| All live roles | 904 | 759 |\n'
+                                         '| New grad | 13 | 13 |\n'
+                                         '| Internship or apprenticeship | 10 '
+                                         '| 12 |\n'
+                                         '| Junior (usually up to 2 years) | '
+                                         '182 | 138 |\n'
+                                         '\n'
+                                         'Source: Employed index, 13 December '
+                                         '2026. A role listed in several '
+                                         'cities counts in each.\n'
+                                         '\n'
+                                         'For scale, the [Bengaluru '
+                                         'guide](/blogs/bangalore-jobs-for-freshers) '
+                                         'covers a city with many times more '
+                                         'live roles. Kolkata and Ahmedabad '
+                                         'are smaller markets where a '
+                                         "fresher's best options are fewer and "
+                                         'more specific.\n'
+                                         '\n'
+                                         '## 2. Kolkata: who is hiring '
+                                         'freshers\n'
+                                         '\n'
+                                         '- **Big Four tax and audit:** EY '
+                                         'posted Transfer Pricing Consultant '
+                                         'and Tax Analyst roles that accept '
+                                         'freshers, and PwC had two "CA '
+                                         'fresher" Associate roles.\n'
+                                         '- **Healthcare and life sciences:** '
+                                         "IQVIA's Safety Associate Trainee "
+                                         '(full time, posted 9 December) and '
+                                         "Fresenius Medical Care's Engineer, "
+                                         'Technical Services.\n'
+                                         '- **Trainee programmes:** '
+                                         "Konecranes' Diploma Engineer Trainee "
+                                         "and Berger Paints' Executive "
+                                         'Trainee.\n'
+                                         "- **Sales:** Swiggy's Sales Manager "
+                                         'I and international voice sales '
+                                         'roles at smaller firms.\n'
+                                         '\n'
+                                         'Internships in Kolkata include '
+                                         "Genpact's intern roles at Imagine "
+                                         'Tech Park (Power BI, Tableau and '
+                                         'Excel are in the stack tags), plus '
+                                         'IT sales, graphic design and growth '
+                                         'internships at startups.\n'
+                                         '\n'
+                                         '## 3. Ahmedabad: who is hiring '
+                                         'freshers\n'
+                                         '\n'
+                                         "- **Audit and tax:** EY's Assurance "
+                                         'Executive and a Global Compliance '
+                                         'and Reporting consultant role.\n'
+                                         '- **Paints and retail sales:** Asian '
+                                         'Paints (retail sales, colour academy '
+                                         'technologist) and Berger Paints '
+                                         '(Executive Trainee).\n'
+                                         '- **Design and content:** graphic '
+                                         'designer, video editor, photographer '
+                                         'and content writer roles at smaller '
+                                         'firms, several posted in November.\n'
+                                         '- **Technician and CAD:** CAD '
+                                         'Technician at Plowman Craven and a '
+                                         'graduate trainee technician role at '
+                                         'IMEG.\n'
+                                         '\n'
+                                         'Internships and apprenticeships '
+                                         'include an S&P Global apprentice in '
+                                         'insurance client services (hybrid), '
+                                         'Cushman & Wakefield apprentices, '
+                                         "Valeo's HSE intern, and HR, social "
+                                         'media and business development '
+                                         'internships at local firms.\n'
+                                         '\n'
+                                         '## 4. What this means for you\n'
+                                         '\n'
+                                         '1. **Software freshers:** neither '
+                                         'city has many posted entry-level '
+                                         'software roles. Apply in Kolkata or '
+                                         'Ahmedabad for junior roles, and '
+                                         'widen your search to remote roles or '
+                                         'to Pune and Bengaluru.\n'
+                                         '2. **Commerce and CA freshers:** '
+                                         'both cities have Big Four and '
+                                         'corporate trainee openings right '
+                                         'now.\n'
+                                         '3. **Look at junior roles too:** a '
+                                         'role asking for "0 to 2 years" is '
+                                         'often open to a strong fresher.\n'
+                                         '\n'
+                                         'Filter by city and level on the '
+                                         '[Employed '
+                                         'feed](https://jobs.guaqai.me/feed).\n'
+                                         '\n'
+                                         '## Limits\n'
+                                         '\n'
+                                         'These counts are live postings on 13 '
+                                         'December 2026 that we read from '
+                                         "employers' own careers sites and a "
+                                         'few large job boards. Many local '
+                                         'employers in both cities hire '
+                                         'without a public posting, so the '
+                                         'real number of openings is higher '
+                                         'than what any index can see.\n',
+  'nvidia-india-jobs-freshers': '---\n'
+                                'title: "NVIDIA India Jobs: 158 Live Roles, '
+                                'Where They Are and How Freshers Get In"\n'
+                                'slug: "nvidia-india-jobs-freshers"\n'
+                                'description: "NVIDIA had 158 live India roles '
+                                'on 13 December 2026, mostly in Bengaluru and '
+                                'Pune. None was tagged new grad. Which roles '
+                                'take 1 to 2 years and what they ask for."\n'
+                                'seo_title: "NVIDIA India Jobs for Freshers: '
+                                'Bengaluru, Pune, Hyderabad"\n'
+                                'seo_description: "NVIDIA India on 13 December '
+                                '2026: 158 live roles, 121 in Bengaluru, 50 in '
+                                'Pune. No new-grad roles; 36 junior roles, '
+                                'mostly chip verification. Employed index."\n'
+                                'published_at: "2026-12-23T03:30:00Z"\n'
+                                'updated_at: "2026-12-23T03:30:00Z"\n'
+                                'author:\n'
+                                '  name: "Guaq AI Research Team"\n'
+                                '  role: "Career and Hiring Research"\n'
+                                '  url: "https://jobs.guaqai.me"\n'
+                                '  avatar_url: '
+                                '"/assets/brand/wordmark-light.png"\n'
+                                'category: "Career & Hiring"\n'
+                                'tags:\n'
+                                '  - "nvidia"\n'
+                                '  - "company-guide"\n'
+                                '  - "semiconductors"\n'
+                                '  - "bengaluru"\n'
+                                '  - "pune"\n'
+                                'reading_time_minutes: 4\n'
+                                'featured: false\n'
+                                'og_image: '
+                                '"https://jobs.guaqai.me/assets/hero-product.jpg"\n'
+                                'faqs:\n'
+                                '  - question: "How many NVIDIA jobs are open '
+                                'in India?"\n'
+                                '    answer: "158 NVIDIA roles in India were '
+                                'live in the Employed index on 13 December '
+                                '2026: 121 listed Bengaluru, 50 Pune, 22 '
+                                'Hyderabad and 4 Gurugram. Some roles list '
+                                'more than one city. NVIDIA had 2,501 live '
+                                'roles worldwide."\n'
+                                '  - question: "Does NVIDIA hire freshers in '
+                                'India?"\n'
+                                '    answer: "Not through posted new-grad '
+                                'roles on this snapshot: none of the 158 India '
+                                'roles was tagged new grad, and 1 was an '
+                                'internship (a PhD intern role in AI for '
+                                'wireless). 36 were junior roles that ask for '
+                                '1 to 2 years, mostly in chip design '
+                                'verification."\n'
+                                '  - question: "What skills do NVIDIA India '
+                                'roles ask for?"\n'
+                                '    answer: "The junior India roles mostly '
+                                'ask for SystemVerilog, UVM and Verilog for '
+                                'verification, with Python and Perl or Tcl for '
+                                'scripting. Software roles in Pune and '
+                                'Bengaluru ask for C++, CUDA, Python, '
+                                'Kubernetes and Docker."\n'
+                                'data_sources:\n'
+                                '  - "Employed index: NVIDIA roles live on 13 '
+                                'December 2026 (company profile, count and '
+                                'search queries)."\n'
+                                'cross_links:\n'
+                                '  - label: "VLSI and chip design jobs for '
+                                'freshers in India"\n'
+                                '    url: '
+                                '"/blogs/vlsi-chip-design-jobs-freshers-india"\n'
+                                '  - label: "Qualcomm India fresher jobs"\n'
+                                '    url: '
+                                '"/blogs/qualcomm-india-fresher-jobs-2027-campus-hire"\n'
+                                '  - label: "Micron India jobs in Sanand and '
+                                'Hyderabad"\n'
+                                '    url: '
+                                '"/blogs/micron-india-jobs-sanand-hyderabad"\n'
+                                '---\n'
+                                '\n'
+                                '**NVIDIA had 158 live roles in India on 13 '
+                                'December 2026 and none of them was tagged new '
+                                'grad.** Most are in Bengaluru (121) and Pune '
+                                '(50). The nearest thing to a fresher door is '
+                                'a set of 36 junior roles asking for 1 to 2 '
+                                'years, most of them in chip design '
+                                'verification.\n'
+                                '\n'
+                                'Checked on 13 December 2026.\n'
+                                '\n'
+                                '## 1. NVIDIA at a glance\n'
+                                '\n'
+                                'NVIDIA had 2,501 live roles worldwide across '
+                                '441 locations in the Employed index. '
+                                'Engineering is 69% of them and data and AI '
+                                'another 11%. By seniority: senior 66%, mid '
+                                '12%, internship 8%, lead or executive 6%, '
+                                'junior 5% and new grad 2.5% (62 roles, nearly '
+                                "all outside India). By the employer's own "
+                                'posting dates, NVIDIA posted between about '
+                                '100 and 210 roles a week from November to '
+                                'early December.\n'
+                                '\n'
+                                'The most frequently tagged skills across all '
+                                'its roles are Python (1,117 roles), C++ (602) '
+                                'and CUDA (461).\n'
+                                '\n'
+                                '## 2. India by city\n'
+                                '\n'
+                                '| City | Live roles |\n'
+                                '|---|---|\n'
+                                '| Bengaluru | 121 |\n'
+                                '| Pune | 50 |\n'
+                                '| Hyderabad | 22 |\n'
+                                '| Gurugram | 4 |\n'
+                                '| All India | 158 |\n'
+                                '\n'
+                                'Source: Employed index, 13 December 2026. A '
+                                'role listed in two cities counts in both.\n'
+                                '\n'
+                                'By level, 99 of the 158 India roles are '
+                                'senior and 36 are junior. 47 are software '
+                                'engineering and 32 are hardware, and many '
+                                'verification roles sit under general '
+                                'engineering.\n'
+                                '\n'
+                                '## 3. The 1 to 2 year roles\n'
+                                '\n'
+                                'Most junior India roles are in **design '
+                                'verification** in Bengaluru:\n'
+                                '\n'
+                                '- Verification Engineer, PCIE (several '
+                                'openings, 1 to 2 years)\n'
+                                '- ASIC Verification Engineer, Bengaluru and '
+                                'Hyderabad (1 year)\n'
+                                '- GPU Core Pipeline IP Verification Engineer '
+                                '(1 to 2 years)\n'
+                                '- Formal Verification Engineer, Gurugram and '
+                                'Bengaluru (1 year, posted 4 December)\n'
+                                '- Power Architecture Engineer (1 year)\n'
+                                '\n'
+                                'These roles ask for SystemVerilog, UVM and '
+                                'Verilog, with Python and Perl or Tcl for '
+                                'scripting. Outside hardware, there are roles '
+                                'such as Software Verification Engineer '
+                                '(Bengaluru, 2 years, Python and Kubernetes) '
+                                'and Software Test Developer for robotics in '
+                                'Pune (2 years).\n'
+                                '\n'
+                                '## 4. Internships\n'
+                                '\n'
+                                'On this snapshot the only India internship '
+                                'was a PhD Intern role in AI and ML for '
+                                'wireless systems in Bengaluru. Internships '
+                                'that are recruited only on campus never reach '
+                                'a public board, so they cannot show up here. '
+                                'Ask your placement cell whether NVIDIA '
+                                'visits.\n'
+                                '\n'
+                                '## 5. How to apply\n'
+                                '\n'
+                                "1. Apply on NVIDIA's own careers site "
+                                '(Workday). Most roles above link straight to '
+                                'it.\n'
+                                '2. Treat 1-year roles as within reach if you '
+                                'have a strong verification project or a '
+                                'relevant internship.\n'
+                                '3. Watch Pune for software roles: it has a '
+                                "third of NVIDIA's India openings, mostly in "
+                                'systems software and AI infrastructure.\n'
+                                '\n'
+                                'Follow new NVIDIA roles on the [Employed '
+                                'feed](https://jobs.guaqai.me/feed).\n'
+                                '\n'
+                                '## Limits\n'
+                                '\n'
+                                "These counts are NVIDIA's live postings on 13 "
+                                'December 2026, not its hiring plans or '
+                                'headcount. Seniority is tagged by Employed '
+                                'from the posting text. NVIDIA posts some '
+                                'India roles both on its own board and through '
+                                'third-party sites, so the same role can '
+                                "appear twice; we keep the employer's own link "
+                                'where we can.\n',
+  'amd-india-jobs-freshers': '---\n'
+                             'title: "AMD India Jobs: 230 Live Roles and the '
+                             '2-Year Door for Freshers"\n'
+                             'slug: "amd-india-jobs-freshers"\n'
+                             'description: "AMD had 230 live India roles on 14 '
+                             'December 2026, in Bengaluru and Hyderabad. No '
+                             'new-grad or intern postings, but 51 roles ask '
+                             'for 2 years or less. Where they are."\n'
+                             'seo_title: "AMD India Jobs for Freshers: '
+                             'Bengaluru and Hyderabad"\n'
+                             'seo_description: "AMD India on 14 December 2026: '
+                             '230 live roles, 141 in Bengaluru, 86 in '
+                             'Hyderabad. No new-grad postings; 51 roles ask '
+                             'for 2 years or less. Employed index."\n'
+                             'published_at: "2026-12-24T03:30:00Z"\n'
+                             'updated_at: "2026-12-24T03:30:00Z"\n'
+                             'author:\n'
+                             '  name: "Guaq AI Research Team"\n'
+                             '  role: "Career and Hiring Research"\n'
+                             '  url: "https://jobs.guaqai.me"\n'
+                             '  avatar_url: '
+                             '"/assets/brand/wordmark-light.png"\n'
+                             'category: "Career & Hiring"\n'
+                             'tags:\n'
+                             '  - "amd"\n'
+                             '  - "company-guide"\n'
+                             '  - "semiconductors"\n'
+                             '  - "bengaluru"\n'
+                             '  - "hyderabad"\n'
+                             'reading_time_minutes: 4\n'
+                             'featured: false\n'
+                             'og_image: '
+                             '"https://jobs.guaqai.me/assets/hero-product.jpg"\n'
+                             'faqs:\n'
+                             '  - question: "How many AMD jobs are open in '
+                             'India?"\n'
+                             '    answer: "230 AMD roles in India were live in '
+                             'the Employed index on 14 December 2026: 141 '
+                             'listed Bengaluru and 86 Hyderabad, with a few in '
+                             'Gurugram. AMD had 1,190 live roles worldwide."\n'
+                             '  - question: "Does AMD hire freshers in '
+                             'India?"\n'
+                             '    answer: "Not through posted new-grad or '
+                             'internship roles on this snapshot: none of the '
+                             '230 India roles was tagged new grad or '
+                             'internship. 51 roles asked for 2 years of '
+                             'experience or less, mostly in chip design, '
+                             'verification and systems software."\n'
+                             '  - question: "What skills do AMD India roles '
+                             'ask for?"\n'
+                             '    answer: "Hardware roles ask for '
+                             'SystemVerilog, UVM, Verilog, RTL design and '
+                             'physical design, with Perl or Tcl scripting. '
+                             'Software roles ask for C++ and Python, and some '
+                             'for compilers, firmware, embedded Linux and GPU '
+                             'or AI performance work."\n'
+                             'data_sources:\n'
+                             '  - "Employed index: AMD roles live on 14 '
+                             'December 2026 (company profile, count and search '
+                             'queries)."\n'
+                             'cross_links:\n'
+                             '  - label: "NVIDIA India jobs for freshers"\n'
+                             '    url: "/blogs/nvidia-india-jobs-freshers"\n'
+                             '  - label: "VLSI and chip design jobs for '
+                             'freshers in India"\n'
+                             '    url: '
+                             '"/blogs/vlsi-chip-design-jobs-freshers-india"\n'
+                             '  - label: "Micron India jobs in Sanand and '
+                             'Hyderabad"\n'
+                             '    url: '
+                             '"/blogs/micron-india-jobs-sanand-hyderabad"\n'
+                             '---\n'
+                             '\n'
+                             '**AMD had 230 live roles in India on 14 December '
+                             '2026, and none of them was tagged new grad or '
+                             'internship.** Bengaluru has 141 and Hyderabad '
+                             '86. The realistic door for a recent graduate is '
+                             'a set of 51 roles that ask for 2 years of '
+                             'experience or less, most of them in silicon '
+                             'design, verification and systems software.\n'
+                             '\n'
+                             'Checked on 14 December 2026.\n'
+                             '\n'
+                             '## 1. AMD at a glance\n'
+                             '\n'
+                             'AMD had 1,190 live roles worldwide across 71 '
+                             'locations in the Employed index. Engineering is '
+                             '69% of them, data and AI 6% and product 6%. By '
+                             'seniority: senior 49%, mid 40%, lead or '
+                             'executive 10%, and junior, new grad and '
+                             "internship together under 2%. By the employer's "
+                             'own posting dates, AMD posted between about 95 '
+                             'and 190 roles a week from November to early '
+                             'December.\n'
+                             '\n'
+                             'Its most frequently tagged skills are Python '
+                             '(202 roles), C++ (160), validation (127) and '
+                             'physical design (98).\n'
+                             '\n'
+                             '## 2. India by city\n'
+                             '\n'
+                             '| City | Live roles |\n'
+                             '|---|---|\n'
+                             '| Bengaluru | 141 |\n'
+                             '| Hyderabad | 86 |\n'
+                             '| All India | 230 |\n'
+                             '\n'
+                             'Source: Employed index, 14 December 2026. A role '
+                             'listed in two cities counts in both; the '
+                             'remainder are in Gurugram and other cities.\n'
+                             '\n'
+                             'By level, 162 of the 230 India roles are senior, '
+                             '56 mid and 3 junior. By function, 105 are '
+                             'hardware engineering and 42 software '
+                             'engineering, and more verification roles sit '
+                             'under general engineering.\n'
+                             '\n'
+                             '## 3. The roles that ask for 2 years or less\n'
+                             '\n'
+                             '51 India roles state 2 years or less. They '
+                             'cluster in four areas:\n'
+                             '\n'
+                             '- **Verification**: Design Verification Engineer '
+                             '(Bengaluru and Hyderabad), SOC Verification '
+                             'Engineer, CPU Verification Engineer, Performance '
+                             'Verification Engineer. SystemVerilog, UVM, '
+                             'Verilog, with C++ and Perl.\n'
+                             '- **Silicon design**: RTL Design Engineer and '
+                             'SRAM Circuit Design Engineer in Hyderabad, '
+                             'Silicon Design Engineer for analog IO.\n'
+                             '- **Systems software**: C++ and Python '
+                             'Developer, Compiler Optimization Engineer, '
+                             'firmware (memory ABL) and embedded Linux driver '
+                             'roles in Bengaluru.\n'
+                             '- **Performance and AI**: AI Performance '
+                             'Modeling Engineer and Competitive System Power '
+                             'and Performance Engineer, both in Bengaluru.\n'
+                             '\n'
+                             'There are also a few non-engineering roles at '
+                             'this level, such as a GRC Analyst in Bengaluru.\n'
+                             '\n'
+                             '## 4. Internships and campus hiring\n'
+                             '\n'
+                             "No India internship was posted on AMD's public "
+                             'board on this snapshot. Campus and intern hiring '
+                             'that runs through placement cells never reaches '
+                             'a public board, so it cannot show up here. Ask '
+                             'your placement cell whether AMD visits, and keep '
+                             'an eye on the 2-year roles above.\n'
+                             '\n'
+                             '## 5. How to apply\n'
+                             '\n'
+                             "1. Apply on AMD's own careers site. Every role "
+                             'above links straight to it.\n'
+                             '2. Treat 2-year roles as within reach if you '
+                             'have a strong verification or RTL project, a '
+                             'tape-out course or a relevant internship. Say so '
+                             'in the first lines of your résumé.\n'
+                             '3. If you are software-first, the compiler, '
+                             'firmware and C++ roles in Bengaluru are the '
+                             'closest fit.\n'
+                             '\n'
+                             'Follow new AMD roles on the [Employed '
+                             'feed](https://jobs.guaqai.me/feed).\n'
+                             '\n'
+                             '## Limits\n'
+                             '\n'
+                             "These counts are AMD's live postings on 14 "
+                             'December 2026, not its hiring plans or '
+                             'headcount. Seniority and years are read by '
+                             'Employed from the posting text; a role that '
+                             'states no years is not counted in the 51. Some '
+                             'AMD roles appear several times when the employer '
+                             'posts one opening per team, so the number of '
+                             'distinct jobs can be lower than the number of '
+                             'postings.\n',
+  'hcl-techbee-after-class-12-fee-stipend-salary': '---\n'
+                                                   'title: "HCL TechBee After '
+                                                   'Class 12: Fee, Stipend, '
+                                                   'Salary and What to Check"\n'
+                                                   'slug: '
+                                                   '"hcl-techbee-after-class-12-fee-stipend-salary"\n'
+                                                   'description: "HCL TechBee '
+                                                   'trains Class XII students '
+                                                   'for jobs at HCLTech. The '
+                                                   'fee, stipend, maths rule '
+                                                   'and two different salary '
+                                                   'figures on the official '
+                                                   'page."\n'
+                                                   'seo_title: "HCL TechBee '
+                                                   'After 12th: Fee, Stipend '
+                                                   'and Salary"\n'
+                                                   'seo_description: "HCL '
+                                                   'TechBee: program fee, '
+                                                   'monthly stipend, Class XII '
+                                                   'eligibility and the salary '
+                                                   'figures the official page '
+                                                   'states, which do not all '
+                                                   'match."\n'
+                                                   'published_at: '
+                                                   '"2026-12-24T03:30:00Z"\n'
+                                                   'updated_at: '
+                                                   '"2026-12-24T03:30:00Z"\n'
+                                                   'author:\n'
+                                                   '  name: "Guaq AI Research '
+                                                   'Team"\n'
+                                                   '  role: "Career and Hiring '
+                                                   'Research"\n'
+                                                   '  url: '
+                                                   '"https://jobs.guaqai.me"\n'
+                                                   '  avatar_url: '
+                                                   '"/assets/brand/wordmark-light.png"\n'
+                                                   'category: "Career & '
+                                                   'Hiring"\n'
+                                                   'tags:\n'
+                                                   '  - "hcltech"\n'
+                                                   '  - "after-class-12"\n'
+                                                   '  - "early-careers"\n'
+                                                   '  - "salary"\n'
+                                                   'reading_time_minutes: 4\n'
+                                                   'featured: false\n'
+                                                   'og_image: '
+                                                   '"https://jobs.guaqai.me/assets/hero-product.jpg"\n'
+                                                   'faqs:\n'
+                                                   '  - question: "Is HCL '
+                                                   'TechBee free?"\n'
+                                                   '    answer: "No. The '
+                                                   'official page lists a '
+                                                   'program fee of INR 1.80 '
+                                                   'lakh for IT Services and '
+                                                   'INR 0.81 lakh for Business '
+                                                   'Process Operations."\n'
+                                                   '  - question: "Is there a '
+                                                   'stipend?"\n'
+                                                   '    answer: "The page '
+                                                   'states ₹10,000 per month '
+                                                   'during internship."\n'
+                                                   '  - question: "Is maths '
+                                                   'required?"\n'
+                                                   '    answer: "For IT roles, '
+                                                   'a minimum of 60% in '
+                                                   'Mathematics or Business '
+                                                   'Mathematics in Class XII, '
+                                                   'on top of the board-wise '
+                                                   'overall cut-off."\n'
+                                                   'data_sources:\n'
+                                                   '  - "HCL TechBee job '
+                                                   'programs page '
+                                                   '(hcltechbee.com), read on '
+                                                   '15 December 2026."\n'
+                                                   'cross_links:\n'
+                                                   '  - label: "HCLTech AMP '
+                                                   'for engineering freshers"\n'
+                                                   '    url: '
+                                                   '"/blogs/hcltech-amp-fresher-program-ascend-momentum-polaris"\n'
+                                                   '---\n'
+                                                   '\n'
+                                                   '**HCL TechBee is a paid '
+                                                   'training programme after '
+                                                   'Class XII that leads to '
+                                                   'full-time entry-level work '
+                                                   'at HCLTech for those who '
+                                                   'complete it.** You pay a '
+                                                   'fee, receive a stipend '
+                                                   'during internship, and '
+                                                   'start on an entry salary. '
+                                                   'Ask which salary applies, '
+                                                   'because the official page '
+                                                   'shows two different '
+                                                   'figures.\n'
+                                                   '\n'
+                                                   'Checked on 15 December '
+                                                   '2026.\n'
+                                                   '\n'
+                                                   '## 1. Fee, stipend and '
+                                                   'salary\n'
+                                                   '\n'
+                                                   'From the [TechBee '
+                                                   'page](https://www.hcltechbee.com/job-programs/):\n'
+                                                   '\n'
+                                                   '| Item | IT Services | '
+                                                   'Business Process '
+                                                   'Operations |\n'
+                                                   '|---|---|---|\n'
+                                                   '| Program fee | INR 1.80 '
+                                                   'lakh | INR 0.81 lakh |\n'
+                                                   '| Starting salary '
+                                                   '(eligibility panel) | INR '
+                                                   '2.75 lakh | INR 2.40 lakh '
+                                                   '|\n'
+                                                   '\n'
+                                                   'Source: [HCL '
+                                                   'TechBee](https://www.hcltechbee.com/job-programs/). '
+                                                   'The programme runs for 12 '
+                                                   'months with a stated '
+                                                   'stipend of ₹10,000 per '
+                                                   'month during internship.\n'
+                                                   '\n'
+                                                   '## 2. The mismatch to '
+                                                   'clear up\n'
+                                                   '\n'
+                                                   'The same '
+                                                   '[page](https://www.hcltechbee.com/job-programs/) '
+                                                   'later says those who '
+                                                   'finish start as an '
+                                                   'Associate or IT Services '
+                                                   'professional on ₹2.20 to '
+                                                   '2.50 lakh per annum. That '
+                                                   'is lower than the '
+                                                   'eligibility panel. Get the '
+                                                   'figure for your batch and '
+                                                   'role in writing before '
+                                                   'paying anything.\n'
+                                                   '\n'
+                                                   '## 3. Who can apply\n'
+                                                   '\n'
+                                                   '[HCL '
+                                                   'says](https://www.hcltechbee.com/job-programs/) '
+                                                   'candidates must be '
+                                                   'residents of India who '
+                                                   'passed Class XII in 2026 '
+                                                   'or are appearing in 2027. '
+                                                   'Board-wise minimum marks '
+                                                   'apply. IT roles need at '
+                                                   'least 60% in Mathematics '
+                                                   'or Business Mathematics; '
+                                                   'without maths, non-IT '
+                                                   'associate roles remain '
+                                                   "open. These are HCL's "
+                                                   'rules, not an Employed '
+                                                   'filter.\n'
+                                                   '\n'
+                                                   '## 4. Selection\n'
+                                                   '\n'
+                                                   'The listed steps are '
+                                                   'registration, the HCL CAT '
+                                                   'aptitude test, an HR '
+                                                   'interview with essay '
+                                                   'grading, and the Versant '
+                                                   'language test '
+                                                   '([source](https://www.hcltechbee.com/job-programs/)).\n'
+                                                   '\n'
+                                                   '## 5. Questions to ask '
+                                                   'before you pay\n'
+                                                   '\n'
+                                                   '1. Is the fee refundable, '
+                                                   'and in which cases?\n'
+                                                   '2. Is there a service '
+                                                   'agreement, and what '
+                                                   'happens if you leave?\n'
+                                                   '3. Which higher education '
+                                                   'programme can you take, '
+                                                   'and who pays?\n'
+                                                   '4. What happens if you do '
+                                                   'not complete the '
+                                                   'training?\n'
+                                                   '\n'
+                                                   'For jobs that ask for no '
+                                                   'fee at all, compare '
+                                                   'entry-level roles on [the '
+                                                   'Employed '
+                                                   'feed](https://jobs.guaqai.me/feed).\n'
+                                                   '\n'
+                                                   '## Limits\n'
+                                                   '\n'
+                                                   'We read the public page '
+                                                   'only, not the brochure, '
+                                                   'fee terms or any '
+                                                   'agreement. We make no '
+                                                   'judgement on whether the '
+                                                   'programme is worth its '
+                                                   'fee.\n'}
 
 BLOG_INDEX_JSON = """{
   "version": "1.0",
-  "total_posts": 108,
-  "generated_at": "2026-12-22T03:30:00Z",
+  "total_posts": 115,
+  "generated_at": "2026-12-24T05:00:00Z",
   "posts": [
+    {
+      "slug": "amd-india-jobs-freshers",
+      "title": "AMD India Jobs: 230 Live Roles and the 2-Year Door for Freshers",
+      "description": "AMD had 230 live India roles on 14 December 2026, in Bengaluru and Hyderabad. No new-grad or intern postings, but 51 roles ask for 2 years or less. Where they are.",
+      "published_at": "2026-12-24T03:30:00Z",
+      "updated_at": "2026-12-24T03:30:00Z",
+      "url": "https://jobs.guaqai.me/blogs/amd-india-jobs-freshers",
+      "markdown_url": "https://jobs.guaqai.me/blogs/amd-india-jobs-freshers.md",
+      "author": {
+        "name": "Guaq AI Research Team",
+        "role": "Career and Hiring Research",
+        "url": "https://jobs.guaqai.me",
+        "avatar_url": "/assets/brand/wordmark-light.png"
+      },
+      "category": "Career & Hiring",
+      "tags": [
+        "amd",
+        "company-guide",
+        "semiconductors",
+        "bengaluru",
+        "hyderabad"
+      ],
+      "word_count": 543,
+      "reading_time_minutes": 4
+    },
+    {
+      "slug": "hcl-techbee-after-class-12-fee-stipend-salary",
+      "title": "HCL TechBee After Class 12: Fee, Stipend, Salary and What to Check",
+      "description": "HCL TechBee trains Class XII students for jobs at HCLTech. The fee, stipend, maths rule and two different salary figures on the official page.",
+      "published_at": "2026-12-24T03:30:00Z",
+      "updated_at": "2026-12-24T03:30:00Z",
+      "url": "https://jobs.guaqai.me/blogs/hcl-techbee-after-class-12-fee-stipend-salary",
+      "markdown_url": "https://jobs.guaqai.me/blogs/hcl-techbee-after-class-12-fee-stipend-salary.md",
+      "author": {
+        "name": "Guaq AI Research Team",
+        "role": "Career and Hiring Research",
+        "url": "https://jobs.guaqai.me",
+        "avatar_url": "/assets/brand/wordmark-light.png"
+      },
+      "category": "Career & Hiring",
+      "tags": [
+        "hcltech",
+        "after-class-12",
+        "early-careers",
+        "salary"
+      ],
+      "word_count": 330,
+      "reading_time_minutes": 4
+    },
+    {
+      "slug": "hcltech-amp-fresher-program-ascend-momentum-polaris",
+      "title": "HCLTech AMP for Freshers: Ascend, Momentum and Polaris Explained",
+      "description": "HCLTech's AMP hiring page lists three salary levels for engineering freshers, the Ascend test stages and its own marks criteria. What it says, in plain terms.",
+      "published_at": "2026-12-23T13:30:00Z",
+      "updated_at": "2026-12-23T13:30:00Z",
+      "url": "https://jobs.guaqai.me/blogs/hcltech-amp-fresher-program-ascend-momentum-polaris",
+      "markdown_url": "https://jobs.guaqai.me/blogs/hcltech-amp-fresher-program-ascend-momentum-polaris.md",
+      "author": {
+        "name": "Guaq AI Research Team",
+        "role": "Career and Hiring Research",
+        "url": "https://jobs.guaqai.me",
+        "avatar_url": "/assets/brand/wordmark-light.png"
+      },
+      "category": "Career & Hiring",
+      "tags": [
+        "hcltech",
+        "freshers",
+        "off-campus",
+        "salary"
+      ],
+      "word_count": 348,
+      "reading_time_minutes": 4
+    },
+    {
+      "slug": "kolkata-ahmedabad-jobs-for-freshers",
+      "title": "Kolkata and Ahmedabad Jobs for Freshers: What Is Actually Open",
+      "description": "Kolkata had 904 live roles and Ahmedabad 759 on 13 December 2026. Only about 1 in 40 is a fresher or internship role. Who is hiring and in which fields.",
+      "published_at": "2026-12-23T08:30:00Z",
+      "updated_at": "2026-12-23T08:30:00Z",
+      "url": "https://jobs.guaqai.me/blogs/kolkata-ahmedabad-jobs-for-freshers",
+      "markdown_url": "https://jobs.guaqai.me/blogs/kolkata-ahmedabad-jobs-for-freshers.md",
+      "author": {
+        "name": "Guaq AI Research Team",
+        "role": "Career and Hiring Research",
+        "url": "https://jobs.guaqai.me",
+        "avatar_url": "/assets/brand/wordmark-light.png"
+      },
+      "category": "Career & Hiring",
+      "tags": [
+        "kolkata",
+        "ahmedabad",
+        "freshers",
+        "city-guide",
+        "india"
+      ],
+      "word_count": 478,
+      "reading_time_minutes": 4
+    },
+    {
+      "slug": "nvidia-india-jobs-freshers",
+      "title": "NVIDIA India Jobs: 158 Live Roles, Where They Are and How Freshers Get In",
+      "description": "NVIDIA had 158 live India roles on 13 December 2026, mostly in Bengaluru and Pune. None was tagged new grad. Which roles take 1 to 2 years and what they ask for.",
+      "published_at": "2026-12-23T03:30:00Z",
+      "updated_at": "2026-12-23T03:30:00Z",
+      "url": "https://jobs.guaqai.me/blogs/nvidia-india-jobs-freshers",
+      "markdown_url": "https://jobs.guaqai.me/blogs/nvidia-india-jobs-freshers.md",
+      "author": {
+        "name": "Guaq AI Research Team",
+        "role": "Career and Hiring Research",
+        "url": "https://jobs.guaqai.me",
+        "avatar_url": "/assets/brand/wordmark-light.png"
+      },
+      "category": "Career & Hiring",
+      "tags": [
+        "nvidia",
+        "company-guide",
+        "semiconductors",
+        "bengaluru",
+        "pune"
+      ],
+      "word_count": 488,
+      "reading_time_minutes": 4
+    },
+    {
+      "slug": "how-many-job-postings-state-visa-sponsorship",
+      "title": "How Many Job Postings Actually Say They Sponsor Visas? US, UK, Canada, Germany",
+      "description": "Fewer than 1 in 300 US job postings state that they sponsor visas, while 1 in 5 say they will not. Counts for the US, UK, Canada and Germany, by level and field.",
+      "published_at": "2026-12-22T13:30:00Z",
+      "updated_at": "2026-12-22T13:30:00Z",
+      "url": "https://jobs.guaqai.me/blogs/how-many-job-postings-state-visa-sponsorship",
+      "markdown_url": "https://jobs.guaqai.me/blogs/how-many-job-postings-state-visa-sponsorship.md",
+      "author": {
+        "name": "Guaq AI Research Team",
+        "role": "Career and Hiring Research",
+        "url": "https://jobs.guaqai.me",
+        "avatar_url": "/assets/brand/wordmark-light.png"
+      },
+      "category": "Market Intelligence",
+      "tags": [
+        "visa-sponsorship",
+        "h1b",
+        "international-students",
+        "uk-skilled-worker",
+        "job-market-data"
+      ],
+      "word_count": 522,
+      "reading_time_minutes": 5
+    },
+    {
+      "slug": "vlsi-chip-design-jobs-freshers-india",
+      "title": "VLSI and Chip Design Jobs for Freshers in India: 1,000 Live Roles, Few Entry Doors",
+      "description": "1,000 live silicon design roles in India, but only 48 are internships, new-grad or junior. Where they are, who posts them and which skills they ask for.",
+      "published_at": "2026-12-22T08:30:00Z",
+      "updated_at": "2026-12-22T08:30:00Z",
+      "url": "https://jobs.guaqai.me/blogs/vlsi-chip-design-jobs-freshers-india",
+      "markdown_url": "https://jobs.guaqai.me/blogs/vlsi-chip-design-jobs-freshers-india.md",
+      "author": {
+        "name": "Guaq AI Research Team",
+        "role": "Career and Hiring Research",
+        "url": "https://jobs.guaqai.me",
+        "avatar_url": "/assets/brand/wordmark-light.png"
+      },
+      "category": "Career & Hiring",
+      "tags": [
+        "vlsi",
+        "semiconductors",
+        "freshers",
+        "india",
+        "hardware"
+      ],
+      "word_count": 534,
+      "reading_time_minutes": 5
+    },
     {
       "slug": "micron-india-jobs-sanand-hyderabad",
       "title": "Micron India Jobs: What Sanand and Hyderabad Are Hiring For, and Who Can Apply",
@@ -79151,10 +83684,10 @@ BLOG_INDEX_JSON = """{
     },
     {
       "slug": "reapplication-cooldown-period-indian-it-companies",
-      "title": "Rejected Once? The Reapplication Cooldown at TCS, Infosys and Others",
+      "title": "Cooling Period After Rejection: TCS, Infosys and Others",
       "description": "Most major Indian IT employers enforce a cooling-off period after a rejection \u2014 commonly 6 months, though Infosys has been reported at closer to 9. Here's what actually triggers the clock.",
       "published_at": "2026-10-14T07:30:00Z",
-      "updated_at": "2026-10-14T07:30:00Z",
+      "updated_at": "2026-12-24T05:00:00Z",
       "url": "https://jobs.guaqai.me/blogs/reapplication-cooldown-period-indian-it-companies",
       "markdown_url": "https://jobs.guaqai.me/blogs/reapplication-cooldown-period-indian-it-companies.md",
       "author": {
@@ -79379,8 +83912,197 @@ BLOG_FEED_XML = """<?xml version="1.0" encoding="UTF-8"?>
     <link>https://jobs.guaqai.me/blogs</link>
     <description>Empirical analysis, ATS engineering audits, and tech hiring reports from Employed by Guaq AI.</description>
     <language>en</language>
-    <lastBuildDate>Tue, 22 Dec 2026 03:30:00 +0000</lastBuildDate>
+    <lastBuildDate>Thu, 24 Dec 2026 05:00:00 +0000</lastBuildDate>
     <atom:link href="https://jobs.guaqai.me/blogs/feed.xml" rel="self" type="application/rss+xml" />
+    <atom:link href="https://pubsubhubbub.appspot.com/" rel="hub" />
+    <item>
+      <title>AMD India Jobs: 230 Live Roles and the 2-Year Door for Freshers</title>
+      <link>https://jobs.guaqai.me/blogs/amd-india-jobs-freshers</link>
+      <guid isPermaLink="true">https://jobs.guaqai.me/blogs/amd-india-jobs-freshers</guid>
+      <pubDate>Thu, 24 Dec 2026 03:30:00 +0000</pubDate>
+      <category>Career &amp; Hiring</category>
+      <description>AMD had 230 live India roles on 14 December 2026, in Bengaluru and Hyderabad. No new-grad or intern postings, but 51 roles ask for 2 years or less. Where they are.</description>
+      <content:encoded><![CDATA[<p><strong>AMD had 230 live roles in India on 14 December 2026, and none of them was tagged new grad or internship.</strong> Bengaluru has 141 and Hyderabad 86. The realistic door for a recent graduate is a set of 51 roles that ask for 2 years of experience or less, most of them in silicon design, verification and systems software.</p>
+<p>Checked on 14 December 2026.</p>
+<h2 id="1-amd-at-a-glance" class="blog-heading"><a href="#1-amd-at-a-glance" class="heading-anchor" aria-hidden="true">#</a> 1. AMD at a glance</h2>
+<p>AMD had 1,190 live roles worldwide across 71 locations in the Employed index. Engineering is 69% of them, data and AI 6% and product 6%. By seniority: senior 49%, mid 40%, lead or executive 10%, and junior, new grad and internship together under 2%. By the employer&#x27;s own posting dates, AMD posted between about 95 and 190 roles a week from November to early December.</p>
+<p>Its most frequently tagged skills are Python (202 roles), C++ (160), validation (127) and physical design (98).</p>
+<h2 id="2-india-by-city" class="blog-heading"><a href="#2-india-by-city" class="heading-anchor" aria-hidden="true">#</a> 2. India by city</h2>
+<div class="table-wrap"><table class="reftable"><thead><tr><th>City</th><th>Live roles</th></tr></thead><tbody><tr><td>Bengaluru</td><td>141</td></tr><tr><td>Hyderabad</td><td>86</td></tr><tr><td>All India</td><td>230</td></tr></tbody></table></div>
+<p>Source: Employed index, 14 December 2026. A role listed in two cities counts in both; the remainder are in Gurugram and other cities.</p>
+<p>By level, 162 of the 230 India roles are senior, 56 mid and 3 junior. By function, 105 are hardware engineering and 42 software engineering, and more verification roles sit under general engineering.</p>
+<h2 id="3-the-roles-that-ask-for-2-years-or-less" class="blog-heading"><a href="#3-the-roles-that-ask-for-2-years-or-less" class="heading-anchor" aria-hidden="true">#</a> 3. The roles that ask for 2 years or less</h2>
+<p>51 India roles state 2 years or less. They cluster in four areas:</p>
+<ul><li><strong>Verification</strong>: Design Verification Engineer (Bengaluru and Hyderabad), SOC Verification Engineer, CPU Verification Engineer, Performance Verification Engineer. SystemVerilog, UVM, Verilog, with C++ and Perl.</li><li><strong>Silicon design</strong>: RTL Design Engineer and SRAM Circuit Design Engineer in Hyderabad, Silicon Design Engineer for analog IO.</li><li><strong>Systems software</strong>: C++ and Python Developer, Compiler Optimization Engineer, firmware (memory ABL) and embedded Linux driver roles in Bengaluru.</li><li><strong>Performance and AI</strong>: AI Performance Modeling Engineer and Competitive System Power and Performance Engineer, both in Bengaluru.</li></ul>
+<p>There are also a few non-engineering roles at this level, such as a GRC Analyst in Bengaluru.</p>
+<h2 id="4-internships-and-campus-hiring" class="blog-heading"><a href="#4-internships-and-campus-hiring" class="heading-anchor" aria-hidden="true">#</a> 4. Internships and campus hiring</h2>
+<p>No India internship was posted on AMD&#x27;s public board on this snapshot. Campus and intern hiring that runs through placement cells never reaches a public board, so it cannot show up here. Ask your placement cell whether AMD visits, and keep an eye on the 2-year roles above.</p>
+<h2 id="5-how-to-apply" class="blog-heading"><a href="#5-how-to-apply" class="heading-anchor" aria-hidden="true">#</a> 5. How to apply</h2>
+<ol><li>Apply on AMD&#x27;s own careers site. Every role above links straight to it.</li><li>Treat 2-year roles as within reach if you have a strong verification or RTL project, a tape-out course or a relevant internship. Say so in the first lines of your résumé.</li><li>If you are software-first, the compiler, firmware and C++ roles in Bengaluru are the closest fit.</li></ol>
+<p>Follow new AMD roles on the <a href="https://jobs.guaqai.me/feed">Employed feed</a>.</p>
+<h2 id="limits" class="blog-heading"><a href="#limits" class="heading-anchor" aria-hidden="true">#</a> Limits</h2>
+<p>These counts are AMD&#x27;s live postings on 14 December 2026, not its hiring plans or headcount. Seniority and years are read by Employed from the posting text; a role that states no years is not counted in the 51. Some AMD roles appear several times when the employer posts one opening per team, so the number of distinct jobs can be lower than the number of postings.</p>]]></content:encoded>
+    </item>
+    <item>
+      <title>HCL TechBee After Class 12: Fee, Stipend, Salary and What to Check</title>
+      <link>https://jobs.guaqai.me/blogs/hcl-techbee-after-class-12-fee-stipend-salary</link>
+      <guid isPermaLink="true">https://jobs.guaqai.me/blogs/hcl-techbee-after-class-12-fee-stipend-salary</guid>
+      <pubDate>Thu, 24 Dec 2026 03:30:00 +0000</pubDate>
+      <category>Career &amp; Hiring</category>
+      <description>HCL TechBee trains Class XII students for jobs at HCLTech. The fee, stipend, maths rule and two different salary figures on the official page.</description>
+      <content:encoded><![CDATA[<p><strong>HCL TechBee is a paid training programme after Class XII that leads to full-time entry-level work at HCLTech for those who complete it.</strong> You pay a fee, receive a stipend during internship, and start on an entry salary. Ask which salary applies, because the official page shows two different figures.</p>
+<p>Checked on 15 December 2026.</p>
+<h2 id="1-fee-stipend-and-salary" class="blog-heading"><a href="#1-fee-stipend-and-salary" class="heading-anchor" aria-hidden="true">#</a> 1. Fee, stipend and salary</h2>
+<p>From the <a href="https://www.hcltechbee.com/job-programs/">TechBee page</a>:</p>
+<div class="table-wrap"><table class="reftable"><thead><tr><th>Item</th><th>IT Services</th><th>Business Process Operations</th></tr></thead><tbody><tr><td>Program fee</td><td>INR 1.80 lakh</td><td>INR 0.81 lakh</td></tr><tr><td>Starting salary (eligibility panel)</td><td>INR 2.75 lakh</td><td>INR 2.40 lakh</td></tr></tbody></table></div>
+<p>Source: <a href="https://www.hcltechbee.com/job-programs/">HCL TechBee</a>. The programme runs for 12 months with a stated stipend of ₹10,000 per month during internship.</p>
+<h2 id="2-the-mismatch-to-clear-up" class="blog-heading"><a href="#2-the-mismatch-to-clear-up" class="heading-anchor" aria-hidden="true">#</a> 2. The mismatch to clear up</h2>
+<p>The same <a href="https://www.hcltechbee.com/job-programs/">page</a> later says those who finish start as an Associate or IT Services professional on ₹2.20 to 2.50 lakh per annum. That is lower than the eligibility panel. Get the figure for your batch and role in writing before paying anything.</p>
+<h2 id="3-who-can-apply" class="blog-heading"><a href="#3-who-can-apply" class="heading-anchor" aria-hidden="true">#</a> 3. Who can apply</h2>
+<p><a href="https://www.hcltechbee.com/job-programs/">HCL says</a> candidates must be residents of India who passed Class XII in 2026 or are appearing in 2027. Board-wise minimum marks apply. IT roles need at least 60% in Mathematics or Business Mathematics; without maths, non-IT associate roles remain open. These are HCL&#x27;s rules, not an Employed filter.</p>
+<h2 id="4-selection" class="blog-heading"><a href="#4-selection" class="heading-anchor" aria-hidden="true">#</a> 4. Selection</h2>
+<p>The listed steps are registration, the HCL CAT aptitude test, an HR interview with essay grading, and the Versant language test (<a href="https://www.hcltechbee.com/job-programs/">source</a>).</p>
+<h2 id="5-questions-to-ask-before-you-pay" class="blog-heading"><a href="#5-questions-to-ask-before-you-pay" class="heading-anchor" aria-hidden="true">#</a> 5. Questions to ask before you pay</h2>
+<ol><li>Is the fee refundable, and in which cases?</li><li>Is there a service agreement, and what happens if you leave?</li><li>Which higher education programme can you take, and who pays?</li><li>What happens if you do not complete the training?</li></ol>
+<p>For jobs that ask for no fee at all, compare entry-level roles on <a href="https://jobs.guaqai.me/feed">the Employed feed</a>.</p>
+<h2 id="limits" class="blog-heading"><a href="#limits" class="heading-anchor" aria-hidden="true">#</a> Limits</h2>
+<p>We read the public page only, not the brochure, fee terms or any agreement. We make no judgement on whether the programme is worth its fee.</p>]]></content:encoded>
+    </item>
+    <item>
+      <title>HCLTech AMP for Freshers: Ascend, Momentum and Polaris Explained</title>
+      <link>https://jobs.guaqai.me/blogs/hcltech-amp-fresher-program-ascend-momentum-polaris</link>
+      <guid isPermaLink="true">https://jobs.guaqai.me/blogs/hcltech-amp-fresher-program-ascend-momentum-polaris</guid>
+      <pubDate>Wed, 23 Dec 2026 13:30:00 +0000</pubDate>
+      <category>Career &amp; Hiring</category>
+      <description>HCLTech&#x27;s AMP hiring page lists three salary levels for engineering freshers, the Ascend test stages and its own marks criteria. What it says, in plain terms.</description>
+      <content:encoded><![CDATA[<p><strong>HCLTech AMP is a selection process for fresh engineering graduates where everyone who clears it starts at the Ascend level, with a route up to two higher salary levels.</strong> HCLTech says off-campus candidates are eligible too. The figures below are from its own campus hiring page.</p>
+<p>Checked on 15 December 2026.</p>
+<h2 id="1-the-three-levels" class="blog-heading"><a href="#1-the-three-levels" class="heading-anchor" aria-hidden="true">#</a> 1. The three levels</h2>
+<p>On its <a href="https://www.hcltech.com/careers/campus-hiring">campus hiring page</a>, HCLTech lists:</p>
+<div class="table-wrap"><table class="reftable"><thead><tr><th>Level</th><th>Salary stated</th><th>Who gets it</th></tr></thead><tbody><tr><td>Ascend</td><td>₹4.50 LPA (₹3.75 LPA for some locations)</td><td>All who clear selection</td></tr><tr><td>Momentum</td><td>₹6.0 LPA</td><td>From the top 10% of Ascend candidates</td></tr><tr><td>Polaris</td><td>₹10.0 LPA</td><td>From the top 10% of Ascend candidates</td></tr></tbody></table></div>
+<p>Source: <a href="https://www.hcltech.com/careers/campus-hiring">HCLTech</a>. The lower Ascend figure applies to Lucknow, Nagpur, Vijayawada and Madurai.</p>
+<h2 id="2-the-ascend-test" class="blog-heading"><a href="#2-the-ascend-test" class="heading-anchor" aria-hidden="true">#</a> 2. The Ascend test</h2>
+<p>HCLTech describes <a href="https://www.hcltech.com/careers/campus-hiring">three stages</a>: a cognitive test of about 90 minutes, a coding or technical test of 60 to 90 minutes, and a Versant spoken and listening English test. Only those who clear the first two go on to Versant, where it asks for a score of 46 to 56. Technical and HR interviews follow.</p>
+<h2 id="3-hcltechs-own-criteria" class="blog-heading"><a href="#3-hcltechs-own-criteria" class="heading-anchor" aria-hidden="true">#</a> 3. HCLTech&#x27;s own criteria</h2>
+<p>HCLTech asks for an <a href="https://www.hcltech.com/careers/campus-hiring">engineering degree in any branch</a> and marks of 70% or above throughout Class 10, Class 12 and graduation, or 65% for the four locations named above. These are HCLTech&#x27;s rules. Employed does not filter roles by marks.</p>
+<h2 id="4-off-campus-candidates" class="blog-heading"><a href="#4-off-campus-candidates" class="heading-anchor" aria-hidden="true">#</a> 4. Off-campus candidates</h2>
+<p><a href="https://www.hcltech.com/careers/campus-hiring">HCLTech says</a> candidates hired off campus or from non-partner colleges take mandatory pre-joining training and an assessment, which can raise an Ascend offer to a higher level.</p>
+<h2 id="5-before-you-apply" class="blog-heading"><a href="#5-before-you-apply" class="heading-anchor" aria-hidden="true">#</a> 5. Before you apply</h2>
+<ol><li>Apply only through HCLTech&#x27;s own pages.</li><li>Get the salary level and location in writing.</li><li>Do not assume an upgrade: budget on the Ascend figure.</li></ol>
+<p>The <a href="https://jobs.guaqai.me/feed">Employed index</a> held 43 HCLTech India roles between 5 November and 5 December 2026, only 2 of them entry-level, so it is not a measure of HCLTech&#x27;s fresher hiring. Other employers&#x27; entry-level roles are on <a href="https://jobs.guaqai.me/feed">the feed</a>.</p>
+<h2 id="limits" class="blog-heading"><a href="#limits" class="heading-anchor" aria-hidden="true">#</a> Limits</h2>
+<p>The page is HCLTech&#x27;s marketing and may change without notice. We have not seen an offer letter, the test itself or any service agreement terms.</p>]]></content:encoded>
+    </item>
+    <item>
+      <title>Kolkata and Ahmedabad Jobs for Freshers: What Is Actually Open</title>
+      <link>https://jobs.guaqai.me/blogs/kolkata-ahmedabad-jobs-for-freshers</link>
+      <guid isPermaLink="true">https://jobs.guaqai.me/blogs/kolkata-ahmedabad-jobs-for-freshers</guid>
+      <pubDate>Wed, 23 Dec 2026 08:30:00 +0000</pubDate>
+      <category>Career &amp; Hiring</category>
+      <description>Kolkata had 904 live roles and Ahmedabad 759 on 13 December 2026. Only about 1 in 40 is a fresher or internship role. Who is hiring and in which fields.</description>
+      <content:encoded><![CDATA[<p><strong>Kolkata had 904 live roles and Ahmedabad 759 on 13 December 2026, but only about 1 in 40 was a fresher or internship role.</strong> In both cities the fresher roles lean towards tax, audit, sales and trainee programmes rather than software. Junior roles that take up to 2 years are far more common: 182 in Kolkata and 138 in Ahmedabad.</p>
+<p>Checked on 13 December 2026.</p>
+<h2 id="1-the-numbers" class="blog-heading"><a href="#1-the-numbers" class="heading-anchor" aria-hidden="true">#</a> 1. The numbers</h2>
+<div class="table-wrap"><table class="reftable"><thead><tr><th></th><th>Kolkata</th><th>Ahmedabad</th></tr></thead><tbody><tr><td>All live roles</td><td>904</td><td>759</td></tr><tr><td>New grad</td><td>13</td><td>13</td></tr><tr><td>Internship or apprenticeship</td><td>10</td><td>12</td></tr><tr><td>Junior (usually up to 2 years)</td><td>182</td><td>138</td></tr></tbody></table></div>
+<p>Source: Employed index, 13 December 2026. A role listed in several cities counts in each.</p>
+<p>For scale, the <a href="/blogs/bangalore-jobs-for-freshers">Bengaluru guide</a> covers a city with many times more live roles. Kolkata and Ahmedabad are smaller markets where a fresher&#x27;s best options are fewer and more specific.</p>
+<h2 id="2-kolkata-who-is-hiring-freshers" class="blog-heading"><a href="#2-kolkata-who-is-hiring-freshers" class="heading-anchor" aria-hidden="true">#</a> 2. Kolkata: who is hiring freshers</h2>
+<ul><li><strong>Big Four tax and audit:</strong> EY posted Transfer Pricing Consultant and Tax Analyst roles that accept freshers, and PwC had two &quot;CA fresher&quot; Associate roles.</li><li><strong>Healthcare and life sciences:</strong> IQVIA&#x27;s Safety Associate Trainee (full time, posted 9 December) and Fresenius Medical Care&#x27;s Engineer, Technical Services.</li><li><strong>Trainee programmes:</strong> Konecranes&#x27; Diploma Engineer Trainee and Berger Paints&#x27; Executive Trainee.</li><li><strong>Sales:</strong> Swiggy&#x27;s Sales Manager I and international voice sales roles at smaller firms.</li></ul>
+<p>Internships in Kolkata include Genpact&#x27;s intern roles at Imagine Tech Park (Power BI, Tableau and Excel are in the stack tags), plus IT sales, graphic design and growth internships at startups.</p>
+<h2 id="3-ahmedabad-who-is-hiring-freshers" class="blog-heading"><a href="#3-ahmedabad-who-is-hiring-freshers" class="heading-anchor" aria-hidden="true">#</a> 3. Ahmedabad: who is hiring freshers</h2>
+<ul><li><strong>Audit and tax:</strong> EY&#x27;s Assurance Executive and a Global Compliance and Reporting consultant role.</li><li><strong>Paints and retail sales:</strong> Asian Paints (retail sales, colour academy technologist) and Berger Paints (Executive Trainee).</li><li><strong>Design and content:</strong> graphic designer, video editor, photographer and content writer roles at smaller firms, several posted in November.</li><li><strong>Technician and CAD:</strong> CAD Technician at Plowman Craven and a graduate trainee technician role at IMEG.</li></ul>
+<p>Internships and apprenticeships include an S&amp;P Global apprentice in insurance client services (hybrid), Cushman &amp; Wakefield apprentices, Valeo&#x27;s HSE intern, and HR, social media and business development internships at local firms.</p>
+<h2 id="4-what-this-means-for-you" class="blog-heading"><a href="#4-what-this-means-for-you" class="heading-anchor" aria-hidden="true">#</a> 4. What this means for you</h2>
+<ol><li><strong>Software freshers:</strong> neither city has many posted entry-level software roles. Apply in Kolkata or Ahmedabad for junior roles, and widen your search to remote roles or to Pune and Bengaluru.</li><li><strong>Commerce and CA freshers:</strong> both cities have Big Four and corporate trainee openings right now.</li><li><strong>Look at junior roles too:</strong> a role asking for &quot;0 to 2 years&quot; is often open to a strong fresher.</li></ol>
+<p>Filter by city and level on the <a href="https://jobs.guaqai.me/feed">Employed feed</a>.</p>
+<h2 id="limits" class="blog-heading"><a href="#limits" class="heading-anchor" aria-hidden="true">#</a> Limits</h2>
+<p>These counts are live postings on 13 December 2026 that we read from employers&#x27; own careers sites and a few large job boards. Many local employers in both cities hire without a public posting, so the real number of openings is higher than what any index can see.</p>]]></content:encoded>
+    </item>
+    <item>
+      <title>NVIDIA India Jobs: 158 Live Roles, Where They Are and How Freshers Get In</title>
+      <link>https://jobs.guaqai.me/blogs/nvidia-india-jobs-freshers</link>
+      <guid isPermaLink="true">https://jobs.guaqai.me/blogs/nvidia-india-jobs-freshers</guid>
+      <pubDate>Wed, 23 Dec 2026 03:30:00 +0000</pubDate>
+      <category>Career &amp; Hiring</category>
+      <description>NVIDIA had 158 live India roles on 13 December 2026, mostly in Bengaluru and Pune. None was tagged new grad. Which roles take 1 to 2 years and what they ask for.</description>
+      <content:encoded><![CDATA[<p><strong>NVIDIA had 158 live roles in India on 13 December 2026 and none of them was tagged new grad.</strong> Most are in Bengaluru (121) and Pune (50). The nearest thing to a fresher door is a set of 36 junior roles asking for 1 to 2 years, most of them in chip design verification.</p>
+<p>Checked on 13 December 2026.</p>
+<h2 id="1-nvidia-at-a-glance" class="blog-heading"><a href="#1-nvidia-at-a-glance" class="heading-anchor" aria-hidden="true">#</a> 1. NVIDIA at a glance</h2>
+<p>NVIDIA had 2,501 live roles worldwide across 441 locations in the Employed index. Engineering is 69% of them and data and AI another 11%. By seniority: senior 66%, mid 12%, internship 8%, lead or executive 6%, junior 5% and new grad 2.5% (62 roles, nearly all outside India). By the employer&#x27;s own posting dates, NVIDIA posted between about 100 and 210 roles a week from November to early December.</p>
+<p>The most frequently tagged skills across all its roles are Python (1,117 roles), C++ (602) and CUDA (461).</p>
+<h2 id="2-india-by-city" class="blog-heading"><a href="#2-india-by-city" class="heading-anchor" aria-hidden="true">#</a> 2. India by city</h2>
+<div class="table-wrap"><table class="reftable"><thead><tr><th>City</th><th>Live roles</th></tr></thead><tbody><tr><td>Bengaluru</td><td>121</td></tr><tr><td>Pune</td><td>50</td></tr><tr><td>Hyderabad</td><td>22</td></tr><tr><td>Gurugram</td><td>4</td></tr><tr><td>All India</td><td>158</td></tr></tbody></table></div>
+<p>Source: Employed index, 13 December 2026. A role listed in two cities counts in both.</p>
+<p>By level, 99 of the 158 India roles are senior and 36 are junior. 47 are software engineering and 32 are hardware, and many verification roles sit under general engineering.</p>
+<h2 id="3-the-1-to-2-year-roles" class="blog-heading"><a href="#3-the-1-to-2-year-roles" class="heading-anchor" aria-hidden="true">#</a> 3. The 1 to 2 year roles</h2>
+<p>Most junior India roles are in <strong>design verification</strong> in Bengaluru:</p>
+<ul><li>Verification Engineer, PCIE (several openings, 1 to 2 years)</li><li>ASIC Verification Engineer, Bengaluru and Hyderabad (1 year)</li><li>GPU Core Pipeline IP Verification Engineer (1 to 2 years)</li><li>Formal Verification Engineer, Gurugram and Bengaluru (1 year, posted 4 December)</li><li>Power Architecture Engineer (1 year)</li></ul>
+<p>These roles ask for SystemVerilog, UVM and Verilog, with Python and Perl or Tcl for scripting. Outside hardware, there are roles such as Software Verification Engineer (Bengaluru, 2 years, Python and Kubernetes) and Software Test Developer for robotics in Pune (2 years).</p>
+<h2 id="4-internships" class="blog-heading"><a href="#4-internships" class="heading-anchor" aria-hidden="true">#</a> 4. Internships</h2>
+<p>On this snapshot the only India internship was a PhD Intern role in AI and ML for wireless systems in Bengaluru. Internships that are recruited only on campus never reach a public board, so they cannot show up here. Ask your placement cell whether NVIDIA visits.</p>
+<h2 id="5-how-to-apply" class="blog-heading"><a href="#5-how-to-apply" class="heading-anchor" aria-hidden="true">#</a> 5. How to apply</h2>
+<ol><li>Apply on NVIDIA&#x27;s own careers site (Workday). Most roles above link straight to it.</li><li>Treat 1-year roles as within reach if you have a strong verification project or a relevant internship.</li><li>Watch Pune for software roles: it has a third of NVIDIA&#x27;s India openings, mostly in systems software and AI infrastructure.</li></ol>
+<p>Follow new NVIDIA roles on the <a href="https://jobs.guaqai.me/feed">Employed feed</a>.</p>
+<h2 id="limits" class="blog-heading"><a href="#limits" class="heading-anchor" aria-hidden="true">#</a> Limits</h2>
+<p>These counts are NVIDIA&#x27;s live postings on 13 December 2026, not its hiring plans or headcount. Seniority is tagged by Employed from the posting text. NVIDIA posts some India roles both on its own board and through third-party sites, so the same role can appear twice; we keep the employer&#x27;s own link where we can.</p>]]></content:encoded>
+    </item>
+    <item>
+      <title>How Many Job Postings Actually Say They Sponsor Visas? US, UK, Canada, Germany</title>
+      <link>https://jobs.guaqai.me/blogs/how-many-job-postings-state-visa-sponsorship</link>
+      <guid isPermaLink="true">https://jobs.guaqai.me/blogs/how-many-job-postings-state-visa-sponsorship</guid>
+      <pubDate>Tue, 22 Dec 2026 13:30:00 +0000</pubDate>
+      <category>Market Intelligence</category>
+      <description>Fewer than 1 in 300 US job postings state that they sponsor visas, while 1 in 5 say they will not. Counts for the US, UK, Canada and Germany, by level and field.</description>
+      <content:encoded><![CDATA[<p><strong>Fewer than 1 in 300 US job postings say they sponsor visas, and about 1 in 5 say they will not.</strong> On 13 December 2026, 1,020 of 357,489 live US postings in the Employed index stated sponsorship (0.29%), and 65,279 (18.3%) stated that the employer would not sponsor. The UK is the outlier: 8.2% of its postings say they sponsor.</p>
+<p>Checked on 13 December 2026.</p>
+<h2 id="1-what-we-counted" class="blog-heading"><a href="#1-what-we-counted" class="heading-anchor" aria-hidden="true">#</a> 1. What we counted</h2>
+<p>We count only what a posting says. A posting <strong>states sponsorship</strong> when its text says the employer sponsors visas. It <strong>refuses</strong> when the text says the employer will not sponsor, or that candidates must already be authorised to work without sponsorship. Everything else is <strong>silent</strong>. On our job pages we also show a &quot;likely&quot; signal inferred from the employer&#x27;s history, but this article leaves inferences out.</p>
+<h2 id="2-by-country" class="blog-heading"><a href="#2-by-country" class="heading-anchor" aria-hidden="true">#</a> 2. By country</h2>
+<div class="table-wrap"><table class="reftable"><thead><tr><th>Country</th><th>Live postings</th><th>States sponsorship</th><th>Refuses</th></tr></thead><tbody><tr><td>United States</td><td>357,489</td><td>1,020 (0.29%)</td><td>65,279 (18.3%)</td></tr><tr><td>United Kingdom</td><td>45,887</td><td>3,765 (8.2%)</td><td>8,872 (19.3%)</td></tr><tr><td>Canada</td><td>25,215</td><td>12 (0.05%)</td><td>1,452 (5.8%)</td></tr><tr><td>Germany</td><td>21,011</td><td>38 (0.18%)</td><td>388 (1.8%)</td></tr></tbody></table></div>
+<p>Source: Employed index, 13 December 2026.</p>
+<p>The UK stands out because the Skilled Worker route makes many employers write &quot;visa sponsorship available&quot; in the posting. In Germany and Canada, most postings simply do not mention visas.</p>
+<h2 id="3-early-career-roles-in-the-us" class="blog-heading"><a href="#3-early-career-roles-in-the-us" class="heading-anchor" aria-hidden="true">#</a> 3. Early-career roles in the US</h2>
+<div class="table-wrap"><table class="reftable"><thead><tr><th>US level</th><th>Live postings</th><th>States sponsorship</th><th>Refuses</th></tr></thead><tbody><tr><td>New grad</td><td>6,435</td><td>4</td><td>1,679 (26.1%)</td></tr><tr><td>Internship</td><td>11,505</td><td>17</td><td>2,224 (19.3%)</td></tr></tbody></table></div>
+<p>Entry-level postings refuse more often than the US average. Refusals are common in defence, government contracting and roles that need a security clearance. In the UK, 28 of 298 live new-grad postings stated sponsorship (9.4%).</p>
+<h2 id="4-software-engineering-in-the-us" class="blog-heading"><a href="#4-software-engineering-in-the-us" class="heading-anchor" aria-hidden="true">#</a> 4. Software engineering in the US</h2>
+<p>Of 21,642 live US software engineering postings, 202 stated sponsorship (0.93%) and 6,597 refused (30.5%). Software is more likely than average to say either way, so you get more clear answers in software than in most fields.</p>
+<h2 id="5-one-employer-half-the-us-total" class="blog-heading"><a href="#5-one-employer-half-the-us-total" class="heading-anchor" aria-hidden="true">#</a> 5. One employer, half the US total</h2>
+<p>In the US, Anthropic accounted for 549 of the 1,020 postings that stated sponsorship (54%), because its postings carry a standard line saying that it sponsors visas. A startup, Clera, Verkada, Raytheon and Caterpillar also had recent postings that state it. A single employer&#x27;s boilerplate can swing a national count, so treat the US figure as a lower bound on employer willingness, not as a measure of it.</p>
+<h2 id="6-what-to-do-with-this" class="blog-heading"><a href="#6-what-to-do-with-this" class="heading-anchor" aria-hidden="true">#</a> 6. What to do with this</h2>
+<ol><li><strong>Silence is not a no.</strong> About 81% of US postings say nothing. Ask the recruiter early.</li><li><strong>Filter out clear refusals.</strong> That saves the most time: about 1 in 5 US postings refuse.</li><li><strong>Use past behaviour.</strong> An employer that sponsored before will often do it again even when the posting is silent. Our &quot;likely&quot; signal is built on that and is labelled as an inference.</li></ol>
+<p>On the <a href="https://jobs.guaqai.me/feed">Employed feed</a> you can filter by visa sponsorship (stated, likely or refused).</p>
+<h2 id="limits" class="blog-heading"><a href="#limits" class="heading-anchor" aria-hidden="true">#</a> Limits</h2>
+<p>These are counts of live postings on 13 December 2026, not of hires or visa approvals. A posting can state sponsorship and still have limits, such as only for certain visa types. Our refusal and statement tags come from the posting text and can miss unusual wording.</p>]]></content:encoded>
+    </item>
+    <item>
+      <title>VLSI and Chip Design Jobs for Freshers in India: 1,000 Live Roles, Few Entry Doors</title>
+      <link>https://jobs.guaqai.me/blogs/vlsi-chip-design-jobs-freshers-india</link>
+      <guid isPermaLink="true">https://jobs.guaqai.me/blogs/vlsi-chip-design-jobs-freshers-india</guid>
+      <pubDate>Tue, 22 Dec 2026 08:30:00 +0000</pubDate>
+      <category>Career &amp; Hiring</category>
+      <description>1,000 live silicon design roles in India, but only 48 are internships, new-grad or junior. Where they are, who posts them and which skills they ask for.</description>
+      <content:encoded><![CDATA[<p><strong>India had 1,000 live chip design roles in the Employed index on 13 December 2026, but only 48 of them were internships, new-grad or junior roles.</strong> The other 952 are mid-level, senior or lead roles. If you are an ECE or EEE fresher, internships and apprenticeships are the realistic first step, and verification is the role family with the most junior openings.</p>
+<p>Checked on 13 December 2026.</p>
+<h2 id="1-the-numbers" class="blog-heading"><a href="#1-the-numbers" class="heading-anchor" aria-hidden="true">#</a> 1. The numbers</h2>
+<p>&quot;Chip design&quot; here means roles that Employed tags under silicon design: RTL design, design verification, physical design, DFT, analog and mixed-signal circuit design and layout.</p>
+<div class="table-wrap"><table class="reftable"><thead><tr><th>Level</th><th>Live roles in India</th></tr></thead><tbody><tr><td>Internship or apprenticeship</td><td>10</td></tr><tr><td>New grad</td><td>2</td></tr><tr><td>Junior</td><td>36</td></tr><tr><td>Mid-level</td><td>252</td></tr><tr><td>Senior</td><td>598</td></tr><tr><td>Lead or executive</td><td>102</td></tr><tr><td><strong>Total</strong></td><td><strong>1,000</strong></td></tr></tbody></table></div>
+<p>Source: Employed index, 13 December 2026. Only 26 roles accept 1 year of experience or less.</p>
+<h2 id="2-where-the-roles-are" class="blog-heading"><a href="#2-where-the-roles-are" class="heading-anchor" aria-hidden="true">#</a> 2. Where the roles are</h2>
+<div class="table-wrap"><table class="reftable"><thead><tr><th>City</th><th>Live roles</th></tr></thead><tbody><tr><td>Bengaluru</td><td>728</td></tr><tr><td>Hyderabad</td><td>200</td></tr><tr><td>Pune</td><td>61</td></tr><tr><td>Noida</td><td>38</td></tr><tr><td>Chennai</td><td>16</td></tr></tbody></table></div>
+<p>Bengaluru appears on almost three in four roles. A role listed in two cities counts in both, so the rows add up to more than 1,000. Hyderabad is second, with Micron, NVIDIA, Marvell and Analog Devices among the posters.</p>
+<h2 id="3-internships-and-apprenticeships-open-now" class="blog-heading"><a href="#3-internships-and-apprenticeships-open-now" class="heading-anchor" aria-hidden="true">#</a> 3. Internships and apprenticeships open now</h2>
+<ul><li><strong>Cisco</strong>: ASIC Engineer spring internship, Bengaluru and Pune (posted 10 December). Its stack tags include SystemVerilog, UVM, Cadence tools and physical design.</li><li><strong>Synopsys</strong>: VLSI Digital Design and Verification apprenticeship (Bengaluru) and an Analog/Mixed-Signal Design apprenticeship (Hyderabad), both listed in early December.</li><li><strong>Marvell</strong>: Analog Design Intern and Analog Layout Intern (Bengaluru), and an FPGA systems modelling intern (Hyderabad).</li><li><strong>GlobalFoundries</strong>: Fab Engineering intern, Bengaluru.</li></ul>
+<h2 id="4-junior-roles-that-take-1-to-2-years" class="blog-heading"><a href="#4-junior-roles-that-take-1-to-2-years" class="heading-anchor" aria-hidden="true">#</a> 4. Junior roles that take 1 to 2 years</h2>
+<p>Most junior roles are in <strong>design verification</strong>: NVIDIA&#x27;s ASIC Verification Engineer (Bengaluru and Hyderabad, 1 year), Intel&#x27;s Silicon Design Verification Engineer (Bengaluru, 1 year) and GPU Design Verification Engineer, and Analog Devices&#x27; Design Verification Engineer in Hyderabad. There are also physical design roles at Arm (1 year) and Intel, DFT roles at Arm and Intel, and an ASIC Engineer role at Cisco with 1 year.</p>
+<h2 id="5-skills-that-come-up-most" class="blog-heading"><a href="#5-skills-that-come-up-most" class="heading-anchor" aria-hidden="true">#</a> 5. Skills that come up most</h2>
+<div class="table-wrap"><table class="reftable"><thead><tr><th>Skill</th><th>Roles that mention it</th></tr></thead><tbody><tr><td>Python</td><td>282</td></tr><tr><td>SystemVerilog</td><td>219</td></tr><tr><td>UVM</td><td>174</td></tr></tbody></table></div>
+<p>Verilog, static timing analysis, DFT, Perl or Tcl scripting and the Cadence and Synopsys tools come next. Python shows up more often than any HDL, because most flows are scripted.</p>
+<h2 id="6-what-to-do-with-this" class="blog-heading"><a href="#6-what-to-do-with-this" class="heading-anchor" aria-hidden="true">#</a> 6. What to do with this</h2>
+<ol><li>Apply for internships and apprenticeships now. The ones above were posted in the last two weeks.</li><li>If you want to aim at junior roles, build a verification project: a UVM testbench for a small RTL block on a public repository is the closest match to what postings ask for.</li><li>Track roles at 1 year of experience as well as fresher roles. A 1-year minimum is often softer than a 2-year one.</li></ol>
+<p>See the live list on the <a href="https://jobs.guaqai.me/feed">Employed feed</a>, filtered to hardware.</p>
+<h2 id="limits" class="blog-heading"><a href="#limits" class="heading-anchor" aria-hidden="true">#</a> Limits</h2>
+<p>This is a snapshot of postings live on 13 December 2026, not a hiring forecast. Seniority comes from Employed&#x27;s tagging of each posting, so read each posting&#x27;s own requirements. Company counts depend on how each employer&#x27;s board is attributed. For example, Intel posts under more than one board name.</p>]]></content:encoded>
+    </item>
     <item>
       <title>Micron India Jobs: What Sanand and Hyderabad Are Hiring For, and Who Can Apply</title>
       <link>https://jobs.guaqai.me/blogs/micron-india-jobs-sanand-hyderabad</link>
@@ -81703,7 +86425,7 @@ BLOG_FEED_XML = """<?xml version="1.0" encoding="UTF-8"?>
 <p>These figures are drawn from eligibility notifications and candidate-question threads as of 12 October 2026, not a single primary policy document — gap tolerance is applied with some discretion even where a number is published, and your specific circumstances and documentation matter more here than in most other eligibility criteria in this series.</p>]]></content:encoded>
     </item>
     <item>
-      <title>Rejected Once? The Reapplication Cooldown at TCS, Infosys and Others</title>
+      <title>Cooling Period After Rejection: TCS, Infosys and Others</title>
       <link>https://jobs.guaqai.me/blogs/reapplication-cooldown-period-indian-it-companies</link>
       <guid isPermaLink="true">https://jobs.guaqai.me/blogs/reapplication-cooldown-period-indian-it-companies</guid>
       <pubDate>Wed, 14 Oct 2026 07:30:00 +0000</pubDate>
@@ -81849,7 +86571,7 @@ BLOG_FEED_XML = """<?xml version="1.0" encoding="UTF-8"?>
 <hr>
 <h2 id="dominant-technology-stacks-in-2026-entry-level-roles" class="blog-heading"><a href="#dominant-technology-stacks-in-2026-entry-level-roles" class="heading-anchor" aria-hidden="true">#</a> Dominant Technology Stacks in 2026 Entry-Level Roles</h2>
 <p>When evaluating explicit skill requirements in junior job postings:</p>
-<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button class="copy-code-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="language-text">TypeScript / JavaScript   ████████████████████ 38.4%
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button class="copy-code-btn" type="button" aria-label="Copy code">Copy</button></div><pre tabindex="0"><code class="language-text">TypeScript / JavaScript   ████████████████████ 38.4%
 Python (Backend &amp; ML)     █████████████████ 34.2%
 Java / Spring Boot        ██████████████ 28.1%
 Go / Distributed Systems  ██████████ 19.5%
@@ -81968,7 +86690,7 @@ Docker &amp; Cloud (AWS/GCP)  ████████████ 24.6%</code><
 <hr>
 <h2 id="signal-extraction-field-inference" class="blog-heading"><a href="#signal-extraction-field-inference" class="heading-anchor" aria-hidden="true">#</a> Signal Extraction &amp; Field Inference</h2>
 <p>Raw job descriptions often conceal critical eligibility parameters inside unstructured text. Employed applies deterministic parsing and hierarchical classification to resolve these attributes:</p>
-<div class="code-block"><div class="code-header"><span class="code-lang">json</span><button class="copy-code-btn" type="button" aria-label="Copy code">Copy</button></div><pre><code class="language-json">{
+<div class="code-block"><div class="code-header"><span class="code-lang">json</span><button class="copy-code-btn" type="button" aria-label="Copy code">Copy</button></div><pre tabindex="0"><code class="language-json">{
   &quot;title&quot;: &quot;Staff Distributed Systems Engineer&quot;,
   &quot;company&quot;: &quot;Acme Cloud&quot;,
   &quot;location&quot;: &quot;Bengaluru, India&quot;,

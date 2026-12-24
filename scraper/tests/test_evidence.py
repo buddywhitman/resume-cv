@@ -3,6 +3,7 @@
 The first cases are the probes from docs/evidencerank.md: inputs the regex tagger got wrong
 in the direction that hides a role from someone who may apply to it.
 """
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -11,6 +12,7 @@ from types import SimpleNamespace
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from evidence import boilerplate, cues, extract, reconcile, variants, zones  # noqa: E402
+from evidence.reconcile import boilerplate_pass  # noqa: E402
 
 
 def job(title, description, **kw):
@@ -134,6 +136,70 @@ class TestBoilerplate(unittest.TestCase):
 
     def test_small_batches_find_nothing(self):
         self.assertEqual(boilerplate.batch(["a " * 30] * 3), set())
+
+    def test_strip_keeps_line_breaks_for_zone_headings(self):
+        blurb = "Acme Pay is building the financial rails for the next billion users worldwide."
+        text = f"{blurb}\nNice to have:\nA master's degree in statistics or a close field, ideally."
+        out = boilerplate.strip(text, {boilerplate.sentence_hash(blurb)})
+        self.assertTrue(out.startswith("Nice to have:\n"), out)
+
+
+class TestBoilerplatePass(unittest.TestCase):
+    """reconcile.boilerplate_pass: a gate stated only in the employer's boilerplate."""
+    LADDER = "Experience: 0-2 years of experience for associate roles, 5+ years of experience for senior roles."
+    DEGREE = "All of our engineering roles require a bachelor's degree in a relevant field of study."
+
+    class Job:
+        def __init__(self, title, description, education_req="unspecified", yoe_min=None,
+                     yoe_stated=False, signals=None):
+            self.title, self.description = title, description
+            self.education_req, self.yoe_min, self.yoe_stated = education_req, yoe_min, yoe_stated
+            self.inferred_signals, self.level_inferred = list(signals or []), False
+
+    def hashes(self, *sentences):
+        return {boilerplate.sentence_hash(s) for s in sentences}
+
+    def test_years_only_in_boilerplate_would_soften_but_shadow_changes_nothing(self):
+        j = self.Job("Software Engineer", f"You will build services for the payments team every week.\n{self.LADDER}",
+                     yoe_min=0, yoe_stated=True)
+        out = boilerplate_pass(j, self.hashes(self.LADDER))
+        self.assertTrue(any(w.startswith("years") for w in out["would"]), out)
+        self.assertEqual(j.inferred_signals, [])
+        self.assertGreater(out["share"], 0.3)
+
+    def test_apply_adds_markers_and_never_touches_the_values(self):
+        j = self.Job("Data Analyst", f"You will build dashboards for the finance team every week.\n{self.DEGREE}",
+                     education_req="bachelors")
+        out = boilerplate_pass(j, self.hashes(self.DEGREE), apply=True)
+        self.assertTrue(out["applied"])
+        self.assertIn("education", j.inferred_signals)
+        self.assertEqual(j.education_req, "bachelors")
+
+    def test_a_gate_the_job_itself_states_stays(self):
+        own = "This role requires a bachelor's degree and 3+ years of experience in SQL."
+        j = self.Job("Software Engineer", f"{own}\n{self.DEGREE}\n{self.LADDER}",
+                     education_req="bachelors", yoe_min=3, yoe_stated=True)
+        out = boilerplate_pass(j, self.hashes(self.DEGREE, self.LADDER), apply=True)
+        self.assertEqual(out["applied"], [])
+        self.assertEqual(j.inferred_signals, [])
+
+    def test_a_title_that_names_the_gate_stays(self):
+        j = self.Job("Senior Data Analyst", f"You will build dashboards for the finance team.\n{self.LADDER}",
+                     yoe_min=5, yoe_stated=True)
+        self.assertEqual(boilerplate_pass(j, self.hashes(self.LADDER))["would"], [])
+        j = self.Job("PhD Research Scientist", f"You will run experiments on our models.\n{self.DEGREE}",
+                     education_req="phd")
+        self.assertEqual(boilerplate_pass(j, self.hashes(self.DEGREE))["would"], [])
+
+    def test_nothing_to_say_without_boilerplate(self):
+        j = self.Job("Data Analyst", "You will build dashboards for the finance team every week.")
+        self.assertIsNone(boilerplate_pass(j, set()))
+        self.assertIsNone(boilerplate_pass(j, self.hashes(self.LADDER)))
+
+    def test_scraper_runs_it_per_board_in_shadow_by_default(self):
+        src = open(os.path.join(os.path.dirname(__file__), "..", "scraper.py"), encoding="utf-8").read()
+        self.assertIn('os.environ.get("EVIDENCE_BOILERPLATE", "shadow")', src)
+        self.assertIn('evidence_boilerplate_pass(job, _bp, apply=_bp_mode == "on")', src)
 
 
 class TestJobPostingIntegration(unittest.TestCase):

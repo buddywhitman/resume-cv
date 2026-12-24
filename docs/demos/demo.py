@@ -63,6 +63,7 @@ def warm(aud):
                     except Exception as e:
                         print("  warm skip", st.id, str(e)[:60])
                     engine.ready(pg, 500, patience=240)
+            cache.save()                   # keep progress if the run is stopped
             print("  warmed", st.id, flush=True)
         cache.save()
         b.close()

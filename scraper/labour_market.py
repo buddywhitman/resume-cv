@@ -803,8 +803,13 @@ def growth_map(conn, days: int) -> dict:
             d1 = cur.fetchone()[0]
             d0 = None
             if d1:
-                cur.execute("SELECT MAX(snapshot_date) FROM company_daily WHERE observed AND snapshot_date <= %s::date - %s;",
-                            (d1, days))
+                # The baseline must be a well-read day, by the same 40% rule as the latest day.
+                # The panel's first week read a few hundred boards a day, so a 90-day change
+                # taken from one of those days compared one board with itself and read -84%.
+                cur.execute("""SELECT MAX(snapshot_date) FROM panel_coverage
+                               WHERE snapshot_date <= %s::date - %s AND companies_observed >= 0.4 *
+                                     (SELECT MAX(companies_observed) FROM panel_coverage WHERE snapshot_date > %s::date - 14);""",
+                            (d1, days, d1))
                 d0 = cur.fetchone()[0]
             rows = []
             if d0:
@@ -821,8 +826,30 @@ def growth_map(conn, days: int) -> dict:
         return hit
 
 
+def well_read_since(conn) -> Optional[_dt.date]:
+    """First panel day that read at least 40% of today's employers (the rule growth_map and the
+    latest-day banner use). Earlier days are our coverage starting, not hiring. None without a DB."""
+    if conn is None:
+        return None
+    try:
+        with conn.cursor() as cur:
+            cur.execute("""SELECT MIN(snapshot_date) FROM panel_coverage WHERE companies_observed >= 0.4 *
+                           (SELECT MAX(companies_observed) FROM panel_coverage WHERE snapshot_date > CURRENT_DATE - 14);""")
+            d = cur.fetchone()[0]
+        conn.commit()
+        return d
+    except Exception:
+        try:
+            conn.rollback()
+        except Exception:
+            pass
+        return None
+
+
 def growth_for(g: dict, names, min_base: int = 10):
     """(fraction | None, flag | None) for the employer names, same-store, exclusions honoured."""
+    if not g.get("since"):
+        return None, "short_history"
     b = a = 0
     seen = flagged = False
     for nm in names:
@@ -1265,9 +1292,26 @@ def co_roles(ctx) -> np.ndarray:
         return hit
 
 
-def entrants(ctx, rows: np.ndarray, days: int = 90) -> list:
+def new_board_codes(ctx, conn, days: int) -> set:
+    """Company codes whose roles jumped because we started reading a new board for them in the
+    window (intel's new_board / coverage_step rule). Their 'first' roles are our coverage, so an
+    employer whose new board we just started reading must never show as a new entrant."""
+    if conn is None:
+        return set()
+    names = set()
+    for d in sorted({days, 30}):
+        g = growth_window(conn, {}, d)
+        names |= set((g or {}).get("excl") or ())
+    if not names:
+        return set()
+    vals = ctx.ix.v_company.values
+    return {i for i, n in enumerate(vals) if n in names}
+
+
+def entrants(ctx, rows: np.ndarray, days: int = 90, exclude: Optional[set] = None) -> list:
     """[(company code, roles in `rows`, first seen ts)] for employers first appearing in `rows`
-    within `days` that were in the index before (a brand-new employer is a new board)."""
+    within `days` that were in the index before (a brand-new employer is a new board), leaving
+    out `exclude` (new_board_codes: an existing employer whose new board we just started reading)."""
     if not len(rows):
         return []
     co = ctx.ix.company[rows].astype(np.int64)
@@ -1279,7 +1323,7 @@ def entrants(ctx, rows: np.ndarray, days: int = 90) -> list:
     cnt = np.diff(np.concatenate((starts, [len(cs)])))
     comp = cs[starts]
     ok = (first >= ctx.now - days * 86400) & (ctx.cofirst[comp] <= ctx.now - (days + GRACE_DAYS) * 86400)
-    out = [(int(c), int(n), int(f)) for c, n, f in zip(comp[ok], cnt[ok], first[ok])]
+    out = [(int(c), int(n), int(f)) for c, n, f in zip(comp[ok], cnt[ok], first[ok]) if not exclude or int(c) not in exclude]
     out.sort(key=lambda t: -t[1])
     return out
 
@@ -1993,6 +2037,10 @@ def lm_flow(ctx, conn, query):
     # plotted week: summing in a city we started reading later would draw a step as hiring.
     cities = set(filt.get("city", ())) | ({k for k, _ in series} if by == "city" else set())
     start = max([flow.first_valid] + [flow.city_start(x) for x in cities])
+    wr = well_read_since(conn)
+    if wr:          # and never before the first week that starts on a well-read panel day
+        start = max(start, next((i for i, w in enumerate(flow.weeks) if w >= wr), start))
+    start = min(start, c)
     lo = max(0, c - weeks_n, start)
     out = []
     for key, vec in series:
@@ -2012,7 +2060,8 @@ def lm_flow(ctx, conn, query):
             "method": "Weekly count of postings first seen by us (not posted-on). Aggregators and the first 7 days "
                       "of any careers board new to us are left out, so coverage growth is not read as hiring. "
                       "Forecasts are labelled, carry an interval and are shown with the history they extend. "
-                      "History starts at the first week our corpus was read at scale (history_starts); the "
+                      "History starts at the first week our corpus was read at scale and the daily panel read at least 40% "
+                      "of today's employers (history_starts); the "
                       "weeks before it are our coverage starting, not hiring. With cities the same rule is applied "
                       "to each city's own volume; excluded_new_board_roles counts all places."}
 
@@ -2061,7 +2110,7 @@ def scorecard(ctx, conn, query: dict, limit: int, regions: list, market_total: i
     if not region_countries and total:       # a city: its dominant country
         top = top_counts(cc[rows], ck, 1)
         region_countries = {top[0][0]} if top else set()
-    ent = entrants(ctx, rows)
+    ent = entrants(ctx, rows, exclude=new_board_codes(ctx, conn, 90))
     codes, _ = csr_take(ctx, rows)
     sv = ctx.ix.v_skill.values
     sal = []
@@ -2184,7 +2233,7 @@ def lm_fdi(ctx, conn, query):
             r.pop(k, None)
         foreign_inferred.append(r)
     ent_rows = []
-    for c, n, f in entrants(ctx, rows)[:limit]:
+    for c, n, f in entrants(ctx, rows, exclude=new_board_codes(ctx, conn, 90))[:limit]:
         ent_rows.append({"company": ctx.ix.v_company.values[c], "roles": n, "first_seen_in_region": _day(f),
                          "roles_elsewhere": int(co_roles(ctx)[c]) - n, "hq": hq_obj(ctx, c)})
     peers = _region_list(_list(query, "peers"))[:LIMITS["regions"]] if _list(query, "peers") else auto_peers(ctx, rcountries)
@@ -2683,7 +2732,7 @@ def lm_radar(ctx, conn, query):
     names = ix.v_company.values
     allr = co_roles(ctx)
     ent_rows = []
-    for c, n, f in entrants(ctx, mrows, 30)[:limit]:
+    for c, n, f in entrants(ctx, mrows, 30, exclude=new_board_codes(ctx, conn, 30))[:limit]:
         if pmask[c]:
             continue
         ent_rows.append({"company": names[c], "matching_roles": n, "first_seen": _day(f), "roles": int(allr[c]),

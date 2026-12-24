@@ -2,6 +2,46 @@
 
 Every production release, newest first. Generated from each promotion pull request (docs/releasing.md); edit the PR body, not this file.
 
+## [1.8.6] - 2026-12-24
+
+**Free accounts see 15 matches and apply to 10 a day**
+
+This release is about the first session: free accounts get the roles they were promised, onboarding asks less, and applying takes one gesture. It also reaches people who drifted away.
+
+### Features
+
+- **Today's list and a weekly plan** — the feed opens with a short list and says why each role is there; the tracker suggests what to do this week.
+- **Swipe to apply** — swiping up, or Apply, opens the employer's own application page. A short hint shows the four swipes the first time.
+- **Search for skills** — during onboarding, type to find a skill instead of hunting through the tree.
+- **Full-window map** — the map fills the screen with the header and panels floating over it, and places more employers in their tech park.
+- **Email that brings you back** — reminders about roles you saved that are still open, and your new matches if you have been away.
+- **Sign up from any job page** — job and employer pages have a clear button to see which roles fit you, and visa sponsorship is listed by field.
+- **Prices side by side** — monthly and yearly are shown together on every paid plan; the five-year plan is no longer sold.
+- **For organisations** — campus batch reports and pilot invites, shareable briefs, and a view of who just started hiring for a tool.
+
+### Bug fixes
+
+- **Free matches** — some new free accounts saw one or two roles. Every list now shows your top 15, with 10 applications a day.
+- **Onboarding** — no referral screen, no work-permit question for places where it did not apply, and the landing page no longer flashes after sign-in.
+- **Matching** — short courses no longer read as degrees or internships as experience, and test engineering roles are no longer offered as data roles.
+- **Filters on phones** — a "Show jobs" button closes the panel; the confusing Refresh button is gone.
+- **Sign-in** — in-app browsers get a way through, an early tap now opens the form, and Sign out always leaves.
+- **Consent** — the banner is a thin, translated bar, and analytics sets no cookie before you accept.
+- **Account safety** — payout details are encrypted, deleting an account clears your verified email, and the device limit is checked first.
+- **Readability** — better contrast, a minimum 12px type size, and clearer keyboard focus.
+
+### Improvements
+
+- **Faster job pages** — they answer from the last render while a fresh one builds, so crawlers cannot slow your feed.
+- **Your language** — more of the app is translated, including cards, the map and every short message.
+- **Calmer screens** — profile, referrals, feedback and the organisation workspace are tidier, mainly on phones.
+
+### Under the hood
+
+- **Connector tool calls recorded in PostHog MCP Analytics; `auth_opened` on every sign-up tap.**
+- **Performance budgets, query-plan and docs-drift checks, a light and dark visual sweep, and browser suites that wait for their server.**
+- **Dashboard template split into source files; design tokens.**
+
 ## [1.8.5] - 2026-12-13
 
 **The job market today, on one public page**

@@ -18,6 +18,9 @@ from pathlib import Path
 
 from playwright.async_api import async_playwright
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from server_wait import wait_listening
+
 PORT = 8097
 BASE_URL = f"http://localhost:{PORT}"
 DASHBOARD_PY = Path(__file__).parent.parent / "dashboard.py"
@@ -25,7 +28,7 @@ DASHBOARD_PY = Path(__file__).parent.parent / "dashboard.py"
 
 async def test_hero_video_fullscreen():
     proc = subprocess.Popen([sys.executable, str(DASHBOARD_PY), "--port", str(PORT)])
-    time.sleep(3.0)
+    wait_listening(PORT, proc)
     try:
         async with async_playwright() as p:
             browser = await p.chromium.launch(headless=True)

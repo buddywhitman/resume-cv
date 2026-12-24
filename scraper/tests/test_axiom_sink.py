@@ -120,6 +120,16 @@ class Shipping(unittest.TestCase):
             self.logger.error("boom")
             self.handler.flush()  # must not raise
 
+    def test_buffer_is_bounded_while_axiom_is_unreachable(self):
+        with mock.patch.object(axiom_sink, "BUF_MAX", 400), mock.patch.object(self.handler._wake, "set"):
+            for i in range(1000):
+                self.handler.enqueue({"i": i})
+        self.assertLessEqual(len(self.handler._buf), 400)
+        self.assertGreater(self.handler.dropped, 0)
+        self.assertEqual(self.handler._buf[-1], {"i": 999})   # newest kept, oldest dropped
+        with self.handler._lock:   # or this handler's thread ships them into the next test
+            self.handler._buf.clear()
+
 
 if __name__ == "__main__":
     unittest.main()

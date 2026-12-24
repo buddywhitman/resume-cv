@@ -1,4 +1,5 @@
 import unittest
+import json
 
 import hiring_index as hx
 
@@ -29,7 +30,7 @@ class HiringIndexTests(unittest.TestCase):
         self.assertTrue(25 <= len(page["description"]) <= 160)
         self.assertEqual(page["body"].count("<h1"), 1)
         self.assertEqual(page["canonical"], "https://jobs.guaqai.me/index")
-        self.assertEqual(sorted(b["@type"] for b in page["jsonld"]), ["BreadcrumbList", "Dataset", "FAQPage"])
+        self.assertEqual(sorted(b["@type"] for b in page["jsonld"]), ["BreadcrumbList", "Dataset", "FAQPage", "WebPage"])
 
     def test_missing_change_renders_na(self):
         self.assertIn("n/a", hx.render(snap(), "https://x")["body"])
@@ -175,7 +176,7 @@ class HiringIndexTests(unittest.TestCase):
         s = snap()
         s["sectors"] = [{"name": "Software", "open_roles": 1200, "chg_7_pct": 1.5, "chg_30_pct": -2.0}]
         s["vendors"] = {"cloud_platform": [{"skill": "aws", "share_now_pct": 40.0, "share_change_pts": 1.0}]}
-        for kind, needle in (("skills", "rust"), ("sectors", "Software"), ("vendors", "aws")):
+        for kind, needle in (("skills", "Rust"), ("sectors", "Software"), ("vendors", "AWS")):
             page = hx.render_section(s, kind, "https://x.example")
             self.assertIn(needle, page["body"], kind)
             self.assertEqual(page["canonical"], f"https://x.example/index/{kind}")
@@ -252,3 +253,113 @@ class MarketDashboardTests(unittest.TestCase):
         s["vendors"] = {"bi": [{"skill": "tableau", "share_now_pct": 20.0, "share_change_pts": -1.0, "share_index": 95.0}]}
         self.assertIn("30", hx.stacks_view(s)["bi"])
         self.assertIn("<h1", hx.render(s, "https://x")["body"])
+
+
+class DiscoveryTests(unittest.TestCase):
+    """/index is meant to be what an answer engine quotes for job-market questions."""
+
+    def test_answers_are_dated_sourced_and_match_the_faq_schema(self):
+        s = snap()
+        page = hx.render(s, "https://jobs.guaqai.me")
+        faq = next(b for b in page["jsonld"] if b["@type"] == "FAQPage")["mainEntity"]
+        qa = hx.quick_answers(s)
+        self.assertEqual([q["name"] for q in faq], [q for q, _ in qa])
+        for q, a in qa:
+            # Google requires FAQ schema to match visible text.
+            self.assertIn(hx._e(q), page["body"])
+            self.assertIn(hx._e(a), page["body"])
+        data = [a for q, a in qa if q.startswith(("Is hiring", "Which"))]
+        self.assertTrue(data)
+        for a in data:
+            self.assertIn("2026-12-12", a)
+            self.assertIn("jobs.guaqai.me/index", a)
+
+    def test_no_answer_without_data(self):
+        s = {**snap(), "skills": {}, "countries": {}, "companies_movers": {}, "chg": {"7": None, "30": None, "90": None}}
+        qs = [q for q, _ in hx.quick_answers(s)]
+        self.assertNotIn("Which skills are employers asking for more?", qs)
+        self.assertNotIn("Is hiring going up or down right now?", qs)
+        self.assertIn("How do I cite this data?", qs)
+
+    def test_dataset_schema_for_dataset_search(self):
+        ds = next(b for b in hx.render(snap(), "https://x")["jsonld"] if b["@type"] == "Dataset")
+        self.assertGreaterEqual(len(ds["description"]), 50)
+        self.assertEqual(ds["temporalCoverage"], "2026-12-01/2026-12-12")
+        self.assertTrue(ds["isAccessibleForFree"])
+        self.assertIn("text/markdown", {d["encodingFormat"] for d in ds["distribution"]})
+        self.assertIn("Hiring Index (base 100)", [v["name"] for v in ds["variableMeasured"]])
+
+    def test_alternates_and_markdown(self):
+        page = hx.render(snap(), "https://x")
+        self.assertIn('type="text/markdown" href="https://x/index.md"', page["head_extra"])
+        md = hx.to_markdown(snap(), "https://x")
+        self.assertIn("## Quick answers", md)
+        self.assertIn("| Acme | 100 | 150 | +50.0% |", md)
+        self.assertIn("https://x/index", md)
+        self.assertIn("Is hiring going up", hx.llms_lines("https://x", snap()))
+
+    def test_indexnow_once_per_build_day(self):
+        sent = []
+        hx.INDEXNOW_TARGET.update(base="https://jobs.guaqai.me", key="k")
+        hx._INDEXNOW_SENT["as_of"] = None
+        try:
+            post = lambda req, timeout=None: sent.append(req)
+            self.assertGreater(hx.submit_indexnow(snap(), post=post), 0)
+            self.assertEqual(hx.submit_indexnow(snap(), post=post), 0)
+            import json
+            body = json.loads(sent[0].data)
+            self.assertIn("https://jobs.guaqai.me/index", body["urlList"])
+            self.assertIn("https://jobs.guaqai.me/index.md", body["urlList"])
+            self.assertEqual(body["host"], "jobs.guaqai.me")
+        finally:
+            hx.INDEXNOW_TARGET.clear()
+            hx._INDEXNOW_SENT["as_of"] = None
+
+    def test_indexnow_stays_quiet_outside_production(self):
+        hx.INDEXNOW_TARGET.update(base="https://x", key="k")
+        hx._INDEXNOW_SENT["as_of"] = None
+        try:
+            self.assertEqual(hx.submit_indexnow(snap()), 0)   # no /.dockerenv here
+        finally:
+            hx.INDEXNOW_TARGET.clear()
+
+
+class LicenceAndPushTests(unittest.TestCase):
+    """CC BY 4.0 on every machine-readable copy, and the WebSub push that reaches Google."""
+
+    def test_licence_everywhere(self):
+        s = snap()
+        page = hx.render(s, "https://x")
+        ds = next(b for b in page["jsonld"] if b["@type"] == "Dataset")
+        self.assertEqual(ds["license"], hx.LICENSE_URL)
+        self.assertIn("text/csv", {d["encodingFormat"] for d in ds["distribution"]})
+        self.assertIn('rel="license"', page["head_extra"])
+        self.assertIn('name="citation_title"', page["head_extra"])
+        self.assertIn('id="licence"', page["body"])
+        self.assertEqual(json.loads(hx.to_json(s))["license"], hx.LICENSE_URL)
+        self.assertIn("CC BY 4.0", hx.to_markdown(s, "https://x"))
+        self.assertIn("CC BY 4.0", hx.cite(s, "https://x"))
+        self.assertIn("CC BY 4.0", hx.llms_lines("https://x"))
+
+    def test_csv_parses_with_a_plain_reader(self):
+        import csv
+        import io
+        rows = list(csv.DictReader(io.StringIO(hx.to_csv(snap()))))
+        self.assertTrue(rows)
+        self.assertEqual(rows[0]["as_of"], "2026-12-12")
+        self.assertTrue(all(r["license"].startswith("CC BY 4.0") for r in rows))
+
+    def test_rss_names_the_hub(self):
+        rss = hx.to_rss(snap(), "https://x")
+        self.assertIn(f'rel="hub" href="{hx.WEBSUB_HUB}"', rss)
+        self.assertIn('rel="self"', rss)
+
+    def test_websub_ping_once_per_day(self):
+        sent = []
+        hx._WEBSUB_SENT.clear()
+        post = lambda req, timeout=0: sent.append(req)          # noqa: E731
+        self.assertEqual(hx.ping_websub(["https://x/index/feed.xml"], post=post, day="2026-12-12"), 1)
+        self.assertEqual(hx.ping_websub(["https://x/index/feed.xml"], post=post, day="2026-12-12"), 0)
+        self.assertEqual(sent[0].full_url, hx.WEBSUB_HUB)
+        self.assertIn(b"hub.mode=publish", sent[0].data)
+        self.assertIn(b"hub.url=https%3A%2F%2Fx%2Findex%2Ffeed.xml", sent[0].data)

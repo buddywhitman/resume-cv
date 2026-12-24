@@ -44,7 +44,9 @@ def vis(pg, text, scope="#view-org", exact=False):
 def tab(label):
     def go(pg):
         loc = pg.locator("#view-org .ia-sitem", has_text=re.compile(f"^\\s*{re.escape(label)}\\s*$")).first
-        loc.wait_for(state="visible", timeout=90000)
+        loc.wait_for(state="attached", timeout=90000)
+        if not loc.is_visible():            # shared tools sit folded under "More tools"
+            click(pg, pg.locator("#view-org .ia-side-more > summary:visible").first, 400)
         click(pg, loc, 600)
     return go
 
@@ -56,6 +58,7 @@ def btn(text, exact=False, after=900):
 def type_in(pg, sel, text, delay=55):
     loc = pg.locator(sel).first if isinstance(sel, str) else sel
     click(pg, loc, 300)
+    pg.keyboard.press("Control+A")           # a picker can come pre-filled; typing on top gave "DatabricksDatabricks"
     pg.keyboard.type(text, delay=delay)
     pg.wait_for_timeout(600)
 
@@ -236,3 +239,15 @@ def add_regions(pg, names):
 def cite_first(pg):
     """Press Cite on the first figure on screen; the dated citation goes to the clipboard."""
     click(pg, pg.locator("#view-org .ia-cite:visible").first, 1800)
+
+
+def news(name):
+    """Search the News tab: without a company the tab is an empty form."""
+    def go(pg):
+        box = pg.locator('#view-org input[placeholder^="Ticker"]:visible').first
+        box.fill(name)
+        box.press("Escape")                  # close the suggestion list over the results
+        pg.locator("#view-org button:visible", has_text=re.compile(r"^\s*Show\s*$")).first.click()
+        pg.locator("#view-org a[href^='http']:visible").first.wait_for(timeout=45000)
+        pg.wait_for_timeout(800)
+    return go

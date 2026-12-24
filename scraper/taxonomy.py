@@ -1514,6 +1514,8 @@ def filter_skills(skills, category_path: str, title: str = ""):
 
 
 def classify_category(title: str, description: str = "") -> str:
+    if _TEST_ROLE_RE.search(title or ""):
+        return "engineering/software/qa"
     path = _classify_category(title, description)
     if description and (not path or path in GEO_OVERRIDABLE) \
             and len(_geo_desc_terms(description)) >= _GEO_MIN_DESC_TERMS:
@@ -1521,7 +1523,20 @@ def classify_category(title: str, description: str = "") -> str:
     return path
 
 
-def _classify_category(title: str, description: str = "") -> str:
+def category_candidates(title: str, description: str = "", k: int = 3) -> list:
+    """The k best leaves with their scores, best first: [(path, score), ...]. The same vote
+    `_classify_category` takes the maximum of, kept so a tag can say how sure it is
+    (EvidenceRank phase 2: top-k and margin instead of one thrown-away argmax)."""
+    ranked: list = []
+    _classify_category(title, description, _ranked=ranked)
+    return ranked[:max(1, int(k))]
+
+
+# A test role is a test role whatever it tests: "Data Science SDET" is not a data scientist.
+_TEST_ROLE_RE = re.compile(r"\b(?:sdet|engineer in test|test automation engineer|qa (?:engineer|analyst|automation))\b", re.I)
+
+
+def _classify_category(title: str, description: str = "", _ranked: list | None = None) -> str:
     """The deepest category path this posting belongs to, or "" when nothing matched.
 
     Ancestors are implicit in the returned path, so a job stored at
@@ -1577,9 +1592,10 @@ def _classify_category(title: str, description: str = "") -> str:
     # Highest score, then deepest (most specific), then earliest in the title - the same
     # tie-break the domain classifier uses, and for the same reason: a title names the
     # role first and its subject matter after.
-    best = max(scores.items(),
-               key=lambda kv: (kv[1], CATEGORY_INDEX[kv[0]]["depth"],
-                               -first_at.get(kv[0], 10_000)))
+    order = lambda kv: (kv[1], CATEGORY_INDEX[kv[0]]["depth"], -first_at.get(kv[0], 10_000))
+    if _ranked is not None:
+        _ranked.extend((p, round(v, 2)) for p, v in sorted(scores.items(), key=order, reverse=True))
+    best = max(scores.items(), key=order)
     return best[0]
 
 

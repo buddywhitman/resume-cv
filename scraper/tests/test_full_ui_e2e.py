@@ -12,6 +12,9 @@ import time
 from pathlib import Path
 from playwright.async_api import async_playwright
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from server_wait import wait_listening
+
 PORT = 8098
 BASE_URL = f"http://localhost:{PORT}"
 DASHBOARD_PY = Path(__file__).parent.parent / "dashboard.py"
@@ -28,7 +31,7 @@ async def test_full_ui_e2e():
     env["ADMIN_EMAIL"] = ADMIN_EMAIL
     env["ADMIN_PASSWORD"] = ADMIN_PASSWORD
     proc = subprocess.Popen([sys.executable, str(DASHBOARD_PY), "--port", str(PORT)], env=env)
-    time.sleep(3.0)
+    wait_listening(PORT, proc)
 
     try:
         async with async_playwright() as p:
@@ -82,7 +85,7 @@ async def test_full_ui_e2e():
                 # language); "Your profile" inside it navigates. Narrow: it navigates itself.
                 await page.locator("#profileBtn").click()
                 await page.wait_for_timeout(150)
-                item = page.locator("#acctPop .acct-item")
+                item = page.locator("#acctPop .acct-item[data-go=\"profile\"]")
                 if await item.is_visible():
                     await item.click()
             for tab, go, screen_id in tabs:
@@ -155,7 +158,7 @@ async def test_full_ui_e2e():
             # 6. "Apply" opens the job's real career-page URL in a new tab - never a dead
             # link (the exact defect class fixed server-side in scraper.py's is_valid_job_url).
             async with page.expect_popup() as popup_info:
-                await page.locator(f'.card[data-job="{job_id}"] [data-apply]').click()
+                await page.locator(f'[data-apply="{job_id}"]:visible').first.click()
             popup = await popup_info.value
             # Don't wait for the real external site to finish loading - that's the target
             # company's problem, not ours. We only need to know the browser was told to
@@ -257,6 +260,7 @@ async def test_full_ui_e2e():
 
     finally:
         proc.terminate()
+        proc.wait(timeout=15)   # the next suite reuses the port
 
 
 if __name__ == "__main__":

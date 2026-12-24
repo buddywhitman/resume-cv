@@ -21,6 +21,18 @@ Tests: `tests/test_mcp_connector_compliance.py` (pure), `tests/test_mcp_connecto
   so a 2025-06-18 client (Perplexity per MCPJam) negotiates down; MCPJam's "protocol differs" note
   reads only our newest version.
 
+## Tools
+
+Defined once in `guaq_mcp.TOOLS`; the full list with arguments is generated into
+[reference/public-surface.md](reference/public-surface.md) and into the `#mcp-tools` table on
+`/docs`, so neither can fall behind the server. Job search, for any key: `search_jobs`,
+`count_jobs`, `get_job`, `list_companies`, `company_profile`, `market_signal`, `export_jobs`,
+`api_meta`. Organisation seats: `hiring_intel` (below). The signed-in person's own account
+(`guaq_mcp.ACCOUNT_TOOLS`): `get_my_profile`, `profile_options`, `update_my_profile`,
+`get_my_feed`, `list_my_applications`, `track_job`, `untrack_job`, `get_my_alerts`,
+`follow_company`, `unfollow_company`, `set_email_alerts`. `tests/test_surface_sync.py` fails when
+a tool is missing from this paragraph, `/docs`, `llms-full.txt` or the plugin skills.
+
 ## Your account in the chat (/v1/me, 2026-10-13)
 The connector also does what the Profile, Feed and Saved tabs do: `get_my_profile`,
 `update_my_profile` (partial: the route merges onto the stored profile, strict about ids, see

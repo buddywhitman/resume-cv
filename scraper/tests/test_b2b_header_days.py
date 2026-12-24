@@ -33,13 +33,24 @@ class Pages(unittest.TestCase):
         self.assertEqual(b.panel_days_today(asof), b.FACTS["panel_days"])
         self.assertEqual(b.panel_days_today(asof + datetime.timedelta(days=9)), b.FACTS["panel_days"] + 9)
 
-    def test_header_has_only_enterprise_links(self):
-        h = b.header_html('<a class="logo" href="/">E</a>')
+    def test_intel_header_is_the_global_header_plus_a_section_subnav(self):
+        # Design brief P1: one header across the public site; hiring-intel pages mark
+        # "For organisations" current and add their own section row.
+        h = b.header_html('<a class="logo" href="/">E</a>', active="orgs", subnav=b.subnav_html("/intel"))
+        self.assertIn('data-entry="seekers"', h)
+        self.assertIn('data-entry="orgs" aria-current="page"', h)
+        sub = h[h.index('<nav class="b-sub"'):]
         for slug in b.AUDIENCES:
-            self.assertIn(f'href="/intel/{slug}"', h)
-        for consumer in ("#what", "#boards", "#refer", "Get paid", "Job boards"):
-            self.assertNotIn(consumer, h)
+            self.assertIn(f'href="/intel/{slug}"', sub)
+        self.assertIn('<a href="/intel" aria-current="page">Overview</a>', sub)
         self.assertIn('id="bBurger"', h)
+
+    def test_site_header_has_both_entry_points_and_no_subnav(self):
+        h = b.header_html('<a class="logo" href="/">E</a>')
+        self.assertIn(">For job seekers<", h)
+        self.assertIn(">For organisations<", h)
+        self.assertNotIn('class="b-sub"', h)
+        self.assertNotIn('aria-current', h)
 
     def test_skill_categories_cover_more_than_data_platforms(self):
         body = b.page("https://x")[2]
@@ -52,8 +63,11 @@ class Pages(unittest.TestCase):
 class RootLinks(unittest.TestCase):
     def test_hiring_intel_entry_points_go_to_the_b2b_page(self):
         self.assertNotIn('href="#enterprise"', TPL)
-        self.assertGreaterEqual(TPL.count('href="/intel" class="n" data-i18n="for_enterprise"'), 1)
-        self.assertIn('<a href="/intel" class="btn" data-i18n="for_enterprise">', TPL)
+        self.assertIn('<a href="/intel" class="n n-entry" data-entry="orgs" data-i18n="nav_orgs">For organisations</a>', TPL)
+        # The phone menu no longer repeats it as a button beside sign-up (owner, 2026-12-15);
+        # the footer still links it.
+        self.assertNotIn('<a href="/intel" class="btn" data-i18n="nav_orgs">For organisations</a>', TPL)
+        self.assertIn('<a href="/intel" data-i18n="nav_orgs">For organisations</a>', TPL)
 
 
 if __name__ == "__main__":

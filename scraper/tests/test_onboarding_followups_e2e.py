@@ -1,7 +1,7 @@
 """Browser checks for the onboarding follow-ups (issue #132): one linear script against a real
 dashboard (?e2e_bypass=1), desktop and a 390px phone, light and dark.
 
-Covers: hours / contract split with full time + permanent ticked, the "select everything" copy,
+Covers: hours / contract split with full time + permanent ticked, the "select everything" copy on multi-pick screens,
 cascade rows that select on click (only the checkbox deselects, a child selects its parent, no
 nested city chips under "Where do you want to work?"), the mobile-only separate "What are you
 studying?" screen, the CV path (no skip on the summary, blank rows asked for and nothing else,
@@ -28,7 +28,7 @@ FULL_CV = ("Education\nB.Tech in Mechanical Engineering, IIT Madras, expected 20
 
 
 async def open_wizard(page):
-    await page.evaluate("(()=>{document.getElementById('profileBtn').click();const i=document.querySelector('#acctPop .acct-item');if(i&&i.offsetParent)i.click();})()")
+    await page.evaluate("(()=>{document.getElementById('profileBtn').click();const i=document.querySelector('#acctPop .acct-item[data-go=profile]');if(i&&i.offsetParent)i.click();})()")
     await page.wait_for_selector("#pfReset", state="attached", timeout=10000)
     await page.evaluate("document.getElementById('pfReset').click()")
     await page.wait_for_selector("#obResumeFile", state="attached", timeout=10000)
@@ -53,8 +53,8 @@ async def manual_path(browser, width, scheme, errors):
     await page.wait_for_selector("#view-app", state="visible", timeout=15000)
     await open_wizard(page)
     await page.locator("#obNext").click()                       # skip the CV
-    # "Select everything..." is on every question screen.
-    assert await page.locator(".ob-select-hint").count() == 1
+    # "Select everything..." is only on screens where several can be picked: not the single-pick stage.
+    assert await page.locator(".ob-select-hint").count() == 0
     await page.locator('[data-stage="professional"]:not([data-fresh])').first.click()
     mobile = width <= 700
     if mobile:
@@ -73,6 +73,7 @@ async def manual_path(browser, width, scheme, errors):
         await page.locator("#obNext").click()
         await page.wait_for_timeout(250)
     assert "What kind of role" in await title(page)
+    assert await page.locator(".ob-select-hint").count() == 1
     on = await page.eval_on_selector_all(
         '[data-multi="employment_types"][aria-pressed="true"]', "els => els.map(e => e.dataset.val)")
     assert sorted(on) == ["full_time", "permanent"], on
@@ -86,7 +87,7 @@ async def cascade_checks(browser, errors):
     page.on("pageerror", lambda e: errors.append(str(e)))
     await page.goto(BASE_URL, wait_until="networkidle")
     await page.wait_for_selector("#view-app", state="visible", timeout=15000)
-    await page.evaluate("(()=>{document.getElementById('profileBtn').click();const i=document.querySelector('#acctPop .acct-item');if(i&&i.offsetParent)i.click();})()")
+    await page.evaluate("(()=>{document.getElementById('profileBtn').click();const i=document.querySelector('#acctPop .acct-item[data-go=profile]');if(i&&i.offsetParent)i.click();})()")
     await page.wait_for_selector('[data-editstep="location"]', state="attached")
     await page.evaluate("document.querySelector('[data-editstep=location]').click()")
     await page.wait_for_selector("#placeCascade .casc-item", timeout=10000)
@@ -108,7 +109,7 @@ async def cascade_checks(browser, errors):
     page.on("pageerror", lambda e: errors.append(str(e)))
     await page.goto(BASE_URL, wait_until="networkidle")
     await page.wait_for_selector("#view-app", state="visible", timeout=15000)
-    await page.evaluate("(()=>{document.getElementById('profileBtn').click();const i=document.querySelector('#acctPop .acct-item');if(i&&i.offsetParent)i.click();})()")
+    await page.evaluate("(()=>{document.getElementById('profileBtn').click();const i=document.querySelector('#acctPop .acct-item[data-go=profile]');if(i&&i.offsetParent)i.click();})()")
     await page.wait_for_selector('[data-editstep="categories"]', state="attached")
     await page.evaluate("document.querySelector('[data-editstep=categories]').click()")
     await page.wait_for_selector("#catCascade .casc-item", timeout=10000)
@@ -173,7 +174,7 @@ async def profile_checks(browser, errors):
     page.on("pageerror", lambda e: errors.append(str(e)))
     await page.goto(BASE_URL, wait_until="networkidle")
     await page.wait_for_selector("#view-app", state="visible", timeout=15000)
-    await page.evaluate("(()=>{document.getElementById('profileBtn').click();const i=document.querySelector('#acctPop .acct-item');if(i&&i.offsetParent)i.click();})()")
+    await page.evaluate("(()=>{document.getElementById('profileBtn').click();const i=document.querySelector('#acctPop .acct-item[data-go=profile]');if(i&&i.offsetParent)i.click();})()")
     await page.wait_for_selector('[data-editstep="resume"]', state="attached", timeout=10000)
     assert (await page.locator('[data-editstep="resume"]').inner_text()).strip() == "Re-upload"
     # Re-upload opens the CV step with a Cancel (not Back) that leaves the profile alone.

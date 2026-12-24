@@ -67,7 +67,7 @@ class TestEmployerBrowser(unittest.TestCase):
         self.enterContext(patch.multiple(
             dashboard,
             ADMIN_EMAIL=OPS_EMAIL,
-            ADMIN_PASSWORD_HASH=hashlib.sha256(OPS_PASSWORD.encode()).hexdigest(),
+            ADMIN_PASSWORD_HASH=dashboard.admin_password_hash(OPS_PASSWORD),
         ))
         control = connect(dsn)
         self.addCleanup(control.close)
@@ -309,6 +309,8 @@ class TestEmployerBrowser(unittest.TestCase):
                 headers=headers, data={"settings": {"persona": workspace}},
             )
             self.assertEqual(settings.status, 200, settings.text())
+            # On a phone the workspace picker lives in the drawer, not the header.
+            recruiter.locator("#iaHdrBurger").click()
             picker = recruiter.get_by_role("combobox", name="Switch workspace")
             expect(picker).to_be_visible()
             self.assertEqual(parse_qs(urlsplit(recruiter.url).query),

@@ -15,6 +15,9 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from server_wait import wait_listening
+
 PORT = 8130
 BASE = f"http://localhost:{PORT}"
 DASHBOARD_PY = Path(__file__).parent.parent / "dashboard.py"
@@ -37,7 +40,7 @@ class TestApplicationTrackingE2E(unittest.TestCase):
         cls.proc = subprocess.Popen(
             [sys.executable, str(DASHBOARD_PY), "--port", str(PORT)],
             env={**os.environ, "ENABLE_DEV_BYPASS": "true"})
-        time.sleep(2.5)
+        wait_listening(PORT, cls.proc)
         # /api/user/applications requires an existing `users` row for the clerk_id -
         # true by accident on any long-lived local Postgres (stray rows from months of
         # prior manual testing), false on CI's always-fresh database, where this whole

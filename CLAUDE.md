@@ -4,6 +4,7 @@
 **Tailoring rule (owner standing order):** every résumé, cover letter, outreach or answer for a role draws on a sweep of ALL of `career-kb/` (ledger, derived, legacy-extra, entries, every bullet, taxonomy, answers, dossiers, catalog, progression, rankings, sources, company files), never on `bullets.yaml` alone: run `python jobhunt/kb_sweep.py` (automatic inside `tracker.py packet` for deep and forced packets) and read its `kb_sweep.md`. See `.claude/skills/jobhunt-deep/SKILL.md` step 0.
 **Named contacts rule (owner standing order 2026-12-08):** every deep prep names real people (at least 2, with public source and a personalised note each); never finish on `<first name>` placeholders. Comb papers, commits, talks, blogs, CVs, LinkedIn, Apollo/Clay if signed in.
 
+**One jobhunt branch (owner standing order 2026-12-15):** job-hunt mirror and docs changes go on the single persistent branch `jobhunt` (created from `beta`), never a new branch per run. PR `jobhunt` into `beta` (squash, Conventional Commit title `docs(jobhunt): ...`); `beta` reaches `main` only through the normal release. Working state stays on `jobhunt-state` via `tracker.py sync`. The pluggable career-kb product design lives in [docs/career-kb/](docs/career-kb/README.md).
 **Patch releases only (owner standing order 2026-12-13):** every release is the next patch (v1.8.0, v1.8.1, v1.8.2, ...), infrequent, accumulating beta's work; never a minor and never a major without the owner's explicit approval (we are far from v2 = all open issues closed). A breaking title is flagged in the notes, not bumped.
 **Releases (owner standing order 2026-12-10):** `main` only takes a release from `beta`, versioned by SemVer from PR titles. PRs into `beta` use Conventional Commit titles (`feat(map): ...`, `fix: ...`); the release PR body is features first, then bug fixes, in the shape in `.claude/skills/release-notes/SKILL.md`. It becomes the in-app changelog and the GitHub Release. Process: [docs/releasing.md](docs/releasing.md).
 
@@ -49,7 +50,7 @@ python scripts/maintenance/review.py --mark 37
 
 # Tests - run from scraper/, either as "tests.xxx" (cwd=scraper/) or "scraper.tests.xxx" (cwd=repo root) both work.
 # Fast unit tests (pure-function, regex, taxonomy, scoring, mock-based API tests - 0 DB dependency):
-python tests/run_fast_tests.py                    # runs all ~1,950 unit tests across 145 modules in ~25s
+python tests/run_fast_tests.py                    # runs all ~3,560 unit tests across 299 modules in ~50s
 python tests/run_fast_tests.py -v                 # verbose output
 python tests/run_fast_tests.py <name>             # filter by module name (e.g. tagger, scorer, auth)
 python tests/run_fast_tests.py --list             # list all covered unit modules
@@ -99,7 +100,7 @@ Full mechanism-by-mechanism detail, measurements and the "don't sell this as a w
 
 - **[docs/plan/2026-12-roadmap.md](docs/plan/2026-12-roadmap.md)** - the Dec 2026 to Mar 2027 roadmap: workstreams W1-W9, decisions D1-D14 (each an issue labelled `decision`), milestones M0-M5, and the owner actions a session cannot do.
 
-- **[docs/handoff.md](docs/handoff.md)** - current state (Clerk and Dodo run production; Google/Apple sign-in off until OAuth approval; Axiom ships logs), verified production facts, and the performance and CSP rollout plan.
+- **[docs/handoff.md](docs/handoff.md)** - current state (Clerk and Dodo run production; Google, GitHub, LinkedIn and Microsoft sign-in on; Apple off until OAuth approval; Axiom ships logs), verified production facts, and the performance and CSP rollout plan.
 - **[.claude/skills/ship-and-verify/SKILL.md](.claude/skills/ship-and-verify/SKILL.md)** - before shipping to `main` (CI runs on push/PR again since 2026-11-05, path-filtered to deployable code and budgeted for Actions minutes - see docs/deployment/deploy-and-ci.md; a push to `main` touching `scraper/` deploys once green, `scripts/deploy_manual.sh` is the fallback): run CI's exact test steps, E2E state isolation, the local dev_admin profile trap, and post-deploy checks.
 
 ## Architecture
@@ -129,6 +130,7 @@ Each doc below is scoped to one area and self-contained - open only the one you 
 - **[docs/deployment/beta.md](docs/deployment/beta.md)** - the beta channel: feature PRs go to `beta`, which deploys a separate container/database (public job index only, no live keys, never indexed) on :8051; `main` is promoted from it weekly and is the only branch that deploys production.
 - **[docs/deployment/actions-offload.md](docs/deployment/actions-offload.md)** - the three machines (edge node, laptop, hosted runners), the Free-plan budget and its governor (`scripts/hosted_budget.py`), the liveness/refresh/PersonaBench workflows, `ops/laptop/drain.py`, and why the scrape stays on the edge. **[research/README.md](research/README.md)** - the publication program: studies, pre-registration, ethics, the experiment ledger (`scraper/research_ledger.py`). **[docs/deployment/repo-split.md](docs/deployment/repo-split.md)** - the move to `Guaq-AI/employed` (`scripts/split_to_employed_repo.sh`).
 - **[docs/compliance/README.md](docs/compliance/README.md)** - 2026-11-16 audits: crawling conduct (robots.txt and User-Agent claims are NOT backed by the code yet), PII inventory, DPDP gap analysis, sub-processors, DDQ closure. Read before making any public statement about scraping conduct, privacy or availability.
+- **[docs/reference/](docs/reference/public-surface.md)** - GENERATED, never hand-edited: the public surface (MCP tools, `/v1` + OpenAPI paths, plans/quotas/prices, datasets, public pages vs sitemap) and every environment variable the code reads. Run `python scripts/gen_reference.py` from `scraper/` after changing any of them; `tests/test_surface_sync.py` (fast suite) fails until you do, and also fails when a tool, endpoint, quota, dataset, page, new module or new setting is missing from the surfaces that must list it.
 - **[docs/database.md](docs/database.md)** - Postgres schema rules: `db_schema.py` is the
   single source of truth for `jobs`, and every `user_preferences` column needs an explicit
   `ALTER TABLE ... ADD COLUMN IF NOT EXISTS` migration, not just the `CREATE TABLE` block.
@@ -146,6 +148,7 @@ Each doc below is scoped to one area and self-contained - open only the one you 
 - **[docs/mcp-connector.md](docs/mcp-connector.md)** - the hosted remote MCP server (`/mcp`, `mcp_transport.py`, `oauth_flow.py`, `mcp_widget.py`): tool metadata rules, OAuth/PKCE/DCR, the result widget for Claude and ChatGPT, /connectors and /support pages, /.well-known files, OpenID discovery + `/oauth/userinfo` (ChatGPT needs them), the free-plan API trial (50 calls until 2026-11-12), the Cloudflare skip rule and robots/sitemap/llms.txt for AI crawlers, marketplace submission checklist and the env vars it needs.
 - **[docs/datasets.md](docs/datasets.md)** - bulk point-in-time Parquet panels (`datasets.py`, `/v1/datasets`, Hive layout, R2 mirror and presigned downloads, tier gating).
 - **[docs/observability.md](docs/observability.md)** - Sentry/PostHog no-op-until-configured
+- **[docs/demo-videos.md](docs/demo-videos.md)** - `demo_videos.py`: `/intel/<audience>/demo` pages and landing-page video heroes; files live outside git in `scraper/demo_store/`.
 - **[docs/blogging.md](docs/blogging.md)** - how a post reaches jobs.guaqai.me/blogs (hourly edge-runner publish), how to add one, troubleshooting.
 - **[docs/plugins.md](docs/plugins.md)** - `plugins/`: the one source tree for every agent marketplace (Claude, OpenAI, Copilot, Cursor, Kiro, Microsoft 365, MiniMax, MCP Registry, ...), generated manifests, validation, and the mirror to the public `Guaq-AI/employed-plugins` repo.
   behavior, the `docker-compose.yml` environment allowlist trap, and Dodo's Cloudflare UA block.

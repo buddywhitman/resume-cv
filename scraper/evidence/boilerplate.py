@@ -47,13 +47,14 @@ def batch(texts: list[str], share: float = SHARE, min_postings: int = MIN_POSTIN
 
 
 def strip(text: str, hashes: set[str]) -> str:
-    """`text` without its boilerplate sentences, in their original order."""
+    """`text` without its boilerplate sentences, in their original order. The line breaks
+    between the sentences it keeps stay, so zone headings ("Nice to have:") still work."""
     if not hashes or not text:
         return text or ""
     out, pos = [], 0
     for m in _SPLIT_RE.finditer(text + "\n"):
         piece = text[pos:m.start()]
         if not (len(piece.strip()) >= MIN_CHARS and sentence_hash(piece.strip()) in hashes):
-            out.append(piece)
+            out.append(piece + m.group(0))
         pos = m.end()
-    return " ".join(p.strip() for p in out if p.strip())
+    return "".join(out).strip()

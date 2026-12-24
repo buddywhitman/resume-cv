@@ -15,16 +15,21 @@ Everything comes from one aggregate, rebuilt every few hours off the request pat
 render does no SQL.
 """
 import datetime
+import os
 import threading
 import time
 from collections import Counter
 
 import geo
 import job_hubs
+import links
 from job_hubs import (FIELDS, LIVE_DIRECT, PLACES, PLACE_BY_SLUG, _e, fit_description,
                       fit_title, slugify)
 
 MAP_MIN_COUNTRY = 30      # placed roles before a country gets a map
+# D6 (#448): a signed-out visitor signs in before a map role's employer page opens. "0" turns
+# the gate off on the /map pages (the app reads the PostHog flag apply-signin-gate instead).
+APPLY_SIGNIN_GATE = os.getenv("APPLY_SIGNIN_GATE", "1") != "0"
 MAP_MIN_CITY = 15         # ... before a city does
 MAP_MIN_CELL = 10         # ... before a country x field or city x field does
 MAP_MIN_SPECIAL = 10      # stated-sponsorship / entry-level roles before those maps exist
@@ -292,33 +297,59 @@ def _bucket_for(spec: dict, index: dict) -> dict:
 
 
 # --- the map ------------------------------------------------------------------------------
-_LAND_PATH = None
+FINE_MAX_W = 120          # frames up to this many degrees wide draw 0.5-degree land, wider 2
+_RUNS: dict = {}
 
 
-def land_path() -> str:
-    """The land bitmap as one SVG path, horizontal runs merged (a few KB, not 16k squares)."""
-    global _LAND_PATH
-    if _LAND_PATH is None:
+def _land_runs(fine: bool = False) -> list:
+    """(x0, y, length, deg) runs of the land bitmap, in degrees from 180W / 90N."""
+    if fine not in _RUNS:
         import base64
-        d = geo.land()
-        if not d.get("land"):
-            _LAND_PATH = ""
-            return _LAND_PATH
-        bits, w, h, deg = base64.b64decode(d["land"]), d["land_w"], d["land_h"], d["land_deg"]
-        on = lambda i: (bits[i >> 3] >> (i & 7)) & 1   # noqa: E731
-        out = []
-        for y in range(h):
-            x = 0
-            while x < w:
-                if on(y * w + x):
-                    x0 = x
-                    while x < w and on(y * w + x):
+        d = geo.land(fine)
+        runs = []
+        if d.get("land"):
+            bits, w, h, deg = base64.b64decode(d["land"]), d["land_w"], d["land_h"], d["land_deg"]
+            for y in range(h):
+                x = 0
+                while x < w:
+                    if (bits[(y * w + x) >> 3] >> ((y * w + x) & 7)) & 1:
+                        x0 = x
+                        while x < w and (bits[(y * w + x) >> 3] >> ((y * w + x) & 7)) & 1:
+                            x += 1
+                        runs.append((x0 * deg, y * deg, (x - x0) * deg, deg))
+                    else:
                         x += 1
-                    out.append(f"M{x0 * deg} {y * deg}h{(x - x0) * deg}v{deg}h-{(x - x0) * deg}z")
-                else:
-                    x += 1
-        _LAND_PATH = "".join(out)
-    return _LAND_PATH
+        _RUNS[fine] = runs
+    return _RUNS[fine]
+
+
+def _frame_runs(vb: tuple) -> list:
+    """The land runs inside a frame (x0, y0, w, h in map degrees), cut at cell edges: a
+    country frame gets the fine grid and only its own part of the world, so the page carries
+    a few KB of land, not the whole planet at four times the detail."""
+    x0, y0, w, h = vb
+    runs = _land_runs(w <= FINE_MAX_W)
+    if w > FINE_MAX_W and x0 <= 0 and x0 + w >= 360:
+        return runs
+    out = []
+    for rx, ry, ln, deg in runs:
+        if ry + deg < y0 or ry > y0 + h:
+            continue
+        a = max(rx, (x0 // deg) * deg)
+        b = min(rx + ln, -(-(x0 + w) // deg) * deg)
+        if b > a:
+            out.append((a, ry, b - a, deg))
+    return out
+
+
+def land_path(vb: tuple = (0, 0, 360, 180)) -> tuple:
+    """(path, deg): the frame's land as one SVG path, horizontal runs merged."""
+    runs = _frame_runs(vb)
+    deg = runs[0][3] if runs else 2
+
+    def n(v):
+        return f"{v:g}"
+    return "".join(f"M{n(x)} {n(y)}h{n(ln)}v{n(d)}h-{n(ln)}z" for x, y, ln, d in runs), deg
 
 
 def _view_box(points: list) -> tuple:
@@ -345,6 +376,7 @@ def map_svg(dots: list, title: str, focus=None) -> str:
         x0, y0, w, h = vb
         vb = (x0 - 14, y0 - 9, w + 28, h + 18)
     scale = vb[2] / 360
+    land, deg = land_path(vb)
     top = max((d[2] for d in dots), default=1) or 1
     circles, labels, boxes = [], [], []
     for i, (lat, lng, n, label, href) in enumerate(sorted(dots, key=lambda d: -d[2])):
@@ -362,9 +394,9 @@ def map_svg(dots: list, title: str, focus=None) -> str:
                 labels.append(f'<text x="{round(lx, 2)}" y="{round(ly, 2)}" font-size="{fs}">{_e(label)}</text>')
     return (f'<svg class="mh-svg" viewBox="{" ".join(str(v) for v in vb)}" role="img" '
             f'aria-label="{_e(title)}" preserveAspectRatio="xMidYMid meet">'
-            '<defs><pattern id="mapdots" width="2" height="2" patternUnits="userSpaceOnUse">'
-            '<circle cx="1" cy="1" r="0.55"/></pattern></defs>'
-            f'<path class="mh-land" d="{land_path()}"/>'
+            f'<defs><pattern id="mapdots" width="{deg:g}" height="{deg:g}" patternUnits="userSpaceOnUse">'
+            f'<circle cx="{deg / 2:g}" cy="{deg / 2:g}" r="{0.275 * deg:g}"/></pattern></defs>'
+            f'<path class="mh-land" d="{land}"/>'
             f'<g class="mh-dots">{"".join(circles)}</g><g class="mh-labels">{"".join(labels)}</g></svg>')
 
 
@@ -458,7 +490,10 @@ def _live_focus(spec: dict, index: dict, dots: list):
 
 
 def _feed_link(spec: dict) -> str:
-    return "/feed?view=map"
+    """The app's map view, carrying this page's place, city, field, level and visa (D3, #445):
+    sign-up lands on the roles the page showed, not on a blank feed."""
+    q = links.intent_query(spec, PLACES, FIELDS)
+    return "/feed?view=map" + ("&" + q if q else "")
 
 
 def render(spec: dict, index: dict, base: str, jobs_index: dict | None = None, script_url: str = "") -> dict:
@@ -490,11 +525,10 @@ def render(spec: dict, index: dict, base: str, jobs_index: dict | None = None, s
         f"{b.get('visa', 0):,} state visa sponsorship; {b.get('entry', 0):,} are entry-level.",
         f"Updated {as_of}.")
 
-    stats = [("On this map", f"{n:,}")]
-    if k != "root":
-        stats += [("State visa sponsorship", f"{b.get('visa', 0):,}"), ("Entry-level", f"{b.get('entry', 0):,}"),
-                  ("Employers", f"{b.get('companies', 0):,}")]
-    stat_html = "".join(f'<div class="hub-stat"><b>{_e(v)}</b><span>{_e(kk)}</span></div>' for kk, v in stats)
+    stats = [(f"{n:,}", "on this map")]
+    if k != "root":   # three phrase tiles, as on the /jobs pages (design brief P3)
+        stats += [(f"{b.get('companies', 0):,}", "employers"), (f"{b.get('visa', 0):,}", "state visa sponsorship")]
+    stat_html = job_hubs.stat_tiles(stats)
 
     # City / country list: the crawlable twin of the dots.
     if k == "root":
@@ -531,15 +565,22 @@ def render(spec: dict, index: dict, base: str, jobs_index: dict | None = None, s
     live_js = (f'<script src="{_e(script_url)}" defer></script><script>'
                "addEventListener('DOMContentLoaded',function(){var h=document.getElementById('jmhost');"
                "if(!h||!window.JobMap)return;var la=h.dataset.lat,ln=h.dataset.lng;"
-               "JobMap.mount(h,{focus:la?{lat:+la,lng:+ln,z:+h.dataset.z}:null,geolocate:!la,auth:{state:'anon'}});});"
+               "JobMap.mount(h,{focus:la?{lat:+la,lng:+ln,z:+h.dataset.z}:null,geolocate:!la,auth:{state:'anon'},"
+               f"applyGate:{'true' if APPLY_SIGNIN_GATE else 'false'}}});}});"
                "</script>") if script_url else ""
+    # With the interactive map coming, the box shows a quiet placeholder until the street map is
+    # drawn; the dotted sketch is for visitors without JavaScript only (and crawlers), never a
+    # stand-in someone tries to zoom.
+    host_html = (f'<div class="mh-skel" role="status"><span>Loading the street map…</span></div><noscript>{svg}</noscript>'
+                 if script_url else svg)
     body = f"""
+<div class="mh-stage"><div class="mh-head">
 <nav class="hub-crumbs">{' › '.join(f'<a href="{_e(u)}">{_e(lbl)}</a>' for u, lbl in _crumbs(spec, index))}</nav>
 <h1>{_e(h1)}</h1>
-<p class="hub-lede">{_e(lede)}</p>
-<figure class="mh-fig"><div id="jmhost" class="mh-live" data-lat="{live[0]}" data-lng="{live[1]}" data-z="{live[2]}">{svg}</div><figcaption>{_e(note)}</figcaption></figure>{live_js}
+<p class="hub-lede">{_e(lede)}</p></div>
+<figure class="mh-fig"><div id="jmhost" class="mh-live" data-lat="{live[0]}" data-lng="{live[1]}" data-z="{live[2]}">{host_html}</div><figcaption>{_e(note)}</figcaption></figure></div>{live_js}
 <div class="hub-stats">{stat_html}</div>
-<div class="mh-cta"><a class="mh-btn" href="{_e(_feed_link(spec))}">Find roles for you →</a>{twin_html}</div>
+<div class="mh-cta"><a class="mh-btn" href="{_e(_feed_link(spec))}" data-carry>Find roles for you →</a>{twin_html}</div>
 <p class="mh-share">Share this map: <a href="{_e(url)}">{_e(url.split('://', 1)[-1])}</a></p>
 <h2>{list_h2}</h2>
 <ul class="hub-links">{places_html}</ul>
@@ -603,8 +644,25 @@ MAP_CSS = """
 .mh-btn.alt{background:var(--surface,#fff);color:var(--text,#14110F);font-weight:700}
 .mh-btn:hover,.mh-btn:focus-visible{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--line,#14110F)}
 @media (max-width:560px){.mh-cta{flex-direction:column}.mh-btn{width:100%}}
-.mh-live{height:min(72vh,640px);min-height:420px;position:relative;--jm-bg:#dfe8ec;--jm-land:#faf7ee;--jm-coast:#b9b19a;--jm-line:var(--line,#14110F);--jm-ink:var(--text,#14110F)}
-.mh-live>svg{position:absolute;inset:0;width:100%;height:100%;max-height:none}
+/* The map is edge to edge and, on a wide screen, the height of the window, with the title as a
+   card over its lower left (the widget's own panels sit above that card). */
+html{overflow-x:clip}
+.mh-stage{position:relative;width:100vw;margin-left:calc(50% - 50vw)}
+.mh-head{padding:0 24px}
+.mh-stage .mh-fig{margin:10px 0 6px;border-width:2px 0}
+@media (min-width:901px){
+  .hub-doc:has(.mh-stage){padding-top:0}
+  .mh-stage .mh-fig{margin-top:0}
+  .mh-stage .mh-live{height:calc(100dvh - 66px);min-height:520px}
+  .mh-head{position:absolute;left:12px;top:calc(100dvh - 66px - 12px);transform:translateY(-100%);z-index:6;box-sizing:border-box;width:min(380px,32vw);padding:10px 14px 12px;background:var(--surface,#fff);border:2px solid var(--line,#14110F);box-shadow:4px 4px 0 var(--line,#14110F)}
+  .mh-head h1{font-size:22px;margin:6px 0}
+  .mh-head .hub-lede{font-size:13px;line-height:1.45;margin:0}
+}
+.mh-live{height:min(72vh,640px);min-height:420px;position:relative;--jm-bg:#dfe8ec;--jm-land:#faf7ee;--jm-coast:#b9b19a;--jm-line:var(--line,#14110F);--jm-ink:var(--text,#14110F);--jm-surface:var(--surface,#fff);--jm-muted:var(--muted,#5b554f)}
+.mh-live>svg,.mh-live>noscript>svg{position:absolute;inset:0;width:100%;height:100%;max-height:none}
+.mh-skel{position:absolute;inset:0;display:grid;place-items:center;border:2px solid var(--line,#14110F);background:linear-gradient(100deg,var(--jm-bg) 30%,var(--jm-land) 50%,var(--jm-bg) 70%) 0 0/300% 100%;animation:mhsk 1.6s linear infinite}
+.mh-skel span{font:600 13px system-ui,sans-serif;color:var(--muted,#5b554f);background:var(--bg,#FFF9EC);padding:6px 10px;border:1.5px solid var(--line,#14110F)}
+@keyframes mhsk{to{background-position:-300% 0}}@media (prefers-reduced-motion:reduce){.mh-skel{animation:none}}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .mh-dots circle{fill:#CCFF33;stroke:#14110F}
  :root:not([data-theme=light]) .mh-labels text{fill:#F5F1E6;stroke:#14110F}}
 :root[data-theme=dark] .mh-dots circle{fill:#CCFF33;stroke:#14110F}
@@ -619,31 +677,8 @@ MAP_CSS = """
 # no text, since the preview card already prints og:title under it.
 OG_W, OG_H = 1200, 630
 _BG, _LAND, _DOT, _RING, _BAR = (b"\xff\xf9\xec", b"\xd8\xd0\xbc", b"\x14\x11\x0f", b"\xcc\xff\x33", b"\x14\x11\x0f")
-_RUNS = None
 _PNG_CACHE: dict = {}
 PNG_CACHE_MAX = 400
-
-
-def _land_runs() -> list:
-    """(x0, y, length, deg) runs of the land bitmap, in degrees from 180W / 90N."""
-    global _RUNS
-    if _RUNS is None:
-        import base64
-        d = geo.land()
-        _RUNS = []
-        if d.get("land"):
-            bits, w, h, deg = base64.b64decode(d["land"]), d["land_w"], d["land_h"], d["land_deg"]
-            for y in range(h):
-                x = 0
-                while x < w:
-                    if (bits[(y * w + x) >> 3] >> ((y * w + x) & 7)) & 1:
-                        x0 = x
-                        while x < w and (bits[(y * w + x) >> 3] >> ((y * w + x) & 7)) & 1:
-                            x += 1
-                        _RUNS.append((x0 * deg, y * deg, (x - x0) * deg, deg))
-                    else:
-                        x += 1
-    return _RUNS
 
 
 def map_png(dots: list, focus=None) -> bytes:
@@ -677,7 +712,7 @@ def map_png(dots: list, focus=None) -> bytes:
 
     # Land as a grid of dots, one per bitmap cell: reads as a deliberate dotted map at any
     # zoom, where filled cells would turn into blocks on a country page.
-    for x0, y0, ln, deg in _land_runs():
+    for x0, y0, ln, deg in _frame_runs((vx, vy, vw, vh)):
         cy = oy + (y0 + deg / 2 - vy) * s
         if cy < -deg * s or cy > ih + deg * s:
             continue

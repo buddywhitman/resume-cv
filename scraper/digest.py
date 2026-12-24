@@ -21,7 +21,9 @@ import os
 from datetime import datetime, timedelta, timezone
 
 import email_unsubscribe
+import hunt_plan
 import notification_prefs
+import notify_events
 
 FREE_ROWS = int(os.getenv("FREE_TIER_ROWS", "15"))
 PAID_ROWS = int(os.getenv("DIGEST_PAID_ROWS", "15"))
@@ -132,7 +134,8 @@ def tracked_url(role: dict, clerk_id: str, surface: str, rank: int) -> str:
     return apply_tracking.go_url(PUBLIC_BASE_URL, clerk_id, role["id"], surface, rank) or raw
 
 
-def render(roles: list[dict], plan_tier: str, to_email: str = "", clerk_id: str = "") -> tuple[str, str, str]:
+def render(roles: list[dict], plan_tier: str, to_email: str = "", clerk_id: str = "",
+           hunt: dict | None = None) -> tuple[str, str, str]:
     """(subject, plain text, html) for one digest. Roles are already ranked by the caller.
     `to_email` is embedded in the unsubscribe link, same reasoning as campaign_email.render.
     `clerk_id` signs each role link so its click is recorded (tracked_url)."""
@@ -165,6 +168,19 @@ def render(roles: list[dict], plan_tier: str, to_email: str = "", clerk_id: str 
                 f'{_e(company)}</div></td></tr>')
         cards_html = "".join(cards)
 
+    # BL-16: the week's plan (hunt_plan.build) above the roles, when there is one.
+    plan_text = hunt_plan.text_block(hunt) if hunt else ""
+    plan_html = ""
+    if plan_text:
+        items = "".join(f'<li style="margin:0 0 4px">{_e(hunt_plan.step_line(x))}</li>' for x in hunt["steps"])
+        plan_html = (f'<tr><td style="padding:4px 28px 14px;font-family:{st["font_body"]};font-size:15px;color:{st["ink"]}">'
+                     f'<div style="font-weight:700;margin:0 0 6px">Your plan this week</div>'
+                     f'<ol style="margin:0;padding-left:20px">{items}</ol>'
+                     f'<a href="{PUBLIC_BASE_URL}/saved?utm_source=digest&amp;utm_medium=email&amp;utm_content=plan" '
+                     f'style="color:{st["ink"]}">Open your plan</a></td></tr>')
+        cards_html = plan_html + cards_html
+        lines = [plan_text, f"Open your plan: {PUBLIC_BASE_URL}/saved?utm_source=digest&utm_medium=email&utm_content=plan", ""] + lines
+
     html_body = f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark">
@@ -179,7 +195,7 @@ def render(roles: list[dict], plan_tier: str, to_email: str = "", clerk_id: str 
   </td></tr>
   <tr><td><table role="presentation" width="100%" cellpadding="0" cellspacing="0">{cards_html}</table></td></tr>
   <tr><td style="padding:18px 28px 28px">
-    <a href="{PUBLIC_BASE_URL}/feed" class="email-btn-primary" style="display:block;max-width:220px;box-sizing:border-box;font-family:{st["font_body"]};font-size:15px;font-weight:700;color:{st["ink"]};background:{st["lime"]};text-decoration:none;padding:11px 18px;border:{st["border"]};box-shadow:{st["shadow"]}">Open your feed</a>
+    <a href="{PUBLIC_BASE_URL}/feed?utm_source=digest&amp;utm_medium=email" class="email-btn-primary" style="display:block;max-width:220px;box-sizing:border-box;font-family:{st["font_body"]};font-size:15px;font-weight:700;color:{st["ink"]};background:{st["lime"]};text-decoration:none;padding:11px 18px;border:{st["border"]};box-shadow:{st["shadow"]}">Open your feed</a>
   </td></tr>
   <tr><td class="email-footer-band" style="padding:14px 28px;border-top:{st["border"]};background:{st["ink"]};font-family:{st["font_body"]};font-size:12px;line-height:1.6;color:{st["cream"]}">
     You get this {HOW_OFTEN[cadence_for(plan_tier)]} because digests are on for your account.
@@ -188,7 +204,7 @@ def render(roles: list[dict], plan_tier: str, to_email: str = "", clerk_id: str 
 </table>
 </td></tr></table></body></html>"""
 
-    text = f"{label}\n\n" + "\n".join(lines) + f"\n\nOpen your feed: {PUBLIC_BASE_URL}/feed" \
+    text = f"{label}\n\n" + "\n".join(lines) + f"\n\nOpen your feed: {PUBLIC_BASE_URL}/feed?utm_source=digest&utm_medium=email" \
            f"\nYou get this {HOW_OFTEN[cadence_for(plan_tier)]} because digests are on for your account." \
            f"\nTurn off this email: {unsub_url}"
     return label, text, html_body
@@ -198,7 +214,7 @@ def render_telegram(roles: list[dict], plan_tier: str, clerk_id: str = "") -> st
     """The digest as a Telegram message (HTML parse mode): a bold heading, then each role as a
     linked title with its company and match, then the feed. Under Telegram's 4,096 limit."""
     label = LABEL[cadence_for(plan_tier)]
-    feed = f'<a href="{PUBLIC_BASE_URL}/feed">Open your feed</a>'
+    feed = f'<a href="{PUBLIC_BASE_URL}/feed?utm_source=digest&amp;utm_medium=telegram">Open your feed</a>'
     if not roles:
         return (f"<b>{_e(label)}</b>\n\nNo new roles matched your profile this period. "
                 f"Your profile is still live.\n\n{feed}")
@@ -258,11 +274,23 @@ def run_due(conn, accounts: list[dict], feed, now: datetime | None = None,
             telegram_chat = acct.get("telegram_chat")
             if telegram_chat and not notification_prefs.is_enabled(cur, acct["clerk_id"], "telegram", "digest"):
                 telegram_chat = None
+            try:
+                hunt = hunt_plan.build(roles, hunt_plan.load_apps(cur, acct["clerk_id"]), plan, now)
+            except Exception:
+                conn.rollback()
+                hunt = None
             subject, text, body = render(roles, plan, to_email=acct.get("email") or "",
-                                         clerk_id=acct["clerk_id"])
+                                         clerk_id=acct["clerk_id"], hunt=hunt)
             headers = email_unsubscribe.mail_headers(PUBLIC_BASE_URL, acct.get("email") or "", "digest")
+            email_ids = []
+            base_sender = send_email or _email_sender(headers, body)
+
+            def counted_sender(*a, _base=base_sender, _ids=email_ids, **k):
+                rid = _base(*a, **k)
+                _ids.append(rid)
+                return rid
             result = user_notify.deliver(email, telegram_chat, subject, text,
-                                         send_email=send_email or _email_sender(headers, body),
+                                         send_email=counted_sender,
                                          send_telegram=send_telegram,
                                          telegram_text=render_telegram(roles, plan, acct["clerk_id"]))
             if result["email"] == "sent" or result["telegram"] == "sent":
@@ -271,6 +299,9 @@ def run_due(conn, accounts: list[dict], feed, now: datetime | None = None,
                     if result[channel] == "sent":
                         cur.execute("INSERT INTO digest_sends (clerk_id, sent_at, channel, roles) "
                                     "VALUES (%s, %s, %s, %s);", (acct["clerk_id"], now, channel, len(roles)))
+                        rid = email_ids[-1] if channel == "email" and email_ids else ""
+                        notify_events.sent(cur, acct["clerk_id"], "digest", channel, len(roles),
+                                           email_id=rid if isinstance(rid, str) else "", now=now)
                 if notification_prefs.is_enabled(cur, acct["clerk_id"], "in_app", "digest"):
                     import company_alerts
                     company_alerts.add_notice(

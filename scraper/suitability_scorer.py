@@ -592,3 +592,90 @@ def score_job_match(resume_text: str, job_title: str, job_description: str = "",
     # After the soft cap, so a stale role cannot hide its penalty above the ceiling.
     return int(min(max(_soft_cap(final_score) - age_penalty(job_meta.get("age_days")), 5), 98))
 
+
+
+def asks_met(job_meta: Dict = None, user_prefs: Dict = None) -> Dict:
+    """How many of the things this person asked for the posting meets (design brief F3).
+
+    The card shows "Meets 3 of 4 asks" instead of a bare percentage: a percentage implies a
+    precision the scorer does not claim, while each ask here is a yes/no the person can check.
+    An ask is counted only when the user set it AND the posting says something about it; a
+    posting that is silent on an axis goes in `silent`, not in the misses, so silence is
+    never reported as a mismatch. Mirrors the axes score_job_match uses, same rules.
+    """
+    job_meta = job_meta or {}
+    user_prefs = user_prefs or {}
+    checks = []  # (label, True met / False missed / None silent)
+
+    # Field: the category tree when the person picked categories, else the coarse fields.
+    cats = user_prefs.get('categories') or []
+    fields = user_prefs.get('fields') or []
+    job_cat = job_meta.get('category_path') or ''
+    job_domain = (job_meta.get('industry_domain') or '').lower()
+    if cats:
+        checks.append(("Field", bool(taxonomy.category_affinity(job_cat, cats)) if job_cat else None))
+    elif fields:
+        if job_domain:
+            ok = any(any(d in job_domain for d in _FIELD_DOMAIN_MAP.get(str(f).lower(), [str(f).lower()]))
+                     for f in fields)
+            checks.append(("Field", ok))
+        else:
+            checks.append(("Field", None))
+
+    wanted = wanted_role_types(user_prefs.get('kinds', []), user_prefs.get('employment_types', []), user_prefs)
+    job_role = (job_meta.get('role_type') or '').lower()
+    if wanted:
+        checks.append(("Level", (job_role in wanted) if job_role else None))
+
+    loc = str(job_meta.get('location', '') or '').lower()
+    cities = user_prefs.get('cities') or []
+    countries = user_prefs.get('location_countries') or []
+    if cities or countries:
+        if not loc and not job_meta.get('location_scope'):
+            checks.append(("Location", None))
+        else:
+            hit = any(any(p.strip("%") in loc for p in taxonomy.city_patterns(c)) for c in cities) if loc else False
+            if not hit and countries:
+                scopes = {taxonomy.COUNTRY_TO_SCOPE.get(str(c).strip().lower(), str(c).strip().lower())
+                          for c in countries}
+                hit = (job_meta.get('location_scope') or '') in scopes
+            checks.append(("Location", hit or "remote" in loc))
+
+    modes = {str(m).strip().lower() for m in (user_prefs.get('modes') or [])}
+    if modes:
+        wa = str(job_meta.get('work_arrangement') or '')
+        if not wa:
+            wa = "remote" if "remote" in loc else ("hybrid" if "hybrid" in loc else "")
+        if not wa:
+            checks.append(("Work mode", None))
+        else:
+            office = bool(modes & {"office", "in office or hybrid", "hybrid", "in office", "on_site", "onsite"})
+            checks.append(("Work mode", (wa == "remote" and "remote" in modes) or (wa in ("hybrid", "on_site") and office)))
+
+    if user_prefs.get('needs_sponsorship'):
+        vs = job_meta.get('visa_supported')
+        if vs is True:
+            checks.append(("Sponsorship", True))
+        elif vs is False or job_meta.get('requires_local_residence') is True:
+            checks.append(("Sponsorship", False))
+        else:
+            checks.append(("Sponsorship", None))
+
+    grad = user_prefs.get('grad_year')
+    batches = job_meta.get('grad_years') or []
+    if grad and batches:
+        try:
+            checks.append(("Graduation year", int(grad) in batches))
+        except (TypeError, ValueError):
+            pass
+
+    known = [(label, ok) for label, ok in checks if ok is not None]
+    return {
+        "met": sum(1 for _, ok in known if ok),
+        "of": len(known),
+        # D2 (#444): the hover breakdown lists every ask with a tick, so the met ones are named
+        # too, in the order the person set them.
+        "hit": [label for label, ok in known if ok],
+        "missed": [label for label, ok in known if not ok],
+        "silent": [label for label, ok in checks if ok is None],
+    }

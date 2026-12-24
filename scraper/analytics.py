@@ -97,44 +97,123 @@ AXIOM_ONLY_EVENTS = {e.strip() for e in os.getenv(
     "ANALYTICS_AXIOM_ONLY", "feed_served,filter_applied").split(",") if e.strip()}
 
 
-def capture(event: str, distinct_id: str, /, **properties) -> None:
+def capture(event: str, distinct_id: str, /, *, insert_id: str | None = None,
+            timestamp=None, **properties) -> None:
     """Record one server-side event. Silent no-op when PostHog isn't configured. Also
     mirrored to Axiom as a structured event when that is on.
 
     `event` and `distinct_id` are positional-only, so a property that happens to be named
     `event` or `distinct_id` lands in **properties instead of raising TypeError. The Dodo
     webhook passed event=<dodo event type> and every payment.failed delivery crashed with
-    "capture() got multiple values for argument 'event'" (Sentry PYTHON-5J, Dec 2026)."""
+    "capture() got multiple values for argument 'event'" (Sentry PYTHON-5J, Dec 2026).
+
+    `insert_id` makes a retried delivery the same event: it becomes the PostHog event uuid
+    (a UUID5 of the string), which PostHog deduplicates together with `timestamp`. Webhooks
+    pass their delivery id and the provider's own event time, so Dodo retrying a payment
+    webhook does not count the revenue twice."""
     try:
         import axiom_sink
         axiom_sink.send_event("event", {**(properties or {}), "event": event,
-                                        "distinct_id": str(distinct_id or "anonymous")})
+                                        "distinct_id": str(distinct_id or "anonymous"),
+                                        **({"insert_id": insert_id} if insert_id else {})})
     except Exception:
         pass
     if not _initialised or not _client or event in AXIOM_ONLY_EVENTS:
         return
+    _send(event, distinct_id, _scrub(properties), insert_id, timestamp)
+
+
+def _event_uuid(insert_id: str | None) -> str | None:
+    if not insert_id:
+        return None
+    import uuid
+    return str(uuid.uuid5(uuid.NAMESPACE_URL, "guaq:" + str(insert_id)))
+
+
+def _send(event: str, distinct_id, properties: dict, insert_id=None, timestamp=None) -> None:
+    """The one place that calls the SDK, with keyword arguments only.
+
+    posthog 3.x's signature is capture(distinct_id=None, event=None, ...); 4.x onwards is
+    capture(event, **kwargs). The positional `capture(event, distinct_id=...)` this module
+    used binds on the new one and raises "got multiple values for argument 'distinct_id'"
+    on the pinned 3.7.4, so from 13 Oct to 15 Dec 2026 not one server-side event (plan
+    changes, applies, payments, scrape runs) reached PostHog - the debug-level log below
+    hid it. Keywords bind on both; tests/test_analytics_sdk_contract.py checks that
+    against whichever SDK is installed."""
+    kw = {"event": event, "distinct_id": str(distinct_id or "anonymous"),
+          "properties": properties}
+    uid = _event_uuid(insert_id)
+    if uid:
+        kw["uuid"] = uid
+    if timestamp is not None:
+        kw["timestamp"] = timestamp
     try:
-        _client.capture(event, distinct_id=str(distinct_id or "anonymous"),
-                        properties=_scrub(properties))
+        _client.capture(**kw)
     except Exception as e:
-        # Deliberately swallowed and logged at debug: an analytics outage producing a
-        # warning on every request would bury the log it is meant to sit alongside.
-        log.debug("PostHog capture(%s) failed: %s", event, e)
+        # Swallowed - analytics must never fail a request - but at WARNING once per
+        # error type, so a contract break like the one above shows up in Axiom and Sentry
+        # instead of hiding at debug for two months.
+        key = type(e).__name__ + ":" + str(e)[:80]
+        if key not in _WARNED:
+            _WARNED.add(key)
+            log.warning("PostHog capture(%s) failed: %s", event, e)
+        else:
+            log.debug("PostHog capture(%s) failed: %s", event, e)
 
 
-def identify(distinct_id: str, /, **properties) -> None:
+_WARNED: set = set()
+
+
+def identify(distinct_id: str, /, *, set_once: dict | None = None, **properties) -> None:
     """Attach durable properties to a person (plan, role, onboarding state).
 
     Server-resolved values only. The browser already calls posthog.identify() with what
     it knows; these are the fields it cannot be trusted about, like plan_tier.
+    `set_once` fills a property only the first time (first_paid_at, signup_source).
     """
-    if not _initialised or not _client:
-        return
     try:
-        _client.capture("$identify", distinct_id=str(distinct_id),
-                        properties={"$set": _scrub(properties)})
-    except Exception as e:
-        log.debug("PostHog identify failed: %s", e)
+        import axiom_sink
+        axiom_sink.send_event("identify", {"distinct_id": str(distinct_id or ""),
+                                           "set": _scrub(properties),
+                                           "set_once": _scrub(set_once or {})})
+    except Exception:
+        pass
+    if not _initialised or not _client or not distinct_id:
+        return
+    props = {"$set": _scrub(properties)}
+    if set_once:
+        props["$set_once"] = _scrub(set_once)
+    _send("$identify", distinct_id, props)
+
+
+_PERSONAL_MAIL = {"gmail.com", "googlemail.com", "yahoo.com", "yahoo.co.in", "outlook.com",
+                  "hotmail.com", "live.com", "icloud.com", "me.com", "proton.me",
+                  "protonmail.com", "rediffmail.com", "aol.com", "zoho.com", "gmx.com",
+                  "yandex.com", "mail.com"}
+
+
+def email_kind(email: str) -> str:
+    """'edu', 'personal' or 'work' - the one fact about an address worth a funnel cut
+    (students vs job-changers), without sending the address or even its domain."""
+    dom = (email or "").rsplit("@", 1)[-1].lower().strip()
+    if not dom or "@" not in (email or ""):
+        return ""
+    if dom.endswith(".edu") or ".edu." in dom or ".ac." in dom or dom.endswith(".ac.in"):
+        return "edu"
+    return "personal" if dom in _PERSONAL_MAIL else "work"
+
+
+def clerk_signup(data: dict) -> dict:
+    """Properties for `user_signed_up` from a verified Clerk user.created payload:
+    how they signed up and what kind of address, never the address itself."""
+    data = data or {}
+    providers = [str(a.get("provider") or "").replace("oauth_", "")
+                 for a in (data.get("external_accounts") or []) if isinstance(a, dict)]
+    emails = data.get("email_addresses") or []
+    email = emails[0].get("email_address", "") if emails and isinstance(emails[0], dict) else ""
+    out = {"signup_method": providers[0] if providers else ("email" if email else "other"),
+           "email_kind": email_kind(email)}
+    return {k: v for k, v in out.items() if v}
 
 
 def flush() -> None:

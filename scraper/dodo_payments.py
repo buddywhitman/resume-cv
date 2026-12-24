@@ -29,12 +29,15 @@ Configuration (all via environment, nothing committed):
     DODO_WEBHOOK_KEY        webhook signing secret
     DODO_PRODUCT_PRO        product id for the Pro plan
     DODO_PRODUCT_ULTIMATE   product id for the Ultimate plan
-    DODO_PRODUCT_PRO_ANNUAL, DODO_PRODUCT_ULTIMATE_ANNUAL,
-    DODO_PRODUCT_PRO_5Y,     DODO_PRODUCT_ULTIMATE_5Y
-                            optional longer commitments. A recurring interval is a
-                            property of the Dodo product, so each is its own product and
-                            there is no way to derive one from the monthly id. Unset, the
-                            interval simply never appears on the pricing page.
+    DODO_PRODUCT_PRO_ANNUAL, DODO_PRODUCT_ULTIMATE_ANNUAL
+                            optional yearly plans. A recurring interval is a property of
+                            the Dodo product, so each is its own product and there is no
+                            way to derive one from the monthly id. Unset, the interval
+                            simply never appears on the pricing page. Their PRICES are set
+                            in Dodo and read from it (live_amount), not computed here.
+    DODO_PRODUCT_PRO_5Y, DODO_PRODUCT_ULTIMATE_5Y
+                            legacy: only so an existing 5-year subscription's webhooks
+                            still map to a tier. Never sold or priced.
 
 UPI, GST and the RBI mandate floor (India) - measured 2026-09-23 in test mode
 ----------------------------------------------------------------------------
@@ -50,13 +53,12 @@ Three things that are true and easy to get wrong:
     the list and the customer gets cards only, which for an Indian customer is the
     worse instrument.
   * **Tax is included in the price.** The products are `tax_inclusive: true`, so the
-    list price is the charge: ₹199 bills as ₹199 and ₹31,113 bills as ₹31,113 at
-    checkout. The page says "Prices include applicable tax". Do not add GST on top here.
+    list price is the charge: ₹199 bills as ₹199 at checkout. The page says "Prices include applicable tax". Do not add GST on top here.
   * **The RBI e-mandate floor is ₹15,000.** Below it Dodo registers an on-demand mandate
-    capped at the floor; at or above it the mandate must be for the exact amount. A
-    5-year Ultimate plan is ₹31,113 inc. GST, so it needs
-    `mandate_min_amount_inr_paise` raised or the mandate registers under the charge and
-    the very first debit fails. See mandate_ceiling_paise().
+    capped at the floor; at or above it the mandate must be for the exact amount, so a
+    plan priced at or over ₹15,000 needs `mandate_min_amount_inr_paise` raised or the
+    mandate registers under the charge and the very first debit fails. See
+    mandate_ceiling_paise().
 
 """
 from __future__ import annotations
@@ -64,6 +66,7 @@ from __future__ import annotations
 import json
 import logging
 import os
+import threading
 import time
 import urllib.error
 import urllib.parse
@@ -95,6 +98,12 @@ PRODUCT_IDS = {
     # nobody can actually buy.
     "pro_annual": os.getenv("DODO_PRODUCT_PRO_ANNUAL", ""),
     "ultimate_annual": os.getenv("DODO_PRODUCT_ULTIMATE_ANNUAL", ""),
+}
+# Products no longer sold whose existing subscriptions must still map to a tier, so a
+# renewal or cancellation webhook for one keeps or ends access correctly. The 5-year plans
+# were removed from sale and from pricing on 2026-12-22; these are read only by
+# tier_for_product, never by checkout, pricing or sync.
+LEGACY_PRODUCT_IDS = {
     "pro_5y": os.getenv("DODO_PRODUCT_PRO_5Y", ""),
     "ultimate_5y": os.getenv("DODO_PRODUCT_ULTIMATE_5Y", ""),
 }
@@ -105,7 +114,6 @@ PRODUCT_IDS = {
 INTERVALS = {
     "monthly": {"months": 1, "discount": 0.00, "label": "Monthly"},
     "annual": {"months": 12, "discount": 0.20, "label": "Annual"},
-    "5y": {"months": 60, "discount": 0.45, "label": "5 years"},
 }
 
 
@@ -164,8 +172,13 @@ def available_intervals() -> list:
 
     An interval offered for pro but not ultimate would render a pricing table with a hole
     in it, so the gate is all-or-nothing per interval."""
-    return [k for k in ("monthly", "annual", "5y")
+    return [k for k in OFFERED_INTERVALS
             if all(product_id(t, k) for t in ("pro", "ultimate"))]
+
+
+# BL-09 / D7 (#449): monthly and yearly, side by side, and nothing longer. The 5-year plans
+# were removed outright on 2026-12-22 (from sale, pricing and the Dodo catalogue).
+OFFERED_INTERVALS = ("monthly", "annual")
 
 # What each plan gets. Kept here beside the prices so a tier can't be sold with a benefit
 # list that no gate enforces - dashboard.tier_allows() is the enforcement side.
@@ -175,9 +188,9 @@ def available_intervals() -> list:
 # caller), and Free said "Every filter" while Pro sold "Full eligibility filtering", so a
 # student could not tell what paying changed.
 PLAN_FEATURES = {
-    "free": ["Your top 10 matches, ranked for you", "Eligibility filters",
+    "free": ["Your top 15 matches, 10 applications a day", "Eligibility filters",
              "Save and track applications"],
-    "pro": ["Every role you're eligible for - no 15-match cap",
+    "pro": ["Every role you're eligible for - no 10-match cap",
             "Alerts for any company, not just your list - notified the moment they post",
             "API access (500 calls a day)", "Everything in Free"],
     "ultimate": ["Everything in Pro", "Referral contacts at the company, for any role",
@@ -297,8 +310,24 @@ def _major(minor_units: float, precision: int = 2):
     return int(v) if v == int(v) else round(v, 2)
 
 
+def _interval_row(band: str, k: str) -> dict:
+    """One interval's prices as charged (interval_amount), with the saving worked out from
+    them rather than assumed, so a price changed in Dodo shows its real discount."""
+    b, p, months = PRICE_BANDS[band], PRICE_BANDS[band]["precision"], INTERVALS[k]["months"]
+    prices, saves = {}, []
+    for t in ("pro", "ultimate"):
+        total = interval_amount(band, t, k)
+        prices[t] = {"total": _major(total, p), "per_month": _major(total / months, p)}
+        if b[t] and months > 1:
+            saves.append(1 - total / (b[t] * months))
+    return {"key": k, "label": INTERVALS[k]["label"], "months": months,
+            "discount_pct": max(0, int(round(min(saves) * 100))) if saves else 0,
+            "prices": prices}
+
+
 def pricing_table(band: str) -> dict:
     """What the pricing UI should show. Display only - Dodo charges by billing country."""
+    warm_live_prices()
     band = band if band in PRICE_BANDS else "high"
     b = PRICE_BANDS[band]
     p = b["precision"]
@@ -320,21 +349,7 @@ def pricing_table(band: str) -> dict:
         # Only intervals that can actually be bought - see available_intervals(). The
         # per-month figure is what the page compares on, because "$182/yr" against
         # "$19/mo" is not a comparison anyone can do in their head.
-        "intervals": [
-            {
-                "key": k,
-                "label": INTERVALS[k]["label"],
-                "months": INTERVALS[k]["months"],
-                "discount_pct": int(INTERVALS[k]["discount"] * 100),
-                "prices": {
-                    t: {
-                        "total": _major(b[t] * INTERVALS[k]["months"]
-                                        * (1 - INTERVALS[k]["discount"]), p),
-                        "per_month": _major(b[t] * (1 - INTERVALS[k]["discount"]), p),
-                    } for t in ("pro", "ultimate")
-                },
-            } for k in available_intervals()
-        ],
+        "intervals": [_interval_row(band, k) for k in available_intervals()],
         # Said out loud in the UI rather than hidden, because it is the honest answer to
         # "why does this say ₹199 when I'm on a VPN in Berlin".
         #
@@ -403,7 +418,7 @@ def create_checkout(tier: str, clerk_id: str, email: str = "", name: str = "",
     if not is_configured():
         return {"error": "Payments are not configured on this deployment."}
     pid = product_id(tier, interval)
-    if not pid:
+    if not pid or interval not in OFFERED_INTERVALS:
         return {"error": "That billing period is not available yet."}
 
     key = _dedup_key(clerk_id, tier, interval)
@@ -467,8 +482,8 @@ ACTIVATING_EVENTS = {"subscription.active", "subscription.renewed", "subscriptio
 DEACTIVATING_EVENTS = {"subscription.cancelled", "subscription.canceled",
                        "subscription.expired", "subscription.failed",
                        "subscription.on_hold", "subscription.paused"}
-# Money went back to the customer: access must go with it. A refunded ₹31,113 5-year
-# Ultimate used to keep Ultimate, because these events matched neither set above.
+# Money went back to the customer: access must go with it. A refunded long-term plan used
+# to keep its tier, because these events matched neither set above.
 REVOKING_EVENTS = {"refund.succeeded", "dispute.lost", "dispute.accepted"}
 # Everything the webhook reconciles on. Anything else is acknowledged and ignored.
 RELEVANT_EVENTS = ACTIVATING_EVENTS | DEACTIVATING_EVENTS | REVOKING_EVENTS
@@ -476,7 +491,7 @@ RELEVANT_EVENTS = ACTIVATING_EVENTS | DEACTIVATING_EVENTS | REVOKING_EVENTS
 
 def tier_for_product(product_id_: str) -> str:
     """The tier a Dodo product id sells, from OUR config - or "" if it isn't ours."""
-    for key, pid in PRODUCT_IDS.items():
+    for key, pid in list(PRODUCT_IDS.items()) + list(LEGACY_PRODUCT_IDS.items()):
         if pid and pid == product_id_:
             return key.split("_")[0]
     return ""
@@ -628,6 +643,7 @@ def startup_check() -> None:
     try:
         _api("GET", f"/products/{urllib.parse.quote(PRODUCT_IDS['pro'])}", timeout=8)
         log.info("Dodo: %s key OK, product %s reachable", ENVIRONMENT, PRODUCT_IDS["pro"])
+        warm_live_prices(block=True)             # the annual prices the page shows
     except urllib.error.HTTPError as e:
         log.error("Dodo startup check FAILED (%s) - DODO_API_KEY / DODO_ENVIRONMENT=%s / "
                   "DODO_PRODUCT_PRO do not match. Every checkout will fail.", e.code, ENVIRONMENT)
@@ -666,15 +682,107 @@ def plan_change_from_event(event: dict) -> tuple[str, str] | None:
 # How often each interval's product charges. The subscription PERIOD is always 20 years:
 # Dodo treats period == frequency as a single cycle that then goes `expired` (which cannot
 # be reactivated) instead of renewing - its own integration guide recommends 20 years.
-PAYMENT_FREQUENCY = {"monthly": (1, "Month"), "annual": (1, "Year"), "5y": (5, "Year")}
+PAYMENT_FREQUENCY = {"monthly": (1, "Month"), "annual": (1, "Year")}
 SUBSCRIPTION_PERIOD = (20, "Year")
 
 
-def interval_amount(band: str, tier: str, interval: str) -> int:
-    """Pre-tax amount in minor units for one charge - the same arithmetic pricing_table()
-    renders, so the product and the page cannot disagree."""
+def formula_amount(band: str, tier: str, interval: str) -> int:
+    """The amount this file's arithmetic gives: the band's monthly price x months x (1 -
+    discount). Monthly prices are set here (sync_products pushes them to Dodo)."""
     iv = INTERVALS[interval]
     return int(round(PRICE_BANDS[band][tier] * iv["months"] * (1 - iv["discount"])))
+
+
+# Prices set in the Dodo dashboard rather than in this file. The owner re-priced the annual
+# products in Dodo on 2026-12-22, so for those the page must show Dodo's amounts, or the page
+# and the charge disagree. Read from the products themselves (base price plus each country's
+# localized price), cached LIVE_TTL_S, refreshed in the background so no page waits on Dodo.
+DODO_PRICED_INTERVALS = ("annual",)
+LIVE_TTL_S = 6 * 3600
+_LIVE: dict = {"at": 0.0, "prices": {}}
+_LIVE_LOCK = threading.Lock()
+
+
+def read_live_prices() -> dict:
+    """{(tier, interval): {"base": (currency, amount), "cc": {"IN": (currency, amount), ...}}}
+    for every configured Dodo-priced product. Raises on an API failure."""
+    out = {}
+    for tier in ("pro", "ultimate"):
+        for interval in DODO_PRICED_INTERVALS:
+            pid = product_id(tier, interval)
+            if not pid:
+                continue
+            prod = _api("GET", f"/products/{urllib.parse.quote(pid)}", timeout=10)
+            price = prod.get("price") or {}
+            rules = _api("GET", f"/products/{urllib.parse.quote(pid)}/localized-prices",
+                         timeout=10).get("items", [])
+            # A rule is either for one country (mode by_country, country_code set) or for
+            # every buyer paying in a currency (mode by_currency). Amounts are in the
+            # currency's lowest unit, as the product's own price is.
+            out[(tier, interval)] = {
+                "base": (price.get("currency"), int(price.get("price") or 0)),
+                "cc": {str(r["country_code"]).upper(): (r.get("currency"), int(r["amount"]))
+                       for r in rules if r.get("country_code") and r.get("amount") is not None},
+                "cur": {str(r.get("currency") or "").upper(): int(r["amount"])
+                        for r in rules if not r.get("country_code") and r.get("currency")
+                        and r.get("amount") is not None},
+            }
+    return out
+
+
+def _refresh_live():
+    try:
+        prices = read_live_prices()
+        with _LIVE_LOCK:
+            _LIVE.update(at=time.time(), prices=prices)
+    except Exception as e:                       # keep the last good read (or the formula)
+        with _LIVE_LOCK:
+            _LIVE["at"] = time.time() - LIVE_TTL_S + 300      # retry in five minutes
+        log.warning("Dodo live prices not read: %s", e)
+
+
+def warm_live_prices(block: bool = False):
+    """Start a refresh when the cache is stale. Never blocks a page unless asked to."""
+    if not is_configured() or time.time() - _LIVE["at"] < LIVE_TTL_S:
+        return
+    with _LIVE_LOCK:
+        if time.time() - _LIVE["at"] < LIVE_TTL_S:
+            return
+        _LIVE["at"] = time.time()                 # one refresh at a time
+    if block:
+        _refresh_live()
+    else:
+        threading.Thread(target=_refresh_live, daemon=True).start()
+
+
+def live_amount(band: str, tier: str, interval: str):
+    """Dodo's own amount for this band's country, in this file's minor units, or None.
+    The base (USD) price stands for the "high" band. A rule in another currency than the
+    band's is not used: the page would show one currency and the till charge another."""
+    if interval not in DODO_PRICED_INTERVALS:
+        return None
+    rec = _LIVE["prices"].get((tier, interval))
+    if not rec:
+        return None
+    want = PRICE_BANDS[band]["currency"]
+    if band == "high":
+        cur, amount = rec["base"]
+    else:
+        country = LEGACY_BANDS.get(band, band).upper()
+        cur, amount = rec["cc"].get(country, (None, None))
+        if amount is None and want in rec.get("cur", {}):     # a currency-wide rule
+            cur, amount = want, rec["cur"][want]
+    if not amount or cur != want:
+        return None
+    return amount
+
+
+def interval_amount(band: str, tier: str, interval: str) -> int:
+    """Amount in minor units for one charge, tax included: Dodo's own price for intervals
+    priced in Dodo (when read), else this file's arithmetic. pricing_table() and the
+    mandate use this, so the page and the charge cannot disagree."""
+    live = live_amount(band, tier, interval)
+    return live if live is not None else formula_amount(band, tier, interval)
 
 
 def _env_name(tier: str, interval: str) -> str:
@@ -708,7 +816,7 @@ def create_products(dry_run: bool = True) -> int:
             # country of the payment method.
             "price": {
                 "type": "recurring_price",
-                "price": interval_amount("high", tier, interval),
+                "price": formula_amount("high", tier, interval),
                 "currency": "USD",
                 "discount": 0,
                 # Dodo's own PPP is a business-wide percentage-off-base-price table
@@ -775,9 +883,14 @@ def sync_products(dry_run: bool = True) -> int:
             print(f"\n{_env_name(tier, interval)} not set - skipping")
             continue
         print(f"\n{tier} {interval}  ({pid})")
+        if interval in DODO_PRICED_INTERVALS:
+            # Priced in the Dodo dashboard by the owner; this file reads those prices
+            # (read_live_prices) and must never write over them.
+            print("  priced in Dodo - left as set (see DODO_PRICED_INTERVALS)")
+            continue
         freq_count, freq_unit = PAYMENT_FREQUENCY[interval]
         price = {
-            "type": "recurring_price", "price": interval_amount("high", tier, interval),
+            "type": "recurring_price", "price": formula_amount("high", tier, interval),
             "currency": PRICE_BANDS["high"]["currency"], "discount": 0,
             "purchasing_power_parity": False, "tax_inclusive": True,
             "payment_frequency_count": freq_count, "payment_frequency_interval": freq_unit,
@@ -800,7 +913,7 @@ def sync_products(dry_run: bool = True) -> int:
         rules = {r.get("country_code"): r for r in listed}
         wanted = {}
         for band in LOCALIZED_BANDS:
-            wanted[band.upper()] = (PRICE_BANDS[band]["currency"], interval_amount(band, tier, interval))
+            wanted[band.upper()] = (PRICE_BANDS[band]["currency"], formula_amount(band, tier, interval))
         counts = {"ok": 0, "patched": 0, "recreated": 0, "created": 0, "archived": 0}
         for cc, (currency, amount) in sorted(wanted.items()):
             have = rules.get(cc)

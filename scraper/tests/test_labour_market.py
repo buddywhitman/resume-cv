@@ -476,6 +476,15 @@ class TestFlowAndForecast(unittest.TestCase):
             r = lm.lm_flow(None, None, q(by="country", forecast="0", region="x", city="london"))
             self.assertEqual(r["unsupported_filters"], [])             # city is a flow dimension now
             self.assertEqual(r["filters"]["city"], ["london"])
+            real = lm.well_read_since
+            lm.well_read_since = lambda conn: f.weeks[20]       # panel only well read from week 20
+            try:
+                r = lm.lm_flow(None, None, q(forecast="0"))
+            finally:
+                lm.well_read_since = real
+            self.assertEqual(r["history_starts"], f.weeks[20].isoformat())
+            self.assertEqual(r["weeks"][0], f.weeks[20].isoformat())
+            self.assertIsNone(lm.well_read_since(None))
         finally:
             lm._FLOW.update(flow=None, at=0.0)
 
@@ -616,3 +625,28 @@ class TestPresetVocabulary(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class EntrantTests(unittest.TestCase):
+    def test_a_newly_read_board_is_not_an_entrant(self):
+        """An existing employer whose board we just started reading has 'first seen' roles that
+        are our coverage, not a new entry; new_board_codes must keep it off the entrant list."""
+        from types import SimpleNamespace as NS
+        import numpy as np
+        now = 100 * 86400
+        ix = NS(company=np.array([1, 1, 2, 3]), scraped=np.array([now - 5 * 86400, now - 4 * 86400, now - 3 * 86400, now - 200 * 86400]))
+        ctx = NS(ix=ix, now=now, cofirst=np.array([0, 0, 0, 0]))
+        rows = np.arange(4)
+        self.assertEqual([c for c, _, _ in lm.entrants(ctx, rows, 30)], [1, 2])
+        self.assertEqual([c for c, _, _ in lm.entrants(ctx, rows, 30, exclude={1})], [2])
+        self.assertEqual(lm.new_board_codes(ctx, None, 30), set())
+
+
+class GrowthBaselineTests(unittest.TestCase):
+    def test_no_well_read_baseline_is_short_history_not_a_number(self):
+        g = {"map": {}, "excl": set(), "as_of": "2026-12-13", "since": None, "days": 90}
+        self.assertEqual(lm.growth_for(g, ["Databricks"]), (None, "short_history"))
+
+    def test_same_store_change_with_a_baseline(self):
+        g = {"map": {"Databricks": (100, 120)}, "excl": set(), "as_of": "2026-12-13", "since": "2026-11-13", "days": 30}
+        self.assertAlmostEqual(lm.growth_for(g, ["Databricks"])[0], 0.2)

@@ -16,6 +16,9 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from server_wait import wait_listening
+
 PORT = 8093
 BASE_URL = f"http://localhost:{PORT}"
 DASHBOARD_PY = Path(__file__).parent.parent / "dashboard.py"
@@ -31,12 +34,13 @@ class TestAuthSecurity(unittest.TestCase):
         env["ADMIN_EMAIL"] = ADMIN_EMAIL
         env["ADMIN_PASSWORD"] = ADMIN_PASSWORD
         cls.server_proc = subprocess.Popen([sys.executable, str(DASHBOARD_PY), "--port", str(PORT)], env=env)
-        time.sleep(2.5)
+        wait_listening(PORT, cls.server_proc)
 
     @classmethod
     def tearDownClass(cls):
         if cls.server_proc:
             cls.server_proc.terminate()
+            cls.server_proc.wait(timeout=15)   # the next suite reuses the port
 
     def get_json(self, path, headers=None):
         req = urllib.request.Request(f"{BASE_URL}{path}", headers=headers or {})

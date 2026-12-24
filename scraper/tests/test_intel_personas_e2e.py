@@ -15,6 +15,9 @@ from pathlib import Path
 
 from playwright.async_api import async_playwright
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from server_wait import wait_listening
+
 PORT = 8098
 BASE = f"http://localhost:{PORT}"
 DASHBOARD = Path(__file__).parent.parent / "dashboard.py"
@@ -87,24 +90,26 @@ async def main():
     env.setdefault("ADMIN_EMAIL", "e2e-owner@test.local")
     env.setdefault("ADMIN_PASSWORD", "e2e-test-password")
     proc = subprocess.Popen([sys.executable, str(DASHBOARD), "--port", str(PORT)], env=env)
-    time.sleep(4)
+    wait_listening(PORT, proc)
     try:
         async with async_playwright() as p:
             browser = await p.chromium.launch(headless=True)
 
-            # ---- First visit: wizard -> persona saved -> tour -------------------------------
+            # ---- First visit: inline audience row (design brief I1, no modal) -> questions -> tour
             ctx, page, errors = await new_page(browser)
             await page.goto(URL, wait_until="networkidle")
-            await page.wait_for_selector("#iaWiz", timeout=15000)
-            assert await page.locator("#iaWiz [role=dialog][aria-modal=true]").count() == 1
-            await page.click(".ia-audc[data-p='edu']")
-            await page.click("#iaWizNext")
+            await page.wait_for_selector("#iaAudStrip", timeout=15000)
+            assert await page.locator("#iaWiz").count() == 0, "the audience choice must not be a modal"
+            await page.click("#iaAudStrip .ia-audc[data-p='edu']")
+            await page.wait_for_selector("#iaAudStrip .ia-audc[data-p='edu'][aria-checked='true']")
+            assert await page.locator("#iaPersonas [data-p='edu'][aria-pressed='true']").count() == 1
+            await page.click("#iaAudQs")
             await page.wait_for_selector("#iaWizQ .ia-chipfield", timeout=15000)
             await page.click("#iaWizDone")
             await page.wait_for_selector("#iaTourPop", timeout=15000)
             assert await page.locator("#iaWiz").count() == 0
             assert await page.locator("#iaPersonas [data-p='edu'][aria-pressed='true']").count() == 1
-            print("  [OK] wizard: audience chosen, questions answered, tour auto-started")
+            print("  [OK] inline audience row: chosen, questions answered, tour auto-started")
 
             # Tour: focus stays inside, Next/Back work, Escape closes and restores state.
             for _ in range(3):
@@ -125,13 +130,21 @@ async def main():
             await page.reload(wait_until="networkidle")
             await page.wait_for_selector("#iaNav .ia-sitem", timeout=15000)
             assert await page.locator("#iaWiz").count() == 0
+            assert await page.locator("#iaAudStrip").count() == 0, "a chosen audience is not asked again"
             assert await page.locator("#iaPersonas [data-p='edu'][aria-pressed='true']").count() == 1
+            assert "Universities" in (await page.inner_text("#iaWsBtn")), "the switcher names the workspace"
             print("  [OK] audience survives reload")
 
             # Re-run tour for every persona from the header button, run to the end.
             for persona in ("edu", "gov", "vc", "quant"):
-                await page.click(f"#iaPersonas [data-p='{persona}']")
-                await page.wait_for_selector(f"#iaPersonas [data-p='{persona}'][aria-pressed='true']")
+                # Design brief I2: the audience is a "Workspace: X" switcher, not four pills.
+                await page.click("#iaWsBtn")
+                await page.click(f"#iaWsMenu [data-p='{persona}']")
+                await page.wait_for_selector(f"#iaPersonas [data-p='{persona}'][aria-pressed='true']", state="attached")
+                assert await page.locator("#iaWsMenu").is_hidden(), "the menu closes after a pick"
+                # The sidebar lists only this workspace's pages; the shared tools are folded away.
+                own = await page.eval_on_selector_all("#iaNav > .ia-sgrp:first-child [data-itab]", "els => els.map(e => e.dataset.itab)")
+                assert own and not set(own) & {"roles", "geography", "visa", "news", "data", "settings"}, own
                 await page.click("#iaTourBtn")
                 await page.wait_for_selector("#iaTourPop")
                 for _ in range(15):
@@ -149,6 +162,8 @@ async def main():
                 await page.goto(URL, wait_until="networkidle")
                 await page.wait_for_selector("#iaNav .ia-sitem", timeout=15000)
                 for tab in tabs + TOOLS:
+                    if tab in TOOLS and not await page.locator(f"#iaNav [data-itab='{tab}']").is_visible():
+                        await page.click("#iaNav .ia-side-more > summary")   # shared tools sit folded under "More tools"
                     await page.click(f"#iaNav [data-itab='{tab}']")
                     print('    ..', tab, flush=True)
                     await settle(page, tab)
@@ -186,17 +201,24 @@ async def main():
             # ---- Mobile 375, dark: section select, no overflow -------------------------------
             ctx, page, errors = await new_page(browser, width=375, scheme="dark", persona="vc")
             await page.goto(URL, wait_until="networkidle")
-            await page.wait_for_selector("#iaBurger", state="attached", timeout=15000)
+            await page.wait_for_selector("#iaHdrBurger", state="attached", timeout=15000)
             assert not await page.locator("#iaNav").is_visible()
-            assert await page.locator("#iaBurger").is_visible()
+            assert await page.locator("#iaHdrBurger").is_visible()
             for tab in TABS["vc"] + ["settings"]:
-                await page.click("#iaBurger")
+                await page.click("#iaHdrBurger")
+                if not await page.locator(f"#iaDrawer [data-itab='{tab}']").is_visible():
+                    await page.click("#iaDrawer .ia-side-more > summary")
                 await page.click(f"#iaDrawer [data-itab='{tab}']")
                 await settle(page, tab)
                 over = await page.evaluate("() => document.documentElement.scrollWidth - document.documentElement.clientWidth")
                 assert over <= 2, f"mobile {tab}: overflows by {over}px"
+            # Phone header: logo, account and the menu only; audience and workspace are in the drawer.
+            assert not await page.locator("#iaPersonas").is_visible()
+            await page.click("#iaHdrBurger")
+            assert await page.locator("#iaDrAud [data-p='vc'][aria-pressed='true']").is_visible()
+            await page.keyboard.press("Escape")
             # The header tour button is hidden on phones; the drawer carries it.
-            await page.click("#iaBurger")
+            await page.click("#iaHdrBurger")
             await page.click("#iaDrTour")
             await page.wait_for_selector("#iaTourPop")
             box = await page.locator("#iaTourPop").bounding_box()
@@ -317,6 +339,7 @@ async def main():
         except Exception:
             pass
         proc.terminate()
+        proc.wait(timeout=15)   # the next suite reuses the port
 
 
 if __name__ == "__main__":
