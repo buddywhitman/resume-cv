@@ -5420,16 +5420,20 @@ function renderFilters(){
     '<div class="hint">Older roles move below the similar-jobs card; nothing is hidden.</div>');
   // Filters refetch themselves (debounced); the footer says what the feed now holds, and
   // how that changed, so a click never looks like it did nothing.
-  html += '<div class="filter-foot">' +
+  // Filters apply as they are picked. On a phone the pane covers the list, so it ends in one
+  // obvious way out, "Show N jobs", that stays on screen; a Refresh button beside it read as
+  // the way to apply, and did nothing anyone could see.
+  var lucky = '<button type="button" class="linkish filter-lucky" id="luckyBtn" aria-pressed="' + (state.lucky ? "true" : "false") + '">' +
+    (state.lucky ? "Feeling lucky: on (tap to turn off)" : "I\u2019m feeling lucky") + '</button>' +
+    (state.lucky || !isPhone() ? '<p class="hint u-m6-0-0">Roles outside your usual fields that you can still apply to. A new shuffle every day.</p>' : '');
+  var n = state.totalCount || 0;
+  html += '<div class="filter-foot">' + lucky +
     '<span class="filter-state" id="filterState" aria-live="polite">' + filterStateText() + '</span>' +
     '<div class="filter-acts">' +
-      '<button class="btn sm" id="clearF">Clear all</button>' +
-      '<button class="btn sm" id="refreshFilters">Refresh</button>' +
-    '</div>' +
-    '<button class="btn primary wide" id="luckyBtn" aria-pressed="' + (state.lucky ? "true" : "false") + '" ' +
-      'style="margin-top:6px">' + (state.lucky ? "Feeling lucky: on (click to turn off)" : "I’m feeling lucky") + '</button>' +
-    (isPhone() ? '<p class="hint u-m6-0-0">The roles nobody with your profile would think to look at, that you can still apply to: unrelated fields first. A new shuffle every day. Turn it off for your best matches.</p>' : '') +
-  '</div>';
+      '<button class="btn" id="clearF">Clear all</button>' +
+      (isPhone() ? '<button class="btn primary" id="filtersShow">' +
+        (state.loading || !n ? "Show jobs" : "Show " + n.toLocaleString() + (n === 1 ? " job" : " jobs")) + '</button>' : '') +
+    '</div></div>';
 
   el.innerHTML = html;
   ensureFilterResizer();
@@ -5678,6 +5682,11 @@ function filterStateText(){
   return y.toLocaleString() + ' exact match' + (y === 1 ? '' : 'es') + was + ' · ' + x.toLocaleString() + ' you can apply to';
 }
 
+function closeFilterPane(){
+  $("appFilters").classList.remove("open");
+  document.body.classList.remove("filters-open");
+  var ftb = $("filtersToggleBtn"); if (ftb) { ftb.setAttribute("aria-expanded", "false"); ftb.focus(); }
+}
 // The Feed layout card lives in Settings (a layout preference, not a profile answer).
 function renderLayoutCard(){
   var rows = $("setLayoutHost");
@@ -18031,7 +18040,13 @@ document.addEventListener("click", function(e){
   switch(b.id){
     case "luckyBtn":
       state.lucky = !state.lucky;
-      renderFilters(); renderList(); scheduleFilterRefetch(); break;
+      renderFilters(); renderList(); scheduleFilterRefetch();
+      if (state.lucky && isPhone()) closeFilterPane();   // the shuffle is the result: show it
+      break;
+    case "filtersShow":
+      closeFilterPane();
+      window.scrollTo(0, 0);
+      break;
     case "clearF":
     case "clearF2":  // the same action from an empty feed; its own id, the pane's is in the DOM too
       // Rebuilt wholesale rather than cleared key by key, which is why this broke the
@@ -18066,12 +18081,9 @@ document.addEventListener("click", function(e){
       document.body.classList.toggle("filters-open", filtersOpen && isPhone());
       break;
     case "filtersClose":
-      $("appFilters").classList.remove("open");
-      document.body.classList.remove("filters-open");
-      var ftb = $("filtersToggleBtn"); if (ftb) { ftb.setAttribute("aria-expanded", "false"); ftb.focus(); }
+      closeFilterPane();
       break;
     case "refreshBtn":
-    case "refreshFilters":
     case "refreshFeedBtn":
       fetchBackendJobs({ force: true });
       toast(tl("Refreshed live from all ATS sources."));

@@ -930,6 +930,9 @@ body.detail-open{overflow:hidden}
   body.filters-open #filtersClose{display:inline-grid;position:fixed;top:12px;right:14px;z-index:95;width:var(--ctl-h);
     height:var(--ctl-h);place-items:center;font-size:var(--fs-20);line-height:1;padding:0}
   body.filters-open{overflow:hidden}
+  .filters .filter-foot{position:sticky;bottom:-28px;z-index:2;background:var(--bg,var(--surface));padding:10px 0 calc(12px + env(safe-area-inset-bottom,0px))}
+  .filters .filter-acts .btn{min-height:48px}
+  .filters .filter-acts #filtersShow{flex:2}
 }
 @media (prefers-reduced-motion:reduce){.filters,.filters.open{transition:none}}
 .b.soft{background:transparent;border:1px solid var(--line-soft);color:var(--muted);font-weight:600;letter-spacing:.02em}
@@ -1814,6 +1817,7 @@ body.map-view .jm-side.off{transform:translateX(calc(-100% - 20px))}
 .filter-acts{display:flex;gap:8px;margin-bottom:0}
 #luckyBtn{margin-top:6px!important}
 .filter-acts .btn{flex:1}
+.filter-lucky{display:block;min-height:36px;margin-bottom:6px}
 .filter-state{font-size:var(--fs-12);font-weight:700;letter-spacing:.04em;color:var(--muted);
               min-height:14px}
 .casc-picked{margin-top:14px;min-height:2px}
