@@ -2,6 +2,22 @@
 
 Every production release, newest first. Generated from each promotion pull request (docs/releasing.md); edit the PR body, not this file.
 
+## [1.8.8] - 2026-12-24
+
+**Full-screen map, campus and organisation pages, Gmail tracking, search**
+
+Released 2026-12-24. 1 new feature(s), 0 bug fix(es).
+
+### Features
+
+- **Full-screen map, campus and organisation pages, Gmail tracking, search indexing fix**
+
+### Improvements
+
+- **Edge: daily tempo for everything that does not bring prod back**
+- **Edge: keep the production tempo; drop only the peak_hours cron**
+- **Edge: nothing recurs more often than twice daily**
+
 ## [1.8.7] - 2026-12-24
 
 **The map answers a pin click quickly and shows progress**
