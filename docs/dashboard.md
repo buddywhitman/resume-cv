@@ -411,7 +411,7 @@ pages, `seo_description` for blog posts); a self canonical; no horizontal scroll
 real (blog posts, hubs, watch pages), never a deploy timestamp. Videos are indexed only on
 watch pages: `/demo` and `/demo/assistant` (`WATCH_PAGES`, `VideoObject` JSON-LD, video
 sitemap entries); the landing hero stays a muted loop. Microsoft Clarity (project
-yx1ahvib3e) rides in `_GTM_HEAD` and the template head. Check with
+zy20d3rnq1) rides in `_GTM_HEAD` and the template head. Check with
 `python scripts/audits/seo_audit.py` (prod) or `--base http://127.0.0.1:<port> --all` (local);
 it exits 1 on any finding.
 
@@ -482,6 +482,12 @@ maps (`map_hubs.INDEXED_KINDS`) are in the sitemap and IndexNow. Field and level
 on a `/jobs` hub with little text of their own, so they serve `noindex, follow`. They were more
 than half the sitemap when organic impressions on jobs.guaqai.me fell about 95% on 2026-12-20,
 just after the December core update.
+
+Size is a second gate on both trees. A city map is indexed from `MAP_INDEX_MIN_CITY` (200) roles,
+a country × field `/jobs` hub from `job_hubs.HUB_INDEX_MIN_CELL` (100), visa and entry-level
+pages from 50, employer pages from 25. Smaller pages are still served and linked, with
+`noindex, follow`. By 2026-12-24 Search Console reported most of the site, the home page
+included, as "Crawled - currently not indexed" while fetching and canonicals were fine.
 
 - **Placement is `geo.job_place`, the feed map's own rule:** a role is on the map only when
   its location names a city resolving to one country that agrees with its stored scope.
@@ -1257,3 +1263,21 @@ look.
   `dev_admin` excluded). Early (3 days or less and 3 opens or fewer), Older or popular
   (over 21 days or 15 or more opens), otherwise Some interest. Always labelled a proxy:
   no ATS gives applicant counts.
+
+## Work evidence on the profile (`work_evidence.py`, 2026-12-24)
+
+The first slice of the claim-to-evidence passport. The profile's "Your evidence" card reads the person's own public
+GitHub work with the token of the account they signed in with or connected through Clerk (no typed usernames, so
+nobody can attach someone else's work): own repositories without forks, their languages and topics, and merged
+public pull requests. Profile skills that match are "corroborated" with the reason; the rest are "self-attested",
+which is not a mark against anyone. Stored in `work_evidence`, shown only to the person, removed with the account.
+Not yet: other sources, onboarding, sharing with employers.
+
+
+## Hub pages built ahead of crawlers (2026-12-24)
+
+A `/jobs` page with no saved copy is built on request, `HUB_COLD_RENDERS` at a time, and the rest answer 503.
+Search Console counted 43 server errors and Bing reported limited crawl capacity. `prewarm_hubs()` builds every
+listed page that has no saved copy, one every `HUB_PREWARM_PAUSE_S` seconds, never waiting for a render slot, at
+start-up plus ten minutes and every six hours after. `robots.txt` also keeps crawlers off the field and level
+slices of city maps (`/map/*/*/*`), which are never indexed and were most of the map's URLs.

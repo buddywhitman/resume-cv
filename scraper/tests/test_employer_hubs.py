@@ -36,10 +36,11 @@ class EmployerHubTests(unittest.TestCase):
         self.assertIsNone(H.resolve("/jobs/at/acme-corp", old))
         self.assertNotIn("/jobs/at/acme-corp", [u for u, _ in H.all_urls(old)])
 
-    def test_every_employer_page_is_in_the_sitemap(self):
+    def test_only_employers_with_enough_roles_are_in_the_sitemap(self):
         urls = [u for u, _ in H.all_urls(INDEX)]
-        self.assertIn("/jobs/at/acme-corp", urls)
-        self.assertIn("/jobs/at/globex", urls)
+        self.assertIn("/jobs/at/acme-corp", urls)          # 42 roles
+        self.assertNotIn("/jobs/at/globex", urls)          # 15: served, not offered to search
+        self.assertIsNotNone(H.resolve("/jobs/at/globex", INDEX))
 
     def test_query_is_scoped_to_the_employer_and_live_direct_roles(self):
         where, params = H._where({"kind": "company", "slug": "acme-corp", "company": "Acme Corp"})

@@ -938,7 +938,6 @@ var PH_ON = PH_KEY.indexOf("__") !== 0;
 var PH_READY = false, PH_PENDING = [];
 // One event bus for every analytics destination (docs/observability.md, "Product events").
 //   PostHog   every event; cookieless until consent (see initPostHog's persistence).
-//   GA4       the funnel events below, through GTM's dataLayer, only after consent.
 //   Clarity   the same events as recording markers, only after consent.
 // Sentry owns server errors and PostHog owns browser exceptions, so nothing here goes to
 // Sentry. Throttled at the source, because the free tiers bill per event and a double
@@ -967,20 +966,8 @@ function _trackAllowed(name, props){
   _trackLast[name] = now; _trackLast[sig] = now;
   return ++_trackN <= TRACK_PAGE_CAP;
 }
-// GA4 parameters: primitives only, at most 25, strings cut to 100 characters (GA4's limits).
-function _gaParams(props){
-  var out = {}, n = 0;
-  Object.keys(props || {}).forEach(function(k){
-    var v = props[k];
-    if (n >= 24 || v == null || typeof v === "object" || typeof v === "function") return;
-    out[k.replace(/[^A-Za-z0-9_]/g, "_").slice(0, 40)] = typeof v === "string" ? v.slice(0, 100) : v;
-    n++;
-  });
-  return out;
-}
 function mirrorEvent(name, props){
   if (!MIRROR_EVENTS[name] || !analyticsConsented()) return;
-  try { if (window.dataLayer) window.dataLayer.push(Object.assign({ event: name }, _gaParams(props))); } catch (e) {}
   try { if (window.clarity) window.clarity("event", name); } catch (e) {}
 }
 // E2E only (?e2e_bypass=1, which the server honours only with ENABLE_DEV_BYPASS): the
@@ -1028,14 +1015,13 @@ function track(name, props){
   try { window.posthog.capture(name, props); }
   catch (e) {}
 }
-// The person behind the events. PostHog gets the id and the properties; GA4 gets the id as
-// user_id and Clarity gets it as its custom id (Clarity hashes it in the browser) plus the
+// The person behind the events. PostHog gets the id and the properties; Clarity gets its
+// custom id (Clarity hashes it in the browser) plus the
 // plan as a tag, both only after consent and re-sent when consent arrives later.
 var _lastIdentity = null;
 function mirrorIdentity(){
   if (!_lastIdentity || !analyticsConsented()) return;
   var id = _lastIdentity[0], props = _lastIdentity[1] || {};
-  try { if (window.dataLayer) window.dataLayer.push({ event: "identify", user_id: id, plan_tier: props.plan_tier || props.plan || "" }); } catch (e) {}
   try {
     if (window.clarity) {
       window.clarity("identify", id);
@@ -6683,6 +6669,8 @@ function renderList(){
     // "Loading…", not "0 jobs": a count of zero while the request is in flight reads as
     // "nothing matches you", which is the one thing it does not mean.
     $("count").textContent = t("loading");
+    // The placeholders are short. Keep the list's height so a redraw cannot throw the reader to the top.
+    if (window.scrollY > 0 && box.offsetHeight) box.style.minHeight = box.offsetHeight + "px";
     box.innerHTML = '<div class="sk"><div class="bar w1"></div><div class="bar w2"></div><div class="bar w3"></div></div>'.repeat(4);
     return;
   }
@@ -6758,6 +6746,7 @@ function renderList(){
   // caller, so a future filter cannot forget to do it.
   var sig = JSON.stringify([state.f, state.q, state.totalCount]);
   if (sig !== state._feedSig) { state._feedSig = sig; state.shown = FEED_PAGE; state.swipeIdx = 0; state.mapCity = null; }
+  if (RETURN && RETURN.path === location.pathname) state.shown = Math.max(RETURN.shown || 0, FEED_PAGE);
   state.shown = Math.min(Math.max(state.shown || FEED_PAGE, FEED_PAGE), list.length);
   // Pages: the whole page is laid out (it is at most 200 rows), with the pager under it.
   if (pagedLayout()) state.shown = list.length;
@@ -6817,12 +6806,14 @@ function renderList(){
       '<button class="btn sm" id="feedRetry">' + esc(t("retry")) + '</button></div>' + html;
   }
   box.innerHTML = html;
+  box.style.minHeight = "";
   box.classList.toggle("as-table", view === "table");
   box.classList.toggle("as-map", view === "map");
   if ($("feedRetry")) $("feedRetry").onclick = function(){ fetchBackendJobs(); };
   wireFeedPaging(list.length);   // with no "show more" row it only drops the old observer
   if (view === "swipe") wireSwipe();
   renderLive();
+  if (view !== "map" && view !== "swipe") resumeReturn();
 }
 
 // How many cards are laid out at once. Not a page of results - everything below the cut
@@ -7491,12 +7482,12 @@ function renderPlan(){
       title = esc(tl("Apply to {n} roles that fit you").replace("{n}", target)) + ' <span class="hint">' +
         esc(tl("{a} of {n} this week").replace("{a}", Math.min(applied, target)).replace("{n}", target)) + '</span>';
       body = '<ul class="plan-roles">' + s.roles.map(function(j){
-        return '<li><button type="button" class="linkbtn" data-detail="' + j.id + '" data-plan-role="1">' + esc(j.role) + '</button> <span class="co">' + esc(j.co || "") + '</span></li>';
+        return '<li><span class="plan-r"><button type="button" class="linkbtn" data-detail="' + j.id + '" data-plan-role="1">' + esc(j.role) + '</button> <span class="co">' + esc(j.co || "") + '</span></span></li>';
       }).join("") + '</ul>';
     } else if (s.k === "confirm") {
       title = esc((s.apps.length === 1 ? tl("Did you apply? 1 role you opened") : tl("Did you apply? {n} roles you opened").replace("{n}", s.apps.length)));
       body = '<ul class="plan-roles">' + s.apps.slice(0, 6).map(function(a){
-        return '<li>' + esc(appTitle(a)) + ' <span class="plan-acts"><button class="btn sm" data-app-applied="' + a.job_id + '">' + esc(tl("Yes")) +
+        return '<li><span class="plan-r">' + esc(appTitle(a)) + '</span><span class="plan-acts"><button class="btn sm" data-app-applied="' + a.job_id + '">' + esc(tl("Yes")) +
           '</button><button class="btn sm" data-app-notapplied="' + a.job_id + '">' + esc(tl("No")) + '</button></span></li>';
       }).join("") + '</ul>';
     } else if (s.k === "follow_up") {
@@ -7504,7 +7495,7 @@ function renderPlan(){
       done = !left.length;
       title = esc((s.apps.length === 1 ? tl("Follow up on 1 application from more than a week ago") : tl("Follow up on {n} applications from more than a week ago").replace("{n}", s.apps.length)));
       body = '<ul class="plan-roles">' + left.slice(0, 6).map(function(a){
-        return '<li>' + esc(appTitle(a)) + ' <button class="btn sm" data-plan-fu="' + a.job_id + '">' + esc(tl("Done")) + '</button></li>';
+        return '<li><span class="plan-r">' + esc(appTitle(a)) + '</span><span class="plan-acts"><button class="btn sm" data-plan-fu="' + a.job_id + '">' + esc(tl("Done")) + '</button></span></li>';
       }).join("") + '</ul>';
     } else {
       done = !!st.resume;
@@ -7516,8 +7507,8 @@ function renderPlan(){
       st.reported = st.reported || {}; st.reported[s.k] = 1; planSave(plan.week, st);
       track("plan_step_done", { step: s.k, week: plan.week, plan_tier: state.planTier || "free" });
     }
-    return '<li class="plan-step' + (done ? ' done' : '') + '"><div class="plan-t"><span class="plan-n" aria-hidden="true">' + (done ? "✓" : (i + 1)) + '</span>' +
-      title + (done ? '<span class="sr-only"> (' + esc(tl("done")) + ')</span>' : '') + '</div>' + (done && s.k !== "apply" ? "" : body) + '</li>';
+    return '<li class="plan-step' + (done ? ' done' : '') + '"><span class="plan-n" aria-hidden="true">' + (done ? "✓" : (i + 1)) + '</span><div class="plan-main"><div class="plan-t">' +
+      title + (done ? '<span class="sr-only"> (' + esc(tl("done")) + ')</span>' : '') + '</div>' + (done && s.k !== "apply" ? "" : body) + '</div></li>';
   }).join("");
   box.hidden = false;
   box.innerHTML = '<section class="hunt-plan" aria-labelledby="planH"><h2 id="planH" class="u-fs18-mb6">' + esc(tl("Your plan this week")) + '</h2>' +
@@ -8980,6 +8971,14 @@ function renderProfile(){
       Math.round(used / Math.max(1, answerable.length) * 100) + '%"></i></span>';
   }
 
+  // Redo onboarding sits beside "Working abroad": the pair goes last and starts in the left
+  // column, so when the other cards are odd in number one of them moves below the pair.
+  var abroad = rows.filter(function(r){ return r[1] === "Working abroad"; });
+  var others = rows.filter(function(r){ return r[1] !== "Working abroad"; });
+  var tail = others.length % 2 ? others.splice(-1, 1) : [];
+  var setupAt = others.length + abroad.length;
+  rows = others.concat(abroad, tail);
+  var setupCard = $("pfSetup");
   $("pfRows").innerHTML = rows.map(function(r){
     // An unset answer is one button that names what it adds ("Add work authorisation"),
     // not "Not set" plus a small Edit link in the corner (design brief O5).
@@ -9002,6 +9001,7 @@ function renderProfile(){
            pfValue(r[1], r[2]) + '</div>' +
            edit + '</div>';
   }).join("");
+  if (setupCard) $("pfRows").insertBefore(setupCard, $("pfRows").children[setupAt] || null);
   renderLayoutCard();
   // Reset to the status view every time Profile is (re)opened, so "Change chat ID" is a
   // deliberate action rather than a state that leaks in from a previous visit.
@@ -9605,6 +9605,217 @@ function trackApplication(jobId, status, remarks, source){
 // server-side, at whatever status. Called lazily when the tab is opened (same pattern
 // as Feedback's fetchFeedbackIdeas), not on every page load - a returning user's
 // application history has no reason to be fetched before they ever look at it.
+// Updating the tracker from the person's own Gmail (gmail_tracker.py). Hidden until the server
+// has a Google client; nothing is read without the box being ticked.
+var GMAIL = null;
+var GMAIL_STAGE = { applied: "Application received", oa: "Assessment", phone_screen: "Phone screen",
+  technical_interview: "Interview", behavioral_interview: "Interview", onsite: "Final round",
+  offer: "Offer", rejected: "Not moving forward" };
+function gmailCall(path, body){
+  var id = state.user ? state.user.id : "dev_admin";
+  var opts = body === undefined ? undefined : { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(Object.assign({ clerk_id: id }, body)) };
+  return authFetch(body === undefined ? path + "?clerk_id=" + encodeURIComponent(id) : path, opts)
+    .then(function(r){ return r.json().then(function(j){ if (!r.ok) throw new Error(j.error || "failed"); return j; }); });
+}
+function loadGmail(){
+  if (finishGmailGrant()) return;
+  gmailCall("/api/gmail/status").then(function(d){
+    GMAIL = d; renderGmail();
+    if (d.connected && d.stale) syncGmail(true);
+  }).catch(function(){});
+}
+// Consent first; if Google access is not there yet, one more permission on the Google sign-in the
+// person already has (Clerk), then back to the tracker to finish.
+function connectGmail(){
+  return gmailCall("/api/gmail/connect", { consent: true }).then(function(d){
+    if (!d.grant) { GMAIL = d; renderGmail(); syncGmail(true); return; }
+    var u = window.Clerk && window.Clerk.user;
+    if (!u) throw new Error(tl("Sign in to connect Gmail."));
+    var google = (u.externalAccounts || []).filter(function(a){ return /google/.test(a.provider || ""); })[0];
+    var opts = { additionalScopes: [d.grant], redirectUrl: location.origin + "/saved?gmail=granted" };
+    var asked = google && google.reauthorize ? google.reauthorize(opts)
+      : u.createExternalAccount(Object.assign({ strategy: "oauth_google" }, opts));
+    try { sessionStorage.setItem("guaq.gmailConsent", "1"); } catch (e) {}
+    return asked.then(function(acc){
+      var next = acc && acc.verification && acc.verification.externalVerificationRedirectURL;
+      if (!next) throw new Error(tl("Could not open Google. Try again."));
+      location.assign(String(next));
+    });
+  });
+}
+function finishGmailGrant(){
+  var agreed = false;
+  try { agreed = sessionStorage.getItem("guaq.gmailConsent") === "1" && /[?&]gmail=granted/.test(location.search); } catch (e) {}
+  if (!agreed) return false;
+  try { sessionStorage.removeItem("guaq.gmailConsent"); } catch (e) {}
+  gmailCall("/api/gmail/connect", { consent: true }).then(function(d){
+    GMAIL = d; renderGmail();
+    if (d.connected) syncGmail(false); else toast(tl("Google did not grant access to your mail."));
+  }).catch(function(err){ toast(err.message); });
+  return true;
+}
+function syncGmail(quiet){
+  var btn = $("gmailSync");
+  if (btn) { btn.disabled = true; btn.textContent = tl("Checking"); }
+  gmailCall("/api/gmail/sync", {}).then(function(d){
+    GMAIL = d; renderGmail();
+    if (d.applied) { fetchApplications(); toast(tl("Updated {n} from your email").replace("{n}", d.applied)); }
+    else if (!quiet) toast(tl("No new stages in your email"));
+  }).catch(function(e){ renderGmail(); if (!quiet) toast(e.message); });
+}
+function renderGmail(){
+  var box = $("gmailBox");
+  if (!box) return;
+  if (!GMAIL || !GMAIL.enabled) { box.hidden = true; box.innerHTML = ""; return; }
+  box.hidden = false;
+  if (!GMAIL.connected) {
+    box.innerHTML = '<section class="gm" aria-labelledby="gmH"><h2 id="gmH">' + esc(tl("Let your email update this list")) + '</h2>' +
+      '<p>' + esc(tl("Connect the Gmail you apply with. When an employer's application system writes to you, the role moves to that stage.")) + '</p>' +
+      '<label class="gm-ok"><input type="checkbox" id="gmailAgree"> <span>' + esc(tl("I agree that Employed reads the sender, subject and preview of recent mail from application systems, and keeps only the employer, the stage and the date.")) +
+      ' <a href="/privacy-policy">' + esc(tl("Privacy policy")) + '</a></span></label>' +
+      '<button type="button" class="btn sm" id="gmailConnect">' + esc(tl("Connect Gmail")) + '</button></section>';
+    return;
+  }
+  var rows = (GMAIL.updates || []).map(function(u){
+    var what = (u.company || "") + " · " + tl(GMAIL_STAGE[u.stage] || u.stage) + (u.date ? " · " + u.date : "");
+    var note = u.state === "applied" ? tl("Moved in your list") : tl("Not matched to a role here");
+    return '<li><span><b>' + esc(what) + '</b><span class="gm-note">' + esc(note) + '</span></span>' +
+      (u.state === "applied" ? '<button type="button" class="linkbtn" data-gmail="undo" data-id="' + esc(u.id) + '">' + esc(tl("Undo")) + '</button>'
+        : '<button type="button" class="linkbtn" data-gmail="dismiss" data-id="' + esc(u.id) + '">' + esc(tl("Dismiss")) + '</button>') + '</li>';
+  }).join("");
+  box.innerHTML = '<section class="gm" aria-labelledby="gmH"><div class="gm-h"><h2 id="gmH">' + esc(tl("From your email")) + '</h2>' +
+    '<span><button type="button" class="btn sm" id="gmailSync">' + esc(tl("Check now")) + '</button> ' +
+    '<button type="button" class="linkbtn" id="gmailOff">' + esc(tl("Disconnect Gmail")) + '</button></span></div>' +
+    (rows ? '<ul>' + rows + '</ul>' : '<p class="hint">' + esc(tl("Nothing yet. New application mail shows up here.")) + '</p>') + '</section>';
+}
+document.addEventListener("click", function(e){
+  var t = e.target;
+  if (t.id === "gmailConnect") {
+    var ok = $("gmailAgree");
+    if (!ok || !ok.checked) { toast(tl("Tick the box to agree first")); if (ok) ok.focus(); return; }
+    t.disabled = true;
+    connectGmail().catch(function(err){ t.disabled = false; toast(err.message); });
+  } else if (t.id === "gmailSync") {
+    syncGmail(false);
+  } else if (t.id === "gmailOff") {
+    gmailCall("/api/gmail/disconnect", {}).then(function(d){ GMAIL = d; renderGmail(); toast(tl("Gmail disconnected")); })
+      .catch(function(err){ toast(err.message); });
+  } else if (t.dataset && t.dataset.gmail) {
+    gmailCall("/api/gmail/update", { id: t.dataset.id, action: t.dataset.gmail }).then(function(d){
+      GMAIL = d; renderGmail(); fetchApplications();
+    }).catch(function(err){ toast(err.message); });
+  }
+});
+
+// Resources: the published guides, ordered for this person by plain tag and title matches.
+var RESOURCES = null;
+function loadResources(){
+  renderResources();
+  if (RESOURCES) return;
+  fetch("/blogs/index.json").then(function(r){ return r.json(); }).then(function(d){
+    RESOURCES = (d.posts || []).filter(function(p){ return Date.parse(p.published_at) <= Date.now(); });
+    renderResources();
+  }).catch(function(){ RESOURCES = []; renderResources(); });
+}
+var COUNTRY_TAG = { india: "india", us: "united-states", uk: "united-kingdom" };
+function resourceWants(){
+  var p = state.profile || {}, wants = [];
+  (p.cities || []).forEach(function(c){
+    var key = String(c).toLowerCase().replace(/[^a-z]+/g, "-");
+    wants.push({ tag: key === "bangalore" ? "bengaluru" : key, weight: 4, why: titleCase(c) });
+  });
+  (p.location_countries || []).forEach(function(c){ if (COUNTRY_TAG[c]) wants.push({ tag: COUNTRY_TAG[c], weight: 2, why: placeLabel(c) }); });
+  var words = {};
+  (p.categories || []).forEach(function(c){ String(c).split(/[\/_]/).forEach(function(w){ if (w.length > 3 && w !== "engineering") words[w] = 1; }); });
+  (p.skills || []).forEach(function(s){ if (String(s).length > 2) words[String(s).toLowerCase()] = 1; });
+  Object.keys(words).forEach(function(w){ wants.push({ tag: w, weight: 3, why: titleCase(w), inTitle: true }); });
+  if (p.grad_year || p.stage === "college" || p.stage === "recent") {
+    wants.push({ tag: "freshers", weight: 3, why: tl("Early career") });
+    wants.push({ tag: "eligibility", weight: 2, why: tl("Eligibility") });
+  }
+  wants.push({ tag: "job-search", weight: 1, why: tl("Job search") });
+  wants.push({ tag: "applications", weight: 1, why: tl("Applications") });
+  return wants;
+}
+function rankResources(posts, wants){
+  return posts.map(function(p){
+    var score = 0, why = [];
+    wants.forEach(function(w){
+      var hit = (p.tags || []).indexOf(w.tag) > -1 ||
+        (w.inTitle && (" " + p.title.toLowerCase() + " ").indexOf(" " + w.tag + " ") > -1);
+      if (hit) { score += w.weight; if (why.indexOf(w.why) < 0) why.push(w.why); }
+    });
+    return { post: p, score: score, why: why.slice(0, 3) };
+  }).sort(function(a, b){ return b.score - a.score || Date.parse(b.post.published_at) - Date.parse(a.post.published_at); });
+}
+function renderResources(){
+  var box = $("resList");
+  if (!box) return;
+  if (!RESOURCES) { box.innerHTML = '<p class="hint" role="status">' + esc(tl("Loading")) + '</p>'; return; }
+  if (!RESOURCES.length) { box.innerHTML = '<p class="hint">' + esc(tl("Could not load the guides.")) + ' <a href="/blogs">' + esc(tl("Open the blog")) + '</a></p>'; return; }
+  box.innerHTML = '<ul class="res">' + rankResources(RESOURCES, resourceWants()).slice(0, 10).map(function(r){
+    var p = r.post;
+    return '<li><a href="/blogs/' + esc(p.slug) + '">' + esc(p.title) + '</a><p>' + esc(p.description) + '</p><span class="res-meta">' +
+      (r.why.length ? esc(tl("For you:") + " " + r.why.join(", ")) + " · " : "") + esc(p.reading_time_minutes + " " + tl("min read")) + '</span></li>';
+  }).join("") + '</ul><p><a href="/blogs">' + esc(tl("All guides")) + ' →</a></p>';
+}
+
+// Skills backed by the person's own public GitHub work (work_evidence.py). Private to them.
+var EVIDENCE = null;
+function evidenceCall(path, post){
+  var id = state.user ? state.user.id : "dev_admin";
+  return authFetch(post ? path : path + "?clerk_id=" + encodeURIComponent(id), post ? { method: "POST",
+    headers: { "Content-Type": "application/json" }, body: JSON.stringify({ clerk_id: id }) } : undefined)
+    .then(function(r){ return r.json().then(function(j){ if (!r.ok) throw new Error(j.error || "failed"); return j; }); });
+}
+function loadEvidence(){
+  evidenceCall("/api/evidence").then(function(d){ EVIDENCE = d; renderEvidence(); }).catch(function(){});
+}
+function renderEvidence(){
+  var box = $("evidenceBox");
+  if (!box || !EVIDENCE) return;
+  var g = EVIDENCE.github;
+  if (!g) {
+    box.innerHTML = '<section class="gm" aria-labelledby="evH"><h2 id="evH">' + esc(tl("Your evidence")) + '</h2><p>' +
+      esc(tl("Back up your skills with your own public work. Only you see it.")) + '</p>' +
+      '<button type="button" class="btn sm" id="evAdd">' + esc(tl("Add GitHub")) + '</button></section>';
+    return;
+  }
+  var chips = (EVIDENCE.skills || []).map(function(s){
+    var ok = s.state === "corroborated";
+    return '<li><b>' + esc(s.skill) + '</b><span class="gm-note">' + esc(ok ? s.proof : tl("Self-attested. Not seen in public work, which does not count against you.")) + '</span></li>';
+  }).join("");
+  box.innerHTML = '<section class="gm" aria-labelledby="evH"><div class="gm-h"><h2 id="evH">' + esc(tl("Your evidence")) + '</h2>' +
+    '<span><button type="button" class="btn sm" id="evAdd">' + esc(tl("Check again")) + '</button> ' +
+    '<button type="button" class="linkbtn" id="evDrop">' + esc(tl("Remove")) + '</button></span></div>' +
+    '<p><a href="' + esc(g.url) + '" target="_blank" rel="noopener">' + esc(g.login) + '</a> · ' +
+    esc(g.repos + " " + tl("repositories of your own") + " · " + g.merged_prs + " " + tl("merged pull requests")) +
+    (g.languages.length ? " · " + esc(g.languages.join(", ")) : "") + '</p>' +
+    (chips ? '<ul>' + chips + '</ul>' : '<p class="hint">' + esc(tl("Add skills to your profile to see which your work backs up.")) + '</p>') +
+    '</section>';
+}
+function addEvidence(){
+  var btn = $("evAdd");
+  if (btn) { btn.disabled = true; btn.textContent = tl("Checking"); }
+  evidenceCall("/api/evidence/refresh", true).then(function(d){
+    if (d.connect) {
+      // Connecting through Clerk proves the account is theirs; we never ask for a username.
+      var u = window.Clerk && window.Clerk.user;
+      if (!u) throw new Error(tl("Sign in to connect GitHub."));
+      return u.createExternalAccount({ strategy: d.connect, redirectUrl: location.origin + "/profile" }).then(function(acc){
+        var next = acc && acc.verification && acc.verification.externalVerificationRedirectURL;
+        if (next) location.assign(String(next));
+      });
+    }
+    EVIDENCE = d; renderEvidence();
+  }).catch(function(e){ renderEvidence(); toast(e.message); });
+}
+document.addEventListener("click", function(e){
+  if (e.target.id === "evAdd") addEvidence();
+  else if (e.target.id === "evDrop") evidenceCall("/api/evidence/remove", true).then(function(d){ EVIDENCE = d; renderEvidence(); });
+});
+
 function fetchApplications(){
   return authFetch("/api/user/applications?clerk_id=" +
                    encodeURIComponent(state.user ? state.user.id : "dev_admin"))
@@ -12311,7 +12522,7 @@ function restoreFiltersPref(){
 var ORG_TYPE_LABEL = { mnc: "MNC", startup: "Startup", large_company: "Large company" };
 var SCREEN_PATHS = { feed: "/feed", saved: "/saved", refer: "/referrals",
                      feedback: "/feedback", notifications: "/notifications",
-                     profile: "/profile", settings: "/settings", api: "/api-mcp" };
+                     profile: "/profile", settings: "/settings", api: "/api-mcp", resources: "/resources" };
 function screenForPath(p){
   p = (p || "/").replace(/\/+$/, "") || "/";
   if (p === "/profile/edit") return "profile";
@@ -12324,7 +12535,7 @@ function screenForPath(p){
 // tab or history entry that says where it leads). Labels match the nav.
 var SCREEN_TITLES = {feed: "Your feed", saved: "Tracker", refer: "Invite friends",
   feedback: "Feedback", notifications: "Notifications", profile: "Profile",
-  settings: "Settings", api: "API and MCP"};
+  settings: "Settings", api: "API and MCP", resources: "Resources"};
 function setScreenTitle(s){
   var label = SCREEN_TITLES[s] || SCREEN_TITLES.feed;
   try { document.title = label + " · Employed"; } catch (e) {}
@@ -12349,11 +12560,59 @@ document.addEventListener("visibilitychange", function(){
   if (document.visibilityState === "hidden") { BUILD.hiddenAt = Date.now(); return; }
   checkBuild(BUILD.hiddenAt ? Date.now() - BUILD.hiddenAt : 0);
 });
+// Back lands where you came from (owner, 2026-12-24). Within the app each screen's scroll is
+// remembered and restored on Back; a tab click still opens at the top. Leaving the app for a
+// public page and coming back reloads it, so the place is kept in sessionStorage as well.
+var SCROLL = {};
+if (window.history && "scrollRestoration" in window.history) window.history.scrollRestoration = "manual";
+function restoreScroll(y){
+  var until = Date.now() + 4000, stopped = false;
+  var events = ["wheel", "touchstart", "keydown", "pointerdown"];
+  function byHand(){ RETURN = null; stop(); }
+  function stop(){ stopped = true; events.forEach(function(t){ window.removeEventListener(t, byHand); }); }
+  events.forEach(function(t){ window.addEventListener(t, byHand, { passive: true }); });
+  // The content may still be arriving or redrawing, so keep the place until it has held for
+  // a moment, and give up the moment the person scrolls or clicks.
+  var held = 0;
+  (function tick(){
+    if (stopped) return;
+    if (Math.abs(window.scrollY - y) > 2) { window.scrollTo(0, y); held = 0; }
+    else if (!held) held = Date.now();
+    if (Date.now() < until && (!held || Date.now() - held < 1200)) requestAnimationFrame(tick);
+    else stop();
+  })();
+}
+var RETURN = (function(){
+  try {
+    var nav = performance.getEntriesByType("navigation")[0];
+    var saved = JSON.parse(sessionStorage.getItem("guaq.back") || "null");
+    sessionStorage.removeItem("guaq.back");
+    if (!saved || !nav || (nav.type !== "back_forward" && nav.type !== "reload")) return null;
+    return saved.path === location.pathname && saved.y > 0 ? saved : null;
+  } catch (e) { return null; }
+})();
+window.addEventListener("pagehide", function(){
+  try {
+    sessionStorage.setItem("guaq.back", JSON.stringify(
+      { path: location.pathname, y: Math.round(window.scrollY), shown: state.shown || 0 }));
+  } catch (e) {}
+});
+// Coming back reloads the app, and the feed can draw twice: last visit's rows at once, then the
+// live answer. The place is kept until the feed has settled (or ten seconds have passed).
+function resumeReturn(){
+  if (!RETURN || RETURN.path !== location.pathname) return;
+  restoreScroll(RETURN.y);
+  var settled = !state.loading && !state.profilePending && !document.body.dataset.fetching;
+  if (settled || performance.now() > 10000) RETURN = null;
+}
 function go(s, opts){
   if (BUILD.stale && !(opts && opts.history === "none")) { location.assign(SCREEN_PATHS[s] || "/feed"); return; }
   if (s !== "feed") document.body.classList.remove("map-view");
   var histMode = (opts && opts.history) || "push";
   var path = SCREEN_PATHS[s] || "/feed";
+  // Popping back onto the screen already showing (closing a job) must not move the page.
+  var stay = histMode === "none" && state.screen === s;
+  if (state.screen && state.screen !== s) SCROLL[state.screen] = window.scrollY;
   if (window.history && window.history.pushState && location.pathname !== path) {
     try {
       if (histMode === "push") window.history.pushState({ screen: s }, "", path);
@@ -12361,8 +12620,10 @@ function go(s, opts){
     } catch (e) { /* file:// and other opaque origins reject this; navigation still works */ }
   }
   state.screen = s;
+  // An open job locks the page's scroll below 1301px; that lock belongs to the feed only.
+  document.body.classList.toggle("detail-open", s === "feed" && state.sel !== null);
   setScreenTitle(s);
-  ["feed", "saved", "refer", "feedback", "notifications", "profile", "settings", "api"].forEach(function(x){
+  ["feed", "saved", "refer", "feedback", "notifications", "profile", "settings", "api", "resources"].forEach(function(x){
     var el = $("s-" + x);
     if (el) el.classList.toggle("on", x === s);
   });
@@ -12372,14 +12633,18 @@ function go(s, opts){
   // Close the mobile hamburger dropdown on navigation.
   $("tabs").classList.remove("open");
   $("navHamburger").setAttribute("aria-expanded", "false");
-  if (s === "saved") { renderSaved(); fetchApplications(); }
+  if (s === "saved") { renderSaved(); fetchApplications(); loadGmail(); }
   if (s === "refer") renderRefer();
   if (s === "feedback") { renderFeedback(); fetchFeedbackIdeas(); }
   if (s === "notifications") loadNotifications();
-  if (s === "profile") renderProfile();
+  if (s === "profile") { renderProfile(); loadEvidence(); }
   if (s === "settings") { renderProfile(); loadNotifications(); if (state.notifPrefs) renderNotifPrefsCard(); else loadNotificationPrefs(); }
   if (s === "api") renderProfile();
+  if (s === "resources") loadResources();
+  if (stay) return;
   window.scrollTo(0, 0);
+  if (histMode === "none" && SCROLL[s]) restoreScroll(SCROLL[s]);
+  else if (s !== "feed") resumeReturn();   // the feed resumes once its rows are drawn
 }
 
 // Called wherever the shell is revealed, by any of the sign-in paths. Opens the screen
@@ -17306,8 +17571,14 @@ window.addEventListener("popstate", function(e){
   // Back leaving the app entirely (it used to land on the pre-sign-in landing page and
   // re-bootstrap, which is the "couple seconds lag" that was reported).
   var goingToJob = e.state && e.state.job != null;
-  if (state.sel !== null && !goingToJob) { closeDetail({ fromPopstate: true }); return; }
-  if (goingToJob) { openJob(e.state.job); return; }
+  if (state.sel !== null && !goingToJob && state.screen === "feed") { closeDetail({ fromPopstate: true }); return; }
+  if (goingToJob) {
+    // Back from another screen onto an open job: return to the feed where it was, adding
+    // nothing to history, and open the job only if it is not the one already open.
+    if (state.screen !== "feed") go("feed", { history: "none" });
+    if (state.sel !== e.state.job) openJob(e.state.job, { fromPopstate: true });
+    return;
+  }
   var s = (e.state && e.state.screen) || screenForPath(location.pathname);
   go(s, { history: "none" });
 });
@@ -17379,7 +17650,7 @@ document.addEventListener("keydown", function(e){
    Back button skipped straight past the feed to whatever preceded it - the pre-sign-in
    landing page - which then re-bootstrapped the whole app. Now Back closes the sheet,
    which is what Back means when something is open on top of the page. */
-function openJob(id){
+function openJob(id, opts){
   if (state.screen !== "feed") go("feed");
   var wasOpen = state.sel !== null;
   state.sel = id;
@@ -17402,7 +17673,7 @@ function openJob(id){
   if (dt) dt.focus({ preventScroll: true });
   // Only push once per open - re-tapping another card while the sheet is up replaces
   // rather than stacking, or Back would have to be pressed once per card viewed.
-  if (window.history && window.history.pushState) {
+  if (!(opts && opts.fromPopstate) && window.history && window.history.pushState) {
     try {
       var st = { screen: "feed", job: id };
       if (wasOpen) window.history.replaceState(st, "", location.pathname);

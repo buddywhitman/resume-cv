@@ -196,6 +196,7 @@ SKILL_LABEL: dict[str, str] = {
     "node": "Node.js", "html": "HTML", "css": "CSS", "gpu": "GPU", "ios": "iOS", "api": "API",
     "sap": "SAP", "salesforce": "Salesforce", "servicenow": "ServiceNow", "github": "GitHub",
     "gitlab": "GitLab", "openai": "OpenAI", "tensorflow": "TensorFlow", "numpy": "NumPy",
+    "dynamodb": "DynamoDB", "cockroachdb": "CockroachDB", "oracle_db": "Oracle Database",
 }
 
 

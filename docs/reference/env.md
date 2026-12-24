@@ -3,7 +3,7 @@
 
 # Environment variables
 
-Every variable the code reads (197; 74 explained nowhere else yet). Defaults are as written in code. Secrets have no default and are never logged.
+Every variable the code reads (199; 74 explained nowhere else yet). Defaults are as written in code. Secrets have no default and are never logged.
 
 | Variable | Default in code | Read in | Explained in |
 | --- | --- | --- | --- |
@@ -32,7 +32,7 @@ Every variable the code reads (197; 74 explained nowhere else yet). Defaults are
 | `BREVO_API_KEY` | "" | email_alerts.py | docs/dashboard.md, scraper/env.example |
 | `CLERK_FRONTEND_API` | "clerk.guaqai.me" | dashboard.py, security_engine.py | docs/adr/008-real-auth-honest-data-and-consolidated-schema.md, docs/dashboard.md, docs/deployment/beta.md |
 | `CLERK_PUBLISHABLE_KEY` | "pk_live_Y2xlcmsuZ3VhcWFpLm1lJA" | dashboard.py | docs/dashboard.md, docs/deployment/beta.md, scraper/env.example |
-| `CLERK_SECRET_KEY` | "" | account_deletion.py, clerk_oauth.py, clerk_orgs.py, dashboard.py +1 | docs/deployment/beta.md, scraper/env.example |
+| `CLERK_SECRET_KEY` | "" | account_deletion.py, clerk_oauth.py, clerk_orgs.py, dashboard.py +2 | docs/deployment/beta.md, scraper/env.example |
 | `CLERK_WEBHOOK_SIGNING_SECRET` | "" | security_engine.py | docs/adr/009-billing-webhook-sync-and-responsive-header-fixes.md, docs/dashboard.md, docs/deployment/edge_node.md |
 | `COVERAGE_PSQL_CMD` | (none) | scripts/audits/city_coverage.py | - |
 | `CUSTOM_SITE_MIN_GAP` | "2.0" | custom_site.py | docs/ingestion.md |
@@ -102,6 +102,7 @@ Every variable the code reads (197; 74 explained nowhere else yet). Defaults are
 | `GITHUB_ACTIONS` | (none) | research_ledger.py | - |
 | `GITHUB_SHA` | (none) | research_ledger.py | - |
 | `GITHUB_TOKEN` | "" | scraper.py | CLAUDE.md, docs/releasing.md, scraper/env.example |
+| `GMAIL_TRACKER` | "" | gmail_tracker.py | docs/plan/gmail-tracker-feasibility.md, scraper/env.example |
 | `GROQ_API_KEY` | "" | mem0_store.py | - |
 | `GUAQ_API_BASE` | ""; "https://jobs.guaqai.me" | guaq_cli.py, guaq_client.py, guaq_mcp.py | - |
 | `GUAQ_API_KEY` | "" | guaq_cli.py, guaq_client.py, guaq_mcp.py | docs/adr/026-frictionless-mcp-and-cli-packaging.md |
@@ -117,6 +118,7 @@ Every variable the code reads (197; 74 explained nowhere else yet). Defaults are
 | `HOST_CONCURRENCY` | "4" | crawl_policy.py | scraper/env.example |
 | `HUB_COLD_RENDERS` | "2" | dashboard.py | docs/dashboard.md |
 | `HUB_COLD_WAIT_S` | "6" | dashboard.py | docs/dashboard.md |
+| `HUB_PREWARM_PAUSE_S` | "3" | dashboard.py | docs/dashboard.md, scraper/env.example |
 | `HUB_STATEMENT_TIMEOUT_MS` | "15000" | dashboard.py | docs/dashboard.md |
 | `INDEXNOW_DISABLED` | "" | job_hubs.py | - |
 | `INDEXNOW_KEY` | "employed-indexnow-4a8b792c68f1418e9508bf0304d44549" | dashboard.py, scripts/maintenance/ping_indexnow.py | docs/adr/029-automated-seo-geo-blog-infrastructure.md |
@@ -182,7 +184,7 @@ Every variable the code reads (197; 74 explained nowhere else yet). Defaults are
 | `SCRAPE_CONCURRENCY` | "12" | scraper.py | docs/ARCHITECTURE.md, docs/adr/014-concurrent-scraping-and-config-precedence.md, docs/ingestion.md |
 | `SCRAPE_ROLE_TYPE` | "all"; default | scraper.py | docs/adr/011-ingest-time-classification-and-full-role-coverage.md, docs/adr/012-new-grad-tier-and-classification-accuracy.md, docs/adr/014-concurrent-scraping-and-config-precedence.md |
 | `SCRAPE_SHARDS` | "1" | scraper.py | docs/ingestion.md |
-| `SECRETS_ENC_KEY` | "" | secret_box.py | docs/dashboard.md |
+| `SECRETS_ENC_KEY` | "" | secret_box.py | docs/dashboard.md, scraper/env.example |
 | `SENTRY_DSN` | "" | telemetry.py | docs/dashboard.md, docs/handoff.md, docs/observability.md |
 | `SENTRY_ENVIRONMENT` | "production" | telemetry.py | scraper/env.example |
 | `SENTRY_PROFILE_SAMPLE_RATE` | "0.1" | telemetry.py | scraper/env.example |

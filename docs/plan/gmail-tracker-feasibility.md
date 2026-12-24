@@ -1,6 +1,7 @@
 # Updating the tracker from a job seeker's email: feasibility
 
-Status: proposal, 2026-12-23. Nothing is built. The goal is that when an employer writes "we've
+Status, 2026-12-24: the owner chose option C (Gmail API) and it is built (`scraper/gmail_tracker.py`), off until a
+Google OAuth client is configured; see "What is built" below. The comparison is the 2026-12-23 proposal. The goal is that when an employer writes "we've
 received your application", "please take this assessment" or "we won't be moving forward", the
 matching row in the person's tracker moves to that stage without them typing it.
 
@@ -74,3 +75,22 @@ status only listed test users (at most 100) can connect and their access expires
 ([audience rules](https://support.google.com/cloud/answer/15549945)), and an unverified published app
 is capped at 100 users who see a warning screen
 ([app states](https://developers.google.com/identity/protocols/oauth2/production-readiness/overview)).
+
+## What is built (2026-12-24)
+
+`gmail_tracker.py`, the card on the tracker screen and the privacy policy section. It uses the existing verified
+Google OAuth client through Clerk: connecting asks for one extra permission (`gmail.readonly`) on the person's
+Google sign-in, so there is no second client, redirect URI or stored token. It searches only the sender domains of
+application systems, reads sender, subject and preview, stores employer, stage and date, applies a stage only when
+exactly one tracked role matches and the move is forward, and offers undo. Sync runs when the tracker is opened (at
+most every six hours) or on "Check now".
+
+To switch it on (owner):
+
+1. In Google Cloud (the project of the Clerk Google client), enable the Gmail API and add the
+   `.../auth/gmail.readonly` scope on the OAuth consent screen.
+2. Set `GMAIL_TRACKER=1` on the server.
+3. `gmail.readonly` is a restricted scope (not a "sensitive" one): the existing verification does not cover it.
+   Until Google verifies it, people see an "unverified app" warning and at most 100 can grant it; public use needs
+   restricted-scope verification and the yearly security assessment above.
+

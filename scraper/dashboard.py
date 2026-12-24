@@ -70,6 +70,8 @@ import api_keys
 import apply_tracking
 import position_swap
 import campus
+import gmail_tracker
+import work_evidence
 import briefs
 import reel_pack
 import adopters
@@ -1886,7 +1888,8 @@ def _schema_fingerprint() -> str:
              risk_engine.RISK_TABLES_SQL, device_manager.SCHEMA_SQL, _entities.SCHEMA_SQL,
              orgs.SCHEMA_SQL, employer_pilot.SCHEMA_SQL, api_keys.SCHEMA_SQL, company_alerts.SCHEMA_SQL,
              company_alerts.NOTICES_SQL, coverage_requests.SCHEMA_SQL, campus.SCHEMA_SQL, campus_seats.SCHEMA_SQL, briefs.SCHEMA_SQL, SETTINGS_SCHEMA_SQL,
-             apply_tracking.SCHEMA_SQL, ADMIN_EMAIL, ADMIN_PASSWORD_HASH, surveys.SCHEMA_SQL, ops_crm.SCHEMA_SQL]
+             apply_tracking.SCHEMA_SQL, ADMIN_EMAIL, ADMIN_PASSWORD_HASH, surveys.SCHEMA_SQL, ops_crm.SCHEMA_SQL,
+             gmail_tracker.SCHEMA_SQL, work_evidence.SCHEMA_SQL]
     return hashlib.sha256("\x00".join(parts).encode("utf-8")).hexdigest()
 
 
@@ -1959,6 +1962,8 @@ def init_db_schema():
                 cur.execute(briefs.SCHEMA_SQL)
                 cur.execute(surveys.SCHEMA_SQL)
                 cur.execute(ops_crm.SCHEMA_SQL)
+                cur.execute(gmail_tracker.SCHEMA_SQL)
+                cur.execute(work_evidence.SCHEMA_SQL)
             except Exception as e:
                 conn.rollback()
                 log.warning("apply tracking schema not applied (%s)", e)
@@ -2961,6 +2966,7 @@ PLAN_TIERS = ("free", "pro", "ultimate")
 # dashboard_template.html - a path here that the client does not know opens the feed, and
 # a path the client pushes that is missing here 404s on reload, which is worse.
 APP_SCREEN_PATHS = frozenset({
+    "/resources",
     "/feed", "/saved", "/referrals", "/feedback", "/notifications", "/profile", "/profile/edit",
     "/settings", "/api-mcp",
 })
@@ -7732,6 +7738,27 @@ class DashboardHandler(BaseHTTPRequestHandler):
         self.send_header("Cache-Control", "no-cache, no-store, must-revalidate, max-age=0")
         self.end_headers()
 
+    def _gmail(self, work):
+        """Run one tracker or evidence call in a transaction and answer with what it returns."""
+        conn = db_pool.getconn() if db_pool else None
+        if not conn:
+            self.send_json({"error": "database unavailable"}, 503)
+            return
+        try:
+            with conn.cursor() as cur:
+                out = work(cur)
+            conn.commit()
+            self.send_json(out, cache_control="no-store")
+        except gmail_tracker.GmailError as e:
+            conn.rollback()
+            self.send_json({"error": str(e)}, 502)
+        except Exception:
+            conn.rollback()
+            log.exception("gmail tracker request failed")
+            self.send_json({"error": "Something went wrong. Try again."}, 500)
+        finally:
+            db_pool.putconn(conn)
+
     def do_OPTIONS(self):
         self.send_response(200)
         self.send_cors_headers()
@@ -9691,7 +9718,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
         elif path == "/api/campus/sample":
             # The /campus demo dashboard: made-up numbers from the batch typed, never a DB read.
             q1 = lambda k: (query.get(k) or [None])[0]   # noqa: E731
-            self.send_json(campus.sample(q1("batch"), q1("degree"), q1("branch"), q1("students")),
+            self.send_json(campus.sample(q1("batch"), q1("field"), q1("spec"), q1("students"),
+                                         q1("level"), q1("geo")),
                            cache_control=_PUBLIC_CACHE)
             return
 
@@ -10323,6 +10351,22 @@ class DashboardHandler(BaseHTTPRequestHandler):
         # row; a job that has since been purged/deactivated still returns its tracked
         # status with whatever fields survive (LEFT JOIN, not INNER) rather than the
         # user's own application history silently losing entries.
+        elif path == "/api/evidence":
+            clerk_id = self.resolve_clerk_id(query.get("clerk_id", ["dev_admin"])[0])
+            if clerk_id == "dev_admin" and not ENABLE_DEV_BYPASS:
+                self.send_json({"github": None, "skills": []})
+                return
+            self._gmail(lambda cur: work_evidence.view(cur, clerk_id))
+            return
+
+        elif path == "/api/gmail/status":
+            clerk_id = self.resolve_clerk_id(query.get("clerk_id", ["dev_admin"])[0])
+            if not gmail_tracker.enabled() or (clerk_id == "dev_admin" and not ENABLE_DEV_BYPASS):
+                self.send_json({"enabled": False, "connected": False, "updates": []})
+                return
+            self._gmail(lambda cur: gmail_tracker.status(cur, clerk_id))
+            return
+
         elif path == "/api/user/fake-door":
             # BL-20: whether the fake-door run is on and this account's price per feature
             # (surveys.py). Who sees a tile is decided in the page.
@@ -12711,6 +12755,56 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 self.send_json({"error": str(e)}, 500)
             return
 
+        elif path in ("/api/gmail/connect", "/api/gmail/sync", "/api/gmail/update", "/api/gmail/disconnect"):
+            clerk_id = self.resolve_clerk_id(body.get("clerk_id", "dev_admin"))
+            if self.refuse_anonymous_write(clerk_id):
+                return
+            if not gmail_tracker.enabled():
+                self.send_json({"error": "Email tracking is not available yet."}, 404)
+                return
+            if path == "/api/gmail/connect":
+                if body.get("consent") is not True:
+                    self.send_json({"error": "Tick the box to agree first."}, 400)
+                    return
+
+                def work(cur):
+                    if not gmail_tracker.connect(cur, clerk_id):
+                        return {**gmail_tracker.status(cur, clerk_id), "grant": gmail_tracker.SCOPE}
+                    analytics.capture("gmail_connected", clerk_id)
+                    return gmail_tracker.status(cur, clerk_id)
+                self._gmail(work)
+                return
+            if path == "/api/gmail/sync":
+                self._gmail(lambda cur: {**gmail_tracker.sync(cur, clerk_id), **gmail_tracker.status(cur, clerk_id)})
+            elif path == "/api/gmail/update":
+                self._gmail(lambda cur: {"ok": gmail_tracker.resolve(cur, clerk_id, str(body.get("id") or ""),
+                                                                     str(body.get("action") or "")),
+                                         **gmail_tracker.status(cur, clerk_id)})
+            else:
+                self._gmail(lambda cur: gmail_tracker.disconnect(cur, clerk_id) or gmail_tracker.status(cur, clerk_id))
+            return
+
+        elif path in ("/api/evidence/refresh", "/api/evidence/remove"):
+            clerk_id = self.resolve_clerk_id(body.get("clerk_id", "dev_admin"))
+            if self.refuse_anonymous_write(clerk_id):
+                return
+            if path == "/api/evidence/remove":
+                self._gmail(lambda cur: work_evidence.remove(cur, clerk_id) or work_evidence.view(cur, clerk_id))
+                return
+            try:
+                token = clerk_oauth.get_provider_token(clerk_id, "oauth_github")
+                found = work_evidence.collect(token) if token else None
+            except Exception as e:
+                log.warning("work evidence read failed for %s: %s", clerk_id, e)
+                self.send_json({"error": "GitHub could not be read. Try again in a minute."}, 502)
+                return
+            if not found:
+                self.send_json({"connect": "oauth_github"})
+                return
+            analytics.capture("evidence_added", clerk_id, source="github")
+            self._gmail(lambda cur: work_evidence.save(cur, clerk_id, found) or work_evidence.view(cur, clerk_id))
+            return
+
         elif path == "/api/user/applications/remove":
             # Untracks a role entirely - "remove from applied under saved tab... and
             # remove other saved roles as well" is one action regardless of which
@@ -14744,17 +14838,16 @@ _LEGAL_LANG_JS = """
 """ % json.dumps(_LEGAL_LANGS, ensure_ascii=False)
 
 # Applied before first paint, so a dark-mode visitor does not see a flash of the light page.
-# Google Tag Manager, as supplied. Module constants, not f-string text: the script has braces.
+# Analytics loader. A module constant, not f-string text: the script has braces.
 # Date of the privacy policy text a person accepts on finishing onboarding (legal/privacy-policy.html).
 PRIVACY_NOTICE_VERSION = "privacy-2026-11-16"
 with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "consent.js"), encoding="utf-8") as _f:
     _CONSENT_JS = _f.read().rstrip("\n")        # one banner for the app shell and every other page
-_GTM_HEAD = ("<!-- Analytics: GTM + Microsoft Clarity (project yx1ahvib3e) load only after consent -->\n"
+_GTM_HEAD = ("<!-- Analytics: Microsoft Clarity (project zy20d3rnq1) loads only after consent -->\n"
              "<script>" + _CONSENT_JS + "</script>")
 # /docs is a pre-built literal, not one of the f-string pages that interpolate _GTM_HEAD:
 # it used to load Microsoft Clarity unconditionally, before anyone answered the banner.
 DOCS_HTML = DOCS_HTML.replace("</head>", _GTM_HEAD + "\n</head>", 1)
-# No <noscript> GTM iframe: it would load Google without consent.
 _GTM_BODY = ""
 
 _LEGAL_THEME_HEAD = (
@@ -14988,7 +15081,7 @@ def render_adopters_page(slug_=None):
     database; raises adopters.Unavailable while there is no result yet. thin: no employer to list today (the route marks it noindex)."""
     thin = False
     if slug_ is None:
-        page = adopters.render_index(PUBLIC_BASE_URL)
+        page = adopters.render_index(PUBLIC_BASE_URL, adopters.counts(db_pool) if db_pool else {})
         path = "intel/adopters"
     else:
         tool = adopters.SLUG_TO_TOOL.get(slug_)
@@ -15001,7 +15094,7 @@ def render_adopters_page(slug_=None):
     head_extra, og_image = demo_videos.film_meta("adopters", PUBLIC_BASE_URL)[1:] if slug_ is None else ("", None)
     return _render_site_page(path, page["title"], page["description"], page["body"], jsonld=page["jsonld"],
                              wide=True, extra_css=b2b_pages.PAGE_CSS, default_light=True,
-                             header=_b2b_header("/intel"), head_extra=head_extra, og_image=og_image), thin
+                             header=_b2b_header("/intel/adopters"), head_extra=head_extra, og_image=og_image), thin
 
 
 def render_demo_page(audience):
@@ -15039,7 +15132,8 @@ def _render_help_page(which, today):
 def render_campus_page():
     """/campus: the campus pilot demo (BL-22), in the site shell."""
     return _render_site_page("campus", campus.TITLE, campus.DESCRIPTION, campus.page_body(), wide=True,
-                             extra_css=campus.PAGE_CSS, default_light=True)
+                             extra_css=b2b_pages.PAGE_CSS + campus.PAGE_CSS, default_light=True,
+                             header=_b2b_header("/intel/universities"))
 
 
 _REEL_PACK: dict = {}
@@ -15115,7 +15209,9 @@ _ROBOTS_ALLOW = ("/", "/bot", "/blogs/", "/jobs/", "/connectors", "/support", "/
                  "/llms.txt", "/llms-full.txt", "/.well-known/", "/assets/")
 _ROBOTS_DISALLOW = ("/api/", "/v1/", "/admin", "/onboarding/", "/feed", "/saved",
                     "/referrals", "/feedback", "/profile", "/settings", "/api-mcp", "/webhook/", "/api/webhooks/",
-                    "/go/", "/mcp", "/oauth/", "/cdn-cgi/")
+                    "/go/", "/mcp", "/oauth/", "/cdn-cgi/",
+                    # Field and level slices of a city map: never indexed, and most of the map's URLs.
+                    "/map/*/*/*", "/*?*e2e_bypass")
 AI_CRAWLERS = ("GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-SearchBot",
                "Claude-User", "PerplexityBot", "Perplexity-User", "Google-Extended",
                "Applebot-Extended", "Bingbot", "DuckAssistBot", "Meta-ExternalAgent",
@@ -15543,6 +15639,47 @@ def render_job_hub(path: str):
         _hub_refresh_async(key, lambda: _render_job_hub_fresh(spec, index, key, wait_s=120))
         return stale
     return _render_job_hub_fresh(spec, index, key)
+
+
+HUB_PREWARM_PAUSE_S = float(os.getenv("HUB_PREWARM_PAUSE_S", "3"))
+
+
+def prewarm_hubs(index=None, pause=HUB_PREWARM_PAUSE_S) -> int:
+    """Render and keep every listed /jobs page that has no saved copy, one at a time.
+
+    A page nobody has opened is built on request, only HUB_COLD_RENDERS at once; the rest get a
+    503, which search crawlers walking the sitemap recorded as server errors (2026-12-24). This
+    never waits for a slot, so a visitor always comes first."""
+    index = index or (job_hubs.get_index(db_pool) if db_pool else None)
+    if not index:
+        return 0
+    built = 0
+    for url, _lastmod in job_hubs.all_urls(index):
+        spec = job_hubs.resolve(url, index)
+        if not spec or spec["kind"] == "root":
+            continue
+        key = "hub:" + job_hubs.url_for(spec)
+        if _hub_disk_path(key).exists():
+            continue
+        try:
+            if _render_job_hub_fresh(spec, index, key, wait_s=0) not in (None, HUB_BUSY):
+                built += 1
+        except Exception:
+            log.exception("hub prewarm failed for %s", key)
+        time.sleep(pause)
+    return built
+
+
+def _prewarm_hubs_forever(first_delay=600, interval=6 * 3600):
+    time.sleep(first_delay)
+    while True:
+        try:
+            n = prewarm_hubs()
+            if n:
+                log.info("hub prewarm: built %d pages", n)
+        except Exception as e:  # never let it die
+            log.warning("hub prewarm: %s", e)
+        time.sleep(interval)
 
 
 def render_map_hub(path: str):
@@ -18048,6 +18185,8 @@ def run_server(port=8050):
     # the time to be fully warm; one that serves at once keeps the short bound.
     _first.join(timeout=90 if hw["ready_file"] else 12)
     threading.Thread(target=_warm_public_caches_forever, kwargs={"first_delay": 240}, daemon=True).start()
+    if not IS_BETA:
+        threading.Thread(target=_prewarm_hubs_forever, name="hub-prewarm", daemon=True).start()
     # Beta has no real traffic and no personal data, and every deploy restarts it: the warm pass
     # (about a dozen heavy panel queries, a minute for the coverage scan alone) then ran on
     # each restart in both containers and sat at the top of the edge node CPU. Prod waits

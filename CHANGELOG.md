@@ -2,6 +2,40 @@
 
 Every production release, newest first. Generated from each promotion pull request (docs/releasing.md); edit the PR body, not this file.
 
+## [1.8.8] - 2026-12-24
+
+**A campus demo, full-screen maps and Back that remembers**
+
+Universities can try a campus demo, and job seekers get full-screen public maps, a Resources tab and better navigation.
+
+### Features
+
+- **Campus demo** — `/campus` covers 13 disciplines and their specialisations, with separate placement, HoD and leadership views. It opens on the HoD view and uses sample data.
+- **Universities page** — View live demo is now the main button, beside the walkthrough film and a trial button that opens the contact form.
+- **Full-screen maps** — country and city maps fill the screen when you are signed out, with See jobs for you and Share.
+- **Resources** — a new tab with guides picked from your profile.
+- **Evidence from your work** — back up skills with your own public GitHub work. Only you see it.
+- **For employers** — `/employers` introduces evidence-backed applicant review and a budgeted AI assessment, open to design partners.
+
+### Bug fixes
+
+- **Back** — going back now returns you to the same place, including with a job open or after leaving the site.
+- **Profile** — the cards line up in pairs and the weekly plan shows one row per role.
+- **Campus on phones** — the page no longer scrolls sideways.
+
+### Improvements
+
+- **Films** — organisation films start when fully in view.
+- **One section nav** — every organisation page carries the same links.
+- **Analytics** — Google Analytics and Google Tag Manager are removed.
+- **Search engines** — only map and job pages with enough roles are listed, and listed pages are prepared ahead of visits.
+
+### Under the hood
+
+- **Gmail application tracking through the Google sign-in is built and switched off until `GMAIL_TRACKER=1`.**
+- **The daily datasets export gets 90 minutes.**
+- **Edge node jobs run less often.**
+
 ## [1.8.7] - 2026-12-24
 
 **The map answers a pin click quickly and shows progress**

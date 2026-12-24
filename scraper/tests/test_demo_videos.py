@@ -164,27 +164,38 @@ class Landing(Base):
             for m in ("<!--vh-open-->", "<!--vh-close-->", "<!--vh-cta-->"):
                 self.assertEqual(body.count(m), 1, (a, m))
 
-    def test_no_files_no_hero_no_markers(self):
-        html = dashboard.render_b2b_page("universities")
-        self.assertNotIn("<!--vh", html)
-        self.assertNotIn("/intel/universities/demo", html)
-        self.assertNotIn("<video class=\"vh-v\"", html)
+    def test_hero_is_the_blurred_workspace_screenshot_not_a_video(self):
+        # Owner, 2026-12-24: the background films went; a screenshot, blurred, keeps the headline readable.
+        for a in b2b_pages.AUDIENCES:
+            html = dashboard.render_b2b_page(a)
+            self.assertNotIn("<!--vh", html)
+            self.assertIn(f"/assets/workspace-{a}.jpg?v=", html)
+            self.assertIn("filter:blur(", html)
+            self.assertNotIn("<video class=\"vh-v\"", html)
+            self.assertNotIn(f"/intel/{a}/demo", html)
 
-    def test_hero_and_cta_with_files(self):
+    def test_demo_button_and_film_with_files(self):
         self.upload_all()
         html = dashboard.render_b2b_page("universities")
-        self.assertNotIn("<!--vh", html)
-        self.assertIn("<video class=\"vh-v\"", html)
-        self.assertIn("/media/demo/universities/hero.webm?v=", html)
         self.assertIn("/intel/universities/demo", html)
-        self.assertIn("prefers-reduced-motion", html)
-        self.assertIn("saveData", html)
-        self.assertIn("IntersectionObserver", html)
-        self.assertNotIn(" autoplay controls", html)
+        self.assertNotIn("/media/demo/universities/hero.webm", html)
 
-    def test_other_audience_unaffected(self):
-        self.upload_all("edu")
-        self.assertNotIn("<video class=\"vh-v\"", dashboard.render_b2b_page("government"))
+    def test_universities_pages_lead_with_the_campus_demo(self):
+        self.upload_all()
+        link = '<a class="btn primary" href="/campus">View live demo</a>'
+        page = dashboard.render_b2b_page("universities")
+        hero = page[page.index('class="b-cta-row"'):page.index('class="b-asof"')]
+        self.assertIn(link, hero)
+        self.assertIn('href="/intel/universities/demo">Walkthrough</a>', hero)
+        self.assertIn('href="/intel#contact">Start with a free trial</a>', hero)
+        self.assertNotIn("mailto:", hero)
+        self.assertIn('id="contact"', dashboard.render_b2b_page())
+        self.assertIn(link, demo_videos.watch_page("universities", "Universities", "Short.", BASE)[2])
+        self.assertNotIn("View live demo", dashboard.render_b2b_page("government"))
+
+    def test_films_start_once_in_view_and_respect_the_visitor(self):
+        for needle in ("IntersectionObserver", "prefers-reduced-motion", "saveData", "v.muted=true", "stopped"):
+            self.assertIn(needle, demo_videos.FILM_JS)
 
 
 class Watch(Base):

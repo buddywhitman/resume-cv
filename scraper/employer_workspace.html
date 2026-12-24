@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Review applicants with their requirements checked and shipped work in view, beside your ATS. See which résumé claims hold up.">
 <meta name="robots" content="noindex">
 <title>Employed by Guaq AI for Employers</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -84,6 +85,28 @@ button:disabled { opacity: .55; cursor: wait; }
 .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; list-style: none; margin: 0; padding: 0; }
 .steps li { border: 1px solid var(--line); border-radius: .85rem; background: var(--surface); padding: 1.35rem; }
 .steps h3 { margin-bottom: .6rem; }
+.assess { display: grid; gap: 1.1rem; border-top: 1px solid var(--line); padding-block: clamp(2.5rem, 6vw, 5rem); scroll-margin-top: 1rem; }
+.assess-head { display: grid; gap: .8rem; max-width: 52rem; }
+.assess-sub { margin-top: 1.4rem; }
+.assess h4 { margin: 0 0 .4rem; font-size: 1.05rem; }
+.cards { display: grid; gap: 1rem; list-style: none; margin: 0; padding: 0; }
+.cards.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.cards li, .two .card, .runs, .guard { border: 1px solid var(--line); border-radius: .85rem; background: var(--surface); padding: 1.2rem; }
+.cards p { margin-top: .5rem; }
+.badge.neutral { background: var(--surface-2); }
+.badge.flag { background: #FDE2E2; color: #7A1C1C; }
+.lanes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem 2rem; list-style: none; margin: 0; padding: 0; }
+.lanes b { display: block; }
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.two ol, .two ul, .guard ul { margin: 0; padding-left: 1.2rem; }
+.runs { margin: 0; display: grid; gap: .8rem; }
+.runs figcaption { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .5rem; }
+.run { display: grid; grid-template-columns: 7rem minmax(0, 1fr) minmax(0, 19rem); gap: .4rem 1rem; align-items: center; }
+.meter { display: block; height: .7rem; border-radius: 1rem; background: var(--surface-2); overflow: hidden; }
+.meter i { display: block; height: 100%; background: #3F7A1E; }
+.meter.over i { background: #A3261F; }
+.guard .assess-sub { margin: 0 0 .6rem; }
+.assess-cta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; padding: clamp(1.2rem, 3vw, 2rem); background: var(--lime-soft); border: 1px solid var(--line); border-radius: 1rem; }
 .integration { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem 2.5rem; align-items: start; padding: clamp(1.4rem, 4vw, 2.5rem); background: var(--lime-soft); border: 1px solid var(--line); border-radius: 1rem; margin-bottom: clamp(2.5rem, 7vw, 5rem); }
 .integration p + p { margin-top: .75rem; }
 .workspace { padding-block: clamp(1.6rem, 5vw, 3.5rem); }
@@ -118,7 +141,9 @@ summary { cursor: pointer; font-weight: 800; }
 .site-footer { border-top: 1px solid var(--line); padding-block: 1.2rem; }
 .site-footer .shell { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .6rem; }
 @media (max-width: 54rem) {
-  .hero, .integration { grid-template-columns: 1fr; }
+  .hero, .integration { grid-template-columns: minmax(0, 1fr); }
+  .cards.three, .two, .lanes { grid-template-columns: minmax(0, 1fr); }
+  .run { grid-template-columns: minmax(0, 1fr); }
   .hero-copy h1 { max-width: 15ch; }
   .preview { width: min(100%, 35rem); }
 }
@@ -146,6 +171,7 @@ summary { cursor: pointer; font-weight: 800; }
     </a>
     <nav class="site-nav" id="publicNav" aria-label="Employer page">
       <a href="#workflow">How it works</a>
+      <a href="#assessments">Assessments</a>
       <a href="#integration">ATS integration</a>
       <button type="button" id="headerSignIn" hidden>Sign in</button>
     </nav>
@@ -193,6 +219,72 @@ summary { cursor: pointer; font-weight: 800; }
         <li><h3>Inspect linked work</h3><p>Review public GitHub contributions the candidate shares. Use the interview to follow up on work they did privately.</p></li>
         <li><h3>Review selected claims</h3><p>For a limited set of applications, compare specific claims with source evidence and record a recruiter assessment.</p></li>
       </ol>
+    </section>
+    <section class="assess" id="assessments" aria-labelledby="assess-title">
+      <div class="assess-head">
+        <p class="eyebrow">Early access &middot; looking for design partners</p>
+        <h2 id="assess-title">Which r&eacute;sum&eacute; claims hold up, and who can really steer an AI agent</h2>
+        <p class="lede">Identity checks tell you an applicant is a real person. We are building what comes next: whether their claims are real, and whether they can do the work with AI agents on a budget.</p>
+      </div>
+
+      <h3 class="assess-sub">A ledger of claims and evidence</h3>
+      <ul class="cards three">
+        <li><span class="badge">Corroborated</span><p>Backed by work you can open: a merged pull request, a design write-up, a package, a paper or a patent.</p></li>
+        <li><span class="badge neutral">Private or self-attested</span><p>Closed-source or NDA work. Neutral: it never counts against anyone. Check it in the interview or the proving ground.</p></li>
+        <li><span class="badge flag">Flagged</span><p>Hidden instructions in a r&eacute;sum&eacute;, impossible timelines, credit claimed for an untouched fork. The candidate sees it and can answer.</p></li>
+      </ul>
+      <ul class="lanes">
+        <li><b>Code and systems</b> Real authorship and review, not commit counts.</li>
+        <li><b>Writing and design reasoning</b> Trade-offs, post-mortems and talks.</li>
+        <li><b>Research and patents</b> Only for roles that ask for it.</li>
+        <li><b>Senior work under NDA</b> A sanitised design brief, two questions about their own claims, or straight to the proving ground.</li>
+      </ul>
+
+      <h3 class="assess-sub">A proving ground with a fixed compute budget</h3>
+      <p class="muted">A multi-file repository to fix or extend, an agent assistant with fast, balanced and deep-reasoning models, and one wallet. The cap is set at two and a half to three times what a disciplined solution costs, so one unlucky reply does not fail anyone. Results are bands, not a ranking by pennies.</p>
+      <div class="two">
+        <div class="card"><h4>Scored on five things</h4><ol>
+          <li>Production correctness, including hidden tests</li>
+          <li>Budget and turn efficiency</li>
+          <li>Keeping the context clean</li>
+          <li>Picking the right model and effort for each step</li>
+          <li>Clear instructions and checking the agent's work</li>
+        </ol></div>
+        <div class="card"><h4>Starting scenarios</h4><ul>
+          <li>A concurrency and query bug under load</li>
+          <li>An API change that must not break older clients</li>
+          <li>A retrieval pipeline that degrades silently</li>
+          <li>A front end that re-renders and goes stale</li>
+          <li>A data job that corrupts on reruns</li>
+          <li>An access-control hole between tenants</li>
+        </ul></div>
+      </div>
+
+      <h3 class="assess-sub">What your team sees</h3>
+      <ul class="cards three">
+        <li><h4>A triage queue</h4><p>Corroborated and NDA fast-track first, flagged applications set aside, one line per person.</p></li>
+        <li><h4>Click a claim, see the proof</h4><p>The pull request, the passage from their write-up or their answer, beside the r&eacute;sum&eacute;. No mystery score.</p></li>
+        <li><h4>A one-minute session review</h4><p>Tests passed, spend over time, the turns that mattered and three questions for the live interview.</p></li>
+      </ul>
+      <figure class="runs">
+        <figcaption><span class="eyebrow">Two runs of the same bug</span><span class="muted">Illustrative example</span></figcaption>
+        <div class="run"><b>Candidate A</b><span class="meter"><i style="width:32%"></i></span><span>5 turns, $0.16 of $0.50, all tests pass</span></div>
+        <div class="run"><b>Candidate B</b><span class="meter over"><i style="width:100%"></i></span><span>30 turns, budget used up, hidden tests fail</span></div>
+      </figure>
+
+      <div class="guard">
+        <h3 class="assess-sub">Fair by design</h3>
+        <ul>
+          <li>No automatic rejections. A person makes every decision.</li>
+          <li>Only links the candidate chooses to share are read.</li>
+          <li>Candidates see their evidence summary and can add context before you see it, and keep it for other applications.</li>
+          <li>Designed with the FCRA, New York City's Local Law 144, the EU AI Act, DPDP and GDPR in mind.</li>
+        </ul>
+      </div>
+      <div class="assess-cta">
+        <div><h3>Bring us your hardest open role</h3><p class="muted">Tell us the role. We will work through the first batch of applicants with you.</p></div>
+        <a class="button primary" href="mailto:hello@guaqai.me?subject=Assessment%20design%20partner">Become a design partner</a>
+      </div>
     </section>
     <section class="integration" id="integration" aria-labelledby="integration-title">
       <h2 id="integration-title">From your careers page to a confirmed start</h2>

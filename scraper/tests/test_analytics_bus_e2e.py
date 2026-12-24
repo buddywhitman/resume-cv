@@ -1,6 +1,6 @@
 """The browser event bus, in a real browser (docs/observability.md, "Product events").
 
-  * without consent, GA4 (dataLayer) and Clarity get nothing: their scripts are not loaded
+  * without consent Clarity gets nothing: their scripts are not loaded
     and track() does not create them;
   * with consent, the funnel events reach both, once: a double fire within 1.5 s and a
     second checkout_started within 30 s are dropped at the source;
@@ -9,7 +9,7 @@
     checkout reports paywall_dismissed with the same trigger.
 
 GTM and Clarity are blocked at the network, so nothing leaves the machine; their in-page
-stubs (window.dataLayer and clarity.q) are what is inspected.
+stub (clarity.q) is what is inspected.
 
     python tests/test_analytics_bus_e2e.py            # spawns its own server
     TEST_BASE_URL=http://127.0.0.1:8050 python tests/test_analytics_bus_e2e.py
@@ -75,36 +75,26 @@ async def check(base):
         await open_feed(page, base)
         names = await page.evaluate(f"{T}.events.map(e => e[0])")
         ok("feed_viewed" in names, "feed_viewed fires on a new query")
-        third = await page.evaluate("""() => ({
-            dl: (window.dataLayer || []).filter(x => x && x.event && x.event !== 'gtm.js').length,
-            clarity: typeof window.clarity })""")
-        ok(third["dl"] == 0 and third["clarity"] == "undefined",
-           f"without consent GA4/Clarity get nothing ({third})")
+        third = await page.evaluate("typeof window.clarity")
+        ok(third == "undefined", f"without consent Clarity gets nothing ({third})")
+        ok(not await page.evaluate("[...document.scripts].some(s => /googletagmanager|google-analytics/.test(s.src))"),
+           "no Google analytics script is loaded")
         await ctx.close()
 
         # --- consent ----------------------------------------------------------------
         ctx, page = await new_page(browser, consent=True)
         await open_feed(page, base)
-        got = await page.evaluate("(window.dataLayer || []).map(x => x && x.event).filter(Boolean)")
-        ok("feed_viewed" in got, "with consent feed_viewed reaches the dataLayer")
-        cq = await page.evaluate("(window.clarity && window.clarity.q || []).map(a => Array.from(a))")
-        ok(any(a[:2] == ["event", "feed_viewed"] for a in cq), "with consent Clarity gets the marker")
+        def marks(name):
+            return page.evaluate(f"(window.clarity.q || []).filter(a => a[0] === 'event' && a[1] === '{name}').length")
 
-        n = await page.evaluate("""() => {
-            const before = window.dataLayer.filter(x => x.event === 'plan_selected').length;
-            window.__guaqTest.track('plan_selected', {tier: 'pro', surface: 'probe'});
-            window.__guaqTest.track('plan_selected', {tier: 'pro', surface: 'probe'});
-            return window.dataLayer.filter(x => x.event === 'plan_selected').length - before; }""")
-        ok(n == 1, f"a double fire inside 1.5 s is one event (got {n})")
-        n = await page.evaluate("""() => {
-            const before = window.dataLayer.filter(x => x.event === 'checkout_started').length;
-            window.__guaqTest.track('checkout_started', {tier: 'pro'});
-            window.__guaqTest.track('checkout_started', {tier: 'ultimate'});
-            return window.dataLayer.filter(x => x.event === 'checkout_started').length - before; }""")
-        ok(n == 1, f"checkout_started is once per 30 s (got {n})")
-        bad = await page.evaluate("""() => window.dataLayer.filter(x => x.event && x.event !== 'gtm.js')
-            .filter(x => Object.values(x).some(v => v !== null && typeof v === 'object')).length""")
-        ok(bad == 0, "GA4 parameters are primitives only")
+        ok(await marks("feed_viewed") >= 1, "with consent Clarity gets the marker")
+        for names, label in (("[['plan_selected', {tier: 'pro'}], ['plan_selected', {tier: 'pro'}]]", "plan_selected"),
+                             ("[['checkout_started', {tier: 'pro'}], ['checkout_started', {tier: 'ultimate'}]]",
+                              "checkout_started")):
+            before = await marks(label)
+            await page.evaluate(f"{names}.forEach(e => window.__guaqTest.track(e[0], e[1]))")
+            got = await marks(label) - before
+            ok(got == 1, f"{label}: a repeat inside its window is one event (got {got})")
 
         # job_opened with rank
         has_card = await page.evaluate(f"{T}.visibleIds().length > 0")
@@ -125,13 +115,11 @@ async def check(base):
         ok(["paywall_shown", "probe"] in pw_ev, "paywall_shown carries its trigger")
         ok(["paywall_dismissed", "probe"] in pw_ev, "closing without checkout is paywall_dismissed")
 
-        # identity mirrored to Clarity and GA4 after consent
+        # identity mirrored to Clarity after consent
         await page.evaluate(f"{T}.identify('user_probe', {{plan_tier: 'free', stage: 'student'}})")
-        idq = await page.evaluate("""() => ({
-            clarity: (window.clarity.q || []).map(a => Array.from(a)).filter(a => a[0] === 'identify' || a[0] === 'set'),
-            ga: window.dataLayer.filter(x => x.event === 'identify').map(x => x.user_id) })""")
-        ok(["identify", "user_probe"] in [a[:2] for a in idq["clarity"]], "Clarity gets the custom id")
-        ok("user_probe" in idq["ga"], "GA4 gets user_id")
+        idq = await page.evaluate("""(window.clarity.q || []).map(a => Array.from(a))
+                                   .filter(a => a[0] === 'identify' || a[0] === 'set')""")
+        ok(["identify", "user_probe"] in [a[:2] for a in idq], "Clarity gets the custom id")
         await ctx.close()
         await browser.close()
     return fails

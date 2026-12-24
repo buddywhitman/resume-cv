@@ -18,6 +18,7 @@ import struct
 from pathlib import Path
 
 ROOT = Path(os.getenv("DEMO_VIDEOS_DIR") or Path(__file__).parent / "demo_store")
+ASSETS = Path(__file__).parent / "assets"
 
 # audience page slug (b2b_pages.AUDIENCES) -> storage folder
 FOLDERS = {"universities": "edu", "government": "gov", "investors": "vc", "markets": "quant",
@@ -248,6 +249,19 @@ def transcript(slug: str) -> str:
     return " ".join(w for w in words if w)
 
 
+# A film starts, muted, once its whole frame is on screen and pauses when it leaves. A visitor
+# who pauses it stays paused; reduced motion and data saving keep it click-to-play.
+FILM_JS = """(function(){var c=navigator.connection||{};
+if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches||c.saveData||/(^|-)2g$/.test(c.effectiveType||''))return;
+[].forEach.call(document.querySelectorAll('.film video'),function(v){if(v.dataset.auto)return;v.dataset.auto=1;
+var ours=false,stopped=false;
+v.addEventListener('pause',function(){if(!ours&&!v.ended)stopped=true;ours=false});
+v.addEventListener('play',function(){stopped=false});
+new IntersectionObserver(function(es){es.forEach(function(e){
+if((e.intersectionRatio>=.98||e.intersectionRect.height>=innerHeight*.9)&&v.paused&&!v.ended&&!stopped){v.muted=true;var p=v.play();if(p&&p.catch)p.catch(function(){})}
+else if(!e.isIntersecting&&!v.paused){ours=true;v.pause()}})},{threshold:[0,.25,.5,.75,.9,.98,1]}).observe(v)})})();"""
+
+
 def film_html(slug: str) -> str:
     """Player plus transcript, or "" until teaser.mp4 is uploaded. No video bytes before play."""
     if not path_for(slug, "teaser.mp4"):
@@ -262,7 +276,8 @@ def film_html(slug: str) -> str:
     more = f"<details><summary>Transcript</summary><p>{e(text)}</p></details>" if text else ""
     return (f'<style>{FILM_CSS}</style><section class="film" aria-label="{e(title)}">'
             f'<video controls preload="none" playsinline width="1920" height="1080"{poster} aria-label="{e(title)}">'
-            f'<source src="{e(media_url(slug, "teaser.mp4"))}" type="video/mp4">{track}</video>{more}</section>')
+            f'<source src="{e(media_url(slug, "teaser.mp4"))}" type="video/mp4">{track}</video>{more}</section>'
+            f"<script>{FILM_JS}</script>")
 
 
 def film_meta(slug: str, base: str):
@@ -319,21 +334,19 @@ def film_sitemap(xml: str, base: str) -> str:
 
 LANDING_CSS = """
 .vh{position:relative;overflow:hidden;border-radius:18px;margin:8px 0 0;isolation:isolate;background:#14110F}
-.vh-bg{position:absolute;inset:0;z-index:-2;background-size:cover;background-position:center}
-.vh-v{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.2s ease}
-.vh-v.on{opacity:1}
-.vh-shade{position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(10,8,7,.88),rgba(10,8,7,.55) 60%,rgba(10,8,7,.72))}
+/* The workspace itself, out of focus, so the headline reads. */
+.vh-bg{position:absolute;inset:-12px;z-index:-2;background-size:cover;background-position:top center;filter:blur(4px);opacity:.85}
+.vh-shade{position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(10,8,7,.78),rgba(10,8,7,.3) 65%,rgba(10,8,7,.4))}
 .vh-in{padding:clamp(20px,4vw,44px)}
 .vh .b-hero{padding-top:0!important}
 .b2b .vh h1,.b2b .vh .b-lede,.b2b .vh .b-asof{color:#fff}
 .b2b .vh .b-lede{color:rgba(255,255,255,.86)}
 .b2b .vh .b-asof{color:rgba(255,255,255,.7)}
 .b2b .vh .btn:not(.primary){background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.6)}
-@media (prefers-reduced-motion:reduce){.vh-v{display:none}}
 .rv-on .rv{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease;transition-delay:var(--rvd,0s)}
 .rv-on .rv.in{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){.rv-on .rv{opacity:1;transform:none;transition:none}}
-@media print{.rv-on .rv{opacity:1!important;transform:none!important}.vh-v{display:none}}
+@media print{.rv-on .rv{opacity:1!important;transform:none!important}}
 """
 
 REVEAL_JS = """(function(){var rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -344,38 +357,28 @@ var n=0,last=null;els.forEach(function(el){var p=el.parentNode;if(p!==last){n=0;
 el.classList.add('rv');el.style.setProperty('--rvd',Math.min(n++,6)*.07+'s');io.observe(el)});
 document.documentElement.classList.add('rv-on')})();"""
 
-HERO_JS = """(function(){var box=document.querySelector('.vh'),v=box&&box.querySelector('.vh-v');if(!v)return;
-var c=navigator.connection||{};
-if(matchMedia('(prefers-reduced-motion: reduce)').matches||c.saveData||/(^|-)2g$/.test(c.effectiveType||''))return;
-function go(){if(v.dataset.go)return;v.dataset.go=1;
-var s=v.canPlayType('video/webm')&&v.dataset.webm?v.dataset.webm:v.dataset.mp4;if(!s)return;
-v.src=s;v.addEventListener('playing',function(){v.classList.add('on')});var p=v.play();if(p&&p.catch)p.catch(function(){})}
-function start(){if(innerWidth<768&&!/(^|-)3g$/.test(c.effectiveType||'')){var f=function(){(window.requestIdleCallback||setTimeout)(go)};
-document.readyState==='complete'?f():addEventListener('load',f)}else if(!/(^|-)3g$/.test(c.effectiveType||''))go()}
-new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){start();if(v.dataset.go)v.play&&v.play().catch(function(){})}else if(v.dataset.go){v.pause()}})}).observe(box)})();"""
+def hero_image(slug: str) -> str:
+    """The audience's workspace screenshot, versioned by its mtime, or "" when there is none."""
+    p = ASSETS / f"workspace-{slug}.jpg"
+    return f"/assets/{p.name}?v={int(p.stat().st_mtime)}" if p.is_file() else ""
 
 
 def decorate_landing(body: str, slug: str) -> str:
     """Fill the <!--vh-open-->, <!--vh-close-->, <!--vh-cta--> markers of b2b_pages.audience_page
-    and add the reveal-on-scroll layer. Hero and CTA appear only for files that exist."""
+    and add the reveal-on-scroll layer. The demo button appears only for an uploaded demo."""
     e = html.escape
-    hero = path_for(slug, "hero.webm") or path_for(slug, "hero.mp4")
-    poster = path_for(slug, "poster.jpg")
+    image = hero_image(slug)
     opening = closing = cta = ""
-    if hero:
-        bg = f' style="background-image:url({e(media_url(slug, "poster.jpg"))})"' if poster else ""
-        mp4 = f' data-mp4="{e(media_url(slug, "hero.mp4"))}"' if path_for(slug, "hero.mp4") else ""
-        webm = f' data-webm="{e(media_url(slug, "hero.webm"))}"' if path_for(slug, "hero.webm") else ""
-        opening = (f'<section class="vh" aria-label="Product demo background"><div class="vh-bg"{bg}>'
-                   f'<video class="vh-v" muted loop playsinline preload="none" aria-hidden="true" '
-                   f'tabindex="-1"{mp4}{webm}></video></div><div class="vh-shade"></div><div class="vh-in">')
+    if image:
+        opening = ('<section class="vh"><div class="vh-bg" role="presentation" '
+                   f'style="background-image:url({e(image)})"></div><div class="vh-shade"></div><div class="vh-in">')
         closing = "</div></section>"
     if has_demo(slug):
-        cta = f'<a class="btn" href="/intel/{slug}/demo">Watch the demo</a>'
+        label = "Walkthrough" if slug == "universities" else "Watch the demo"
+        cta = f'<a class="btn" href="/intel/{slug}/demo">{label}</a>'
     body = (body.replace("<!--vh-open-->", opening).replace("<!--vh-close-->", closing + film_html(slug))
             .replace("<!--vh-cta-->", cta))
-    js = (HERO_JS if hero else "") + REVEAL_JS
-    return body + f"<style>{LANDING_CSS}</style><script>{js}</script>"
+    return body + f"<style>{LANDING_CSS}</style><script>{REVEAL_JS}</script>"
 
 
 # ---- watch page ----------------------------------------------------------------------
@@ -431,11 +434,14 @@ def watch_page(slug: str, nav: str, short: str, base: str):
         chap_html = f'<aside aria-labelledby="dvCh"><h2 id="dvCh">Chapters</h2><ol class="dv-ch">{items}</ol></aside>'
     teaser = (f'<a class="btn" href="{e(media_url(slug, "teaser.mp4"))}">Watch the short film</a>'
               if path_for(slug, "teaser.mp4") else "")
+    about = f'href="/intel/{slug}">About this workspace</a>'
+    row_start = (f'<a class="btn primary" href="/campus">View live demo</a><a class="btn" {about}'
+                 if slug == "universities" else f'<a class="btn primary" {about}')
     body = (f'<div class="b2b-wrap dv-wrap"><p class="b-crumb"><a class="u" href="/intel">Hiring intelligence</a> / '
             f'<a class="u" href="/intel/{slug}">{e(nav)}</a> / Demo</p>'
             f'<h1>{e(name)}</h1><p class="b-lede">{e(desc)}</p>'
             f'<div class="dv-grid"><div>{vid}</div>{chap_html}</div>'
-            f'<div class="dv-row"><a class="btn primary" href="/intel/{slug}">About this workspace</a>{teaser}'
+            f'<div class="dv-row">{row_start}{teaser}'
             f'<button type="button" class="btn" id="dvShare">Share this demo</button></div></div>'
             f'<script>{WATCH_JS}</script>')
     ld = {"@context": "https://schema.org", "@type": "VideoObject", "name": name, "description": desc,
