@@ -38,3 +38,15 @@ Read the file for the audience you are working on:
 ## Demo coverage
 
 Each video is organised by role, one chapter per role, and each chapter walks that role's flow. The chapter list and the story ids it covers live in docs/demos/scenes_<audience>.py (`chapter=` and `stories=` on each step); docs/demos/<audience>/features.md is generated from them.
+
+<!-- ssot-okf:begin -->
+5 documents.
+
+## Documents
+
+- [compliance](./compliance.md)
+- [government](./government.md)
+- [private markets](./private-markets.md)
+- [public markets](./public-markets.md)
+- [universities](./universities.md)
+<!-- ssot-okf:end -->
