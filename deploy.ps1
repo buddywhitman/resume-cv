@@ -198,6 +198,10 @@ $Files = @(
     "assets/hero-product.jpg",
     "assets/hero-demo.mp4",
     "assets/hero-poster.jpg",
+    "assets/workspace-universities.jpg",
+    "assets/workspace-government.jpg",
+    "assets/workspace-investors.jpg",
+    "assets/workspace-markets.jpg",
     # The connector demo video linked from the OpenAI and Claude listings (build.DEMO_VIDEO_URL).
     "assets/connector-demo.mp4",
     "assets/connector-demo-poster.jpg",

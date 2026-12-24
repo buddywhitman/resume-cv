@@ -613,8 +613,13 @@ _CUR = ' aria-current="page"'
 
 def subnav_html(current: str = "") -> str:
     """The hiring-intelligence section nav, a second header row on those pages only."""
-    links = [("Overview", f"/{SLUG}")] + [(a["slug"].title(), f"/{SLUG}/{a['slug']}") for a in AUDIENCES.values()] + [
-        ("Skills", f"/{SLUG}#skills"), ("API docs", "/docs"), ("Employers", "/employers")]
+    links = [("Overview", f"/{SLUG}")]
+    for a in AUDIENCES.values():
+        links.append((a["slug"].title(), f"/{SLUG}/{a['slug']}"))
+        if a["slug"] == "universities":
+            links.append(("Campus", "/campus"))
+    links += [("New adopters", "/intel/adopters"), ("Skills", f"/{SLUG}#skills"), ("API docs", "/docs"),
+              ("Employers", "/employers")]
     items = "".join(
         f'<a href="{h}"{_CUR if h == current else ""}>{_e(t)}</a>' for t, h in links)
     return (f'<nav class="b-sub" aria-label="Hiring intelligence"><div class="wrap">{items}'

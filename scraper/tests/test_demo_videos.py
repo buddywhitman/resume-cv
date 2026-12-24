@@ -164,27 +164,25 @@ class Landing(Base):
             for m in ("<!--vh-open-->", "<!--vh-close-->", "<!--vh-cta-->"):
                 self.assertEqual(body.count(m), 1, (a, m))
 
-    def test_no_files_no_hero_no_markers(self):
-        html = dashboard.render_b2b_page("universities")
-        self.assertNotIn("<!--vh", html)
-        self.assertNotIn("/intel/universities/demo", html)
-        self.assertNotIn("<video class=\"vh-v\"", html)
+    def test_hero_is_the_blurred_workspace_screenshot_not_a_video(self):
+        # Owner, 2026-12-24: the background films went; a screenshot, blurred, keeps the headline readable.
+        for a in b2b_pages.AUDIENCES:
+            html = dashboard.render_b2b_page(a)
+            self.assertNotIn("<!--vh", html)
+            self.assertIn(f"/assets/workspace-{a}.jpg?v=", html)
+            self.assertIn("filter:blur(", html)
+            self.assertNotIn("<video class=\"vh-v\"", html)
+            self.assertNotIn(f"/intel/{a}/demo", html)
 
-    def test_hero_and_cta_with_files(self):
+    def test_demo_button_and_film_with_files(self):
         self.upload_all()
         html = dashboard.render_b2b_page("universities")
-        self.assertNotIn("<!--vh", html)
-        self.assertIn("<video class=\"vh-v\"", html)
-        self.assertIn("/media/demo/universities/hero.webm?v=", html)
         self.assertIn("/intel/universities/demo", html)
-        self.assertIn("prefers-reduced-motion", html)
-        self.assertIn("saveData", html)
-        self.assertIn("IntersectionObserver", html)
-        self.assertNotIn(" autoplay controls", html)
+        self.assertNotIn("/media/demo/universities/hero.webm", html)
 
-    def test_other_audience_unaffected(self):
-        self.upload_all("edu")
-        self.assertNotIn("<video class=\"vh-v\"", dashboard.render_b2b_page("government"))
+    def test_films_start_once_in_view_and_respect_the_visitor(self):
+        for needle in ("IntersectionObserver", "prefers-reduced-motion", "saveData", "v.muted=true", "stopped"):
+            self.assertIn(needle, demo_videos.FILM_JS)
 
 
 class Watch(Base):

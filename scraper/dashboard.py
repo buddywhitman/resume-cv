@@ -14988,7 +14988,7 @@ def render_adopters_page(slug_=None):
     database; raises adopters.Unavailable while there is no result yet. thin: no employer to list today (the route marks it noindex)."""
     thin = False
     if slug_ is None:
-        page = adopters.render_index(PUBLIC_BASE_URL)
+        page = adopters.render_index(PUBLIC_BASE_URL, adopters.counts(db_pool) if db_pool else {})
         path = "intel/adopters"
     else:
         tool = adopters.SLUG_TO_TOOL.get(slug_)
@@ -15001,7 +15001,7 @@ def render_adopters_page(slug_=None):
     head_extra, og_image = demo_videos.film_meta("adopters", PUBLIC_BASE_URL)[1:] if slug_ is None else ("", None)
     return _render_site_page(path, page["title"], page["description"], page["body"], jsonld=page["jsonld"],
                              wide=True, extra_css=b2b_pages.PAGE_CSS, default_light=True,
-                             header=_b2b_header("/intel"), head_extra=head_extra, og_image=og_image), thin
+                             header=_b2b_header("/intel/adopters"), head_extra=head_extra, og_image=og_image), thin
 
 
 def render_demo_page(audience):
@@ -15039,7 +15039,8 @@ def _render_help_page(which, today):
 def render_campus_page():
     """/campus: the campus pilot demo (BL-22), in the site shell."""
     return _render_site_page("campus", campus.TITLE, campus.DESCRIPTION, campus.page_body(), wide=True,
-                             extra_css=campus.PAGE_CSS, default_light=True)
+                             extra_css=b2b_pages.PAGE_CSS + campus.PAGE_CSS, default_light=True,
+                             header=_b2b_header("/campus"))
 
 
 _REEL_PACK: dict = {}

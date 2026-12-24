@@ -189,6 +189,29 @@ def cached(pool, tool: str, country: str | None = None) -> dict:
     return res
 
 
+def counts(pool) -> dict:
+    """How many employers newly named each tool, from the stored results; {} if unreadable."""
+    hit = _CACHE.get("*counts")
+    if hit and time.time() - hit[0] < TTL_S:
+        return hit[1]
+    refresh_async(pool)
+    try:
+        conn = pool.getconn()
+        try:
+            with conn.cursor() as cur:
+                cur.execute("SET LOCAL statement_timeout = '5s'")
+                cur.execute("SELECT tool, (payload->>'total')::int FROM adopters_cache")
+                out = {t: n for t, n in cur.fetchall() if n}
+        finally:
+            conn.rollback()
+            pool.putconn(conn)
+    except Exception as e:
+        log.warning("adopters counts read failed: %s", e)
+        return hit[1] if hit else {}
+    _CACHE["*counts"] = (time.time(), out)
+    return out
+
+
 def to_csv(res: dict) -> str:
     buf = io.StringIO()
     w = csv.writer(buf)
@@ -213,6 +236,7 @@ CSS = """
   gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .ad-gate p{margin:0;max-width:60ch}
 .ad-tools{display:flex;flex-wrap:wrap;gap:8px;padding:0;list-style:none}
+.ad-tools a b{margin-left:6px;padding:0 6px;background:#CCFF33;color:#14110F}
 .ad-tools a{display:inline-block;padding:6px 10px;border:1px solid color-mix(in srgb,currentColor 35%,transparent);text-decoration:none}
 .ad-scroll{overflow-x:auto;max-width:100%}
 .ad-wrap{padding-top:28px}.ad-wrap .ad-tools{margin:0 0 22px}.ad-wrap .hub-lede{max-width:80ch}
@@ -277,19 +301,29 @@ def render(res: dict, base: str, sales_email: str) -> dict:
                             "read from their own job boards.")[:160]}
 
 
-def render_index(base: str) -> dict:
+def render_index(base: str, counts: dict | None = None) -> dict:
+    counts = counts or {}
+
+    def item(t):
+        n = counts.get(t)
+        badge = f' <b>{n:,}</b>' if n else ""
+        return f'<li><a href="/intel/adopters/{_e(slug(t))}">{_e(label(t))}{badge}</a></li>'
+
     groups: dict = {}
     for t in TOOLS:
         groups.setdefault(vendors.VENDOR_CATEGORY.get(t, ""), []).append(t)
-    blocks = "".join(
+    top = sorted((t for t in TOOLS if counts.get(t)), key=lambda t: -counts[t])[:8]
+    blocks = (f'<h2>Most new employers now</h2><ul class="ad-tools">{"".join(map(item, top))}</ul>' if top else "")
+    blocks += "".join(
         f"<h2>{_e(vendors.category_label(c)[:1].upper() + vendors.category_label(c)[1:])}</h2>"
-        f'<ul class="ad-tools">' + "".join(f'<li><a href="/intel/adopters/{_e(slug(t))}">{_e(label(t))}</a></li>' for t in ts)
-        + "</ul>" for c, ts in groups.items())
+        f'<ul class="ad-tools">{"".join(map(item, ts))}</ul>' for c, ts in groups.items())
+    # The list first: the film is there for whoever wants the why.
     body = (f"<style>{CSS}</style>"
             '<nav class="hub-crumbs"><a href="/intel">Hiring intelligence</a> / New adopters</nav>'
             "<h1>Who just started hiring for a tool</h1>"
             f'<p class="hub-lede">Employers whose live roles name a product they did not name in the {LOOKBACK} days before. '
-            "A role that asks for a tool is a budget already spent on it.</p>" + demo_videos.film_html("adopters") + blocks)
+            "A role that asks for a tool is a budget already spent on it. Pick a tool to see who.</p>"
+            + blocks + demo_videos.film_html("adopters"))
     body = body.replace("</style>", '</style><div class="ad-wrap">', 1) + "</div>"
     return {"title": "Who just started hiring for a tool", "canonical": f"{base}/intel/adopters", "body": body,
             "jsonld": demo_videos.film_meta("adopters", base)[0], "description": "Employers that newly named a product in their live job postings, by tool, "

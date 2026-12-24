@@ -12,7 +12,7 @@ import b2b_pages  # noqa: E402
 import dashboard  # noqa: E402
 
 BASE = dashboard.PUBLIC_BASE_URL
-VALID = {"/intel"} | {f"/intel/{s}" for s in b2b_pages.AUDIENCE_SLUGS}
+VALID = {"/intel", "/intel/adopters"} | {f"/intel/{s}" for s in b2b_pages.AUDIENCE_SLUGS}
 
 
 class TestAudiencePages(unittest.TestCase):
@@ -52,8 +52,23 @@ class TestAudiencePages(unittest.TestCase):
 
     def test_hub_links_all_four(self):
         h = dashboard.render_b2b_page()
-        for p in VALID - {"/intel"}:
+        for p in VALID - {"/intel", "/intel/adopters"}:
             self.assertIn(f'href="{p}"', h)
+
+    def test_every_organisation_page_carries_the_same_section_nav(self):
+        # Owner, 2026-12-24: /adopters had drifted from the audience pages and /campus was unlinked.
+        def nav(h):
+            found = re.search(r'<nav class="b-sub".*?</nav>', h, re.S)
+            self.assertIsNotNone(found, "no section nav")
+            return re.findall(r'href="([^"]+)"', found.group(0))
+        expected = nav(dashboard.render_b2b_page("universities"))
+        self.assertIn("/campus", expected)
+        self.assertIn("/intel/adopters", expected)
+        pages = {"hub": dashboard.render_b2b_page(), "campus": dashboard.render_campus_page(),
+                 "adopters": dashboard.render_adopters_page()[0], "help": dashboard.render_help_page()}
+        pages.update({a: dashboard.render_b2b_page(a) for a in b2b_pages.AUDIENCE_SLUGS})
+        for name, html in pages.items():
+            self.assertEqual(nav(html), expected, name)
 
     def test_sitemap_llms_robots(self):
         site = dashboard.generate_sitemap_xml()
