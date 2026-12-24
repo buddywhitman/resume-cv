@@ -19,7 +19,8 @@ from pathlib import Path
 ROOT = Path(os.getenv("DEMO_VIDEOS_DIR") or Path(__file__).parent / "demo_store")
 
 # audience page slug (b2b_pages.AUDIENCES) -> storage folder
-FOLDERS = {"universities": "edu", "government": "gov", "investors": "vc", "markets": "quant"}
+FOLDERS = {"universities": "edu", "government": "gov", "investors": "vc", "markets": "quant",
+           "adopters": "saas"}   # not an audience: the film on /intel/adopters
 
 FILES = {
     "main.mp4": "video/mp4", "teaser.mp4": "video/mp4", "hero.mp4": "video/mp4",
