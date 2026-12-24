@@ -10095,6 +10095,58 @@ function canonSkill(s){
     ? t.replace(/(^|\s)([a-z])/g, function(m, sp, c){ return sp + c.toUpperCase(); }) : t;
 }
 // In place, because the skills cascade holds a reference to the very array it edits.
+// Type to find a skill and tap to toggle it, without walking the areas.
+function skillVocabulary(){
+  var seen = {}, out = [];
+  (TAX.skill_areas || []).forEach(function(a){
+    (a[2] || []).forEach(function(sk){ var k = String(sk).toLowerCase(); if (!seen[k]) { seen[k] = 1; out.push(sk); } });
+  });
+  return out;
+}
+function skillIsPicked(sk){
+  var k = String(sk).toLowerCase();
+  return (state.profile.skills || []).some(function(x){ return String(x).toLowerCase() === k; });
+}
+function skillHitsHTML(q){
+  q = String(q || "").trim().toLowerCase();
+  if (!q) return "";
+  var starts = [], has = [];
+  skillVocabulary().forEach(function(sk){
+    var k = String(sk).toLowerCase();
+    if (k.indexOf(q) === 0) starts.push(sk); else if (k.indexOf(q) > 0) has.push(sk);
+  });
+  var hits = starts.concat(has).slice(0, 12);
+  var html = hits.map(function(sk){
+    return '<button type="button" class="opt" data-skillhit="' + esc(sk) + '" aria-pressed="' + skillIsPicked(sk) + '">' + esc(sk) + '</button>';
+  }).join("");
+  var exact = hits.some(function(sk){ return String(sk).toLowerCase() === q; });
+  if (!exact && q.length > 1) html += '<button type="button" class="opt" data-skillhit="' + esc(q) + '" data-skillnew="1" aria-pressed="' + skillIsPicked(q) + '">+ Add \u201c' + esc(q) + '\u201d</button>';
+  return html;
+}
+document.addEventListener("input", function(e){
+  if (!e.target || e.target.id !== "obSkillQ") return;
+  state.ob.skillQ = e.target.value;
+  var box = $("obSkillHits");
+  if (box) box.innerHTML = skillHitsHTML(e.target.value);
+});
+document.addEventListener("click", function(e){
+  var b = e.target && e.target.closest ? e.target.closest("[data-skillhit]") : null;
+  if (!b) return;
+  var sk = b.getAttribute("data-skillhit"), k = sk.toLowerCase(), list = state.profile.skills;
+  var at = -1;
+  list.forEach(function(x, i){ if (String(x).toLowerCase() === k) at = i; });
+  if (at > -1) list.splice(at, 1);
+  else {
+    list.push(sk);
+    if (b.getAttribute("data-skillnew")) {
+      state.profile.other = state.profile.other || {};
+      state.profile.other.skills = (state.profile.other.skills || []).concat([sk]);
+    }
+  }
+  b.setAttribute("aria-pressed", at === -1 ? "true" : "false");
+  if (CASCADES.skillCascade) CASCADES.skillCascade.render();
+  scheduleObMatchCount();
+});
 function normalizeProfileSkills(){
   var p = state.profile;
   [p.skills, p.other && p.other.skills].forEach(function(list){
@@ -10281,7 +10333,7 @@ function renderOnboard(){
       (state.ob.banner && editing1 ? '<div class="notice-bar ob-banner" role="status"><span>' + esc(state.ob.banner) + '</span></div>' : '') +
       '<h2 id="obTitle" tabindex="-1">' + q + '</h2>' +
       obWhyHTML(why, k) +
-      (["resume", "confirm", "deadline"].indexOf(k) === -1
+      (["categories", "location", "employment", "skills", "workauth"].indexOf(k) > -1
         ? '<div class="ob-select-hint hint">' + OB_SELECT_HINT + '</div>' : '') +
       // Live match count (docs/onboarding-friction.md, Stage 3) - fed by the same
       // /api/jobs `total_count` the feed itself reads, via a debounced, cancel-in-
@@ -10650,7 +10702,9 @@ function renderOnboard(){
     body = head("What are your core skills?",
                 "Pick as many as you like, from any area - not just the one that opens first. We use these to work out your match score for every role.") +
       (TAX_READY
-        ? '<div class="cascade" id="skillCascade"></div><div class="casc-narrow-wrap" id="skillCascadeNarrow"></div><div class="casc-picked" id="skillCascadePicked"></div>' +
+        ? '<div class="ob-search"><input type="search" class="field" id="obSkillQ" placeholder="Search skills: Python, Excel, CAD\u2026" aria-label="Search skills" autocomplete="off" autocapitalize="off" spellcheck="false" value="' + esc(state.ob.skillQ || "") + '">' +
+          '<div class="opts" id="obSkillHits" aria-live="polite">' + skillHitsHTML(state.ob.skillQ) + '</div></div>' +
+          '<div class="cascade" id="skillCascade"></div><div class="casc-narrow-wrap" id="skillCascadeNarrow"></div><div class="casc-picked" id="skillCascadePicked"></div>' +
           '<div class="block"><div class="opts" data-kbd-group="opts">' + otherChips("skills") + '</div>' +
           '<div class="hint">Don’t see it? Type it - we look for it on the next run and add it to the list if it keeps coming up.</div></div>'
         : '<div class="casc-empty">Loading the skills list…</div>');
@@ -10698,7 +10752,8 @@ function renderOnboard(){
       (showJobsNow ? '<button class="skip jobsnow" id="obJobsNow" data-obact="jobsnow">Show me jobs now</button>' : '') + '</div>';
   }
   body += '<div class="foot">' +
-    (showBack ? '<button class="btn" id="ob' + backLabel + '" data-obact="back">' + backLabel + '</button>' : '') +
+    (showBack ? '<button class="btn' + (backLabel === "Back" ? " ob-backbtn" : "") + '" id="ob' + backLabel + '" data-obact="back">' +
+       (backLabel === "Back" ? '<span class="ob-back-ic" aria-hidden="true">\u2039</span><span class="ob-back-t">Back</span>' : backLabel) + '</button>' : '') +
     countHTML +
     '<button class="btn primary" id="obNext" data-obact="next">' + nextLabel + '</button></div>';
 

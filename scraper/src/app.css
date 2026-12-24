@@ -1706,6 +1706,35 @@ body.map-view .jm-side.off{transform:translateX(calc(-100% - 20px))}
 .ob .foot2{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;margin-top:26px}
 .ob .foot2 .skip{margin-left:0}
 .ob .ob-match.bump{animation:obBump .6s ease}
+.ob-back-ic{display:none}
+.ob-search{margin-top:22px}
+.ob-search .field{width:100%;min-height:48px;border:var(--bd);background:var(--surface);padding:10px 14px;font-weight:700;font-size:var(--fs-16)}
+.ob-search .opts{margin-top:10px}
+.ob-search .opts:empty{margin:0}
+@media (max-width:700px){
+  .ob{padding:18px 18px 24px}
+  .ob .step{font-size:var(--fs-13);color:var(--muted)}
+  .ob .meter{height:6px;border-width:1px;margin:6px 0 18px}
+  .ob h2{font-size:var(--fs-24);line-height:1.2}
+  .ob .why{font-size:var(--fs-14);margin-top:8px}
+  .ob .block,.pathpick{margin-top:18px}
+  .path{padding:14px 16px;box-shadow:none}
+  .ob .path .d{font-size:var(--fs-14);line-height:1.4;color:var(--muted);margin-top:4px}
+  .ob .path[aria-pressed="true"] .d{color:var(--ink)}
+  /* one bar: the count on its own line, a small Back, and Next across the rest */
+  .ob .foot{display:grid;grid-template-columns:48px 1fr;gap:6px 10px;margin-top:18px}
+  .ob .foot .ob-match{grid-column:1/-1;grid-row:1;text-align:center;font-size:var(--fs-13);color:var(--muted)}
+  .ob .foot .ob-match:empty{display:none}
+  .ob .foot .btn{min-height:48px;grid-row:2;box-shadow:none}
+  .ob .foot [data-obact="next"]{grid-column:2;width:100%;justify-content:center}
+  .ob .foot [data-obact="back"]{grid-column:1;padding:0;justify-content:center}
+  .ob .foot:not(:has([data-obact="back"])) [data-obact="next"]{grid-column:1/-1}
+  .ob .foot [data-obact="back"]:not(.ob-backbtn){font-size:var(--fs-12)}
+  .ob-backbtn .ob-back-ic{display:block;font-size:var(--fs-24);line-height:1}
+  .ob-backbtn .ob-back-t{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .ob .foot2{justify-content:center;margin-top:14px;gap:2px 22px}
+  .ob .foot2 .skip{min-height:40px}
+}
 @keyframes obBump{0%{background:var(--lime-soft)}100%{background:transparent}}
 @media (prefers-reduced-motion:reduce){.ob .ob-match.bump{animation:none}}
 .skip{font-family:'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:var(--fs-12);font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);text-decoration:underline;margin-left:auto}
