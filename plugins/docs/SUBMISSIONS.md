@@ -1,6 +1,6 @@
 # Submissions runbook (internal, not mirrored to the public repo)
 
-Public repo: https://github.com/Guaq-AI/employed-plugins (mirror of `plugins/`, via `scripts/sync_public_repo.py`). Plugin name `employed`, display name `Employed by Guaq AI`, version `1.4.0`, remote MCP `https://jobs.guaqai.me/mcp`.
+Public repo: https://github.com/Guaq-AI/employed-plugins (mirror of `plugins/`, via `scripts/sync_public_repo.py`). Plugin name `employed`, display name `Employed by Guaq AI`, version `1.5.1`, remote MCP `https://jobs.guaqai.me/mcp`.
 
 Common values: website https://jobs.guaqai.me, docs https://jobs.guaqai.me/connectors, support https://jobs.guaqai.me/support (support@guaqai.me), privacy https://jobs.guaqai.me/privacy-policy, terms https://jobs.guaqai.me/terms-of-service, icon https://jobs.guaqai.me/assets/brand/logo-square-1024.png (square, lime plate; `assets/logo-square-512.png` in the repo), license MIT, category Productivity (Business for MiniMax), one-liner "Search live jobs verified on real employer ATS boards, research employers, brief hiring markets."
 
@@ -45,7 +45,7 @@ Portal: https://platform.openai.com/plugins (org **Guaq AI**). Needs org verific
 Settings, Organization (individual or business) so the listing can show "Guaq AI".
 
 1. Build: `python plugins/scripts/build.py zip` gives `plugins/dist/employed-openai-plugin.zip`. It
-   carries name `employed` 1.2.0, display `Employed by Guaq AI`, subtitle `Live jobs from verified ATS`,
+   carries name `employed` 1.5.1, display `Employed by Guaq AI`, subtitle `Live jobs from verified ATS`,
    long description (no prices, plans, trials or offers), category, website/support/privacy/terms
    URLs, square logo, 4 screenshots, at most 3 prompts, exactly 5 positive + 3 negative test cases
    (the portal shows them read-only: change them in `build.py` REVIEW and re-upload),
