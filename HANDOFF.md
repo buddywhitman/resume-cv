@@ -1,8 +1,8 @@
 # Handoff — default
-_Last updated: 2026-12-24T15:46:00Z · Tool: claude-code · Session: default_
+_Last updated: 2026-12-24T15:52:00Z · Tool: claude-code · Session: default_
 
 ## Active Task
-Finish the v1.8.8 production release of Employed (`buddywhitman/resume-cv`, public repo) and verify it live, then take the owner's next request.
+v1.8.8 of Employed is released and verified on production; take the owner's next request.
 
 ## Current State
 **Done:**
@@ -14,19 +14,18 @@ Finish the v1.8.8 production release of Employed (`buddywhitman/resume-cv`, publ
 - Edge node: image rebuilt, datasets timeout 90 min (also in `ops/edge-node/bin/maintenance.sh`); owner ran `ops/edge-node/install.sh`.
 - Alumni group-chat message drafted and delivered in chat (latest version has section hooks and links).
 
+**Verified live (15:47–15:52 UTC):** deploy run `51615495889` green; GitHub Release v1.8.8; `/campus` opens on HoD; universities hero has its three buttons; no Google Analytics, Clarity `zy20d3rnq1` present; `/employers` has a meta description; India yearly Pro ₹1,499, Ultimate ₹7,670.40. Cloudflare held the old `robots.txt` (24 h max-age), so that one URL was purged; purge it again after any robots change.
+
 **In flight:**
-- Scraper CI run `51615495889` (main push): unit, integration and browser tests passed; `deploy` on the edge node is running. It runs without this chat.
-- This file is committed on `ccr-5089bde5-kd2jed` at the owner's request (draft PR to `beta`).
+- This file, on `ccr-5089bde5-kd2jed` at the owner's request (draft PR #822 to `beta`).
 
 **Tried and rejected:**
 - Scheduling a check-in (`send_later`) — refused for this session since the computer was connected; rely on PR events and waiting commands.
 - Perf budget change — not done; the failures were runner speed (68/66/0 ms locally against 300).
 
 ## Next Steps
-1. `gh api repos/buddywhitman/resume-cv/actions/runs/51615495889/jobs` — confirm `deploy` succeeded. If only the pinned-dependency image check is red, rebuild the image on the edge node (tag the old one first).
-2. Verify live: `/campus` opens on HoD; `/intel/universities` three buttons; no `googletagmanager`; Clarity id `zy20d3rnq1`; `/robots.txt` disallows `/map/*/*/*`; `/employers` has a meta description; `/api/pricing` from India shows Pro yearly 1499 (cached up to 6 h).
-3. Bing tools (`mcp__gsc-magic__bing_*`) are now available: diagnose the "Limited crawl capacity" warning and crawl issues for jobs.guaqai.me.
-4. Older open items: evidence links in onboarding, employer-partnered roles, sprint doc update (https://claude.ai/artifact/LcqRw9ZjSGejsVZ1VJb98Z).
+1. Bing tools (`mcp__gsc-magic__bing_*`) are now available: diagnose the "Limited crawl capacity" warning and crawl issues for jobs.guaqai.me.
+2. Older open items: evidence links in onboarding, employer-partnered roles, sprint doc update (https://claude.ai/artifact/LcqRw9ZjSGejsVZ1VJb98Z).
 
 ## Key Decisions
 - **Decision:** ship the owner's urgent page changes by hand, then release normally · **Why:** owner needed a shareable link before CI finished · **Alternative considered:** waiting for CI (about an hour).
