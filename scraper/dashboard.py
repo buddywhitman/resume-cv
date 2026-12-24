@@ -1554,6 +1554,25 @@ def _strip_style_comments(html: str) -> str:
     return _STYLE_BLOCK_RE.sub(lambda m: m.group(1) + _CSS_COMMENT_RE.sub("", m.group(2)) + m.group(3), html)
 
 
+_SCRIPT_OR_STYLE_RE = re.compile(r"(<(script|style)\b[^>]*>.*?</\2>)", re.S | re.I)
+# Prose comments only: a marker such as <!--film--> has no spaces and is left for code to replace.
+_HTML_NOTE_RE = re.compile(r"<!--(?!\[)(?=(?:(?!-->).)*?\s)(?:(?!-->).)*-->", re.S)
+
+
+def _strip_html_comments(html: str) -> str:
+    """Drop the template's developer notes from the markup before serving (about 24KB that
+    every visitor and crawler downloaded). Script and style blocks are left alone."""
+    parts = _SCRIPT_OR_STYLE_RE.split(html)
+    out = []
+    i = 0
+    while i < len(parts):
+        out.append(_HTML_NOTE_RE.sub("", parts[i]))
+        if i + 1 < len(parts):
+            out.append(parts[i + 1])
+        i += 3
+    return "".join(out)
+
+
 def _externalize_app_script(html: str) -> str:
     big = max(_INLINE_SCRIPT_RE.finditer(html), key=lambda m: len(m.group(1)), default=None)
     if big is None or len(big.group(1)) < APP_JS_MIN_BYTES:
@@ -1704,7 +1723,7 @@ def get_dashboard_html() -> str:
         html = (html.replace("__CLERK_PUBLISHABLE_KEY__", CLERK_PUBLISHABLE_KEY)
                     .replace("__CLERK_FRONTEND_API__", CLERK_FRONTEND_API)
                     .replace("__PUBLIC_BASE_URL__", PUBLIC_BASE_URL))
-        html = _externalize_app_script(_strip_style_comments(html))
+        html = _externalize_app_script(_strip_style_comments(_strip_html_comments(html)))
         set_cached_response("dashboard_html", html, ttl_seconds=60)
         return html
     return "<h1>PotentiallyEmployed Dashboard Loading...</h1>"
