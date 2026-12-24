@@ -168,6 +168,9 @@ JOBS_INDEXES_SQL = """
 -- The aggregator filter is a chip on a feed that already filters on is_active;
 -- a partial index keeps it cheap without carrying the 98% of rows it never selects.
 CREATE INDEX IF NOT EXISTS idx_jobs_aggregator ON jobs (is_aggregator) WHERE is_active;
+-- The feed index reads every active id once a minute. Without this it fetched each heap row
+-- (9 s on the edge's disk); an index-only scan of this one takes 0.3 s.
+CREATE INDEX IF NOT EXISTS idx_jobs_active_id ON jobs (id) WHERE is_active;
 CREATE INDEX IF NOT EXISTS idx_jobs_scraped_at ON jobs(scraped_at DESC);
 CREATE INDEX IF NOT EXISTS idx_jobs_reviewed ON jobs(reviewed);
 CREATE INDEX IF NOT EXISTS idx_jobs_target_id ON jobs(target_id);
