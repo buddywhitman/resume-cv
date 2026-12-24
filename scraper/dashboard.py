@@ -14683,7 +14683,7 @@ def render_b2b_page(audience=None):
     refresh_b2b_facts()
     snap = hiring_index._SNAP["data"]
     return _render_b2b_page(audience, datetime.date.today(), snap["as_of"] if snap and not audience else None,
-                            demo_videos.state(audience) if audience else None)
+                            demo_videos.state(audience or "all"))
 
 
 @functools.lru_cache(maxsize=16)
@@ -14692,15 +14692,19 @@ def _render_b2b_page(audience, today, ix_asof=None, demo_state=None):
     if audience:
         title, description, body, ld = b2b_pages.audience_page(audience, PUBLIC_BASE_URL)
         body = demo_videos.decorate_landing(body, audience)
+        film = audience
     else:
+        film = "all"
         snap = hiring_index._SNAP["data"]
         # The live strip under the hero reads the same snapshot /index shows (never a stale one).
         title, description, body, ld = b2b_pages.page(
             PUBLIC_BASE_URL, snap if ix_asof and snap and snap["as_of"] == ix_asof else None)
+        body = body.replace("<!--film-->", demo_videos.film_html("all"))
+    video_ld, head_extra, og_image = demo_videos.film_meta(film, PUBLIC_BASE_URL)
     slug = b2b_pages.SLUG + ("/" + audience if audience else "")
-    return _render_site_page(slug, title, description, body, jsonld=ld,
+    return _render_site_page(slug, title, description, body, jsonld=ld + video_ld,
                              wide=True, extra_css=b2b_pages.PAGE_CSS, default_light=True,
-                             header=_b2b_header("/" + slug))
+                             header=_b2b_header("/" + slug), head_extra=head_extra, og_image=og_image)
 
 
 def render_adopters_page(slug_=None):
@@ -14718,9 +14722,10 @@ def render_adopters_page(slug_=None):
         page = adopters.render(res, PUBLIC_BASE_URL, b2b_pages.SALES_EMAIL)
         path = "intel/adopters/" + slug_
         thin = page["thin"]
+    head_extra, og_image = demo_videos.film_meta("adopters", PUBLIC_BASE_URL)[1:] if slug_ is None else ("", None)
     return _render_site_page(path, page["title"], page["description"], page["body"], jsonld=page["jsonld"],
                              wide=True, extra_css=b2b_pages.PAGE_CSS, default_light=True,
-                             header=_b2b_header("/intel")), thin
+                             header=_b2b_header("/intel"), head_extra=head_extra, og_image=og_image), thin
 
 
 def render_demo_page(audience):
@@ -15023,6 +15028,7 @@ def sitemap_xml() -> str:
     hub's real last-checked date as lastmod. Falls back to the static one without a DB."""
     base_xml = SITEMAP_XML.replace("</urlset>", demo_videos.sitemap_entries(
         PUBLIC_BASE_URL, b2b_pages.AUDIENCE_SLUGS) + "</urlset>")
+    base_xml = demo_videos.film_sitemap(base_xml, PUBLIC_BASE_URL)
     index = job_hubs.get_index(db_pool) if db_pool else None
     if not index:
         return base_xml

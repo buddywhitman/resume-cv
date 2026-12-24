@@ -8,6 +8,7 @@ Everything here degrades to "no video": a missing file hides its feature, never 
 
 Pure helpers only; dashboard.py wires the routes (/intel/<slug>/demo, /media/demo/<slug>/<file>).
 """
+import datetime
 import functools
 import html
 import json
@@ -20,12 +21,14 @@ ROOT = Path(os.getenv("DEMO_VIDEOS_DIR") or Path(__file__).parent / "demo_store"
 
 # audience page slug (b2b_pages.AUDIENCES) -> storage folder
 FOLDERS = {"universities": "edu", "government": "gov", "investors": "vc", "markets": "quant",
-           "adopters": "saas"}   # not an audience: the film on /intel/adopters
+           # not audiences: the films on /intel/adopters and on /intel itself
+           "adopters": "saas", "all": "all"}
 
 FILES = {
     "main.mp4": "video/mp4", "teaser.mp4": "video/mp4", "hero.mp4": "video/mp4",
     "hero.webm": "video/webm", "poster.jpg": "image/jpeg",
     "captions.vtt": "text/vtt; charset=utf-8", "chapters.json": "application/json",
+    "teaser.jpg": "image/jpeg", "teaser.vtt": "text/vtt; charset=utf-8",
 }
 WIDTH, HEIGHT = 1280, 720   # main.mp4 is recorded 1280x720; used for og:video only
 
@@ -187,15 +190,129 @@ def chapters(slug: str) -> list:
     return sorted(out, key=lambda c: c["t"])
 
 
+def _day(mtime: float) -> str:
+    return datetime.datetime.fromtimestamp(mtime).strftime("%Y-%m-%d")
+
+
 def uploaded_day(slug: str) -> str:
-    import datetime
     p = path_for(slug, "main.mp4")
-    return datetime.datetime.fromtimestamp(p.stat().st_mtime).strftime("%Y-%m-%d") if p else ""
+    return _day(p.stat().st_mtime) if p else ""
 
 
 def _stamp(t: float) -> str:
     t = int(t)
     return f"{t // 60}:{t % 60:02d}"
+
+
+# ---- the short film on each landing page (teaser.mp4, teaser.jpg, teaser.vtt) ----------
+
+# media slug -> (public page, film title, one-line description)
+FILMS = {
+    "all": ("/intel", "Hiring intelligence in one minute",
+            "A job posting is a public, dated record of what an employer is about to do."),
+    "universities": ("/intel/universities", "Hiring intelligence for universities: the film",
+                     "Teach what employers are asking for this term."),
+    "government": ("/intel/government", "Hiring intelligence for government: the film",
+                   "Labour demand read from employers' own job boards, while surveys are still being answered."),
+    "investors": ("/intel/investors", "Hiring intelligence for private-market investors: the film",
+                  "See hiring at portfolio and target companies before the update arrives."),
+    "markets": ("/intel/markets", "Hiring intelligence for public markets: the film",
+                "A same-store hiring panel mapped to listed tickers."),
+    "adopters": ("/intel/adopters", "Who just started hiring for a tool: the film",
+                 "A role that asks for a tool is a budget already spent on it."),
+}
+
+FILM_CSS = """
+.film{margin:22px auto 26px;max-width:860px}
+.film video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#14110F;border-radius:14px}
+.film details{margin-top:10px}.film summary{cursor:pointer;font-weight:700}
+.film details p{line-height:1.6;overflow-wrap:anywhere}
+"""
+
+
+def transcript(slug: str) -> str:
+    """The words of the film, from its WebVTT cues."""
+    p = path_for(slug, "teaser.vtt")
+    if not p:
+        return ""
+    try:
+        blocks = re.split(r"\n\s*\n", p.read_text(encoding="utf-8-sig").replace("\r\n", "\n"))
+    except (OSError, UnicodeDecodeError):
+        return ""
+    words = []
+    for block in blocks:
+        lines = block.strip().split("\n")
+        at = next((i for i, line in enumerate(lines) if "-->" in line), None)
+        if at is not None:
+            words += [line.strip() for line in lines[at + 1:]]
+    return " ".join(w for w in words if w)
+
+
+def film_html(slug: str) -> str:
+    """Player plus transcript, or "" until teaser.mp4 is uploaded. No video bytes before play."""
+    if not path_for(slug, "teaser.mp4"):
+        return ""
+    e = html.escape
+    title = FILMS[slug][1]
+    poster = f' poster="{e(media_url(slug, "teaser.jpg"))}"' if path_for(slug, "teaser.jpg") else ""
+    # not "default": the films have their captions in the picture already
+    track = (f'<track kind="captions" srclang="en" label="English" src="{e(media_url(slug, "teaser.vtt"))}">'
+             if path_for(slug, "teaser.vtt") else "")
+    text = transcript(slug)
+    more = f"<details><summary>Transcript</summary><p>{e(text)}</p></details>" if text else ""
+    return (f'<style>{FILM_CSS}</style><section class="film" aria-label="{e(title)}">'
+            f'<video controls preload="none" playsinline width="1920" height="1080"{poster} aria-label="{e(title)}">'
+            f'<source src="{e(media_url(slug, "teaser.mp4"))}" type="video/mp4">{track}</video>{more}</section>')
+
+
+def film_meta(slug: str, base: str):
+    """(json-ld blocks, head meta, og:image url or None) for the landing page that holds the film."""
+    p = path_for(slug, "teaser.mp4")
+    if not p:
+        return [], "", None
+    e = html.escape
+    page, title, desc = FILMS[slug]
+    video = base + media_url(slug, "teaser.mp4", False)
+    image = base + media_url(slug, "teaser.jpg") if path_for(slug, "teaser.jpg") else None
+    mtime = int(p.stat().st_mtime)
+    ld = {"@context": "https://schema.org", "@type": "VideoObject", "name": title, "description": desc,
+          "uploadDate": _day(mtime), "contentUrl": video, "embedUrl": base + page, "inLanguage": "en",
+          "publisher": {"@type": "Organization", "name": "Guaq AI Private Limited",
+                        "logo": {"@type": "ImageObject", "url": base + "/assets/brand/logo-square-512.png"}}}
+    if image:
+        ld["thumbnailUrl"] = [image]
+    secs = _mp4_seconds(str(p), mtime)
+    if secs:
+        ld["duration"] = iso_duration(secs)
+    text = transcript(slug)
+    if text:
+        ld["transcript"] = text
+    v = e(video)
+    head = (f'<meta property="og:video" content="{v}"><meta property="og:video:secure_url" content="{v}">'
+            '<meta property="og:video:type" content="video/mp4"><meta property="og:video:width" content="1920">'
+            '<meta property="og:video:height" content="1080">')
+    return [ld], head, image
+
+
+def film_sitemap(xml: str, base: str) -> str:
+    """Add a video:video block to the <url> each film's page already has in the sitemap."""
+    e = html.escape
+    for slug, (page, title, desc) in FILMS.items():
+        p = path_for(slug, "teaser.mp4")
+        at = xml.find(f"<loc>{base}{page}</loc>")
+        end = xml.find("</url>", at)
+        if not p or at < 0 or end < 0:
+            continue
+        mtime = int(p.stat().st_mtime)
+        secs = _mp4_seconds(str(p), mtime)
+        thumb = base + media_url(slug, "teaser.jpg" if path_for(slug, "teaser.jpg") else "poster.jpg", False)
+        block = (f"<video:video><video:thumbnail_loc>{e(thumb)}</video:thumbnail_loc>"
+                 f"<video:title>{e(title)}</video:title><video:description>{e(desc)}</video:description>"
+                 f"<video:content_loc>{e(base + media_url(slug, 'teaser.mp4', False))}</video:content_loc>"
+                 + (f"<video:duration>{secs}</video:duration>" if secs else "")
+                 + f"<video:publication_date>{_day(mtime)}T00:00:00+05:30</video:publication_date></video:video>")
+        xml = xml[:end] + block + xml[end:]
+    return xml
 
 
 # ---- landing page: cinematic hero + reveal on scroll ----------------------------------
@@ -255,7 +372,7 @@ def decorate_landing(body: str, slug: str) -> str:
         closing = "</div></section>"
     if has_demo(slug):
         cta = f'<a class="btn" href="/intel/{slug}/demo">Watch the demo</a>'
-    body = (body.replace("<!--vh-open-->", opening).replace("<!--vh-close-->", closing)
+    body = (body.replace("<!--vh-open-->", opening).replace("<!--vh-close-->", closing + film_html(slug))
             .replace("<!--vh-cta-->", cta))
     js = (HERO_JS if hero else "") + REVEAL_JS
     return body + f"<style>{LANDING_CSS}</style><script>{js}</script>"
@@ -312,7 +429,7 @@ def watch_page(slug: str, nav: str, short: str, base: str):
         items = "".join(f'<li><button type="button" data-t="{c["t"]:g}"><time>{_stamp(c["t"])}</time>'
                         f'<span>{e(c["title"])}</span></button></li>' for c in chs)
         chap_html = f'<aside aria-labelledby="dvCh"><h2 id="dvCh">Chapters</h2><ol class="dv-ch">{items}</ol></aside>'
-    teaser = (f'<a class="btn" href="{e(media_url(slug, "teaser.mp4"))}">Watch the 30-second teaser</a>'
+    teaser = (f'<a class="btn" href="{e(media_url(slug, "teaser.mp4"))}">Watch the short film</a>'
               if path_for(slug, "teaser.mp4") else "")
     body = (f'<div class="b2b-wrap dv-wrap"><p class="b-crumb"><a class="u" href="/intel">Hiring intelligence</a> / '
             f'<a class="u" href="/intel/{slug}">{e(nav)}</a> / Demo</p>'
@@ -373,5 +490,7 @@ def sitemap_entries(base: str, slugs) -> str:
 
 
 def llms_lines(base: str, audiences: dict) -> str:
-    return "".join(f"- [{a['nav']}: product demo video]({base}/intel/{s}/demo): walkthrough with captions and chapters\n"
-                   for s, a in audiences.items() if has_demo(s))
+    films = "".join(f"- [{title}]({base}{page}): {desc} Video with a full transcript on the page.\n"
+                    for s, (page, title, desc) in FILMS.items() if path_for(s, "teaser.mp4"))
+    return films + "".join(f"- [{a['nav']}: product demo video]({base}/intel/{s}/demo): walkthrough with captions and chapters\n"
+                           for s, a in audiences.items() if has_demo(s))
