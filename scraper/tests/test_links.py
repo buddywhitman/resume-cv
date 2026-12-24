@@ -94,7 +94,7 @@ class CarryTests(unittest.TestCase):
         self.assertIn("place=india&visa=1", job_hubs._cta_link({"kind": "visa", "scope": sc}))
         self.assertIn("level=entry", map_hubs._feed_link({"kind": "entry", "scope": sc}))
         self.assertTrue(map_hubs._feed_link({"kind": "root"}).startswith("/feed?view=map"))
-        self.assertIn('data-carry>Find roles for you', open(os.path.join(HERE, "map_hubs.py")).read())
+        self.assertIn('data-carry>See jobs for you', open(os.path.join(HERE, "map_hubs.py")).read())
         hubs = open(os.path.join(HERE, "job_hubs.py")).read()
         self.assertIn('data-carry data-cta="free" \'\n            f\'data-placement="top"', hubs)
 

@@ -117,6 +117,17 @@ class Render(unittest.TestCase):
         self.assertIn('sideSet(sidePref === "1" && host.clientWidth >= 760);', js)
         self.assertNotIn("sideSet(host.clientWidth >= 760)", js)
 
+    def test_a_signed_out_visitor_can_sign_up_or_share_from_the_map(self):
+        # Owner, 2026-12-24: full-screen like the signed-in map, with sign-ups placed on it.
+        page = M.render(M.resolve("/map/india", self.ix), self.ix, "https://jobs.example", script_url="/jobmap.js")
+        body = page["body"]
+        self.assertIn('data-carry>See jobs for you', body)
+        self.assertIn('data-mapshare="https://jobs.example/map/india?utm_source=share', body)
+        self.assertIn('signinHref:"/feed?view=map&place=india"', body)
+        self.assertIn(".mh-stage{display:flex;flex-direction:column;height:calc(100dvh - 66px)", M.MAP_CSS)
+        js = open(os.path.join(os.path.dirname(__file__), "..", "jobmap.js"), encoding="utf-8").read()
+        self.assertIn('auth.state === "anon" ? \'<div class="jm-lock">', js)
+
     def test_country_page_says_what_it_could_not_place(self):
         page = M.render(M.resolve("/map/india", self.ix), self.ix, "https://jobs.example")
         self.assertIn("(7 in India)", page["body"])
