@@ -180,6 +180,13 @@ class Landing(Base):
         self.assertIn("/intel/universities/demo", html)
         self.assertNotIn("/media/demo/universities/hero.webm", html)
 
+    def test_universities_pages_link_to_the_campus_demo(self):
+        self.upload_all()
+        link = 'href="/campus">Try the live campus demo</a>'
+        self.assertIn(link, dashboard.render_b2b_page("universities"))
+        self.assertIn(link, demo_videos.watch_page("universities", "Universities", "Short.", BASE)[2])
+        self.assertNotIn(link, dashboard.render_b2b_page("government"))
+
     def test_films_start_once_in_view_and_respect_the_visitor(self):
         for needle in ("IntersectionObserver", "prefers-reduced-motion", "saveData", "v.muted=true", "stopped"):
             self.assertIn(needle, demo_videos.FILM_JS)

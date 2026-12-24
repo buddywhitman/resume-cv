@@ -363,6 +363,11 @@ def hero_image(slug: str) -> str:
     return f"/assets/{p.name}?v={int(p.stat().st_mtime)}" if p.is_file() else ""
 
 
+def campus_link(slug: str) -> str:
+    """The universities pages also point at the interactive campus sample."""
+    return '<a class="btn" href="/campus">Try the live campus demo</a>' if slug == "universities" else ""
+
+
 def decorate_landing(body: str, slug: str) -> str:
     """Fill the <!--vh-open-->, <!--vh-close-->, <!--vh-cta--> markers of b2b_pages.audience_page
     and add the reveal-on-scroll layer. The demo button appears only for an uploaded demo."""
@@ -375,6 +380,7 @@ def decorate_landing(body: str, slug: str) -> str:
         closing = "</div></section>"
     if has_demo(slug):
         cta = f'<a class="btn" href="/intel/{slug}/demo">Watch the demo</a>'
+    cta += campus_link(slug)
     body = (body.replace("<!--vh-open-->", opening).replace("<!--vh-close-->", closing + film_html(slug))
             .replace("<!--vh-cta-->", cta))
     return body + f"<style>{LANDING_CSS}</style><script>{REVEAL_JS}</script>"
@@ -437,7 +443,7 @@ def watch_page(slug: str, nav: str, short: str, base: str):
             f'<a class="u" href="/intel/{slug}">{e(nav)}</a> / Demo</p>'
             f'<h1>{e(name)}</h1><p class="b-lede">{e(desc)}</p>'
             f'<div class="dv-grid"><div>{vid}</div>{chap_html}</div>'
-            f'<div class="dv-row"><a class="btn primary" href="/intel/{slug}">About this workspace</a>{teaser}'
+            f'<div class="dv-row"><a class="btn primary" href="/intel/{slug}">About this workspace</a>{campus_link(slug)}{teaser}'
             f'<button type="button" class="btn" id="dvShare">Share this demo</button></div></div>'
             f'<script>{WATCH_JS}</script>')
     ld = {"@context": "https://schema.org", "@type": "VideoObject", "name": name, "description": desc,
