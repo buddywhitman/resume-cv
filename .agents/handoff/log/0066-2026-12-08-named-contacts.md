@@ -1,5 +1,0 @@
-# 0066 · 2026-12-08 owner order: named contacts for every deep prep
-Owner: "always ensure you come up with specific names for every deep prep ... figure it out". Added as step 3a0 in `.claude/skills/jobhunt-deep/SKILL.md` and a rule in CLAUDE.md.
-Backfilled (public sources, each marked verify on LinkedIn): Tailscale Dataplane (Jordan Whited, James Tucker, Alex Valiushko), Tailscale Security (Patrick O'Doherty, Mario Minardi, Mike Shaver), Anthropic Pre-training (Nick Joseph, Javier Rando, Tom Henighan/Danny Hernandez), Anthropic Internal Products (Gagan Bhat, Isabella Kai He, Katelyn Lesse), Tensordyne (Gilles Backhus, RK Anand, Marc Bolitho), Anthropic Knowledge (Daniel Ford, Jeremy Hadfield, Barry Zhang), Mistral ML Infra (Julien Denize, Nicolò Lucchesi, Nicolas Faurie), Mistral FDE CyberSecurity (Julien Denize, Nicolas Faurie, Patrick von Platen; team match unconfirmed).
-Apollo_io connector needs the owner to sign in (refused with its saved login); until then names come from commits, papers, talks and blogs.
-Older packets still on `<first name>` placeholders: see grep of people_todo in applications; backfill next scout.

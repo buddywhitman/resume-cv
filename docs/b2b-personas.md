@@ -279,7 +279,7 @@ Every name below is `GET /api/intel/<name>` on the web and `GET /v1/intel/<name>
 - Region scorecard shows the full live region count, then the filters applied and how many roles they excluded.
   (Bangalore ~6k: the previous card applied the active filters silently; the unfiltered city count is now shown.)
 
-Audit of the shipped workspace (every tab, both viewports, axe-core) and the recommendations it led to: [b2b-intel-audit-2026-12-07.md](b2b-intel-audit-2026-12-07.md).
+Audit of the shipped workspace (every tab, both viewports, axe-core) and the recommendations it led to: `b2b-intel-audit-2026-12-07.md` (private, `Guaq-AI/guaq`, `ventures/employed/business/`).
 
 ## Coverage requests act, competitors of any size (2026-12)
 

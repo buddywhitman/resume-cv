@@ -3,7 +3,7 @@
 
 # Environment variables
 
-Every variable the code reads (194; 75 explained nowhere else yet). Defaults are as written in code. Secrets have no default and are never logged.
+Every variable the code reads (195; 74 explained nowhere else yet). Defaults are as written in code. Secrets have no default and are never logged.
 
 | Variable | Default in code | Read in | Explained in |
 | --- | --- | --- | --- |
@@ -30,8 +30,8 @@ Every variable the code reads (194; 75 explained nowhere else yet). Defaults are
 | `BRASSRING_DAYFIRST` | "false" | scraper.py | - |
 | `BRASSRING_DELAY` | "0.25" | scraper.py | - |
 | `CLERK_FRONTEND_API` | "clerk.guaqai.me" | dashboard.py, security_engine.py | docs/adr/008-real-auth-honest-data-and-consolidated-schema.md, docs/dashboard.md, docs/deployment/beta.md |
-| `CLERK_PUBLISHABLE_KEY` | "pk_live_Y2xlcmsuZ3VhcWFpLm1lJA" | dashboard.py | docs/dashboard.md, docs/deployment/beta.md, docs/production-readiness.md |
-| `CLERK_SECRET_KEY` | "" | account_deletion.py, clerk_oauth.py, clerk_orgs.py, dashboard.py +1 | docs/compliance/breach-response-runbook.md, docs/deployment/beta.md, docs/production-readiness.md |
+| `CLERK_PUBLISHABLE_KEY` | "pk_live_Y2xlcmsuZ3VhcWFpLm1lJA" | dashboard.py | docs/dashboard.md, docs/deployment/beta.md, scraper/env.example |
+| `CLERK_SECRET_KEY` | "" | account_deletion.py, clerk_oauth.py, clerk_orgs.py, dashboard.py +1 | docs/deployment/beta.md, scraper/env.example |
 | `CLERK_WEBHOOK_SIGNING_SECRET` | "" | security_engine.py | docs/adr/009-billing-webhook-sync-and-responsive-header-fixes.md, docs/dashboard.md, docs/deployment/edge_node.md |
 | `COVERAGE_PSQL_CMD` | (none) | scripts/audits/city_coverage.py | - |
 | `CUSTOM_SITE_MIN_GAP` | "2.0" | custom_site.py | docs/ingestion.md |
@@ -40,7 +40,7 @@ Every variable the code reads (194; 75 explained nowhere else yet). Defaults are
 | `DASHBOARD_ADMISSION_WAIT_S` | "5" | dashboard.py | - |
 | `DASHBOARD_HANDOFF` | (none) | handoff.py | docs/deployment/deploy-and-ci.md |
 | `DASHBOARD_MAX_CONCURRENT_REQUESTS` | "48" | dashboard.py | - |
-| `DATABASE_URL` | ""; "postgresql://localhost/job_alerts"; (none); (required) | activation_email.py, backfill_descriptions.py, briefs.py, campus_report.py +56 | CLAUDE.md, docs/compliance/breach-response-runbook.md, docs/dashboard.md |
+| `DATABASE_URL` | ""; "postgresql://localhost/job_alerts"; (none); (required) | activation_email.py, backfill_descriptions.py, briefs.py, campus_report.py +56 | CLAUDE.md, docs/dashboard.md, docs/database.md |
 | `DATASETS_DIR` | (none) | datasets.py | docs/datasets.md |
 | `DB_MANY_QUERIES` | "25" | db_timing.py | docs/observability.md |
 | `DB_POOL_MAX` | "75" | dashboard.py | - |
@@ -55,7 +55,7 @@ Every variable the code reads (194; 75 explained nowhere else yet). Defaults are
 | `DEVICE_LIMIT` | "2" | device_manager.py | - |
 | `DIGEST_DAILY_EMAIL_CAP` | "30" | digest.py | docs/ARCHITECTURE.md, docs/dashboard.md |
 | `DIGEST_PAID_ROWS` | "15" | digest.py | - |
-| `DODO_API_KEY` | "" | dodo_payments.py | docs/billing.md, docs/production-readiness.md, scraper/env.example |
+| `DODO_API_KEY` | "" | dodo_payments.py | docs/billing.md, scraper/env.example |
 | `DODO_ENVIRONMENT` | "live_mode" | dodo_payments.py | docs/ARCHITECTURE.md, docs/billing.md, docs/deployment/beta.md |
 | `DODO_PRODUCT_PRO` | "" | dodo_payments.py | scraper/env.example |
 | `DODO_PRODUCT_PRO_5Y` | "" | dodo_payments.py | scraper/env.example |
@@ -63,17 +63,17 @@ Every variable the code reads (194; 75 explained nowhere else yet). Defaults are
 | `DODO_PRODUCT_ULTIMATE` | "" | dodo_payments.py | scraper/env.example |
 | `DODO_PRODUCT_ULTIMATE_5Y` | "" | dodo_payments.py | scraper/env.example |
 | `DODO_PRODUCT_ULTIMATE_ANNUAL` | "" | dodo_payments.py | scraper/env.example |
-| `DODO_WEBHOOK_KEY` | "" | dodo_payments.py | docs/billing.md, docs/production-readiness.md, scraper/env.example |
+| `DODO_WEBHOOK_KEY` | "" | dodo_payments.py | docs/billing.md, scraper/env.example |
 | `EMAIL_UNSUB_SECRET` | (none); os.getenv("ADMIN_PASSWORD", "" | apply_tracking.py, email_unsubscribe.py | - |
 | `EMPLOYED_GIT_SHA` | (none) | research_ledger.py | - |
 | `EMPLOYED_RUNNER` | (none); (required) | research_ledger.py | - |
-| `EMPLOYER_ASHBY_KEYS` | (none) | employer_pilot.py | docs/gtm/employers/implementation-plan.md |
-| `EMPLOYER_FRAPPE_BETA_LOOPBACK` | (none) | employer_pilot.py | docs/gtm/employers/implementation-plan.md |
-| `EMPLOYER_FRAPPE_CONNECTIONS` | (none) | employer_pilot.py | docs/gtm/employers/implementation-plan.md |
-| `EMPLOYER_GITHUB_TOKEN` | (none) | employer_pilot.py | docs/gtm/employers/implementation-plan.md |
-| `EMPLOYER_MODEL_NAME` | (none) | employer_pilot.py | docs/gtm/employers/implementation-plan.md |
-| `EMPLOYER_MODEL_TOKEN` | (none) | employer_pilot.py | docs/gtm/employers/implementation-plan.md |
-| `EMPLOYER_MODEL_URL` | (none) | employer_pilot.py | docs/gtm/employers/implementation-plan.md |
+| `EMPLOYER_ASHBY_KEYS` | (none) | employer_pilot.py | scraper/env.example |
+| `EMPLOYER_FRAPPE_BETA_LOOPBACK` | (none) | employer_pilot.py | scraper/env.example |
+| `EMPLOYER_FRAPPE_CONNECTIONS` | (none) | employer_pilot.py | scraper/env.example |
+| `EMPLOYER_GITHUB_TOKEN` | (none) | employer_pilot.py | scraper/env.example |
+| `EMPLOYER_MODEL_NAME` | (none) | employer_pilot.py | scraper/env.example |
+| `EMPLOYER_MODEL_TOKEN` | (none) | employer_pilot.py | scraper/env.example |
+| `EMPLOYER_MODEL_URL` | (none) | employer_pilot.py | scraper/env.example |
 | `ENABLE_DEV_BYPASS` | "false" | dashboard.py | CLAUDE.md, docs/adr/006-location-filters-ui-overhaul-auth-and-payments.md, docs/adr/008-real-auth-honest-data-and-consolidated-schema.md |
 | `ENABLE_STALE_PURGE` | "true" | scraper.py | - |
 | `EVIDENCE_BOILERPLATE` | "shadow" | scraper.py | docs/evidencerank.md |
@@ -113,7 +113,7 @@ Every variable the code reads (194; 75 explained nowhere else yet). Defaults are
 | `HIRINGTHING_CONCURRENCY` | str(SCRAPE_CONCURRENCY | scraper.py | docs/ARCHITECTURE.md |
 | `HIRINGTHING_DELAY` | "0.3" | scraper.py | docs/ARCHITECTURE.md |
 | `HIRING_INDEX_REFRESH_HOUR_UTC` | "3" | hiring_index.py | docs/dashboard.md |
-| `HOST_CONCURRENCY` | "4" | crawl_policy.py | docs/compliance/remediation-status-2026-11-16.md |
+| `HOST_CONCURRENCY` | "4" | crawl_policy.py | scraper/env.example |
 | `HUB_COLD_RENDERS` | "2" | dashboard.py | docs/dashboard.md |
 | `HUB_COLD_WAIT_S` | "6" | dashboard.py | docs/dashboard.md |
 | `HUB_STATEMENT_TIMEOUT_MS` | "15000" | dashboard.py | docs/dashboard.md |
@@ -135,7 +135,7 @@ Every variable the code reads (194; 75 explained nowhere else yet). Defaults are
 | `MAX_READ_INTERVAL_HOURS` | "24" | scraper.py | docs/deployment/read-cadence.md, docs/ingestion.md |
 | `MCP_REGISTRY_AUTH` | "" | dashboard.py | docs/mcp-connector.md |
 | `MCP_WIDGET_DOMAIN` | "" | mcp_widget.py | - |
-| `MEM0_DATABASE_URL` | (required) | mem0_store.py | - |
+| `MEM0_DATABASE_URL` | (required) | mem0_store.py | docs/dashboard.md |
 | `MEM_GUARD_PCT` | "85" | ops_progress.py | - |
 | `NO_PROXY` | (required) | mem0_store.py | - |
 | `OAUTH_EXTRA_REDIRECT_HOSTS` | "" | oauth_flow.py | docs/mcp-connector.md |
@@ -146,10 +146,10 @@ Every variable the code reads (194; 75 explained nowhere else yet). Defaults are
 | `PLAYWRIGHT_CONCURRENCY` | "4" | scraper.py | - |
 | `POSITION_SWAP_RATE` | "0" | position_swap.py | docs/evidencerank.md |
 | `POSTHOG_APP_HOST` | "https://us.posthog.com" | account_deletion.py | - |
-| `POSTHOG_HOST` | "https://us.i.posthog.com" | analytics.py, dashboard.py, ops_integrations.py | docs/compliance/subprocessors-2026-11-16.md, docs/production-readiness.md, scraper/env.example |
+| `POSTHOG_HOST` | "https://us.i.posthog.com" | analytics.py, dashboard.py, ops_integrations.py | scraper/env.example |
 | `POSTHOG_KEY` | "" | analytics.py, dashboard.py | docs/billing.md, docs/dashboard.md, docs/observability.md |
-| `POSTHOG_PERSONAL_API_KEY` | "" | account_deletion.py, ops_integrations.py | docs/compliance/remediation-status-2026-11-16.md, scraper/env.example |
-| `POSTHOG_PROJECT_ID` | "" | account_deletion.py, ops_integrations.py | docs/compliance/remediation-status-2026-11-16.md, scraper/env.example |
+| `POSTHOG_PERSONAL_API_KEY` | "" | account_deletion.py, ops_integrations.py | scraper/env.example |
+| `POSTHOG_PROJECT_ID` | "" | account_deletion.py, ops_integrations.py | scraper/env.example |
 | `POSTHOG_WEBHOOK_SECRET` | "" | webhook_handlers.py | - |
 | `PUBLIC_BASE_URL` | "https://jobs.guaqai.me" | briefs.py, campaign_email.py, campus_report.py, channel_poster.py +7 | scraper/env.example |
 | `QUERY_CAPTURE` | "" | db_timing.py | docs/deployment/deploy-and-ci.md, docs/observability.md |
@@ -173,16 +173,16 @@ Every variable the code reads (194; 75 explained nowhere else yet). Defaults are
 | `RETENTION_DEVICE_DAYS` | "180" | retention.py | - |
 | `RETENTION_IP_LOG_DAYS` | "90" | retention.py | - |
 | `RISK_HASH_SALT` | "" | risk_engine.py | docs/adr/023-composite-risk-scoring-replaces-the-two-device-rule.md, docs/dashboard.md, scraper/env.example |
-| `ROBOTS_ALLOWLIST_HOSTS` | "" | crawl_policy.py | docs/compliance/remediation-status-2026-11-16.md |
+| `ROBOTS_ALLOWLIST_HOSTS` | "" | crawl_policy.py | scraper/env.example |
 | `RUNNER_ENVIRONMENT` | (none) | research_ledger.py | - |
 | `RUN_DEADLINE_HOURS` | "7.5" | scraper.py | docs/deployment/edge_node.md, docs/deployment/read-cadence.md, docs/ingestion.md |
 | `SCRAPER_LOCK_FILE` | "/tmp/job_scraper_run.lock" | scraper.py | - |
-| `SCRAPE_CONCURRENCY` | "12" | scraper.py | docs/ARCHITECTURE.md, docs/adr/014-concurrent-scraping-and-config-precedence.md, docs/compliance/crawling-conduct-audit-2026-11-16.md |
+| `SCRAPE_CONCURRENCY` | "12" | scraper.py | docs/ARCHITECTURE.md, docs/adr/014-concurrent-scraping-and-config-precedence.md, docs/ingestion.md |
 | `SCRAPE_ROLE_TYPE` | "all"; default | scraper.py | docs/adr/011-ingest-time-classification-and-full-role-coverage.md, docs/adr/012-new-grad-tier-and-classification-accuracy.md, docs/adr/014-concurrent-scraping-and-config-precedence.md |
 | `SCRAPE_SHARDS` | "1" | scraper.py | docs/ingestion.md |
-| `SECRETS_ENC_KEY` | "" | secret_box.py | docs/compliance/breach-response-runbook.md, docs/compliance/remediation-status-2026-11-16.md, docs/plan/2026-12-task-ledger.md |
+| `SECRETS_ENC_KEY` | "" | secret_box.py | docs/dashboard.md |
 | `SENTRY_DSN` | "" | telemetry.py | docs/dashboard.md, docs/handoff.md, docs/observability.md |
-| `SENTRY_ENVIRONMENT` | "production" | telemetry.py | docs/production-readiness.md, scraper/env.example |
+| `SENTRY_ENVIRONMENT` | "production" | telemetry.py | scraper/env.example |
 | `SENTRY_PROFILE_SAMPLE_RATE` | "0.1" | telemetry.py | scraper/env.example |
 | `SENTRY_SEND_PII` | "false" | telemetry.py | scraper/env.example |
 | `SENTRY_TRACES_SAMPLE_RATE` | "0.1" | telemetry.py | scraper/env.example |
@@ -190,12 +190,13 @@ Every variable the code reads (194; 75 explained nowhere else yet). Defaults are
 | `SUPPORT_EMAIL` | "support@guaqai.me" | dashboard.py, security_engine.py, user_notify.py | scraper/env.example |
 | `TALEO_DELAY` | "0.25" | scraper.py | - |
 | `TARGET_TIMEOUT_SECONDS` | "300" | scraper.py | docs/ARCHITECTURE.md, docs/adr/012-new-grad-tier-and-classification-accuracy.md, docs/ingestion.md |
-| `TELEGRAM_BOT_TOKEN` | "" | channel_poster.py, role_alerts.py, telegram_bot.py, user_notify.py | docs/dashboard.md, docs/production-readiness.md, scraper/env.example |
+| `TELEGRAM_BOT_TOKEN` | "" | channel_poster.py, role_alerts.py, telegram_bot.py, user_notify.py | docs/dashboard.md, scraper/env.example |
 | `TELEGRAM_CHANNEL_ID` | "" | channel_poster.py | - |
 | `TELEGRAM_WEBHOOK_SECRET` | "" | telegram_bot.py | - |
 | `TESTING` | (none) | job_hubs.py | docs/adr/027-test-suite-consolidation-and-ci-simplification.md |
-| `USAJOBS_API_KEY` | "" | scraper.py | docs/production-readiness.md, scraper/env.example |
-| `USAJOBS_USER_AGENT` | "" | scraper.py | docs/production-readiness.md, scraper/env.example |
+| `USAJOBS_API_KEY` | "" | scraper.py | scraper/env.example |
+| `USAJOBS_USER_AGENT` | "" | scraper.py | scraper/env.example |
+| `UTM_REGISTRY` | "" | scripts/marketing/utm_link.py | scraper/env.example |
 | `WORKABLE_MIN_INTERVAL` | "0.5" | scraper.py | docs/ingestion.md |
 | `WORKDAY_GLOBAL_CONCURRENCY` | "4" | scraper.py | docs/ingestion.md |
 | `WORKDAY_MIN_INTERVAL` | "0.25" | scraper.py | docs/ingestion.md |

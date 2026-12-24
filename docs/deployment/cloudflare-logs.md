@@ -14,7 +14,7 @@ scripts/ops/cloudflare_logpush.sh --apply    # bucket + lifecycle + Logpush job
 
 Fields: time, method, host, URI, user agent, client IP/country/ASN, edge and origin status, origin latency,
 cache status, Ray ID, security action/rule, WAF attack score, bot score, colo. No bodies or cookies.
-IP addresses are personal data: they fall under the 400-day retention in `docs/compliance/` (PII inventory);
+IP addresses are personal data: they fall under the 400-day retention in the private compliance folder (`Guaq-AI/guaq`, PII inventory);
 say so in the privacy policy before enabling.
 
 Run it from a laptop. Nothing here touches the edge node. To fix the Axiom path instead, check the job's

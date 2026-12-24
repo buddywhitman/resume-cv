@@ -1,5 +1,0 @@
-# 0067 · 2026-12-08 backfill of named contacts for the remaining unsent deep packets
-Owner order: backfill names for the remaining unsent deep packets.
-Named (public sources; verify on LinkedIn): SimForge Full Stack and Senior ML (Anuj Gupta, Michael Vu), Smallest AI (Sudarshan Kamath, Akshat Mandloi), CrewAI (João Moura), Rox (Ishan Mukherjee, Shriram Sridharan), Anyscale (Kai-Hsun Chen, Elliot Barnwell, Martin Lee, from Ray Core commits), ElevenLabs Studio (Mateusz Kopeć, Aneri Amin, Paul Asjes; none confirmed on Studio), Tower (Erica Ross, unverified), Publicis Sapient (Sanjay Menon, senior route), Wellborn (recruiter Videshwari Rathore).
-No public name found: Wayam AI (only tech@wayam.ai, published on their site) and York Solutions (owner holds the recruiter's name).
-Mistake and fix: I re-ran `tracker.py packet` on four owner-forced rows (8743fc0eb4, 2eec2af045, 41bb7dd0ec, 0677f01058) to refresh them; the gate set them to skipped/needs_check. Restored all four to `tailored` from the committed state. Lesson: append to research.md/outreach.md directly; do not re-run packet on forced rows.

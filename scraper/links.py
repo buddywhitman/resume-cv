@@ -14,8 +14,8 @@ carries two things:
     applyLandingIntent).
 
 Build links with scripts/marketing/utm_link.py (it can also check the hub is live and record
-the link in docs/marketing/utm-registry.csv). Agents writing reels or campaigns must use it
-rather than typing URLs (docs/marketing/utm-links.md).
+the link in the private UTM registry). Agents writing reels or campaigns must use it
+rather than typing URLs.
 """
 from __future__ import annotations
 

@@ -1,15 +1,15 @@
-"""Score resume_parser's real-world hit rate: every .pdf/.tex in the repo's personal
+"""Score resume_parser's real-world hit rate: every .pdf/.tex in a folder of real
 resume vault (not synthetic fixtures), posted to the *live* /api/onboarding/import-resume
 endpoint, scored on how many onboarding fields it actually filled in.
 
 This is not tests/test_resume_import_formats_e2e.py (one handcrafted doc per claimed
 format, asserting exact values). This is "how well does the parser do across every real
-variation and convention the personal vault happens to contain" - different template
+variation and convention real résumés happen to contain" - different template
 authors, section headers, date formats, degree phrasings, LaTeX escaping quirks - a
 completeness score, not a pass/fail suite. Plain script, not unittest - no assertions,
 just a report, same pattern as test_multi_domain_ingestion.py.
 
-Needs a checkout with the personal vault dirs (ai/, master/, hardware/, ...) alongside
+Needs a checkout with the a résumé folder (ai/, master/, hardware/, ...) alongside
 scraper/ - those don't exist on every clone, hence not a CI-gated test.
 
 Usage (from scraper/):
@@ -111,7 +111,7 @@ def main():
     if args.limit:
         files = files[:args.limit]
     if not files:
-        print(f"No .pdf/.tex found under {repo} (personal vault dirs not in this checkout?)")
+        print(f"No .pdf/.tex found under {repo} (no résumé folder in this checkout?)")
         return
 
     print(f"Scoring {len(files)} files against {args.base}\n")

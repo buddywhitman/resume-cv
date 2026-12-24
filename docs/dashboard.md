@@ -496,6 +496,17 @@ twin (the listing layer, so the two sets never duplicate each other's content) a
 - An office more than 40 km from the city point is never used for that city: a Hyderabad campus never receives a Bengaluru posting.
 - `/map/<country>/<city>` pages open the interactive map centred on the city; the root page asks the browser for the visitor's location (remembered if declined). The CTA goes to `/feed?view=map`, which stores the Map view, so someone who signs up from the map lands on it after onboarding.
 
+## Account, organisation and secret modules
+
+| Module | What it does |
+|---|---|
+| `account_deletion.py` | Deletes a signed-in account and tombstones the row, so a returning sign-in does not revive old data. |
+| `clerk_oauth.py` | Reads the signed-in user's own profile from the social provider they signed in with, server-side, with the token Clerk holds. |
+| `clerk_orgs.py` | Clerk Organizations through the Backend API. Clerk owns membership and invites; `organizations` and `organization_members` mirror it for access checks. |
+| `secret_box.py` | Encrypts secrets that must be read back (for example a user's Telegram bot token) with the `SECRETS_ENC_KEY` Fernet key. |
+| `campus_report.py` | The campus pilot's cohort report and weekly email: aggregates only, small cells suppressed. |
+| `mem0_store.py` | Agent memory (mem0) in its own `mem0` schema on the edge Postgres, with local embeddings; configured by `MEM0_DATABASE_URL`. |
+
 ## Identity and write rules (pre-v1 security pass)
 - **A request-supplied email is never identity.** `platform_role`, account merges and org-seat binding all
   read `users.verified_email` (from Clerk webhooks, else the Clerk Backend API via `verified_email_for`).
@@ -869,7 +880,7 @@ runs before any `/api/intel/*` read and in `intel_api` for `/v1/intel/*`, and `/
 ## B2B page and org tier enforcement (2026-11-16)
 
 **URL (2026-12-13):** the page is canonical at `/intel` (and `/intel/<audience>`). `/hiring-intelligence[/<audience>]` still answers 200 with the same page and a canonical tag pointing at `/intel`, so existing links keep working; `/b2b` and trailing-slash forms 301 to `/intel`. The market index will live at `/index`.
-- **`/hiring-intelligence`** (`scraper/b2b_pages.py`, rendered by `render_b2b_page` in `dashboard.py`): the public B2B page. Figures live in `b2b_pages.FACTS`/`DATASETS`/`VENDORS` and mirror `docs/gtm/metrics-ledger-*.md`; each is dated on the page, refresh both together. `/b2b` redirects to it. It is in `robots.txt`, `sitemap.xml` and `llms.txt` (`b2b_pages.llms_section`). It deliberately makes no statement about robots.txt handling, user agent or an availability figure (see `docs/compliance/`). Checkout is manual: the sales contact is the same email and phone as the landing page's Hiring intelligence card, which links here. `tests/test_b2b_page.py` pins the plan table to `organizations.TIERS`.
+- **`/hiring-intelligence`** (`scraper/b2b_pages.py`, rendered by `render_b2b_page` in `dashboard.py`): the public B2B page. Figures live in `b2b_pages.FACTS`/`DATASETS`/`VENDORS` and mirror the private `gtm/metrics-ledger-*.md`; each is dated on the page, refresh both together. `/b2b` redirects to it. It is in `robots.txt`, `sitemap.xml` and `llms.txt` (`b2b_pages.llms_section`). It deliberately makes no statement about robots.txt handling, user agent or an availability figure (see `docs/compliance/`). Checkout is manual: the sales contact is the same email and phone as the landing page's Hiring intelligence card, which links here. `tests/test_b2b_page.py` pins the plan table to `organizations.TIERS`.
 - **Org tiers** (`organizations.TIERS`): `trial`, `research` (same entitlements as `team`, lower price), `team`, `enterprise`. A `trial` organisation works for `TRIAL_DAYS` (30) from creation or `trial_ends_at` (admin `POST /api/admin/orgs/extend-trial`); after that API keys and workspace seats get a 403 "trial ended" (`api_keys._refuse_expired_trial`, `DashboardHandler.intel_gate`). Trial seats in the web workspace are held to the same 30-day history as `/v1/intel` (`organizations.clamp_days`); previously only the API clamped it. Datasets and bulk export stay off for trial.
 
 ## Intel load protection and testing (2026-12-03)
@@ -1008,7 +1019,7 @@ pages and are not part of the product's free allowance.
 
 A link from a reel, DM, ad or campaign carries UTM codes and the visitor's intent (`place`, `city`,
 `field`, `level`, `visa`, `company`, `q`, `view`). `links.py` builds, validates and parses them;
-`scripts/marketing/utm_link.py` is the only way to make one (guide: docs/marketing/utm-links.md,
+`scripts/marketing/utm_link.py` is the only way to make one (guide: `utm-links.md` in the private business repository,
 agent skill: `.claude/skills/campaign-links`).
 
 - The link lands on the most specific live `/jobs` or `/map` hub. Hub pages' app links are marked
@@ -1036,18 +1047,18 @@ college within a day bumps `times` instead of adding a row) and stores a lead in
 Nothing is provisioned from it: the founder reads `GET /api/admin/campus-pilots` (admin only) and replies.
 The page has no price; the pilot terms are sent after the call. Events: `campus_demo_viewed` and
 `pilot_requested` (docs/observability.md). Slice 2 (invite link, student seats, batch dashboard, weekly
-email) is specified in docs/plan/bl-22-campus-pilot.md.
+email) is specified in the private campus pilot spec (`bl-22-campus-pilot.md`).
 
 
 Slice 2 part A (2026-12-22): invite links `/campus/join/<token>`, student seats and the pilot
 entitlement (`campus_seats.py`): a running seat makes the feed, map, alerts and paywalls Pro without
-touching `plan_tier`. Detail: docs/plan/bl-22-campus-pilot.md, "Slice 2, part A".
+touching `plan_tier`. Detail: the private campus pilot spec (`bl-22-campus-pilot.md`), "Slice 2, part A".
 
 Page v2 (2026-12-20): role switch (placement head, HoD, provost), three-way skill gap
 (employers vs syllabus vs resumes), per-apply prep steps, readiness by school and an opt-in
 white-label placements preview, all from `campus.sample()` (still sample data). The first
 sample renders from inline JSON (`window.CP_FIRST`), so the dashboard is there on load without a
-fetch. Detail: docs/plan/bl-22-campus-pilot.md, "Page v2".
+fetch. Detail: the private campus pilot spec (`bl-22-campus-pilot.md`), "Page v2".
 
 ## Weekly Hunt Plan (BL-16, and BL-13's remainder, 2026-12-16)
 
