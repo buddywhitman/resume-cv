@@ -1,8 +1,0 @@
-# Deep-tier override for ElevenLabs · Full-Stack Engineer (Backend Leaning) - Platform Engineering. Facts from career-kb only.
-headline: "Full-Stack Engineer (Backend Leaning) - Platform Engineering · auth, permissions, multi-tenant workspaces"
-summary: "Backend-leaning full-stack engineer on identity and tenancy: shipped an OAuth 2.1 MCP server (PKCE, dynamic client registration) used inside Claude, ChatGPT and Copilot, closed a consent-phishing vector in it, and built a 65-model multi-tenant platform with 471 API tests."
-track: backend
-sections: [experience, open_source, projects, skills, education, publications]
-pin_bullets: [exp-guaq.09, exp-guaq.10, exp-guaq.23, exp-guaq.12, exp-guaq.14, exp-guaq.24, exp-teachafy.02, exp-fettle.08, exp-guaq.43, oss.01]
-drop_entries: [proj-market-os, exp-solarmobil]
-extra_keywords: ["authentication", "permissions", "OAuth", "API keys", "multi-tenant", "admin", "security", "full-stack"]

@@ -1,6 +1,0 @@
-{
- "Why Infineon?": "Infineon's connected-MCU and wireless products run embedded software on RTOS and Linux for customers at very large scale, which is the work I have trained for: FreeRTOS firmware with 40+ CAN sensor drivers on an STM32H7, ESP32 DMA drivers, and a Raspberry Pi bootloader. I want to do it on products shipped at that scale.",
- "Earliest start / notice": "I graduate in July 2027 (B.Tech, Electrical and Electronics, MIT Manipal) and can join in Bengaluru after that.",
- "Contract duration / conversion": "HOLD: ask Swati Gupta (see research.md). Temporary role; the owner's rule is permanent roles only for in-office work from May 2027.",
- "Experience with device drivers and RTOS": "40+ CAN-based sensor drivers on a central STM32H7 ECU running FreeRTOS across two vehicle generations; ESP32 DMA drivers for I2C probes; driver-display firmware on an STM32H750 with a FreeRTOS-TouchGFX fix adopted upstream."
-}

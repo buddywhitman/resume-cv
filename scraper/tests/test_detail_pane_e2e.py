@@ -173,7 +173,7 @@ async def run():
                   or "Skills named in the posting" in txt
                   or "not read this posting" in txt))
             import re
-            src_lines = len(re.findall(r"live on [^\n]*confirmed|last seen on", txt, re.I))
+            src_lines = len(re.findall(r"checked on \S", txt, re.I))
             c.ok("source and age are not repeated twice in the body",
                  src_lines <= 1, f"{src_lines} occurrence(s)")
 

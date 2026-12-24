@@ -96,7 +96,7 @@
 <!-- Shown only while a returning visitor's session is being confirmed (html.had-session, set in <head>);
      the landing page stays invisible then, and this stands in for the dashboard so the wait is a
      skeleton of what is coming, not a blank page. Pure CSS, no script; removed with the class. -->
-<div id="bootSkel" aria-hidden="true">
+<div id="bootSkel" aria-hidden="true" data-nosnippet>
   <div class="bs-bar"><span class="bs-logo"><span class="emp-box">E</span><span class="emp-text">mployed</span></span><i></i><i></i><i></i></div>
   <div class="bs-body">
     <div class="bs-card"><i></i><i></i><i></i></div><div class="bs-card"><i></i><i></i><i></i></div>
@@ -846,7 +846,7 @@
       <section class="pane">
         <!-- Only ever says "Show filters": the Hide control lives on the pane itself (see
              renderFilters), and a button inside a display:none pane cannot bring it back. -->
-        <div class="list-head"><span class="count" id="count" aria-live="polite">Loading…</span><button class="btn sm filters-collapse" id="filtersCollapse" aria-expanded="false" aria-controls="appFilters" data-i18n="show_filters">Show filters</button><span class="sort" id="sort"></span><span class="views-wrap" id="views"></span></div>
+        <div class="list-head"><button class="btn sm filters-collapse" id="filtersCollapse" aria-expanded="false" aria-controls="appFilters" data-i18n="show_filters">Show filters</button><span class="count" id="count" aria-live="polite">Loading…</span><span class="sort" id="sort"></span><span class="views-wrap" id="views"></span></div>
         <!-- BL-15: Today's list, up to five new exact matches (renderToday). -->
         <div id="todayList" hidden></div>
         <div id="list"></div>

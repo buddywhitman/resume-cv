@@ -1430,10 +1430,13 @@ body.detail-open{overflow:hidden}
 .b{font-size:var(--fs-12);font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:4px 8px;border:2px solid var(--line);color:var(--text);background:var(--surface-2)}
 .b.fresh{background:var(--lime);color:var(--ink)}
 .b.match{background:var(--violet);color:var(--c-cream)}
+/* `hidden` means hidden. Any author `display` rule beats the browser's own [hidden] style,
+   which left the "Hide" button on Today's list doing nothing. */
+[hidden]:not(.hero-fs-close){display:none!important}
 .asks-wrap{position:relative;display:inline-flex}
 .b.asks-i{display:inline-flex;align-items:center;gap:5px;cursor:help;font-family:inherit}
 .asks-pop{display:none;position:absolute;z-index:30;top:calc(100% + 6px);left:0;min-width:200px;max-width:260px;
-  background:var(--surface);color:var(--ink);border:var(--bd);box-shadow:var(--sh);padding:10px 12px;
+  background:var(--surface);color:var(--text);border:var(--bd);box-shadow:var(--sh);padding:10px 12px;
   text-transform:none;letter-spacing:0;font-size:var(--fs-13);font-weight:600;line-height:1.35}
 .asks-pop>b{display:block;font-size:var(--fs-12);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px;color:var(--muted)}
 .asks-row{display:flex;gap:8px;align-items:baseline;padding:2px 0}
@@ -1484,7 +1487,7 @@ body.detail-open{overflow:hidden}
 @media (min-width:901px){
   .list-head .count{order:0}
   .list-head .sort{order:1;margin-left:4px}
-  .list-head .filters-collapse{order:2}
+  .list-head .filters-collapse{order:-1}
   .list-head .views-wrap{order:3;margin-left:auto}
 }
 /* Count and toggles stay put while the list scrolls. */
@@ -2935,7 +2938,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
 <!-- Shown only while a returning visitor's session is being confirmed (html.had-session, set in <head>);
      the landing page stays invisible then, and this stands in for the dashboard so the wait is a
      skeleton of what is coming, not a blank page. Pure CSS, no script; removed with the class. -->
-<div id="bootSkel" aria-hidden="true">
+<div id="bootSkel" aria-hidden="true" data-nosnippet>
   <div class="bs-bar"><span class="bs-logo"><span class="emp-box">E</span><span class="emp-text">mployed</span></span><i></i><i></i><i></i></div>
   <div class="bs-body">
     <div class="bs-card"><i></i><i></i><i></i></div><div class="bs-card"><i></i><i></i><i></i></div>
@@ -3685,7 +3688,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
       <section class="pane">
         <!-- Only ever says "Show filters": the Hide control lives on the pane itself (see
              renderFilters), and a button inside a display:none pane cannot bring it back. -->
-        <div class="list-head"><span class="count" id="count" aria-live="polite">Loading…</span><button class="btn sm filters-collapse" id="filtersCollapse" aria-expanded="false" aria-controls="appFilters" data-i18n="show_filters">Show filters</button><span class="sort" id="sort"></span><span class="views-wrap" id="views"></span></div>
+        <div class="list-head"><button class="btn sm filters-collapse" id="filtersCollapse" aria-expanded="false" aria-controls="appFilters" data-i18n="show_filters">Show filters</button><span class="count" id="count" aria-live="polite">Loading…</span><span class="sort" id="sort"></span><span class="views-wrap" id="views"></span></div>
         <!-- BL-15: Today's list, up to five new exact matches (renderToday). -->
         <div id="todayList" hidden></div>
         <div id="list"></div>
@@ -5576,13 +5579,13 @@ var I18N = {
     count_jobs: "{n} jobs",
     retry: "Retry",
     sort_label: "Sort", view_label: "View", view_table: "Table", view_cards: "Cards", view_map: "Map", view_swipe: "Swipe", swipe_skip: "Skip", swipe_more: "Read more", swipe_less: "Show less",
-    col_role: "Role", col_company: "Company", col_place: "Location", col_posted: "Posted ago", col_match: "Match", col_pay: "Pay", map_world: "World", map_fit: "Zoom to roles", map_note: "On the map: {a} of {b} roles loaded. The rest are remote, in several places, or name no single city.", swipe_hint: "Swipe right to save, left to skip.", swipe_done: "You have seen every role loaded.",
+    col_role: "Role", col_company: "Company", col_place: "Location", col_posted: "Listed", col_match: "Match", col_pay: "Pay", map_world: "World", map_fit: "Zoom to roles", map_note: "On the map: {a} of {b} roles loaded. The rest are remote, in several places, or name no single city.", swipe_hint: "Swipe right to save, left to skip.", swipe_done: "You have seen every role loaded.",
     career_pages_word: "career pages",
     load_failed_sub: "Check your connection and try again.",
     load_failed: "Couldn't load jobs",
     loading: "Loading…",
-    last_checked: "Last seen on {src} {ago}",
-    verified_live: "Live on {src} · confirmed {ago}",
+    last_checked: "Checked on {src} {ago}",
+    verified_live: "Checked on {src} {ago}",
     via_board: "Via {src} (a job board, not the employer's own site) · checked {ago}",
     saved_btn: "Saved",
     save_btn: "Save",
@@ -5595,8 +5598,9 @@ var I18N = {
     ago_h: "{n}h ago",
     ago_m: "{n}m ago",
     b_new: "New",
-    b_seen: "Seen {ago}",
-    b_posted: "Posted {ago}",
+    b_seen: "Listed {ago}",
+    b_posted: "Listed {ago}",
+    b_checked: "Checked {ago}",
     feed: "Feed", saved: "Tracker", referrals: "Invite friends",
     settings: "Settings",
     feedback: "Community", profile: "Profile", refresh: "Refresh",
@@ -5742,8 +5746,8 @@ var I18N = {
     load_failed_sub: "Vérifiez votre connexion et réessayez.",
     load_failed: "Impossible de charger les offres",
     loading: "Chargement…",
-    last_checked: "Dernier contrôle {ago} sur {src}",
-    verified_live: "Vérifiée en ligne sur {src} · contrôlée {ago}",
+    last_checked: "Contrôlée sur {src} {ago}",
+    verified_live: "Contrôlée sur {src} {ago}",
     via_board: "Via {src} (un site d'emploi, pas celui de l'employeur) · contrôlée {ago}",
     saved_btn: "Enregistré",
     save_btn: "Enregistrer",
@@ -5756,8 +5760,9 @@ var I18N = {
     ago_h: "il y a {n} h",
     ago_m: "il y a {n} min",
     b_new: "Nouveau",
-    b_seen: "Vu {ago}",
+    b_seen: "Publié {ago}",
     b_posted: "Publié {ago}",
+    b_checked: "Contrôlée {ago}",
     feed: "Flux", saved: "Suivi", referrals: "Inviter des amis",
     settings: "Paramètres",
     feedback: "Communauté", profile: "Profil", refresh: "Actualiser",
@@ -5903,8 +5908,8 @@ var I18N = {
     load_failed_sub: "Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
     load_failed: "Stellen konnten nicht geladen werden",
     loading: "Wird geladen…",
-    last_checked: "Zuletzt geprüft {ago} auf {src}",
-    verified_live: "Live bestätigt auf {src} · geprüft {ago}",
+    last_checked: "Geprüft auf {src} {ago}",
+    verified_live: "Geprüft auf {src} {ago}",
     via_board: "Über {src} (eine Jobbörse, nicht die Seite des Arbeitgebers) · geprüft {ago}",
     saved_btn: "Gemerkt",
     save_btn: "Merken",
@@ -5917,8 +5922,9 @@ var I18N = {
     ago_h: "vor {n} Std.",
     ago_m: "vor {n} Min.",
     b_new: "Neu",
-    b_seen: "Gesehen {ago}",
+    b_seen: "Veröffentlicht {ago}",
     b_posted: "Veröffentlicht {ago}",
+    b_checked: "Geprüft {ago}",
     feed: "Feed", saved: "Tracker", referrals: "Freunde einladen",
     settings: "Einstellungen",
     feedback: "Community", profile: "Profil", refresh: "Aktualisieren",
@@ -6064,8 +6070,8 @@ var I18N = {
     load_failed_sub: "Revisa tu conexión e inténtalo de nuevo.",
     load_failed: "No se pudieron cargar los empleos",
     loading: "Cargando…",
-    last_checked: "Última comprobación {ago} en {src}",
-    verified_live: "Verificado en {src} · comprobado {ago}",
+    last_checked: "Comprobado en {src} {ago}",
+    verified_live: "Comprobado en {src} {ago}",
     via_board: "Vía {src} (un portal de empleo, no la web del empleador) · comprobado {ago}",
     saved_btn: "Guardado",
     save_btn: "Guardar",
@@ -6078,8 +6084,9 @@ var I18N = {
     ago_h: "hace {n} h",
     ago_m: "hace {n} min",
     b_new: "Nuevo",
-    b_seen: "Visto {ago}",
+    b_seen: "Publicado {ago}",
     b_posted: "Publicado {ago}",
+    b_checked: "Comprobado {ago}",
     feed: "Ofertas", saved: "Seguimiento", referrals: "Invitar amigos",
     settings: "Ajustes",
     feedback: "Comunidad", profile: "Perfil", refresh: "Actualizar",
@@ -6225,8 +6232,8 @@ var I18N = {
     load_failed_sub: "Verifique sua conexão e tente novamente.",
     load_failed: "Não foi possível carregar as vagas",
     loading: "Carregando…",
-    last_checked: "Última verificação {ago} em {src}",
-    verified_live: "Verificada em {src} · checada {ago}",
+    last_checked: "Verificado em {src} {ago}",
+    verified_live: "Verificado em {src} {ago}",
     via_board: "Via {src} (um site de vagas, não o do empregador) · checada {ago}",
     saved_btn: "Salva",
     save_btn: "Salvar",
@@ -6239,8 +6246,9 @@ var I18N = {
     ago_h: "há {n} h",
     ago_m: "há {n} min",
     b_new: "Nova",
-    b_seen: "Vista {ago}",
+    b_seen: "Publicada {ago}",
     b_posted: "Publicada {ago}",
+    b_checked: "Verificado {ago}",
     feed: "Vagas", saved: "Acompanhamento", referrals: "Convidar amigos",
     settings: "Configurações",
     feedback: "Comunidade", profile: "Perfil", refresh: "Atualizar",
@@ -6386,8 +6394,8 @@ var I18N = {
     load_failed_sub: "Controlla la connessione e riprova.",
     load_failed: "Impossibile caricare le offerte",
     loading: "Caricamento…",
-    last_checked: "Ultimo controllo {ago} su {src}",
-    verified_live: "Verificata su {src} · controllata {ago}",
+    last_checked: "Controllato su {src} {ago}",
+    verified_live: "Controllato su {src} {ago}",
     via_board: "Tramite {src} (un portale di lavoro, non il sito del datore) · controllata {ago}",
     saved_btn: "Salvata",
     save_btn: "Salva",
@@ -6400,8 +6408,9 @@ var I18N = {
     ago_h: "{n} h fa",
     ago_m: "{n} min fa",
     b_new: "Nuova",
-    b_seen: "Vista {ago}",
+    b_seen: "Pubblicata {ago}",
     b_posted: "Pubblicata {ago}",
+    b_checked: "Controllato {ago}",
     feed: "Offerte", saved: "Tracciamento", referrals: "Invita amici",
     settings: "Impostazioni",
     feedback: "Community", profile: "Profilo", refresh: "Aggiorna",
@@ -6547,8 +6556,8 @@ var I18N = {
     load_failed_sub: "Controleer je verbinding en probeer het opnieuw.",
     load_failed: "Vacatures konden niet worden geladen",
     loading: "Laden…",
-    last_checked: "Laatst gecontroleerd {ago} op {src}",
-    verified_live: "Live bevestigd op {src} · gecontroleerd {ago}",
+    last_checked: "Gecontroleerd op {src} {ago}",
+    verified_live: "Gecontroleerd op {src} {ago}",
     via_board: "Via {src} (een vacaturesite, niet de site van de werkgever) · gecontroleerd {ago}",
     saved_btn: "Bewaard",
     save_btn: "Bewaren",
@@ -6561,8 +6570,9 @@ var I18N = {
     ago_h: "{n} u geleden",
     ago_m: "{n} min geleden",
     b_new: "Nieuw",
-    b_seen: "Gezien {ago}",
+    b_seen: "Geplaatst {ago}",
     b_posted: "Geplaatst {ago}",
+    b_checked: "Gecontroleerd {ago}",
     feed: "Vacatures", saved: "Tracker", referrals: "Vrienden uitnodigen",
     settings: "Instellingen",
     feedback: "Community", profile: "Profiel", refresh: "Vernieuwen",
@@ -6708,8 +6718,8 @@ var I18N = {
     load_failed_sub: "接続を確認して、もう一度お試しください。",
     load_failed: "求人を読み込めませんでした",
     loading: "読み込み中…",
-    last_checked: "最終確認 {ago}（{src}）",
-    verified_live: "{src} で掲載中を確認 · {ago}にチェック",
+    last_checked: "{src}で確認 {ago}",
+    verified_live: "{src}で確認 {ago}",
     via_board: "{src}(求人サイト。企業の公式サイトではありません)経由 · {ago}にチェック",
     saved_btn: "保存済み",
     save_btn: "保存",
@@ -6722,8 +6732,9 @@ var I18N = {
     ago_h: "{n}時間前",
     ago_m: "{n}分前",
     b_new: "新着",
-    b_seen: "{ago}に確認",
+    b_seen: "{ago}に掲載",
     b_posted: "{ago}に掲載",
+    b_checked: "確認 {ago}",
     feed: "求人", saved: "トラッカー", referrals: "友達を招待",
     settings: "設定",
     feedback: "コミュニティ", profile: "プロフィール", refresh: "更新",
@@ -6869,8 +6880,8 @@ var I18N = {
     load_failed_sub: "请检查网络连接后重试。",
     load_failed: "无法加载职位",
     loading: "加载中…",
-    last_checked: "最后核查于{ago}（{src}）",
-    verified_live: "已在 {src} 确认在招 · {ago}核查",
+    last_checked: "{ago}在 {src} 核实",
+    verified_live: "{ago}在 {src} 核实",
     via_board: "来自 {src}(招聘网站,非雇主官网)· {ago}核查",
     saved_btn: "已收藏",
     save_btn: "收藏",
@@ -6883,8 +6894,9 @@ var I18N = {
     ago_h: "{n}小时前",
     ago_m: "{n}分钟前",
     b_new: "新",
-    b_seen: "{ago}发现",
+    b_seen: "{ago}发布",
     b_posted: "{ago}发布",
+    b_checked: "{ago}核实",
     feed: "职位", saved: "追踪", referrals: "邀请好友",
     settings: "设置",
     feedback: "社区", profile: "个人资料", refresh: "刷新",
@@ -7030,8 +7042,8 @@ var I18N = {
     load_failed_sub: "연결을 확인한 뒤 다시 시도하세요.",
     load_failed: "채용공고를 불러오지 못했습니다",
     loading: "불러오는 중…",
-    last_checked: "마지막 확인 {ago} ({src})",
-    verified_live: "{src}에서 게시 중 확인 · {ago} 확인",
+    last_checked: "{src}에서 확인 {ago}",
+    verified_live: "{src}에서 확인 {ago}",
     via_board: "{src}(채용 사이트, 회사 공식 사이트 아님) 경유 · {ago} 확인",
     saved_btn: "저장됨",
     save_btn: "저장",
@@ -7044,8 +7056,9 @@ var I18N = {
     ago_h: "{n}시간 전",
     ago_m: "{n}분 전",
     b_new: "신규",
-    b_seen: "{ago} 확인",
+    b_seen: "{ago} 게시",
     b_posted: "{ago} 게시",
+    b_checked: "확인 {ago}",
     feed: "채용", saved: "트래커", referrals: "친구 초대",
     settings: "설정",
     feedback: "커뮤니티", profile: "프로필", refresh: "새로고침",
@@ -7191,8 +7204,8 @@ var I18N = {
     load_failed_sub: "Проверьте подключение и попробуйте снова.",
     load_failed: "Не удалось загрузить вакансии",
     loading: "Загрузка…",
-    last_checked: "Последняя проверка {ago} на {src}",
-    verified_live: "Подтверждено на {src} · проверено {ago}",
+    last_checked: "Проверено на {src} {ago}",
+    verified_live: "Проверено на {src} {ago}",
     via_board: "Через {src} (сайт вакансий, не сайт работодателя) · проверено {ago}",
     saved_btn: "Сохранено",
     save_btn: "Сохранить",
@@ -7205,8 +7218,9 @@ var I18N = {
     ago_h: "{n} ч назад",
     ago_m: "{n} мин назад",
     b_new: "Новое",
-    b_seen: "Замечено {ago}",
+    b_seen: "Опубликовано {ago}",
     b_posted: "Опубликовано {ago}",
+    b_checked: "Проверено {ago}",
     feed: "Вакансии", saved: "Трекер", referrals: "Пригласить друзей",
     settings: "Настройки",
     feedback: "Сообщество", profile: "Профиль", refresh: "Обновить",
@@ -7352,8 +7366,8 @@ var I18N = {
     load_failed_sub: "تحقق من اتصالك وحاول مرة أخرى.",
     load_failed: "تعذّر تحميل الوظائف",
     loading: "جارٍ التحميل…",
-    last_checked: "آخر فحص {ago} على {src}",
-    verified_live: "تم التحقق من نشرها على {src} · فُحصت {ago}",
+    last_checked: "تم التحقق على {src} {ago}",
+    verified_live: "تم التحقق على {src} {ago}",
     via_board: "عبر {src} (موقع وظائف، وليس موقع صاحب العمل) · تم التحقق {ago}",
     saved_btn: "محفوظة",
     save_btn: "حفظ",
@@ -7366,8 +7380,9 @@ var I18N = {
     ago_h: "منذ {n} س",
     ago_m: "منذ {n} د",
     b_new: "جديد",
-    b_seen: "رُصدت {ago}",
+    b_seen: "نُشرت {ago}",
     b_posted: "نُشرت {ago}",
+    b_checked: "تم التحقق {ago}",
     feed: "الوظائف", saved: "المتابعة", referrals: "ادعُ أصدقاءك",
     settings: "الإعدادات",
     feedback: "المجتمع", profile: "الملف الشخصي", refresh: "تحديث",
@@ -7513,8 +7528,8 @@ var I18N = {
     load_failed_sub: "Periksa koneksi Anda lalu coba lagi.",
     load_failed: "Lowongan tidak dapat dimuat",
     loading: "Memuat…",
-    last_checked: "Terakhir dicek {ago} di {src}",
-    verified_live: "Terverifikasi aktif di {src} · dicek {ago}",
+    last_checked: "Dicek di {src} {ago}",
+    verified_live: "Dicek di {src} {ago}",
     via_board: "Melalui {src} (situs lowongan, bukan situs perusahaan) · dicek {ago}",
     saved_btn: "Tersimpan",
     save_btn: "Simpan",
@@ -7527,8 +7542,9 @@ var I18N = {
     ago_h: "{n} jam lalu",
     ago_m: "{n} mnt lalu",
     b_new: "Baru",
-    b_seen: "Terlihat {ago}",
+    b_seen: "Diposting {ago}",
     b_posted: "Diposting {ago}",
+    b_checked: "Dicek {ago}",
     feed: "Lowongan", saved: "Pelacak", referrals: "Undang teman",
     settings: "Pengaturan",
     feedback: "Komunitas", profile: "Profil", refresh: "Segarkan",
@@ -7674,8 +7690,8 @@ var I18N = {
     load_failed_sub: "Hãy kiểm tra kết nối và thử lại.",
     load_failed: "Không tải được việc làm",
     loading: "Đang tải…",
-    last_checked: "Kiểm tra lần cuối {ago} trên {src}",
-    verified_live: "Đã xác minh còn tuyển trên {src} · kiểm tra {ago}",
+    last_checked: "Đã kiểm tra trên {src} {ago}",
+    verified_live: "Đã kiểm tra trên {src} {ago}",
     via_board: "Qua {src} (trang tuyển dụng, không phải trang của nhà tuyển dụng) · kiểm tra {ago}",
     saved_btn: "Đã lưu",
     save_btn: "Lưu",
@@ -7688,8 +7704,9 @@ var I18N = {
     ago_h: "{n} giờ trước",
     ago_m: "{n} phút trước",
     b_new: "Mới",
-    b_seen: "Thấy {ago}",
+    b_seen: "Đăng {ago}",
     b_posted: "Đăng {ago}",
+    b_checked: "Đã kiểm tra {ago}",
     feed: "Việc làm", saved: "Theo dõi", referrals: "Mời bạn bè",
     settings: "Cài đặt",
     feedback: "Cộng đồng", profile: "Hồ sơ", refresh: "Làm mới",
@@ -7835,8 +7852,8 @@ var I18N = {
     load_failed_sub: "Bağlantınızı kontrol edip tekrar deneyin.",
     load_failed: "İlanlar yüklenemedi",
     loading: "Yükleniyor…",
-    last_checked: "Son kontrol {ago}, {src}",
-    verified_live: "{src} üzerinde yayında olduğu doğrulandı · {ago} kontrol edildi",
+    last_checked: "{src} üzerinde kontrol edildi {ago}",
+    verified_live: "{src} üzerinde kontrol edildi {ago}",
     via_board: "{src} üzerinden (iş ilanı sitesi, işverenin sitesi değil) · {ago} kontrol edildi",
     saved_btn: "Kaydedildi",
     save_btn: "Kaydet",
@@ -7849,8 +7866,9 @@ var I18N = {
     ago_h: "{n} sa önce",
     ago_m: "{n} dk önce",
     b_new: "Yeni",
-    b_seen: "{ago} görüldü",
+    b_seen: "{ago} yayınlandı",
     b_posted: "{ago} yayınlandı",
+    b_checked: "Kontrol edildi {ago}",
     feed: "İlanlar", saved: "Takip", referrals: "Arkadaşlarını davet et",
     settings: "Ayarlar",
     feedback: "Topluluk", profile: "Profil", refresh: "Yenile",
@@ -7996,8 +8014,8 @@ var I18N = {
     load_failed_sub: "Sprawdź połączenie i spróbuj ponownie.",
     load_failed: "Nie udało się wczytać ofert",
     loading: "Ładowanie…",
-    last_checked: "Ostatnio sprawdzono {ago} na {src}",
-    verified_live: "Potwierdzono na {src} · sprawdzono {ago}",
+    last_checked: "Sprawdzono na {src} {ago}",
+    verified_live: "Sprawdzono na {src} {ago}",
     via_board: "Przez {src} (portal z ofertami, nie strona pracodawcy) · sprawdzono {ago}",
     saved_btn: "Zapisano",
     save_btn: "Zapisz",
@@ -8010,8 +8028,9 @@ var I18N = {
     ago_h: "{n} godz. temu",
     ago_m: "{n} min temu",
     b_new: "Nowe",
-    b_seen: "Zauważono {ago}",
+    b_seen: "Opublikowano {ago}",
     b_posted: "Opublikowano {ago}",
+    b_checked: "Sprawdzono {ago}",
     feed: "Oferty", saved: "Śledzenie", referrals: "Zaproś znajomych",
     settings: "Ustawienia",
     feedback: "Społeczność", profile: "Profil", refresh: "Odśwież",
@@ -8818,7 +8837,13 @@ function ago(m){
 // the scrape time in every case, which is why two rows of one role showed different
 // ages and why "fresh" could read zero on a full feed.
 // (.b already upper-cases in CSS, so the dictionary holds sentence case.)
+// One word for a role's age ("Listed", whether the date is the employer's or our first sighting:
+// the tooltip says which) and one for ours ("Checked"). Past STALE_MINS the age stops being the
+// headline: what matters about an old posting is that we looked at it recently.
+var STALE_MINS = 60 * 1440;
 function agoLabel(j){
+  if (j.mins > STALE_MINS && j.checked_mins != null && j.checked_mins < j.mins)
+    return fmt(t("b_checked"), { ago: ago(j.checked_mins) });
   return fmt(t(j.posted_known ? "b_posted" : "b_seen"), { ago: ago(j.mins) });
 }
 // "Verified live" is a claim about a recent check, so it is only made when the row was
@@ -9116,6 +9141,12 @@ window.openClerkAuth = function(mode, _t0){
     var el = window.event && window.event.target;
     var box = el && el.closest && el.closest("section, header, footer, nav, dialog, .sheet");
     track("auth_opened", { mode: mode, section: box ? String(box.className || box.tagName).split(" ")[0].toLowerCase() : "", in_app: IN_APP || "" });
+  }
+  // getemployed.me serves this same site. Sign-in lives on jobs.guaqai.me, the domain Clerk knows,
+  // so every sign-in button there hands over to it.
+  if (/(^|\.)getemployed\.me$/i.test((window.location || {}).hostname || "")) {
+    location.assign("https://jobs.guaqai.me/" + (mode === "sign-up" ? "sign-up" : "sign-in") + location.search);
+    return;
   }
   if (IN_APP && !_inAppAck && !_t0 && showInAppAuth(mode)) return;
   if (!_t0) _authAsk = { mode: mode, at: Date.now(), tries: 0 };
@@ -10153,7 +10184,7 @@ function todayRoles(list){
   var apps = state.applications || {}, skipped = swipeSkipped();
   return list.filter(function(j){
     return j.exact !== false && j.mins <= TODAY_MINS && !apps[j.id] && !state.saved[j.id] && !skipped.has(j.id);
-  }).sort(function(a, b){ return (b.match || 0) - (a.match || 0) || a.mins - b.mins; }).slice(0, TODAY_N);
+  }).sort(function(a, b){ return (a.mins > STALE_MINS) - (b.mins > STALE_MINS) || (b.match || 0) - (a.match || 0) || a.mins - b.mins; }).slice(0, TODAY_N);
 }
 function renderToday(list, view){
   var box = $("todayList");
@@ -16413,7 +16444,26 @@ function setScreenTitle(s){
   var h = document.getElementById("appH1");
   if (h) h.textContent = label;
 }
+// A tab left open across a release kept running the old script for days, old bugs included.
+// When this tab comes back into view it asks what the server serves now: after a long absence
+// it reloads at once, otherwise the next screen change is a full page load.
+var BUILD = { own: ((document.querySelector('script[src^="/static/app."]') || {}).src || "").split("/").pop(),
+  stale: false, asked: 0, hiddenAt: 0 };
+function checkBuild(away){
+  if (!BUILD.own || Date.now() - BUILD.asked < 5 * 60e3) return;
+  BUILD.asked = Date.now();
+  fetch("/api/build", { cache: "no-store" }).then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
+    if (!d || !d.app || d.app === BUILD.own) return;
+    BUILD.stale = true;
+    if (away > 30 * 60e3) location.reload();
+  }).catch(function(){});
+}
+document.addEventListener("visibilitychange", function(){
+  if (document.visibilityState === "hidden") { BUILD.hiddenAt = Date.now(); return; }
+  checkBuild(BUILD.hiddenAt ? Date.now() - BUILD.hiddenAt : 0);
+});
 function go(s, opts){
+  if (BUILD.stale && !(opts && opts.history === "none")) { location.assign(SCREEN_PATHS[s] || "/feed"); return; }
   if (s !== "feed") document.body.classList.remove("map-view");
   var histMode = (opts && opts.history) || "push";
   var path = SCREEN_PATHS[s] || "/feed";
@@ -22582,7 +22632,7 @@ function clerkUnavailable(why){
     $("view-app").style.display = "none";
     ensureLandingLight();
     var note = $("authSlow");
-    if (note) note.style.display = "";
+    if (note && !/getemployed\.me$/i.test(location.hostname)) note.style.display = "";
     schedulePostHog();
     return;
   }

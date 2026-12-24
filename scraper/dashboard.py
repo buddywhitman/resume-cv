@@ -75,7 +75,9 @@ import reel_pack
 import adopters
 import campus_report
 import campus_seats
+import instant_feed
 import links
+import ops_crm
 import surveys
 import coverage_requests
 import liveness
@@ -1554,6 +1556,25 @@ def _strip_style_comments(html: str) -> str:
     return _STYLE_BLOCK_RE.sub(lambda m: m.group(1) + _CSS_COMMENT_RE.sub("", m.group(2)) + m.group(3), html)
 
 
+_SCRIPT_OR_STYLE_RE = re.compile(r"(<(script|style)\b[^>]*>.*?</\2>)", re.S | re.I)
+# Prose comments only: a marker such as <!--film--> has no spaces and is left for code to replace.
+_HTML_NOTE_RE = re.compile(r"<!--(?!\[)(?=(?:(?!-->).)*?\s)(?:(?!-->).)*-->", re.S)
+
+
+def _strip_html_comments(html: str) -> str:
+    """Drop the template's developer notes from the markup before serving (about 24KB that
+    every visitor and crawler downloaded). Script and style blocks are left alone."""
+    parts = _SCRIPT_OR_STYLE_RE.split(html)
+    out = []
+    i = 0
+    while i < len(parts):
+        out.append(_HTML_NOTE_RE.sub("", parts[i]))
+        if i + 1 < len(parts):
+            out.append(parts[i + 1])
+        i += 3
+    return "".join(out)
+
+
 def _externalize_app_script(html: str) -> str:
     big = max(_INLINE_SCRIPT_RE.finditer(html), key=lambda m: len(m.group(1)), default=None)
     if big is None or len(big.group(1)) < APP_JS_MIN_BYTES:
@@ -1704,7 +1725,7 @@ def get_dashboard_html() -> str:
         html = (html.replace("__CLERK_PUBLISHABLE_KEY__", CLERK_PUBLISHABLE_KEY)
                     .replace("__CLERK_FRONTEND_API__", CLERK_FRONTEND_API)
                     .replace("__PUBLIC_BASE_URL__", PUBLIC_BASE_URL))
-        html = _externalize_app_script(_strip_style_comments(html))
+        html = _externalize_app_script(_strip_style_comments(_strip_html_comments(html)))
         set_cached_response("dashboard_html", html, ttl_seconds=60)
         return html
     return "<h1>PotentiallyEmployed Dashboard Loading...</h1>"
@@ -1865,7 +1886,7 @@ def _schema_fingerprint() -> str:
              risk_engine.RISK_TABLES_SQL, device_manager.SCHEMA_SQL, _entities.SCHEMA_SQL,
              orgs.SCHEMA_SQL, employer_pilot.SCHEMA_SQL, api_keys.SCHEMA_SQL, company_alerts.SCHEMA_SQL,
              company_alerts.NOTICES_SQL, coverage_requests.SCHEMA_SQL, campus.SCHEMA_SQL, campus_seats.SCHEMA_SQL, briefs.SCHEMA_SQL, SETTINGS_SCHEMA_SQL,
-             apply_tracking.SCHEMA_SQL, ADMIN_EMAIL, ADMIN_PASSWORD_HASH, surveys.SCHEMA_SQL]
+             apply_tracking.SCHEMA_SQL, ADMIN_EMAIL, ADMIN_PASSWORD_HASH, surveys.SCHEMA_SQL, ops_crm.SCHEMA_SQL]
     return hashlib.sha256("\x00".join(parts).encode("utf-8")).hexdigest()
 
 
@@ -1937,6 +1958,7 @@ def init_db_schema():
                 cur.execute(campus_seats.SCHEMA_SQL)
                 cur.execute(briefs.SCHEMA_SQL)
                 cur.execute(surveys.SCHEMA_SQL)
+                cur.execute(ops_crm.SCHEMA_SQL)
             except Exception as e:
                 conn.rollback()
                 log.warning("apply tracking schema not applied (%s)", e)
@@ -7568,6 +7590,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
             preload = getattr(self, "_preload", None)
             if preload:
                 self.send_header("Link", f"</static/{preload}>; rel=preload; as=script")
+            if urllib.parse.urlsplit(getattr(self, "path", "")).path == "/":
+                self.send_header("Link", HOME_LINK_HEADER)     # RFC 8288, for agents
         if getattr(self, "_noindex", False):
             self.send_header("X-Robots-Tag", "noindex, nofollow, noarchive")
         self.send_header("X-Content-Type-Options", "nosniff")
@@ -7895,6 +7919,17 @@ class DashboardHandler(BaseHTTPRequestHandler):
         if path == "/assets/employer-workspace.js":
             self._send_employer_js()
             return
+        if path == "/" and instant_feed.REDIRECT_ON and instant_feed.wants_now(
+                urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query),
+                self.headers.get("User-Agent", ""), self.headers.get("Referer", ""),
+                self.headers.get("Cookie", ""), links.is_reel):
+            _qs = urllib.parse.urlparse(self.path).query
+            self.send_response(302)
+            self.send_header("Location", "/now" + ("?" + _qs if _qs else ""))
+            self.send_header("Cache-Control", "private, no-store")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
         if path == "/" or path in APP_SCREEN_PATHS or path in ONBOARDING_STEP_PATHS:
             html = get_dashboard_html()
             # Start the app script's fetch with the HTML (and let Cloudflare send it as a
@@ -7933,7 +7968,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
             if verify_admin_session(self.cookies().get("adm_session", "")):
                 self.send_html(ADMIN_PORTAL_HTML)
             else:
-                self.send_html(ADMIN_LOGIN_HTML, status=401)
+                self.send_html(admin_login_page(), status=401)
             return
 
         elif path == "/admin/logout":
@@ -8125,6 +8160,25 @@ class DashboardHandler(BaseHTTPRequestHandler):
         # MICROSOFT_IDENTITY_ASSOCIATION; neither set means 404.
         elif path == "/.well-known/microsoft-identity-association.json":
             self.send_text(MICROSOFT_IDENTITY_ASSOCIATION, "application/json", max_age=3600, allow_cors=True)
+            return
+
+        elif path == "/.well-known/api-catalog":
+            import oauth_flow
+            self.send_text(json.dumps(oauth_flow.api_catalog(PUBLIC_BASE_URL)),
+                           "application/linkset+json", max_age=3600, allow_cors=True)
+            return
+
+        elif path == "/.well-known/mcp/server-card.json":
+            import guaq_mcp
+            import oauth_flow
+            self.send_text(json.dumps(oauth_flow.server_card(PUBLIC_BASE_URL, guaq_mcp.SERVER_INFO)),
+                           "application/json", max_age=3600, allow_cors=True)
+            return
+
+        elif path == "/auth.md":
+            import oauth_flow
+            self.send_text(oauth_flow.auth_md(PUBLIC_BASE_URL), "text/markdown; charset=utf-8",
+                           max_age=3600, allow_cors=True)
             return
 
         elif path == "/.well-known/openai-apps-challenge":
@@ -8420,6 +8474,11 @@ class DashboardHandler(BaseHTTPRequestHandler):
         elif path in ("/api/map/pins", "/api/map/place", "/api/map/jobs", "/api/map/home"):
             self._handle_map_api(path, query)
             return
+        elif path == "/api/build":
+            # The app script this server is serving now. An open tab compares it with its own.
+            get_dashboard_html()
+            self.send_json({"app": _APP_JS.get("current")}, cache_control="no-store")
+            return
         elif path == "/healthz":
             ok, detail = False, "no database pool"
             if db_pool:
@@ -8579,6 +8638,13 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 return
             self._cache_public = 600
             self.send_html(links.carry(page, urllib.parse.urlparse(self.path).query))
+            return
+
+        elif path == "/now":
+            query = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+            _track_blog_view(self, "hub", path, event="hub_view")
+            self.send_html(render_now(query, self.headers.get("CF-IPCountry", ""),
+                                      self.headers.get("CF-IPCity", "")))
             return
 
         elif path == "/llms.txt":
@@ -9225,9 +9291,11 @@ class DashboardHandler(BaseHTTPRequestHandler):
                                     here = (j.get("band"), j.get("why"))
                                     if here != last:
                                         rung, last = rung + 1, here
-                                    ranked.append(((j.get("tier", 0), 1, rung), 0, -j["match"], i, j))
+                                    ranked.append(((j.get("tier", 0), 1, rung, False), 0, -j["match"], i, j))
                                     continue
-                                key = (j.get("tier", 0), 0, -j["match"])
+                                # Current listings first, as the index orders them.
+                                old = j.get("mins", 0) > feed_index.STALE_LISTING_DAYS * 1440
+                                key = (j.get("tier", 0), 0, old, -j["match"])
                                 n = company_seen.get((key, j["co"]), 0)
                                 company_seen[(key, j["co"])] = n + 1
                                 ranked.append((key, n, -j.get("rank", 0), j["checked_mins"], j))
@@ -9642,6 +9710,36 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 self.send_json({"error": "Still computing. Retry in two minutes."}, 503)
                 return
             self.send_text(adopters.to_csv(res), "text/csv; charset=utf-8")
+            return
+        elif path in ("/api/admin/crm", "/api/admin/crm.csv"):
+            if not self.require_admin_auth():
+                return
+            pipeline = (query.get("pipeline", ["sales"])[0] or "sales").lower()
+            if pipeline not in ops_crm.PIPELINES:
+                self.send_json({"error": "unknown pipeline"}, 400)
+                return
+            conn = None
+            try:
+                conn = db_pool.getconn()
+                with conn.cursor() as cur:
+                    rows = ops_crm.list_rows(cur, pipeline)
+                    due = ops_crm.due_counts(cur, datetime.date.today())
+                conn.commit()
+            except Exception as e:
+                if conn:
+                    conn.rollback()
+                log.warning("crm read failed: %s", e)
+                self.send_json({"error": "could not read the pipeline"}, 500)
+                return
+            finally:
+                if conn:
+                    db_pool.putconn(conn)
+            if path.endswith(".csv"):
+                self.send_text(ops_crm.to_csv(rows), "text/csv; charset=utf-8")
+                return
+            self.send_json({"pipeline": pipeline, "pipelines": ops_crm.PIPELINES, "rows": rows,
+                            "due": due, "today": datetime.date.today().isoformat()},
+                           cache_control="private, no-store")
             return
         elif path == "/api/admin/reel-pack":
             # This week's reel data pack (reel_pack.py), kept six hours: five lists with hooks.
@@ -11396,8 +11494,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
         if path == "/admin/login":
             if admin_login_locked(client_ip):
                 log.warning("admin login refused (locked out) from %s", client_ip)
-                self.send_html(ADMIN_LOGIN_HTML.replace(
-                    "<!--ERR-->",
+                self.send_html(admin_login_page(
                     '<p class="err" role="alert">Too many attempts. Try again in 15 minutes.</p>'
                 ), status=429)
                 return
@@ -11414,8 +11511,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 # was right is not something an unauthenticated caller gets to learn.
                 log.warning("admin login failed from %s", self.get_client_ip())
                 record_admin_failure(client_ip)
-                self.send_html(ADMIN_LOGIN_HTML.replace(
-                    "<!--ERR-->",
+                self.send_html(admin_login_page(
                     '<p class="err" role="alert">That email and password did not match.</p>'
                 ), status=401)
                 return
@@ -11426,6 +11522,39 @@ class DashboardHandler(BaseHTTPRequestHandler):
                              self.admin_cookie_header(issue_admin_session()))
             self.send_header("Content-Length", "0")
             self.end_headers()
+            return
+
+        # 0a. The console's "signed in with your Employed account" door. The Bearer header is
+        # the whole credential (no cross-site form can set one); the role is read server-side.
+        if path == "/admin/clerk-login":
+            role = None
+            conn = None
+            try:
+                claimed = self.headers.get("X-Clerk-User-Id", "") or ""
+                if self.headers.get("Authorization", "").startswith("Bearer ") and claimed and db_pool:
+                    clerk_id = self.resolve_clerk_id(claimed)
+                    if clerk_id and clerk_id not in SYNTHETIC_IDENTITIES:
+                        conn = db_pool.getconn()
+                        with conn.cursor() as cur:
+                            role = self.platform_role(cur, clerk_id)
+                        conn.commit()
+            except Exception as e:
+                log.warning("admin Clerk sign-in failed: %s", e)
+            finally:
+                if conn:
+                    db_pool.putconn(conn)
+            if role != "admin":
+                self.send_json({"error": "not_admin"}, 403)
+                return
+            log.info("admin sign-in with Clerk from %s", self.get_client_ip())
+            body_bytes = b'{"ok": true}'
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Set-Cookie", self.admin_cookie_header(issue_admin_session()))
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Content-Length", str(len(body_bytes)))
+            self.end_headers()
+            self.wfile.write(body_bytes)
             return
 
         # 0b. Resume import - pre-fills onboarding fields from an uploaded resume or a
@@ -13251,6 +13380,58 @@ class DashboardHandler(BaseHTTPRequestHandler):
         # record of why. Update only touches coins_granted (the field an admin would
         # actually be correcting); id, referrer and referred stay fixed to keep the
         # ledger's identity intact.
+        elif path in ("/api/admin/crm", "/api/admin/link"):
+            if not self.require_admin_auth():
+                return
+            # JSON only: a form on a sibling subdomain can send the cookie but not this type.
+            if not (self.headers.get("Content-Type", "") or "").startswith("application/json"):
+                self.send_json({"error": "send JSON"}, 415)
+                return
+            if path == "/api/admin/link":
+                utm = {f"utm_{k}": str(body[k]).strip() for k in ("source", "medium", "campaign", "content", "term")
+                       if str(body.get(k) or "").strip()}
+                intent = {k: str(body[k]).strip().lower() for k in links.INTENT_KEYS if str(body.get(k) or "").strip()}
+                try:
+                    url = links.build(utm, intent, surface=str(body.get("surface") or "auto"), base=PUBLIC_BASE_URL)
+                except ValueError as e:
+                    self.send_json({"error": str(e)}, 400)
+                    return
+                self.send_json({"url": url})
+                return
+            action = body.get("action")
+            conn = None
+            try:
+                conn = db_pool.getconn()
+                with conn.cursor() as cur:
+                    if action == "save":
+                        out = {"id": ops_crm.save(cur, body.get("row") or {})}
+                    elif action == "delete":
+                        ops_crm.delete(cur, body.get("id"))
+                        out = {"ok": True}
+                    elif action == "import":
+                        rows = ops_crm.from_csv(str(body.get("csv") or ""), str(body.get("pipeline") or ""))
+                        for row in rows:
+                            ops_crm.save(cur, row)
+                        out = {"imported": len(rows)}
+                    else:
+                        raise ValueError("unknown action")
+                conn.commit()
+            except (ValueError, TypeError) as e:
+                if conn:
+                    conn.rollback()
+                self.send_json({"error": str(e)}, 400)
+                return
+            except Exception as e:
+                if conn:
+                    conn.rollback()
+                log.warning("crm write failed: %s", e)
+                self.send_json({"error": "could not save"}, 500)
+                return
+            finally:
+                if conn:
+                    db_pool.putconn(conn)
+            self.send_json(out)
+            return
         elif path == "/api/admin/manage-referral":
             if not self.require_admin_auth():
                 return
@@ -14944,6 +15125,10 @@ AI_CRAWLERS = ("GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-S
                "Googlebot", "GoogleOther", "Google-CloudVertexBot")
 
 
+HOME_LINK_HEADER = ('</.well-known/api-catalog>; rel="api-catalog", </openapi.json>; rel="service-desc", '
+                    '</docs>; rel="service-doc", </llms.txt>; rel="describedby"')
+
+
 def _robots_txt() -> str:
     rules = ("".join(f"Allow: {p}\n" for p in _ROBOTS_ALLOW)
              + "".join(f"Disallow: {p}\n" for p in _ROBOTS_DISALLOW))
@@ -15383,6 +15568,34 @@ def render_map_hub(path: str):
     out = _hub_shell(page)
     set_cached_response(key, out, ttl_seconds=job_hubs.PAGE_TTL_S)
     return out
+
+
+def render_now(query: dict, country_header: str, city_header: str) -> str:
+    """/now (instant_feed.py): the page for this visitor's place. The rows are cached per place
+    and field, so a reel that lands thousands of people in one city reads Postgres once."""
+    scope, city = instant_feed.visitor(country_header, city_header)
+    field, early = instant_feed.params(query)
+    key = f"now:{scope}:{(city or '').lower()}:{field}:{int(early)}"
+    sections = get_cached_response(key, ttl_seconds=600)
+    if sections is None and db_pool:
+        conn = None
+        try:
+            conn = db_pool.getconn()
+            with conn.cursor() as cur:
+                sections = instant_feed.fetch(cur, scope, city, field, early)
+            conn.commit()
+            set_cached_response(key, sections, ttl_seconds=600)
+        except Exception as e:
+            if conn:
+                conn.rollback()
+            log.warning(f"/now could not list roles for {key}: {e}")
+        finally:
+            if conn:
+                db_pool.putconn(conn)
+    carried = urllib.parse.urlencode(links.carry_params(urllib.parse.urlencode(query, doseq=True)))
+    carried = urllib.parse.urlencode([(k, v) for k, v in urllib.parse.parse_qsl(carried)
+                                      if k.startswith("utm_")])
+    return _hub_shell(instant_feed.render(sections or [], scope, city, field, early, PUBLIC_BASE_URL, carried))
 
 
 def render_hub_404() -> str:
@@ -15918,8 +16131,10 @@ ADMIN_LOGIN_HTML = """<!DOCTYPE html>
 <body>
   <form method="POST" action="/admin/login">
     <h1>Ops console</h1>
-    <p class="sub">Staff access. Signed-in owners reach this without a second password.</p>
+    <p class="sub">Staff access. Sign in with your Employed account, or with the admin password.</p>
     <!--ERR-->
+    <button type="button" id="clerkBtn" hidden>Continue with Google or your Employed account</button>
+    <p class="sub" id="clerkMsg" role="status" hidden></p>
     <div>
       <label for="email">Admin email</label>
       <input id="email" name="email" type="email" autocomplete="username" required autofocus>
@@ -15928,12 +16143,53 @@ ADMIN_LOGIN_HTML = """<!DOCTYPE html>
       <label for="password">Password</label>
       <input id="password" name="password" type="password" autocomplete="current-password" required>
     </div>
-    <button type="submit">Sign in</button>
+    <button type="submit">Sign in with password</button>
+    <a href="/?view=intel">Open the hiring intelligence workspace →</a>
     <a href="/">← Back to the app</a>
   </form>
+  <!--CLERK-->
 </body>
 </html>
 """
+
+# Loaded on the sign-in page only when Clerk is configured. A platform admin who is already
+# signed in to the app goes straight through; anyone else is told which account they are on.
+_ADMIN_CLERK_HTML = """<script defer crossorigin="anonymous" src="https://__CLERK_FRONTEND_API__/npm/@clerk/ui@1.47.2/dist/ui.browser.js"></script>
+  <script defer crossorigin="anonymous" data-clerk-publishable-key="__CLERK_PUBLISHABLE_KEY__" src="https://__CLERK_FRONTEND_API__/npm/@clerk/clerk-js@6.50.1/dist/clerk.browser.js"></script>
+  <script>
+  window.addEventListener("load", async function () {
+    var btn = document.getElementById("clerkBtn"), msg = document.getElementById("clerkMsg");
+    function say(t) { msg.textContent = t; msg.hidden = !t; }
+    try {
+      await window.Clerk.load(window.__internal_ClerkUICtor ? { ui: { ClerkUI: window.__internal_ClerkUICtor } } : {});
+    } catch (e) { return; }
+    btn.hidden = false;
+    async function enter() {
+      var token = await window.Clerk.session.getToken();
+      var res = await fetch("/admin/clerk-login", { method: "POST",
+        headers: { "Authorization": "Bearer " + token, "X-Clerk-User-Id": window.Clerk.user.id } });
+      if (res.ok) { location.replace("/admin"); return; }
+      var who = window.Clerk.user.primaryEmailAddress;
+      say((who ? who.emailAddress : "This account") + " is not a platform admin.");
+      btn.textContent = "Use a different account";
+      btn.onclick = async function () { await window.Clerk.signOut(); location.reload(); };
+    }
+    btn.onclick = function () {
+      if (window.Clerk.user) { enter(); return; }
+      window.Clerk.openSignIn({ forceRedirectUrl: "/admin", signUpForceRedirectUrl: "/admin" });
+    };
+    if (window.Clerk.user) enter();
+  });
+  </script>"""
+
+
+def admin_login_page(error_html: str = "") -> str:
+    clerk = ""
+    if CLERK_PUBLISHABLE_KEY and CLERK_FRONTEND_API:
+        clerk = (_ADMIN_CLERK_HTML.replace("__CLERK_PUBLISHABLE_KEY__", CLERK_PUBLISHABLE_KEY)
+                 .replace("__CLERK_FRONTEND_API__", CLERK_FRONTEND_API))
+    return ADMIN_LOGIN_HTML.replace("<!--ERR-->", error_html).replace("<!--CLERK-->", clerk)
+
 
 ADMIN_PORTAL_HTML = """<!DOCTYPE html>
 <html lang="en" data-theme="dark">
@@ -16067,6 +16323,12 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
       font-weight:500;border-bottom:2px solid transparent;margin-bottom:-1px;border-radius:6px 6px 0 0}
     nav.views a:hover{color:var(--ink);background:var(--panel)}
     nav.views a[aria-current="page"]{color:var(--ink);border-bottom-color:var(--accent)}
+    .crm-bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:12px 0}
+    .crm-bar [aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+    .crm-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+    .crm-form label{font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+    .crm-form input,.crm-form select,.crm-form textarea,#crmCsv{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit;font-size:13px}
+    .crm-actions{align-self:end}
 
     /* Support tickets */
     tr.is-open td{background:rgba(53,214,196,.08)}
@@ -16103,11 +16365,13 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
     <a href="#support">Support &amp; moderation</a>
     <a href="#growth">Growth &amp; billing</a>
     <a href="#integrations">Integrations</a>
+    <a href="#pipelines">Pipelines</a>
   </nav>
 
   <div class="kpis" id="kpis"></div>
   <div id="panels"></div>
   <div id="livePane" hidden></div>
+  <div id="crmPane" hidden></div>
 
   <script>
   var D = null;
@@ -16137,6 +16401,8 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
     });
     document.getElementById("kpis").hidden = v !== "overview";
     document.getElementById("livePane").hidden = v !== "live";
+    document.getElementById("crmPane").hidden = v !== "pipelines";
+    if (v === "pipelines") loadCrm();
     setLivePolling(v === "live");
     document.querySelectorAll("details.panel").forEach(function(d){
       d.hidden = d.dataset.view !== v;
@@ -17511,6 +17777,100 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
     });
     loadRisk();
   }
+
+  // ---- Pipelines: sales, marketing, fundraising, grants, partnerships (ops_crm.py) ----
+  var CRM = {pipeline: "sales", data: null, edit: null};
+  var CRM_COLS = [["org","Organisation"],["contact_name","Contact"],["contact_email","Email"],
+    ["stage","Stage"],["amount_note","Value or amount"],["next_action","Next action"],
+    ["next_action_at","By (date)"],["owner","Owner"],["source_url","Source link"],["notes","Notes"]];
+  async function crmPost(path, payload){
+    var res = await fetch(path, {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(payload)});
+    var out = await res.json().catch(function(){ return {error: "HTTP " + res.status}; });
+    if (!res.ok) throw new Error(out.error || "HTTP " + res.status);
+    return out;
+  }
+  async function loadCrm(){
+    var pane = document.getElementById("crmPane");
+    try{
+      var res = await fetch("/api/admin/crm?pipeline=" + CRM.pipeline);
+      CRM.data = await res.json();
+      if (CRM.data.error) throw new Error(CRM.data.error);
+      renderCrm();
+    }catch(e){ pane.innerHTML = '<div class="empty">Could not load the pipeline: ' + esc(e.message) + '</div>'; }
+  }
+  function crmField(key, label, value){
+    var id = "crm_" + key, v = esc(value || "");
+    if (key === "stage")
+      return '<label>' + label + '<select id="' + id + '">' + CRM.data.pipelines[CRM.pipeline].map(function(s){
+        return '<option' + (s === value ? " selected" : "") + '>' + esc(s) + '</option>'; }).join("") + '</select></label>';
+    if (key === "notes") return '<label>' + label + '<textarea id="' + id + '" rows="3">' + v + '</textarea></label>';
+    var type = key === "next_action_at" ? "date" : key === "contact_email" ? "email" : "text";
+    return '<label>' + label + '<input id="' + id + '" type="' + type + '" value="' + v + '"></label>';
+  }
+  function renderCrm(){
+    var d = CRM.data, edit = CRM.edit || {};
+    var chips = Object.keys(d.pipelines).map(function(p){
+      var due = d.due[p] ? ' <span class="pill warn">' + d.due[p] + ' due</span>' : "";
+      return '<button class="btn" data-crm-pipeline="' + p + '" aria-pressed="' + (p === CRM.pipeline) + '">' +
+        esc(p.charAt(0).toUpperCase() + p.slice(1)) + due + '</button>';
+    }).join(" ");
+    var list = table(["Organisation","Contact","Stage","Next action","Owner",""], d.rows, function(r){
+      var late = r.next_action_at && r.next_action_at <= d.today && ["won","lost","done","dropped","closed","passed","awarded","rejected"].indexOf(r.stage) < 0;
+      var link = /^https?:\/\//i.test(r.source_url || "") ? ' <a href="' + esc(r.source_url) + '" target="_blank" rel="noopener noreferrer">↗</a>' : "";
+      return ['<td><strong>' + esc(r.org) + '</strong>' + link + (r.amount_note ? '<br><span class="hint">' + esc(r.amount_note) + '</span>' : "") + '</td>',
+        '<td>' + esc(r.contact_name || "") + (r.contact_email ? '<br><a href="mailto:' + esc(r.contact_email) + '">' + esc(r.contact_email) + '</a>' : "") + '</td>',
+        '<td>' + esc(r.stage) + '</td>',
+        '<td>' + esc(r.next_action || "") + (r.next_action_at ? '<br><span class="pill ' + (late ? "bad" : "ok") + '">' + esc(r.next_action_at) + '</span>' : "") + '</td>',
+        '<td>' + esc(r.owner || "") + '</td>',
+        '<td><button class="btn" data-crm-edit="' + r.id + '">Edit</button></td>'];
+    });
+    document.getElementById("crmPane").innerHTML =
+      '<div class="crm-bar">' + chips + '<span class="spacer"></span><a class="btn" href="/api/admin/crm.csv?pipeline=' + CRM.pipeline + '">Export CSV</a></div>' +
+      list +
+      '<details class="panel"' + (CRM.edit ? " open" : "") + '><summary>' + (edit.id ? "Edit " + esc(edit.org) : "Add to " + esc(CRM.pipeline)) + '</summary><div class="body">' +
+      '<form id="crmForm" class="crm-form">' + CRM_COLS.map(function(c){ return crmField(c[0], c[1], edit[c[0]]); }).join("") +
+      '<div class="crm-actions"><button class="btn" type="submit">Save</button>' +
+      (edit.id ? ' <button class="btn" type="button" id="crmCancel">Cancel</button> <button class="btn" type="button" id="crmDelete">Delete</button>' : "") +
+      '</div></form><div id="crmMsg" role="status"></div></div></details>' +
+      '<details class="panel"><summary>Import CSV <span class="hint">header line with org, contact_name, contact_email, stage, next_action, next_action_at, owner, notes</span></summary><div class="body">' +
+      '<textarea id="crmCsv" rows="5" aria-label="CSV to import" style="width:100%"></textarea><br><button class="btn" type="button" id="crmImport">Import into ' + esc(CRM.pipeline) + '</button></div></details>' +
+      '<details class="panel"><summary>Tracking link <span class="hint">campaign links that land on the right roles</span></summary><div class="body"><form id="linkForm" class="crm-form">' +
+      [["source","Source (e.g. ig_bio)"],["medium","Medium (e.g. reel)"],["campaign","Campaign (l2_batch_2612)"],["content","Content id (R001)"],
+       ["place","Country slug (india)"],["city","City slug"],["field","Field slug"],["level","Level (entry)"],["company","Company"],["view","View (map)"]]
+      .map(function(f){ return '<label>' + f[1] + '<input name="' + f[0] + '"></label>'; }).join("") +
+      '<div class="crm-actions"><button class="btn" type="submit">Build link</button></div></form><p id="linkOut" class="mono" role="status"></p></div></details>';
+  }
+  document.getElementById("crmPane").addEventListener("click", async function(e){
+    var b = e.target.closest("button"); if (!b) return;
+    var msg = document.getElementById("crmMsg");
+    try{
+      if (b.dataset.crmPipeline){ CRM.pipeline = b.dataset.crmPipeline; CRM.edit = null; return loadCrm(); }
+      if (b.dataset.crmEdit){ CRM.edit = CRM.data.rows.filter(function(r){ return String(r.id) === b.dataset.crmEdit; })[0]; return renderCrm(); }
+      if (b.id === "crmCancel"){ CRM.edit = null; return renderCrm(); }
+      if (b.id === "crmDelete" && window.confirm("Delete " + CRM.edit.org + " from " + CRM.pipeline + "?")){
+        await crmPost("/api/admin/crm", {action:"delete", id: CRM.edit.id}); CRM.edit = null; return loadCrm(); }
+      if (b.id === "crmImport"){
+        var out = await crmPost("/api/admin/crm", {action:"import", pipeline: CRM.pipeline, csv: document.getElementById("crmCsv").value});
+        window.alert("Imported " + out.imported + " rows."); return loadCrm(); }
+    }catch(err){ if (msg) msg.textContent = err.message; window.alert(err.message); }
+  });
+  document.getElementById("crmPane").addEventListener("submit", async function(e){
+    e.preventDefault();
+    try{
+      if (e.target.id === "linkForm"){
+        var data = {}; new FormData(e.target).forEach(function(v, k){ data[k] = v; });
+        var out = await crmPost("/api/admin/link", data);
+        document.getElementById("linkOut").textContent = out.url; return; }
+      var row = {pipeline: CRM.pipeline};
+      CRM_COLS.forEach(function(c){ row[c[0]] = document.getElementById("crm_" + c[0]).value; });
+      if (CRM.edit) row.id = CRM.edit.id;
+      await crmPost("/api/admin/crm", {action:"save", row: row});
+      CRM.edit = null; loadCrm();
+    }catch(err){
+      var target = document.getElementById(e.target.id === "linkForm" ? "linkOut" : "crmMsg");
+      target.textContent = err.message;
+    }
+  });
 
   async function load(){
     try{

@@ -95,7 +95,7 @@ def _email_sender(c: dict, headers: dict, styled_html: str, sender):
         transport = sender
         if transport is None:
             import email_alerts
-            transport = email_alerts.send_campaign
+            transport = email_alerts.send_marketing
         return transport(to, subject, text, styled_html, c.get("from"), c.get("reply_to"), headers)
     return inner
 
@@ -147,7 +147,7 @@ def send(c: dict, to: str, sender=None) -> str:
     """Send one rendered campaign to one address through Resend. Returns the Resend id."""
     if sender is None:
         import email_alerts
-        sender = email_alerts.send_campaign
+        sender = email_alerts.send_marketing
     subject, text, body = render(c, to_email=to)
     headers = email_unsubscribe.mail_headers(PUBLIC_BASE_URL, to, "campaign")
     return sender(to, subject, text, body, c.get("from"), c.get("reply_to"), headers)

@@ -213,8 +213,11 @@ class TestTemplateReadsBothClocks(unittest.TestCase):
         self.assertIn("posted_known ?", self.tpl.replace("j.posted_known ?", "posted_known ?"))
         # Translated now: the two clocks are two dictionary keys.
         self.assertIn('t(j.posted_known ? "b_posted" : "b_seen")', self.tpl)
-        self.assertIn('b_posted: "Posted {ago}"', self.tpl)
-        self.assertIn('b_seen: "Seen {ago}"', self.tpl)
+        # One word on the badge for both (owner, 24 Dec 2026: "seen", "verified" and "posted" side
+        # by side confused people); the tooltip says which date it is.
+        self.assertIn('b_posted: "Listed {ago}"', self.tpl)
+        self.assertIn('b_seen: "Listed {ago}"', self.tpl)
+        self.assertIn('(j.posted_known ? "Posted " : "First seen by us ")', self.tpl)
 
     def test_checked_uses_the_scrape_clock(self):
         """Both "verified live · checked" strings must read checked_mins, or they claim

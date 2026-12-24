@@ -31,6 +31,7 @@ var CSS = ".jm{position:relative;width:100%;height:100%;min-height:380px;overflo
 ".jm-sk{display:grid;grid-template-columns:34px 1fr;gap:6px 10px;padding:12px 14px;border-bottom:1px solid #14110F22}.jm-sk i{display:block;background:linear-gradient(90deg,#14110F14 25%,#14110F26 50%,#14110F14 75%);background-size:200% 100%;animation:jmsk 1.1s linear infinite;border-radius:4px;height:12px}" +
 ".jm-sk i:first-child{grid-row:span 3;width:34px;height:34px;border-radius:6px}.jm-sk i:nth-child(2){width:70%;height:14px}.jm-sk i:nth-child(3){width:50%}.jm-sk i:nth-child(4){width:35%}@keyframes jmsk{to{background-position:-200% 0}}" +
 "@media (prefers-reduced-motion:reduce){.jm-sk i{animation:none}}" +
+".jm-prog{padding:6px 14px 8px;font-size:12.5px;font-weight:700}.jm-prog[hidden]{display:none}.jm-prog i{display:block;height:4px;margin-bottom:5px;border-radius:2px;background:linear-gradient(90deg,#14110F1f 0 30%,var(--jm-ink,#14110F) 50%,#14110F1f 70% 100%);background-size:300% 100%;animation:jmsk 1s linear infinite}" +
 ".jm-it button{background:#fff}.jm-cta{padding:18px 14px;text-align:center}.jm-cta b{display:block;font-size:15px;margin-bottom:6px}.jm-cta a,.jm-cta button{display:inline-block;margin-top:10px;border:2px solid #14110F;background:#c8ff2e;color:#14110F;padding:8px 14px;font-weight:700;text-decoration:none;cursor:pointer}" +
 ".jm-lock{position:relative;min-height:320px}.jm-blur{filter:blur(6px);opacity:.55;pointer-events:none;user-select:none}.jm-lock .jm-cta{position:absolute;left:12px;right:12px;top:24px;background:var(--jm-surface,#fff);border:2px solid #14110F;box-shadow:4px 4px 0 #14110F}" +
 ".jm-note{position:absolute;left:10px;bottom:8px;font-size:11px;background:#fffd;padding:2px 6px;z-index:4}" +
@@ -81,7 +82,7 @@ function mount(host, opts){
     '<aside class="jm-side" aria-label="' + esc(T("Map filters")) + '"><div class="jm-sh"><b>' + esc(T("Explore")) + '</b><button data-side-toggle aria-label="' + esc(T("Hide the filters panel")) + '" title="' + esc(T("Hide the filters panel")) + '">\u2039</button></div>' +
     '<div class="jm-sb"><h4>' + esc(T("Where")) + '</h4><button class="near" data-near>\u25ce ' + esc(T("Near me")) + '</button>' +
     '<h4>' + esc(T("What can I apply for?")) + '</h4><div class="r" data-g="w"></div><h4>' + esc(T("How experienced are you?")) + '</h4><div class="r" data-g="l"></div><p data-segn></p></div></aside>' +
-    '<div class="jm-panel" role="dialog" aria-label="' + esc(T("Roles here")) + '"><div class="jm-ph"><b></b><button data-x aria-label="' + esc(T("Close")) + '">×</button></div><div class="jm-pl"></div></div><div class="jm-dock off"></div></div>';
+    '<div class="jm-panel" role="dialog" aria-label="' + esc(T("Roles here")) + '"><div class="jm-ph"><b></b><button data-x aria-label="' + esc(T("Close")) + '">×</button></div><div class="jm-prog" role="status" hidden><i></i><span></span></div><div class="jm-pl"></div></div><div class="jm-dock off"></div></div>';
   var root = host.firstChild, panel = root.querySelector(".jm-panel"), plist = panel.querySelector(".jm-pl"), ptitle = panel.querySelector("b");
   // The prompt along the bottom of the map. Paid: never. Signed out: one button, always.
   // Free: nothing here; once their ten map roles are used the roles panel blurs and asks to upgrade.
@@ -278,23 +279,42 @@ function mount(host, opts){
   }
 
   // --- roles panel
+  // Something is always moving while the panel waits, and the words change if it takes long.
+  var slowT = 0;
+  function waiting(on){
+    var bar = root.querySelector(".jm-prog"), say = bar.querySelector("span");
+    clearTimeout(slowT); bar.hidden = !on; if (!on) return;
+    say.textContent = T("Loading roles…");
+    slowT = setTimeout(function(){ say.textContent = T("Still loading, a busy city takes a moment…"); }, 4000);
+  }
   function openPanel(c, co, office, at){
     ev("map_pin_open", { place: c.k, employer: !!co });
     panel.classList.add("on"); root.classList.add("pan"); plist.innerHTML = skel(); plist.setAttribute("aria-busy","true"); ptitle.textContent = (co ? co + " · " : "") + c.name;
     var st = { off: 0, done: false, busy: false }, seq = (panelSeq = (panelSeq || 0) + 1);
     function more(){
-      if (st.busy || st.done) return; st.busy = true;
+      if (st.busy || st.done) return; st.busy = true; waiting(true);
       (opts.fetch || fetch)("/api/map/jobs?k=" + encodeURIComponent(c.k) + "&co=" + encodeURIComponent(co || "") + (at ? "&lat=" + at[1] + "&lng=" + at[0] : "") + "&offset=" + st.off, { credentials: "same-origin" })
         .then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
           st.busy = false; if (seq !== panelSeq) return;   // a newer pin was opened meanwhile
+          waiting(false);
           var sk = plist.querySelectorAll(".jm-sk"); for (var q = 0; q < sk.length; q++) sk[q].remove(); plist.removeAttribute("aria-busy");
-          if (!d) { st.done = true; return; }
+          if (!d) { st.done = true; if (!st.off) loadFailed(); return; }
           d.jobs.forEach(function(j){ plist.insertAdjacentHTML("beforeend", item(j, c)); });
           st.off += d.jobs.length;
           if (d.total != null) ptitle.textContent = (co ? co + " · " : "") + c.name + " · " + d.total.toLocaleString();
           if (d.left != null) noteLeft(d.left);
           if (d.gate || !d.more) { st.done = true; if (d.gate && auth.state !== "paid") plist.insertAdjacentHTML("beforeend", cta(d, !st.off)); }
-        }).catch(function(){ st.busy = false; });
+        }).catch(function(){
+          st.busy = false; if (seq !== panelSeq) return;
+          waiting(false);
+          var sk = plist.querySelectorAll(".jm-sk"); for (var q = 0; q < sk.length; q++) sk[q].remove(); plist.removeAttribute("aria-busy");
+          if (!st.off) loadFailed();
+        });
+    }
+    // A failed request used to leave the panel empty, which read as "no roles here".
+    function loadFailed(){
+      plist.insertAdjacentHTML("beforeend", '<div class="jm-cta" role="alert"><b>' + esc(T("These roles did not load")) + '</b><br><button type="button" class="jm-retry">' + esc(T("Try again")) + '</button></div>');
+      plist.querySelector(".jm-retry").onclick = function(){ openPanel(c, co, office, at); };
     }
     plist.onscroll = function(){ if (plist.scrollTop + plist.clientHeight > plist.scrollHeight - 160) more(); };
     more();

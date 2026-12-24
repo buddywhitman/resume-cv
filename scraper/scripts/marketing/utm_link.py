@@ -15,7 +15,8 @@ the most specific public page for the persona, and carries the persona into the 
 
 --check asks the live site for each candidate page, most specific first, and keeps the first that
 answers 200 (a hub exists only while it has enough live roles). --register appends the link to
-docs/marketing/utm-registry.csv (one row per utm_content, the "UTM registry" of 11.5).
+the CSV named by UTM_REGISTRY (one row per utm_content). The registry lives in the private
+business repository, not in this public one.
 """
 import argparse
 import csv
@@ -31,8 +32,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(HERE)))
 
 import links  # noqa: E402
 
-REGISTRY = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(HERE))), "docs", "marketing",
-                        "utm-registry.csv")
+REGISTRY = os.environ.get("UTM_REGISTRY", "")
 FIELDS = ["utm_content", "date", "owner", "lane", "utm_source", "utm_medium", "utm_campaign", "utm_term",
           "intent", "url"]
 
@@ -49,7 +49,9 @@ def _status(url: str) -> int:
 
 
 def register(url: str, utm: dict, intent: dict, owner: str, path: str = REGISTRY) -> None:
-    os.makedirs(os.path.dirname(path), exist_ok=True)
+    if not path:
+        raise SystemExit("set UTM_REGISTRY to the registry CSV (it lives in the private business repository)")
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
     rows = []
     if os.path.exists(path):
         with open(path, newline="", encoding="utf-8") as f:
@@ -84,7 +86,7 @@ def main(argv=None) -> int:
                          "hero for reel traffic); campus: the placement-team demo")
     ap.add_argument("--base", default=links.BASE)
     ap.add_argument("--check", action="store_true", help="keep the most specific page that is live")
-    ap.add_argument("--register", action="store_true", help="append to docs/marketing/utm-registry.csv")
+    ap.add_argument("--register", action="store_true", help="append to the CSV named by UTM_REGISTRY")
     ap.add_argument("--owner", default="")
     a = ap.parse_args(argv)
 

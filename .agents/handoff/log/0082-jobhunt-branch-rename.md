@@ -1,2 +1,0 @@
-# 0082: single branch is now `jobhunt` (2026-12-16)
-Owner deleted the old `jobhunt/*` branches and created `jobhunt` from `beta`. `vault.branch` is `jobhunt`; docs and skills say `jobhunt` instead of `jobhunt-mirror`. Log 0080 keeps the historical name. PR `jobhunt` -> `beta`, promoted to `main` by release; until then main's config still names the old branch, so export with `VAULT_BRANCH=jobhunt`.

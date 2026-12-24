@@ -1224,10 +1224,13 @@ body.detail-open{overflow:hidden}
 .b{font-size:var(--fs-12);font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:4px 8px;border:2px solid var(--line);color:var(--text);background:var(--surface-2)}
 .b.fresh{background:var(--lime);color:var(--ink)}
 .b.match{background:var(--violet);color:var(--c-cream)}
+/* `hidden` means hidden. Any author `display` rule beats the browser's own [hidden] style,
+   which left the "Hide" button on Today's list doing nothing. */
+[hidden]:not(.hero-fs-close){display:none!important}
 .asks-wrap{position:relative;display:inline-flex}
 .b.asks-i{display:inline-flex;align-items:center;gap:5px;cursor:help;font-family:inherit}
 .asks-pop{display:none;position:absolute;z-index:30;top:calc(100% + 6px);left:0;min-width:200px;max-width:260px;
-  background:var(--surface);color:var(--ink);border:var(--bd);box-shadow:var(--sh);padding:10px 12px;
+  background:var(--surface);color:var(--text);border:var(--bd);box-shadow:var(--sh);padding:10px 12px;
   text-transform:none;letter-spacing:0;font-size:var(--fs-13);font-weight:600;line-height:1.35}
 .asks-pop>b{display:block;font-size:var(--fs-12);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px;color:var(--muted)}
 .asks-row{display:flex;gap:8px;align-items:baseline;padding:2px 0}
@@ -1278,7 +1281,7 @@ body.detail-open{overflow:hidden}
 @media (min-width:901px){
   .list-head .count{order:0}
   .list-head .sort{order:1;margin-left:4px}
-  .list-head .filters-collapse{order:2}
+  .list-head .filters-collapse{order:-1}
   .list-head .views-wrap{order:3;margin-left:auto}
 }
 /* Count and toggles stay put while the list scrolls. */

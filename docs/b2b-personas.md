@@ -15,6 +15,40 @@ and `.agent/HANDOFF_B2B_INTEL.md` "Method rules" first: every rule there still h
 | `vc` | VCs, PE, family offices, angel networks, accelerators, corporate development | How is each portfolio company hiring vs its competitors? Who is breaking out (deal sourcing)? Who is newly hiring for our portfolio's core tech (threat)? Who is shrinking (distress / acquisition target)? Is a vendor in the portfolio gaining mentions in other employers' postings? |
 | `quant` | Hedge funds, HFT, IB, equity research, macro | The existing workspace: tickers, same-store series, movers, sectors, visa breaks, datasets, API. |
 
+## Who signs in, inside each audience
+
+Each audience is several roles with different first questions. A workspace view, demo or piece
+of copy names the role it is for. Story-level research (what each role needs on screen) is kept
+with the business documents in the private `Guaq-AI/guaq` repository
+(`ventures/employed/business/user-research/`).
+
+| Audience | Role | First question it should answer |
+|---|---|---|
+| `edu` | Education group leadership | Demand per field across every campus city and country |
+| `edu` | Registrar, planning office | One comparable market pack per institute |
+| `edu` | IQAC, accreditation, institutional research | Dated, citable demand evidence |
+| `edu` | Dean or institute director | Which specialisations to add or merge |
+| `edu` | Head of department, academic director | Where the syllabus misses demand |
+| `edu` | Professor or course owner | Which skills this course should add this term |
+| `edu` | Placement and careers office | Which employers to call now, with entry-level roles open |
+| `edu` | Career counsellor | Roles and skills for one student's field and city |
+| `edu` | International office | Which destination employers state visa sponsorship |
+| `edu` | Admissions and marketing | What the market asks for, in words that can be published |
+| `gov` | Investment promotion agency (head, sector desk, facilitation) | Foreign employers hiring in peer regions but not ours |
+| `gov` | Skills mission, labour department, workforce board | In-demand occupations and skills, with a source line |
+| `gov` | Industrial park, SEZ and city planners | Which sector cluster the demand supports |
+| `gov` | Policy researchers, central banks, think tanks | Series with method and coverage stated |
+| `vc` | VC associate or analyst | Private companies ranked by same-store hiring momentum |
+| `vc` | Partner | What changed across the portfolio this week |
+| `vc` | Platform or talent head | Which portfolio companies are hiring which functions |
+| `vc` | PE deal team and operating partner | A target against its peers on size, momentum and seniority |
+| `vc` | Family office, LP, corporate development, venture debt | Expansion, freezes and cuts at named companies |
+| `quant` | Fundamental analyst, sector PM | Hiring change on the watchlist before earnings |
+| `quant` | Quant researcher | Point-in-time panels that survive a backtest |
+| `quant` | Data strategist and compliance | Coverage and provenance for every source |
+| `quant` | Sell-side and credit analysts | Charts for notes; freezes and cuts at issuers |
+| `quant` | Corporate IR and strategy, ESG, Indian PMS and wealth research | Peer hiring compare; location and function shifts; NSE coverage |
+
 ## Data principles (non-negotiable, from the mission and the method rules)
 
 - Live-state views read the in-memory `FeedIndex` (`FEED_INDEX.current`, `feed_index.py`),
@@ -279,7 +313,7 @@ Every name below is `GET /api/intel/<name>` on the web and `GET /v1/intel/<name>
 - Region scorecard shows the full live region count, then the filters applied and how many roles they excluded.
   (Bangalore ~6k: the previous card applied the active filters silently; the unfiltered city count is now shown.)
 
-Audit of the shipped workspace (every tab, both viewports, axe-core) and the recommendations it led to: [b2b-intel-audit-2026-12-07.md](b2b-intel-audit-2026-12-07.md).
+Audit of the shipped workspace (every tab, both viewports, axe-core) and the recommendations it led to: `b2b-intel-audit-2026-12-07.md` (private, `Guaq-AI/guaq`, `ventures/employed/business/`).
 
 ## Coverage requests act, competitors of any size (2026-12)
 

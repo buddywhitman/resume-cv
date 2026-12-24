@@ -274,6 +274,49 @@ PROFILES = {
 }
 
 
+async def measure(browser, prof, base, p):
+    """One cold load of `p` under `prof`: its vitals, or {"error": ...}."""
+    ctx = await browser.new_context(viewport=prof["viewport"], is_mobile=prof["is_mobile"],
+                                    has_touch=prof["has_touch"],
+                                    device_scale_factor=prof["device_scale_factor"])
+    await ctx.add_init_script("try{localStorage.setItem('guaq.consent','denied')}catch(e){}")
+    await ctx.add_init_script(VITALS_INIT)
+    await ctx.route("**/*", qa_audit.local_only(base))
+    page = await ctx.new_page()
+    cdp = await ctx.new_cdp_session(page)
+    if prof["cpu"] > 1:
+        await cdp.send("Emulation.setCPUThrottlingRate", {"rate": prof["cpu"]})
+    if prof["net"]:
+        await cdp.send("Network.enable")
+        await cdp.send("Network.emulateNetworkConditions", prof["net"])
+    try:
+        await page.goto(base + p, wait_until="load", timeout=60000)
+        # Let late layout shifts and long tasks land; LCP is final at the first input,
+        # which a real visitor makes within a few seconds.
+        await page.wait_for_timeout(2500)
+        v = await page.evaluate(READ_VITALS)
+    except Exception as e:
+        v = {"error": repr(e)[:200]}
+    await ctx.close()
+    return v
+
+
+TIMED = ("lcp", "tbt")   # these vary with whatever else the runner is doing
+
+
+async def measure_steady(browser, prof, base, p):
+    """A timing over budget is read twice more and judged on the median of three: one busy moment on a
+    shared runner is not a slower page. Budgets are unchanged, and a page that is slow stays slow."""
+    v = await measure(browser, prof, base, p)
+    if "error" in v or all(v[k] <= BUDGET[k + "_ms"] for k in TIMED):
+        return v
+    runs = [v] + [await measure(browser, prof, base, p) for _ in range(2)]
+    good = [r for r in runs if "error" not in r]
+    for k in TIMED:
+        v[k] = sorted(r[k] for r in good)[len(good) // 2]
+    return v
+
+
 async def vitals(base, pages, findings, report):
     from playwright.async_api import async_playwright
     out = {}
@@ -281,28 +324,7 @@ async def vitals(base, pages, findings, report):
         browser = await qa_audit.launch(pw)
         for name, prof in PROFILES.items():
             for p in pages:
-                ctx = await browser.new_context(viewport=prof["viewport"], is_mobile=prof["is_mobile"],
-                                                has_touch=prof["has_touch"],
-                                                device_scale_factor=prof["device_scale_factor"])
-                await ctx.add_init_script("try{localStorage.setItem('guaq.consent','denied')}catch(e){}")
-                await ctx.add_init_script(VITALS_INIT)
-                await ctx.route("**/*", qa_audit.local_only(base))
-                page = await ctx.new_page()
-                cdp = await ctx.new_cdp_session(page)
-                if prof["cpu"] > 1:
-                    await cdp.send("Emulation.setCPUThrottlingRate", {"rate": prof["cpu"]})
-                if prof["net"]:
-                    await cdp.send("Network.enable")
-                    await cdp.send("Network.emulateNetworkConditions", prof["net"])
-                try:
-                    await page.goto(base + p, wait_until="load", timeout=60000)
-                    # Let late layout shifts and long tasks land; LCP is final at the first input,
-                    # which a real visitor makes within a few seconds.
-                    await page.wait_for_timeout(2500)
-                    v = await page.evaluate(READ_VITALS)
-                except Exception as e:
-                    v = {"error": repr(e)[:200]}
-                await ctx.close()
+                v = await measure_steady(browser, prof, base, p)
                 if "error" in v:
                     out[f"{name} {p}"] = v
                     findings.append(("vitals-error", f"{name} {p}", v["error"]))

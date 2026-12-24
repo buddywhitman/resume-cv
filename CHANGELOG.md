@@ -2,6 +2,34 @@
 
 Every production release, newest first. Generated from each promotion pull request (docs/releasing.md); edit the PR body, not this file.
 
+## [1.8.7] - 2026-12-24
+
+**The map answers a pin click quickly and shows progress**
+
+This release fixes slow and silent map pins, stale listings at the top of the feed and sign-up on getemployed.me.
+
+### Bug fixes
+
+- **Slow map pins** — opening a busy city took seconds with nothing on screen. Roles now come from an ordered index, a progress bar shows while they load, and a failed load offers Try again.
+- **Old listings first** — old postings no longer lead Best match.
+- **Sign-up on getemployed.me** — choosing Sign up did nothing. It now takes you to sign-in.
+- **An open tab after a release** — a tab left open kept running the old version. It now picks up the new one when you come back to it.
+- **Today's list** — Hide and Show work again.
+- **Your asks in dark mode** — the card that appears on hover was black on black. It is readable now.
+
+### Improvements
+
+- **Filters button** — it sits before the result count, where your eye starts.
+- **One word for freshness** — listings say when they were last checked on the employer's source.
+- **Privacy policy** — it now names Brevo, which sends some of our emails.
+
+### Under the hood
+
+- **A /now page is built for testing. Nobody is redirected to it.**
+- **Operations console: account sign-in and pipeline views.**
+- **Search and agent discovery changes, plugin bundle 1.5.1, blog posts for 25 to 27 December.**
+- **Database index for the feed's active roles, dependency updates, a steadier performance check.**
+
 ## [1.8.6] - 2026-12-24
 
 **Free accounts see 15 matches and apply to 10 a day**
