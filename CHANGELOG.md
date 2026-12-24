@@ -2,6 +2,193 @@
 
 Every production release, newest first. Generated from each promotion pull request (docs/releasing.md); edit the PR body, not this file.
 
+## [1.8.6] - 2026-12-24
+
+**Intel: film player, transcript and video metadata on every landing pag**
+
+Released 2026-12-24. 74 new feature(s), 59 bug fix(es).
+
+### Features
+
+- **Intel: film player, transcript and video metadata on every landing page**
+- **Mcp: record connector tool calls in PostHog MCP Analytics**
+- **Seo: title the cooling-period post with the words people search**
+- **Landing: say what the button does, reassure underneath, and record every sign-in tap**
+- **Seo: a sign-up button people can see on job hub pages, a phone bar and a follow-on link**
+- **Email: remind people of roles they kept that are still open, and write to older quiet accounts**
+- **Jobhunt: eligibility rejects required spoken languages and time-zone windows that exclude India**
+- **Email: send new free accounts their matches when they stop coming back**
+- **Campus: batch report page, syllabus skills and the weekly email (BL-22 slice 2, part B)**
+- **Map: place employers in their tech park from published tenant lists**
+- **Map: make the map the whole window, with the header and panes floating over it**
+- **Hubs: track the /jobs pages in PostHog and offer Pro plans on them**
+- **Billing: drop 5-year plans; show annual prices as set in Dodo**
+- **Jobhunt: contacts, emails, eligibility and one publish procedure for the Apply Queue**
+- **Intel: who just started hiring for a tool, at /intel/adopters/<tool>**
+- **Campus: pilot invite links and student seats (BL-22 slice 2, part A)**
+- **Feed: job-board re-posts yield to the employer's own posting (D1)**
+- **Intel: make /intel the data-engine front door**
+- **Hubs: visa sponsorship by field at /jobs/visa-sponsorship/<place>/<field>**
+- **Index: product head-to-head pages at /index/vs/<a>-vs-<b>**
+- **Briefs: shareable VC and placement briefs, weekly reel data pack**
+- **Intel: cut the B2B pages to what each buyer needs to read**
+- **Seo: an employer page for every employer with 10+ live roles**
+- **Landing: cut the landing and /intel copy to what sells**
+- **Campus: skill-gap telemetry page with role views, prep steps and white-label placements**
+- **Links: campaign and persona deep links, map-first hero for reel traffic (D3)**
+- **Campus: campus pilot demo page and pilot requests (BL-22)**
+- **Intel: demo video pages and cinematic audience heroes**
+- **Pricing: exit question, price survey and fake doors (BL-20)**
+- **Tracker: Weekly Hunt Plan, with opened roles to confirm (BL-16, BL-13)**
+- **Feed: Today's list, why this role and an odds proxy (BL-15)**
+- **Onboarding: deadline and US work-status questions, experiment exposure (BL-17, BL-19)**
+- **Index: CC BY 4.0 licence, CSV, WebSub push for Google, one cached site stylesheet**
+- **Analytics: close the BL spec gaps (first touch, sign-in failures, referral contacts, visa labels, payer reconciliation)**
+- **Feed: show which asks a role meets, behind an info icon on the "Meets N of M asks" badge (D2)**
+- **Billing: monthly and yearly side by side on every paid plan; stop selling the 5-year plan (D7, BL-09)**
+- **Index: make /index the page answer engines quote for job-market questions**
+- **Map: sign in before Apply for signed-out visitors, with a kill switch (D6)**
+- **Analytics: alert and digest funnel, from alert sign-up to send, open, click and return (BL-14)**
+- **Analytics: restore server-side PostHog, billing and funnel events, consent-gated GA4/Clarity mirror**
+- **Index: wide interactive Hiring Index chart with zoom, pan and point-in-time readout**
+- **Feed: randomised rank swap to measure position bias (off by default)**
+- **I18n: translate the remaining 27 toasts (every literal toast now goes through tl)**
+- **Evidence: JobGraph propagation and rule ledger, offline (phase 4 groundwork)**
+- **Evidence: additive IPS intent model, offline (phase 3 groundwork)**
+- **Evidence: epistemic type per field, calibration, active-learning sampler (phase 2)**
+- **I18n: translate 46 toasts**
+- **Design: tokens.css, type scale, colour constants and a ratchet test**
+- **I18n: translate static title and aria-label text via data-tl-attr**
+- **I18n: translate posting-pay tooltips and chart-limit toasts**
+- **Evidence: store category top-3, margin and basis in the evidence trace (EvidenceRank phase 2 start)**
+- **I18n: translate card, map pane, swipe and toast text into 15 languages; map reuses the card share icon**
+- **Docs: fold Docs into the shared public header**
+- **Landing: one bold hero, then paper with a real posting as the product shot**
+- **Site: one public header with job-seeker and organisation entry points**
+- **Auth: theme Clerk sign-in in the site system and name its dialog**
+- **Seo: job pages show phrase stat tiles and 32px link rows on touch**
+- **Intel: one bar holds the time window and saved views across tabs**
+- **Intel: empty tables say why they are empty and when they fill, with no headers or CSV**
+- **Intel: "Workspace: X" switcher; the sidebar lists only that workspace's pages, in tour order**
+- **Intel: entry-level weekly line and Cite on every figure; flow history starts on a well-read panel week**
+- **Intel: audience choice inline above the data, pre-selected from the audience page**
+- **Feedback: one 36px upvote toggle with the count inside, sorted by votes**
+- **Referrals: the screen uses the app's quiet system, link and copy button first**
+- **Profile: completeness line, impact order, one Add button per unset answer, upsell last**
+- **Intel: phone header is logo, account and a menu; audience, workspace and organisation move into the drawer**
+- **Onboarding: category, region and skill trees fill the column as two panes**
+- **Onboarding: explanations are one plain sentence with a Why-we-ask toggle**
+- **Onboarding: one sticky action bar with the live match count beside Next**
+- **Intel: group sidebar into Explore and Account, fold saved views behind a disclosure**
+- **Feed: pin Save/Apply in the detail pane, one Apply on desktop, plain-words visa estimate**
+- **Feed: cards say "Meets N of M asks" instead of a bare match percentage**
+- **Evidence: wire employer boilerplate into ingest, in shadow**
+- **Map: real coastlines, and a 0.5-degree land grid for country maps**
+
+### Bug fixes
+
+- **Ci: browser suites wait for their server to listen and to exit**
+- **Ci: wait for the test server to listen instead of sleeping three seconds**
+- **Plugins: the public mirror ships only the icon and names no other image**
+- **Ui: solid swipe stamp colours and a readable note under the lucky button**
+- **I18n: language bar clears the translated consent banner**
+- **Matching: a job under the degree line no longer marks it unfinished; keep crawlers off /cdn-cgi/**
+- **Ui: readable swipe stamps and blog tables in both themes; the swipe hint cannot scroll the page**
+- **Matching: courses are not degrees, internships are not experience, test roles stay test roles**
+- **Filters: one clear way out of the phone filter pane**
+- **Onboarding: quieter phone controls and type-to-find skills**
+- **Onboarding: drop the referral screen, infer work authorisation, no landing flash on sign-in**
+- **Billing: free accounts see their top 15 everywhere and apply to 10 roles a day**
+- **Analytics: stop counting landing visitors as stuck on the résumé step**
+- **Intel: precompute adopter tool pages, 503 instead of 404**
+- **Scout: keep US in-office roles out of new-grad and forward-deployed searches**
+- **Consent: translate the analytics banner and keep it readable in every language**
+- **Feed: show Apply on cards at desktop widths**
+- **Feed: widened-feed message is a closable line above the feed, not a toast**
+- **Site: use the desktop's width for legal, docs, blog and index text**
+- **Index: measure language share against every language, show real names**
+- **Ci: keep demo videos across beta deploys**
+- **Legal: bring the legal pages in line with the product; one-row topic filter on /blogs**
+- **Perf: crawlers on /jobs hubs can no longer stall the feed**
+- **Privacy: disclose email open and click tracking; drop an OAuth client secret from sprint notes**
+- **Résumé links, in-app sign-in, signed-out checkout, paywall timing, jobs-first landing, UX rules in CI**
+- **Intel: setup wizard focuses its heading so no suggestion list covers Finish; e2e settles lazy cards**
+- **A11y: warning button contrast to 5:1**
+- **Map: faster map, loading state and report/share in the roles pane; swipe stamps; pager for free accounts**
+- **Privacy: PostHog sets no cookie before the analytics banner is accepted**
+- **A11y: app type starts at 12px; no focus ring on programmatically focused headings**
+- **A11y: landing main, footer and docs headings, account popover role, contrast**
+- **Consent: the analytics banner is a thin bar on phones**
+- **Intel: compare's starter set is an inline note, not a toast over the controls; ticker names title-cased**
+- **Intel: an employer whose new board we just started reading is not a new entrant**
+- **Intel: style the in-page report preview (heading, KPI tiles, tables) and keep table headers whole**
+- **Intel: one toolbar row for collapse/expand/print, KPI tiles for the entry-level headline, Cite in the tile flow**
+- **Intel: Cite buttons sized and placed for touch; print button no longer wraps the KPI grid**
+- **Intel: honest growth baselines, visa tagging break, programme-scoped curriculum check**
+- **Intel: readable organisation switcher in dark mode, narrower workspace picker on phones**
+- **Intel: country names, phone header, seeded defaults for empty pickers, quieter print button, thesis scatter needs five points**
+- **Onboarding: action bar is one 60px row; Skip and jobs-now move out of it**
+- **Feed: one-line visa estimate; sponsorship nudge inline in the Visa group**
+- **Filters: an unfilled profile section is one inline row, not a blurred lime gate**
+- **Ui: empty states offer the next step as a button**
+- **A11y: aria-current on selected cards, focusable code blocks, inert gate body, labelled table header**
+- **A11y: main landmark, h1 and per-screen title in the app shell**
+- **Copy: datasets count is seven and the free cap is ten**
+- **Security: account deletion also clears users.verified_email**
+- **Security: check the device limit before recording the device**
+- **Security: encrypt referral payout details at rest and mask them in the data export**
+- **Pricing: legacy PPP endpoint reports discounted countries as eligible**
+- **Alerts: schedule the company-alert email run, which nothing ran**
+- **Auth: Sign out always leaves the page, even on an expired session**
+- **Security: salted admin password hash, no password in the log, no signing secret in source**
+- **Oauth: a form-encoded token request is not logged as a broken JSON body**
+- **Auth: a sign-in tap before Clerk loads opens the form when it is ready**
+- **Onboarding: Skip saves the draft and moves the address like Next; Back keeps the address in step**
+- **Api: the 10-key cap counts live keys, and a suspended organisation's keys stop**
+- **Map: street map only, filters folded, attribution off the button**
+
+### Improvements
+
+- **Blog: AMD India jobs (24 Dec), India internships (25 Dec)**
+- **Seo: job hubs serve their last render while a fresh one builds**
+- **Intel: Overview holds every panel's height while it loads (CLS 0.42 to 0.007)**
+
+### Under the hood
+
+- **Onboarding: the multi-select hint is only on multi-pick screens; document the email settings**
+- **Demos: GTM film for sales and marketing teams**
+- **Demos: GTM story films, plus the demo fixes that missed #741**
+- **Feasibility of updating the tracker from a job seeker's email**
+- **Nothing pushes to protected main or beta; one shared data-PR action**
+- **Research: sponsor-record match spike (BL-21)**
+- **Gate: a job cancelled by a newer Scraper CI run on the same commit is pending, not failed**
+- **Stop red PR gates on superseded commits; full CI on the full-ci label; scope area-only browser suites**
+- **Jobhunt: single branch is jobhunt**
+- **Ci: performance budgets, DB query plans, docs/surface drift guard**
+- **Demos: re-record four B2B demos by role chapters; word-synced captions; tool tabs under More tools; news scene fix**
+- **Ci: site-wide visual QA sweep in light and dark at four widths, plus the fixes it found**
+- **Jobhunt: single jobhunt-mirror branch into beta; pluggable deterministic career-kb design**
+- **Intel: scroll lazy cards into view instantly so they load on slow runners**
+- **Intel: report waiting cards and unanswered reads when a tab never settles**
+- **Intel: do not wait for lazy cards inside a collapsed card**
+- **Intel: say which tab never settled in the responsive suite**
+- **E2e: click the visible Apply button on wide desktop**
+- **Referral: give the spawned server a test SECRETS_ENC_KEY; fix(intel): keep the phone org badge hidden**
+- **Blogs: rebuild blog_data.py after merging beta**
+- **Plan: ledger after slice 6, tokens, a11y, i18n and EvidenceRank phases 2-4**
+- **Design: inline styles 321 -> 127 as utility classes; strip CSS comments from served HTML**
+- **Intel: open the phone menu before reading the workspace picker**
+- **Intel: open the drawer before using the workspace picker on a phone**
+- **Dashboard: split template into src/shell.html, app.css, app.js (restructure slice 6)**
+- **Voice: house copy rules, a test that guards them, and a measured claim in the landing CTA (16 languages)**
+- **Plan: task ledger for the design brief and EvidenceRank**
+- **Demos: overlay fixes reach batched /api/intel/batch answers; radar entrants approximate the new-board rule**
+- **Demos: narration numbers checked against today's data; uncached calls get the overlay fixes too**
+- **Always-running ci-gate check so auto-merge can arm on beta PRs**
+- **Plan: ledger status for payouts, deletion, device limit and copy audits**
+- **README and CLAUDE.md test counts, drop private address, ledger status**
+- **Plan: task ledger status for security, monitoring and pricing fixes**
+
 ## [1.8.5] - 2026-12-13
 
 **The job market today, on one public page**
