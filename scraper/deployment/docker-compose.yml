@@ -65,10 +65,9 @@ services:
       # Marketing and re-engagement mail (email_alerts.send_marketing); unset keeps it on Resend.
       - BREVO_API_KEY=${BREVO_API_KEY:-}
       - NOW_REDIRECT=${NOW_REDIRECT:-}
-      # Gmail tracker (gmail_tracker.py): off unless all three are set. The key also seals
-      # stored third-party tokens (secret_box.py).
-      - GMAIL_CLIENT_ID=${GMAIL_CLIENT_ID:-}
-      - GMAIL_CLIENT_SECRET=${GMAIL_CLIENT_SECRET:-}
+      # Gmail tracker (gmail_tracker.py): 1 switches it on (uses Clerk's Google sign-in).
+      - GMAIL_TRACKER=${GMAIL_TRACKER:-}
+      # Seals stored third-party tokens (secret_box.py).
       - SECRETS_ENC_KEY=${SECRETS_ENC_KEY:-}
       - RESEND_WEBHOOK_SECRET=${RESEND_WEBHOOK_SECRET:-}
       - ALERTS_FROM=${ALERTS_FROM:-Employed by Guaq AI <alerts@guaqai.me>}

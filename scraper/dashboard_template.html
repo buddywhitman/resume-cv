@@ -13775,10 +13775,41 @@ function gmailCall(path, body){
     .then(function(r){ return r.json().then(function(j){ if (!r.ok) throw new Error(j.error || "failed"); return j; }); });
 }
 function loadGmail(){
+  if (finishGmailGrant()) return;
   gmailCall("/api/gmail/status").then(function(d){
     GMAIL = d; renderGmail();
     if (d.connected && d.stale) syncGmail(true);
   }).catch(function(){});
+}
+// Consent first; if Google access is not there yet, one more permission on the Google sign-in the
+// person already has (Clerk), then back to the tracker to finish.
+function connectGmail(){
+  return gmailCall("/api/gmail/connect", { consent: true }).then(function(d){
+    if (!d.grant) { GMAIL = d; renderGmail(); syncGmail(true); return; }
+    var u = window.Clerk && window.Clerk.user;
+    if (!u) throw new Error(tl("Sign in to connect Gmail."));
+    var google = (u.externalAccounts || []).filter(function(a){ return /google/.test(a.provider || ""); })[0];
+    var opts = { additionalScopes: [d.grant], redirectUrl: location.origin + "/saved?gmail=granted" };
+    var asked = google && google.reauthorize ? google.reauthorize(opts)
+      : u.createExternalAccount(Object.assign({ strategy: "oauth_google" }, opts));
+    try { sessionStorage.setItem("guaq.gmailConsent", "1"); } catch (e) {}
+    return asked.then(function(acc){
+      var next = acc && acc.verification && acc.verification.externalVerificationRedirectURL;
+      if (!next) throw new Error(tl("Could not open Google. Try again."));
+      location.assign(String(next));
+    });
+  });
+}
+function finishGmailGrant(){
+  var agreed = false;
+  try { agreed = sessionStorage.getItem("guaq.gmailConsent") === "1" && /[?&]gmail=granted/.test(location.search); } catch (e) {}
+  if (!agreed) return false;
+  try { sessionStorage.removeItem("guaq.gmailConsent"); } catch (e) {}
+  gmailCall("/api/gmail/connect", { consent: true }).then(function(d){
+    GMAIL = d; renderGmail();
+    if (d.connected) syncGmail(false); else toast(tl("Google did not grant access to your mail."));
+  }).catch(function(err){ toast(err.message); });
+  return true;
 }
 function syncGmail(quiet){
   var btn = $("gmailSync");
@@ -13820,8 +13851,7 @@ document.addEventListener("click", function(e){
     var ok = $("gmailAgree");
     if (!ok || !ok.checked) { toast(tl("Tick the box to agree first")); if (ok) ok.focus(); return; }
     t.disabled = true;
-    gmailCall("/api/gmail/connect", { consent: true }).then(function(d){ location.assign(d.url); })
-      .catch(function(err){ t.disabled = false; toast(err.message); });
+    connectGmail().catch(function(err){ t.disabled = false; toast(err.message); });
   } else if (t.id === "gmailSync") {
     syncGmail(false);
   } else if (t.id === "gmailOff") {

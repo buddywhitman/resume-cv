@@ -1,6 +1,7 @@
 """Updating the tracker from a job seeker's own Gmail (docs/plan/gmail-tracker-feasibility.md).
 
-A person connects the Gmail they apply with. We ask Gmail only for recent messages sent by
+A person connects the Gmail they apply with, by granting one more permission on the Google sign-in
+Clerk already runs (the same verified OAuth client). We ask Gmail only for recent messages sent by
 applicant-tracking systems, read each one's sender, subject and preview line, and work out which
 stage it announces.
 
@@ -9,37 +10,32 @@ THE RULES
 1. ONLY APPLICATION SYSTEMS. The search names their sender domains; no other mail is asked for.
 2. KEEP ALMOST NOTHING. Stored per message: its Gmail id, the employer's name, the stage and the
    date. Never the sender, subject, preview, body or attachments. A message that announces no
-   stage is not stored at all, beyond its id so it is not read again.
+   stage is not stored at all, beyond its id so it is not read again. No Google token is stored:
+   it is fetched from Clerk for each read.
 3. NEVER GUESS LOUDLY. A stage is applied only when exactly one tracked role is at that employer
    and the move is forward; anything else is a suggestion the person confirms.
-4. OFF UNTIL CONFIGURED. Needs GMAIL_CLIENT_ID, GMAIL_CLIENT_SECRET and SECRETS_ENC_KEY. The
-   refresh token is sealed (secret_box) and removed, and revoked at Google, on disconnect.
+4. OFF UNTIL SWITCHED ON. GMAIL_TRACKER=1 and CLERK_SECRET_KEY.
 
-gmail.readonly is a restricted scope: until Google has verified the app, only listed test users
-can connect.
+gmail.readonly is a restricted scope: until Google has verified the app for it, people see an
+"unverified app" warning and at most 100 can grant it.
 """
 from __future__ import annotations
 
-import base64
 import datetime
-import hashlib
-import hmac
 import json
 import logging
 import os
 import re
-import time
+import urllib.error
 import urllib.parse
 import urllib.request
 
-import secret_box
+import clerk_oauth
 
 log = logging.getLogger("job_scraper.gmail_tracker")
 
 SCOPE = "https://www.googleapis.com/auth/gmail.readonly"
 CONSENT_VERSION = "2026-12-24"
-CALLBACK_PATH = "/oauth/gmail/callback"
-STATE_TTL_S = 600
 LOOKBACK_DAYS = 60
 MAX_MESSAGES = 100
 RESYNC_AFTER_S = 6 * 3600
@@ -74,11 +70,11 @@ _ORDER = ("saved", "visited", "applied", "oa", "phone_screen", "technical_interv
 SCHEMA_SQL = """
 CREATE TABLE IF NOT EXISTS gmail_links (
     clerk_id        TEXT PRIMARY KEY,
-    refresh_token   TEXT NOT NULL,
     consent_version TEXT NOT NULL,
     connected_at    TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     last_sync_at    TIMESTAMPTZ
 );
+ALTER TABLE gmail_links DROP COLUMN IF EXISTS refresh_token;
 CREATE TABLE IF NOT EXISTS gmail_updates (
     clerk_id    TEXT NOT NULL,
     message_id  TEXT NOT NULL,
@@ -99,67 +95,35 @@ class GmailError(Exception):
 
 
 def enabled() -> bool:
-    return all(os.getenv(k, "").strip() for k in ("GMAIL_CLIENT_ID", "GMAIL_CLIENT_SECRET", "SECRETS_ENC_KEY"))
+    return os.getenv("GMAIL_TRACKER", "") == "1" and bool(os.getenv("CLERK_SECRET_KEY", "").strip())
 
 
-# ------------------------------------------------------------------------------------ OAuth
-def _mac(value: str) -> str:
-    key = os.getenv("SECRETS_ENC_KEY", "").encode()
-    return hmac.new(key, b"gmail-state:" + value.encode(), hashlib.sha256).hexdigest()
-
-
-def make_state(clerk_id: str, nonce: str, now: float | None = None) -> str:
-    """Signed and short-lived; the nonce is the browser's cookie, so only it can finish."""
-    raw = f"{clerk_id}|{int((now or time.time()) + STATE_TTL_S)}"
-    return base64.urlsafe_b64encode(f"{raw}|{_mac(raw + '|' + nonce)}".encode()).decode()
-
-
-def read_state(state: str, nonce: str, now: float | None = None) -> str | None:
+# ------------------------------------------------------------------------------------ access
+def _clerk_token(clerk_id: str) -> str | None:
+    """The person's Google access token from Clerk, only if it carries the Gmail scope."""
+    path = f"/users/{urllib.parse.quote(clerk_id)}/oauth_access_tokens/oauth_google"
     try:
-        clerk_id, expires, mac = base64.urlsafe_b64decode(state.encode()).decode().rsplit("|", 2)
-        ok = bool(nonce) and hmac.compare_digest(mac, _mac(f"{clerk_id}|{expires}|{nonce}")) \
-            and int(expires) >= (now or time.time())
-    except (ValueError, UnicodeError):
-        return None
-    return clerk_id if ok else None
+        items = clerk_oauth._clerk_get(path)
+    except urllib.error.HTTPError as e:
+        if e.code in (400, 404, 422):
+            return None
+        raise GmailError(f"sign-in provider failed: {e.code}") from e
+    except (OSError, RuntimeError) as e:
+        raise GmailError(f"sign-in provider failed: {type(e).__name__}") from e
+    for item in items if isinstance(items, list) else [items]:
+        if item and item.get("token") and SCOPE in (item.get("scopes") or []):
+            return item["token"]
+    return None
 
 
-def auth_url(clerk_id: str, base_url: str, nonce: str) -> str:
-    return "https://accounts.google.com/o/oauth2/v2/auth?" + urllib.parse.urlencode({
-        "client_id": os.getenv("GMAIL_CLIENT_ID", ""), "redirect_uri": base_url + CALLBACK_PATH,
-        "response_type": "code", "scope": SCOPE, "access_type": "offline", "prompt": "consent",
-        "state": make_state(clerk_id, nonce)})
-
-
-def _http(url: str, data: dict | None = None, token: str = "") -> dict:
-    req = urllib.request.Request(url, data=urllib.parse.urlencode(data).encode() if data is not None else None)
-    if token:
-        req.add_header("Authorization", f"Bearer {token}")
+def _http(url: str, token: str = "") -> dict:
+    req = urllib.request.Request(url, headers={"Authorization": f"Bearer {token}"} if token else {})
     try:
         with urllib.request.urlopen(req, timeout=15) as resp:
             body = resp.read()
     except OSError as e:
         raise GmailError(f"Google request failed: {type(e).__name__}") from e
     return json.loads(body) if body.strip() else {}
-
-
-def exchange_code(code: str, base_url: str, http=_http) -> str:
-    got = http("https://oauth2.googleapis.com/token", {
-        "code": code, "client_id": os.getenv("GMAIL_CLIENT_ID", ""),
-        "client_secret": os.getenv("GMAIL_CLIENT_SECRET", ""),
-        "redirect_uri": base_url + CALLBACK_PATH, "grant_type": "authorization_code"})
-    if SCOPE not in str(got.get("scope", "")).split() or not got.get("refresh_token"):
-        raise GmailError("Gmail access was not granted")
-    return got["refresh_token"]
-
-
-def _access_token(refresh: str, http=_http) -> str:
-    got = http("https://oauth2.googleapis.com/token", {
-        "refresh_token": refresh, "client_id": os.getenv("GMAIL_CLIENT_ID", ""),
-        "client_secret": os.getenv("GMAIL_CLIENT_SECRET", ""), "grant_type": "refresh_token"})
-    if not got.get("access_token"):
-        raise GmailError("Gmail access has expired; connect again")
-    return got["access_token"]
 
 
 # ------------------------------------------------------------------------------- reading mail
@@ -218,9 +182,8 @@ def _headers(message: dict) -> dict:
     return {h["name"].lower(): h["value"] for h in (message.get("payload") or {}).get("headers", [])}
 
 
-def new_messages(refresh: str, seen: set, http=_http):
+def new_messages(token: str, seen: set, http=_http):
     """(id, sender, subject, preview, date) for unseen application-system messages."""
-    token = _access_token(refresh, http)
     api = "https://gmail.googleapis.com/gmail/v1/users/me/messages"
     listed = http(f"{api}?" + urllib.parse.urlencode({"q": QUERY, "maxResults": MAX_MESSAGES}), token=token)
     for item in listed.get("messages", []):
@@ -248,25 +211,21 @@ def status(cur, clerk_id: str) -> dict:
             "last_sync": last.isoformat() if last else None, "updates": updates}
 
 
-def connect(cur, clerk_id: str, refresh: str) -> None:
-    cur.execute("""INSERT INTO gmail_links (clerk_id, refresh_token, consent_version) VALUES (%s, %s, %s)
-                   ON CONFLICT (clerk_id) DO UPDATE SET refresh_token = EXCLUDED.refresh_token,
-                       consent_version = EXCLUDED.consent_version, connected_at = NOW(), last_sync_at = NULL""",
-                (clerk_id, secret_box.seal(refresh), CONSENT_VERSION))
+def connect(cur, clerk_id: str, token_for=None) -> bool:
+    """Record consent once Clerk holds Gmail access for this person; False if it does not yet."""
+    if not (token_for or _clerk_token)(clerk_id):
+        return False
+    cur.execute("""INSERT INTO gmail_links (clerk_id, consent_version) VALUES (%s, %s)
+                   ON CONFLICT (clerk_id) DO UPDATE SET consent_version = EXCLUDED.consent_version,
+                       connected_at = NOW(), last_sync_at = NULL""", (clerk_id, CONSENT_VERSION))
+    return True
 
 
-def disconnect(cur, clerk_id: str, http=_http) -> None:
-    """Revoke at Google (best effort) and delete everything kept for this person."""
-    cur.execute("SELECT refresh_token FROM gmail_links WHERE clerk_id = %s", (clerk_id,))
-    row = cur.fetchone()
-    token = secret_box.unseal(row[0]) if row else None
+def disconnect(cur, clerk_id: str) -> None:
+    """Stop reading and delete everything kept. The Google permission itself is removed by the
+    person at myaccount.google.com/permissions: revoking it here would also break Google sign-in."""
     cur.execute("DELETE FROM gmail_updates WHERE clerk_id = %s", (clerk_id,))
     cur.execute("DELETE FROM gmail_links WHERE clerk_id = %s", (clerk_id,))
-    if token:
-        try:
-            http("https://oauth2.googleapis.com/revoke", {"token": token})
-        except GmailError as e:
-            log.warning("gmail revoke failed: %s", e)
 
 
 def _set_status(cur, clerk_id: str, job_id: int, new: str, source_note: str) -> None:
@@ -284,19 +243,20 @@ def _applications(cur, clerk_id: str) -> list:
     return [tuple(r) for r in cur.fetchall()]
 
 
-def sync(cur, clerk_id: str, http=_http) -> dict:
+def sync(cur, clerk_id: str, http=_http, token_for=None) -> dict:
     """Read new application mail and move or suggest stages. Returns counts only."""
-    cur.execute("SELECT refresh_token FROM gmail_links WHERE clerk_id = %s FOR UPDATE", (clerk_id,))
-    row = cur.fetchone()
-    refresh = secret_box.unseal(row[0]) if row else None
-    if not refresh:
+    cur.execute("SELECT 1 FROM gmail_links WHERE clerk_id = %s FOR UPDATE", (clerk_id,))
+    if not cur.fetchone():
         raise GmailError("Gmail is not connected")
+    token = (token_for or _clerk_token)(clerk_id)
+    if not token:
+        raise GmailError("Gmail access has been removed; connect again")
     cur.execute("SELECT message_id FROM gmail_updates WHERE clerk_id = %s", (clerk_id,))
     seen = {r[0] for r in cur.fetchall()}
     applications = _applications(cur, clerk_id)
     counts = {"read": 0, "applied": 0, "suggested": 0}
     # Oldest first, so a later "interview" lands after the "received" before it.
-    for msg_id, sender, subject, preview, day in sorted(new_messages(refresh, seen, http), key=lambda m: m[4]):
+    for msg_id, sender, subject, preview, day in sorted(new_messages(token, seen, http), key=lambda m: m[4]):
         counts["read"] += 1
         stage = classify(subject, preview)
         company = company_of(sender, subject) if stage else ""

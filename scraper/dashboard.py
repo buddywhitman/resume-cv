@@ -21,7 +21,6 @@ import signal
 import threading
 import urllib.parse
 import datetime
-from http.cookies import SimpleCookie
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from html.parser import HTMLParser
 import html as _html
@@ -7760,33 +7759,6 @@ class DashboardHandler(BaseHTTPRequestHandler):
         finally:
             db_pool.putconn(conn)
 
-    def _handle_gmail_callback(self, query: dict) -> None:
-        cookie = SimpleCookie(self.headers.get("Cookie", ""))
-        nonce = cookie["gm_state"].value if "gm_state" in cookie else ""
-        clerk_id = gmail_tracker.read_state((query.get("state") or [""])[0], nonce)
-        code = (query.get("code") or [""])[0]
-        outcome = "failed"
-        if clerk_id and code and gmail_tracker.enabled() and db_pool:
-            conn = db_pool.getconn()
-            try:
-                refresh = gmail_tracker.exchange_code(code, PUBLIC_BASE_URL)
-                with conn.cursor() as cur:
-                    gmail_tracker.connect(cur, clerk_id, refresh)
-                conn.commit()
-                outcome = "connected"
-                analytics.capture("gmail_connected", clerk_id)
-            except Exception as e:
-                conn.rollback()
-                log.warning("gmail connect failed: %s", e)
-            finally:
-                db_pool.putconn(conn)
-        self.send_response(302)
-        self.send_header("Location", f"/saved?gmail={outcome}")
-        self.send_header("Set-Cookie", "gm_state=; Path=/oauth/gmail/; Max-Age=0; HttpOnly")
-        self.send_header("Cache-Control", "no-store")
-        self.send_header("Content-Length", "0")
-        self.end_headers()
-
     def do_OPTIONS(self):
         self.send_response(200)
         self.send_cors_headers()
@@ -10395,10 +10367,6 @@ class DashboardHandler(BaseHTTPRequestHandler):
             self._gmail(lambda cur: gmail_tracker.status(cur, clerk_id))
             return
 
-        elif path == gmail_tracker.CALLBACK_PATH:
-            self._handle_gmail_callback(query)
-            return
-
         elif path == "/api/user/fake-door":
             # BL-20: whether the fake-door run is on and this account's price per feature
             # (surveys.py). Who sees a tile is decided in the page.
@@ -12798,20 +12766,13 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 if body.get("consent") is not True:
                     self.send_json({"error": "Tick the box to agree first."}, 400)
                     return
-                # The cookie ties the Google round trip to this browser: without it a link made
-                # for one account could connect another person's mailbox to it.
-                nonce = secrets.token_urlsafe(18)
-                url = gmail_tracker.auth_url(clerk_id, PUBLIC_BASE_URL, nonce)
-                payload = json.dumps({"url": url}).encode("utf-8")
-                self.send_response(200)
-                self.send_header("Content-Type", "application/json")
-                self.send_header("Cache-Control", "no-store")
-                self.send_header("Set-Cookie", f"gm_state={nonce}; Path=/oauth/gmail/; Max-Age="
-                                               f"{gmail_tracker.STATE_TTL_S}; HttpOnly; SameSite=Lax"
-                                               + ("; Secure" if PUBLIC_BASE_URL.startswith("https") else ""))
-                self.send_header("Content-Length", str(len(payload)))
-                self.end_headers()
-                self.wfile.write(payload)
+
+                def work(cur):
+                    if not gmail_tracker.connect(cur, clerk_id):
+                        return {**gmail_tracker.status(cur, clerk_id), "grant": gmail_tracker.SCOPE}
+                    analytics.capture("gmail_connected", clerk_id)
+                    return gmail_tracker.status(cur, clerk_id)
+                self._gmail(work)
                 return
             if path == "/api/gmail/sync":
                 self._gmail(lambda cur: {**gmail_tracker.sync(cur, clerk_id), **gmail_tracker.status(cur, clerk_id)})

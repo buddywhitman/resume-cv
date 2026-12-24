@@ -2,15 +2,13 @@
 import os
 import sys
 import unittest
-import urllib.parse
 from unittest import mock
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import account_deletion  # noqa: E402
 import gmail_tracker as G  # noqa: E402
 
-ENV = {"GMAIL_CLIENT_ID": "cid", "GMAIL_CLIENT_SECRET": "secret",
-       "SECRETS_ENC_KEY": "3q2-7w3q2-7w3q2-7w3q2-7w3q2-7w3q2-7w3q2-7w0="}
+ENV = {"GMAIL_TRACKER": "1", "CLERK_SECRET_KEY": "sk_test"}
 
 
 class Classify(unittest.TestCase):
@@ -70,25 +68,24 @@ class Privacy(unittest.TestCase):
 
 
 @mock.patch.dict(os.environ, ENV)
-class OAuth(unittest.TestCase):
-    def test_off_without_configuration(self):
-        with mock.patch.dict(os.environ, {"GMAIL_CLIENT_ID": ""}):
+class Access(unittest.TestCase):
+    def test_off_unless_switched_on(self):
+        with mock.patch.dict(os.environ, {"GMAIL_TRACKER": ""}):
             self.assertFalse(G.enabled())
         self.assertTrue(G.enabled())
 
-    def test_state_only_completes_in_the_browser_that_started(self):
-        url = G.auth_url("user_1", "https://x.test", "nonce-a")
-        query = dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(url).query))
-        self.assertEqual(query["scope"], G.SCOPE)
-        self.assertEqual(G.read_state(query["state"], "nonce-a"), "user_1")
-        self.assertIsNone(G.read_state(query["state"], "nonce-b"))
-        self.assertIsNone(G.read_state(query["state"], ""))
-        self.assertIsNone(G.read_state(query["state"], "nonce-a", now=4_000_000_000))
-        self.assertIsNone(G.read_state("garbage", "nonce-a"))
+    def test_only_a_token_that_carries_the_gmail_scope_is_used(self):
+        for scopes, want in ((["openid", "email"], None), ([G.SCOPE], "tok")):
+            with mock.patch.object(G.clerk_oauth, "_clerk_get", return_value=[{"token": "tok", "scopes": scopes}]):
+                self.assertEqual(G._clerk_token("user_1"), want)
 
-    def test_a_refused_scope_is_not_stored(self):
-        with self.assertRaises(G.GmailError):
-            G.exchange_code("c", "https://x.test", http=lambda *a, **k: {"refresh_token": "r", "scope": "openid"})
+    def test_nothing_is_recorded_without_access(self):
+        cur = mock.Mock()
+        self.assertFalse(G.connect(cur, "user_1", token_for=lambda c: None))
+        cur.execute.assert_not_called()
+
+    def test_no_token_is_stored(self):
+        self.assertNotIn("refresh_token TEXT", G.SCHEMA_SQL)
 
 
 if __name__ == "__main__":
