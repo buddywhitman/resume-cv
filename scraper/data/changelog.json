@@ -2,6 +2,172 @@
  "schema": 1,
  "releases": [
   {
+   "version": "1.8.7",
+   "date": "2026-12-24",
+   "title": "The map answers a pin click quickly and shows progress",
+   "summary": "This release fixes slow and silent map pins, stale listings at the top of the feed and sign-up on getemployed.me.",
+   "fixes": [
+    {
+     "t": "Slow map pins",
+     "d": "opening a busy city took seconds with nothing on screen. Roles now come from an ordered index, a progress bar shows while they load, and a failed load offers Try again."
+    },
+    {
+     "t": "Old listings first",
+     "d": "old postings no longer lead Best match."
+    },
+    {
+     "t": "Sign-up on getemployed.me",
+     "d": "choosing Sign up did nothing. It now takes you to sign-in."
+    },
+    {
+     "t": "An open tab after a release",
+     "d": "a tab left open kept running the old version. It now picks up the new one when you come back to it."
+    },
+    {
+     "t": "Today's list",
+     "d": "Hide and Show work again."
+    },
+    {
+     "t": "Your asks in dark mode",
+     "d": "the card that appears on hover was black on black. It is readable now."
+    }
+   ],
+   "improvements": [
+    {
+     "t": "Filters button",
+     "d": "it sits before the result count, where your eye starts."
+    },
+    {
+     "t": "One word for freshness",
+     "d": "listings say when they were last checked on the employer's source."
+    },
+    {
+     "t": "Privacy policy",
+     "d": "it now names Brevo, which sends some of our emails."
+    }
+   ],
+   "internal": [
+    {
+     "t": "A /now page is built for testing. Nobody is redirected to it.",
+     "d": ""
+    },
+    {
+     "t": "Operations console: account sign-in and pipeline views.",
+     "d": ""
+    },
+    {
+     "t": "Search and agent discovery changes, plugin bundle 1.5.1, blog posts for 25 to 27 December.",
+     "d": ""
+    },
+    {
+     "t": "Database index for the feed's active roles, dependency updates, a steadier performance check.",
+     "d": ""
+    }
+   ]
+  },
+  {
+   "version": "1.8.6",
+   "date": "2026-12-24",
+   "title": "Free accounts see 15 matches and apply to 10 a day",
+   "summary": "This release is about the first session: free accounts get the roles they were promised, onboarding asks less, and applying takes one gesture. It also reaches people who drifted away.",
+   "features": [
+    {
+     "t": "Today's list and a weekly plan",
+     "d": "the feed opens with a short list and says why each role is there; the tracker suggests what to do this week."
+    },
+    {
+     "t": "Swipe to apply",
+     "d": "swiping up, or Apply, opens the employer's own application page. A short hint shows the four swipes the first time."
+    },
+    {
+     "t": "Search for skills",
+     "d": "during onboarding, type to find a skill instead of hunting through the tree."
+    },
+    {
+     "t": "Full-window map",
+     "d": "the map fills the screen with the header and panels floating over it, and places more employers in their tech park."
+    },
+    {
+     "t": "Email that brings you back",
+     "d": "reminders about roles you saved that are still open, and your new matches if you have been away."
+    },
+    {
+     "t": "Sign up from any job page",
+     "d": "job and employer pages have a clear button to see which roles fit you, and visa sponsorship is listed by field."
+    },
+    {
+     "t": "Prices side by side",
+     "d": "monthly and yearly are shown together on every paid plan; the five-year plan is no longer sold."
+    },
+    {
+     "t": "For organisations",
+     "d": "campus batch reports and pilot invites, shareable briefs, and a view of who just started hiring for a tool."
+    }
+   ],
+   "fixes": [
+    {
+     "t": "Free matches",
+     "d": "some new free accounts saw one or two roles. Every list now shows your top 15, with 10 applications a day."
+    },
+    {
+     "t": "Onboarding",
+     "d": "no referral screen, no work-permit question for places where it did not apply, and the landing page no longer flashes after sign-in."
+    },
+    {
+     "t": "Matching",
+     "d": "short courses no longer read as degrees or internships as experience, and test engineering roles are no longer offered as data roles."
+    },
+    {
+     "t": "Filters on phones",
+     "d": "a \"Show jobs\" button closes the panel; the confusing Refresh button is gone."
+    },
+    {
+     "t": "Sign-in",
+     "d": "in-app browsers get a way through, an early tap now opens the form, and Sign out always leaves."
+    },
+    {
+     "t": "Consent",
+     "d": "the banner is a thin, translated bar, and analytics sets no cookie before you accept."
+    },
+    {
+     "t": "Account safety",
+     "d": "payout details are encrypted, deleting an account clears your verified email, and the device limit is checked first."
+    },
+    {
+     "t": "Readability",
+     "d": "better contrast, a minimum 12px type size, and clearer keyboard focus."
+    }
+   ],
+   "improvements": [
+    {
+     "t": "Faster job pages",
+     "d": "they answer from the last render while a fresh one builds, so crawlers cannot slow your feed."
+    },
+    {
+     "t": "Your language",
+     "d": "more of the app is translated, including cards, the map and every short message."
+    },
+    {
+     "t": "Calmer screens",
+     "d": "profile, referrals, feedback and the organisation workspace are tidier, mainly on phones."
+    }
+   ],
+   "internal": [
+    {
+     "t": "Connector tool calls recorded in PostHog MCP Analytics; `auth_opened` on every sign-up tap.",
+     "d": ""
+    },
+    {
+     "t": "Performance budgets, query-plan and docs-drift checks, a light and dark visual sweep, and browser suites that wait for their server.",
+     "d": ""
+    },
+    {
+     "t": "Dashboard template split into source files; design tokens.",
+     "d": ""
+    }
+   ]
+  },
+  {
    "version": "1.8.5",
    "date": "2026-12-13",
    "title": "The job market today, on one public page",
