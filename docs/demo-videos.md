@@ -15,7 +15,20 @@ bind-mounted into the container, so no compose change is needed.
 | `/intel/investors` | `vc` |
 | `/intel/markets` | `quant` |
 
-`saas/teaser.mp4` is the sales film on `/intel/adopters` (URL slug `adopters`); it has no demo page.
+## The short film on each landing page
+
+`teaser.mp4` + `teaser.jpg` (poster) + `teaser.vtt` (transcript and optional captions) in a folder put
+a player on that page: `edu` `/intel/universities`, `gov` `/intel/government`, `vc` `/intel/investors`,
+`quant` `/intel/markets`, `saas` `/intel/adopters`, `all` `/intel`. Nothing downloads until play
+(`preload="none"`). The page also gets `VideoObject` JSON-LD with the transcript, `og:video` tags, a
+video entry on its sitemap URL and a line in `llms.txt`.
+
+Web encode (from `docs/demos/gtm.py` output; captions are burned into the picture):
+
+```bash
+ffmpeg -i film.mp4 -c:v libx264 -preset veryslow -crf 28 -pix_fmt yuv420p -c:a aac -b:a 64k -movflags +faststart teaser.mp4
+ffmpeg -ss 9 -i film.mp4 -frames:v 1 -vf scale=1280:-2 -q:v 6 teaser.jpg
+```
 
 Each folder may hold `main.mp4`, `teaser.mp4`, `hero.mp4`, `hero.webm`, `poster.jpg`, `captions.vtt`
 and `chapters.json` (`[{"t": seconds, "title": "..."}]`). Only these names are served. A missing file
@@ -27,7 +40,7 @@ From the folder that holds `edu/ gov/ vc/ quant/`:
 
 ```bash
 ssh buddywhitman@192.168.1.200 'mkdir -p ~/guaq-ai/employed/scraper/demo_store'
-scp -r edu gov vc quant buddywhitman@192.168.1.200:~/guaq-ai/employed/scraper/demo_store/
+scp -r edu gov vc quant saas all buddywhitman@192.168.1.200:~/guaq-ai/employed/scraper/demo_store/
 ```
 
 Beta has its own app directory; upload there too to preview before promotion. No restart is needed:
