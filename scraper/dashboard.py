@@ -15448,7 +15448,7 @@ _BLOG_CSS = """
 .blog-prose ul,.blog-prose ol{padding-left:24px;margin:16px 0 24px}
 .blog-prose li{margin-bottom:8px}
 .table-wrap{overflow-x:auto;margin:24px 0;border-radius:8px;border:1px solid var(--border,#E0DACB);min-width:0}
-.reftable{width:100%;border-collapse:collapse;font-size:14px;text-align:left}
+.reftable{width:100%;border-collapse:collapse;font-size:14px;text-align:left;color:var(--text,#14110F)}
 .reftable th,.reftable td{padding:10px 14px;border-bottom:1px solid var(--border,#E0DACB)}
 .reftable th{background:var(--surface-2,#F3EFE3);font-weight:700}
 .callout{border-left:4px solid var(--violet,#6C3BF4);background:var(--surface-2,#F3EFE3);border-radius:0 8px 8px 0;padding:16px 20px;margin:24px 0}
