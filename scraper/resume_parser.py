@@ -507,8 +507,17 @@ _EDU_HEADING_RE = re.compile(r"^\W*(?:education(?:al qualifications?)?|academics
 _OTHER_HEADING_RE = re.compile(r"^\W*(?:(?:work |professional )?experience|employment|internships?|projects?|"
                                r"(?:technical )?skills|certifications?|courses?|achievements|awards|publications|"
                                r"summary|objective|interests|positions? of responsibility|activities|languages)\b[\w &]{0,20}:?\s*$", re.I)
-_STUDYING_RE = re.compile(r"\b(?:pursuing|currently enrolled|ongoing|final[- ]year|pre[- ]final|semester|till date)\b|"
-                          r"(?:19|20)\d{2}\s*(?:-|–|—|to)\s*(?:present|current)", re.I)
+_STUDYING_RE = re.compile(r"\b(?:pursuing|currently enrolled|ongoing|final[- ]year|pre[- ]final|semester)\b|"
+                          r"(?:19|20)\d{2}\s*(?:-|–|—|to)\s*(?:[A-Za-z]{3,9}\.?\s+)?(?:present|current|till date)", re.I)
+# A line that is only a date range: the degree's own dates, not the job that follows it.
+_DATES_ONLY_RE = re.compile(r"^\W*(?:(?:" + "jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec" + r")[a-z]*\.?\s*)?(?:19|20)\d{2}\s*"
+                            r"(?:-|–|—|to)\s*(?:present|current|till date)\W*$", re.I)
+
+
+def _says_still_studying(window: str) -> bool:
+    lines = window.split("\n")
+    own = lines[:1] + [ln for ln in lines[1:2] if _DATES_ONLY_RE.match(ln)]
+    return any(_STUDYING_RE.search(ln) for ln in own)
 
 
 def _education_section(text: str) -> str:
@@ -553,7 +562,7 @@ def _guess_education(text: str) -> tuple[str, int | None, bool, str]:
             window = _line_and_next(source, m.start(), 1 if source is section else 2)
             years = [int(y.group()) for y in _YEAR_RE.finditer(window)]
             grad_year = max(years) if years else None
-            still_studying = bool(_EXPECTED_RE.search(window)) or bool(_STUDYING_RE.search(window)) or (
+            still_studying = bool(_EXPECTED_RE.search(window)) or _says_still_studying(window) or (
                 grad_year is not None and grad_year > CURRENT_YEAR)
             if not still_studying and grad_year == CURRENT_YEAR:
                 month = _guess_grad_month(window, grad_year)

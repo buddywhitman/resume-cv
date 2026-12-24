@@ -46,5 +46,16 @@ class TestRolesStayTestRoles(unittest.TestCase):
             self.assertEqual(taxonomy.classify_category(title, ""), "engineering/software/qa", title)
 
 
+class AJobUnderTheDegreeIsNotTheDegree(unittest.TestCase):
+    def test_a_current_job_on_the_next_line_leaves_the_degree_finished(self):
+        r = rp.parse_profile_fields("Priya\nMaster of Science in Statistics, Columbia University, May 2021\n"
+                                    "Data Scientist, Acme Analytics, New York, 2021 - Present\n")
+        self.assertEqual((r["education"], r["education_status"], r["stage"]), ("masters", "completed", "professional"))
+
+    def test_dates_on_their_own_line_under_the_degree_still_count(self):
+        r = rp.parse_profile_fields("EDUCATION\nB.Tech in Mechanical Engineering, NIT Trichy\nAug 2024 - Present\n")
+        self.assertEqual(r["stage"], "in_college")
+
+
 if __name__ == "__main__":
     unittest.main()

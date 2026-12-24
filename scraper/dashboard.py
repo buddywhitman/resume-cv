@@ -14925,11 +14925,11 @@ _ROBOTS_ALLOW = ("/", "/bot", "/blogs/", "/jobs/", "/connectors", "/support", "/
                  "/llms.txt", "/llms-full.txt", "/.well-known/", "/assets/")
 _ROBOTS_DISALLOW = ("/api/", "/v1/", "/admin", "/onboarding/", "/feed", "/saved",
                     "/referrals", "/feedback", "/profile", "/settings", "/api-mcp", "/webhook/", "/api/webhooks/",
-                    "/go/", "/mcp", "/oauth/")
+                    "/go/", "/mcp", "/oauth/", "/cdn-cgi/")
 AI_CRAWLERS = ("GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-SearchBot",
                "Claude-User", "PerplexityBot", "Perplexity-User", "Google-Extended",
                "Applebot-Extended", "Bingbot", "DuckAssistBot", "Meta-ExternalAgent",
-               "MistralAI-User", "CCBot", "Amazonbot",
+               "MistralAI-User", "Meta-WebIndexer", "Meta-ExternalFetcher", "CCBot", "Amazonbot",
                # Gemini answers from Google's own index (Googlebot) and Vertex AI grounding
                # (Google-CloudVertexBot); GoogleOther is Google's research/one-off fetcher.
                "Googlebot", "GoogleOther", "Google-CloudVertexBot")
