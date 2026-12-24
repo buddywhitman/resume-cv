@@ -236,8 +236,10 @@ async def check(base):
         await page.goto(base + "/jobs", wait_until="domcontentloaded")
         await page.wait_for_timeout(600)
         await page.go_back(wait_until="domcontentloaded")
-        await page.wait_for_function(f"Math.abs(window.scrollY - {was}) <= 2", timeout=20000)
-        ok(True, "back: returning from another page lands on the same spot")
+        await page.wait_for_function("!!window.__guaqTest && !document.querySelector('#list .sk')", timeout=20000)
+        now = await back_to(was)
+        kept = await page.evaluate("[performance.getEntriesByType('navigation')[0].type, location.search]")
+        ok(abs(now[0] - was) <= 2, f"back: returning from another page lands on the same spot ({was} -> {now} {kept})")
         await ctx.close()
         await browser.close()
     return fails

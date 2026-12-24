@@ -6683,6 +6683,8 @@ function renderList(){
     // "Loading…", not "0 jobs": a count of zero while the request is in flight reads as
     // "nothing matches you", which is the one thing it does not mean.
     $("count").textContent = t("loading");
+    // The placeholders are short. Keep the list's height so a redraw cannot throw the reader to the top.
+    if (window.scrollY > 0 && box.offsetHeight) box.style.minHeight = box.offsetHeight + "px";
     box.innerHTML = '<div class="sk"><div class="bar w1"></div><div class="bar w2"></div><div class="bar w3"></div></div>'.repeat(4);
     return;
   }
@@ -6818,6 +6820,7 @@ function renderList(){
       '<button class="btn sm" id="feedRetry">' + esc(t("retry")) + '</button></div>' + html;
   }
   box.innerHTML = html;
+  box.style.minHeight = "";
   box.classList.toggle("as-table", view === "table");
   box.classList.toggle("as-map", view === "map");
   if ($("feedRetry")) $("feedRetry").onclick = function(){ fetchBackendJobs(); };
@@ -12549,8 +12552,9 @@ if (window.history && "scrollRestoration" in window.history) window.history.scro
 function restoreScroll(y){
   var until = Date.now() + 4000, stopped = false;
   var events = ["wheel", "touchstart", "keydown", "pointerdown"];
-  function stop(){ stopped = true; events.forEach(function(t){ window.removeEventListener(t, stop); }); }
-  events.forEach(function(t){ window.addEventListener(t, stop, { passive: true }); });
+  function byHand(){ RETURN = null; stop(); }
+  function stop(){ stopped = true; events.forEach(function(t){ window.removeEventListener(t, byHand); }); }
+  events.forEach(function(t){ window.addEventListener(t, byHand, { passive: true }); });
   // The content may still be arriving or redrawing, so keep the place until it has held for
   // a moment, and give up the moment the person scrolls or clicks.
   var held = 0;
@@ -12577,11 +12581,13 @@ window.addEventListener("pagehide", function(){
       { path: location.pathname, y: Math.round(window.scrollY), shown: state.shown || 0 }));
   } catch (e) {}
 });
+// Coming back reloads the app, and the feed can draw twice: last visit's rows at once, then the
+// live answer. The place is kept until the feed has settled (or ten seconds have passed).
 function resumeReturn(){
   if (!RETURN || RETURN.path !== location.pathname) return;
-  var y = RETURN.y;
-  RETURN = null;
-  restoreScroll(y);
+  restoreScroll(RETURN.y);
+  var settled = !state.loading && !state.profilePending && !document.body.dataset.fetching;
+  if (settled || performance.now() > 10000) RETURN = null;
 }
 function go(s, opts){
   if (BUILD.stale && !(opts && opts.history === "none")) { location.assign(SCREEN_PATHS[s] || "/feed"); return; }
