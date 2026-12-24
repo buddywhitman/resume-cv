@@ -199,6 +199,8 @@ here no longer exists in the code.
 | `resume_import` | browser | a résumé import finishes (`ok: true`, field names) or fails (`ok: false`, `status`, `kind`: gdoc, gdrive, dropbox, linkedin, other or file; never the link) |
 | `resume_import_link_failed` | browser | a résumé link import failed (BL-06), with `status` and `kind`; never the link |
 | `auth_opened` | browser | a button asked for sign-in or sign-up: `mode`, `section` (the part of the page the button sits in), `in_app` (in-app browser name, if any) |
+| `$mcp_tool_call` | server | one hosted-connector tool call, in PostHog MCP Analytics' own shape: `$mcp_tool_name`, `$mcp_is_error`, `$mcp_error_type`, `$mcp_duration_ms`, client headers. No arguments or results |
+| `$mcp_initialize` | server | an MCP client connecting: client name, version and protocol revision |
 | `signin_failed` | browser | sign-in could not open (BL-08): `reason` is `clerk_not_loaded` (12 s without Clerk), `chunk_load` (a Clerk UI chunk failed three times) or `open_failed`, with `webview_app` |
 | `referral_contacts_opened` | browser | an Ultimate user asked for referral contacts on a role (BL-12), with `job_id` |
 | `referral_contacts_error` | browser | that request did not give contacts: `reason` is `upgrade_required`, `empty` or `failed`, with `status` and `job_id` |

@@ -11199,7 +11199,11 @@ class DashboardHandler(BaseHTTPRequestHandler):
             msg = self.parse_body_json()
             port = getattr(self.server, "server_port", 8050)
             client = Guaq(auth_key, f"http://127.0.0.1:{port}")
-            res = mcp_transport.handle_direct_http_mcp(client, msg)
+            user_id = ""
+            if auth_key.startswith("guaq_oauth_"):
+                import oauth_flow
+                user_id = (oauth_flow.validate_oauth_token(auth_key) or {}).get("clerk_id", "")
+            res = mcp_transport.handle_direct_http_mcp(client, msg, mcp_transport.caller_for(self.headers, user_id))
             if res is None:
                 # Only notifications or responses in the body: 202 Accepted, no body.
                 self.send_response(202)

@@ -10,6 +10,8 @@ Implements the official MCP Specification for remote connections:
 """
 from __future__ import annotations
 
+import datetime
+import hashlib
 import json
 import logging
 import queue
@@ -146,35 +148,109 @@ def handle_remote(client: Guaq, msg: dict[str, Any]):
     return guaq_mcp.handle(client, msg)
 
 
-def dispatch_jsonrpc(client: Guaq, msg: dict[str, Any]) -> tuple[Optional[dict[str, Any]], Optional[dict[str, Any]]]:
+def caller_for(headers, user_id: str = "", session_id: str = "") -> dict[str, str]:
+    """Who is calling, for usage analytics only. `session_id` is hashed, never a credential."""
+    sid = session_id or (headers.get("Mcp-Session-Id", "") if headers else "")
+    return {
+        "user_id": user_id or "",
+        "session_id": "ses_" + (hashlib.sha256(sid.encode()).hexdigest()[:32] if sid else uuid.uuid4().hex),
+        "user_agent": ((headers.get("User-Agent", "") if headers else "") or "")[:256],
+        "vendor": ((headers.get("X-Anthropic-Client", "") if headers else "") or "")[:256],
+    }
+
+
+def _error_type(text: str) -> str:
+    if text.startswith(("Missing required argument", "Unknown tool")):
+        return "validation"
+    if "daily quota" in text:
+        return "rate_limited"
+    if "Account details" in text or "higher plan" in text or "approving account access" in text:
+        return "permission"
+    return "Error"
+
+
+def _record(msg, result, error, started: float, at, caller: Optional[dict]) -> None:
+    """PostHog MCP Analytics events (`$mcp_tool_call`, `$mcp_initialize`), in the shape PostHog
+    documents for servers without its SDK. Arguments, results and error text are never sent: they
+    can hold a CV or profile answers."""
+    if not caller:
+        return
+    try:
+        method = msg.get("method")
+        params = msg.get("params") or {}
+        meta_info = (params.get("_meta") or {}).get("io.modelcontextprotocol/clientInfo") or {}
+        info = params.get("clientInfo") or meta_info
+        props = {
+            "$mcp_source": "posthog_mcp_analytics",
+            "$session_id": caller["session_id"],
+            "$mcp_server_name": "employed",
+            "$mcp_server_version": guaq_mcp.SERVER_INFO["version"],
+        }
+        if caller.get("user_agent"):
+            props["$mcp_client_user_agent"] = caller["user_agent"]
+        if caller.get("vendor"):
+            props["$mcp_vendor_client"] = caller["vendor"]
+        if info.get("name"):
+            props["$mcp_client_name"] = str(info["name"])[:256]
+            props["$mcp_client_version"] = str(info.get("version", ""))[:256]
+        if method == "initialize" and result:
+            event = "$mcp_initialize"
+            props["$mcp_protocol_version"] = result.get("protocolVersion", "")
+        elif method == "tools/call":
+            name = params.get("name")
+            # Only tools this server has: an invented name would add a fake tool to the report.
+            if name in REMOTE_HIDDEN_TOOLS or not any(t["name"] == name for t in guaq_mcp.TOOLS):
+                return
+            event = "$mcp_tool_call"
+            failed = bool(error) or bool((result or {}).get("isError"))
+            props.update({"$mcp_tool_name": name, "$mcp_resource_name": name, "$mcp_is_error": failed,
+                          "$mcp_duration_ms": round((time.monotonic() - started) * 1000, 1)})
+            if failed:
+                content = (result or {}).get("content") or [{}]
+                props["$mcp_error_type"] = "internal" if error else _error_type(str(content[0].get("text", "")))
+        else:
+            return
+        if not caller.get("user_id"):
+            props["$process_person_profile"] = False
+        import analytics
+        analytics.capture(event, caller.get("user_id") or caller["session_id"], timestamp=at, **props)
+    except Exception as exc:   # analytics must never change what the client receives
+        log.debug("MCP analytics failed: %s", exc)
+
+
+def dispatch_jsonrpc(client: Guaq, msg: dict[str, Any], caller: Optional[dict] = None
+                     ) -> tuple[Optional[dict[str, Any]], Optional[dict[str, Any]]]:
     """Execute one JSON-RPC message against the MCP handler.
     Returns (result, error_dict).
     """
+    started, at = time.monotonic(), datetime.datetime.now(datetime.timezone.utc)
+    result, error = None, None
     try:
-        res = handle_remote(client, msg)
-        return res, None
+        result = handle_remote(client, msg)
     except guaq_mcp.RpcError as e:
-        return None, {"code": e.code, "message": str(e)}
+        error = {"code": e.code, "message": str(e)}
     except Exception as e:
         log.exception("MCP dispatch error: %s", e)
-        return None, {"code": -32603, "message": f"Internal server error: {e}"}
+        error = {"code": -32603, "message": f"Internal server error: {e}"}
+    _record(msg, result, error, started, at, caller)
+    return result, error
 
 
-def handle_direct_http_mcp(client: Guaq, msg: Any):
+def handle_direct_http_mcp(client: Guaq, msg: Any, caller: Optional[dict] = None):
     """Handle stateless Streamable HTTP POST /mcp.
 
     Returns the JSON-RPC response (a dict, or a list for a batch), or None when the body was
     only notifications/responses: the transport answers those with 202 and no body.
     """
     if isinstance(msg, list) and msg:
-        outs = [o for o in (handle_direct_http_mcp(client, m) for m in msg) if o is not None]
+        outs = [o for o in (handle_direct_http_mcp(client, m, caller) for m in msg) if o is not None]
         return outs or None
     if not isinstance(msg, dict) or not msg:
         return {"jsonrpc": "2.0", "id": None, "error": {"code": -32600, "message": "Invalid Request"}}
     if "method" not in msg:
         return None   # a client's response to a server request: nothing to answer
     msg_id = msg.get("id")
-    result, error = dispatch_jsonrpc(client, msg)
+    result, error = dispatch_jsonrpc(client, msg, caller)
     if msg_id is None:
         return None   # a notification gets no JSON-RPC reply, whatever it was
     out: dict[str, Any] = {"jsonrpc": "2.0", "id": msg_id}
@@ -192,7 +268,7 @@ def handle_post_message(session_id: str, msg: dict[str, Any]) -> tuple[bool, int
         return False, 404, "Session not found or expired"
 
     msg_id = msg.get("id") if isinstance(msg, dict) else None
-    result, error = dispatch_jsonrpc(sess.client, msg)
+    result, error = dispatch_jsonrpc(sess.client, msg, caller_for(None, session_id=session_id))
 
     # Deliver response over the SSE stream if an ID was provided (RPC request)
     if msg_id is not None:
