@@ -27,7 +27,7 @@ permissions:
 jobs:
   ci-gate:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 100
     steps:
       - name: Wait for Scraper CI when it applies
         env:
@@ -46,7 +46,8 @@ jobs:
           watched=$(printf '%s\n' "$files" | grep -E '^(scraper/|deploy\.ps1$|scripts/(deploy_manual|secret_scan|ci_already_tested)\.sh$|\.github/workflows/scraper-ci\.yml$)' | grep -vE '^scraper/.*\.md$' || true)
           if [ -z "$watched" ]; then echo "no path Scraper CI watches changed: pass"; exit 0; fi
           echo "Scraper CI applies; waiting for its jobs on $SHA"
-          for i in $(seq 1 160); do
+          # One self-hosted runner: a queue of other runs has outlasted 40 minutes.
+          for i in $(seq 1 360); do
             # A newer commit on the PR makes this run moot: GitHub gates the merge on the
             # check of the current head. Without this, every force-push turned the old head's
             # cancelled Scraper CI into a red ci-gate and a failure email.
@@ -77,4 +78,4 @@ jobs:
             if [ "$n" -gt 0 ] && [ "$pending" -eq 0 ]; then echo "Scraper CI passed ($n jobs)"; exit 0; fi
             sleep 15
           done
-          echo "::error::Scraper CI did not finish within 40 minutes"; exit 1
+          echo "::error::Scraper CI did not finish within 90 minutes"; exit 1
