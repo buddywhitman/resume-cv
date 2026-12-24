@@ -20,6 +20,14 @@ import kb  # noqa: E402
 
 ATS_SITES = ["jobs.ashbyhq.com", "job-boards.greenhouse.io", "jobs.lever.co", "apply.workable.com", "boards.greenhouse.io",
              "ycombinator.com", "wellfound.com", "jobs.gem.com", "zohorecruit.in", "keka.com", "instahyre.com", "cutshort.io"]
+# Roles whose "new grad" / "forward deployed" wording is dominated by US in-office postings (H-1B, OPT, clearance, on-site
+# Bay Area/NYC). eligibility.py rejects those after the fact, so these roles are searched with an India/remote-contractor
+# place, a non-US exclusion tail and, where it helps, a 2027 India graduate cue, instead of the open "remote worldwide" places.
+US_LEAKY = {"forward deployed engineer", "systems engineer new grad", "software engineer new grad 2027"}
+NOT_US = '-"United States" -"U.S." -"OPT" -"H-1B" -"security clearance" -"San Francisco" -"New York" -"Seattle"'
+LEAKY_WHERE = ['"Bengaluru" OR "Bangalore"', '"India" "2027 graduates" OR "freshers" OR "0-2 years"', '"remote" "India" "contractor" OR "contract"',
+               '"remote" "APAC" OR "Singapore" OR "Dubai"', '"remote" "EMEA" OR "London" OR "Berlin" "visa sponsorship" OR "relocation"',
+               '"Hyderabad" OR "Pune" OR "Chennai"', '"Gurugram" OR "Mumbai" OR "Noida"']
 ROLES = ["inference engineer", "ML infrastructure engineer", "ML systems engineer", "GPU performance engineer", "kernel engineer", "HPC engineer",
          "forward deployed engineer", "founding engineer", "applied AI engineer", "AI engineer", "agent engineer", "full stack engineer AI",
          "research engineer", "research fellow", "pre-doctoral researcher", "embedded software engineer", "firmware engineer",
@@ -34,13 +42,16 @@ def bank():
     out = []
     # 1. postings on applicant-tracking hosts: the search engine as a cross-company job index
     for i, role in enumerate(ROLES):
-        for j, where in enumerate(WHERE):
+        for j, where in enumerate(LEAKY_WHERE if role in US_LEAKY else WHERE):
             site = ATS_SITES[(i * 3 + j) % len(ATS_SITES)]
             # the search tool ignores `site:`; its allowed_domains option does restrict results, so the host goes there
-            out.append({"kind": "postings", "q": '"%s" %s' % (role, where), "allowed_domains": [site.split("/")[0]], "why": "%s roles on %s" % (role, site)})
+            tail = " " + NOT_US if role in US_LEAKY else ""
+            out.append({"kind": "postings", "q": '"%s" %s%s' % (role, where, tail), "allowed_domains": [site.split("/")[0]], "why": "%s roles on %s" % (role, site)})
     # 2. postings anywhere (career pages with no ATS host)
     for i, role in enumerate(ROLES):
-        out.append({"kind": "postings", "q": '"%s" careers apply %s -senior -staff -principal %s' % (role, WHERE[i % len(WHERE)], month), "why": "%s on company career pages" % role})
+        tail = " " + NOT_US if role in US_LEAKY else ""
+        where = (LEAKY_WHERE if role in US_LEAKY else WHERE)[i % len(WHERE)]
+        out.append({"kind": "postings", "q": '"%s" careers apply %s -senior -staff -principal %s%s' % (role, where, month, tail), "why": "%s on company career pages" % role})
     # 3. companies that just raised money and are hiring: new targets nobody has listed yet
     for theme in ["AI infrastructure", "LLM inference", "AI agents", "voice AI", "developer tools AI", "robotics", "semiconductor AI chip", "EV electric vehicle",
                   "AI research lab", "data infrastructure", "fintech AI", "healthcare AI"]:
@@ -54,7 +65,7 @@ def bank():
         ('"hiring" "remote" "anywhere in the world" "inference" OR "ML infrastructure" engineer %s' % month, "work-from-anywhere infra roles"),
         ('site:news.ycombinator.com "Who is hiring" %s remote India OR worldwide inference OR "ML infra"' % month, "HN hiring posts"),
         ('"we are hiring" OR "we\'re hiring" "founding engineer" AI Bengaluru %s' % month, "founder hiring posts"),
-        ('"new grad 2027" OR "class of 2027" software engineer AI India hiring', "2027 graduate intakes"),
+        ('"2027 graduates" OR "batch of 2027" OR "freshers 2027" software engineer AI India hiring -"United States" -"OPT" -"H-1B"', "2027 graduate intakes"),
         ('GCC Bengaluru "AI" "new graduate" OR "early career" systems OR compiler OR GPU hiring 2027', "GCC early-career systems roles"),
     ]:
         out.append({"kind": "companies" if "companies" in why or "employers" in why else "postings", "q": q, "why": why})
