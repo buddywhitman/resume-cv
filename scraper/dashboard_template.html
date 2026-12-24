@@ -2935,7 +2935,7 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
 <!-- Shown only while a returning visitor's session is being confirmed (html.had-session, set in <head>);
      the landing page stays invisible then, and this stands in for the dashboard so the wait is a
      skeleton of what is coming, not a blank page. Pure CSS, no script; removed with the class. -->
-<div id="bootSkel" aria-hidden="true">
+<div id="bootSkel" aria-hidden="true" data-nosnippet>
   <div class="bs-bar"><span class="bs-logo"><span class="emp-box">E</span><span class="emp-text">mployed</span></span><i></i><i></i><i></i></div>
   <div class="bs-body">
     <div class="bs-card"><i></i><i></i><i></i></div><div class="bs-card"><i></i><i></i><i></i></div>
@@ -9138,6 +9138,12 @@ window.openClerkAuth = function(mode, _t0){
     var el = window.event && window.event.target;
     var box = el && el.closest && el.closest("section, header, footer, nav, dialog, .sheet");
     track("auth_opened", { mode: mode, section: box ? String(box.className || box.tagName).split(" ")[0].toLowerCase() : "", in_app: IN_APP || "" });
+  }
+  // getemployed.me serves this same site. Sign-in lives on jobs.guaqai.me, the domain Clerk knows,
+  // so every sign-in button there hands over to it.
+  if (/(^|\.)getemployed\.me$/i.test((window.location || {}).hostname || "")) {
+    location.assign("https://jobs.guaqai.me/" + (mode === "sign-up" ? "sign-up" : "sign-in") + location.search);
+    return;
   }
   if (IN_APP && !_inAppAck && !_t0 && showInAppAuth(mode)) return;
   if (!_t0) _authAsk = { mode: mode, at: Date.now(), tries: 0 };
@@ -22604,7 +22610,7 @@ function clerkUnavailable(why){
     $("view-app").style.display = "none";
     ensureLandingLight();
     var note = $("authSlow");
-    if (note) note.style.display = "";
+    if (note && !/getemployed\.me$/i.test(location.hostname)) note.style.display = "";
     schedulePostHog();
     return;
   }

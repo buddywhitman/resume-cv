@@ -72,6 +72,12 @@ class AppScriptIsExternal(unittest.TestCase):
         self.assertLess(len(html), 300_000)
         self.assertIn('<script src="/static/app.', html)
 
+    def test_developer_notes_leave_the_markup_but_markers_and_scripts_stay(self):
+        src = ('<p>a</p><!-- a long note\nabout > things --><!--film-->'
+               '<script>var x = "<!-- in a string -->";</script><!-- another note --><b>b</b>')
+        self.assertEqual(dashboard._strip_html_comments(src),
+                         '<p>a</p><!--film--><script>var x = "<!-- in a string -->";</script><b>b</b>')
+
     def test_css_comment_stripping_is_safe(self):
         import re
         tpl = dashboard.DASHBOARD_HTML_FILE.read_text(encoding="utf-8")

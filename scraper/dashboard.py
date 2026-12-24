@@ -75,6 +75,7 @@ import reel_pack
 import adopters
 import campus_report
 import campus_seats
+import instant_feed
 import links
 import surveys
 import coverage_requests
@@ -1554,6 +1555,25 @@ def _strip_style_comments(html: str) -> str:
     return _STYLE_BLOCK_RE.sub(lambda m: m.group(1) + _CSS_COMMENT_RE.sub("", m.group(2)) + m.group(3), html)
 
 
+_SCRIPT_OR_STYLE_RE = re.compile(r"(<(script|style)\b[^>]*>.*?</\2>)", re.S | re.I)
+# Prose comments only: a marker such as <!--film--> has no spaces and is left for code to replace.
+_HTML_NOTE_RE = re.compile(r"<!--(?!\[)(?=(?:(?!-->).)*?\s)(?:(?!-->).)*-->", re.S)
+
+
+def _strip_html_comments(html: str) -> str:
+    """Drop the template's developer notes from the markup before serving (about 24KB that
+    every visitor and crawler downloaded). Script and style blocks are left alone."""
+    parts = _SCRIPT_OR_STYLE_RE.split(html)
+    out = []
+    i = 0
+    while i < len(parts):
+        out.append(_HTML_NOTE_RE.sub("", parts[i]))
+        if i + 1 < len(parts):
+            out.append(parts[i + 1])
+        i += 3
+    return "".join(out)
+
+
 def _externalize_app_script(html: str) -> str:
     big = max(_INLINE_SCRIPT_RE.finditer(html), key=lambda m: len(m.group(1)), default=None)
     if big is None or len(big.group(1)) < APP_JS_MIN_BYTES:
@@ -1704,7 +1724,7 @@ def get_dashboard_html() -> str:
         html = (html.replace("__CLERK_PUBLISHABLE_KEY__", CLERK_PUBLISHABLE_KEY)
                     .replace("__CLERK_FRONTEND_API__", CLERK_FRONTEND_API)
                     .replace("__PUBLIC_BASE_URL__", PUBLIC_BASE_URL))
-        html = _externalize_app_script(_strip_style_comments(html))
+        html = _externalize_app_script(_strip_style_comments(_strip_html_comments(html)))
         set_cached_response("dashboard_html", html, ttl_seconds=60)
         return html
     return "<h1>PotentiallyEmployed Dashboard Loading...</h1>"
@@ -7568,6 +7588,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
             preload = getattr(self, "_preload", None)
             if preload:
                 self.send_header("Link", f"</static/{preload}>; rel=preload; as=script")
+            if urllib.parse.urlsplit(getattr(self, "path", "")).path == "/":
+                self.send_header("Link", HOME_LINK_HEADER)     # RFC 8288, for agents
         if getattr(self, "_noindex", False):
             self.send_header("X-Robots-Tag", "noindex, nofollow, noarchive")
         self.send_header("X-Content-Type-Options", "nosniff")
@@ -7895,6 +7917,17 @@ class DashboardHandler(BaseHTTPRequestHandler):
         if path == "/assets/employer-workspace.js":
             self._send_employer_js()
             return
+        if path == "/" and instant_feed.REDIRECT_ON and instant_feed.wants_now(
+                urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query),
+                self.headers.get("User-Agent", ""), self.headers.get("Referer", ""),
+                self.headers.get("Cookie", ""), links.is_reel):
+            _qs = urllib.parse.urlparse(self.path).query
+            self.send_response(302)
+            self.send_header("Location", "/now" + ("?" + _qs if _qs else ""))
+            self.send_header("Cache-Control", "private, no-store")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
         if path == "/" or path in APP_SCREEN_PATHS or path in ONBOARDING_STEP_PATHS:
             html = get_dashboard_html()
             # Start the app script's fetch with the HTML (and let Cloudflare send it as a
@@ -7933,7 +7966,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
             if verify_admin_session(self.cookies().get("adm_session", "")):
                 self.send_html(ADMIN_PORTAL_HTML)
             else:
-                self.send_html(ADMIN_LOGIN_HTML, status=401)
+                self.send_html(admin_login_page(), status=401)
             return
 
         elif path == "/admin/logout":
@@ -8125,6 +8158,25 @@ class DashboardHandler(BaseHTTPRequestHandler):
         # MICROSOFT_IDENTITY_ASSOCIATION; neither set means 404.
         elif path == "/.well-known/microsoft-identity-association.json":
             self.send_text(MICROSOFT_IDENTITY_ASSOCIATION, "application/json", max_age=3600, allow_cors=True)
+            return
+
+        elif path == "/.well-known/api-catalog":
+            import oauth_flow
+            self.send_text(json.dumps(oauth_flow.api_catalog(PUBLIC_BASE_URL)),
+                           "application/linkset+json", max_age=3600, allow_cors=True)
+            return
+
+        elif path == "/.well-known/mcp/server-card.json":
+            import guaq_mcp
+            import oauth_flow
+            self.send_text(json.dumps(oauth_flow.server_card(PUBLIC_BASE_URL, guaq_mcp.SERVER_INFO)),
+                           "application/json", max_age=3600, allow_cors=True)
+            return
+
+        elif path == "/auth.md":
+            import oauth_flow
+            self.send_text(oauth_flow.auth_md(PUBLIC_BASE_URL), "text/markdown; charset=utf-8",
+                           max_age=3600, allow_cors=True)
             return
 
         elif path == "/.well-known/openai-apps-challenge":
@@ -8579,6 +8631,13 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 return
             self._cache_public = 600
             self.send_html(links.carry(page, urllib.parse.urlparse(self.path).query))
+            return
+
+        elif path == "/now":
+            query = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+            _track_blog_view(self, "hub", path, event="hub_view")
+            self.send_html(render_now(query, self.headers.get("CF-IPCountry", ""),
+                                      self.headers.get("CF-IPCity", "")))
             return
 
         elif path == "/llms.txt":
@@ -11398,8 +11457,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
         if path == "/admin/login":
             if admin_login_locked(client_ip):
                 log.warning("admin login refused (locked out) from %s", client_ip)
-                self.send_html(ADMIN_LOGIN_HTML.replace(
-                    "<!--ERR-->",
+                self.send_html(admin_login_page(
                     '<p class="err" role="alert">Too many attempts. Try again in 15 minutes.</p>'
                 ), status=429)
                 return
@@ -11416,8 +11474,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 # was right is not something an unauthenticated caller gets to learn.
                 log.warning("admin login failed from %s", self.get_client_ip())
                 record_admin_failure(client_ip)
-                self.send_html(ADMIN_LOGIN_HTML.replace(
-                    "<!--ERR-->",
+                self.send_html(admin_login_page(
                     '<p class="err" role="alert">That email and password did not match.</p>'
                 ), status=401)
                 return
@@ -11428,6 +11485,39 @@ class DashboardHandler(BaseHTTPRequestHandler):
                              self.admin_cookie_header(issue_admin_session()))
             self.send_header("Content-Length", "0")
             self.end_headers()
+            return
+
+        # 0a. The console's "signed in with your Employed account" door. The Bearer header is
+        # the whole credential (no cross-site form can set one); the role is read server-side.
+        if path == "/admin/clerk-login":
+            role = None
+            conn = None
+            try:
+                claimed = self.headers.get("X-Clerk-User-Id", "") or ""
+                if self.headers.get("Authorization", "").startswith("Bearer ") and claimed and db_pool:
+                    clerk_id = self.resolve_clerk_id(claimed)
+                    if clerk_id and clerk_id not in SYNTHETIC_IDENTITIES:
+                        conn = db_pool.getconn()
+                        with conn.cursor() as cur:
+                            role = self.platform_role(cur, clerk_id)
+                        conn.commit()
+            except Exception as e:
+                log.warning("admin Clerk sign-in failed: %s", e)
+            finally:
+                if conn:
+                    db_pool.putconn(conn)
+            if role != "admin":
+                self.send_json({"error": "not_admin"}, 403)
+                return
+            log.info("admin sign-in with Clerk from %s", self.get_client_ip())
+            body_bytes = b'{"ok": true}'
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Set-Cookie", self.admin_cookie_header(issue_admin_session()))
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Content-Length", str(len(body_bytes)))
+            self.end_headers()
+            self.wfile.write(body_bytes)
             return
 
         # 0b. Resume import - pre-fills onboarding fields from an uploaded resume or a
@@ -14946,6 +15036,10 @@ AI_CRAWLERS = ("GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-S
                "Googlebot", "GoogleOther", "Google-CloudVertexBot")
 
 
+HOME_LINK_HEADER = ('</.well-known/api-catalog>; rel="api-catalog", </openapi.json>; rel="service-desc", '
+                    '</docs>; rel="service-doc", </llms.txt>; rel="describedby"')
+
+
 def _robots_txt() -> str:
     rules = ("".join(f"Allow: {p}\n" for p in _ROBOTS_ALLOW)
              + "".join(f"Disallow: {p}\n" for p in _ROBOTS_DISALLOW))
@@ -15385,6 +15479,34 @@ def render_map_hub(path: str):
     out = _hub_shell(page)
     set_cached_response(key, out, ttl_seconds=job_hubs.PAGE_TTL_S)
     return out
+
+
+def render_now(query: dict, country_header: str, city_header: str) -> str:
+    """/now (instant_feed.py): the page for this visitor's place. The rows are cached per place
+    and field, so a reel that lands thousands of people in one city reads Postgres once."""
+    scope, city = instant_feed.visitor(country_header, city_header)
+    field, early = instant_feed.params(query)
+    key = f"now:{scope}:{(city or '').lower()}:{field}:{int(early)}"
+    sections = get_cached_response(key, ttl_seconds=600)
+    if sections is None and db_pool:
+        conn = None
+        try:
+            conn = db_pool.getconn()
+            with conn.cursor() as cur:
+                sections = instant_feed.fetch(cur, scope, city, field, early)
+            conn.commit()
+            set_cached_response(key, sections, ttl_seconds=600)
+        except Exception as e:
+            if conn:
+                conn.rollback()
+            log.warning(f"/now could not list roles for {key}: {e}")
+        finally:
+            if conn:
+                db_pool.putconn(conn)
+    carried = urllib.parse.urlencode(links.carry_params(urllib.parse.urlencode(query, doseq=True)))
+    carried = urllib.parse.urlencode([(k, v) for k, v in urllib.parse.parse_qsl(carried)
+                                      if k.startswith("utm_")])
+    return _hub_shell(instant_feed.render(sections or [], scope, city, field, early, PUBLIC_BASE_URL, carried))
 
 
 def render_hub_404() -> str:
@@ -15920,8 +16042,10 @@ ADMIN_LOGIN_HTML = """<!DOCTYPE html>
 <body>
   <form method="POST" action="/admin/login">
     <h1>Ops console</h1>
-    <p class="sub">Staff access. Signed-in owners reach this without a second password.</p>
+    <p class="sub">Staff access. Sign in with your Employed account, or with the admin password.</p>
     <!--ERR-->
+    <button type="button" id="clerkBtn" hidden>Continue with Google or your Employed account</button>
+    <p class="sub" id="clerkMsg" role="status" hidden></p>
     <div>
       <label for="email">Admin email</label>
       <input id="email" name="email" type="email" autocomplete="username" required autofocus>
@@ -15930,12 +16054,53 @@ ADMIN_LOGIN_HTML = """<!DOCTYPE html>
       <label for="password">Password</label>
       <input id="password" name="password" type="password" autocomplete="current-password" required>
     </div>
-    <button type="submit">Sign in</button>
+    <button type="submit">Sign in with password</button>
+    <a href="/?view=intel">Open the hiring intelligence workspace →</a>
     <a href="/">← Back to the app</a>
   </form>
+  <!--CLERK-->
 </body>
 </html>
 """
+
+# Loaded on the sign-in page only when Clerk is configured. A platform admin who is already
+# signed in to the app goes straight through; anyone else is told which account they are on.
+_ADMIN_CLERK_HTML = """<script defer crossorigin="anonymous" src="https://__CLERK_FRONTEND_API__/npm/@clerk/ui@1.47.2/dist/ui.browser.js"></script>
+  <script defer crossorigin="anonymous" data-clerk-publishable-key="__CLERK_PUBLISHABLE_KEY__" src="https://__CLERK_FRONTEND_API__/npm/@clerk/clerk-js@6.50.1/dist/clerk.browser.js"></script>
+  <script>
+  window.addEventListener("load", async function () {
+    var btn = document.getElementById("clerkBtn"), msg = document.getElementById("clerkMsg");
+    function say(t) { msg.textContent = t; msg.hidden = !t; }
+    try {
+      await window.Clerk.load(window.__internal_ClerkUICtor ? { ui: { ClerkUI: window.__internal_ClerkUICtor } } : {});
+    } catch (e) { return; }
+    btn.hidden = false;
+    async function enter() {
+      var token = await window.Clerk.session.getToken();
+      var res = await fetch("/admin/clerk-login", { method: "POST",
+        headers: { "Authorization": "Bearer " + token, "X-Clerk-User-Id": window.Clerk.user.id } });
+      if (res.ok) { location.replace("/admin"); return; }
+      var who = window.Clerk.user.primaryEmailAddress;
+      say((who ? who.emailAddress : "This account") + " is not a platform admin.");
+      btn.textContent = "Use a different account";
+      btn.onclick = async function () { await window.Clerk.signOut(); location.reload(); };
+    }
+    btn.onclick = function () {
+      if (window.Clerk.user) { enter(); return; }
+      window.Clerk.openSignIn({ forceRedirectUrl: "/admin", signUpForceRedirectUrl: "/admin" });
+    };
+    if (window.Clerk.user) enter();
+  });
+  </script>"""
+
+
+def admin_login_page(error_html: str = "") -> str:
+    clerk = ""
+    if CLERK_PUBLISHABLE_KEY and CLERK_FRONTEND_API:
+        clerk = (_ADMIN_CLERK_HTML.replace("__CLERK_PUBLISHABLE_KEY__", CLERK_PUBLISHABLE_KEY)
+                 .replace("__CLERK_FRONTEND_API__", CLERK_FRONTEND_API))
+    return ADMIN_LOGIN_HTML.replace("<!--ERR-->", error_html).replace("<!--CLERK-->", clerk)
+
 
 ADMIN_PORTAL_HTML = """<!DOCTYPE html>
 <html lang="en" data-theme="dark">

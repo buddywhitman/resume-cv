@@ -32,7 +32,8 @@ HUB_MIN_PLACE = 30          # roles before a country gets a page
 HUB_MIN_CELL = 15           # roles before a country x field gets a page
 HUB_MIN_SPECIAL = 10        # stated-sponsorship / entry-level roles before those hubs exist
 HUB_MIN_COMPANY = 10        # live direct roles before an employer gets /jobs/at/<employer>
-LISTING_SIZE = 50
+# Enough to show the page is real and current, and to be cited; the full, filtered list is the product.
+LISTING_SIZE = 25
 INDEX_TTL_S = 3600
 PAGE_TTL_S = 3600
 
@@ -450,7 +451,7 @@ def page_data(cur, spec: dict) -> dict:
     cur.execute(f"SELECT company, COUNT(*) FROM jobs WHERE {where} GROUP BY 1 ORDER BY 2 DESC LIMIT 8", params)
     top = cur.fetchall()
     cur.execute(f"""
-        SELECT title, company, location, url, scraped_at, work_arrangement,
+        SELECT title, company, location, '/go/' || id || '?s=hub' AS apply, scraped_at, work_arrangement,
                visa_supported, salary_min, salary_max, salary_currency, salary_period, role_type
         FROM jobs WHERE {where} ORDER BY scraped_at DESC, id DESC LIMIT {LISTING_SIZE}""", params)
     rows = cur.fetchall()
@@ -696,7 +697,7 @@ def render(spec: dict, data: dict, index: dict, base: str) -> dict:
             tags.append(pay)
         day = f"{when.day} {when:%b}" if hasattr(when, "strftime") else ""
         items.append(
-            f'<li class="hub-job"><a href="{_e(link)}" rel="nofollow noopener" target="_blank">{_e(t)}</a>'
+            f'<li class="hub-job" id="r{len(items) + 1}"><a href="{_e(link)}" rel="nofollow noopener" target="_blank">{_e(t)}</a>'
             f'<span class="hub-co">{_e(co)} · {_e(loc)}{" · " + day if day else ""}</span>'
             + (f'<span class="hub-tags">{" · ".join(_e(x) for x in tags)}</span>' if tags else "")
             + "</li>")
@@ -730,7 +731,7 @@ def render(spec: dict, data: dict, index: dict, base: str) -> dict:
             {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]},
         {"@context": "https://schema.org", "@type": "ItemList", "name": f"{what} {where}",
          "numberOfItems": len(data["rows"]), "itemListElement": [
-             {"@type": "ListItem", "position": i + 1, "name": f"{r[0]} at {r[1]}", "url": r[3]}
+             {"@type": "ListItem", "position": i + 1, "name": f"{r[0]} at {r[1]}", "url": f"{url}#r{i + 1}"}
              for i, r in enumerate(data["rows"])]},
     ]
     return {"title": title, "description": meta_desc, "canonical": url, "body": body,
@@ -752,7 +753,7 @@ def _job_items(rows) -> str:
             tags.append(pay)
         day = f"{when.day} {when:%b}" if hasattr(when, "strftime") else ""
         items.append(
-            f'<li class="hub-job"><a href="{_e(link)}" rel="nofollow noopener" target="_blank">{_e(t)}</a>'
+            f'<li class="hub-job" id="r{len(items) + 1}"><a href="{_e(link)}" rel="nofollow noopener" target="_blank">{_e(t)}</a>'
             f'<span class="hub-co">{_e(loc)}{" · " + day if day else ""}</span>'
             + (f'<span class="hub-tags">{" · ".join(_e(x) for x in tags)}</span>' if tags else "")
             + "</li>")
@@ -822,7 +823,7 @@ def render_company(spec: dict, data: dict, index: dict, base: str) -> dict:
             {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]},
         {"@context": "https://schema.org", "@type": "ItemList", "name": f"{name} jobs",
          "numberOfItems": len(data["rows"]), "itemListElement": [
-             {"@type": "ListItem", "position": i + 1, "name": r[0], "url": r[3]} for i, r in enumerate(data["rows"])]},
+             {"@type": "ListItem", "position": i + 1, "name": r[0], "url": f"{url}#r{i + 1}"} for i, r in enumerate(data["rows"])]},
     ]
     return {"title": title, "description": meta_desc, "canonical": url, "body": body,
             "jsonld": jsonld, "modified": seen}

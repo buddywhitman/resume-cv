@@ -1,7 +1,5 @@
 # AGENTS.md
 
-**Job hunt / career work:** start at `.agents/handoff/README.md` (state, handoff chain, where every packet lives).
-
 This repo's canonical agent instructions live in **[CLAUDE.md](CLAUDE.md)** - read it in full before
 touching anything here, then open the specific `docs/*.md` it links to for the area you're changing.
 This file exists only so tools that look for `AGENTS.md` (Codex, opencode, Antigravity, etc.) land

@@ -113,6 +113,8 @@ def due(nudges: int, last_nudge, last_digest, last_active, now: datetime) -> boo
 
 
 def budget(now: datetime, fetch=None) -> int:
+    if email_alerts.BREVO_API_KEY:      # its own 300-a-day allowance, not Resend's
+        return DAILY_CAP
     used = reminder_email.resend_sent_today(now, fetch)
     if used is None:
         return 0
@@ -165,10 +167,10 @@ def run(conn, feed, now: datetime | None = None, dry_run: bool = False, fetch=No
         sleep=time.sleep) -> dict:
     """feed(clerk_id, n) -> roles shaped as dashboard.digest_feed_for returns them."""
     now = now or datetime.now(timezone.utc)
-    send = send or email_alerts.send_campaign
+    send = send or email_alerts.send_marketing
     report = {"candidates": 0, "sent": 0, "failed": 0, "deferred": 0, "no_matches": 0, "budget": 0}
-    if send is email_alerts.send_campaign and not email_alerts.RESEND_API_KEY and not dry_run:
-        log.warning("RESEND_API_KEY not set; nothing sent")
+    if send is email_alerts.send_marketing and not email_alerts.can_send_marketing() and not dry_run:
+        log.warning("No email key set; nothing sent")
         return report
     left = report["budget"] = budget(now, fetch) if not dry_run else DAILY_CAP
     with conn.cursor() as cur:

@@ -62,6 +62,9 @@ services:
       # Resend (transactional + alert email, and its Svix-signed webhooks). Without these the
       # alert emails silently don't send and the webhook answers 'Verification failed'.
       - RESEND_API_KEY=${RESEND_API_KEY:-}
+      # Marketing and re-engagement mail (email_alerts.send_marketing); unset keeps it on Resend.
+      - BREVO_API_KEY=${BREVO_API_KEY:-}
+      - NOW_REDIRECT=${NOW_REDIRECT:-}
       - RESEND_WEBHOOK_SECRET=${RESEND_WEBHOOK_SECRET:-}
       - ALERTS_FROM=${ALERTS_FROM:-Employed by Guaq AI <alerts@guaqai.me>}
       # PostHog sends no signature, so this shared secret is the only proof of origin.
@@ -237,6 +240,8 @@ services:
       # the optional R2 mirror). No Clerk, Dodo or Telegram keys: nothing here uses them, and this
       # container runs a headless browser against third-party pages.
       - RESEND_API_KEY=${RESEND_API_KEY:-}
+      # Marketing and re-engagement mail (email_alerts.send_marketing); unset keeps it on Resend.
+      - BREVO_API_KEY=${BREVO_API_KEY:-}
       - ALERTS_FROM=${ALERTS_FROM:-Employed by Guaq AI <alerts@guaqai.me>}
       - ADMIN_PASSWORD=${ADMIN_PASSWORD:-}
       - PUBLIC_BASE_URL=${PUBLIC_BASE_URL:-https://jobs.guaqai.me}

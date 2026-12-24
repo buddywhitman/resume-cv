@@ -5,11 +5,11 @@ Edit markdown source in scraper/content/blogs/*.md and run:
     python scraper/scripts/maintenance/build_blogs.py
 """
 
-BLOG_AS_OF = '2026-12-24T05:32:46Z'
+BLOG_AS_OF = '2026-12-24T09:25:13Z'
 
-BLOG_SCHEDULED = (('bosch-india-graduate-apprentice-fresher-programs', '2026-12-25T03:30:00Z'), ('genpact-fresher-jobs-nextgen-campus-program', '2026-12-24T13:30:00Z'), ('internships-in-india-december-2026', '2026-12-25T03:30:00Z'), ('job-offer-asking-for-money-deposit-fraud-india', '2026-12-25T08:30:00Z'), ('wipro-fresher-programs-elite-turbo-wilp', '2026-12-24T08:30:00Z'))
+BLOG_SCHEDULED = (('appointment-letter-vs-offer-letter-india-labour-codes', '2026-12-26T03:30:00Z'), ('apprentice-stipend-india-nats-naps-graduates', '2026-12-26T13:30:00Z'), ('bosch-india-graduate-apprentice-fresher-programs', '2026-12-25T03:30:00Z'), ('colorado-job-application-graduation-date-age-question', '2026-12-27T12:00:00Z'), ('colorado-job-postings-pay-rule-complaints', '2026-12-26T12:00:00Z'), ('eurostat-job-vacancy-rate-vs-job-postings', '2026-12-27T15:00:00Z'), ('final-salary-after-resignation-two-working-days-india', '2026-12-26T08:30:00Z'), ('fixed-term-job-offer-india-gratuity-benefits', '2026-12-27T03:30:00Z'), ('genpact-fresher-jobs-nextgen-campus-program', '2026-12-24T13:30:00Z'), ('illinois-job-posting-pay-benefits-rule', '2026-12-25T12:00:00Z'), ('internships-in-india-december-2026', '2026-12-25T03:30:00Z'), ('job-offer-asking-for-money-deposit-fraud-india', '2026-12-25T08:30:00Z'), ('jolts-job-openings-vs-job-postings', '2026-12-25T15:00:00Z'), ('lost-job-india-first-week-pf-final-pay', '2026-12-27T08:30:00Z'), ('pm-viksit-bharat-rozgar-yojana-first-job-15000', '2026-12-25T13:30:00Z'), ('uk-vacancy-statistics-vs-job-adverts-ons', '2026-12-26T15:00:00Z'))
 
-BLOG_SLUGS = ('amd-india-jobs-freshers', 'hcl-techbee-after-class-12-fee-stipend-salary', 'hcltech-amp-fresher-program-ascend-momentum-polaris', 'kolkata-ahmedabad-jobs-for-freshers', 'nvidia-india-jobs-freshers', 'how-many-job-postings-state-visa-sponsorship', 'vlsi-chip-design-jobs-freshers-india', 'micron-india-jobs-sanand-hyderabad', 'qualcomm-india-fresher-jobs-2027-campus-hire', 'is-indian-job-market-bad-freshers-2026', 'cisco-india-fresher-jobs', 'swiggy-fresher-jobs-early-careers', 'massachusetts-pay-range-job-posting-rule', 'most-common-entry-level-job-titles-india', 'cover-letter-india-freshers', 'new-jersey-pay-transparency-job-postings', 'product-manager-jobs-for-freshers-india', 'minnesota-salary-range-job-posting-rule', 'capgemini-off-campus-hiring-freshers', 'accenture-fresher-hiring-india', 'pay-fields-in-job-posting-data-research-checks', 'summer-internships-2027-is-it-too-late', 'uk-job-postings-that-show-salary', 'cognizant-genc-off-campus-hiring', 'government-internships-india-niti-drdo', 'california-job-posting-pay-scale-rule', 'ctc-to-in-hand-salary-freshers-india', 'nine-country-job-posting-scorecard-what-it-can-show', 'trainee-apprentice-graduate-engineer-trainee-jobs-india', 'do-job-postings-specify-batch-year-india', 'cvs-health-us-entry-level-tag-spot-check', 'do-entry-level-jobs-need-a-degree-india', 'germany-entry-level-job-postings-apprenticeships-definition', 'chennai-jobs-for-freshers', 'pune-jobs-for-freshers', 'new-york-pay-transparency-job-postings-remote', 'mumbai-jobs-for-freshers', 'uk-graduate-jobs-largest-entry-level-employers', 'pm-internship-scheme-should-you-join', 'infosys-off-campus-hiring-2026', 'us-entry-level-job-postings-what-the-tag-includes', 'delhi-ncr-jobs-for-freshers', 'one-employer-dominates-job-posting-count', 'hyderabad-jobs-for-freshers', 'bangalore-jobs-for-freshers', 'how-the-employed-hiring-index-works', 'job-posting-dates-posted-first-seen-last-seen', 'sap-jobs-for-freshers-india', 'how-to-check-job-posting-still-open', 'banks-hiring-freshers-india-goldman-jpmorgan-citi-dbs', 'big-four-fresher-jobs-india-ey-pwc', 'questions-to-ask-labour-market-data-vendor', 'core-engineering-jobs-for-freshers-india', 'remote-hybrid-job-postings-nine-countries', 'design-jobs-for-freshers-india', 'qa-testing-jobs-for-freshers-india', 'job-posting-data-point-in-time-look-ahead-bias', 'cybersecurity-jobs-for-freshers-india', 'job-posting-duplicates-vacancy-counts', 'cloud-devops-jobs-for-freshers-india', 'data-science-ai-jobs-for-freshers-india', 'ontario-job-posting-rules-2026-pay-ai-canadian-experience', 'marketing-content-jobs-for-freshers-india', 'washington-job-posting-pay-range-rule', 'customer-support-jobs-for-freshers-india', 'sales-business-development-jobs-for-freshers-india', 'job-posting-data-curriculum-review', 'non-tech-jobs-for-freshers-india', 'eu-pay-transparency-directive-job-applicants', 'hr-jobs-for-freshers-india', 'how-old-are-live-job-postings-india', 'job-posting-data-same-store-index', 'internships-in-india-where-they-are', 'do-us-job-postings-show-salary', 'who-is-hiring-freshers-india-now', 'software-engineer-fresher-skills-india', 'data-analyst-jobs-for-freshers-india', 'work-from-home-jobs-for-freshers-india', 'entry-level-jobs-by-city-india', 'tcs-fresher-hiring-2027-batch-status', 'india-entry-level-hiring-snapshot-december-2026', 'why-entry-level-jobs-ask-for-experience-india', 'deloitte-usi-analyst-eligibility-freshers', 'amazon-india-sde-eligibility-freshers', 'ltimindtree-eligibility-branch-batch-degree-criteria', 'hcltech-eligibility-branch-batch-degree-criteria', 'capgemini-eligibility-branch-batch-degree-criteria', 'cognizant-eligibility-branch-batch-degree-criteria', 'accenture-eligibility-branch-batch-degree-criteria', 'wipro-eligibility-branch-batch-degree-criteria', 'infosys-eligibility-branch-batch-degree-criteria', 'tcs-eligibility-branch-batch-degree-criteria', 'cgpa-to-percentage-converter-indian-universities', 'bsc-it-mathematics-software-jobs-india', 'diploma-lateral-entry-btech-placement-eligibility', 'online-distance-degrees-validity-it-jobs-india', 'tech-jobs-without-coding-dsa-freshers-india', 'applying-for-full-time-jobs-before-graduation-india', 'foreign-students-nri-eligibility-indian-it-jobs', 'medical-fitness-requirements-indian-it-companies', 'aicte-ugc-degree-recognition-off-campus-jobs', 'mtech-freshers-off-campus-eligibility-rules', 'immediate-joiner-notice-period-freshers-explained', 'bca-bsc-cs-graduates-sde-eligibility-india', '10th-12th-percentage-criteria-it-companies-india', 'education-gap-rules-indian-it-companies', 'reapplication-cooldown-period-indian-it-companies', 'batch-year-eligibility-cutoffs-indian-tech-hiring', 'backlog-rules-off-campus-hiring-drives-india', 'tech-companies-all-branches-allowed-directory', 'tech-companies-no-cgpa-cutoff-freshers', 'non-cs-engineering-branches-software-jobs-eligibility', 'early-career-tech-hiring-trends-2026', 'best-job-portals-for-freshers-india', 'state-of-ats-ingestion-460k-jobs')
+BLOG_SLUGS = ('wipro-fresher-programs-elite-turbo-wilp', 'amd-india-jobs-freshers', 'hcl-techbee-after-class-12-fee-stipend-salary', 'hcltech-amp-fresher-program-ascend-momentum-polaris', 'kolkata-ahmedabad-jobs-for-freshers', 'nvidia-india-jobs-freshers', 'how-many-job-postings-state-visa-sponsorship', 'vlsi-chip-design-jobs-freshers-india', 'micron-india-jobs-sanand-hyderabad', 'qualcomm-india-fresher-jobs-2027-campus-hire', 'is-indian-job-market-bad-freshers-2026', 'cisco-india-fresher-jobs', 'swiggy-fresher-jobs-early-careers', 'massachusetts-pay-range-job-posting-rule', 'most-common-entry-level-job-titles-india', 'cover-letter-india-freshers', 'new-jersey-pay-transparency-job-postings', 'product-manager-jobs-for-freshers-india', 'minnesota-salary-range-job-posting-rule', 'capgemini-off-campus-hiring-freshers', 'accenture-fresher-hiring-india', 'pay-fields-in-job-posting-data-research-checks', 'summer-internships-2027-is-it-too-late', 'uk-job-postings-that-show-salary', 'cognizant-genc-off-campus-hiring', 'government-internships-india-niti-drdo', 'california-job-posting-pay-scale-rule', 'ctc-to-in-hand-salary-freshers-india', 'nine-country-job-posting-scorecard-what-it-can-show', 'trainee-apprentice-graduate-engineer-trainee-jobs-india', 'do-job-postings-specify-batch-year-india', 'cvs-health-us-entry-level-tag-spot-check', 'do-entry-level-jobs-need-a-degree-india', 'germany-entry-level-job-postings-apprenticeships-definition', 'chennai-jobs-for-freshers', 'pune-jobs-for-freshers', 'new-york-pay-transparency-job-postings-remote', 'mumbai-jobs-for-freshers', 'uk-graduate-jobs-largest-entry-level-employers', 'pm-internship-scheme-should-you-join', 'infosys-off-campus-hiring-2026', 'us-entry-level-job-postings-what-the-tag-includes', 'delhi-ncr-jobs-for-freshers', 'one-employer-dominates-job-posting-count', 'hyderabad-jobs-for-freshers', 'bangalore-jobs-for-freshers', 'how-the-employed-hiring-index-works', 'job-posting-dates-posted-first-seen-last-seen', 'sap-jobs-for-freshers-india', 'how-to-check-job-posting-still-open', 'banks-hiring-freshers-india-goldman-jpmorgan-citi-dbs', 'big-four-fresher-jobs-india-ey-pwc', 'questions-to-ask-labour-market-data-vendor', 'core-engineering-jobs-for-freshers-india', 'remote-hybrid-job-postings-nine-countries', 'design-jobs-for-freshers-india', 'qa-testing-jobs-for-freshers-india', 'job-posting-data-point-in-time-look-ahead-bias', 'cybersecurity-jobs-for-freshers-india', 'job-posting-duplicates-vacancy-counts', 'cloud-devops-jobs-for-freshers-india', 'data-science-ai-jobs-for-freshers-india', 'ontario-job-posting-rules-2026-pay-ai-canadian-experience', 'marketing-content-jobs-for-freshers-india', 'washington-job-posting-pay-range-rule', 'customer-support-jobs-for-freshers-india', 'sales-business-development-jobs-for-freshers-india', 'job-posting-data-curriculum-review', 'non-tech-jobs-for-freshers-india', 'eu-pay-transparency-directive-job-applicants', 'hr-jobs-for-freshers-india', 'how-old-are-live-job-postings-india', 'job-posting-data-same-store-index', 'internships-in-india-where-they-are', 'do-us-job-postings-show-salary', 'who-is-hiring-freshers-india-now', 'software-engineer-fresher-skills-india', 'data-analyst-jobs-for-freshers-india', 'work-from-home-jobs-for-freshers-india', 'entry-level-jobs-by-city-india', 'tcs-fresher-hiring-2027-batch-status', 'india-entry-level-hiring-snapshot-december-2026', 'why-entry-level-jobs-ask-for-experience-india', 'deloitte-usi-analyst-eligibility-freshers', 'amazon-india-sde-eligibility-freshers', 'ltimindtree-eligibility-branch-batch-degree-criteria', 'hcltech-eligibility-branch-batch-degree-criteria', 'capgemini-eligibility-branch-batch-degree-criteria', 'cognizant-eligibility-branch-batch-degree-criteria', 'accenture-eligibility-branch-batch-degree-criteria', 'wipro-eligibility-branch-batch-degree-criteria', 'infosys-eligibility-branch-batch-degree-criteria', 'tcs-eligibility-branch-batch-degree-criteria', 'cgpa-to-percentage-converter-indian-universities', 'bsc-it-mathematics-software-jobs-india', 'diploma-lateral-entry-btech-placement-eligibility', 'online-distance-degrees-validity-it-jobs-india', 'tech-jobs-without-coding-dsa-freshers-india', 'applying-for-full-time-jobs-before-graduation-india', 'foreign-students-nri-eligibility-indian-it-jobs', 'medical-fitness-requirements-indian-it-companies', 'aicte-ugc-degree-recognition-off-campus-jobs', 'mtech-freshers-off-campus-eligibility-rules', 'immediate-joiner-notice-period-freshers-explained', 'bca-bsc-cs-graduates-sde-eligibility-india', '10th-12th-percentage-criteria-it-companies-india', 'education-gap-rules-indian-it-companies', 'reapplication-cooldown-period-indian-it-companies', 'batch-year-eligibility-cutoffs-indian-tech-hiring', 'backlog-rules-off-campus-hiring-drives-india', 'tech-companies-all-branches-allowed-directory', 'tech-companies-no-cgpa-cutoff-freshers', 'non-cs-engineering-branches-software-jobs-eligibility', 'early-career-tech-hiring-trends-2026', 'best-job-portals-for-freshers-india', 'state-of-ats-ingestion-460k-jobs')
 
 BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portals-for-freshers-india',
                                            'title': 'Best Job Portals for '
@@ -52693,40 +52693,352 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                              'whether the '
                                                              'programme is '
                                                              'worth its '
-                                                             'fee.</p>'}}
+                                                             'fee.</p>'},
+  'wipro-fresher-programs-elite-turbo-wilp': { 'slug': 'wipro-fresher-programs-elite-turbo-wilp',
+                                               'title': 'Wipro Fresher '
+                                                        'Programs: Elite, '
+                                                        'Turbo, STAR and WILP '
+                                                        'Explained',
+                                               'description': "Wipro's early "
+                                                              'careers page '
+                                                              'lists separate '
+                                                              'routes for '
+                                                              'engineers, BCA '
+                                                              'and BSc '
+                                                              'graduates, law '
+                                                              'and CA '
+                                                              'students. Which '
+                                                              'route fits you '
+                                                              'and what the '
+                                                              'index shows.',
+                                               'seo_title': 'Wipro Fresher '
+                                                            'Programs: Elite, '
+                                                            'Turbo, STAR, WILP',
+                                               'seo_description': "Wipro's "
+                                                                  'early '
+                                                                  'career '
+                                                                  'routes: '
+                                                                  'Elite, '
+                                                                  'Turbo, STAR '
+                                                                  'and WILP, '
+                                                                  'who each is '
+                                                                  'for, and '
+                                                                  'why Wipro '
+                                                                  'says it '
+                                                                  'never '
+                                                                  'charges '
+                                                                  'candidates.',
+                                               'published_at': '2026-12-24T08:30:00Z',
+                                               'updated_at': '2026-12-24T08:30:00Z',
+                                               'author': { 'name': 'Guaq AI '
+                                                                   'Research '
+                                                                   'Team',
+                                                           'role': 'Career and '
+                                                                   'Hiring '
+                                                                   'Research',
+                                                           'url': 'https://jobs.guaqai.me',
+                                                           'avatar_url': '/assets/brand/wordmark-light.png'},
+                                               'category': 'Career & Hiring',
+                                               'tags': [ 'wipro',
+                                                         'freshers',
+                                                         'campus-hiring',
+                                                         'bca-bsc'],
+                                               'reading_time_minutes': 4,
+                                               'word_count': 329,
+                                               'featured': False,
+                                               'og_image': 'https://jobs.guaqai.me/assets/hero-product.jpg',
+                                               'faqs': [ { 'question': 'What '
+                                                                       'is '
+                                                                       'Wipro '
+                                                                       'Elite?',
+                                                           'answer': 'Wipro '
+                                                                     'describes '
+                                                                     'it as '
+                                                                     'its '
+                                                                     'technical '
+                                                                     'graduate '
+                                                                     'hiring '
+                                                                     'programme '
+                                                                     'for new '
+                                                                     'engineering '
+                                                                     'graduates '
+                                                                     'from '
+                                                                     'across '
+                                                                     'the '
+                                                                     'country.'},
+                                                         { 'question': 'Which '
+                                                                       'Wipro '
+                                                                       'route '
+                                                                       'is for '
+                                                                       'BCA '
+                                                                       'and '
+                                                                       'BSc '
+                                                                       'graduates?',
+                                                           'answer': 'The '
+                                                                     'Wipro '
+                                                                     'Integrated '
+                                                                     'Learning '
+                                                                     'Program, '
+                                                                     'which '
+                                                                     'combines '
+                                                                     'full-time '
+                                                                     'work '
+                                                                     'with a '
+                                                                     'sponsored '
+                                                                     'M.Tech.'},
+                                                         { 'question': 'Does '
+                                                                       'Wipro '
+                                                                       'charge '
+                                                                       'a fee '
+                                                                       'to '
+                                                                       'hire?',
+                                                           'answer': 'No. '
+                                                                     'Wipro '
+                                                                     'says it '
+                                                                     'never '
+                                                                     'requests '
+                                                                     'payment '
+                                                                     'of any '
+                                                                     'kind '
+                                                                     'from '
+                                                                     'candidates '
+                                                                     'for '
+                                                                     'employment.'}],
+                                               'cross_links': [ { 'label': 'Wipro '
+                                                                           'eligibility '
+                                                                           'criteria',
+                                                                  'url': '/blogs/wipro-eligibility-branch-batch-degree-criteria'}],
+                                               'data_sources': [ 'Wipro Early '
+                                                                 'Careers and '
+                                                                 'Fraud '
+                                                                 'Awareness '
+                                                                 'pages, read '
+                                                                 'on 15 '
+                                                                 'December '
+                                                                 '2026.',
+                                                                 { '"Employed index': 'Wipro '
+                                                                                      'India '
+                                                                                      'roles, '
+                                                                                      '5 '
+                                                                                      'November '
+                                                                                      'to '
+                                                                                      '5 '
+                                                                                      'December '
+                                                                                      '2026, '
+                                                                                      'and '
+                                                                                      'a '
+                                                                                      'read '
+                                                                                      'of '
+                                                                                      'junior '
+                                                                                      'postings '
+                                                                                      'on '
+                                                                                      '15 '
+                                                                                      'December '
+                                                                                      '2026."'}],
+                                               'toc': [ { 'id': '1-the-engineering-routes',
+                                                          'text': '1. The '
+                                                                  'engineering '
+                                                                  'routes',
+                                                          'level': 2},
+                                                        { 'id': '2-the-route-for-bca-and-bsc-graduates',
+                                                          'text': '2. The '
+                                                                  'route for '
+                                                                  'BCA and BSc '
+                                                                  'graduates',
+                                                          'level': 2},
+                                                        { 'id': '3-other-routes',
+                                                          'text': '3. Other '
+                                                                  'routes',
+                                                          'level': 2},
+                                                        { 'id': '4-what-the-index-showed',
+                                                          'text': '4. What the '
+                                                                  'index '
+                                                                  'showed',
+                                                          'level': 2},
+                                                        { 'id': '5-fake-offers',
+                                                          'text': '5. Fake '
+                                                                  'offers',
+                                                          'level': 2},
+                                                        { 'id': '6-before-you-apply',
+                                                          'text': '6. Before '
+                                                                  'you apply',
+                                                          'level': 2},
+                                                        { 'id': 'limits',
+                                                          'text': 'Limits',
+                                                          'level': 2}],
+                                               'html': '<p><strong>Wipro runs '
+                                                       'different fresher '
+                                                       'routes for different '
+                                                       'degrees: Elite, Turbo '
+                                                       'and STAR for '
+                                                       'engineers, and WILP '
+                                                       'for BCA and BSc '
+                                                       'graduates.</strong> '
+                                                       'Pick the route that '
+                                                       'matches your degree '
+                                                       'and college, and apply '
+                                                       'only through '
+                                                       'Wipro&#x27;s own '
+                                                       'pages.</p>\n'
+                                                       '<p>Checked on 15 '
+                                                       'December 2026.</p>\n'
+                                                       '<h2 '
+                                                       'id="1-the-engineering-routes" '
+                                                       'class="blog-heading"><a '
+                                                       'href="#1-the-engineering-routes" '
+                                                       'class="heading-anchor" '
+                                                       'aria-hidden="true">#</a> '
+                                                       '1. The engineering '
+                                                       'routes</h2>\n'
+                                                       '<p>Wipro&#x27;s <a '
+                                                       'href="https://careers.wipro.com/content/Early-Careers/?locale=en_US">Early '
+                                                       'Careers page</a> '
+                                                       'describes:</p>\n'
+                                                       '<ul><li><strong>Elite:</strong> '
+                                                       'technical graduate '
+                                                       'hiring for new '
+                                                       'engineering graduates '
+                                                       'from across the '
+                                                       'country.</li><li><strong>Turbo:</strong> '
+                                                       'recruitment from 46 '
+                                                       'named institutes, '
+                                                       'including IIITs, NITs '
+                                                       'and select private '
+                                                       'colleges (<a '
+                                                       'href="https://careers.wipro.com/content/Early-Careers/?locale=en_US">source</a>).</li><li><strong>STAR:</strong> '
+                                                       'a programme for talent '
+                                                       'from India&#x27;s top '
+                                                       '13 technical '
+                                                       'institutes (<a '
+                                                       'href="https://careers.wipro.com/content/Early-Careers/?locale=en_US">source</a>).</li></ul>\n'
+                                                       '<h2 '
+                                                       'id="2-the-route-for-bca-and-bsc-graduates" '
+                                                       'class="blog-heading"><a '
+                                                       'href="#2-the-route-for-bca-and-bsc-graduates" '
+                                                       'class="heading-anchor" '
+                                                       'aria-hidden="true">#</a> '
+                                                       '2. The route for BCA '
+                                                       'and BSc '
+                                                       'graduates</h2>\n'
+                                                       '<p>The <a '
+                                                       'href="https://careers.wipro.com/content/Early-Careers/?locale=en_US">Wipro '
+                                                       'Integrated Learning '
+                                                       'Program</a> has two '
+                                                       'streams, WIMS and '
+                                                       'WASE. Wipro says '
+                                                       'participants work '
+                                                       'full-time while '
+                                                       'pursuing a sponsored '
+                                                       'M.Tech. Read the '
+                                                       'service terms before '
+                                                       'accepting, because the '
+                                                       'page does not set them '
+                                                       'out.</p>\n'
+                                                       '<h2 '
+                                                       'id="3-other-routes" '
+                                                       'class="blog-heading"><a '
+                                                       'href="#3-other-routes" '
+                                                       'class="heading-anchor" '
+                                                       'aria-hidden="true">#</a> '
+                                                       '3. Other routes</h2>\n'
+                                                       '<p>The <a '
+                                                       'href="https://careers.wipro.com/content/Early-Careers/?locale=en_US">same '
+                                                       'page</a> lists a law '
+                                                       'school programme, '
+                                                       'chartered accountant '
+                                                       'cohorts hired through '
+                                                       'ICAI campus '
+                                                       'placements, and a '
+                                                       'business school '
+                                                       'programme.</p>\n'
+                                                       '<h2 '
+                                                       'id="4-what-the-index-showed" '
+                                                       'class="blog-heading"><a '
+                                                       'href="#4-what-the-index-showed" '
+                                                       'class="heading-anchor" '
+                                                       'aria-hidden="true">#</a> '
+                                                       '4. What the index '
+                                                       'showed</h2>\n'
+                                                       '<p>The <a '
+                                                       'href="https://jobs.guaqai.me/feed">Employed '
+                                                       'index</a> held 180 '
+                                                       'Wipro India roles '
+                                                       'between 5 November and '
+                                                       '5 December 2026, of '
+                                                       'which 10 were '
+                                                       'entry-level as tagged '
+                                                       'by Employed. The '
+                                                       'junior postings we '
+                                                       'read on 15 December '
+                                                       'asked for 1 year or '
+                                                       'more of experience, so '
+                                                       'they were not campus '
+                                                       'openings. A small '
+                                                       'count here says little '
+                                                       'about Wipro&#x27;s '
+                                                       'campus hiring.</p>\n'
+                                                       '<h2 id="5-fake-offers" '
+                                                       'class="blog-heading"><a '
+                                                       'href="#5-fake-offers" '
+                                                       'class="heading-anchor" '
+                                                       'aria-hidden="true">#</a> '
+                                                       '5. Fake offers</h2>\n'
+                                                       '<p>Wipro&#x27;s <a '
+                                                       'href="https://careers.wipro.com/content/Fraud-Awareness/?locale=en_US">fraud '
+                                                       'notice</a> says it '
+                                                       'never requests payment '
+                                                       'from candidates, that '
+                                                       'it does not interview '
+                                                       'over WhatsApp or '
+                                                       'Telegram, and that '
+                                                       'fake offers often come '
+                                                       'from public email '
+                                                       'addresses.</p>\n'
+                                                       '<p>Entry-level roles '
+                                                       'from other employers '
+                                                       'are on <a '
+                                                       'href="https://jobs.guaqai.me/feed">the '
+                                                       'Employed '
+                                                       'feed</a>.</p>\n'
+                                                       '<h2 '
+                                                       'id="6-before-you-apply" '
+                                                       'class="blog-heading"><a '
+                                                       'href="#6-before-you-apply" '
+                                                       'class="heading-anchor" '
+                                                       'aria-hidden="true">#</a> '
+                                                       '6. Before you '
+                                                       'apply</h2>\n'
+                                                       '<p>Check which route '
+                                                       'your degree and '
+                                                       'institute fall under, '
+                                                       'then read that '
+                                                       'year&#x27;s notice for '
+                                                       'batch, marks and '
+                                                       'dates. Keep a copy of '
+                                                       'the notice, and ask '
+                                                       'your placement officer '
+                                                       'whether a campus route '
+                                                       'is open to your '
+                                                       'college first.</p>\n'
+                                                       '<h2 id="limits" '
+                                                       'class="blog-heading"><a '
+                                                       'href="#limits" '
+                                                       'class="heading-anchor" '
+                                                       'aria-hidden="true">#</a> '
+                                                       'Limits</h2>\n'
+                                                       '<p>The programme '
+                                                       'descriptions are '
+                                                       'Wipro&#x27;s own and '
+                                                       'do not give dates, pay '
+                                                       'or eligibility marks. '
+                                                       'Check the current '
+                                                       'notice for your '
+                                                       'batch.</p>'}}
 
-BLOG_TAGS = { 'amd': ['amd-india-jobs-freshers'],
-  'company-guide': [ 'amd-india-jobs-freshers',
-                     'nvidia-india-jobs-freshers',
-                     'micron-india-jobs-sanand-hyderabad',
-                     'qualcomm-india-fresher-jobs-2027-campus-hire',
-                     'cisco-india-fresher-jobs',
-                     'swiggy-fresher-jobs-early-careers'],
-  'semiconductors': [ 'amd-india-jobs-freshers',
-                      'nvidia-india-jobs-freshers',
-                      'vlsi-chip-design-jobs-freshers-india',
-                      'micron-india-jobs-sanand-hyderabad'],
-  'bengaluru': [ 'amd-india-jobs-freshers',
-                 'nvidia-india-jobs-freshers',
-                 'bangalore-jobs-for-freshers',
-                 'entry-level-jobs-by-city-india'],
-  'hyderabad': [ 'amd-india-jobs-freshers',
-                 'micron-india-jobs-sanand-hyderabad',
-                 'hyderabad-jobs-for-freshers'],
-  'hcltech': [ 'hcl-techbee-after-class-12-fee-stipend-salary',
-               'hcltech-amp-fresher-program-ascend-momentum-polaris',
-               'hcltech-eligibility-branch-batch-degree-criteria'],
-  'after-class-12': ['hcl-techbee-after-class-12-fee-stipend-salary'],
-  'early-careers': [ 'hcl-techbee-after-class-12-fee-stipend-salary',
-                     'swiggy-fresher-jobs-early-careers'],
-  'salary': [ 'hcl-techbee-after-class-12-fee-stipend-salary',
-              'hcltech-amp-fresher-program-ascend-momentum-polaris',
-              'pay-fields-in-job-posting-data-research-checks',
-              'uk-job-postings-that-show-salary',
-              'ctc-to-in-hand-salary-freshers-india',
-              'eu-pay-transparency-directive-job-applicants',
-              'do-us-job-postings-show-salary'],
-  'freshers': [ 'hcltech-amp-fresher-program-ascend-momentum-polaris',
+BLOG_TAGS = { 'wipro': [ 'wipro-fresher-programs-elite-turbo-wilp',
+             'wipro-eligibility-branch-batch-degree-criteria'],
+  'freshers': [ 'wipro-fresher-programs-elite-turbo-wilp',
+                'hcltech-amp-fresher-program-ascend-momentum-polaris',
                 'kolkata-ahmedabad-jobs-for-freshers',
                 'vlsi-chip-design-jobs-freshers-india',
                 'qualcomm-india-fresher-jobs-2027-campus-hire',
@@ -52805,6 +53117,39 @@ BLOG_TAGS = { 'amd': ['amd-india-jobs-freshers'],
                 'tech-companies-no-cgpa-cutoff-freshers',
                 'non-cs-engineering-branches-software-jobs-eligibility',
                 'best-job-portals-for-freshers-india'],
+  'campus-hiring': ['wipro-fresher-programs-elite-turbo-wilp'],
+  'bca-bsc': ['wipro-fresher-programs-elite-turbo-wilp'],
+  'amd': ['amd-india-jobs-freshers'],
+  'company-guide': [ 'amd-india-jobs-freshers',
+                     'nvidia-india-jobs-freshers',
+                     'micron-india-jobs-sanand-hyderabad',
+                     'qualcomm-india-fresher-jobs-2027-campus-hire',
+                     'cisco-india-fresher-jobs',
+                     'swiggy-fresher-jobs-early-careers'],
+  'semiconductors': [ 'amd-india-jobs-freshers',
+                      'nvidia-india-jobs-freshers',
+                      'vlsi-chip-design-jobs-freshers-india',
+                      'micron-india-jobs-sanand-hyderabad'],
+  'bengaluru': [ 'amd-india-jobs-freshers',
+                 'nvidia-india-jobs-freshers',
+                 'bangalore-jobs-for-freshers',
+                 'entry-level-jobs-by-city-india'],
+  'hyderabad': [ 'amd-india-jobs-freshers',
+                 'micron-india-jobs-sanand-hyderabad',
+                 'hyderabad-jobs-for-freshers'],
+  'hcltech': [ 'hcl-techbee-after-class-12-fee-stipend-salary',
+               'hcltech-amp-fresher-program-ascend-momentum-polaris',
+               'hcltech-eligibility-branch-batch-degree-criteria'],
+  'after-class-12': ['hcl-techbee-after-class-12-fee-stipend-salary'],
+  'early-careers': [ 'hcl-techbee-after-class-12-fee-stipend-salary',
+                     'swiggy-fresher-jobs-early-careers'],
+  'salary': [ 'hcl-techbee-after-class-12-fee-stipend-salary',
+              'hcltech-amp-fresher-program-ascend-momentum-polaris',
+              'pay-fields-in-job-posting-data-research-checks',
+              'uk-job-postings-that-show-salary',
+              'ctc-to-in-hand-salary-freshers-india',
+              'eu-pay-transparency-directive-job-applicants',
+              'do-us-job-postings-show-salary'],
   'off-campus': [ 'hcltech-amp-fresher-program-ascend-momentum-polaris',
                   'capgemini-off-campus-hiring-freshers',
                   'accenture-fresher-hiring-india',
@@ -53156,7 +53501,6 @@ BLOG_TAGS = { 'amd': ['amd-india-jobs-freshers'],
   'deloitte': ['deloitte-usi-analyst-eligibility-freshers'],
   'amazon': ['amazon-india-sde-eligibility-freshers'],
   'ltimindtree': ['ltimindtree-eligibility-branch-batch-degree-criteria'],
-  'wipro': ['wipro-eligibility-branch-batch-degree-criteria'],
   'cgpa': [ 'cgpa-to-percentage-converter-indian-universities',
             'tech-companies-no-cgpa-cutoff-freshers'],
   'tools': ['cgpa-to-percentage-converter-indian-universities'],
@@ -53195,7 +53539,8 @@ BLOG_TAGS = { 'amd': ['amd-india-jobs-freshers'],
   'data-audit': ['state-of-ats-ingestion-460k-jobs'],
   'ingestion': ['state-of-ats-ingestion-460k-jobs']}
 
-BLOG_CATEGORIES = { 'Career & Hiring': [ 'amd-india-jobs-freshers',
+BLOG_CATEGORIES = { 'Career & Hiring': [ 'wipro-fresher-programs-elite-turbo-wilp',
+                       'amd-india-jobs-freshers',
                        'hcl-techbee-after-class-12-fee-stipend-salary',
                        'hcltech-amp-fresher-program-ascend-momentum-polaris',
                        'kolkata-ahmedabad-jobs-for-freshers',
@@ -81095,13 +81440,215 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                                    'agreement. We make no '
                                                    'judgement on whether the '
                                                    'programme is worth its '
-                                                   'fee.\n'}
+                                                   'fee.\n',
+  'wipro-fresher-programs-elite-turbo-wilp': '---\n'
+                                             'title: "Wipro Fresher Programs: '
+                                             'Elite, Turbo, STAR and WILP '
+                                             'Explained"\n'
+                                             'slug: '
+                                             '"wipro-fresher-programs-elite-turbo-wilp"\n'
+                                             'description: "Wipro\'s early '
+                                             'careers page lists separate '
+                                             'routes for engineers, BCA and '
+                                             'BSc graduates, law and CA '
+                                             'students. Which route fits you '
+                                             'and what the index shows."\n'
+                                             'seo_title: "Wipro Fresher '
+                                             'Programs: Elite, Turbo, STAR, '
+                                             'WILP"\n'
+                                             'seo_description: "Wipro\'s early '
+                                             'career routes: Elite, Turbo, '
+                                             'STAR and WILP, who each is for, '
+                                             'and why Wipro says it never '
+                                             'charges candidates."\n'
+                                             'published_at: '
+                                             '"2026-12-24T08:30:00Z"\n'
+                                             'updated_at: '
+                                             '"2026-12-24T08:30:00Z"\n'
+                                             'author:\n'
+                                             '  name: "Guaq AI Research Team"\n'
+                                             '  role: "Career and Hiring '
+                                             'Research"\n'
+                                             '  url: "https://jobs.guaqai.me"\n'
+                                             '  avatar_url: '
+                                             '"/assets/brand/wordmark-light.png"\n'
+                                             'category: "Career & Hiring"\n'
+                                             'tags:\n'
+                                             '  - "wipro"\n'
+                                             '  - "freshers"\n'
+                                             '  - "campus-hiring"\n'
+                                             '  - "bca-bsc"\n'
+                                             'reading_time_minutes: 4\n'
+                                             'featured: false\n'
+                                             'og_image: '
+                                             '"https://jobs.guaqai.me/assets/hero-product.jpg"\n'
+                                             'faqs:\n'
+                                             '  - question: "What is Wipro '
+                                             'Elite?"\n'
+                                             '    answer: "Wipro describes it '
+                                             'as its technical graduate hiring '
+                                             'programme for new engineering '
+                                             'graduates from across the '
+                                             'country."\n'
+                                             '  - question: "Which Wipro route '
+                                             'is for BCA and BSc graduates?"\n'
+                                             '    answer: "The Wipro '
+                                             'Integrated Learning Program, '
+                                             'which combines full-time work '
+                                             'with a sponsored M.Tech."\n'
+                                             '  - question: "Does Wipro charge '
+                                             'a fee to hire?"\n'
+                                             '    answer: "No. Wipro says it '
+                                             'never requests payment of any '
+                                             'kind from candidates for '
+                                             'employment."\n'
+                                             'data_sources:\n'
+                                             '  - "Wipro Early Careers and '
+                                             'Fraud Awareness pages, read on '
+                                             '15 December 2026."\n'
+                                             '  - "Employed index: Wipro India '
+                                             'roles, 5 November to 5 December '
+                                             '2026, and a read of junior '
+                                             'postings on 15 December 2026."\n'
+                                             'cross_links:\n'
+                                             '  - label: "Wipro eligibility '
+                                             'criteria"\n'
+                                             '    url: '
+                                             '"/blogs/wipro-eligibility-branch-batch-degree-criteria"\n'
+                                             '---\n'
+                                             '\n'
+                                             '**Wipro runs different fresher '
+                                             'routes for different degrees: '
+                                             'Elite, Turbo and STAR for '
+                                             'engineers, and WILP for BCA and '
+                                             'BSc graduates.** Pick the route '
+                                             'that matches your degree and '
+                                             'college, and apply only through '
+                                             "Wipro's own pages.\n"
+                                             '\n'
+                                             'Checked on 15 December 2026.\n'
+                                             '\n'
+                                             '## 1. The engineering routes\n'
+                                             '\n'
+                                             "Wipro's [Early Careers "
+                                             'page](https://careers.wipro.com/content/Early-Careers/?locale=en_US) '
+                                             'describes:\n'
+                                             '\n'
+                                             '- **Elite:** technical graduate '
+                                             'hiring for new engineering '
+                                             'graduates from across the '
+                                             'country.\n'
+                                             '- **Turbo:** recruitment from 46 '
+                                             'named institutes, including '
+                                             'IIITs, NITs and select private '
+                                             'colleges '
+                                             '([source](https://careers.wipro.com/content/Early-Careers/?locale=en_US)).\n'
+                                             '- **STAR:** a programme for '
+                                             "talent from India's top 13 "
+                                             'technical institutes '
+                                             '([source](https://careers.wipro.com/content/Early-Careers/?locale=en_US)).\n'
+                                             '\n'
+                                             '## 2. The route for BCA and BSc '
+                                             'graduates\n'
+                                             '\n'
+                                             'The [Wipro Integrated Learning '
+                                             'Program](https://careers.wipro.com/content/Early-Careers/?locale=en_US) '
+                                             'has two streams, WIMS and WASE. '
+                                             'Wipro says participants work '
+                                             'full-time while pursuing a '
+                                             'sponsored M.Tech. Read the '
+                                             'service terms before accepting, '
+                                             'because the page does not set '
+                                             'them out.\n'
+                                             '\n'
+                                             '## 3. Other routes\n'
+                                             '\n'
+                                             'The [same '
+                                             'page](https://careers.wipro.com/content/Early-Careers/?locale=en_US) '
+                                             'lists a law school programme, '
+                                             'chartered accountant cohorts '
+                                             'hired through ICAI campus '
+                                             'placements, and a business '
+                                             'school programme.\n'
+                                             '\n'
+                                             '## 4. What the index showed\n'
+                                             '\n'
+                                             'The [Employed '
+                                             'index](https://jobs.guaqai.me/feed) '
+                                             'held 180 Wipro India roles '
+                                             'between 5 November and 5 '
+                                             'December 2026, of which 10 were '
+                                             'entry-level as tagged by '
+                                             'Employed. The junior postings we '
+                                             'read on 15 December asked for 1 '
+                                             'year or more of experience, so '
+                                             'they were not campus openings. A '
+                                             'small count here says little '
+                                             "about Wipro's campus hiring.\n"
+                                             '\n'
+                                             '## 5. Fake offers\n'
+                                             '\n'
+                                             "Wipro's [fraud "
+                                             'notice](https://careers.wipro.com/content/Fraud-Awareness/?locale=en_US) '
+                                             'says it never requests payment '
+                                             'from candidates, that it does '
+                                             'not interview over WhatsApp or '
+                                             'Telegram, and that fake offers '
+                                             'often come from public email '
+                                             'addresses.\n'
+                                             '\n'
+                                             'Entry-level roles from other '
+                                             'employers are on [the Employed '
+                                             'feed](https://jobs.guaqai.me/feed).\n'
+                                             '\n'
+                                             '## 6. Before you apply\n'
+                                             '\n'
+                                             'Check which route your degree '
+                                             'and institute fall under, then '
+                                             "read that year's notice for "
+                                             'batch, marks and dates. Keep a '
+                                             'copy of the notice, and ask your '
+                                             'placement officer whether a '
+                                             'campus route is open to your '
+                                             'college first.\n'
+                                             '\n'
+                                             '## Limits\n'
+                                             '\n'
+                                             'The programme descriptions are '
+                                             "Wipro's own and do not give "
+                                             'dates, pay or eligibility marks. '
+                                             'Check the current notice for '
+                                             'your batch.\n'}
 
 BLOG_INDEX_JSON = """{
   "version": "1.0",
-  "total_posts": 115,
-  "generated_at": "2026-12-24T05:00:00Z",
+  "total_posts": 116,
+  "generated_at": "2026-12-24T08:30:00Z",
   "posts": [
+    {
+      "slug": "wipro-fresher-programs-elite-turbo-wilp",
+      "title": "Wipro Fresher Programs: Elite, Turbo, STAR and WILP Explained",
+      "description": "Wipro's early careers page lists separate routes for engineers, BCA and BSc graduates, law and CA students. Which route fits you and what the index shows.",
+      "published_at": "2026-12-24T08:30:00Z",
+      "updated_at": "2026-12-24T08:30:00Z",
+      "url": "https://jobs.guaqai.me/blogs/wipro-fresher-programs-elite-turbo-wilp",
+      "markdown_url": "https://jobs.guaqai.me/blogs/wipro-fresher-programs-elite-turbo-wilp.md",
+      "author": {
+        "name": "Guaq AI Research Team",
+        "role": "Career and Hiring Research",
+        "url": "https://jobs.guaqai.me",
+        "avatar_url": "/assets/brand/wordmark-light.png"
+      },
+      "category": "Career & Hiring",
+      "tags": [
+        "wipro",
+        "freshers",
+        "campus-hiring",
+        "bca-bsc"
+      ],
+      "word_count": 329,
+      "reading_time_minutes": 4
+    },
     {
       "slug": "amd-india-jobs-freshers",
       "title": "AMD India Jobs: 230 Live Roles and the 2-Year Door for Freshers",
@@ -83912,9 +84459,35 @@ BLOG_FEED_XML = """<?xml version="1.0" encoding="UTF-8"?>
     <link>https://jobs.guaqai.me/blogs</link>
     <description>Empirical analysis, ATS engineering audits, and tech hiring reports from Employed by Guaq AI.</description>
     <language>en</language>
-    <lastBuildDate>Thu, 24 Dec 2026 05:00:00 +0000</lastBuildDate>
+    <lastBuildDate>Thu, 24 Dec 2026 08:30:00 +0000</lastBuildDate>
     <atom:link href="https://jobs.guaqai.me/blogs/feed.xml" rel="self" type="application/rss+xml" />
     <atom:link href="https://pubsubhubbub.appspot.com/" rel="hub" />
+    <item>
+      <title>Wipro Fresher Programs: Elite, Turbo, STAR and WILP Explained</title>
+      <link>https://jobs.guaqai.me/blogs/wipro-fresher-programs-elite-turbo-wilp</link>
+      <guid isPermaLink="true">https://jobs.guaqai.me/blogs/wipro-fresher-programs-elite-turbo-wilp</guid>
+      <pubDate>Thu, 24 Dec 2026 08:30:00 +0000</pubDate>
+      <category>Career &amp; Hiring</category>
+      <description>Wipro&#x27;s early careers page lists separate routes for engineers, BCA and BSc graduates, law and CA students. Which route fits you and what the index shows.</description>
+      <content:encoded><![CDATA[<p><strong>Wipro runs different fresher routes for different degrees: Elite, Turbo and STAR for engineers, and WILP for BCA and BSc graduates.</strong> Pick the route that matches your degree and college, and apply only through Wipro&#x27;s own pages.</p>
+<p>Checked on 15 December 2026.</p>
+<h2 id="1-the-engineering-routes" class="blog-heading"><a href="#1-the-engineering-routes" class="heading-anchor" aria-hidden="true">#</a> 1. The engineering routes</h2>
+<p>Wipro&#x27;s <a href="https://careers.wipro.com/content/Early-Careers/?locale=en_US">Early Careers page</a> describes:</p>
+<ul><li><strong>Elite:</strong> technical graduate hiring for new engineering graduates from across the country.</li><li><strong>Turbo:</strong> recruitment from 46 named institutes, including IIITs, NITs and select private colleges (<a href="https://careers.wipro.com/content/Early-Careers/?locale=en_US">source</a>).</li><li><strong>STAR:</strong> a programme for talent from India&#x27;s top 13 technical institutes (<a href="https://careers.wipro.com/content/Early-Careers/?locale=en_US">source</a>).</li></ul>
+<h2 id="2-the-route-for-bca-and-bsc-graduates" class="blog-heading"><a href="#2-the-route-for-bca-and-bsc-graduates" class="heading-anchor" aria-hidden="true">#</a> 2. The route for BCA and BSc graduates</h2>
+<p>The <a href="https://careers.wipro.com/content/Early-Careers/?locale=en_US">Wipro Integrated Learning Program</a> has two streams, WIMS and WASE. Wipro says participants work full-time while pursuing a sponsored M.Tech. Read the service terms before accepting, because the page does not set them out.</p>
+<h2 id="3-other-routes" class="blog-heading"><a href="#3-other-routes" class="heading-anchor" aria-hidden="true">#</a> 3. Other routes</h2>
+<p>The <a href="https://careers.wipro.com/content/Early-Careers/?locale=en_US">same page</a> lists a law school programme, chartered accountant cohorts hired through ICAI campus placements, and a business school programme.</p>
+<h2 id="4-what-the-index-showed" class="blog-heading"><a href="#4-what-the-index-showed" class="heading-anchor" aria-hidden="true">#</a> 4. What the index showed</h2>
+<p>The <a href="https://jobs.guaqai.me/feed">Employed index</a> held 180 Wipro India roles between 5 November and 5 December 2026, of which 10 were entry-level as tagged by Employed. The junior postings we read on 15 December asked for 1 year or more of experience, so they were not campus openings. A small count here says little about Wipro&#x27;s campus hiring.</p>
+<h2 id="5-fake-offers" class="blog-heading"><a href="#5-fake-offers" class="heading-anchor" aria-hidden="true">#</a> 5. Fake offers</h2>
+<p>Wipro&#x27;s <a href="https://careers.wipro.com/content/Fraud-Awareness/?locale=en_US">fraud notice</a> says it never requests payment from candidates, that it does not interview over WhatsApp or Telegram, and that fake offers often come from public email addresses.</p>
+<p>Entry-level roles from other employers are on <a href="https://jobs.guaqai.me/feed">the Employed feed</a>.</p>
+<h2 id="6-before-you-apply" class="blog-heading"><a href="#6-before-you-apply" class="heading-anchor" aria-hidden="true">#</a> 6. Before you apply</h2>
+<p>Check which route your degree and institute fall under, then read that year&#x27;s notice for batch, marks and dates. Keep a copy of the notice, and ask your placement officer whether a campus route is open to your college first.</p>
+<h2 id="limits" class="blog-heading"><a href="#limits" class="heading-anchor" aria-hidden="true">#</a> Limits</h2>
+<p>The programme descriptions are Wipro&#x27;s own and do not give dates, pay or eligibility marks. Check the current notice for your batch.</p>]]></content:encoded>
+    </item>
     <item>
       <title>AMD India Jobs: 230 Live Roles and the 2-Year Door for Freshers</title>
       <link>https://jobs.guaqai.me/blogs/amd-india-jobs-freshers</link>
