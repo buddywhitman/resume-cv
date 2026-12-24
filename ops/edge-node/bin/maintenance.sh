@@ -116,6 +116,8 @@ case "$PROFILE" in
     # verified ATS board and add it to targets.json (text edit; pushed back below). See scraper/coverage_worker.py.
     run coverage_worker     30 coverage_worker.py --apply --limit 40
     run market_export       20 market_export.py
+    # Names for PostHog's People and Groups tabs (recent accounts; `--all` backfills once).
+    run posthog_people      10 scripts/maintenance/sync_posthog_people.py
     # Retention for raw IPs / device ids / audit UA strings (privacy policy s.6). See scraper/retention.py.
     run retention_purge     5  retention.py
     # Watchlist surge emails (organisation seats). Sends only to users with saved watchlists

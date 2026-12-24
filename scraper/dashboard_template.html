@@ -10,22 +10,22 @@ if(v==='denied')return;
 if(location.search.indexOf('e2e_bypass=1')>-1)return;  /* the fixed banner covers bottom controls at 360px and blocked every phone-width E2E click */
 /* [phone sentence, full sentence, details, decline, accept] in every language the app offers. */
 var T={
-en:['Allow analytics and anonymised session replays?','Can we use analytics (Microsoft Clarity) and record anonymised session replays (PostHog) to improve the site?','Details','Decline','Accept'],
-fr:['Autoriser l’analyse d’audience et les relectures de session anonymisées ?','Pouvons-nous utiliser des outils d’analyse (Microsoft Clarity) et enregistrer des sessions anonymisées (PostHog) pour améliorer le site ?','Détails','Refuser','Accepter'],
-de:['Analyse und anonymisierte Sitzungsaufzeichnungen erlauben?','Dürfen wir Analysedienste (Microsoft Clarity) nutzen und anonymisierte Sitzungen aufzeichnen (PostHog), um die Website zu verbessern?','Details','Ablehnen','Akzeptieren'],
-es:['¿Permitir analíticas y grabaciones de sesión anonimizadas?','¿Podemos usar herramientas de analítica (Microsoft Clarity) y grabar sesiones anonimizadas (PostHog) para mejorar el sitio?','Detalles','Rechazar','Aceptar'],
-pt:['Permitir análises e gravações de sessão anonimizadas?','Podemos usar ferramentas de análise (Microsoft Clarity) e gravar sessões anonimizadas (PostHog) para melhorar o site?','Detalhes','Recusar','Aceitar'],
-it:['Consentire analisi e registrazioni di sessione anonimizzate?','Possiamo usare strumenti di analisi (Microsoft Clarity) e registrare sessioni anonimizzate (PostHog) per migliorare il sito?','Dettagli','Rifiuta','Accetta'],
-nl:['Analyse en geanonimiseerde sessie-opnamen toestaan?','Mogen we analysetools (Microsoft Clarity) gebruiken en geanonimiseerde sessie-opnamen maken (PostHog) om de site te verbeteren?','Details','Weigeren','Accepteren'],
-ja:['アクセス解析と匿名化したセッション記録を許可しますか？','サイト改善のため、アクセス解析（Microsoft Clarity）と匿名化したセッション記録（PostHog）を許可しますか？','詳細','拒否','同意する'],
-zh:['是否允许分析和匿名会话录制？','为改进网站，我们能否使用分析工具（Microsoft Clarity）并录制匿名化的会话（PostHog）？','详情','拒绝','接受'],
-ko:['분석과 익명 세션 녹화를 허용할까요?','사이트 개선을 위해 분석 도구(Microsoft Clarity)를 사용하고 익명화된 세션을 녹화(PostHog)해도 될까요?','자세히','거부','동의'],
-ru:['Разрешить аналитику и анонимную запись сеансов?','Можно ли использовать аналитику (Microsoft Clarity) и записывать обезличенные сеансы (PostHog), чтобы улучшать сайт?','Подробнее','Отклонить','Принять'],
-ar:['هل تسمح بالتحليلات وتسجيل الجلسات دون كشف الهوية؟','هل تسمح لنا باستخدام أدوات التحليل (Microsoft Clarity) وتسجيل جلسات مجهولة الهوية (PostHog) لتحسين الموقع؟','التفاصيل','رفض','قبول'],
-id:['Izinkan analitik dan rekaman sesi anonim?','Bolehkah kami memakai analitik (Microsoft Clarity) dan merekam sesi anonim (PostHog) untuk meningkatkan situs?','Detail','Tolak','Terima'],
-vi:['Cho phép phân tích và ghi lại phiên ẩn danh?','Chúng tôi có thể dùng công cụ phân tích (Microsoft Clarity) và ghi lại phiên ẩn danh (PostHog) để cải thiện trang web không?','Chi tiết','Từ chối','Đồng ý'],
-tr:['Analitik ve anonim oturum kayıtlarına izin verilsin mi?','Siteyi geliştirmek için analitik araçlarını (Microsoft Clarity) kullanıp anonim oturum kayıtları (PostHog) alabilir miyiz?','Ayrıntılar','Reddet','Kabul et'],
-pl:['Zezwolić na analitykę i anonimowe nagrania sesji?','Czy możemy używać narzędzi analitycznych (Microsoft Clarity) i nagrywać zanonimizowane sesje (PostHog), aby ulepszać stronę?','Szczegóły','Odrzuć','Akceptuj']};
+en:['Allow analytics and session replays?','Can we use analytics (Microsoft Clarity) and record session replays (PostHog) to improve the site?','Details','Decline','Accept'],
+fr:['Autoriser l’analyse d’audience et les relectures de session ?','Pouvons-nous utiliser des outils d’analyse (Microsoft Clarity) et enregistrer des sessions (PostHog) pour améliorer le site ?','Détails','Refuser','Accepter'],
+de:['Analyse und Sitzungsaufzeichnungen erlauben?','Dürfen wir Analysedienste (Microsoft Clarity) nutzen und Sitzungen aufzeichnen (PostHog), um die Website zu verbessern?','Details','Ablehnen','Akzeptieren'],
+es:['¿Permitir analíticas y grabaciones de sesión?','¿Podemos usar herramientas de analítica (Microsoft Clarity) y grabar sesiones (PostHog) para mejorar el sitio?','Detalles','Rechazar','Aceptar'],
+pt:['Permitir análises e gravações de sessão?','Podemos usar ferramentas de análise (Microsoft Clarity) e gravar sessões (PostHog) para melhorar o site?','Detalhes','Recusar','Aceitar'],
+it:['Consentire analisi e registrazioni di sessione?','Possiamo usare strumenti di analisi (Microsoft Clarity) e registrare sessioni (PostHog) per migliorare il sito?','Dettagli','Rifiuta','Accetta'],
+nl:['Analyse en sessie-opnamen toestaan?','Mogen we analysetools (Microsoft Clarity) gebruiken en sessie-opnamen maken (PostHog) om de site te verbeteren?','Details','Weigeren','Accepteren'],
+ja:['アクセス解析とセッション記録を許可しますか？','サイト改善のため、アクセス解析（Microsoft Clarity）とセッション記録（PostHog）を許可しますか？','詳細','拒否','同意する'],
+zh:['是否允许分析和会话录制？','为改进网站，我们能否使用分析工具（Microsoft Clarity）并录制会话（PostHog）？','详情','拒绝','接受'],
+ko:['분석과 세션 녹화를 허용할까요?','사이트 개선을 위해 분석 도구(Microsoft Clarity)를 사용하고 세션을 녹화(PostHog)해도 될까요?','자세히','거부','동의'],
+ru:['Разрешить аналитику и запись сеансов?','Можно ли использовать аналитику (Microsoft Clarity) и записывать сеансы (PostHog), чтобы улучшать сайт?','Подробнее','Отклонить','Принять'],
+ar:['هل تسمح بالتحليلات وتسجيل الجلسات؟','هل تسمح لنا باستخدام أدوات التحليل (Microsoft Clarity) وتسجيل جلسات (PostHog) لتحسين الموقع؟','التفاصيل','رفض','قبول'],
+id:['Izinkan analitik dan rekaman sesi?','Bolehkah kami memakai analitik (Microsoft Clarity) dan merekam sesi (PostHog) untuk meningkatkan situs?','Detail','Tolak','Terima'],
+vi:['Cho phép phân tích và ghi lại phiên?','Chúng tôi có thể dùng công cụ phân tích (Microsoft Clarity) và ghi lại phiên (PostHog) để cải thiện trang web không?','Chi tiết','Từ chối','Đồng ý'],
+tr:['Analitik ve oturum kayıtlarına izin verilsin mi?','Siteyi geliştirmek için analitik araçlarını (Microsoft Clarity) kullanıp oturum kayıtları (PostHog) alabilir miyiz?','Ayrıntılar','Reddet','Kabul et'],
+pl:['Zezwolić na analitykę i nagrania sesji?','Czy możemy używać narzędzi analitycznych (Microsoft Clarity) i nagrywać sesje (PostHog), aby ulepszać stronę?','Szczegóły','Odrzuć','Akceptuj']};
 function lang(){var l=(document.documentElement.lang||'').slice(0,2).toLowerCase(),s='';
 if(l&&l!=='en'&&T[l])return l;try{s=localStorage.getItem('guaq_lang')||''}catch(e){}return T[s]?s:'en'}
 function ask(){var b=document.createElement('div');b.setAttribute('role','dialog');b.id='guaq-consent';
