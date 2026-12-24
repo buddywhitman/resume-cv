@@ -49,15 +49,7 @@
           "Is Stripe hiring in London right now?"
         ],
         "brandColor": "#14110F",
-        "brandColorDark": "#CCFF33",
-        "composerIcon": "./assets/icon-192.png",
-        "logo": "./assets/logo-square-1024.png",
-        "screenshots": [
-          "./assets/screenshots/1-job-search.png",
-          "./assets/screenshots/2-employer-profile.png",
-          "./assets/screenshots/3-internships.png",
-          "./assets/screenshots/4-job-detail.png"
-        ]
+        "brandColorDark": "#CCFF33"
       },
       "onboardingSkill": "./skills/employed-jobs/SKILL.md"
     }
