@@ -168,6 +168,7 @@ here no longer exists in the code.
 | `apply_abandoned` | browser | the reason given in the "why not" dialog |
 | `tracker_status_changed` | browser | any tracker status change made by the person |
 | `paywall_shown` | browser | the plans sheet opens, with `trigger` (BL-03): `apply_limit` (the eleventh different role applied to in a day), `feed_gate`, `filter_gate`, `map`, `referral_contacts`, `company_alerts`, `api_button`, `api_card`, `api_trial`, `profile`, `tier_cta`, `account_menu` |
+| `referral_redeemed` | browser | a code is applied from the profile, with `status` (accepted, invalid_code, self_referral, already_used, account_too_old) |
 | `apply_blocked` | browser | a free account's Apply was stopped at the daily limit, with `surface`, `job_id`, `limit` |
 | `paywall_dismissed` | browser | it closes without a checkout, with `trigger` and `open_s` (BL-03) |
 | `survey_shown` | browser | a BL-20 question opens: `survey` (`exit` after "Maybe later" on the plans sheet, at most once a month per browser; `price`, the four Van Westendorp prices offered right after), `trigger` (what opened the plans sheet), `segment` (`in`, `us`, `other`) |

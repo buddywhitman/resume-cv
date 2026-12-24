@@ -4970,6 +4970,8 @@ function wireClerkChunkRetry(){ window.addEventListener("unhandledrejection", fu
 window.openClerkAuth = function(mode, _t0){
   if (IN_APP && !_inAppAck && !_t0 && showInAppAuth(mode)) return;
   if (!_t0) _authAsk = { mode: mode, at: Date.now(), tries: 0 };
+  // A redirect back from Google reloads this page: show the loading screen, not the landing.
+  try { sessionStorage.setItem("guaq.authPending", "1"); } catch (e) {}
   // Clerk's script is deferred and its UI loads in chunks after that, so an early tap can
   // land before `window.Clerk` exists, or after it exists but before `Clerk.loaded`.
   // Opening the form then throws "ClerkJS components are not ready yet" and the tap did
@@ -8802,6 +8804,24 @@ function pfValue(label, value){
     '</div>';
 }
 
+// Where a friend's code goes in (it used to be an onboarding screen).
+function redeemReferral(){
+  var inp = $("pfRefInput"), code = inp ? inp.value.trim() : "";
+  if (!code) { if (inp) inp.focus(); return; }
+  authFetch("/api/referrals/redeem", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ code: code, clerk_id: state.user ? state.user.id : "dev_admin" }) })
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+      var ref = (d && d.referral) || {};
+      track("referral_redeemed", { status: ref.status || "error" });
+      toast(ref.message || serverError(d, "Could not apply that code."));
+      if (ref.status === "accepted" && inp) inp.value = "";
+    })
+    .catch(function(){ toast(tl("Could not reach the server.")); });
+}
+document.addEventListener("submit", function(e){
+  if (e.target && e.target.id === "pfRefForm") { e.preventDefault(); redeemReferral(); }
+});
 function renderProfile(){
   renderAccountPanel();
   var p = state.profile;
@@ -9767,14 +9787,33 @@ function mergedStageActive(){
 function isMobileWizard(){
   return !!(window.matchMedia && window.matchMedia("(max-width: 700px)").matches);
 }
-// The referral question is only worth asking once: on a brand-new account's first onboarding.
-// The server credits a code only within 24 hours of sign-up (status "account_too_old"
-// otherwise), so asking someone who is redoing the wizard, or re-uploading a CV months
-// later, is asking for something that can no longer be applied.
-function referralStillUseful(){
-  if (state.onboarded) return false;
-  var made = state.user && state.user.createdAt ? new Date(state.user.createdAt).getTime() : 0;
-  return !made || (Date.now() - made) < 24 * 3600 * 1000;
+// Countries where a visa question decides what someone can apply to. Elsewhere the places
+// they picked already say where they can work, and the card is not shown.
+var VISA_ASKED = ("us gb uk at be bg hr cy cz de dk ee es fi fr gr hu ie it lt lu lv mt nl pl pt ro se si sk is li no ch").split(" ");
+function pickedPlaceCountries(){
+  var p = state.profile, out = [];
+  function add(c){ if (c && c.indexOf(":") < 0 && out.indexOf(c) < 0) out.push(c); }
+  (p.location_countries || []).forEach(add);
+  (p.cities || []).forEach(function(city){
+    Object.keys(TAX.cities || {}).forEach(function(scope){
+      if ((TAX.cities[scope] || []).some(function(c){ return c.value === city; })) add(scopeToCountryCode(scope));
+    });
+  });
+  return out;
+}
+// Fills a blank work authorisation from the places, when none of them is in the US or Europe.
+// The CV summary shows the row as a guess, so it can be corrected there.
+function inferAuthFromPlaces(){
+  if (authCountries().length) return false;
+  var cs = pickedPlaceCountries();
+  if (!cs.length || cs.some(function(c){ return VISA_ASKED.indexOf(c) > -1; })) return false;
+  state.profile._authPicks = cs.slice();
+  return true;
+}
+// Places answered after a CV may settle work authorisation, so that card is not shown.
+function settleWorkAuthFromPlaces(){
+  var ri = state.profile._resumeImport;
+  if (ri && resumeShortcutActive() && inferAuthFromPlaces()) { ri.done = ri.done || {}; ri.done.workauth = true; }
 }
 // The screens still to show after the confirm screen: the answers the CV left blank, and
 // nothing else. Snapshotted when the CV was read (see submitResumeImport) so the list does
@@ -9805,8 +9844,9 @@ function resumeBlankSteps(){
   if (p.stage === "in_college") { if (!p.grad_year) out.push("grad"); }
   else if (p.stage && got.indexOf("exp") < 0 && !state.onboarded) out.push("exp");
   if (!(p.categories || []).length) out.push("categories");
-  if (!authCountries().length) out.push("workauth");
+  // Places first: picking them can answer work authorisation (inferAuthFromPlaces).
   if (!((p.cities || []).length || (p.location_countries || []).length)) out.push("location");
+  if (!authCountries().length) out.push("workauth");
   if (!(p.skills || []).length) out.push("skills");
   return out;
 }
@@ -9828,7 +9868,7 @@ function steps(){
   // 3 screens instead of 9-11 for the highest-intent users the product has.
   if (resumeShortcutActive()) {
     // The summary, then only the questions the CV left blank (work authorisation included
-    // unless the CV made it clear), then the referral code on a first onboarding. Several
+    // unless the CV or the places on it settle it). Several
     // countries on the CV mean the remote-or-relocate question has no single answer to ask
     // about, so it is not asked.
     st.push({ k: "confirm" });
@@ -9837,7 +9877,6 @@ function steps(){
     // Keyed on "not onboarded yet", never on "not answered": an answered step that
     // dropped out of the list would shift every index after it mid-run.
     if (!state.onboarded) st.push({ k: "deadline" });
-    if (!p.referred_by_code && referralStillUseful()) st.push({ k: "referral" });
     return st;
   }
   st.push({ k: "stage" }, { k: "education" });
@@ -9870,11 +9909,6 @@ function steps(){
   // people answer without reading.
   if (abroadIsAmbiguous()) st.push({ k: "routes" });
   st.push({ k: "employment" }, { k: "skills" });
-  // Skipped once a code is already on the profile - from a referral link (?r=, captured
-  // at parse time above) or a previous save. There is nothing left to ask; showing an
-  // empty box for a code they already supplied just to have them re-type it is the
-  // referral flow's own friction, not the product's.
-  if (!p.referred_by_code && referralStillUseful()) st.push({ k: "referral" });
   return st;
 }
 
@@ -10158,7 +10192,7 @@ window.addEventListener("beforeunload", function(){
 // reasoning sits behind a "Why we ask" toggle. Steps whose second sentence is the point -
 // the CV read-back, the privacy note on the CV upload, the referral code and the
 // "somewhere you cannot work yet" choice - keep the whole text.
-var OB_WHY_WHOLE = ["confirm", "resume", "referral", "routes"];
+var OB_WHY_WHOLE = ["confirm", "resume", "routes"];
 function obWhyHTML(why, k){
   if (!why) return "";
   var m = OB_WHY_WHOLE.indexOf(k) === -1 && /^([^<]+?[.?!])\s+(?=[A-Z\u201c"])([\s\S]+)$/.exec(why);
@@ -10247,7 +10281,7 @@ function renderOnboard(){
       (state.ob.banner && editing1 ? '<div class="notice-bar ob-banner" role="status"><span>' + esc(state.ob.banner) + '</span></div>' : '') +
       '<h2 id="obTitle" tabindex="-1">' + q + '</h2>' +
       obWhyHTML(why, k) +
-      (["resume", "referral", "confirm", "deadline"].indexOf(k) === -1
+      (["resume", "confirm", "deadline"].indexOf(k) === -1
         ? '<div class="ob-select-hint hint">' + OB_SELECT_HINT + '</div>' : '') +
       // Live match count (docs/onboarding-friction.md, Stage 3) - fed by the same
       // /api/jobs `total_count` the feed itself reads, via a debounced, cancel-in-
@@ -10621,13 +10655,6 @@ function renderOnboard(){
           '<div class="hint">Don’t see it? Type it - we look for it on the next run and add it to the list if it keeps coming up.</div></div>'
         : '<div class="casc-empty">Loading the skills list…</div>');
   }
-  if (k === "referral") {
-    // The server credits the REFERRER, not the person typing the code - the old copy
-    // promised this person a bonus nothing would ever pay.
-    body = head("Were you referred by a friend?", "Enter their referral code below. It counts toward their rewards, and you get nothing from it.") +
-      '<div class="block"><input type="text" id="obReferral" class="field" placeholder="e.g. ref_1a2b3c4d" style="text-align:center; font-family: monospace; font-size:1.2rem; max-width: 300px; margin: 0 auto; display: block;"></div>';
-  }
-
   // Editing one answer from the profile is not a wizard run: there is nothing to go back
   // to and nothing to skip, and the button must say what it does.
   var editing = !!state.ob.editOnly;
@@ -10663,7 +10690,7 @@ function renderOnboard(){
   // The live count sits beside Next (design brief O1): it is the most motivating thing on the
   // screen and was set at ~10px under the explanation. Not on resume/referral/confirm - those
   // answers do not change what it counts.
-  var countHTML = (!editing && ["resume", "referral", "confirm"].indexOf(k) === -1)
+  var countHTML = (!editing && ["resume", "confirm"].indexOf(k) === -1)
     ? '<span class="ob-match" id="obMatchCount" aria-live="polite">Loading matches…</span>' : '<span class="ob-match"></span>';
   if (showSkip || showJobsNow) {
     body += '<div class="foot2">' +
@@ -10975,6 +11002,7 @@ function submitResumeImport(payload, displayName){
           .concat((state.profile.cities || []).map(function(c){ return "city:" + c; }));
       }
       var n = Object.keys(fields).length;
+      if (inferAuthFromPlaces()) usedGuess = true;
       // Recorded on state.profile so it survives navigating away from this step and
       // back - see renderOnboard's "resume" step, which reads this to show a
       // confirmation instead of a blank picker.
@@ -11244,6 +11272,7 @@ function obNext(){
     if (!p.grad_year) { toast(tl("Pick your graduation year - it decides which roles are open to you.")); return; }
   }
   if (k === "college") state.profile.college = ($("obCollege").value || "").trim();
+  if (k === "location") settleWorkAuthFromPlaces();
   if (state.ob.detour) { finishDetour(k); return; }
   if (state.ob.editOnly) {
     // A chained edit (the filter pane's "Want to work abroad?"): after the location answer,
@@ -11257,7 +11286,6 @@ function obNext(){
     finishOnboard();
     return;
   }
-  if (k === "referral") state.profile.referred_by_code = ($("obReferral").value || "").trim();
   if (state.ob.i < S.length - 1) {
     obTrackLeave(k, "next");
     state.ob.i++;
@@ -11498,30 +11526,7 @@ function finishOnboard(){
     d = d || {};
     var ref = d.referral || {};
     var isRefValidityError = ref.submitted && (ref.status === "invalid_code" || ref.status === "self_referral" || ref.status === "already_used");
-    if (isRefValidityError) {
-      // 1. Clear referral input and state so they can try again or skip
-      state.profile.referred_by_code = "";
-      var inp = $("obReferral"); if (inp) inp.value = "";
-      // 2. Keep the onboarding wizard on the referral step
-      var S = steps(), refIdx = -1;
-      for (var rn = 0; rn < S.length; rn++) if (S[rn].k === "referral") { refIdx = rn; break; }
-      if (refIdx > -1) state.ob.i = refIdx;
-      $("obWrap").classList.add("on");
-      renderOnboard();
-      // 3. Show rejection dialog explaining the reason
-      var rejMsg = (ref.message || "That referral code could not be verified.") +
-                   "\n\nPlease check the code and try again, or skip this step to explore your matched jobs.";
-      showReferralDialog({
-        title: "Referral code not accepted",
-        subtitle: ref.status === "self_referral" ? "Self-referral" : ref.status === "already_used" ? "Already applied" : "Invalid code",
-        message: rejMsg,
-        buttonText: "Try again",
-        onClose: function(){
-          var rInp = $("obReferral"); if (rInp) { rInp.value = ""; rInp.focus(); }
-        }
-      });
-      return;
-    }
+    if (isRefValidityError) state.profile.referred_by_code = "";
 
     // Success or account_too_old: close onboarding and proceed
     $("obWrap").classList.remove("on");
@@ -11545,7 +11550,9 @@ function finishOnboard(){
     renderFilters();
     fetchBackendJobs();
 
-    if (ref.submitted && ref.status === "accepted") {
+    if (isRefValidityError) {
+      toast(ref.message || "That referral code could not be verified.");
+    } else if (ref.submitted && ref.status === "accepted") {
       showReferralDialog({
         title: "🎉 Referral code accepted!",
         subtitle: "Bonus linked",
@@ -18606,6 +18613,7 @@ async function bootApp(){
         return;
       }
 
+      try { sessionStorage.removeItem("guaq.authPending"); } catch (e) {}
       if (Clerk.isSignedIn) {
         state.user = Clerk.user;
         takeAuthParam();      // already signed in: /sign-in just lands in the app

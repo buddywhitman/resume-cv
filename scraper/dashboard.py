@@ -3131,6 +3131,25 @@ def _referred_by_code_for(cur, canonical_id: int, own_code) -> str | None:
     return row[0] if row else None
 
 
+def referral_verdict(cur, raw_code: str, own_id, already_referred: bool, fresh_account: bool, is_free: bool):
+    """(what to tell the person, the code to store or None) for a referral code they gave."""
+    def refuse(status, message):
+        return {"submitted": True, "status": status, "message": message}, None
+    code = raw_code.strip().lower()
+    cur.execute("SELECT id FROM users WHERE LOWER(referral_code) = %s", (code,))
+    referrer = cur.fetchone()
+    if not referrer:
+        return refuse("invalid_code", f"Referral code '{raw_code}' was not found. Please verify the code and try again.")
+    if own_id and referrer[0] == own_id:
+        return refuse("self_referral", "You cannot use your own referral code.")
+    if already_referred:
+        return refuse("already_used", "A referral code has already been applied to your account.")
+    if not fresh_account or not is_free:
+        return refuse("account_too_old", "Referral codes can only be applied to newly created accounts (within 24 hours of signup).")
+    return {"submitted": True, "status": "accepted",
+            "message": "Referral code accepted! Thank you for joining through your friend."}, code
+
+
 def grant_referral_reward(cur, referred_user_id: int) -> dict | None:
     """Grant the referrer's coins for `referred_user_id`'s first-ever paying conversion.
 
@@ -12099,37 +12118,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         is_free = bool((not existing) or existing[4])
 
                         if raw_referred_by:
-                            cur.execute("SELECT id FROM users WHERE LOWER(referral_code) = %s", (referred_by,))
-                            referrer = cur.fetchone()
-                            if not referrer:
-                                ref_info.update({
-                                    "status": "invalid_code",
-                                    "message": f"Referral code '{raw_referred_by}' was not found. Please verify the code and try again."
-                                })
-                                referred_by = None
-                            elif own_id and referrer[0] == own_id:
-                                ref_info.update({
-                                    "status": "self_referral",
-                                    "message": "You cannot use your own referral code."
-                                })
-                                referred_by = None
-                            elif already_referred:
-                                ref_info.update({
-                                    "status": "already_used",
-                                    "message": "A referral code has already been applied to your account."
-                                })
-                                referred_by = None
-                            elif not fresh_account or not is_free:
-                                ref_info.update({
-                                    "status": "account_too_old",
-                                    "message": "Referral codes can only be applied to newly created accounts (within 24 hours of signup)."
-                                })
-                                referred_by = None
-                            else:
-                                ref_info.update({
-                                    "status": "accepted",
-                                    "message": "Referral code accepted! Thank you for joining through your friend."
-                                })
+                            ref_info, referred_by = referral_verdict(cur, raw_referred_by, own_id,
+                                                                     already_referred, fresh_account, is_free)
                         else:
                             referred_by = None
 
@@ -12425,6 +12415,54 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 if conn:
                     db_pool.putconn(conn)
             return
+
+        elif path == "/api/referrals/redeem":
+            # A friend's code entered from the profile (it used to be an onboarding screen).
+            clerk_id = self.resolve_clerk_id(body.get("clerk_id", "dev_admin"))
+            if self.refuse_anonymous_write(clerk_id):
+                return
+            raw = str(body.get("code") or "").strip()[:64]
+            if not raw:
+                self.send_json({"error": "Enter a referral code."}, 400)
+                return
+            conn = db_pool.getconn() if db_pool else None
+            if not conn:
+                self.send_json({"error": "database unavailable"}, 503)
+                return
+            notice = None
+            try:
+                with conn.cursor() as cur:
+                    cur.execute("SELECT id, referred_by_code, created_at > NOW() - INTERVAL '24 hours', "
+                                "COALESCE(plan_tier, 'free') = 'free' AND NOT COALESCE(is_pro, FALSE) "
+                                "FROM users WHERE clerk_id = %s", (clerk_id,))
+                    me = cur.fetchone()
+                    if not me:
+                        self.send_json({"error": "Profile not found - reload and try again."}, 400)
+                        return
+                    ref_info, code = referral_verdict(cur, raw, me[0], bool(me[1]), bool(me[2]), bool(me[3]))
+                    if code:
+                        cur.execute("UPDATE users SET referred_by_code = %s WHERE id = %s AND referred_by_code IS NULL",
+                                    (code, me[0]))
+                        cur.execute("SELECT id, clerk_id FROM users WHERE LOWER(referral_code) = %s", (code,))
+                        rr = cur.fetchone()
+                        if rr:
+                            company_alerts.add_notice(
+                                cur, rr[1], "referral", "A friend signed up with your link",
+                                "They have joined. You'll be paid when they subscribe to Pro or Ultimate. "
+                                "Add your payout details on your profile so we can pay you.", "")
+                            notice = user_notify.contact_for(cur, rr[0])
+                conn.commit()
+            except Exception as e:
+                conn.rollback()
+                log.warning(f"referral redeem failed: {e}")
+                self.send_json({"error": "Could not apply that code."}, 500)
+                return
+            finally:
+                db_pool.putconn(conn)
+            if notice:
+                user_notify.deliver(notice[0], notice[1], "A friend signed up with your link",
+                                    "They have joined. You'll be paid when they subscribe to Pro or Ultimate.")
+            self.send_json({"referral": ref_info})
 
         elif path == "/api/apply/claim":
             # One Apply click by a signed-in account: counted against the free daily limit.
