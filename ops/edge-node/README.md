@@ -36,7 +36,6 @@
 
 | Script | When | Does | Log |
 |---|---|---|---|
-| `bin/peak_hours.sh on\|off` | 15:30 / 20:30 IST | smaller CPU caps for the worker and beta during the visitor peak (10:00-15:00 UTC) | `peak-hours.log` |
 | `bin/cpu_budget.sh` | sourced | `host_busy_pct`, `wait_for_headroom` for batch steps (docs/deployment/edge_node.md, "CPU budget") | - |
 | `bin/backfill_tick.sh` | every 10 min | restarts the in-container description refresh loop (`rb3.sh`) if it died | `employed-backfill.log` |
 | `bin/maintenance.sh daily\|weekly\|monthly` | 06:30 / Sun 06:45 / 1st 07:15 | discovery, repair, retag, panel snapshot, market export; pushes `targets.json` back to git via `~/guaq-ai/employed/targets-sync` | `employed-maintenance.log` |

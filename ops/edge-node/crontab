@@ -28,8 +28,6 @@
 15  13   1   *   *    /home/buddywhitman/ops/bin/maintenance.sh monthly >/dev/null 2>&1
 
 # Visitor peak, 10:00-15:00 UTC (15:30-20:30 IST): smaller CPU caps for the worker and beta.
-30  15   *   *   *    /home/buddywhitman/ops/bin/peak_hours.sh on  >/dev/null 2>&1
-30  20   *   *   *    /home/buddywhitman/ops/bin/peak_hours.sh off >/dev/null 2>&1
 
 # --- Employed: users and billing -------------------------------------------------------
 30  3    *   *   *    docker exec -e RECONCILE_EXCLUDE_CLERK_IDS=user_3Id2EHDnaxRl0j2GbVkH7uuy3il,user_3IdEYMd1oB1TbJOrovHYnIXGnUa,user_3I8z06d8YGWqYWyYJF2f8s6CHFj job-scraper-dashboard nice -n 10 python /app/reconcile_subscriptions.py --apply >> /home/buddywhitman/ops/logs/employed-reconcile.log 2>&1
