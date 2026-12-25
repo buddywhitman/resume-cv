@@ -61,7 +61,7 @@ class TestB2BPage(unittest.TestCase):
             calls = ent["api_calls_per_day"]
             self.assertEqual(t["calls"], "Unlimited" if calls is None else f"{calls:,}", t["id"])
             self.assertEqual(t["datasets"] == "Yes", bool(ent["datasets"]), t["id"])
-            self.assertEqual(t["history"] == "30 days", ent["intel_history_days"] == 30, t["id"])
+            self.assertEqual(t["history"] == "Full panel", ent["intel_history_days"] is None, t["id"])
 
     def test_discovery_surfaces(self):
         self.assertIn("/intel", dashboard.ROBOTS_TXT)

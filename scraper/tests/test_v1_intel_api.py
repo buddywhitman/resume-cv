@@ -1,4 +1,4 @@
-"""/v1/intel/*: the workspace's reads over an API key, with the trial history cap."""
+"""/v1/intel/*: the workspace's reads over an API key, and the history cap a tier may carry."""
 import os
 import sys
 import unittest
@@ -11,8 +11,8 @@ import organizations  # noqa: E402
 
 
 class TestIntelApi(unittest.TestCase):
-    def _call(self, name, params, tier):
-        ent = dict(organizations.TIERS[tier])
+    def _call(self, name, params, tier, **over):
+        ent = dict(organizations.TIERS[tier], **over)
         seen = {}
 
         def fake_cached(conn, sub, q):
@@ -22,15 +22,21 @@ class TestIntelApi(unittest.TestCase):
             status, payload = dashboard.intel_api(None, name, params, ent)
         return status, payload, seen
 
-    def test_trial_history_is_capped(self):
-        _, _, seen = self._call("series", {"days": ["180"], "entity": ["T:NVDA"]}, "trial")
+    def test_pilots_see_the_whole_panel(self):
+        _, _, seen = self._call("series", {"days": ["180"]}, "trial")
+        self.assertEqual(seen["q"]["days"], ["180"])
+        status, payload, _ = self._call("", {}, "trial")
+        self.assertEqual((status, payload["history_days"]), (200, "full panel"))
+
+    def test_a_capped_entitlement_is_held_to_its_window(self):
+        _, _, seen = self._call("series", {"days": ["180"], "entity": ["T:NVDA"]}, "trial", intel_history_days=30)
         self.assertEqual(seen["q"]["days"], ["30"])
         self.assertEqual(seen["q"]["entity"], ["T:NVDA"])
 
-    def test_trial_cap_applies_when_days_is_omitted_or_junk(self):
-        _, _, seen = self._call("movers", {}, "trial")
+    def test_the_cap_applies_when_days_is_omitted_or_junk(self):
+        _, _, seen = self._call("movers", {}, "trial", intel_history_days=30)
         self.assertEqual(seen["q"]["days"], ["30"])
-        _, _, seen = self._call("movers", {"days": ["abc"]}, "trial")
+        _, _, seen = self._call("movers", {"days": ["abc"]}, "trial", intel_history_days=30)
         self.assertEqual(seen["q"]["days"], ["30"])
 
     def test_paid_tiers_keep_full_history(self):
@@ -49,7 +55,7 @@ class TestIntelApi(unittest.TestCase):
             self.assertFalse(seen)
 
     def test_index_lists_every_endpoint_the_workspace_computes(self):
-        status, payload, _ = self._call("", {}, "trial")
+        status, payload, _ = self._call("", {}, "trial", intel_history_days=30)
         self.assertEqual(status, 200)
         self.assertEqual(payload["history_days"], 30)
         for name in dashboard.INTEL_API_DOCS:

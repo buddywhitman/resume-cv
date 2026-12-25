@@ -1573,10 +1573,10 @@
     "track": [
       "finance"
     ],
-    "ats": "custom",
-    "careers_url": "https://anz.com/careers",
-    "scrape_url": "https://anz.com/careers",
-    "scrape_method": "playwright_html"
+    "ats": "successfactors",
+    "careers_url": "https://careers.anz.com/go/ANZ-Jobs-List/4739210/",
+    "scrape_url": "https://careers.anz.com/search/",
+    "scrape_method": "successfactors_api"
   },
   {
     "id": "anz-bank",
@@ -202411,5 +202411,214 @@
     "tier": 3,
     "track": "general",
     "discovered_from": "ingested_job_urls"
+  },
+  {
+    "id": "westpac-nz",
+    "name": "Westpac New Zealand",
+    "tier": 2,
+    "track": [
+      "finance"
+    ],
+    "ats": "workday",
+    "careers_url": "https://westpacnz.wd105.myworkdayjobs.com/Westpac_Careers",
+    "scrape_url": "https://westpacnz.wd105.myworkdayjobs.com/wday/cxs/westpacnz/Westpac_Careers/jobs",
+    "scrape_method": "workday_api",
+    "discovered_from": "nz_expansion"
+  },
+  {
+    "id": "bnz",
+    "name": "BNZ",
+    "tier": 2,
+    "track": [
+      "finance"
+    ],
+    "ats": "workday",
+    "careers_url": "https://nab.wd3.myworkdayjobs.com/bnz_careers",
+    "scrape_url": "https://nab.wd3.myworkdayjobs.com/wday/cxs/nab/bnz_careers/jobs",
+    "scrape_method": "workday_api",
+    "discovered_from": "nz_expansion"
+  },
+  {
+    "id": "beca",
+    "name": "Beca",
+    "tier": 2,
+    "track": [
+      "engineering"
+    ],
+    "ats": "workday",
+    "careers_url": "https://beca.wd105.myworkdayjobs.com/beca",
+    "scrape_url": "https://beca.wd105.myworkdayjobs.com/wday/cxs/beca/beca/jobs",
+    "scrape_method": "workday_api",
+    "discovered_from": "nz_expansion"
+  },
+  {
+    "id": "victoria-university-wellington",
+    "name": "Victoria University of Wellington",
+    "tier": 2,
+    "track": [
+      "research"
+    ],
+    "ats": "oracle",
+    "careers_url": "https://ejye.fa.ap1.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/requisitions",
+    "scrape_url": "https://ejye.fa.ap1.oraclecloud.com/hcmRestApi/resources/latest/recruitingCEJobRequisitions?onlyData=true&expand=requisitionList.workLocation,requisitionList.otherWorkLocations,requisitionList.secondaryLocations,flexFieldsFacet.values,requisitionList.requisitionFlexFields&finder=findReqs;siteNumber=CX_1,limit=100,sortBy=POSTING_DATES_DESC",
+    "scrape_method": "oracle_api",
+    "discovered_from": "nz_expansion"
+  },
+  {
+    "id": "university-of-waikato",
+    "name": "University of Waikato",
+    "tier": 2,
+    "track": [
+      "research"
+    ],
+    "ats": "oracle",
+    "careers_url": "https://elhs.fa.ap1.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX/requisitions",
+    "scrape_url": "https://elhs.fa.ap1.oraclecloud.com/hcmRestApi/resources/latest/recruitingCEJobRequisitions?onlyData=true&expand=requisitionList.workLocation,requisitionList.otherWorkLocations,requisitionList.secondaryLocations,flexFieldsFacet.values,requisitionList.requisitionFlexFields&finder=findReqs;siteNumber=CX,limit=100,sortBy=POSTING_DATES_DESC",
+    "scrape_method": "oracle_api",
+    "discovered_from": "nz_expansion"
+  },
+  {
+    "id": "auckland-council",
+    "name": "Auckland Council",
+    "tier": 2,
+    "track": [
+      "non_tech"
+    ],
+    "ats": "successfactors",
+    "careers_url": "https://careers.aucklandcouncil.govt.nz/search/",
+    "scrape_url": "https://careers.aucklandcouncil.govt.nz/search/",
+    "scrape_method": "successfactors_api",
+    "discovered_from": "nz_expansion"
+  },
+  {
+    "id": "one-nz",
+    "name": "One NZ",
+    "tier": 2,
+    "track": [
+      "software"
+    ],
+    "ats": "successfactors",
+    "careers_url": "https://careers.one.nz/search/",
+    "scrape_url": "https://careers.one.nz/search/",
+    "scrape_method": "successfactors_api",
+    "discovered_from": "nz_expansion"
+  },
+  {
+    "id": "fisher-paykel-healthcare",
+    "name": "Fisher & Paykel Healthcare",
+    "tier": 2,
+    "track": [
+      "hardware",
+      "life_sciences"
+    ],
+    "ats": "successfactors",
+    "careers_url": "https://careers.fphcare.com/search/",
+    "scrape_url": "https://careers.fphcare.com/search/",
+    "scrape_method": "successfactors_api",
+    "discovered_from": "nz_expansion"
+  },
+  {
+    "id": "kiwirail",
+    "name": "KiwiRail",
+    "tier": 2,
+    "track": [
+      "non_tech"
+    ],
+    "ats": "successfactors",
+    "careers_url": "https://careers.kiwirail.co.nz/search/",
+    "scrape_url": "https://careers.kiwirail.co.nz/search/",
+    "scrape_method": "successfactors_api",
+    "discovered_from": "nz_expansion"
+  },
+  {
+    "id": "zespri",
+    "name": "Zespri",
+    "tier": 2,
+    "track": [
+      "non_tech"
+    ],
+    "ats": "successfactors",
+    "careers_url": "https://careers.zespri.com/search/",
+    "scrape_url": "https://careers.zespri.com/search/",
+    "scrape_method": "successfactors_api",
+    "discovered_from": "nz_expansion"
+  },
+  {
+    "id": "airnewzealand",
+    "name": "Air New Zealand",
+    "tier": 2,
+    "track": [
+      "non_tech"
+    ],
+    "ats": "smartrecruiters",
+    "careers_url": "https://careers.airnewzealand.co.nz/",
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/airnewzealand/postings",
+    "scrape_method": "smartrecruiters_api",
+    "discovered_from": "nz_expansion"
+  },
+  {
+    "id": "pushpay",
+    "name": "Pushpay",
+    "tier": 2,
+    "track": [
+      "software"
+    ],
+    "ats": "greenhouse",
+    "careers_url": "https://pushpay.com/careers",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/pushpay/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "discovered_from": "nz_expansion"
+  },
+  {
+    "id": "auror",
+    "name": "Auror",
+    "tier": 2,
+    "track": [
+      "software"
+    ],
+    "ats": "ashby",
+    "careers_url": "https://www.auror.co/careers",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/auror",
+    "scrape_method": "ashby_api",
+    "discovered_from": "nz_expansion"
+  },
+  {
+    "id": "downer",
+    "name": "Downer",
+    "tier": 2,
+    "track": [
+      "engineering"
+    ],
+    "ats": "oracle",
+    "careers_url": "https://fa-exfs-saasfaprod1.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CareersAtDowner/requisitions",
+    "scrape_url": "https://fa-exfs-saasfaprod1.fa.ocs.oraclecloud.com/hcmRestApi/resources/latest/recruitingCEJobRequisitions?onlyData=true&expand=requisitionList.workLocation,requisitionList.otherWorkLocations,requisitionList.secondaryLocations,flexFieldsFacet.values,requisitionList.requisitionFlexFields&finder=findReqs;siteNumber=CareersAtDowner,limit=100,sortBy=POSTING_DATES_DESC",
+    "scrape_method": "oracle_api",
+    "discovered_from": "nz_expansion"
+  },
+  {
+    "id": "sabic",
+    "name": "SABIC",
+    "tier": 2,
+    "track": [
+      "engineering"
+    ],
+    "ats": "successfactors",
+    "careers_url": "https://jobs.sabic.com/search/",
+    "scrape_url": "https://jobs.sabic.com/search/",
+    "scrape_method": "successfactors_api",
+    "discovered_from": "uk_regions"
+  },
+  {
+    "id": "fujifilm-biotechnologies",
+    "name": "FUJIFILM Biotechnologies",
+    "tier": 2,
+    "track": [
+      "life_sciences"
+    ],
+    "ats": "workday",
+    "careers_url": "https://fujifilm.wd3.myworkdayjobs.com/en-US/FLB_CS",
+    "scrape_url": "https://fujifilm.wd3.myworkdayjobs.com/wday/cxs/fujifilm/FLB_CS/jobs",
+    "scrape_method": "workday_api",
+    "discovered_from": "uk_regions"
   }
 ]

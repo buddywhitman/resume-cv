@@ -427,6 +427,15 @@ html.had-session #bootSkel{display:block}
 .band span::after{content:'';width:10px;height:10px;background:var(--lime);transform:rotate(45deg);display:block}
 @keyframes slide{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 
+.proofwall{border-bottom:var(--bd);padding:52px 0 40px}
+.pw-h{font-family:'Bricolage Grotesque',sans-serif;font-size:clamp(var(--fs-24),3vw,var(--fs-d1));font-weight:800;line-height:1.15;margin:8px 0 0}
+.pw-list{display:flex;flex-wrap:wrap;align-items:baseline;gap:12px 34px;list-style:none;margin:28px 0 0;padding:0}
+.pw-list li{color:var(--muted);line-height:1.4;white-space:nowrap;font-size:var(--fs-22)}
+.pw-list li.pw-d{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;letter-spacing:-.02em;font-size:var(--fs-24)}
+.pw-list li.pw-s{font-family:Georgia,'Times New Roman',serif}
+.pw-list li.pw-c{font-weight:700;text-transform:uppercase;letter-spacing:.13em;font-size:var(--fs-16)}
+.pw-note{color:var(--muted);font-size:var(--fs-13);margin:26px 0 0}
+@media (max-width:640px){.pw-list{gap:8px 20px}.pw-list li{font-size:var(--fs-18)}.pw-list li.pw-c{font-size:var(--fs-14)}.pw-list li.pw-d{font-size:var(--fs-20)}}
 section.q{border-bottom:var(--bd);padding:86px 0}
 .sec-turq{background:var(--turq);color:var(--ink)}
 .sec-lime{background:var(--lime);color:var(--ink)}
@@ -1085,6 +1094,8 @@ body.detail-open{overflow:hidden}
 .gm details{width:100%}.gm summary{cursor:pointer;font-weight:700;font-size:var(--fs-14)}
 #obResumeGdoc{display:block;box-sizing:border-box;width:100%;max-width:420px;margin:6px auto 0;padding:10px 12px}
 .ob .hint a{text-decoration:underline}
+.ia-demo{margin:10px 16px 0;padding:8px 12px;border:var(--bd);border-radius:10px;background:var(--surface);font-size:var(--fs-14)}
+.ia-demo a{text-decoration:underline;font-weight:700}
 .rc-text{margin:8px 0 0;max-height:320px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:var(--fs-13);line-height:1.5;border-top:1px solid var(--line-soft);padding-top:8px}
 .plan-step{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;padding:12px 0;border-top:1px solid var(--line-soft)}
 .plan-step:last-child{padding-bottom:0}

@@ -82,6 +82,12 @@ for t in $DATA_TABLES; do TARGS="$TARGS -t public.$t"; done
 # shellcheck disable=SC2086
 pgtool pg_dump -Fc --data-only --no-owner --no-privileges $TARGS -d "$SRC_URL" -f "$WORK/data.dump"
 
+# Demo links made on beta (demo_links.py) live only there: keep them across a rebuild.
+rm -f "$WORK/demo_links.dump"
+if pgtool psql -tAc "SELECT to_regclass('public.demo_links')" -d "$DST_URL" 2>/dev/null | grep -q demo_links; then
+  pgtool pg_dump -Fc --no-owner --no-privileges -t public.demo_links -d "$DST_URL" -f "$WORK/demo_links.dump"
+fi
+
 echo "recreating $DST_DB"
 pgtool psql -v ON_ERROR_STOP=1 -d "$ADMIN_URL" \
   -c "DROP DATABASE IF EXISTS $DST_DB WITH (FORCE);" \
@@ -102,6 +108,10 @@ pgtool pg_restore -l "$WORK/schema.dump" | grep -vE '^[0-9]+; [0-9]+ [0-9]+ SCHE
 echo "restoring schema, then the public rows"
 pgtool pg_restore --exit-on-error --no-owner --no-privileges -L "$WORK/schema.list" -d "$DST_URL" "$WORK/schema.dump"
 pgtool pg_restore --exit-on-error --no-owner --no-privileges -d "$DST_URL" "$WORK/data.dump"
+
+if [ -f "$WORK/demo_links.dump" ]; then
+  pgtool pg_restore --no-owner --no-privileges -d "$DST_URL" "$WORK/demo_links.dump" || echo "demo links not restored"
+fi
 
 pgtool psql -v ON_ERROR_STOP=1 -d "$ADMIN_URL" \
   -c "COMMENT ON DATABASE \"$DST_DB\" IS '$CLONE_MARK: $(date -u +%Y-%m-%dT%H:%MZ) from $SRC_DB';"

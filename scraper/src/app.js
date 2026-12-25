@@ -1354,6 +1354,10 @@ function claimCampusSeat(){
 }
 async function authFetch(url, opts){
   opts = opts || {};
+  // A demo link is read-only: say that, not "sign in", when something would be saved or made.
+  if (window.GUAQ_DEMO && opts.method === "POST" && String(url).indexOf("/api/intel/") === 0) {
+    return new Response(JSON.stringify({ error: "read_only_demo", message: "This is a read-only demo. Your own workspace saves and shares this." }), { status: 403, headers: { "Content-Type": "application/json" } });
+  }
   var extra = {};
   if (DEVICE_ID) extra["X-Device-Id"] = DEVICE_ID;
   try { extra["X-Client-TZ"] = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) {}
@@ -1554,6 +1558,9 @@ var I18N = {
     proof_card_k: "A role in the feed right now",
     proof_asks_k: "What the posting asks for",
     proof_note: "Read from the posting itself. Anything we deduced rather than read is marked \"estimated\".",
+    social_tag: "3,000+ job seekers",
+    social_h2: "Our users have landed interviews at",
+    social_note: "Names belong to their owners. Listing them does not mean they work with or endorse Employed.",
     nav_what: "What we do",
     nav_boards: "Job boards",
     nav_get_paid: "Earn coins",
@@ -1716,6 +1723,9 @@ var I18N = {
     proof_card_k: "Une offre du fil en ce moment",
     proof_asks_k: "Ce que l'offre demande",
     proof_note: "Lu dans l'offre elle-même. Ce que nous avons déduit plutôt que lu est marqué « estimé ».",
+    social_tag: "Plus de 3 000 personnes en recherche d'emploi",
+    social_h2: "Nos utilisateurs ont décroché des entretiens chez",
+    social_note: "Les noms appartiennent à leurs propriétaires. Les citer ne signifie pas qu'ils travaillent avec Employed ou le recommandent.",
     nav_what: "Ce que nous faisons",
     nav_boards: "Sites d'emploi",
     nav_get_paid: "Earn coins",
@@ -1878,6 +1888,9 @@ var I18N = {
     proof_card_k: "Eine Stelle, gerade im Feed",
     proof_asks_k: "Was die Ausschreibung verlangt",
     proof_note: "Aus der Ausschreibung selbst gelesen. Was wir abgeleitet statt gelesen haben, ist als „geschätzt“ markiert.",
+    social_tag: "Über 3.000 Jobsuchende",
+    social_h2: "Unsere Nutzer wurden zu Gesprächen eingeladen bei",
+    social_note: "Die Namen gehören ihren Inhabern. Ihre Nennung bedeutet nicht, dass sie mit Employed arbeiten oder es empfehlen.",
     nav_what: "Was wir tun",
     nav_boards: "Jobbörsen",
     nav_get_paid: "Earn coins",
@@ -2040,6 +2053,9 @@ var I18N = {
     proof_card_k: "Un puesto del feed ahora mismo",
     proof_asks_k: "Lo que pide la oferta",
     proof_note: "Leído de la propia oferta. Lo que dedujimos en lugar de leer se marca como «estimado».",
+    social_tag: "Más de 3.000 personas buscando empleo",
+    social_h2: "Nuestros usuarios han conseguido entrevistas en",
+    social_note: "Los nombres pertenecen a sus propietarios. Mencionarlos no implica que colaboren con Employed ni que lo respalden.",
     nav_what: "Qué hacemos",
     nav_boards: "Portales de empleo",
     nav_get_paid: "Earn coins",
@@ -2202,6 +2218,9 @@ var I18N = {
     proof_card_k: "Uma vaga no feed agora",
     proof_asks_k: "O que a vaga pede",
     proof_note: "Lido da própria vaga. O que deduzimos em vez de ler aparece como «estimado».",
+    social_tag: "Mais de 3.000 pessoas à procura de emprego",
+    social_h2: "Os nossos utilizadores conseguiram entrevistas em",
+    social_note: "Os nomes pertencem aos seus proprietários. Citá-los não significa que trabalhem com a Employed ou a apoiem.",
     nav_what: "O que fazemos",
     nav_boards: "Portais de emprego",
     nav_get_paid: "Earn coins",
@@ -2364,6 +2383,9 @@ var I18N = {
     proof_card_k: "Un ruolo nel feed in questo momento",
     proof_asks_k: "Cosa chiede l'annuncio",
     proof_note: "Letto dall'annuncio stesso. Ciò che abbiamo dedotto invece di leggere è segnato come «stimato».",
+    social_tag: "Oltre 3.000 persone in cerca di lavoro",
+    social_h2: "I nostri utenti hanno ottenuto colloqui presso",
+    social_note: "I nomi appartengono ai rispettivi proprietari. Citarli non significa che collaborino con Employed o lo approvino.",
     nav_what: "Cosa facciamo",
     nav_boards: "Portali di lavoro",
     nav_get_paid: "Earn coins",
@@ -2526,6 +2548,9 @@ var I18N = {
     proof_card_k: "Een vacature uit de feed, nu",
     proof_asks_k: "Wat de vacature vraagt",
     proof_note: "Uit de vacature zelf gelezen. Wat we afleidden in plaats van lazen, staat als ‘geschat’.",
+    social_tag: "Meer dan 3.000 werkzoekenden",
+    social_h2: "Onze gebruikers kwamen op gesprek bij",
+    social_note: "De namen zijn van hun eigenaren. Ze noemen betekent niet dat zij met Employed werken of het aanbevelen.",
     nav_what: "Wat we doen",
     nav_boards: "Vacaturesites",
     nav_get_paid: "Earn coins",
@@ -2688,6 +2713,9 @@ var I18N = {
     proof_card_k: "今フィードにある求人",
     proof_asks_k: "求人が求めていること",
     proof_note: "求人そのものから読み取った内容です。読み取りではなく推定したものには「推定」と表示します。",
+    social_tag: "3,000人以上の求職者",
+    social_h2: "ユーザーが面接を獲得した企業",
+    social_note: "社名は各社に帰属します。掲載は、各社がEmployedと提携または推奨していることを意味しません。",
     nav_what: "私たちの役割",
     nav_boards: "求人サイト",
     nav_get_paid: "Earn coins",
@@ -2850,6 +2878,9 @@ var I18N = {
     proof_card_k: "信息流中的一个真实职位",
     proof_asks_k: "职位要求",
     proof_note: "从职位原文中读取。凡是推断而非读取的内容都标为“估计”。",
+    social_tag: "3,000 多名求职者",
+    social_h2: "我们的用户已拿到这些公司的面试",
+    social_note: "名称归各自所有者所有。列出并不表示其与 Employed 合作或为其背书。",
     nav_what: "我们的服务",
     nav_boards: "招聘网站对比",
     nav_get_paid: "Earn coins",
@@ -3012,6 +3043,9 @@ var I18N = {
     proof_card_k: "지금 피드에 있는 공고",
     proof_asks_k: "공고가 요구하는 것",
     proof_note: "공고 원문에서 읽은 내용입니다. 읽지 않고 추정한 항목은 '추정'으로 표시합니다.",
+    social_tag: "구직자 3,000명 이상",
+    social_h2: "사용자들이 면접 기회를 얻은 곳",
+    social_note: "각 명칭은 해당 소유자의 것입니다. 표기했다고 해서 Employed와 제휴하거나 추천한다는 뜻은 아닙니다.",
     nav_what: "우리가 하는 일",
     nav_boards: "채용 사이트",
     nav_get_paid: "Earn coins",
@@ -3174,6 +3208,9 @@ var I18N = {
     proof_card_k: "Вакансия из ленты прямо сейчас",
     proof_asks_k: "Что требуется в вакансии",
     proof_note: "Взято из самой вакансии. То, что мы вывели, а не прочитали, помечено как «оценка».",
+    social_tag: "Более 3000 соискателей",
+    social_h2: "Наши пользователи получали приглашения на собеседования в",
+    social_note: "Названия принадлежат их владельцам. Их упоминание не означает, что они сотрудничают с Employed или рекомендуют его.",
     nav_what: "Что мы делаем",
     nav_boards: "Джоб-сайты",
     nav_get_paid: "Earn coins",
@@ -3336,6 +3373,9 @@ var I18N = {
     proof_card_k: "وظيفة في الموجز الآن",
     proof_asks_k: "ما يطلبه الإعلان",
     proof_note: "مقروء من الإعلان نفسه. ما استنتجناه بدلًا من قراءته مُعلَّم بكلمة «تقديري».",
+    social_tag: "أكثر من 3,000 باحث عن عمل",
+    social_h2: "حصل مستخدمونا على مقابلات في",
+    social_note: "الأسماء ملك لأصحابها. ذكرها لا يعني أنهم يعملون مع Employed أو يزكّونه.",
     nav_what: "ماذا نفعل",
     nav_boards: "مواقع الوظائف",
     nav_get_paid: "Earn coins",
@@ -3498,6 +3538,9 @@ var I18N = {
     proof_card_k: "Lowongan di feed saat ini",
     proof_asks_k: "Yang diminta lowongan",
     proof_note: "Dibaca dari lowongan itu sendiri. Yang kami simpulkan, bukan baca, ditandai \"perkiraan\".",
+    social_tag: "Lebih dari 3.000 pencari kerja",
+    social_h2: "Pengguna kami sudah mendapat wawancara di",
+    social_note: "Nama-nama ini milik pemiliknya masing-masing. Pencantumannya bukan berarti mereka bekerja sama dengan atau merekomendasikan Employed.",
     nav_what: "Apa yang kami lakukan",
     nav_boards: "Situs lowongan",
     nav_get_paid: "Earn coins",
@@ -3660,6 +3703,9 @@ var I18N = {
     proof_card_k: "Một vị trí trong bảng tin lúc này",
     proof_asks_k: "Tin tuyển dụng yêu cầu gì",
     proof_note: "Đọc từ chính tin tuyển dụng. Điều chúng tôi suy luận thay vì đọc được được đánh dấu \"ước tính\".",
+    social_tag: "Hơn 3.000 người tìm việc",
+    social_h2: "Người dùng của chúng tôi đã được mời phỏng vấn tại",
+    social_note: "Các tên thuộc về chủ sở hữu tương ứng. Việc nêu tên không có nghĩa họ hợp tác hay bảo chứng cho Employed.",
     nav_what: "Chúng tôi làm gì",
     nav_boards: "Trang tuyển dụng",
     nav_get_paid: "Earn coins",
@@ -3822,6 +3868,9 @@ var I18N = {
     proof_card_k: "Şu an akıştaki bir ilan",
     proof_asks_k: "İlanın istedikleri",
     proof_note: "İlanın kendisinden okundu. Okumak yerine çıkardıklarımız \"tahmini\" olarak işaretli.",
+    social_tag: "3.000'den fazla iş arayan",
+    social_h2: "Kullanıcılarımız şu kurumlarda mülakata çağrıldı",
+    social_note: "Adlar sahiplerine aittir. Burada anılmaları Employed ile çalıştıkları veya onu önerdikleri anlamına gelmez.",
     nav_what: "Ne yapıyoruz",
     nav_boards: "İş ilanı siteleri",
     nav_get_paid: "Earn coins",
@@ -3984,6 +4033,9 @@ var I18N = {
     proof_card_k: "Oferta z feedu w tej chwili",
     proof_asks_k: "Czego wymaga ogłoszenie",
     proof_note: "Odczytane z samego ogłoszenia. To, co wywnioskowaliśmy zamiast odczytać, jest oznaczone jako „szacunek”.",
+    social_tag: "Ponad 3000 osób szukających pracy",
+    social_h2: "Nasi użytkownicy dostali zaproszenia na rozmowy w",
+    social_note: "Nazwy należą do ich właścicieli. Ich wymienienie nie oznacza, że współpracują z Employed lub je polecają.",
     nav_what: "Co robimy",
     nav_boards: "Portale z ofertami pracy",
     nav_get_paid: "Earn coins",
@@ -8303,8 +8355,8 @@ function renderApiKeys(d, justCreated){
   if (allowed) { box.onclick = null; box.style.cursor = ""; }
 
   if (!allowed) {
-    html += '<p class="sub u-m6-0-10"><span class="s">🔒 API keys, the CLI ' +
-      'and the Claude / ChatGPT connector are part of Pro and Ultimate.</span></p>' +
+    html += '<p class="sub u-m6-0-10"><span class="s">Your profile, feed and tracker work in Claude and ChatGPT on the free plan, ' +
+      'a few requests a day.</span> <span class="s">🔒 API keys, the CLI and job search there are part of Pro and Ultimate.</span></p>' +
       '<button class="btn premium" id="apiUpgrade">★ Upgrade to unlock</button>';
     box.innerHTML = html;
     // The whole card is the target: a free account has no key to manage here, so every
@@ -13260,7 +13312,7 @@ function iaErr(el, e, retry){
   if (e && e.upgrade) {
     // A plan gate, not a failure: retrying cannot help, so say what unlocks it instead.
     el.innerHTML = "<div class='intel-note'>This view covers our whole hiring history, so it is part of the " +
-      "Research, Team and Enterprise plans. Your pilot shows the last 30 days of history everywhere else. " +
+      "Research, Team and Enterprise plans. " +
       "<a href='mailto:hello@guaqai.me?subject=Hiring%20intelligence%20plan'>Talk to us</a> to upgrade.</div>";
     return;
   }
@@ -14275,7 +14327,7 @@ function iaDataKeys(){
         ["Intelligence API history", hist],
         ["Bulk datasets", e.datasets ? "Included" : "Not on this plan"]
       ].map(function(x){ return "<div class='kvrow'><span class='kvk'>" + esc(x[0]) + "</span><span class='kvv'>" + esc(String(x[1])) + "</span></div>"; }).join("") +
-        (e.datasets ? "" : "<p class='sub ia-small'>Trial organisations get the intelligence API with " + esc(e.intel_history_days || 30) + " days of history. Team and Enterprise add full history and the Parquet datasets. Ask your organisation admin to upgrade.</p>");
+        (e.datasets ? "" : "<p class='sub ia-small'>Pilot organisations see the full history. Team and Enterprise add the bulk Parquet datasets. Ask your organisation admin to upgrade.</p>");
       var keys = d.keys || [], manage = d.can_manage !== false;
       // Creating and revoking are the organisation admin's; the server refuses them for anyone else.
       if ($("iaDaMake")) $("iaDaMake").hidden = !manage;
@@ -17639,6 +17691,7 @@ function govBriefPost(o){
 }
 function govBriefs(el){
   if (!el) return;
+  if (IA.demo) { el.innerHTML = "<p class='sub'>In your own workspace, an analyst turns this view into a page with its own link.</p>"; return; }
   govBriefPost({ action: "list" }).then(function(d){
     var l = d.briefs || [], w = d.can_write;
     el.innerHTML = (w ? "<form class='ia-controls gov-bf'>" + iaField("Title", "<input type='text' maxlength='120' required value='" + esc(govName() + " hiring brief") + "'>") + "<button type='submit' class='ia-btn primary'>Make a brief of this view</button></form>" : "") + "<div class='gov-bl'></div>";
@@ -18906,6 +18959,15 @@ function iaAudienceApply(){
   ["iaPersonas", "iaTourBtn"].forEach(function(id){ if ($(id)) $(id).hidden = true; });
   return true;
 }
+// A demo link says who it was prepared for, and that nothing can be changed.
+function iaDemoBanner(demo){
+  var sc = $("intelScreen");
+  if (!demo || !sc || $("iaDemo")) return;
+  var el = document.createElement("p"); el.id = "iaDemo"; el.className = "ia-demo"; el.setAttribute("role", "note");
+  el.innerHTML = "<b>Prepared for " + esc(demo.label) + ".</b> Read-only demo on real postings. " +
+    "<a href='mailto:hello@guaqai.me?subject=" + encodeURIComponent("Demo: " + demo.label) + "'>Talk to us</a>";
+  sc.parentNode.insertBefore(el, sc);
+}
 // In-product help (tab tips, "?" on cards, Help menu): one small script, loaded once.
 function iaHelpLoad(){
   if (window._iaHelpLoaded) return; window._iaHelpLoaded = true;
@@ -18919,7 +18981,7 @@ function iaInit(){
   if ($("iaTourBtn")) $("iaTourBtn").onclick = function(){ iaTour(IA.persona); };
   var remembered = ""; try { remembered = sessionStorage.getItem("guaq.itab") || ""; } catch (e) {}
   Promise.all([
-    iaGet("settings", {}).then(function(d){ IA.settings = d.settings; IA.role = d.role; iaAudienceLoad(d); }).catch(function(){ IA.settings = { watchlists: [{ id: "default", name: "My watchlist", entities: [] }], saved_views: [], hidden_cards: [] }; }).then(function(){
+    iaGet("settings", {}).then(function(d){ IA.settings = d.settings; IA.role = d.role; iaAudienceLoad(d); IA.demo = !!d.demo; window.GUAQ_DEMO = IA.demo; iaDemoBanner(d.demo); }).catch(function(){ IA.settings = { watchlists: [{ id: "default", name: "My watchlist", entities: [] }], saved_views: [], hidden_cards: [] }; }).then(function(){
       // Ticker and sector pickers feed the public-markets views only; a university, government or private-markets seat
       // (403 on both) no longer pays for them, and the 14 s sector read is not run for a view that never shows it.
       if (IA.locked && IA.lockedPersona && IA.lockedPersona !== "quant") return null;
@@ -18945,7 +19007,8 @@ function iaInit(){
     var start = h && h.tab ? h.tab : ok(remembered) ? remembered : ok(iaS("default_tab")) ? iaS("default_tab") : iaHome(IA.persona);
     iaShow(start, { nopush: true, keepTp: true });
     if (h && h.d) { iaEvSync(h.d); iaHashWrite(false); }
-    var skipped = false; try { skipped = localStorage.getItem("guaq.ia.wizskip") === "1"; } catch (e) {}
+    var skipped = !!IA.demo;                      // a demo link was already prepared for its audience
+    try { skipped = skipped || localStorage.getItem("guaq.ia.wizskip") === "1"; } catch (e) {}
     if (!pers && !skipped) iaAudienceStrip();
   });
 }
@@ -20394,6 +20457,13 @@ async function bootApp(){
   // shell as the existing dev_admin identity (same fallback identity /api/jobs and
   // friends already use for any unauthenticated request). Doesn't widen what's
   // reachable: those endpoints never checked a real session token to begin with.
+  // A demo link (/demo/<token>, beta only): no sign-in; the server reads the read-only cookie it set.
+  if (new URLSearchParams(location.search).get("demo") === "1" && STAFF_INTEL) {
+    $("view-landing").style.display = "none";
+    enterIntel();
+    return;
+  }
+
   if (new URLSearchParams(location.search).get("e2e_bypass") === "1") {
     $("view-landing").style.display = "none";
     // ?e2e_bypass=1&view=intel reaches the hiring-intelligence workspace without a real

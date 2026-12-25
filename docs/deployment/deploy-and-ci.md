@@ -38,9 +38,11 @@ non-`main` refs; see [ADR 028](../adr/028-ci-cd-parallelism-caching-and-concurre
 - `integration-tests` (`ubuntu-22.04` + `postgres:16` service, 20 min timeout): schema init,
   `tests/test_multi_domain_ingestion.py`, every DB-backed API E2E suite, the scratch-port
   dashboard E2E and the feed integrity audit. About 2 billed minutes.
-- `browser-e2e` (`ubuntu-22.04`, 20 min timeout): Playwright Chromium cached on
-  `~/.cache/ms-playwright`; `tests/run_browser_e2e.py` and `tests.test_routing_e2e`. About 6
-  billed minutes, the most expensive job. It includes the site QA sweep (`tests/test_site_qa_e2e.py`,
+- `browser-shard` (four `ubuntu-22.04` jobs side by side, each with its own database): Playwright
+  Chromium cached on `~/.cache/ms-playwright`; `tests/run_browser_e2e.py --shard I/4` (suites
+  balanced by the durations in `WEIGHT`) and, on shard 1, `tests.test_routing_e2e`. About 4
+  minutes of wall clock (one job took about 12). `browser-e2e` is the single check that is green
+  only when every shard is; deploys and `ci_already_tested.sh` read that name. It includes the site QA sweep (`tests/test_site_qa_e2e.py`,
   rules in `tests/qa_audit.py`): every fixed page, the DB pages and one sitemap URL per family, at
   390/768/1280/1920 px in light and dark, with the phone menu and filters drawer opened too. It
   fails on sideways scroll, cut-off elements, text below 4.5:1 (alpha-composited background), text

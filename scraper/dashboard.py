@@ -74,6 +74,7 @@ import position_swap
 import campus
 import gmail_tracker
 import resume_corpus
+import demo_links
 import work_evidence
 import briefs
 import memos
@@ -1968,7 +1969,8 @@ def _schema_fingerprint() -> str:
              orgs.SCHEMA_SQL, employer_pilot.SCHEMA_SQL, api_keys.SCHEMA_SQL, company_alerts.SCHEMA_SQL,
              company_alerts.NOTICES_SQL, coverage_requests.SCHEMA_SQL, campus.SCHEMA_SQL, campus_seats.SCHEMA_SQL, edu_employers.SCHEMA_SQL, briefs.SCHEMA_SQL, memos.SCHEMA_SQL, SETTINGS_SCHEMA_SQL,
              apply_tracking.SCHEMA_SQL, ADMIN_EMAIL, ADMIN_PASSWORD_HASH, surveys.SCHEMA_SQL, ops_crm.SCHEMA_SQL,
-             gmail_tracker.SCHEMA_SQL, work_evidence.SCHEMA_SQL, resume_corpus.SCHEMA_SQL]
+             gmail_tracker.SCHEMA_SQL, work_evidence.SCHEMA_SQL, resume_corpus.SCHEMA_SQL,
+             demo_links.SCHEMA_SQL]
     return hashlib.sha256("\x00".join(parts).encode("utf-8")).hexdigest()
 
 
@@ -2046,6 +2048,7 @@ def init_db_schema():
                 cur.execute(gmail_tracker.SCHEMA_SQL)
                 cur.execute(work_evidence.SCHEMA_SQL)
                 cur.execute(resume_corpus.SCHEMA_SQL)
+                cur.execute(demo_links.SCHEMA_SQL)
             except Exception as e:
                 conn.rollback()
                 log.warning("apply tracking schema not applied (%s)", e)
@@ -7358,6 +7361,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
             return None, (403, INTEL_FORBIDDEN)
         if seat_ent is None:                                   # staff and local development: a list of their own
             return edu_employers.desk(None, clerk_id), None
+        if seat_ent.get("demo"):                               # an empty, read-only list of its own
+            return {**edu_employers.desk(None, "demo:" + seat_ent["demo"]["id"]), "can_write": False}, None
         if seat_ent.get("audience") != "university":
             return None, (403, {"error": "audience_forbidden", "message": "The employer list is part of the universities workspace."})
         seat = org_membership(conn, clerk_id, org_key)
@@ -7375,7 +7380,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
         staff pass) and the trial history cap. Returns (query, None) when the request may
         go ahead, else (None, (status, body))."""
         ok_aud, st_aud, body_aud = audience_access.decide(
-            None if seat_ent is None else {"audience": seat_ent.get("audience")}, sub)
+            None if seat_ent is None or seat_ent.get("all_audiences") else {"audience": seat_ent.get("audience")}, sub)
         if not ok_aud:
             return None, (st_aud, body_aud)
         if seat_ent and seat_ent.get("intel_history_days"):
@@ -7420,7 +7425,41 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 # audience_access reads it from here, and `seat_ent is None` means staff.
                 return ("analyst", dict(seat.get("entitlements") or {}, audience=audience,
                                         seat=True, seat_role=seat["role"]), False)
+        if not (org_key or workspace):
+            link = self.demo_link(conn)
+            if link:
+                return "analyst", demo_links.entitlements(link), False
         return ("analyst" if ENABLE_DEV_BYPASS and not (org_key or workspace) else None), None, False
+
+    def demo_link(self, conn):
+        """The demo link this visitor's cookie names, if it is still live (demo_links.py)."""
+        if not demo_links.enabled():
+            return None
+        m = re.search(r"(?:^|;\s*)%s=([A-Za-z0-9_-]{20,80})" % demo_links.COOKIE, self.headers.get("Cookie", ""))
+        return demo_links.lookup(conn, m.group(1)) if m else None
+
+    def open_demo(self, token: str) -> None:
+        """/demo/<token>: set the read-only cookie and go to the link's view."""
+        conn = db_pool.getconn() if db_pool else None
+        try:
+            link = demo_links.lookup(conn, token, opening=True) if conn else None
+        finally:
+            if conn is not None:
+                db_pool.putconn(conn)
+        if not link:
+            self.send_html("<!doctype html><meta charset=utf-8><meta name=robots content=noindex><title>Link expired</title>"
+                           "<p style='font:18px/1.6 system-ui;margin:3rem auto;max-width:32rem;padding:0 1rem'>This demo link has expired. "
+                           "Write to <a href='mailto:hello@guaqai.me'>hello@guaqai.me</a> for a new one.</p>", status=404)
+            return
+        start = link["start_hash"] or ""
+        self.send_response(302)
+        self.send_header("Set-Cookie", f"{demo_links.COOKIE}={token}; Path=/; Max-Age=7776000; HttpOnly; SameSite=Lax"
+                                       + ("; Secure" if PUBLIC_BASE_URL.startswith("https") else ""))
+        self.send_header("Location", "/?view=intel&demo=1" + start)
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Referrer-Policy", "no-referrer")
+        self.send_header("Content-Length", "0")
+        self.end_headers()
 
     def may_manage_org_keys(self, conn, clerk_id: str, membership) -> bool:
         """Creating and revoking an organisation's API keys is for its admins (organizations.
@@ -8129,6 +8168,10 @@ class DashboardHandler(BaseHTTPRequestHandler):
         # device fingerprint, UI events) which a cron job or an MCP server has none of,
         # so every legitimate machine caller looks maximally suspicious to it. The key's
         # own per-day quota is the limit that applies here.
+        demo_token = demo_links.TOKEN_PATH.fullmatch(path)      # /demo/assistant is a page, not a token
+        if demo_token:
+            self.open_demo(demo_token.group(1))
+            return
         if path in ("/api/workspaces", "/api/employers"):
             self._employer_request(path, {key: values[0] for key, values in query.items()})
             return
@@ -9853,6 +9896,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 if role is None and seat_ent is None:
                     self.send_json(INTEL_FORBIDDEN, status=403)
                     return
+                if seat_ent and seat_ent.get("all_audiences"):     # an all-workspace demo link picks like staff
+                    seat_ent = None
                 if seat_ent is None:
                     persona = (query.get("persona", [""])[0] or "edu")
                     aud = {v: k for k, v in orgs.AUDIENCE_PERSONA.items()}.get(persona)
@@ -9939,23 +9984,28 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 if sub == "settings":
                     import intel as _intel
                     aud = (seat_ent or {}).get("audience")
-                    self.send_json({"settings": _intel.get_settings(conn, clerk_id),
+                    demo = (seat_ent or {}).get("demo")
+                    saved = _intel.get_settings(conn, "demo:" + demo["id"] if demo else clerk_id)
+                    if demo:
+                        saved = {**saved, **demo["settings"]}
+                    self.send_json({"settings": saved,
                                     "role": role,
                                     # What the workspace may show this caller. `locked` seats see
                                     # one audience; staff (locked False) keep every workspace.
                                     "audience": aud,
                                     "persona": orgs.AUDIENCE_PERSONA.get(aud),
                                     "audience_label": orgs.AUDIENCE_LABELS.get(aud),
-                                    "locked": seat_ent is not None,
+                                    "locked": seat_ent is not None and not (demo and not aud),
+                                    "demo": {"label": demo["label"]} if demo else None,
                                     # What this seat may do beyond reading. Staff may do both.
                                     "seat_role": (seat_ent or {}).get("seat_role"),
                                     "can": {a: seat_ent is None or orgs.role_can(seat_ent.get("seat_role"), a)
                                             for a in ("export", "manage_keys")},
                                     # How far back this seat's plan reads (None: all of it).
                                     "history_days": (seat_ent or {}).get("intel_history_days"),
-                                    "pending": seat_ent is not None and not aud,
+                                    "pending": seat_ent is not None and not aud and not demo,
                                     "pending_message": (audience_access.PENDING_MESSAGE
-                                                        if seat_ent is not None and not aud else None)})
+                                                        if seat_ent is not None and not aud and not demo else None)})
                     return
                 status, payload = intel_cached(conn, sub, query)
                 if status != 200:

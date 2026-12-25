@@ -100,7 +100,7 @@ Portal: https://claude.ai/directory/manage, **Submit new**, **MCP connector**. A
     >
     > Results appear as interactive job cards with Apply and Save buttons. Every Apply link goes to the employer's own application page. Visa sponsorship marked likely is an inference from the posting text, not a guarantee, and the cards say so.
     >
-    > It changes your own profile, tracker and alerts only when you ask, and never applies to jobs, contacts anyone, deletes your account or touches billing. Sign in with an Employed account: your profile, feed and tracker are free; search tools include a limited free trial, and regular use needs a Pro or Ultimate plan, bought on the website.
+    > It changes your own profile, tracker and alerts only when you ask, and never applies to jobs, contacts anyone, deletes your account or touches billing. Sign in with an Employed account: your profile, feed, tracker and alerts are free for a few requests a day; search tools need a Pro or Ultimate plan, bought on the website.
 
   - Categories: `Productivity` plus `Research` (or the portal's closest; up to 5).
   - Documentation URL: `https://jobs.guaqai.me/connectors`
@@ -151,7 +151,8 @@ Portal: https://claude.ai/directory/manage, **Submit new**, **MCP connector**. A
   save roles and record each status (applied, interviews, offer) by saying so; (3) researching
   whether and what an employer is hiring, and following it for new roles; (4) hiring-market
   questions such as how many open roles ask for a skill in a city. Prerequisites: an Employed
-  account on a Pro or Ultimate plan (give reviewers an account with one). Writes only to the signed-in person's own profile, tracker and alerts.
+  account (profile, feed, tracker and alerts work free with a daily limit; search needs Pro or
+  Ultimate, so give reviewers an account with one). Writes only to the signed-in person's own profile, tracker and alerts.
 - **Company**: Guaq AI, https://jobs.guaqai.me, primary contact support@guaqai.me.
 - **Authentication**: OAuth with dynamic client registration. Tools need auth from the start.
   **Additional request headers**: leave empty. Everything rides on the OAuth bearer token; there
