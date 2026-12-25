@@ -22,7 +22,7 @@ featured: false
 og_image: "https://jobs.guaqai.me/assets/hero-product.jpg"
 faqs:
   - question: "What does the Employed Hiring Index measure?"
-    answer: "The number of roles employers advertise on their own applicant-tracking systems, compared with the same employers on an earlier date. It is an index with a base of 100 on the first day of the panel."
+    answer: "The number of roles employers advertise on their own applicant-tracking systems, compared with the same employers on an earlier date. It is an index with a base of 100 on the first day of the published series."
   - question: "Does a falling index mean layoffs?"
     answer: "No. It counts advertised roles. Fewer postings can mean fewer openings, filled roles, a paused search or a board that changed. It is not a measure of headcount."
   - question: "Why is the index same-store?"

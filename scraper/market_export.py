@@ -62,12 +62,17 @@ def _pct(then: Optional[float], now: Optional[float]) -> Optional[float]:
     return round(100.0 * (float(now) - float(then)) / float(then), 2)
 
 
+CHANGE_RULE = "same_store_2026_12"      # hiring_signals.change; rows without it used the chained index
+
+
 def build_feature_row(series: list[dict], shares: Optional[dict] = None,
-                      n_companies: int = 0) -> Optional[dict]:
+                      n_companies: int = 0, changes: Optional[dict] = None) -> Optional[dict]:
     """Features for the LAST day of `series` (`intel.series(...)["series"]`, oldest first).
 
     Returns None when the entity is too small or there is no history to chain. Changes use
-    the chained same-store index, so a board we added mid-window cannot read as hiring.
+    `hiring_signals.change` when given ({7: ..., 28: ...}), so a stored feature is the number
+    the Screener and Signals show for that name and day; the market-wide slices, which leave
+    employers out one day at a time, use the chained same-store index.
     """
     # A snapshot written before the scrape has touched anything has no observed companies
     # (level None). The feature day is the latest day that was actually read.
@@ -105,9 +110,22 @@ def build_feature_row(series: list[dict], shares: Optional[dict] = None,
         "n_companies": int(n_companies),
         "history_days": len(series),
     }
+    if changes:
+        c7, c28 = changes[_WEEK], changes[_MONTH]
+        f.update({"chg_7d_pct": c7["chg_pct"], "chg_28d_pct": c28["chg_pct"], "change_rule": CHANGE_RULE,
+                  "before_7d": c7["before"], "after_7d": c7["after"], "mark_7d": c7["mark"],
+                  "before_28d": c28["before"], "after_28d": c28["after"], "mark_28d": c28["mark"],
+                  "opened_7d": c7["opened"], "closed_7d": c7["closed"]})
     for k, v in sorted((shares or {}).items()):
         f[f"share_{k}"] = v
     return f
+
+
+def changes_for(conn, panel, companies: list, day: _dt.date) -> dict:
+    import hiring_signals
+    import intel
+    return {n: hiring_signals.change(panel, companies, day, n, shared=intel.shared_moves(conn, day, n)["ratios"])
+            for n in (_WEEK, _MONTH)}
 
 
 def function_shares(by_function: dict, total: int, top: int = 8) -> dict:
@@ -248,14 +266,19 @@ def export_all(src_conn, dst_conn, days: int = 35, now: Optional[_dt.datetime] =
         ent = intel.resolve_entity(src_conn, "T:" + t["ticker"])
         ser = intel.series(src_conn, ent["companies"], 180 if history else days)["series"]
         mix = intel.mix(src_conn, ent["companies"])
+        observed = [r for r in ser if r.get("level") is not None]
+        if not observed:
+            continue
+        day = _dt.date.fromisoformat(observed[-1]["d"])
+        panel = intel.load_panel(src_conn, ent["companies"], intel.MAX_DAYS if history else _MONTH, day)
         feat = build_feature_row(ser, function_shares(mix.get("function", {}), mix["open_roles"]),
-                                 t.get("companies", 0))
+                                 t.get("companies", 0), changes_for(src_conn, panel, ent["companies"], day))
         if feat is None:
             continue
-        observed = [r for r in ser if r.get("level") is not None]
         if history:
             for i in range(len(observed)):
-                hist = build_feature_row(observed[:i + 1], None, t.get("companies", 0))
+                hist = build_feature_row(observed[:i + 1], None, t.get("companies", 0),
+                                         changes_for(src_conn, panel, ent["companies"], _dt.date.fromisoformat(observed[i]["d"])))
                 if hist is not None:
                     out.append(to_rows(sym, _dt.date.fromisoformat(observed[i]["d"]), hist, now))
             continue
@@ -291,11 +314,25 @@ def export_all(src_conn, dst_conn, days: int = 35, now: Optional[_dt.datetime] =
 
 
 # --------------------------------------------------------------------------------------
-# Backtest: does the signal rank forward returns? (pure; the runner supplies the data)
+# Price tests: does a hiring signal rank forward returns? (pure; the runner supplies the data)
+#
+# The bar is the one we ask a buyer to hold us to. A position is entered at the first session
+# open (else close) after the row existed, never on its as-of day. Rows we back-filled are left out.
+# Signal dates are weekly and a horizon's windows never overlap. Every signal, horizon and event
+# type of the run is corrected together, and the run says how small an effect it could have seen.
 # --------------------------------------------------------------------------------------
 
-def clean_closes(raw: dict) -> tuple[dict, dict]:
-    """{date: (close, volume)} -> ({date: close}, {"carry": n, "spike": n}).
+# exchange -> (time zone, open, close). Entry times are compared in UTC, daylight saving included.
+SESSIONS = {"US": ("America/New_York", _dt.time(9, 30), _dt.time(16, 0)),
+            "IN": ("Asia/Kolkata", _dt.time(9, 15), _dt.time(15, 30))}
+MIN_DATES = 20            # independent signal dates below which nothing is called an effect
+MIN_EVENTS = 8
+ALPHA = 0.05              # on the q-value, across the whole run
+POWER_Z = 2.8             # 80% power at 5% two-sided: z(0.975) + z(0.8)
+
+
+def clean_bars(raw: dict) -> tuple[dict, dict]:
+    """{date: (open, close, volume)} -> ({date: (open, close)}, {"carry": n, "spike": n}).
 
     The market-os price store writes a row every calendar day, so weekends and holidays
     repeat the last session's bar (same close and volume), and some rows are plainly another
@@ -304,66 +341,68 @@ def clean_closes(raw: dict) -> tuple[dict, dict]:
     Reported, never written back: the price store is not ours.
     """
     import statistics
-    days = sorted(raw)
     kept, carry = [], 0
-    for d in days:
-        c, v = raw[d]
+    for d in sorted(raw):
+        _o, c, v = raw[d]
         if c is None or c <= 0:
             continue
-        if kept and raw[kept[-1]] == (c, v):
+        if kept and raw[kept[-1]][1:] == (c, v):
             carry += 1
             continue
         kept.append(d)
     out, spikes = {}, 0
     for i, d in enumerate(kept):
-        nb = [raw[kept[j]][0] for j in range(max(0, i - 2), min(len(kept), i + 3)) if j != i]
-        if len(nb) >= 2 and abs(raw[d][0] / statistics.median(nb) - 1) > 0.30:
+        nb = [raw[kept[j]][1] for j in range(max(0, i - 2), min(len(kept), i + 3)) if j != i]
+        if len(nb) >= 2 and abs(raw[d][1] / statistics.median(nb) - 1) > 0.30:
             spikes += 1
             continue
-        out[d] = raw[d][0]
+        o = raw[d][0]
+        # An open far from its own close is a bad print; the close is used instead.
+        out[d] = (o if o and abs(o / raw[d][1] - 1) <= 0.30 else None, raw[d][1])
     return out, {"carry": carry, "spike": spikes}
 
 
-def forward_spread(signal: dict, closes: dict, horizon: int = 5, min_names: int = 6) -> dict:
-    """Top-third minus bottom-third mean forward return, by signal, per date, then averaged.
+def clean_closes(raw: dict) -> tuple[dict, dict]:
+    """clean_bars for callers that only have (close, volume)."""
+    bars, dropped = clean_bars({d: (None, c, v) for d, (c, v) in raw.items()})
+    return {d: b[1] for d, b in bars.items()}, dropped
 
-    signal: {date: {symbol: value}}; closes: {symbol: {date: close}}. The forward return
-    runs from the signal date's close to the close `horizon` TRADING days later in that
-    symbol's own series, so a date with no later price contributes nothing. Dates with fewer
-    than `min_names` priced names are skipped. Overlapping windows make the t-stat generous;
-    treat it as a ranking sanity check, not significance.
-    """
-    import statistics
-    days = {s: sorted(c) for s, c in closes.items()}
-    per_date = []
-    for d in sorted(signal):
-        rows = []
-        for sym, v in signal[d].items():
-            ds = days.get(sym)
-            if v is None or not ds or d not in closes[sym]:
-                continue
-            i = ds.index(d)
-            if i + horizon >= len(ds) or not closes[sym][d]:
-                continue
-            rows.append((v, closes[sym][ds[i + horizon]] / closes[sym][d] - 1.0))
-        if len(rows) < min_names:
+
+def forward_return(bars: dict, known: _dt.datetime, horizon: int, market: str = "US") -> Optional[float]:
+    """Return from the first price a reader could have traded at after `known` to the close
+    `horizon` sessions on. None when the later price does not exist yet."""
+    from zoneinfo import ZoneInfo
+    tz, t_open, t_close = SESSIONS.get(market, SESSIONS["US"])
+    zone, days = ZoneInfo(tz), sorted(bars)
+    here = known.astimezone(zone).date()
+    for i, d in enumerate(days):
+        if d < here:
             continue
-        rows.sort(key=lambda r: r[0])
-        k = max(1, len(rows) // 3)
-        lo = statistics.mean(r[1] for r in rows[:k])
-        hi = statistics.mean(r[1] for r in rows[-k:])
-        per_date.append({"d": d, "n": len(rows), "spread": hi - lo})
-    if not per_date:
-        return {"horizon": horizon, "dates": 0, "mean_spread_pct": None, "t_stat": None,
-                "names_per_date": 0}
-    sp = [r["spread"] for r in per_date]
-    sd = statistics.pstdev(sp) if len(sp) > 1 else 0.0
-    t = (statistics.mean(sp) / (sd / len(sp) ** 0.5)) if sd else None
-    return {"horizon": horizon, "dates": len(per_date),
-            "mean_spread_pct": round(100 * statistics.mean(sp), 3),
-            "hit_rate": round(sum(1 for x in sp if x > 0) / len(sp), 3),
-            "t_stat": round(t, 2) if t is not None else None,
-            "names_per_date": round(statistics.mean(r["n"] for r in per_date), 1)}
+        if bars[d][0] and _dt.datetime.combine(d, t_open, zone) > known:
+            j = i + horizon - 1
+            return bars[days[j]][1] / bars[d][0] - 1.0 if j < len(days) else None
+        if _dt.datetime.combine(d, t_close, zone) > known:
+            j = i + horizon
+            return bars[days[j]][1] / bars[d][1] - 1.0 if j < len(days) else None
+    return None
+
+
+def _week(d: _dt.date) -> int:
+    """Weeks ending Wednesday, numbered."""
+    return (d.toordinal() + 3) // 7
+
+
+def signal_weeks(rows: Iterable[dict], horizon: int = 5) -> dict:
+    """{week: {symbol: row}}: each name's newest row of the week, for weeks far enough apart that
+    windows of `horizon` sessions cannot overlap."""
+    step = max(1, -(-horizon // 5))
+    out: dict = {}
+    for r in sorted(rows, key=lambda r: r["asof"]):
+        out.setdefault(_week(r["asof"]), {})[r["symbol"]] = r
+    if not out:
+        return {}
+    first = min(out)
+    return {w: v for w, v in out.items() if (w - first) % step == 0}
 
 
 def _ranks(xs: list) -> list:
@@ -381,121 +420,114 @@ def _ranks(xs: list) -> list:
     return out
 
 
-def _block_bootstrap_ci(vals: list, block: int, n_boot: int = 2000, seed: int = 7) -> tuple:
-    """95% percentile CI of the mean, resampling consecutive blocks of `block` observations so
-    the overlap between neighbouring forward windows does not shrink the interval."""
-    import random
+def block_bootstrap(vals: list, block: int = 2, n_boot: int = 2000, seed: int = 7) -> dict:
+    """Mean of a dated series with a studentised circular block bootstrap: {"mean", "ci95", "p"}.
+
+    Blocks wrap around, so the first and last weeks are drawn as often as the rest. Studentised
+    because with twenty-odd weeks a plain bootstrap calls noise significant too often."""
+    import numpy as np
+    x = np.asarray(vals, dtype=float)
+    n = len(x)
+    if n < 3 or float(x.std()) == 0.0:
+        return {"mean": float(x.mean()) if n else None, "ci95": [None, None], "p": None}
+    block = max(1, min(block, n // 2))
+    rng = np.random.default_rng(seed)
+    starts = rng.integers(0, n, size=(n_boot, -(-n // block)))
+    idx = ((starts[:, :, None] + np.arange(block)) % n).reshape(n_boot, -1)[:, :n]
+    pick = x[idx]
+    m, se = float(x.mean()), float(x.std(ddof=1)) / n ** 0.5
+    sd = pick.std(axis=1, ddof=1)
+    t = (pick.mean(axis=1) - m) / (np.where(sd > 0, sd, np.inf) / n ** 0.5)
+    lo, hi = np.quantile(t, [0.025, 0.975])
+    return {"mean": m, "ci95": [m - float(hi) * se, m - float(lo) * se],
+            "p": float((1 + np.sum(np.abs(t) >= abs(m / se))) / (n_boot + 1))}
+
+
+def rank_ic(rows: Iterable[dict], bars: dict, horizon: int, min_names: int = 6, markets: Optional[dict] = None) -> dict:
+    """Per signal week, the Spearman correlation between the signal and what the names then did."""
     import statistics
-    n = len(vals)
-    if n < 2:
-        return None, None
-    block = max(1, min(block, n))
-    rng = random.Random(seed)
-    means = []
-    for _ in range(n_boot):
-        pick = []
-        while len(pick) < n:
-            st = rng.randrange(0, n - block + 1)
-            pick.extend(vals[st:st + block])
-        means.append(statistics.fmean(pick[:n]))
-    means.sort()
-    return means[int(0.025 * n_boot)], means[int(0.975 * n_boot) - 1]
-
-
-def information_coefficient(signal: dict, closes: dict, horizon: int = 5, min_names: int = 6) -> dict:
-    """Rank IC: per signal date, the Spearman correlation between the signal and the forward
-    return `horizon` trading days ahead; then the mean across dates with a block-bootstrap 95% CI.
-
-    Same inputs and date rules as `forward_spread`. `verdict` is deliberately conservative: it
-    only says "positive"/"negative" when the whole CI sits on one side of zero AND there are at
-    least MIN_IC_DATES dates; otherwise "not distinguishable from zero". Overlapping forward
-    windows mean the dates are not independent; the block bootstrap accounts for that, a plain
-    t-stat would not."""
-    import statistics
-    days = {s: sorted(c) for s, c in closes.items()}
     ics, names = [], []
-    for d in sorted(signal):
-        rows = []
-        for sym, v in signal[d].items():
-            ds = days.get(sym)
-            if v is None or not ds or d not in closes[sym]:
+    for w, by_sym in sorted(signal_weeks(rows, horizon).items()):
+        pts = []
+        for sym, r in by_sym.items():
+            if r["value"] is None or sym not in bars:
                 continue
-            i = ds.index(d)
-            if i + horizon >= len(ds) or not closes[sym][d]:
-                continue
-            rows.append((float(v), closes[sym][ds[i + horizon]] / closes[sym][d] - 1.0))
-        if len(rows) < min_names:
+            f = forward_return(bars[sym], r["known"], horizon, (markets or {}).get(sym, "US"))
+            if f is not None:
+                pts.append((float(r["value"]), f))
+        if len(pts) < min_names:
             continue
-        a, b = _ranks([r[0] for r in rows]), _ranks([r[1] for r in rows])
-        if len(set(a)) < 2 or len(set(b)) < 2:
-            continue
-        ics.append(statistics.correlation(a, b))
-        names.append(len(rows))
-    out = {"horizon": horizon, "dates": len(ics), "names_per_date": round(statistics.mean(names), 1) if names else 0}
-    if len(ics) < 2:
-        return {**out, "mean_ic": None, "ci95": [None, None], "verdict": "not enough dates"}
-    lo, hi = _block_bootstrap_ci(ics, block=max(horizon, 1))
-    m = statistics.fmean(ics)
-    if len(ics) < MIN_IC_DATES:
-        verdict = f"not distinguishable from zero: only {len(ics)} dates (need {MIN_IC_DATES})"
-    elif lo > 0:
-        verdict = "positive: CI above zero (in-sample, one panel; not evidence of alpha)"
-    elif hi < 0:
-        verdict = "negative: CI below zero (in-sample, one panel)"
-    else:
-        verdict = "not distinguishable from zero"
-    return {**out, "mean_ic": round(m, 4), "ci95": [round(lo, 4), round(hi, 4)], "verdict": verdict}
+        a, b = _ranks([p[0] for p in pts]), _ranks([p[1] for p in pts])
+        if len(set(a)) > 1 and len(set(b)) > 1:
+            ics.append(statistics.correlation(a, b))
+            names.append(len(pts))
+    n = statistics.fmean(names) if names else 0.0
+    b = block_bootstrap(ics)
+    return {"test": "rank_ic", "horizon": horizon, "dates": len(ics), "names_per_date": round(n, 1),
+            "effect": b["mean"], "ci95": b["ci95"], "p": b["p"],
+            # The smallest true correlation this many weeks and names would have found.
+            "detectable": round(POWER_Z / (len(ics) * (n - 1)) ** 0.5, 3) if len(ics) and n > 1 else None}
 
 
-MIN_IC_DATES = 20
-
-
-def event_study(events: list, closes: dict, horizon: int = 5, min_events: int = 8) -> dict:
-    """Abnormal forward return after dated events.
-
-    events: [{"symbol", "date", "type"}]. For each event the stock's forward return over
-    `horizon` trading days from the event date's close, minus the median forward return of every
-    other priced symbol over the same dates (a market proxy that excludes the event name).
-    Reported per event type: n, mean abnormal return in percent, 95% block-bootstrap CI and a
-    verdict. Fewer than `min_events` events per type gives no verdict, only the count."""
+def event_returns(events: Iterable[dict], bars: dict, horizon: int, markets: Optional[dict] = None) -> list[dict]:
+    """Per event type: the name's forward return less the median of the other priced names from the
+    same moment, averaged within each week (events cluster), then tested across weeks."""
     import statistics
-    days = {s: sorted(c) for s, c in closes.items()}
-
-    def fwd(sym, d):
-        ds = days.get(sym)
-        if not ds or d not in closes[sym]:
-            return None
-        i = ds.index(d)
-        if i + horizon >= len(ds) or not closes[sym][d]:
-            return None
-        return closes[sym][ds[i + horizon]] / closes[sym][d] - 1.0
-
-    by_type: dict = {}
+    by: dict = {}
+    mk = markets or {}
     for ev in events:
-        r = fwd(ev["symbol"], ev["date"])
-        if r is None:
+        own = forward_return(bars.get(ev["symbol"], {}), ev["known"], horizon, mk.get(ev["symbol"], "US"))
+        rest = [f for s, b in bars.items() if s != ev["symbol"]
+                for f in [forward_return(b, ev["known"], horizon, mk.get(s, "US"))] if f is not None]
+        if own is None or len(rest) < 3:
             continue
-        mkt = [x for s in closes if s != ev["symbol"] for x in [fwd(s, ev["date"])] if x is not None]
-        if len(mkt) < 3:
-            continue
-        by_type.setdefault(ev["type"], []).append((ev["date"], r - statistics.median(mkt)))
-    out = {}
-    for t, rows in sorted(by_type.items()):
-        rows.sort()
-        vals = [x for _d, x in rows]
-        if len(vals) < min_events:
-            out[t] = {"n": len(vals), "mean_abnormal_pct": None, "ci95_pct": [None, None],
-                      "verdict": f"too few events ({len(vals)} of {min_events} needed)"}
-            continue
-        lo, hi = _block_bootstrap_ci(vals, block=3)
-        m = statistics.fmean(vals)
-        v = ("positive: CI above zero" if lo > 0 else "negative: CI below zero" if hi < 0
-             else "not distinguishable from zero")
-        out[t] = {"n": len(vals), "mean_abnormal_pct": round(100 * m, 3),
-                  "ci95_pct": [round(100 * lo, 3), round(100 * hi, 3)], "verdict": v}
-    return {"horizon": horizon, "by_type": out,
-            "note": "Descriptive. Abnormal = own return minus the median of the other priced names. "
-                    "Events cluster in time and the panel is short, so intervals are wide on purpose."}
+        by.setdefault(ev["type"], {}).setdefault(_week(ev["asof"]), []).append(own - statistics.median(rest))
+    out = []
+    for kind, weeks in sorted(by.items()):
+        step = max(1, -(-horizon // 5))
+        used = [w for w in sorted(weeks) if (w - min(weeks)) % step == 0]
+        n = sum(len(weeks[w]) for w in used)
+        vals = [statistics.fmean(weeks[w]) for w in used]
+        b = block_bootstrap(vals) if n >= MIN_EVENTS else {"mean": None, "ci95": [None, None], "p": None}
+        sd = statistics.stdev(vals) if len(vals) > 1 else None
+        out.append({"test": "event:" + kind, "horizon": horizon, "dates": len(vals), "events": n, "effect": b["mean"],
+                    "ci95": b["ci95"], "p": b["p"],
+                    "detectable": round(POWER_Z * sd / len(vals) ** 0.5, 4) if sd else None})
+    return out
+
+
+def price_tests(signals: dict, bars: dict, events: Iterable[dict] = (), horizons=(1, 5, 10), min_names: int = 6,
+                markets: Optional[dict] = None) -> dict:
+    """Every test of one run, corrected together.
+
+    signals: {name: [{"symbol", "asof", "known", "value", "backfilled"}]}; bars: {symbol: clean
+    bars}; events: [{"symbol", "asof", "known", "type"}]. `known` is the row's knowledge_ts."""
+    from hiring_signals import bh_q
+    live, dropped = {}, 0
+    for name, rows in signals.items():
+        live[name] = [r for r in rows if not r.get("backfilled")]
+        dropped = max(dropped, len(rows) - len(live[name]))
+    tests = [{"signal": n, **rank_ic(rows, bars, h, min_names, markets)} for n, rows in live.items() for h in horizons]
+    events = [e for e in events if not e.get("backfilled")]
+    tests += [{"signal": "events", **t} for h in horizons for t in event_returns(events, bars, h, markets)]
+    judged = [t for t in tests if t["p"] is not None]
+    for t, q in zip(judged, bh_q([t["p"] for t in judged])):
+        t["q"] = round(q, 4)
+    for t in tests:
+        t.setdefault("q", None)
+        if t["p"] is None:
+            t["verdict"] = "not enough data"
+        elif t["dates"] < MIN_DATES:
+            t["verdict"] = f"not distinguishable from zero: {t['dates']} independent dates, {MIN_DATES} needed"
+        elif t["q"] <= ALPHA:
+            t["verdict"] = ("positive" if t["effect"] > 0 else "negative") + " (in-sample, one panel; not evidence of alpha)"
+        else:
+            t["verdict"] = "not distinguishable from zero"
+    return {"tests": tests, "n_tests": len(judged), "backfilled_rows_left_out": dropped, "alpha": ALPHA,
+            "effects": sum(1 for t in tests if t["verdict"].startswith(("positive", "negative"))),
+            "method": ("Entry at the first session open, else close, after the row was computed. Weekly signal dates whose "
+                       "windows do not overlap. Studentised circular block bootstrap; Benjamini-Hochberg over every test "
+                       "listed. `detectable` is the true effect this sample would find four times in five.")}
 
 
 def upcoming_reports(dst_conn, today: Optional[_dt.date] = None, within_days: int = 45) -> list[dict]:
@@ -591,12 +623,12 @@ def pre_report_hiring(sym: str, day: _dt.date, rows_by_sym: dict) -> dict:
     upcoming one), next to the median of every other exported ticker on the same day.
 
     Uses each row's own 7d/28d change, never differences of `idx_same_store` across rows:
-    every row is computed from its own chain, so these are point-in-time numbers a fund
-    could have read that morning. A 28d change the export suppressed for a coverage event
+    every row carries its own change. `reconstructed` is true when the row was back-filled
+    after the fact: nobody could have read it that morning. A change the export withheld
     stays None here."""
     own = _row_at_or_before(rows_by_sym.get(sym, {}), day) or {}
     out = {"coverage_events_28d": own.get("coverage_events_28d"),
-           "open_roles": own.get("open_roles")}
+           "open_roles": own.get("open_roles"), "reconstructed": bool(own.get("backfilled"))}
     peers = [r for s, rows in rows_by_sym.items() if s != sym and not s.startswith("_")
              for r in [_row_at_or_before(rows, day)] if r]
     for k in PRE_FIELDS:
@@ -674,7 +706,9 @@ def earnings_study(dst_conn, today: Optional[_dt.date] = None) -> dict:
     return {"asof": today.isoformat(), "panel_start": panel_start.isoformat() if panel_start else None,
             "fields": list(PRE_FIELDS), "past": past, "upcoming": upcoming,
             "calendar_symbols": sorted(cal), "not_in_panel": sorted(not_in_panel),
-            "note": "Descriptive only: too few reports for any statistical claim."}
+            "reconstructed_reports": sorted(f"{r['symbol']} {r['report_date']}" for r in past if r["pre"]["reconstructed"]),
+            "note": "Descriptive only: too few reports for any statistical claim. Reports marked reconstructed use "
+                    "hiring rows we computed later, not numbers anyone could have read before the report."}
 
 
 def marketos_url(database_url: str, explicit: Optional[str] = None) -> str:

@@ -26,7 +26,7 @@ URL = f"{BASE}/?e2e_bypass=1&view=intel"
 TABS = {
     "edu": ["edu_home", "edu_skills", "edu_concepts", "edu_catalogue", "edu_curriculum", "edu_programmes", "edu_insights",
             "edu_compare", "edu_outreach", "edu_report"],
-    "gov": ["gov_home", "gov_compare", "gov_fdi", "gov_clusters", "gov_forecast"],
+    "gov": ["gov_home", "gov_compare", "gov_fdi", "gov_clusters", "gov_skills", "gov_forecast", "gov_evidence"],
     "vc": ["vc_home", "vc_peers", "vc_screener", "vc_map", "vc_radar"],
     "quant": ["overview", "watchlist", "screener", "compare", "movers", "sectors", "skills"],
 }
@@ -164,7 +164,10 @@ async def main():
                 for tab in tabs + TOOLS:
                     if tab in TOOLS and not await page.locator(f"#iaNav [data-itab='{tab}']").is_visible():
                         await page.click("#iaNav .ia-side-more > summary")   # shared tools sit folded under "More tools"
-                    await page.click(f"#iaNav [data-itab='{tab}']")
+                    if await page.locator(f"#iaNav [data-itab='{tab}']").count():
+                        await page.click(f"#iaNav [data-itab='{tab}']")
+                    else:                       # a page under a tab, opened from its More row
+                        await page.evaluate("t => iaShow(t)", tab)
                     print('    ..', tab, flush=True)
                     await settle(page, tab)
                     over = await page.evaluate("() => document.documentElement.scrollWidth - document.documentElement.clientWidth")
@@ -187,6 +190,8 @@ async def main():
             ctx, page, errors = await new_page(browser, persona="edu")
             await page.goto(URL, wait_until="networkidle")
             await page.wait_for_selector("#iaFilters details", timeout=15000)
+            await page.evaluate("() => iaShow('edu_curriculum')")          # Overview reads entry level only; Curriculum offers the filter
+            await page.wait_for_selector("#iaFilters details[data-k='level']", timeout=15000)
             await page.click("#iaFilters details[data-k='level'] summary")
             await page.check("#iaFilters details[data-k='level'] input[value='entry']")
             await page.wait_for_function("() => location.hash.indexOf('f.level=entry') > -1")
@@ -315,7 +320,7 @@ async def main():
             saved = await ctx.request.get(f"{BASE}/api/intel/settings?clerk_id=dev_admin")
             assert len((await saved.json())["settings"]["edu_programmes"]) == 3
             await page.evaluate("() => window.iaShow('edu_insights')")
-            await page.wait_for_function("() => document.querySelector('#intelScreen').innerText.includes('Internship share')", timeout=30000)
+            await page.wait_for_function("() => document.querySelector('#intelScreen').innerText.includes('Half covered')", timeout=30000)
             await page.evaluate("() => window.iaShow('edu_skills')")
             await page.wait_for_selector("#escIn", timeout=20000)
             await page.fill("#escIn", "wound care")

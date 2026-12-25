@@ -106,6 +106,9 @@ case "$PROFILE" in
     # later looks like a market event. Idempotent: re-running ORs `observed`, never
     # downgrades it.
     run panel_snapshot      15 -c "import psycopg2,os;from market_panel import write_daily_snapshot;c=psycopg2.connect(os.getenv('DATABASE_URL'));c.autocommit=True;print(write_daily_snapshot(c,notes='maintenance backstop'))"
+    # Overnight halvings and doublings are held back until somebody looks: ask 40 of the pages
+    # behind each fall whether they are gone, and put the confirmed ones back (market_panel.py).
+    run panel_steps         10 market_panel.py --adjudicate
     # Entity resolution: raw company strings -> canonical issuers and tickers. Cheap,
     # and it is what makes the panel joinable to a portfolio at all. Curated corrections
     # (reviewed_by set) are never overwritten by this pass.

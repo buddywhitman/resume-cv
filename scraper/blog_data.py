@@ -32530,7 +32530,8 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                                  'of 100 on '
                                                                  'the first '
                                                                  'day of the '
-                                                                 'panel.'},
+                                                                 'published '
+                                                                 'series.'},
                                                      { 'question': 'Does a '
                                                                    'falling '
                                                                    'index mean '
@@ -70321,7 +70322,7 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                          'with the same employers on an '
                                          'earlier date. It is an index with a '
                                          'base of 100 on the first day of the '
-                                         'panel."\n'
+                                         'published series."\n'
                                          '  - question: "Does a falling index '
                                          'mean layoffs?"\n'
                                          '    answer: "No. It counts '

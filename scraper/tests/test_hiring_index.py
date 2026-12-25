@@ -17,6 +17,88 @@ def snap():
             "cities": {}, "skills": {"7": sk, "30": sk}, "sectors": [], "vendors": {}}
 
 
+def daily(n, missing=(), step=0.5, end="2026-12-24"):
+    import datetime as dt
+    last = dt.date.fromisoformat(end)
+    days = [last - dt.timedelta(days=i) for i in range(n - 1, -1, -1)]
+    return [{"d": d.isoformat(), "index": round(100 + i * step, 2), "level": 1000}
+            for i, d in enumerate(days) if d.isoformat() not in missing]
+
+
+class ChangeWindowTests(unittest.TestCase):
+    """#865: 7, 30 and 90 days mean 7, 30 and 90 days."""
+
+    def test_base_is_exactly_the_window_away(self):
+        pts = daily(100)
+        for w, base in ((7, "2026-12-17"), (30, "2026-11-24"), (90, "2026-09-25")):
+            c = hx.change_over(pts, w)
+            self.assertEqual(c["base_date"], base)
+            b = next(p["index"] for p in pts if p["d"] == base)
+            self.assertEqual(c["change_pct"], round((pts[-1]["index"] / b - 1) * 100, 2))
+
+    def test_a_missing_day_falls_back_to_the_day_before_it(self):
+        pts = daily(100, missing=("2026-12-17", "2026-11-24", "2026-09-25"))
+        self.assertEqual([hx.change_over(pts, w)["base_date"] for w in (7, 30, 90)],
+                         ["2026-12-16", "2026-11-23", "2026-09-24"])
+
+    def test_more_than_three_days_of_slack_is_no_base(self):
+        gone = tuple(f"2026-12-{d}" for d in range(14, 18))
+        self.assertIsNone(hx.change_over(daily(100, missing=gone), 7)["change_pct"])
+        self.assertEqual(hx.change_over(daily(100, missing=gone[1:]), 7)["base_date"], "2026-12-14")
+
+    def test_short_history_is_none_not_the_longest_available(self):
+        c = hx.changes(daily(30))              # 29 days of gap
+        self.assertIsNotNone(c["chg"]["7"])
+        self.assertIsNone(c["chg"]["30"])
+        self.assertEqual(c["chg_base"]["30"], {"d": None, "index": None})
+        self.assertIsNone(hx.change_over([], 7)["change_pct"])
+
+    def _snap(self):
+        pts = daily(100)
+        return {**snap(), "as_of": pts[-1]["d"], "index": pts[-1]["index"], "series": pts, **hx.changes(pts)}
+
+    def test_published_json_reproduces_every_change(self):
+        d = json.loads(hx.to_json(self._snap()))
+        at = {p["d"]: p["index"] for p in d["series"]}
+        self.assertEqual(sorted(d["change_pct"]), ["30", "7", "90"])
+        for w, pct in d["change_pct"].items():
+            b = d["change_base"][w]
+            self.assertEqual(at[b["d"]], b["index"])
+            self.assertEqual(round((at[d["as_of"]] / at[b["d"]] - 1) * 100, 2), pct)
+        self.assertEqual(d["corrections"][-1]["date"], "2026-12-25")
+
+    def test_base_dates_and_the_correction_are_printed_everywhere(self):
+        s = self._snap()
+        page, md, rows = hx.render(s, "https://x")["body"], hx.to_markdown(s), hx.to_csv(s).splitlines()
+        for text in (page, md):
+            for d in ("2026-12-17", "2026-11-24", "2026-09-25", "Correction, 2026-12-25"):
+                self.assertIn(d, text)
+        self.assertIn("index,Employed Hiring Index,7,up", rows[1])
+        self.assertTrue(rows[1].endswith(",2026-12-17"))
+
+    def test_word_matches_the_corrected_number(self):
+        for step, word in ((0.5, "rose"), (-0.3, "fell"), (0.001, "was flat")):
+            pts = daily(100, step=step)
+            text = hx.commentary({**snap(), "series": pts, "index": pts[-1]["index"], **hx.changes(pts)})[0]
+            self.assertIn(f"employers {word} over the last 7 days", text)
+
+    def test_a_snapshot_saved_by_older_code_is_corrected_on_load(self):
+        saved = {**self._snap(), "chg": {"7": 0.07, "30": 11.53, "90": 15.23}}
+
+        class Cur:
+            def __enter__(self): return self
+            def __exit__(self, *a): pass
+            def execute(self, *a): pass
+            def fetchone(self): return (saved,)
+
+        class Conn:
+            def cursor(self): return Cur()
+        self.assertEqual(hx._load(Conn())["chg"], hx.changes(saved["series"])["chg"])
+
+    def test_the_series_reaches_the_longest_base(self):
+        self.assertGreaterEqual(hx.HISTORY_DAYS, max(hx.CHANGE_WINDOWS) + hx.BASE_SLACK_DAYS)
+
+
 class HiringIndexTests(unittest.TestCase):
     def test_commentary_never_says_layoff_as_fact(self):
         text = " ".join(hx.commentary(snap()))

@@ -25,8 +25,21 @@ from vendors import skill_label
 log = logging.getLogger("job_scraper.hiring_index")
 
 REFRESH_HOUR_UTC = int(os.getenv("HIRING_INDEX_REFRESH_HOUR_UTC", "3"))
-HISTORY_DAYS = 90
 WINDOWS = (7, 30)
+CHANGE_WINDOWS = (7, 30, 90)
+BASE_SLACK_DAYS = 3      # how far before the target day a base may sit when that day is missing
+# The published series must reach the longest window's base even when a day is missing at that
+# end or today's row is not in yet, or nobody could recompute the 90-day change from /index.json.
+HISTORY_DAYS = max(CHANGE_WINDOWS) + BASE_SLACK_DAYS + 4
+# Every correction to a published number, dated, newest first. Printed in the method text and
+# in /index.json. Stored daily rows keep what was published that day.
+CORRECTIONS = [{
+    "date": "2026-12-25",
+    "text": ("Changes published before this date used too short a window: the 7, 30 and 90 day "
+             "changes were measured over 1, 23 and 83 days. They are now measured from the newest "
+             "reading on or before 7, 30 and 90 days earlier. The index itself did not change, and the "
+             "daily headlines already published are kept as they were."),
+}]
 _SNAP = {"data": None, "at": 0.0}
 _lock = threading.Lock()
 
@@ -54,47 +67,68 @@ def _adoption(rows: list) -> dict:
     return {"adopting": up[:8], "moving_away": dn[:8]}
 
 
+def change_over(points: list, days: int) -> dict:
+    """The change from the newest reading on or before `days` days ago to the last reading.
+
+    {"change_pct", "base_date", "base_index"}. The base may sit up to BASE_SLACK_DAYS early when
+    the exact day is missing, never late: a "7-day" change over fewer than 7 days is a different
+    number. With no such reading every value is None."""
+    blank = {"change_pct": None, "base_date": None, "base_index": None}
+    if not points:
+        return blank
+    last = points[-1]
+    base = next((p for p in reversed(points[:-1]) if _gap(p["d"], last["d"]) >= days), None)
+    if not base or not base.get("index") or _gap(base["d"], last["d"]) > days + BASE_SLACK_DAYS:
+        return blank
+    return {"change_pct": round((last["index"] / base["index"] - 1) * 100, 2),
+            "base_date": str(base["d"]), "base_index": base["index"]}
+
+
+def changes(points: list) -> dict:
+    """The snapshot's `chg` (window -> percent) and `chg_base` (window -> base date and value)."""
+    got = {str(w): change_over(points, w) for w in CHANGE_WINDOWS}
+    return {"chg": {w: c["change_pct"] for w, c in got.items()},
+            "chg_base": {w: {"d": c["base_date"], "index": c["base_index"]} for w, c in got.items()}}
+
+
 def build_snapshot(conn) -> dict | None:
     """Every number the page and its feeds show, from one consistent read."""
     ser = intel.series(conn, days=HISTORY_DAYS)
     points = ser.get("series") or []
     if len(points) < 2:
         return None
+    # A day whose row exists but that no scrape has reached yet has no level: it is not a reading.
+    while len(points) > 2 and points[-1].get("level") is None:
+        points = points[:-1]
     last = points[-1]
-
-    def change(days):
-        base = next((p for p in reversed(points[:-1]) if _gap(p["d"], last["d"]) >= days - 7), None)
-        if not base or not base["index"]:
-            return None
-        return round((last["index"] / base["index"] - 1) * 100, 2)
-
     snap = {
         "as_of": str(last["d"]), "index": last["index"], "level": last["level"],
-        "chg": {str(w): change(w) for w in WINDOWS + (90,)},
+        **changes(points),
         "series": [{"d": str(p["d"]), "index": p["index"], "level": p["level"]} for p in points],
         "method": ser.get("method"),
         "companies_movers": {}, "sectors": {}, "countries": {}, "cities": {}, "skills": {}, "vendors": {}, "stacks": {}, "roles": {}, "levels": {}, "visa_movers": {}, "visa_leaders": [],
     }
     for w in WINDOWS:
-        m = _safe(lambda: intel.movers(conn, days=w, group="company", min_base=25, limit=60), {})
-        snap["companies_movers"][str(w)] = {"surges": m.get("surges", []), "declines": m.get("declines", [])}
+        m = _safe(lambda: intel.movers(conn, days=w, group="company", min_base=30, limit=60), {})
+        snap["companies_movers"][str(w)] = {"held_back": m.get("held_back") or {}, "shared_moves": m.get("shared_moves") or [],
+                                            "since": m.get("since"), "surges": m.get("surges", []), "declines": m.get("declines", [])}
         c = _safe(lambda: intel.movers(conn, kind="country", days=w, group="market", min_base=50, limit=30), {})
-        snap["countries"][str(w)] = {"surges": c.get("surges", []), "declines": c.get("declines", [])}
+        snap["countries"][str(w)] = {"since": c.get("since"), "surges": c.get("surges", []), "declines": c.get("declines", [])}
         ct = _safe(lambda: intel.movers(conn, kind="city", days=w, group="market", min_base=40, limit=40), {})
-        snap["cities"][str(w)] = {"surges": ct.get("surges", []), "declines": ct.get("declines", []),
+        snap["cities"][str(w)] = {"since": ct.get("since"), "surges": ct.get("surges", []), "declines": ct.get("declines", []),
                                   "appeared": ct.get("appeared", [])[:8]}
         fn = _safe(lambda: intel.movers(conn, kind="function", days=w, group="market", min_base=50, limit=30), {})
-        snap["roles"][str(w)] = {"surges": fn.get("surges", []), "declines": fn.get("declines", [])}
+        snap["roles"][str(w)] = {"since": fn.get("since"), "surges": fn.get("surges", []), "declines": fn.get("declines", [])}
         se = _safe(lambda: intel.movers(conn, kind="seniority", days=w, group="market", min_base=50, limit=12), {})
-        snap["levels"][str(w)] = {"surges": se.get("surges", []), "declines": se.get("declines", [])}
+        snap["levels"][str(w)] = {"since": se.get("since"), "surges": se.get("surges", []), "declines": se.get("declines", [])}
         vi = _safe(lambda: intel.movers(conn, kind="visa", days=w, group="company", key="stated_yes",
                                         min_base=10, limit=40), {})
-        snap["visa_movers"][str(w)] = {"surges": vi.get("surges", []), "declines": vi.get("declines", [])}
+        snap["visa_movers"][str(w)] = {"since": vi.get("since"), "surges": vi.get("surges", []), "declines": vi.get("declines", [])}
         sk = _safe(lambda: intel.skill_trends(conn, days=w, limit=120, min_mentions=150), {})
         snap["skills"][str(w)] = {
             "emerging": sorted(sk.get("emerging", []), key=lambda r: -r["share_change_pts"])[:40],
             "declining": sorted(sk.get("declining", []), key=lambda r: r["share_change_pts"])[:40],
-            "new": sk.get("new", [])[:12]}
+            "new": sk.get("new", [])[:12], "since": sk.get("since")}
         snap["skills"][str(w)]["warning"] = sk.get("warning")
     snap["flow"] = _safe(lambda: flow_snapshot(conn), [])
     snap["visa_leaders"] = [r for r in (_safe(lambda: intel.visa(conn, group="company", min_roles=50, limit=40), {})
@@ -212,7 +246,10 @@ def _load(conn) -> dict | None:
         row = cur.fetchone()
     if not row:
         return None
-    return row[0] if isinstance(row[0], dict) else json.loads(row[0])
+    snap = row[0] if isinstance(row[0], dict) else json.loads(row[0])
+    # Changes are derived from the series, so a snapshot saved by older code shows today's rule
+    # as soon as it is loaded instead of a day later.
+    return {**snap, **changes(snap.get("series") or [])}
 
 
 _FAILED_AT = {"t": 0.0}
@@ -292,6 +329,52 @@ def _signed(p) -> str:
     return "n/a" if p is None else f"{p:+.1f}%"
 
 
+def _tone(p, flat: str = "was flat") -> str:
+    return "rose" if p > 0.2 else "fell" if p < -0.2 else flat
+
+
+def _since(s: dict, window: int, brackets: bool = False) -> str:
+    """The base date of a change, as text: every published change says what it is measured from."""
+    d = ((s.get("chg_base") or {}).get(str(window)) or {}).get("d")
+    if not d:
+        return ""
+    return f" (since {d})" if brackets else f" since {d}"
+
+
+def _base_text(s: dict) -> str:
+    first = (s.get("series") or [{}])[0].get("d")
+    return f" (100 on {first})" if first else " against a base of 100"
+
+
+def method_text(s: dict) -> str:
+    return " ".join(x for x in [
+        s.get("method") or "",
+        "The 7, 30 and 90 day changes run from the newest reading on or before that many days earlier, at "
+        f"most {BASE_SLACK_DAYS} days before it; without one the change is n/a."] if x)
+
+
+_HELD_WHY = (("our_change", "we changed how we read their board"), ("checking", "of an overnight jump nobody has confirmed"),
+             ("partial", "their board was not read to the end"))
+
+
+def held_back_text(s: dict, w) -> str:
+    """How many employers the lists leave out for our reasons, and the sources that moved as one."""
+    m = (s.get("companies_movers") or {}).get(str(w)) or {}
+    held = m.get("held_back") or {}
+    out = []
+    parts = [f"{held[k]:,} because {why}" for k, why in _HELD_WHY if held.get(k)]
+    if parts:
+        out.append(f"Left out of the {w} day list: " + ", ".join(parts) + ".")
+    for g in m.get("shared_moves") or []:
+        out.append(f"{g['employers']:,} employers read from one source ({g['source']}) moved together by {_signed(g['median_pct'])}: "
+                   "one season or one reading, so it is counted once here and their changes are shown net of it.")
+    return " ".join(out)
+
+
+def corrections_text() -> str:
+    return " ".join(f"Correction, {c['date']}: {c['text']}" for c in CORRECTIONS)
+
+
 def place(key) -> str:
     """'us' -> 'United States'; anything that is not a known scope is shown as is."""
     hit = job_hubs.PLACES.get(str(key or "").strip().lower())
@@ -307,10 +390,10 @@ def commentary(s: dict) -> list[str]:
     out = []
     c7, c30 = s["chg"].get("7"), s["chg"].get("30")
     if c7 is not None:
-        tone = "rose" if c7 > 0.2 else "fell" if c7 < -0.2 else "was flat"
-        out.append(f"Advertised roles on the same employers {tone} over the last 7 days "
-                   f"({_signed(c7)}) and moved {_signed(c30)} over 30 days. The index reads "
-                   f"{s['index']:.1f} against a base of 100.")
+        out.append(f"Advertised roles on the same employers {_tone(c7)} over the last 7 days "
+                   f"({_signed(c7)}{_since(s, 7)})"
+                   + (f" and moved {_signed(c30)} over 30 days{_since(s, 30, True)}" if c30 is not None else "")
+                   + f". The index reads {s['index']:.1f}{_base_text(s)}.")
     cm = s["companies_movers"].get("7", {})
     if cm.get("surges"):
         t = cm["surges"][0]
@@ -475,10 +558,14 @@ def board_rows(s: dict) -> list:
         key = (r["kind"], r["name"], r["w"])
         if key not in seen:
             seen.add(key)
-            out.append(r)
+            # The day this row's "before" was read, where the snapshot kept it.
+            since = ((s.get(_KIND_SECTION.get(r["kind"], "")) or {}).get(str(r["w"])) or {}).get("since")
+            out.append({**r, "since": since} if since else r)
     return out
 
 
+_KIND_SECTION = {"employer": "companies_movers", "country": "countries", "city": "cities", "role": "roles",
+                 "level": "levels", "visa": "visa_movers", "skill": "skills"}
 STACK_LABEL = {"data_platform": "Data platforms", "data_eng": "Data engineering", "bi": "BI and analytics",
                "database": "Databases", "infra": "Cloud and infrastructure", "observability": "Observability",
                "security": "Security", "enterprise_app": "Enterprise apps", "ai_ml": "AI and ML",
@@ -916,9 +1003,12 @@ def render(s: dict, base_url: str) -> dict:
     rows = all_rows(s)
     views = {v: kinds for v, _, kinds in VIEWS}
 
-    def kpi(val, label, signed=True):
-        cls = "" if not signed or val is None else (" up" if val > 0 else " dn" if val < 0 else "")
-        return f'<div class="mk-kpi"><b class="{cls.strip()}">{_signed(val)}</b><span>{label}</span></div>'
+    def _bd(w):
+        return ((s.get("chg_base") or {}).get(w) or {}).get("d")
+
+    def kpi(val, label, base=None):
+        cls = "" if val is None else (" up" if val > 0 else " dn" if val < 0 else "")
+        return f'<div class="mk-kpi"><b class="{cls.strip()}">{_signed(val)}</b><span>{label}{f"<br><small>since {_e(base)}</small>" if base else ""}</span></div>'
     tabs = "".join(f'<button type="button" role="tab" data-view="{v}" aria-selected="{"true" if v == "overview" else "false"}">{_e(l)}</button>'
                    for v, l, _ in VIEWS)
     tiles = "".join([
@@ -944,7 +1034,7 @@ def render(s: dict, base_url: str) -> dict:
 <p class="mk-sub">Which roles, skills, tech, places, employers and visa sponsors are rising and falling, read every day from employers' own job boards.</p>
 {index_chart.render(s['series'])}
 <div class="mk-kpis">
-{kpi(c7, "7 days")}{kpi(c30, "30 days")}{kpi(c90, "90 days")}
+{kpi(c7, "7 days", _bd("7"))}{kpi(c30, "30 days", _bd("30"))}{kpi(c90, "90 days", _bd("90"))}
 <div class="mk-kpi"><b>{len(rows):,}</b><span>movers tracked today</span></div>
 </div>
 <p class="mk-tldr">{_e(lines[0] if lines else '')}</p>
@@ -966,7 +1056,8 @@ def render(s: dict, base_url: str) -> dict:
 <section class="mk-panel" data-only="work"><h2>Work setup and contract type</h2><p class="mk-lede">Remote, hybrid and on-site, and full-time, contract and internship postings, against the window before.</p></section>
 <section class="mk-panel" data-only="education"><h2>Education asked</h2><p class="mk-lede">The minimum education postings ask for, against the window before.</p></section>
 <section class="mk-panel" data-only="locations"><h2>Locations</h2><p class="mk-lede">Countries and cities by open roles on the same employers. Pick a country to see only its cities.</p></section>
-<section class="mk-panel" data-only="employers"><h2>Employers</h2><p class="mk-lede">Employers with at least 25 advertised roles at the start of the window. Fewer advertised roles is not a layoff.</p></section>
+<section class="mk-panel" data-only="employers"><h2>Employers</h2><p class="mk-lede">Employers with at least 30 advertised roles at the start of the window. Fewer advertised roles is not a layoff.</p>
+{"".join(f'<p class="mk-note">{_e(t)}</p>' for t in (held_back_text(s, w) for w in WINDOWS) if t)}</section>
 <section class="mk-panel" data-only="visa"><h2>Visa sponsorship</h2><p class="mk-lede">Only what postings state. Inferred sponsorship is never counted here.</p>
 <h3>Employers stating sponsorship on the most roles today</h3>{_visa_leaders(s.get('visa_leaders') or [])}</section>
 <section class="mk-panel" data-only="industries"><h2>Industries</h2><p class="mk-lede">Sectors by open roles, and industries by new postings.</p></section>
@@ -998,10 +1089,11 @@ def render(s: dict, base_url: str) -> dict:
 <p>Everything here comes from the same daily panel behind Employed's hiring intelligence: per-employer series, peers, stacks, locations and visa signals, by API, MCP and bulk datasets. Try it yourself, no demo call needed.</p>
 <p><a class="btn primary" href="/intel">Explore hiring intelligence</a> <a class="btn" href="/docs">API docs</a> <a class="btn" href="/index/board.json">Today's board (JSON)</a></p></section>
 <h2>Method</h2>
-<p class="hub-lede">{_e(s.get('method') or '')} Open roles are advertised roles on the same employers on both dates, read from
+<p class="hub-lede" id="method">{_e(method_text(s))} Open roles are advertised roles on the same employers on both dates, read from
 employers' own applicant-tracking systems; a drop is fewer postings, never a layoff. New postings count roles by the employer's
 own posted date in this window against the window before. Skill and product shares are of all mentions on employers read on both
 dates. Everything here is rebuilt once a day.</p>
+<p class="hub-lede" id="corrections">{_e(corrections_text())}</p>
 <p class="hub-meta" id="licence">Licence: the data on this page is <a rel="license" href="{LICENSE_URL}">{LICENSE_NAME}</a>. Reuse it freely, including commercially, with the attribution "{_e(ATTRIBUTION)}" and a link.</p>
 <p class="hub-meta">Data: <a href="/index.json">/index.json</a> · <a href="/index/board.json">/index/board.json</a> · <a href="/index.csv">/index.csv</a> · <a href="/index.md">/index.md</a> · <a href="/index/feed.xml">RSS</a> · <a href="/index/archive">Monthly issues</a> · <a href="/index/skills">Skills</a> · <a href="/index/sectors">Sectors</a> · <a href="/index/vendors">Vendors</a>.</p>
 </div>
@@ -1095,11 +1187,10 @@ def quick_answers(s: dict) -> list[tuple[str, str]]:
     d, c7, c30 = s["as_of"], s["chg"].get("7"), s["chg"].get("30")
     out = []
     if c7 is not None:
-        tone = "rose" if c7 > 0.2 else "fell" if c7 < -0.2 else "held flat"
         out.append(("Is hiring going up or down right now?",
-                    f"As of {d}, advertised roles on the same employers {tone} {_signed(c7)} over 7 days"
-                    + (f" and moved {_signed(c30)} over 30 days" if c30 is not None else "")
-                    + f", according to {SOURCE}, which reads {s['index']:.1f} against a base of 100. "
+                    f"As of {d}, advertised roles on the same employers {_tone(c7, 'held flat')} {_signed(c7)} over 7 days{_since(s, 7, True)}"
+                    + (f" and moved {_signed(c30)} over 30 days{_since(s, 30, True)}" if c30 is not None else "")
+                    + f", according to {SOURCE}, which reads {s['index']:.1f}{_base_text(s)}. "
                     "It counts roles on employers' own job boards, so a fall means fewer postings, not layoffs."))
     sk = (s.get("skills") or {}).get("30") or (s.get("skills") or {}).get("7") or {}
     up = _names(sk.get("emerging"), "skill")
@@ -1197,14 +1288,19 @@ def to_csv(s: dict) -> str:
     # The licence rides in a column, not a "#" comment line: spreadsheets and pandas take a
     # comment line for the header row.
     cols = ["as_of", "kind", "name", "window_days", "direction", "before", "after", "change", "change_pct",
-            "license"]
+            "license", "base_date"]
     lic = f"{LICENSE_NAME}; cite: {ATTRIBUTION}"
     out = io.StringIO()
     w = csv.writer(out)
     w.writerow(cols)
+    for n in CHANGE_WINDOWS:       # the headline index itself: base value, value now, percent, base date
+        b, c = (s.get("chg_base") or {}).get(str(n)) or {}, s["chg"].get(str(n))
+        w.writerow([s["as_of"], "index", "Employed Hiring Index", n,
+                    "" if c is None else "up" if c > 0 else "down" if c < 0 else "flat", b.get("index"), s["index"],
+                    None if b.get("index") is None else round(s["index"] - b["index"], 2), c, lic, b.get("d")])
     for r in board_rows(s):
         w.writerow([s["as_of"], r["kind"], r["name"], r["w"], r["dir"], r.get("before"), r.get("after"),
-                    r.get("delta"), r.get("pct"), lic])
+                    r.get("delta"), r.get("pct"), lic, r.get("since")])
     return out.getvalue()
 
 
@@ -1243,18 +1339,18 @@ def announce(s: dict) -> None:
 
 
 def to_json(s: dict) -> str:
-    return json.dumps({"license": LICENSE_URL, "attribution": ATTRIBUTION, "as_of": s["as_of"], "index": s["index"], "change_pct": s["chg"],
-                       "series": s["series"], "commentary": commentary(s),
+    return json.dumps({"license": LICENSE_URL, "attribution": ATTRIBUTION, "as_of": s["as_of"], "index": s["index"], "change_pct": s["chg"], "change_base": s.get("chg_base") or {},
+                       "corrections": CORRECTIONS, "series": s["series"], "commentary": commentary(s),
                        "movers": s["companies_movers"], "countries": s["countries"],
-                       "skills": s["skills"], "stacks": stacks_view(s), "flow": s.get("flow", []), "roles": s.get("roles", {}), "levels": s.get("levels", {}), "visa_movers": s.get("visa_movers", {}), "visa_leaders": s.get("visa_leaders", []), "board": board_rows(s), "method": s.get("method")}, default=str)
+                       "skills": s["skills"], "stacks": stacks_view(s), "flow": s.get("flow", []), "roles": s.get("roles", {}), "levels": s.get("levels", {}), "visa_movers": s.get("visa_movers", {}), "visa_leaders": s.get("visa_leaders", []), "board": board_rows(s), "method": method_text(s)}, default=str)
 
 
 def to_markdown(s: dict, base_url: str = "https://jobs.guaqai.me") -> str:
     """The page as Markdown for answer engines and LLM tools: the headline, the dated quick
     answers (the same sentences as the page and its FAQ schema), the top movers and how to cite."""
     out = [f"# Employed Hiring Index ({s['as_of']})", "",
-           f"Index {s['index']:.1f} (base 100). 7d {_signed(s['chg'].get('7'))}, "
-           f"30d {_signed(s['chg'].get('30'))}, 90d {_signed(s['chg'].get('90'))}.", ""]
+           f"Index {s['index']:.1f}{_base_text(s)}. "
+           + ", ".join(f"{w}d {_signed(s['chg'].get(str(w)))}{_since(s, w)}" for w in CHANGE_WINDOWS) + ".", ""]
     out += [f"- {x}" for x in commentary(s)]
     out += ["", "## Quick answers", ""]
     for q, a in quick_answers(s):
@@ -1263,11 +1359,12 @@ def to_markdown(s: dict, base_url: str = "https://jobs.guaqai.me") -> str:
     for label, rows in (("Employers adding the most advertised roles (7 days)", cm.get("surges")),
                         ("Employers advertising fewer roles (7 days)", cm.get("declines"))):
         if rows:
-            out += [f"## {label}", "", "| Employer | Then | Now | Change |", "|---|---:|---:|---:|"]
+            out += [f"## {label}", "", *([held_back_text(s, 7), ""] if held_back_text(s, 7) else []), "| Employer | Then | Now | Change |", "|---|---:|---:|---:|"]
             out += [f"| {r.get('group')} | {int(r.get('before') or 0):,} | {int(r.get('after') or 0):,} | {_signed(r.get('pct'))} |"
                     for r in rows[:10]]
             out.append("")
-    out += ["## Method", "", "Advertised roles on employer career boards; a drop is not a layoff. " + (s.get("method") or ""), "",
+    out += ["## Method", "", "Advertised roles on employer career boards; a drop is not a layoff. " + method_text(s), "",
+            corrections_text(), "",
             "## Cite and reuse", "", cite(s, base_url), "",
             f"Data: {base_url}/index.json · {base_url}/index/board.json · {base_url}/index.csv · {base_url}/index/feed.xml"]
     return "\n".join(out) + "\n"

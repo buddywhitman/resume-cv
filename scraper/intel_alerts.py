@@ -10,19 +10,19 @@ Delivery rules
   every message carries List-Unsubscribe for that scope.
 - At most one email per user per week, at most MAX_ITEMS entities in it, and an entity is not
   repeated to the same user within REPEAT_DAYS (table intel_alert_sent).
-- Dated events from hiring_signals (freeze, mass_removal, new_geography, leadership_hiring;
-  medium or high confidence, dated within the last 7 days, none while a source change sits in
-  the window) are mailed as status `event`, once per entity and event type per REPEAT_DAYS.
+- Dated events from hiring_signals (stopped openings, falls and removals that survived the
+  week's test against every listed name; new places; senior hiring; none while our own change
+  sits in the window) are mailed as status `event`, once per entity and type per REPEAT_DAYS.
 - Only status `surge` and `event` are mailed. `suppressed` entities (a coverage event in the window) are
   never sent: an alert we later retract costs more trust than a late one.
 - Without RESEND_API_KEY, or without `--send`, nothing is sent and the run reports how many
   users would have been mailed.
 
 Accuracy rules (the same as the workspace):
-- a move is reported from the chained same-store index (`market_export.build_feature_row`),
-  never from raw totals, so a board we just added cannot raise an alert;
-- an entity with a coverage step or new board in the last seven days is `suppressed`, so the
-  digest preview can say why it was held back.
+- a move is `hiring_signals.change`, the number every screen shows, so a board we just added
+  cannot raise an alert, and it must be larger than the employer's own turnover explains;
+- an entity whose change is withheld is `suppressed` with its mark, so the digest preview can
+  say why it was held back.
 """
 from __future__ import annotations
 
@@ -33,8 +33,8 @@ import os
 from datetime import datetime, timedelta, timezone
 from typing import Any, Optional
 
+import hiring_signals
 import intel
-import market_export
 
 log = logging.getLogger("job_scraper.intel_alerts")
 
@@ -42,8 +42,10 @@ DEFAULT_THRESHOLD = 15.0
 MAX_ITEMS = 10
 REPEAT_DAYS = 7
 SCOPE = "intel_alerts"
-EVENT_LABEL = {"freeze": "hiring freeze", "mass_removal": "mass removal of postings",
-               "new_geography": "hiring in a new place", "leadership_hiring": "leadership hiring"}
+EVENT_LABEL = {"freeze": "new openings stopped", "mass_removal": "large removal of postings",
+               "fall": "unusual fall in postings", "new_geography": "hiring in a new place",
+               "leadership_hiring": "more senior hiring"}
+MIN_NOISE_RATIO = 3.0  # a move must be this many times what the employer's own turnover would cause
 EVENT_DAYS = 90        # series length an event needs for its own baseline
 PUBLIC_BASE_URL = os.getenv("PUBLIC_BASE_URL", "https://jobs.guaqai.me").rstrip("/")
 
@@ -57,41 +59,28 @@ CREATE TABLE IF NOT EXISTS intel_alert_sent (
 """
 
 
-def classify(series: list[dict], threshold_pct: float) -> Optional[dict]:
-    """One entity's verdict from its same-store series, or None when it is too small."""
-    feat = market_export.build_feature_row(series, None, 0)
-    if feat is None:
+def classify(chg: Optional[dict], threshold_pct: float) -> Optional[dict]:
+    """One entity's verdict from its 7-day change (hiring_signals.change), or None: too small, under
+    the reader's threshold, or no larger than its own ordinary turnover would move it."""
+    if not chg:
         return None
-    chg = feat.get("chg_7d_pct")
-    recent = series[-7:]
-    events = sum(int(r.get("coverage_steps") or 0) + int(r.get("new_boards") or 0) for r in recent)
-    out = {"chg_7d_pct": chg, "open_roles": feat["open_roles"], "coverage_events_7d": events}
-    if chg is None or abs(chg) < threshold_pct:
+    if chg["mark"] in ("our_change", "checking", "partial", "shared_move"):
+        return {"chg_7d_pct": None, "open_roles": chg["after"], "status": "suppressed", "mark": chg["mark"],
+                "direction": None}
+    if chg["chg_pct"] is None or abs(chg["chg_pct"]) < threshold_pct or abs(hiring_signals.noise_ratio(chg)) < MIN_NOISE_RATIO:
         return None
-    out["direction"] = "up" if chg > 0 else "down"
-    out["status"] = "suppressed" if events else "surge"
-    return out
+    return {"chg_7d_pct": chg["chg_pct"], "open_roles": chg["after"], "before": chg["before"],
+            "direction": "up" if chg["net"] > 0 else "down", "status": "surge", "mark": None}
 
 
-def event_items(series: list[dict], ent: dict, watchlist) -> list[dict]:
-    """Recent dated events for one entity as digest items (status `event`). Surge is left to
-    `classify`; low-confidence events and events older than a week are not mailed."""
-    import hiring_signals
-    pts = [r for r in series if r.get("level") is not None]
-    if not pts:
-        return []
-    last = datetime.fromisoformat(str(pts[-1]["d"])[:10])
-    out = []
-    for ev in hiring_signals.flow_events(series):
-        if ev["type"] not in EVENT_LABEL or ev["confidence"] == "low":
-            continue
-        if (last - datetime.fromisoformat(ev["date"])).days > 7:
-            continue
-        out.append({"entity": f"{ent['key']}#{ev['type']}", "label": ent["label"], "watchlist": watchlist,
-                    "status": "event", "event": ev["type"], "date": ev["date"],
-                    "magnitude": ev["magnitude"], "confidence": ev["confidence"],
-                    "open_roles": pts[-1]["level"]})
-    return out
+def event_items(events: list[dict], as_of: str, open_roles: int, ent: dict, watchlist) -> list[dict]:
+    """This week's published events (hiring_signals) for one entity as digest items. Rises are left
+    to `classify`, which uses the reader's own threshold."""
+    last = datetime.fromisoformat(as_of)
+    return [{"entity": f"{ent['key']}#{ev['type']}", "label": ent["label"], "watchlist": watchlist, "status": "event",
+             "event": ev["type"], "date": ev["date"], "magnitude": ev["magnitude"], "q": ev.get("q"),
+             "basis": ev["basis"], "open_roles": open_roles}
+            for ev in events if ev["type"] in EVENT_LABEL and (last - datetime.fromisoformat(ev["date"])).days < 7]
 
 
 def user_digest(conn, settings: dict) -> dict:
@@ -108,12 +97,15 @@ def user_digest(conn, settings: dict) -> dict:
             except LookupError:
                 unresolved.append(ent)
                 continue
-            ser = intel.series(conn, e["companies"], EVENT_DAYS)["series"]
-            v = classify(ser[-14:], thr)
+            sig = intel.signals(conn, e["companies"], EVENT_DAYS, ticker=e["ticker"] if e["key"].startswith("T:") else None)
+            m = sig["momentum"]
+            if not m:
+                continue
+            v = classify(m["changes"]["7d"], thr)
             if v:
                 items.append({"entity": e["key"], "label": e["label"],
                               "watchlist": wl.get("name"), **v})
-            items += event_items(ser, e, wl.get("name"))
+            items += event_items(sig["events"], m["as_of"], m["open_roles"], e, wl.get("name"))
     items.sort(key=lambda r: (r["status"] != "surge", -abs(r.get("chg_7d_pct") or 0)))
     return {"threshold_pct": thr, "items": items, "unresolved": unresolved}
 
@@ -139,8 +131,8 @@ def render(items: list[dict], email: str) -> tuple[str, str, str, dict]:
     for r in items:
         wl = r.get("watchlist") or "watchlist"
         if r["status"] == "event":
-            what = (f"{EVENT_LABEL[r['event']]} on {r['date']} ({r['confidence']} confidence, "
-                    f"{r['open_roles']:,} open roles). A dated observation, not a forecast")
+            what = (f"{EVENT_LABEL[r['event']]} in the week to {r['date']} ({r['open_roles']:,} open roles). "
+                    "A dated observation, not a forecast")
         else:
             s_ = "+" if r["chg_7d_pct"] > 0 else ""
             what = f"{s_}{r['chg_7d_pct']:.1f}% ({r['open_roles']:,} open roles)"

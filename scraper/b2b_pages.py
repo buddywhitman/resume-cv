@@ -781,13 +781,12 @@ AUDIENCES = {
         "who": "Universities, colleges, bootcamps, placement and career offices, skilling missions.",
         "cases": [
             ("Read your brochures and syllabi", "Upload a brochure, course plan or syllabus (PDF, DOCX or TXT), or pick from our degree catalogue. Read by fixed rules, not an AI model; you confirm the result and the file is never stored.", "Document upload and programme catalogue"),
-            ("Curriculum gap against entry-level demand", "How many entry-level postings ask for a skill you teach, which demanded skills you miss, which are rising, and which taught skills nobody asks for.", "Curriculum coverage and skills gap"),
-            ("Demand for each programme", "Entry-level roles, employers, cities, internships, stated pay, graduating years and visa-sponsored roles abroad, per programme.", "Programme insights"),
+            ("Curriculum gap against entry-level demand", "How many entry-level postings ask for a skill you teach, which demanded skills you miss, which are rising, and which taught skills nobody asks for.", "Curriculum"),
+            ("Demand for each programme", "Entry-level roles, employers, cities, internships, stated pay, graduating years and visa-sponsored roles abroad, per programme.", "Programmes"),
             ("Programme, campus and peer comparison", "Set programmes, campuses or schools against each other, or against a peer you define, on market demand only.", "Compare"),
             ("Tool and concept tracking", "Track a tool like vLLM beside a concept like distributed training: seniority split, top employers, weekly flow.", "Concept tracker, skills with co-occurrence"),
-            ("Placement outreach lists", "Employers hiring entry-level roles in your region and fields, ranked by open roles and recent openings, with CSV export for the placement team.", "Employers table"),
-            ("Programme and branch planning by region", "Compare regions side by side: function mix, entry share, top employers and skills, so a seat-intake decision rests on current demand.", "Region scorecards"),
-            ("Evidence for accreditation and funding reviews", "A printable report and a CSV with every figure's basis and date, ready for NAAC, NIRF and funding files.", "Report and evidence export"),
+            ("Placement outreach", "Employers hiring your graduates, ranked by open roles and by how well your syllabus fits. One list for the office, with a stage, owner and next step for each.", "Employers"),
+            ("Evidence for accreditation and funding reviews", "A printable report and a CSV with every figure's basis and date, ready for NAAC, NIRF and funding files.", "Reports"),
         ],
         "faq": [
             ("Can this tell us which graduates get hired?", "No. It measures what employers are asking for in live postings. It does not track individuals or placement outcomes."),
@@ -797,22 +796,25 @@ AUDIENCES = {
     },
     "government": {
         "slug": "government", "nav": "Government and investment promotion", "tier": "research",
-        "short": "Scorecards for your region, a prospect list of employers expanding in peer regions, and cluster site ranking.",
+        "short": "A scorecard for your state, city or country, the employers hiring in peer regions and not in yours, and a one-page brief.",
         "title": "Hiring intelligence for government, policy and investment-promotion bodies",
         "h1": "Know which employers are growing, and where they are not yet",
-        "lede": ("Where each sector hires, who is expanding next door, and what demand looks like next quarter. "
+        "lede": ("What employers advertise in your state or city, who arrived, who went quiet, and who hires next door but not with you. "
                  "For investment-promotion agencies, SEZ and park authorities, and labour ministries."),
         "who": "Investment-promotion agencies, SEZ and park authorities, state IT and industry departments, labour ministries, research staff.",
         "cases": [
-            ("Regional scorecards", "Roles, seniority, function and sector mix, top employers and skills per region. Foreign employers by sourced headquarters, with inferred home labelled separately.", "Region scorecards"),
-            ("FDI radar", "Foreign employers present in your region, newly appearing entrants, and which are hiring in peer regions but not yet in yours.", "FDI radar"),
-            ("Prospect lists for outreach", "Growing employers hiring in peer regions with no roles in yours yet, ranked and exported to CSV.", "Prospect list"),
-            ("SEZ and cluster site ranking", "Rank candidate cities or countries on demand, growth, experienced-talent share and competition, with the weights you chose shown on the page.", "Cluster ranking"),
-            ("Experienced-talent demand forecasts", "Weekly new-posting flow with a damped-trend forecast and 80% interval, always shown with the history it extends.", "Flow and forecast"),
+            ("Regional scorecards", "A state, a city, a country or several places together: roles, employers, functions, sectors and the 30-day change at the same employers, with the base behind every figure.", "Region scorecard"),
+            ("Foreign employers", "Who is here from abroad by sourced headquarters, who arrived in the last 30 days and who has gone quiet. Inferred headquarters are labelled.", "Foreign employers"),
+            ("Prospect lists for outreach", "Employers hiring in peer regions with no roles seen in yours on the boards we read, ranked and exported to CSV.", "Not here yet"),
+            ("Demand for skilling plans", "Job families by city or state, skills with their entry-level share, and the education and experience asked.", "Skills and jobs"),
+            ("A one-page brief", "One A4 page for a minister or a committee. Freeze it and its figures stay as they were on that date.", "Regional brief"),
+            ("SEZ and cluster site ranking", "Rank candidate states, cities or countries on demand, growth, experienced-talent share and number of employers, with the weights you chose shown on the page.", "Cluster ranking"),
+            ("Eight-week demand forecast", "Weekly new-posting flow with a damped-trend forecast and 80% interval, always shown with the history it extends.", "Flow and forecast"),
         ],
         "faq": [
             ("Are these forecasts reliable?", "They are labelled forecasts with an interval and the method named, shown beside the history they extend. With a short history they are a planning aid, not a prediction of record."),
             ("Can we trust the foreign-employer labels?", "Two labels are kept apart: headquarters country from a sourced entity record, and the country holding most of an employer's postings, always marked inferred."),
+            ("Do you cover districts?", "Not yet. We place roles in cities and in the states of India and the United States. For many districts the honest answer today is a short list of postings in the nearest towns."),
             ("Does it count jobs created?", "No. It counts live postings read from employer boards. A posting is demand a firm has advertised, not a hire or a job created."),
         ],
     },
@@ -901,7 +903,7 @@ def audience_page(slug: str, base: str) -> tuple[str, str, str, list]:
     faq_html = "".join(f"<details><summary>{_e(q)}</summary><p>{_e(x)}</p></details>" for q, x in faq)
     if slug == "universities":
         # Owner, 2026-12-24: the campus demo is the main button; the trial button goes to the contact form.
-        buttons = ('<a class="btn primary" href="/campus">View live demo</a><!--vh-cta-->'
+        buttons = ('<a class="btn primary" href="/campus">Open the demo</a><!--vh-cta-->'
                    f'<a class="btn" href="/{SLUG}#contact">Start a 15-day pilot</a>')
     else:
         buttons = (f'<a class="btn primary" href="{_e(cta)}">Get a free coverage report</a>\n'

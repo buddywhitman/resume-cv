@@ -19,10 +19,11 @@ class CookielessBeforeConsent(unittest.TestCase):
         self.assertNotIn('    persistence: "localStorage+cookie",', TPL)
 
     def test_accepting_switches_storage_and_starts_replay(self):
-        self.assertIn('ph.set_config({ persistence: "localStorage+cookie", disable_session_recording: false }); ph.startSessionRecording();', TPL)
+        # `ws` is the B2B workspace being open: replay never runs there, consent or not.
+        self.assertIn('ph.set_config({ persistence: "localStorage+cookie", disable_session_recording: ws }); if (!ws) ph.startSessionRecording();', TPL)
 
     def test_replay_still_gated(self):
-        self.assertIn("disable_session_recording: !replayConsented(),", TPL)
+        self.assertIn("disable_session_recording: !replayConsented() || workspaceOpen(),", TPL)
 
 
 if __name__ == "__main__":

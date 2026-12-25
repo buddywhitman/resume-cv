@@ -15,7 +15,7 @@ What the product exposes and promises, read from the code. Each section names it
 | `list_companies` | q, company, domain, category, role_type, employment_type, location_scope, city, work_mode, tech, visa, yoe_min, yoe_max, grad_year, seen_after, seen_before, posted_after, posted_before, limit | none | any key | yes |
 | `company_profile` | name | name | any key | yes |
 | `market_signal` | signal, company, city, category, ticker, tickers, weeks | signal | any key | yes |
-| `hiring_intel` | endpoint, entity, days, dim, key, kind, group, level, category, min_mentions, country, at, skills, limit, career_level, function, seniority, education, yoe, arrangement, skill, city, sector, funding_stage, listed, hq, by, keys, weeks, forecast, focus, c, topic, area, per_group, taught, programme, programmes, unit, units, terms, plevel, company, companies, companies_nl, q, offset, page_size, peers, regions, kw, candidates, within, sort, min_roles, industry, cap_band, employee_band, min_base, min_peer_roles, w_demand, w_growth, w_experienced, w_competition | endpoint | any key | yes |
+| `hiring_intel` | endpoint, entity, days, dim, key, kind, group, level, category, min_mentions, country, at, skills, limit, career_level, function, seniority, education, yoe, arrangement, skill, city, state, region, sector, funding_stage, listed, hq, by, keys, weeks, forecast, focus, c, topic, pick, basis, area, per_group, taught, programme, programmes, unit, units, terms, plevel, company, companies, companies_nl, q, offset, page_size, peers, regions, kw, candidates, within, sort, min_roles, industry, cap_band, employee_band, min_base, min_peer_roles, w_demand, w_growth, w_experienced, w_competition, w_balance | endpoint | any key | yes |
 | `export_jobs` | q, company, domain, category, role_type, employment_type, location_scope, city, work_mode, tech, visa, yoe_min, yoe_max, grad_year, seen_after, seen_before, posted_after, posted_before, path, format | path | any key | no |
 | `get_my_profile` | none | none | signed in | yes |
 | `profile_options` | none | none | signed in | yes |
@@ -46,9 +46,9 @@ What the product exposes and promises, read from the code. Each section names it
 - `/v1/meta`
 - `/v1/signals/{name}`
 
-## Hiring-intelligence endpoints (52), from `dashboard.INTEL_API_DOCS`
+## Hiring-intelligence endpoints (54), from `dashboard.INTEL_API_DOCS`
 
-`company`, `compare`, `earnings`, `entity`, `facets`, `flow`, `geography`, `lifecycle`, `lm_breakdown`, `lm_clusters`, `lm_concept_check`, `lm_concepts`, `lm_curriculum`, `lm_employers`, `lm_fdi`, `lm_flow`, `lm_market_map`, `lm_match`, `lm_meta`, `lm_peers`, `lm_portfolio`, `lm_portfolio_skills`, `lm_programme`, `lm_programme_compare`, `lm_programmes`, `lm_radar`, `lm_region`, `lm_regions`, `lm_resolve`, `lm_screener`, `lm_search`, `lm_skill_groups`, `lm_skill_tree`, `lm_skills`, `lm_unit`, `lm_unit_compare`, `movers`, `news`, `overview`, `roles`, `screener`, `sectors`, `series`, `signals`, `skill_trends`, `skills`, `technologies`, `tickers`, `vendors`, `visa`, `visa_breaks`, `visa_series`
+`company`, `compare`, `earnings`, `entity`, `facets`, `flow`, `geography`, `lifecycle`, `lm_breakdown`, `lm_clusters`, `lm_concept_check`, `lm_concepts`, `lm_coverage`, `lm_curriculum`, `lm_employers`, `lm_fdi`, `lm_flow`, `lm_market_map`, `lm_match`, `lm_meta`, `lm_peers`, `lm_portfolio`, `lm_portfolio_skills`, `lm_programme`, `lm_programme_compare`, `lm_programmes`, `lm_radar`, `lm_region`, `lm_regions`, `lm_resolve`, `lm_roles`, `lm_screener`, `lm_search`, `lm_skill_groups`, `lm_skill_tree`, `lm_skills`, `lm_unit`, `lm_unit_compare`, `movers`, `news`, `overview`, `roles`, `screener`, `sectors`, `series`, `signals`, `skill_trends`, `skills`, `technologies`, `tickers`, `vendors`, `visa`, `visa_breaks`, `visa_series`
 
 ## Plans, from `api_keys.CONSUMER_TIERS` and `dodo_payments`
 

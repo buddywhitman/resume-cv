@@ -12,7 +12,7 @@ import campus_seats as cs  # noqa: E402
 SRC = open(os.path.join(os.path.dirname(__file__), "..", "dashboard.py"), encoding="utf-8").read()
 APP = open(os.path.join(os.path.dirname(__file__), "..", "src", "app.js"), encoding="utf-8").read()
 COHORT = {"id": 7, "name": "Example <College>", "token": "a" * 24, "batch_year": 2027,
-          "degrees": ["B.Tech"], "branches": ["CSE", "ECE"], "seat_limit": 300,
+          "degrees": ["btech"], "branches": ["CSE", "ECE"], "seat_limit": 300,
           "starts_on": datetime.date(2026, 12, 1), "ends_on": datetime.date(2027, 3, 1), "is_active": True}
 
 
@@ -37,14 +37,40 @@ class Tokens(unittest.TestCase):
         self.assertEqual(cs.join(None, COHORT["token"], "")[0], False)
 
 
+class BranchKeys(unittest.TestCase):
+    def test_labels_and_keys_in_any_case_become_keys(self):
+        import campus
+        for v in ("cse", "CSE", "Computer science", " computer  SCIENCE "):
+            self.assertEqual(cs.canon(v, campus.BRANCHES), "cse")
+        self.assertEqual(cs.canon("B.Tech / B.E.", campus.DEGREES), "btech")
+        self.assertIsNone(cs.canon("Underwater basket weaving", campus.BRANCHES))
+        self.assertIsNone(cs.canon("", campus.BRANCHES))
+
+    def test_an_unknown_branch_or_degree_is_refused_with_the_allowed_values(self):
+        class NoCursor:
+            def execute(self, *a):
+                raise AssertionError("queried")
+        with self.assertRaises(ValueError) as e:
+            cs.create_cohort(NoCursor(), "X", branches=["cse", "Astrology"])
+        self.assertIn("Astrology", str(e.exception))
+        self.assertIn("mech (Mechanical)", str(e.exception))
+        with self.assertRaises(ValueError) as e:
+            cs.create_cohort(NoCursor(), "X", degrees=["BFA"])
+        self.assertIn("btech (B.Tech / B.E.)", str(e.exception))
+        block = SRC[SRC.index("c = campus_seats.create_cohort("):][:900]
+        self.assertRegex(block, r"except ValueError as e:\s+conn.rollback\(\)\s+self.send_json\(\{\"error\": str\(e\)\}, 400\)")
+
+
 class JoinPage(unittest.TestCase):
     def test_choices_come_from_the_cohort_and_text_is_escaped(self):
         page = cs.render_join(COHORT)
         self.assertTrue(page["found"])
         self.assertIn("Example &lt;College&gt;", page["body"])
         self.assertNotIn("<College>", page["body"])
-        for v in ("B.Tech", "CSE", "ECE", "2027"):
-            self.assertIn(f"<option>{v}</option>", page["body"])
+        # An older cohort holds labels; the form still shows labels and submits keys.
+        for key, text in (("btech", "B.Tech"), ("cse", "Computer science"),
+                          ("ece", "Electronics and communication"), ("2027", "2027")):
+            self.assertIn(f'<option value="{key}">{text}', page["body"])
         self.assertNotRegex(page["body"].lower(), r"cgpa\s*<|backlog")   # never asked
         self.assertIn("guaq.campusJoin", page["body"])
 

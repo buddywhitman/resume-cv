@@ -30,6 +30,7 @@ import numpy as np
 import city_resolver
 import lm_jd
 import feed_index
+import state_regions
 
 NEW_DAYS = 30
 GRACE_DAYS = 7                  # a board's first week in our index is coverage, not hiring
@@ -40,8 +41,8 @@ ENT_TTL = 3600
 GROWTH_TTL = 1800
 MIN_SKILL_MENTIONS = 30         # skills in the weekly table
 LEVELS = ("entry", "mid", "experienced")
-FLOW_DIMS = ("country", "function", "seniority", "education", "level", "city")
-SKILL_FLOW_DIMS = ("country", "level")  # the weekly skill table is split no further
+FLOW_DIMS = ("country", "function", "seniority", "education", "level", "city", "category", "state")
+SKILL_FLOW_DIMS = ("country", "level", "category")  # category to two segments; split no further
 # listed: a ticker or market cap on record; private: a funding record (Crunchbase) and no
 # listing; unknown: neither (most private employers, and listings we have not mapped).
 MAX_GROWTH_RATIO = 5      # growth_4w above x5 is reported as not measurable (tagging/coverage)
@@ -198,13 +199,13 @@ PROGRAMME_BY_ID = {p[0]: p for p in PROGRAMMES}
 PERSONA_TABS = {
     "edu": ["edu_home", "edu_skills", "edu_concepts", "edu_catalogue", "edu_curriculum", "edu_programmes", "edu_insights",
             "edu_compare", "edu_outreach", "edu_report"],
-    "gov": ["gov_home", "gov_compare", "gov_fdi", "gov_clusters", "gov_forecast"],
+    "gov": ["gov_home", "gov_compare", "gov_fdi", "gov_clusters", "gov_skills", "gov_forecast", "gov_evidence"],
     "vc": ["vc_home", "vc_peers", "vc_screener", "vc_map", "vc_radar"],
 }
 LIMITS = {"flow_weeks": FLOW_WEEKS, "forecast_weeks": 12, "portfolio": 500, "regions": 8,
           "concepts": 30, "keywords_per_concept": 20}
 
-FILTER_DIMS = ("country", "city", "function", "category", "seniority", "education", "yoe", "level",
+FILTER_DIMS = ("country", "state", "city", "function", "category", "seniority", "education", "yoe", "level",
                "arrangement", "sector", "industry", "funding_stage", "listed", "hq", "cap_band",
                "employee_band")
 BREAKDOWN_DIMS = FILTER_DIMS + ("skill", "company", "home", "ticker")
@@ -255,10 +256,12 @@ def _day(ts) -> str:
 
 
 def label_of(dim: str, key: str) -> str:
+    if dim == "state":
+        return state_regions.label(key)
     if dim in ("country", "hq", "home"):
         return COUNTRY_NAMES.get(key, key.upper() if len(key) <= 3 else key.title())
     if dim == "category":
-        return " / ".join(p.replace("_", " ").title() for p in key.split("/"))
+        return " / ".join("Data & AI" if p == "data_ai" else p.replace("_", " ").title() for p in key.split("/"))
     if dim == "function" and key == "data_ai":
         return "Data & AI"
     if dim in ("function", "seniority", "education", "arrangement", "level", "listed"):
@@ -271,6 +274,19 @@ def label_of(dim: str, key: str) -> str:
     if dim == "skill":
         return key if any(c in key for c in "+#./") or len(key) <= 3 else key[:1].upper() + key[1:]
     return key
+
+
+def category_name(path: str) -> str:
+    """The taxonomy's own name for a category or function ("Production Operations"), for sentences."""
+    import taxonomy
+    return (taxonomy.CATEGORY_INDEX.get(path) or {}).get("name") or label_of("category", path)
+
+
+def _path_table(values, wanted) -> np.ndarray:
+    """Per-vocabulary-entry bool (+1 trailing False) of paths equal to, or under, any wanted path."""
+    want = tuple(wanted)
+    pre = tuple(w + "/" for w in want)
+    return np.array([v in want or v.startswith(pre) for v in values] + [False], dtype=bool)
 
 
 def _vocab_table(values, fn):
@@ -290,7 +306,7 @@ def _vocab_table(values, fn):
 
 
 _CITY_MEMO: dict = {}
-_JUNK_CITY = re.compile(r"^(?:\d+\s+locations?|multiple|various|n/?a)")
+_JUNK_CITY = city_resolver.NOT_A_PLACE
 
 
 def _city_key(loc: str) -> Optional[str]:
@@ -491,6 +507,8 @@ class Ctx:
             elif name == "city":
                 t, keys = _vocab_table(ix.v_loc.values, _city_key)
                 hit = (t[ix.loc], keys)
+            elif name == "state":
+                hit = self._state()
             elif name in ("function", "category"):
                 def f(c):
                     if c in (feed_index.NULL, ""):
@@ -521,6 +539,32 @@ class Ctx:
                 raise ValueError(f"Unknown dimension {name!r}")
             self._d[name] = hit
             return hit
+
+    def cat_rows(self, values) -> np.ndarray:
+        """Bool mask of rows under any of the category paths, whole segments at any depth:
+        "engineering/core_eng" holds its leaves, "engineering/core_eng/mechanical" only itself."""
+        return _path_table(self.ix.v_cat.values, values)[self.ix.cat]
+
+    def _state(self):
+        """State id per role, from the location text and the country it was tagged with. Only the
+        countries state_regions covers; everything else has no value and is counted as unplaced."""
+        ix = self.ix
+        sv = ix.v_scope.values
+        in_scope = np.array([v in state_regions.PREFIX for v in sv] + [False])
+        codes = np.full(self.n, -1, dtype=np.int32)
+        keys, kidx = [], {}
+        rows = np.flatnonzero(in_scope[ix.scope])
+        if len(rows):
+            S = len(sv) + 1
+            u, inv = np.unique(ix.loc[rows].astype(np.int64) * S + ix.scope[rows], return_inverse=True)
+            tbl = np.full(len(u), -1, dtype=np.int32)
+            for i, k in enumerate(u):
+                st = state_regions.state_of(ix.v_loc.values[int(k // S)], sv[int(k % S)])
+                if st is not None:
+                    tbl[i] = kidx.setdefault(st, len(kidx))
+            keys = list(kidx)
+            codes[rows] = tbl[inv]
+        return codes, keys
 
     def key_index(self, name: str) -> dict:
         k = "idx:" + name
@@ -618,6 +662,8 @@ def _norm_values(dim: str, vals: list) -> list:
             v = COUNTRY_ALIASES.get(v, v)
         elif dim == "hq":
             v = COUNTRY_ALIASES.get(v, ISO_TO_SCOPE.get(v.upper(), v))
+        elif dim == "state":
+            v = state_regions.find(v) or v
         elif dim == "level" and v == "all":
             continue
         if v == "*":
@@ -662,6 +708,17 @@ def entity_codes(ctx, conn, key: str) -> list:
     return list(ctx.company_codes(key))
 
 
+def _category_paths() -> set:
+    """Every path in the taxonomy: a leaf no live role carries today is valid, not a typo."""
+    if not _CAT_PATHS:
+        import taxonomy
+        _CAT_PATHS.update(taxonomy.CATEGORY_ORDER)
+    return _CAT_PATHS
+
+
+_CAT_PATHS: set = set()
+
+
 def parse_filters(ctx, conn, query: dict, defaults: Optional[dict] = None, skip=()) -> Sel:
     applied, ignored = {}, {}
     excl = _q1(query, "exclude_aggregators", "1").lower() not in ("0", "false", "no")
@@ -676,11 +733,12 @@ def parse_filters(ctx, conn, query: dict, defaults: Optional[dict] = None, skip=
         vals = _norm_values(dim, raw)
         if not vals:
             continue
+        leaves = [v for v in vals if v.count("/") >= 2] if dim == "category" else []
         idx = ctx.key_index(dim)
         hit = [idx[v] for v in vals if v in idx]
         # A value of a fixed enum that no live row carries today is valid, not a typo: it
         # matches nothing rather than being reported as ignored.
-        miss = [v for v in vals if v not in idx and v not in FIXED_VALUES.get(dim, ())]
+        miss = [v for v in vals if v not in idx and v not in FIXED_VALUES.get(dim, ()) and not (leaves and v in _category_paths())]
         applied[dim] = vals
         if miss:
             ignored[dim] = miss
@@ -688,7 +746,21 @@ def parse_filters(ctx, conn, query: dict, defaults: Optional[dict] = None, skip=
         ok = np.zeros(len(keys) + 1, dtype=bool)
         if hit:
             ok[hit] = True
-        mask &= ok[codes]
+        # The dimension stops at two segments; a leaf (three) is matched on the stored path.
+        mask &= ok[codes] | ctx.cat_rows(leaves) if leaves else ok[codes]
+    regs, miss = region_param(query)
+    if (regs or miss) and "region" not in skip:
+        m = np.zeros(ctx.n, dtype=bool)
+        for kind, key in regs:                 # any of these places; a role in two of them counts once
+            i = ctx.key_index(kind).get(key)
+            if i is None:
+                miss.append(f"{kind}:{key}")
+            else:
+                m |= ctx.dim(kind)[0] == i
+        mask &= m
+        applied["region"] = [f"{k}:{v}" for k, v in regs]
+        if miss:
+            ignored["region"] = miss
     sk = [s.lower() for s in _list(query, "skill")]
     if sk and "skill" not in skip:
         rows = [ctx.skill_rows(s) for s in sk]
@@ -937,6 +1009,11 @@ _FLOW_BASE = """
 _FLOW_KEEP = " AND (t.m IS NULL OR j.scraped_at >= t.m + interval '7 days')"
 
 
+# The stored path cut to three segments (roles) and two (skills): lower-case, as the index holds it.
+_FLOW_PATH_SQL = "COALESCE(array_to_string((string_to_array(LOWER(j.category_path), '/'))[1:3], '/'), '')"
+_FLOW_CAT_SQL = "COALESCE(array_to_string((string_to_array(LOWER(j.category_path), '/'))[1:2], '/'), '')"
+
+
 class Flow:
     """The weekly tables as numpy columns. `weeks` are Mondays, oldest first; the last one is the
     week in progress (never plotted or forecast)."""
@@ -953,12 +1030,22 @@ class Flow:
         codes = {k: {} for k in self.vocab}
         cols = {k: array.array("i") for k in self.vocab}
         wk, n = array.array("h"), array.array("q")
-        for w, sc, root, rt, edu, lvl, cnt, *city in main_rows:
+        # A row may end with its city, its category path (three segments) and its state. The path is kept
+        # whole beside the two-segment category, so a programme can be read at its own leaf.
+        leaf, leaf_codes, self.leaves = array.array("i"), {}, []
+        for w, sc, root, rt, edu, lvl, cnt, *rest in main_rows:
             if w not in widx:
                 continue
             wk.append(widx[w])
             n.append(cnt)
-            for k, v in zip(self.vocab, (sc, root, rt, edu, lvl, city[0] if city else "")):
+            city, path, state = (list(rest) + ["", "", ""])[:3]
+            path = path or ""
+            j = leaf_codes.get(path)
+            if j is None:
+                j = leaf_codes[path] = len(self.leaves)
+                self.leaves.append(path)
+            leaf.append(j)
+            for k, v in zip(self.vocab, (sc, root, rt, edu, lvl, city, "/".join(path.split("/")[:2]), state)):
                 v = v or ""
                 j = codes[k].get(v)
                 if j is None:
@@ -968,25 +1055,28 @@ class Flow:
         self.wk = np.array(wk, dtype=np.int16)
         self.n = np.array(n, dtype=np.int64)
         self.cols = {k: np.array(v, dtype=np.int32) for k, v in cols.items()}
-        sv = {"country": [], "level": [], "skill": []}
-        sc_, lv_, sk_, swk, sn = [], [], [], [], []
-        for w, sc, lvl, skill, cnt in skill_rows:
+        self.leaf = np.array(leaf, dtype=np.int16)
+        # Split by category this table has several times the rows it had by country and level alone, so it
+        # is held in the narrowest types that fit (13 bytes a row).
+        sv = {k: [] for k in ("country", "level", "skill", "category")}
+        scode = {k: {} for k in sv}
+        dst = {"country": array.array("h"), "level": array.array("b"), "skill": array.array("i"), "category": array.array("h")}
+        swk, sn = array.array("b"), array.array("i")
+        for w, sc, lvl, skill, cnt, *cat in skill_rows:
             if w not in widx:
                 continue
             swk.append(widx[w])
-            sn.append(cnt)
-            for k, v, dst in (("country", sc or "", sc_), ("level", lvl or "", lv_), ("skill", skill, sk_)):
-                voc = sv[k]
-                try:
-                    dst.append(voc.index(v))
-                except ValueError:
-                    voc.append(v)
-                    dst.append(len(voc) - 1)
+            sn.append(int(cnt))
+            for k, v in (("country", sc or ""), ("level", lvl or ""), ("skill", skill), ("category", cat[0] if cat and cat[0] else "")):
+                j = scode[k].get(v)
+                if j is None:
+                    j = scode[k][v] = len(sv[k])
+                    sv[k].append(v)
+                dst[k].append(j)
         self.sv = sv
-        self.skwk = np.array(swk, dtype=np.int16)
-        self.skn = np.array(sn, dtype=np.int64)
-        self.skcol = {"country": np.array(sc_, dtype=np.int32), "level": np.array(lv_, dtype=np.int32),
-                      "skill": np.array(sk_, dtype=np.int32)}
+        self.skwk = np.array(swk, dtype=np.int8)
+        self.skn = np.array(sn, dtype=np.int32)
+        self.skcol = {k: np.array(v, dtype=v.typecode) for k, v in dst.items()}
         self._mat: dict = {}
 
     @property
@@ -1007,6 +1097,18 @@ class Flow:
         m = self._mask({"city": {city}})
         return max(self.first_valid, self._start(np.bincount(self.wk[m], weights=self.n[m], minlength=self.W)))
 
+    def region_start(self, regions) -> int:
+        """city_start for any list of (kind, key) places taken together."""
+        m = self.region_mask(regions)
+        return max(self.first_valid, self._start(np.bincount(self.wk[m], weights=self.n[m], minlength=self.W)))
+
+    def region_mask(self, regions) -> np.ndarray:
+        """Rows in any of the (kind, key) places."""
+        m = np.zeros(len(self.n), dtype=bool)
+        for kind, key in regions:
+            m |= self._mask({kind: {key}})
+        return m
+
     def _start(self, weekly: np.ndarray) -> int:
         c = self.complete
         tot = weekly[:c]
@@ -1021,6 +1123,12 @@ class Flow:
     def _mask(self, filt: dict) -> np.ndarray:
         m = np.ones(len(self.n), dtype=bool)
         for dim, vals in filt.items():
+            if dim == "category":
+                m &= _path_table(self.leaves, vals)[self.leaf]
+                continue
+            if dim == "region":
+                m &= self.region_mask(vals)
+                continue
             voc = self.vocab[dim]
             ok = np.array([v in vals for v in voc] + [False])
             m &= ok[self.cols[dim]]
@@ -1046,9 +1154,11 @@ class Flow:
             out.append((voc[i], np.bincount(self.wk[mm], weights=self.n[mm], minlength=self.W)))
         return out
 
-    def skill_matrix(self, countries=(), levels=()):
-        """(matrix S x W of weekly mentions, skill -> row) under a country / level filter."""
-        key = (tuple(sorted(countries)), tuple(sorted(levels)))
+    def skill_matrix(self, countries=(), levels=(), categories=()):
+        """(matrix S x W of weekly mentions, skill -> row) under a country / level / category filter. The
+        table stops at two category segments, so a leaf reads its parent category."""
+        categories = {"/".join(c.split("/")[:2]) for c in categories}
+        key = (tuple(sorted(countries)), tuple(sorted(levels)), tuple(sorted(categories)))
         hit = self._mat.get(key)
         if hit is not None:
             return hit
@@ -1057,6 +1167,8 @@ class Flow:
             if vals:
                 ok = np.array([v in vals for v in self.sv[dim]] + [False])
                 m &= ok[self.skcol[dim]]
+        if categories:
+            m &= _path_table(self.sv["category"], categories)[self.skcol["category"]]
         S = len(self.sv["skill"])
         flat = np.bincount(self.skcol["skill"][m].astype(np.int64) * self.W + self.skwk[m],
                            weights=self.skn[m], minlength=S * self.W)
@@ -1078,6 +1190,16 @@ class Flow:
         if prev < 10 or last > MAX_GROWTH_RATIO * prev:
             return None
         return (last - prev) / prev
+
+    def growth_why(self, vec) -> Optional[str]:
+        """Why growth_4w is None, in words for the page; None when it is a number."""
+        c = self.complete
+        if c < 8:
+            return f"needs eight full weeks, we have {c}"
+        if self.growth_4w(vec) is not None:
+            return None
+        return "under 10 roles in the four weeks before" if float(np.sum(vec[c - 8:c - 4])) < 10 else \
+            "the count jumped more than fivefold, which is our reading changing, not hiring"
 
 
 def flow_weeks(today: Optional[_dt.date] = None) -> list:
@@ -1104,28 +1226,32 @@ def query_flow(conn) -> Flow:
         cur.itersize = 20000
         cur.execute(f"""
             SELECT (date_trunc('week', j.scraped_at AT TIME ZONE 'UTC'))::date, LOWER(COALESCE(j.location_scope, '')),
-                   COALESCE(split_part(j.category_path, '/', 1), ''), LOWER(COALESCE(j.role_type, '')),
+                   {_FLOW_PATH_SQL}, LOWER(COALESCE(j.role_type, '')),
                    LOWER(COALESCE(j.education_req, '')), {lvl}, LOWER(COALESCE(j.location, '')), COUNT(*)
             {_FLOW_BASE} {_FLOW_KEEP} GROUP BY 1, 2, 3, 4, 5, 6, 7;""", params)
-        for w, sc, root, rt, edu, level, loc, cnt in cur:
-            k = (w, sc, root, rt, edu, level, _city_key(loc) or "")
+        for w, sc, path, rt, edu, level, loc, cnt in cur:
+            k = (w, sc, path, rt, edu, level, _city_key(loc) or "",
+                 state_regions.state_of(loc, sc) or "")
             folded[k] = folded.get(k, 0) + cnt
-    main = ((*k[:6], cnt, k[6]) for k, cnt in folded.items())
-    with conn.cursor() as cur:
+    main = ((k[0], k[1], k[2].split("/", 1)[0], *k[3:6], cnt, k[6], k[2], k[7]) for k, cnt in folded.items())
+    # Streamed too: by category this result is several times what it was by country and level alone.
+    with conn.cursor(name=f"lm_flow_sk_{int(time.time() * 1000)}") as cur:
+        cur.itersize = 50000
         cur.execute(f"""
-            SELECT wk, sc, lv, skill, n FROM (
-              SELECT wk, sc, lv, skill, n, SUM(n) OVER (PARTITION BY skill) AS tot FROM (
+            SELECT wk, sc, lv, skill, n, cat FROM (
+              SELECT wk, sc, lv, skill, n, cat, SUM(n) OVER (PARTITION BY skill) AS tot FROM (
                 SELECT (date_trunc('week', j.scraped_at AT TIME ZONE 'UTC'))::date AS wk,
-                       LOWER(COALESCE(j.location_scope, '')) AS sc, {lvl} AS lv, LOWER(s) AS skill, COUNT(*) AS n
+                       LOWER(COALESCE(j.location_scope, '')) AS sc, {lvl} AS lv, LOWER(s) AS skill, COUNT(*) AS n,
+                       {_FLOW_CAT_SQL} AS cat
                 FROM jobs j LEFT JOIN (SELECT target_id, MIN(scraped_at) AS m FROM jobs
                                        WHERE target_id IS NOT NULL GROUP BY target_id) t ON t.target_id = j.target_id
                 CROSS JOIN LATERAL unnest(COALESCE(j.tech_stack, ARRAY[]::text[])) AS s
                 WHERE j.scraped_at >= %(start)s AND NOT COALESCE(j.is_aggregator, FALSE) {_FLOW_KEEP}
-                GROUP BY 1, 2, 3, 4) a) b
+                GROUP BY 1, 2, 3, 4, 6) a) b
             WHERE tot >= {MIN_SKILL_MENTIONS};""", params)
-        skills = cur.fetchall()
+        flow = Flow(weeks, main, cur, excluded)
     conn.commit()
-    return Flow(weeks, main, skills, excluded)
+    return flow
 
 
 _FLOW = {"at": 0.0, "flow": None}
@@ -1242,6 +1368,51 @@ def metrics_for_rows(ctx, rows: np.ndarray, total: int) -> dict:
     return metric_row(a, 0, total)
 
 
+# What a figure rests on, as a word. effective_employers = 1 / sum(share^2): one employer with 97 of
+# 100 roles is about one independent source however many roles it posts. A grade needs all three.
+GRADES = (("good", 300, 50, 15.0), ("usable", 100, 20, 8.0))      # (grade, roles, employers, effective employers)
+MIN_THIN_ROLES = 30
+
+
+def grade_of(roles: int, employers: int, effective: float) -> str:
+    """good and usable: shares and changes may be shown. thin (more than 30 roles): counts and lists
+    only. too_few: the postings themselves and nothing summed over them."""
+    for g, r, e, x in GRADES:
+        if roles >= r and employers >= e and effective >= x:
+            return g
+    return "thin" if roles > MIN_THIN_ROLES else "too_few"
+
+
+def base_of(ctx, rows: np.ndarray) -> dict:
+    """The base of every figure computed over `rows`: how many roles, from how many employers, how much
+    hangs on the largest one, and the grade. One rule for every audience, the API and the exports."""
+    n = len(rows)
+    cnt = np.bincount(ctx.ix.company[rows], minlength=ctx.C + 1) if n else np.zeros(1, dtype=np.int64)
+    share = cnt[cnt > 0] / n if n else np.zeros(0)
+    eff = float(1.0 / np.sum(share ** 2)) if n else 0.0
+    top = int(cnt.argmax()) if n else -1
+    sect = ctx.dim("sector")[0][rows] if n else np.zeros(0)
+    g = grade_of(n, int(len(share)), eff)
+    return {"roles": int(n), "employers": int(len(share)), "effective_employers": _r(eff, 1), "grade": g,
+            "shares_ok": g in ("good", "usable"),
+            "top_employer": {"company": ctx.ix.v_company.values[top], "roles": int(cnt[top]), "share": _r(cnt[top] / n)} if n else None,
+            "top10_share": _r(np.sort(share)[::-1][:10].sum()) if n else None,
+            "sector_known_share": _r((sect >= 0).sum() / n) if n else None}
+
+
+def split_counts(codes: np.ndarray, keys, total: int, limit: int, dim: str) -> dict:
+    """The largest groups, the rest as one figure and the roles in no group: together they are all of
+    `total`, so the shares add up to 100%."""
+    top = top_counts(codes, keys, limit)
+    none = int((codes < 0).sum())
+    rest = int(total - none - sum(n for _, n in top))
+    groups = int((np.bincount(codes[codes >= 0], minlength=1) > 0).sum()) if total > none else 0
+    sh = lambda n: _r(n / total) if total else None
+    return {"rows": [{"key": k, "label": label_of(dim, k), "roles": n, "share": sh(n)} for k, n in top],
+            "rest": {"groups": max(0, groups - len(top)), "roles": rest, "share": sh(rest)},
+            "unclassified": {"roles": none, "share": sh(none)}}
+
+
 def _attr(ctx, name: str, c: int):
     t, keys = ctx.co_attr(name)
     j = int(t[c]) if c < len(t) else -1
@@ -1308,6 +1479,15 @@ def new_board_codes(ctx, conn, days: int) -> set:
     return {i for i, n in enumerate(vals) if n in names}
 
 
+def region_entrants(ctx, conn, here: np.ndarray, rows: np.ndarray, days: int = 90) -> list:
+    """entrants() of the region (`here`: all its roles) that have a role in the filtered `rows`,
+    counted there. An employer that has been here for years is not new because it now has a
+    first role inside the filter."""
+    cnt = np.bincount(ctx.ix.company[rows], minlength=ctx.C + 1)
+    out = [(c, int(cnt[c]), f) for c, _n, f in entrants(ctx, here, days, new_board_codes(ctx, conn, days)) if cnt[c]]
+    return sorted(out, key=lambda t: -t[1])
+
+
 def entrants(ctx, rows: np.ndarray, days: int = 90, exclude: Optional[set] = None) -> list:
     """[(company code, roles in `rows`, first seen ts)] for employers first appearing in `rows`
     within `days` that were in the index before (a brand-new employer is a new board), leaving
@@ -1328,23 +1508,40 @@ def entrants(ctx, rows: np.ndarray, days: int = 90, exclude: Optional[set] = Non
     return out
 
 
+REGION_KINDS = ("country", "state", "city")
+GEO_PARAMS = REGION_KINDS + ("region",)            # every parameter that says where
+
+
 def _region_list(items, ctx=None) -> list:
     out = []
     for it in items:
         kind, _, key = it.partition(":")
         kind, key = kind.strip().lower(), key.strip().lower()
-        if kind not in ("country", "city") or not key:
-            raise ValueError(f"Region {it!r} must look like country:india or city:bengaluru.")
-        if kind == "country":
-            key = COUNTRY_ALIASES.get(key, key)
-        out.append((kind, key))
-    return out
+        if kind not in REGION_KINDS or not key:
+            raise ValueError(f"Region {it!r} must look like country:india, state:in-ka or city:bengaluru.")
+        out.append((kind, _norm_values(kind, [key])[0] if key != "*" else key))
+    return list(dict.fromkeys(out))
+
+
+def region_param(query: dict) -> tuple:
+    """(places in region=, values that are not places). Like every other filter, a value we cannot
+    read matches nothing and is reported, never dropped in silence."""
+    regs, bad = [], []
+    for it in _list(query, "region"):
+        try:
+            regs += _region_list([it])
+        except ValueError:
+            bad.append(it)
+    return list(dict.fromkeys(regs)), bad
 
 
 def region_query(query: dict, regions) -> dict:
-    """The query with country/city replaced by the given (kind, key) regions."""
-    q = {k: v for k, v in query.items() if k not in ("country", "city")}
-    for kind in ("country", "city"):
+    """The query with its place replaced by the given (kind, key) regions."""
+    q = {k: v for k, v in query.items() if k not in GEO_PARAMS}
+    if "region" in query and len(regions) > 1:
+        q["region"] = [",".join(f"{kd}:{k}" for kd, k in regions)]
+        return q
+    for kind in REGION_KINDS:
         vals = [k for kd, k in regions if kd == kind]
         if vals:
             q[kind] = [",".join(vals)]
@@ -1359,10 +1556,34 @@ def region_obj(regions) -> dict:
             "key": ",".join(v for _, v in regions), "label": " + ".join(label_of(k, v) for k, v in regions)}
 
 
-def regions_from_query(query: dict) -> list:
-    out = [("country", COUNTRY_ALIASES.get(v.lower(), v.lower())) for v in _list(query, "country")]
-    out += [("city", v.lower()) for v in _list(query, "city")]
+def region_countries(ctx, regions, rows: np.ndarray) -> set:
+    """The countries a region is in, for "foreign" and for peers: named, or its states' country, or
+    where most of a city's roles are."""
+    out = {k for kd, k in regions if kd == "country"} | {state_regions.country_of(k) for kd, k in regions if kd == "state"}
+    out.discard(None)
+    if not out and len(rows):
+        cc, ck = ctx.dim("country")
+        top = top_counts(cc[rows], ck, 1)
+        out = {top[0][0]} if top else set()
     return out
+
+
+GEO_KEYS = GEO_PARAMS + ("exclude_aggregators",)
+
+
+def region_rows(ctx, conn, query: dict) -> np.ndarray:
+    """Every live employer role in the query's region, whatever other filters are on. "Is this
+    employer here?" is asked of these rows: judged on the filtered ones, an employer with forty
+    junior roles was listed as absent as soon as Level = Experienced was set."""
+    q = {k: v for k, v in query.items() if k in GEO_KEYS}
+    sel = parse_filters(ctx, conn, q)
+    return sel.rows[ctx.noagg[sel.rows]]
+
+
+def regions_from_query(query: dict) -> list:
+    if _list(query, "region"):
+        return region_param(query)[0]
+    return [(kind, v) for kind in REGION_KINDS for v in _norm_values(kind, _list(query, kind))]
 
 
 def theme_keywords(items: list) -> list:
@@ -1427,10 +1648,13 @@ def _flow_filters(query: dict, applied: dict) -> tuple:
 def growth_fn(ctx, conn, sel: Sel):
     """skill -> growth_4w from the weekly table, or None when the filters cannot be split there."""
     flow = flow_or_none(conn)
-    if flow is None or set(sel.applied) - {"exclude_aggregators", "country", "level"}:
+    field = [d for d in ("function", "category") if sel.applied.get(d)]
+    # A function is the prefix of its categories. A leaf is finer than the weekly skill table, so it has no figure.
+    if (flow is None or set(sel.applied) - {"exclude_aggregators", "country", "level", "function", "category"} or len(field) > 1
+            or any(c.count("/") >= 2 for c in sel.applied.get("category", ()))):
         return lambda s: None
     countries, levels = _flow_filters({}, sel.applied)
-    mat, idx = flow.skill_matrix(countries, levels)
+    mat, idx = flow.skill_matrix(countries, levels, sel.applied[field[0]] if field else ())
 
     def g(skill):
         i = idx.get(skill)
@@ -1463,7 +1687,7 @@ def has_skill(ctx) -> np.ndarray:
 def lm_meta(ctx, conn, query):
     rows = np.flatnonzero(ctx.live())
     dims = {}
-    for dim, cap in (("country", None), ("city", 2500), ("function", None), ("category", None),
+    for dim, cap in (("country", None), ("state", None), ("city", 2500), ("function", None), ("category", None),
                      ("seniority", None), ("education", None), ("yoe", None), ("level", None),
                      ("arrangement", None), ("sector", None), ("industry", 400), ("funding_stage", None),
                      ("listed", None), ("hq", None), ("cap_band", None), ("employee_band", None)):
@@ -1487,6 +1711,8 @@ def lm_meta(ctx, conn, query):
         for r in dims["city"]:
             i = ctx.key_index("city").get(r["key"])
             r["country"] = sk[best[i][0]] if i in best else None
+    for r in dims["state"]:
+        r["country"] = state_regions.country_of(r["key"])
     st = skill_stats(ctx, ctx.live())
     order = [i for i in np.argsort(-st["roles"], kind="stable")[:300] if st["roles"][i] > 0]
     sv = ctx.ix.v_skill.values
@@ -1563,7 +1789,7 @@ def lm_breakdown(ctx, conn, query):
 
 
 # ---------------------------------------------------------------------------------------
-# lm_skills, lm_concepts, lm_curriculum
+# lm_skills, lm_concepts (lm_curriculum is in labour_market_edu.py)
 # ---------------------------------------------------------------------------------------
 GROWTH_BASIS = "weekly first-seen mentions, last 4 complete weeks vs the 4 before"
 
@@ -1599,7 +1825,8 @@ def lm_skills(ctx, conn, query):
             cooccur.append({"skill": sv[i], "co_roles": int(cnt[i]), "lift": _r(lift, 2)})
             if len(cooccur) >= 25:
                 break
-    res = sel.env(roles_with_skills=int(has_skill(ctx)[sel.rows].sum()), growth_basis=GROWTH_BASIS, skills=out,
+    scope = labour_market_gov.mark_growth(ctx, conn, sel, out)
+    res = sel.env(roles_with_skills=int(has_skill(ctx)[sel.rows].sum()), growth_basis=GROWTH_BASIS, growth_scope=scope, skills=out,
                   method=METHOD_ROLES + " share = roles naming the skill / filtered roles.")
     if cooccur is not None:
         res["cooccur"] = cooccur
@@ -1911,63 +2138,6 @@ def lm_concepts(ctx, conn, query):
                    "route finds a sample, not every mention; the skill and title routes cover every role.")
 
 
-def lm_curriculum(ctx, conn, query):
-    pid = _q1(query, "programme").lower()
-    prog = None
-    taught = [t.lower() for t in _list(query, "taught")]
-    defaults = None
-    if pid:
-        prog = PROGRAMME_BY_ID.get(pid)
-        if prog is None:
-            import programmes as _cat          # the tiered catalogue (programmes.json) is accepted too
-            cp = _cat.get(pid)
-            if cp is None:
-                raise ValueError(f"Unknown programme {pid!r}. Presets: {', '.join(PROGRAMME_BY_ID)}; "
-                                 "catalogue ids come from lm_programmes.")
-            prog = (cp["id"], cp["name"], cp["functions"], _cat.skills_of(cp, _q1(query, "specialisation")))
-        taught = list(dict.fromkeys(taught + prog[3]))
-        if "*" not in _list(query, "function"):
-            defaults = {"function": prog[2]}
-    sel = parse_filters(ctx, conn, query, defaults=defaults)
-    taught = list(dict.fromkeys(taught))[:200]
-    sv = ctx.ix.v_skill
-    codes = [sv.codes[t] for t in taught if t in sv.codes]
-    unknown = [t for t in taught if t not in sv.codes]
-    st = skill_stats(ctx, sel.mask)
-    g = growth_fn(ctx, conn, sel)
-    limit = _int(_q1(query, "limit"), 25, 1, 100)
-    cov_mask = np.zeros(ctx.n, dtype=bool)
-    for t in taught:
-        cov_mask[ctx.skill_rows(t)] = True
-    hit = int((cov_mask & sel.mask).sum())
-    tagged = int(has_skill(ctx)[sel.rows].sum())
-    mentions = int(st["roles"].sum())
-    taught_m = int(sum(st["roles"][c] for c in codes))
-    tset = set(codes)
-    demand = [i for i in np.argsort(-st["roles"], kind="stable") if st["roles"][i] > 0 and i not in tset][:limit]
-    thresh = max(1, int(0.001 * sel.total))
-    low = sorted([c for c in codes if st["roles"][c] < thresh], key=lambda c: st["roles"][c])[:limit]
-    tsorted = sorted(codes, key=lambda c: -st["roles"][c])
-    def row(c, t=None):
-        r = skill_row(ctx, sel, c, g)
-        r.pop("top_companies")
-        if t is not None:
-            r = {"skill": r["skill"], "taught": t, **{k: v for k, v in r.items() if k != "skill"}}
-        return r
-    return sel.env(
-        roles_with_skills=tagged,
-        programme=({"id": prog[0], "name": prog[1], "functions": prog[2]} if prog else None),
-        taught=taught, taught_unknown=unknown,
-        coverage=_r(hit / sel.total) if sel.total else None,
-        coverage_of_tagged=_r(hit / tagged) if tagged else None,
-        demand_weighted_coverage=_r(taught_m / mentions) if mentions else None,
-        missing=[row(i) for i in demand],
-        low_demand=[{k: v for k, v in row(c).items() if k in ("skill", "roles", "share", "new_30d", "growth_4w")} for c in low],
-        skills=[row(c, True) for c in tsorted[:200]],
-        method=METHOD_ROLES + " coverage = filtered roles naming at least one taught skill / filtered roles; "
-        "demand_weighted_coverage = taught-skill mentions / all skill mentions.")
-
-
 # ---------------------------------------------------------------------------------------
 # lm_employers, lm_flow
 # ---------------------------------------------------------------------------------------
@@ -2022,9 +2192,16 @@ def lm_flow(ctx, conn, query):
             applied[dim] = vals
         elif not (dim == "skill" and by == "skill"):
             unsupported.append(dim)
+    regs, bad_regions = region_param(query)
+    if regs or bad_regions:
+        if by == "skill":
+            unsupported.append("region")
+        else:
+            filt["region"] = regs
+            applied["region"] = [f"{k}:{v}" for k, v in regs]
     c = flow.complete
     if by == "skill":
-        mat, idx = flow.skill_matrix(filt.get("country", ()), filt.get("level", ()))
+        mat, idx = flow.skill_matrix(filt.get("country", ()), filt.get("level", ()), filt.get("category", ()))
         if keys:
             names = [k.lower() for k in keys if k.lower() in idx]
         else:
@@ -2037,6 +2214,10 @@ def lm_flow(ctx, conn, query):
     # plotted week: summing in a city we started reading later would draw a step as hiring.
     cities = set(filt.get("city", ())) | ({k for k, _ in series} if by == "city" else set())
     start = max([flow.first_valid] + [flow.city_start(x) for x in cities])
+    if regs and by != "skill":
+        start = max(start, flow.region_start(regs))
+    states = set(filt.get("state", ())) | ({k for k, _ in series} if by == "state" else set())
+    start = max([start] + [flow.region_start([("state", x)]) for x in states])
     wr = well_read_since(conn)
     if wr:          # and never before the first week that starts on a well-read panel day
         start = max(start, next((i for i, w in enumerate(flow.weeks) if w >= wr), start))
@@ -2052,8 +2233,10 @@ def lm_flow(ctx, conn, query):
                     "values": [int(x) for x in vals], "forecast": f, "forecast_refused": why})
     partial = int(series[0][1][c]) if series else 0
     return {"as_of": _iso(flow.built_at), "filters": applied, "unsupported_filters": unsupported,
+            **({"ignored": {"region": bad_regions}} if bad_regions else {}),
             "weeks": [w.isoformat() for w in flow.weeks[lo:c]],
             "history_starts": flow.weeks[start].isoformat(),
+            "plan_days": cap or None,          # set when a trial's window, not our history, cut the weeks
             "partial_week": {"week": flow.weeks[c].isoformat(), "roles": partial},
             "unit": "roles first seen by us per week", "series": out,
             "excluded_new_board_roles": flow.excluded,
@@ -2090,6 +2273,25 @@ def _foreign(ctx, rows: np.ndarray, region_countries: set) -> dict:
     return out
 
 
+# Where a list of arrivals comes from. Live postings alone cannot tell an arrival from an employer
+# whose older roles have closed, so they are only used when there is no daily panel to read.
+ENTRANTS_BASIS = {True: "daily panel, 30 days", False: "live postings, 90 days: an employer whose older roles closed can appear"}
+
+
+def measured(change: Optional[dict]) -> bool:
+    return bool(change) and change.get("arrived_total") is not None
+
+
+def read_since(regions, change: Optional[dict]) -> Optional[str]:
+    """When reading of the region began: the first well-read panel day, or the first week the region
+    itself was read at scale when that is later (from the weekly table, when it is in memory)."""
+    fl = _FLOW["flow"]
+    days = [((change or {}).get("baseline") or {}).get("from")]
+    if fl is not None and regions:
+        days.append(fl.weeks[min(fl.region_start(regions), fl.complete)].isoformat())
+    return max((d for d in days if d), default=None)
+
+
 def scorecard(ctx, conn, query: dict, limit: int, regions: list, market_total: int) -> dict:
     sel = parse_filters(ctx, conn, region_query(query, regions))
     rows = sel.rows[ctx.noagg[sel.rows]]
@@ -2103,15 +2305,13 @@ def scorecard(ctx, conn, query: dict, limit: int, regions: list, market_total: i
     lv = np.bincount(ctx.lvl[lrows], minlength=3) if len(lrows) else np.zeros(3, dtype=np.int64)
     fc, fk = ctx.dim("function")
     sc_, sk_ = ctx.dim("sector")
-    cc, ck = ctx.dim("country")
     co = ctx.ix.company[rows]
     sect = sc_[rows]
-    region_countries = {k for kd, k in regions if kd == "country"}
-    if not region_countries and total:       # a city: its dominant country
-        top = top_counts(cc[rows], ck, 1)
-        region_countries = {top[0][0]} if top else set()
-    ent = entrants(ctx, rows, exclude=new_board_codes(ctx, conn, 90))
+    here = region_rows(ctx, conn, region_query(query, regions))
+    change = labour_market_gov.region_change(ctx, conn, query, regions, int(len(here)), limit)
+    ent = region_entrants(ctx, conn, here, rows) if not measured(change) else []
     codes, _ = csr_take(ctx, rows)
+    fn_split, sec_split = split_counts(fc[rows], fk, total, limit, "function"), split_counts(sect, sk_, total, limit, "sector")
     sv = ctx.ix.v_skill.values
     sal = []
     if all(kd == "country" for kd, _ in regions):
@@ -2122,30 +2322,34 @@ def scorecard(ctx, conn, query: dict, limit: int, regions: list, market_total: i
     # The same region with none of the other filters: a scorecard that quietly carries a saved
     # level/sector/function filter reads as "the region has N roles" (a gov seat saw ~6k for
     # Bengaluru with level=experienced and sector filters on, against ~17.6k live roles).
-    other = {k: v for k, v in sel.applied.items() if k not in ("country", "city", "exclude_aggregators")}
+    other = {k: v for k, v in sel.applied.items() if k not in GEO_KEYS}
     region_total = total
     if other:
-        rq = {k: v for k, v in region_query(query, regions).items() if k in ("country", "city", "exclude_aggregators")}
-        rs_ = parse_filters(ctx, conn, rq)
-        region_total = int(len(rs_.rows[ctx.noagg[rs_.rows]]))
+        region_total = int(len(here))
     return {"region": region_obj(regions), "total": total, "region_total": region_total,
             "filters_excluded_roles": region_total - total, "other_filters": other, "filters": sel.applied,
             "share_of_market": _r(total / market_total) if market_total else None,
             "new_30d": int(ctx.newrow[rows].sum()),
             "levels": {k: _r(lv[i] / len(lrows)) if len(lrows) else None for i, k in enumerate(LEVELS)},
+            "level_counts": {k: int(lv[i]) for i, k in enumerate(LEVELS)},
             "levels_basis": "all levels (the level filter is not applied to these shares)"
                             if sel.applied.get("level") else "current filters",
-            "functions": [{"key": k, "label": label_of("function", k), "roles": n, "share": _r(n / total)}
-                          for k, n in top_counts(fc[rows], fk, limit)],
-            "sectors": [{"key": k, "roles": n, "share": _r(n / total)} for k, n in top_counts(sect, sk_, limit)],
+            "base": base_of(ctx, rows), "read_since": read_since(regions, change),
+            "functions": fn_split["rows"], "functions_rest": fn_split["rest"], "function_unclassified": fn_split["unclassified"],
+            "sectors": sec_split["rows"], "sectors_rest": sec_split["rest"], "sector_unclassified": sec_split["unclassified"],
             "sector_unclassified_share": _r((sect < 0).sum() / total) if total else None,
             "top_employers": [{"company": k, "roles": n, "share": _r(n / total)}
                               for k, n in top_counts(co, ctx.ix.v_company.values, limit, ctx.C + 1)],
             "top_skills": [{"skill": k, "roles": n, "share": _r(n / total)}
                            for k, n in top_counts(codes, sv, 15, len(sv))] if len(codes) else [],
-            "foreign": _foreign(ctx, rows, region_countries) if total else {},
-            "new_entrants": [{"company": ctx.ix.v_company.values[c], "roles": n, "first_seen": _day(f),
+            "foreign": _foreign(ctx, rows, region_countries(ctx, regions, here)) if total else {},
+            "change": change,
+            "new_entrants": [{"company": x["company"], "roles": x["roles"], "first_seen": x["first_seen"],
+                              "hq": x["hq"]["value"]} for x in change["arrived"]] if measured(change) else
+                            [{"company": ctx.ix.v_company.values[c], "roles": n, "first_seen": _day(f),
                               "hq": _attr(ctx, "hq", c)} for c, n, f in ent[:limit]],
+            "new_entrants_total": change["arrived_total"] if measured(change) else len(ent),
+            "new_entrants_basis": ENTRANTS_BASIS[measured(change)],
             "salary": sal[:6],
             "salary_note": "Median of the stated midpoint, country level only, roles that state pay."}
 
@@ -2153,21 +2357,27 @@ def scorecard(ctx, conn, query: dict, limit: int, regions: list, market_total: i
 def lm_region(ctx, conn, query):
     regions = regions_from_query(query)
     if not regions:
-        raise ValueError("lm_region needs country= and/or city=.")
+        raise ValueError("lm_region needs a place: region=state:in-ka,city:hosur, or country=, state= or city=.")
     limit = _int(_q1(query, "limit"), 10, 1, 50)
     mkt = parse_filters(ctx, conn, region_query(query, []))
     card = scorecard(ctx, conn, query, limit, regions, int(len(mkt.rows[ctx.noagg[mkt.rows]])))
     out = {"as_of": _iso(ctx.ix.loaded_at), **card}
-    out["method"] = (METHOD_ROLES + " foreign shows both bases: sourced HQ and inferred home. new_entrants are "
-                     "employers first appearing here within 90 days that were already in the index before.")
+    out["method"] = (METHOD_ROLES + " foreign shows both bases: sourced HQ and inferred home. new_entrants: see "
+                     "new_entrants_basis and change. functions and sectors with their _rest and _unclassified parts are every "
+                     "role, so their shares add up to 1. base.grade says what the figures can carry: thin means counts and "
+                     "lists only, too_few the postings only.")
     return out
 
 
 def lm_regions(ctx, conn, query):
     regs = _list(query, "regions")
     if not regs:
-        raise ValueError("regions= is required, e.g. regions=country:india,city:bengaluru.")
+        raise ValueError("regions= is required, e.g. regions=state:in-ka,city:bengaluru.")
     regions = _region_list(regs)[:LIMITS["regions"]]
+    if _q1(query, "peers").lower() == "auto":
+        here = region_rows(ctx, conn, region_query({}, regions[:1]))
+        regions += [p for p in default_peers(ctx, regions[:1], here) if p not in regions]
+        regions = regions[:LIMITS["regions"]]
     limit = _int(_q1(query, "limit"), 5, 1, 20)
     mkt = parse_filters(ctx, conn, region_query(query, []))
     mt = int(len(mkt.rows[ctx.noagg[mkt.rows]]))
@@ -2181,32 +2391,57 @@ def lm_regions(ctx, conn, query):
 
 
 def auto_peers(ctx, exclude: set, k: int = 5) -> list:
-    codes, keys = ctx.dim("country")
+    """The k largest countries by live roles, other than `exclude`."""
+    return largest_places(ctx, "country", None, exclude, k)
+
+
+def largest_places(ctx, kind: str, countries: Optional[set], exclude: set, k: int) -> list:
+    codes, keys = ctx.dim(kind)
     rows = np.flatnonzero(ctx.live())
-    cnt = np.bincount(codes[rows][codes[rows] >= 0], minlength=len(keys))
+    if countries:
+        cc, ck = ctx.dim("country")
+        ok = np.array([c in countries for c in ck] + [False])
+        rows = rows[ok[cc[rows]]]
+    c = codes[rows]
+    cnt = np.bincount(c[c >= 0], minlength=len(keys))
     out = []
     for i in np.argsort(-cnt, kind="stable"):
-        if keys[i] in NON_COUNTRY or keys[i] in exclude:
-            continue
-        out.append(("country", keys[i]))
-        if len(out) >= k:
+        if cnt[i] <= 0 or len(out) >= k:
             break
+        if keys[i] not in exclude and not (kind == "country" and keys[i] in NON_COUNTRY):
+            out.append((kind, keys[i]))
     return out
+
+
+PEERS = 3
+
+
+def default_peers(ctx, regions: list, here: np.ndarray, k: int = PEERS) -> list:
+    """Who a region is compared with when nobody was named: the largest places of the same kind in
+    the same country, so Bengaluru stands beside Hyderabad and not beside the United States. Only a
+    country is compared with countries. A saved group is compared at its first place's kind, without
+    its own members."""
+    kinds = [kd for kd, _ in regions]
+    kind = "country" if "country" in kinds else kinds[0]
+    own = {key for kd, key in regions if kd == kind}
+    if kind == "country":
+        return largest_places(ctx, "country", None, own, k)
+    if kind == "city" and "state" not in kinds:
+        return largest_places(ctx, "city", region_countries(ctx, regions, here), own, k)
+    own |= {state_regions.state_of(key, c) for kd, key in regions if kd == "city" for c in region_countries(ctx, regions, here)}
+    return largest_places(ctx, "state", region_countries(ctx, regions, here), own, k)
 
 
 def lm_fdi(ctx, conn, query):
     regions = regions_from_query(query)
     if not regions:
-        raise ValueError("lm_fdi needs country= and/or city= for the region.")
+        raise ValueError("lm_fdi needs a place: region=state:in-ka, or country=, state= or city=.")
     limit = _int(_q1(query, "limit"), 25, 1, 100)
     min_peer = _int(_q1(query, "min_peer_roles"), 10, 1, 100000)
     sel = parse_filters(ctx, conn, query)
     rows = sel.rows[ctx.noagg[sel.rows]]
-    rcountries = {k for kd, k in regions if kd == "country"}
-    cc, ck = ctx.dim("country")
-    if not rcountries:
-        top = top_counts(cc[rows], ck, 1)
-        rcountries = {top[0][0]} if top else set()
+    here = region_rows(ctx, conn, query)
+    rcountries = region_countries(ctx, regions, here)
     g30 = growth_window(conn, query, 30)
     rows_s, b = company_rows(ctx, sel)
     cnt = np.diff(b)
@@ -2232,13 +2467,20 @@ def lm_fdi(ctx, conn, query):
                   "experienced_roles"):
             r.pop(k, None)
         foreign_inferred.append(r)
-    ent_rows = []
-    for c, n, f in entrants(ctx, rows, exclude=new_board_codes(ctx, conn, 90))[:limit]:
+    change = labour_market_gov.region_change(ctx, conn, query, regions, int(len(here)), limit)
+    ent_rows, ent_all = [], region_entrants(ctx, conn, here, rows) if not measured(change) else []
+    if measured(change):
+        ent_rows = [{"company": x["company"], "roles": x["roles"], "first_seen_in_region": x["first_seen"],
+                     "roles_elsewhere": max(0, x["roles_everywhere"] - x["roles"]), "hq": x["hq"], "home": x["home"],
+                     "sector": x["sector"]} for x in change["arrived"]]
+    for c, n, f in ent_all[:limit]:
         ent_rows.append({"company": ctx.ix.v_company.values[c], "roles": n, "first_seen_in_region": _day(f),
                          "roles_elsewhere": int(co_roles(ctx)[c]) - n, "hq": hq_obj(ctx, c)})
-    peers = _region_list(_list(query, "peers"))[:LIMITS["regions"]] if _list(query, "peers") else auto_peers(ctx, rcountries)
+    peers = _region_list(_list(query, "peers"))[:LIMITS["regions"]] if _list(query, "peers") else default_peers(ctx, regions, here)
+    in_filter = np.zeros(ctx.C + 1, dtype=bool)
+    in_filter[ctx.ix.company[rows]] = True
     in_region = np.zeros(ctx.C + 1, dtype=bool)
-    in_region[ctx.ix.company[rows]] = True
+    in_region[ctx.ix.company[here]] = True
     peer_roles = np.zeros(ctx.C + 1, dtype=np.int64)
     peer_new = np.zeros(ctx.C + 1, dtype=np.int64)
     by_peer = {}
@@ -2249,8 +2491,10 @@ def lm_fdi(ctx, conn, query):
         peer_roles += pc
         peer_new += np.bincount(ctx.ix.company[pr], weights=ctx.newrow[pr], minlength=ctx.C + 1).astype(np.int64)
         by_peer[f"{kd}:{k}"] = pc
-    cand = np.flatnonzero((peer_roles >= min_peer) & ~in_region)
-    cand = cand[np.argsort(-peer_roles[cand], kind="stable")][:limit]
+    enough = peer_roles >= min_peer
+    outside = int((enough & in_region & ~in_filter).sum())
+    absent = np.flatnonzero(enough & ~in_region)
+    cand = absent[np.argsort(-peer_roles[absent], kind="stable")][:limit]
     names = ctx.ix.v_company.values
     prospects = []
     for c in cand:
@@ -2267,28 +2511,36 @@ def lm_fdi(ctx, conn, query):
                    peers=[{"id": f"{k}:{v}", "label": label_of(k, v)} for k, v in peers],
                    foreign_sourced=foreign_sourced, foreign_inferred=foreign_inferred, entrants=ent_rows,
                    prospects=prospects,
+                   foreign_sourced_total=len(sourced), foreign_inferred_total=len(inferred),
+                   entrants_total=change["arrived_total"] if measured(change) else len(ent_all),
+                   entrants_basis=ENTRANTS_BASIS[measured(change)], change=change, base=base_of(ctx, rows),
+                   prospects_total=int(len(absent)), here_outside_filter_total=outside,
                    method=METHOD_ROLES + " foreign_sourced uses the sourced HQ country, foreign_inferred only employers "
-                   "with no sourced HQ and uses the inferred home; prospects hire in the peer regions and not here.")
+                   "with no sourced HQ and uses the inferred home; prospects hire in the peer regions under these filters "
+                   "and have no live role here of any kind on the boards we read. here_outside_filter_total counts "
+                   "employers that hire in the peer regions under these filters and here only outside them. Each list is "
+                   "cut at limit; the *_total fields are the full counts.")
 
 
 def lm_clusters(ctx, conn, query):
     cand_kind = _q1(query, "candidates", "country").lower()
-    if cand_kind not in ("country", "city"):
-        raise ValueError("candidates must be country or city.")
+    if cand_kind not in REGION_KINDS:
+        raise ValueError("candidates must be country, state or city.")
     within = COUNTRY_ALIASES.get(_q1(query, "within").lower(), _q1(query, "within").lower())
     min_roles = _int(_q1(query, "min_roles"), 30, 1, 1000000)
     limit = _int(_q1(query, "limit"), 30, 1, 100)
     w = {"demand": _flt(_q1(query, "w_demand"), 0.4), "growth": _flt(_q1(query, "w_growth"), 0.25),
-         "experienced": _flt(_q1(query, "w_experienced"), 0.2), "competition": _flt(_q1(query, "w_competition"), 0.15)}
+         "experienced": _flt(_q1(query, "w_experienced"), 0.2), "competition": _flt(_q1(query, "w_competition"), 0.15),
+         "balance": _flt(_q1(query, "w_balance"), 0.0)}
     w = {k: max(0.0, v) for k, v in w.items()}
     if not sum(w.values()):
         raise ValueError("At least one weight must be above zero.")
-    sel = parse_filters(ctx, conn, query, skip=("country", "city"))
+    sel = parse_filters(ctx, conn, query, skip=GEO_PARAMS)
     rows = sel.rows[ctx.noagg[sel.rows]]
     codes, keys = ctx.dim(cand_kind)
     g = codes[rows]
     sc, sk = ctx.dim("country")
-    if cand_kind == "city":
+    if cand_kind != "country":
         S = len(sk) + 1
         ok = (g >= 0) & (sc[rows] >= 0)
         u, n = np.unique(g[ok].astype(np.int64) * S + sc[rows][ok], return_counts=True)
@@ -2311,10 +2563,10 @@ def lm_clusters(ctx, conn, query):
     # level=experienced filter would make it 1.0 everywhere and the component meaningless.
     exp_n, exp_d = a["exp"], a["roles"]
     if sel.applied.get("level"):
-        s2 = parse_filters(ctx, conn, query, skip=("country", "city", "level"))
+        s2 = parse_filters(ctx, conn, query, skip=GEO_PARAMS + ("level",))
         r2 = s2.rows[ctx.noagg[s2.rows]]
         g2 = codes[r2]
-        if cand_kind == "city":
+        if cand_kind != "country":
             if within:
                 g2 = np.where(keep[g2], g2, -1)
         else:
@@ -2328,11 +2580,11 @@ def lm_clusters(ctx, conn, query):
     np.maximum.at(topc, pair // (ctx.C + 1), pc)
     cand = [i for i in range(K) if a["roles"][i] >= min_roles]
     growth, basis = {}, ""
-    if cand_kind == "country":
+    if cand_kind != "city":
         flow = flow_or_none(conn)
         if flow is not None:
-            filt = {d: set(sel.applied[d]) for d in FLOW_DIMS if d in sel.applied and d != "country"}
-            for key, vec in flow.series(filt, "country", None, top=10 ** 6):
+            filt = {d: set(sel.applied[d]) for d in FLOW_DIMS if d in sel.applied and d not in GEO_PARAMS}
+            for key, vec in flow.series(filt, cand_kind, None, top=10 ** 6):
                 growth[key] = flow.growth_4w(vec)
             basis = "weekly_flow_filtered"
     else:
@@ -2348,33 +2600,42 @@ def lm_clusters(ctx, conn, query):
             except Exception:
                 conn.rollback()
     vals = {i: growth.get(keys[i]) for i in cand}
-    known = sorted(v for v in vals.values() if v is not None)
-    med = known[len(known) // 2] if known else 0.0
     def scale(xs):
-        lo, hi = min(xs), max(xs)
-        return [0.5 if hi == lo else (x - lo) / (hi - lo) for x in xs]
+        """0..1 across the candidates; None (no reading) stays None and is left out of the row's mean."""
+        known = [x for x in xs if x is not None]
+        if not known:
+            return [None] * len(xs)
+        lo, hi = min(known), max(known)
+        return [None if x is None else 0.5 if hi == lo else (x - lo) / (hi - lo) for x in xs]
     comp = {}
     if cand:
         comp["demand"] = scale([float(a["roles"][i]) for i in cand])
-        comp["growth"] = scale([vals[i] if vals[i] is not None else med for i in cand])
+        comp["growth"] = scale([vals[i] for i in cand])
         comp["experienced"] = scale([exp_n[i] / exp_d[i] if exp_d[i] else 0.0 for i in cand])
         comp["competition"] = scale([math.log1p(a["employers"][i]) for i in cand])
+        comp["balance"] = scale([1.0 - topc[i] / a["roles"][i] for i in cand])
     sw = sum(w.values())
     out = []
     for j, i in enumerate(cand):
         c = {k: _r(comp[k][j], 3) for k in comp}
+        used = {k: w[k] for k in w if comp[k][j] is not None}      # no growth reading: scored on the rest
+        den = sum(used.values())
         out.append({"key": keys[i], "label": label_of(cand_kind, keys[i]),
-                    "country": sk[dom[i][0]] if cand_kind == "city" and i in dom else (keys[i] if cand_kind == "country" else None),
-                    "score": _r(100 * sum(w[k] * comp[k][j] for k in w) / sw, 1),
+                    "country": sk[dom[i][0]] if cand_kind != "country" and i in dom else (keys[i] if cand_kind == "country" else None),
+                    "score": _r(100 * sum(v * comp[k][j] for k, v in used.items()) / den, 1) if den else None,
                     "roles": int(a["roles"][i]), "new_30d": int(a["new"][i]), "growth": _r(vals[i]),
                     "growth_basis": basis if vals[i] is not None else None,
                     "experienced_share": _r(exp_n[i] / exp_d[i]) if exp_d[i] else None, "employers": int(a["employers"][i]),
-                    "top_employer_share": _r(topc[i] / a["roles"][i]), "components": c})
-    out.sort(key=lambda r: -r["score"])
+                    "top_employer_share": _r(topc[i] / a["roles"][i]), "components": c, "_i": i})
+    out.sort(key=lambda r: -(r["score"] if r["score"] is not None else -1))
+    for r in out[:limit]:
+        r["grade"] = base_of(ctx, rows[g == r.pop("_i")])["grade"]
     return sel.env(candidates=cand_kind, within=within or None,
                    weights={k: _r(v / sw, 3) for k, v in w.items()}, rows=out[:limit],
                    method="Each component is min-max scaled across the candidates (0..1); score = weighted mean x 100. "
-                          "competition is the breadth of the employer base (log of distinct employers), not contest.")
+                          "competition is the breadth of the employer base (log of distinct employers): more employers score "
+                          "higher. balance is 1 - the largest employer's share of the roles. A candidate with no growth "
+                          "reading has components.growth null and is scored on its other parts.")
 
 
 # ---------------------------------------------------------------------------------------
@@ -2788,7 +3049,7 @@ def lm_radar(ctx, conn, query):
 # ---------------------------------------------------------------------------------------
 ENDPOINTS = {
     "lm_meta": lm_meta, "lm_breakdown": lm_breakdown, "lm_skills": lm_skills, "lm_concepts": lm_concepts,
-    "lm_curriculum": lm_curriculum, "lm_employers": lm_employers, "lm_flow": lm_flow, "lm_region": lm_region,
+    "lm_employers": lm_employers, "lm_flow": lm_flow, "lm_region": lm_region,
     "lm_regions": lm_regions, "lm_fdi": lm_fdi, "lm_clusters": lm_clusters, "lm_portfolio": lm_portfolio,
     "lm_peers": lm_peers, "lm_screener": lm_screener, "lm_market_map": lm_market_map, "lm_radar": lm_radar,
     "lm_search": lm_search, "lm_concept_check": lm_concept_check, "lm_skill_tree": lm_skill_tree, "lm_resolve": lm_resolve, "lm_portfolio_skills": lm_portfolio_skills,
@@ -2809,3 +3070,5 @@ def compute(conn, sub: str, query: dict, ix) -> dict:
 # Universities workspace endpoints live in labour_market_edu.py (it imports this module, so it
 # registers itself last).
 import labour_market_edu  # noqa: E402,F401  (registers its endpoints into ENDPOINTS)
+import lm_roles  # noqa: E402,F401  (the evidence drawer's endpoint, shared by every audience)
+import labour_market_gov  # noqa: E402  (lm_coverage, and the panel side of lm_region and lm_fdi)

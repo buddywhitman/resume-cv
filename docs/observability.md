@@ -221,6 +221,7 @@ here no longer exists in the code.
 | `map_apply_click` | browser | Apply pressed from the map |
 | `map_signin_click` | browser | sign-in pressed from the map |
 | `map_upgrade_click` | browser | upgrade pressed from the map |
+| `workspace_action` | browser | a B2B workspace tab was opened or an action used: `tab` and `action` (`open`, `export`), never a company, ticker or filter value |
 | `index_chart_used` | browser | the /index chart is zoomed, panned or hovered (once per action) |
 | `user_signed_up` | server | Clerk `user.created`, with `signup_method` and `email_kind` |
 | `user_deleted` | server | Clerk `user.deleted` |
@@ -308,3 +309,24 @@ here no longer exists in the code.
   `$feature_flag_called`; the event carries `$feature/<flag>` and, with one flag, `variant`. A flag that
   does not exist adds nothing, so a new experiment is: create the flag in PostHog, branch on
   `posthog.getFeatureFlag(<flag>)` where the copy changes, and add the flag to `EXPERIMENT_FLAGS`.
+
+## The B2B workspace: what a customer watches stays out
+
+A fund's watchlist is close to its book, so the workspace (`#intelScreen`) is treated differently
+from the rest of the app.
+
+- **PostHog.** `wsClean` in `src/app.js` runs last in `before_send`. While the workspace is open it
+  drops automatic events (clicks, rage and dead clicks, heatmaps, snapshots) and quoted names in
+  exceptions; in every event, open or not, it cuts `#intel/<tab>?...` back to the tab and removes
+  `entity`/`ticker` parameters. `get_current_url` does the same where the library reads the address
+  itself, because the first URL of a visit also travels with feature-flag requests, which skip
+  `before_send`. Session replay is stopped in the workspace even with consent; the root carries
+  `ph-no-capture` as a second lock.
+- **Clarity** is not loaded in the workspace and is stopped when someone enters it.
+- **Sentry and Axiom.** `telemetry.redact_watchlist` keeps the endpoint and harmless parameters
+  (`days`, `dim`, `group`, ...) of an `/api/intel` or `/v1/intel` URL and drops the rest.
+- What we still count: `workspace_action`, by tab and action.
+
+`tests/test_intel_privacy_e2e.py` opens a comparison and a watchlist against a stub analytics host
+and fails if any request names a test ticker. Run it against the real library after a PostHog
+upgrade: `POSTHOG_ARRAY_JS=array.js python tests/test_intel_privacy_e2e.py`.

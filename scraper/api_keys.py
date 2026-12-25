@@ -169,6 +169,14 @@ def active_key_count(conn, clerk_id: str = "", org_key: str = "") -> int:
     return sum(1 for k in list_keys(conn, clerk_id, org_key) if not k.get("revoked_at"))
 
 
+def is_personal(conn, key_id: int, clerk_id: str) -> bool:
+    """Whether the key is this person's own and not an organisation's."""
+    with conn.cursor() as cur:
+        cur.execute("SELECT 1 FROM api_keys WHERE id = %s AND clerk_id = %s AND COALESCE(org_key, '') = '';",
+                    (key_id, clerk_id))
+        return cur.fetchone() is not None
+
+
 def revoke(conn, key_id: int, clerk_id: str = "", org_key: str = "") -> bool:
     """Revocation is scoped to the owner: knowing a key's row id is not authorisation."""
     with conn.cursor() as cur:

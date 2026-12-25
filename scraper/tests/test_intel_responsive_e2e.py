@@ -87,6 +87,10 @@ async def new_page(browser, width, scheme, persona, height=None):
 
 async def go(page, tab, mobile=False):
     root = "#iaDrawer" if mobile else "#iaNav"
+    if not await page.locator(f"{root} [data-itab='{tab}']").count():      # a page under a tab: reached from its More row or a link
+        await page.evaluate("t => iaShow(t)", tab)
+        await settle(page, tab)
+        return
     if mobile:
         await page.click("#iaHdrBurger")
     if not await page.locator(f"{root} [data-itab='{tab}']").is_visible():

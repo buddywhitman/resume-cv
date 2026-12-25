@@ -1,4 +1,4 @@
-"""One-page shareable briefs: /brief/vc/<slug> and /brief/uni/<slug>.
+"""One-page shareable briefs: /brief/vc/<slug>, /brief/uni/<slug> and /brief/gov/<slug>.
 
 A brief is a stored question, not a stored answer. The `briefs` row holds who it is for and
 which employers or programme it covers; the page reads the same cached intel endpoints the
@@ -9,6 +9,11 @@ Unlisted, not secret: the slug carries 8 random hex characters so nobody can wal
 and every page is noindex. A brief shows only market data we already publish to seat holders
 (same-store index, posting lifecycle, skill share, stated-sponsorship breaks), never a user's
 data, so a forwarded link leaks nothing private.
+
+A regional brief (gov) can also be frozen: a second row holds the figures themselves with their date, so
+a number quoted in a legislature is still there months later. A frozen page is drawn from that row and
+never reads the index again; it links to the live one. Analysts and admins of a government organisation
+make, freeze and revoke their own (`POST /api/intel/brief`); a revoked link answers 404.
 
 Created by an admin (`POST /api/admin/briefs`) or from the shell:
 
@@ -28,7 +33,7 @@ from typing import Callable, Optional
 SCHEMA_SQL = """
 CREATE TABLE IF NOT EXISTS briefs (
     slug           TEXT PRIMARY KEY,
-    kind           TEXT NOT NULL CHECK (kind IN ('vc', 'uni')),
+    kind           TEXT NOT NULL CHECK (kind IN ('vc', 'uni', 'gov')),
     title          TEXT NOT NULL,
     spec           JSONB NOT NULL,
     created_at     TIMESTAMPTZ NOT NULL DEFAULT NOW(),
@@ -36,9 +41,21 @@ CREATE TABLE IF NOT EXISTS briefs (
     views          INTEGER NOT NULL DEFAULT 0,
     last_viewed_at TIMESTAMPTZ
 );
+ALTER TABLE briefs ADD COLUMN IF NOT EXISTS org_key    TEXT;         -- who may freeze and revoke it (gov)
+ALTER TABLE briefs ADD COLUMN IF NOT EXISTS snapshot   JSONB;        -- the figures of a frozen brief
+ALTER TABLE briefs ADD COLUMN IF NOT EXISTS frozen_at  TIMESTAMPTZ;
+ALTER TABLE briefs ADD COLUMN IF NOT EXISTS live_slug  TEXT;         -- the live brief a frozen one was taken from
+ALTER TABLE briefs ADD COLUMN IF NOT EXISTS revoked_at TIMESTAMPTZ;
+DO $$ BEGIN
+    IF EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'briefs_kind_check'
+               AND conrelid = 'briefs'::regclass AND position('gov' in pg_get_constraintdef(oid)) = 0) THEN
+        ALTER TABLE briefs DROP CONSTRAINT briefs_kind_check;
+        ALTER TABLE briefs ADD CONSTRAINT briefs_kind_check CHECK (kind IN ('vc', 'uni', 'gov'));
+    END IF;
+END $$;
 """
 
-KINDS = ("vc", "uni")
+KINDS = ("vc", "uni", "gov")
 MAX_COMPANIES = 8            # one printed page; intel.compare caps a chart at 8 too
 SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9-]{2,80}$")
 # Countries as the panel keys them (jobs.location_scope).
@@ -82,6 +99,18 @@ def normalise(kind: str, body: dict) -> tuple:
         spec["peers"] = _names(body.get("peers"), MAX_COMPANIES - len(spec["portfolio"]))
         if not spec["portfolio"]:
             errs.append("portfolio needs at least one company")
+    elif kind == "gov":
+        import labour_market as lm
+        for key, cap in (("region", 30), ("peers", MAX_PEERS)):
+            regs, bad = lm.region_param({"region": _names(body.get(key), 30)})
+            if bad:
+                errs.append(f"{key}: {', '.join(bad)} is not a place like state:in-ka, city:pune or country:india")
+            spec[key] = [f"{k}:{v}" for k, v in regs][:cap]
+        if not spec["region"]:
+            errs.append("region needs at least one place")
+        spec["region_name"] = re.sub(r"\s+", " ", str(body.get("region_name") or "")).strip()[:80]
+        spec["sector"] = [s.lower() for s in _names(body.get("sector"), 10)]
+        spec["level"] = [v for v in _names(body.get("level"), 3) if v in lm.LEVELS]
     else:
         import labour_market as lm
         prog = str(body.get("programme") or "").strip().lower()
@@ -99,14 +128,14 @@ def normalise(kind: str, body: dict) -> tuple:
     return spec, errs
 
 
-def create(conn, kind: str, body: dict, created_by: str = "") -> dict:
+def create(conn, kind: str, body: dict, created_by: str = "", org_key: Optional[str] = None) -> dict:
     spec, errs = normalise(kind, body)
     if errs:
         raise ValueError("; ".join(errs))
     slug = slugify(spec["title"])
     with conn.cursor() as cur:
-        cur.execute("INSERT INTO briefs (slug, kind, title, spec, created_by) VALUES (%s, %s, %s, %s, %s);",
-                    (slug, kind, spec["title"], json.dumps(spec), created_by or None))
+        cur.execute("INSERT INTO briefs (slug, kind, title, spec, created_by, org_key) VALUES (%s, %s, %s, %s, %s, %s);",
+                    (slug, kind, spec["title"], json.dumps(spec), created_by or None, org_key))
     conn.commit()
     return {"slug": slug, "kind": kind, "url": f"/brief/{kind}/{slug}", "spec": spec}
 
@@ -117,15 +146,70 @@ def load(conn, kind: str, slug: str, count_view: bool = True) -> Optional[dict]:
     with conn.cursor() as cur:
         if count_view:
             cur.execute("""UPDATE briefs SET views = views + 1, last_viewed_at = NOW()
-                           WHERE slug = %s AND kind = %s RETURNING spec, created_at, views;""", (slug, kind))
+                           WHERE slug = %s AND kind = %s AND revoked_at IS NULL
+                           RETURNING spec, created_at, views, snapshot, frozen_at, live_slug;""", (slug, kind))
         else:
-            cur.execute("SELECT spec, created_at, views FROM briefs WHERE slug = %s AND kind = %s;", (slug, kind))
+            cur.execute("""SELECT spec, created_at, views, snapshot, frozen_at, live_slug FROM briefs
+                           WHERE slug = %s AND kind = %s AND revoked_at IS NULL;""", (slug, kind))
         row = cur.fetchone()
     conn.commit()
     if not row:
         return None
     spec = row[0] if isinstance(row[0], dict) else json.loads(row[0])
-    return {"slug": slug, "kind": kind, "spec": spec, "created_at": row[1], "views": row[2]}
+    return {"slug": slug, "kind": kind, "spec": spec, "created_at": row[1], "views": row[2],
+            "snapshot": row[3], "frozen_at": row[4], "live_slug": row[5]}
+
+
+# ---- An organisation's own regional briefs. org_key None = our staff, who see and manage every one. ----
+def _own(conn, slug: str, org_key: Optional[str]) -> dict:
+    """The live-or-frozen gov brief `slug` if this organisation may change it; LookupError otherwise,
+    which reads the same whether it belongs to somebody else or does not exist."""
+    b = load(conn, "gov", slug, count_view=False)
+    if b and org_key:
+        with conn.cursor() as cur:
+            cur.execute("SELECT org_key FROM briefs WHERE slug = %s;", (slug,))
+            if (cur.fetchone() or [None])[0] != org_key:
+                b = None
+        conn.commit()
+    if not b:
+        raise LookupError("No such brief in your organisation.")
+    return b
+
+
+def freeze(conn, slug: str, fetch: Fetch, created_by: str = "", org_key: Optional[str] = None) -> dict:
+    """A copy of a live brief that keeps today's figures for good."""
+    b = _own(conn, slug, org_key)
+    if b["snapshot"]:
+        raise ValueError("This brief is already frozen.")
+    data = gov_data(fetch, b["spec"])
+    if not data["ok"]:
+        raise RuntimeError("The figures are not ready right now. Try again in a minute.")
+    new = slugify(b["spec"]["title"])
+    with conn.cursor() as cur:
+        cur.execute("""INSERT INTO briefs (slug, kind, title, spec, created_by, org_key, snapshot, frozen_at, live_slug)
+                       VALUES (%s, 'gov', %s, %s, %s, %s, %s, NOW(), %s);""",
+                    (new, b["spec"]["title"], json.dumps(b["spec"]), created_by or None, org_key, json.dumps(data), slug))
+    conn.commit()
+    return {"slug": new, "kind": "gov", "url": f"/brief/gov/{new}", "frozen": True}
+
+
+def revoke(conn, slug: str, org_key: Optional[str] = None) -> dict:
+    _own(conn, slug, org_key)
+    with conn.cursor() as cur:
+        cur.execute("UPDATE briefs SET revoked_at = NOW() WHERE slug = %s;", (slug,))
+    conn.commit()
+    return {"slug": slug, "revoked": True}
+
+
+def org_list(conn, org_key: Optional[str], limit: int = 50) -> list:
+    with conn.cursor() as cur:
+        cur.execute("""SELECT slug, title, created_at, frozen_at, live_slug, views FROM briefs
+                       WHERE kind = 'gov' AND revoked_at IS NULL AND (%s::text IS NULL OR org_key = %s)
+                       ORDER BY created_at DESC LIMIT %s;""", (org_key, org_key, limit))
+        rows = cur.fetchall()
+    conn.commit()
+    return [{"slug": s, "title": t, "url": f"/brief/gov/{s}", "created_at": c.isoformat(),
+             "frozen_at": f.isoformat() if f else None, "live_slug": lv, "views": v} for s, t, c, f, lv, v in rows]
 
 
 def admin_list(conn, limit: int = 200) -> dict:
@@ -221,8 +305,8 @@ def uni_data(fetch: Fetch, spec: dict) -> dict:
         q.pop("city")
         cur = _ok(fetch, "lm_curriculum", q) or {}
     missing = [r for r in (cur.get("missing") or []) if (r.get("roles") or 0) >= 5]
-    rising = sorted(missing, key=lambda r: (r.get("growth_4w") is None, -(r.get("growth_4w") or 0),
-                                            -(r.get("roles") or 0)))[:5]
+    # Rising means a measured increase: a skill with no figure is not ranked as if it had one.
+    rising = sorted((r for r in missing if (r.get("growth_4w") or 0) > 0), key=lambda r: (-r["growth_4w"], -r["roles"]))[:5]
     breaks = []
     for c in spec.get("countries") or []:
         vb = _ok(fetch, "visa_breaks", {"country": [c], "min_roles": ["50"]}) or {}
@@ -241,10 +325,73 @@ def uni_data(fetch: Fetch, spec: dict) -> dict:
                         "entry_open": int(sen.get("new_grad", 0)) + int(sen.get("intern", 0)) + int(sen.get("junior", 0)),
                         "d30": _delta(ent.get("series"), 30)})
     return {"programme": {"id": prog[0], "name": prog[1]},
-            "total": cur.get("total"), "coverage": cur.get("coverage"),
+            "total": cur.get("total"), "half_covered": cur.get("half_covered") or {},
             "demand_weighted_coverage": cur.get("demand_weighted_coverage"),
             "rising": rising, "low_demand": (cur.get("low_demand") or [])[:5],
             "breaks": breaks, "employers": emp, "ok": bool(cur)}
+
+
+MAX_PEERS = 3
+GOV_WITHHELD = {"thin_base": "too few roles or employers to give a change",
+                "place_unreadable": "our daily record cannot place enough of these roles",
+                "short_history": "needs 30 days of history"}
+
+
+def _line(fetch: Fetch, places: list, level: list) -> list:
+    """[(week, index)]: roles seen for the first time each week, first four weeks = 100. [] on a thin base."""
+    q = {"region": [",".join(places)], "weeks": ["26"], "forecast": ["0"]}
+    if level:
+        q["level"] = [",".join(level)]
+    d = _ok(fetch, "lm_flow", q) or {}
+    vals = ((d.get("series") or [{}])[0]).get("values") or []
+    pts = [(w, v) for w, v in zip(d.get("weeks") or [], vals) if w >= (d.get("history_starts") or "")]
+    base = sum(v for _w, v in pts[:4]) / 4
+    return [[w, round(100 * v / base)] for w, v in pts] if len(pts) >= 6 and base >= 10 else []
+
+
+def gov_data(fetch: Fetch, spec: dict) -> dict:
+    """Every figure on the page and nothing else: this dict is what a frozen brief stores."""
+    flt = {k: [",".join(spec[k])] for k in ("sector", "level") if spec.get(k)}
+    region = ",".join(spec["region"])
+    r = _ok(fetch, "lm_region", {"region": [region], "limit": ["10"], **flt})
+    if not r:
+        return {"ok": False}
+    base, ch, f = r["base"], r.get("change") or {}, (r.get("foreign") or {}).get("sourced") or {}
+    label = spec.get("region_name") or r["region"]["label"]
+    out = {"ok": True, "as_of": r["as_of"][:10], "region": label, "total": r["total"], "employers": base["employers"],
+           "grade": base["grade"], "shares_ok": base["shares_ok"], "top_employer_share": (base.get("top_employer") or {}).get("share"),
+           "sector_known_share": base.get("sector_known_share"), "read_since": r.get("read_since"),
+           "foreign_share": f.get("foreign_share"), "foreign_known": round(f.get("known_roles", 0) / r["total"], 4) if r["total"] else None,
+           "sectors": spec.get("sector") or [], "levels": spec.get("level") or [],
+           "change": {k: ch.get(k) for k in ("before", "after", "change", "withheld", "since", "as_of", "filters_not_applied")} if ch else None,
+           "top_employers": [{"company": e["company"], "roles": e["roles"]} for e in r.get("top_employers", [])[:6]],
+           "peers": [], "lines": [], "arrived": [], "quiet": [], "absent": [], "absent_total": 0}
+    ok = base["shares_ok"]
+    if not ok:
+        out["change"] = dict(out["change"] or {}, change=None, withheld=(ch.get("withheld") or "thin_base"))
+    out["arrived"] = [{"company": e["company"], "roles": e["roles"], "first_seen": e["first_seen"]} for e in ch.get("arrived", [])[:3]]
+    out["quiet"] = [{"company": e["company"], "before": e["roles_before"], "last_seen": e["last_seen"]} for e in ch.get("quiet", [])[:3]]
+    out["arrived_total"], out["quiet_total"] = ch.get("arrived_total"), ch.get("quiet_total")
+    for p in spec.get("peers") or []:
+        pr = _ok(fetch, "lm_region", {"region": [p], "limit": ["10"], **flt})
+        if not pr:
+            continue
+        pc = pr.get("change") or {}
+        good = pr["base"]["shares_ok"] and not pc.get("withheld")
+        out["peers"].append({"region": pr["region"]["label"], "total": pr["total"], "employers": pr["base"]["employers"],
+                             "before": pc.get("before"), "after": pc.get("after"), "change": pc.get("change") if good else None})
+        if ok and pr["base"]["shares_ok"]:
+            pts = _line(fetch, [p], spec.get("level"))
+            if pts:
+                out["lines"].append({"region": pr["region"]["label"], "points": pts})
+    if ok:
+        pts = _line(fetch, spec["region"], spec.get("level"))
+        out["lines"] = ([{"region": label, "points": pts, "home": True}] + out["lines"]) if pts else []
+    if spec.get("peers"):
+        fdi = _ok(fetch, "lm_fdi", {"region": [region], "peers": [",".join(spec["peers"])], "limit": ["6"], **flt}) or {}
+        out["absent"] = [{"company": e["company"], "peer_roles": e["peer_roles"]} for e in fdi.get("prospects", [])[:6]]
+        out["absent_total"] = fdi.get("prospects_total") or 0
+    return out
 
 
 # --------------------------------------------------------------------------------------
@@ -369,14 +516,14 @@ def render_uni(brief: dict, data: dict, today: Optional[date] = None) -> str:
     where = ", ".join([spec["city"]] if spec.get("city") else []) or ", ".join(COUNTRIES[c] for c in spec["countries"])
     tiles = (f'<div class="grid"><div class="tile"><b>{data["total"] if data["total"] is not None else "–"}</b>'
              f'<span>entry-level roles open for {E(data["programme"]["name"])} graduates</span></div>'
-             f'<div class="tile"><b>{_share(data["coverage"])}</b><span>of those roles name a skill the syllabus teaches</span></div>'
+             f'<div class="tile"><b>{_share(data["half_covered"].get("share"))}</b><span>of the {data["half_covered"].get("n_scored") or 0} roles naming two or more skills have at least half of them taught</span></div>'
              f'<div class="tile"><b>{_share(data["demand_weighted_coverage"])}</b><span>of all skill demand the syllabus covers</span></div></div>')
     rising = "".join(
         f'<tr><td><b>{E(r["skill"])}</b></td><td class="n">{r.get("roles", "–")}</td>'
         f'<td class="n{_cls(r.get("growth_4w"))}">{_pct(None if r.get("growth_4w") is None else 100 * r["growth_4w"], True)}</td>'
         f'<td class="n">{r.get("new_30d", "–")}</td></tr>' for r in data["rising"])
     rising_t = (f'<div class="scroll"><table><thead><tr><th>Skill</th><th>Entry roles</th><th>4-week growth</th><th>New in 30d</th></tr></thead>'
-                f'<tbody>{rising}</tbody></table></div>' if rising else '<p class="empty">No untaught skill clears five open roles yet.</p>')
+                f'<tbody>{rising}</tbody></table></div>' if rising else '<p class="empty">No untaught skill with at least five open roles is measurably rising.</p>')
     low = "".join(f'<tr><td>{E(r["skill"])}</td><td class="n">{r.get("roles", 0)}</td></tr>' for r in data["low_demand"])
     low_t = (f'<div class="scroll"><table><thead><tr><th>Taught skill</th><th>Entry roles</th></tr></thead><tbody>{low}</tbody></table></div>'
              if low else '<p class="empty">Every taught skill has live demand.</p>')
@@ -403,8 +550,142 @@ def render_uni(brief: dict, data: dict, today: Optional[date] = None) -> str:
     return _shell("Placement brief", spec["title"], E(sub), inner, "uni")
 
 
+# A regional brief is one A4 page upright; the others print on their side.
+GOV_CSS = PAGE_CSS.replace("size:A4 landscape", "size:A4 portrait") + """
+.gov-br{max-width:860px}
+.gov-br .grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.gov-br .tile b{font-size:26px;font-variant-numeric:tabular-nums}
+.gov-br .tile .h{display:block;color:var(--text);font-weight:700;font-size:13px}
+.gov-br .bk-ch{margin:0;padding-left:18px;font-size:14px;line-height:1.5}
+.gov-br .bk-ch li+li{margin-top:5px}
+.gov-br svg{display:block;width:100%;height:auto;color:var(--text)}
+.gov-br svg text{font:600 11px 'Hanken Grotesk',sans-serif;fill:currentColor}
+.gov-br .thin{border:2px dashed var(--text);padding:12px 14px;font-weight:700;margin:0 0 18px}
+.gov-br .frz{display:inline-block;border:2px solid var(--text);padding:6px 10px;font-weight:700;font-size:13px;margin:0 0 14px}
+.gov-br .frz a{text-decoration:underline;text-underline-offset:3px}
+.gov-br .cols .scroll table{min-width:0}
+.gov-br td.n,.gov-br th.n{text-align:right}
+.gov-br h2{margin:20px 0 8px;font-size:17px}
+@media (max-width:760px){.gov-br .scroll svg{min-width:560px}.gov-br .grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media print{.gov-br .grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.gov-br .cols{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  .gov-br .tile{padding:8px 10px}.gov-br .tile b{font-size:20px}.gov-br .tile span{font-size:10.5px}.gov-br h2{margin:10px 0 5px;font-size:14px}
+  .gov-br .bk-ch{font-size:11.5px;line-height:1.4}.gov-br table{font-size:11px}.gov-br td,.gov-br th{padding:3px 5px}.gov-br .foot{margin-top:10px;font-size:10px}
+  .gov-br .scroll table{min-width:0}.gov-br svg{max-height:52mm}}
+"""
+
+
+def _n(v) -> str:
+    return "–" if v is None else f"{v:,}"
+
+
+def _day(iso: Optional[str], year: bool = False) -> str:
+    return date.fromisoformat(iso[:10]).strftime("%-d %b %Y" if year else "%-d %b") if iso else ""
+
+
+def _lines_svg(lines: list) -> str:
+    """The region in full ink, its peers dashed: it has to read on a black-and-white printer."""
+    weeks = sorted({w for ln in lines for w, _v in ln["points"]})
+    hi = max(110, max(v for ln in lines for _w, v in ln["points"])) * 1.05
+    W, H, ML, MR, MT, MB = 760, 210, 34, 120, 8, 22
+    x = lambda w: ML + weeks.index(w) * (W - ML - MR) / max(1, len(weeks) - 1)
+    y = lambda v: MT + (H - MT - MB) * (1 - v / hi)
+    out = [f'<svg viewBox="0 0 {W} {H}" role="img" aria-label="New roles seen each week, first four weeks = 100">',
+           f'<line x1="{ML}" x2="{W - MR}" y1="{y(0):.1f}" y2="{y(0):.1f}" stroke="currentColor" stroke-width="1"/>',
+           f'<line x1="{ML}" x2="{W - MR}" y1="{y(100):.1f}" y2="{y(100):.1f}" stroke="currentColor" stroke-width=".6" opacity=".45"/>',
+           f'<text x="{ML - 6}" y="{y(100) + 4:.1f}" text-anchor="end">100</text><text x="{ML - 6}" y="{y(0) + 4:.1f}" text-anchor="end">0</text>',
+           f'<text x="{ML}" y="{H - 6}">{_day(weeks[0])}</text><text x="{W - MR}" y="{H - 6}" text-anchor="end">{_day(weeks[-1])}</text>']
+    ends = []
+    for i, ln in enumerate(lines):
+        d = " ".join(f"{'M' if j == 0 else 'L'}{x(w):.1f},{y(v):.1f}" for j, (w, v) in enumerate(ln["points"]))
+        style = 'stroke-width="3"' if ln.get("home") else f'stroke-width="1.6" stroke-dasharray="{("6 3", "2 3", "9 3 2 3")[(i - 1) % 3]}" opacity=".75"'
+        out.append(f'<path d="{d}" fill="none" stroke="currentColor" {style}/>')
+        ends.append([y(ln["points"][-1][1]), ln["region"], ln.get("home")])
+    ends.sort()
+    for i in range(1, len(ends)):
+        ends[i][0] = max(ends[i][0], ends[i - 1][0] + 13)
+    for yy, name, home in ends:
+        out.append(f'<text x="{W - MR + 8}" y="{yy + 4:.1f}"{" font-weight=" + chr(34) + "800" + chr(34) if home else ""}>{E(name[:17])}</text>')
+    return "".join(out) + "</svg>"
+
+
+def _then_now(name: str, before, after, change) -> str:
+    return f"<b>{E(name)}</b>: {_n(before)} to {_n(after)} roles at the same employers" + \
+        (f' <span class="n{_cls(change)}">({100 * change:+.1f}%)</span>' if change is not None else "") + "."
+
+
+def render_gov(brief: dict, d: dict) -> str:
+    spec, frozen = brief["spec"], brief.get("frozen_at")
+    if not d.get("ok"):
+        return ('<div class="brief gov-br" data-brief="gov"><h1>' + E(spec["title"]) + '</h1><p class="sub">The figures are being '
+                'read. Reload this page in a minute.</p></div>')
+    on, ch, ok = _day(d["as_of"], True), d.get("change") or {}, d["shares_ok"]
+    span = f"{_day(ch.get('since'))} to {_day(ch.get('as_of'))}" if ch.get("since") else ""
+    not_by = ch.get("filters_not_applied") or []
+    if ok and ch.get("change") is not None:
+        c_big, c_sub = f"{100 * ch['change']:+.1f}%", f"{_n(ch['before'])} to {_n(ch['after'])} roles at the same employers, {span}" + \
+            (", all levels" if "level" in not_by else "")
+    else:
+        c_big, c_sub = "–", GOV_WITHHELD.get(ch.get("withheld") or "", "no daily record yet")
+    what = "advertised roles we read"
+    tiles = [("Advertised roles", _n(d["total"]), f"{what}, {on}"), ("30-day change", c_big, f"{c_sub}. {what.capitalize()}."),
+             ("Employers hiring", _n(d["employers"]), f"with {what}, {on}"),
+             ("At foreign employers", _share(d["foreign_share"]) if ok else "–",
+              f"of {what}, {on}, where headquarters is on record ({_share(d['foreign_known'])})" if ok else "too few roles to give a share")]
+    grid = "".join(f'<div class="tile"><span class="h">{E(a)}</span><b>{E(b)}</b><span>{E(c)}</span></div>' for a, b, c in tiles)
+    who = {"thin": "Few independent employers stand behind this region, so the page gives counts and names, no shares and no trend.",
+           "too_few": f"Only {_n(d['total'])} roles. Too few to sum up: read the postings themselves."}.get(d["grade"], "")
+    changes = []
+    if ch.get("before") is not None and ok:
+        changes.append(_then_now(d["region"], ch["before"], ch["after"], ch.get("change")))
+    changes += [f"<b>{E(e['company'])}</b> arrived: 0 to {_n(e['roles'])} roles here, first seen {_day(e['first_seen'])}." for e in d["arrived"][:2]]
+    changes += [f"<b>{E(e['company'])}</b> went quiet: {_n(e['before'])} to 0 roles here, none seen since {_day(e['last_seen'])}." for e in d["quiet"][:2]]
+    ch_html = f'<ul class="bk-ch">{"".join(f"<li>{c}</li>" for c in changes[:5])}</ul>' if changes else \
+        f'<p class="empty">No employer arrived or went quiet{" between " + span.replace(" to ", " and ") if span else ""}.</p>'
+    if d["absent"]:
+        side_h = f"Hiring in the peer regions, no roles seen here ({_n(d['absent_total'])} in all)"
+        side = "".join(f'<tr><td>{E(e["company"])}</td><td class="n">{_n(e["peer_roles"])}</td></tr>' for e in d["absent"])
+        side_t = f'<table><thead><tr><th>Employer</th><th class="n">Roles in peers</th></tr></thead><tbody>{side}</tbody></table>'
+    else:
+        side_h = "Largest employers"
+        side = "".join(f'<tr><td>{E(e["company"])}</td><td class="n">{_n(e["roles"])}</td></tr>' for e in d["top_employers"])
+        side_t = f'<table><thead><tr><th>Employer</th><th class="n">Roles</th></tr></thead><tbody>{side}</tbody></table>'
+    peers = ""
+    if d["peers"]:
+        rows = [dict(region=d["region"], total=d["total"], employers=d["employers"], before=ch.get("before"), after=ch.get("after"),
+                     change=ch.get("change") if ok else None, home=True)] + d["peers"]
+        peers = ('<h2>Beside its peers</h2><div class="scroll"><table><thead><tr><th>Region</th><th class="n">Advertised roles</th><th class="n">Employers</th>'
+                 '<th class="n">Same employers, 30 days</th><th class="n">Change</th></tr></thead><tbody>' + "".join(
+                     f'<tr><td>{"<b>" if p.get("home") else ""}{E(p["region"])}{"</b>" if p.get("home") else ""}</td><td class="n">{_n(p["total"])}</td>'
+                     f'<td class="n">{_n(p["employers"])}</td><td class="n">{_n(p["before"])} to {_n(p["after"])}</td>'
+                     f'<td class="n{_cls(p["change"])}">{"not given" if p["change"] is None else f"{100 * p["change"]:+.1f}%"}</td></tr>' for p in rows) +
+                 '</tbody></table></div>')
+    chart = ""
+    if ok:
+        chart = "<h2>New roles seen each week, first four weeks = 100</h2>" + (
+            f'<div class="scroll">{_lines_svg(d["lines"])}</div>' if d["lines"] else '<p class="empty">Too few weekly roles to draw a line.</p>')
+    flt = [", ".join(s.title() for s in d["sectors"]), ", ".join({"entry": "entry level", "mid": "mid level", "experienced": "experienced"}[v] for v in d["levels"])]
+    flt = "; ".join(x for x in flt if x)
+    top = (f'<p class="frz">Figures of {on}, kept as they were.' + (f' <a href="/brief/gov/{E(brief["live_slug"])}">See today\'s version</a>' if brief.get("live_slug") else "") + "</p>") if frozen else ""
+    basis = [f"{_n(d['total'])} roles", f"{_n(d['employers'])} employers"] + ([f"largest employer {_share(d['top_employer_share'])}"] if ok else []) + \
+        ([f"sector known for {_share(d['sector_known_share'])}"] if d["sector_known_share"] is not None and ok else []) + ([f"read since {_day(d['read_since'], True)}"] if d["read_since"] else [])
+    return (f'<div class="brief gov-br" data-brief="gov"><div class="head"><div><div class="k">Regional brief</div><h1>{E(spec["title"])}</h1>'
+            f'<p class="sub">{E(d["region"])}{" · " + E(flt) if flt else ""} · {on}</p></div><div class="acts"><button type="button" onclick="window.print()">Save as PDF</button></div></div>'
+            f'{top}{f"<p class=thin>{E(who)}</p>" if who else ""}{f"<p class=sub>{E(spec["note"])}</p>" if spec.get("note") else ""}<div class="grid">{grid}</div>{chart}'
+            f'<div class="cols"><div><h2>What changed in 30 days</h2>{ch_html}</div><div><h2>{E(side_h)}</h2><div class="scroll">{side_t}</div></div></div>{peers}'
+            f'<p class="foot"><b>What this rests on:</b> {E(" · ".join(basis))}. Advertised roles we read on employers\' own careers pages; not vacancies, hires or jobs created, and '
+            'not a count of the labour market. Changes compare the same employers on both days and leave out boards new to us; "no roles seen" means none on the boards we read. '
+            'Source: Employed by Guaq AI, jobs.guaqai.me.</p></div>')
+
+
+def css_for(kind: str) -> str:
+    return GOV_CSS if kind == "gov" else PAGE_CSS
+
+
 def render(brief: dict, fetch: Fetch, today: Optional[date] = None) -> tuple:
     """(title, description, body) for the site shell."""
+    if brief["kind"] == "gov":        # a frozen brief is drawn from its own row and never asks the index
+        body = render_gov(brief, brief.get("snapshot") or gov_data(fetch, brief["spec"]))
+        return brief["spec"]["title"] + " · Employed brief", "Advertised roles in one region, from employers' own careers pages.", body
     if brief["kind"] == "vc":
         body = render_vc(brief, vc_data(fetch, brief["spec"]), today)
         desc = "Portfolio hiring against peers, from employers' own hiring systems."
@@ -423,6 +704,9 @@ if __name__ == "__main__":       # pragma: no cover - a shell wrapper around cre
     ap.add_argument("kind", choices=KINDS)
     ap.add_argument("--title", required=True)
     ap.add_argument("--note", default="")
+    ap.add_argument("--region", default="", help="gov: state:in-ka,city:hosur")
+    ap.add_argument("--sector", default="")
+    ap.add_argument("--level", default="")
     ap.add_argument("--portfolio", default="")
     ap.add_argument("--peers", default="")
     ap.add_argument("--programme", default="cse_it")

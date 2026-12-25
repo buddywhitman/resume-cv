@@ -23,6 +23,7 @@ Run `GET /v1/intel` or `lm_meta` first: it shows what this seat may call and the
 1. `lm_regions regions=country:india,city:bengaluru` to compare places; `lm_region country=... city=...` for one scorecard.
 2. `lm_fdi country=... peers=country:us,country:uk` for foreign employers, entrants and prospects hiring in peer regions but not here.
 3. `lm_clusters candidates=city within=<country>` plus the persona filters, with explicit weights; state the weights used.
+4. Before quoting a share or a change, read `base.grade` on the response (or `lm_coverage`). `thin`: quote counts and names only. `too_few`: point to the postings. Give `change.before` and `change.after` with the percentage.
 4. Supporting: `lm_flow city=...` (labelled forecast), `geography`, `lm_skills`, `visa`.
 
 ## Public-markets analysts

@@ -191,10 +191,12 @@ class TestPartialReadsDoNotPurge(unittest.TestCase):
         db.record_target_health({"id": "t", "name": "T"}, "degraded", 50, 0,
                                 "workday page at offset 20 failed", jobs_kept=50,
                                 apply_host="acme.com")
-        params = Cur.calls[-1][1]
+        params = next(p for q, p in Cur.calls if "INSERT INTO target_health" in q)
         self.assertEqual(params[3], "ok", "last_ok_at / consecutive_failures key off mechanical ok")
         self.assertEqual(params[4], "degraded")
         self.assertIn("offset 20", params[-3])
+        # The read history (target_reads) keeps the same verdict.
+        self.assertEqual(Cur.calls[-1][1][:2], ("t", "degraded"))
 
 
 class TestGenericPageJobUrlGate(unittest.TestCase):

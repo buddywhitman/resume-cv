@@ -127,6 +127,48 @@ class TestDerived(Base):
         self.assertEqual(keys[codes[list(self.ctx.ix.id).index(4)]], "5-9")
 
 
+class TestCityKeys(unittest.TestCase):
+    """A placeholder is dropped only as a whole value: "n/a", never "Nashik"."""
+
+    def test_cities_starting_with_na_are_kept(self):
+        for c in ("nashik", "nagpur", "navi mumbai", "nashville", "nairobi", "nagoya", "naples", "nantes",
+                  "nanjing", "nassau"):
+            self.assertEqual(lm._city_key(c), c)
+
+    def test_placeholders_are_still_dropped(self):
+        for c in ("na", "n/a", "N/A", "various", "multiple", "multiple locations", "3 locations", "12 Locations"):
+            self.assertIsNone(lm._city_key(c), c)
+
+    def test_no_taxonomy_city_is_dropped(self):
+        import taxonomy
+        lost = [(k, c) for k, cards in taxonomy.CITIES_BY_COUNTRY.items() for c in cards if lm._JUNK_CITY.match(c.lower())]
+        self.assertEqual(lost, [])
+        self.assertIs(intel._JUNK_KEY_RE, lm._JUNK_CITY)       # one pattern, not two copies
+
+    def test_the_weekly_flow_keeps_them(self):
+        """The same key function feeds the weekly table, so a city line exists there too."""
+        week = lm.flow_weeks()[0]
+
+        class Cur(FakeCur):
+            itersize = 1
+
+            def __init__(self, rows):
+                super().__init__(rows)
+
+            def fetchone(self):
+                return (0,)
+
+            def fetchall(self):
+                return []
+
+        conn = mock.MagicMock()
+        conn.cursor.side_effect = lambda name=None: Cur(
+            [(week, "india", "engineering", "mid", "", "mid", "nashik, india", 7)]
+            if name and "_sk_" not in name else [])
+        f = lm.query_flow(conn)
+        self.assertEqual([(k, int(v[0])) for k, v in f.series({}, "city")], [("nashik", 7)])
+
+
 class TestFilters(Base):
     def test_country_and_level(self):
         r = self.call("lm_breakdown", by="function", country="india", level="entry")
@@ -287,6 +329,114 @@ class TestEmployersAndRegion(Base):
         self.assertEqual(top["key"], "india")
         self.assertTrue(0 <= top["score"] <= 100)
         self.assertAlmostEqual(sum(r["weights"].values()), 1.0, places=2)
+
+
+def hq_us(names):
+    return {c: {"sector": None, "industry": None, "ticker": None, "hq": "us", "cap_band": None,
+                "employee_band": None, "funding_stage": None, "listed": False} for c in names}
+
+
+class TestForeignEmployers(unittest.TestCase):
+    """The Foreign employers tab: true totals, and "not here" asked of every role here."""
+
+    def test_counts_are_not_list_lengths(self):
+        rows, i = [], 0
+        names = [f"F{n}" for n in range(60)]
+        for c in names:
+            for _ in range(12):
+                i += 1
+                rows.append(job(i, c, scope="us", loc="austin", age_days=120))
+            i += 1
+            rows.append(job(i, c, age_days=20))
+        ctx = build(rows, hq_us(names))
+        for lim in ("1", "25", "100"):
+            r = lm.lm_fdi(ctx, None, q(city="bengaluru", limit=lim))
+            self.assertEqual((r["foreign_sourced_total"], r["entrants_total"]), (60, 60))
+            self.assertEqual(len(r["foreign_sourced"]), min(60, int(lim)))
+        one = lm.lm_region(ctx, None, q(city="bengaluru"))
+        side = lm.lm_regions(ctx, None, q(regions="city:bengaluru"))["regions"][0]
+        for card in (one, side):
+            self.assertEqual((card["foreign"]["sourced"]["foreign_employers"], card["new_entrants_total"]), (60, 60))
+
+    def fixture(self):
+        rows = [job(1, "Anchor", rt="senior", yoe=8)]
+        rows += [job(10 + n, "Contoso", rt="junior", yoe=0, age_days=200) for n in range(40)]
+        rows += [job(60 + n, "Contoso", scope="us", loc="austin", rt="senior", yoe=8, age_days=200) for n in range(12)]
+        rows += [job(80 + n, "Absent", scope="us", loc="austin", rt="senior", yoe=8, age_days=200) for n in range(12)]
+        return rows
+
+    def test_an_employer_here_outside_the_filter_is_not_a_prospect(self):
+        r = lm.lm_fdi(build(self.fixture()), None, q(city="bengaluru", peers="country:us", level="experienced"))
+        self.assertEqual([p["company"] for p in r["prospects"]], ["Absent"])
+        self.assertEqual((r["prospects_total"], r["here_outside_filter_total"]), (1, 1))
+
+    def test_a_first_role_inside_the_filter_is_not_an_arrival(self):
+        rows = self.fixture() + [job(100, "Contoso", rt="senior", yoe=8, age_days=5)]
+        r = lm.lm_fdi(build(rows), None, q(city="bengaluru", peers="country:us", level="experienced"))
+        self.assertEqual(r["entrants_total"], 0)       # it has hired juniors here for 200 days
+
+
+class TestClusterScore(unittest.TestCase):
+    """What each weight ranks first, and that a missing growth reading is left out, not guessed."""
+
+    def ctx(self):
+        spec = [("bengaluru", f"E{n}") for n in range(80)] + [("mysuru", f"M{n % 4}") for n in range(80)]
+        spec += [("pune", "Giant")] * 90 + [("pune", f"P{n}") for n in range(10)]
+        return build([job(i, c, loc=loc) for i, (loc, c) in enumerate(spec, 1)])
+
+    def rank(self, **w):
+        kw = dict(candidates="city", within="india", w_demand="0", w_growth="0", w_experienced="0", w_competition="0")
+        return lm.lm_clusters(self.ctx(), None, q(**{**kw, **w}))["rows"]
+
+    def test_many_employers_ranks_the_most_employers_first(self):
+        rows = self.rank(w_competition="10")
+        self.assertEqual((rows[0]["key"], rows[-1]["key"]), ("bengaluru", "mysuru"))
+
+    def test_one_dominant_employer_ranks_last_on_balance(self):
+        rows = self.rank(w_balance="10")
+        self.assertEqual((rows[-1]["key"], rows[-1]["top_employer_share"]), ("pune", 0.9))
+
+    def flow(self, growth):
+        weeks = lm.flow_weeks(dt.date(2026, 12, 2))
+        main = [(w, k, "engineering", "mid", "", "mid", 100 if i < 22 else int(100 * (1 + g)))
+                for k, g in growth.items() for i, w in enumerate(weeks)]
+        return lm.Flow(weeks, main, [])
+
+    def country(self, growth):
+        spec = [("india", f"I{n % 30}") for n in range(300)] + [("us", f"U{n % 50}") for n in range(200)]
+        spec += [("uk", f"K{n % 5}") for n in range(100)]
+        ctx = build([job(i, c, loc="x", scope=sc) for i, (sc, c) in enumerate(spec, 1)])
+        with mock.patch.object(lm, "get_flow", return_value=self.flow(growth)):
+            return {r["key"]: r for r in lm.lm_clusters(ctx, None, {})["rows"]}
+
+    def test_no_growth_reading_is_left_out_of_the_mean(self):
+        r = self.country({"india": 0.5, "us": 0.0})["uk"]
+        self.assertIsNone(r["components"]["growth"])
+        self.assertIsNone(r["growth"])
+        c = r["components"]
+        self.assertAlmostEqual(r["score"], 100 * (0.4 * c["demand"] + 0.2 * c["experienced"] + 0.15 * c["competition"]) / 0.75,
+                               delta=0.1)
+
+    def test_default_scores_are_unchanged_when_growth_is_known(self):
+        got = {k: v["score"] for k, v in self.country({"india": 0.5, "us": 0.0, "uk": 0.25}).items()}
+        import math
+        lg = {k: math.log1p(n) for k, n in (("india", 30), ("us", 50), ("uk", 5))}
+        comp = lambda k: (lg[k] - lg["uk"]) / (lg["us"] - lg["uk"])
+        want = {"india": 40 * 1.0 + 25 * 1.0 + 20 * 0.5 + 15 * comp("india"), "us": 40 * 0.5 + 0 + 10 + 15,
+                "uk": 0 + 25 * 0.5 + 10 + 0}
+        for k in want:
+            self.assertAlmostEqual(got[k], want[k], delta=0.1)
+
+    def test_no_text_calls_it_room_to_grow(self):
+        import help_content
+        here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        with open(os.path.join(here, "src", "app.js"), encoding="utf-8") as fh:
+            js = fh.read()
+        js = js[js.index('iaTab("gov_clusters"'):js.index('iaTab("gov_forecast"')]
+        for text in (js, json.dumps(help_content.TABS["gov_clusters"]) if hasattr(help_content, "TABS") else ""):
+            for bad in ("saturat", "oom to grow"):
+                self.assertNotIn(bad, text)
+        self.assertNotIn('"Competition', js)
 
 
 class TestVcViews(Base):
@@ -533,6 +683,14 @@ class TestSettingsAndWiring(unittest.TestCase):
         self.assertEqual(out["gov"], {"level": []})      # "all levels" is kept, not dropped
         self.assertNotIn("level", out["vc"])
         self.assertEqual(intel.clean_settings({"persona_prefs": out})["persona_prefs"], out)
+
+    def test_clean_settings_keeps_region_groups(self):
+        doc = {"region_groups": [{"name": " Coastal belt ", "places": ["state:in-ga", "City:Mangaluru", "city:mangaluru", "planet:mars", 7]},
+                                 {"name": "Coastal belt", "places": ["state:in-ka"]}, {"name": "", "places": ["state:in-ka"]},
+                                 {"name": "empty", "places": ["nowhere"]}, "junk"]}
+        self.assertEqual(intel.clean_settings(doc)["region_groups"],
+                         [{"name": "Coastal belt", "places": ["state:in-ga", "city:mangaluru"]}])
+        self.assertNotIn("region_groups", intel.clean_settings({}))
 
     def test_trial_cap_clamps_lm_flow_weeks(self):
         import dashboard

@@ -19,7 +19,7 @@ settings`:
 | persona | tab ids |
 |---|---|
 | edu | `edu_home edu_skills edu_concepts edu_catalogue edu_curriculum edu_programmes edu_insights edu_compare edu_outreach edu_report` |
-| gov | `gov_home gov_compare gov_fdi gov_clusters gov_forecast` |
+| gov | `gov_home gov_compare gov_fdi gov_clusters gov_skills gov_forecast gov_evidence` |
 | vc | `vc_home vc_peers vc_screener vc_map vc_radar` |
 | quant | the existing tabs |
 
@@ -28,7 +28,7 @@ lm_concepts, `edu_curriculum` lm_curriculum, `edu_programmes` lm_breakdown (by f
 + lm_curriculum, `edu_catalogue` lm_programmes + `POST /api/intel/syllabus/parse`, `edu_insights` lm_programme / lm_unit,
 `edu_compare` lm_programme_compare / lm_unit_compare, `edu_skills` lm_skill_groups + lm_match, `edu_report` lm_programme + lm_unit,
 `edu_outreach` lm_employers, `gov_home` lm_region, `gov_compare` lm_regions,
-`gov_fdi` lm_fdi, `gov_clusters` lm_clusters, `gov_forecast` lm_flow, `vc_home` lm_portfolio,
+`gov_fdi` lm_fdi, `gov_clusters` lm_clusters, `gov_forecast` lm_flow, `gov_evidence` lm_coverage, `gov_skills` lm_breakdown + lm_skills, `vc_home` lm_portfolio,
 `vc_peers` lm_peers, `vc_screener` lm_screener, `vc_map` lm_market_map, `vc_radar` lm_radar.
 
 ## Settings keys (`GET/PUT /api/intel/settings`, validated, unknown keys dropped)
@@ -49,6 +49,7 @@ lm_concepts, `edu_curriculum` lm_curriculum, `edu_programmes` lm_breakdown (by f
   "concepts": [{"name": "LLM serving", "keywords": ["vllm", "tensorrt", "inference optimization"]}],
   "custom_skills": ["wound care"],
   "edu_cities": ["bengaluru", "pune"],
+  "region_groups": [{"name": "Coastal belt", "places": ["state:in-ga", "city:mangaluru"]}],
   "edu_units": [{"label": "North campus", "cities": ["bengaluru"], "programmes": ["cse", "mba", "cat:healthcare/nursing"]}],
   "edu_programmes": [{"id": "b-sc-nursing-ug", "name": "B.Sc Nursing", "source": "document", "level": "ug",
                       "catalogue_id": "nursing_prog", "skills": ["patient care"], "courses": [{"code": "NUR101", "title": "Fundamentals of Nursing", "credits": 4, "semester": 1}]}]
@@ -62,6 +63,7 @@ personas, each list max 30 strings of 80 chars (`portfolio` max 50), `tours_done
 (`[]` = all), `level_focus` (`entry|all`) and `talent_focus` (`experienced|entry|both`) the wizard
 answers; the browser keeps `localStorage` only as a cache,
 `taught_skills` max 200 strings, `concepts` max 30 objects, `keywords` max 20 each, `custom_skills` max 60 strings,
+`region_groups` max 20 (places a government seat takes as one region: a name and up to 30 `country:`/`state:`/`city:` ids),
 `edu_cities` max 20, `edu_units` max 8 units (20 cities and 60 programme tokens each), `edu_programmes` max 30 programmes (200 skills, 150 courses each;
 only the confirmed structured result, never the uploaded file).
 Keys not set are absent from the saved document (defaults: `persona` absent = show the
@@ -75,8 +77,10 @@ OR within a param, AND across params, all optional. Values are matched case-inse
 |---|---|
 | `country` | location_scope code: `us india uk de sg ...`. Aliases accepted: `usa`, `united states`->`us`, `united kingdom`/`gb`->`uk`, `uae`->`ae`, `in`->`india` |
 | `city` | resolved city label, lowercase (`bengaluru`, `london`, `new york`) |
+| `state` | `in-ka`, `us-tx` (India and the United States) or the state's name. See "States" below |
+| `region` | places taken together: `state:in-ka,city:hosur,country:sg` means a role in **any** of them, counted once. `country`, `state` and `city` on their own narrow each other as before |
 | `function` | taxonomy root: `engineering data_ai business finance healthcare hospitality ...` |
-| `category` | `function/subfunction`, e.g. `engineering/software` |
+| `category` | `function/subfunction`, e.g. `engineering/software`, or a leaf, e.g. `engineering/core_eng/mechanical` |
 | `seniority` | role_type: `internship new_grad junior mid senior lead_exec founding_engineer` |
 | `education` | `high_school diploma bachelors masters phd unspecified` |
 | `yoe` | `unknown 0-1 2-4 5-9 10+` |
@@ -95,6 +99,16 @@ always labelled `basis: "inferred_from_postings"`.
 
 A param whose values are all unknown matches nothing and is echoed in `ignored`; known values
 next to unknown ones still work. No filter errors are raised.
+
+## States
+
+India (states and union territories, ISO 3166-2 codes) and the United States. `state_regions.py` places a posting by
+(1) a state written in its location text, by name or code ("Karnataka, India", "Austin, TX"), then (2) the resolved
+city's GeoNames admin-1 code (`data/states.json`, built by `scripts/maintenance/build_states.py` from GeoNames
+cities15000, CC BY 4.0, geonames.org). A city name that exists in two states goes to the larger only when it has ten
+times the people of the next. Everything else is unplaced: `lm_breakdown?by=state&country=india` returns those roles in
+`unclassified`, so the states plus `unclassified` equal the country. A posting listing several places counts once, at the
+first that can be placed. These are not districts: `data/districts_in.json.gz` holds neighbourhoods.
 
 ## Envelope on every response
 
@@ -179,7 +193,7 @@ except `skill` (a role carries several) and rows without a value (left out).
 
 ## `lm_breakdown`
 
-Params: filters, `by=<dim>[,<dim2>]` (dims: `country city function category seniority education
+Params: filters, `by=<dim>[,<dim2>]` (dims: `country state city function category seniority education
 yoe level arrangement skill company sector industry funding_stage listed hq home cap_band
 employee_band ticker`), `limit` (default 25, max 200).
 
@@ -225,6 +239,7 @@ Params: filters, `limit` (default 40, max 200), `focus=<skill>`, `min_roles` (de
   "as_of": "...", "filters": {"level": ["entry"]}, "total": 90122,
   "roles_with_skills": 61200,
   "growth_basis": "weekly first-seen mentions, last 4 complete weeks vs the 4 before",
+  "growth_scope": {"country": ["india"], "level": ["entry"], "from": "2026-10-26", "to": "2026-12-21"},
   "skills": [
     {"skill": "python", "roles": 12010, "share": 0.1333, "new_30d": 990, "growth_4w": 0.082,
      "entry_share": 1.0, "experienced_share": 0.0, "employers": 2210,
@@ -273,18 +288,55 @@ shown so users see vocabulary gaps). `series` is `null` when the weekly table is
 no keyword is a tracked skill. A role naming two keywords counts twice in `series` (it is a
 mention count) but once in `roles`.
 
+## `/api/edu/employers` (web workspace only)
+
+The placement office's own list (`edu_employers.py`), one per organisation: `GET` returns `rows` (`company, stage, owner, next_step_on, contact,
+note, updated_at`), `stages`, `owners` (active seats), `can_write`, `shared` and `me`. `POST {company, ...fields}` changes only the fields sent;
+`{company, remove: true}` takes one off; `{move: [names]}` brings a personal saved list in without touching rows already there. The list is
+found from the signed-in seat, never named in the request; viewer seats get 403 on write; someone with no seat has a list of their own.
+Data export and account deletion cover it: a shared list stays with the organisation and loses only the person's name.
+
+## `lm_roles`
+
+The postings behind any number (`lm_roles.py`, shared by every audience; the evidence drawer in the workspace).
+Send the parameters of the endpoint that gave the number, add `pick=` for the row or bar, and `total` equals it.
+
+* Context: every common filter, and `programme=`/`pcategory=`/`pfunction=`, `programmes=`, `unit=` or `kw=` (a concept's keywords).
+* `pick=dim:value`, repeatable up to six times: `city`, `country`, `function`, `category`, `level`, `seniority`, `education`,
+  `arrangement`, `sector`, `industry`, `company`, `skill`, `employment` (`education:unstated` for roles that state none); or
+  `new` (first seen in 30 days), `abroad` (outside `home=`), `visa_stated`. Values are never split on commas.
+* `basis=<widening.used>`: pins the step a widened programme used, so narrowing cannot pick another set. For `abroad` send `visa.basis`.
+* `sort=newest|company`, `limit` (default 25, max 100), `offset`.
+
+```json
+{"total": 104, "employers": 29, "scope": "Mechanical Engineering", "widening": {"used": "programme categories", "widened": false},
+ "picks": [{"dim": "skill", "value": "ansys", "label": "ANSYS"}], "offset": 0, "has_more": true,
+ "roles": [{"id": 1, "title": "...", "company": "...", "url": "https://...", "city": "Pune", "country": "India", "level": "junior",
+            "first_seen": "2026-12-23", "pay": {"min": 400000, "max": 700000, "currency": "INR", "period": "year"}, "matched_by": "asks for ANSYS"}]}
+```
+
+In the page: `iaEvQuery(params, answer)` is the card's query, `iaEvCol(column, query, picks)` makes a table column open the drawer,
+`iaEvBtn(n, query, picks)` a single number, and `iaBars` rows take `ev` (what the count opens) and `add` (the filter the label adds).
+
 ## `lm_curriculum`
 
-Params: filters, `taught=skill1,skill2,...` (or `programme=<preset id>`; both merge), `limit`
-(default 25, max 100). With `programme` and no `function` filter, the preset's functions are
-applied (`function=*` disables that).
+Params: filters, `taught=skill1,skill2,...`, `programme=<catalogue or preset id>` (or `programmes=a,b` for
+several together), `limit` (default 25, max 100).
+
+* `taught=` **replaces** a programme's catalogue skills. `programme=` alone uses them.
+* With a programme, the roles are the ones `lm_programme` counts: its own categories, entry level unless `level=`
+  is given (`level=all` for every level), with the same labelled `widening`. Both endpoints return the same
+  `total` and coverage for the same programme, skills and region. `function=*` drops the programme's field.
+* With `taught=` alone, every role under the filters is measured, at every level.
+* At most 200 skills are measured.
 
 ```json
 {
   "as_of": "...", "filters": {"function": ["engineering", "data_ai"], "level": ["entry"]},
   "total": 41000, "roles_with_skills": 30100,
-  "programme": {"id": "cse_it", "name": "Computer Science & IT",
-                "functions": ["engineering", "data_ai"]},
+  "programme": {"id": "cse_it", "name": "Computer Science & Engineering", "level": "ug",
+                "functions": ["engineering", "data_ai"], "categories": ["engineering/software"]},
+  "widening": {"used": "programme categories", "widened": false, "note": null},
   "taught": ["python", "java", "sql"], "taught_unknown": ["cobol"],
   "coverage": 0.62, "coverage_of_tagged": 0.84,
   "demand_weighted_coverage": 0.41,
@@ -333,10 +385,10 @@ rolled up from several names appears once per name).
 
 ## `lm_flow`
 
-Params: filters limited to `country city function seniority education level skill` (any other
+Params: filters limited to `country city function category seniority education level skill` (any other
 filter is not available in the weekly table and is echoed in `unsupported_filters`; with
-`by=skill` only `country` and `level` apply, the rest are echoed there),
-`by=country|city|function|seniority|education|level|skill` (optional), `keys=a,b,c` (which values
+`by=skill` only `country`, `level` and `category` (two segments) apply, the rest are echoed there),
+`by=country|state|city|function|category|seniority|education|level|skill` (optional), `keys=a,b,c` (which values
 of `by`; default top 6 by volume), `weeks` (default 26, max 26), `forecast` (default 8, max 12,
 `0` disables).
 
@@ -366,8 +418,8 @@ window, so they see no forecast. A forecast is only ever shown with the history 
 
 ## `lm_region`
 
-Params: filters; the region is whatever `country` / `city` select (several values = one
-combined region). `limit` (default 10, max 50) for the top lists.
+Params: filters; the region is `region=` (any of the listed places) or whatever `country` / `state` / `city` select
+(several values = one combined region). `limit` (default 10, max 50) for the top lists.
 
 ```json
 {
@@ -375,8 +427,22 @@ combined region). `limit` (default 10, max 50) for the top lists.
   "region": {"id": "country:india", "kind": "country", "key": "india", "label": "India"},
   "share_of_market": 0.1023, "new_30d": 4210,
   "levels": {"entry": 0.31, "mid": 0.47, "experienced": 0.22},
+  "base": {"roles": 61204, "employers": 3400, "effective_employers": 212.4, "grade": "good", "shares_ok": true,
+           "top_employer": {"company": "Infosys", "roles": 910, "share": 0.0149}, "top10_share": 0.12,
+           "sector_known_share": 0.48},
+  "read_since": "2026-09-07",
+  "change": {"since": "2026-11-24", "as_of": "2026-12-24", "days": 30, "before": 58100, "after": 60400, "change": 0.0396,
+             "withheld": null, "employers_start": 2900, "employers_compared": 13100,
+             "baseline": {"from": "2026-09-14", "to": "2026-11-24", "days": 71},
+             "arrived": [{"company": "Acme AI", "roles": 14, "first_seen": "2026-12-02", "days_read_before": 70,
+                          "roles_everywhere": 120, "sector": null, "hq": {"value": "us", "basis": "sourced"}}],
+             "arrived_total": 38,
+             "quiet": [{"company": "Beta Labs", "roles_before": 12, "last_seen": "2026-12-08"}], "quiet_total": 21,
+             "filters_not_applied": []},
   "functions": [{"key": "engineering", "label": "Engineering", "roles": 21000, "share": 0.343}],
+  "functions_rest": {"groups": 4, "roles": 900, "share": 0.0147}, "function_unclassified": {"roles": 5000, "share": 0.0817},
   "sectors": [{"key": "Information Technology", "roles": 11000, "share": 0.18}],
+  "sectors_rest": {"groups": 1, "roles": 300, "share": 0.0049}, "sector_unclassified": {"roles": 31800, "share": 0.52},
   "sector_unclassified_share": 0.52,
   "top_employers": [{"company": "Infosys", "roles": 910, "share": 0.0149}],
   "top_skills": [{"skill": "python", "roles": 9100, "share": 0.1487}],
@@ -388,19 +454,37 @@ combined region). `limit` (default 10, max 50) for the top lists.
                  "basis": "inferred: country holding most of the employer's live postings"}
   },
   "new_entrants": [{"company": "Acme AI", "roles": 14, "first_seen": "2026-11-02", "hq": "us"}],
+  "new_entrants_total": 38, "new_entrants_basis": "daily panel, 30 days",
   "salary": [{"currency": "INR", "period": "year", "median": 1800000, "n": 220}],
   "salary_note": "Median of the stated midpoint, country level only, roles that state pay."
 }
 ```
 
 `foreign` always carries both bases; `foreign_share` is foreign roles / roles at employers whose country is known on that basis (`known_roles`). For a `city` region `foreign` is relative to the city's
-dominant country. `new_entrants` are employers first appearing in the region within 90 days
-that were already in the index before (an employer new to the whole index is a new board,
-never an entrant). `salary` is `[]` for city regions and thin countries (n < 5).
+dominant country.
+
+**`base`**: what the figures rest on. `effective_employers` = 1 / sum of squared employer shares. `good` = at least 300
+roles, 50 employers and 15 effective employers; `usable` = 100 / 20 / 8; `thin` = more than 30 roles but short of that:
+use counts and lists, not shares or a trend; `too_few` = 30 roles or fewer: use the postings. `shares_ok` says the same as
+a boolean. The numbers are still returned below `usable` so nothing breaks; do not quote them.
+
+**`change`** (null without a daily panel, or on a history shorter than 30 days): the same-store 30-day change, from
+`company_daily`, over employers read on both days. New boards and coverage steps are left out. `change` is null and
+`withheld` says why: `thin_base` (under 50 roles or 10 employers at the start), `place_unreadable` (the panel keeps only
+the first part of the location text and under 60% of the region's roles can be placed from it), `short_history`.
+`arrived`: no role here on every day we read the employer in the baseline (21 days or more), roles here on its last two
+readings. `quiet`: 5 or more roles here before the window, none on its last two readings. A day we did not read an
+employer is unknown, never zero. Employer filters (sector, hq, ...) apply; `function`, `level` and `education` cannot and
+are listed in `filters_not_applied`. `arrived_total` and `quiet_total` are full counts.
+
+`new_entrants` is `change.arrived` in the older shape (`new_entrants_basis` = "daily panel, 30 days"). Without a panel it
+falls back to live postings over 90 days, which can list an employer whose older roles have closed.
+`functions` + `functions_rest` + `function_unclassified` are every role (the same for sectors), so shares add up to 1. `salary` is `[]` for city regions and thin countries (n < 5).
 
 ## `lm_regions`
 
-Params: filters, `regions=country:india,city:bengaluru,country:de` (max 8; `kind:key`), `limit`
+Params: filters, `regions=country:india,city:bengaluru,country:de` (max 8; `kind:key`, kinds `country`, `state`, `city`), `peers=auto`
+(adds the default peers of the first region), `limit`
 (top-list length, default 5, max 20).
 
 ```json
@@ -413,9 +497,9 @@ Params: filters, `regions=country:india,city:bengaluru,country:de` (max 8; `kind
 
 ## `lm_fdi`
 
-Params: filters; region via `country`/`city`; optional `sector`, `function` (these are common
-filters and apply to every list); `peers=country:us,country:uk` (default: the 5 largest other
-countries by live roles), `min_peer_roles` (default 10), `limit` (default 25, max 100).
+Params: filters; region via `region=` or `country`/`state`/`city`; optional `sector`, `function` (these are common
+filters and apply to every list); `peers=country:us,country:uk` (default: the 3 largest other places of
+the same kind in the same country; countries only for a country), `min_peer_roles` (default 10), `limit` (default 25, max 100).
 
 ```json
 {
@@ -440,6 +524,9 @@ countries by live roles), `min_peer_roles` (default 10), `limit` (default 25, ma
      "home": {"value": "us", "basis": "inferred_from_postings"}, "sector": "Information Technology",
      "ticker": null, "funding_stage": "Series C", "employee_band": "1,001-5,000"}
   ],
+  "foreign_sourced_total": 640, "foreign_inferred_total": 160, "entrants_total": 38,
+  "prospects_total": 212, "here_outside_filter_total": 14, "entrants_basis": "daily panel, 30 days",
+  "change": {"...": "see lm_region"}, "base": {"...": "see lm_region"},
   "method": "..."
 }
 ```
@@ -448,24 +535,27 @@ countries by live roles), `min_peer_roles` (default 10), `limit` (default 25, ma
 `foreign_inferred`: employers with no sourced HQ whose inferred home differs (never mixed into
 the first list). `entrants`: see `lm_region`. `prospects`: employers with at least
 `min_peer_roles` roles across the peer regions and **zero** in this region, ranked by peer
-roles then growth. For a `city` region "zero in this region" means zero in that city.
+roles then growth. For a `city` region "zero in this region" means zero in that city. "Zero" is asked with no
+filter but the place: an employer with junior roles here is not a prospect under `level=experienced`; it is counted
+in `here_outside_filter_total`. Every list is cut at `limit`; the `*_total` fields are the full counts, so a list
+length is never a count.
 
 ## `lm_clusters`
 
-Params: filters; `candidates=country|city` (default `country`), `within=<country>` (restricts
+Params: filters; `candidates=country|state|city` (default `country`), `within=<country>` (restricts
 city candidates), `min_roles` (default 30), `limit` (default 30, max 100), weights `w_demand`
-(0.4), `w_growth` (0.25), `w_experienced` (0.2), `w_competition` (0.15).
+(0.4), `w_growth` (0.25), `w_experienced` (0.2), `w_competition` (0.15), `w_balance` (0).
 
 ```json
 {
   "as_of": "...", "filters": {"function": ["engineering"], "sector": ["Information Technology"]},
   "candidates": "city", "within": "india",
-  "weights": {"demand": 0.4, "growth": 0.25, "experienced": 0.2, "competition": 0.15},
+  "weights": {"demand": 0.4, "growth": 0.25, "experienced": 0.2, "competition": 0.15, "balance": 0.0},
   "rows": [
     {"key": "bengaluru", "label": "Bengaluru", "country": "india", "score": 82.4,
      "roles": 14022, "new_30d": 1100, "growth": 0.06, "growth_basis": "same_store_all_functions",
      "experienced_share": 0.31, "employers": 1900, "top_employer_share": 0.04,
-     "components": {"demand": 1.0, "growth": 0.6, "experienced": 0.8, "competition": 1.0}}
+     "components": {"demand": 1.0, "growth": 0.6, "experienced": 0.8, "competition": 1.0, "balance": 0.9}}
   ],
   "method": "Each component is min-max scaled across the candidates (0..1); score = weighted mean x 100."
 }
@@ -476,7 +566,30 @@ before (weekly flow table, honours function/level/seniority/education filters), 
 30-day same-store change of the whole city (all functions; `growth_basis` says which);
 `experienced` = share of experienced-level roles; `competition` = breadth of the employer base
 (distinct employers, log-scaled): a high score means demand is spread across many employers,
-not that hiring is contested. `growth` null scales as the candidate median.
+not that hiring is contested. `balance` = 1 - `top_employer_share`. A candidate with no growth reading has
+`components.growth` null and its score is the weighted mean of its other parts. `grade` is the row's base grade (see
+`lm_region`).
+
+## `lm_coverage`
+
+Params: filters; `region=` or `country`/`state`/`city` (none = the whole index). What the figures rest on.
+
+```json
+{
+  "as_of": "...", "filters": {"region": ["state:in-ka"]}, "total": 12418,
+  "region": {"id": "state:in-ka", "kind": "state", "key": "in-ka", "label": "Karnataka"},
+  "base": {"...": "see lm_region"}, "boards": 1190,
+  "panel": {"days": 96, "first": "2026-09-14", "last": "2026-12-24"}, "first_week": "2026-09-14",
+  "known": [{"key": "city", "label": "City", "roles": 12010, "share": 0.967}],
+  "largest": [{"company": "Infosys", "roles": 910, "share": 0.073}],
+  "breaks": [{"d": "2026-10-13", "new_boards": null, "coverage_steps": null, "kinds": ["tagging"]}], "breaks_complete": false,
+  "grades": [{"grade": "good", "roles": 300, "employers": 50, "effective_employers": 15.0}],
+  "method": "..."
+}
+```
+
+`known`: roles with that field known (`state` for India and the United States only). `breaks`: days our own reading
+changed for many employers at once; `breaks_complete` false means only the re-tag days are listed so far.
 
 ## `lm_portfolio`
 
@@ -651,7 +764,7 @@ programme views are in the warm loop.
 | endpoint | params | returns |
 |---|---|---|
 | `lm_programmes` | `plevel`, `discipline`, `q`, `limit`; `id=<programme>[&specialisation=]` | levels, disciplines, programmes (search by name, alias, specialisation or the degree itself such as `B.Des`), `meta` with sources and caveats; with `id` the detail incl. taught skills |
-| `lm_programme` | `programme=<id>` or `taught=`/`pfunction=`/`pcategory=`/`name=`; `plevel`, `specialisation`, `widen=off`, `priority_cities=`, filters | every demand section for one programme (below) |
+| `lm_programme` | `programme=<id>` or `taught=`/`pfunction=`/`pcategory=`/`name=`; `plevel`, `specialisation`, `widen=off`, `priority_cities=`, `home=<country>` (default india), filters | every demand section for one programme (below) |
 | `lm_programme_compare` | `programmes=a,b` (2-6) | rows side by side, skill overlap (Jaccard) |
 | `lm_unit` | `unit=Label~city1+city2~prog1+prog2` or `programmes=a,b`+`city=`; places are `city:<key>`, `country:<key>` (from `lm_search kind=location`) or a bare city key, and several places mean any of them (`priority_cities=` takes the same values); programme tokens are catalogue ids, `fn:<function>`, `cat:<category>`; `taught=`, `priority_cities=` | the same sections for a campus, school or department the caller defines (union of its programmes, optionally only in its cities) |
 | `lm_unit_compare` | `units=` 2-6 unit specs separated by `\|` | units side by side, programme-by-unit matrix, programmes only in one unit |
@@ -660,14 +773,33 @@ programme views are in the warm loop.
 
 URL-encode `+` as `%2B` in unit specs (a bare `+` is read as a space).
 
+Roles abroad (`visa`) are counted outside `home=`, whatever the region filter. Skill `growth_4w` on a programme is the
+figure for its own categories when the four weeks before hold at least 10 mentions there (`growth_scope: "field"`); otherwise the
+figure `lm_skills` gives for its country and level across all fields (`growth_scope: "all_fields"`). `skills.growth_basis` names both.
+`trend` is weekly new roles in the programme's own categories (`covers`, `categories`); under 10 roles in the earlier four weeks
+`growth_4w` is null and `growth_reason` says why. `same_market` names programmes read against exactly the same categories.
+`skills.half_covered` = `{share, low, high, roles, n_scored, n_not_scorable, reason}`: of the roles naming two or more tracked skills, the
+share with at least half of them taught, with a 95% Wilson interval; `share` is null with a `reason` under 30 scored roles.
+`skills.add_first` = up to five untaught skills chosen one at a time, each the one that brings the most roles to half given those above it
+(`adds_roles`, `reaches`; ties by demand, then name; stops under 1% of scored roles). Send `courses=1:python+sql|4:docker+linux` (your own
+course numbers and the tracked skills each carries) and each addition names a `course` when a course with two or more such skills has a mean
+co-occurrence lift of 1.2 or more. `lm_curriculum` returns the same two at its top level. In `lm_programme_compare`, `taught.<id>=` replaces
+the catalogue skills of one programme. `coverage` (roles naming at least one taught skill) stays in the answer but is no headline: teaching one common skill maxes it.
+Each `employers` row carries `fit` = `{band, score, scored, reason, taught, missing}`: taught mentions over all skill mentions in the employer's
+roles here, pulled towards the average with a beta-binomial prior (method of moments), then banded High, Medium or Low by thirds;
+`band` is null with a `reason` under three scored roles. `new_to_field` marks an employer whose first role here is under 90 days old (boards new
+to us left out). `pool=abroad` lists the employers of the roles abroad that state sponsorship instead.
+
+`skills.enough` is false when fewer than 30 roles name a skill: say nothing about gaps then.
+
 `lm_programme` and `lm_unit` sections: `entry_roles`, `employers_count`, `new_30d`, `levels`, `education` and `education_fit` (stated only, unstated shown apart),
 `role_types`, `internship_share`, `graduate_role_share`, `employment_types`, `student_programmes` (internship, apprenticeship, trainee, graduate programme counts),
 `arrangements`, `countries`, `cities` (priority cities first), `employers` (outreach list), `new_employers`, `skills` (`top`, `missing`, `emerging`, `low_demand`,
 coverage, demand-weighted coverage), `salary_entry` (STATED pay quartiles with n, groups of 5 or more only, never converted), `batches` (named graduating years: a floor),
 `trend` (weekly first-seen, function level, says so), `visa` (roles abroad that STATE sponsorship; inferred is never used), `widening`.
 
-**Widening.** When fewer than 30 entry-level roles match, the view widens one step at a time (programme categories, then discipline categories, then parent
-functions; units go programme categories then parent functions). `widening` = `{used, steps:[{basis, entry_roles}], min_roles, widened, note}`: the count of every step
+**Widening.** When fewer than 30 entry-level roles match, the view widens one step at a time (programme categories, which are leaves such as `engineering/core_eng/mechanical` where the
+taxonomy has them; then the wider categories they sit in; then discipline categories; then parent functions. Units skip the discipline step). `widening` = `{used, steps:[{basis, entry_roles}], min_roles, widened, note}`: the count of every step
 is shown and the page labels the widened view. `widen=off` or an explicit `function`/`category` filter pins the first step.
 
 **Custom skills and concepts.** A role matches a keyword when the keyword is a skill tag read from its description (patterns shown) or a whole word of its title

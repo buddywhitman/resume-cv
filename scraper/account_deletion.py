@@ -71,6 +71,9 @@ def delete_data(cur, user_id: int, clerk_id: str) -> dict:
     if email and "organization_members" in have:  # an invited seat that was never accepted has no clerk_id yet, only the email
         cur.execute("DELETE FROM organization_members WHERE lower(email) = lower(%s);", (email,))
         counts["organization_members"] = counts.get("organization_members", 0) + cur.rowcount
+    if "edu_employers" in have:      # their own placement list goes; a shared one only loses their name
+        import edu_employers
+        counts["edu_employers"] = edu_employers.forget(cur, clerk_id, email)
     cur.execute("UPDATE users SET resume_text = NULL WHERE id = %s;", (user_id,))
     if {"support_tickets", "support_ticket_replies"} <= have:
         cur.execute("UPDATE support_ticket_replies SET message = '[deleted]' "

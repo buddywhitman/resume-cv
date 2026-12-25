@@ -37,6 +37,18 @@ log = logging.getLogger("job_scraper.orgs")
 # permission check, and three cover the real cases (who pays and administers, who does
 # the research, who may only look).
 ROLES = ("org_admin", "analyst", "viewer")
+# What each role may do beyond reading. `export` is taking rows out of the workspace;
+# `manage_keys` is creating and revoking the organisation's API keys, which act with the
+# organisation's whole entitlement and so belong to whoever answers for the account.
+ROLE_ACTIONS = {"org_admin": frozenset({"export", "manage_keys"}), "analyst": frozenset({"export"}),
+                "viewer": frozenset()}
+
+
+def role_can(role: Optional[str], action: str) -> bool:
+    """Whether a seat with this role may do `action`. An unknown role may only read."""
+    return action in ROLE_ACTIONS.get(role or "", ())
+
+
 WORKSPACES = {"employers": "Employers", "edu": "Universities", "gov": "Government",
               "quant": "Markets", "vc": "Investors"}
 

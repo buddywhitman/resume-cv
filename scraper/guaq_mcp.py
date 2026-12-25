@@ -240,14 +240,15 @@ TOOLS = [
                        "country, same-store, with a bootstrap p-value; at=YYYY-MM-DD tests a known "
                        "date); skills (share-of-mentions momentum); skill_trends (emerging, "
                        "declining and new skills, or vendor share within a category); lifecycle "
-                       "(days open, repost rate; needs entity); signals (hiring momentum, z-score and dated events such as surge, freeze, mass_removal; needs entity); earnings (hiring before each "
+                       "(days open, repost rate; needs entity); signals (change over 7/28/90 days on the same employers, and dated events that survived a test against every listed name, each with its q-value; needs entity); earnings (hiring before each "
                        "earnings report, next to the share move; descriptive only). Persona analytics "
-                       "from the live index (filters: country, city, function, category, seniority, "
+                       "from the live index (filters: country, state, city, region, function, category, seniority, "
                        "education, yoe, career_level entry|mid|experienced, arrangement, skill, entity, "
                        "sector, funding_stage, listed, hq): lm_meta (vocabularies, presets), lm_breakdown "
                        "(by=dim[,dim2]), lm_skills, lm_concepts (c=Name:kw1|kw2), lm_curriculum "
                        "(taught= or programme=), lm_employers, lm_flow (weekly first-seen postings with a "
                        "labelled damped-trend forecast), lm_region, lm_regions, lm_fdi, lm_clusters, "
+                       "lm_coverage (what a region's figures rest on; read base.grade before quoting a share), "
                        "lm_portfolio (companies=), lm_peers (company=), lm_screener, lm_market_map (kw=), "
                        "lm_radar, lm_search (typeahead: kind=company|location|skill|sector, q=), lm_resolve and "
                        "lm_portfolio_skills (companies= or companies_nl=, up to 500), lm_concept_check "
@@ -261,7 +262,7 @@ TOOLS = [
                        "returns 403 audience_forbidden, an organisation with no audience yet returns 403 "
                        "workspace_pending; the shared blocks (sectors, geography, visa*, skills, skill_trends, "
                        "lm_meta, lm_breakdown, lm_skills, lm_concepts, lm_employers, lm_flow, lm_match, "
-                       "lm_skill_groups, lm_search, lm_resolve, lm_skill_tree, lm_concept_check, news, entity) "
+                       "lm_skill_groups, lm_roles (the postings behind a number: repeat its parameters, add pick=), lm_search, lm_resolve, lm_skill_tree, lm_concept_check, news, entity) "
                        "work in every workspace. Postings behind a view, facet counts, the company profile and "
                        "the overview/technologies/vendors/flow signals are the search_jobs, count_jobs, "
                        "company_profile and market_signal tools. Employer growth is null with growth_flag (new_board, thin_base, unobserved) "
@@ -290,6 +291,7 @@ TOOLS = [
                                       "lm_regions",
                                       "lm_fdi",
                                       "lm_clusters",
+                                      "lm_coverage",
                                       "lm_portfolio",
                                       "lm_peers",
                                       "lm_screener",
@@ -301,7 +303,7 @@ TOOLS = [
                                       "lm_unit",
                                       "lm_unit_compare",
                                       "lm_match",
-                                      "lm_skill_groups",
+                                      "lm_skill_groups", "lm_roles",
 
                                       "lm_search",
                                       "lm_resolve",
@@ -334,17 +336,23 @@ TOOLS = [
                 "seniority": {"type": "string", "description": "lm_*: role type, e.g. junior, senior."},
                 "education": {"type": "string"}, "yoe": {"type": "string", "description": "lm_*: 0-1, 2-4, 5-9, 10+."},
                 "arrangement": {"type": "string"}, "skill": {"type": "string", "description": "lm_*: any-of skills."},
-                "city": {"type": "string"}, "sector": {"type": "string"},
+                "city": {"type": "string"},
+                "state": {"type": "string", "description": "lm_*: India or US state, e.g. in-ka, us-tx or its name."},
+                "region": {"type": "string", "description": "lm_*: any of these places together, "
+                           "e.g. state:in-ka,city:hosur or country:india."},
+                "sector": {"type": "string"},
                 "funding_stage": {"type": "string"}, "listed": {"type": "string", "description": "listed, private, unknown."},
                 "hq": {"type": "string", "description": "lm_*: sourced headquarters country."},
                 "by": {"type": "string", "description": "lm_breakdown: dimension(s), e.g. country,function. "
-                       "lm_flow: country, city, function, seniority, education, level or skill."},
+                       "lm_flow: country, state, city, function, seniority, education, level or skill."},
                 "keys": {"type": "string", "description": "lm_flow: values of by."},
                 "weeks": {"type": "integer", "description": "lm_flow: history weeks (26 at most; trial orgs less)."},
                 "forecast": {"type": "integer", "description": "lm_flow: weeks to forecast (0-12; 0 = none)."},
                 "focus": {"type": "string", "description": "lm_skills: skill for co-occurrence."},
                 "c": {"type": "string", "description": "lm_concepts: Name:kw1|kw2;preset_id. lm_concept_check: exactly one."},
                 "topic": {"type": "string", "description": "news: topic filter."},
+                "pick": {"type": "string", "description": "lm_roles: what to narrow to, as dim:value (city:pune, skill:docker, company:Name) or new, abroad, visa_stated."},
+                "basis": {"type": "string", "description": "lm_roles, lm_programme: pin a widening step (widening.used of the answer being opened)."},
                 "area": {"type": "string", "description": "lm_skill_groups: one skill area."},
                 "per_group": {"type": "integer", "description": "lm_skill_groups: skills per area (400 at most)."},
                 "taught": {"type": "string", "description": "lm_curriculum: comma-separated skills taught."},
@@ -361,11 +369,11 @@ TOOLS = [
                 "offset": {"type": "integer", "description": "lm_portfolio: first company of the page."},
                 "page_size": {"type": "integer", "description": "lm_portfolio: companies per page (<=100)."},
                 "peers": {"type": "string", "description": "lm_peers: employers; lm_fdi: regions "
-                          "country:us,country:uk."},
-                "regions": {"type": "string", "description": "lm_regions: country:india,city:bengaluru."},
+                          "country:us,state:in-tn; lm_regions: auto."},
+                "regions": {"type": "string", "description": "lm_regions: country:india,state:in-ka,city:bengaluru."},
                 "kw": {"type": "string", "description": "lm_market_map, lm_radar: skills, phrases or preset ids."},
-                "candidates": {"type": "string", "enum": ["country", "city"]},
-                "within": {"type": "string", "description": "lm_clusters: country for city candidates."},
+                "candidates": {"type": "string", "enum": ["country", "state", "city"]},
+                "within": {"type": "string", "description": "lm_clusters: country for state or city candidates."},
                 "sort": {"type": "string", "description": "lm_skill_tree: roles|name|new_30d. lm_skill_groups: roles|growth|name|entry."}, "min_roles": {"type": "integer"},
                 "industry": {"type": "string"}, "cap_band": {"type": "string"}, "employee_band": {"type": "string"},
                 "min_base": {"type": "integer", "description": "movers, lm_screener, lm_radar: smallest base "
@@ -373,7 +381,8 @@ TOOLS = [
                 "min_peer_roles": {"type": "integer", "description": "lm_fdi: prospect threshold."},
                 "w_demand": {"type": "number", "description": "lm_clusters: score weight."},
                 "w_growth": {"type": "number"}, "w_experienced": {"type": "number"},
-                "w_competition": {"type": "number"},
+                "w_competition": {"type": "number", "description": "lm_clusters: more employers rank higher."},
+                "w_balance": {"type": "number", "description": "lm_clusters: not dominated by one employer."},
             },
             "required": ["endpoint"],
         },

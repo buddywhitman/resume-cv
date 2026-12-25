@@ -30,6 +30,11 @@ from typing import Optional
 
 import taxonomy
 
+# Location strings that are not places ("2 Locations" from Workday, empty, "multiple", "n/a").
+# Anchored at both ends: an open-ended "n/?a" dropped every city whose name starts with "na"
+# (Nashik, Nagpur, Navi Mumbai, Nairobi, Nashville). One copy, used by intel and labour_market.
+NOT_A_PLACE = re.compile(r"^(?:\d+\s+locations?|multiple(?: locations?)?|various(?: locations?)?|n/?a|unspecified|)$", re.I)
+
 # Tokens that describe a building or arrangement, never the place.
 _NOISE = re.compile(
     r"\b(?:main office|head ?office|headquarters|hq|corporate|office|campus|plant|facility|"

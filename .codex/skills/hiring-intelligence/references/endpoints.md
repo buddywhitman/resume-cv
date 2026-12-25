@@ -16,7 +16,7 @@ Parameters are exactly those accepted by the `hiring_intel` tool and `/v1/intel/
 | `movers` | PU | `kind`, `group=company|ticker|sector|industry|cap_band|employee_band|funding_stage|market`, `days`, `key`, `min_base`, `limit`, `entity`, `include_coverage` |
 | `earnings` | PU | hiring before each report, next to the price reaction |
 | `lifecycle` | PU | `entity` (required), `days`: days open, same-day closes, repost rate |
-| `signals` | PU | `entity` (required), `days` (default 180): momentum (7/28/90-day change, z-score vs the entity's own weekly history, net openings) and dated events (surge, freeze, mass_removal, new_geography, leadership_hiring) with magnitude, confidence, basis; blank across our own source changes; needs 60+ days of history, so trial tiers may be capped |
+| `signals` | PU | `entity` (required), `days` (default 180): change over 7, 28 and 90 days on the same employers (`changes.7d` has before, after and why a change is withheld), `z_7d` against the entity's own earlier weeks (null, with `z_possible_from`, until 12 weeks that do not overlap) and dated events (surge, fall, mass_removal, freeze, new_geography, leadership_hiring) with `q` and basis. Rises, falls and stopped openings are published only for tickers, per week ending Wednesday, when they survive a test against every listed name |
 | `sectors` | S | `level=sector|industry|cap_band|employee_band|funding_stage`, `days` |
 | `geography` | S | `entity`, `days`, `level=country|city` |
 | `visa` | S | `group`, `country`, `min_roles`, `limit`, `entity` (stated only) |
@@ -38,8 +38,9 @@ Parameters are exactly those accepted by the `hiring_intel` tool and `/v1/intel/
 | `lm_concepts` | S | `c=Name:kw1|kw2;preset_id` |
 | `lm_concept_check` | S | `c=` exactly one concept: count, matching rule, per-keyword counts, did-you-mean |
 | `lm_employers` | S | `sort`, `limit`, `min_roles`: roles, new_30d, entry roles, same-store growth |
-| `lm_flow` | S | `by` (country, city, function, seniority, education, level, skill), `keys`, `weeks` (<=26), `forecast` (0-12) |
+| `lm_flow` | S | `by` (country, state, city, function, seniority, education, level, skill), `keys`, `weeks` (<=26), `forecast` (0-12) |
 | `lm_match` | S | `terms=a,b`: how custom skills or keywords are matched, sample titles, suggestions at 0 |
+| `lm_roles` | S | The postings behind a number: repeat the parameters of the call that gave it, add `pick=skill:docker`, `pick=city:pune`, `pick=company:Name`, `pick=new`; `basis=` its `widening.used`. `total` equals the number |
 | `lm_skill_groups` | S | `q`, `sort=roles|growth|name|entry`, `min_roles`, `per_group` (<=400), `area` |
 | `lm_skill_tree` | S | `q`, `sort=roles|name|new_30d` |
 | `lm_search` | S | `kind=company|location|city|country|skill|sector`, `q`, `limit` (<=50) |
@@ -50,10 +51,11 @@ Parameters are exactly those accepted by the `hiring_intel` tool and `/v1/intel/
 | `lm_programme_compare` | U | `programmes=cse,ece` (2 to 6) |
 | `lm_unit` | U | `unit=Label~city1+city2~prog1+prog2` (or `programmes=` and `city=`); tokens are catalogue ids, `fn:<function>` or `cat:<category>`; `priority_cities`, `taught` |
 | `lm_unit_compare` | U | `units=Label~city+city~prog+prog|Label2~city~prog` (2 to 6) |
-| `lm_region` | G | `country=` and/or `city=`: mix, employers, skills, foreign share, new entrants, salary medians |
-| `lm_regions` | G | `regions=country:india,city:bengaluru` |
-| `lm_fdi` | G | `country`/`city`, `peers=country:us,country:uk`, `min_peer_roles`: foreign employers, entrants, prospects |
-| `lm_clusters` | G | `candidates=country|city`, `within`, weights `w_demand`, `w_growth`, `w_experienced`, `w_competition` |
+| `lm_region` | G | `region=state:in-ka,city:hosur` (any of these countries, states and cities), or `country=`, `state=`, `city=`: mix, employers, skills, foreign share, new entrants, salary medians |
+| `lm_regions` | G | `regions=state:in-ka,state:in-tn`, `peers=auto` adds the three largest places of the same kind in the same country |
+| `lm_fdi` | G | `region=state:in-ka` (or `country`, `state`, `city`), `peers=state:in-tn,state:in-ts`, `min_peer_roles`: foreign employers, entrants, prospects |
+| `lm_clusters` | G | `candidates=country|state|city`, `within`, weights `w_demand`, `w_growth`, `w_experienced`, `w_competition` (many employers), `w_balance` (not dominated by one employer) |
+| `lm_coverage` | G | any filters or `region=`: what a region's figures rest on. Employers and boards read, largest employers' share, share of roles with each field known, days read, days our own reading changed, and a grade (`good`, `usable`, `thin`, `too_few`) |
 | `lm_portfolio` | PM | `companies=` or `companies_nl=` (<=500), `offset`, `page_size` (<=100), `sort`, `accept=<input>=<value>`: per-company roles, same-store 30/90 day change, mix, new cities, resolution status, aggregate with competitors |
 | `lm_portfolio_skills` | PM | `companies=`, `kw=`, `limit`: skills with lift vs market, vendors, thesis keywords, new roles 30d vs prior 30 |
 | `lm_peers` | PM | `company=`, `peers=`: talent-overlap and same-sector peers, size-normalised (peers within 10x of the company's own live roles first; `size_ratio` on each) |
