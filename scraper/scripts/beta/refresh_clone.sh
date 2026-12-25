@@ -107,6 +107,9 @@ pgtool pg_restore -l "$WORK/schema.dump" | grep -vE '^[0-9]+; [0-9]+ [0-9]+ SCHE
 
 echo "restoring schema, then the public rows"
 pgtool pg_restore --exit-on-error --no-owner --no-privileges -L "$WORK/schema.list" -d "$DST_URL" "$WORK/schema.dump"
+# The running beta app can reconnect to the new database and write its own schema_meta rows before
+# the copy gets there (25 Dec 2026: duplicate key, and every table after it stayed empty).
+pgtool psql -v ON_ERROR_STOP=1 -d "$DST_URL" -c "TRUNCATE public.schema_meta;"
 pgtool pg_restore --exit-on-error --no-owner --no-privileges -d "$DST_URL" "$WORK/data.dump"
 
 if [ -f "$WORK/demo_links.dump" ]; then
