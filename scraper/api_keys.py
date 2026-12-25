@@ -76,6 +76,12 @@ FREE_TRIAL_CALLS = int(os.environ.get("FREE_API_TRIAL_CALLS", "0") or 0)
 FREE_TRIAL_ENDS = os.environ.get("FREE_API_TRIAL_ENDS", "2026-11-12")
 FREE_TRIAL_PAGE_SIZE = 50
 
+# The account tools (your own profile, feed, tracker and alerts) work on a free account too, a few
+# requests a day (owner, 25 Dec 2026). Counted on the person, so a new key or a refreshed sign-in
+# does not reset it. 0 makes them paid-only again. Search and market tools stay paid.
+FREE_ACCOUNT_CALLS = int(os.environ.get("FREE_ACCOUNT_CALLS_PER_DAY", "5") or 0)
+PLANS_URL = "https://jobs.guaqai.me/pricing"
+
 
 def free_trial_active(now: Optional[datetime.datetime] = None) -> bool:
     if FREE_TRIAL_CALLS <= 0:
@@ -167,6 +173,14 @@ def active_key_count(conn, clerk_id: str = "", org_key: str = "") -> int:
     """Keys that still answer. The 10-key cap counts these, not revoked ones: counting
     revoked keys locked out anyone who had ever rotated ten times."""
     return sum(1 for k in list_keys(conn, clerk_id, org_key) if not k.get("revoked_at"))
+
+
+def is_personal(conn, key_id: int, clerk_id: str) -> bool:
+    """Whether the key is this person's own and not an organisation's."""
+    with conn.cursor() as cur:
+        cur.execute("SELECT 1 FROM api_keys WHERE id = %s AND clerk_id = %s AND COALESCE(org_key, '') = '';",
+                    (key_id, clerk_id))
+        return cur.fetchone() is not None
 
 
 def revoke(conn, key_id: int, clerk_id: str = "", org_key: str = "") -> bool:
@@ -330,7 +344,7 @@ def verify(conn, raw_key: str) -> dict:
 
 
 def _refuse_expired_trial(ent) -> None:
-    """A trial organisation past its 30 days gets a clear 403, not the generic plan message."""
+    """A trial organisation past its end date gets a clear 403, not the generic plan message."""
     if ent and ent.get("trial_expired"):
         raise AuthError(orgs.TRIAL_ENDED_MESSAGE, 403, upgrade_required=True,
                         trial_ended=True, tier=ent.get("tier"))
@@ -360,9 +374,9 @@ def identify(conn, raw_key: str) -> str:
     """The person a key or OAuth token belongs to, for the /v1/me routes, or AuthError.
 
     Not verify(): reading and editing your own profile and tracker is not an API call
-    against the index, so it is neither plan-gated nor charged to the daily quota. A free
-    account that connects Claude or ChatGPT can still finish onboarding there. An
-    organisation key has no person behind it, so it is refused rather than guessed.
+    against the index, so a paid plan is not charged for it. A free account gets
+    FREE_ACCOUNT_CALLS a day (_account_gate); its feed is the same first FREE_TIER_ROWS the web
+    shows. An organisation key has no person behind it, so it is refused rather than guessed.
     """
     if raw_key and raw_key.startswith("guaq_oauth_"):
         import oauth_flow
@@ -373,7 +387,7 @@ def identify(conn, raw_key: str) -> str:
             raise AuthError("This connection was approved before Employed could edit your "
                             "profile. Disconnect Employed in your assistant's settings and "
                             "connect it again to allow it.", 403, reconnect=True)
-        _require_paid(conn, tok["clerk_id"])
+        _account_gate(conn, tok["clerk_id"])
         return tok["clerk_id"]
     if not raw_key or not raw_key.startswith(KEY_PREFIX):
         raise AuthError("Missing or malformed API key. Send 'Authorization: Bearer "
@@ -389,19 +403,26 @@ def identify(conn, raw_key: str) -> str:
     if not row[0]:
         raise AuthError("This is an organisation key. Your profile and tracker need a "
                         "personal key or the Claude / ChatGPT sign-in.", 403)
-    _require_paid(conn, row[0])
+    _account_gate(conn, row[0])
     return row[0]
 
 
-def _require_paid(conn, clerk_id: str) -> None:
-    """The API, the CLI and the connector are paid surfaces (Pro, Ultimate, org seats).
-    A free account is refused here too: the /v1/me feed would otherwise be a second way
-    to read the feed outside the free tier's 10-role cap."""
+def _account_gate(conn, clerk_id: str) -> None:
+    """Let an account tool through: paid plans always, a free account FREE_ACCOUNT_CALLS times a day."""
     ent = entitlements_for(conn, clerk_id=clerk_id)
-    if not ent or ent.get("api_calls_per_day") == 0:
+    _refuse_expired_trial(ent)
+    if ent and ent.get("api_calls_per_day") != 0:
+        return
+    tier = (ent or {}).get("tier", "free")
+    if FREE_ACCOUNT_CALLS <= 0:
         raise AuthError("The API, the CLI and the Claude / ChatGPT connector are available on "
-                        "Pro and Ultimate. Upgrade at https://jobs.guaqai.me/pricing.", 403,
-                        upgrade_required=True, tier=(ent or {}).get("tier", "free"))
+                        f"Pro and Ultimate: {PLANS_URL}", 403, upgrade_required=True, tier=tier)
+    used = _record_call(conn, "free-account:" + hashlib.sha256(clerk_id.encode("utf-8")).hexdigest()[:40])
+    if used > FREE_ACCOUNT_CALLS:
+        raise AuthError(f"Daily free limit reached ({FREE_ACCOUNT_CALLS} of {FREE_ACCOUNT_CALLS} requests "
+                        "used). It resets at 00:00 UTC. Paid plans have no daily limit on your profile, "
+                        f"feed, tracker and alerts: {PLANS_URL}", 429, upgrade_required=True,
+                        limit_reached=True, tier=tier, quota=FREE_ACCOUNT_CALLS, used=FREE_ACCOUNT_CALLS)
 
 
 def _charge(conn, key_hash: str, clerk_id: str, ent: dict) -> tuple[int, Optional[int]]:

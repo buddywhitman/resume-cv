@@ -169,32 +169,6 @@ class TestUnobservedTail(unittest.TestCase):
         self.assertIsNone(M.build_feature_row([{"d": "2026-10-15", "index": 100, "level": None}]))
 
 
-class TestForwardSpread(unittest.TestCase):
-    def _data(self, sign):
-        d0 = dt.date(2026, 10, 1)
-        days = [d0 + dt.timedelta(days=i) for i in range(12)]
-        closes, sig = {}, {days[0]: {}}
-        for n in range(9):
-            sym = f"S{n}"
-            drift = sign * (n - 4) * 0.002          # higher signal -> higher return (sign=+1)
-            closes[sym] = {d: 100 * (1 + drift) ** i for i, d in enumerate(days)}
-            sig[days[0]][sym] = float(n)
-        return sig, closes
-
-    def test_a_working_signal_has_positive_spread(self):
-        r = M.forward_spread(*self._data(+1), horizon=5)
-        self.assertGreater(r["mean_spread_pct"], 0)
-        self.assertEqual(r["dates"], 1)
-
-    def test_an_inverted_signal_is_negative(self):
-        self.assertLess(M.forward_spread(*self._data(-1), horizon=5)["mean_spread_pct"], 0)
-
-    def test_too_few_names_or_no_later_price_gives_nothing(self):
-        sig, closes = self._data(+1)
-        self.assertEqual(M.forward_spread(sig, closes, horizon=50)["dates"], 0)
-        self.assertEqual(M.forward_spread(sig, closes, min_names=20)["dates"], 0)
-
-
 class TestCleanCloses(unittest.TestCase):
     def test_weekend_carry_and_spikes_are_dropped(self):
         d = [dt.date(2026, 10, 1) + dt.timedelta(days=i) for i in range(8)]
@@ -238,7 +212,10 @@ class TestStaleScope(unittest.TestCase):
 
         class Src:
             pass
-        orig = (intel.tickers, intel.resolve_entity, intel.series, intel.mix)
+        import hiring_signals
+        orig = (intel.tickers, intel.resolve_entity, intel.series, intel.mix, intel.load_panel, intel.shared_moves)
+        intel.shared_moves = lambda c, d, n: {"ratios": {}}
+        intel.load_panel = lambda c, cos, n, d: hiring_signals.Panel([])
         days = {"AAA": ["2026-10-13", "2026-10-14"], "BBB": ["2026-10-12", "2026-10-13"]}
         cur = {}
 
@@ -255,7 +232,7 @@ class TestStaleScope(unittest.TestCase):
             dst = FakeConn()
             M.export_all(Src(), dst, dry_run=False)
         finally:
-            intel.tickers, intel.resolve_entity, intel.series, intel.mix = orig
+            intel.tickers, intel.resolve_entity, intel.series, intel.mix, intel.load_panel, intel.shared_moves = orig
         deletes = [p for sql, p in dst.log if sql.startswith("DELETE")]
         self.assertEqual(len(deletes), 1)                      # one day pruned, not two
         self.assertEqual(deletes[0][1].date().isoformat(), "2026-10-14")
@@ -345,61 +322,113 @@ class TestIndexLinking(unittest.TestCase):
         self.assertEqual(row["features"]["idx_same_store"], 100.3)     # flat roles stay flat
 
 
+def _world(seed, names=300, weeks=26, ic=0.0, leak=False):
+    """Weekly signal rows known on Thursday 07:15 UTC for Wednesday, and daily bars.
+
+    With `ic` the return from the first tradable open is correlated with the signal; with `leak`
+    the signal IS the return between the as-of close and that open, and nothing afterwards."""
+    import random
+    r = random.Random(seed)
+    start = dt.date(2026, 6, 3)                       # a Wednesday
+    rows, bars = [], {f"S{k}": {} for k in range(names)}
+    px = {s: 100.0 for s in bars}
+    load = ic * 0.02 * 5 ** 0.5                       # five sessions of 2% noise
+    for w in range(weeks + 2):
+        wed = start + dt.timedelta(days=7 * w)
+        for s in bars:
+            jump, z = r.gauss(0, 0.03), r.gauss(0, 1)
+            bars[s][wed] = (px[s], px[s])
+            sig = jump if leak else z
+            p = px[s] * (1 + jump if leak else 1)
+            for k, off in enumerate((1, 2, 5, 6)):    # Thu, Fri, Mon, Tue
+                o = p
+                p *= 1 + r.gauss(0, 0.02) + (load * z / 4 if not leak else 0)
+                bars[s][wed + dt.timedelta(days=off)] = (o, p)
+            px[s] = p
+            if w < weeks:
+                rows.append({"symbol": s, "asof": wed, "value": sig,
+                             "known": dt.datetime.combine(wed + dt.timedelta(days=1), dt.time(7, 15), tzinfo=dt.timezone.utc)})
+    return rows, bars
+
+
+class TestPriceTests(unittest.TestCase):
+    """The method we ask a buyer to trust (#870)."""
+
+    def test_entry_is_the_first_price_after_the_row_existed(self):
+        d = [dt.date(2026, 12, 21) + dt.timedelta(days=i) for i in range(5)]
+        bars = {x: (100.0 + i, 101.0 + i) for i, x in enumerate(d)}
+        at = lambda day, h, m=0: dt.datetime(2026, 12, day, h, m, tzinfo=dt.timezone.utc)       # noqa: E731
+        ret = lambda out, into: out / into - 1       # noqa: E731
+        self.assertAlmostEqual(M.forward_return(bars, at(22, 7, 15), 1), ret(102, 101))        # that day's open
+        self.assertAlmostEqual(M.forward_return(bars, at(22, 15), 1), ret(103, 102))           # open gone: that close
+        self.assertAlmostEqual(M.forward_return(bars, at(22, 22), 1), ret(103, 102))           # closed: next open
+        self.assertAlmostEqual(M.forward_return(bars, at(22, 7, 15), 1, "IN"), ret(103, 102))  # Mumbai opened at 03:45
+        self.assertAlmostEqual(M.forward_return(bars, at(22, 7, 15), 3), ret(104, 101))
+        self.assertIsNone(M.forward_return(bars, at(25, 7), 2))
+
+    def test_daylight_saving_moves_the_open(self):
+        bars = {dt.date(2026, 7, 1): (100.0, 110.0), dt.date(2026, 7, 2): (120.0, 130.0)}
+        known = dt.datetime(2026, 7, 1, 14, 0, tzinfo=dt.timezone.utc)        # New York opened at 13:30 UTC in July
+        self.assertAlmostEqual(M.forward_return(bars, known, 1), 130 / 110 - 1)
+
+    def test_dates_are_weekly_and_windows_do_not_overlap(self):
+        rows = [{"symbol": "A", "asof": dt.date(2026, 12, 1) + dt.timedelta(days=i), "value": i} for i in range(23)]
+        wk = M.signal_weeks(rows, 5)
+        self.assertEqual([v["A"]["asof"].isoformat() for v in wk.values()], ["2026-12-02", "2026-12-09", "2026-12-16", "2026-12-23"])
+        self.assertEqual(len(M.signal_weeks(rows, 10)), 2)
+
+    def test_a_planted_leak_scores_zero(self):
+        rows, bars = _world(1, names=120, leak=True)
+        out = M.price_tests({"s": rows}, bars, horizons=(1, 4))
+        self.assertEqual(out["effects"], 0)
+        self.assertLess(abs(out["tests"][0]["effect"]), 0.06)
+        # The old method, entering on the as-of day, would have called it nearly perfect.
+        early = [dict(r, known=r["known"] - dt.timedelta(hours=12)) for r in rows]
+        self.assertGreater(M.price_tests({"s": early}, bars, horizons=(1,))["tests"][0]["effect"], 0.5)
+
+    def test_a_planted_signal_is_found(self):
+        rows, bars = _world(2, names=300, weeks=26, ic=0.10)
+        out = M.price_tests({"s": rows}, bars, horizons=(4,))
+        t = out["tests"][0]
+        self.assertEqual(out["effects"], 1, t)
+        self.assertEqual((t["dates"], t["names_per_date"]), (26, 300.0))
+        self.assertTrue(0.06 < t["effect"] < 0.14)
+        self.assertEqual(t["detectable"], 0.032)
+
+    def test_noise_rarely_reports_an_effect(self):
+        """1,000 runs of two signals and two horizons on names that go nowhere."""
+        import random
+        hits = 0
+        for seed in range(1000):
+            r = random.Random(seed)
+            ps = [M.block_bootstrap([r.gauss(0, 0.3) for _ in range(26)], n_boot=400, seed=seed)["p"] for _ in range(4)]
+            hits += min(M_bh(ps)) <= M.ALPHA
+        self.assertLessEqual(hits / 1000, 0.07)
+
+    def test_backfilled_rows_are_left_out_and_counted(self):
+        rows, bars = _world(3, names=20, weeks=8)
+        for r in rows[:60]:
+            r["backfilled"] = True
+        out = M.price_tests({"s": rows}, bars, horizons=(1,))
+        self.assertEqual((out["backfilled_rows_left_out"], out["tests"][0]["dates"]), (60, 5))
+        self.assertIn("20 needed", out["tests"][0]["verdict"])
+
+    def test_events_are_averaged_by_week_and_corrected_with_the_rest(self):
+        rows, bars = _world(4, names=30, weeks=26)
+        ev = [{"symbol": r["symbol"], "asof": r["asof"], "known": r["known"], "type": "rise_20"} for r in rows if r["symbol"] in ("S1", "S2")]
+        out = M.price_tests({"s": rows}, bars, ev, horizons=(1,))
+        t = out["tests"][-1]
+        self.assertEqual((t["test"], t["events"], t["dates"]), ("event:rise_20", 52, 26))
+        self.assertEqual(out["n_tests"], 2)
+        self.assertGreaterEqual(t["q"], t["p"])
+        few = M.price_tests({}, bars, ev[:4], horizons=(1,))["tests"][0]
+        self.assertEqual((few["p"], few["verdict"]), (None, "not enough data"))
+
+
+def M_bh(ps):
+    from hiring_signals import bh_q
+    return bh_q(ps)
+
+
 if __name__ == "__main__":
     unittest.main()
-
-
-class TestEvidence(unittest.TestCase):
-    """information_coefficient / event_study: pure, synthetic prices."""
-
-    @staticmethod
-    def _world(n_days=60, n_names=10, signal_works=True):
-        import datetime as dt
-        d0 = dt.date(2026, 1, 1)
-        dates = [d0 + dt.timedelta(days=i) for i in range(n_days)]
-        closes, sig = {}, {d: {} for d in dates}
-        for k in range(n_names):
-            px, c = 100.0, {}
-            for i, d in enumerate(dates):
-                c[d] = px
-                drift = (0.002 * (k - n_names / 2)) if signal_works else 0.0
-                px *= 1.0 + drift + (0.0005 if (i * 7 + k * 3) % 5 == 0 else -0.0003)
-            closes[f"S{k}"] = c
-            for d in dates:
-                sig[d][f"S{k}"] = float(k)
-        return dates, closes, sig
-
-    def test_ic_positive_when_signal_ranks_returns(self):
-        _d, closes, sig = self._world()
-        r = M.information_coefficient(sig, closes, horizon=5)
-        self.assertGreater(r["mean_ic"], 0.9)
-        self.assertTrue(r["verdict"].startswith("positive"))
-        self.assertGreaterEqual(r["ci95"][0], 0)
-
-    def test_ic_is_not_called_with_few_dates(self):
-        d, closes, sig = self._world(n_days=18)
-        r = M.information_coefficient(sig, closes, horizon=5)
-        self.assertIn("not distinguishable", r["verdict"])
-
-    def test_ic_zero_signal_no_claim(self):
-        _d, closes, sig = self._world(signal_works=False)
-        for dd in sig:                      # constant signal: no ranking information at all
-            for s in sig[dd]:
-                sig[dd][s] = 1.0
-        r = M.information_coefficient(sig, closes, horizon=5)
-        self.assertIsNone(r["mean_ic"])
-
-    def test_event_study_needs_enough_events(self):
-        dates, closes, _s = self._world()
-        ev = [{"symbol": "S9", "date": dates[i], "type": "surge"} for i in range(3)]
-        r = M.event_study(ev, closes, 5)
-        self.assertIsNone(r["by_type"]["surge"]["mean_abnormal_pct"])
-        self.assertIn("too few", r["by_type"]["surge"]["verdict"])
-
-    def test_event_study_detects_outperformer(self):
-        dates, closes, _s = self._world()
-        ev = [{"symbol": "S9", "date": dates[i], "type": "surge"} for i in range(0, 30)]
-        r = M.event_study(ev, closes, 5)["by_type"]["surge"]
-        self.assertEqual(r["n"], 30)
-        self.assertGreater(r["mean_abnormal_pct"], 0)
-        self.assertTrue(r["verdict"].startswith("positive"))

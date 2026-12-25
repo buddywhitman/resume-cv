@@ -3,7 +3,7 @@
 
 # Environment variables
 
-Every variable the code reads (200; 74 explained nowhere else yet). Defaults are as written in code. Secrets have no default and are never logged.
+Every variable the code reads (202; 73 explained nowhere else yet). Defaults are as written in code. Secrets have no default and are never logged.
 
 | Variable | Default in code | Read in | Explained in |
 | --- | --- | --- | --- |
@@ -21,7 +21,7 @@ Every variable the code reads (200; 74 explained nowhere else yet). Defaults are
 | `ANALYTICS_AXIOM_ONLY` | "feed_served,filter_applied" | analytics.py | docs/observability.md |
 | `APPLY_LINK_SECRET` | (none) | apply_tracking.py | - |
 | `APPLY_SIGNIN_GATE` | "1" | map_hubs.py | docs/dashboard.md, docs/observability.md |
-| `APP_CHANNEL` | "production"; (none) | dashboard.py, employer_pilot.py | - |
+| `APP_CHANNEL` | ""; "production"; (none) | dashboard.py, demo_links.py, employer_pilot.py | docs/deployment/beta.md |
 | `APP_ENV` | "production" | axiom_sink.py | - |
 | `APP_VERSION` | "unknown" | axiom_sink.py | - |
 | `AXIOM_DATASET` | ""; "employed-server" | axiom_sink.py, ops_integrations.py | scraper/env.example |
@@ -34,6 +34,7 @@ Every variable the code reads (200; 74 explained nowhere else yet). Defaults are
 | `CLERK_PUBLISHABLE_KEY` | "pk_live_Y2xlcmsuZ3VhcWFpLm1lJA" | dashboard.py | docs/dashboard.md, docs/deployment/beta.md, scraper/env.example |
 | `CLERK_SECRET_KEY` | "" | account_deletion.py, clerk_oauth.py, clerk_orgs.py, dashboard.py +2 | docs/deployment/beta.md, scraper/env.example |
 | `CLERK_WEBHOOK_SIGNING_SECRET` | "" | security_engine.py | docs/adr/009-billing-webhook-sync-and-responsive-header-fixes.md, docs/dashboard.md, docs/deployment/edge_node.md |
+| `CORPUS_DIR` | (none) | corpus_archive.py | docs/corpus.md, scraper/env.example |
 | `COVERAGE_PSQL_CMD` | (none) | scripts/audits/city_coverage.py | - |
 | `CUSTOM_SITE_MIN_GAP` | "2.0" | custom_site.py | docs/ingestion.md |
 | `CUSTOM_SITE_STATE_DIR` | str(Path(__file__ | custom_site.py | - |
@@ -41,7 +42,7 @@ Every variable the code reads (200; 74 explained nowhere else yet). Defaults are
 | `DASHBOARD_ADMISSION_WAIT_S` | "5" | dashboard.py | - |
 | `DASHBOARD_HANDOFF` | (none) | handoff.py | docs/deployment/deploy-and-ci.md |
 | `DASHBOARD_MAX_CONCURRENT_REQUESTS` | "48" | dashboard.py | - |
-| `DATABASE_URL` | ""; "postgresql://localhost/job_alerts"; (none); (required) | activation_email.py, backfill_descriptions.py, briefs.py, campus_report.py +57 | CLAUDE.md, docs/dashboard.md, docs/database.md |
+| `DATABASE_URL` | ""; "postgresql://localhost/job_alerts"; (none); (required) | activation_email.py, backfill_descriptions.py, briefs.py, campus_report.py +61 | CLAUDE.md, docs/dashboard.md, docs/database.md |
 | `DATASETS_DIR` | (none) | datasets.py | docs/datasets.md |
 | `DB_MANY_QUERIES` | "25" | db_timing.py | docs/observability.md |
 | `DB_POOL_MAX` | "75" | dashboard.py | - |
@@ -72,9 +73,6 @@ Every variable the code reads (200; 74 explained nowhere else yet). Defaults are
 | `EMPLOYER_FRAPPE_BETA_LOOPBACK` | (none) | employer_pilot.py | scraper/env.example |
 | `EMPLOYER_FRAPPE_CONNECTIONS` | (none) | employer_pilot.py | scraper/env.example |
 | `EMPLOYER_GITHUB_TOKEN` | (none) | employer_pilot.py | scraper/env.example |
-| `EMPLOYER_MODEL_NAME` | (none) | employer_pilot.py | scraper/env.example |
-| `EMPLOYER_MODEL_TOKEN` | (none) | employer_pilot.py | scraper/env.example |
-| `EMPLOYER_MODEL_URL` | (none) | employer_pilot.py | scraper/env.example |
 | `ENABLE_DEV_BYPASS` | "false" | dashboard.py | CLAUDE.md, docs/adr/006-location-filters-ui-overhaul-auth-and-payments.md, docs/adr/008-real-auth-honest-data-and-consolidated-schema.md |
 | `ENABLE_STALE_PURGE` | "true" | scraper.py | - |
 | `EVIDENCE_BOILERPLATE` | "shadow" | scraper.py | docs/evidencerank.md |
@@ -93,6 +91,7 @@ Every variable the code reads (200; 74 explained nowhere else yet). Defaults are
 | `FEED_STALE_DAYS` | "6" | feed_index.py | - |
 | `FETCH_DESCRIPTIONS` | "true" | scraper.py | - |
 | `FORCE_SCHEMA_INIT` | (none) | dashboard.py | docs/observability.md |
+| `FREE_ACCOUNT_CALLS_PER_DAY` | "5" | api_keys.py | docs/mcp-connector.md, scraper/env.example |
 | `FREE_API_TRIAL_CALLS` | "0" | api_keys.py | docs/mcp-connector.md |
 | `FREE_API_TRIAL_ENDS` | "2026-11-12" | api_keys.py | docs/mcp-connector.md |
 | `FREE_APPLY_LIMIT` | "10" | free_reveals.py | docs/billing.md, docs/dashboard.md, scraper/env.example |
@@ -151,14 +150,17 @@ Every variable the code reads (200; 74 explained nowhere else yet). Defaults are
 | `PLAYWRIGHT_CONCURRENCY` | "4" | scraper.py | - |
 | `POSITION_SWAP_RATE` | "0" | position_swap.py | docs/evidencerank.md |
 | `POSTHOG_APP_HOST` | "https://us.posthog.com" | account_deletion.py | - |
-| `POSTHOG_HOST` | "https://us.i.posthog.com" | analytics.py, dashboard.py, ops_integrations.py | scraper/env.example |
+| `POSTHOG_HOST` | "https://us.i.posthog.com" | analytics.py, dashboard.py, ops_integrations.py | docs/observability.md, scraper/env.example |
 | `POSTHOG_KEY` | "" | analytics.py, dashboard.py | docs/billing.md, docs/dashboard.md, docs/observability.md |
 | `POSTHOG_PERSONAL_API_KEY` | "" | account_deletion.py, ops_integrations.py | scraper/env.example |
 | `POSTHOG_PROJECT_ID` | "" | account_deletion.py, ops_integrations.py | scraper/env.example |
+| `POSTHOG_PROXY_HOST` | (none) | dashboard.py | docs/observability.md, scraper/env.example |
 | `POSTHOG_WEBHOOK_SECRET` | "" | webhook_handlers.py | - |
-| `PUBLIC_BASE_URL` | "https://jobs.guaqai.me" | briefs.py, campaign_email.py, campus_report.py, channel_poster.py +7 | scraper/env.example |
+| `PUBLIC_BASE_URL` | "https://jobs.guaqai.me"; (none) | briefs.py, campaign_email.py, campus_report.py, channel_poster.py +8 | scraper/env.example |
 | `QUERY_CAPTURE` | "" | db_timing.py | docs/deployment/deploy-and-ci.md, docs/observability.md |
+| `R2_BUCKET` | "" | corpus_archive.py | docs/datasets.md, scraper/env.example |
 | `R2_PREFIX` | "v1" | datasets.py | docs/datasets.md |
+| `R2_PRIVATE_BUCKET` | "" | corpus_archive.py | docs/corpus.md, scraper/env.example |
 | `RECONCILE_EXCLUDE_CLERK_IDS` | "" | reconcile_subscriptions.py | - |
 | `REDDIT_CLIENT_ID` | "" | scraper.py | - |
 | `REDDIT_CLIENT_SECRET` | "" | scraper.py | - |

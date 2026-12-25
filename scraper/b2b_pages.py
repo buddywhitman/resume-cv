@@ -93,8 +93,8 @@ VENDOR_CATEGORIES = [
 ]
 
 TIERS = [
-    {"id": "trial", "name": "Trial", "price": "Free", "price_note": "30 days from the day we create it",
-     "for": "Any organisation evaluating the data", "seats": "2", "calls": "500", "history": "30 days",
+    {"id": "trial", "name": "Trial", "price": "Free", "price_note": "15 days from the day we create it",
+     "for": "Any organisation evaluating the data", "seats": "2", "calls": "500", "history": "Full panel",
      "datasets": "No", "export": "No",
      "support": "Coverage report on your names"},
     {"id": "research", "name": "Research", "price": "from US$6,000", "price_note": "a year, up to US$12,000",
@@ -172,7 +172,7 @@ FAQ = [
     ("Where does the data come from?",
      "Public careers pages and applicant-tracking-system endpoints that employers publish, read directly from the employer's own board. We do not buy aggregator feeds. Source-by-source rights are documented in our due-diligence answers, available on request."),
     ("How do I buy?",
-     f"Email {SALES_EMAIL} or call {SALES_PHONE_DISPLAY}. We send a coverage report, open a 30-day trial organisation, and then issue an agreement and an invoice. There is no online checkout."),
+     f"Email {SALES_EMAIL} or call {SALES_PHONE_DISPLAY}. We send a coverage report, open a 15-day pilot organisation, and then issue an agreement and an invoice. There is no online checkout."),
     ("Does the data predict prices?",
      "We make no such claim. The panel is descriptive: it records what employers are hiring for, and you decide what to do with it."),
     ("Do you carry material non-public information?",
@@ -567,7 +567,7 @@ def _plans() -> str:
   <p>By conversation and invoice, not card checkout, so the licence, seats and delivery fit what you need.</p>
   <ol class="b-steps">
     <li><b>Coverage report</b><p>You send the names, sectors or region. We reply with what we cover, how well, and where the gaps are. Free.</p></li>
-    <li><b>30-day trial</b><p>We create a trial organisation with two seats and the API. You test the endpoints on your own questions.</p></li>
+    <li><b>15-day pilot</b><p>We create a pilot organisation with two seats and the API. You test the endpoints on your own questions.</p></li>
     <li><b>Agreement</b><p>A short licence: internal use, no redistribution, a no-MNPI covenant. Security and due-diligence answers on request.</p></li>
     <li><b>Invoice and seats</b><p>We invoice, add your analysts and issue organisation API keys. Paid plans include the daily Parquet files.</p></li>
   </ol>
@@ -707,7 +707,7 @@ def page(base: str, snap: dict | None = None) -> tuple[str, str, str, list]:
     f = FACTS
     title = "Live hiring data from employers' own boards"
     description = (f"Daily hiring panel from {_n(f['boards'])} employer boards, mapped to {_n(f['tickers'])} tickers, "
-                   "by API and Parquet, with same-store indices and stated limits. 30-day trial.")
+                   "by API and Parquet, with same-store indices and stated limits. 15-day pilot.")
     body = (f'<div class="b2b-wrap">{_hero(f, snap)}<!--film-->{_audience_chooser()}{_flywheel(f)}{_segments()}{_delivery(f)}{_vendors()}{_method()}{_plans()}'
             f'{_faq()}{_contact()}</div><button type="button" class="b-theme" id="b2bTheme">Dark mode</button><script>{TABS_JS}</script><script>{FORM_JS}</script><script>{DAYS_JS}</script>')
     body = _live(body)
@@ -749,7 +749,7 @@ def llms_section(base: str) -> str:
             f"{audience_llms_lines(base)}"
             f"- Persona endpoints (GET /v1/intel/<name>, per audience): {_persona_endpoints()}. "
             f"Also in the hosted MCP connector (one intel_ tool per view) and the guaq CLI (guaq intel <endpoint> --param key=value); GET /v1/intel lists the ones your organisation may call\n"
-            f"- Access: free 30-day trial and coverage report, then sold by invoice; contact {SALES_EMAIL}\n"
+            f"- Access: free 15-day pilot and coverage report, then sold by invoice; contact {SALES_EMAIL}\n"
             "")
 
 
@@ -781,13 +781,12 @@ AUDIENCES = {
         "who": "Universities, colleges, bootcamps, placement and career offices, skilling missions.",
         "cases": [
             ("Read your brochures and syllabi", "Upload a brochure, course plan or syllabus (PDF, DOCX or TXT), or pick from our degree catalogue. Read by fixed rules, not an AI model; you confirm the result and the file is never stored.", "Document upload and programme catalogue"),
-            ("Curriculum gap against entry-level demand", "How many entry-level postings ask for a skill you teach, which demanded skills you miss, which are rising, and which taught skills nobody asks for.", "Curriculum coverage and skills gap"),
-            ("Demand for each programme", "Entry-level roles, employers, cities, internships, stated pay, graduating years and visa-sponsored roles abroad, per programme.", "Programme insights"),
+            ("Curriculum gap against entry-level demand", "How many entry-level postings ask for a skill you teach, which demanded skills you miss, which are rising, and which taught skills nobody asks for.", "Curriculum"),
+            ("Demand for each programme", "Entry-level roles, employers, cities, internships, stated pay, graduating years and visa-sponsored roles abroad, per programme.", "Programmes"),
             ("Programme, campus and peer comparison", "Set programmes, campuses or schools against each other, or against a peer you define, on market demand only.", "Compare"),
             ("Tool and concept tracking", "Track a tool like vLLM beside a concept like distributed training: seniority split, top employers, weekly flow.", "Concept tracker, skills with co-occurrence"),
-            ("Placement outreach lists", "Employers hiring entry-level roles in your region and fields, ranked by open roles and recent openings, with CSV export for the placement team.", "Employers table"),
-            ("Programme and branch planning by region", "Compare regions side by side: function mix, entry share, top employers and skills, so a seat-intake decision rests on current demand.", "Region scorecards"),
-            ("Evidence for accreditation and funding reviews", "A printable report and a CSV with every figure's basis and date, ready for NAAC, NIRF and funding files.", "Report and evidence export"),
+            ("Placement outreach", "Employers hiring your graduates, ranked by open roles and by how well your syllabus fits. One list for the office, with a stage, owner and next step for each.", "Employers"),
+            ("Evidence for accreditation and funding reviews", "A printable report and a CSV with every figure's basis and date, ready for NAAC, NIRF and funding files.", "Reports"),
         ],
         "faq": [
             ("Can this tell us which graduates get hired?", "No. It measures what employers are asking for in live postings. It does not track individuals or placement outcomes."),
@@ -797,22 +796,25 @@ AUDIENCES = {
     },
     "government": {
         "slug": "government", "nav": "Government and investment promotion", "tier": "research",
-        "short": "Scorecards for your region, a prospect list of employers expanding in peer regions, and cluster site ranking.",
+        "short": "A scorecard for your state, city or country, the employers hiring in peer regions and not in yours, and a one-page brief.",
         "title": "Hiring intelligence for government, policy and investment-promotion bodies",
         "h1": "Know which employers are growing, and where they are not yet",
-        "lede": ("Where each sector hires, who is expanding next door, and what demand looks like next quarter. "
+        "lede": ("What employers advertise in your state or city, who arrived, who went quiet, and who hires next door but not with you. "
                  "For investment-promotion agencies, SEZ and park authorities, and labour ministries."),
         "who": "Investment-promotion agencies, SEZ and park authorities, state IT and industry departments, labour ministries, research staff.",
         "cases": [
-            ("Regional scorecards", "Roles, seniority, function and sector mix, top employers and skills per region. Foreign employers by sourced headquarters, with inferred home labelled separately.", "Region scorecards"),
-            ("FDI radar", "Foreign employers present in your region, newly appearing entrants, and which are hiring in peer regions but not yet in yours.", "FDI radar"),
-            ("Prospect lists for outreach", "Growing employers hiring in peer regions with no roles in yours yet, ranked and exported to CSV.", "Prospect list"),
-            ("SEZ and cluster site ranking", "Rank candidate cities or countries on demand, growth, experienced-talent share and competition, with the weights you chose shown on the page.", "Cluster ranking"),
-            ("Experienced-talent demand forecasts", "Weekly new-posting flow with a damped-trend forecast and 80% interval, always shown with the history it extends.", "Flow and forecast"),
+            ("Regional scorecards", "A state, a city, a country or several places together: roles, employers, functions, sectors and the 30-day change at the same employers, with the base behind every figure.", "Region scorecard"),
+            ("Foreign employers", "Who is here from abroad by sourced headquarters, who arrived in the last 30 days and who has gone quiet. Inferred headquarters are labelled.", "Foreign employers"),
+            ("Prospect lists for outreach", "Employers hiring in peer regions with no roles seen in yours on the boards we read, ranked and exported to CSV.", "Not here yet"),
+            ("Demand for skilling plans", "Job families by city or state, skills with their entry-level share, and the education and experience asked.", "Skills and jobs"),
+            ("A one-page brief", "One A4 page for a minister or a committee. Freeze it and its figures stay as they were on that date.", "Regional brief"),
+            ("SEZ and cluster site ranking", "Rank candidate states, cities or countries on demand, growth, experienced-talent share and number of employers, with the weights you chose shown on the page.", "Cluster ranking"),
+            ("Eight-week demand forecast", "Weekly new-posting flow with a damped-trend forecast and 80% interval, always shown with the history it extends.", "Flow and forecast"),
         ],
         "faq": [
             ("Are these forecasts reliable?", "They are labelled forecasts with an interval and the method named, shown beside the history they extend. With a short history they are a planning aid, not a prediction of record."),
             ("Can we trust the foreign-employer labels?", "Two labels are kept apart: headquarters country from a sourced entity record, and the country holding most of an employer's postings, always marked inferred."),
+            ("Do you cover districts?", "Not yet. We place roles in cities and in the states of India and the United States. For many districts the honest answer today is a short list of postings in the nearest towns."),
             ("Does it count jobs created?", "No. It counts live postings read from employer boards. A posting is demand a firm has advertised, not a hire or a job created."),
         ],
     },
@@ -825,12 +827,13 @@ AUDIENCES = {
                  "from the roles they post. For VC, PE, angels, accelerators and corporate development."),
         "who": "Venture capital, private equity, family offices, angel networks, accelerators, corporate development.",
         "cases": [
-            ("Any portfolio, any size", "Up to 500 companies, private or listed. Each is matched to the boards we read; missing ones can be requested. Hiring, locations, skills, vendors and competitors, with CSV export.", "Portfolio board"),
-            ("Portfolio against competitors", "Same-store 30 and 90 day change, function mix, executive share and new cities per portfolio company, ranked against auto-picked peers.", "Portfolio and peers"),
-            ("Private-company deal screener", "Unlisted employers ranked by recent same-store growth with sector and function focus, to find who is scaling before a round is announced.", "Deal screener"),
-            ("Thesis market maps", "Enter skills or keywords for a theme and see which companies hire for it, how focused they are and how fast they grow.", "Market map"),
-            ("Threat and M&A radar", "New entrants hiring for your portfolio's core tech, companies contracting sharply on a meaningful base, and competitors overlapping your skills.", "Radar"),
-            ("Vendor adoption from skill mentions", "Share of mentions for a vendor across other employers' postings, for example data-platform tools, as a read on adoption.", "Skills and vendors"),
+            ("What changed this week", "Dated changes at your companies: hiring that stopped, postings removed, a jump, a first role in a new place. Each has its before and after numbers and opens the postings behind it.", "This week"),
+            ("Any portfolio, any size", "Up to 500 companies, private or listed. Each is matched to the boards we read; missing ones can be requested. Hiring, locations, skills, vendors and competitors, with CSV export.", "Companies"),
+            ("Portfolio against competitors", "Same-store 30 and 90 day change, open roles and seniority for one company against peers of its size that hire the same skills in the same cities. Edit the peers.", "Peer benchmark"),
+            ("Private-company deal screener", "Unlisted employers ranked by same-store change in open roles over 30 days, with how many could not be ranked and why. Search any employer we read.", "Deal screener"),
+            ("Thesis market maps", "Enter skills or keywords for a theme and see which companies hire for it, how focused they are and how fast they grow.", "Thesis map"),
+            ("Threat and M&A radar", "Employers that hire for your theme now and did not in the two months before, companies down 30% or more, and employers after the same skills as your portfolio.", "Threat radar"),
+            ("Tools your portfolio asks for", "Vendors and tools named in your companies' postings, with their share against the market.", "Companies"),
         ],
         "faq": [
             ("Does it show funding stage or valuation?", "Only where a licensed source supplies it. We do not guess a funding stage, and private employers without one show it blank."),
@@ -887,7 +890,7 @@ def audience_page(slug: str, base: str) -> tuple[str, str, str, list]:
     f = FACTS
     url = f"{base}/{SLUG}/{slug}"
     description = (f"{a['short']} Daily panel from {_n(f['boards'])} employer boards, "
-                   "first-seen dates and same-store series. 30-day trial.")
+                   "first-seen dates and same-store series. 15-day pilot.")
     faq = a["faq"] + [FAQ[2]]
     cases = "".join(f'<article><h3>{_e(t)}</h3><p>{_e(d)}</p><p class="b-feat">Workspace: {_e(w)}</p></article>'
                     for t, d, w in a["cases"])
@@ -901,11 +904,11 @@ def audience_page(slug: str, base: str) -> tuple[str, str, str, list]:
     faq_html = "".join(f"<details><summary>{_e(q)}</summary><p>{_e(x)}</p></details>" for q, x in faq)
     if slug == "universities":
         # Owner, 2026-12-24: the campus demo is the main button; the trial button goes to the contact form.
-        buttons = ('<a class="btn primary" href="/campus">View live demo</a><!--vh-cta-->'
-                   f'<a class="btn" href="/{SLUG}#contact">Start with a free trial</a>')
+        buttons = ('<a class="btn primary" href="/campus">Open the demo</a><!--vh-cta-->'
+                   f'<a class="btn" href="/{SLUG}#contact">Start a 15-day pilot</a>')
     else:
         buttons = (f'<a class="btn primary" href="{_e(cta)}">Get a free coverage report</a>\n'
-                   '      <a class="btn" href="#plan">Start with a free trial</a><!--vh-cta-->')
+                   '      <a class="btn" href="#plan">Start a 15-day pilot</a><!--vh-cta-->')
     body = f"""<div class="b2b-wrap">
 <p class="b-crumb"><a class="u" href="/{SLUG}">Hiring intelligence</a> / {_e(a['nav'])}</p>
 <!--vh-open--><div class="b-hero" style="padding-top:20px">
@@ -935,7 +938,7 @@ def audience_page(slug: str, base: str) -> tuple[str, str, str, list]:
 </section>
 <section id="plan" aria-labelledby="h-plan">
   <h2 id="h-plan">Free trial</h2>
-  <p>30 days free: {_e(trial['seats'])} seats and the API on your own questions. Then seats, history and Parquet delivery
+  <p>15 days free: {_e(trial['seats'])} seats and the API on your own questions. Then seats, history and Parquet delivery
   sized to your team, by invoice.</p>
   <p class="b-cta-row"><a class="btn primary" href="{_e(cta)}">Email {SALES_EMAIL}</a><a class="btn" href="tel:{SALES_PHONE_TEL}">{SALES_PHONE_DISPLAY}</a></p>
 </section>

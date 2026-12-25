@@ -278,7 +278,7 @@ def caller_for(headers, user_id: str = "", session_id: str = "") -> dict[str, An
 def _error_type(text: str) -> str:
     if text.startswith(("Missing required argument", "Unknown tool")):
         return "validation"
-    if "daily quota" in text:
+    if "daily quota" in text or "Daily free limit" in text:
         return "rate_limited"
     if "Account details" in text or "higher plan" in text or "approving account access" in text:
         return "permission"

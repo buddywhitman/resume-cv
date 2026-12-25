@@ -153,7 +153,8 @@ class TestResolveAndPortfolio(Base):
         r2 = self.call("lm_portfolio", companies_nl="\n".join(names), page_size="2", offset="2")
         self.assertEqual(len({c["company"] for c in r["companies"] + r2["companies"]}), 4)
         self.assertEqual(sum(v for k, v in r["counts"].items() if k != "matched"), 120)
-        self.assertTrue(r["aggregate"]["weekly_new_roles"]["values"])
+        # no daily panel in a unit test: no week is drawn (it used to draw 26 from live roles alone)
+        self.assertEqual(r["aggregate"]["weekly_new_roles"]["values"], [])
 
     def test_competitors_any_size(self):
         r = self.call("lm_portfolio", companies="Anthropic")

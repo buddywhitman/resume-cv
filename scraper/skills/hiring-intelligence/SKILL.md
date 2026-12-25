@@ -28,8 +28,8 @@ An organisation is tagged with one audience; a seat sees only that workspace, on
 | Audience | Own endpoints |
 |---|---|
 | Universities | `lm_programmes`, `lm_programme`, `lm_programme_compare`, `lm_unit`, `lm_unit_compare`, `lm_curriculum` |
-| Government | `lm_regions`, `lm_region`, `lm_fdi`, `lm_clusters` |
-| Private-markets investors | `lm_portfolio`, `lm_portfolio_skills`, `lm_peers`, `lm_screener`, `lm_market_map`, `lm_radar` |
+| Government | `lm_regions`, `lm_region`, `lm_fdi`, `lm_clusters`, `lm_coverage` |
+| Private-markets investors | `lm_changes`, `lm_portfolio`, `lm_portfolio_skills`, `lm_company`, `lm_peers`, `lm_screener`, `lm_market_map`, `lm_radar` |
 | Public-markets analysts | `tickers`, `series`, `compare`, `movers`, `earnings`, `lifecycle` |
 | Everyone | `settings`, `data`, `sectors`, `roles`, `facets`, `geography`, `visa`, `visa_series`, `visa_breaks`, `news`, `entity`, `company`, `overview`, `flow`, `technologies`, `vendors`, `skills`, `skill_trends`, and the `lm_*` blocks `lm_meta`, `lm_breakdown`, `lm_skills`, `lm_concepts`, `lm_concept_check`, `lm_employers`, `lm_flow`, `lm_match`, `lm_skill_groups`, `lm_skill_tree`, `lm_search`, `lm_resolve` |
 

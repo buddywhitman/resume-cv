@@ -106,10 +106,16 @@ case "$PROFILE" in
     # later looks like a market event. Idempotent: re-running ORs `observed`, never
     # downgrades it.
     run panel_snapshot      15 -c "import psycopg2,os;from market_panel import write_daily_snapshot;c=psycopg2.connect(os.getenv('DATABASE_URL'));c.autocommit=True;print(write_daily_snapshot(c,notes='maintenance backstop'))"
+    # Overnight halvings and doublings are held back until somebody looks: ask 40 of the pages
+    # behind each fall whether they are gone, and put the confirmed ones back (market_panel.py).
+    run panel_steps         10 market_panel.py --adjudicate
     # Entity resolution: raw company strings -> canonical issuers and tickers. Cheap,
     # and it is what makes the panel joinable to a portfolio at all. Curated corrections
     # (reviewed_by set) are never overwritten by this pass.
     run entity_refresh      15 -c "import psycopg2,os,entities as E;c=psycopg2.connect(os.getenv('DATABASE_URL'));c.autocommit=True;print(E.refresh(c))"
+    # Dated hiring events per employer for the private-markets "This week" page and the weekly email.
+    # Streams the panel once and prints its row count and time. Before intel_alerts, which reads the table.
+    run company_events      20 company_events.py
     # Per-ticker hiring features for market-os (family employed_hiring). Writes unless
     # MARKETOS_EXPORT=0 is set in the container's .env. See scraper/market_export.py.
     # Coverage requests from organisation seats: read each requested employer's own careers page for a
@@ -117,7 +123,7 @@ case "$PROFILE" in
     run coverage_worker     30 coverage_worker.py --apply --limit 40
     run market_export       20 market_export.py
     # Names for PostHog's People and Groups tabs (recent accounts; `--all` backfills once).
-    run posthog_people      10 scripts/maintenance/sync_posthog_people.py
+    run posthog_people      10 sync_posthog_people.py
     # Retention for raw IPs / device ids / audit UA strings (privacy policy s.6). See scraper/retention.py.
     run retention_purge     5  retention.py
     # Watchlist surge emails (organisation seats). Sends only to users with saved watchlists
@@ -126,6 +132,16 @@ case "$PROFILE" in
     # Bulk daily Parquet panels for /v1/datasets (and the R2 mirror when R2_* is set).
     # Rewrites the newest two panel days; read-only against both databases. See docs/datasets.md.
     run datasets            90 datasets.py
+    # Posting descriptions (and the nameless résumé copies) as compact parquet; R2 when
+    # R2_PRIVATE_BUCKET is set. docs/corpus.md.
+    run corpus              60 corpus_archive.py
+    # A second copy on the external disk, when it is mounted. The disk is extra: a failure
+    # here is logged, not paged.
+    if mountpoint -q /mnt/nas-ntfs 2>/dev/null || ls /mnt/nas-ntfs >/dev/null 2>&1; then
+      mkdir -p /mnt/nas-ntfs/employed-corpus \
+        && rsync -rt "$(dirname "$HOST_TARGETS")/corpus_store/" /mnt/nas-ntfs/employed-corpus/ >> "$LOG" 2>&1 \
+        || log "corpus copy to the external disk failed"
+    fi
     ;;
   weekly)
     # THE self-improvement loop: aggregator postings link straight at employers' own

@@ -889,6 +889,56 @@ def mark_read_incomplete(reason: str) -> None:
         sink.append(reason)
 
 
+# What a read learned about itself, for the read history (target_reads): the total the vendor says
+# it has, how many postings were fetched before our own filters, whether we stopped at a cap, and
+# the hash of what decided the read. A mutable dict for the same reason as above.
+read_meta_ctx: contextvars.ContextVar = contextvars.ContextVar("read_meta", default=None)
+
+
+def note_read(reported: Optional[int] = None, fetched: int = 0, capped: bool = False, reader: str = "") -> None:
+    meta = read_meta_ctx.get()
+    if meta is None:
+        return
+    if reported is not None:
+        meta["reported_total"] = meta.get("reported_total", 0) + int(reported)
+    if fetched:
+        meta["fetched"] = meta.get("fetched", 0) + fetched
+    if capped:
+        meta["capped"] = True
+    if reader:
+        meta["reader_hash"] = reader
+
+
+# Facts about the employer or about us, not about how the board is read.
+_NOT_READER_CONFIG = {"name", "notes", "note", "tier", "track", "category", "unresolvable_reason", "hq", "comment"}
+_READER_CODE: dict = {}
+
+
+def reader_code(cls) -> str:
+    """Hash of a reader class as code: comments, blank lines and docstrings do not move it."""
+    if cls not in _READER_CODE:
+        import ast
+        import inspect
+        import textwrap
+        try:
+            tree = ast.parse(textwrap.dedent(inspect.getsource(cls)))
+            for n in ast.walk(tree):
+                if isinstance(n, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)) and ast.get_docstring(n, clean=False) is not None:
+                    n.body = n.body[1:] or [ast.Pass()]
+            src = ast.dump(tree)
+        except Exception:       # noqa: BLE001 - a reader without readable source still has its name
+            src = getattr(cls, "__name__", str(cls))
+        _READER_CODE[cls] = hashlib.sha1(src.encode()).hexdigest()
+    return _READER_CODE[cls]
+
+
+def reader_hash(target: dict, cls) -> str:
+    """What decided this read: the board's own config and its reader's code. A raised cap or a
+    changed pager shows in it without anybody writing it down."""
+    cfg = json.dumps({k: v for k, v in target.items() if k not in _NOT_READER_CONFIG}, sort_keys=True, default=str)
+    return hashlib.sha1((cfg + reader_code(cls)).encode()).hexdigest()[:16]
+
+
 # Footer/nav boilerplate that is never a job title.
 #
 # Every entry here must be unambiguous *as a substring*, because this matches anywhere in
@@ -2373,7 +2423,8 @@ class DB:
 
     def record_target_health(self, target: dict, status: str, jobs_found: int = 0,
                              jobs_inserted: int = 0, error_message: str = "",
-                             jobs_kept: Optional[int] = None, apply_host: str = "") -> None:
+                             jobs_kept: Optional[int] = None, apply_host: str = "",
+                             read: Optional[dict] = None) -> None:
         """Record how a target's scrape actually went, so a silently-broken source is
         visible as data rather than as a WARNING in a log nobody reads.
 
@@ -2465,6 +2516,22 @@ class DB:
                 self.conn.commit()
         except Exception as e:
             log.debug(f"could not record target health for {target.get('id')}: {e}")
+            return
+        self.record_read(target, final_status, jobs_found, jobs_kept, read or {})
+
+    def record_read(self, target: dict, status: str, found: int, kept: int, read: dict) -> None:
+        """One row per read in target_reads, which is never overwritten: target_health answers "how
+        is this board now", this answers "was that change the employer or our reader". Never raises."""
+        try:
+            with self.conn.cursor() as cur:
+                cur.execute(
+                    "INSERT INTO target_reads (target_id, status, jobs_found, jobs_kept, fetched, reported_total, capped, "
+                    "duration_s, source_group, reader_hash) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s) ON CONFLICT DO NOTHING",
+                    (target.get("id"), status, found, kept, read.get("fetched"), read.get("reported_total"),
+                     bool(read.get("capped")), read.get("duration_s"), target.get("scrape_method"), read.get("reader_hash")))
+            self.conn.commit()
+        except Exception as e:
+            log.debug(f"could not record the read of {target.get('id')}: {e}")
 
     def today_new_jobs(self) -> list[dict]:
         """Return all new unreviewed jobs from the last 24h."""
@@ -2929,6 +2996,7 @@ class WorkdayScraper:
                 return None
 
         def collect(postings):
+            note_read(fetched=len(postings))
             for j in postings:
                 title = j.get("title", "")
                 location = j.get("locationsText", "")
@@ -2971,6 +3039,8 @@ class WorkdayScraper:
 
             reported = first.get("total")
             total = reported if isinstance(reported, int) and reported > 0 else None
+            if total is not None:
+                note_read(reported=total)
             if total is None or len(postings) < limit:
                 continue
 
@@ -2983,6 +3053,7 @@ class WorkdayScraper:
                          f"of {total} roles (per-target cap)")
                 # A capped read is a partial read: the roles past the cap are live.
                 mark_read_incomplete(f"capped at {cap} of {total} roles")
+                note_read(capped=True)
             offsets = list(range(limit, wanted, limit))
             if not offsets:
                 continue
@@ -3544,6 +3615,7 @@ class JobsynScraper:
         total = min(listed, int(target.get("max_jobs") or MAX_JOBS_PER_TARGET))
         if listed > total:
             mark_read_incomplete(f"jobsyn board lists {listed}, read capped at {total}")
+            note_read(capped=True)
         pages = [first] + [None] * (len(range(self.PAGE, total, self.PAGE)))
         offsets = list(range(self.PAGE, total, self.PAGE))
         # Stop before the hard per-target timeout, which would discard every row read.
@@ -3561,7 +3633,9 @@ class JobsynScraper:
                 else:
                     pages[o // self.PAGE] = d
 
-        return self.parse([j for d in pages for j in (d or {}).get("jobs", [])], target, host)
+        rows = [j for d in pages for j in (d or {}).get("jobs", [])]
+        note_read(reported=listed, fetched=len(rows))
+        return self.parse(rows, target, host)
 
     @staticmethod
     def parse(rows: list, target: dict, host: str) -> list[JobPosting]:
@@ -5154,6 +5228,8 @@ class WorkableScraper:
                             f"{seen_pages} pages ({len(results)} roles) - stopping")
                 break
 
+        if isinstance(total, int):
+            note_read(reported=total, fetched=len(results))
         if isinstance(total, int) and total > len(results):
             log.warning(
                 f"[workable:{target['id']}] board reports {total} roles but "
@@ -8652,6 +8728,7 @@ async def scrape_target(
 
     jobs = []
     api_failed = False
+    note_read(reader=reader_hash(target, type(scraper)))
     token = relax_location_ctx.set(target.get("relax_location", False))
     # Scrapers disagree on how they report failure: some return None, some log a warning
     # and return []. Only the None convention set api_failed, so a scraper of the second
@@ -9296,6 +9373,8 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
                 scan_start_time = datetime.now()
                 incomplete: list[str] = []
                 incomplete_token = read_incomplete_ctx.set(incomplete)
+                read_meta: dict = {}
+                read_meta_token = read_meta_ctx.set(read_meta)
                 target_t0 = time.monotonic()
                 with ScrapeWarningCapture(log) as warnings_seen:
                     try:
@@ -9342,6 +9421,8 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
                         jobs = []
                         target_status, target_error = "error", str(t_err)
                 read_incomplete_ctx.reset(incomplete_token)
+                read_meta_ctx.reset(read_meta_token)
+                read_meta["duration_s"] = round(time.monotonic() - target_t0, 1)
                 # One greppable line per target so the slow tail of an 8-hourly run can be ranked
                 # (grep '[TIMING]' scraper.log) instead of guessed at.
                 log.info(f"[TIMING] id={target['id']} method={target.get('scrape_method')} "
@@ -9538,12 +9619,12 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
                         db.record_target_health(target, target_status, len(jobs),
                                                 inserted_count, target_error,
                                                 jobs_kept=jobs_kept_count,
-                                                apply_host=dominant_apply_host(jobs))
+                                                apply_host=dominant_apply_host(jobs), read=read_meta)
 
                 except Exception as proc_e:
                     log.warning(f"Error processing jobs for {target['id']}: {proc_e}")
                     if not dry_run:
-                        db.record_target_health(target, "error", len(jobs), 0, str(proc_e))
+                        db.record_target_health(target, "error", len(jobs), 0, str(proc_e), read=read_meta)
 
                 # Save state immediately. Serialised: concurrent tasks would otherwise
                 # interleave read-modify-write on the same file and lose entries.

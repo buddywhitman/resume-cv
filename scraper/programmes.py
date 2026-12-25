@@ -81,6 +81,18 @@ def discipline(did: str) -> Optional[dict]:
     return _load()["disc"].get(did)
 
 
+def same_market(pid: str) -> list:
+    """Names of other programmes read against exactly the same categories. The taxonomy has no finer field to
+    tell them apart (allied health is one flat category), so their figures are the same and must say so."""
+    d = _load()
+    if "_same" not in d:
+        by: dict = {}
+        for p in d["by_id"].values():
+            by.setdefault(tuple(sorted(p["categories"])), []).append(p)
+        d["_same"] = {p["id"]: [o["name"] for o in ps if o is not p] for ps in by.values() for p in ps}
+    return d["_same"].get(pid, [])
+
+
 def programme_view(p: dict, full: bool = True) -> dict:
     """The programme as the API returns it (skills merged with its discipline's shared ones)."""
     d = _load()
@@ -88,7 +100,7 @@ def programme_view(p: dict, full: bool = True) -> dict:
     out = {"id": p["id"], "name": p["name"], "discipline": p["discipline"], "discipline_name": disc["name"],
            "group": disc["group"], "levels": p["levels"], "sources": p["sources"],
            "functions": p["functions"], "categories": p["categories"],
-           "specialisation_count": len(p["specialisations"])}
+           "specialisation_count": len(p["specialisations"]), "same_market": same_market(p["id"])}
     if p.get("preset_id"):
         out["preset_id"] = p["preset_id"]
     if full:

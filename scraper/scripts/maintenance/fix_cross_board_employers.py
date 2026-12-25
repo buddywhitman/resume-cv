@@ -165,7 +165,8 @@ def apply_rows(conn, relabel, retire):
                 FROM (VALUES %s) AS v(id, company, tid) WHERE jobs.id = v.id;
             """, [(r[0], r[3], r[4]) for r in chunk])
         if retire:
-            cur.execute("UPDATE jobs SET is_active = FALSE WHERE id = ANY(%s);",
+            cur.execute("UPDATE jobs SET is_active = FALSE, closed_at = NOW(), "
+                        "closed_reason = 'cleanup:cross_board' WHERE id = ANY(%s) AND is_active;",
                         ([r[0] for r in retire],))
     conn.commit()
     return undo_path

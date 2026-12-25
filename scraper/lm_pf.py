@@ -184,7 +184,7 @@ def lm_portfolio(ctx, conn, query):
             accept[k.strip()] = v.strip()
     sel = lm.parse_filters(ctx, conn, query)
     rows_s, b = lm.company_rows(ctx, sel)
-    gs = lm._windows(conn, query)
+    gs = lm._windows(conn, query, sel.applied)
     res = resolve_all(ctx, conn, names, accept)
     export = lm._q1(query, "export", "0") in ("1", "true")
     page_size = lm._int(lm._q1(query, "page_size"), PAGE, 1, 500 if export else 100)
@@ -228,7 +228,6 @@ def lm_portfolio(ctx, conn, query):
         measured30 = sum(1 for n in names_all if gs.get(30) and n in gs[30]["map"] and n not in gs[30]["excl"])
         skc, _ = lm.csr_take(ctx, rows)
         sv = ix.v_skill.values
-        weeks, wvals = lm.live_weekly(ctx, rows)
         agg = {"companies_matched": len(per), "employer_spellings": len(allcodes), "roles": int(len(rows)),
                "new_30d": int(ctx.newrow[rows].sum()),
                "levels": {"entry": int(lv[0]), "mid": int(lv[1]), "experienced": int(lv[2])},
@@ -236,13 +235,12 @@ def lm_portfolio(ctx, conn, query):
                "growth_90d_flag": g90[1],
                "growth_basis": f"same-store open roles over the matched employers that are comparable "
                                f"({measured30} of {len(allcodes)} spellings measured in the 30-day window)",
+               "growth_measured": {"measured": measured30, "of": len(allcodes)},
                "functions": _mix(ctx, rows, "function", 8), "countries": _mix(ctx, rows, "country", 8),
                "cities": _mix(ctx, rows, "city", 10), "sectors": _mix(ctx, rows, "sector", 8),
                "funding_stages": _mix(ctx, rows, "funding_stage", 8),
                "top_skills": [{"skill": k, "roles": n} for k, n in lm.top_counts(skc, sv, 15, len(sv))] if len(skc) else [],
-               "weekly_new_roles": {"weeks": weeks, "values": wvals,
-                                    "basis": "live roles by first-seen week, new boards' first week excluded; "
-                                             "closed roles are absent so older weeks are understated"}}
+               "weekly_new_roles": lm.panel_weekly(conn, query, names_all)}
         if lm._q1(query, "competitors", "1") not in ("0", "false"):
             agg["competitors"] = competitors(ctx, allcodes, sorted(per, key=lambda p: -sum(
                 int(lm.co_roles(ctx)[c]) for c in p[1])))
@@ -251,7 +249,7 @@ def lm_portfolio(ctx, conn, query):
         counts[r["status"]] = counts.get(r["status"], 0) + 1
     return sel.env(companies=entries, unmatched=[r["input"] for r in res if r["status"] != "matched"],
                    no_roles_in_filters=empty, resolution=[{k: v for k, v in r.items() if k != "codes"} for r in res],
-                   counts=counts, aggregate=agg,
+                   counts=counts, aggregate=agg, growth_basis=lm.growth_basis(sel.applied, g=gs[30]),
                    paging={"offset": offset, "page_size": page_size, "matched": len(matched), "names": len(res)},
                    method=lm.METHOD_ROLES + " growth_* is the same-store change in open roles from the daily panel "
                    "(boards new to us and coverage steps excluded; null with growth_flag when not stateable). "

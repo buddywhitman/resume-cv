@@ -17,6 +17,24 @@ def _fn(name):
     return TPL[i:TPL.index("\n}\n", i) + 2]
 
 
+class TestCsvCarriesItsSource(unittest.TestCase):
+    @unittest.skipUnless(shutil.which("node"), "node not installed")
+    def test_every_row_has_date_window_basis_and_reason(self):
+        flags = TPL[TPL.index("var IA_GFLAGS = {"):]
+        js = ("var IA = {histDays: 30}; function iaNice(s){ return s; } var IA_NORANK = {below_min_roles: 'below the minimum'};" + flags[:flags.index("\n") + 1] +
+              TPL[TPL.index("function iaGrowthWhy("):].split("\n")[0] + "\n" + TPL[TPL.index("function iaToday("):].split("\n")[0] + "\n" + _fn("iaCsvCell") + _fn("iaCsvText") + """
+            var cols = [{key: 'company', label: 'Company'}, {key: 'g', label: '30-day'}];
+            var meta = {as_of: '2026-12-25T01:00:00Z', growth_basis: {scope: 'slice', label: 'India', since: '2026-11-25'}};
+            console.log(JSON.stringify(iaCsvText(cols, [{company: '=HYPERLINK("x")', g: -0.25}, {company: '@cmd, "a"', g: null, growth_flag: 'thin_base'},
+              {company: '-5% Ltd', g: null, growth_flag: 'plan_window'}], meta).split('\\n')));""")
+        rows = json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout)
+        self.assertEqual(rows[0], '"Company","30-day",as_of,window_start,basis,blank_reason')
+        tail = '"2026-12-25","2026-11-25","counts: live roles; change: same-store, India",'
+        self.assertEqual(rows[1], '"\'=HYPERLINK(""x"")",-0.25,' + tail)                       # number plain, formula inert
+        self.assertEqual(rows[2], '"\'@cmd, ""a""",,' + tail + '"base too small"')
+        self.assertEqual(rows[3], '"\'-5% Ltd",,' + tail + '"your plan shows 30 days of history"')
+
+
 class TestEmptyStates(unittest.TestCase):
     def test_empty_table_has_no_headers_or_export(self):
         t = _fn("iaTable")

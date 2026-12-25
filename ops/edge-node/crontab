@@ -14,7 +14,7 @@
 # so the two runs fill 15:00-07:00 UTC and leave 07:00-15:00 UTC free, which holds the
 # visitor peak (10:00-15:00 UTC; PostHog, 28 days). With runs every 8 h a scrape was always
 # in progress, including at peak. See docs/deployment/edge_node.md, "CPU budget".
-30  4,20 *   *   *    flock -n /tmp/job_scraper.lock docker exec -e SCRAPE_ROLE_TYPE=all -e SCRAPE_SHARDS=2 -e SCRAPE_CONCURRENCY=6 -e PLAYWRIGHT_CONCURRENCY=2 -e DESCRIPTION_FETCH_CONCURRENCY=3 -e JAZZHR_CONCURRENCY=6 -e HIRINGTHING_CONCURRENCY=6 job-scraper-worker nice -n 15 ionice -c3 python scraper.py >> /home/buddywhitman/ops/logs/employed-scraper.log 2>&1; docker exec job-scraper-dashboard nice -n 10 python /app/role_alerts.py >> /home/buddywhitman/ops/logs/employed-role-alerts.log 2>&1
+30  4,20 *   *   *    /home/buddywhitman/ops/bin/worker_refresh.sh >> /home/buddywhitman/ops/logs/employed-scraper.log 2>&1; flock -n /tmp/job_scraper.lock docker exec -e SCRAPE_ROLE_TYPE=all -e SCRAPE_SHARDS=2 -e SCRAPE_CONCURRENCY=6 -e PLAYWRIGHT_CONCURRENCY=2 -e DESCRIPTION_FETCH_CONCURRENCY=3 -e JAZZHR_CONCURRENCY=6 -e HIRINGTHING_CONCURRENCY=6 job-scraper-worker nice -n 15 ionice -c3 python scraper.py >> /home/buddywhitman/ops/logs/employed-scraper.log 2>&1; docker exec job-scraper-dashboard nice -n 10 python /app/role_alerts.py >> /home/buddywhitman/ops/logs/employed-role-alerts.log 2>&1
 # Description backfill supervisor (restarts the in-container refresh loop if it died).
 40 9 * * *    /home/buddywhitman/ops/bin/backfill_tick.sh >/dev/null 2>&1
 @reboot               sleep 240 && /home/buddywhitman/ops/bin/backfill_tick.sh >/dev/null 2>&1

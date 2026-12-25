@@ -17,6 +17,8 @@ import json
 import re
 import secrets
 
+import campus
+
 SCHEMA_SQL = """
 CREATE TABLE IF NOT EXISTS campus_cohorts (
     id          SERIAL PRIMARY KEY,
@@ -54,7 +56,7 @@ ALTER TABLE campus_cohorts ADD COLUMN IF NOT EXISTS syllabus_skills TEXT[];
 CREATE UNIQUE INDEX IF NOT EXISTS idx_campus_cohorts_officer ON campus_cohorts (officer_token);
 """
 
-PILOT_DAYS = 90
+PILOT_DAYS = 15
 SEAT_LIMIT = 300
 TOKEN_RE = re.compile(r"^[A-Za-z0-9_-]{16,64}$")
 _COLS = "id, org_id, name, token, batch_year, degrees, branches, seat_limit, starts_on, ends_on, is_active"
@@ -75,12 +77,48 @@ def _clean_list(v) -> list:
     return sorted({str(x).strip()[:80] for x in (v or []) if str(x).strip()})
 
 
+def _fold(v) -> str:
+    return re.sub(r"[^a-z0-9]+", " ", str(v or "").lower()).strip()
+
+
+def canon(value, allowed: dict) -> str | None:
+    """The stored key for a branch or degree given as its key or its label in any case ("cse", "CSE",
+    "Computer science"), or None when it is neither."""
+    want = _fold(value)
+    if not want:
+        return None
+    for key, label in allowed.items():
+        if want in (_fold(key), _fold(label)):
+            return key
+    return None
+
+
+def canon_list(values, allowed: dict, what: str) -> list:
+    """Keys for every value, or ValueError naming the allowed ones. A label nobody maps would silently
+    count every entry-level role in the report, so it is refused when the cohort is made."""
+    out = []
+    for v in _clean_list(values):
+        key = canon(v, allowed)
+        if key is None:
+            raise ValueError(f"Unknown {what} \"{v}\". Use one of: "
+                             + ", ".join(f"{k} ({label})" for k, label in allowed.items()) + ".")
+        if key not in out:
+            out.append(key)
+    return out
+
+
+def label(value, allowed: dict) -> str:
+    return allowed.get(canon(value, allowed) or "", value)
+
+
 def create_cohort(cur, name: str, ends_on: datetime.date | None = None, batch_year: int | None = None,
                   degrees=(), branches=(), seat_limit: int = SEAT_LIMIT, org_id: int | None = None,
                   created_by: str | None = None, today: datetime.date | None = None) -> dict:
     name = (name or "").strip()[:120]
     if not name:
         raise ValueError("A cohort needs the institution's display name.")
+    degrees = canon_list(degrees, campus.DEGREES, "degree")
+    branches = canon_list(branches, campus.BRANCHES, "branch")
     today = today or datetime.date.today()
     ends_on = ends_on or today + datetime.timedelta(days=PILOT_DAYS)
     if ends_on <= today:
@@ -90,8 +128,8 @@ def create_cohort(cur, name: str, ends_on: datetime.date | None = None, batch_ye
     cur.execute(f"""INSERT INTO campus_cohorts (org_id, name, token, batch_year, degrees, branches, seat_limit,
                         starts_on, ends_on, created_by)
                     VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s) RETURNING {_COLS}""",
-                (org_id, name, secrets.token_urlsafe(18), batch_year, _clean_list(degrees),
-                 _clean_list(branches), int(seat_limit), today, ends_on, created_by))
+                (org_id, name, secrets.token_urlsafe(18), batch_year, degrees, branches,
+                 int(seat_limit), today, ends_on, created_by))
     return _row(cur.fetchone())
 
 
@@ -116,9 +154,12 @@ def join(cur, token: str, clerk_id: str, batch_year=None, degree: str = "", bran
     if not c:
         return False, "This invite link has ended or is not valid. Ask your placement cell for a new one.", None
     degree, branch = (degree or "").strip()[:80], (branch or "").strip()[:80]
-    if c["degrees"] and degree not in c["degrees"]:
+    # Keys are stored; a cohort made before keys were enforced may hold labels, so compare the keys.
+    degree = canon(degree, campus.DEGREES) or degree
+    branch = canon(branch, campus.BRANCHES) or branch
+    if c["degrees"] and degree not in {canon(d, campus.DEGREES) or d for d in c["degrees"]}:
         return False, "Pick your degree from the list.", c
-    if c["branches"] and branch not in c["branches"]:
+    if c["branches"] and branch not in {canon(b, campus.BRANCHES) or b for b in c["branches"]}:
         return False, "Pick your branch from the list.", c
     try:
         by = int(batch_year) if batch_year not in (None, "") else c["batch_year"]
@@ -252,13 +293,17 @@ def render_join(cohort: dict | None) -> dict:
         return {"title": "Invite link ended", "body": body, "found": False}
     year = cohort["batch_year"]
     years = [year] if year else list(range(datetime.date.today().year, datetime.date.today().year + 5))
-    def sel(name, label, opts):
+    def sel(name, title, opts):
         if not opts:
             return ""          # the cohort does not restrict this field
-        return (f'<label>{_e(label)}<select name="{name}" required><option value="">Choose</option>'
-                + "".join(f'<option>{_e(o)}</option>' for o in opts) + "</select></label>")
-    form = (sel("batch_year", "Graduating year", [str(y) for y in years])
-            + sel("degree", "Degree", cohort["degrees"]) + sel("branch", "Branch", cohort["branches"]))
+        return (f'<label>{_e(title)}<select name="{name}" required><option value="">Choose</option>'
+                + "".join(f'<option value="{_e(v)}">{_e(t)}</option>' for v, t in opts) + "</select></label>")
+
+    def choices(values, allowed):
+        return [(canon(v, allowed) or v, label(v, allowed)) for v in values]
+    form = (sel("batch_year", "Graduating year", [(str(y), str(y)) for y in years])
+            + sel("degree", "Degree", choices(cohort["degrees"], campus.DEGREES))
+            + sel("branch", "Branch", choices(cohort["branches"], campus.BRANCHES)))
     # Inside <script>: escape every "<" so no name can close the tag or open a comment.
     data = json.dumps({"token": cohort["token"], "name": cohort["name"]}).replace("<", "\\u003c")
     body = f"""<style>{CSS}</style><div class="cj">

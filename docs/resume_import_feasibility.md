@@ -110,3 +110,18 @@ revisit only if the public-link path proves too limiting in practice); extractin
 work authorisation, target location, or pay from resume text (not reliably present,
 and wrong on the one field - work auth - that gates a hard filter is the platform's
 single worst place to guess).
+
+## Hidden-text check on the uploaded file (`resume_scan.py`)
+
+An import also says whether the file holds text people cannot see, and tells only the person who uploaded it. For a PDF
+it compares each word of the text layer (`pypdfium2`) with the pixels drawn in its box: no contrast, off the page, under
+1.5 pt, or invisible text under other words. For a DOCX: hidden runs, text in its background colour, under 2 pt, and
+instructions in comments, headers or properties. No OCR, no model.
+
+- A finding needs three hidden words **and** an instruction inside them. Hidden words alone are a layout note ("line 31
+  runs off the page"). Over 405 different real PDFs: 6 had three or more hidden words, no finding.
+- Rotated, encrypted and unmapped-font files answer `unknown`, and the page then says nothing.
+- It never says "clean". Instructions in pictures, odd fonts and other languages are missed.
+- The scan runs in a child process, one at a time, with a 3 s and 1 GB limit, so a crafted file cannot stop the server.
+  The file stays in memory. Nothing is stored; the log line has the state, the word count and the check version.
+- `pypdfium2` is imported only in the child. Until it is in `requirements.txt` a PDF answers `unknown`; DOCX works.

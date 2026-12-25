@@ -86,9 +86,6 @@ services:
       - EMPLOYER_ASHBY_KEYS=${EMPLOYER_ASHBY_KEYS:-}
       - EMPLOYER_FRAPPE_CONNECTIONS=${EMPLOYER_FRAPPE_CONNECTIONS:-}
       - EMPLOYER_GITHUB_TOKEN=${EMPLOYER_GITHUB_TOKEN:-}
-      - EMPLOYER_MODEL_URL=${EMPLOYER_MODEL_URL:-}
-      - EMPLOYER_MODEL_NAME=${EMPLOYER_MODEL_NAME:-}
-      - EMPLOYER_MODEL_TOKEN=${EMPLOYER_MODEL_TOKEN:-}
       # Signs the /admin session cookie. Unset falls back to a hash of ADMIN_PASSWORD, so
       # a generated password (see above) logs every admin out on each restart.
       - ADMIN_SESSION_SECRET=${ADMIN_SESSION_SECRET:-}
@@ -108,6 +105,8 @@ services:
       - R2_SECRET_ACCESS_KEY=${R2_SECRET_ACCESS_KEY:-}
       - R2_BUCKET=${R2_BUCKET:-}
       - R2_PREFIX=${R2_PREFIX:-v1}
+      - R2_PRIVATE_BUCKET=${R2_PRIVATE_BUCKET:-}
+      - CORPUS_DIR=${CORPUS_DIR:-}
       # This block is an explicit allowlist, not a pass-through of the host .env: a
       # variable that isn't named here simply never reaches the process, however it is
       # set. That cost an afternoon once - POSTHOG_KEY and SENTRY_DSN were in .env, the
@@ -131,6 +130,7 @@ services:
       # Analytics. Unset means the page ships no third-party script at all.
       - POSTHOG_KEY=${POSTHOG_KEY:-}
       - POSTHOG_HOST=${POSTHOG_HOST:-https://us.i.posthog.com}
+      - POSTHOG_PROXY_HOST=${POSTHOG_PROXY_HOST:-}
       - MCP_ANALYTICS_ARGS=${MCP_ANALYTICS_ARGS:-off}
       # Error tracking. Unset means telemetry.py is a no-op.
       - SENTRY_DSN=${SENTRY_DSN:-}
@@ -180,6 +180,10 @@ services:
       # scraper_state.json / scraper.log persist instead of being lost with the layer.
       - ..:/app
     network_mode: "host" # Allows connecting to host-managed Postgres db easily via localhost
+    # Without this a container takes /etc/docker/daemon.json's list, whose first server
+    # (192.168.1.1) stopped answering: every name lookup waited 3 s (found 25 Dec 2026).
+    dns: ["1.1.1.1", "8.8.8.8"]
+    dns_opt: ["timeout:2", "attempts:2"]
     # CPU budget (docs/deployment/edge_node.md, "CPU budget"): the highest cgroup weight on the
     # host, so live requests win any contention with the scrape, the refresh pass or beta.
     # Apply to the running container with `docker update --cpu-shares 2048 job-scraper-dashboard`.
@@ -256,6 +260,8 @@ services:
       - R2_SECRET_ACCESS_KEY=${R2_SECRET_ACCESS_KEY:-}
       - R2_BUCKET=${R2_BUCKET:-}
       - R2_PREFIX=${R2_PREFIX:-v1}
+      - R2_PRIVATE_BUCKET=${R2_PRIVATE_BUCKET:-}
+      - CORPUS_DIR=${CORPUS_DIR:-}
       - AXIOM_TOKEN=${AXIOM_TOKEN:-}
       - AXIOM_DATASET=${AXIOM_DATASET:-employed-server}
       - AXIOM_SERVICE=employed-worker
@@ -271,9 +277,14 @@ services:
       - SENTRY_SEND_PII=${SENTRY_SEND_PII:-false}
       - POSTHOG_KEY=${POSTHOG_KEY:-}
       - POSTHOG_HOST=${POSTHOG_HOST:-https://us.i.posthog.com}
+      - POSTHOG_PROXY_HOST=${POSTHOG_PROXY_HOST:-}
     volumes:
       - ..:/app
     network_mode: "host"
+    # Without this a container takes /etc/docker/daemon.json's list, whose first server
+    # (192.168.1.1) stopped answering: every name lookup waited 3 s (found 25 Dec 2026).
+    dns: ["1.1.1.1", "8.8.8.8"]
+    dns_opt: ["timeout:2", "attempts:2"]
     cpu_shares: 128
     deploy:
       resources:

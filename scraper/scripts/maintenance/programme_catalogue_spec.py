@@ -389,6 +389,55 @@ field("cert_skills", "Short Certificates & Skilling", "eng_cs", "certificate:Cer
 
 # Existing preset ids stay valid and keep their reviewed skills: build_programmes.py re-reads
 # labour_market.PROGRAMMES and attaches each as a "preset" family on the field it matches.
+# The categories a programme is read against, at the taxonomy's leaves (three segments) where it has them.
+# This wins over `cats=` and the discipline's list. Reviewed judgement: the roles a graduate of the programme
+# usually enters, narrow enough that two programmes with different graduates do not read the same roles.
+# lm_programme widens a thin one a step at a time and says so. Allied health is one flat category in the
+# taxonomy, so its nine programmes still share a market; programmes.same_market() names them.
+CATEGORIES = {
+    "cse": ["engineering/software", "engineering/security", "data_ai/ai_ml"],
+    "it": ["engineering/software", "engineering/infra", "engineering/it_support"],
+    "bca_mca": ["engineering/software", "engineering/it_support"],
+    "embedded_vlsi": ["engineering/hardware/embedded", "engineering/hardware/silicon"],
+    "ece": ["engineering/hardware"],
+    "eee": ["engineering/core_eng/energy", "engineering/hardware/pcb", "engineering/hardware/embedded"],
+    "ee_cs": ["engineering/hardware", "engineering/software/systems"],
+    "instrumentation": ["engineering/hardware/hwtest", "engineering/core_eng/industrial"],
+    "biomedical_eng": ["engineering/core_eng/biomedical_eng", "healthcare/biotech"],
+    "mech": ["engineering/core_eng/mechanical", "operations/manufacturing/prod_ops"],
+    "mechatronics": ["engineering/hardware/robotics", "engineering/core_eng/mechanical"],
+    "auto": ["engineering/core_eng/automotive"],
+    "aero": ["engineering/core_eng/aerospace", "operations/maritime_aviation/aircraft_maint"],
+    "industrial_eng": ["engineering/core_eng/industrial", "operations/manufacturing", "operations/supply_chain"],
+    "marine_eng": ["engineering/core_eng/marine_eng", "operations/maritime_aviation/seafarer"],
+    "civil_eng": ["engineering/core_eng/civil", "trades/construction"],
+    "environmental_eng": ["operations/manufacturing/ehs", "public/development"],
+    "geology_geo": ["engineering/core_eng/geospatial", "engineering/core_eng/energy"],
+    "ocean_atmos": ["data_ai/research/physical_sci", "engineering/core_eng/marine_eng"],
+    "chem_eng": ["engineering/core_eng/chemical", "operations/manufacturing/quality"],
+    "materials": ["engineering/core_eng/chemical", "data_ai/research/physical_sci"],
+    "space_sci": ["engineering/core_eng/aerospace", "data_ai/research/physical_sci"],
+    "nuclear": ["engineering/core_eng/energy", "data_ai/research/physical_sci"],
+    "energy": ["engineering/core_eng/energy", "trades/electrical_trade"],
+    "quantum": ["engineering/hardware/quantum", "data_ai/research/physical_sci"],
+    "defence_tech": ["engineering/core_eng/aerospace", "public/defence"],
+    "architecture": ["design/industrial_design", "engineering/core_eng/civil"],
+    "mining_metallurgy": ["engineering/core_eng/energy", "engineering/core_eng/geospatial", "operations/manufacturing/prod_ops"],
+    "biotech": ["healthcare/biotech", "healthcare/pharma/formulation"],
+    "genomics": ["healthcare/biotech", "data_ai/research"],
+    "bioinformatics": ["healthcare/biotech", "data_ai/data/data_sci", "data_ai/research"],
+    "microbio": ["healthcare/biotech", "operations/manufacturing/quality"],
+    "biochem": ["healthcare/biotech", "healthcare/pharma"],
+    "basic_med_sci": ["healthcare/biotech", "healthcare/pharma/clinical_research", "data_ai/research"],
+    "clin_research": ["healthcare/pharma/clinical_research", "healthcare/pharma/pv", "healthcare/pharma/reg_affairs"],
+    "dental": ["healthcare/physician/dental", "healthcare/allied_health"],
+    "physics": ["data_ai/research/physical_sci", "data_ai/data"],
+    "food_tech": ["operations/manufacturing/quality", "operations/manufacturing/prod_ops", "healthcare/biotech"],
+    "bba": ["business/sales", "business/marketing", "business/customer", "operations/bizops"],
+    "interior": ["design/industrial_design"],
+    "forestry": ["public/development", "trades/landscaping"],
+}
+
 LEGACY_FAMILY = {
     "cse_it": "cse", "ece": "ece", "eee": "eee", "mechanical": "mech", "civil": "civil_eng", "chemical": "chem_eng",
     "data_ai": "ai_ds", "mba": "mba", "bba_commerce": "bcom", "law": "law_prog", "nursing": "nursing_prog",

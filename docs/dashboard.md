@@ -620,6 +620,8 @@ something nothing acts on.
 - **Under the card, closest first**: band 1 (off by one filter, their other picks, related fields, nearby places) then band 2 (unrelated fields, far places), where rows using the person's skills (tags or a title word) come first. Each card carries `why` (`feed_index.WHY`). The browser draws the similar-jobs card at row `exact_total` and a "Further out" divider at the band step. Header: "Y of X jobs"; pane footer: "Y exact matches (was N) · X you can apply to".
 - **Chips are not saved**: a reload starts from the profile; the old `guaq.filters` localStorage blob is removed. Picking every option of a section clears it with a dismissible banner (the same as the profile). Routes offer only the profile's routes; with no work authorisation the group is an overlay to add it, and with only "where I can already work" an overlay "Want to work abroad?" runs the location question then (if needed) the routes question (`state.ob.chain`). Location with nothing answered is an overlay to the location question.
 
+**The same index answers every repeated count: `live_query.py`.** Public headline numbers, `/jobs` pages, city and country options and `/v1/jobs`, `/v1/jobs/count` and `/v1/companies` filter the snapshot in memory and read only the rows they show, by primary key. SQL stays as the fallback (index not built, or a filter it does not hold: `target_id`, `active=false`, `grad_year`, `seniority`, `campus`). On 24 Dec 2026 these scans were most of ~20,000 s of database time a day, and /v1/jobs ran at a p95 of 80 s. `tests/test_live_query_parity.py` compares both paths on Postgres: a new filter or page kind goes in both, or it must return None there.
+
 **Engine: `feed_index.py`, not SQL per click.** Every active job lives in numpy columns in the dashboard process (~540k rows, ~150 MB peak in build): `LiveIndex` builds it with COPY + pyarrow (5 s on a full core, almost no dashboard CPU), adds new rows and drops closed ones every 60 s, and rebuilds every 2 h (`FEED_INDEX_FULL_S`, 30 min before 2026-12-10; `FEED_INDEX_DELTA_S`). After each full build it writes a copy to `scraper/.cache/feed_index.pkl` (`FEED_INDEX_SNAPSHOT`), and a restart serves that copy at once, then applies a delta, instead of leaving the feed on the SQL fallback for the 5-10 minutes a full build takes on the edge (see "Restarts and the snapshot" below). `Engine.run` computes eligibility, exact set, loosening order, `why` and facet counts in ~50-200 ms; Postgres is read once per page for the cards, by primary key (`_card`, shared with the SQL path). Measured on a prod snapshot: eligible sets identical row for row to `build_scored_jobs` for 18 persona/route/source/search cases (`scripts/audits/feed_index_parity.py`); 2.2 s SQL vs ~0.1 s index per request, search 9 s vs 0.04 s; a chip click in the browser updates in ~0.35 s including the 150 ms debounce. The SQL feed stays as the fallback (index not built yet, `?engine=sql`, legacy single-value params from the public API).
 
 - Gotcha: `visa_likelihood` is a REAL; Postgres compares it to the 0.45 threshold in double precision, so rows stored at exactly 0.45 fail the sponsored route. The index compares in float64 to match.
@@ -713,6 +715,15 @@ Geography, Visa & labour, Skills & vendors, Role explorer, News, Data & API, Set
   base rate. The scan costs about a minute on prod, is memoised per snapshot date
   (`market_coverage_events`, 6 h) and is paid by the warm loop.
 - **Same-store index**: a day's change counts only companies observed on both days, then chains.
+- **The whole market is read once per day, not once per click** (`intel._market_rows`). `series` with no
+  entity keeps each day's sums in `market_series_daily` with a signature of what they came from: the
+  version of that day's `company_daily` rows, the version of the day before, the boards that first
+  appeared between the two, and the SQL itself. Triggers on `company_daily` move `panel_versions` on any
+  write, so a repair of a past day recomputes that day and the next one and nothing else. The scan of
+  `jobs` for new boards runs once per panel version; boards from today are read live. On a 1.3 million
+  row panel a 97-day read went from 5.8 s to 15 ms warm and 0.14 s after a new snapshot.
+  `series(..., direct=True)` reads the panel itself; `tests/test_market_series_store.py` compares the two
+  over random panels, five dimensions and every way the past can change.
   Two coverage events are left out of the chain and out of Movers by default, because they are
   our reading changing, not the employer hiring: the day a company's careers board first produced
   postings (`new_boards`), and any overnight change that doubles or halves a company's open roles
@@ -803,8 +814,9 @@ backtest never sees a number before it existed. Rules: no row below 10 open role
 whose chained index collapsed to 1 or below, the 28-day change is blank when a coverage step
 or new board falls inside the window. A `_employed` broadcast row carries market, US, India
 and engineering indices. The daily step runs after `panel_snapshot` in `ops/edge-node/bin/maintenance.sh`
-(the host copy is installed by hand). `scripts/audits/hiring_backtest.py` is the read-only
-sanity backtest; its price cleaner drops market-os's weekend carry-forward and spike rows.
+(the host copy is installed by hand). `scripts/audits/hiring_backtest.py` runs every price
+test (method and results in docs/signals.md); its price cleaner drops market-os's weekend
+carry-forward and spike rows.
 
 **`idx_same_store` is chain-linked across rows (since 2026-11-13).** Each daily run chains a
 fresh 35-day window that starts at 100, so before this fix every row sat on its own base (AMD
@@ -887,7 +899,7 @@ Universities, government, investors and markets share one backend module. Spec:
 [b2b-personas.md](b2b-personas.md); the response contract the frontend builds on:
 [b2b-personas-api.md](b2b-personas-api.md). Sixteen endpoints (`lm_meta`, `lm_breakdown`,
 `lm_skills`, `lm_concepts`, `lm_curriculum`, `lm_employers`, `lm_flow`, `lm_region`, `lm_regions`,
-`lm_fdi`, `lm_clusters`, `lm_portfolio`, `lm_peers`, `lm_screener`, `lm_market_map`, `lm_radar`)
+`lm_fdi`, `lm_clusters`, `lm_coverage`, `lm_portfolio`, `lm_peers`, `lm_screener`, `lm_market_map`, `lm_radar`)
 route through `dashboard._intel_compute` -> `labour_market.compute`, so they share `intel_cached`,
 `/v1/intel/lm_*`, `openapi.json` (enum checked against `INTEL_API_DOCS`), `guaq intel --param` and the MCP `intel_*` tools with everything else.
 `tests/test_b2b_docs_sync.py` fails when an endpoint is missing from the MCP enum (or its named alternative tool), `openapi.json`, `/docs`, `llms.txt`/`llms-full.txt` or `docs/b2b-personas.md`; `test_audience_access` fails when it is not classified; `test_help_pages` fails when no guide lists it (or it is on its skip list). `/v1/meta` also returns `freshness` (`freshness.get`, cached 2 min); `/docs` and `openapi.json` describe it and the `audience_forbidden` / `workspace_pending` 403 bodies.
@@ -927,7 +939,7 @@ runs before any `/api/intel/*` read and in `intel_api` for `/v1/intel/*`, and `/
 
 **URL (2026-12-13):** the page is canonical at `/intel` (and `/intel/<audience>`). `/hiring-intelligence[/<audience>]` still answers 200 with the same page and a canonical tag pointing at `/intel`, so existing links keep working; `/b2b` and trailing-slash forms 301 to `/intel`. The market index will live at `/index`.
 - **`/hiring-intelligence`** (`scraper/b2b_pages.py`, rendered by `render_b2b_page` in `dashboard.py`): the public B2B page. Figures live in `b2b_pages.FACTS`/`DATASETS`/`VENDORS` and mirror the private `gtm/metrics-ledger-*.md`; each is dated on the page, refresh both together. `/b2b` redirects to it. It is in `robots.txt`, `sitemap.xml` and `llms.txt` (`b2b_pages.llms_section`). It deliberately makes no statement about robots.txt handling, user agent or an availability figure (see `docs/compliance/`). Checkout is manual: the sales contact is the same email and phone as the landing page's Hiring intelligence card, which links here. `tests/test_b2b_page.py` pins the plan table to `organizations.TIERS`.
-- **Org tiers** (`organizations.TIERS`): `trial`, `research` (same entitlements as `team`, lower price), `team`, `enterprise`. A `trial` organisation works for `TRIAL_DAYS` (30) from creation or `trial_ends_at` (admin `POST /api/admin/orgs/extend-trial`); after that API keys and workspace seats get a 403 "trial ended" (`api_keys._refuse_expired_trial`, `DashboardHandler.intel_gate`). Trial seats in the web workspace are held to the same 30-day history as `/v1/intel` (`organizations.clamp_days`); previously only the API clamped it. Datasets and bulk export stay off for trial.
+- **Org tiers** (`organizations.TIERS`): `trial`, `research` (same entitlements as `team`, lower price), `team`, `enterprise`. A `trial` organisation works for `PILOT_DAYS` (15; organisations older than 25 Dec 2026 keep 30) from creation or `trial_ends_at` (admin `POST /api/admin/orgs/extend-trial`); after that API keys and workspace seats get a 403 "trial ended" (`api_keys._refuse_expired_trial`, `DashboardHandler.intel_gate`). Trial seats in the web workspace are held to the same 30-day history as `/v1/intel` (`organizations.clamp_days`); previously only the API clamped it. Datasets and bulk export stay off for trial.
 
 ## Intel load protection and testing (2026-12-03)
 
@@ -1093,7 +1105,7 @@ up deterministically from the inputs, reads no database, and the page says so ab
 also shows the weekly email the placement officer would get. Eligibility is graduating year, degree and
 branch only, never CGPA or backlogs, and no institution is named in code or copy.
 
-"Start a 90-day pilot" posts to `POST /api/campus/pilot-request` (public, honeypot field, same phone and
+"Start a 15-day pilot" posts to `POST /api/campus/pilot-request` (public, honeypot field, same phone and
 college within a day bumps `times` instead of adding a row) and stores a lead in `campus_pilot_requests`.
 Nothing is provisioned from it: the founder reads `GET /api/admin/campus-pilots` (admin only) and replies.
 The page has no price; the pilot terms are sent after the call. Events: `campus_demo_viewed` and
@@ -1141,6 +1153,8 @@ vendor shares) from `intel.py` off the request path (see Static below) and rende
 numbers; wording is "advertised roles", never layoffs or forecasts. No snapshot yet: 503 with Retry-After.
 
 **The chart (`index_chart.py`, 2026-12-15).** The index series is drawn as one wide card at the top of `/index` (TradingView-style): wheel or pinch to zoom around the pointer, drag to pan, double-click or `0` to reset, arrow keys and `+`/`-` for keyboard users, and a crosshair readout with the date, index value, roles, day change and change since the first day in view. The y-axis re-fits to what is in view with a dashed base-100 line. The server renders a static SVG of the full series first, so the page is complete without JavaScript, and the script takes over in place. Each distinct gesture sends `index_chart_used` with its `action` to PostHog once per page view. The 7d, 30d, 90d and movers cards sit below it in a 4-up row (2-up under 900px).
+
+**Change windows (`hiring_index.change_over`).** The 7, 30 and 90 day changes run from the newest reading on or before that many days earlier. A missing day may push the base back by at most `BASE_SLACK_DAYS` (3); otherwise the change is null and the page says n/a. Every change is published with its base date and base value (`change_base` in `/index.json`, the `base_date` column in `/index.csv`, the text of the page and `/index.md`), and `series` always reaches the 90-day base, so any reader can recompute them. Until 2026-12-25 the rule was `gap >= days - 7`, which made them 1, 23 and 83 day changes; `CORRECTIONS` holds that dated note and prints it in the method text and the JSON. Published daily rows were not rewritten. A saved snapshot is recomputed on load, so a deploy corrects the page at once.
 
 **Track record (`hiring_index_published`).** Each refresh writes the day's headline and every completed month's issue (at least 20 panel days) with `ON CONFLICT DO NOTHING`, so a published value is never rewritten. `/index/archive` lists them and `/index/<YYYY-MM>` is one frozen issue; the issue is computed from the index series alone (open, close, change, high, low), never from a later re-read. Not covered by a live DB test here: publish() is tested against a fake cursor.
 
@@ -1268,11 +1282,22 @@ look.
 
 The first slice of the claim-to-evidence passport. The profile's "Your evidence" card reads the person's own public
 GitHub work with the token of the account they signed in with or connected through Clerk (no typed usernames, so
-nobody can attach someone else's work): own repositories without forks, their languages and topics, and merged
-public pull requests. Profile skills that match are "corroborated" with the reason; the rest are "self-attested",
-which is not a mark against anyone. Stored in `work_evidence`, shown only to the person, removed with the account.
-Not yet: other sources, onboarding, sharing with employers.
+nobody can attach someone else's work). Ownership is the numeric account id, because logins can be renamed and reused.
 
+| Work | Backs a skill when |
+| --- | --- |
+| Pull request | merged, author id equal, and the repository is someone else's or another account merged it |
+| Own repository | commits dated in 4 or more weeks and over half of the last 300 non-merge commits |
+| Fork | it has commits of theirs on one of its first 20 branches |
+
+A skill is backed only by files the person changed in that work: the file type, plus imports and dependencies in the
+lines they added. Lockfiles, vendored, generated and minified files are left out. Topics, descriptions and a
+repository's main language no longer count. Unlinked commit emails and thin history are stored as `unknown`, shown as
+"could not tell", and never count against anyone. Each fact stores its page, the check version and when it was read.
+Merge dates are GitHub's. Commit dates are set by the author's machine, so the text says "dated in N weeks".
+
+One refresh makes at most 60 requests (`MAX_REQUESTS`). When GitHub fails, the last result stays with its date.
+Stored in `work_evidence`, shown only to the person, removed with the account.
 
 ## Hub pages built ahead of crawlers (2026-12-24)
 

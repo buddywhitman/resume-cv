@@ -11,6 +11,7 @@ import html
 import json
 import re
 
+import api_keys
 import guaq_mcp
 import public_numbers
 import mcp_transport
@@ -135,7 +136,8 @@ assistants that support interactive apps; other assistants show the same informa
 <p>The connector uses your Employed account's API allowance: it needs a plan that includes
 API access (Pro, Ultimate, or an organisation seat). Daily call quotas depend on the plan and
 reset at 00:00 UTC.{_trial_note()} Each search or market tool call counts as one call; a search returns at most 50 postings.
-Your own profile, feed, tracker and alerts are free on every plan and never count. The
+Your own profile, feed, tracker and alerts also work on a free account, {api_keys.FREE_ACCOUNT_CALLS} requests a
+day; on a paid plan they never count against the quota. The
 <code>api_meta</code> tool reports your plan and remaining quota. Plans and prices are on the
 <a href="{_e(base)}/">home page</a>. Market signals are available to organisation accounts only.</p>
 
@@ -229,7 +231,8 @@ def jsonld(which: str, base: str, body: str) -> list:
                               "inside Claude, ChatGPT and other MCP clients.",
                "publisher": {"@type": "Organization", "name": "Guaq AI", "url": "https://guaqai.me"},
                "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD",
-                          "description": "Included with Pro and Ultimate plans"}}
+                          "description": "Your profile, feed and tracker are free with a daily limit; "
+                                         "search is included with Pro and Ultimate"}}
         return [app, dict(crumbs, **{"@context": "https://schema.org"})]
     pairs = re.findall(r"<h3>(.*?)</h3>\s*<p>(.*?)</p>", body, re.S)
     faq = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [

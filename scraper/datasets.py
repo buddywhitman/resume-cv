@@ -27,6 +27,7 @@ import hashlib
 import hmac
 import json
 import os
+import time
 import re
 import urllib.parse
 from pathlib import Path
@@ -63,8 +64,7 @@ def build_company_daily(src, day, mkt=None):
         WITH prev AS (
             SELECT DISTINCT ON (company) company, open_roles
             FROM company_daily WHERE snapshot_date < %(d)s AND snapshot_date >= %(d)s - 7
-              AND observed ORDER BY company, snapshot_date DESC),
-        first AS (SELECT company, min(snapshot_date) d0 FROM company_daily GROUP BY company)
+              AND observed ORDER BY company, snapshot_date DESC)
         SELECT cu.snapshot_date AS date, cu.company, e.canonical, e.ticker, e.exchange,
                e.country AS hq_country, e.parent, e.sector, e.industry, e.sector_source,
                e.market_cap_usd, e.cap_band, e.employees, e.employee_band, e.founded_year,
@@ -72,12 +72,13 @@ def build_company_daily(src, day, mkt=None):
                e.funding_total_usd, e.funding_source, e.funding_as_of,
                cu.open_roles, cu.opened, cu.closed,
                cu.median_age_days::float AS median_age_days, cu.observed,
+               COALESCE(cu.read_state, 'unknown') AS read_state,
                p.open_roles AS prev_open_roles,
                COALESCE({_step_sql()}, false) AS coverage_step,
-               (f.d0 = cu.snapshot_date) AS first_seen
+               NOT EXISTS (SELECT 1 FROM company_daily o
+                           WHERE o.company = cu.company AND o.snapshot_date < %(d)s) AS first_seen
         FROM company_daily cu
         LEFT JOIN prev p USING (company)
-        LEFT JOIN first f USING (company)
         LEFT JOIN company_entities e ON e.raw_company = cu.company
         WHERE cu.snapshot_date = %(d)s ORDER BY cu.company""", {"d": day})
 
@@ -101,25 +102,41 @@ def build_company_breakdown(src, day, mkt=None):
     return _q(src, _breakdown_sql(True) + " ORDER BY 2, 3, 4", {"d": day})
 
 
+_FLAGS: dict = {}
+
+
+def coverage_companies(src, day) -> list:
+    """Employers whose number moved on `day` because of us: a coverage step, or the day their
+    board first appeared. Kept for the run, since a day's builders share it."""
+    if day not in _FLAGS:
+        _FLAGS.clear()
+        _FLAGS[day] = [r[0] for r in _q(src, f"""
+            WITH prev AS (
+                SELECT DISTINCT ON (company) company, open_roles
+                FROM company_daily WHERE snapshot_date < %(d)s AND snapshot_date >= %(d)s - 7
+                  AND observed ORDER BY company, snapshot_date DESC)
+            SELECT cu.company FROM company_daily cu LEFT JOIN prev p USING (company)
+            WHERE cu.snapshot_date = %(d)s
+              AND (COALESCE({_step_sql()}, false)
+                   OR NOT EXISTS (SELECT 1 FROM company_daily o
+                                  WHERE o.company = cu.company AND o.snapshot_date < %(d)s))""",
+            {"d": day})[1]]
+    return _FLAGS[day]
+
+
 def build_market_breakdown(src, day, mkt=None):
     """Market totals per dimension key, raw and excluding that day's coverage steps and
-    first-seen boards (`roles_ex_coverage`), so a new board cannot fake a country surge."""
+    first-seen boards (`roles_ex_coverage`), so a new board cannot fake a country surge.
+
+    The flagged employers are read first and passed in. Joining them inside the query made
+    Postgres re-expand every employer's breakdown per flag row: 12 minutes a day on the edge,
+    which is what timed the daily run out on 23 and 24 Dec 2026."""
     return _q(src, f"""
-        WITH b AS ({_breakdown_sql(True)}),
-        prev AS (
-            SELECT DISTINCT ON (company) company, open_roles
-            FROM company_daily WHERE snapshot_date < %(d)s AND snapshot_date >= %(d)s - 7
-              AND observed ORDER BY company, snapshot_date DESC),
-        first AS (SELECT company, min(snapshot_date) d0 FROM company_daily GROUP BY company),
-        flag AS (
-            SELECT cu.company, (COALESCE({_step_sql()}, false) OR f.d0 = cu.snapshot_date) AS ev
-            FROM company_daily cu LEFT JOIN prev p USING (company) LEFT JOIN first f USING (company)
-            WHERE cu.snapshot_date = %(d)s)
         SELECT b.date, b.dim, b.key, sum(b.roles)::bigint AS roles,
-               (sum(b.roles) FILTER (WHERE NOT fl.ev))::bigint AS roles_ex_coverage,
+               (sum(b.roles) FILTER (WHERE NOT b.company = ANY(%(ev)s)))::bigint AS roles_ex_coverage,
                count(*) AS companies
-        FROM b JOIN flag fl USING (company)
-        GROUP BY 1, 2, 3 ORDER BY 2, 4 DESC""", {"d": day})
+        FROM ({_breakdown_sql(True)}) b
+        GROUP BY 1, 2, 3 ORDER BY 2, 4 DESC""", {"d": day, "ev": coverage_companies(src, day)})
 
 
 def build_entity_map(src, day, mkt=None):
@@ -142,7 +159,8 @@ def build_ticker_features(src, day, mkt=None):
           AND (asof_ts AT TIME ZONE 'UTC')::date = %(d)s ORDER BY symbol""", {"d": day})
     keys = ("idx_same_store", "open_roles", "chg_7d_pct", "chg_28d_pct", "opened_7d", "closed_7d",
             "coverage_events_28d", "coverage_step_today", "first_seen_today", "n_companies",
-            "history_days", "backfilled")
+            "history_days", "backfilled", "change_rule", "before_7d", "after_7d", "mark_7d",
+            "before_28d", "after_28d", "mark_28d")
     out = []
     for sym, d, kts, f in rows:
         shares = {k[6:]: v for k, v in f.items() if k.startswith("share_")}
@@ -154,14 +172,13 @@ def build_ticker_features(src, day, mkt=None):
 
 
 def build_ticker_signals(src, day, mkt=None):
-    """Per ticker on `day`: 7d/28d change and the z-score of this week's change against the
-    ticker's own earlier weekly changes (hiring_signals.zscore), from market-os's stored rows.
+    """Per ticker on `day`: 7d/28d change and `z_7d`, this week's change against the ticker's own
+    earlier weeks (hiring_signals.own_z), from market-os's stored rows.
 
-    Baseline = the ticker's chg_7d_pct on earlier days with no coverage event in the prior 28 days
-    (a stored row carrying one is skipped), at most 120 days back, and the baseline stops a week
-    before `day` so a move never sits in its own baseline. A ticker with fewer than 8 baseline
-    days gets z_7d null and z_blank_reason set. Computed from stored features, so knowledge_ts
-    is the stored row's."""
+    The baseline is the stored change 7, 14, 21, ... days earlier: weeks that do not overlap, and
+    only rows written with today's change rule (`change_rule`). It needs 12 clean weeks; before
+    that z_7d is null, z_blank_reason says how many there are and z_possible_from is the first date
+    it can exist. Computed from stored features, so knowledge_ts is the stored row's."""
     if mkt is None:
         return [], []
     import hiring_signals
@@ -169,7 +186,7 @@ def build_ticker_signals(src, day, mkt=None):
         SELECT symbol, (asof_ts AT TIME ZONE 'UTC')::date AS d, knowledge_ts, features
         FROM marketos.features WHERE family = 'employed_hiring'
           AND (asof_ts AT TIME ZONE 'UTC')::date BETWEEN %(lo)s AND %(d)s
-        ORDER BY symbol, d""", {"d": day, "lo": day - _dt.timedelta(days=120)})
+        ORDER BY symbol, d""", {"d": day, "lo": day - _dt.timedelta(days=185)})
     by: dict = {}
     for sym, d, kts, f in rows:
         by.setdefault(sym, []).append((d, kts, f or {}))
@@ -178,15 +195,12 @@ def build_ticker_signals(src, day, mkt=None):
         d, kts, f = rs[-1]
         if d != day:
             continue
-        base = [x[2].get("chg_7d_pct") for x in rs
-                if x[0] <= day - _dt.timedelta(days=7) and x[2].get("chg_7d_pct") is not None
-                and not x[2].get("coverage_events_28d")]
-        z, why = hiring_signals.zscore(f.get("chg_7d_pct") if not f.get("coverage_events_28d") else None,
-                                       [float(v) for v in base])
+        at = {x[0]: x[2].get("chg_7d_pct") for x in rs if x[2].get("change_rule")}
+        z = hiring_signals.own_z(f.get("chg_7d_pct"), [at.get(day - _dt.timedelta(days=7 * k)) for k in range(1, 27)], day)
         out.append((sym, d, kts, f.get("open_roles"), f.get("chg_7d_pct"), f.get("chg_28d_pct"),
-                    f.get("coverage_events_28d"), z, len(base), why))
+                    f.get("coverage_events_28d"), z["z"], z["weeks"], z["reason"], z["possible_from"]))
     return ["symbol", "date", "knowledge_ts", "open_roles", "chg_7d_pct", "chg_28d_pct",
-            "coverage_events_28d", "z_7d", "z_samples", "z_blank_reason"], out
+            "coverage_events_28d", "z_7d", "z_samples", "z_blank_reason", "z_possible_from"], out
 
 
 def build_earnings_events(src, day, mkt=None):
@@ -199,11 +213,11 @@ def build_earnings_events(src, day, mkt=None):
         p = r.get("pre") or {}
         g = lambda k, f: (p.get(k) or {}).get(f)
         out.append((r["symbol"], r["report_date"], "past" if r in st["past"] else "upcoming",
-                    p.get("open_roles"), p.get("coverage_events_28d"),
+                    p.get("open_roles"), p.get("coverage_events_28d"), p.get("reconstructed"),
                     g("chg_7d_pct", "own"), g("chg_7d_pct", "panel_median"), g("chg_7d_pct", "abnormal"),
                     g("chg_28d_pct", "own"), g("chg_28d_pct", "panel_median"), g("chg_28d_pct", "abnormal"),
                     r.get("px_reaction_pct"), r.get("px_5d_pct")))
-    return ["symbol", "report_date", "status", "open_roles", "coverage_events_28d",
+    return ["symbol", "report_date", "status", "open_roles", "coverage_events_28d", "reconstructed",
             "chg_7d_pct", "chg_7d_panel_median", "chg_7d_abnormal",
             "chg_28d_pct", "chg_28d_panel_median", "chg_28d_abnormal",
             "px_reaction_pct", "px_5d_pct"], out
@@ -235,9 +249,9 @@ DATASETS: dict[str, tuple[str, Callable, str]] = {
                         "same-store index, 7d/28d change, coverage events); knowledge_ts is when "
                         "the row was computed."),
     "ticker_signals": ("daily", build_ticker_signals,
-                       "Per-ticker hiring momentum: 7d/28d change and a z-score of this week's change "
-                       "against the ticker's own earlier weekly changes (blank, with a reason, under 8 "
-                       "baseline days or when a coverage event sits in the window). Ordinal, not a p-value."),
+                       "Per-ticker hiring momentum: 7d/28d change and z_7d, this week's change against the "
+                       "ticker's own earlier weeks. Needs 12 weeks that do not overlap; until then it is "
+                       "blank with a reason and the first date it can exist. Ordinal, not a p-value."),
     "earnings_events": ("snapshot", build_earnings_events,
                         "Hiring before each earnings report next to the share move. Descriptive."),
 }
@@ -276,10 +290,12 @@ def build(src, day: _dt.date, mkt=None, names=None, root: Path = ROOT) -> list[P
     for name, (kind, fn, _) in DATASETS.items():
         if names and name not in names:
             continue
+        t0 = time.time()
         cols, rows = fn(src, day, mkt)
         if not cols or not rows:
             continue
         p = file_for(name, day, root)
+        print(f"{name} {day}: {len(rows)} rows in {time.time() - t0:.0f}s", flush=True)
         t = _table(cols, rows)
         if kind == "daily" and "date" in t.column_names:
             # The partition directory carries the date; a copy inside the file makes Hive
@@ -363,12 +379,13 @@ def visible_partitions(entry: dict, history_days: Optional[int],
 # R2 (S3-compatible) mirror and presigned downloads. Off until R2_* is set.
 # ------------------------------------------------------------------------------------------
 
-def r2_config() -> Optional[dict]:
+def r2_config(any_bucket: bool = False) -> Optional[dict]:
     """R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET (and optional
-    R2_PREFIX, default 'v1'). Any missing -> None (mirror and presign are no-ops)."""
+    R2_PREFIX, default 'v1'). Any missing -> None (mirror and presign are no-ops).
+    `any_bucket`: the caller brings its own bucket (corpus_archive.py)."""
     keys = ("R2_ACCOUNT_ID", "R2_ACCESS_KEY_ID", "R2_SECRET_ACCESS_KEY", "R2_BUCKET")
     v = {k: os.getenv(k, "") for k in keys}
-    if not all(v.values()):
+    if not all(v[k] for k in keys[:3 if any_bucket else 4]):
         return None
     return {"endpoint": f"{v['R2_ACCOUNT_ID']}.r2.cloudflarestorage.com",
             "key": v["R2_ACCESS_KEY_ID"], "secret": v["R2_SECRET_ACCESS_KEY"],
@@ -376,15 +393,18 @@ def r2_config() -> Optional[dict]:
 
 
 def mirror(paths: list, root: Path = ROOT, cfg: Optional[dict] = None) -> int:
-    """Upload files (and the catalog) to R2 under <prefix>/<same relative path>."""
+    """Upload files (and the catalog, when the root has one) to R2 under <prefix>/<same path>."""
     cfg = cfg if cfg is not None else r2_config()
     if not cfg:
         return 0
     from pyarrow import fs
     s3 = fs.S3FileSystem(access_key=cfg["key"], secret_key=cfg["secret"], region="auto",
-                         endpoint_override="https://" + cfg["endpoint"])
+                         endpoint_override="https://" + cfg["endpoint"],
+                         # A name lookup on the server takes 3 s; the default gives up at 3.1.
+                         connect_timeout=30, request_timeout=120)
     n = 0
-    for p in list(paths) + [root / "_catalog.json"]:
+    catalog = root / "_catalog.json"
+    for p in list(paths) + ([catalog] if catalog.exists() else []):
         rel = Path(p).relative_to(root).as_posix()
         with open(p, "rb") as src, s3.open_output_stream(
                 f"{cfg['bucket']}/{cfg['prefix']}/{rel}") as dst:

@@ -23,7 +23,7 @@
 set -uo pipefail
 
 watched_hash() {
-  git ls-tree -r "${1:-HEAD}" -- scraper deploy.ps1 scripts/deploy_manual.sh scripts/secret_scan.sh \
+  git ls-tree -r "${1:-HEAD}" -- scraper deploy.ps1 ops/edge-node scripts/edge scripts/deploy_manual.sh scripts/secret_scan.sh \
       scripts/ci_already_tested.sh .github/workflows/scraper-ci.yml \
     | grep -v -E $'\tscraper/.*\.md$' | sha256sum | cut -c1-64
 }
@@ -33,7 +33,7 @@ if [ "${1:-}" = "hash" ]; then
   exit 0
 fi
 
-WATCHED=(scraper deploy.ps1 scripts/deploy_manual.sh scripts/secret_scan.sh scripts/ci_already_tested.sh .github/workflows/scraper-ci.yml)
+WATCHED=(scraper deploy.ps1 ops/edge-node scripts/edge scripts/deploy_manual.sh scripts/secret_scan.sh scripts/ci_already_tested.sh .github/workflows/scraper-ci.yml)
 out() {  # out <tested> <reason> [heavy]
   local heavy="${3:-}"; [ "$1" = "true" ] && heavy=skip
   { echo "tested=$1"; echo "heavy=${heavy:-run}"; } >> "${GITHUB_OUTPUT:-/dev/stdout}"
@@ -57,7 +57,7 @@ if [ "$#" = "2" ]; then
            --jq '[.jobs[] | select(.conclusion == "success") | .name] | map(select(. == "unit-tests" or . == "integration-tests" or . == "deploy-beta")) | length' 2>/dev/null || echo 0)
       if [ "$ok" = "3" ]; then
         extra=$(gh api --paginate "repos/$REPO/compare/$beta...$SHA" --jq '.files[].filename' 2>/dev/null \
-                | grep -E '^(scraper/|deploy\.ps1$|scripts/(deploy_manual|secret_scan|ci_already_tested)\.sh$|\.github/workflows/scraper-ci\.yml$)' \
+                | grep -E '^(scraper/|ops/edge-node/|scripts/edge/|deploy\.ps1$|scripts/(deploy_manual|secret_scan|ci_already_tested)\.sh$|\.github/workflows/scraper-ci\.yml$)' \
                 | grep -v -E '^scraper/.*\.md$|^scraper/data/changelog\.json$' || true)
         if [ -z "$extra" ]; then out true "promotion of beta ${beta:0:8}, run $run; only the changelog differs"; fi
         out false "promotion of beta ${beta:0:8} (run $run); main also carries $(printf '%s' "$extra" | wc -l) other watched file(s)" skip

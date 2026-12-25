@@ -29,6 +29,8 @@ on:
       - "!scraper/**/*.md"
       - "deploy.ps1"
       - "scripts/deploy_manual.sh"
+      - "scripts/edge/**"
+      - "ops/edge-node/**"
       - "scripts/secret_scan.sh"
       - "scripts/ci_already_tested.sh"
       - ".github/workflows/scraper-ci.yml"
@@ -42,6 +44,8 @@ on:
       - "!scraper/**/*.md"
       - "deploy.ps1"
       - "scripts/deploy_manual.sh"
+      - "scripts/edge/**"
+      - "ops/edge-node/**"
       - "scripts/secret_scan.sh"
       - "scripts/ci_already_tested.sh"
       - ".github/workflows/scraper-ci.yml"
@@ -230,7 +234,7 @@ jobs:
           python -m unittest tests.test_risk_gate_e2e -v
           # DB-backed / server-spawning suites that previously never ran anywhere. Here,
           # not on the fast line, because they need the schema the step above creates.
-          python -m unittest tests.test_admin_issue_api_key tests.test_admin_session_and_suspension tests.test_application_tracking_e2e tests.test_feedback_votes tests.test_record_target_health_drift tests.test_phase0_storage_e2e tests.test_remote_unreachable tests.test_resume_import_e2e tests.test_resume_import_formats_e2e tests.test_static_assets_e2e tests.test_support_tickets_e2e tests.test_referral_e2e tests.test_user_notices tests.test_remote_mcp_and_oauth_e2e tests.test_mcp_connector_routes tests.test_report_roles_and_feedback -v
+          python -m unittest tests.test_admin_issue_api_key tests.test_admin_session_and_suspension tests.test_application_tracking_e2e tests.test_feedback_votes tests.test_record_target_health_drift tests.test_phase0_storage_e2e tests.test_remote_unreachable tests.test_resume_import_e2e tests.test_resume_import_formats_e2e tests.test_static_assets_e2e tests.test_support_tickets_e2e tests.test_referral_e2e tests.test_user_notices tests.test_remote_mcp_and_oauth_e2e tests.test_mcp_connector_routes tests.test_report_roles_and_feedback tests.test_demo_links -v
           python dashboard.py --port 8050 &
           DASH_PID=$!
           # Wait for it to listen: a fixed 3s lost on a busy runner and failed all ten tests at once.
@@ -250,7 +254,9 @@ jobs:
         run: |
           if [ -s "$QUERY_CAPTURE" ]; then python tests/check_query_plans.py "$QUERY_CAPTURE"; else echo "nothing captured"; fi
 
-  browser-e2e:
+  # The browser suites in parallel parts, each with its own database (public repo: hosted minutes are
+  # free). `browser-e2e` below is the one name that deploys and the already-tested check read.
+  browser-shard:
     # Pinned to 22.04, not ubuntu-latest (now 24.04/"noble") - Playwright 1.40.0 (matching
     # the version pinned in deployment/Dockerfile and requirements.txt) tries to apt-get
     # install libasound2, which noble renamed to libasound2t64 and has no install
@@ -282,7 +288,11 @@ jobs:
           || contains(toJSON(github.event.commits.*.added), 'scraper/tests/')
           || contains(toJSON(github.event.commits.*.removed), 'scraper/'))
     runs-on: ${{ (vars.CI_HOSTED == 'true' || github.actor == 'dependabot[bot]') && 'ubuntu-22.04' || fromJSON(vars.CI_RUNNER || '"ubuntu-22.04"') }}
-    # Normally ~5 billed minutes; a hung Playwright page must not burn the default 360.
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    # A few minutes a shard; a hung Playwright page must not burn the default 360.
     timeout-minutes: 35
 
     services:
@@ -355,11 +365,11 @@ jobs:
           PERF_JSON: ${{ github.workspace }}/perf-budget.json
         run: |
           if [ "${{ github.event_name }}" = "pull_request" ]; then
-            python tests/run_browser_e2e.py --changed-from HEAD^1
+            python tests/run_browser_e2e.py --shard ${{ matrix.shard }}/4 --changed-from HEAD^1
           else
-            python tests/run_browser_e2e.py
+            python tests/run_browser_e2e.py --shard ${{ matrix.shard }}/4
           fi
-          python -m unittest tests.test_routing_e2e -v
+          if [ "${{ matrix.shard }}" = "1" ]; then python -m unittest tests.test_routing_e2e -v; fi
 
       - name: Query plans (every request-path query can use an index; no query-per-row)
         working-directory: scraper
@@ -370,7 +380,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: site-qa-screenshots
+          name: site-qa-screenshots-${{ matrix.shard }}
           path: qa-shots
           retention-days: 7
           if-no-files-found: ignore
@@ -379,10 +389,20 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: perf-budget
+          name: perf-budget-${{ matrix.shard }}
           path: perf-budget.json
           retention-days: 30
           if-no-files-found: ignore
+
+  browser-e2e:
+    needs: browser-shard
+    # Skipped with the shards (no full-ci label, nothing they cover); otherwise red unless all passed.
+    if: always() && needs.browser-shard.result != 'skipped'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Every browser shard passed
+        run: test "${{ needs.browser-shard.result }}" = success
 
   deploy:
     # Runs only for a real push to main, after the test jobs above are green. This job
@@ -423,14 +443,24 @@ jobs:
       - name: Bring due blog posts up to date
         run: python3 scraper/scripts/maintenance/build_blogs.py
 
+      # Dependencies first: new code never runs on an image that lacks what it imports.
+      - name: Rebuild the image when requirements or the Dockerfile changed
+        id: image
+        run: |
+          set -euo pipefail
+          bash scripts/edge/ensure_image.sh "$PWD/scraper" | tee /tmp/ensure_image.out
+          echo "state=$(tail -1 /tmp/ensure_image.out)" >> "$GITHUB_OUTPUT"
+
       - name: Deploy (stage, swap, smoke-test, roll back on failure)
+        env:
+          IMAGE_STATE: ${{ steps.image.outputs.state }}
         run: |
           set -euo pipefail
           DEST=~/guaq-ai/employed/scraper
           NEW="$DEST.new"      # staged copy of this commit's files
           PREV="$DEST.prev"    # the live versions they replace - the rollback source
           # Kept in sync with deploy.ps1 by scraper/tests/test_deploy_manifest.py.
-          FILES="referral_coins.py free_reveals.py jobmap.js consent.js map_hubs.py instant_feed.py ops_crm.py gmail_tracker.py work_evidence.py hiring_index.py index_chart.py db_timing.py map_pins.py hiring_signals.py dashboard.py freshness.py public_numbers.py geo.py dashboard_template.html employer_pilot.py employer_workspace.html employer_workspace.js hierarchical_tagger.py taxonomy.py inference.py compensation.py compensation_eu.py suitability_scorer.py sector_adapters.py security_engine.py risk_engine.py dodo_payments.py billing_events.py notify_events.py localized_prices.json skill_catalogue.json legal_pages.py job_hubs.py blog_data.py email_alerts.py webhook_handlers.py reconcile_subscriptions.py clerk_orgs.py telemetry.py analytics.py scraper.py db_schema.py target_resolver.py skill_syncer.py company_alerts.py clerk_oauth.py axiom_sink.py ops_integrations.py ops_progress.py feed_relax.py feed_search.py feed_index.py handoff.py refresh_postings.py role_alerts.py referral_payouts.py user_notify.py dunning.py account_deletion.py crawl_policy.py custom_site.py niche_ats.py secret_box.py retention.py data_export.py digest.py hunt_plan.py digest_runner.py channel_poster.py reminder_email.py activation_email.py campaign_email.py send_campaign.py email_unsubscribe.py notification_prefs.py email_campaigns/v1-0-release.json data/world_cities.json data/city_coords.json data/land_mask.json data/localities.json data/offices_osm.json data/districts_in.json.gz data/parks_in.json.gz data/offices_in.json.gz data/offices_ats.json.gz data/offices_sec.json.gz data/offices_ch.json.gz data/offices_gleif.json.gz data/offices_ov_in.json.gz data/offices_ov_us.json.gz data/offices_ov_gb.json.gz data/offices_ov_de.json.gz data/offices_ov_ca.json.gz data/offices_ov_nl.json.gz data/offices_ov_fr.json.gz data/offices_ov_sg.json.gz data/offices_ov_ie.json.gz data/offices_ov_ae.json.gz data/park_tenants.json data/changelog.json data/listed_issuers.json data/issuer_sectors.json data/issuer_size.json data/startup_funding.json referral_finder.py telegram_bot.py targets.json purge_junk_listings.py retag_jobs.py target_health_report.py repair_targets.py prune_dead_targets.py discover_targets.py discover_ats_tenants.py dedupe_by_url.py backfill_descriptions.py discover_campus_boards.py merge_accounts.py probe_employer_boards.py verify_targets.py market_panel.py market_export.py datasets.py intel_alerts.py city_resolver.py signals.py intel.py labour_market.py vendors.py device_manager.py entities.py organizations.py api_keys.py public_api.py guaq_client.py guaq_cli.py guaq_mcp.py mcp_transport.py oauth_flow.py resume_parser.py assets/hero-product.jpg assets/hero-demo.mp4 assets/hero-poster.jpg assets/workspace-universities.jpg assets/workspace-government.jpg assets/workspace-investors.jpg assets/workspace-markets.jpg assets/connector-demo.mp4 assets/connector-demo-poster.jpg assets/connector-1-job-search.png assets/connector-2-employer-profile.png assets/connector-3-internships.png assets/connector-4-job-detail.png assets/brand/wordmark-light.png assets/brand/wordmark-dark.png assets/brand/apple-touch-icon-180.png requirements.txt apply_tracking.py surveys.py position_swap.py mcp_widget.py connector_pages.py b2b_pages.py audience_access.py help_content.py help_pages.py assets/brand/icon.svg assets/brand/icon-512.png assets/brand/icon-192.png assets/brand/logo-square.svg assets/brand/logo-square-512.png assets/brand/logo-square-1024.png deployment/docker-compose.yml description_store.py liveness.py research_ledger.py evidence/__init__.py evidence/atoms.py evidence/boilerplate.py evidence/confidence.py evidence/calibration.py evidence/epistemic.py evidence/ledger.py evidence/cues.py evidence/reconcile.py evidence/variants.py evidence/zones.py personabench/__init__.py personabench/grid.py personabench/oracle.py personabench/metrics.py personabench/labels.py personabench/run.py personabench/sample.py personabench/RUBRIC.md openapi.json lm_jd.py lm_search.py lm_pf.py coverage_requests.py labour_market_edu.py programmes.py syllabus_parser.py data/programmes.json coverage_worker.py targets_edit.py discover_site_boards.py demo_videos.py campus.py briefs.py reel_pack.py adopters.py campus_seats.py campus_report.py links.py"
+          FILES="live_query.py referral_coins.py sync_posthog_people.py free_reveals.py jobmap.js consent.js map_hubs.py instant_feed.py ops_crm.py gmail_tracker.py work_evidence.py demo_links.py resume_corpus.py corpus_archive.py hiring_index.py index_chart.py db_timing.py map_pins.py hiring_signals.py dashboard.py freshness.py public_numbers.py geo.py dashboard_template.html employer_pilot.py employer_workspace.html employer_workspace.js hierarchical_tagger.py taxonomy.py inference.py compensation.py compensation_eu.py suitability_scorer.py sector_adapters.py security_engine.py risk_engine.py dodo_payments.py billing_events.py notify_events.py localized_prices.json skill_catalogue.json legal_pages.py job_hubs.py blog_data.py email_alerts.py webhook_handlers.py reconcile_subscriptions.py clerk_orgs.py telemetry.py analytics.py scraper.py db_schema.py target_resolver.py skill_syncer.py company_alerts.py clerk_oauth.py axiom_sink.py ops_integrations.py ops_progress.py feed_relax.py feed_search.py feed_index.py handoff.py refresh_postings.py role_alerts.py referral_payouts.py user_notify.py dunning.py account_deletion.py crawl_policy.py custom_site.py niche_ats.py secret_box.py retention.py data_export.py digest.py hunt_plan.py digest_runner.py channel_poster.py reminder_email.py activation_email.py campaign_email.py send_campaign.py email_unsubscribe.py notification_prefs.py email_campaigns/v1-0-release.json data/world_cities.json data/city_coords.json data/land_mask.json data/localities.json data/offices_osm.json data/districts_in.json.gz data/parks_in.json.gz data/offices_in.json.gz data/offices_ats.json.gz data/offices_sec.json.gz data/offices_ch.json.gz data/offices_gleif.json.gz data/offices_ov_in.json.gz data/offices_ov_us.json.gz data/offices_ov_gb.json.gz data/offices_ov_de.json.gz data/offices_ov_ca.json.gz data/offices_ov_nl.json.gz data/offices_ov_fr.json.gz data/offices_ov_sg.json.gz data/offices_ov_ie.json.gz data/offices_ov_ae.json.gz data/park_tenants.json data/changelog.json data/listed_issuers.json data/issuer_sectors.json data/issuer_size.json data/startup_funding.json referral_finder.py telegram_bot.py targets.json purge_junk_listings.py retag_jobs.py target_health_report.py repair_targets.py prune_dead_targets.py discover_targets.py discover_ats_tenants.py dedupe_by_url.py backfill_descriptions.py discover_campus_boards.py merge_accounts.py probe_employer_boards.py verify_targets.py market_panel.py market_export.py datasets.py intel_alerts.py city_resolver.py signals.py intel.py labour_market.py vendors.py device_manager.py entities.py organizations.py api_keys.py public_api.py guaq_client.py guaq_cli.py guaq_mcp.py mcp_transport.py oauth_flow.py resume_parser.py assets/hero-product.jpg assets/hero-demo.mp4 assets/hero-poster.jpg assets/workspace-universities.jpg assets/workspace-government.jpg assets/workspace-investors.jpg assets/workspace-markets.jpg assets/connector-demo.mp4 assets/connector-demo-poster.jpg assets/connector-1-job-search.png assets/connector-2-employer-profile.png assets/connector-3-internships.png assets/connector-4-job-detail.png assets/brand/wordmark-light.png assets/brand/wordmark-dark.png assets/brand/apple-touch-icon-180.png requirements.txt apply_tracking.py surveys.py position_swap.py mcp_widget.py connector_pages.py b2b_pages.py audience_access.py help_content.py help_pages.py assets/brand/icon.svg assets/brand/icon-512.png assets/brand/icon-192.png assets/brand/logo-square.svg assets/brand/logo-square-512.png assets/brand/logo-square-1024.png deployment/docker-compose.yml description_store.py liveness.py research_ledger.py evidence/__init__.py evidence/atoms.py evidence/boilerplate.py evidence/confidence.py evidence/calibration.py evidence/epistemic.py evidence/ledger.py evidence/cues.py evidence/reconcile.py evidence/variants.py evidence/zones.py personabench/__init__.py personabench/grid.py personabench/oracle.py personabench/metrics.py personabench/labels.py personabench/run.py personabench/sample.py personabench/RUBRIC.md openapi.json lm_jd.py lm_search.py lm_pf.py coverage_requests.py labour_market_edu.py programmes.py syllabus_parser.py data/programmes.json coverage_worker.py targets_edit.py discover_site_boards.py demo_videos.py campus.py briefs.py reel_pack.py adopters.py campus_seats.py campus_report.py links.py lm_roles.py edu_employers.py data/states.json state_regions.py labour_market_gov.py data/reader_changes.json employer_queue.py evidence_share.py evidence_view.js evidence_page.js evidence_page.html resume_scan.py memos.py lm_company.py company_events.py"
           # No `docker cp`: the compose file bind-mounts the whole scraper directory at
           # /app, so files landing on the host disk ARE the deploy (docker cp onto a mount
           # fails with "device or resource busy", and wrote into a layer `docker rm`
@@ -448,6 +478,15 @@ jobs:
           # Boards the edge maintenance discovered since this release was cut are live but not
           # in main yet (they reach it through the data/targets-sync PR): keep them.
           python3 scripts/merge_targets.py "$DEST/targets.json" "$NEW/targets.json"
+          # A folder first created by a container belongs to root, and the runner cannot write in
+          # it (scraper/scripts, 25 Dec 2026). Hand such folders back before anything is swapped.
+          for d in $(for f in $FILES; do dirname "$f"; done | sort -u); do
+            top="${d%%/*}"
+            if [ -e "$DEST/$d" ] && [ ! -w "$DEST/$d" ] || { [ "$d" != . ] && [ -e "$DEST/$top" ] && [ ! -w "$DEST/$top" ]; }; then
+              docker exec -u 0 job-scraper-dashboard chown -R "$(id -u):$(id -g)" "/app/$top"
+              echo "took back /app/$top"
+            fi
+          done
           # 1b. Nothing to deploy: every staged file is byte-identical to the live one (a promotion
           # of what an earlier deploy already shipped, a docs/tests-only change that slipped the
           # path filter). No swap, no restart, no smoke test - production keeps serving.
@@ -455,7 +494,7 @@ jobs:
           for f in $FILES; do
             cmp -s "$NEW/$f" "$DEST/$f" || { changed=1; break; }
           done
-          if [ "$changed" = 0 ]; then
+          if [ "$changed" = 0 ] && [ "$IMAGE_STATE" != rebuilt ]; then
             echo "Live files already match this commit: skipping swap and container restart"
             rm -rf "$NEW" "$PREV"
             exit 0
@@ -477,6 +516,11 @@ jobs:
           RESTART=0
           HANDOFF_CHANGED=0
           cmp -s "$NEW/handoff.py" "$DEST/handoff.py" || HANDOFF_CHANGED=1
+          # A new image, or a changed compose file (a new environment variable, a memory limit),
+          # only takes effect in a new container: a restart keeps the old settings.
+          RECREATE=0
+          [ "$IMAGE_STATE" = rebuilt ] && RECREATE=1
+          cmp -s "$NEW/deployment/docker-compose.yml" "$DEST/deployment/docker-compose.yml" || RECREATE=1
           for f in $FILES; do
             if ! cmp -s "$NEW/$f" "$DEST/$f" && [ "$f" != targets.json ]; then
               RESTART=1; echo "changed: $f"
@@ -495,7 +539,11 @@ jobs:
             curl -s --max-time 5 http://localhost:8050/healthz \
               | python3 -c 'import sys,json; d=json.load(sys.stdin); print(d.get("gen",0) if d.get("supervised") else "")' 2>/dev/null || true
           }
+          recreate_dashboard() {
+            (cd "$DEST/deployment" && docker compose --env-file ../.env up -d dashboard)
+          }
           reload_dashboard() {
+            if [ "$RECREATE" = 1 ]; then echo "new container (image or compose changed)"; recreate_dashboard; return; fi
             GEN0=$(dashboard_gen)
             if [ -n "$GEN0" ] && [ "$HANDOFF_CHANGED" = 0 ]; then
               # Two workers overlap for a minute: allow the memory (idempotent, no restart).
@@ -512,7 +560,7 @@ jobs:
             echo "plain restart (supervisor absent or changed)"
             docker restart job-scraper-dashboard
           }
-          if [ "$RESTART" = 1 ]; then
+          if [ "$RESTART" = 1 ] || [ "$RECREATE" = 1 ]; then
             reload_dashboard || true
           else
             echo "No file the server runs changed: files swapped, no restart."
@@ -537,25 +585,36 @@ jobs:
           }
           if smoke; then
             echo "Deployment verified: /healthz, /v1 and /api/pricing all answer 200"
+            # The scrape worker takes the same image and settings, but never in the middle of a run.
+            if [ "$RECREATE" = 1 ]; then mkdir -p ~/ops/state; touch ~/ops/state/worker-refresh; fi
           else
             echo "::error::Smoke test failed after deploy - rolling back to the previous files"
             (cd "$PREV" && find . -type f ! -name .added) | while read -r f; do
               cp -p "$PREV/$f" "$DEST/$f"
             done
             while read -r f; do [ -n "$f" ] && rm -f "$DEST/$f"; done < "$PREV/.added"
+            if [ "$IMAGE_STATE" = rebuilt ]; then
+              for n in deployment-dashboard deployment-scraper; do docker tag "$n:rollback" "$n"; done
+            fi
             reload_dashboard || docker restart job-scraper-dashboard
             smoke || echo "::error::The ROLLBACK also fails the smoke test - production needs a human now"
             exit 1
           fi
 
-      - name: Check the image has every pinned dependency
+      - name: Check the running container has every pinned dependency
+        run: docker exec -i job-scraper-dashboard python - < scraper/deployment/check_image_deps.py
+
+      # Cron, maintenance and watchdog scripts are part of the release too. Until 25 Dec 2026 they
+      # reached the box only when someone ran install.sh, so fixes sat unused for weeks.
+      - name: Install the maintenance scripts and crontab when they changed
         run: |
-          # A copy + restart installs nothing, so a new pin in requirements.txt is on disk
-          # and absent from the interpreter. Lazy imports mean that shows up as one dead
-          # feature rather than a crash, which is how resume PDF/DOCX upload stayed broken
-          # in production from launch. Go red here instead. (Not rolled back: the image is
-          # the same either way - the fix is a rebuild, which the output spells out.)
-          docker exec -i job-scraper-dashboard python - < scraper/deployment/check_image_deps.py
+          set -euo pipefail
+          STAMP=~/ops/state/ops-tree
+          want=$(tar -C ops/edge-node --sort=name --mtime=@0 --owner=0 --group=0 -cf - . | sha256sum | cut -d' ' -f1)
+          if [ -f "$STAMP" ] && [ "$(cat "$STAMP")" = "$want" ]; then echo "ops scripts already current"; else
+            bash ops/edge-node/install.sh && echo "$want" > "$STAMP"
+          fi
+          bash ~/ops/bin/worker_refresh.sh
 
       - name: Sync Dodo localized prices when the price table changed
         run: |
@@ -635,7 +694,13 @@ jobs:
             mv "$BETA/scraper" "$BETA/scraper.prev"
           fi
           mv "$BETA/scraper.new" "$BETA/scraper"
-          export BETA_IMAGE=$(docker inspect job-scraper-dashboard --format '{{.Image}}')
+          # Beta starts from production's image and gets its own as soon as the code on beta needs
+          # something production does not have yet. Production's build later reuses the layers.
+          docker image inspect employed-beta >/dev/null 2>&1 \
+            || docker tag "$(docker inspect job-scraper-dashboard --format '{{.Image}}')" employed-beta
+          EMPLOYED_IMAGE_NAMES=employed-beta EMPLOYED_IMAGE_STAMP="$BETA/.dockerfile-sha" \
+            bash scripts/edge/ensure_image.sh "$PWD/scraper"
+          export BETA_IMAGE=employed-beta
           export BETA_ENV_FILE="$BETA/env/beta.env" BETA_CODE_DIR="$BETA/scraper"
           docker compose -p employed-beta -f scraper/deployment/docker-compose.beta.yml up -d --force-recreate
 

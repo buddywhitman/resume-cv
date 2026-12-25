@@ -12,6 +12,7 @@ import json
 import os
 import sys
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -508,12 +509,34 @@ class TestOAuthServer(unittest.TestCase):
         self.assertEqual(ctx.exception.status, 403)
         self.assertEqual(api_keys.identify(_PlanConn("pro"), new), "user_1")
 
-    def test_free_accounts_are_refused_by_the_connector(self):
-        """The connector is a paid surface: a free account's /v1/me feed would be a second way
-        around the free tier's 10-role cap."""
+    def test_free_accounts_get_a_few_account_calls_a_day(self):
+        """Profile, feed, tracker and alerts are free with a small daily limit; the free feed itself is
+        capped by the handler, and search and market tools stay paid (api_keys.verify)."""
         import api_keys
         tok, _ = oauth_flow._mint("a", "user_1", "cid", "read:jobs account", 600)
-        with self.assertRaises(api_keys.AuthError) as ctx:
+        counts = {}
+
+        def count(conn, key):
+            counts[key] = counts.get(key, 0) + 1
+            return counts[key]
+        with mock.patch.object(api_keys, "_record_call", count), mock.patch.object(api_keys, "FREE_ACCOUNT_CALLS", 2):
+            for _ in range(2):
+                self.assertEqual(api_keys.identify(_PlanConn("free"), tok), "user_1")
+            with self.assertRaises(api_keys.AuthError) as ctx:
+                api_keys.identify(_PlanConn("free"), tok)
+            self.assertEqual(ctx.exception.status, 429)
+            self.assertTrue(ctx.exception.extra.get("limit_reached"))
+            self.assertIn("resets at 00:00 UTC", str(ctx.exception))
+            self.assertIn(api_keys.PLANS_URL, str(ctx.exception))
+            self.assertEqual(len(counts), 1)           # one counter per person, not per token
+            self.assertNotIn("user_1", next(iter(counts)))
+            self.assertEqual(api_keys.identify(_PlanConn("pro"), tok), "user_1")
+            self.assertEqual(sum(counts.values()), 3)  # a paid plan is not counted
+
+    def test_free_accounts_can_be_made_paid_only_again(self):
+        import api_keys
+        tok, _ = oauth_flow._mint("a", "user_1", "cid", "read:jobs account", 600)
+        with mock.patch.object(api_keys, "FREE_ACCOUNT_CALLS", 0), self.assertRaises(api_keys.AuthError) as ctx:
             api_keys.identify(_PlanConn("free"), tok)
         self.assertEqual(ctx.exception.status, 403)
         self.assertTrue(ctx.exception.extra.get("upgrade_required"))

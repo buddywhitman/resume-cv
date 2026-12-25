@@ -119,7 +119,7 @@ class TestDeployManifest(unittest.TestCase):
         self.assertFalse(only_ci, f"in CI but not in deploy.ps1: {only_ci}")
 
     def test_employer_workspace_assets_are_deployed(self):
-        for name in ("employer_workspace.html", "employer_workspace.js"):
+        for name in ("employer_workspace.html", "employer_workspace.js", "evidence_view.js", "evidence_page.js", "evidence_page.html"):
             self.assertIn(name, _deploy_ps1_files())
             self.assertIn(name, _ci_files())
 

@@ -741,8 +741,8 @@
    ],
    "categories": [
     "engineering/software",
-    "data_ai/ai_ml",
-    "engineering/security"
+    "engineering/security",
+    "data_ai/ai_ml"
    ],
    "skills": [
     "python",
@@ -909,8 +909,8 @@
    ],
    "categories": [
     "engineering/software",
-    "data_ai/ai_ml",
-    "engineering/security"
+    "engineering/infra",
+    "engineering/it_support"
    ],
    "skills": [
     "python",
@@ -1159,8 +1159,7 @@
    ],
    "categories": [
     "engineering/software",
-    "data_ai/ai_ml",
-    "engineering/security"
+    "engineering/it_support"
    ],
    "skills": [
     "python",
@@ -1243,7 +1242,8 @@
     "trades"
    ],
    "categories": [
-    "engineering/hardware"
+    "engineering/hardware/embedded",
+    "engineering/hardware/silicon"
    ],
    "skills": [
     "verilog",
@@ -1402,8 +1402,9 @@
     "trades"
    ],
    "categories": [
-    "engineering/hardware",
-    "engineering/core_eng"
+    "engineering/core_eng/energy",
+    "engineering/hardware/pcb",
+    "engineering/hardware/embedded"
    ],
    "skills": [
     "power systems",
@@ -1466,7 +1467,7 @@
    ],
    "categories": [
     "engineering/hardware",
-    "engineering/core_eng"
+    "engineering/software/systems"
    ],
    "skills": [
     "python",
@@ -1507,8 +1508,8 @@
     "trades"
    ],
    "categories": [
-    "engineering/hardware",
-    "engineering/core_eng"
+    "engineering/hardware/hwtest",
+    "engineering/core_eng/industrial"
    ],
    "skills": [
     "plc / scada",
@@ -1556,7 +1557,7 @@
     "healthcare"
    ],
    "categories": [
-    "engineering/hardware",
+    "engineering/core_eng/biomedical_eng",
     "healthcare/biotech"
    ],
    "skills": [
@@ -1615,8 +1616,8 @@
     "engineering"
    ],
    "categories": [
-    "engineering/core_eng",
-    "operations/manufacturing"
+    "engineering/core_eng/mechanical",
+    "operations/manufacturing/prod_ops"
    ],
    "skills": [
     "solidworks",
@@ -1701,8 +1702,8 @@
     "operations"
    ],
    "categories": [
-    "engineering/core_eng",
-    "operations/manufacturing"
+    "engineering/hardware/robotics",
+    "engineering/core_eng/mechanical"
    ],
    "skills": [
     "robotics & mechatronics",
@@ -1760,8 +1761,8 @@
     "operations"
    ],
    "categories": [
-    "engineering/core_eng",
-    "operations/maritime_aviation"
+    "engineering/core_eng/aerospace",
+    "operations/maritime_aviation/aircraft_maint"
    ],
    "skills": [
     "catia",
@@ -1809,8 +1810,7 @@
     "operations"
    ],
    "categories": [
-    "engineering/core_eng",
-    "operations/manufacturing"
+    "engineering/core_eng/automotive"
    ],
    "skills": [
     "catia",
@@ -1869,6 +1869,7 @@
     "engineering"
    ],
    "categories": [
+    "engineering/core_eng/industrial",
     "operations/manufacturing",
     "operations/supply_chain"
    ],
@@ -1917,7 +1918,8 @@
     "engineering"
    ],
    "categories": [
-    "operations/maritime_aviation"
+    "engineering/core_eng/marine_eng",
+    "operations/maritime_aviation/seafarer"
    ],
    "skills": [
     "autocad",
@@ -1963,7 +1965,7 @@
     "engineering"
    ],
    "categories": [
-    "engineering/core_eng",
+    "engineering/core_eng/civil",
     "trades/construction"
    ],
    "skills": [
@@ -2183,8 +2185,8 @@
     "public"
    ],
    "categories": [
-    "public/development",
-    "engineering/core_eng"
+    "operations/manufacturing/ehs",
+    "public/development"
    ],
    "skills": [
     "environmental impact assessment",
@@ -2247,8 +2249,8 @@
     "operations"
    ],
    "categories": [
-    "engineering/core_eng",
-    "operations/manufacturing"
+    "engineering/core_eng/chemical",
+    "operations/manufacturing/quality"
    ],
    "skills": [
     "thermodynamics",
@@ -2316,8 +2318,8 @@
     "operations"
    ],
    "categories": [
-    "engineering/core_eng",
-    "data_ai/research"
+    "engineering/core_eng/chemical",
+    "data_ai/research/physical_sci"
    ],
    "skills": [
     "matlab",
@@ -2385,9 +2387,9 @@
     "public"
    ],
    "categories": [
-    "operations/manufacturing",
-    "healthcare/biotech",
-    "public/development"
+    "operations/manufacturing/quality",
+    "operations/manufacturing/prod_ops",
+    "healthcare/biotech"
    ],
    "skills": [
     "food safety",
@@ -2442,8 +2444,8 @@
     "engineering"
    ],
    "categories": [
-    "engineering/core_eng",
-    "engineering/hardware"
+    "engineering/core_eng/aerospace",
+    "data_ai/research/physical_sci"
    ],
    "skills": [
     "matlab",
@@ -2488,8 +2490,8 @@
     "engineering"
    ],
    "categories": [
-    "engineering/core_eng",
-    "engineering/hardware"
+    "engineering/core_eng/energy",
+    "data_ai/research/physical_sci"
    ],
    "skills": [
     "matlab",
@@ -2543,7 +2545,7 @@
     "engineering"
    ],
    "categories": [
-    "engineering/core_eng",
+    "engineering/core_eng/energy",
     "trades/electrical_trade"
    ],
    "skills": [
@@ -2600,8 +2602,8 @@
     "engineering"
    ],
    "categories": [
-    "engineering/core_eng",
-    "engineering/hardware"
+    "engineering/hardware/quantum",
+    "data_ai/research/physical_sci"
    ],
    "skills": [
     "python",
@@ -2657,8 +2659,8 @@
     "public"
    ],
    "categories": [
-    "public/defence",
-    "engineering/core_eng"
+    "engineering/core_eng/aerospace",
+    "public/defence"
    ],
    "skills": [
     "matlab",
@@ -3114,8 +3116,8 @@
     "healthcare"
    ],
    "categories": [
-    "healthcare/allied_health",
-    "healthcare/physician"
+    "healthcare/physician/dental",
+    "healthcare/allied_health"
    ],
    "skills": [
     "patient care",
@@ -4158,7 +4160,9 @@
     "healthcare"
    ],
    "categories": [
-    "healthcare/pharma"
+    "healthcare/pharma/clinical_research",
+    "healthcare/pharma/pv",
+    "healthcare/pharma/reg_affairs"
    ],
    "skills": [
     "clinical research",
@@ -4361,8 +4365,7 @@
    ],
    "categories": [
     "healthcare/biotech",
-    "healthcare/pharma",
-    "data_ai/research"
+    "healthcare/pharma/formulation"
    ],
    "skills": [
     "molecular biology",
@@ -4446,7 +4449,6 @@
    ],
    "categories": [
     "healthcare/biotech",
-    "healthcare/pharma",
     "data_ai/research"
    ],
    "skills": [
@@ -4528,6 +4530,7 @@
    ],
    "categories": [
     "healthcare/biotech",
+    "data_ai/data/data_sci",
     "data_ai/research"
    ],
    "skills": [
@@ -4582,8 +4585,7 @@
    ],
    "categories": [
     "healthcare/biotech",
-    "healthcare/pharma",
-    "data_ai/research"
+    "operations/manufacturing/quality"
    ],
    "skills": [
     "microbiology",
@@ -4647,8 +4649,7 @@
    ],
    "categories": [
     "healthcare/biotech",
-    "healthcare/pharma",
-    "data_ai/research"
+    "healthcare/pharma"
    ],
    "skills": [
     "lab techniques",
@@ -4762,7 +4763,7 @@
    ],
    "categories": [
     "healthcare/biotech",
-    "healthcare/pharma",
+    "healthcare/pharma/clinical_research",
     "data_ai/research"
    ],
    "skills": [
@@ -4829,8 +4830,8 @@
     "engineering"
    ],
    "categories": [
-    "data_ai/data",
-    "data_ai/research"
+    "data_ai/research/physical_sci",
+    "data_ai/data"
    ],
    "skills": [
     "python",
@@ -5103,8 +5104,8 @@
     "public"
    ],
    "categories": [
-    "engineering/core_eng",
-    "public/development"
+    "engineering/core_eng/geospatial",
+    "engineering/core_eng/energy"
    ],
    "skills": [
     "qgis",
@@ -5539,9 +5540,9 @@
     "product"
    ],
    "categories": [
-    "business/bd_strategy",
-    "business/marketing",
     "business/sales",
+    "business/marketing",
+    "business/customer",
     "operations/bizops"
    ],
    "skills": [
@@ -6467,7 +6468,6 @@
     "media"
    ],
    "categories": [
-    "design/product_design",
     "design/industrial_design"
    ],
    "skills": [
@@ -6669,8 +6669,8 @@
     "public"
    ],
    "categories": [
-    "engineering/core_eng",
-    "design/industrial_design"
+    "design/industrial_design",
+    "engineering/core_eng/civil"
    ],
    "skills": [
     "autocad",
@@ -7993,7 +7993,8 @@
     "operations"
    ],
    "categories": [
-    "public/development"
+    "public/development",
+    "trades/landscaping"
    ],
    "skills": [
     "qgis",
@@ -8176,9 +8177,9 @@
     "operations"
    ],
    "categories": [
-    "engineering/core_eng",
     "engineering/core_eng/energy",
-    "operations/manufacturing"
+    "engineering/core_eng/geospatial",
+    "operations/manufacturing/prod_ops"
    ],
    "skills": [
     "autocad",
@@ -8717,8 +8718,8 @@
     "engineering"
    ],
    "categories": [
-    "public/development",
-    "engineering/core_eng"
+    "data_ai/research/physical_sci",
+    "engineering/core_eng/marine_eng"
    ],
    "skills": [
     "remote sensing",

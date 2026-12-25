@@ -1,0 +1,139 @@
+"""live_query.py must give the same answers as the SQL it replaces, on a real Postgres.
+
+Inserts a few hundred varied rows under one target_id, builds a feed index from the database,
+and compares every public filter, a spread of /jobs pages and the headline numbers with the
+SQL versions. Rows are removed afterwards."""
+import os
+import sys
+import time
+import unittest
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+
+import psycopg2
+
+import dashboard
+import feed_index
+import job_hubs
+import live_query
+import public_api
+import public_numbers
+
+DSN = os.getenv("DATABASE_URL")
+TARGET = "live-query-parity"
+FILTERS = [
+    {}, {"q": "engineer"}, {"q": "ACME"}, {"company": "acme,GLOBEX"}, {"domain": "data"}, {"role_type": "junior,mid"},
+    {"employment_type": "contract"}, {"location_scope": "india"}, {"work_mode": "remote"}, {"category": "engineering"},
+    {"category": "engineering/software,data_ai"}, {"city": "bangalore"}, {"city": "pune,berlin"}, {"tech": "python"},
+    {"visa": "stated"}, {"visa": "likely"}, {"visa": "refused"}, {"yoe_max": "1"}, {"yoe_min": "2"},
+    {"posted_after": "2026-12-10"}, {"scraped_after": "2026-12-01"}, {"education": "bachelors"},
+    {"location_scope": "india", "role_type": "internship", "work_mode": "remote", "q": "data"},
+]
+SPECS = [{"kind": "place", "scope": "india"}, {"kind": "place", "scope": "de"}, {"kind": "visa", "scope": "india"},
+         {"kind": "entry", "scope": "india"}, {"kind": "cell", "scope": "india", "field": "engineering"},
+         {"kind": "topic", "field": "data_ai"}, {"kind": "gfield", "field": "engineering"},
+         {"kind": "topic", "field": "set:high-finance"}, {"kind": "topic", "field": "set:new-grad"},
+         {"kind": "cell", "scope": "india", "field": "set:big-law"}, {"kind": "company", "company": "Citadel"},
+         {"kind": "vfield", "scope": "india", "field": "engineering"}]
+
+
+@unittest.skipUnless(DSN, "needs DATABASE_URL")
+class Parity(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.conn = psycopg2.connect(DSN)
+        with cls.conn.cursor() as cur:
+            cur.execute("DELETE FROM jobs WHERE target_id = %s", (TARGET,))
+            cur.execute("""
+                INSERT INTO jobs (fingerprint, target_id, company, title, url, location, location_scope, location_scopes,
+                    work_arrangement, role_type, industry_domain, employment_type, category_path, tech_stack, yoe_min,
+                    visa_supported, visa_likelihood, education_req, salary_min, inferred_signals, is_aggregator,
+                    is_active, posted_at, scraped_at, last_seen_at)
+                SELECT 'lqp-' || g, %s,
+                    (ARRAY['Acme','Globex','Citadel','Cooley LLP','JPMorgan','acme'])[1 + g %% 6],
+                    (ARRAY['Data Engineer','Software Engineer','Associate','Nurse'])[1 + g %% 4] || ' ' || g,
+                    'https://example.com/lqp/' || g,
+                    (ARRAY['Bengaluru, India','Pune; Berlin','Berlin, Germany','Remote',NULL])[1 + g %% 5],
+                    (ARRAY['india','multiple','de','remote',NULL])[1 + g %% 5],
+                    CASE g %% 5 WHEN 1 THEN ARRAY['india','de'] WHEN 0 THEN ARRAY['india'] END,
+                    (ARRAY['remote','hybrid','onsite',NULL])[1 + g %% 4],
+                    (ARRAY['internship','new_grad','junior','mid','senior'])[1 + g %% 5],
+                    (ARRAY['tech','data','finance'])[1 + g %% 3], (ARRAY['full_time','contract'])[1 + g %% 2],
+                    (ARRAY['engineering/software','engineering','data_ai/research','finance/ib','engineeringx',NULL])[1 + g %% 6],
+                    CASE WHEN g %% 3 = 0 THEN ARRAY['python','sql'] END, CASE WHEN g %% 7 > 0 THEN g %% 7 END,
+                    (ARRAY[TRUE,FALSE,NULL])[1 + g %% 3], CASE WHEN g %% 4 = 0 THEN 0.7 END,
+                    (ARRAY['bachelors','unspecified'])[1 + g %% 2], CASE WHEN g %% 5 = 0 THEN 100000 END,
+                    CASE WHEN g %% 8 = 0 THEN ARRAY['work_arrangement'] END, g %% 11 = 0, g %% 13 <> 0,
+                    CASE WHEN g %% 2 = 0 THEN '2026-12-' || lpad((1 + g %% 28)::text, 2, '0') END,
+                    NOW() - (g || ' hours')::interval, NOW() - (g || ' hours')::interval
+                FROM generate_series(1, 400) g""", (TARGET,))
+        cls.conn.commit()
+        cls.ix = feed_index.FeedIndex.load_fast(cls.conn, dashboard.parse_posted_at)
+        cls.conn.rollback()
+
+    @classmethod
+    def tearDownClass(cls):
+        with cls.conn.cursor() as cur:
+            cur.execute("DELETE FROM jobs WHERE target_id = %s", (TARGET,))
+        cls.conn.commit()
+        cls.conn.close()
+
+    def test_the_public_api_filters(self):
+        for f in FILTERS:
+            params = {k: [v] for k, v in f.items()}
+            with self.subTest(f=f):
+                self.assertIsNotNone(live_query.api_mask(self.ix, params, public_api._many, public_api._one,
+                                                         public_api._int, public_api._date))
+                self.assertEqual(public_api.count_jobs(self.conn, params, ix=self.ix),
+                                 public_api.count_jobs(self.conn, params))
+                a = public_api.search_jobs(self.conn, {**params, "limit": ["20"]}, ix=self.ix)
+                b = public_api.search_jobs(self.conn, {**params, "limit": ["20"]})
+                self.assertEqual([r["id"] for r in a["data"]], [r["id"] for r in b["data"]])
+                self.assertEqual((a["next_cursor"], a["has_more"]), (b["next_cursor"], b["has_more"]))
+                if b["next_cursor"]:
+                    more = {**params, "limit": ["20"], "cursor": [str(b["next_cursor"])]}
+                    self.assertEqual([r["id"] for r in public_api.search_jobs(self.conn, more, ix=self.ix)["data"]],
+                                     [r["id"] for r in public_api.search_jobs(self.conn, more)["data"]])
+
+    def test_companies(self):
+        key = lambda rows: sorted((r["company"], r["open_roles"], r["geographies"]) for r in rows["data"])
+        self.assertEqual(key(public_api.companies(self.conn, {}, ix=self.ix)), key(public_api.companies(self.conn, {})))
+
+    def test_filters_it_cannot_answer_go_to_sql(self):
+        for f in ({"target_id": [TARGET]}, {"active": ["false"]}, {"grad_year": ["2027"]}, {"q": ["50%"]}):
+            self.assertIsNone(live_query.api_mask(self.ix, f, public_api._many, public_api._one, public_api._int,
+                                                  public_api._date))
+
+    def test_the_jobs_pages(self):
+        with self.conn.cursor() as cur:
+            for spec in SPECS:
+                with self.subTest(spec=spec):
+                    a, b = job_hubs.page_data(cur, spec, self.ix), job_hubs.page_data(cur, spec)
+                    self.assertEqual(a["n"], b["n"])
+                    if not b["n"]:
+                        continue
+                    for k in ("companies", "visa_yes", "visa_no", "remote", "hybrid", "entry", "paid", "rows"):
+                        self.assertEqual(a[k], b[k], k)
+                    self.assertEqual(sorted(n for _c, n in a["top"]), sorted(n for _c, n in b["top"]))
+                    self.assertAlmostEqual(a["seen"].timestamp(), b["seen"].timestamp(), delta=1)
+
+    def test_the_headline_numbers(self):
+        with self.conn.cursor() as cur:
+            public_numbers._BOARDS.update(n=None, at=0.0)
+            a, b = public_numbers.build(cur, self.ix), public_numbers.build(cur)
+        for k in ("live_postings", "employers", "boards_live", "countries", "ats_families"):
+            self.assertEqual(a[k], b[k], k)
+
+    def test_places(self):
+        with self.conn.cursor() as cur:
+            cur.execute("SELECT LOWER(COALESCE(location_scope,'unspecified')), COUNT(*) FROM jobs WHERE is_active GROUP BY 1")
+            self.assertEqual(dict(live_query.scope_counts(self.ix, 1)), dict(cur.fetchall()))
+            per, _ = live_query.city_counts(self.ix, {"india": ["Bengaluru", "Pune"]})
+            for city, spellings in (("Bengaluru", ("%bengaluru%", "%bangalore%")), ("Pune", ("%pune%",))):
+                cur.execute("""SELECT COUNT(*) FROM jobs WHERE is_active AND location ILIKE ANY(%s)
+                               AND (location_scope = 'india' OR 'india' = ANY(location_scopes))""", (list(spellings),))
+                self.assertEqual(per["india"].get(city, 0), cur.fetchone()[0], city)
+
+
+if __name__ == "__main__":
+    unittest.main()

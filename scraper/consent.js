@@ -1,5 +1,7 @@
 (function(){var K='guaq.consent',v=null;try{v=localStorage.getItem(K)}catch(e){}
 function load(){
+/* The B2B workspace shows what a customer is watching: no session tool runs there. */
+if(/^#intel/.test(location.hash)||/[?&]view=intel/.test(location.search))return;
 (function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src='https://www.clarity.ms/tag/'+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,'clarity','script','zy20d3rnq1');}
 if(v==='granted'){load();return}
 if(v==='denied')return;

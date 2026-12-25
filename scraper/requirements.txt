@@ -24,6 +24,7 @@ numpy==2.2.6
 # DOCX path's XML parse against XXE/billion-laughs since that XML comes from an untrusted
 # upload, not stdlib's own ElementTree.
 pypdf==6.21.4
+pypdfium2==5.14.0       # draws the page, so resume_scan.py can tell text nobody can see
 defusedxml==0.7.1
 # Frappe HR timestamps use the site's IANA time zone.
 tzdata==2026.2

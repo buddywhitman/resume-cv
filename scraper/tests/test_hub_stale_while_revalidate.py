@@ -175,7 +175,7 @@ class HubRenderSlots(unittest.TestCase):
     def test_a_query_over_the_ceiling_is_busy_not_an_error(self):
         conn = FakeConn(fail=True)
 
-        def page_data(cur, spec):
+        def page_data(cur, spec, ix=None):
             cur.execute("SELECT 1")
 
         with mock.patch.object(d, "db_pool", FakePool(conn)), \
@@ -193,7 +193,7 @@ class HubRenderSlots(unittest.TestCase):
 class HeadersAndVideo(unittest.TestCase):
     def test_public_pages_allow_stale_while_revalidate(self):
         src = Path(d.__file__).read_text(encoding="utf-8")
-        self.assertIn('f"public, max-age={public}, stale-while-revalidate=86400"', src)
+        self.assertIn('f"public, max-age={public}, stale-while-revalidate=3600"', src)
 
     def test_connector_video_does_not_preload(self):
         src = Path(d.__file__).read_text(encoding="utf-8")

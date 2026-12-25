@@ -388,6 +388,120 @@ CREATE TABLE IF NOT EXISTS panel_coverage (
 -- Stated visa sponsorship per day (market_panel: never the inferred likelihood).
 ALTER TABLE company_daily ADD COLUMN IF NOT EXISTS by_visa JSONB;
 ALTER TABLE company_daily ADD COLUMN IF NOT EXISTS by_country_visa JSONB;
+-- How completely the employer's boards were read that day (market_panel.READ_STATES). NULL on
+-- every day before the column existed: unknown, never back-filled.
+ALTER TABLE company_daily ADD COLUMN IF NOT EXISTS read_state TEXT;
+ALTER TABLE panel_coverage ADD COLUMN IF NOT EXISTS read_states JSONB;
+
+-- Whether what we read, or how, changed for the employer that day (target_reads.reader_hash).
+ALTER TABLE company_daily ADD COLUMN IF NOT EXISTS reader_changed BOOLEAN;
+CREATE INDEX IF NOT EXISTS idx_company_daily_reader_changed ON company_daily (snapshot_date, company) WHERE reader_changed;
+
+-- Every read of every board, one row each: target_health keeps only the latest, so a past change
+-- could not be told apart from a change in our reading. Older than 60 days, one row per board
+-- and day is kept (market_panel.roll_up_reads).
+CREATE TABLE IF NOT EXISTS target_reads (
+    target_id      TEXT NOT NULL,
+    run_at         TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    day            DATE NOT NULL DEFAULT CURRENT_DATE,
+    status         TEXT NOT NULL,          -- ok | empty | degraded | error | timeout
+    jobs_found     INTEGER,
+    jobs_kept      INTEGER,
+    fetched        INTEGER,                -- postings read from the vendor, before our own filters
+    reported_total INTEGER,                -- how many the vendor says it has
+    capped         BOOLEAN NOT NULL DEFAULT FALSE,
+    duration_s     REAL,
+    source_group   TEXT,                   -- the vendor, or the one feed
+    reader_hash    TEXT,                   -- the board's config and its reader's code
+    PRIMARY KEY (target_id, run_at)
+);
+CREATE INDEX IF NOT EXISTS idx_target_reads_day ON target_reads (day);
+
+-- Overnight jumps nobody believes until somebody looks (hiring_signals.is_step). 'checking' until
+-- the pages behind them answer; 'employer' puts the change back, 'ours' keeps it out for good.
+CREATE TABLE IF NOT EXISTS panel_steps (
+    company       TEXT NOT NULL,
+    snapshot_date DATE NOT NULL,
+    before_roles  INTEGER NOT NULL,
+    after_roles   INTEGER NOT NULL,
+    status        TEXT NOT NULL DEFAULT 'checking',
+    checked       INTEGER NOT NULL DEFAULT 0,
+    confirmed     INTEGER NOT NULL DEFAULT 0,
+    decided_at    TIMESTAMPTZ,
+    PRIMARY KEY (company, snapshot_date)
+);
+
+-- One version per panel day, moved by ANY write to that day's company_daily rows, whoever makes
+-- it (the snapshot, a repair script, a hand-typed UPDATE). The whole-market series keeps its
+-- per-day results against these versions (intel._market_rows): a day that did not change is
+-- never read again, and one that did can never be served stale.
+CREATE SEQUENCE IF NOT EXISTS panel_version_seq;
+CREATE TABLE IF NOT EXISTS panel_versions (
+    snapshot_date DATE PRIMARY KEY,
+    version       BIGINT NOT NULL DEFAULT nextval('panel_version_seq')
+);
+CREATE OR REPLACE FUNCTION panel_touch() RETURNS trigger LANGUAGE plpgsql AS $fn$
+BEGIN
+    IF TG_OP = 'TRUNCATE' THEN
+        DELETE FROM panel_versions;
+        RETURN NULL;
+    END IF;
+    IF TG_OP IN ('INSERT', 'UPDATE') THEN
+        INSERT INTO panel_versions (snapshot_date)
+        SELECT DISTINCT snapshot_date FROM new_rows ORDER BY 1
+        ON CONFLICT (snapshot_date) DO UPDATE SET version = nextval('panel_version_seq');
+    END IF;
+    IF TG_OP IN ('DELETE', 'UPDATE') THEN
+        UPDATE panel_versions SET version = nextval('panel_version_seq')
+        WHERE snapshot_date IN (SELECT DISTINCT snapshot_date FROM old_rows);
+        DELETE FROM panel_versions v
+        WHERE snapshot_date IN (SELECT DISTINCT snapshot_date FROM old_rows)
+          AND NOT EXISTS (SELECT 1 FROM company_daily c WHERE c.snapshot_date = v.snapshot_date);
+    END IF;
+    RETURN NULL;
+END $fn$;
+CREATE OR REPLACE TRIGGER panel_touch_ins AFTER INSERT ON company_daily
+    REFERENCING NEW TABLE AS new_rows FOR EACH STATEMENT EXECUTE FUNCTION panel_touch();
+CREATE OR REPLACE TRIGGER panel_touch_upd AFTER UPDATE ON company_daily
+    REFERENCING OLD TABLE AS old_rows NEW TABLE AS new_rows FOR EACH STATEMENT EXECUTE FUNCTION panel_touch();
+CREATE OR REPLACE TRIGGER panel_touch_del AFTER DELETE ON company_daily
+    REFERENCING OLD TABLE AS old_rows FOR EACH STATEMENT EXECUTE FUNCTION panel_touch();
+CREATE OR REPLACE TRIGGER panel_touch_trunc AFTER TRUNCATE ON company_daily
+    FOR EACH STATEMENT EXECUTE FUNCTION panel_touch();
+-- Days written before the triggers existed. Runs once: afterwards the table is not empty.
+INSERT INTO panel_versions (snapshot_date)
+SELECT DISTINCT snapshot_date FROM company_daily WHERE NOT EXISTS (SELECT 1 FROM panel_versions)
+ON CONFLICT DO NOTHING;
+
+-- The whole-market series, one row per day and dimension key: the sums a day contributes, and
+-- the versions they were computed from.
+CREATE TABLE IF NOT EXISTS market_series_daily (
+    dim            TEXT NOT NULL,
+    key            TEXT NOT NULL,
+    snapshot_date  DATE NOT NULL,
+    prev_date      DATE,
+    source_sig     TEXT NOT NULL,
+    result         JSONB NOT NULL,
+    computed_at    TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    PRIMARY KEY (dim, key, snapshot_date)
+);
+"""
+
+# Dated hiring events per employer (company_events.py): written once a day from company_daily, read by
+# the private-markets "This week" page and the weekly email. A row states what the detector saw that day.
+COMPANY_EVENTS_SQL = """
+CREATE TABLE IF NOT EXISTS company_events (
+    company          TEXT NOT NULL,
+    event_date       DATE NOT NULL,
+    type             TEXT NOT NULL,
+    magnitude        REAL NOT NULL,
+    confidence       TEXT NOT NULL,
+    basis            JSONB NOT NULL,
+    detector_version INTEGER NOT NULL,
+    created_at       TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    PRIMARY KEY (company, type, event_date)
+);
+CREATE INDEX IF NOT EXISTS idx_company_events_date ON company_events (event_date DESC);
 """
 
 # Live progress for the ops console. One row per long-running job (a scrape run today),
@@ -491,6 +605,6 @@ CREATE TABLE IF NOT EXISTS hiring_index_published (
 # just want everything applied in one cursor.execute().
 JOBS_FULL_SCHEMA_SQL = (
     JOBS_TABLE_SQL + JOBS_TABLE_MIGRATIONS_SQL + JOBS_INDEXES_SQL + TARGET_HEALTH_TABLE_SQL
-    + MARKET_PANEL_SQL + OPS_PROGRESS_SQL + JOB_DESCRIPTIONS_SQL + JOB_LIVENESS_SQL + RESEARCH_LEDGER_SQL
+    + MARKET_PANEL_SQL + COMPANY_EVENTS_SQL + OPS_PROGRESS_SQL + JOB_DESCRIPTIONS_SQL + JOB_LIVENESS_SQL + RESEARCH_LEDGER_SQL
     + HIRING_INDEX_SQL
 )

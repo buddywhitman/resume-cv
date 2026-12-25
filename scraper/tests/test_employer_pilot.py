@@ -1,6 +1,5 @@
 """Referral and workspace regressions for the Ashby pilot."""
 
-import base64
 import json
 import os
 import sys
@@ -14,6 +13,7 @@ from uuid import uuid4
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 import employer_pilot as pilot
+import employer_queue as queue
 import organizations as orgs
 
 
@@ -46,13 +46,6 @@ def pilot_db():
 
 
 class TestEmployerPilot(unittest.TestCase):
-    def test_model_reads_a_bounded_excerpt_from_a_wrapped_github_readme(self):
-        evidence = {"kind": "public repository", "url": "https://github.com/fixture/compiler"}
-        readme = "A Rust compiler pass.\n" + "Long README content.\n" * 250
-        encoded = base64.encodebytes(readme.encode()).decode()
-        with patch.object(pilot, "_github", return_value={"encoding": "base64", "content": encoded}):
-            assert pilot._model_excerpt(evidence) == readme[:1700]
-
     def test_frappe_loopback_requires_beta_opt_in(self):
         key = "synthetic"
         config = {key: {"origin": "http://127.0.0.1:18121", "careers_origin": "https://careers.example.org",
@@ -66,59 +59,69 @@ class TestEmployerPilot(unittest.TestCase):
             with patch.dict(os.environ, {"EMPLOYER_FRAPPE_BETA_LOOPBACK": "0"}), self.assertRaises(ValueError):
                 pilot._frappe_connection(key)
 
-    def test_evidence_budget_and_missing_answers(self):
+    def test_the_model_path_is_gone(self):
+        assert not [name for name in dir(pilot) if "model" in name.lower()]
+
+    def test_applicant_links_are_kept_as_typed_and_never_opened(self):
+        typed = "https://github.com/ada/engine, http://ada.example/notes. javascript:alert(1) https://localhost/x"
+        assert pilot.shared_links(typed) == ["https://github.com/ada/engine", "http://ada.example/notes"]
+        assert pilot.shared_links(None) == []
+
+    def test_evidence_status_never_reads_a_failure_as_an_absence(self):
+        asked = {"evidence_field": "proof"}
+        assert pilot.evidence_status({"input_links": ["https://a.example"]}, asked) == "links"
+        assert pilot.evidence_status({"input_links": []}, asked) == "none"
+        assert pilot.evidence_status({"input_links": []}, {"evidence_field": ""}) == "not_asked"
+        assert pilot.evidence_status({"input_links": [], "form_unavailable": True}, asked) == "unreadable"
+
+    def test_a_form_that_does_not_load_is_unreadable_not_unanswered(self):
+        policy = {"rules": [{"id": "x", "label": "Work authorisation", "allowed": ["yes"]}], "evidence_field": "proof"}
+        with patch.object(pilot, "_application_info", side_effect=pilot.ProviderError("down")):
+            checks, links, unavailable = pilot._application_inputs(
+                "org", str(uuid4()), {"id": str(uuid4())}, policy, {}, policy, False)
+        assert (checks[0]["status"], links, unavailable) == ("unreadable", [], True)
+
+    def test_fingerprint_says_unchecked_when_the_provider_fails(self):
+        links = ["https://github.com/ada", "https://github.com/ada/engine", "https://github.com/up/lib/pull/4"]
+        with patch.object(pilot, "_github", side_effect=pilot.ProviderError("rate limited")):
+            facts = pilot.fingerprint(links, [7])
+        assert [fact["status"] for fact in facts] == ["unchecked"] * 3
+        assert not any(fact.get("theirs") for fact in facts)
+
+    def test_a_pull_request_is_theirs_only_by_numeric_author_id(self):
+        pull = {"merged_at": "2025-06-07T00:00:00Z", "user": {"login": "ada", "id": 7}, "title": "Bound the queue"}
+        link = ["https://github.com/up/lib/pull/4"]
+        with patch.object(pilot, "_github", return_value=pull):
+            assert pilot.fingerprint(link, [7])[0]["theirs"] is True
+            assert pilot.fingerprint(link, [8])[0]["theirs"] is False   # same login, another account
+            assert pilot.fingerprint(link)[0]["theirs"] is False
+            assert "created_at" not in pilot.fingerprint(["https://github.com/ada"], [7])[0]
+
+    def test_old_fetched_work_is_cleared_and_the_migration_runs_twice(self):
+        conn = self.enterContext(pilot_db())
+        job, app = str(uuid4()), str(uuid4())
+        old = {"eligibility": [], "input_links": ["https://github.com/ada"], "evidence": [{"kind": "x"}],
+               "model": [{"support": "supported"}], "model_attempted": True, "criteria": ["Rust"],
+               "ats_updated_at": "2026-12-01"}
+        with conn.cursor() as cur:
+            cur.execute("INSERT INTO organizations (org_key,name) VALUES ('o','O') RETURNING id")
+            org = cur.fetchone()[0]
+            cur.execute("INSERT INTO employer_roles (org_id,ashby_job_id,title,policy) VALUES (%s,%s,'E',%s)",
+                        (org, job, json.dumps({"rules": [], "evidence_field": "", "model_enabled": True})))
+            cur.execute("""INSERT INTO employer_applications (org_id,ashby_job_id,application_id,ats_status,findings)
+                           VALUES (%s,%s,%s,'Active',%s)""", (org, job, app, json.dumps(old)))
+            for _ in range(2):
+                cur.execute(pilot.SCHEMA_SQL)
+                cur.execute("SELECT findings FROM employer_applications")
+                assert cur.fetchone()[0] == {"eligibility": [], "input_links": ["https://github.com/ada"]}
+                cur.execute("SELECT policy FROM employer_roles")
+                assert "model_enabled" not in cur.fetchone()[0]
+
+    def test_missing_answers(self):
         rule = {"id": "eligible", "label": "Work authorisation", "allowed": ["yes"]}
         assert pilot.eligibility({}, [rule])[0]["status"] == "unknown"
         assert pilot.eligibility({"eligible": "no"}, [rule])[0]["status"] == "review"
         assert pilot.eligibility({"eligible": " YES "}, [rule])[0]["status"] == "meets"
-        assert pilot.model_budget(500, 500) == 25
-        assert pilot.model_budget(500, 40) == 4
-        assert pilot.model_budget(3000, 300) == 30
-
-    def test_model_findings_require_a_quote_from_the_cited_artifact(self):
-        claims = ["Compiler development", "Cross-platform builds", "Vectorization"]
-        repo = "https://github.com/fixture/compiler"
-        pr = repo + "/pull/53"
-        evidence = [
-            {"kind": "public GitHub account", "url": "https://github.com/fixture"},
-            {"kind": "public repository", "url": repo},
-            {"kind": "public pull request", "url": pr},
-        ]
-        findings = [
-            {"criterion": 0, "evidence": 0, "support": "supported", "quote": "A Rust compiler pass"},
-            {"criterion": 0, "evidence": 0, "support": "partial", "quote": "A Rust compiler pass"},
-            {"criterion": 1, "evidence": 0, "support": "supported", "quote": "Builds on Windows and Linux"},
-            {"criterion": 1, "evidence": 2, "support": "supported", "quote": "Builds on Windows and Linux"},
-            {"criterion": 2, "evidence": 1, "support": "supported", "quote": "Contains SIMD vectorization"},
-        ]
-        response = {"choices": [{"message": {"content": json.dumps({"findings": findings})}}]}
-        settings = {"EMPLOYER_MODEL_URL": "http://127.0.0.1:11516/v1/chat/completions",
-                    "EMPLOYER_MODEL_NAME": "test-model"}
-        with (patch.dict(os.environ, settings),
-              patch.object(pilot, "_model_excerpt", side_effect=["A Rust\ncompiler pass", "Builds on Windows and Linux"]),
-              patch.object(pilot, "_provider_json", return_value=response) as request):
-            assert pilot._model(claims, evidence) == [
-                {"criterion": claims[0], "url": repo, "support": "supported", "quote": "A Rust compiler pass"}
-            ]
-            sent = json.loads(request.call_args.kwargs["json"]["messages"][1]["content"])
-            assert [item["evidence"] for item in sent["evidence"]] == [0, 1]
-        with (patch.dict(os.environ, settings), patch.object(pilot, "_model_excerpt", return_value=""),
-              patch.object(pilot, "_provider_json") as request):
-            assert pilot._model(claims, evidence) == []
-            request.assert_not_called()
-
-    def test_openrouter_pilot_routes_only_to_free_providers_with_json_support(self):
-        settings = {"EMPLOYER_MODEL_URL": "https://openrouter.ai/api/v1/chat/completions",
-                    "EMPLOYER_MODEL_NAME": "openrouter/free"}
-        response = {"choices": [{"message": {"content": '{"findings":[]}'}}]}
-        with (patch.dict(os.environ, settings),
-              patch.object(pilot, "_model_excerpt", return_value="Compiler evidence"),
-              patch.object(pilot, "_provider_json", return_value=response) as request):
-            pilot._model(["Compiler"], [{"kind": "public repository", "url": "https://github.com/fixture/compiler"}])
-            assert request.call_args.kwargs["json"]["provider"] == {
-                "data_collection": "deny", "require_parameters": True,
-                "max_price": {"prompt": 0, "completion": 0, "request": 0},
-            }
 
     def test_org_grants_and_confirmed_referral_lifecycle(self):
         import dashboard
@@ -160,7 +163,7 @@ class TestEmployerPilot(unittest.TestCase):
         dispatch(handler, "/api/employers", {"org_key": other})
         assert handler.send_json.call_args.args[1] == 403
         dispatch(handler, "/api/employers", {"org_key": org})
-        assert handler.send_json.call_args.args[0]["applications"] == []
+        assert handler.send_json.call_args.args[0]["rows"] == []
         assert {seat["org_key"]: seat["workspaces"] for seat in seats} == {
             org: ["employers", "quant"], other: ["edu"]}
         seat = orgs.membership_for(conn, "user_registered", org_key=org)
@@ -197,21 +200,12 @@ class TestEmployerPilot(unittest.TestCase):
         conn.commit()
         records[application]["createdAt"] = (now - timedelta(minutes=20)).isoformat()
         pilot.sync_role(conn, seat, ashby_job)
-        apps = pilot.list_applications(conn, org_id, ashby_job)
-        assert {app["application_id"] for app in apps if app["referral_verified"]} == {application}
-        assert pilot.list_applications(conn, org_id + 1, ashby_job) == []
-
-        feedback = {"application_id": application, "verdict": "mixed", "minutes": 12}
-        with self.assertRaisesRegex(ValueError, "No review access"):
-            pilot.save_review(conn, {**seat, "org_id": org_id + 1}, feedback)
-        pilot.save_review(conn, seat, feedback)
-        pilot.save_review(conn, seat, {**feedback, "verdict": "supported", "minutes": 8})
-        reviewed = next(app for app in pilot.list_applications(conn, org_id, ashby_job, seat["member_id"])
-                        if app["application_id"] == application)
-        assert (reviewed["review_verdict"], reviewed["review_minutes"]) == ("supported", 8)
-        assert all(app["review_verdict"] is None for app in apps)
-        metrics = pilot.review_metrics(conn, org_id, ashby_job)
-        assert (metrics["reviews"], metrics["reviewed"], metrics["median_minutes"]) == (1, 1, 8)
+        rows = queue.queue(conn, seat, {"role": ashby_job})["rows"]
+        assert {row["id"] for row in rows if row["referral"]} == {application}
+        with self.assertRaisesRegex(ValueError, "not open here"):
+            queue.queue(conn, {**seat, "org_id": org_id + 1}, {"role": ashby_job})
+        with self.assertRaisesRegex(ValueError, "no longer here"):
+            queue.decide(conn, {**seat, "org_id": org_id + 1}, {"application_id": application, "kind": "meet"})
 
         start = {"application_id": application, "actual_start": date.today().isoformat(), "attested": True}
         with self.assertRaisesRegex(ValueError, "does not show"):
@@ -229,3 +223,427 @@ class TestEmployerPilot(unittest.TestCase):
             pilot.settlement(conn, org, {"application_id": application, "state": "settled"})
         paid = pilot.settlement(conn, org, {"application_id": application, "state": "settled", "invoice_ref": "INV-1"})
         assert [(row["state"], row["fee_minor"], row["invoice_ref"]) for row in paid] == [("settled", 90000, "INV-1")]
+
+
+RULE = {"id": "loc", "label": "Location", "type": "ValueSelect", "allowed": ["blr"], "options": [["blr", "Bengaluru"], ["x", "Other"]]}
+
+
+class Workspace:
+    """One organisation, one role and a fake ATS that also checks no transaction is open while it is read."""
+
+    def __init__(self, case, people=3, policy=None):
+        self.conn = case.enterContext(pilot_db())
+        self.key, self.job = "org_" + uuid4().hex[:8], str(uuid4())
+        with self.conn.cursor() as cur:
+            cur.execute("INSERT INTO organizations (org_key,name,workspaces) VALUES (%s,'Fixture',%s) RETURNING id",
+                        (self.key, ["employers"]))
+            self.org = cur.fetchone()[0]
+        self.seats = {}
+        for role in ("org_admin", "analyst", "viewer"):
+            self.seats[role] = self.seat(role)
+        self.conn.commit()
+        self.capped = self.down = False
+        self.changed = None         # ids an incremental read returns; None = tokens are refused
+        self.bodies = []
+        self.calls = []
+        self.records = {}
+        for i in range(people):
+            self.add(hours=10 * (i + 1))
+        case.enterContext(patch.object(pilot, "_ashby", self.ashby))
+        case.enterContext(patch.dict(pilot._LIVE, {}, clear=True))
+        pilot.save_role(self.conn, self.org, {"ashby_job_id": self.job, "title": "Engineer", "rules": [RULE],
+                                              "evidence_field": "proof", **(policy or {})})
+
+    def seat(self, role, email=None):
+        email = email or f"{role}@fixture.invalid"
+        with self.conn.cursor() as cur:
+            cur.execute("""INSERT INTO organization_members (org_id,email,clerk_id,role,workspaces,invited_by)
+                           VALUES (%s,%s,%s,%s,%s,'ops') RETURNING id""",
+                        (self.org, email, "user_" + email, role, ["employers"]))
+            return {"org_id": self.org, "org_key": self.key, "name": "Fixture", "role": role, "email": email,
+                    "member_id": cur.fetchone()[0]}
+
+    def add(self, hours=1, loc="blr", status="Active", stage="Application Review", proof=""):
+        app = str(uuid4())
+        stamp = (datetime.now(timezone.utc) - timedelta(hours=hours)).isoformat()
+        self.records[app] = {"id": app, "job": {"id": self.job}, "createdAt": stamp, "updatedAt": stamp,
+                             "status": status, "currentInterviewStage": {"title": stage}, "source": None,
+                             "candidate": {"id": str(uuid4()), "name": "Never Stored"},
+                             "applicationFormSubmissions": [{"submittedValues": {"loc": loc, "proof": proof}}]}
+        return app
+
+    def ashby(self, org_key, endpoint, body):
+        assert self.conn.info.transaction_status == 0, "a transaction is open during a provider call"
+        self.calls.append(endpoint)
+        self.bodies.append(body)
+        if self.down:
+            raise pilot.ProviderError("down")
+        if endpoint == "job.list":
+            return {"results": [{"id": self.job, "title": "Engineer", "status": "Open"}], "moreDataAvailable": False}
+        if endpoint == "job.info":
+            return {"results": {"id": self.job, "jobPostingIds": ["p1"]}}
+        if endpoint == "jobPosting.info":
+            field = lambda path, kind, title, options=(): {"field": {
+                "path": path, "type": kind, "title": title, "selectableValues": [
+                    {"value": v, "label": label} for v, label in options]}}
+            return {"results": {"applicationFormDefinition": {"sections": [{"fields": [
+                field("_systemfield_name", "String", "Name"), field("cv", "File", "CV"),
+                field("loc", "ValueSelect", "Where?", [("blr", "Bengaluru"), ("x", "Other")]),
+                field("auth", "Boolean", "Authorised?"), field("why", "LongText", "Why us?")]}]}}}
+        if endpoint == "application.list" and body.get("syncToken"):
+            if self.changed is None:
+                raise pilot.ProviderError("sync_token_expired")
+            return {"results": [self.records[app] for app in self.changed], "moreDataAvailable": False, "syncToken": "t2"}
+        if endpoint == "application.list":
+            return {"results": [{k: v for k, v in r.items() if k != "applicationFormSubmissions"}
+                                for r in self.records.values()],
+                    "moreDataAvailable": self.capped, "nextCursor": str(len(self.calls)), "syncToken": "t1"}
+        if endpoint == "candidate.info":
+            return {"results": {"profileUrl": "https://app.ashbyhq.com/candidates/" + body["id"]}}
+        return {"results": self.records[body["applicationId"]]}
+
+    def sync(self):
+        return pilot.sync_role(self.conn, self.seats["org_admin"], self.job)
+
+    def view(self, seat="analyst", **fields):
+        return queue.read(self.conn, self.seats[seat], fields)
+
+    def decide(self, app, kind, role="analyst", **fields):
+        return queue.write(self.conn, self.seats[role], "actor", {"action": "decide", "application_id": app,
+                                                                  "kind": kind, **fields}, None)
+
+    def rows(self, sql, args=()):
+        with self.conn.cursor() as cur:
+            cur.execute(sql, args)
+            found = cur.fetchall()
+        self.conn.commit()
+        return found
+
+
+class TestQueue(unittest.TestCase):
+    def test_the_order_is_the_wait_and_never_the_evidence(self):
+        w = Workspace(self, people=30)
+        w.sync()
+        first = [row["id"] for row in w.view()["rows"]]
+        expected = sorted(w.records, key=lambda app: w.records[app]["createdAt"])
+        self.assertEqual(first, expected[:25])
+        self.assertEqual([row["id"] for row in w.view(page="2")["rows"]], expected[25:])
+        import random
+        with w.conn.cursor() as cur:
+            for app in w.records:
+                cur.execute("UPDATE employer_applications SET findings=%s WHERE application_id=%s", (json.dumps({
+                    "eligibility": [{"criterion": "Location", "status": random.choice(["meets", "review", "unknown"])}],
+                    "input_links": ["https://a.example"] * random.randint(0, 5)}), app))
+        w.conn.commit()
+        self.assertEqual([row["id"] for row in w.view()["rows"]], first)
+
+    def test_it_opens_on_the_role_with_the_longest_wait(self):
+        w = Workspace(self, people=1)
+        pilot.save_role(w.conn, w.org, {"ashby_job_id": str(uuid4()), "title": "A role nobody applied to"})
+        w.sync()
+        self.assertEqual(w.view()["role"], w.job)
+
+    def test_filters_and_what_removing_one_would_release(self):
+        w = Workspace(self, people=2)
+        checked, archived, linked = w.add(loc="x"), w.add(status="Archived"), w.add(proof="https://a.example/x", hours=200)
+        w.sync()
+        ids = lambda **f: {row["id"] for row in w.view(**f)["rows"]}
+        self.assertNotIn(archived, ids())
+        self.assertIn(archived, ids(active="all"))
+        self.assertEqual(ids(req="review"), {checked})
+        self.assertEqual(ids(evidence="links"), {linked})
+        self.assertEqual(ids(waiting="7"), {linked})
+        none = w.view(req="review", waiting="7")
+        self.assertEqual((none["total"], none["rows"]), (0, []))
+        self.assertEqual({item["filter"]: item["people"] for item in none["relax"]},
+                         {"active": 0, "decision": 0, "req": 1, "waiting": 1})
+        with self.assertRaises(ValueError):
+            w.view(req="best")
+
+    def test_five_hundred_applicants_fit_in_60_kb_and_no_name_is_stored_or_sent(self):
+        w = Workspace(self, people=500)
+        w.sync()
+        import dashboard
+        body = json.dumps(w.view(), default=str).encode()
+        self.assertLess(len(body), 60_000)
+        self.assertNotIn(b"Never Stored", body)
+        dump = w.rows("SELECT row_to_json(a)::text FROM employer_applications a")
+        self.assertFalse([row for row in dump if "Never Stored" in row[0]])
+
+    def test_names_are_read_live_and_only_for_this_organisation(self):
+        w = Workspace(self, people=2)
+        w.sync()
+        pilot._LIVE.clear()
+        app = next(iter(w.records))
+        self.assertEqual(w.view(view="names", ids=app), {"names": {app: "Never Stored"}})
+        other = {**w.seats["analyst"], "org_id": w.org + 1}
+        self.assertEqual(queue.read(w.conn, other, {"view": "names", "ids": app}), {"names": {}})
+        with patch.object(pilot.time, "monotonic", return_value=pilot.time.monotonic() + pilot.LIVE_SECONDS + 1):
+            self.assertEqual(pilot.held_live(w.key, app), {})
+
+
+class TestSetup(unittest.TestCase):
+    """Setting a role up without ids or JSON, and the scheduled sync."""
+
+    def test_multi_select_matches_any_accepted_option_and_free_text_never_fails(self):
+        rule = {**RULE, "allowed": ["blr", "pune"]}
+        status = lambda answer, r=rule: pilot.eligibility({"loc": answer}, [r])[0]["status"]
+        self.assertEqual(status(["x", "Pune"]), "meets")
+        self.assertEqual(status({"value": ["x"]}), "review")
+        self.assertEqual(status([]), "unknown")
+        text = pilot._rules([{"id": "loc", "label": "Where", "type": "LongText", "allowed": ["yes"]}])[0]
+        self.assertEqual(status("Yes, Bengaluru", text), "read")
+        self.assertEqual(pilot.answer_words(["blr"], RULE), "Bengaluru")
+
+    def test_the_form_is_offered_as_questions_without_contact_details_or_files(self):
+        w = Workspace(self, people=0)
+        found = queue.read(w.conn, w.seats["org_admin"], {"view": "form", "role": w.job})
+        self.assertEqual([q["id"] for q in found["questions"]], ["loc", "auth", "why"])
+        self.assertEqual(found["questions"][1]["options"], [["true", "Yes"], ["false", "No"]])
+        self.assertEqual(found["policy"]["rules"][0]["id"], "loc")
+        with patch.object(pilot, "connections", return_value=["ashby"]):
+            roles = w.view("org_admin", view="setup")["roles"]
+        self.assertEqual([(r["title"], r["state"]) for r in roles], [("Engineer", "open")])
+        with self.assertRaises(PermissionError):
+            w.view("analyst", view="setup")
+
+    def test_mistakes_name_their_field(self):
+        w = Workspace(self, people=0)
+        good = {"ashby_job_id": w.job, "title": "Engineer", "rules": []}
+        for change, field in (({"ashby_job_id": "", "title": ""}, "role"),
+                              ({"rules": [{**RULE, "allowed": []}]}, "rule:loc"),
+                              ({"rules": [{**RULE, "label": " "}]}, "rule:loc"),
+                              ({"reasons": []}, "reasons"), ({"retention_days": 0}, "retention_days")):
+            with self.subTest(field), self.assertRaises(pilot.FieldError) as caught:
+                pilot.save_role(w.conn, w.org, {**good, **change})
+            self.assertEqual(caught.exception.field, field)
+
+    def test_the_preview_says_what_the_next_sync_says(self):
+        w = Workspace(self, people=5)
+        for loc in ("x", "", ["x", "blr"]):
+            w.add(loc=loc)
+        shown = queue.write(w.conn, w.seats["org_admin"], "actor",
+                            {"action": "preview-role", "ashby_job_id": w.job, "rules": [RULE]}, None)
+        self.assertEqual(w.rows("SELECT count(*) FROM employer_applications"), [(0,)])
+        w.sync()
+        counts = {}
+        for (checks,) in w.rows("SELECT findings->'eligibility' FROM employer_applications"):
+            counts[checks[0]["status"]] = counts.get(checks[0]["status"], 0) + 1
+        self.assertEqual((shown["people"], shown["rules"][0]["counts"]), (8, counts))
+        self.assertEqual(counts, {"meets": 6, "review": 1, "unknown": 1})
+
+    def test_a_scheduled_sync_reads_only_what_changed_and_removes_nobody(self):
+        w = Workspace(self, people=3)
+        w.sync()
+        seat = w.seats["org_admin"]
+        new, gone = w.add(), next(iter(w.records))
+        del w.records[gone]
+        w.changed = [new]
+        for _ in range(3):
+            pilot.sync_role(w.conn, seat, w.job, full=False)
+        self.assertEqual(w.bodies[-1].get("syncToken") or w.bodies[-2].get("syncToken"), "t2")
+        self.assertEqual(w.rows("SELECT count(*),max(missing_syncs) FROM employer_applications"), [(4, 0)])
+        w.changed = None                                             # refused token: read everyone instead
+        pilot.sync_role(w.conn, seat, w.job, full=False)
+        self.assertEqual(w.rows("SELECT max(missing_syncs) FROM employer_applications"), [(1,)])
+        w.changed = []
+        w.rows("UPDATE employer_roles SET full_sync_at=NOW()-INTERVAL '25 hours' RETURNING 1")
+        pilot.sync_role(w.conn, seat, w.job, full=False)             # and once a day anyway
+        self.assertEqual(w.rows("SELECT count(*) FROM employer_applications WHERE application_id=%s", (gone,)), [(0,)])
+
+    def test_new_rules_reach_everyone_at_the_next_scheduled_sync(self):
+        w = Workspace(self, people=2)
+        w.sync()
+        w.changed = []
+        pilot.save_role(w.conn, w.org, {"ashby_job_id": w.job, "title": "Engineer", "rules": [{**RULE, "allowed": ["x"]}]})
+        pilot.sync_role(w.conn, w.seats["org_admin"], w.job, full=False)
+        self.assertEqual(w.view(req="review")["total"], 2)
+
+    def test_due_roles_are_synced_every_thirty_minutes_and_a_restart_frees_a_stuck_one(self):
+        w = Workspace(self, people=1)
+        with patch.object(pilot, "connections", return_value=["ashby"]):
+            self.assertEqual((pilot.sync_due(w.conn), pilot.sync_due(w.conn)), (1, 0))
+            w.rows("UPDATE employer_roles SET sync_started=NOW()-INTERVAL '31 minutes' RETURNING 1")
+            self.assertEqual(pilot.sync_due(w.conn), 1)
+            self.assertEqual(w.rows("SELECT sync_state FROM employer_roles"), [("complete",)])
+            w.rows("UPDATE employer_roles SET sync_state='running',sync_started=NOW() RETURNING 1")
+            self.assertIsNone(pilot._claim_sync(w.conn, w.org, w.job))
+            self.assertEqual(pilot.reset_syncs(w.conn), 1)
+            self.assertIsNotNone(pilot._claim_sync(w.conn, w.org, w.job))
+        w.rows("UPDATE organizations SET created_at=NOW()-INTERVAL '400 days' RETURNING 1")
+        w.rows("UPDATE employer_roles SET sync_started=NULL,sync_state=NULL RETURNING 1")
+        with patch.object(pilot, "connections", return_value=["ashby"]):
+            self.assertEqual(pilot.sync_due(w.conn), 0)              # a finished pilot is not read any more
+
+
+class TestRecord(unittest.TestCase):
+    """Append-only decisions, who opened what, retention and removal."""
+
+    def test_each_change_of_mind_is_a_new_row(self):
+        w = Workspace(self)
+        w.sync()
+        app = next(iter(w.records))
+        w.decide(app, "meet")
+        w.decide(app, "hold", note="Ask about notice")
+        last = w.decide(app, "decline", reason=pilot.DEFAULT_REASONS[0])
+        rows = w.rows("SELECT kind,at FROM employer_decisions ORDER BY id")
+        self.assertEqual([kind for kind, _ in rows], ["meet", "hold", "decline"])
+        self.assertEqual(len({at for _, at in rows}), 3)
+        self.assertNotIn(app, {row["id"] for row in w.view()["rows"]})
+        self.assertEqual(w.view(decision="decline")["rows"][0]["id"], app)
+        w.decide(app, "undo", undoes=last["id"])
+        self.assertEqual(w.view(decision="hold")["rows"][0]["id"], app)     # the one before it stands again
+        with self.assertRaisesRegex(ValueError, "already undone"):
+            w.decide(app, "undo", undoes=last["id"])
+        self.assertEqual(len(w.rows("SELECT 1 FROM employer_decisions")), 4)
+
+    def test_declining_needs_a_reason_from_the_role(self):
+        w = Workspace(self, policy={"reasons": ["No forklift licence"]})
+        w.sync()
+        app = next(iter(w.records))
+        for reason in (None, "", "Bad vibe"):
+            with self.assertRaisesRegex(ValueError, "job-related reason"):
+                w.decide(app, "decline", reason=reason)
+        w.decide(app, "decline", reason="No forklift licence")
+
+    def test_one_person_at_a_time_and_nothing_is_written_to_the_ats(self):
+        w = Workspace(self)
+        w.sync()
+        apps = list(w.records)
+        for many in (apps, ",".join(apps)):
+            with self.assertRaises(ValueError):
+                w.decide(many, "decline", reason=pilot.DEFAULT_REASONS[0])
+        w.decide(apps[0], "decline", reason=pilot.DEFAULT_REASONS[0])
+        self.assertEqual({call.split(".")[1] for call in w.calls} - {"list", "info"}, set())
+        source = (Path(pilot.__file__).read_text(encoding="utf-8")
+                  + Path(queue.__file__).read_text(encoding="utf-8"))
+        for write in ("changeStage", "application.update", "application.change", "setStatus"):
+            self.assertNotIn(write, source)
+
+    def test_the_log_refuses_update_delete_and_truncate_outside_the_purge(self):
+        import psycopg2
+        w = Workspace(self)
+        w.sync()
+        app = next(iter(w.records))
+        w.view(view="applicant", app=app)
+        w.decide(app, "meet")
+        for table in ("employer_decisions", "employer_access_log"):
+            for sql in (f"UPDATE {table} SET actor_label='someone else'", f"DELETE FROM {table}", f"TRUNCATE {table}"):
+                with self.subTest(sql), self.assertRaisesRegex(psycopg2.Error, "append-only"):
+                    w.rows(sql)
+                w.conn.rollback()
+        w.rows("SELECT employer_purge(%s,%s)", (w.org, [app]))
+        self.assertEqual(w.rows("SELECT count(*) FROM employer_decisions"), [(0,)])
+        with self.assertRaisesRegex(psycopg2.Error, "append-only"):        # the door closes again behind it
+            w.decide(list(w.records)[1], "meet")
+            w.rows("DELETE FROM employer_decisions")
+        w.conn.rollback()
+
+    def test_the_decision_outlives_the_account_that_made_it(self):
+        import account_deletion
+        w = Workspace(self)
+        w.sync()
+        app = next(iter(w.records))
+        w.decide(app, "meet")
+        with w.conn.cursor() as cur:
+            cur.execute("ALTER TABLE users ADD COLUMN IF NOT EXISTS id INTEGER, ADD COLUMN IF NOT EXISTS email TEXT, "
+                        "ADD COLUMN IF NOT EXISTS resume_text TEXT")
+            account_deletion.delete_data(cur, 1, "user_analyst@fixture.invalid")
+        w.conn.commit()
+        self.assertEqual(w.rows("SELECT count(*) FROM organization_members WHERE email LIKE 'analyst%%'"), [(0,)])
+        seen = w.view("org_admin", view="applicant", app=app)["history"]
+        self.assertEqual([(row["kind"], row["actor_label"]) for row in seen], [("meet", "analyst@fixture.invalid")])
+
+    def test_opening_someone_writes_one_row_and_answers_need_it(self):
+        w = Workspace(self)
+        w.sync()
+        app = next(iter(w.records))
+        with self.assertRaisesRegex(ValueError, "Open the applicant first"):
+            w.view(view="answers", app=app)
+        w.view(view="applicant", app=app)
+        live = w.view(view="answers", app=app)
+        self.assertEqual((live["name"], live["answers"][0]["answer"]), ("Never Stored", "Bengaluru"))
+        self.assertTrue(live["ats_url"].startswith("https://app.ashbyhq.com/"))
+        logged = w.rows("SELECT actor_label,what,at IS NOT NULL FROM employer_access_log")
+        self.assertEqual(logged, [("analyst@fixture.invalid", "open", True)])
+
+    def test_export_holds_the_whole_record_and_is_admin_only(self):
+        w = Workspace(self)
+        w.sync()
+        app = next(iter(w.records))
+        w.decide(app, "note", note="Strong on queues")
+        with self.assertRaises(PermissionError):
+            w.view("analyst", view="export", app=app)
+        file = w.view("org_admin", view="export", app=app)
+        self.assertEqual(file["decisions"][0]["note"], "Strong on queues")
+        self.assertEqual(file["opened_by"][0]["what"], "export")
+
+    def test_viewers_cannot_decide(self):
+        w = Workspace(self)
+        w.sync()
+        with self.assertRaises(PermissionError):
+            w.decide(next(iter(w.records)), "meet", role="viewer")
+
+    def test_gone_from_two_complete_syncs_is_removed_and_a_failed_or_capped_one_removes_nobody(self):
+        w = Workspace(self)
+        w.sync()
+        gone, kept = list(w.records)[:2]
+        w.decide(gone, "meet")
+        del w.records[gone]
+        w.sync()
+        self.assertEqual(w.rows("SELECT count(*) FROM employer_applications"), [(3,)])
+        w.capped = True
+        w.sync()
+        w.capped, w.down = False, True
+        with self.assertRaises(pilot.ProviderError):
+            w.sync()
+        w.conn.rollback()
+        w.down = False
+        self.assertEqual(w.rows("SELECT count(*) FROM employer_applications"), [(3,)])
+        self.assertEqual(w.sync()["removed"], 1)
+        self.assertEqual(w.rows("SELECT count(*) FROM employer_applications WHERE application_id=%s", (gone,)), [(0,)])
+        self.assertEqual(w.rows("SELECT count(*) FROM employer_decisions"), [(0,)])
+        self.assertEqual(w.rows("SELECT reason,applicants FROM employer_removals"), [("removed from the ATS", 1)])
+        self.assertEqual(w.view(view="applicant", app=kept)["id"], kept)
+
+    def test_retention_starts_when_the_role_closes(self):
+        w = Workspace(self, policy={"retention_days": 30})
+        w.sync()
+        role = {"ashby_job_id": w.job, "title": "Engineer", "retention_days": 30, "active": False}
+        pilot.save_role(w.conn, w.org, role)
+        def run():
+            with w.conn.cursor() as cur:
+                removed = pilot.purge(cur)
+            w.conn.commit()
+            return removed
+        self.assertEqual(run(), 0)
+        w.rows("UPDATE employer_roles SET closed_at=NOW()-INTERVAL '31 days' RETURNING 1")
+        self.assertEqual((run(), run()), (3, 0))
+
+    def test_the_median_needs_ten_timed_decisions_and_names_nobody(self):
+        w = Workspace(self, people=11)
+        w.sync()
+        for i, app in enumerate(w.records):
+            if i == 10:
+                break
+            self.assertIsNone(w.view(decision="any")["metrics"]["median_seconds"], i)
+            w.view(view="applicant", app=app)
+            w.decide(app, "meet")
+        metrics = w.view(decision="any")["metrics"]
+        self.assertEqual((metrics["decisions"], metrics["median_seconds"]), (10, 0))
+        self.assertEqual(set(metrics), {"decisions", "median_seconds"})
+
+    def test_old_assessments_are_carried_over_once(self):
+        w = Workspace(self)
+        w.sync()
+        app = next(iter(w.records))
+        w.rows("""CREATE TABLE employer_application_reviews (org_id INT, application_id TEXT, member_id INT,
+                  verdict TEXT, minutes INT, reviewed_at TIMESTAMPTZ);
+                  INSERT INTO employer_application_reviews VALUES (%s,%s,%s,'mixed',8,'2026-12-01') RETURNING 1""",
+               (w.org, app, w.seats["analyst"]["member_id"]))
+        for _ in range(2):
+            with w.conn.cursor() as cur:
+                cur.execute(pilot.SCHEMA_SQL)
+            w.conn.commit()
+        self.assertEqual(w.rows("SELECT kind,reason,actor_label FROM employer_decisions"),
+                         [("assessment", "mixed", "analyst@fixture.invalid")])

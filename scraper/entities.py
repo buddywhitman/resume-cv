@@ -491,8 +491,10 @@ def _load_listed() -> int:
     REJECTED.update(normalize(s) for s in (doc.get("rejected") or {}))
     QUARANTINE.update(doc.get("quarantine") or {})
     for r in doc.get("issuers", []):
-        if r.get("indices") and r.get("ticker"):
-            INDICES.setdefault(str(r["ticker"]).upper(), list(r["indices"]))
+        if r.get("ticker"):
+            tags = _index_tags(r)
+            if tags:
+                _TAG_ROWS.append((r["ticker"], r.get("exchange"), tags, str(r.get("source") or "")))
     return added
 
 
@@ -505,8 +507,18 @@ REJECTED: set[str] = set()
 # the audit are in docs/india-listed-coverage.md). The name resolves to nothing, not to a guess.
 QUARANTINE: dict[str, str] = {}
 
-# NSE ticker -> index tags from the registry ("Nifty 50", "Nifty Midcap 150", ...), for the screener.
-INDICES: dict[str, list] = {}
+# Index membership as the registry's source line states it ("S&P 500, 2026-10-14"), one row per
+# listing. A symbol directory or an exchange's full list is a source, not an index.
+_TAG_ROWS: list[tuple] = []
+_NOT_AN_INDEX = re.compile(r"symbol directory|US listing|main board|Emerge|all listed", re.I)
+
+
+def _index_tags(r: dict) -> list[dict]:
+    m = re.match(r"^(?:NSE )?(.+), (\d{4}-\d{2}-\d{2})$", str(r.get("source") or ""))
+    if not m:
+        return []
+    names = r.get("indices") or m.group(1).split(", ")
+    return [{"index": n, "as_of": m.group(2)} for n in names if not _NOT_AN_INDEX.search(n)]
 
 
 LISTED_LOADED = _load_listed()
@@ -549,6 +561,13 @@ def symbol(ticker: Optional[str], exchange: Optional[str]) -> Optional[str]:
 
 _NSE_BARE = {t for t, ex, _c, _p in ENTITIES.values() if ex == "NSE" and t}
 SYMBOLS = {symbol(t, ex) for t, ex, _c, _p in ENTITIES.values() if t}
+# {unique symbol: [{"index", "as_of", "source"}]}. Keyed on the listing, never on the letters before
+# the suffix: RACE.MI is Ferrari and RACE is Race Eco Chain on the NSE.
+INDEX_TAGS: dict[str, list] = {}
+for _t, _ex, _tags, _src in _TAG_ROWS:
+    _have = INDEX_TAGS.setdefault(symbol(_t, _ex), [])          # one listing can have two registry rows
+    _have.extend({**x, "source": _src} for x in _tags if x["index"] not in [h["index"] for h in _have])
+INDICES: dict[str, list] = {s: [x["index"] for x in tags] for s, tags in INDEX_TAGS.items()}
 
 
 def resolve_symbol(text: str) -> Optional[str]:

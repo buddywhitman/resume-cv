@@ -23,8 +23,9 @@ class FreeTier(unittest.TestCase):
     def test_free_trial_is_off_by_default(self):
         self.assertIn('"FREE_API_TRIAL_CALLS", "0"', API)
 
-    def test_connector_profile_routes_refuse_free(self):
-        self.assertEqual(API.count("    _require_paid(conn, "), 2)
+    def test_connector_account_routes_go_through_the_daily_limit(self):
+        self.assertEqual(API.count("    _account_gate(conn, "), 2)
+        self.assertIn('"FREE_ACCOUNT_CALLS_PER_DAY", "5"', API)
 
 
 if __name__ == "__main__":

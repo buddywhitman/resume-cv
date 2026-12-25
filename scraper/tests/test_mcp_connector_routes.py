@@ -50,7 +50,8 @@ class TestConnectorRoutes(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         env = dict(os.environ, ENABLE_DEV_BYPASS="true", OPENAI_APPS_CHALLENGE="challenge-token-123",
-                   MCP_REGISTRY_AUTH="v=MCPv1; k=ed25519; p=AAAA", ADMIN_PASSWORD="test-admin-pw")
+                   MCP_REGISTRY_AUTH="v=MCPv1; k=ed25519; p=AAAA", ADMIN_PASSWORD="test-admin-pw",
+                   FREE_ACCOUNT_CALLS_PER_DAY="1000")     # this test walks every account route
         cls.proc = subprocess.Popen([sys.executable, str(SCRAPER_DIR / "dashboard.py"), "--port", str(PORT)],
                                     env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         for _ in range(60):

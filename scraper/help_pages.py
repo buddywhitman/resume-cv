@@ -61,7 +61,8 @@ PAGE_CSS = """
 .b2b dl.h-gl dt{font-weight:800}
 .b2b dl.h-gl dd{margin:0}
 @media (max-width:560px){.b2b dl.h-gl{grid-template-columns:1fr}.b2b dl.h-gl dd{margin-bottom:8px}}
-.b2b .h-tbl{width:100%;border-collapse:collapse;font-size:14.5px;display:block;overflow-x:auto}
+/* min-width: b2b_pages gives wide tables 660px inside a scroller; here the table is its own scroller. */
+.b2b .h-tbl{width:100%;min-width:0;border-collapse:collapse;font-size:14.5px;display:block;overflow-x:auto}
 .b2b .h-tbl th,.b2b .h-tbl td{border:1px solid var(--line-soft);padding:8px 10px;text-align:left;vertical-align:top}
 .b2b .h-tbl th{background:var(--surface-2)}
 .b2b .h-rt{font-size:13px;color:var(--muted)}

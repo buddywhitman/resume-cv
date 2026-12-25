@@ -432,6 +432,10 @@ def all_urls(index: dict) -> list:
 
 
 # --- page data ----------------------------------------------------------------------------
+_LISTING_COLS = ("title, company, location, '/go/' || id || '?s=hub' AS apply, scraped_at, work_arrangement, "
+                 "visa_supported, salary_min, salary_max, salary_currency, salary_period, role_type")
+
+
 def _where(spec: dict) -> tuple[str, list]:
     # `location_scope = 'multiple'` arm: lets the planner BitmapOr two scans of the
     # location_scope btree instead of reading the whole table for location_scopes.
@@ -458,7 +462,20 @@ def _where(spec: dict) -> tuple[str, list]:
     return " AND ".join(conds), params
 
 
-def page_data(cur, spec: dict) -> dict:
+def page_data(cur, spec: dict, ix=None) -> dict:
+    """What one page shows. With the feed index (`ix`) the counts and the choice of roles come
+    from memory (live_query.py) and only the listed rows are read, by primary key."""
+    if ix is not None:
+        import live_query
+        out = live_query.hub_data(ix, spec, SETS, LISTING_SIZE)
+        if not out["n"]:
+            return out
+        cur.execute(f"""SELECT {_LISTING_COLS} FROM jobs WHERE id = ANY(%s) AND is_active
+                        ORDER BY scraped_at DESC, id DESC""", (out.pop("ids"),))
+        out["rows"] = cur.fetchall()
+        if spec["kind"] == "company":
+            out.update(company_flow(cur, spec["company"]))
+        return out
     where, params = _where(spec)
     cur.execute(f"""
         SELECT COUNT(*), COUNT(DISTINCT company),
@@ -475,8 +492,7 @@ def page_data(cur, spec: dict) -> dict:
     cur.execute(f"SELECT company, COUNT(*) FROM jobs WHERE {where} GROUP BY 1 ORDER BY 2 DESC LIMIT 8", params)
     top = cur.fetchall()
     cur.execute(f"""
-        SELECT title, company, location, '/go/' || id || '?s=hub' AS apply, scraped_at, work_arrangement,
-               visa_supported, salary_min, salary_max, salary_currency, salary_period, role_type
+        SELECT {_LISTING_COLS}
         FROM jobs WHERE {where} ORDER BY scraped_at DESC, id DESC LIMIT {LISTING_SIZE}""", params)
     rows = cur.fetchall()
     out = {"n": n, "companies": companies, "visa_yes": visa_yes, "visa_no": visa_no,
@@ -644,7 +660,7 @@ try{ok=localStorage.getItem('guaq.consent')==='granted'}catch(e){}
 function ev(n,p){if(ready)window.posthog.capture(n,p);else q.push([n,p])}
 (function(h,o){var p=h.posthog=h.posthog||[];p._i=[];p.init=function(k,c,n){var s=o.createElement('script');s.type='text/javascript';s.async=true;s.src=c.api_host+'/static/array.js';o.head.appendChild(s);p._i.push([k,c,n]);};})(window,document);
 function start(){
-  window.posthog.init(K,{api_host:H,defaults:'2026-05-30',persistence:ok?'localStorage+cookie':'sessionStorage',
+  window.posthog.init(K,{api_host:H,ui_host:'https://us.posthog.com',defaults:'2026-05-30',persistence:ok?'localStorage+cookie':'sessionStorage',
     disable_session_recording:!ok,session_recording:{maskAllInputs:true},capture_pageview:true,capture_pageleave:true,
     capture_performance:true,autocapture:{dom_event_allowlist:['click']},
     loaded:function(ph){ready=true;q.forEach(function(e){ph.capture(e[0],e[1])});q=[];

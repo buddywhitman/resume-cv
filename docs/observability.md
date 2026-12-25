@@ -137,12 +137,17 @@ those three events with the `revenue` and `currency` properties.
 
 ### Event catalogue
 
+Browsers reach PostHog through `POSTHOG_PROXY_HOST` when it is set (a PostHog managed reverse proxy on its own
+subdomain, with a DNS-only CNAME; never the apex, which is the tunnel). The server always uses `POSTHOG_HOST`.
+
 `tests/test_event_catalogue.py` fails when an event in the code is missing here, or an event
 here no longer exists in the code.
 
 | Event | Side | Fired when |
 |---|---|---|
+| `organization_member_synced` | server | daily names sync (`sync_posthog_people.py`) ties a member to their organisation group |
 | `evidence_added` | server | a person added work evidence to their profile: `source` (`github`) |
+| `resume_copy` | server | a résumé was added under the current privacy notice: `kept` (true when the nameless copy was stored, false when the scrubber refused); never any text |
 | `gmail_connected` | server | a person connected Gmail to their tracker; no mail content is ever sent |
 | `signed_in` | browser | first profile load of a browser session |
 | `onboarding_step_viewed` | browser | an onboarding step is shown; carries the experiment variants for `resume-step` (BL-19) |
@@ -219,6 +224,7 @@ here no longer exists in the code.
 | `map_apply_click` | browser | Apply pressed from the map |
 | `map_signin_click` | browser | sign-in pressed from the map |
 | `map_upgrade_click` | browser | upgrade pressed from the map |
+| `workspace_action` | browser | a B2B workspace tab was opened or an action used: `tab` and `action` (`open`, `export`), never a company, ticker or filter value |
 | `index_chart_used` | browser | the /index chart is zoomed, panned or hovered (once per action) |
 | `user_signed_up` | server | Clerk `user.created`, with `signup_method` and `email_kind` |
 | `user_deleted` | server | Clerk `user.deleted` |
@@ -242,7 +248,7 @@ here no longer exists in the code.
 | `blog_view` | server | a /blogs request, cookieless, with agent type and referrer source |
 | `campus_demo_viewed` | server | a /campus request (the campus pilot demo, BL-22), cookieless like `blog_view`, with agent type, referrer source and `utm_source` |
 | `brief_viewed` | server | a /brief/<kind>/<slug> request (a shareable VC or placement brief, briefs.py), cookieless like `blog_view`, with agent type and referrer source |
-| `pilot_requested` | server | "Start a 90-day pilot" on /campus stored a new request (a repeat within a day is not counted): `request_id`, `students`, `batch`, `degree`, `branch`, `utm_source`. Never the name, college, phone or email, which stay in `campus_pilot_requests` |
+| `pilot_requested` | server | "Start a 15-day pilot" on /campus stored a new request (a repeat within a day is not counted): `request_id`, `students`, `batch`, `degree`, `branch`, `utm_source`. Never the name, college, phone or email, which stay in `campus_pilot_requests` |
 | `invite_link_created` | server | An admin created a campus pilot cohort and its invite link (`POST /api/admin/campus/cohorts`): `institution_id` (the cohort id). Never the institution's name |
 | `dashboard_viewed` | server | a campus pilot batch report was opened: `institution_id` |
 | `weekly_report_sent` | server | the weekly campus report email went out: `institution_id` |
@@ -306,3 +312,24 @@ here no longer exists in the code.
   `$feature_flag_called`; the event carries `$feature/<flag>` and, with one flag, `variant`. A flag that
   does not exist adds nothing, so a new experiment is: create the flag in PostHog, branch on
   `posthog.getFeatureFlag(<flag>)` where the copy changes, and add the flag to `EXPERIMENT_FLAGS`.
+
+## The B2B workspace: what a customer watches stays out
+
+A fund's watchlist is close to its book, so the workspace (`#intelScreen`) is treated differently
+from the rest of the app.
+
+- **PostHog.** `wsClean` in `src/app.js` runs last in `before_send`. While the workspace is open it
+  drops automatic events (clicks, rage and dead clicks, heatmaps, snapshots) and quoted names in
+  exceptions; in every event, open or not, it cuts `#intel/<tab>?...` back to the tab and removes
+  `entity`/`ticker` parameters. `get_current_url` does the same where the library reads the address
+  itself, because the first URL of a visit also travels with feature-flag requests, which skip
+  `before_send`. Session replay is stopped in the workspace even with consent; the root carries
+  `ph-no-capture` as a second lock.
+- **Clarity** is not loaded in the workspace and is stopped when someone enters it.
+- **Sentry and Axiom.** `telemetry.redact_watchlist` keeps the endpoint and harmless parameters
+  (`days`, `dim`, `group`, ...) of an `/api/intel` or `/v1/intel` URL and drops the rest.
+- What we still count: `workspace_action`, by tab and action.
+
+`tests/test_intel_privacy_e2e.py` opens a comparison and a watchlist against a stub analytics host
+and fails if any request names a test ticker. Run it against the real library after a PostHog
+upgrade: `POSTHOG_ARRAY_JS=array.js python tests/test_intel_privacy_e2e.py`.

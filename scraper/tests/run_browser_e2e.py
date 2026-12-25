@@ -25,8 +25,16 @@ BROWSER_SUITES = [
     "test_apply_liveness_ui_e2e.py",
     "test_mobile_layout_e2e.py",
     "test_intel_workspace_e2e.py",
+    "test_intel_privacy_e2e.py",
+    "test_intel_screen_e2e.py",
     "test_intel_personas_e2e.py",
     "test_intel_responsive_e2e.py",
+    # The number clicked is the number of postings shown; Back and Esc return to the same place.
+    "test_evidence_drawer_e2e.py",
+    # The placement list saves and moves; the Board of Studies note is one page.
+    "test_university_workspace_e2e.py",
+    "test_gov_workspace_e2e.py",
+    "test_private_markets_e2e.py",
     "test_employer_workspace_e2e.py",
     "test_hero_video_fullscreen.py",
     "test_dark_mode_contrast.py",
@@ -63,6 +71,13 @@ SCOPED = {
                                    "diff": r"intel|\bia[A-Z]\w*\(|\blm\(|persona|data-ia"},
     "test_intel_responsive_e2e.py": {"paths": r"^scraper/(intel|labour_market|lm_|b2b_pages)",
                                      "diff": r"intel|\bia[A-Z]\w*\(|data-ia|@media"},
+    "test_evidence_drawer_e2e.py": {"paths": r"^scraper/(labour_market|lm_)",
+                                    "diff": r"\biaEv\w*\(|\biaLayer\(|\biaHash\w*\(|\biaTable\(|ia-ev"},
+    "test_university_workspace_e2e.py": {"paths": r"^scraper/(labour_market|lm_|edu_employers|intel\.py|programmes)",
+                                         "diff": r"\bedu[A-Z]\w*\(|edu_\w+|api/edu/"},
+    "test_gov_workspace_e2e.py": {"paths": r"^scraper/(intel|labour_market|state_regions|briefs)", "diff": r"gov_|iaRegion|IA_FKEYS|iaHash"},
+    "test_private_markets_e2e.py": {"paths": r"^scraper/(intel|labour_market|lm_|company_events|hiring_signals)",
+                                    "diff": r"\bia[A-Z]\w*\(|\blm\(|vc_|\.ia-"},
     "test_employer_workspace_e2e.py": {"paths": r"^scraper/(employer_|organizations|clerk_orgs)", "diff": r"employer"},
     "test_hero_video_fullscreen.py": {"paths": r"^scraper/assets/hero", "diff": r"hero|[Ff]ullscreen"},
     "test_lang_bar_e2e.py": {"paths": r"i18n|translat", "diff": r"langYes|langNo|maybeSuggestLang|lang-bar|langBar"},
@@ -104,12 +119,33 @@ def in_scope(suite: str, changed) -> bool:
 # minute with the DB) and then audits ~30 pages in 4 parallel viewports.
 SUITE_TIMEOUT = {"test_site_qa_e2e.py": 600, "test_perf_budget_e2e.py": 420}
 
+# Seconds each slow suite takes on a hosted runner (CI, 25 Dec 2026), used to balance --shard.
+# A suite not listed counts as DEFAULT_WEIGHT; the figures only need to be roughly right.
+WEIGHT = {"test_intel_responsive_e2e.py": 95, "test_onboarding_filter_ui_e2e.py": 47, "test_ux_rules_e2e.py": 47,
+          "test_site_qa_e2e.py": 44, "test_employer_workspace_e2e.py": 32, "test_intel_personas_e2e.py": 30,
+          "test_perf_budget_e2e.py": 29, "test_intel_privacy_e2e.py": 24, "test_onboarding_followups_e2e.py": 19,
+          "test_mobile_layout_e2e.py": 18, "test_ui_filters_e2e.py": 16, "test_full_ui_e2e.py": 15}
+DEFAULT_WEIGHT = 8
+
+
+def shard_of(suites, index: int, count: int):
+    """The suites shard `index` (1-based) of `count` runs: longest first onto the lightest shard, so
+    every suite runs exactly once across the shards and they finish close together."""
+    load, mine = [0] * count, set()
+    for suite in sorted(suites, key=lambda s: (-WEIGHT.get(s, DEFAULT_WEIGHT), s)):
+        k = min(range(count), key=lambda i: (load[i], i))
+        load[k] += WEIGHT.get(suite, DEFAULT_WEIGHT)
+        if k == index - 1:
+            mine.add(suite)
+    return [s for s in suites if s in mine]
+
 
 def main():
     parser = argparse.ArgumentParser(description="Run Playwright browser E2E test suites")
     parser.add_argument("-f", "--failfast", action="store_true", help="Stop on first failed suite")
     parser.add_argument("--changed-from", metavar="REF",
                         help="Run scoped suites (SCOPED) only when the change since REF touches their area")
+    parser.add_argument("--shard", metavar="I/N", help="Run only shard I of N (CI runs them side by side)")
     parser.add_argument("--list", action="store_true", help="List all browser suites and exit")
     parser.add_argument("filter", nargs="?", default="", help="Optional substring to filter suites")
     args = parser.parse_args()
@@ -128,6 +164,15 @@ def main():
         suites = [s for s in suites if s not in skipped]
         if skipped:
             print(f"Out of scope for this change, not run (they run on the push to main): {', '.join(skipped)}")
+
+    if args.shard:
+        index, count = (int(x) for x in args.shard.split("/"))
+        if not 1 <= index <= count:
+            parser.error("--shard is I/N with 1 <= I <= N")
+        suites = shard_of(suites, index, count)
+        if not suites:                        # fewer suites in scope than shards
+            print("Nothing for this shard.")
+            sys.exit(0)
 
     if not suites:
         print(f"No browser suites matched filter: '{args.filter}'", file=sys.stderr)

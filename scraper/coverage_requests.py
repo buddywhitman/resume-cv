@@ -88,7 +88,8 @@ def ensure(conn):
 
 
 def record(conn, clerk_id: str, names, org_key: str = None, persona: str = None, note: str = None) -> dict:
-    """Store the requests of one seat; returns {recorded, repeated, names}."""
+    """Store the requests of one seat; returns {recorded, repeated, stored, names}.
+    At most MAX_PER_CALL are taken per call; `stored` says how many were, and a longer list is sent in batches."""
     clean, seen = [], set()
     for raw in names or []:
         pc = parse_company(raw)
@@ -118,7 +119,7 @@ def record(conn, clerk_id: str, names, org_key: str = None, persona: str = None,
             else:
                 rep += 1
     conn.commit()
-    return {"recorded": new, "repeated": rep, "names": [n for _k, n, _d in clean],
+    return {"recorded": new, "repeated": rep, "stored": len(clean), "names": [n for _k, n, _d in clean],
             "domains": {n: d for _k, n, d in clean if d}}
 
 

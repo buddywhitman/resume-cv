@@ -40,6 +40,26 @@ class SmallCounts(unittest.TestCase):
         self.assertIn("fewer than 5 students", few)
 
 
+    def test_a_hidden_branch_cannot_be_subtracted_from_the_total(self):
+        # 37 and 3: showing 37 beside "40 joined" gives the 3 away, so neither is shown.
+        self.assertIsNone(R.branch_cells({"cse": 37, "ece": 3}))
+        # A third branch goes with it only as far as needed; the largest can still be shown.
+        self.assertEqual(R.branch_cells({"cse": 37, "ece": 3, "it": 9}), {"cse": 37, "ece": None, "it": None})
+        # Two hidden branches that together are still under five would name a tiny group.
+        self.assertEqual(R.branch_cells({"cse": 37, "ece": 1, "it": 1, "mech": 9}),
+                         {"cse": 37, "ece": None, "it": None, "mech": None})
+        self.assertEqual(R.branch_cells({"cse": 37, "ece": 8, "it": 0}), {"cse": 37, "ece": 8, "it": 0})
+        self.assertEqual(R.branch_cells({"cse": 0}), {"cse": 0})
+
+    def test_neither_count_is_on_the_page_or_in_the_email(self):
+        r = report(joined=40, by_branch=False, open_roles=[{"branch": "cse", "open": 800, "students": None},
+                                                           {"branch": "ece", "open": 90, "students": None}])
+        subject, text, page = R.email_text(r, "u")
+        for out in (R.render(r, "tok")["body"], text, page, subject):
+            self.assertNotRegex(out, r"\b(37|3)\b(?!\d| Feb|px)(?! students with a resume)")
+        self.assertNotIn("Students joined</th>", R.render(r, "tok")["body"])
+
+
 class Email(unittest.TestCase):
     def test_numbers_match_the_report(self):
         subject, text, page = R.email_text(report(), "https://x.test/campus/report/tok")

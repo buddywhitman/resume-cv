@@ -2,6 +2,37 @@
 
 Every production release, newest first. Generated from each promotion pull request (docs/releasing.md); edit the PR body, not this file.
 
+## [1.9.0] - 2026-12-25
+
+**Free account tools and rebuilt hiring workspaces**
+
+Free accounts can use their profile, feed and tracker from Claude or ChatGPT, and organisations get rebuilt hiring workspaces for five kinds of team. Pages and search answers are faster, and more New Zealand employers are covered.
+
+### Features
+
+- **Free account tools in Claude and ChatGPT** — your profile, feed, tracker and alerts work on the free plan, 5 requests a day. The reply says when the limit resets.
+- **Rebuilt hiring workspaces** — separate workspaces for universities, government, public markets, private markets and employers.
+- **Full history in pilots** — organisation pilots see the whole panel and run for 15 days.
+- **Where our users have interviewed** — the front page names employers our users reached interviews at.
+- **More employers** — 14 more New Zealand employer boards and two in north-east England.
+- **Résumé privacy** — when you add a résumé we keep a copy of its text with your name and contact details removed, to improve how résumés are read. The Privacy Policy explains it.
+
+### Bug fixes
+
+- **Account names in analytics** — the names sync now ships with each release and finishes its backfill.
+
+### Improvements
+
+- **Faster counts, job pages and search** — answered from memory instead of the database, and the job seeker page loads a smaller script.
+
+### Under the hood
+
+- **Posting texts are archived in compact form.**
+- **Releases deploy with no manual server steps; a running scrape is no longer interrupted.**
+- **The server uses working DNS resolvers, which removes a three-second delay on some requests.**
+- **Browser tests run in four parallel parts.**
+- **Read-only demo links for the hiring workspaces, on the beta site only.**
+
 ## [1.8.9] - 2026-12-25
 
 **A full-screen map on phones, with many more filters**

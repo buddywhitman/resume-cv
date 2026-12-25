@@ -53,10 +53,31 @@ _SECRET_TEXT_RES = (
      r"\1[redacted]"),
 )
 
+# A hiring-intelligence request names the companies its reader is watching, and a fund's
+# watchlist is close to its book. Any URL of the workspace or the intelligence API keeps its
+# endpoint and these harmless parameters; everything else in the query goes.
+_INTEL_URL_RE = re.compile(r"(/(?:api|v1)/intel(?:/[\w-]+)*)/?\?([^\s\"'<>]*)")
+_INTEL_HASH_RE = re.compile(r"(#intel(?:/[\w-]+)?)[^\s\"'<>]*")
+_INTEL_SAFE_PARAMS = frozenset({"days", "dim", "kind", "group", "level", "limit", "sort", "min_base",
+                                "min_roles", "workspace", "persona"})
+
+
+def redact_watchlist(text: str) -> str:
+    """Drop the entity-bearing part of every workspace URL inside `text`."""
+    if "intel" not in text:
+        return text
+
+    def keep(m):
+        kept = [p for p in m.group(2).split("&") if p.split("=", 1)[0] in _INTEL_SAFE_PARAMS]
+        return m.group(1) + "?" + "&".join(kept + ["[watchlist removed]"])
+    return _INTEL_HASH_RE.sub(r"\1", _INTEL_URL_RE.sub(keep, text))
+
+
 _initialised = False
 
 
 def _redact_text(text: str) -> str:
+    text = redact_watchlist(text)
     for rx, sub in _SECRET_TEXT_RES:
         text = rx.sub(sub, text)
     return text
@@ -161,6 +182,10 @@ def _scrub(event, _hint):
             template = str(entry.get("message", ""))
             if _redact_text(template) != template:
                 entry["params"] = ["[redacted]"] * len(entry["params"])
+        # Sentry keeps the query string apart from the URL it belongs to.
+        req = event.get("request")
+        if isinstance(req, dict) and "/intel/" in str(req.get("url", "")) and req.get("query_string"):
+            req["query_string"] = "[watchlist removed]"
         _clean(event)
     except Exception:
         # A bug in scrubbing must not drop the event *and* must not let an unscrubbed one

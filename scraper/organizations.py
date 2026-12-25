@@ -37,6 +37,18 @@ log = logging.getLogger("job_scraper.orgs")
 # permission check, and three cover the real cases (who pays and administers, who does
 # the research, who may only look).
 ROLES = ("org_admin", "analyst", "viewer")
+# What each role may do beyond reading. `export` is taking rows out of the workspace;
+# `manage_keys` is creating and revoking the organisation's API keys, which act with the
+# organisation's whole entitlement and so belong to whoever answers for the account.
+ROLE_ACTIONS = {"org_admin": frozenset({"export", "manage_keys"}), "analyst": frozenset({"export"}),
+                "viewer": frozenset()}
+
+
+def role_can(role: Optional[str], action: str) -> bool:
+    """Whether a seat with this role may do `action`. An unknown role may only read."""
+    return action in ROLE_ACTIONS.get(role or "", ())
+
+
 WORKSPACES = {"employers": "Employers", "edu": "Universities", "gov": "Government",
               "quant": "Markets", "vc": "Investors"}
 
@@ -63,12 +75,12 @@ def clean_audience(raw) -> Optional[str]:
 
 
 # Entitlements by org tier. `None` means unlimited.
-# intel_history_days: how far back /v1/intel/* may look (None = the whole panel). A trial
-# sees enough to judge the data, not enough to backtest on it. datasets: the bulk daily
-# Parquet panels under /v1/datasets (and the R2 mirror).
+# intel_history_days: how far back /v1/intel/* may look (None = the whole panel). A pilot sees
+# all of it (owner, 25 Dec 2026): what is limited is how long the pilot runs. datasets: the bulk
+# daily Parquet panels under /v1/datasets (and the R2 mirror).
 TIERS = {
     "trial":      {"seats": 2,  "api_calls_per_day": 500,    "bulk_export": False,
-                   "intel_history_days": 30, "datasets": False},
+                   "intel_history_days": None, "datasets": False},
     # research: the same entitlements as team, sold at a lower price to universities,
     # statistical agencies, government workforce bodies and non-profit research (see
     # docs/gtm/pricing-strategy.md). A separate tier so the price is on the record.
@@ -80,9 +92,11 @@ TIERS = {
                    "intel_history_days": None, "datasets": True},
 }
 
-# A trial organisation works for TRIAL_DAYS from creation (or until `trial_ends_at` when an
-# operator extended it by hand), then every seat and key stops with a message that says the
-# trial ended. Paid tiers have no clock: a contract, not this code, ends them.
+# A trial organisation works until `trial_ends_at`, then every seat and key stops with a message
+# that says the trial ended. Paid tiers have no clock: a contract, not this code, ends them.
+# New trials are PILOT_DAYS long (owner, 25 Dec 2026) and store their end date when created. An
+# organisation created before that has no stored end and keeps the TRIAL_DAYS it was promised.
+PILOT_DAYS = 15
 TRIAL_DAYS = 30
 
 
@@ -100,12 +114,12 @@ def trial_state(tier: str, created_at, trial_ends_at=None, now=None) -> dict:
             "trial_expired": bool(end is not None and now >= end)}
 
 
-TRIAL_ENDED_MESSAGE = ("Your organisation's 30-day trial has ended. Contact hello@guaqai.me "
+TRIAL_ENDED_MESSAGE = ("Your organisation's pilot has ended. Contact hello@guaqai.me "
                        "to move to a Research or Team plan; your data and seats are kept.")
 
 
 def clamp_days(raw, ent: dict, default: int = 30) -> str:
-    """The `days` value a tier may ask for: a trial is held to `intel_history_days`."""
+    """The `days` value a tier may ask for, held to `intel_history_days` where a tier has one."""
     try:
         asked = int(raw if raw not in (None, "") else default)
     except (TypeError, ValueError):
@@ -157,7 +171,8 @@ ALTER TABLE organizations ADD COLUMN IF NOT EXISTS clerk_org_id TEXT UNIQUE;
 ALTER TABLE organizations ADD COLUMN IF NOT EXISTS suspended BOOLEAN NOT NULL DEFAULT FALSE;
 ALTER TABLE organizations ADD COLUMN IF NOT EXISTS suspended_reason TEXT;
 ALTER TABLE organizations ADD COLUMN IF NOT EXISTS deal_ref TEXT;
--- Trial clock: NULL means created_at + TRIAL_DAYS. Set by extend_trial() for an agreed extension.
+-- Trial clock: set at creation (PILOT_DAYS) and by extend_trial(). NULL, on organisations older
+-- than that, means created_at + TRIAL_DAYS.
 ALTER TABLE organizations ADD COLUMN IF NOT EXISTS trial_ends_at TIMESTAMPTZ;
 -- Which workspace the org sees: university | government | private_markets | public_markets.
 -- Set by staff in the ops console; NULL until then (see AUDIENCES).
@@ -254,12 +269,14 @@ def create_org(conn, name: str, tier: str = "trial", billing_email: str = "",
         with conn.cursor() as cur:
             cur.execute("""
                 INSERT INTO organizations (org_key, name, tier, seats_limit, billing_email, created_by,
-                                           clerk_org_id, deal_ref, audience, workspaces)
-                VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
+                                           clerk_org_id, deal_ref, audience, workspaces, trial_ends_at)
+                VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,
+                        CASE WHEN %s = 'trial' THEN NOW() + make_interval(days => %s) END)
                 RETURNING id, org_key, name, tier, seats_limit, billing_email, is_active, created_at,
                           clerk_org_id, suspended, deal_ref, workspaces;
             """, (org_key, name, tier, seats, billing_email.strip()[:200], created_by,
-                  clerk_org_id, (deal_ref or "").strip()[:200] or None, audience, workspaces))
+                  clerk_org_id, (deal_ref or "").strip()[:200] or None, audience, workspaces,
+                  tier, PILOT_DAYS))
             org = _row(cur)
         conn.commit()
     except Exception:

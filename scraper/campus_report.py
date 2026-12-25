@@ -19,6 +19,7 @@ import sys
 
 import analytics
 import apply_tracking
+import campus
 import campus_seats
 import hierarchical_tagger
 import job_hubs
@@ -27,6 +28,7 @@ log = logging.getLogger("job_scraper.campus_report")
 MIN_CELL = 5
 TOP_SKILLS = 12
 ENTRY = ("internship", "new_grad", "junior")
+HOME = "india"      # the location_scope ingest stores (sector_adapters.py), not an ISO code
 SYLLABUS_MAX_CHARS = 200_000
 RESEND_AFTER = datetime.timedelta(days=6)
 
@@ -53,6 +55,23 @@ def cell(n: int) -> int | None:
     return n if n >= MIN_CELL else None
 
 
+def branch_cells(counts: dict) -> dict | None:
+    """What each branch may show: its number, or None for "not shown". Hiding one branch is not enough
+    when the exact joined total is on the same page: the total less the branches shown gives it back. So
+    the next smallest branch is hidden with it, until what is hidden is at least two branches and
+    MIN_CELL students together. A branch nobody joined says 0. None (no column at all) when nothing
+    would be left to show."""
+    held = {b: n for b, n in counts.items() if n > 0}
+    hidden = {b for b, n in held.items() if n < MIN_CELL}
+    for b in sorted((b for b in held if b not in hidden), key=lambda b: (held[b], b)):
+        if not hidden or (len(hidden) >= 2 and sum(held[h] for h in hidden) >= MIN_CELL):
+            break
+        hidden.add(b)
+    if held and len(hidden) == len(held):
+        return None
+    return {b: (None if b in hidden else n) for b, n in counts.items()}
+
+
 def shown(n) -> str:
     return f"fewer than {MIN_CELL}" if n is None else f"{n:,}"
 
@@ -69,8 +88,8 @@ def _categories(branches) -> list:
 
 def _entry_where(categories) -> tuple[str, list]:
     where = (f"{job_hubs.LIVE_DIRECT} AND role_type = ANY(%s) "
-             "AND (location_scope = 'in' OR 'in' = ANY(location_scopes))")
-    params: list = [list(ENTRY)]
+             "AND (location_scope = %s OR %s = ANY(location_scopes))")
+    params: list = [list(ENTRY), HOME, HOME]
     if categories:
         where += " AND category_path LIKE ANY(%s)"
         params.append([c + "%" for c in categories])
@@ -87,7 +106,10 @@ def build(cur, cohort: dict, now: datetime.datetime | None = None) -> dict:
     clerks = [c for c, _b in seats]
     branches: dict = {}
     for _c, b in seats:
-        branches[b or "other"] = branches.get(b or "other", 0) + 1
+        key = _key(b)
+        branches[key] = branches.get(key, 0) + 1
+    covered = sorted({_key(b) for b in cohort["branches"]} | set(branches))
+    students = branch_cells({b: branches.get(b, 0) for b in covered})
 
     cur.execute("""SELECT COUNT(DISTINCT clerk_id) FROM device_profiles
                    WHERE clerk_id = ANY(%s) AND last_seen_at >= %s""", (clerks, week))
@@ -104,12 +126,12 @@ def build(cur, cohort: dict, now: datetime.datetime | None = None) -> dict:
 
     # Open entry-level roles for each branch the cohort covers (or has joined).
     open_roles = []
-    for b in sorted(set(cohort["branches"]) | set(branches)):
+    for b in covered:
         where, params = _entry_where(_categories([b]))
         cur.execute(f"SELECT COUNT(*) FROM jobs WHERE {where}", params)
-        open_roles.append({"branch": b, "open": cur.fetchone()[0], "students": cell(branches.get(b, 0))})
+        open_roles.append({"branch": b, "open": cur.fetchone()[0], "students": (students or {}).get(b)})
 
-    where, params = _entry_where(_categories(sorted(set(cohort["branches"]) | set(branches))))
+    where, params = _entry_where(_categories(covered))
     cur.execute(f"SELECT COUNT(*) FROM jobs WHERE {where} AND cardinality(tech_stack) > 0", params)
     postings = cur.fetchone()[0]
     cur.execute(f"""SELECT skill, COUNT(*) FROM jobs, unnest(tech_stack) AS skill WHERE {where}
@@ -137,7 +159,8 @@ def build(cur, cohort: dict, now: datetime.datetime | None = None) -> dict:
 
     return {"name": cohort["name"], "joined": len(seats), "seat_limit": cohort["seat_limit"],
             "active": cell(active), "applications_week": this_week if cell(active) else None,
-            "applications_by_type": by_type, "open_roles": open_roles, "skills": skills,
+            "applications_by_type": by_type, "open_roles": open_roles, "by_branch": students is not None,
+            "skills": skills,
             "postings_read": postings, "resumes": cell(len(resumes)), "has_syllabus": bool(syllabus),
             "ends_on": cohort["ends_on"], "as_of": now}
 
@@ -154,9 +177,13 @@ def _e(s) -> str:
     return html.escape(str(s if s is not None else ""), quote=True)
 
 
+def _key(b) -> str:
+    """A stored branch as its key. Older cohorts hold labels; one we do not know reads as "other"."""
+    return campus_seats.canon(b, campus.BRANCHES) or "other"
+
+
 def _branch(b: str) -> str:
-    import campus
-    return campus.BRANCHES.get(b, b)
+    return campus_seats.label(b, campus.BRANCHES)
 
 
 CSS = """
@@ -195,11 +222,17 @@ def render(report: dict | None, token: str = "") -> dict:
             f"{report['ends_on']:%d %b %Y}. Counts of students under {MIN_CELL} are not shown, and no "
             "student is shown individually.</p><div class=\"tiles\">"]
     body += [f'<div class="tile"><b>{_e(v)}</b>{_e(k)}</div>' for v, k in tiles]
+    by_branch = report.get("by_branch", True)
     body.append("</div><h2>Open entry-level roles in India, by branch</h2><div class=\"scroll\"><table>"
-                "<thead><tr><th>Branch</th><th>Open now</th><th>Students joined</th></tr></thead><tbody>")
-    body += [f"<tr><td>{_e(_branch(r['branch']))}</td><td>{r['open']:,}</td><td>{_e(shown(r['students']))}</td></tr>"
-             for r in report["open_roles"]]
+                "<thead><tr><th>Branch</th><th>Open now</th>"
+                + ("<th>Students joined</th>" if by_branch else "") + "</tr></thead><tbody>")
+    body += [f"<tr><td>{_e(_branch(r['branch']))}</td><td>{r['open']:,}</td>"
+             + (f"<td>{'not shown' if r['students'] is None else format(r['students'], ',')}</td>" if by_branch else "")
+             + "</tr>" for r in report["open_roles"]]
     body.append("</tbody></table></div>")
+    if by_branch and any(r["students"] is None for r in report["open_roles"]):
+        body.append(f'<p class="note">Not shown: a branch with under {MIN_CELL} students, and the next smallest, '
+                    "so neither can be worked out from the total.</p>")
     if report["applications_by_type"]:
         body.append("<h2>Applications by role type</h2><div class=\"scroll\"><table><tbody>")
         body += [f"<tr><td>{_e(r['role_type'].replace('_', ' '))}</td><td>{r['applications']:,}</td></tr>"

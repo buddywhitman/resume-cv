@@ -76,7 +76,7 @@ def lead_paras(row, data):
     return f"{o['area']}: who is hiring and for which skills", ["Hello,", intro,
         f"In {'the ' + o['area'] if o['area'].startswith('United') else o['area']} on {data['as_of']} we could classify {tot:,} live openings by field, {ent:,} of them entry level. The four largest fields:", top,
         "The attached report covers every field and the largest entry-level employers. Percentages are shares of tagged postings: demand named in adverts, not adoption or placements. Our history starts in September 2026.",
-        f"Could you pass this to {who}? A free version for your own programmes or cities is one reply away, and universities and public bodies have a research plan with a free 30-day trial.",
+        f"Could you pass this to {who}? A free version for your own programmes or cities is one reply away, and universities and public bodies have a research plan with a free 15-day pilot.",
         "If you would rather not hear from us, reply \"no\" and I will not write again."]
 
 
@@ -94,7 +94,7 @@ def abroad_paras(row, data, o, tot, ent):
         "I run Employed. We read job openings directly from employers' own careers sites every day. Careers and employability teams can use it to show international and domestic students which entry-level roles exist, which employers say they sponsor a visa, and which skills the postings name.",
         para,
         "The attached report breaks this down by field, with the skills named most and the largest entry-level employers. Percentages are shares of tagged postings: demand named in adverts, not placements or advice. Our history starts in September 2026, so it is a snapshot.",
-        "Could you pass this to the person who runs employer engagement or international careers? A free version cut to your own programmes, cities or cohorts is one reply away, and universities have a research plan with a free 30-day trial.",
+        "Could you pass this to the person who runs employer engagement or international careers? A free version cut to your own programmes, cities or cohorts is one reply away, and universities have a research plan with a free 15-day pilot.",
         "If you would rather not hear from us, reply \"no\" and I will not write again."]
 
 
@@ -117,7 +117,7 @@ def followup(lead, data, touch):
         paras = ["Hello,", fact, "I can cut a free coverage report to your own list of programmes, cities, sectors or names. What should it cover?"]
     elif touch == 3:
         paras = ["Hello,", "The page for teams like yours, with what is measured and its limits:", f"{PAGE}/{PAGES[seg]}",
-                 "There is a free 30-day trial with 2 seats and API access. Our history starts in September 2026, so judge it on current coverage, not long trends.",
+                 "There is a free 15-day pilot with 2 seats and API access. Our history starts in September 2026, so judge it on current coverage, not long trends.",
                  "Shall I open one?"]
     else:
         paras = ["Hello,", "This is my last note. If another person or team owns this, a forward would help. If it is not useful, no action is needed and I will not write again."]

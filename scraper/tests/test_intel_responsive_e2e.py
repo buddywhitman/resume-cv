@@ -23,7 +23,7 @@ DASHBOARD = Path(__file__).parent.parent / "dashboard.py"
 URL = f"{BASE}/?e2e_bypass=1&view=intel"
 SHOTS = Path(os.environ.get("SHOT_DIR") or Path(__file__).parent / "_shots")
 NOISE = ("clerk", "posthog", "sentry", "favicon", "googleapis", "gstatic", "fonts.", "ERR_BLOCKED", "ERR_NAME_NOT_RESOLVED", "ERR_INTERNET", "Content Security Policy", "status of 503")
-DESKTOP_TABS = {"quant": ["overview", "roles", "compare"], "vc": ["vc_home", "vc_peers"], "gov": ["gov_home"], "edu": ["edu_home", "edu_catalogue", "edu_curriculum", "edu_programmes", "edu_insights", "edu_compare", "edu_report"]}
+DESKTOP_TABS = {"quant": ["overview", "roles", "compare"], "vc": ["vc_home", "vc_companies", "vc_peers"], "gov": ["gov_home"], "edu": ["edu_home", "edu_catalogue", "edu_curriculum", "edu_programmes", "edu_insights", "edu_compare", "edu_report"]}
 
 SCAN = """() => {
   const bad = [];
@@ -87,6 +87,10 @@ async def new_page(browser, width, scheme, persona, height=None):
 
 async def go(page, tab, mobile=False):
     root = "#iaDrawer" if mobile else "#iaNav"
+    if not await page.locator(f"{root} [data-itab='{tab}']").count():      # a page under a tab: reached from its More row or a link
+        await page.evaluate("t => iaShow(t)", tab)
+        await settle(page, tab)
+        return
     if mobile:
         await page.click("#iaHdrBurger")
     if not await page.locator(f"{root} [data-itab='{tab}']").is_visible():
@@ -199,7 +203,7 @@ async def main():
                     await page.wait_for_selector("#iaDrawer.ia-on")
                     await page.mouse.click(360 if width == 375 else 415, 400)
                     await page.wait_for_function("() => !document.getElementById('iaDrawer').classList.contains('ia-on')")
-                    for tab in ("vc_home", "vc_peers", "vc_screener", "vc_map", "vc_radar", "roles", "settings"):
+                    for tab in ("vc_home", "vc_companies", "vc_company", "vc_peers", "vc_screener", "vc_map", "vc_radar", "roles", "settings"):
                         await go(page, tab, mobile=True)
                         assert (await page.inner_text("#iaCurTab")).strip(), "current tab missing from the top bar"
                         r = await page.evaluate(SCAN)
@@ -222,7 +226,7 @@ async def main():
                     if width == 375:
                         await page.screenshot(path=str(SHOTS / f"mobile_375_{scheme}_roles.png"))
                     # Global filters sheet.
-                    await go(page, "vc_home", mobile=True)
+                    await go(page, "vc_companies", mobile=True)
                     await page.click("#iaFiltBtn")
                     await page.wait_for_selector("#iaFilters.ia-on")
                     await page.keyboard.press("Escape")
