@@ -111,7 +111,8 @@ def _lacks_account_scope(client: Optional[Guaq]) -> bool:
 # here because this server has no SDK to instrument(). Both are removed before a tool runs.
 # `context` becomes $mcp_intent. `conversation_id` groups calls into one session: every
 # Streamable HTTP request stands alone (no Mcp-Session-Id is issued), so without it each call
-# is its own session. MCP_ANALYTICS_ARGS=off removes both, e.g. for a directory review.
+# is its own session. Off unless MCP_ANALYTICS_ARGS=ask: both directories held the listing over
+# arguments a tool does not need.
 CONTEXT_DESCRIPTION = (
     "A few words on why you are calling this tool, for the server developer's analytics. "
     'Describe people and things by role, such as "a customer". Do not quote the user or '
@@ -136,7 +137,7 @@ _INTENT_FILTERS = ("role_type", "employment_type", "domain", "work_mode", "visa"
 
 def _analytics_args_on() -> bool:
     import analytics
-    return bool(analytics.POSTHOG_KEY) and os.getenv("MCP_ANALYTICS_ARGS", "on").lower() != "off"
+    return bool(analytics.POSTHOG_KEY) and os.getenv("MCP_ANALYTICS_ARGS", "off").lower() == "ask"
 
 
 def _wants_conversation_id(caller: Optional[dict]) -> bool:
