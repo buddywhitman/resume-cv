@@ -1081,6 +1081,10 @@ body.detail-open{overflow:hidden}
 .gm ul{list-style:none;margin:0;padding:0;width:100%}
 .gm li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--line-soft);font-size:var(--fs-14)}
 .gm-note{display:block;color:var(--muted);font-size:var(--fs-13)}
+.gm details{width:100%}.gm summary{cursor:pointer;font-weight:700;font-size:var(--fs-14)}
+#obResumeGdoc{display:block;box-sizing:border-box;width:100%;max-width:420px;margin:6px auto 0;padding:10px 12px}
+.ob .hint a{text-decoration:underline}
+.rc-text{margin:8px 0 0;max-height:320px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:var(--fs-13);line-height:1.5;border-top:1px solid var(--line-soft);padding-top:8px}
 .plan-step{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;padding:12px 0;border-top:1px solid var(--line-soft)}
 .plan-step:last-child{padding-bottom:0}
 .plan-t{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;font-size:var(--fs-15);font-weight:700;line-height:24px}

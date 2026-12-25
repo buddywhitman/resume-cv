@@ -141,6 +141,7 @@ Each doc below is scoped to one area and self-contained - open only the one you 
   webhook-only `plan_tier` writes, Cloudflare-country-based localized pricing display.
 - **[docs/mcp-connector.md](docs/mcp-connector.md)** - the hosted remote MCP server (`/mcp`, `mcp_transport.py`, `oauth_flow.py`, `mcp_widget.py`): tool metadata rules, OAuth/PKCE/DCR, the result widget for Claude and ChatGPT, /connectors and /support pages, /.well-known files, OpenID discovery + `/oauth/userinfo` (ChatGPT needs them), the free-plan API trial (50 calls until 2026-11-12), the Cloudflare skip rule and robots/sitemap/llms.txt for AI crawlers, marketplace submission checklist and the env vars it needs.
 - **[docs/datasets.md](docs/datasets.md)** - bulk point-in-time Parquet panels (`datasets.py`, `/v1/datasets`, Hive layout, R2 mirror and presigned downloads, tier gating).
+- **[docs/corpus.md](docs/corpus.md)** - the long-run archive of posting texts (`corpus_archive.py`) and the nameless résumé copies (`resume_corpus.py`): what is removed, where it is stored, why the private bucket is separate.
 - **[docs/observability.md](docs/observability.md)** - Sentry/PostHog no-op-until-configured
 - **[docs/demo-videos.md](docs/demo-videos.md)** - `demo_videos.py`: `/intel/<audience>/demo` pages and landing-page video heroes; files live outside git in `scraper/demo_store/`.
 - **[docs/blogging.md](docs/blogging.md)** - how a post reaches jobs.guaqai.me/blogs (hourly edge-runner publish), how to add one, troubleshooting.

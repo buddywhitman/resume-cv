@@ -381,12 +381,13 @@ def visible_partitions(entry: dict, history_days: Optional[int],
 # R2 (S3-compatible) mirror and presigned downloads. Off until R2_* is set.
 # ------------------------------------------------------------------------------------------
 
-def r2_config() -> Optional[dict]:
+def r2_config(any_bucket: bool = False) -> Optional[dict]:
     """R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET (and optional
-    R2_PREFIX, default 'v1'). Any missing -> None (mirror and presign are no-ops)."""
+    R2_PREFIX, default 'v1'). Any missing -> None (mirror and presign are no-ops).
+    `any_bucket`: the caller brings its own bucket (corpus_archive.py)."""
     keys = ("R2_ACCOUNT_ID", "R2_ACCESS_KEY_ID", "R2_SECRET_ACCESS_KEY", "R2_BUCKET")
     v = {k: os.getenv(k, "") for k in keys}
-    if not all(v.values()):
+    if not all(v[k] for k in keys[:3 if any_bucket else 4]):
         return None
     return {"endpoint": f"{v['R2_ACCOUNT_ID']}.r2.cloudflarestorage.com",
             "key": v["R2_ACCESS_KEY_ID"], "secret": v["R2_SECRET_ACCESS_KEY"],
@@ -394,15 +395,18 @@ def r2_config() -> Optional[dict]:
 
 
 def mirror(paths: list, root: Path = ROOT, cfg: Optional[dict] = None) -> int:
-    """Upload files (and the catalog) to R2 under <prefix>/<same relative path>."""
+    """Upload files (and the catalog, when the root has one) to R2 under <prefix>/<same path>."""
     cfg = cfg if cfg is not None else r2_config()
     if not cfg:
         return 0
     from pyarrow import fs
     s3 = fs.S3FileSystem(access_key=cfg["key"], secret_key=cfg["secret"], region="auto",
-                         endpoint_override="https://" + cfg["endpoint"])
+                         endpoint_override="https://" + cfg["endpoint"],
+                         # A name lookup on the server takes 3 s; the default gives up at 3.1.
+                         connect_timeout=30, request_timeout=120)
     n = 0
-    for p in list(paths) + [root / "_catalog.json"]:
+    catalog = root / "_catalog.json"
+    for p in list(paths) + ([catalog] if catalog.exists() else []):
         rel = Path(p).relative_to(root).as_posix()
         with open(p, "rb") as src, s3.open_output_stream(
                 f"{cfg['bucket']}/{cfg['prefix']}/{rel}") as dst:

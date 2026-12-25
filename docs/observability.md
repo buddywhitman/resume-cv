@@ -144,6 +144,7 @@ here no longer exists in the code.
 |---|---|---|
 | `organization_member_synced` | server | daily names sync (`sync_posthog_people.py`) ties a member to their organisation group |
 | `evidence_added` | server | a person added work evidence to their profile: `source` (`github`) |
+| `resume_copy` | server | a résumé was added under the current privacy notice: `kept` (true when the nameless copy was stored, false when the scrubber refused); never any text |
 | `gmail_connected` | server | a person connected Gmail to their tracker; no mail content is ever sent |
 | `signed_in` | browser | first profile load of a browser session |
 | `onboarding_step_viewed` | browser | an onboarding step is shown; carries the experiment variants for `resume-step` (BL-19) |
