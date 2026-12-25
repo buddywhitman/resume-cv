@@ -1,8 +1,8 @@
 # Handoff — default
-_Last updated: 2026-12-24T15:52:00Z · Tool: claude-code · Session: default_
+_Last updated: 2026-12-25T02:55:00Z · Tool: claude-code · Session: default_
 
 ## Active Task
-v1.8.8 of Employed is released and verified on production; take the owner's next request.
+v1.8.9 is live. Work the open issues into `beta`; do not release until the owner says so, and do not hand-patch the edge node.
 
 ## Current State
 **Done:**
@@ -24,8 +24,9 @@ v1.8.8 of Employed is released and verified on production; take the owner's next
 - Perf budget change — not done; the failures were runner speed (68/66/0 ms locally against 300).
 
 ## Next Steps
-1. Bing tools (`mcp__gsc-magic__bing_*`) are now available: diagnose the "Limited crawl capacity" warning and crawl issues for jobs.guaqai.me.
-2. Older open items: evidence links in onboarding, employer-partnered roles, sprint doc update (https://claude.ai/artifact/LcqRw9ZjSGejsVZ1VJb98Z).
+1. #826: make a release deploy with no hand steps (image rebuild, `ops/` install, root-owned `scripts/`, cache purge).
+2. Confirm the daily maintenance run passes `datasets`.
+3. Then #829, #830, #827 and the older backlog. The list of 2026-12-25 covers issues #826 to #834.
 
 ## Key Decisions
 - **Decision:** ship the owner's urgent page changes by hand, then release normally · **Why:** owner needed a shareable link before CI finished · **Alternative considered:** waiting for CI (about an hour).
