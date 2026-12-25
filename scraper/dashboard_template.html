@@ -634,6 +634,15 @@ html.had-session #bootSkel{display:block}
 .band span::after{content:'';width:10px;height:10px;background:var(--lime);transform:rotate(45deg);display:block}
 @keyframes slide{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 
+.proofwall{border-bottom:var(--bd);padding:52px 0 40px}
+.pw-h{font-family:'Bricolage Grotesque',sans-serif;font-size:clamp(24px,3vw,34px);font-weight:800;line-height:1.15;margin:8px 0 0}
+.pw-list{display:flex;flex-wrap:wrap;align-items:baseline;gap:16px 34px;list-style:none;margin:28px 0 0;padding:0}
+.pw-list li{color:var(--muted);line-height:1.2;white-space:nowrap;font-size:22px}
+.pw-list li.pw-d{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;letter-spacing:-.02em;font-size:24px}
+.pw-list li.pw-s{font-family:Georgia,'Times New Roman',serif}
+.pw-list li.pw-c{font-weight:700;text-transform:uppercase;letter-spacing:.13em;font-size:17px}
+.pw-note{color:var(--muted);font-size:13px;margin:26px 0 0}
+@media (max-width:640px){.pw-list{gap:12px 20px}.pw-list li{font-size:18px}.pw-list li.pw-c{font-size:14px}.pw-list li.pw-d{font-size:19px}}
 section.q{border-bottom:var(--bd);padding:86px 0}
 .sec-turq{background:var(--turq);color:var(--ink)}
 .sec-lime{background:var(--lime);color:var(--ink)}
@@ -3259,6 +3268,15 @@ button.gov-hb[aria-pressed=true] .l{font-weight:700}
 
   <div class="band"><div class="band-track" id="band"></div></div>
 
+  <section class="proofwall" aria-labelledby="pwH">
+    <div class="wrap">
+      <p class="q-tag" data-i18n="social_tag">3,000+ job seekers</p>
+      <h2 class="pw-h" id="pwH" data-i18n="social_h2">Our users have landed interviews at</h2>
+      <ul class="pw-list" translate="no"><li class="pw-d">Anthropic</li><li class="pw-s">Goldman Sachs</li><li class="pw-d">Sarvam</li><li class="pw-c">EY</li><li class="pw-d">Google</li><li class="pw-c">NVIDIA</li><li class="pw-c">TSMC</li><li class="pw-d">Qualcomm</li><li class="pw-c">Samsung SSIR</li><li class="pw-s">Mercedes-Benz R&amp;D India</li><li class="pw-d">Amazon</li><li class="pw-c">Netflix</li><li class="pw-d">Vice Media</li><li class="pw-s">Ogilvy India</li><li class="pw-s">Khaitan &amp; Co</li><li class="pw-d">Trilegal</li><li class="pw-s">Anand Rathi</li><li class="pw-s">The Oberoi</li><li class="pw-s">The Leela</li><li class="pw-c">Radisson Hotels</li><li class="pw-d">Apollo Hospitals</li><li class="pw-d">Manipal Hospitals</li><li class="pw-d">Narayana Health</li></ul>
+      <p class="pw-note" data-i18n="social_note">Names belong to their owners. Listing them does not mean they work with or endorse Employed.</p>
+    </div>
+  </section>
+
   <section class="q" id="what">
     <div class="wrap">
       <div class="intro">
@@ -5876,6 +5894,9 @@ var I18N = {
     proof_card_k: "A role in the feed right now",
     proof_asks_k: "What the posting asks for",
     proof_note: "Read from the posting itself. Anything we deduced rather than read is marked \"estimated\".",
+    social_tag: "3,000+ job seekers",
+    social_h2: "Our users have landed interviews at",
+    social_note: "Names belong to their owners. Listing them does not mean they work with or endorse Employed.",
     nav_what: "What we do",
     nav_boards: "Job boards",
     nav_get_paid: "Earn coins",
@@ -6038,6 +6059,9 @@ var I18N = {
     proof_card_k: "Une offre du fil en ce moment",
     proof_asks_k: "Ce que l'offre demande",
     proof_note: "Lu dans l'offre elle-même. Ce que nous avons déduit plutôt que lu est marqué « estimé ».",
+    social_tag: "Plus de 3 000 personnes en recherche d'emploi",
+    social_h2: "Nos utilisateurs ont décroché des entretiens chez",
+    social_note: "Les noms appartiennent à leurs propriétaires. Les citer ne signifie pas qu'ils travaillent avec Employed ou le recommandent.",
     nav_what: "Ce que nous faisons",
     nav_boards: "Sites d'emploi",
     nav_get_paid: "Earn coins",
@@ -6200,6 +6224,9 @@ var I18N = {
     proof_card_k: "Eine Stelle, gerade im Feed",
     proof_asks_k: "Was die Ausschreibung verlangt",
     proof_note: "Aus der Ausschreibung selbst gelesen. Was wir abgeleitet statt gelesen haben, ist als „geschätzt“ markiert.",
+    social_tag: "Über 3.000 Jobsuchende",
+    social_h2: "Unsere Nutzer wurden zu Gesprächen eingeladen bei",
+    social_note: "Die Namen gehören ihren Inhabern. Ihre Nennung bedeutet nicht, dass sie mit Employed arbeiten oder es empfehlen.",
     nav_what: "Was wir tun",
     nav_boards: "Jobbörsen",
     nav_get_paid: "Earn coins",
@@ -6362,6 +6389,9 @@ var I18N = {
     proof_card_k: "Un puesto del feed ahora mismo",
     proof_asks_k: "Lo que pide la oferta",
     proof_note: "Leído de la propia oferta. Lo que dedujimos en lugar de leer se marca como «estimado».",
+    social_tag: "Más de 3.000 personas buscando empleo",
+    social_h2: "Nuestros usuarios han conseguido entrevistas en",
+    social_note: "Los nombres pertenecen a sus propietarios. Mencionarlos no implica que colaboren con Employed ni que lo respalden.",
     nav_what: "Qué hacemos",
     nav_boards: "Portales de empleo",
     nav_get_paid: "Earn coins",
@@ -6524,6 +6554,9 @@ var I18N = {
     proof_card_k: "Uma vaga no feed agora",
     proof_asks_k: "O que a vaga pede",
     proof_note: "Lido da própria vaga. O que deduzimos em vez de ler aparece como «estimado».",
+    social_tag: "Mais de 3.000 pessoas à procura de emprego",
+    social_h2: "Os nossos utilizadores conseguiram entrevistas em",
+    social_note: "Os nomes pertencem aos seus proprietários. Citá-los não significa que trabalhem com a Employed ou a apoiem.",
     nav_what: "O que fazemos",
     nav_boards: "Portais de emprego",
     nav_get_paid: "Earn coins",
@@ -6686,6 +6719,9 @@ var I18N = {
     proof_card_k: "Un ruolo nel feed in questo momento",
     proof_asks_k: "Cosa chiede l'annuncio",
     proof_note: "Letto dall'annuncio stesso. Ciò che abbiamo dedotto invece di leggere è segnato come «stimato».",
+    social_tag: "Oltre 3.000 persone in cerca di lavoro",
+    social_h2: "I nostri utenti hanno ottenuto colloqui presso",
+    social_note: "I nomi appartengono ai rispettivi proprietari. Citarli non significa che collaborino con Employed o lo approvino.",
     nav_what: "Cosa facciamo",
     nav_boards: "Portali di lavoro",
     nav_get_paid: "Earn coins",
@@ -6848,6 +6884,9 @@ var I18N = {
     proof_card_k: "Een vacature uit de feed, nu",
     proof_asks_k: "Wat de vacature vraagt",
     proof_note: "Uit de vacature zelf gelezen. Wat we afleidden in plaats van lazen, staat als ‘geschat’.",
+    social_tag: "Meer dan 3.000 werkzoekenden",
+    social_h2: "Onze gebruikers kwamen op gesprek bij",
+    social_note: "De namen zijn van hun eigenaren. Ze noemen betekent niet dat zij met Employed werken of het aanbevelen.",
     nav_what: "Wat we doen",
     nav_boards: "Vacaturesites",
     nav_get_paid: "Earn coins",
@@ -7010,6 +7049,9 @@ var I18N = {
     proof_card_k: "今フィードにある求人",
     proof_asks_k: "求人が求めていること",
     proof_note: "求人そのものから読み取った内容です。読み取りではなく推定したものには「推定」と表示します。",
+    social_tag: "3,000人以上の求職者",
+    social_h2: "ユーザーが面接を獲得した企業",
+    social_note: "社名は各社に帰属します。掲載は、各社がEmployedと提携または推奨していることを意味しません。",
     nav_what: "私たちの役割",
     nav_boards: "求人サイト",
     nav_get_paid: "Earn coins",
@@ -7172,6 +7214,9 @@ var I18N = {
     proof_card_k: "信息流中的一个真实职位",
     proof_asks_k: "职位要求",
     proof_note: "从职位原文中读取。凡是推断而非读取的内容都标为“估计”。",
+    social_tag: "3,000 多名求职者",
+    social_h2: "我们的用户已拿到这些公司的面试",
+    social_note: "名称归各自所有者所有。列出并不表示其与 Employed 合作或为其背书。",
     nav_what: "我们的服务",
     nav_boards: "招聘网站对比",
     nav_get_paid: "Earn coins",
@@ -7334,6 +7379,9 @@ var I18N = {
     proof_card_k: "지금 피드에 있는 공고",
     proof_asks_k: "공고가 요구하는 것",
     proof_note: "공고 원문에서 읽은 내용입니다. 읽지 않고 추정한 항목은 '추정'으로 표시합니다.",
+    social_tag: "구직자 3,000명 이상",
+    social_h2: "사용자들이 면접 기회를 얻은 곳",
+    social_note: "각 명칭은 해당 소유자의 것입니다. 표기했다고 해서 Employed와 제휴하거나 추천한다는 뜻은 아닙니다.",
     nav_what: "우리가 하는 일",
     nav_boards: "채용 사이트",
     nav_get_paid: "Earn coins",
@@ -7496,6 +7544,9 @@ var I18N = {
     proof_card_k: "Вакансия из ленты прямо сейчас",
     proof_asks_k: "Что требуется в вакансии",
     proof_note: "Взято из самой вакансии. То, что мы вывели, а не прочитали, помечено как «оценка».",
+    social_tag: "Более 3000 соискателей",
+    social_h2: "Наши пользователи получали приглашения на собеседования в",
+    social_note: "Названия принадлежат их владельцам. Их упоминание не означает, что они сотрудничают с Employed или рекомендуют его.",
     nav_what: "Что мы делаем",
     nav_boards: "Джоб-сайты",
     nav_get_paid: "Earn coins",
@@ -7658,6 +7709,9 @@ var I18N = {
     proof_card_k: "وظيفة في الموجز الآن",
     proof_asks_k: "ما يطلبه الإعلان",
     proof_note: "مقروء من الإعلان نفسه. ما استنتجناه بدلًا من قراءته مُعلَّم بكلمة «تقديري».",
+    social_tag: "أكثر من 3,000 باحث عن عمل",
+    social_h2: "حصل مستخدمونا على مقابلات في",
+    social_note: "الأسماء ملك لأصحابها. ذكرها لا يعني أنهم يعملون مع Employed أو يزكّونه.",
     nav_what: "ماذا نفعل",
     nav_boards: "مواقع الوظائف",
     nav_get_paid: "Earn coins",
@@ -7820,6 +7874,9 @@ var I18N = {
     proof_card_k: "Lowongan di feed saat ini",
     proof_asks_k: "Yang diminta lowongan",
     proof_note: "Dibaca dari lowongan itu sendiri. Yang kami simpulkan, bukan baca, ditandai \"perkiraan\".",
+    social_tag: "Lebih dari 3.000 pencari kerja",
+    social_h2: "Pengguna kami sudah mendapat wawancara di",
+    social_note: "Nama-nama ini milik pemiliknya masing-masing. Pencantumannya bukan berarti mereka bekerja sama dengan atau merekomendasikan Employed.",
     nav_what: "Apa yang kami lakukan",
     nav_boards: "Situs lowongan",
     nav_get_paid: "Earn coins",
@@ -7982,6 +8039,9 @@ var I18N = {
     proof_card_k: "Một vị trí trong bảng tin lúc này",
     proof_asks_k: "Tin tuyển dụng yêu cầu gì",
     proof_note: "Đọc từ chính tin tuyển dụng. Điều chúng tôi suy luận thay vì đọc được được đánh dấu \"ước tính\".",
+    social_tag: "Hơn 3.000 người tìm việc",
+    social_h2: "Người dùng của chúng tôi đã được mời phỏng vấn tại",
+    social_note: "Các tên thuộc về chủ sở hữu tương ứng. Việc nêu tên không có nghĩa họ hợp tác hay bảo chứng cho Employed.",
     nav_what: "Chúng tôi làm gì",
     nav_boards: "Trang tuyển dụng",
     nav_get_paid: "Earn coins",
@@ -8144,6 +8204,9 @@ var I18N = {
     proof_card_k: "Şu an akıştaki bir ilan",
     proof_asks_k: "İlanın istedikleri",
     proof_note: "İlanın kendisinden okundu. Okumak yerine çıkardıklarımız \"tahmini\" olarak işaretli.",
+    social_tag: "3.000'den fazla iş arayan",
+    social_h2: "Kullanıcılarımız şu kurumlarda mülakata çağrıldı",
+    social_note: "Adlar sahiplerine aittir. Burada anılmaları Employed ile çalıştıkları veya onu önerdikleri anlamına gelmez.",
     nav_what: "Ne yapıyoruz",
     nav_boards: "İş ilanı siteleri",
     nav_get_paid: "Earn coins",
@@ -8306,6 +8369,9 @@ var I18N = {
     proof_card_k: "Oferta z feedu w tej chwili",
     proof_asks_k: "Czego wymaga ogłoszenie",
     proof_note: "Odczytane z samego ogłoszenia. To, co wywnioskowaliśmy zamiast odczytać, jest oznaczone jako „szacunek”.",
+    social_tag: "Ponad 3000 osób szukających pracy",
+    social_h2: "Nasi użytkownicy dostali zaproszenia na rozmowy w",
+    social_note: "Nazwy należą do ich właścicieli. Ich wymienienie nie oznacza, że współpracują z Employed lub je polecają.",
     nav_what: "Co robimy",
     nav_boards: "Portale z ofertami pracy",
     nav_get_paid: "Earn coins",
