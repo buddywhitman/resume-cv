@@ -27,6 +27,7 @@ import urllib.request
 
 AXIOM_URL = "https://api.axiom.co/v1/datasets/{dataset}/ingest"
 BATCH_MAX = 200
+BUF_MAX = 5000
 FLUSH_S = 5.0
 SERVICE = os.getenv("AXIOM_SERVICE", "employed-dashboard")
 
@@ -105,6 +106,7 @@ class AxiomHandler(logging.Handler):
         self.token = token
         self.url = url_template.format(dataset=dataset)
         self._buf: list[dict] = []
+        self.dropped = 0
         self._lock = threading.Lock()
         self._wake = threading.Event()
         self._stop = threading.Event()
@@ -119,6 +121,12 @@ class AxiomHandler(logging.Handler):
 
     def enqueue(self, event: dict) -> None:
         with self._lock:
+            # Bounded: while Axiom is unreachable a flush takes up to ~21 s (two 10 s
+            # timeouts), and a busy dashboard queues faster than that. Past BUF_MAX the
+            # oldest events go first and are counted, rather than growing the process.
+            if len(self._buf) >= BUF_MAX:
+                del self._buf[:BATCH_MAX]
+                self.dropped += BATCH_MAX
             self._buf.append(event)
             full = len(self._buf) >= BATCH_MAX
         if full:

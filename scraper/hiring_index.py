@@ -17,8 +17,10 @@ import os
 import threading
 import time
 
+import index_chart
 import intel
 import job_hubs
+from vendors import skill_label
 
 log = logging.getLogger("job_scraper.hiring_index")
 
@@ -245,6 +247,7 @@ def _load_or_build(pool, force: bool = False) -> None:
                     log.warning("hiring index: could not save the snapshot: %s", e)
                 _SNAP["data"], _SNAP["at"] = snap, time.time()
                 log.info("hiring index: built %s in %.1fs", snap.get("as_of"), time.time() - t0)
+                threading.Thread(target=announce, args=(snap,), daemon=True).start()
         finally:
             pool.putconn(conn)
     except Exception as e:      # noqa: BLE001
@@ -319,10 +322,10 @@ def commentary(s: dict) -> list[str]:
                    f"({_signed(t.get('pct'))}). A lower count of advertised roles is not a layoff.")
     sk = s["skills"].get("30", {})
     if sk.get("emerging"):
-        names = ", ".join(r["skill"] for r in sk["emerging"][:3])
+        names = ", ".join(skill_label(r["skill"]) for r in sk["emerging"][:3])
         out.append(f"Skills gaining share of job-post mentions over 30 days: {names}.")
     if sk.get("declining"):
-        names = ", ".join(r["skill"] for r in sk["declining"][:3])
+        names = ", ".join(skill_label(r["skill"]) for r in sk["declining"][:3])
         out.append(f"Skills losing share: {names}.")
     ro = (s.get("roles") or {}).get("30", {})
     if ro.get("surges"):
@@ -370,7 +373,7 @@ def _skill_table(rows) -> str:
     if not rows:
         return '<p class="hub-meta">Nothing clears the minimum volume today.</p>'
     body = "".join(
-        f'<tr><td>{_e(r["skill"])}</td><td class="n">{r["share_now_pct"]:.2f}%</td>'
+        f'<tr><td>{_e(skill_label(r["skill"]))}</td><td class="n">{r["share_now_pct"]:.2f}%</td>'
         f'<td class="n">{r["share_change_pts"]:+.2f} pts</td></tr>' for r in rows)
     return ('<div class="ix-scroll"><table class="ix-t"><thead><tr><th>Skill</th><th class="n">Share of mentions</th>'
             f'<th class="n">Change</th></tr></thead><tbody>{body}</tbody></table></div>')
@@ -383,6 +386,7 @@ main.hub-doc{max-width:1400px;width:100%;box-sizing:border-box}
 .ix-scroll{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}
 .ix-t{width:100%;min-width:0;border-collapse:collapse;font-size:14px;margin:8px 0 18px;color:var(--text)}
 .ix-t th,.ix-t td{padding:7px 9px;border-bottom:1px solid var(--line,rgba(127,127,127,.35));text-align:left;color:var(--text);white-space:nowrap}
+@media (max-width:640px){.ix-t th,.ix-t td{padding:7px 6px}}
 .ix-t td:first-child{white-space:normal;min-width:160px}
 .ix-t .n{text-align:right;font-variant-numeric:tabular-nums}
 .ix-t th[data-s]{cursor:pointer;user-select:none}
@@ -454,12 +458,12 @@ def board_rows(s: dict) -> list:
                 add("visa", r.get("group"), w, r.get("before"), r.get("after"), r.get("pct"), r.get("delta"))
         sk = s.get("skills", {}).get(k, {}) or {}
         for r in list(sk.get("emerging", [])) + list(sk.get("declining", [])):
-            add("skill", r.get("skill"), w, r.get("mentions_then"), r.get("mentions_now"),
+            add("skill", skill_label(r.get("skill")), w, r.get("mentions_then"), r.get("mentions_now"),
                 round((r.get("share_index") or 100) - 100, 1))
     for cat, per in stacks_view(s).items():
         for w, side in per.items():
             for r in (side.get("adopting") or []) + (side.get("moving_away") or []):
-                add("vendor", r.get("skill"), int(w), r.get("mentions_then"), r.get("mentions_now"),
+                add("vendor", skill_label(r.get("skill")), int(w), r.get("mentions_then"), r.get("mentions_now"),
                     round((r.get("share_index") or 100) - 100, 1), None, {"cat": cat})
     for r in s.get("sectors") or []:
         for w, key in ((7, "chg_7_pct"), (30, "chg_30_pct")):
@@ -478,7 +482,7 @@ def board_rows(s: dict) -> list:
 STACK_LABEL = {"data_platform": "Data platforms", "data_eng": "Data engineering", "bi": "BI and analytics",
                "database": "Databases", "infra": "Cloud and infrastructure", "observability": "Observability",
                "security": "Security", "enterprise_app": "Enterprise apps", "ai_ml": "AI and ML",
-               "fintech": "Fintech", "eda": "Chip design (EDA)", "language": "Programming languages"}
+               "fintech": "Fintech", "eda": "Chip design (EDA)", "language": "Languages and frameworks"}
 
 
 def stacks_view(s: dict) -> dict:
@@ -715,7 +719,7 @@ def _stack_cards(s: dict) -> str:
                     return '<li class="mk-none">None clear the minimum volume.</li>'
                 top = max(abs(r["share_change_pts"]) for r in rows) or 1
                 return "".join(
-                    f'<li><span class="mk-n">{_e(r["skill"])}<small>{r["share_now_pct"]:.1f}% of the stack</small></span>'
+                    f'<li><span class="mk-n">{_e(skill_label(r["skill"]))}<small>{r["share_now_pct"]:.1f}% of the stack</small></span>'
                     f'<span class="mk-v {"up" if up else "dn"}">{r["share_change_pts"]:+.2f} pts</span>'
                     f'<span class="mk-b {"up" if up else "dn"}"><i style="width:{max(4, round(abs(r["share_change_pts"]) / top * 100))}%"></i></span></li>'
                     for r in rows[:5])
@@ -740,19 +744,20 @@ def _visa_leaders(rows) -> str:
 
 
 MK_CSS = """
+.mk-faq{margin:28px 0 0}.mk-faq h3{font-size:16px;margin:16px 0 4px}.mk-faq p{margin:0;max-width:110ch}
 .mk{--up:#0a7a35;--dn:#c0281f;--up-bg:rgba(10,122,53,.14);--dn-bg:rgba(192,40,31,.14);--chip:var(--surface-2,#F3EFE3)}
 :root[data-theme=dark] .mk{--up:#5fe08c;--dn:#ff8078;--up-bg:rgba(95,224,140,.16);--dn-bg:rgba(255,128,120,.16)}
 .mk h1{font-size:clamp(28px,4.4vw,46px);line-height:1.05;margin:6px 0 8px}
 .mk-eyebrow{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin:14px 0 0;color:var(--muted)}
-.mk-sub{font-size:17px;max-width:70ch;margin:0 0 14px;color:var(--muted)}
-.mk-kpis{display:grid;grid-template-columns:2fr repeat(4,1fr);gap:12px}
+.mk-sub{font-size:17px;margin:0 0 14px;color:var(--muted)}
+.mk-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .mk-kpi{border:var(--bd);background:var(--surface);border-radius:12px;padding:12px 14px;min-width:0}
 .mk-kpi b{display:block;font-family:'Bricolage Grotesque',sans-serif;font-size:28px;line-height:1.1}
 .mk-kpi span{font-size:12px;color:var(--muted)}
 .mk-kpi .ix-chart{height:56px;margin-top:4px}
 .mk-kpi b.up{color:var(--up)}.mk-kpi b.dn{color:var(--dn)}
-.mk-tldr{font-size:16px;margin:14px 0 0;max-width:90ch}
-.mk-b2b{font-size:13px;margin:8px 0 0;padding:8px 12px;border-left:4px solid var(--lime,#CCFF33);background:var(--surface-2);max-width:90ch}
+.mk-tldr{font-size:16px;margin:14px 0 0}
+.mk-b2b{font-size:13px;margin:8px 0 0;padding:8px 12px;border-left:4px solid var(--lime,#CCFF33);background:var(--surface-2)}
 .mk-b2b a{color:inherit;font-weight:700}
 .mk-bar{position:sticky;top:var(--top-h,64px);z-index:20;background:var(--bg);border-bottom:var(--bd);
   margin:18px -18px 0;padding:10px 18px;display:flex;gap:12px;align-items:center}
@@ -766,7 +771,8 @@ MK_CSS = """
 .mk-seg button[aria-pressed=true]{background:var(--text);color:var(--bg)}
 .mk-panel{padding-top:16px}
 .mk-panel>h2{margin:8px 0 4px}
-.mk-lede{color:var(--muted);margin:0 0 12px;max-width:80ch}
+.mk-lede{color:var(--muted);margin:0 0 12px}
+.mk .hub-lede,.mk p{max-width:none}
 .mk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
 .mk-tile{border:var(--bd);background:var(--surface);border-radius:12px;padding:12px 14px;min-width:0}
 .mk-tile header{display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -808,7 +814,7 @@ MK_CSS = """
 .mk-cta h2{margin-top:0}.mk-cta .btn{margin:4px 6px 4px 0;display:inline-block}
 .mk.js [data-only]{display:none}
 .mk.js [data-only].on{display:block}
-@media(max-width:900px){.mk-kpis{grid-template-columns:repeat(2,1fr)}.mk-kpis .mk-kpi:first-child{grid-column:1/-1}
+@media(max-width:900px){.mk-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
   .mk-bar{margin:12px -12px 0;padding:8px 12px;flex-wrap:wrap}.mk-tabs{flex-basis:100%}}
 @media(max-width:640px){.mk-t .c-b,.mk-t .c-t,.mk-t .rk,.mk-t .c-a,.mk-t .c-bar{display:none}
   .mk-ctl .mk-opt{display:none}.mk-ctl.open .mk-opt{display:flex}.mk-morefilters{display:inline-block}
@@ -933,11 +939,11 @@ def render(s: dict, base_url: str) -> dict:
     body = f"""
 <div class="mk" id="mk" data-views='{_e(json.dumps(views))}'>
 <nav class="hub-crumbs"><a href="/">Employed</a> / Job market today</nav>
-<p class="mk-eyebrow">Live · updated daily · as of {_e(s['as_of'])}</p>
+<p class="mk-eyebrow">Live · updated daily · as of <time datetime="{_e(s['as_of'])}">{_e(s['as_of'])}</time></p>
 <h1>The job market today</h1>
 <p class="mk-sub">Which roles, skills, tech, places, employers and visa sponsors are rising and falling, read every day from employers' own job boards.</p>
+{index_chart.render(s['series'])}
 <div class="mk-kpis">
-<div class="mk-kpi"><b>{s['index']:.1f}</b><span>Hiring Index, base 100{f" · {int(level):,} open roles on the same employers" if level else ""}</span>{_spark(s['series'][-90:], 640, 70)}</div>
 {kpi(c7, "7 days")}{kpi(c30, "30 days")}{kpi(c90, "90 days")}
 <div class="mk-kpi"><b>{len(rows):,}</b><span>movers tracked today</span></div>
 </div>
@@ -988,8 +994,6 @@ def render(s: dict, base_url: str) -> dict:
 <noscript><p>The full board is at <a href="/index/board.json">/index/board.json</a>.</p></noscript>
 </section>
 
-<h2>The Hiring Index</h2>
-{_spark(s['series'])}
 <section class="mk-cta"><h2>Want this for your market, competitors or portfolio?</h2>
 <p>Everything here comes from the same daily panel behind Employed's hiring intelligence: per-employer series, peers, stacks, locations and visa signals, by API, MCP and bulk datasets. Try it yourself, no demo call needed.</p>
 <p><a class="btn primary" href="/intel">Explore hiring intelligence</a> <a class="btn" href="/docs">API docs</a> <a class="btn" href="/index/board.json">Today's board (JSON)</a></p></section>
@@ -998,49 +1002,285 @@ def render(s: dict, base_url: str) -> dict:
 employers' own applicant-tracking systems; a drop is fewer postings, never a layoff. New postings count roles by the employer's
 own posted date in this window against the window before. Skill and product shares are of all mentions on employers read on both
 dates. Everything here is rebuilt once a day.</p>
-<p class="hub-meta">Data: <a href="/index.json">/index.json</a> · <a href="/index/board.json">/index/board.json</a> · <a href="/index.md">/index.md</a> · <a href="/index/feed.xml">RSS</a> · <a href="/index/archive">Monthly issues</a> · <a href="/index/skills">Skills</a> · <a href="/index/sectors">Sectors</a> · <a href="/index/vendors">Vendors</a>.</p>
+<p class="hub-meta" id="licence">Licence: the data on this page is <a rel="license" href="{LICENSE_URL}">{LICENSE_NAME}</a>. Reuse it freely, including commercially, with the attribution "{_e(ATTRIBUTION)}" and a link.</p>
+<p class="hub-meta">Data: <a href="/index.json">/index.json</a> · <a href="/index/board.json">/index/board.json</a> · <a href="/index.csv">/index.csv</a> · <a href="/index.md">/index.md</a> · <a href="/index/feed.xml">RSS</a> · <a href="/index/archive">Monthly issues</a> · <a href="/index/skills">Skills</a> · <a href="/index/sectors">Sectors</a> · <a href="/index/vendors">Vendors</a>.</p>
 </div>
-<script>{MK_JS}</script>
+<script>{MK_JS}{index_chart.JS}</script>
 """
-    faq = [("What is the Employed Hiring Index?",
-            "A same-store index (base 100) of advertised roles on employers' career boards, refreshed daily."),
-           ("Does a falling index mean layoffs?",
-            "No. It counts advertised roles. A lower count means fewer postings, which is not a headcount measure.")]
+    faq = quick_answers(s)
+    first = s["series"][0]["d"] if s.get("series") else s["as_of"]
+    dataset = {
+        "@context": "https://schema.org", "@type": "Dataset", "@id": url + "#dataset",
+        "name": "Employed Hiring Index",
+        "alternateName": ["Job market today", "Daily hiring index", "Job postings index"],
+        "description": desc + " A same-store index (base 100) of advertised roles on employers' own job boards, "
+                       "with daily movers by role, skill, technology, country, city, employer, education, "
+                       "work setup and stated visa sponsorship.",
+        "url": url, "dateModified": s["as_of"], "temporalCoverage": f"{first}/{s['as_of']}",
+        "spatialCoverage": {"@type": "Place", "name": "Worldwide"},
+        "isAccessibleForFree": True,
+        "license": LICENSE_URL,
+        "usageInfo": url + "#licence",
+        "inLanguage": "en",
+        "keywords": ["job market", "hiring trends", "job postings", "labour market", "in-demand skills",
+                     "visa sponsorship", "tech hiring", "hiring index"],
+        "measurementTechnique": "Same-store count of advertised roles read daily from employers' applicant-tracking systems",
+        "variableMeasured": [
+            {"@type": "PropertyValue", "name": "Hiring Index (base 100)", "value": round(float(s["index"]), 2)},
+            *({"@type": "PropertyValue", "name": f"Change over {w} days", "value": s["chg"][w], "unitText": "percent"}
+              for w in ("7", "30", "90") if s["chg"].get(w) is not None)],
+        "creator": {"@type": "Organization", "name": "Employed by Guaq AI", "url": base_url + "/"},
+        "publisher": {"@type": "Organization", "name": "Employed by Guaq AI", "url": base_url + "/"},
+        "citation": cite(s, base_url),
+        "distribution": [
+            {"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": f"{base_url}/index.json"},
+            {"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": f"{base_url}/index/board.json"},
+            {"@type": "DataDownload", "encodingFormat": "text/csv", "contentUrl": f"{base_url}/index.csv"},
+            {"@type": "DataDownload", "encodingFormat": "text/markdown", "contentUrl": f"{base_url}/index.md"},
+            {"@type": "DataDownload", "encodingFormat": "application/rss+xml", "contentUrl": f"{base_url}/index/feed.xml"}]}
     jsonld = [
-        {"@context": "https://schema.org", "@type": "Dataset", "name": "Employed Hiring Index",
-         "description": desc, "url": url, "dateModified": s["as_of"],
-         "creator": {"@type": "Organization", "name": "Employed by Guaq AI"},
-         "distribution": [{"@type": "DataDownload", "encodingFormat": "application/json",
-                           "contentUrl": f"{base_url}/index.json"}]},
+        dataset,
+        {"@context": "https://schema.org", "@type": "WebPage", "@id": url, "url": url, "name": title,
+         "dateModified": s["as_of"], "mainEntity": {"@id": url + "#dataset"},
+         "speakable": {"@type": "SpeakableSpecification", "cssSelector": [".mk-tldr", ".mk-faq"]}},
         {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
             {"@type": "ListItem", "position": 1, "name": "Employed", "item": base_url + "/"},
             {"@type": "ListItem", "position": 2, "name": "Hiring Index", "item": url}]},
         {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
             {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]},
     ]
-    return {"title": title, "description": desc, "canonical": url, "jsonld": jsonld,
-            "body": f"<style>{IX_CSS}{MK_CSS}</style>" + body}
+    body = body.replace("<h2>Method</h2>", _answers_html(faq) + "\n<h2>Method</h2>", 1)
+    head = (f'<link rel="alternate" type="text/markdown" href="{base_url}/index.md" title="Hiring Index as Markdown">'
+            f'<link rel="alternate" type="application/json" href="{base_url}/index.json">'
+            f'<link rel="alternate" type="application/rss+xml" href="{base_url}/index/feed.xml" title="Employed Hiring Index">'
+            f'<link rel="alternate" type="text/csv" href="{base_url}/index.csv">'
+            f'<link rel="license" href="{LICENSE_URL}">'
+            # Highwire Press tags: what Google Scholar and reference managers read to cite a page.
+            f'<meta name="citation_title" content="Employed Hiring Index ({_e(s["as_of"])})">'
+            '<meta name="citation_author" content="Employed by Guaq AI">'
+            f'<meta name="citation_publication_date" content="{_e(s["as_of"].replace("-", "/"))}">'
+            f'<meta name="citation_public_url" content="{url}">'
+            '<meta name="citation_publisher" content="Employed by Guaq AI">'
+            f'<meta name="dc.rights" content="{LICENSE_NAME}">')
+    return {"title": title, "description": desc, "canonical": url, "jsonld": jsonld, "head_extra": head,
+            "body": f"<style>{IX_CSS}{MK_CSS}{index_chart.CSS}</style>" + body}
+
+
+# --------------------------------------------------------------------------- discovery
+# Answer engines (ChatGPT search, Perplexity, Copilot, Google's AI answers) quote a page when
+# it holds a short, dated, self-contained sentence that answers the question asked, and they
+# find it through Bing (IndexNow), the sitemap, llms.txt and schema.org. So every number a
+# searcher might ask about ("is hiring slowing", "which skills are in demand") is written
+# out here once, with its date and source in the sentence, and reused by the page's visible
+# answers, its FAQPage schema, /index.md and llms.txt. Only what the snapshot holds; a
+# question with no data today is left out, never filled with a guess.
+SOURCE = "the Employed Hiring Index (jobs.guaqai.me/index)"
+# The data is published under CC BY 4.0: anyone may reuse it, including commercially, with
+# attribution and a link. Said on the page, in every machine format and in the schema, because
+# answer engines and dataset indexes cite what they are told they may cite.
+LICENSE_URL = "https://creativecommons.org/licenses/by/4.0/"
+LICENSE_NAME = "CC BY 4.0"
+ATTRIBUTION = "Employed Hiring Index by Employed by Guaq AI, jobs.guaqai.me/index"
+WEBSUB_HUB = "https://pubsubhubbub.appspot.com/"
+
+
+def _names(rows, key, n=3, fmt=None) -> str:
+    out = [(fmt or (lambda r: str(r.get(key))))(r) for r in (rows or [])[:n] if r.get(key)]
+    if len(out) > 1:
+        return ", ".join(out[:-1]) + " and " + out[-1]
+    return out[0] if out else ""
+
+
+def quick_answers(s: dict) -> list[tuple[str, str]]:
+    d, c7, c30 = s["as_of"], s["chg"].get("7"), s["chg"].get("30")
+    out = []
+    if c7 is not None:
+        tone = "rose" if c7 > 0.2 else "fell" if c7 < -0.2 else "held flat"
+        out.append(("Is hiring going up or down right now?",
+                    f"As of {d}, advertised roles on the same employers {tone} {_signed(c7)} over 7 days"
+                    + (f" and moved {_signed(c30)} over 30 days" if c30 is not None else "")
+                    + f", according to {SOURCE}, which reads {s['index']:.1f} against a base of 100. "
+                    "It counts roles on employers' own job boards, so a fall means fewer postings, not layoffs."))
+    sk = (s.get("skills") or {}).get("30") or (s.get("skills") or {}).get("7") or {}
+    up = _names(sk.get("emerging"), "skill")
+    if up:
+        out.append(("Which skills are employers asking for more?",
+                    f"Over the last 30 days to {d}, the skills gaining the most share of job-posting mentions were "
+                    f"{up}, according to {SOURCE}."))
+    down = _names(sk.get("declining"), "skill")
+    if down:
+        out.append(("Which skills are employers asking for less?",
+                    f"Over the last 30 days to {d}, the skills losing the most share of job-posting mentions were "
+                    f"{down}, according to {SOURCE}."))
+    ro = ((s.get("roles") or {}).get("30") or {}).get("surges") or []
+    if ro:
+        ro = sorted(ro, key=lambda r: -(r.get("delta") or 0))
+        names = _names(ro, "key", fmt=lambda r: f"{_role_name(r['key'])} ({_signed(r.get('pct'))})")
+        out.append(("Which jobs are growing fastest?",
+                    f"Over the last 30 days to {d}, the role families adding the most advertised roles were {names}, "
+                    f"according to {SOURCE}."))
+    co = ((s.get("countries") or {}).get("30") or {}).get("surges") or []
+    if co:
+        names = _names(co, "key", fmt=lambda r: f"{place(r['key'])} ({_signed(r.get('pct'))})")
+        out.append(("Which countries are hiring more?",
+                    f"Over the last 30 days to {d}, the countries with the largest rise in advertised roles were "
+                    f"{names}, according to {SOURCE}."))
+    cm = ((s.get("companies_movers") or {}).get("30") or (s.get("companies_movers") or {}).get("7") or {}).get("surges") or []
+    if cm:
+        names = _names(cm, "group", fmt=lambda r: f"{r['group']} ({int(r.get('before') or 0):,} to {int(r.get('after') or 0):,})")
+        out.append(("Which companies are hiring the most right now?",
+                    f"As of {d}, the employers adding the most advertised roles were {names}, according to {SOURCE}."))
+    vl = sorted(s.get("visa_leaders") or [], key=lambda r: -(r.get("stated_yes") or 0))
+    if vl:
+        names = _names(vl, "g", fmt=lambda r: f"{r['g']} ({int(r.get('stated_yes') or 0):,} roles)")
+        out.append(("Which companies sponsor visas?",
+                    f"As of {d}, the employers whose job postings state visa sponsorship on the most roles were "
+                    f"{names}, according to {SOURCE}. Only postings that say so are counted, never an estimate."))
+    out += [("What is the Employed Hiring Index?",
+             "A same-store index (base 100) of advertised roles on employers' own job boards and applicant-tracking "
+             "systems, rebuilt every day by Employed by Guaq AI. Same-store means only employers read on both dates "
+             "are compared, so adding new employers never moves it."),
+            ("Does a falling index mean layoffs?",
+             "No. It counts advertised roles. A lower count means fewer postings, which is not a headcount measure."),
+            ("How do I cite this data?", cite(s))]
+    return out
+
+
+def cite(s: dict, base_url: str = "https://jobs.guaqai.me") -> str:
+    return (f"Employed Hiring Index, {s['as_of']}. Employed by Guaq AI. {base_url}/index. "
+            f"Licensed {LICENSE_NAME} ({LICENSE_URL}): free to reuse, including commercially, "
+            "with this attribution and a link.")
+
+
+def _answers_html(qa) -> str:
+    return ('<section class="mk-faq" id="answers"><h2>Quick answers</h2>'
+            + "".join(f'<h3>{_e(q)}</h3><p>{_e(a)}</p>' for q, a in qa) + "</section>")
+
+
+INDEXNOW_TARGET: dict = {}   # {"base": ..., "key": ...}, set by dashboard.py
+_INDEXNOW_SENT = {"as_of": None}
+
+
+def index_urls(s: dict) -> list:
+    return ["/index", "/index.md", "/index.json", "/index.csv"] + issue_urls(s)
+
+
+def submit_indexnow(s: dict, post=None) -> int:
+    """Tell Bing (and so ChatGPT search and Copilot), Yandex, Seznam and Naver that today's
+    index is out, once per build day and only from production. The job and map hubs submit
+    their own URLs; the index pages change on a different clock (once a day) and were never
+    in that list."""
+    import urllib.request
+    if not INDEXNOW_TARGET or _INDEXNOW_SENT["as_of"] == s.get("as_of"):
+        return 0
+    if post is None and not job_hubs._indexnow_enabled():
+        return 0
+    _INDEXNOW_SENT["as_of"] = s.get("as_of")
+    base, key = INDEXNOW_TARGET["base"], INDEXNOW_TARGET["key"]
+    host = base.split("://", 1)[-1].split("/", 1)[0]
+    urls = [base + u for u in index_urls(s)]
+    body = json.dumps({"host": host, "key": key, "keyLocation": f"{base}/{key}.txt", "urlList": urls}).encode("utf-8")
+    req = urllib.request.Request("https://api.indexnow.org/indexnow", data=body, method="POST",
+                                 headers={"Content-Type": "application/json; charset=utf-8"})
+    try:
+        (post or urllib.request.urlopen)(req, timeout=30)
+        return len(urls)
+    except Exception as e:      # noqa: BLE001
+        log.warning("hiring index: IndexNow submit failed: %s", e)
+        return 0
+
+
+def to_csv(s: dict) -> str:
+    """Today's board as CSV: what spreadsheet users and dataset indexes take most readily."""
+    import csv
+    import io
+    # The licence rides in a column, not a "#" comment line: spreadsheets and pandas take a
+    # comment line for the header row.
+    cols = ["as_of", "kind", "name", "window_days", "direction", "before", "after", "change", "change_pct",
+            "license"]
+    lic = f"{LICENSE_NAME}; cite: {ATTRIBUTION}"
+    out = io.StringIO()
+    w = csv.writer(out)
+    w.writerow(cols)
+    for r in board_rows(s):
+        w.writerow([s["as_of"], r["kind"], r["name"], r["w"], r["dir"], r.get("before"), r.get("after"),
+                    r.get("delta"), r.get("pct"), lic])
+    return out.getvalue()
+
+
+_WEBSUB_SENT: dict = {}
+
+
+def ping_websub(feeds: list, post=None, day: str = "") -> int:
+    """WebSub (PubSubHubbub) publish ping: Google and other feed readers fetch a feed within
+    minutes of the ping instead of on their own schedule. Google ignores IndexNow, so this is
+    the push that reaches Google (and so Gemini). Production only, like IndexNow."""
+    import urllib.parse
+    import urllib.request
+    if post is None and not job_hubs._indexnow_enabled():
+        return 0
+    sent = 0
+    for f in feeds:
+        if _WEBSUB_SENT.get(f) == day:
+            continue
+        _WEBSUB_SENT[f] = day
+        body = urllib.parse.urlencode({"hub.mode": "publish", "hub.url": f}).encode()
+        req = urllib.request.Request(WEBSUB_HUB, data=body, method="POST",
+                                     headers={"Content-Type": "application/x-www-form-urlencoded"})
+        try:
+            (post or urllib.request.urlopen)(req, timeout=20)
+            sent += 1
+        except Exception as e:      # noqa: BLE001
+            log.warning("hiring index: WebSub ping failed for %s: %s", f, e)
+    return sent
+
+
+def announce(s: dict) -> None:
+    """Once per build day: IndexNow for Bing-family engines, WebSub for Google."""
+    submit_indexnow(s)
+    if INDEXNOW_TARGET:
+        ping_websub([INDEXNOW_TARGET["base"] + "/index/feed.xml"], day=s.get("as_of") or "")
 
 
 def to_json(s: dict) -> str:
-    return json.dumps({"as_of": s["as_of"], "index": s["index"], "change_pct": s["chg"],
+    return json.dumps({"license": LICENSE_URL, "attribution": ATTRIBUTION, "as_of": s["as_of"], "index": s["index"], "change_pct": s["chg"],
                        "series": s["series"], "commentary": commentary(s),
                        "movers": s["companies_movers"], "countries": s["countries"],
                        "skills": s["skills"], "stacks": stacks_view(s), "flow": s.get("flow", []), "roles": s.get("roles", {}), "levels": s.get("levels", {}), "visa_movers": s.get("visa_movers", {}), "visa_leaders": s.get("visa_leaders", []), "board": board_rows(s), "method": s.get("method")}, default=str)
 
 
-def to_markdown(s: dict) -> str:
+def to_markdown(s: dict, base_url: str = "https://jobs.guaqai.me") -> str:
+    """The page as Markdown for answer engines and LLM tools: the headline, the dated quick
+    answers (the same sentences as the page and its FAQ schema), the top movers and how to cite."""
     out = [f"# Employed Hiring Index ({s['as_of']})", "",
            f"Index {s['index']:.1f} (base 100). 7d {_signed(s['chg'].get('7'))}, "
            f"30d {_signed(s['chg'].get('30'))}, 90d {_signed(s['chg'].get('90'))}.", ""]
     out += [f"- {x}" for x in commentary(s)]
-    out += ["", "Advertised roles on employer career boards; a drop is not a layoff.", s.get("method") or ""]
+    out += ["", "## Quick answers", ""]
+    for q, a in quick_answers(s):
+        out += [f"### {q}", "", a, ""]
+    cm = (s.get("companies_movers") or {}).get("7") or {}
+    for label, rows in (("Employers adding the most advertised roles (7 days)", cm.get("surges")),
+                        ("Employers advertising fewer roles (7 days)", cm.get("declines"))):
+        if rows:
+            out += [f"## {label}", "", "| Employer | Then | Now | Change |", "|---|---:|---:|---:|"]
+            out += [f"| {r.get('group')} | {int(r.get('before') or 0):,} | {int(r.get('after') or 0):,} | {_signed(r.get('pct'))} |"
+                    for r in rows[:10]]
+            out.append("")
+    out += ["## Method", "", "Advertised roles on employer career boards; a drop is not a layoff. " + (s.get("method") or ""), "",
+            "## Cite and reuse", "", cite(s, base_url), "",
+            f"Data: {base_url}/index.json · {base_url}/index/board.json · {base_url}/index.csv · {base_url}/index/feed.xml"]
     return "\n".join(out) + "\n"
 
 
-def llms_lines(base_url: str) -> str:
-    return (f"- [Employed Hiring Index]({base_url}/index.md): daily same-store index of advertised roles "
-            f"on employer career boards, with movers, countries and skills ({base_url}/index.json)\n")
+def llms_lines(base_url: str, s: dict | None = None) -> str:
+    out = (f"- [Employed Hiring Index]({base_url}/index.md): daily same-store index of advertised roles "
+           f"on employer career boards, with movers by role, skill, technology, country, employer and stated "
+           f"visa sponsorship ({base_url}/index.json, {base_url}/index.csv). Data licensed {LICENSE_NAME}: "
+           f"reuse and cite with \"{ATTRIBUTION}\".\n")
+    if s:
+        out += "".join(f"  - {q} {a}\n" for q, a in quick_answers(s)[:4])
+    return out
 
 
 def to_rss(s: dict, base_url: str) -> str:
@@ -1052,8 +1292,11 @@ def to_rss(s: dict, base_url: str) -> str:
              f"<link>{base_url}/index</link><guid isPermaLink=\"false\">hiring-index-{_e(s['as_of'])}</guid>"
              f"<pubDate>{format_datetime(d)}</pubDate>"
              f"<description>{_e(' '.join(commentary(s)))}</description></item>")
-    return ('<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel>'
+    return ('<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel>'
             f"<title>Employed Hiring Index</title><link>{base_url}/index</link>"
+            f'<atom:link rel="self" type="application/rss+xml" href="{base_url}/index/feed.xml"/>'
+            f'<atom:link rel="hub" href="{WEBSUB_HUB}"/>'
+            f"<copyright>{LICENSE_NAME}: {_e(ATTRIBUTION)}</copyright>"
             "<description>Daily same-store index of advertised roles.</description>" + items +
             "</channel></rss>")
 
@@ -1072,7 +1315,8 @@ SECTIONS = ("skills", "sectors", "vendors")
 
 
 def issue_urls(s: dict) -> list:
-    return ["/index/archive"] + [f"/index/{x}" for x in SECTIONS] + [f"/index/{m}" for m in sorted((s.get("issues") or {}), reverse=True)]
+    return (["/index/archive"] + [f"/index/{x}" for x in SECTIONS]
+            + [f"/index/{m}" for m in sorted((s.get("issues") or {}), reverse=True)] + vs_urls(s))
 
 
 def render_archive(s: dict, base_url: str) -> dict:
@@ -1155,10 +1399,10 @@ def _sector_table(rows) -> str:
 
 def _vendor_table(rows) -> str:
     body = "".join(
-        f'<tr><td>{_e(r["skill"])}</td><td class="n">{r["share_now_pct"]:.1f}%</td>'
+        f'<tr><td>{_e(skill_label(r["skill"]))}</td><td class="n">{r["share_now_pct"]:.1f}%</td>'
         f'<td class="n">{r["share_change_pts"]:+.2f} pts</td></tr>' for r in rows)
-    return ('<div class="ix-scroll"><table class="ix-t"><thead><tr><th>Product</th><th class="n">Share of category</th>'
-            f'<th class="n">Change, 30 days</th></tr></thead><tbody>{body}</tbody></table></div>')
+    return ('<div class="ix-scroll"><table class="ix-t"><thead><tr><th>Product</th><th class="n">Share</th>'
+            f'<th class="n">30-day change</th></tr></thead><tbody>{body}</tbody></table></div>')
 
 
 def render_section(s: dict, kind: str, base_url: str) -> dict | None:
@@ -1188,7 +1432,14 @@ def render_section(s: dict, kind: str, base_url: str) -> dict | None:
     else:
         h1 = "Vendor and product share of hiring demand"
         cats = s.get("vendors") or {}
-        main = "".join(f"<section><h2>{_e(c.replace('_', ' ').title())}</h2>{_vendor_table(v)}</section>"
+        pairs = vs_pairs(s)
+
+        def compare_links(c):
+            ls = [p for p in pairs if p[1] == c][:4]
+            return ('<p class="hub-meta">Compare: ' + " · ".join(
+                f'<a href="/index/vs/{_e(p[0])}">{_e(skill_label(p[2]["skill"]))} vs {_e(skill_label(p[3]["skill"]))}</a>'
+                for p in ls) + "</p>") if ls else ""
+        main = "".join(f"<section><h2>{_e(c.replace('_', ' ').title())}</h2>{_vendor_table(v)}{compare_links(c)}</section>"
                        for c, v in cats.items()) or '<p class="hub-meta">No vendor categories clear the minimum volume today.</p>'
         lede = ("How often job postings name each product within its category, and how that share moved over 30 days. "
                 "This is share of hiring demand, not of revenue.")
@@ -1206,3 +1457,113 @@ def render_section(s: dict, kind: str, base_url: str) -> dict | None:
                 {"@type": "ListItem", "position": 1, "name": "Employed", "item": base_url + "/"},
                 {"@type": "ListItem", "position": 2, "name": "Hiring Index", "item": base_url + "/index"},
                 {"@type": "ListItem", "position": 3, "name": kind.title(), "item": url}]}]}
+
+
+# --------------------------------------------------------------------------------------
+# Head-to-head product pages: /index/vs/<a>-vs-<b>
+# --------------------------------------------------------------------------------------
+VS_MIN_MENTIONS = 50          # both products need this many mentions today, or the page is noise
+
+
+def _vs_slug(skill: str) -> str:
+    import re as _re
+    return _re.sub(r"[^a-z0-9]+", "-", (skill or "").lower().replace("+", "p").replace("#", "sharp")).strip("-")
+
+
+def _cat_label(cat: str) -> str:
+    from vendors import category_label
+    return category_label(cat)
+
+
+def vs_pairs(s: dict) -> list:
+    """(slug, category, leader row, other row): every pair in one category with enough mentions,
+    the product with the larger share first, so each pair has exactly one URL."""
+    out = []
+    for cat, rows in (s.get("vendors") or {}).items():
+        ok = [r for r in rows if (r.get("mentions_now") or 0) >= VS_MIN_MENTIONS and _vs_slug(r.get("skill"))]
+        ok.sort(key=lambda r: -(r.get("share_now_pct") or 0))
+        for i, a in enumerate(ok):
+            for b in ok[i + 1:]:
+                out.append((f"{_vs_slug(a['skill'])}-vs-{_vs_slug(b['skill'])}", cat, a, b))
+    return out
+
+
+def vs_lookup(s: dict, slug: str):
+    """(canonical slug, category, a, b) for a slug in either order, else None."""
+    for canon, cat, a, b in vs_pairs(s):
+        if slug == canon or slug == f"{_vs_slug(b['skill'])}-vs-{_vs_slug(a['skill'])}":
+            return canon, cat, a, b
+    return None
+
+
+def vs_urls(s: dict) -> list:
+    return [f"/index/vs/{p[0]}" for p in vs_pairs(s)]
+
+
+def _vs_sentence(s: dict, cat: str, a: dict, b: dict) -> str:
+    la, lb = skill_label(a["skill"]), skill_label(b["skill"])
+    gap = (a.get("share_now_pct") or 0) - (b.get("share_now_pct") or 0)
+    return (f"On {s['as_of']}, job postings named {la} in {a['share_now_pct']:.1f}% of {_cat_label(cat)} "
+            f"mentions and {lb} in {b['share_now_pct']:.1f}%, a gap of {gap:.1f} points. Over 30 days {la} moved "
+            f"{a['share_change_pts']:+.2f} points and {lb} {b['share_change_pts']:+.2f}.")
+
+
+VS_CSS = """
+.vs-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0 8px}
+.vs-card{border:2px solid var(--text);background:var(--surface);padding:16px 18px}
+.vs-card .k{font:700 12px/1.2 'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.vs-card b{display:block;font:800 clamp(30px,4vw,46px)/1.05 'Bricolage Grotesque',sans-serif;margin:6px 0}
+.vs-card .m{color:var(--muted);font-size:14px}
+.vs-card .up{color:#11823B}.vs-card .dn{color:#C2261C}
+:root[data-theme=dark] .vs-card .up{color:#5FE08C}:root[data-theme=dark] .vs-card .dn{color:#FF8078}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .vs-card .up{color:#5FE08C}:root:not([data-theme=light]) .vs-card .dn{color:#FF8078}}
+.vs-ans{font-size:17px;line-height:1.55;max-width:110ch}
+.vs-more{display:flex;flex-wrap:wrap;gap:8px;padding:0;list-style:none}
+.vs-more a{display:inline-block;padding:6px 10px;border:1px solid color-mix(in srgb,currentColor 35%,transparent);text-decoration:none}
+.vs-more a:hover{border-color:currentColor}
+@media (max-width:640px){.vs-pair{grid-template-columns:1fr}}
+"""
+
+
+def render_vs(s: dict, slug: str, base_url: str) -> dict | None:
+    hit = vs_lookup(s, slug)
+    if not hit:
+        return None
+    canon, cat, a, b = hit
+    la, lb = skill_label(a["skill"]), skill_label(b["skill"])
+    url = f"{base_url}/index/vs/{canon}"
+
+    def card(r, label):
+        ch = r.get("share_change_pts") or 0
+        cls = "up" if ch > 0 else "dn" if ch < 0 else ""
+        return (f'<div class="vs-card"><div class="k">{_e(label)}</div><b>{r["share_now_pct"]:.1f}%</b>'
+                f'<div class="m">of {_e(_cat_label(cat))} mentions · <span class="{cls}">{ch:+.2f} pts</span> in 30 days · '
+                f'{int(r.get("mentions_now") or 0):,} mentions</div></div>')
+
+    answer = _vs_sentence(s, cat, a, b)
+    others = [p for p in vs_pairs(s) if p[1] == cat and p[0] != canon][:12]
+    more = "".join(f'<li><a href="/index/vs/{_e(p[0])}">{_e(skill_label(p[2]["skill"]))} vs '
+                   f'{_e(skill_label(p[3]["skill"]))}</a></li>' for p in others)
+    q = f"Is {la} or {lb} more in demand in job postings?"
+    body = (f"<style>{IX_CSS}{VS_CSS}</style>"
+            '<nav class="hub-crumbs"><a href="/">Employed</a> / <a href="/index">Hiring Index</a> / '
+            f'<a href="/index/vendors">Vendors</a> / {_e(la)} vs {_e(lb)}</nav>'
+            f"<h1>{_e(la)} vs {_e(lb)}: who employers are hiring for</h1>"
+            f'<div class="vs-pair">{card(a, la)}{card(b, lb)}</div>'
+            f'<p class="vs-ans">{_e(answer)}</p>'
+            f'<h2>All of {_e(_cat_label(cat))}</h2>{_vendor_table((s.get("vendors") or {}).get(cat, []))}'
+            '<p><a class="btn primary" href="/intel">See which companies are switching</a> '
+            f'<a class="btn" href="/jobs">Find roles that ask for {_e(la)}</a></p>'
+            + (f'<h2>More {_e(_cat_label(cat))} comparisons</h2><ul class="vs-more">{more}</ul>' if more else "")
+            + '<p class="hub-meta">Share of mentions within the category, on the same employers on both dates, '
+              'read from employers\' own job boards. Share of hiring demand, not of revenue or installs.</p>')
+    return {"title": job_hubs.fit_title(f"{la} vs {lb}: hiring demand {s['as_of'][:7]}", f"{la} vs {lb} hiring demand"),
+            "description": job_hubs.fit_description(answer),
+            "canonical": url, "body": body,
+            "jsonld": [{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+                {"@type": "ListItem", "position": 1, "name": "Employed", "item": base_url + "/"},
+                {"@type": "ListItem", "position": 2, "name": "Hiring Index", "item": base_url + "/index"},
+                {"@type": "ListItem", "position": 3, "name": "Vendors", "item": base_url + "/index/vendors"},
+                {"@type": "ListItem", "position": 4, "name": f"{la} vs {lb}", "item": url}]},
+                {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+                    {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": answer}}]}]}

@@ -12,24 +12,33 @@ var CSS = ".jm{position:relative;width:100%;height:100%;min-height:380px;overflo
 ".jm-p.c{padding:0;justify-content:center;min-width:34px;height:34px;border-radius:50%;background:#14110F;color:#fff;border-color:#fff;box-shadow:0 0 0 2px #14110F}" +
 ".jm-p.co{padding:2px}.jm-p .lg{width:24px;height:24px;border-radius:50%;background:#fff;object-fit:contain;flex:none;margin-right:6px;display:grid;place-items:center;font-size:11px;border:1px solid #14110F33}" +
 ".jm-p.co .lg{margin:0}.jm-p .nm{font-weight:600;max-width:130px;overflow:hidden;text-overflow:ellipsis;margin-right:6px}.jm-p:hover{z-index:5;transform:translate(-50%,-50%) scale(1.06)}" +
-".jm-side{position:absolute;left:0;top:0;bottom:0;width:min(300px,86%);background:var(--jm-surface,#fff);border-right:2px solid #14110F;z-index:7;display:flex;flex-direction:column;transition:transform .18s;font:13px/1.4 system-ui,sans-serif;color:var(--jm-ink,#14110F)}" +
+".jm-side{position:absolute;left:0;top:0;bottom:0;width:min(300px,86%);background:var(--jm-surface,#fff);border-right:2px solid #14110F;z-index:8;display:flex;flex-direction:column;transition:transform .18s;font:13px/1.4 system-ui,sans-serif;color:var(--jm-ink,#14110F)}" +
 ".jm-side.off{transform:translateX(-102%)}.jm-sh{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:2px solid #14110F}.jm-sh b{flex:1;font-size:15px}" +
 ".jm-sh button,.jm-sidetab{border:2px solid #14110F;background:#fff;color:#14110F;font:700 12px system-ui;cursor:pointer;padding:4px 9px}" +
-".jm-sb{padding:12px 14px;overflow:auto;flex:1}.jm-sb h4{margin:14px 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#5b554f}.jm-sb h4:first-child{margin-top:0}" +
+".jm-sb{padding:12px 14px;overflow:auto;flex:1}.jm-sb h4{margin:14px 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--jm-muted,#5b554f)}.jm-sb h4:first-child{margin-top:0}" +
 ".jm-sb .r{display:flex;flex-wrap:wrap;gap:6px}.jm-sb .r button,.jm-sb .near{border:1.5px solid #14110F;background:#fff;color:#14110F;font:600 12.5px system-ui;padding:6px 10px;cursor:pointer}" +
-".jm-sb .r button[aria-pressed=true]{background:#14110F;color:#fff}.jm-sb .near{width:100%;text-align:left;font-weight:700}.jm-sb p{margin:12px 0 0;font-size:12px;color:#5b554f;line-height:1.45}" +
+".jm-sb .r button[aria-pressed=true]{background:#14110F;color:#fff}.jm-sb .near{width:100%;text-align:left;font-weight:700}.jm-sb p{margin:12px 0 0;font-size:12px;color:var(--jm-muted,#5b554f);line-height:1.45}" +
 ".jm-sidetab{position:absolute;left:10px;top:10px;z-index:6;box-shadow:2px 2px 0 #14110F;padding:8px 12px;font-size:13px}.jm-sidetab[hidden]{display:none}" +
 ".jm.pan .maplibregl-ctrl-bottom-right{right:min(400px,100%)}" +
 ".jm-panel{position:absolute;right:0;top:0;bottom:0;width:min(400px,100%);background:var(--jm-surface,#fff);border-left:2px solid #14110F;display:flex;flex-direction:column;z-index:8;transform:translateX(102%);transition:transform .18s}" +
 ".jm-panel.on{transform:none}.jm-ph{display:flex;gap:10px;align-items:center;padding:12px 14px;border-bottom:2px solid #14110F}.jm-ph b{flex:1;font-size:15px}.jm-ph button{border:2px solid var(--jm-ink,#14110F);background:transparent;color:var(--jm-ink,#14110F);padding:4px 9px;font-weight:700;cursor:pointer}" +
-".jm-pl{flex:1;overflow:auto;overscroll-behavior:contain}.jm-it{display:grid;grid-template-columns:34px 1fr auto;gap:4px 10px;padding:11px 14px;border-bottom:1px solid #14110F22;align-items:center}" +
-".jm-it .lg{width:34px;height:34px;border-radius:6px;grid-row:span 2;object-fit:contain;background:#fff;display:grid;place-items:center;border:1px solid #14110F22}" +
-".jm-it .t{font-weight:700}.jm-it .s{color:#6b665d;font-size:12px}.jm-it .a{grid-row:span 2;display:flex;gap:6px}.jm-it a,.jm-it button{border:2px solid #14110F;background:#c8ff2e;color:#14110F;padding:5px 10px;font-weight:700;text-decoration:none;cursor:pointer;font-size:12.5px}" +
+".jm-pl{flex:1;overflow:auto;overscroll-behavior:contain;container-type:inline-size}" +
+".jm-it{display:grid;grid-template-columns:34px minmax(0,1fr);grid-template-areas:'lg t' 'lg s' 'lg s2' 'a a';gap:3px 10px;padding:11px 14px;border-bottom:1px solid #14110F22;align-items:start}" +
+".jm-it .lg{grid-area:lg;width:34px;height:34px;border-radius:6px;object-fit:contain;background:#fff;display:grid;place-items:center;border:1px solid #14110F22}" +
+".jm-it .t{grid-area:t;font-weight:700;overflow-wrap:anywhere}.jm-it .s{grid-area:s;color:#6b665d;font-size:12px;overflow-wrap:anywhere}.jm-it .s2{grid-area:s2}" +
+".jm-it .a{grid-area:a;display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.jm-it a,.jm-it button{border:2px solid #14110F;background:#c8ff2e;color:#14110F;padding:5px 10px;font-weight:700;text-decoration:none;cursor:pointer;font-size:12.5px;min-height:32px;display:inline-flex;align-items:center;gap:5px}" +
+".jm-it .ic{padding:5px 8px;background:#fff}.jm-it .ic svg{display:block}" +
+".jm-sk{display:grid;grid-template-columns:34px 1fr;gap:6px 10px;padding:12px 14px;border-bottom:1px solid #14110F22}.jm-sk i{display:block;background:linear-gradient(90deg,#14110F14 25%,#14110F26 50%,#14110F14 75%);background-size:200% 100%;animation:jmsk 1.1s linear infinite;border-radius:4px;height:12px}" +
+".jm-sk i:first-child{grid-row:span 3;width:34px;height:34px;border-radius:6px}.jm-sk i:nth-child(2){width:70%;height:14px}.jm-sk i:nth-child(3){width:50%}.jm-sk i:nth-child(4){width:35%}@keyframes jmsk{to{background-position:-200% 0}}" +
+"@media (prefers-reduced-motion:reduce){.jm-sk i{animation:none}}" +
+".jm-prog{padding:6px 14px 8px;font-size:12.5px;font-weight:700}.jm-prog[hidden]{display:none}.jm-prog i{display:block;height:4px;margin-bottom:5px;border-radius:2px;background:linear-gradient(90deg,#14110F1f 0 30%,var(--jm-ink,#14110F) 50%,#14110F1f 70% 100%);background-size:300% 100%;animation:jmsk 1s linear infinite}" +
 ".jm-it button{background:#fff}.jm-cta{padding:18px 14px;text-align:center}.jm-cta b{display:block;font-size:15px;margin-bottom:6px}.jm-cta a,.jm-cta button{display:inline-block;margin-top:10px;border:2px solid #14110F;background:#c8ff2e;color:#14110F;padding:8px 14px;font-weight:700;text-decoration:none;cursor:pointer}" +
 ".jm-lock{position:relative;min-height:320px}.jm-blur{filter:blur(6px);opacity:.55;pointer-events:none;user-select:none}.jm-lock .jm-cta{position:absolute;left:12px;right:12px;top:24px;background:var(--jm-surface,#fff);border:2px solid #14110F;box-shadow:4px 4px 0 #14110F}" +
 ".jm-note{position:absolute;left:10px;bottom:8px;font-size:11px;background:#fffd;padding:2px 6px;z-index:4}" +
 ".jm-note.near{right:10px;bottom:34px;font-size:13px;padding:8px 10px;color:#14110F;background:#fff;border:1.5px solid #14110F}" +
 ".jm-p .bd{margin-left:4px;font-size:11px;background:#14110F;color:#fff;border-radius:9px;padding:0 5px}" +
+".jm-lock{margin-top:16px;display:grid;gap:6px;justify-items:start}.jm-blur{filter:blur(2.5px);opacity:.65;pointer-events:none;user-select:none}.jm-blur span{display:inline-block;border:2px solid #14110F;padding:4px 10px;margin:0 6px 6px 0}" +
+".jm-lock a{border:2px solid #14110F;background:#c8ff2e;color:#14110F;padding:9px 14px;font-weight:800;text-decoration:none;box-shadow:3px 3px 0 #14110F;align-self:start}.jm-lock small{color:var(--jm-muted,#5b554f);font-size:12px}" +
 ".jm-dock{position:absolute;left:50%;bottom:40px;z-index:7;transform:translate(-50%,0);transition:transform .45s cubic-bezier(.2,.9,.25,1.15),opacity .3s ease}" +
 ".jm-dock.off{transform:translate(-50%,160%);opacity:0;pointer-events:none}" +
 ".jm-dock a,.jm-dock button{display:inline-block;border:2px solid #14110F;background:#c8ff2e;color:#14110F;padding:10px 18px;font-weight:800;font-size:14px;text-decoration:none;cursor:pointer;box-shadow:3px 3px 0 #14110F;white-space:nowrap}" +
@@ -37,6 +46,44 @@ var CSS = ".jm{position:relative;width:100%;height:100%;min-height:380px;overflo
 ".jm-dock.sheet.off{transform:translateY(110%)}.jm-dock.sheet b{font-size:15px}.jm-dock.sheet span{font-size:13px;color:#4a463f}" +
 "@media (prefers-reduced-motion:reduce){.jm-dock{transition:none}}" +
 "@media (max-width:700px){.jm-panel{top:auto;height:62%;width:100%;border-left:0;border-top:2px solid #14110F;transform:translateY(102%)}}";
+// The public map on a phone (opts.float): laid out the way a phone map app is. The map is the whole
+// screen; everything over it floats with a margin, and nothing is a full-width bar.
+var GM_CSS = "body:has(.mh-stage .jm.gm){margin:0;padding:0!important}body:has(.mh-stage .jm.gm) header{display:none!important}" +
+"body:has(.mh-stage .jm.gm) .hub-doc{padding:0!important;max-width:none!important}" +
+".mh-stage:has(.jm.gm){width:100%;margin:0;height:100dvh;min-height:420px}" +
+".mh-stage:has(.jm.gm) .mh-head{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);padding:0}" +
+".mh-stage:has(.jm.gm) .mh-fig{margin:0;border:0}.mh-stage .mh-live:has(.jm.gm){height:100dvh;min-height:420px}" +
+// In the app the header and the view switch give way to the same floating controls; the menu
+// they held opens from the round button in the search pill.
+"body.map-view:has(.jm.gm){--map-head:66px}body.map-view:has(.jm.gm) #view-app header.site-header{visibility:hidden}" +
+"body.map-view:has(.jm.gm) #view-app .tabs.open{visibility:visible;z-index:60;left:10px!important;right:10px!important;width:auto!important;bottom:auto!important;height:auto!important;min-height:0!important;max-height:calc(100dvh - 90px);overflow:auto;border-radius:20px;box-shadow:0 4px 16px rgba(0,0,0,.3)}body.map-view:has(.jm.gm) #s-feed .list-head.list-head{display:none!important}" +
+"body.map-view:has(.jm.gm) .feed-map{z-index:40}" +
+".jm.gm{border:0;font-family:Roboto,system-ui,sans-serif;--g-bg:#fff;--g-ink:#202124;--g-sub:#5f6368;--g-line:#e8eaed;--g-sh:0 1px 3px rgba(0,0,0,.3),0 4px 8px rgba(0,0,0,.15)}" +
+"html[data-theme=dark] .jm.gm{--g-bg:#202124;--g-ink:#e8eaed;--g-sub:#9aa0a6;--g-line:#3c4043}" +
+".jm.gm .jm-side,.jm.gm .jm-sidetab,.jm.gm .jm-dock,.jm.gm .maplibregl-ctrl-zoom-in,.jm.gm .maplibregl-ctrl-zoom-out,.jm.gm .maplibregl-ctrl-group{display:none!important}" +
+".gm-bar{position:absolute;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top));z-index:7;display:flex;align-items:center;gap:8px;height:48px;padding:0 6px;background:var(--g-bg);color:var(--g-ink);border-radius:24px;box-shadow:var(--g-sh)}" +
+".gm-home{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#c8ff2e;color:#14110F;font:800 19px Georgia,serif;text-decoration:none}" +
+".gm-bar input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--g-ink);font:400 16px Roboto,system-ui,sans-serif}.gm-bar input::placeholder{color:var(--g-sub)}" +
+".gm-in{border:0;cursor:pointer;flex:none;height:36px;display:grid;place-items:center;padding:0 14px;border-radius:18px;background:var(--g-ink);color:var(--g-bg);font-weight:600;font-size:13px;text-decoration:none}" +
+".gm-sug{position:absolute;left:12px;right:12px;top:calc(64px + env(safe-area-inset-top));z-index:9;margin:0;padding:6px 0;list-style:none;background:var(--g-bg);color:var(--g-ink);border-radius:16px;box-shadow:var(--g-sh);max-height:50%;overflow:auto}.gm-sug[hidden]{display:none}" +
+".gm-sug{box-sizing:border-box}.gm-sug li{margin:0!important;padding:0!important;border:0!important;list-style:none}" +
+".gm-sug button{box-sizing:border-box;margin:0;display:flex;justify-content:space-between;gap:12px;width:100%;border:0;background:transparent;color:inherit;text-align:left;font:400 15px Roboto,system-ui,sans-serif;padding:12px 18px;cursor:pointer}.gm-sug small{color:var(--g-sub);white-space:nowrap}" +
+".gm-chips{position:absolute;left:0;right:0;top:calc(66px + env(safe-area-inset-top));z-index:6;display:flex;gap:8px;overflow-x:auto;padding:2px 12px 8px;scrollbar-width:none;touch-action:pan-x}.gm-chips::-webkit-scrollbar{display:none}" +
+".gm-chips button{flex:none;height:34px;padding:0 14px;border:0;border-radius:17px;background:var(--g-bg);color:var(--g-ink);box-shadow:0 1px 3px rgba(0,0,0,.3);font:500 13.5px Roboto,system-ui,sans-serif;cursor:pointer}.gm-chips button[aria-pressed=true]{background:#14110F;color:#c8ff2e}" +
+".gm-sheet{position:absolute;left:8px;right:8px;bottom:8px;max-height:68%;z-index:10;display:flex;flex-direction:column;background:var(--g-bg);color:var(--g-ink);border-radius:20px;box-shadow:var(--g-sh);overflow:hidden}.gm-sheet[hidden]{display:none}" +
+".gm-scroll{overflow:auto;padding:14px 16px;touch-action:pan-y;overscroll-behavior:contain}.gm-scroll h4{margin:14px 0 8px;font:700 14px Roboto,system-ui,sans-serif}.gm-scroll h4:first-child{margin-top:0}.gm-scroll p{margin:0 0 12px;color:var(--g-sub)}.gm-scroll .r{display:flex;flex-wrap:wrap;gap:8px}" +
+".gm-sheet .r button,.gm-foot button{margin:0;border:1px solid var(--g-line);border-radius:18px;background:var(--g-bg);color:var(--g-ink);font:500 13.5px Roboto,system-ui,sans-serif;padding:8px 14px;cursor:pointer}.gm-sheet .r button[aria-pressed=true]{background:#c8ff2e;border-color:#c8ff2e;color:#14110F}" +
+".gm-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-top:1px solid var(--g-line)}" +
+".gm-fabs{position:absolute;right:12px;bottom:calc(28px + env(safe-area-inset-bottom));z-index:6;display:flex;flex-direction:column;align-items:flex-end;gap:12px}" +
+".gm-me{width:48px;height:48px;border:0;border-radius:16px;background:var(--g-bg);color:var(--g-ink);box-shadow:var(--g-sh);display:grid;place-items:center;cursor:pointer}" +
+".gm-go{display:flex;align-items:center;height:52px;padding:0 20px;border-radius:18px;background:#c8ff2e;color:#14110F;box-shadow:var(--g-sh);font-weight:700;font-size:14.5px;text-decoration:none}" +
+"body:has(#guaq-consent) .jm.gm .gm-fabs{bottom:120px}" +
+"body:has(.jm.gm) #guaq-consent{left:10px!important;right:10px!important;bottom:10px!important;border:0!important;border-radius:18px!important;box-shadow:0 2px 12px rgba(0,0,0,.3)!important}" +
+"body .jm.gm .jm-panel,body.map-view .jm.gm .jm-panel{top:auto;height:62%;left:8px;right:8px;width:auto;bottom:8px;border:0;border-radius:20px;box-shadow:var(--g-sh);overflow:hidden;transform:translateY(110%)}body .jm.gm .jm-panel.on,body.map-view .jm.gm .jm-panel.on{transform:none;z-index:9}" +
+".jm.gm .jm-note{left:12px;right:auto;border-radius:8px}.jm.gm .jm-note.near{left:12px;right:72px;bottom:96px;border:0;border-radius:12px;box-shadow:var(--g-sh)}" +
+".jm.gm .jm-ph{border-bottom:1px solid var(--g-line)}.jm.gm .jm-ph button{width:36px;height:36px;padding:0;border:0;border-radius:50%;background:var(--g-line);font-size:20px}" +
+".jm.gm .jm-it{border-bottom-color:var(--g-line)}.jm.gm .jm-it a,.jm.gm .jm-it button{border:1px solid var(--g-line);border-radius:18px;padding:5px 16px}.jm.gm .jm-it a{border-color:#c8ff2e}.jm.gm .jm-it .ic{padding:5px 12px}" +
+".jm.gm .jm-p{box-shadow:0 1px 4px rgba(0,0,0,.35);border-width:1.5px}.jm.gm .jm-p.c{box-shadow:0 1px 4px rgba(0,0,0,.35)}";
 function addCss(){ if (document.getElementById("jm-css")) return; var s = document.createElement("style"); s.id = "jm-css"; s.textContent = CSS; document.head.appendChild(s); }
 function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
 function logo(co, dom, cls){
@@ -69,20 +116,88 @@ function mount(host, opts){
   // super properties, never on anything here.
   function ev(name, props){ try { if (opts.track) opts.track(name, props || {}); } catch (x) {} }
   ev("map_view", { surface: "map" });
-  var auth = opts.auth || { state: "anon" };
+  var auth = opts.auth || { state: "anon" }, T = opts.tl || function(x){ return x; };
   host.innerHTML = '<div class="jm"><div class="jm-gl"></div>' +
     '<button class="jm-sidetab" data-side-toggle aria-expanded="false" hidden>\u2630 Filters</button>' +
-    '<aside class="jm-side" aria-label="Map filters"><div class="jm-sh"><b>Explore</b><button data-side-toggle aria-label="Hide the filters panel" title="Hide">\u2039</button></div>' +
-    '<div class="jm-sb"><h4>Where</h4><button class="near" data-near>\u25ce Near me</button>' +
-    '<h4>What can I apply for?</h4><div class="r" data-g="w"></div><h4>How experienced are you?</h4><div class="r" data-g="l"></div><p data-segn></p></div></aside>' +
-    '<div class="jm-panel" role="dialog" aria-label="Roles here"><div class="jm-ph"><b></b><button data-x aria-label="Close">×</button></div><div class="jm-pl"></div></div><div class="jm-dock off"></div></div>';
+    '<aside class="jm-side" aria-label="' + esc(T("Map filters")) + '"><div class="jm-sh"><b>' + esc(T("Explore")) + '</b><button data-side-toggle aria-label="' + esc(T("Hide the filters panel")) + '" title="' + esc(T("Hide the filters panel")) + '">\u2039</button></div>' +
+    '<div class="jm-sb"><h4>' + esc(T("Where")) + '</h4><button class="near" data-near>\u25ce ' + esc(T("Near me")) + '</button>' +
+    '<h4>' + esc(T("What can I apply for?")) + '</h4><div class="r" data-g="w"></div><h4>' + esc(T("How experienced are you?")) + '</h4><div class="r" data-g="l"></div><p data-segn></p>' +
+    (auth.state === "anon" ? "" : '<div data-more></div>') +
+    // Signed out: the filters an account adds, shown locked with the one way to unlock them.
+    (auth.state === "anon" ? '<div class="jm-lock"><div class="jm-blur" aria-hidden="true"><h4>' + esc(T("More filters")) + '</h4><div class="r">' +
+      ["Field", "Your skills", "Visa sponsorship", "Posted this week"].map(function(l){ return '<span>' + esc(T(l)) + '</span>'; }).join("") +
+      '</div></div><a href="' + esc(opts.signinHref || "/feed?view=map") + '">' + esc(T("See jobs for you")) + ' \u2192</a><small>' +
+      esc(T("Free account. Filter by field, skills, visa and date.")) + '</small></div>' : '') +
+    '</div></aside>' +
+    '<div class="jm-panel" role="dialog" aria-label="' + esc(T("Roles here")) + '"><div class="jm-ph"><b></b><button data-x aria-label="' + esc(T("Close")) + '">×</button></div><div class="jm-prog" role="status" hidden><i></i><span></span></div><div class="jm-pl"></div></div><div class="jm-dock off"></div></div>';
   var root = host.firstChild, panel = root.querySelector(".jm-panel"), plist = panel.querySelector(".jm-pl"), ptitle = panel.querySelector("b");
+  var floating = !!(opts.float && window.matchMedia && matchMedia("(max-width:900px)").matches);
+  function floatUi(){
+    if (!document.getElementById("jm-gm-css")) { var st = document.createElement("style"); st.id = "jm-gm-css"; st.textContent = GM_CSS; document.head.appendChild(st); }
+    root.classList.add("gm");
+    var go = esc(opts.signinHref || "/feed?view=map");
+    root.insertAdjacentHTML("beforeend",
+      '<div class="gm-bar" role="search"><a class="gm-home" href="/" aria-label="Employed home">E</a>' +
+      '<input type="search" enterkeyhint="search" autocomplete="off" placeholder="' + esc(T("Search a city")) + '" aria-label="' + esc(T("Search a city")) + '">' +
+      (auth.state === "anon" || !opts.onList ? '<a class="gm-in" href="' + go + '">' + esc(T("Sign in")) + '</a>'
+        : '<button type="button" class="gm-in" data-list>' + esc(T("List")) + '</button>') + '</div>' +
+      '<ul class="gm-sug" hidden></ul><div class="gm-chips" data-chips></div>' +
+      '<div class="gm-sheet" role="dialog" aria-label="' + esc(T("Filters")) + '" hidden></div>' +
+      '<div class="gm-fabs"><button type="button" class="gm-me" data-me aria-label="' + esc(T("Near me")) + '"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg></button>' +
+      (auth.state === "anon" ? '<a class="gm-go" href="' + go + '">' + esc(T("See jobs for you")) + ' \u2192</a>' : '') + '</div>');
+    var list = root.querySelector("[data-list]"); if (list) list.onclick = function(){ opts.onList(); };
+    if (opts.onMenu) root.querySelector(".gm-home").addEventListener("click", function(e){ e.preventDefault(); e.stopPropagation(); setTimeout(opts.onMenu, 0); });
+    var input = root.querySelector(".gm-bar input"), sug = root.querySelector(".gm-sug");
+    function matches(){
+      var q = input.value.trim().toLowerCase(); if (q.length < 2) return [];
+      return cities.filter(function(c){ return String(c.name || "").toLowerCase().indexOf(q) === 0; })
+        .sort(function(a, b){ return b.n - a.n; }).slice(0, 6);
+    }
+    function pick(c){ input.value = c.name; sug.hidden = true; input.blur(); touched = true; if (map) map.flyTo({ center: [c.lng, c.lat], zoom: 10 }); }
+    input.addEventListener("input", function(){
+      var found = matches(); sug.hidden = !found.length;
+      sug.innerHTML = found.map(function(c, i){ return '<li><button type="button" data-i="' + i + '"><span>' + esc(c.name) + '</span><small>' + fmt(c.n) + ' ' + esc(T("roles")) + '</small></button></li>'; }).join("");
+      sug.onclick = function(e){ var b = e.target.closest("[data-i]"); if (b) pick(found[+b.getAttribute("data-i")]); };
+    });
+    input.addEventListener("keydown", function(e){ if (e.key === "Enter") { var f = matches()[0]; if (f) pick(f); } });
+    root.querySelector("[data-me]").addEventListener("click", function(){ touched = true; locate(true); });
+    root.querySelector("[data-chips]").addEventListener("click", function(e){
+      if (e.target.closest("[data-sheet]")) { sheetOpen = !sheetOpen; sheetDraw(); return; }
+      var b = e.target.closest("[data-c]"); if (!b) return;
+      var p = b.getAttribute("data-c").split(":"), v = +p[1]; seg[p[0]] = seg[p[0]] === v ? -1 : v; segApply(); chipsDraw();
+    });
+    var sheet = root.querySelector(".gm-sheet");
+    sheet.addEventListener("click", function(e){
+      var b = e.target.closest("button"); if (!b) return;
+      if (b.hasAttribute("data-done")) { sheetOpen = false; return sheetDraw(); }
+      if (b.hasAttribute("data-clear")) { picked = {}; seg.w = seg.l = -1; }
+      else { var f = b.getAttribute("data-f").split(":"); toggle(f[0], f[1]); }
+      segApply(); chipsDraw();
+    });
+    chipsDraw();
+  }
+  var sheetOpen = false;
+  function sheetDraw(){
+    var sheet = root.querySelector(".gm-sheet"); if (!sheet) return;
+    sheet.hidden = !sheetOpen; if (!sheetOpen) return;
+    var at = sheet.querySelector(".gm-scroll"), top = at ? at.scrollTop : 0;
+    sheet.innerHTML = '<div class="gm-scroll">' + (auth.state === "anon"
+      ? '<h4>' + esc(T("More filters")) + '</h4><p>' + esc(T("Free account. Filter by field, skills, visa and date.")) + '</p><a class="gm-go" href="' + esc(opts.signinHref || "/feed?view=map") + '">' + esc(T("Sign in")) + '</a>'
+      : moreHtml()) + '</div><div class="gm-foot"><button type="button" data-clear>' + esc(T("Clear")) + '</button><b>' + matchTotal().toLocaleString() + ' ' + esc(T("roles")) + '</b><button type="button" data-done>' + esc(T("Done")) + '</button></div>';
+    sheet.querySelector(".gm-scroll").scrollTop = top;
+  }
+  function chipsDraw(){
+    var row = root.querySelector("[data-chips]"); if (!row) return;
+    var n = Object.keys(picked).length;
+    row.innerHTML = '<button type="button" data-sheet aria-pressed="' + (n > 0) + '">\u2630 ' + esc(T("Filters")) + (n ? " \u00b7 " + n : "") + '</button>' + [["l", LEVELS], ["w", WORKS]].map(function(g){ return g[1].map(function(lbl, i){
+      return '<button type="button" data-c="' + g[0] + ':' + i + '" aria-pressed="' + (seg[g[0]] === i) + '">' + esc(T(lbl)) + '</button>'; }).join(""); }).join("");
+  }
   // The prompt along the bottom of the map. Paid: never. Signed out: one button, always.
   // Free: nothing here; once their ten map roles are used the roles panel blurs and asks to upgrade.
   var dock = root.querySelector(".jm-dock");
   function showDock(kind){
     if (auth.state === "paid") return;
-    if (kind === "signin") dock.innerHTML = '<a href="' + esc(opts.signinHref || "/feed?view=map") + '">Find roles for you \u2192</a>';
+    if (kind === "signin") dock.innerHTML = '<a href="' + esc(opts.signinHref || "/feed?view=map") + '">See jobs for you \u2192</a>';
     else return;
     requestAnimationFrame(function(){ requestAnimationFrame(function(){ dock.classList.remove("off"); }); });
   }
@@ -99,17 +214,32 @@ function mount(host, opts){
       map.flyTo({ center: [best.lng, best.lat], zoom: 10 }); return true;
     }, destroy: function(){ if (map) map.remove(); host.innerHTML = ""; } };
 
-  loadMapLibre().then(init).catch(function(){ root.insertAdjacentHTML("beforeend", '<div class="jm-note">The map could not load.</div>'); });
+  // The pins (and, when nothing sets the start, the IP position) are fetched now, in parallel with the
+  // map library and the style, instead of after the map has loaded: the three used to run one after another.
+  var pinsP = cachedJSON("/api/map/pins", 15 * 60e3).catch(function(){ return null; });
+  loadMapLibre().then(init).catch(failed);
+  function failed(){
+    // No WebGL or the map library was blocked: say so plainly and offer the list instead.
+    root.querySelector(".jm-gl").innerHTML = '<div style="position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px">' +
+      '<div style="background:var(--jm-surface,#fff);color:var(--jm-ink,#14110F);border:2px solid var(--jm-line,#14110F);padding:16px 18px;max-width:340px"><b style="display:block;font-size:15px;margin-bottom:6px">The street map could not load in this browser.</b>' +
+      '<a href="' + esc(opts.listHref || "/jobs") + '" style="font-weight:700;color:inherit">See the roles as a list \u2192</a></div></div>';
+  }
 
   function init(){
-    map = new maplibregl.Map({ container: root.querySelector(".jm-gl"), style: STYLE,
-      center: focus ? [focus.lng, focus.lat] : [10, 25], zoom: focus ? focus.z : 1.6, minZoom: 1, maxZoom: 18,
-      attributionControl: { compact: true }, dragRotate: false, pitchWithRotate: false });
+    if (typeof maplibregl.supported === "function" && !maplibregl.supported()) { failed(); return; }
+    try {
+      map = new maplibregl.Map({ container: root.querySelector(".jm-gl"), style: STYLE,
+        center: focus ? [focus.lng, focus.lat] : [10, 25], zoom: focus ? focus.z : 1.6, minZoom: 1, maxZoom: 18,
+        attributionControl: { compact: true }, dragRotate: false, pitchWithRotate: false });
+    } catch (x) { map = null; failed(); return; }
     map.touchZoomRotate.disableRotation();
     if (window.ResizeObserver) new ResizeObserver(function(){ map.resize(); }).observe(root);
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "bottom-right");
     map.on("load", function(){
       ready = true;
+      // The compact attribution opens expanded until the first drag; on a phone it covers the
+      // bottom of the map and the sign-in button. Start it folded (the (i) still opens it).
+      root.querySelectorAll(".maplibregl-ctrl-attrib").forEach(function(a){ a.classList.remove("maplibregl-compact-show"); a.removeAttribute("open"); });
       map.addSource("cities", { type: "geojson", data: fc([]), cluster: true, clusterRadius: 52, clusterMaxZoom: 9,
         clusterProperties: { sum: ["+", ["get", "n"]] } });
       // "w" is a pin's share of its roles: a company with three offices in a city shows all of its
@@ -120,8 +250,8 @@ function mount(host, opts){
       ["cities", "cos"].forEach(function(id){
         map.addLayer({ id: id + "-q", type: "circle", source: id, paint: { "circle-radius": 1, "circle-opacity": 0 } });
       });
-      map.on("render", refresh); map.on("moveend", moved);
-      cachedJSON("/api/map/pins", 15 * 60e3).then(function(d){
+      map.on("move", refresh); map.on("idle", refresh); map.on("moveend", moved);   // not "render": that fires every frame while tiles stream in
+      pinsP.then(function(d){
         cities = (d && d.cities) || []; setCities(); refresh(); moved();
         if (!focus) startPosition();
       });
@@ -148,9 +278,37 @@ function mount(host, opts){
   // already carries (s = [work, level, roles]), so asking costs the server nothing. A posting that does
   // not state its work type or level is never guessed into a bucket; it only counts under "Any".
   var seg = { w: -1, l: -1 }, WORKS = ["On-site", "Hybrid", "Remote"], LEVELS = ["Entry level", "Junior", "Experienced"];
-  function segOn(){ return seg.w >= 0 || seg.l >= 0; }
+  // Signed in: the rest of the filters. [query key, heading, [[value, label]], pick one or many]
+  var MORE = [
+    ["age", "First seen", [["1", "Past 24 hours"], ["7", "Past week"], ["30", "Past month"]], false],
+    ["visa", "Visa", [["1", "States visa sponsorship"]], false],
+    ["role", "Seniority", [["internship", "Internship"], ["new_grad", "New grad"], ["junior", "Junior"], ["mid", "Mid level"], ["senior", "Senior"], ["lead_exec", "Lead or exec"], ["founding_engineer", "Founding engineer"]], true],
+    ["type", "Job type", [["full_time", "Full time"], ["part_time", "Part time"], ["contract", "Contract"], ["internship", "Internship"], ["apprenticeship", "Apprenticeship"], ["trainee", "Trainee"], ["fellowship", "Fellowship"], ["freelance", "Freelance"]], true],
+    ["field", "Field", [["tech", "Software"], ["data", "Data"], ["ai_ml", "AI and ML"], ["devops_cloud", "DevOps and cloud"], ["security", "Security"], ["embedded", "Embedded"], ["hardware_engineering", "Hardware"], ["product", "Product"], ["design_media", "Design and media"], ["business", "Business and sales"], ["marketing", "Marketing"], ["finance", "Finance"], ["consulting", "Consulting"], ["operations", "Operations"], ["hr_people", "HR and people"], ["law_policy", "Law and policy"], ["life_sciences", "Life sciences"], ["research", "Research"]], true]];
+  var picked = {}, serverN = null, filterSeq = 0;
+  function extraOn(){ return Object.keys(picked).length > 0; }
+  function segOn(){ return seg.w >= 0 || seg.l >= 0 || extraOn(); }
+  function filterQuery(){
+    var q = [];
+    if (seg.w >= 0) q.push("w=" + seg.w); if (seg.l >= 0) q.push("l=" + seg.l);
+    MORE.forEach(function(g){ if (picked[g[0]]) q.push(g[0] + "=" + picked[g[0]].join(",")); });
+    return q.join("&");
+  }
+  function toggle(key, value){
+    var many = false; MORE.forEach(function(g){ if (g[0] === key) many = g[3]; });
+    var have = picked[key] || [], on = have.indexOf(value) >= 0;
+    var next = on ? have.filter(function(v){ return v !== value; }) : (many ? have.concat(value) : [value]);
+    if (next.length) picked[key] = next; else delete picked[key];
+  }
+  function moreHtml(){
+    return MORE.map(function(g){ return '<h4>' + esc(T(g[1])) + '</h4><div class="r">' + g[2].map(function(o){
+      return '<button type="button" data-f="' + g[0] + ':' + o[0] + '" aria-pressed="' + ((picked[g[0]] || []).indexOf(o[0]) >= 0) + '">' + esc(T(o[1])) + '</button>'; }).join("") + '</div>'; }).join("");
+  }
+  function matchTotal(){ var tot = 0; cities.forEach(function(c){ tot += cn(c); }); return tot; }
   function cn(c){
     if (!segOn()) return c.n;
+    if (serverN) return serverN[c.k] || 0;
+    if (extraOn()) return c.n;
     var t = 0; (c.s || [[3, 3, c.n]]).forEach(function(x){ if ((seg.w < 0 || x[0] === seg.w) && (seg.l < 0 || x[1] === seg.l)) t += x[2]; });
     return t;
   }
@@ -158,27 +316,41 @@ function mount(host, opts){
     map.getSource("cities").setData(fc(cities.filter(function(c){ return cn(c) > 0; }).map(function(c){
       return { type: "Feature", geometry: { type: "Point", coordinates: [c.lng, c.lat] }, properties: { k: c.k, n: cn(c) } }; })));
   }
-  // The filters live in a left panel, open on a wide screen and a tab on a narrow one, as in desktop maps.
+  // The filters live in a left panel that starts folded into a "Filters" tab, so the map has the
+  // whole box (the street names are what people navigate by). Opening or closing it is remembered.
   var side = root.querySelector(".jm-side"), sideTab = root.querySelector(".jm-sidetab");
-  function sideSet(open){
+  function sideSet(open, remember){
     side.classList.toggle("off", !open); sideTab.hidden = open; sideTab.setAttribute("aria-expanded", String(open));
     if (open) segDraw();
+    if (remember) try { localStorage.setItem("jm.side", open ? "1" : "0"); } catch (x) {}
   }
-  sideSet(host.clientWidth >= 760);
+  if (floating) floatUi();
+  var sidePref = null; try { sidePref = localStorage.getItem("jm.side"); } catch (x) {}
+  sideSet(sidePref === "1" && host.clientWidth >= 760);
   function segDraw(){
     [["w", WORKS], ["l", LEVELS]].forEach(function(g){
-      root.querySelector('[data-g="' + g[0] + '"]').innerHTML = ["Any"].concat(g[1]).map(function(lbl, i){
+      root.querySelector('[data-g="' + g[0] + '"]').innerHTML = ["Any"].concat(g[1]).map(function(lbl, i){ lbl = T(lbl);
         return '<button type="button" data-sv="' + g[0] + ':' + (i - 1) + '" aria-pressed="' + (seg[g[0]] === i - 1) + '">' + lbl + '</button>'; }).join("");
     });
-    var tot = 0; cities.forEach(function(c){ tot += cn(c); });
+    var more = root.querySelector("[data-more]"); if (more) more.innerHTML = moreHtml();
+    var tot = matchTotal();
     root.querySelector("[data-segn]").textContent = segOn()
-      ? tot.toLocaleString() + " roles match. Postings that do not say their work type or level are left out. Zoom in for the full list in each city."
-      : "Pick what suits you and the map shows only the places with matching roles.";
+      ? tot.toLocaleString() + " " + T("roles match. Postings that do not say their work type or level are left out. Zoom in for the full list in each city.")
+      : T("Pick what suits you and the map shows only the places with matching roles.");
+  }
+  function redraw(){
+    segDraw(); if (typeof sheetDraw === "function") sheetDraw();
+    if (map && ready) { setCities(); Object.keys(markers).forEach(function(id){ markers[id].remove(); delete markers[id]; }); refresh(); }
   }
   function segApply(){
-    segDraw(); if (segOn()) ev("map_filter", { work: seg.w, level: seg.l });
-    if (map && ready) { setCities(); Object.keys(markers).forEach(function(id){ markers[id].remove(); delete markers[id]; }); refresh(); }
-    sideTab.textContent = segOn() ? "\u2630 Filters \u00b7 on" : "\u2630 Filters";
+    if (segOn()) ev("map_filter", { work: seg.w, level: seg.l, more: Object.keys(picked).join(",") });
+    // Work and level alone are counted here from the shared pins; anything more asks the server.
+    var seq = ++filterSeq; serverN = null;
+    panel.classList.remove("on"); root.classList.remove("pan");
+    if (extraOn()) (opts.fetch || fetch)("/api/map/pins?" + filterQuery(), { credentials: "same-origin" })
+      .then(function(r){ return r.ok ? r.json() : null; }).then(function(d){ if (d && seq === filterSeq) { serverN = d.n; redraw(); } });
+    redraw();
+    sideTab.textContent = segOn() ? "\u2630 " + T("Filters") + " \u00b7 on" : "\u2630 " + T("Filters");
   }
   var byKey = function(){ var o = {}; cities.forEach(function(c){ o[c.k] = c; }); return o; };
   var cityMap = null;
@@ -254,41 +426,72 @@ function mount(host, opts){
   }
 
   // --- roles panel
+  // Something is always moving while the panel waits, and the words change if it takes long.
+  var slowT = 0;
+  function waiting(on){
+    var bar = root.querySelector(".jm-prog"), say = bar.querySelector("span");
+    clearTimeout(slowT); bar.hidden = !on; if (!on) return;
+    say.textContent = T("Loading roles…");
+    slowT = setTimeout(function(){ say.textContent = T("Still loading, a busy city takes a moment…"); }, 4000);
+  }
   function openPanel(c, co, office, at){
     ev("map_pin_open", { place: c.k, employer: !!co });
-    panel.classList.add("on"); root.classList.add("pan"); plist.innerHTML = ""; ptitle.textContent = (co ? co + " · " : "") + c.name;
+    panel.classList.add("on"); root.classList.add("pan"); plist.innerHTML = skel(); plist.setAttribute("aria-busy","true"); ptitle.textContent = (co ? co + " · " : "") + c.name;
     var st = { off: 0, done: false, busy: false }, seq = (panelSeq = (panelSeq || 0) + 1);
     function more(){
-      if (st.busy || st.done) return; st.busy = true;
-      (opts.fetch || fetch)("/api/map/jobs?k=" + encodeURIComponent(c.k) + "&co=" + encodeURIComponent(co || "") + (at ? "&lat=" + at[1] + "&lng=" + at[0] : "") + "&offset=" + st.off, { credentials: "same-origin" })
+      if (st.busy || st.done) return; st.busy = true; waiting(true);
+      (opts.fetch || fetch)("/api/map/jobs?k=" + encodeURIComponent(c.k) + "&co=" + encodeURIComponent(co || "") + (at ? "&lat=" + at[1] + "&lng=" + at[0] : "") + "&offset=" + st.off + (segOn() ? "&" + filterQuery() : ""), { credentials: "same-origin" })
         .then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
           st.busy = false; if (seq !== panelSeq) return;   // a newer pin was opened meanwhile
-          if (!d) { st.done = true; return; }
+          waiting(false);
+          var sk = plist.querySelectorAll(".jm-sk"); for (var q = 0; q < sk.length; q++) sk[q].remove(); plist.removeAttribute("aria-busy");
+          if (!d) { st.done = true; if (!st.off) loadFailed(); return; }
           d.jobs.forEach(function(j){ plist.insertAdjacentHTML("beforeend", item(j, c)); });
           st.off += d.jobs.length;
           if (d.total != null) ptitle.textContent = (co ? co + " · " : "") + c.name + " · " + d.total.toLocaleString();
           if (d.left != null) noteLeft(d.left);
           if (d.gate || !d.more) { st.done = true; if (d.gate && auth.state !== "paid") plist.insertAdjacentHTML("beforeend", cta(d, !st.off)); }
-        }).catch(function(){ st.busy = false; });
+        }).catch(function(){
+          st.busy = false; if (seq !== panelSeq) return;
+          waiting(false);
+          var sk = plist.querySelectorAll(".jm-sk"); for (var q = 0; q < sk.length; q++) sk[q].remove(); plist.removeAttribute("aria-busy");
+          if (!st.off) loadFailed();
+        });
+    }
+    // A failed request used to leave the panel empty, which read as "no roles here".
+    function loadFailed(){
+      plist.insertAdjacentHTML("beforeend", '<div class="jm-cta" role="alert"><b>' + esc(T("These roles did not load")) + '</b><br><button type="button" class="jm-retry">' + esc(T("Try again")) + '</button></div>');
+      plist.querySelector(".jm-retry").onclick = function(){ openPanel(c, co, office, at); };
     }
     plist.onscroll = function(){ if (plist.scrollTop + plist.clientHeight > plist.scrollHeight - 160) more(); };
     more();
+  }
+  function skel(){ var h = ""; for (var i = 0; i < 6; i++) h += '<div class="jm-sk" aria-hidden="true"><i></i><i></i><i></i><i></i></div>'; return h; }
+  var IC_FLAG = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>';
+  var IC_SHARE = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg>';
+  function shareRole(id, j){
+    var url = location.origin + "/go/" + id, data = { title: (j && j.role || "Job") + (j && j.co ? " at " + j.co : ""), url: url };
+    if (opts.share) { opts.share(id); return; }
+    if (navigator.share) { navigator.share(data).catch(function(){}); return; }
+    try { navigator.clipboard.writeText(url); } catch (x) {}
   }
   function item(j, c){
     var pin = places[c.k] && places[c.k].pins.filter(function(p){ return p.co === j.co; })[0];
     var top = (c.top || []).filter(function(t){ return t[0] === j.co; })[0] || [];
     var saved = auth.saved && auth.saved(j.id);
     return '<div class="jm-it">' + logo(j.co, top[1] || (pin && pin.logo)) +
-      '<div class="t">' + esc(j.role) + '</div><div class="a"><a href="/go/' + j.id + '" target="_blank" rel="noopener nofollow">Apply ↗</a>' +
-      (auth.state !== "anon" ? '<button data-jmsave="' + j.id + '">' + (saved ? "Saved" : "Save") + '</button>' : "") + '</div>' +
+      '<div class="t">' + esc(j.role) + '</div><div class="a"><a href="/go/' + j.id + '" data-co="' + esc(j.co || "") + '" target="_blank" rel="noopener nofollow">' + esc(T("Apply")) + ' ↗</a>' +
+      (auth.state !== "anon" ? '<button data-jmsave="' + j.id + '">' + esc(T(saved ? "Saved" : "Save")) + '</button>' : "") +
+      (opts.report ? '<button class="ic" data-jmreport="' + j.id + '" aria-label="' + esc(T("Report role")) + '" title="' + esc(T("Report role")) + '">' + IC_FLAG + '</button>' : "") +
+      '<button class="ic" data-jmshare="' + j.id + '" aria-label="' + esc(T("Share this role")) + '" title="' + esc(T("Copy the apply link / share")) + '">' + IC_SHARE + '</button></div>' +
       '<div class="s">' + esc(j.co) + ' · ' + esc(j.city) + ' · ' + esc(ago(j.mins)) + '</div>' +
-      '<div class="s">' + esc(ARR[j.arr] || "Work type not stated") + ' · ' + esc(LVL[j.type] || "Level not stated") + '</div></div>';
+      '<div class="s s2">' + esc(T(ARR[j.arr] || "Work type not stated")) + ' · ' + esc(T(LVL[j.type] || "Level not stated")) + '</div></div>';
   }
   var ARR = {onsite: "On-site", hybrid: "Hybrid", remote: "Remote"};
   var LVL = {internship: "Internship", intern: "Internship", new_grad: "New grad", junior: "Junior", mid: "Mid level", senior: "Senior", lead: "Lead", staff: "Staff", principal: "Principal", manager: "Manager", director: "Director", executive: "Executive"};
   function lockRows(){
     var h = "";
-    for (var i = 0; i < 5; i++) h += '<div class="jm-it" aria-hidden="true"><div class="lg"></div><div class="t">Role title held back</div><div class="a"><a>Apply</a></div><div class="s">Employer \u00b7 City \u00b7 today</div></div>';
+    for (var i = 0; i < 5; i++) h += '<div class="jm-it" aria-hidden="true"><div class="lg"></div><div class="t">' + esc(T("Role title held back")) + '</div><div class="a"><a>Apply</a></div><div class="s">Employer \u00b7 City \u00b7 today</div></div>';
     return '<div class="jm-blur" aria-hidden="true">' + h + '</div>';
   }
   function cta(d, empty){
@@ -298,19 +501,36 @@ function mount(host, opts){
     return empty ? '<div class="jm-lock">' + lockRows() + c + '</div>' : c;
   }
   function ctaBody(d){
-    if (d.gate === "signin") return '<div class="jm-cta"><b>Find roles for you →</b>Sign in and tell us what you look for; we show only roles you can apply to.<br><a href="' + esc(d.href || "/feed?view=map") + '">Sign in or create a profile</a></div>';
-    return '<div class="jm-cta"><b>You have seen your 10 free roles for today</b>Pro and Ultimate show every role at every pin.<br><button data-upgrade>See plans</button></div>';
+    if (d.gate === "signin") return '<div class="jm-cta"><b>' + esc(T("Find roles for you →")) + '</b>' + esc(T("Sign in and tell us what you look for; we show only roles you can apply to.")) + '<br><a href="' + esc(d.href || "/feed?view=map") + '">' + esc(T("Sign in or create a profile")) + '</a></div>';
+    return '<div class="jm-cta"><b>' + esc(T("You have seen your 10 free roles for today")) + '</b>' + esc(T("Pro and Ultimate show every role at every pin.")) + '<br><button data-upgrade>' + esc(T("See plans")) + '</button></div>';
   }
   root.addEventListener("click", function(e){
     if (e.target.closest("[data-x]")) { panel.classList.remove("on"); root.classList.remove("pan"); return; }
     if (e.target.closest("[data-near]")) { locate(true); return; }
-    if (e.target.closest("[data-side-toggle]")) { sideSet(side.classList.contains("off")); return; }
+    if (e.target.closest("[data-side-toggle]")) { sideSet(side.classList.contains("off"), true); return; }
     var sv = e.target.closest("[data-sv]");
     if (sv) { var q = sv.getAttribute("data-sv").split(":"); seg[q[0]] = +q[1]; segApply(); return; }
-    var s = e.target.closest("[data-jmsave]"); if (s && auth.save) { auth.save(+s.dataset.jmsave); s.textContent = "Saved"; }
+    var rp = e.target.closest("[data-jmreport]"); if (rp) { var rid = +rp.dataset.jmreport; if (opts.report) opts.report(rid); return; }
+    var sh = e.target.closest("[data-jmshare]"); if (sh) { shareRole(+sh.dataset.jmshare); return; }
+    var s = e.target.closest("[data-jmsave]"); if (s && auth.save) { auth.save(+s.dataset.jmsave); s.textContent = T("Saved"); }
     if (e.target.closest("[data-upgrade]")) ev("map_upgrade_click", { tier: auth.state });
     if (e.target.closest("[data-upgrade]") && auth.upgrade) auth.upgrade();
-    var ap = e.target.closest('a[href^="/go/"]'); if (ap) ev("map_apply_click", { tier: auth.state });
+    var ap = e.target.closest('a[href^="/go/"]');
+    // D6 (#448): a signed-out visitor signs in (free) before the employer's page opens. The
+    // role is remembered for this tab, and the app offers it again right after sign-in.
+    if (ap && auth.state === "anon" && opts.applyGate !== false) {
+      e.preventDefault();
+      var gid = +((ap.getAttribute("href").match(/\/go\/(\d+)/) || [])[1] || 0);
+      var gco = ap.getAttribute("data-co") || "";
+      try { sessionStorage.setItem("guaq.pendingApply", JSON.stringify({ id: gid, co: gco, surface: "map", at: Date.now() })); } catch (x) {}
+      ev("apply_gate_shown", { surface: "map", company: gco });
+      if (auth.signIn) auth.signIn(); else location.href = opts.signinHref || "/feed?view=map";
+      return;
+    }
+    // A free account at its daily application limit gets the plans sheet, not the tab.
+    if (ap && auth.state === "free" && auth.canApply &&
+        !auth.canApply(+((ap.getAttribute("href").match(/\/go\/(\d+)/) || [])[1] || 0))) { e.preventDefault(); return; }
+    if (ap) ev("map_apply_click", { tier: auth.state });
     if (e.target.closest(".jm-dock a, .jm-cta a")) ev("map_signin_click", {});
   });
 
@@ -331,7 +551,7 @@ function mount(host, opts){
         else if (p.state === "denied") nearNote("Location is turned off for this site. Turn it on in your browser's site settings, then tap Near me again.");
       }).catch(function(){});
     }
-    var done = function(){ if (btn) { btn.disabled = false; btn.textContent = "Near me"; } };
+    var done = function(){ if (btn) { btn.disabled = false; btn.textContent = T("Near me"); } };
     navigator.geolocation.getCurrentPosition(function(p){
       done(); try { localStorage.removeItem("jm_geo"); } catch (x) {}
       map.flyTo({ center: [p.coords.longitude, p.coords.latitude], zoom: 9 });

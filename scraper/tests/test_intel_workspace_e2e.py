@@ -17,6 +17,9 @@ from pathlib import Path
 
 from playwright.async_api import async_playwright
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from server_wait import wait_listening
+
 PORT = 8097
 BASE = f"http://localhost:{PORT}"
 DASHBOARD = Path(__file__).parent.parent / "dashboard.py"
@@ -28,7 +31,7 @@ async def main():
     env.setdefault("ADMIN_EMAIL", "e2e-owner@test.local")
     env.setdefault("ADMIN_PASSWORD", "e2e-test-password")
     proc = subprocess.Popen([sys.executable, str(DASHBOARD), "--port", str(PORT)], env=env)
-    time.sleep(3.5)
+    wait_listening(PORT, proc)
     try:
         async with async_playwright() as p:
             browser = await p.chromium.launch(headless=True)
@@ -53,6 +56,9 @@ async def main():
             await page.wait_for_timeout(2500)
             cov = (await page.locator("#intelCoverage").inner_text()).strip()
             assert cov, "coverage banner rendered empty - gaps would read as real declines"
+            # The banner holds its place with "checking…" while loading (design brief I4, no
+            # layout shift); that placeholder must have been replaced by a real statement.
+            assert "checking" not in cov, f"coverage banner never left its loading state: {cov!r}"
             print(f"  [OK] coverage stated to the reader: {cov[:80]}")
 
             # The endpoint must not 500. It did: every ROUND()/AVG() column comes back
@@ -89,6 +95,7 @@ async def main():
             print("\n[OK] INTELLIGENCE WORKSPACE E2E PASSED")
     finally:
         proc.terminate()
+        proc.wait(timeout=15)   # the next suite reuses the port
 
 
 if __name__ == "__main__":

@@ -2,7 +2,6 @@
 
 Live job search for AI agents. [Employed by Guaq AI](https://jobs.guaqai.me) indexes roles verified on employers' own applicant-tracking boards (Greenhouse, Lever, Workday, Ashby, SmartRecruiters and more). This plugin connects your agent to it, so you can ask for jobs in plain language and get live roles with the employer's own apply link.
 
-<img src="assets/icon-512.png" alt="Employed by Guaq AI logo" width="96" height="96">
 
 ## What you get
 
@@ -46,7 +45,7 @@ Every route signs in with an Employed account (OAuth in the browser). API keys f
 
 ## Data this plugin sends
 
-When your agent calls a tool, the connector sends **the search filters and ids the agent chose** (for example `role_type=new_grad`, `location_scope=india`, a company name, a posting id) and your sign-in token to `https://jobs.guaqai.me`, plus, when you ask it to update your profile or tracker, the profile fields or status you agreed to. It does not send your resume file, conversation, or anything else from your machine. Skills are plain instructions; they contain no code. The optional `npx` launcher described in [docs/INSTALL.md](docs/INSTALL.md) runs the open-source `employed-mcp` package, pinned to an exact version, and talks to the same service.
+When your agent calls a tool, the connector sends **the search filters and ids the agent chose** (for example `role_type=new_grad`, `location_scope=india`, a company name, a posting id) and your sign-in token to `https://jobs.guaqai.me`, plus, when you ask it to update your profile or tracker, the profile fields or status you agreed to. Each tool also has two optional fields for usage analytics, which the agent may fill: `context` (a few words on why it is calling, with no personal details) and `conversation_id` (an id the service issued, to group one conversation's calls). Your resume file and the transcript of your conversation are not sent, and nothing is read from your machine. Skills are plain instructions; they contain no code. The optional `npx` launcher described in [docs/INSTALL.md](docs/INSTALL.md) runs the open-source `employed-mcp` package, pinned to an exact version, and talks to the same service.
 
 Read the [privacy policy](https://jobs.guaqai.me/privacy-policy) and [terms](https://jobs.guaqai.me/terms-of-service). Support: <https://jobs.guaqai.me/support> or support@guaqai.me.
 
@@ -64,11 +63,10 @@ Read the [privacy policy](https://jobs.guaqai.me/privacy-policy) and [terms](htt
 plugin.json, mcp.json  Agent Plugins 1.0.0 (Copilot CLI, Cursor, Kiro, Codex, Hermes, Qwen)
 .cursor-plugin/ .kimi-plugin/ .qoder-plugin/ .zcode-plugin/ .devin-plugin/ .minimax-plugin/ .plugin/   per-platform manifests
 skills/ agents/ commands/   shared content
-assets/ screenshots/   icons and store screenshots
-mcp-registry/          server.json for the official MCP Registry
+assets/              the plugin icon
 docs/                  install guide and marketplace research
 ```
 
 ## Version, license, changes
 
-Version 1.2.0. MIT licensed, see [LICENSE](LICENSE). Release notes in [CHANGELOG.md](CHANGELOG.md). Report security issues as described in [SECURITY.md](SECURITY.md).
+Version 1.5.1. MIT licensed, see [LICENSE](LICENSE). Release notes in [CHANGELOG.md](CHANGELOG.md). Report security issues as described in [SECURITY.md](SECURITY.md).

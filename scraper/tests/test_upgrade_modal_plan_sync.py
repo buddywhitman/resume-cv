@@ -21,15 +21,22 @@ class TestUpgradeModalWiring(unittest.TestCase):
         self.assertIn('case "pfUpgrade":', TPL)
         idx = TPL.index('case "pfUpgrade":')
         block = TPL[idx:idx + 350]
-        self.assertIn("renderPricing()", block)
-        self.assertIn('$("shPay").classList.add("on")', block)
+        self.assertIn('openPaywall("profile")', block)
+        self._open_paywall_renders_pricing()
 
     def test_tier_cta_free_calls_render_pricing(self):
         """Header tier CTA free branch must call renderPricing()."""
         idx = TPL.index('case "tierCta":')
         block = TPL[idx:idx + 300]
-        self.assertIn("renderPricing()", block)
-        self.assertIn('$("shPay").classList.add("on")', block)
+        self.assertIn('openPaywall("tier_cta")', block)
+        self._open_paywall_renders_pricing()
+
+    def _open_paywall_renders_pricing(self):
+        """openPaywall() is the one way into the sheet: fresh pricing first, then open."""
+        i = TPL.index("function openPaywall(")
+        body = TPL[i:TPL.index("\n}", i)]
+        self.assertLess(body.index("renderPricing()"), body.index('classList.add("on")'))
+        self.assertIn('$("shPay")', body)
 
     def test_dev_admin_plan_tier_fallback(self):
         """dev_admin fallback must check is_pro so pro tier is preserved."""
@@ -38,7 +45,10 @@ class TestUpgradeModalWiring(unittest.TestCase):
     def test_render_pricing_badge_and_buttons(self):
         """renderPricing must include CURRENT PLAN badge, active indicators, and accurate upgrade buttons."""
         self.assertIn('current-plan-badge', TPL)
-        self.assertIn('Upgrade to Ultimate ↗', TPL)
+        self.assertIn('"Upgrade to Ultimate"', TPL)
+        # D7 / BL-09: each paid plan offers monthly and yearly side by side.
+        self.assertIn('data-interval="monthly"', TPL)
+        self.assertIn('data-interval="annual"', TPL)
         self.assertIn('Manage subscription & billing in Profile', TPL)
 
 

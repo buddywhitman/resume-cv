@@ -7,7 +7,8 @@ with no city, a city name shared by two countries - gets None and stays off the 
 than being pinned somewhere plausible. A role offered in several cities is placed at the
 first one it names.
 
-Data: data/city_coords.json, built by scripts/maintenance/build_city_coords.py.
+Data: data/city_coords.json, built by scripts/maintenance/build_city_coords.py, and
+data/land_mask.json (Natural Earth land), built by scripts/maintenance/build_land_mask.py.
 """
 import json
 import os
@@ -17,6 +18,7 @@ from functools import lru_cache
 import sector_adapters
 
 _DATA = None
+_LAND = None
 _SEG_SPLIT = re.compile(r"[,/|;•·\n()]+")
 _TRIM = re.compile(r"^[\W\d_]+|[\W\d_]+$")
 
@@ -105,7 +107,23 @@ def job_geo(location, scope):
     return hit[3] if hit else None
 
 
-def land() -> dict:
-    """The map background: a bitmap of where people live (see build_city_coords.py)."""
-    d = _data()
-    return {k: d.get(k) for k in ("land", "land_w", "land_h", "land_deg", "source")}
+def land_mask() -> dict:
+    """data/land_mask.json: {"source", "fine": {deg, w, h, land}, "coarse": {...}}, or {}."""
+    global _LAND
+    if _LAND is None:
+        path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "land_mask.json")
+        try:
+            with open(path, encoding="utf-8") as f:
+                _LAND = json.load(f)
+        except (OSError, ValueError):
+            _LAND = {}
+    return _LAND
+
+
+def land(fine: bool = False) -> dict:
+    """The map background: a bitmap of land, 2-degree cells (or 0.5 with fine=True), from
+    Natural Earth coastlines (see build_land_mask.py)."""
+    m = land_mask()
+    g = m.get("fine" if fine else "coarse") or {}
+    return {"land": g.get("land"), "land_w": g.get("w"), "land_h": g.get("h"),
+            "land_deg": g.get("deg"), "source": m.get("source")}

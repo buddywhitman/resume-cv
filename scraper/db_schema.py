@@ -168,12 +168,22 @@ JOBS_INDEXES_SQL = """
 -- The aggregator filter is a chip on a feed that already filters on is_active;
 -- a partial index keeps it cheap without carrying the 98% of rows it never selects.
 CREATE INDEX IF NOT EXISTS idx_jobs_aggregator ON jobs (is_aggregator) WHERE is_active;
+-- The feed index reads every active id once a minute. Without this it fetched each heap row
+-- (9 s on the edge's disk); an index-only scan of this one takes 0.3 s.
+CREATE INDEX IF NOT EXISTS idx_jobs_active_id ON jobs (id) WHERE is_active;
 CREATE INDEX IF NOT EXISTS idx_jobs_scraped_at ON jobs(scraped_at DESC);
 CREATE INDEX IF NOT EXISTS idx_jobs_reviewed ON jobs(reviewed);
 CREATE INDEX IF NOT EXISTS idx_jobs_target_id ON jobs(target_id);
 CREATE INDEX IF NOT EXISTS idx_jobs_active_scraped ON jobs (is_active, scraped_at DESC);
 CREATE INDEX IF NOT EXISTS idx_jobs_domain ON jobs (industry_domain);
 CREATE INDEX IF NOT EXISTS idx_jobs_company ON jobs (company);
+-- The map's pin panel reads the newest few live roles at each of a city's location strings, so
+-- the index is ordered that way: one city was a sort of every matching row (p95 18 s on the
+-- edge, 24 Dec 2026). scraped_at, not last_seen_at: a column rewritten by every scrape would
+-- churn the index.
+DROP INDEX IF EXISTS idx_jobs_live_location;
+CREATE INDEX IF NOT EXISTS idx_jobs_live_loc_recent ON jobs (location, scraped_at DESC, id DESC)
+    WHERE is_active AND is_aggregator IS NOT TRUE;
 CREATE INDEX IF NOT EXISTS idx_jobs_role_type ON jobs (role_type);
 CREATE INDEX IF NOT EXISTS idx_jobs_location_scope ON jobs (location_scope);
 CREATE INDEX IF NOT EXISTS idx_jobs_work_arrangement ON jobs (work_arrangement);

@@ -138,8 +138,10 @@ class TestObNextMergedJump(unittest.TestCase):
 
 class TestLiveMatchCount(unittest.TestCase):
     def test_count_is_shown_on_real_questions_but_not_resume_confirm_referral(self):
-        body = _fn_body("head")
-        self.assertIn('["resume", "referral", "confirm"].indexOf(k) === -1', body)
+        # In the sticky footer beside Next since design brief O1, not under the question.
+        i = TPL.index("var countHTML = ")
+        body = TPL[i:TPL.index(";\n", i)]
+        self.assertIn('["resume", "confirm"].indexOf(k) === -1', body)
         self.assertIn('id="obMatchCount"', body)
 
     def test_query_maps_categories_cities_modes_and_routes_to_real_filter_params(self):

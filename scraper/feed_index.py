@@ -122,7 +122,16 @@ WHY_LABEL = [""] + [WHY[k] for k in WHY]
 
 class _Vocab:
     """String -> small int, in first-seen order."""
-    __slots__ = ("codes", "values")
+    __slots__ = ("codes", "values", "norm")
+
+    def memo(self, name: str) -> dict:
+        """A per-vocabulary cache keyed by code (normalised text for the D1 twin check). A
+        snapshot pickled before the slot existed gets an empty one."""
+        try:
+            d = self.norm
+        except AttributeError:
+            d = self.norm = {}
+        return d.setdefault(name, {})
 
     def __init__(self, first=()):
         self.codes, self.values = {}, []
@@ -164,6 +173,25 @@ class _Vocab:
 
 
 _TABLE_BUDGET = int(os.environ.get("FEED_INDEX_TABLE_MB", "48")) << 20
+
+
+_CO_SUFFIX = re.compile(r"\b(inc|incorporated|ltd|limited|pvt|private|llc|llp|plc|corp|corporation|co|"
+                        r"company|gmbh|ag|sa|bv|nv|pte|pty|srl|sas|oy|ab|as)\b")
+_NON_ALNUM = re.compile(r"[^a-z0-9]+")
+_TITLE_NOISE = re.compile(r"\([^)]*\)|\[[^\]]*\]|\b(?:req(?:uisition)?|job|ref)\s*(?:id|no|number)?\s*[#:.]?\s*"
+                          r"[a-z0-9-]*\d[a-z0-9-]*|\b(?:id)\s*[#:]?\s*\d+|\b[a-z]?-?\d{4,}\b")
+
+
+def _norm_company(name: str) -> str:
+    """'Acme Technologies Pvt. Ltd.' and 'ACME TECHNOLOGIES' read as one employer."""
+    s = _NON_ALNUM.sub(" ", (name or "").lower())
+    return " ".join(_CO_SUFFIX.sub(" ", s).split())
+
+
+def _norm_title(title: str) -> str:
+    """'Data Engineer (Remote) - R12345' and 'data engineer' read as one title."""
+    s = _TITLE_NOISE.sub(" ", (title or "").lower())
+    return " ".join(_NON_ALNUM.sub(" ", s).split())
 
 
 def _nbytes(v) -> int:
@@ -575,6 +603,58 @@ class FeedIndex:
             self.v_loc.append_only()
         self._tok_titles = len(titles)
 
+    def agg_twin_mask(self) -> np.ndarray:
+        """Job-board (aggregator) rows we also hold from the employer's own board (D1, #443): the
+        same employer and title after normalising, in the same location scope (or any scope when
+        the re-post states none). The feed shows the employer's own posting and drops the
+        re-post; a re-post with no direct twin stays, labelled "via a job board".
+
+        Only employers that have aggregator rows are examined, so this costs a few ms even on
+        the full index. Cached per snapshot; sync_alive clears it, so a twin that closes lets
+        its re-post back in."""
+        def build():
+            out = np.zeros(self.n, dtype=bool)
+            agg = self.agg == 1
+            if not agg.any():
+                return out
+            # Normalise each distinct company and title once, then work on dense integer keys.
+            # The vocabularies are append-only and shared by every delta built on them, so the
+            # normalised text is memoised on the vocabulary: a refresh normalises only new values.
+            def dense(codes, vocab, fn):
+                memo = vocab.memo(fn.__name__)
+                vals = vocab.values
+                uniq, inv = np.unique(codes, return_inverse=True)
+                ids, norm = {}, np.empty(len(uniq), dtype=np.int64)
+                for j, code in enumerate(uniq):
+                    code = int(code)
+                    k = memo.get(code)
+                    if k is None:
+                        k = memo[code] = fn(vals[code])
+                    norm[j] = ids.setdefault(k, len(ids)) if k else -1
+                return norm[inv]
+            live = np.flatnonzero(self.alive)
+            cn_live = dense(self.company[live], self.v_company, _norm_company)
+            agg_cn = cn_live[(self.agg[live] == 1) & (cn_live >= 0)]
+            keep = np.isin(cn_live, agg_cn)             # employers (by normalised name) with a re-post
+            idx, cn = live[keep], cn_live[keep]
+            if not len(idx):
+                return out
+            tn = dense(self.title[idx], self.v_title, _norm_title)
+            sc = self.scope[idx].astype(np.int64)
+            ok = (cn >= 0) & (tn >= 0)
+            # Multipliers sized from the data: distinct companies x titles x scopes stays far
+            # below 2^63 (10^6 x 10^6 x 10^3 = 10^15).
+            pair = cn * (int(tn.max()) + 1) + tn
+            scoped = pair * (int(sc.max()) + 1) + sc
+            is_agg = self.agg[idx] == 1
+            direct = ok & ~is_agg
+            hit = np.isin(scoped, scoped[direct])
+            null_scope = self.v_scope.code(NULL)
+            hit |= (sc == null_scope) & np.isin(pair, pair[direct])
+            out[idx[ok & is_agg & hit]] = True
+            return out
+        return self._cached(("aggtwin",), build)
+
     def sync_alive(self, active_ids: np.ndarray):
         """Flip rows that are no longer active (the stale sweep, a deactivation)."""
         if not self.n:
@@ -975,6 +1055,9 @@ _EPOCH_HI = 4102444800          # 2100-01-01
 # penalty (suitability_scorer.age_penalty).
 _RECENCY_DAYS = np.array([3, 7, 14, 30, 60, 120])
 _RECENCY_PTS = np.array([0, -6, -12, -18, -24, -36, -48], dtype=np.int32)
+# Points alone did not stop a 140-day-old posting leading Best match, so within each match group
+# anything listed in the last STALE_LISTING_DAYS goes ahead of anything older.
+STALE_LISTING_DAYS = 60
 
 
 # --- who can realistically be considered: field-of-study gates ------------------------------
@@ -1263,6 +1346,7 @@ class Engine:
         never-empty fallback the tier (0 can take it, 1 only by loosened routes)."""
         m = ix.alive.copy()
         m &= ~((ix.agg == 1) & (ix.seen < now - STALE_AGGREGATOR_S))
+        m &= ~ix.agg_twin_mask()          # D1: the employer's own posting wins over its re-post
         m &= ~((ix.seen > 0) & (ix.seen < now - STALE_ROW_S))
         allowed = education_allowed(p.get("education") or "")
         if allowed:
@@ -1546,7 +1630,7 @@ class Engine:
             else:
                 tier_all = np.where(route, 0, 1).astype(np.int8)
                 if int(np.count_nonzero(elig)) > int(np.count_nonzero(strict)):
-                    relaxed = ["where you can work (roles you can take first)"]
+                    relaxed = ["work authorisation"]
                 else:
                     elig = strict
         sub = np.flatnonzero(elig)
@@ -1807,15 +1891,16 @@ class Engine:
         else:
             # One packed int64 key, one stable argsort (a lexsort over eight keys cost several
             # times more on the widest feeds). Most significant first:
-            #   tier 1 bit | band 2 | skills 2 | closeness 10 | rank 18 (descending) | age 30
+            #   tier 1 bit | band 2 | old listing 1 | skills 2 | closeness 9 | rank 18 (descending) | age 30
             # Exact rows carry zeros in the loosening fields, so they order by rank then age.
-            loose = np.where(exact, 0, np.minimum(closeness.astype(np.int64), 1023))
+            loose = np.where(exact, 0, np.minimum(closeness.astype(np.int64), 511))
             k_sk = np.where(exact, 0, 3 + sk_key).astype(np.int64)          # 0..3, skills first
             # Age is the posting date where the employer states one, else when we first saw it.
             age = np.clip(age_s.astype(np.int64), 0, (1 << 30) - 1)
             fresh_rank = rank + _RECENCY_PTS[np.searchsorted(_RECENCY_DAYS, age // 86400)]
             k_rank = (_RANK_SPAN - 1 - np.clip(fresh_rank.astype(np.int64) + _RANK_OFFSET, 0, _RANK_SPAN - 1))
-            skey = ((tier.astype(np.int64) << 62) | (band.astype(np.int64) << 60) | (k_sk << 58)
+            old = (age // 86400 > STALE_LISTING_DAYS).astype(np.int64)
+            skey = ((tier.astype(np.int64) << 62) | (band.astype(np.int64) << 60) | (old << 59) | (k_sk << 57)
                    | (loose << 48) | (k_rank << 30) | age)
             order = np.argsort(skey, kind="stable")
         # One row per identical posting. An employer that posts the same role several times

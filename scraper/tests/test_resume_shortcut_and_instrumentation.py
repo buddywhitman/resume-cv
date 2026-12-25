@@ -83,15 +83,14 @@ class TestStepsProducesTheShortenedListWhenActive(unittest.TestCase):
         # ...which lists work authorisation among the blank screens unless the CV made it clear.
         self.assertIn('out.push("workauth")', _fn_body("resumeBlankSteps"))
 
-    def test_the_shortcut_still_respects_referral_and_routes_conditionals(self):
-        """The shortcut is a shorter LIST, not a different set of rules - a referral
-        code already on the profile or an unambiguous work-location answer must still
-        skip their steps inside the shortened path too."""
+    def test_the_shortcut_still_respects_the_routes_conditional(self):
+        """The shortcut is a shorter LIST, not a different set of rules - an unambiguous
+        work-location answer must still skip its step inside the shortened path too."""
         body = _fn_body("steps")
         i = body.index("resumeShortcutActive()")
         shortcut_block = body[i:body.index("return st;", i)]
         self.assertIn("abroadIsAmbiguous()", shortcut_block)
-        self.assertIn("p.referred_by_code", shortcut_block)
+        self.assertNotIn('"referral"', shortcut_block)   # the code is entered on the profile
 
     def test_the_full_list_is_still_reachable_after_the_shortcut_branch(self):
         """`return st` inside the `if` must not accidentally also short-circuit the

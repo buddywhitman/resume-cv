@@ -81,7 +81,10 @@ class TestSignedOutRaceIsFixed(unittest.TestCase):
         # `Clerk.signOut()` with no callback is only safe when its result is awaited -
         # otherwise Clerk performs its own navigation to an unconfigured default.
         calls = re.findall(r"(await\s+)?Clerk\.signOut\(([^)]*)\)", _code_only(TPL))
-        self.assertGreaterEqual(len(calls), 3, "expected to find every known call site")
+        # The buttons go through signOutTo(), which makes the one callback call itself.
+        helper_sites = len(re.findall(r"signOutTo\(\"", _code_only(TPL)))
+        self.assertGreaterEqual(len(calls) + helper_sites, 3,
+                                "expected to find every known call site")
         for awaited, args in calls:
             bare_and_unawaited = not args.strip() and not awaited
             self.assertFalse(bare_and_unawaited,

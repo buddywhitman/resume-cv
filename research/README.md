@@ -39,7 +39,7 @@ cannot be recovered. That is why the liveness sweep logs to the ledger from its 
    model, rubric version and agreement with humans (see the labelling protocol). The system under
    test never calls one.
 7. **Conduct is part of the method.** Anything that touches a third party (probing postings, reading
-   boards) follows [ethics.md](ethics.md) and `docs/compliance/`.
+   boards) follows [ethics.md](ethics.md) and the compliance audits in the private `Guaq-AI/guaq` repository (`ventures/employed/business/compliance/`).
 
 ## Venues
 

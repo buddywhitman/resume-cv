@@ -162,7 +162,55 @@ VENDOR_PATTERNS = {k: re.compile(v[2], re.I) for k, v in VENDOR_DEFS.items()}
 VENDOR_HINTS = {k: v[1] for k, v in VENDOR_DEFS.items()}
 VENDOR_CATEGORY = {k: v[0] for k, v in VENDOR_DEFS.items()}
 
+# Skills the core tagger (hierarchical_tagger.TECH_KEYWORDS) already writes into tech_stack,
+# which belong in a category's denominator even though this file has no pattern for them.
+# Without them "language" held only scala/ruby/php/csharp/matlab/..., so a share "of all
+# languages" was a share of the niche ones: MATLAB read +11 pts and C# -20 pts on /index/vendors
+# while Python, Java, Go and TypeScript were missing from the table altogether.
+CATEGORY_CORE: dict[str, tuple[str, ...]] = {
+    "language": ("python", "java", "javascript", "typescript", "go", "cpp", "rust", "kotlin",
+                 "swift", "react", "vue", "angular"),
+}
+
 # category -> [vendor, ...]; the grouping that turns a word count into a market-share claim.
 CATEGORY_MEMBERS: dict[str, list[str]] = {}
+for _cat, _core in CATEGORY_CORE.items():
+    CATEGORY_MEMBERS.setdefault(_cat, []).extend(_core)
 for _name, (_cat, _h, _p) in VENDOR_DEFS.items():
     CATEGORY_MEMBERS.setdefault(_cat, []).append(_name)
+
+# How a tag reads on a page. Anything missing is shown as its tag.
+SKILL_LABEL: dict[str, str] = {
+    "python": "Python", "java": "Java", "javascript": "JavaScript", "typescript": "TypeScript",
+    "go": "Go", "cpp": "C++", "rust": "Rust", "kotlin": "Kotlin", "swift": "Swift", "react": "React",
+    "vue": "Vue", "angular": "Angular", "csharp": "C#", "scala": "Scala", "ruby": "Ruby", "php": "PHP",
+    "matlab": "MATLAB", "julia": "Julia", "solidity": "Solidity", "r_lang": "R", "nextjs": "Next.js",
+    "svelte": "Svelte", "tailwind": "Tailwind", "terraform_cdk": "CDK", "powerbi": "Power BI",
+    "bigquery": "BigQuery", "dbt": "dbt", "clickhouse": "ClickHouse", "duckdb": "DuckDB",
+    "pytorch": "PyTorch", "cuda": "CUDA", "aws": "AWS", "gcp": "Google Cloud", "azure": "Azure",
+    "kubernetes": "Kubernetes", "docker": "Docker", "llm": "LLMs", "sql": "SQL", "nosql": "NoSQL",
+    "fpga": "FPGA", "cadence_eda": "Cadence", "synopsys_eda": "Synopsys", "siemens_eda": "Siemens EDA",
+    "systemverilog": "SystemVerilog", "verilog": "Verilog", "vhdl": "VHDL", "uvm": "UVM",
+    "tsmc_process": "TSMC process", "jquery": "jQuery", "graphql": "GraphQL", "mongodb": "MongoDB",
+    "postgresql": "PostgreSQL", "postgres": "PostgreSQL", "mysql": "MySQL", "nodejs": "Node.js",
+    "node": "Node.js", "html": "HTML", "css": "CSS", "gpu": "GPU", "ios": "iOS", "api": "API",
+    "sap": "SAP", "salesforce": "Salesforce", "servicenow": "ServiceNow", "github": "GitHub",
+    "gitlab": "GitLab", "openai": "OpenAI", "tensorflow": "TensorFlow", "numpy": "NumPy",
+    "dynamodb": "DynamoDB", "cockroachdb": "CockroachDB", "oracle_db": "Oracle Database",
+}
+
+
+# A category as it reads inside a sentence ("share of data platform mentions"), acronyms kept.
+CATEGORY_LABEL = {"ai_ml": "AI and ML", "bi": "BI", "data_eng": "data engineering", "data_platform": "data platform",
+                  "database": "database", "eda": "EDA", "enterprise_app": "enterprise app", "fintech": "fintech",
+                  "infra": "infrastructure", "language": "language", "observability": "observability",
+                  "security": "security"}
+
+
+def category_label(cat: str) -> str:
+    return CATEGORY_LABEL.get(cat) or cat.replace("_", " ")
+
+
+def skill_label(tag) -> str:
+    t = str(tag or "")
+    return SKILL_LABEL.get(t.lower()) or (t[:1].upper() + t[1:] if t.islower() and len(t) > 3 else t)

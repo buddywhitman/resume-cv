@@ -1,8 +1,8 @@
 """A referral link is "/?r=<code>" (see genLink in dashboard_template.html). Someone who
 clicked one has already supplied the code by that click; showing them an empty referral
 step and asking them to find and re-type it is asking them to redo what the link just
-did. The code is captured from the URL at parse time and the referral step is skipped
-once it's on the profile.
+did. The code is captured from the URL at parse time and saved with the onboarding answers;
+there is no referral step, and a code typed later goes in the card on the profile.
 
 Static/structural checks on the template rather than a full node harness (see
 tests/js/i18n_detection.test.js for that pattern) - steps() pulls in enough surrounding
@@ -72,12 +72,12 @@ class TestReferredVisitorIsToldTheyWereInvited(unittest.TestCase):
         self.assertIn("openClerkAuth('sign-up')", bar)
 
 
-class TestReferralStepSkippedWhenCodeIsKnown(unittest.TestCase):
-    def test_referral_step_is_conditional_on_referred_by_code(self):
-        i = TPL.index('function steps(){')
-        steps_body = TPL[i:TPL.index("\nfunction ", i + 10)]
-        self.assertIn('if (!p.referred_by_code && referralStillUseful()) st.push({ k: "referral" });', steps_body)
-
+class TestNoReferralStep(unittest.TestCase):
+    def test_onboarding_has_no_referral_step(self):
+        """The code is entered on the profile; a link's code is saved with the answers."""
+        self.assertNotIn('st.push({ k: "referral" })', TPL)
+        self.assertIn('id="pfRefForm"', TPL)
+        self.assertIn('"/api/referrals/redeem"', TPL)
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

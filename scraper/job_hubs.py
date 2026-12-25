@@ -1,5 +1,5 @@
 """Public, server-rendered job-market pages: /jobs, /jobs/<place>, /jobs/<place>/<field>,
-/jobs/visa-sponsorship/<place>, /jobs/entry-level/<place>.
+/jobs/visa-sponsorship/<place>, /jobs/visa-sponsorship/<place>/<field>, /jobs/entry-level/<place>, /jobs/at/<employer>.
 
 Why these exist: the index holds ~480k live roles, and none of them was reachable by a
 search engine or an AI answer engine. The sitemap listed 13 URLs. Someone asking "nursing
@@ -25,12 +25,21 @@ import re
 import threading
 import time
 
+import links
 import taxonomy
 
 HUB_MIN_PLACE = 30          # roles before a country gets a page
 HUB_MIN_CELL = 15           # roles before a country x field gets a page
 HUB_MIN_SPECIAL = 10        # stated-sponsorship / entry-level roles before those hubs exist
-LISTING_SIZE = 50
+HUB_MIN_COMPANY = 10        # live direct roles before an employer gets /jobs/at/<employer>
+# A page exists from the HUB_MIN_* above, but is offered to search engines only from these.
+# 2026-12-20: Google stopped indexing almost the whole site, which then listed about 19,000
+# templated place and field pages; many held a few dozen roles and little else of their own.
+HUB_INDEX_MIN_CELL = 100
+HUB_INDEX_MIN_SPECIAL = 50
+HUB_INDEX_MIN_COMPANY = 25
+# Enough to show the page is real and current, and to be cited; the full, filtered list is the product.
+LISTING_SIZE = 25
 INDEX_TTL_S = 3600
 PAGE_TTL_S = 3600
 
@@ -140,6 +149,13 @@ def _fields() -> dict:
 
 
 FIELDS = _fields()
+
+
+def _cta_link(spec: dict) -> str:
+    """The hub's sign-up link: search attribution plus the hub's own intent (D3, #445), so the
+    first feed after sign-up opens on this page's place, field and level."""
+    q = links.intent_query(spec, PLACES, FIELDS)
+    return "/?utm_source=seo&utm_medium=hub&utm_campaign=jobs" + ("&" + q if q else "")
 FIELD_BY_SLUG = {slug: path for path, (slug, _n) in FIELDS.items()}
 TOPIC_BY_SLUG = {**{slug: path for path, slug in TOPICS.items()}, **{c["slug"]: p for p, c in SETS.items()}}
 SPECIAL = {"visa-sponsorship": "Visa-sponsored", "entry-level": "Entry-level"}
@@ -167,7 +183,7 @@ GROUP BY 1, 2, 3, 4
 
 def build_index(cur) -> dict:
     cur.execute(INDEX_SQL)
-    place, cell, visa, entry, fresh = {}, {}, {}, {}, {}
+    place, cell, visa, entry, fresh, vcell = {}, {}, {}, {}, {}, {}
     for sc, root, l2, l3, n, n_visa, n_entry, seen in cur.fetchall():
         if sc not in PLACES:
             continue
@@ -179,6 +195,8 @@ def build_index(cur) -> dict:
         for path in (root, l2, l3):
             if path in FIELDS:
                 cell[(sc, path)] = cell.get((sc, path), 0) + n
+                if n_visa:
+                    vcell[(sc, path)] = vcell.get((sc, path), 0) + n_visa
     cur.execute(f"SELECT category_path, COUNT(*) FROM jobs WHERE {LIVE_DIRECT} "
                 "AND category_path = ANY(%s) GROUP BY 1", (list(TOPICS),))
     topic = {p: n for p, n in cur.fetchall() if n >= HUB_MIN_TOPIC}
@@ -205,12 +223,27 @@ def build_index(cur) -> dict:
         for sc, k in cur.fetchall():
             if sc in PLACES:
                 cell[(sc, path)] = k
+    # Employers (/jobs/at/<slug>): "<employer> jobs" is the commonest job search there is, and
+    # the answer is the employer's own board, which is exactly what we hold.
+    cur.execute(f"""SELECT company, COUNT(*), MAX(COALESCE(last_seen_at, scraped_at)) FROM jobs
+                    WHERE {LIVE_DIRECT} AND company IS NOT NULL AND company <> ''
+                    GROUP BY 1 HAVING COUNT(*) >= %s""", (HUB_MIN_COMPANY,))
+    company = {}
+    for name, n, seen in cur.fetchall():
+        slug = slugify(name)
+        # Two spellings can share a slug; the bigger board keeps it, the other has no page.
+        if slug and (slug not in company or n > company[slug]["n"]):
+            company[slug] = {"name": name, "n": n, "seen": seen}
     return {
+        "company": company,
         "topic": topic,
         "gfield": {f: n for f, n in gfield.items() if n >= HUB_MIN_CELL and f.count("/") < 2},
         "place": {s: n for s, n in place.items() if n >= HUB_MIN_PLACE},
         "cell": {k: n for k, n in cell.items() if n >= HUB_MIN_CELL and place.get(k[0], 0) >= HUB_MIN_PLACE},
         "visa": {s: n for s, n in visa.items() if n >= HUB_MIN_SPECIAL},
+        # A field's sponsored roles in one place (/jobs/visa-sponsorship/<place>/<field>): "data
+        # science jobs with visa sponsorship in Germany" is what a person needing a visa searches.
+        "vcell": {k: n for k, n in vcell.items() if n >= HUB_MIN_SPECIAL and visa.get(k[0], 0) >= HUB_MIN_SPECIAL},
         "entry": {s: n for s, n in entry.items() if n >= HUB_MIN_SPECIAL},
         "fresh": fresh,
         "built_at": datetime.datetime.now(datetime.timezone.utc),
@@ -300,6 +333,14 @@ def resolve(path: str, index: dict) -> dict | None:
     parts = [p for p in path.split("/") if p][1:]   # drop "jobs"
     if not parts:
         return {"kind": "root"}
+    if len(parts) == 2 and parts[0] == "at":
+        c = index.get("company", {}).get(parts[1])
+        return {"kind": "company", "slug": parts[1], "company": c["name"]} if c else None
+    if len(parts) == 3 and parts[0] == "visa-sponsorship":
+        scope, field = PLACE_BY_SLUG.get(parts[1]), FIELD_BY_SLUG.get(parts[2])
+        if scope and field and (scope, field) in index.get("vcell", {}):
+            return {"kind": "vfield", "scope": scope, "field": field}
+        return None
     if len(parts) == 2 and parts[0] in SPECIAL:
         scope = PLACE_BY_SLUG.get(parts[1])
         key = "visa" if parts[0] == "visa-sponsorship" else "entry"
@@ -337,6 +378,8 @@ def url_for(spec: dict) -> str:
         return f"/jobs/{FIELDS[spec['field']][0]}"
     if k == "gfield":
         return f"/jobs/new-grad/{FIELDS[spec['field']][0]}"
+    if k == "company":
+        return f"/jobs/at/{spec['slug']}"
     place = PLACES[spec["scope"]][0]
     if k == "place":
         return f"/jobs/{place}"
@@ -344,23 +387,47 @@ def url_for(spec: dict) -> str:
         return f"/jobs/new-grad/{place}"
     if k == "cell":
         return f"/jobs/{place}/{FIELDS[spec['field']][0]}"
+    if k == "vfield":
+        return f"/jobs/visa-sponsorship/{place}/{FIELDS[spec['field']][0]}"
     return f"/jobs/{'visa-sponsorship' if k == 'visa' else 'entry-level'}/{place}"
 
 
+def indexable(spec: dict, index: dict) -> bool:
+    """Whether a hub holds enough to be worth a search result. Thin ones stay up and linked."""
+    k = spec["kind"]
+    if k == "cell":
+        return index["cell"].get((spec["scope"], spec["field"]), 0) >= HUB_INDEX_MIN_CELL
+    if k == "vfield":
+        return index.get("vcell", {}).get((spec["scope"], spec["field"]), 0) >= HUB_INDEX_MIN_SPECIAL
+    if k in ("visa", "entry"):
+        return index[k].get(spec["scope"], 0) >= HUB_INDEX_MIN_SPECIAL
+    if k == "company":
+        return index.get("company", {}).get(spec["slug"], {}).get("n", 0) >= HUB_INDEX_MIN_COMPANY
+    return True
+
+
 def all_urls(index: dict) -> list:
-    """(url, lastmod) for every hub, for the sitemap."""
+    """(url, lastmod) for every indexable hub, for the sitemap and IndexNow."""
     out = [("/jobs", index["built_at"])]
     for sc in index["place"]:
         out.append((url_for({"kind": "place", "scope": sc}), index["fresh"].get(sc)))
     for (sc, field) in index["cell"]:
-        out.append((url_for({"kind": "cell", "scope": sc, "field": field}), index["fresh"].get(sc)))
+        if indexable({"kind": "cell", "scope": sc, "field": field}, index):
+            out.append((url_for({"kind": "cell", "scope": sc, "field": field}), index["fresh"].get(sc)))
     for path_ in index.get("topic", {}):
         out.append((url_for({"kind": "topic", "field": path_}), index["built_at"]))
     for f in index.get("gfield", {}):
         out.append((url_for({"kind": "gfield", "field": f}), index["built_at"]))
     for kind in ("visa", "entry"):
         for sc in index[kind]:
-            out.append((url_for({"kind": kind, "scope": sc}), index["fresh"].get(sc)))
+            if indexable({"kind": kind, "scope": sc}, index):
+                out.append((url_for({"kind": kind, "scope": sc}), index["fresh"].get(sc)))
+    for (sc, field) in index.get("vcell", {}):
+        if indexable({"kind": "vfield", "scope": sc, "field": field}, index):
+            out.append((url_for({"kind": "vfield", "scope": sc, "field": field}), index["fresh"].get(sc)))
+    for slug, c in index.get("company", {}).items():
+        if indexable({"kind": "company", "slug": slug}, index):
+            out.append((url_for({"kind": "company", "slug": slug}), c["seen"]))
     return out
 
 
@@ -369,6 +436,9 @@ def _where(spec: dict) -> tuple[str, list]:
     # `location_scope = 'multiple'` arm: lets the planner BitmapOr two scans of the
     # location_scope btree instead of reading the whole table for location_scopes.
     conds, params = [LIVE_DIRECT], []
+    if spec.get("company"):
+        conds.append("company = %s")
+        params.append(spec["company"])
     if spec.get("scope"):
         conds.append("(location_scope = %s OR (location_scope = 'multiple' AND location_scopes @> ARRAY[%s]))")
         params += [spec["scope"], spec["scope"]]
@@ -381,7 +451,7 @@ def _where(spec: dict) -> tuple[str, list]:
     elif spec.get("field"):
         conds.append("(category_path = %s OR category_path LIKE %s)")
         params += [spec["field"], spec["field"] + "/%"]
-    if spec["kind"] == "visa":
+    if spec["kind"] in ("visa", "vfield"):
         conds.append("visa_supported IS TRUE")
     if spec["kind"] == "entry":
         conds.append("role_type IN ('internship', 'new_grad')")
@@ -405,13 +475,36 @@ def page_data(cur, spec: dict) -> dict:
     cur.execute(f"SELECT company, COUNT(*) FROM jobs WHERE {where} GROUP BY 1 ORDER BY 2 DESC LIMIT 8", params)
     top = cur.fetchall()
     cur.execute(f"""
-        SELECT title, company, location, url, scraped_at, work_arrangement,
+        SELECT title, company, location, '/go/' || id || '?s=hub' AS apply, scraped_at, work_arrangement,
                visa_supported, salary_min, salary_max, salary_currency, salary_period, role_type
         FROM jobs WHERE {where} ORDER BY scraped_at DESC, id DESC LIMIT {LISTING_SIZE}""", params)
     rows = cur.fetchall()
-    return {"n": n, "companies": companies, "visa_yes": visa_yes, "visa_no": visa_no,
-            "remote": remote, "hybrid": hybrid, "entry": entry, "paid": paid,
-            "seen": seen, "top": top, "rows": rows}
+    out = {"n": n, "companies": companies, "visa_yes": visa_yes, "visa_no": visa_no,
+           "remote": remote, "hybrid": hybrid, "entry": entry, "paid": paid,
+           "seen": seen, "top": top, "rows": rows}
+    if spec["kind"] == "company":
+        out.update(company_flow(cur, spec["company"]))
+    return out
+
+
+def company_flow(cur, company: str) -> dict:
+    """What an employer's board did this week, and where and in what it is hiring. Opened is
+    first seen on the employer's own board; closed is taken down there (docs/liveness.md)."""
+    cur.execute(f"""SELECT COUNT(*) FILTER (WHERE scraped_at >= NOW() - INTERVAL '7 days' AND is_active),
+                           COUNT(*) FILTER (WHERE closed_at >= NOW() - INTERVAL '7 days')
+                    FROM jobs WHERE company = %s AND is_aggregator IS NOT TRUE""", (company,))
+    opened, closed = cur.fetchone()
+    cur.execute(f"""SELECT sc, COUNT(*) FROM jobs,
+                   unnest(CASE WHEN cardinality(location_scopes) > 0 THEN location_scopes
+                               ELSE ARRAY[location_scope] END) AS sc
+                   WHERE {LIVE_DIRECT} AND company = %s AND sc IS NOT NULL
+                     AND sc NOT IN ('unspecified', 'multiple', '') GROUP BY 1 ORDER BY 2 DESC LIMIT 6""", (company,))
+    places = [(sc, k) for sc, k in cur.fetchall() if sc in PLACES]
+    cur.execute(f"""SELECT split_part(category_path, '/', 1), COUNT(*) FROM jobs
+                    WHERE {LIVE_DIRECT} AND company = %s AND category_path IS NOT NULL
+                    GROUP BY 1 ORDER BY 2 DESC LIMIT 6""", (company,))
+    fields = [(f, k) for f, k in cur.fetchall() if f in FIELDS]
+    return {"opened_7d": opened or 0, "closed_7d": closed or 0, "places": places, "fields": fields}
 
 
 # --- rendering ----------------------------------------------------------------------------
@@ -430,12 +523,16 @@ def subject(spec: dict) -> tuple[str, str]:
         return f"{FIELDS[spec['field']][1]} jobs", "worldwide"
     if k == "gfield":
         return f"New grad {FIELDS[spec['field']][1]} jobs", "worldwide"
+    if k == "company":
+        return f"{spec['company']} jobs", ""
     place = PLACES[spec["scope"]][1] if spec.get("scope") else ""
     where = "remote" if spec.get("scope") == "remote" else f"in {place}"
     if k == "cell":
         return f"{FIELDS[spec['field']][1]} jobs", where
     if k == "visa":
         return "Jobs with visa sponsorship", where
+    if k == "vfield":
+        return f"{FIELDS[spec['field']][1]} jobs with visa sponsorship", where
     if k == "entry":
         return "Entry-level jobs and internships", where
     return "Jobs", where
@@ -488,8 +585,93 @@ def _fmt_pay(lo, hi, cur, per) -> str:
     return f"{(cur or '').upper()} {rng}{('/' + per) if per else ''}".strip()
 
 
+LIST_BREAK = 8          # roles shown before the first Pro call to action
+
+
+def _cta_band(spec: dict, placement: str) -> str:
+    """The free sign-up and the Pro plans, side by side. `plans=1` opens the pricing table."""
+    link = _cta_link(spec)
+    return ('<aside class="hub-band"><p><b>Free shows your top 15 matches, with 10 applications a day.</b> Pro shows every role you\'re '
+            'eligible for and tells you when a company you follow posts.</p><p class="hub-band-btns">'
+            f'<a class="btn primary" href="{_e(link)}" data-carry data-cta="free" data-placement="{placement}">Start free</a>'
+            f'<a class="btn" href="{_e(link + "&plans=1")}" data-carry data-cta="plans" data-placement="{placement}">See Pro plans</a>'
+            '</p></aside>')
+
+
+def _hero(spec: dict, label: str) -> str:
+    """The first sign-up button, under the lede: most visitors arrive from search or an AI answer
+    on a phone and leave without scrolling to the listing."""
+    return (f'<div class="hub-hero"><a class="btn primary" href="{_e(_cta_link(spec))}" data-carry data-cta="free" '
+            f'data-placement="top">{_e(label)} →</a>'
+            '<p>Filtered by your work authorisation, location and level. Free, no card.</p></div>')
+
+
+# A phone-width bar that appears once the first button has scrolled away, and a follow-on link under
+# the role a visitor has just opened (it opens in a new tab, so this page is still here afterwards).
+HUB_NUDGE_JS = """(function(){var h=document.querySelector('.hub-hero'),s=document.querySelector('.hub-sticky');if(!h||!s)return;
+if(window.IntersectionObserver)new IntersectionObserver(function(e){s.hidden=e[0].isIntersecting||e[0].boundingClientRect.top>0}).observe(h);
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('.hub-job a:not(.hub-after)');if(!a)return;
+var n=document.querySelector('.hub-after');if(!n){n=s.querySelector('a').cloneNode(true);n.className='hub-after';n.setAttribute('data-placement','after_role');n.textContent='Get more like this, matched to you →'}
+a.parentNode.appendChild(n)});})();"""
+
+
+def _sticky(spec: dict) -> str:
+    return (f'<div class="hub-sticky" hidden><a class="btn primary" href="{_e(_cta_link(spec))}" data-carry data-cta="free" '
+            f'data-placement="sticky">Show my matches →</a></div><script>{HUB_NUDGE_JS}</script>')
+
+
+def _listing(items: list, spec: dict) -> str:
+    """The role list with a call to action after the first few and another at the end."""
+    out = f'<ol class="hub-list">{"".join(items[:LIST_BREAK])}</ol>'
+    if len(items) > LIST_BREAK:
+        out += (_cta_band(spec, "middle")
+                + f'<ol class="hub-list" start="{LIST_BREAK + 1}">{"".join(items[LIST_BREAK:])}</ol>')
+    return out + _cta_band(spec, "end")
+
+
+def analytics_tag(key: str, host: str) -> str:
+    """PostHog for the public hub pages: the same loader and consent rule as the app (nothing
+    past the tab, and no replay, until the banner is accepted). Empty without a key."""
+    if not key:
+        return ""
+    return ("<script>" + HUB_ANALYTICS_JS.replace("__K__", json.dumps(key)).replace("__H__", json.dumps(host))
+            + "</script>")
+
+
+HUB_ANALYTICS_JS = """(function(){
+var K=__K__,H=__H__,q=[],ready=false,ok=false;
+try{ok=localStorage.getItem('guaq.consent')==='granted'}catch(e){}
+function ev(n,p){if(ready)window.posthog.capture(n,p);else q.push([n,p])}
+(function(h,o){var p=h.posthog=h.posthog||[];p._i=[];p.init=function(k,c,n){var s=o.createElement('script');s.type='text/javascript';s.async=true;s.src=c.api_host+'/static/array.js';o.head.appendChild(s);p._i.push([k,c,n]);};})(window,document);
+function start(){
+  window.posthog.init(K,{api_host:H,defaults:'2026-05-30',persistence:ok?'localStorage+cookie':'sessionStorage',
+    disable_session_recording:!ok,session_recording:{maskAllInputs:true},capture_pageview:true,capture_pageleave:true,
+    capture_performance:true,autocapture:{dom_event_allowlist:['click']},
+    loaded:function(ph){ready=true;q.forEach(function(e){ph.capture(e[0],e[1])});q=[];
+      window.addEventListener('guaq:consent',function(){try{ph.set_config({persistence:'localStorage+cookie',disable_session_recording:false});ph.startSessionRecording()}catch(e){}})}});
+}
+function page(){var m=document.getElementById('hubMeta');return{hub_path:location.pathname.slice(0,120),hub_type:m?m.dataset.type:'other',open_roles:m?+m.dataset.roles||0:0}}
+function ready_(){
+  document.addEventListener('click',function(e){
+    var a=e.target.closest&&e.target.closest('a');if(!a)return;var p=page();
+    if(a.dataset.cta){p.cta=a.dataset.cta;p.placement=a.dataset.placement||'';ev('hub_cta_clicked',p)}
+    else if(a.closest('.hub-job')){ev('hub_role_clicked',p)}
+  },true);
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ready_);else ready_();
+if(window.requestIdleCallback)window.requestIdleCallback(start,{timeout:4000});else setTimeout(start,1500);
+})();"""
+
+
 def render(spec: dict, data: dict, index: dict, base: str) -> dict:
     """Title, description, canonical URL, body HTML and JSON-LD for one hub."""
+    page = (render_company if spec["kind"] == "company" else _render_place)(spec, data, index, base)
+    if not indexable(spec, index):
+        page["head_extra"] = '<meta name="robots" content="noindex, follow">'
+    return page
+
+
+def _render_place(spec: dict, data: dict, index: dict, base: str) -> dict:
     what, where = subject(spec)
     n, seen = data["n"], data["seen"]
     ref = seen or index["built_at"]
@@ -509,7 +691,7 @@ def render(spec: dict, data: dict, index: dict, base: str) -> dict:
             f"{n:,} roles from {data['companies']:,} employers, as of {as_of}. Every one is listed on "
             f"the employer's own careers site or applicant-tracking system, and is re-checked there "
             f"regularly so closed roles drop out.")]
-    if spec["kind"] != "visa":
+    if spec["kind"] not in ("visa", "vfield"):
         faq.append((f"Do {what.lower()} {where} offer visa sponsorship?",
                     f"{data['visa_yes']:,} of {n:,} ({_pct(data['visa_yes'], n)}) say in the posting that they "
                     f"sponsor a visa, and {data['visa_no']:,} say they do not. The rest do not say. "
@@ -525,10 +707,10 @@ def render(spec: dict, data: dict, index: dict, base: str) -> dict:
         names = ", ".join(f"{c} ({k})" for c, k in data["top"][:5])
         faq.append((f"Which employers are hiring the most?", f"By open roles: {names}."))
 
-    stats = [("Open roles", f"{n:,}"), ("Employers", f"{data['companies']:,}"),
-             ("State visa sponsorship", f"{data['visa_yes']:,}"), ("Remote", f"{data['remote']:,}"),
-             ("Entry-level", f"{data['entry']:,}"), ("Show pay", f"{data['paid']:,}")]
-    stat_html = "".join(f'<div class="hub-stat"><b>{_e(v)}</b><span>{_e(k)}</span></div>' for k, v in stats)
+    # Design brief P3: six tiles repeated the sentence above them and "Show pay" read as a button.
+    # Three, written as phrases; visa, remote and entry-level counts stay in the lede and the FAQ.
+    stats = [(f"{n:,}", "open roles"), (f"{data['companies']:,}", "employers"), (f"{data['paid']:,}", "show pay")]
+    stat_html = stat_tiles(stats)
 
     items = []
     for (t, co, loc, link, when, wa, visa, lo, hi, curcy, per, rt) in data["rows"]:
@@ -544,7 +726,7 @@ def render(spec: dict, data: dict, index: dict, base: str) -> dict:
             tags.append(pay)
         day = f"{when.day} {when:%b}" if hasattr(when, "strftime") else ""
         items.append(
-            f'<li class="hub-job"><a href="{_e(link)}" rel="nofollow noopener" target="_blank">{_e(t)}</a>'
+            f'<li class="hub-job" id="r{len(items) + 1}"><a href="{_e(link)}" rel="nofollow noopener" target="_blank">{_e(t)}</a>'
             f'<span class="hub-co">{_e(co)} · {_e(loc)}{" · " + day if day else ""}</span>'
             + (f'<span class="hub-tags">{" · ".join(_e(x) for x in tags)}</span>' if tags else "")
             + "</li>")
@@ -557,15 +739,17 @@ def render(spec: dict, data: dict, index: dict, base: str) -> dict:
         f"<h3>{_e(q)}</h3><p>{_e(a)}</p>" for q, a in faq)
 
     body = f"""
+<div id="hubMeta" hidden data-type="{_e(spec["kind"])}" data-roles="{n}"></div>
 <nav class="hub-crumbs"><a href="/jobs">Jobs</a>{''.join(f' › <a href="{_e(u)}">{_e(l)}</a>' for u, l in _crumbs(spec)[1:])}</nav>
 <h1>{_e(what)} {_e(where)}</h1>
 <p class="hub-lede">{_e(desc)}</p>
+{_hero(spec, "Show roles I can apply to")}
 <div class="hub-stats">{stat_html}</div>
-<p class="hub-cta"><a href="/?utm_source=seo&amp;utm_medium=hub&amp;utm_campaign=jobs">See only the roles you're eligible for →</a> Free: Employed filters by work authorisation, location, seniority and field.</p>
 <h2>Newest {min(LISTING_SIZE, n)} of {n:,} roles</h2>
-<ol class="hub-list">{''.join(items)}</ol>
+{_listing(items, spec)}
 {faq_html}
 {rel_html}
+{_sticky(spec)}
 <p class="hub-meta">Source: Employed's index of live roles on employers' own career sites and applicant-tracking systems. Last checked {as_of}.</p>
 """
     jsonld = [
@@ -576,8 +760,99 @@ def render(spec: dict, data: dict, index: dict, base: str) -> dict:
             {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]},
         {"@context": "https://schema.org", "@type": "ItemList", "name": f"{what} {where}",
          "numberOfItems": len(data["rows"]), "itemListElement": [
-             {"@type": "ListItem", "position": i + 1, "name": f"{r[0]} at {r[1]}", "url": r[3]}
+             {"@type": "ListItem", "position": i + 1, "name": f"{r[0]} at {r[1]}", "url": f"{url}#r{i + 1}"}
              for i, r in enumerate(data["rows"])]},
+    ]
+    return {"title": title, "description": meta_desc, "canonical": url, "body": body,
+            "jsonld": jsonld, "modified": seen}
+
+
+def _job_items(rows) -> str:
+    items = []
+    for (t, co, loc, link, when, wa, visa, lo, hi, curcy, per, rt) in rows:
+        tags = []
+        if wa in ("remote", "hybrid"):
+            tags.append(wa.title())
+        if visa is True:
+            tags.append("Sponsors visa (stated)")
+        if rt in ("internship", "new_grad"):
+            tags.append("Entry-level" if rt == "new_grad" else "Internship")
+        pay = _fmt_pay(lo, hi, curcy, per)
+        if pay:
+            tags.append(pay)
+        day = f"{when.day} {when:%b}" if hasattr(when, "strftime") else ""
+        items.append(
+            f'<li class="hub-job" id="r{len(items) + 1}"><a href="{_e(link)}" rel="nofollow noopener" target="_blank">{_e(t)}</a>'
+            f'<span class="hub-co">{_e(loc)}{" · " + day if day else ""}</span>'
+            + (f'<span class="hub-tags">{" · ".join(_e(x) for x in tags)}</span>' if tags else "")
+            + "</li>")
+    return items
+
+
+def render_company(spec: dict, data: dict, index: dict, base: str) -> dict:
+    """/jobs/at/<employer>: the employer's open roles, what its board did this week, where and
+    in what it hires. Every number is read from the employer's own board at render time."""
+    name, n, seen = spec["company"], data["n"], data["seen"]
+    ref = seen or index["built_at"]
+    as_of, month = f"{ref.day} {ref:%B %Y}", f"{ref:%B %Y}"
+    url = base + url_for(spec)
+    opened, closed = data.get("opened_7d", 0), data.get("closed_7d", 0)
+    where = ", ".join(PLACES[sc][1] for sc, _k in data.get("places", [])[:3])
+    fields = ", ".join(FIELDS[f][1] for f, _k in data.get("fields", [])[:3])
+    title = fit_title(f"{name} jobs: {n:,} open roles ({month})", f"{name} jobs: {n:,} open roles", f"{name} jobs")
+    lede = (f"{name} has {n:,} open roles on its own careers site"
+            + (f", mostly in {where}" if where else "") + ". "
+            + f"{opened:,} opened and {closed:,} closed in the last 7 days. "
+            + f"{data['visa_yes']:,} say they sponsor a visa; {data['remote']:,} are remote. Updated {as_of}.")
+    meta_desc = fit_description(f"{n:,} open {name} roles, each linked to {name}'s own application page.",
+                                f"{opened:,} opened in the last 7 days.", f"Updated {as_of}.")
+    faq = [(f"How many jobs is {name} hiring for?",
+            f"{n:,} open roles on {name}'s own careers site as of {as_of}. Each is re-checked there, so a role "
+            f"{name} takes down leaves this page."),
+           (f"Is {name} hiring more or less right now?",
+            f"In the last 7 days, {opened:,} opened and {closed:,} closed on {name}'s board.")]
+    if where:
+        faq.append((f"Where is {name} hiring?", f"By open roles: {where}."))
+    if fields:
+        faq.append((f"What kinds of roles is {name} hiring for?", f"Mostly {fields}."))
+    faq.append((f"Does {name} sponsor visas?",
+                f"{data['visa_yes']:,} of {n:,} open roles ({_pct(data['visa_yes'], n)}) say in the posting that "
+                f"{name} sponsors a visa, and {data['visa_no']:,} say it does not. The rest do not say."))
+    faq.append((f"Does {name} hire graduates or interns?",
+                f"{data['entry']:,} open roles are internships, graduate or entry-level."))
+    stats = stat_tiles([(f"{n:,}", "open roles"), (f"{opened:,}", "opened this week"), (f"{closed:,}", "closed this week")])
+    chips = "".join(f'<a href="{_e(url_for({"kind": "place", "scope": sc}))}">{_e(PLACES[sc][1])} ({k:,})</a>'
+                    if sc in index.get("place", {}) else f"<span>{_e(PLACES[sc][1])} ({k:,})</span>"
+                    for sc, k in data.get("places", []))
+    others = sorted(((s_, c) for s_, c in index.get("company", {}).items() if s_ != spec["slug"]),
+                    key=lambda x: -x[1]["n"])[:16]
+    rel = "".join(f'<li><a href="{_e(url_for({"kind": "company", "slug": s_}))}">{_e(c["name"])}</a> <span>{c["n"]:,}</span></li>'
+                  for s_, c in others)
+    faq_html = "<h2>Questions</h2>" + "".join(f"<h3>{_e(q)}</h3><p>{_e(a)}</p>" for q, a in faq)
+    body = f"""
+<div id="hubMeta" hidden data-type="company" data-roles="{n}"></div>
+<nav class="hub-crumbs"><a href="/jobs">Jobs</a> › {_e(name)}</nav>
+<h1>{_e(name)} jobs</h1>
+<p class="hub-lede">{_e(lede)}</p>
+{_hero(spec, "Which of these can I apply to?")}
+<div class="hub-stats">{stats}</div>
+{f'<p class="hub-chips">{chips}</p>' if chips else ''}
+<h2>Newest {min(LISTING_SIZE, n)} of {n:,} roles</h2>
+{_listing(_job_items(data["rows"]), spec)}
+{faq_html}
+{f'<h2>Other employers hiring now</h2><ul class="hub-links">{rel}</ul>' if rel else ''}
+<p class="hub-meta">Source: {_e(name)}'s own careers site, read by Employed. Last checked {as_of}.</p>
+{_sticky(spec)}
+"""
+    jsonld = [
+        {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "Jobs", "item": base + "/jobs"},
+            {"@type": "ListItem", "position": 2, "name": name, "item": url}]},
+        {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+            {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]},
+        {"@context": "https://schema.org", "@type": "ItemList", "name": f"{name} jobs",
+         "numberOfItems": len(data["rows"]), "itemListElement": [
+             {"@type": "ListItem", "position": i + 1, "name": r[0], "url": f"{url}#r{i + 1}"} for i, r in enumerate(data["rows"])]},
     ]
     return {"title": title, "description": meta_desc, "canonical": url, "body": body,
             "jsonld": jsonld, "modified": seen}
@@ -586,6 +861,8 @@ def render(spec: dict, data: dict, index: dict, base: str) -> dict:
 def _crumbs(spec: dict) -> list:
     out = [("/jobs", "Jobs")]
     k = spec["kind"]
+    if k == "company":
+        return out + [(url_for(spec), spec["company"])]
     if k == "topic":
         out.append((url_for(spec), FIELDS[spec["field"]][1]))
     if k == "gfield":
@@ -599,8 +876,11 @@ def _crumbs(spec: dict) -> list:
         out.append((url_for({"kind": "place", "scope": spec["scope"]}), PLACES[spec["scope"]][1]))
     if k == "cell":
         out.append((url_for(spec), FIELDS[spec["field"]][1]))
-    if k in ("visa", "entry"):
-        out.append((url_for(spec), f"{SPECIAL['visa-sponsorship' if k == 'visa' else 'entry-level']} · {PLACES[spec['scope']][1]}"))
+    if k in ("visa", "entry", "vfield"):
+        v = {"kind": "visa", "scope": spec["scope"]} if k == "vfield" else spec
+        out.append((url_for(v), f"{SPECIAL['visa-sponsorship' if k != 'entry' else 'entry-level']} · {PLACES[spec['scope']][1]}"))
+    if k == "vfield":
+        out.append((url_for(spec), FIELDS[spec["field"]][1]))
     return out
 
 
@@ -623,6 +903,22 @@ def _related(spec: dict, index: dict) -> list:
                    if f != spec["field"]][:20]
                 + [(url_for({"kind": "cell", "scope": s, "field": "set:new-grad"}), f"New grad · {PLACES[s][1]}", n)
                    for (s, f), n in sorted(index["cell"].items(), key=lambda x: -x[1]) if f == "set:new-grad"][:10])
+    vcell = index.get("vcell", {})
+    if k in ("visa", "vfield"):
+        # The sponsored roles in this place by field, then this field's sponsored roles elsewhere.
+        out = [(url_for({"kind": "vfield", "scope": sc, "field": f}), f"{FIELDS[f][1]} · visa sponsorship", n)
+               for (s, f), n in sorted(vcell.items(), key=lambda x: -x[1])
+               if s == sc and f != spec.get("field")][:12]
+        if k == "vfield":
+            f = spec["field"]
+            out.append((url_for({"kind": "visa", "scope": sc}), f"All visa-sponsored roles · {PLACES[sc][1]}",
+                        index["visa"].get(sc, 0)))
+            if (sc, f) in index["cell"]:
+                out.append((url_for({"kind": "cell", "scope": sc, "field": f}), f"All {FIELDS[f][1]} · {PLACES[sc][1]}",
+                            index["cell"][(sc, f)]))
+            out += [(url_for({"kind": "vfield", "scope": s, "field": f}), f"{FIELDS[f][1]} · {PLACES[s][1]}", n)
+                    for (s, ff), n in sorted(vcell.items(), key=lambda x: -x[1]) if ff == f and s != sc][:8]
+            return out
     if sc:
         fields = sorted(((f, n) for (s, f), n in index["cell"].items() if s == sc and f != spec.get("field")),
                         key=lambda x: -x[1])[:12]
@@ -632,6 +928,9 @@ def _related(spec: dict, index: dict) -> list:
             out.append((url_for({"kind": "visa", "scope": sc}), f"Visa sponsorship · {PLACES[sc][1]}", index["visa"][sc]))
         if k != "entry" and sc in index["entry"]:
             out.append((url_for({"kind": "entry", "scope": sc}), f"Entry-level · {PLACES[sc][1]}", index["entry"][sc]))
+        if k == "cell" and (sc, spec["field"]) in vcell:
+            out.append((url_for({"kind": "vfield", "scope": sc, "field": spec["field"]}),
+                        f"{FIELDS[spec['field']][1]} with visa sponsorship · {PLACES[sc][1]}", vcell[(sc, spec["field"])]))
         if k == "cell":
             others = sorted(((s, n) for (s, f), n in index["cell"].items() if f == spec["field"] and s != sc),
                             key=lambda x: -x[1])[:8]
@@ -648,10 +947,10 @@ def render_root(index: dict, base: str) -> dict:
         name = PLACES[sc][1]
         fields = sorted(((f, c) for (s, f), c in index["cell"].items() if s == sc and "/" not in f),
                         key=lambda x: -x[1])[:8]
-        links = "".join(f'<a href="{_e(url_for({"kind": "cell", "scope": sc, "field": f}))}">{_e(FIELDS[f][1])} ({c:,})</a>'
+        flinks = "".join(f'<a href="{_e(url_for({"kind": "cell", "scope": sc, "field": f}))}">{_e(FIELDS[f][1])} ({c:,})</a>'
                         for f, c in fields)
         blocks.append(f'<section class="hub-place"><h2><a href="{_e(url_for({"kind": "place", "scope": sc}))}">'
-                      f'{_e(name)}</a> <span>{n:,}</span></h2><p>{links}</p></section>')
+                      f'{_e(name)}</a> <span>{n:,}</span></h2><p>{flinks}</p></section>')
     month = index["built_at"].strftime("%B %Y")
     title = fit_title(f"Jobs by country and field: {total:,} live roles ({month})",
                       f"Jobs by country and field: {total:,} live roles",
@@ -662,7 +961,13 @@ def render_root(index: dict, base: str) -> dict:
                      for f, n in sorted(index.get("topic", {}).items(), key=lambda x: -x[1]))
     topic_html = (f'<section class="hub-place"><h2>Specialties worldwide</h2><p>{topics}</p></section>'
                   if topics else "")
-    body = (f'<h1>Jobs by country and field</h1><p class="hub-lede">{_e(desc)}</p>' + topic_html + "".join(blocks))
+    cos = sorted(index.get("company", {}).items(), key=lambda x: -x[1]["n"])[:60]
+    co_html = ('<section class="hub-place"><h2>Employers hiring the most</h2><ul class="hub-cos">'
+               + "".join(f'<li><a href="{_e(url_for({"kind": "company", "slug": s_}))}">{_e(c["name"])}</a> <span>{c["n"]:,}</span></li>'
+                         for s_, c in cos) + "</ul></section>") if cos else ""
+    body = (f'<div id="hubMeta" hidden data-type="root" data-roles="{total}"></div>'
+            f'<h1>Jobs by country and field</h1><p class="hub-lede">{_e(desc)}</p>'
+            + _cta_band({"kind": "root"}, "top") + topic_html + co_html + "".join(blocks))
     jsonld = [{"@context": "https://schema.org", "@type": "CollectionPage", "name": title,
                "description": desc, "url": base + "/jobs"}]
     return {"title": title, "description": desc, "canonical": base + "/jobs", "body": body,
@@ -678,23 +983,56 @@ HUB_CSS = """
   .site-header .logo-by{display:none}
   .site-header .btn.primary{padding:8px 12px;font-size:13px}
 }
-.hub-doc{max-width:960px;margin:0 auto;padding:24px 18px 64px}
+.hub-doc{max-width:1180px;margin:0 auto;padding:24px 24px 64px}
 .hub-doc h1{font-size:clamp(26px,4vw,40px);line-height:1.1;margin:10px 0 12px}
 .hub-doc h2{margin:30px 0 10px;font-size:22px}.hub-doc h3{font-size:16px;margin:16px 0 4px}
 .hub-crumbs{font-size:13px;opacity:.8}.hub-crumbs a{color:inherit}
-.hub-lede{font-size:16px;line-height:1.55;max-width:70ch}
-.hub-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:18px 0}
-.hub-stat{border:2px solid var(--line,#14110F);padding:10px 12px;background:var(--surface,#fff)}
-.hub-stat b{display:block;font-size:22px}.hub-stat span{font-size:12px;opacity:.8}
+.hub-lede{font-size:16px;line-height:1.55;max-width:110ch}
+.hub-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:18px 0}
+.hub-stat{margin:0;border:1.5px solid var(--line,#14110F);padding:10px 12px;background:var(--surface,#fff);font-size:15px}
+.hub-stat b{font-size:22px;margin-right:4px}
 .hub-cta a{font-weight:700}
+.hub-hero{margin:16px 0}.hub-hero .btn{display:inline-block;text-decoration:none;padding:13px 20px;font-size:16px}
+.hub-hero p{margin:10px 0 0;font-size:13px;opacity:.85}
+.hub-sticky{display:none}
+.hub-after{display:block;margin-top:6px;font-size:14px;font-weight:700}
+@media(max-width:640px){
+.hub-hero .btn{display:block;text-align:center}
+.hub-stats{grid-template-columns:repeat(3,1fr);gap:6px;margin:14px 0}
+.hub-stat{padding:8px;font-size:12px;line-height:1.3}.hub-stat b{display:block;font-size:19px}
+.hub-sticky:not([hidden]){display:block;position:fixed;left:0;right:0;bottom:0;z-index:40;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:var(--surface,#fff);border-top:2px solid var(--line,#14110F)}
+.hub-sticky .btn{display:block;text-align:center;text-decoration:none;padding:12px}
+body{padding-bottom:76px}
+}
+.hub-band{margin:22px 0;padding:14px 16px;border:2px solid var(--line,#14110F);background:var(--surface,#fff);
+  display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between}
+.hub-band p{margin:0}.hub-band>p:first-child{flex:1 1 320px;line-height:1.5}
+.hub-band-btns{display:flex;flex-wrap:wrap;gap:10px}
+.hub-band .btn{text-decoration:none;padding:10px 16px}
 .hub-list{padding-left:20px}.hub-job{margin:0 0 12px}.hub-job a{font-weight:600}
 .hub-co,.hub-tags{display:block;font-size:13px;opacity:.85}
 .hub-links{columns:2;padding-left:18px}.hub-links span{opacity:.7;font-size:12px}
 .hub-place h2{font-size:19px}.hub-place h2 span{font-size:13px;opacity:.7}
 .hub-place p a{display:inline-block;margin:0 12px 6px 0;font-size:14px}
 .hub-meta{font-size:12px;opacity:.75;margin-top:28px}
+.hub-chips a,.hub-chips span{display:inline-block;margin:0 12px 6px 0;font-size:14px}
+.hub-cos{columns:4;padding-left:18px}.hub-cos span{opacity:.7;font-size:12px}
+@media (max-width:900px){.hub-cos{columns:2}}
 @media (max-width:640px){.hub-links{columns:1}}
+/* Design brief P3: 994 links on the jobs hub were under 24px tall. Dense link lists get 32px rows on touch. */
+@media (pointer:coarse){
+.hub-links li{display:flex;align-items:center;gap:6px;min-height:32px;break-inside:avoid}
+.hub-links a,.hub-place p a,.hub-crumbs a{display:inline-flex;align-items:center;min-height:32px}
+.hub-place p a{margin:0 14px 4px 0}
+.hub-job a,.hub-cta a{display:inline-block;padding:6px 0}
+.hub-job a.hub-after{display:flex;align-items:center;min-height:32px}
+}
 """
+
+
+def stat_tiles(stats: list) -> str:
+    """(number, phrase) pairs as tiles that read as one phrase: "3,896 show pay"."""
+    return "".join(f'<p class="hub-stat"><b>{_e(v)}</b> {_e(k)}</p>' for v, k in stats)
 
 
 def jsonld_tags(blocks: list) -> str:

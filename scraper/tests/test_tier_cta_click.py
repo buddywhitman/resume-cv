@@ -18,6 +18,9 @@ from pathlib import Path
 
 from playwright.async_api import async_playwright
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from server_wait import wait_listening
+
 PORT = 8095
 BASE_URL = f"http://localhost:{PORT}/feed?e2e_bypass=1"
 SCRAPER_DIR = Path(__file__).parent.parent
@@ -30,12 +33,19 @@ class TestTierCtaFreeBranchIsWired(unittest.TestCase):
         i = TPL.index('case "tierCta":')
         block = TPL[i:TPL.index("break;", i)]
         self.assertNotIn("confettiRain()", block)
-        self.assertIn('$("shPay").classList.add("on")', block)
+        # Every upgrade button opens the plans sheet through openPaywall(trigger), which
+        # renders fresh pricing and records paywall_shown with the trigger.
+        self.assertIn('openPaywall("tier_cta")', block)
+        i = TPL.index("function openPaywall(")
+        body = TPL[i:TPL.index("\n}", i)]
+        self.assertIn("renderPricing()", body)
+        self.assertIn('$("shPay")', body)
+        self.assertIn('classList.add("on")', body)
 
 
 async def test_tier_cta_click_paid_path():
     proc = subprocess.Popen([sys.executable, str(DASHBOARD_PY), "--port", str(PORT)])
-    time.sleep(3.0)
+    wait_listening(PORT, proc)
     try:
         async with async_playwright() as p:
             browser = await p.chromium.launch(headless=True)

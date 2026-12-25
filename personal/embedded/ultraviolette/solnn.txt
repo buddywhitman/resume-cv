@@ -1,6 +1,0 @@
-1) a. 2V b. 1.5V
-2) a. 1.59nF 160pF b. f_A = 1KHz, f_B = 100KHz c. +/-6% e. 
-3) a. Assumption: 5V to 3.3V level shifter between all controller to peripheral lines before branching out to individual peripherals
-c. Assumption: The 5V Master interprets 3.3V as a valid HIGH state. We do not pull up to 5V as it will damage the 3.3V slaves.
-e. A ceramic or polymer Al capacitor for atleast 10V, since for a buck converter, the output capacitor must handle continuous charging/discharging current ripples. These capacitors have very low equivalent series resistance which reduces output voltage ripple and overheating.
-5) b. For a stable steady state response, we must use negative feedback where when H(s -> 0) > 0, assuming forward path DC gain C(0)G(0) is also positive, then H_p must be positive. A negative H_p would convert it into positive feedback, placing poles into the right plane, producing instability

@@ -16,7 +16,8 @@
 # in progress, including at peak. See docs/deployment/edge_node.md, "CPU budget".
 30  4,20 *   *   *    flock -n /tmp/job_scraper.lock docker exec -e SCRAPE_ROLE_TYPE=all -e SCRAPE_SHARDS=2 -e SCRAPE_CONCURRENCY=6 -e PLAYWRIGHT_CONCURRENCY=2 -e DESCRIPTION_FETCH_CONCURRENCY=3 -e JAZZHR_CONCURRENCY=6 -e HIRINGTHING_CONCURRENCY=6 job-scraper-worker nice -n 15 ionice -c3 python scraper.py >> /home/buddywhitman/ops/logs/employed-scraper.log 2>&1; docker exec job-scraper-dashboard nice -n 10 python /app/role_alerts.py >> /home/buddywhitman/ops/logs/employed-role-alerts.log 2>&1
 # Description backfill supervisor (restarts the in-container refresh loop if it died).
-*/10 *   *   *   *    /home/buddywhitman/ops/bin/backfill_tick.sh >/dev/null 2>&1
+40 9 * * *    /home/buddywhitman/ops/bin/backfill_tick.sh >/dev/null 2>&1
+@reboot               sleep 240 && /home/buddywhitman/ops/bin/backfill_tick.sh >/dev/null 2>&1
 
 # --- Employed: daily / weekly / monthly maintenance ------------------------------------
 # Offsets avoid the scrape (04:30 and 20:30 IST), the 02:30 backup and the Sunday 04:00 prunes.
@@ -28,18 +29,20 @@
 15  13   1   *   *    /home/buddywhitman/ops/bin/maintenance.sh monthly >/dev/null 2>&1
 
 # Visitor peak, 10:00-15:00 UTC (15:30-20:30 IST): smaller CPU caps for the worker and beta.
-30  15   *   *   *    /home/buddywhitman/ops/bin/peak_hours.sh on  >/dev/null 2>&1
-30  20   *   *   *    /home/buddywhitman/ops/bin/peak_hours.sh off >/dev/null 2>&1
 
 # --- Employed: users and billing -------------------------------------------------------
 30  3    *   *   *    docker exec -e RECONCILE_EXCLUDE_CLERK_IDS=user_3Id2EHDnaxRl0j2GbVkH7uuy3il,user_3IdEYMd1oB1TbJOrovHYnIXGnUa,user_3I8z06d8YGWqYWyYJF2f8s6CHFj job-scraper-dashboard nice -n 10 python /app/reconcile_subscriptions.py --apply >> /home/buddywhitman/ops/logs/employed-reconcile.log 2>&1
 30  9    *   *   *    docker exec job-scraper-dashboard nice -n 10 python /app/digest_runner.py >> /home/buddywhitman/ops/logs/employed-digest.log 2>&1
-5   *    *   *   *    docker exec job-scraper-dashboard nice -n 10 python /app/channel_poster.py --max 4 >> /home/buddywhitman/ops/logs/employed-channel.log 2>&1
+# Company-alert emails for people who switched them on (email_alert_state.enabled): Ultimate weekly,
+# Pro monthly, decided inside run_due(). Nothing scheduled this, so the toggle did nothing until now.
+40  9    *   *   *    docker exec job-scraper-dashboard nice -n 10 python /app/email_alerts.py >> /home/buddywhitman/ops/logs/employed-email-alerts.log 2>&1
+5 10 * * *    docker exec job-scraper-dashboard nice -n 10 python /app/channel_poster.py --max 12 >> /home/buddywhitman/ops/logs/employed-channel.log 2>&1
 # Reminders after the digest so the Resend day total already counts it (reminder_email.py reads it).
 30 11   *   *   *    docker exec job-scraper-dashboard nice -n 10 python /app/reminder_email.py >> /home/buddywhitman/ops/logs/employed-reminders.log 2>&1
+# Matched roles for new free accounts that went quiet; after the reminders, same Resend day total.
+50 11   *   *   *    docker exec job-scraper-dashboard nice -n 10 python /app/activation_email.py >> /home/buddywhitman/ops/logs/employed-activation.log 2>&1
 
 # --- Employed: ops console sampling ----------------------------------------------------
-*   *    *   *   *    /home/buddywhitman/ops/bin/ops_stats_tick.sh >/dev/null 2>&1
 
 # --- Backups --------------------------------------------------------------------------
 30  2    *   *   *    /home/buddywhitman/ops/bin/pg_backup.sh >/dev/null 2>&1
@@ -48,13 +51,16 @@
 # --- Health, alerting and housekeeping -------------------------------------------------
 */30 *   *   *   *    /home/buddywhitman/ops/bin/watchdog.sh >/dev/null 2>&1
 @reboot               sleep 120 && /home/buddywhitman/ops/bin/housekeeping.sh >/dev/null 2>&1
-17  *    *   *   *    /home/buddywhitman/ops/bin/housekeeping.sh >/dev/null 2>&1
+17 3 * * *    /home/buddywhitman/ops/bin/housekeeping.sh >/dev/null 2>&1
 0   4    *   *   0    docker image prune -af --filter "until=168h" >> /home/buddywhitman/ops/logs/docker-prune.log 2>&1
 5   4    *   *   0    docker builder prune -af --filter "until=168h" >> /home/buddywhitman/ops/logs/docker-prune.log 2>&1
 
 # --- GitHub Actions self-hosted runner (deploys) ---------------------------------------
 @reboot               cd /home/buddywhitman/actions-runner && setsid nohup ./run.sh > /home/buddywhitman/actions-runner/nohup-run.log 2>&1 < /dev/null &
-*/10 *   *   *   *    /home/buddywhitman/ops/bin/runner_watchdog.sh >/dev/null 2>&1
+20 9 * * *    /home/buddywhitman/ops/bin/runner_watchdog.sh >/dev/null 2>&1
+@reboot               sleep 240 && /home/buddywhitman/ops/bin/runner_watchdog.sh >/dev/null 2>&1
 
 # --- guaqai.me website -----------------------------------------------------------------
-5   *    *   *   *    cd /home/buddywhitman/guaq-ai/main && git pull --ff-only -q && /home/buddywhitman/.nvm/versions/node/v24.15.0/bin/node scripts/build-blog.mjs >> /home/buddywhitman/ops/logs/guaqai-blog-build.log 2>&1
+5 9 * * *    cd /home/buddywhitman/guaq-ai/main && git pull --ff-only -q && /home/buddywhitman/.nvm/versions/node/v24.15.0/bin/node scripts/build-blog.mjs >> /home/buddywhitman/ops/logs/guaqai-blog-build.log 2>&1
+# Campus pilot batch reports, Monday mornings (campus_report.py).
+40 9    *   *   1    docker exec job-scraper-dashboard nice -n 10 python /app/campus_report.py >> /home/buddywhitman/ops/logs/employed-campus.log 2>&1

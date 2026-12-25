@@ -5,6 +5,7 @@ import os
 import re
 import sys
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import job_hubs as H  # noqa: E402
@@ -44,8 +45,9 @@ class Routing(unittest.TestCase):
         self.assertFalse(set(H.FIELD_BY_SLUG) & set(H.PLACE_BY_SLUG))
         self.assertFalse(set(H.SPECIAL) & set(H.PLACE_BY_SLUG))
 
-    def test_sitemap_lists_every_hub(self):
-        urls = [u for u, _m in H.all_urls(INDEX)]
+    def test_sitemap_lists_every_substantial_hub(self):
+        with mock.patch.object(H, "HUB_INDEX_MIN_SPECIAL", 10):
+            urls = [u for u, _m in H.all_urls(INDEX)]
         self.assertIn("/jobs/india", urls)
         self.assertIn("/jobs/visa-sponsorship/united-kingdom", urls)
         self.assertEqual(len(urls), len(set(urls)))
@@ -77,6 +79,17 @@ class Topics(unittest.TestCase):
         self.assertIn("528", page["body"])
         self.assertEqual(page["canonical"], "https://x.test/jobs/geospatial-gis-surveying")
         self.assertIn("/jobs/india/geospatial-gis-surveying", page["body"])    # related country hub
+
+
+class Indexing(unittest.TestCase):
+    def test_thin_pages_stay_up_but_are_not_offered_to_search(self):
+        # 2026-12-20: Google stopped indexing the site, which listed thousands of thin pages.
+        thin = {"kind": "cell", "scope": "uk", "field": "healthcare"}      # 40 roles
+        self.assertNotIn(H.url_for(thin), [u for u, _m in H.all_urls(INDEX)])
+        self.assertIn("noindex, follow", H.render(thin, DATA, INDEX, "https://x.test")["head_extra"])
+        big = {"kind": "cell", "scope": "india", "field": "engineering/software"}   # 200 roles
+        self.assertIn(H.url_for(big), [u for u, _m in H.all_urls(INDEX)])
+        self.assertNotIn("head_extra", H.render(big, DATA, INDEX, "https://x.test"))
 
 
 class Rendering(unittest.TestCase):
@@ -159,3 +172,21 @@ class NewGradHub(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestStatTilesArePhrases(unittest.TestCase):
+    """Design brief P3: three tiles written as phrases, and 32px link rows on touch."""
+
+    def test_three_phrase_tiles(self):
+        page = H.render({"kind": "cell", "scope": "india", "field": "engineering/software"}, DATA, INDEX,
+                        "https://jobs.guaqai.me")["body"]
+        tiles = __import__("re").findall(r'<p class="hub-stat"><b>([^<]+)</b> ([^<]+)</p>', page)
+        self.assertEqual([t[1] for t in tiles], ["open roles", "employers", "show pay"])
+        self.assertEqual(tiles[2][0], f"{DATA['paid']:,}")
+        self.assertNotIn(">Show pay<", page)
+
+    def test_dense_links_are_32px_on_touch(self):
+        css = H.HUB_CSS
+        i = css.index("@media (pointer:coarse){")
+        block = css[i:css.index("\n}\n", i)]
+        self.assertIn(".hub-links a,.hub-place p a,.hub-crumbs a{display:inline-flex;align-items:center;min-height:32px}", block)

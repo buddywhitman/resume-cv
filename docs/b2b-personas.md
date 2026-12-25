@@ -15,6 +15,40 @@ and `.agent/HANDOFF_B2B_INTEL.md` "Method rules" first: every rule there still h
 | `vc` | VCs, PE, family offices, angel networks, accelerators, corporate development | How is each portfolio company hiring vs its competitors? Who is breaking out (deal sourcing)? Who is newly hiring for our portfolio's core tech (threat)? Who is shrinking (distress / acquisition target)? Is a vendor in the portfolio gaining mentions in other employers' postings? |
 | `quant` | Hedge funds, HFT, IB, equity research, macro | The existing workspace: tickers, same-store series, movers, sectors, visa breaks, datasets, API. |
 
+## Who signs in, inside each audience
+
+Each audience is several roles with different first questions. A workspace view, demo or piece
+of copy names the role it is for. Story-level research (what each role needs on screen) is kept
+with the business documents in the private `Guaq-AI/guaq` repository
+(`ventures/employed/business/user-research/`).
+
+| Audience | Role | First question it should answer |
+|---|---|---|
+| `edu` | Education group leadership | Demand per field across every campus city and country |
+| `edu` | Registrar, planning office | One comparable market pack per institute |
+| `edu` | IQAC, accreditation, institutional research | Dated, citable demand evidence |
+| `edu` | Dean or institute director | Which specialisations to add or merge |
+| `edu` | Head of department, academic director | Where the syllabus misses demand |
+| `edu` | Professor or course owner | Which skills this course should add this term |
+| `edu` | Placement and careers office | Which employers to call now, with entry-level roles open |
+| `edu` | Career counsellor | Roles and skills for one student's field and city |
+| `edu` | International office | Which destination employers state visa sponsorship |
+| `edu` | Admissions and marketing | What the market asks for, in words that can be published |
+| `gov` | Investment promotion agency (head, sector desk, facilitation) | Foreign employers hiring in peer regions but not ours |
+| `gov` | Skills mission, labour department, workforce board | In-demand occupations and skills, with a source line |
+| `gov` | Industrial park, SEZ and city planners | Which sector cluster the demand supports |
+| `gov` | Policy researchers, central banks, think tanks | Series with method and coverage stated |
+| `vc` | VC associate or analyst | Private companies ranked by same-store hiring momentum |
+| `vc` | Partner | What changed across the portfolio this week |
+| `vc` | Platform or talent head | Which portfolio companies are hiring which functions |
+| `vc` | PE deal team and operating partner | A target against its peers on size, momentum and seniority |
+| `vc` | Family office, LP, corporate development, venture debt | Expansion, freezes and cuts at named companies |
+| `quant` | Fundamental analyst, sector PM | Hiring change on the watchlist before earnings |
+| `quant` | Quant researcher | Point-in-time panels that survive a backtest |
+| `quant` | Data strategist and compliance | Coverage and provenance for every source |
+| `quant` | Sell-side and credit analysts | Charts for notes; freezes and cuts at issuers |
+| `quant` | Corporate IR and strategy, ESG, Indian PMS and wealth research | Peer hiring compare; location and function shifts; NSE coverage |
+
 ## Data principles (non-negotiable, from the mission and the method rules)
 
 - Live-state views read the in-memory `FeedIndex` (`FEED_INDEX.current`, `feed_index.py`),
@@ -279,7 +313,7 @@ Every name below is `GET /api/intel/<name>` on the web and `GET /v1/intel/<name>
 - Region scorecard shows the full live region count, then the filters applied and how many roles they excluded.
   (Bangalore ~6k: the previous card applied the active filters silently; the unfiltered city count is now shown.)
 
-Audit of the shipped workspace (every tab, both viewports, axe-core) and the recommendations it led to: [b2b-intel-audit-2026-12-07.md](b2b-intel-audit-2026-12-07.md).
+Audit of the shipped workspace (every tab, both viewports, axe-core) and the recommendations it led to: `b2b-intel-audit-2026-12-07.md` (private, `Guaq-AI/guaq`, `ventures/employed/business/`).
 
 ## Coverage requests act, competitors of any size (2026-12)
 
@@ -310,3 +344,78 @@ market side only: the institution's own placement, salary and higher-study outco
 Rules specific to this workspace: thin programmes widen in labelled steps with the count at each step; stated and inferred stay apart (pay and visa are stated only; batches are a floor);
 peers are compared on market demand only; every list is dense or says exactly why it is empty and what to do; secondary controls sit behind a Filters button below 700 px; cards are native
 `<details>` (`iaCollapseCard`, `iaCollapsible`), tables collapse into labelled rows on phones (`iaTableCards`); dropdowns act the moment a value is chosen (the one shared picker: `iaCombo` for a single choice, `iaChipField` for chips; local option lists or remote `lm_search` kinds, strict or free).
+
+## `/intel` as the data-engine front door (2026-12-22)
+
+`/intel` is the link for decks, cold email and accelerator forms; `/` stays the job-seeker page.
+The hero leads with the panel (`b2b_pages._hero`): boards read daily, CTAs to `/index` and a
+hiring-diff request, and a "Looking for a job?" link back to `/`. Under it a live strip
+(`_telemetry`) shows the Hiring Index and its 30-day change, live roles, roles first seen in the
+last 24 hours (`public_numbers.build_b2b` `new_24h`, optional: the tile is left out when the read
+failed) and the three largest 30-day product share moves with 50+ mentions (`b2b_pages.movers`,
+from the same index snapshot `/index` serves; no snapshot, no index tiles). Then the four team
+doors, a three-step "why the data company runs a job board" block (`_flywheel`), and the rest of
+the page as before. Category names read through `vendors.category_label`. Tests:
+`tests/test_b2b_front_door.py`.
+
+## New adopters (GTM triggers): `/intel/adopters/<tool>` and `/api/admin/adopters.csv` (2026-12-22)
+
+"Who just started hiring for Snowflake?" is the trigger outbound sales buys from intent vendors; a
+role that names a tool is budget already spent on it. `adopters.compute_all(conn)`
+reads `company_daily.by_skill` (the jobs' `tech_stack` tags, the same keys as `vendors.VENDOR_DEFS`):
+employers whose live roles name the tool on the latest observed day and named it on no day in the
+`LOOKBACK` (60) days up to the start of the `DAYS` (14) window. Same-store: the employer must be
+observed at the start of the window too, and boards added inside it (`intel._new_board_companies`)
+are left out. A tool the tagger learned inside the window returns a note, not a list. `first_seen`
+is the first day inside the window the tool appears.
+
+- `/intel/adopters` lists every tool by category; `/intel/adopters/<tool>` shows the top
+  `PUBLIC_ROWS` (5) employers by name and the rest as unnamed rows (the names are not in the HTML),
+  with a mailto for the full list. In the sitemap; a tool page with no employer to list (or a note) is
+  served `noindex`.
+- Requests never scan the panel. `adopters.refresh()` computes every tool in one pass (one query per
+  snapshot day, 30 s timeout each) and stores it in `adopters_cache`; a background thread runs it at
+  dashboard start and when a request finds the stored copy older than `TTL_S` (1 h), and it does the
+  work only when the panel has a newer observed day. A failed read serves the last good result; with
+  none yet the page is a 503 with `Retry-After`, never a 404.
+- `/intel/adopters` shows the sales film when `demo_store/saas/teaser.mp4` exists (docs/demo-videos.md).
+- `GET /api/admin/adopters.csv?tool=<slug>&country=<scope>` (admin): every row, CSV, from the same stored result.
+
+Tests: `tests/test_adopters.py`. The SQL was exercised on Postgres with scratch `company_daily` rows
+(long-time user, never-user, new adopter, new adopter in another country, new board): only the two
+new adopters come back, with the right first-seen days.
+
+## Shareable briefs: `/brief/vc/<slug>` and `/brief/uni/<slug>` (2026-12-20)
+
+One printable page to send a partner or a placement head before a call (`scraper/briefs.py`).
+A brief is a stored question, not a stored answer: the `briefs` row keeps the title and which
+employers or programme it covers, and the page reads the cached intel endpoints every time it is
+opened, so a link sent on Monday shows Friday's numbers on Friday.
+
+- **VC** (`kind=vc`): portfolio companies and peers (8 at most). Per company: open roles,
+  same-store index change over 30 and 60 days (`compare`), repost rate, median days open and
+  share open longer than 60 days (`lifecycle`), and skills newly named in its postings
+  (`skill_trends` scoped to the company). Up to three one-line headlines on top.
+- **Uni** (`kind=uni`): a programme preset (`labour_market.PROGRAMMES`), target countries and
+  optional recruiters. Entry-level roles open, syllabus coverage (`lm_curriculum` with
+  `level=entry`), the fastest-growing untaught skills (five open roles or more), taught skills
+  with almost no demand, stated-sponsorship breaks at p <= 0.10 (`visa_breaks`), and each
+  recruiter's entry-level openings.
+- Unlisted, not secret: the slug ends in 8 random hex characters, the page sends
+  `X-Robots-Tag: noindex` and a robots meta, and it shows only market data seat holders already
+  see. Views are counted on the row.
+- Make one with `POST /api/admin/briefs` (admin session; body as `briefs.normalise`) or
+  `python briefs.py vc --title "Fund" --portfolio "A,B" --peers "C"` /
+  `python briefs.py uni --title "College" --programme cse_it --country india,uk`. List them at
+  `GET /api/admin/briefs`. "Save as PDF" prints one A4 landscape page.
+
+## Weekly reel data pack: `GET /api/admin/reel-pack` (2026-12-20)
+
+Five short lists for short-form video and posts (`scraper/reel_pack.py`), each row with a `hook`
+sentence written from its own numbers so nobody paraphrases a statistic into one we did not
+measure: biggest 7-day pullbacks and surges (same-store `movers`, 50+ roles, coverage steps out),
+new-grad surges, 30-day skill share winners and losers (`skill_trends`), stated-sponsorship breaks
+at p < 0.05 that are not near a coverage change (`visa_breaks`), and the largest employers' repost
+rates over 90 days (`lifecycle`, 20+ closed roles, daily-rotating feeds left out). Admin only,
+kept six hours (`?fresh=1` rebuilds). `python reel_pack.py > reel-pack-YYYY-MM-DD.json` prints the
+same pack from the database for the Monday drop.

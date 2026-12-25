@@ -27,6 +27,7 @@ import html
 import itertools
 import json
 import logging
+import logging.handlers
 import os
 import re
 import sys
@@ -59,6 +60,10 @@ import taxonomy
 import inference
 from evidence import VERSION as EVIDENCE_VERSION, reconcile as evidence_reconcile
 from evidence import variants as evidence_variants
+from evidence import boilerplate as evidence_boilerplate
+from evidence import confidence as evidence_confidence
+from evidence import epistemic as evidence_epistemic
+from evidence.reconcile import boilerplate_pass as evidence_boilerplate_pass
 import description_store
 import compensation
 import telemetry
@@ -78,7 +83,10 @@ logging.basicConfig(
     format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
     handlers=[
         logging.StreamHandler(),
-        logging.FileHandler("scraper.log"),
+        # Bounded: the cron's stdout already lands in ~/ops/logs (rotated by
+        # housekeeping.sh), and this file inside the container grew without limit.
+        logging.handlers.RotatingFileHandler("scraper.log", maxBytes=20 * 1024 * 1024,
+                                             backupCount=2, encoding="utf-8"),
     ],
 )
 # Every scrape run ships its logs to Axiom when AXIOM_TOKEN is set. Installed after basicConfig,
@@ -1851,7 +1859,11 @@ class JobPosting:
             if desc:
                 ev = evidence_reconcile(self)
                 self.evidence_trace = {"v": EVIDENCE_VERSION, **ev.trace(),
-                                       "changes": getattr(ev, "changes", [])}
+                                       "changes": getattr(ev, "changes", []),
+                                       "category": evidence_confidence.category_confidence(
+                                           self.title or "", desc)}
+                self.evidence_trace["epistemic"] = evidence_epistemic.epistemic_types(
+                    self, self.evidence_trace.get("category"))
         except Exception as e:
             log.debug(f"evidence pass failed for {self.title!r}: {e}")
 
@@ -9369,6 +9381,23 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
                             await backfill_descriptions(gh.client, jobs, existing_fps, target)
                         except Exception as bf_e:
                             log.debug(f"description backfill skipped for {target['id']}: {bf_e}")
+
+                    # EvidenceRank: the sentences this employer repeats across most of the
+                    # board are its boilerplate (evidence/boilerplate.py). A requirement stated
+                    # only there is recorded in the evidence trace as a would-be preference;
+                    # EVIDENCE_BOILERPLATE=on applies it, off skips the pass. Shadow by
+                    # default until PersonaBench has measured it (docs/evidencerank.md).
+                    _bp_mode = os.environ.get("EVIDENCE_BOILERPLATE", "shadow")
+                    if _bp_mode != "off":
+                        try:
+                            _bp = evidence_boilerplate.batch(
+                                [j.description for j in jobs if (j.description or "").strip()])
+                            for job in (jobs if _bp else []):
+                                _bp_out = evidence_boilerplate_pass(job, _bp, apply=_bp_mode == "on")
+                                if _bp_out and job.evidence_trace:
+                                    job.evidence_trace["boilerplate"] = _bp_out
+                        except Exception as bp_e:
+                            log.debug(f"boilerplate pass skipped for {target['id']}: {bp_e}")
 
                     # How many live roles this employer's board returns is the best size
                     # proxy available, it is free (the scrape already counted them), and

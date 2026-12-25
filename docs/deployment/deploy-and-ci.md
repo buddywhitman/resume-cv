@@ -39,8 +39,39 @@ non-`main` refs; see [ADR 028](../adr/028-ci-cd-parallelism-caching-and-concurre
   `tests/test_multi_domain_ingestion.py`, every DB-backed API E2E suite, the scratch-port
   dashboard E2E and the feed integrity audit. About 2 billed minutes.
 - `browser-e2e` (`ubuntu-22.04`, 20 min timeout): Playwright Chromium cached on
-  `~/.cache/ms-playwright`; `tests/run_browser_e2e.py` and `tests.test_routing_e2e`. About 5
-  billed minutes, the most expensive job.
+  `~/.cache/ms-playwright`; `tests/run_browser_e2e.py` and `tests.test_routing_e2e`. About 6
+  billed minutes, the most expensive job. It includes the site QA sweep (`tests/test_site_qa_e2e.py`,
+  rules in `tests/qa_audit.py`): every fixed page, the DB pages and one sitemap URL per family, at
+  390/768/1280/1920 px in light and dark, with the phone menu and filters drawer opened too. It
+  fails on sideways scroll, cut-off elements, text below 4.5:1 (alpha-composited background), text
+  under 11px, text running into other text, phone tap targets under 24px (WCAG 2.5.8 spacing
+  exception honoured), more than four header links on a phone, and script or HTTP errors. About
+  40 s plus server start; on failure the screenshots are uploaded as the `site-qa-screenshots`
+  artifact. Run it locally with `QA_SHOTS=/tmp/qa python tests/test_site_qa_e2e.py`
+  (`TEST_BASE_URL=` to audit beta or production). A finding that cannot be fixed yet goes into
+  `tests/qa_known.json` with a reason; that file only shrinks.
+  It also runs the first-visit performance budgets (`tests/test_perf_budget_e2e.py`, budgets in
+  its `BUDGET` dict, which only tighten):
+  - **Cache contract:** every 200 carries Cache-Control. Every HTML page has an ETag and answers
+    its own ETag with a 304. Fingerprinted scripts are cached for a year and marked immutable.
+    Text over 1.4 kB is gzipped. The landing page's API reads are cacheable, and per-visitor ones
+    (pricing) are `private`.
+  - **Weight:** at most 120 kB of HTML and 420 kB of JS per file, compressed. `app.js` is at about
+    394 kB, so that limit is a ratchet to bring down.
+  - **Load:** 24 concurrent first-time visitors × 3 rounds over every page and landing API. p95
+    time to first byte must stay under 600 ms for HTML and 800 ms for APIs, a cold first render
+    under 3 s, and there must be no errors.
+  - **Core Web Vitals:** measured on a cold cache, with third-party scripts blocked, on a
+    Lighthouse-mobile phone (390 px, 4x CPU, 1.6 Mbit/s, 150 ms RTT) and on a desktop. LCP must be
+    at most 2.5 s, CLS at most 0.1, TBT at most 300 ms, and at most 700 kB may be transferred
+    before `load`. The signed-in app must not download the landing's hero video.
+  - **Output:** every number goes to the `perf-budget` artifact. Locally:
+    `PERF_JSON=/tmp/perf.json python tests/test_perf_budget_e2e.py`, or with
+    `TEST_BASE_URL=` set to measure beta.
+- Both DB-backed jobs end with **query plans** (`tests/check_query_plans.py`): every statement a
+  request ran during the job, captured by `db_timing.py` through `QUERY_CAPTURE`, is EXPLAINed with
+  sequential scans off. The job fails when a growing table has no usable index, or when one
+  request runs more than 25 statements. See docs/observability.md.
 - Pull requests run only `unit-tests`; `integration-tests` and `browser-e2e` run on the push to
   `main` (gating `deploy`) or on a PR labelled `full-ci`. Run them locally before merging UI or DB
   work (ship-and-verify skill).
@@ -54,9 +85,66 @@ non-`main` refs; see [ADR 028](../adr/028-ci-cd-parallelism-caching-and-concurre
   `main`, whatever paths it touches, on the edge runner (no hosted minutes). Not on PRs: that
   runner is the production box, so only reviewed code on `main` runs there.
 - The blog publisher (`blog-publish.yml`, hourly) runs on the edge runner and deploys with
-  `EDGE_LOCAL=1 scripts/deploy_manual.sh`; its `GITHUB_TOKEN` push does not trigger CI.
+  `EDGE_LOCAL=1 scripts/deploy_manual.sh`. It pushes nothing (see "Nothing pushes to main or beta").
+
+## Nothing pushes to main or beta (2026-12-16)
+
+`main` only takes a release from `beta`, and both are protected. Every automated writer goes
+through a pull request into `beta`:
+
+| Writer | How it lands |
+|---|---|
+| `ats-offices`, `campus-extract`, `overture-offices`, `techparks-fetch`, `issuer-size` | the shared composite action `.github/actions/data-pr` (branch from `beta`, commit, PR, auto-merge; uses `RELEASE_PAT` when it can write, because a PR opened with the built-in token starts no checks) |
+| edge maintenance `targets.json` | force-pushes the bot branch `data/targets-sync` (rebuilt from `beta`); `data-sync-pr.yml` opens or keeps its PR |
+| `blog-publish` | no commit at all: rebuilds `blog_data.py` in a throwaway checkout and deploys it; CI's deploy job rebuilds too, so a release never unpublishes a post |
+
+`issuer-size` also deploys its file at once, like the blog. Deploys merge the live
+`targets.json` into the shipped one (`scripts/merge_targets.py`) so boards found since the
+release are kept. `tests/test_workflow_pushes.py` (fast suite) fails on any push to `main` or
+`beta` in a workflow or edge script. Workflow edits take effect for scheduled runs only once
+they reach `main` (GitHub runs schedules from the default branch).
   *(ADR 027: test runner consolidation; ADR 028: parallelism and caching, with the 2026-11-05
   minutes addendum.)*
+
+## What blocks a merge, and the PR gate (2026-12-16)
+
+Every PR into `beta` or `main` has one required check, `ci-gate` (`.github/workflows/pr-gate.yml`).
+It waits for Scraper CI's jobs on the PR's head commit and fails if any of them failed. Auto-merge
+waits for it, so **a failing drift guard blocks the merge**: nothing merges around it.
+
+The drift guards are ordinary tests in the fast unit suite (`unit-tests`), so they run on every PR
+that touches `scraper/`:
+
+| Guard | Fails when |
+|---|---|
+| `test_surface_sync` | `docs/reference/` is stale (run `scripts/gen_reference.py`), or a tool, endpoint, quota, dataset, page or setting is missing from a surface that must list it |
+| `test_event_catalogue` | an event in the code is missing from `docs/observability.md`, or a listed one no longer exists |
+| `test_deploy_manifest` | a new root module is missing from `deploy.ps1` or the deploy job's `FILES` |
+| `test_template_build` | `dashboard_template.html` was not rebuilt from `src/` |
+| `test_legal_pages` | `legal/*.html` changed without regenerating `legal_pages.py`, or a slug is missing from the footer, sitemap or `llms.txt` |
+| `test_upgrade_modal_plan_sync`, `test_tier_labels`, `test_copy_voice` | pricing and plan copy disagree with `dodo_payments.py`, or copy breaks the voice rules |
+
+Why the inbox filled with red `ci-gate` runs, and what changed:
+
+- Adding `full-ci` only counted from the next push, so UI PRs were re-pushed once. The old head's
+  Scraper CI was cancelled, and the three gate runs on it (opened, labeled, ready_for_review) each
+  saw `cancelled` and failed. Every PR sent three failure emails for a commit nobody was merging.
+- Now Scraper CI also starts on `labeled` (only for `full-ci`; other labels skip every job), so no
+  re-push is needed.
+- A gate run exits green as soon as the PR's head is a newer commit, or a newer gate run exists on
+  the same commit (GitHub reads the newest check of a name), and it reads only the latest run of
+  each job, so a run cancelled in favour of a fuller one is not a failure.
+
+## Scoped browser suites (2026-12-16)
+
+Suites that guard one area (the intel workspace, the employer workspace, the hero video, the
+language bar, the tier button) ran on every full-ci PR whatever it changed: about 4 of the 9
+minutes. `SCOPED` in `scraper/tests/run_browser_e2e.py` now names each one's area as file paths
+and words in the changed lines; on a pull request (`--changed-from HEAD^1`, the base of GitHub's
+test merge) a scoped suite runs only when the change touches its area or the suite itself. A push
+to `main` (the deploy gate) and a local run still run every suite, so a regression in an area a PR
+did not seem to touch is still caught before production. A suite not in `SCOPED` is core and
+always runs; add one there only together with the area it guards.
 
 ## CI runner
 

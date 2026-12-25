@@ -33,6 +33,10 @@ on:
       - "scripts/ci_already_tested.sh"
       - ".github/workflows/scraper-ci.yml"
   pull_request:
+    # `labeled` so adding `full-ci` starts the full run on the same commit; before, the label
+    # only counted from the next push, so every UI PR was re-pushed once, and the superseded
+    # run's cancellation reached the PR gate as a failure. Other labels skip every job (below).
+    types: [opened, synchronize, reopened, labeled]
     paths:
       - "scraper/**"
       - "!scraper/**/*.md"
@@ -58,7 +62,9 @@ jobs:
   unit-tests:
     # The promotion PR (release/next -> main) carries only what beta already tested, so it needs no
     # run of its own; the push after the merge re-checks that (scripts/ci_already_tested.sh).
-    if: github.event_name != 'pull_request' || github.head_ref != 'release/next'
+    if: >-
+      github.event_name != 'pull_request' || (github.head_ref != 'release/next'
+      && (github.event.action != 'labeled' || github.event.label.name == 'full-ci'))
     # Hosted by default (2026-12-13). The repository is public, so hosted minutes are free, and a
     # hosted runner is always there: when the laptop runner slept, every run queued for 40 minutes
     # and nothing could merge. Opt in to a self-hosted runner with the repository variable
@@ -186,6 +192,9 @@ jobs:
     env:
       DATABASE_URL: postgresql://postgres:postgres@localhost:55432/job_alerts
       ENABLE_DEV_BYPASS: "true"
+      # Every dashboard.py the suites start records each distinct statement it runs
+      # (db_timing.py); the last step EXPLAINs them (tests/check_query_plans.py).
+      QUERY_CAPTURE: ${{ github.workspace }}/query-capture.jsonl
 
     steps:
       - uses: actions/checkout@v5
@@ -224,7 +233,8 @@ jobs:
           python -m unittest tests.test_admin_issue_api_key tests.test_admin_session_and_suspension tests.test_application_tracking_e2e tests.test_feedback_votes tests.test_record_target_health_drift tests.test_phase0_storage_e2e tests.test_remote_unreachable tests.test_resume_import_e2e tests.test_resume_import_formats_e2e tests.test_static_assets_e2e tests.test_support_tickets_e2e tests.test_referral_e2e tests.test_user_notices tests.test_remote_mcp_and_oauth_e2e tests.test_mcp_connector_routes tests.test_report_roles_and_feedback -v
           python dashboard.py --port 8050 &
           DASH_PID=$!
-          sleep 3
+          # Wait for it to listen: a fixed 3s lost on a busy runner and failed all ten tests at once.
+          for i in $(seq 1 90); do curl -s -o /dev/null http://127.0.0.1:8050/ && break; sleep 1; done
           TEST_BASE_URL=http://127.0.0.1:8050 python -m unittest tests.test_comprehensive_e2e -v
           kill $DASH_PID
 
@@ -234,6 +244,11 @@ jobs:
         # which made ~19.5k non-tech listings unreachable by any user.
         working-directory: scraper
         run: python -m unittest tests.test_feed_integrity_e2e -v
+
+      - name: Query plans (every request-path query can use an index; no query-per-row)
+        working-directory: scraper
+        run: |
+          if [ -s "$QUERY_CAPTURE" ]; then python tests/check_query_plans.py "$QUERY_CAPTURE"; else echo "nothing captured"; fi
 
   browser-e2e:
     # Pinned to 22.04, not ubuntu-latest (now 24.04/"noble") - Playwright 1.40.0 (matching
@@ -268,7 +283,7 @@ jobs:
           || contains(toJSON(github.event.commits.*.removed), 'scraper/'))
     runs-on: ${{ (vars.CI_HOSTED == 'true' || github.actor == 'dependabot[bot]') && 'ubuntu-22.04' || fromJSON(vars.CI_RUNNER || '"ubuntu-22.04"') }}
     # Normally ~5 billed minutes; a hung Playwright page must not burn the default 360.
-    timeout-minutes: 20
+    timeout-minutes: 35
 
     services:
       postgres:
@@ -288,9 +303,17 @@ jobs:
     env:
       DATABASE_URL: postgresql://postgres:postgres@localhost:55432/job_alerts
       ENABLE_DEV_BYPASS: "true"
+      # Every dashboard.py the suites start records each distinct statement it runs
+      # (db_timing.py); the last step EXPLAINs them (tests/check_query_plans.py).
+      QUERY_CAPTURE: ${{ github.workspace }}/query-capture.jsonl
 
     steps:
       - uses: actions/checkout@v5
+        with:
+          # Two commits on a pull request (GitHub's test merge and its base) so the runner can
+          # see what the change touched and skip suites scoped to areas it does not
+          # (SCOPED in tests/run_browser_e2e.py). A push runs every suite.
+          fetch-depth: 2
 
       - uses: actions/setup-python@v6
         with:
@@ -325,9 +348,41 @@ jobs:
 
       - name: Browser E2E suites (real Playwright clicks against the app shell)
         working-directory: scraper
+        env:
+          # test_site_qa_e2e.py saves one screenshot per page/width/theme here.
+          QA_SHOTS: ${{ github.workspace }}/qa-shots
+          # test_perf_budget_e2e.py writes every measured number here (uploaded below).
+          PERF_JSON: ${{ github.workspace }}/perf-budget.json
         run: |
-          python tests/run_browser_e2e.py
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            python tests/run_browser_e2e.py --changed-from HEAD^1
+          else
+            python tests/run_browser_e2e.py
+          fi
           python -m unittest tests.test_routing_e2e -v
+
+      - name: Query plans (every request-path query can use an index; no query-per-row)
+        working-directory: scraper
+        run: |
+          if [ -s "$QUERY_CAPTURE" ]; then python tests/check_query_plans.py "$QUERY_CAPTURE"; else echo "nothing captured"; fi
+
+      - name: Upload site QA screenshots
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: site-qa-screenshots
+          path: qa-shots
+          retention-days: 7
+          if-no-files-found: ignore
+
+      - name: Upload performance numbers
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: perf-budget
+          path: perf-budget.json
+          retention-days: 30
+          if-no-files-found: ignore
 
   deploy:
     # Runs only for a real push to main, after the test jobs above are green. This job
@@ -362,6 +417,12 @@ jobs:
         with:
           path: ci-deploy
 
+      # A blog post that came due after the release was cut is live already (blog-publish.yml
+      # deploys it without a commit, since main only takes releases). Rebuild so this deploy
+      # ships it too instead of taking it back down.
+      - name: Bring due blog posts up to date
+        run: python3 scraper/scripts/maintenance/build_blogs.py
+
       - name: Deploy (stage, swap, smoke-test, roll back on failure)
         run: |
           set -euo pipefail
@@ -369,7 +430,7 @@ jobs:
           NEW="$DEST.new"      # staged copy of this commit's files
           PREV="$DEST.prev"    # the live versions they replace - the rollback source
           # Kept in sync with deploy.ps1 by scraper/tests/test_deploy_manifest.py.
-          FILES="referral_coins.py free_reveals.py jobmap.js map_hubs.py hiring_index.py map_pins.py hiring_signals.py dashboard.py freshness.py public_numbers.py geo.py dashboard_template.html employer_pilot.py employer_workspace.html employer_workspace.js hierarchical_tagger.py taxonomy.py inference.py compensation.py compensation_eu.py suitability_scorer.py sector_adapters.py security_engine.py risk_engine.py dodo_payments.py localized_prices.json skill_catalogue.json legal_pages.py job_hubs.py blog_data.py email_alerts.py webhook_handlers.py reconcile_subscriptions.py clerk_orgs.py telemetry.py analytics.py scraper.py db_schema.py target_resolver.py skill_syncer.py company_alerts.py clerk_oauth.py axiom_sink.py ops_integrations.py ops_progress.py feed_relax.py feed_search.py feed_index.py handoff.py refresh_postings.py role_alerts.py referral_payouts.py user_notify.py dunning.py account_deletion.py crawl_policy.py custom_site.py niche_ats.py secret_box.py retention.py data_export.py digest.py digest_runner.py channel_poster.py reminder_email.py campaign_email.py send_campaign.py email_unsubscribe.py notification_prefs.py email_campaigns/v1-0-release.json data/world_cities.json data/city_coords.json data/localities.json data/offices_osm.json data/districts_in.json.gz data/parks_in.json.gz data/offices_in.json.gz data/offices_ats.json.gz data/offices_sec.json.gz data/offices_ch.json.gz data/offices_gleif.json.gz data/offices_ov_in.json.gz data/offices_ov_us.json.gz data/offices_ov_gb.json.gz data/offices_ov_de.json.gz data/offices_ov_ca.json.gz data/offices_ov_nl.json.gz data/offices_ov_fr.json.gz data/offices_ov_sg.json.gz data/offices_ov_ie.json.gz data/offices_ov_ae.json.gz data/changelog.json data/listed_issuers.json data/issuer_sectors.json data/issuer_size.json data/startup_funding.json referral_finder.py telegram_bot.py targets.json purge_junk_listings.py retag_jobs.py target_health_report.py repair_targets.py prune_dead_targets.py discover_targets.py discover_ats_tenants.py dedupe_by_url.py backfill_descriptions.py discover_campus_boards.py merge_accounts.py probe_employer_boards.py verify_targets.py market_panel.py market_export.py datasets.py intel_alerts.py city_resolver.py signals.py intel.py labour_market.py vendors.py device_manager.py entities.py organizations.py api_keys.py public_api.py guaq_client.py guaq_cli.py guaq_mcp.py mcp_transport.py oauth_flow.py resume_parser.py assets/hero-product.jpg assets/hero-demo.mp4 assets/hero-poster.jpg assets/connector-demo.mp4 assets/connector-demo-poster.jpg assets/connector-1-job-search.png assets/connector-2-employer-profile.png assets/connector-3-internships.png assets/connector-4-job-detail.png assets/brand/wordmark-light.png assets/brand/wordmark-dark.png assets/brand/apple-touch-icon-180.png requirements.txt apply_tracking.py mcp_widget.py connector_pages.py b2b_pages.py audience_access.py help_content.py help_pages.py assets/brand/icon.svg assets/brand/icon-512.png assets/brand/icon-192.png assets/brand/logo-square.svg assets/brand/logo-square-512.png assets/brand/logo-square-1024.png deployment/docker-compose.yml description_store.py liveness.py research_ledger.py evidence/__init__.py evidence/atoms.py evidence/boilerplate.py evidence/cues.py evidence/reconcile.py evidence/variants.py evidence/zones.py personabench/__init__.py personabench/grid.py personabench/oracle.py personabench/metrics.py personabench/labels.py personabench/run.py personabench/sample.py personabench/RUBRIC.md openapi.json lm_jd.py lm_search.py lm_pf.py coverage_requests.py labour_market_edu.py programmes.py syllabus_parser.py data/programmes.json coverage_worker.py targets_edit.py discover_site_boards.py"
+          FILES="referral_coins.py free_reveals.py jobmap.js consent.js map_hubs.py instant_feed.py ops_crm.py gmail_tracker.py work_evidence.py hiring_index.py index_chart.py db_timing.py map_pins.py hiring_signals.py dashboard.py freshness.py public_numbers.py geo.py dashboard_template.html employer_pilot.py employer_workspace.html employer_workspace.js hierarchical_tagger.py taxonomy.py inference.py compensation.py compensation_eu.py suitability_scorer.py sector_adapters.py security_engine.py risk_engine.py dodo_payments.py billing_events.py notify_events.py localized_prices.json skill_catalogue.json legal_pages.py job_hubs.py blog_data.py email_alerts.py webhook_handlers.py reconcile_subscriptions.py clerk_orgs.py telemetry.py analytics.py scraper.py db_schema.py target_resolver.py skill_syncer.py company_alerts.py clerk_oauth.py axiom_sink.py ops_integrations.py ops_progress.py feed_relax.py feed_search.py feed_index.py handoff.py refresh_postings.py role_alerts.py referral_payouts.py user_notify.py dunning.py account_deletion.py crawl_policy.py custom_site.py niche_ats.py secret_box.py retention.py data_export.py digest.py hunt_plan.py digest_runner.py channel_poster.py reminder_email.py activation_email.py campaign_email.py send_campaign.py email_unsubscribe.py notification_prefs.py email_campaigns/v1-0-release.json data/world_cities.json data/city_coords.json data/land_mask.json data/localities.json data/offices_osm.json data/districts_in.json.gz data/parks_in.json.gz data/offices_in.json.gz data/offices_ats.json.gz data/offices_sec.json.gz data/offices_ch.json.gz data/offices_gleif.json.gz data/offices_ov_in.json.gz data/offices_ov_us.json.gz data/offices_ov_gb.json.gz data/offices_ov_de.json.gz data/offices_ov_ca.json.gz data/offices_ov_nl.json.gz data/offices_ov_fr.json.gz data/offices_ov_sg.json.gz data/offices_ov_ie.json.gz data/offices_ov_ae.json.gz data/park_tenants.json data/changelog.json data/listed_issuers.json data/issuer_sectors.json data/issuer_size.json data/startup_funding.json referral_finder.py telegram_bot.py targets.json purge_junk_listings.py retag_jobs.py target_health_report.py repair_targets.py prune_dead_targets.py discover_targets.py discover_ats_tenants.py dedupe_by_url.py backfill_descriptions.py discover_campus_boards.py merge_accounts.py probe_employer_boards.py verify_targets.py market_panel.py market_export.py datasets.py intel_alerts.py city_resolver.py signals.py intel.py labour_market.py vendors.py device_manager.py entities.py organizations.py api_keys.py public_api.py guaq_client.py guaq_cli.py guaq_mcp.py mcp_transport.py oauth_flow.py resume_parser.py assets/hero-product.jpg assets/hero-demo.mp4 assets/hero-poster.jpg assets/workspace-universities.jpg assets/workspace-government.jpg assets/workspace-investors.jpg assets/workspace-markets.jpg assets/connector-demo.mp4 assets/connector-demo-poster.jpg assets/connector-1-job-search.png assets/connector-2-employer-profile.png assets/connector-3-internships.png assets/connector-4-job-detail.png assets/brand/wordmark-light.png assets/brand/wordmark-dark.png assets/brand/apple-touch-icon-180.png requirements.txt apply_tracking.py surveys.py position_swap.py mcp_widget.py connector_pages.py b2b_pages.py audience_access.py help_content.py help_pages.py assets/brand/icon.svg assets/brand/icon-512.png assets/brand/icon-192.png assets/brand/logo-square.svg assets/brand/logo-square-512.png assets/brand/logo-square-1024.png deployment/docker-compose.yml description_store.py liveness.py research_ledger.py evidence/__init__.py evidence/atoms.py evidence/boilerplate.py evidence/confidence.py evidence/calibration.py evidence/epistemic.py evidence/ledger.py evidence/cues.py evidence/reconcile.py evidence/variants.py evidence/zones.py personabench/__init__.py personabench/grid.py personabench/oracle.py personabench/metrics.py personabench/labels.py personabench/run.py personabench/sample.py personabench/RUBRIC.md openapi.json lm_jd.py lm_search.py lm_pf.py coverage_requests.py labour_market_edu.py programmes.py syllabus_parser.py data/programmes.json coverage_worker.py targets_edit.py discover_site_boards.py demo_videos.py campus.py briefs.py reel_pack.py adopters.py campus_seats.py campus_report.py links.py"
           # No `docker cp`: the compose file bind-mounts the whole scraper directory at
           # /app, so files landing on the host disk ARE the deploy (docker cp onto a mount
           # fails with "device or resource busy", and wrote into a layer `docker rm`
@@ -384,6 +445,9 @@ jobs:
             mkdir -p "$NEW/$(dirname "$f")"
             cp "scraper/$f" "$NEW/$f"
           done
+          # Boards the edge maintenance discovered since this release was cut are live but not
+          # in main yet (they reach it through the data/targets-sync PR): keep them.
+          python3 scripts/merge_targets.py "$DEST/targets.json" "$NEW/targets.json"
           # 1b. Nothing to deploy: every staged file is byte-identical to the live one (a promotion
           # of what an earlier deploy already shipped, a docs/tests-only change that slipped the
           # path filter). No swap, no restart, no smoke test - production keeps serving.
@@ -562,6 +626,8 @@ jobs:
             for keep in scraper_state.json scraper.log page_hashes.json dynamic_skills.json; do
               [ -e "$BETA/scraper/$keep" ] && cp -p "$BETA/scraper/$keep" "$BETA/scraper.new/$keep" || true
             done
+            # Demo videos live outside git (docs/demo-videos.md); move them into the new tree.
+            [ -d "$BETA/scraper/demo_store" ] && mv "$BETA/scraper/demo_store" "$BETA/scraper.new/" || true
             # Earlier containers wrote root-owned __pycache__ into the mounted code; remove
             # what the runner cannot through the dashboard image it already has.
             rm -rf "$BETA/scraper.prev" 2>/dev/null || docker run --rm -v "$BETA:/b" --entrypoint rm \

@@ -1,6 +1,6 @@
 # Submissions runbook (internal, not mirrored to the public repo)
 
-Public repo: https://github.com/Guaq-AI/employed-plugins (mirror of `plugins/`, via `scripts/sync_public_repo.py`). Plugin name `employed`, display name `Employed by Guaq AI`, version `1.4.0`, remote MCP `https://jobs.guaqai.me/mcp`.
+Public repo: https://github.com/Guaq-AI/employed-plugins (mirror of `plugins/`, via `scripts/sync_public_repo.py`). Plugin name `employed`, display name `Employed by Guaq AI`, version `1.5.1`, remote MCP `https://jobs.guaqai.me/mcp`.
 
 Common values: website https://jobs.guaqai.me, docs https://jobs.guaqai.me/connectors, support https://jobs.guaqai.me/support (support@guaqai.me), privacy https://jobs.guaqai.me/privacy-policy, terms https://jobs.guaqai.me/terms-of-service, icon https://jobs.guaqai.me/assets/brand/logo-square-1024.png (square, lime plate; `assets/logo-square-512.png` in the repo), license MIT, category Productivity (Business for MiniMax), one-liner "Search live jobs verified on real employer ATS boards, research employers, brief hiring markets."
 
@@ -45,7 +45,7 @@ Portal: https://platform.openai.com/plugins (org **Guaq AI**). Needs org verific
 Settings, Organization (individual or business) so the listing can show "Guaq AI".
 
 1. Build: `python plugins/scripts/build.py zip` gives `plugins/dist/employed-openai-plugin.zip`. It
-   carries name `employed` 1.2.0, display `Employed by Guaq AI`, subtitle `Live jobs from verified ATS`,
+   carries name `employed` 1.5.1, display `Employed by Guaq AI`, subtitle `Live jobs from verified ATS`,
    long description (no prices, plans, trials or offers), category, website/support/privacy/terms
    URLs, square logo, 4 screenshots, at most 3 prompts, exactly 5 positive + 3 negative test cases
    (the portal shows them read-only: change them in `build.py` REVIEW and re-upload),
@@ -265,6 +265,14 @@ Steps that need the Microsoft accounts (after the server change is deployed):
 | GrokBot icon | https://github.com/ZeroPointRepo/GrokBotDev/pull/59 | `public/icons/plugins/employed.png` (128px); the listing showed a letter tile because their icon fetch never ran for our slug | none |
 
 Forks created for these: buddywhitman/{zcode-plugins, extensions, opencode-anomalyco, awesome-opencode, oz-skills, hermes-agent, devin-marketplace}. Note: upstream opencode has a branch named `docs`, so a fork branch named `docs/...` is rejected ("directory file conflict").
+
+## Status 2026-12-24 (bundle 1.5.1)
+
+- MCP Registry 1.5.1 published (DNS auth on guaqai.me; the TXT record was removed afterwards).
+- Public repos employed-plugins and employed-dsh synced.
+- zai-org/zcode-plugins#92 bumped to 1.5.1; CognitionAI/devin-marketplace#86 pinned to employed-plugins 4a2aa9d.
+- Open: ZCode #92, Devin #86, Warp #33, Hermes #137846, Cline #2960, OpenHands #768.
+- Closed without merge: OpenCode #55151, awesome-opencode #855, GrokBot icon #59.
 
 ## Pull requests on third-party repos (drafts, do not open without confirmation)
 

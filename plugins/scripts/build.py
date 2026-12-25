@@ -32,9 +32,9 @@ CRLF, LF = bytes([13, 10]), bytes([10])
 # --------------------------------------------------------------------------------------
 # META: the single source of truth
 # --------------------------------------------------------------------------------------
-VERSION = "1.5.0"
+VERSION = "1.5.2"
 NPM_PACKAGE = "employed-mcp"
-NPM_PIN = "1.3.0"                                   # employed-mcp on npm (1.2.0 first with mcpName; 1.2.1 nullable output schemas; 1.3.0 persona analytics)
+NPM_PIN = "1.4.0"                                   # employed-mcp on npm (1.2.0 first with mcpName; 1.2.1 nullable output schemas; 1.3.0 persona analytics; 1.4.0 current)
 SITE = "https://jobs.guaqai.me"
 MCP_URL = f"{SITE}/mcp"
 PUBLIC_REPO = "https://github.com/Guaq-AI/employed-plugins"
@@ -87,7 +87,7 @@ PROMPTS = [
 ]
 SKILLS = ["employed-jobs", "job-search-from-resume", "employer-research",
           "hiring-market-brief", "application-tracker", "hiring-intelligence",
-          "resume-tailor", "auto-apply"]
+          "resume-tailor"]
 # Skills also mirrored into the older install paths (skills/, scraper/skills/, .codex, .agents).
 LEGACY_SKILLS = ["employed-jobs", "hiring-intelligence"]
 AGENTS = ["job-search-agent", "employer-research-agent"]
@@ -181,6 +181,12 @@ def openai_interface() -> dict:
         "defaultPrompt": PROMPTS,
         "brandColor": "#14110F",
         "brandColorDark": "#CCFF33",
+    }
+
+
+def openai_artwork() -> dict:
+    """Images for the ChatGPT ZIP only. The public tree names no image but the Claude icon."""
+    return {
         "composerIcon": "./assets/icon-192.png",
         "logo": "./assets/logo-square-1024.png",
         "screenshots": [f"./assets/screenshots/{s}" for s in SCREENSHOTS],
@@ -220,6 +226,7 @@ def openai_mcp() -> dict:
 def openai_plugin_manifest() -> dict:
     m = agent_plugin_manifest()
     ext = m["extensions"]["com.openai"]
+    ext["interface"].update(openai_artwork())
     ext["review"] = {"test_cases": REVIEW["test_cases"], "demo_recording_url": DEMO_VIDEO_URL,
                      "commerce": False,
                      "commerce_description": "No purchases inside ChatGPT. Plans are sold on jobs.guaqai.me only."}
@@ -274,6 +281,15 @@ def simple_dot_manifest(extra: dict | None = None) -> dict:
     return m
 
 
+def minimax_manifest() -> dict:
+    return {
+        "schemaVersion": 1, "name": NAME, "displayName": DISPLAY, "version": VERSION,
+        "description": SHORT, "author": "Guaq AI",
+        "category": "Business", "exampleQueries": PROMPTS, "apps": [],
+        "mcpServers": ["employed.mcp.json"],
+        "skills": [f"skills/{s}/SKILL.md" for s in SKILLS]}
+
+
 def derived() -> dict[str, str]:
     """Map of path (relative to ROOT) -> exact file content."""
     out: dict[str, str] = {}
@@ -283,8 +299,7 @@ def derived() -> dict[str, str]:
     out["mcp_config.json"] = dumps({"mcpServers": {NAME: {"serverUrl": MCP_URL}}})
     out[".claude-plugin/plugin.json"] = dumps(claude_plugin())
     out[".claude-plugin/marketplace.json"] = dumps(claude_marketplace())
-    out[".cursor-plugin/plugin.json"] = dumps(simple_dot_manifest(
-        {"displayName": DISPLAY, "logo": "assets/logo-square-512.png"}))
+    out[".cursor-plugin/plugin.json"] = dumps(simple_dot_manifest({"displayName": DISPLAY}))
     out[".qoder-plugin/plugin.json"] = dumps(simple_dot_manifest({"displayName": DISPLAY}))
     # Kimi Code CLI (`/plugins install <GitHub URL>`): reads kimi.plugin.json or this file.
     out[".kimi-plugin/plugin.json"] = dumps({
@@ -299,7 +314,7 @@ def derived() -> dict[str, str]:
                                         "author": "Guaq AI", "license": "MIT", "repository": PUBLIC_REPO})
     out[".devin-plugin/plugin.json"] = dumps({
         "name": NAME, "displayName": DISPLAY, "description": SHORT, "homepage": URLS["website"],
-        "repository": PUBLIC_REPO, "logo": "assets/logo-square-512.png", "keywords": KEYWORDS[:6],
+        "repository": PUBLIC_REPO, "keywords": KEYWORDS[:6],
         "mcpServers": {NAME: {"url": MCP_URL}}})
     out[".agents/plugins/marketplace.json"] = dumps({
         "name": "employed-plugins", "interface": {"displayName": DISPLAY},
@@ -308,12 +323,7 @@ def derived() -> dict[str, str]:
                      "category": "Productivity"}]})
     out["gemini-extension.json"] = dumps({"name": NAME, "version": VERSION, "description": SHORT,
                                           "mcpServers": {NAME: {"httpUrl": MCP_URL}}})
-    out[".minimax-plugin/plugin.json"] = dumps({
-        "schemaVersion": 1, "name": NAME, "displayName": DISPLAY, "version": VERSION,
-        "description": SHORT, "author": "Guaq AI", "icon": "assets/icon-512.png",
-        "category": "Business", "exampleQueries": PROMPTS, "apps": [],
-        "mcpServers": ["employed.mcp.json"],
-        "skills": [f"skills/{s}/SKILL.md" for s in SKILLS]})
+    out[".minimax-plugin/plugin.json"] = dumps(minimax_manifest())
     out["employed.mcp.json"] = dumps({"schemaVersion": 1, "mcpServers": {NAME: {
         "type": "streamable-http", "url": MCP_URL,
         "description": "Search live job postings and employer hiring data from Employed by Guaq AI",
@@ -339,7 +349,7 @@ REGISTRY_NAMESPACE = "me.guaqai.jobs/employed"
 # The registry never accepts the same version twice, even for a metadata-only change (1.2.0
 # went out remote-only; adding the npm package needed 1.2.1). Keep it >= VERSION and bump it
 # on every republish.
-REGISTRY_VERSION = "1.5.0"
+REGISTRY_VERSION = "1.5.2"
 
 
 def registry_server_json() -> dict:
@@ -496,6 +506,12 @@ def cmd_check() -> int:
         for r in readers:
             print("  " + r)
         return 1
+    images = image_references()
+    if images:
+        print("public files that name an image (the Claude directory holds the submission):")
+        for r in images:
+            print("  " + r)
+        return 1
     if bad:
         print("stale derived files (run: python plugins/scripts/build.py write):")
         for b in bad:
@@ -522,11 +538,20 @@ def add_tree(z: zipfile.ZipFile, src: Path, arc_prefix: str, skip=lambda p: Fals
             add_file(z, f"{arc_prefix}{p.relative_to(src).as_posix()}", p.read_bytes())
 
 
+# The Claude directory holds a new plugin that ships any image, font or video it cannot read other
+# than the icon its manifest declares, or that names one anywhere else.
+CLAUDE_ICON = "assets/logo-square-512.png"
+BINARY_SUFFIXES = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg", ".ico", ".bmp", ".pdf",
+                   ".mp4", ".webm", ".mov", ".woff", ".woff2", ".ttf", ".otf"}
+IMAGE_NAME = re.compile(r"[\w-]+\.(png|jpe?g|gif|webp|svg|ico|bmp|mp4|webm|mov|woff2?|ttf|otf)\b", re.I)
+
 # chatgpt/ is the superseded first ChatGPT package (its own manifest, an internal
 # SUBMISSION.md): the OpenAI ZIP is built from META in cmd_zip, and a second manifest in
 # the public tree would confuse directory validators.
-PUBLIC_EXCLUDE_TOP = {"scripts", "dist", ".git", "node_modules", "chatgpt", "dsh", "zcode"}
-PUBLIC_EXCLUDE_FILES = {"docs/SUBMISSIONS.md"}
+# screenshots/ and mcp-registry/ are for store forms and `mcp-publisher`, both run from here.
+PUBLIC_EXCLUDE_TOP = {"scripts", "dist", ".git", "node_modules", "chatgpt", "dsh", "zcode",
+                      "screenshots", "mcp-registry"}
+PUBLIC_EXCLUDE_FILES = {"docs/SUBMISSIONS.md", "docs/MARKETPLACES.md"}
 # The demo video is served from the site (DEMO_VIDEO_URL); see the note there.
 PUBLIC_EXCLUDE_DIRS = ("assets/demo/",)
 
@@ -538,7 +563,8 @@ def public_files() -> list[Path]:
             continue
         rel = p.relative_to(ROOT).as_posix()
         if (rel.split("/")[0] in PUBLIC_EXCLUDE_TOP or rel in PUBLIC_EXCLUDE_FILES
-                or rel.startswith(PUBLIC_EXCLUDE_DIRS)):
+                or rel.startswith(PUBLIC_EXCLUDE_DIRS)
+                or (p.suffix.lower() in BINARY_SUFFIXES and rel != CLAUDE_ICON)):
             continue
         out.append(p)
     return out
@@ -559,6 +585,20 @@ def credential_readers() -> list[str]:
             continue
         if CREDENTIAL_PATTERN.search(p.read_bytes()):
             hits.append(rel)
+    return hits
+
+
+def image_references() -> list[str]:
+    """Public text that names an image, font or video, apart from the Claude icon declaration."""
+    hits = []
+    for p in public_files():
+        rel = p.relative_to(ROOT).as_posix()
+        if rel == CLAUDE_ICON:
+            continue
+        text = p.read_text(encoding="utf-8", errors="replace")
+        if rel == ".claude-plugin/plugin.json":
+            text = text.replace("./" + CLAUDE_ICON, "")
+        hits += [f"{rel}: {m.group(0)}" for m in IMAGE_NAME.finditer(text)]
     return hits
 
 
@@ -642,7 +682,13 @@ def cmd_zip() -> int:
     # MiniMax: same tree as the public repository (ZIP root holds .minimax-plugin/plugin.json).
     with zipfile.ZipFile(DIST / "employed-minimax-plugin.zip", "w") as z:
         for p in public_files():
-            add_file(z, p.relative_to(ROOT).as_posix(), p.read_bytes())
+            rel = p.relative_to(ROOT).as_posix()
+            if rel != ".minimax-plugin/plugin.json":
+                add_file(z, rel, p.read_bytes())
+        # MiniMax wants an icon in its own package.
+        add_file(z, ".minimax-plugin/plugin.json",
+                 dumps({**minimax_manifest(), "icon": "assets/icon-512.png"}).encode())
+        add_file(z, "assets/icon-512.png", (ROOT / "assets" / "icon-512.png").read_bytes())
 
     # Claude directory / generic: the public tree as a zip (for claude --plugin-url, manual review).
     with zipfile.ZipFile(DIST / "employed-plugin-bundle.zip", "w") as z:

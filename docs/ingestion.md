@@ -2,7 +2,7 @@
 
 # Ingestion (`scraper.py`, `target_resolver.py`)
 
-## What the catalogue numbers count (read-only prod, 2026-12-09 12:44 UTC; [ledger](gtm/metrics-ledger-2026-12-09.md))
+## What the catalogue numbers count (read-only prod, 2026-12-09 12:44 UTC; ledger kept in the private `Guaq-AI/guaq` repository)
 
 Older prose in this file and elsewhere says "~5,000 employer boards". That was the catalogue's size
 in October; it is not a current figure. Quote the number that matches the thing you mean:
@@ -356,7 +356,7 @@ pacing and resumption, not negotiation.
   `Retry-After`, so the limit is shared IP state; the pacer finds the tolerated rate instead of guessing it.
 - Measure the effect with the `target_health` degraded/peak counts after two full scrape cycles.
 
-All ingestion requests go through `scraper/crawl_policy.py`: the `EmployedBot/1.0 (+https://jobs.guaqai.me/bot; support@guaqai.me)` User-Agent (`BOT_UA`, never a browser string), a per-host robots.txt check with 24h cache and logged skips, and Crawl-delay spacing. It hooks the shared httpx client, `crawl_policy.goto` replaces `page.goto`, and urllib POSTs call `check_sync`. Vendors with written permission are listed in `ROBOTS_ALLOWLIST` (SmartRecruiters). New scrapers must use the shared client or call these helpers; `tests/test_crawl_policy.py` fails on a Chrome-style UA or on `page.goto` in `scraper.py`. playwright-stealth is kept on the Playwright flows by founder decision and is disclosed in the DDQ; do not claim "no bot-detection evasion". Detail and open items: `docs/compliance/remediation-status-2026-11-16.md`.
+All ingestion requests go through `scraper/crawl_policy.py`: the `EmployedBot/1.0 (+https://jobs.guaqai.me/bot; support@guaqai.me)` User-Agent (`BOT_UA`, never a browser string), a per-host robots.txt check with 24h cache and logged skips, and Crawl-delay spacing. It hooks the shared httpx client, `crawl_policy.goto` replaces `page.goto`, and urllib POSTs call `check_sync`. Vendors with written permission are listed in `ROBOTS_ALLOWLIST` (SmartRecruiters). New scrapers must use the shared client or call these helpers; `tests/test_crawl_policy.py` fails on a Chrome-style UA or on `page.goto` in `scraper.py`. playwright-stealth is kept on the Playwright flows by founder decision and is disclosed in the DDQ; do not claim "no bot-detection evasion". Detail and open items: `business/compliance/remediation-status-2026-11-16.md`.
 
 
 ## Finance and law employer boards (2026-11-18)
@@ -520,7 +520,7 @@ left alone. Dell is Oracle HCM on `enterpriseplatform.dell.com` (`oracle_api`); 
 - **HCLTech reads 0 and cannot be fixed by timeouts or facets**: `careers.hcltech.com/robots.txt`
   disallows `/services/recruiting/v1/jobs`, so the shared client skips it (and the Playwright fallback
   on www.hcltech.com fails with ERR_HTTP2_PROTOCOL_ERROR). Stays skipped unless HCLTech gives written
-  permission (add the host to `ROBOTS_ALLOWLIST` with a dated record in docs/compliance/).
+  permission (add the host to `ROBOTS_ALLOWLIST` with a dated record in the private compliance folder (`Guaq-AI/guaq`, `ventures/employed/business/compliance/`)).
 - **SAP answered 403** to the sitemap detail pages from the edge node (curl and httpx get 403, a plain
   urllib GET got 200 once: a fingerprint rule, not a rate we exceed). `custom_site` stopped and
   backed the target off (24 h doubling to 7 d, one probe request per back-off). Not worked around.
@@ -596,6 +596,7 @@ merged into campuses within `CAMPUS_KM`):
 | `data/offices_osm.json` | `fetch_osm_city_offices.py` (Overpass) | hosted runner | top 300 employers x 27 cities |
 | `data/offices_<code>.json.gz`, `data/parks_<code>.json.gz` | `extract_osm_campuses.py` (pyosmium) | `campus-extract.yml`, hosted runner | a whole country |
 | `data/offices_ats.json.gz` | `harvest_ats_offices.py` (SmartRecruiters posting addresses) | `ats-offices.yml`, hosted runner | every SmartRecruiters employer, worldwide |
+| `data/park_tenants.json` | hand-curated from published tech-park tenant lists (ELCITA roll, landlords, directories), source and date per park | edited in a PR | India; used only for an employer with no other office within 40 km of the park |
 | `data/offices_ov_<code>.json.gz` | `extract_overture_places.py` (DuckDB on the S3 release) | same workflow, `iso` input | a whole country |
 
 `extract_osm_campuses.py` reads a Geofabrik extract (the workflow pre-filters it with `osmium tags-filter`

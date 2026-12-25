@@ -1,0 +1,49 @@
+name: Data sync PR
+
+# The edge node's weekly maintenance (ops/edge-node/bin/maintenance.sh) pushes the live
+# scraper/targets.json to the bot branch data/targets-sync, rebuilt from beta each time,
+# because main and beta are protected. This opens its pull request into beta, or leaves the
+# open one alone (the push already refreshed it), and arms auto-merge. Hosted, tiny.
+on:
+  push:
+    branches: ["data/targets-sync"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: data-sync-pr-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  pr:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Open or keep the pull request into beta
+        env:
+          RELEASE_PAT: ${{ secrets.RELEASE_PAT }}
+          WORKFLOW_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          HEAD: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          # A PR opened with the built-in token starts no workflows (no ci-gate, so auto-merge
+          # would wait forever); use RELEASE_PAT when it can write here.
+          export GH_TOKEN="$WORKFLOW_TOKEN"
+          if [ -n "${RELEASE_PAT:-}" ] && [ "$(GH_TOKEN=$RELEASE_PAT gh api "repos/$REPO" --jq .permissions.push 2>/dev/null || true)" = "true" ]; then
+            export GH_TOKEN="$RELEASE_PAT"
+          else
+            echo "::warning title=Data PR without CI::RELEASE_PAT missing or without write access; checks will not start on this PR."
+          fi
+          n=$(gh api "repos/$REPO/pulls?state=open&base=beta&head=${REPO%%/*}:$HEAD" --jq '.[0].number // empty')
+          if [ -z "$n" ]; then
+            url=$(gh pr create -R "$REPO" --base beta --head "$HEAD" \
+              --title "chore(targets): employer boards found by the weekly maintenance" \
+              --body "Pushed by the edge node's maintenance (discover_targets adds newly verified employer boards, repair_targets rewrites scrape_method for boards whose ATS moved). Deploys already keep these boards (scripts/merge_targets.py); this carries them into the repository for the next release.")
+          else
+            url="https://github.com/$REPO/pull/$n"; echo "PR #$n already open: the push refreshed it"
+          fi
+          gh pr merge "$url" --auto --squash || echo "::notice::Auto-merge not armed on $url."

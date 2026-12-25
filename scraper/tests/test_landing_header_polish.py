@@ -54,14 +54,17 @@ class TestLangDropdownIsNotVanillaChrome(unittest.TestCase):
 
 
 class TestEnterpriseAndSignInButtonsMatch(unittest.TestCase):
-    def test_enterprise_button_is_a_full_size_button_beside_the_primary_cta(self):
-        """f266807 moved the enterprise entry out of the header row into the open menu's
-        bottom CTA pair (.menu-cta), as a full-size .btn next to the primary sign-up -
-        never the old small variant."""
+    def test_menu_cta_is_the_sign_up_button_alone(self):
+        """The open menu's bottom row is the primary sign-up only. A "For organisations"
+        twin used to sit beside it, repeating the second link of the list right above it
+        (owner, 2026-12-15: drop the duplicate). The entry itself stays in the list."""
         i = TPL.index('<div class="menu-cta">')
         cta = TPL[i:TPL.index("</div>", i)]
-        self.assertIn('<a href="/intel" class="btn" data-i18n="for_enterprise">', cta)
         self.assertIn('class="btn primary"', cta)
+        self.assertNotIn('data-i18n="nav_orgs"', cta)
+        links = TPL[TPL.index('<nav class="links" id="landingLinks">'):]
+        links = links[:links.index("</nav>")]
+        self.assertEqual(links.count('data-i18n="nav_orgs"'), 1)
         self.assertNotIn('class="btn sm nav-enterprise"', TPL)
 
     def test_outline_variant_mirrors_primarys_border_and_shadow_geometry(self):
@@ -78,8 +81,9 @@ class TestEnterpriseAndSignInButtonsMatch(unittest.TestCase):
 
 class TestDocsIsReachableWithoutDisturbingLayout(unittest.TestCase):
     def test_landing_nav_has_a_plain_docs_link_not_wedged_between_buttons(self):
+        # Docs is the last plain link after Earn coins (the two entry points now lead the row).
         i = TPL.index('<a href="#refer" class="n" data-i18n="nav_get_paid">Earn coins</a>')
-        j = TPL.index('<a href="/intel" class="n"', i)
+        j = TPL.index('<a href="#pricing"', i)
         between = TPL[i:j]
         self.assertIn('href="/docs"', between)
         # It must sit among the plain nav links (class="n"), not between the two

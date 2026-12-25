@@ -1,26 +1,26 @@
-"""The free tier's ten roles, counted per visitor across every surface.
+"""What a free account gets: every list is its best FREE_TIER_ROWS (15) matches, and it may
+apply to APPLY_LIMIT (10) different roles a day. The 11th asks for a plan.
 
-Before this the cap lived in each endpoint: the feed cut its own list to ten, and the map cut
-each pin to a few. Both reset whenever the question changed, so a free visitor could see a
-different ten by switching pins, editing the onboarding answers, changing the sort or paging
-the filters. A free visitor now has one ledger of the roles the product has shown them. Once it
-holds the cap, nothing new is shown to them anywhere: the same roles keep appearing, wherever
-they are asked for, and every other role stays behind the upgrade.
+Until 2026-12-24 the feed itself ran on a ledger of ten roles a day. It left people with one or
+two roles: the onboarding wizard loaded a feed behind itself with a blank profile, those ten
+filled the day's ledger, and the real feed could then show only the few that overlapped. The
+feed no longer has a ledger; the gate moved to Apply.
 
 * signed-in free account -> keyed by the account, so a second browser or device shares it;
 * anonymous visitor -> keyed by a salted hash of the address (not the browser: a user agent is
   one header away from a fresh ledger).
-* A role leaves the ledger when the employer takes it down (so the slot is not wasted on a dead
-  posting) and 24 hours after it was first shown (WINDOW_DAYS): the free tier is ten roles a day.
+* A ledger entry expires 24 hours after it was made (WINDOW_DAYS).
 
-Paid accounts never touch it. The pick itself is a pure function, `pick`, so the rule is
-testable without a database.
+The map is the exception: it keeps a ledger of the roles it has shown (its own `surface`), so a
+free visitor cannot walk every pin. Paid accounts touch neither. The pick itself is a pure
+function, `pick`, so the rule is testable without a database.
 """
 import hashlib
 import os
 
-CAP = int(os.getenv("FREE_TIER_ROWS", "10"))
-WINDOW_DAYS = int(os.getenv("FREE_REVEAL_WINDOW_DAYS", "1"))   # ten roles per day, not per lifetime
+CAP = max(15, int(os.getenv("FREE_TIER_ROWS", "15")))
+WINDOW_DAYS = int(os.getenv("FREE_REVEAL_WINDOW_DAYS", "1"))   # per day, not per lifetime
+APPLY_LIMIT = int(os.getenv("FREE_APPLY_LIMIT", "10"))
 _SALT = os.getenv("FREE_REVEAL_SALT", "employed-free-reveals-v1")
 
 SCHEMA_SQL = """
@@ -120,3 +120,34 @@ def admit_left(conn, visitor: str, candidates, cap: int = CAP, rotate: bool = Fa
                         "ON CONFLICT DO NOTHING", (visitor, jid))
     conn.commit()
     return visible, len(set(ids)) - len(visible), max(0, cap - len(held) - len(fresh))
+
+
+def _held_applies(cur, visitor: str):
+    cur.execute("SELECT job_id FROM free_reveals WHERE visitor = %s "
+                "AND first_seen >= NOW() - make_interval(days => %s)", (visitor, WINDOW_DAYS))
+    return [r[0] for r in cur.fetchall()]
+
+
+def applied(conn, visitor: str):
+    """The roles this visitor has used an application on today (read-only)."""
+    with conn.cursor() as cur:
+        ids = _held_applies(cur, visitor)
+    conn.rollback()
+    return ids
+
+
+def claim_apply(conn, visitor: str, job_id: int, limit: int = APPLY_LIMIT):
+    """(allowed, ids used today). Opening a role already counted is free; a new one takes a
+    slot while there is one. Serialised per visitor, so two tabs cannot both take the last."""
+    with conn.cursor() as cur:
+        cur.execute("SELECT pg_advisory_xact_lock(hashtext(%s))", (visitor,))
+        cur.execute("DELETE FROM free_reveals WHERE visitor = %s "
+                    "AND first_seen < NOW() - make_interval(days => %s)", (visitor, WINDOW_DAYS))
+        ids = _held_applies(cur, visitor)
+        allowed = job_id in ids or len(ids) < limit
+        if allowed and job_id not in ids:
+            cur.execute("INSERT INTO free_reveals (visitor, job_id) VALUES (%s, %s) "
+                        "ON CONFLICT DO NOTHING", (visitor, job_id))
+            ids = ids + [job_id]
+    conn.commit()
+    return allowed, ids

@@ -375,6 +375,30 @@ true once and none dated.
 - **Guard**: `tests/test_public_numbers.py` greps the template's visible text and script strings,
   the blog hub, the connector page, the MCP text and every plugin listing for an undated count.
 
+## Sign-in before Apply (D6, #448, 2026-12-16)
+
+Signed-out visitors can browse the map and the `/jobs` and `/map` pages freely; the in-app
+feed already needs an account. The one place a signed-out visitor could open an employer's
+application was a map role's Apply link, and that now asks them to sign in (free) first:
+`jobmap.js` remembers the role in `sessionStorage` (`guaq.pendingApply`), sends them to sign
+in, and after sign-in the app offers it again with one tap (`resumePendingApply`; never an
+automatic tab, which pop-up blockers stop). Kill switches: the PostHog flag
+`apply-signin-gate` in the app (on unless loaded and off) and `APPLY_SIGNIN_GATE=0` for the
+`/map` pages. The decision's rule: move the gate to Save and alerts if fewer than half pass
+(`apply_gate_passed` / `apply_gate_shown`) over at least 400 gate views, per traffic source.
+
+## `/jobs` hub rendering under crawler load (2026-12-16)
+
+About 5,200 `/jobs/...` hubs get ~18,000 hits a day, mostly crawlers. A hub is read from the
+database only when no saved copy exists: the last render of every hub is kept in memory (400)
+and gzipped on disk (`scraper/.cache/hubs/`, survives restarts), and an expired one is served
+while one background thread re-renders it. At most `HUB_COLD_RENDERS` (2) hubs read the
+database at once, each query under `HUB_STATEMENT_TIMEOUT_MS` (15 s). A visitor to a hub with
+no saved copy waits up to `HUB_COLD_WAIT_S` (6 s) for a slot, then gets a 503 with
+`Retry-After: 120` and a page that reloads itself. Why: on 2026-12-14 hub renders ran up to
+189 s, and a burst of them held enough connections that `/api/jobs` took 10 s and the Axiom
+p95 monitor fired. A person's feed must never queue behind a crawler.
+
 ## Public-page SEO rules (Bing Webmaster guidelines, 2026-10-13)
 
 Every public page (landing, `/docs`, `/connectors`, `/support`, legal pages, `/blogs*`,
@@ -387,9 +411,59 @@ pages, `seo_description` for blog posts); a self canonical; no horizontal scroll
 real (blog posts, hubs, watch pages), never a deploy timestamp. Videos are indexed only on
 watch pages: `/demo` and `/demo/assistant` (`WATCH_PAGES`, `VideoObject` JSON-LD, video
 sitemap entries); the landing hero stays a muted loop. Microsoft Clarity (project
-yx1ahvib3e) rides in `_GTM_HEAD` and the template head. Check with
+zy20d3rnq1) rides in `_GTM_HEAD` and the template head. Check with
 `python scripts/audits/seo_audit.py` (prod) or `--base http://127.0.0.1:<port> --all` (local);
 it exits 1 on any finding.
+
+## Employer pages: `/jobs/at/<employer>` (job_hubs.py, 2026-12-20)
+
+"<Employer> jobs" is the commonest job search there is, and the answer is the employer's own
+board, which is what the index holds. Every employer with `HUB_MIN_COMPANY` (10) live direct
+roles gets a page in the `/jobs` family: open roles, roles opened and closed on its board in
+the last 7 days (`company_flow`: first seen / `closed_at`, docs/liveness.md), where and in what
+it hires (place chips link to the `/jobs/<place>` hub), stated visa sponsorship, the newest 50
+roles linked to the employer's own application page, an FAQ built from those numbers, and
+links to the biggest other employers. Same cache, template, sitemap and IndexNow as the other
+hubs; the slug is `slugify(company)` and when two spellings share one the bigger board keeps
+it. The sign-up link carries `company=<name>` (D3 intent, `links.intent_query`), so the first
+feed opens on that employer. `/jobs` lists the 60 biggest employers. Tests:
+`tests/test_employer_hubs.py`.
+
+## Visa sponsorship by field: `/jobs/visa-sponsorship/<place>/<field>` (job_hubs.py, 2026-12-20)
+
+A person who needs a visa searches by field and country ("data science jobs with visa
+sponsorship in Germany"), not for every sponsored role in a country. Each place x field with
+`HUB_MIN_SPECIAL` (10) live direct roles that state sponsorship in the posting
+(`visa_supported IS TRUE`, never the inferred prior) gets a page, kind `vfield`. The counts come
+from the same `INDEX_SQL` pass as the other hubs (`index["vcell"]`), so the index costs no extra
+query. Links run both ways: the country visa page and the field page (`/jobs/<place>/<field>`)
+link down to it; it links up to both, to the place's other sponsored fields and to the same
+field's sponsored roles in other places. The sign-up link carries `visa=1` with the place and
+field. Tests: `tests/test_visa_field_hubs.py`.
+
+## The no-onboarding page: `/now` (instant_feed.py, 2026-12-24)
+
+For reel, story, DM and Instagram traffic, which arrives on a phone inside an app's browser.
+**Nobody is redirected yet**: the page is reachable only at `/now`. With `NOW_REDIRECT=1`,
+`/` answers 302 to `/now` for a signed-out visitor with a reel/DM UTM, an instagram.com
+referrer or the Instagram user agent (`instant_feed.wants_now`; `?full=1`, `?ref=`, `?view=`,
+`?plans=` or any other UTM keeps the home page).
+
+- Country and city come from Cloudflare's visitor-location headers. Early-career roles by
+  default, one-tap field chips, no form, no sign-in: Apply goes through `/go/<id>?s=instant`.
+- **Never fewer than ten roles** while the index has them: city, then the rest of the country,
+  then remote, then other fields, more experience and finally elsewhere, each under a heading
+  that says so. At most three roles per employer; aggregator re-posts are left out.
+- `noindex` (it differs by visitor). Rows are cached ten minutes per place and field.
+
+## Ops console pipelines (ops_crm.py, 2026-12-24)
+
+The `#pipelines` view holds the team's sales, marketing, fundraising, grants and partnership
+rows (`ops_leads`): stage, next action and date, owner, source link. Rows due today or overdue
+are counted on each pipeline. CSV import is all or nothing; export neutralises spreadsheet
+formulas. A tracking-link form there builds campaign links with `links.build`. Admin only; JSON
+writes only. **Rows live in Postgres and never in this repository.** A demo builder with
+document upload is not built.
 
 ## Public job maps: `/map` (map_hubs.py, 2026-12-08)
 
@@ -401,6 +475,19 @@ chats): `/map`, `/map/<country>`, `/map/<country>/<city>`, `/map/<country>/<fiel
 plus a crawlable city/country list, the top employers, related maps, a link to its `/jobs`
 twin (the listing layer, so the two sets never duplicate each other's content) and a CTA to
 `/feed?view=map` (the feed honours `?view=` and remembers it).
+
+**What search engines index (2026-12-24):** only the root, country, city and visa / entry-level
+maps (`map_hubs.INDEXED_KINDS`) are in the sitemap and IndexNow. Field and level slices
+(`/map/<country>/<field>`, `/map/<country>/<city>/<field>`, `.../entry-level`) repeat the roles
+on a `/jobs` hub with little text of their own, so they serve `noindex, follow`. They were more
+than half the sitemap when organic impressions on jobs.guaqai.me fell about 95% on 2026-12-20,
+just after the December core update.
+
+Size is a second gate on both trees. A city map is indexed from `MAP_INDEX_MIN_CITY` (200) roles,
+a country × field `/jobs` hub from `job_hubs.HUB_INDEX_MIN_CELL` (100), visa and entry-level
+pages from 50, employer pages from 25. Smaller pages are still served and linked, with
+`noindex, follow`. By 2026-12-24 Search Console reported most of the site, the home page
+included, as "Crawled - currently not indexed" while fetching and canonicals were fine.
 
 - **Placement is `geo.job_place`, the feed map's own rule:** a role is on the map only when
   its location names a city resolving to one country that agrees with its stored scope.
@@ -418,9 +505,15 @@ twin (the listing layer, so the two sets never duplicate each other's content) a
 - **Discovery:** every page is in `/sitemap.xml` with its real lastmod and goes to IndexNow
   once a day from production only (`job_hubs._indexnow_enabled`); the shared footer links
   `/map` under Platform ("Job map", 16 languages).
-- **Known limits:** the land bitmap is 2 degrees per cell, so country frames are stylised
-  rather than geographic; a finer bitmap for country pages is a follow-up. Creator/reel
-  attribution rides on UTM parameters on the shared link (`utm_source=instagram&utm_campaign=<reel>&utm_content=<creator>`),
+- **Land:** `data/land_mask.json`, Natural Earth 1:50m coastlines (public domain) rasterised
+  offline by `scripts/maintenance/build_land_mask.py` at 2 and 0.5 degrees. Frames up to
+  120 degrees wide (`FINE_MAX_W`: countries, cities) draw the 0.5-degree grid clipped to the
+  frame, a few KB of path; the world map draws the 2-degree grid. Rings are unwrapped across
+  the antimeridian and Antarctica is closed through the pole; a cell holding a coastline
+  vertex counts as land, so city-states are not lost between cell centres. The share image
+  uses the same runs. `/api/map/land` serves the 2-degree grid; `geo.land(fine=True)` is
+  the other.
+- **Known limits:** creator/reel attribution rides on UTM parameters on the shared link (`utm_source=instagram&utm_campaign=<reel>&utm_content=<creator>`),
   which PostHog and GTM already read; the canonical tag strips them for search.
 
 ### The interactive map (`/map` pages and the feed's Map view)
@@ -428,7 +521,7 @@ twin (the listing layer, so the two sets never duplicate each other's content) a
 `scraper/jobmap.js` is one map used by both: MapLibre GL (cdnjs, pinned 4.7.1) drawing OpenStreetMap vector tiles from OpenFreeMap (`tiles.openfreemap.org`, free, no key), so countries, states, counties, cities and areas are named at every zoom. Our pins sit on top as DOM markers: MapLibre's built-in clustering merges overlapping pins into count bubbles that split recursively as you zoom. The viewer's browser fetches tiles directly, so OpenFreeMap sees their IP (a sub-processor entry in docs/compliance). Attribution is shown by the style. Employers sharing a city point are spread on a small spiral so they separate at high zoom; named offices use their real points. Geolocation needs `Permissions-Policy: geolocation=(self)`.
 
 - `map_pins.py` builds, off the request path every 6 hours (warmed at startup), one pin per city and, per city, one pin per employer. `/api/map/pins` is identical for everyone (gzip, ETag, `s-maxage=3600`, stale-while-revalidate a day), so a viral link costs the database nothing. `/api/map/place?k=` is one city's employer pins, fetched only when the viewer zooms in (z >= 6.5) and cached the same way. `/api/map/jobs` lists the roles behind a pin and is the only per-visitor call.
-- Limits: logged-out visitors see 3 roles per pin then "Find roles for you"; free accounts see 10 then the upgrade modal (the same `FREE_TIER_ROWS` as the feed); Pro and Ultimate page through everything. The limits are applied in `/api/map/jobs`, never in the pins.
+- Limits: logged-out visitors see 3 roles per pin then "Find roles for you"; free accounts see up to 15 distinct roles across pins (`FREE_TIER_ROWS`), then the upgrade modal; Pro and Ultimate page through everything. The limits are applied in `/api/map/jobs`, never in the pins.
 - A role naming several places (`;` or `|` separated) is pinned in each. Named offices (`company_offices`, bulk-loaded with `scripts/maintenance/import_offices.py`) split one employer's campuses into separate pins when a posting's location text contains the office label.
 - **Real buildings, not the city centre.** Offices come from two places: the `company_offices` table and `scraper/data/offices_osm.json`, built by `scripts/maintenance/fetch_osm_city_offices.py`. That script makes one Overpass request per city for every named office, office/industrial building, works and industrial site. It matches each one to the employers the map has in that city: name, operator or brand starting with the employer's name or its stem, followed by a word break. Shops, couriers and showrooms are dropped. It needs no database: the employers come from `/api/map/place`. Run it off the edge node; it resumes per city. Data (c) OpenStreetMap contributors, ODbL.
 - **Which pin a role goes to** (`map_pins.build`), best evidence first:
@@ -440,7 +533,27 @@ twin (the listing layer, so the two sets never duplicate each other's content) a
 - An office more than 40 km from the city point is never used for that city: a Hyderabad campus never receives a Bengaluru posting.
 - `/map/<country>/<city>` pages open the interactive map centred on the city; the root page asks the browser for the visitor's location (remembered if declined). The CTA goes to `/feed?view=map`, which stores the Map view, so someone who signs up from the map lands on it after onboarding.
 
+## Account, organisation and secret modules
+
+| Module | What it does |
+|---|---|
+| `account_deletion.py` | Deletes a signed-in account and tombstones the row, so a returning sign-in does not revive old data. |
+| `clerk_oauth.py` | Reads the signed-in user's own profile from the social provider they signed in with, server-side, with the token Clerk holds. |
+| `clerk_orgs.py` | Clerk Organizations through the Backend API. Clerk owns membership and invites; `organizations` and `organization_members` mirror it for access checks. |
+| `secret_box.py` | Encrypts secrets that must be read back (for example a user's Telegram bot token) with the `SECRETS_ENC_KEY` Fernet key. |
+| `campus_report.py` | The campus pilot's cohort report and weekly email: aggregates only, small cells suppressed. |
+| `mem0_store.py` | Agent memory (mem0) in its own `mem0` schema on the edge Postgres, with local embeddings; configured by `MEM0_DATABASE_URL`. |
+
+**Open tabs and releases.** A tab left open keeps the old app script. When it comes back into
+view it asks `/api/build` for the script name now served: after 30 minutes away it reloads, else
+the next screen change is a full page load (`checkBuild` in `src/app.js`).
+
 ## Identity and write rules (pre-v1 security pass)
+
+**Ops console sign-in (`/admin`).** Either the admin email and password, or an Employed
+account whose verified role is `admin`: the sign-in page loads Clerk, and `POST
+/admin/clerk-login` exchanges the Bearer session for the same `adm_session` cookie (2026-12-24;
+before this the page ignored an existing Clerk session and always asked for the password).
 - **A request-supplied email is never identity.** `platform_role`, account merges and org-seat binding all
   read `users.verified_email` (from Clerk webhooks, else the Clerk Backend API via `verified_email_for`).
   Previously setting your profile email to the admin's address made you admin, and merge-by-email let
@@ -470,7 +583,7 @@ something nothing acts on.
 - **Eligibility excludes; preferences and chips rank.** Only a stated requirement the person
   fails removes a role; every preference orders the feed (`feed_rank_sql`), and the feed pages
   through the whole eligible set. See ARCHITECTURE.md §8.1.
-- **The free tier is enforced by not sending the rows** (`FREE_TIER_ROWS`, default 10). It
+- **The free tier is enforced by not sending the rows** (`FREE_TIER_ROWS`, at least 15). It
   used to ship every row and hide the tail with `list.slice(0, 8)` in the browser, which
   put the paid product one devtools Network tab away. `tier_allows()` is the single gate;
   the referral finder is Ultimate-only and its endpoint previously checked nothing at all.
@@ -519,6 +632,20 @@ something nothing acts on.
 Eligibility is pragmatic, not only the stated degree level:
 - **Level:** anyone past study with a year or more of experience never sees internships (keyed on `still_studying`, not `stage == "professional"`). Anyone still studying never sees a title stating seniority (`SENIOR_TITLE_SQL` / `feed_index.SENIOR_TITLE_RE`: senior, sr, principal, director, VP, chief, "head of", lead (not "lead gen"), staff + an engineering-ladder noun (not "Staff Nurse")), whatever `role_type` the row carries.
 - **Field of study** (`feed_index.STRICT_GATES`, `SOFT_GATES`): strict fields (physician, nursing, pharma, biotech, veterinary, counsel/litigation) need the matching study field; soft fields (engineering, data/AI, IB/markets/finance, accounting, tax) need it OR proof of work (two of the person's skills in the posting, or one at a startup); everything else (design, media, sales, ops, people, hospitality, IT support...) is open to all. A gate applies only when the row's requirement is real (`education_field` inferred, or a stated education level), never to a field the person picked, and not when the profile has no field of study. Off in the SQL-parity audit (`field_gates=False`). `gated` in the response and `feed_served` counts what was held back.
+
+### Job-board re-posts yield to the employer's own posting (D1, #443, 2026-12-22)
+
+`FeedIndex.agg_twin_mask` marks aggregator rows (LinkedIn, Unstop, ...) that we also hold from the
+employer's own board, and `eligibility` drops them, so a re-post can never outrank or duplicate the
+employer's page. A twin is the same employer and title after normalising (`_norm_company` drops
+legal suffixes and punctuation; `_norm_title` drops brackets, requisition ids and long numbers),
+in the same location scope, or any scope when the re-post states none. A re-post with no direct
+twin stays, labelled "via a job board" (`via_board`): it is how employers we cannot read directly
+(India's graduate employers) reach the feed. Only employers that have re-posts are examined; the
+normalised text is memoised on the shared vocabularies, so a refresh only normalises new values.
+`sync_alive` clears the cached mask, so when the employer's own posting closes, the re-post comes
+back. Public numbers were already direct-only (`LIVE_DIRECT`). Tests:
+`tests/test_feed_aggregator_twins.py`.
 
 ### Search
 - `/api/search/suggest?q=`: titles, employers, fields, cities and what an abbreviation stands for ("blr" -> Bengaluru, "bpo" -> customer support), ranked by live-role counts, prefix matches doubled (`feed_index.suggest`). The box debounces the server search to 350 ms (Enter runs it at once) and shows suggestions after 120 ms, with keyboard navigation.
@@ -692,7 +819,7 @@ founded_year/size_as_of`, filled by `entities.refresh` from `data/issuer_size.js
 `scripts/audits/ticker_registry/build_size.py`: Yahoo Finance quote for market cap converted to
 USD and full-time employees, Wikidata P571 inception matched on exchange + ticker for founding
 year; 711 of 711 symbols on 2026-11-27; monthly on the edge runner via
-`.github/workflows/issuer-size.yml`, which commits the file and deploys). Bands: cap mega >= 200B,
+`.github/workflows/issuer-size.yml`, which deploys the file at once and opens a PR into `beta` for the next release). Bands: cap mega >= 200B,
 large 10-200B, mid 2-10B, small 300M-2B, micro 50-300M, nano < 50M USD; employees 1-10 .. 10,001+.
 Listed issuers only. Keys
 `M:<cap band>` / `E:<employee band>`; `sectors(level=cap_band|employee_band)` and `movers`
@@ -799,7 +926,7 @@ runs before any `/api/intel/*` read and in `intel_api` for `/v1/intel/*`, and `/
 ## B2B page and org tier enforcement (2026-11-16)
 
 **URL (2026-12-13):** the page is canonical at `/intel` (and `/intel/<audience>`). `/hiring-intelligence[/<audience>]` still answers 200 with the same page and a canonical tag pointing at `/intel`, so existing links keep working; `/b2b` and trailing-slash forms 301 to `/intel`. The market index will live at `/index`.
-- **`/hiring-intelligence`** (`scraper/b2b_pages.py`, rendered by `render_b2b_page` in `dashboard.py`): the public B2B page. Figures live in `b2b_pages.FACTS`/`DATASETS`/`VENDORS` and mirror `docs/gtm/metrics-ledger-*.md`; each is dated on the page, refresh both together. `/b2b` redirects to it. It is in `robots.txt`, `sitemap.xml` and `llms.txt` (`b2b_pages.llms_section`). It deliberately makes no statement about robots.txt handling, user agent or an availability figure (see `docs/compliance/`). Checkout is manual: the sales contact is the same email and phone as the landing page's Hiring intelligence card, which links here. `tests/test_b2b_page.py` pins the plan table to `organizations.TIERS`.
+- **`/hiring-intelligence`** (`scraper/b2b_pages.py`, rendered by `render_b2b_page` in `dashboard.py`): the public B2B page. Figures live in `b2b_pages.FACTS`/`DATASETS`/`VENDORS` and mirror the private `gtm/metrics-ledger-*.md`; each is dated on the page, refresh both together. `/b2b` redirects to it. It is in `robots.txt`, `sitemap.xml` and `llms.txt` (`b2b_pages.llms_section`). It deliberately makes no statement about robots.txt handling, user agent or an availability figure (see `docs/compliance/`). Checkout is manual: the sales contact is the same email and phone as the landing page's Hiring intelligence card, which links here. `tests/test_b2b_page.py` pins the plan table to `organizations.TIERS`.
 - **Org tiers** (`organizations.TIERS`): `trial`, `research` (same entitlements as `team`, lower price), `team`, `enterprise`. A `trial` organisation works for `TRIAL_DAYS` (30) from creation or `trial_ends_at` (admin `POST /api/admin/orgs/extend-trial`); after that API keys and workspace seats get a 403 "trial ended" (`api_keys._refuse_expired_trial`, `DashboardHandler.intel_gate`). Trial seats in the web workspace are held to the same 30-day history as `/v1/intel` (`organizations.clamp_days`); previously only the API clamped it. Datasets and bulk export stay off for trial.
 
 ## Intel load protection and testing (2026-12-03)
@@ -874,6 +1001,11 @@ reload paints from `sessionStorage`; canonical keys; batch without a connection;
 
 ## Email budget (Resend free tier: 100 a day, 3,000 a month)
 
+**Two providers (2026-12-24).** Account mail, alerts, digests and exports stay on Resend.
+Campaigns and re-engagement mail use `email_alerts.send_marketing`: Brevo (300 a day free) when
+`BREVO_API_KEY` is set, else Resend. Brevo's own bounces and complaints are suppressed on its
+side and are not fed back into `email_suppressions`.
+
 | Mail | Cadence |
 |---|---|
 | Role digest | Free quarterly, Pro monthly, Ultimate weekly. At most `DIGEST_DAILY_EMAIL_CAP` (default 30) emails per daily run, paid then most overdue first; the rest roll to the next day. |
@@ -881,6 +1013,7 @@ reload paints from `sessionStorage`; canonical keys; batch without a connection;
 | Company-alert digest (`email_alerts.py`) | Ultimate weekly, Pro monthly. |
 | Watchlist surge (`intel_alerts.py`) | At most weekly per user. |
 | Application reminders (`reminder_email.py`) | At most one batched email per person a week; runs 11:30 IST after the digest, at most `REMINDER_DAILY_CAP` (15) a day and never past `RESEND_DAILY_TOTAL` (100) minus `REMINDER_RESERVE` (55) minus what Resend says went out today. If Resend cannot be read it sends nothing. |
+| Come-back emails (`activation_email.py`) | Free accounts that stopped visiting, one of three: kept roles that are still open (weekly at most); accounts under 30 days, top 5 matches after 3 idle days and once more 10 days later; older accounts idle 14 days, at most twice. Never two within 4 days. |
 | Outreach (#227) | At most 10 a weekday, sent by hand. |
 
 That is about 30 digests plus 10 outreach a day, leaving about 60 for alerts and account mail.
@@ -923,17 +1056,83 @@ lives in the `vc_home` tab (`iaPostLm` posts long lists). Shared `iaSkillBrowser
 
 ## The free tier's ten roles (free_reveals.py)
 
-A free account and an anonymous visitor each have one ledger of the roles the product has shown them,
-capped at `FREE_TIER_ROWS` (10) in total across the feed, the map pins and the swipe stack. Once it
-is full, nothing new is shown anywhere: the same roles reappear wherever they are asked for, and a
-different pin, filter, sort, page or onboarding answer cannot reveal another ten. Signed-in accounts
-are keyed by account, anonymous visitors by a salted hash of the address (not the user agent, which
-is one header from a fresh ledger). A role leaves the ledger when the employer takes it down and
-after 30 days. The ledger fails closed: if it cannot be read, nothing is shown. Public `/jobs` hub
-pages are SEO pages and are not part of the product's free allowance.
+**Free accounts (2026-12-24).** Every feed, table and swipe list is its own best `FREE_TIER_ROWS`
+(at least 15) matches; the gate is on Apply (`FREE_APPLY_LIMIT`, 10 different roles a day; see
+docs/billing.md). Only the map keeps a ledger of shown roles, so its pins cannot be walked one by
+one: signed-in accounts are keyed by account, anonymous visitors by a salted hash of the address
+(not the user agent, which is one header from a fresh ledger). Public `/jobs` hub pages are SEO
+pages and are not part of the product's free allowance.
 
 **Map scope rule (specific first, general last).** A posting's roles appear at the most specific place the evidence supports, and only the general ones are shared: (1) the office its text names; (2) the employer's offices near a district it names; (3) every office the employer has in the named city; (4) for a posting that names only a country, or a place we cannot read, every office the employer has in that country (`map_pins._country_targets`, run after all specific placements; an office needs a placed city within 40 km to belong to a country). Clicking an office pin lists that building's roles plus the general ones, never another building's: `/api/map/jobs?k=&co=&lat=&lng=` filters with `map_pins.row_targets`, the same rule `build()` uses.
 
+
+## Campaign and persona links (D3, #445, 2026-12-16)
+
+A link from a reel, DM, ad or campaign carries UTM codes and the visitor's intent (`place`, `city`,
+`field`, `level`, `visa`, `company`, `q`, `view`). `links.py` builds, validates and parses them;
+`scripts/marketing/utm_link.py` is the only way to make one (guide: `utm-links.md` in the private business repository,
+agent skill: `.claude/skills/campaign-links`).
+
+- The link lands on the most specific live `/jobs` or `/map` hub. Hub pages' app links are marked
+  `data-carry`. They already hold the hub's own intent (`job_hubs._cta_link`, `map_hubs._feed_link`),
+  and `links.carry` adds the request's validated UTM and intent per request, after the page cache.
+  A `/map` alias redirect keeps the query string.
+- `src/app.js` reads the intent before the router rewrites the URL (`LANDING_INTENT`, kept 14 days in
+  `guaq.intent`). `applyLandingIntent` applies it once to the first feed after onboarding, as
+  filter-pane chips the profile's feed offers (cities or places, level, field, `sponsored` route,
+  search, view). It skips the rest and shows a banner with "Show my whole feed".
+- Decision D3 option (b): `reelHero` swaps the landing hero's video for the place's live map image,
+  and points "Browse live jobs" at the map hub, for reel, story, DM and bio traffic only.
+
+## Campus pilot demo (BL-22 slice 1, 2026-12-16)
+
+`/campus` (`campus.py`, rendered in the site shell by `render_campus_page`) is the page a placement officer
+sees first. They pick graduating year, degree, branch and batch size and get the dashboard their team
+would have, from `GET /api/campus/sample`. **Every number there is sample data**: `campus.sample()` makes it
+up deterministically from the inputs, reads no database, and the page says so above the dashboard. It
+also shows the weekly email the placement officer would get. Eligibility is graduating year, degree and
+branch only, never CGPA or backlogs, and no institution is named in code or copy.
+
+"Start a 90-day pilot" posts to `POST /api/campus/pilot-request` (public, honeypot field, same phone and
+college within a day bumps `times` instead of adding a row) and stores a lead in `campus_pilot_requests`.
+Nothing is provisioned from it: the founder reads `GET /api/admin/campus-pilots` (admin only) and replies.
+The page has no price; the pilot terms are sent after the call. Events: `campus_demo_viewed` and
+`pilot_requested` (docs/observability.md). Slice 2 (invite link, student seats, batch dashboard, weekly
+email) is specified in the private campus pilot spec (`bl-22-campus-pilot.md`).
+
+
+Slice 2 part A (2026-12-22): invite links `/campus/join/<token>`, student seats and the pilot
+entitlement (`campus_seats.py`): a running seat makes the feed, map, alerts and paywalls Pro without
+touching `plan_tier`. Detail: the private campus pilot spec (`bl-22-campus-pilot.md`), "Slice 2, part A".
+
+Page v2 (2026-12-20): role switch (placement head, HoD, provost), three-way skill gap
+(employers vs syllabus vs resumes), per-apply prep steps, readiness by school and an opt-in
+white-label placements preview, all from `campus.sample()` (still sample data). The first
+sample renders from inline JSON (`window.CP_FIRST`), so the dashboard is there on load without a
+fetch. Detail: the private campus pilot spec (`bl-22-campus-pilot.md`), "Page v2".
+
+## Weekly Hunt Plan (BL-16, and BL-13's remainder, 2026-12-16)
+
+`hunt_plan.py` holds the rules; the tracker draws the same plan in the browser
+(`buildPlan`/`renderPlan`, `#weekPlan` above the tracker list) and the digest email carries it
+as a "Your plan this week" block above its roles (`digest.render(..., hunt=)`), linking to
+`/saved?utm_content=plan`. Four steps, each only when there is something to do:
+
+1. **Apply** to the best exact matches not yet tracked: 5 on Pro and Ultimate, 3 on free.
+   Done when that many applications are marked applied this ISO week.
+2. **Confirm** roles opened from Apply but never confirmed (tracker status `visited`), with
+   the tracker's own Yes / No buttons. This is BL-13's "roles opened but not confirmed appear
+   in the weekly plan".
+3. **Follow up** on applications marked applied 7 or more days ago with no change since; each
+   has a Done button (kept per week in the browser).
+4. **One résumé line** for the field most of the week's exact matches are in.
+
+Free accounts see the first three steps that apply; the rest are named without a price.
+Constants are checked against the browser's in `tests/test_hunt_plan.py`.
+
+The plan is not a separate weekly email: the Resend free tier (100 a day, 3,000 a month) cannot
+carry a weekly send to every account, so it rides on the digest (weekly for Ultimate, monthly
+for Pro, quarterly for free). A weekly plan email for Pro is an owner decision on email budget.
 
 ## Hiring Index (`/index`, 2026-12-13)
 
@@ -941,11 +1140,15 @@ pages are SEO pages and are not part of the product's free allowance.
 vendor shares) from `intel.py` off the request path (see Static below) and renders `/index`, `/index.json` and `/index.md` from it. Commentary is deterministic text over the
 numbers; wording is "advertised roles", never layoffs or forecasts. No snapshot yet: 503 with Retry-After.
 
+**The chart (`index_chart.py`, 2026-12-15).** The index series is drawn as one wide card at the top of `/index` (TradingView-style): wheel or pinch to zoom around the pointer, drag to pan, double-click or `0` to reset, arrow keys and `+`/`-` for keyboard users, and a crosshair readout with the date, index value, roles, day change and change since the first day in view. The y-axis re-fits to what is in view with a dashed base-100 line. The server renders a static SVG of the full series first, so the page is complete without JavaScript, and the script takes over in place. Each distinct gesture sends `index_chart_used` with its `action` to PostHog once per page view. The 7d, 30d, 90d and movers cards sit below it in a 4-up row (2-up under 900px).
+
 **Track record (`hiring_index_published`).** Each refresh writes the day's headline and every completed month's issue (at least 20 panel days) with `ON CONFLICT DO NOTHING`, so a published value is never rewritten. `/index/archive` lists them and `/index/<YYYY-MM>` is one frozen issue; the issue is computed from the index series alone (open, close, change, high, low), never from a later re-read. Not covered by a live DB test here: publish() is tested against a fake cursor.
 
 **Static, refreshed once a day.** Nothing on the index is computed per request. The snapshot is rebuilt once a day by the cache warmer, the first pass after `HIRING_INDEX_REFRESH_HOUR_UTC` (default 3, our quietest hour), and saved as the one overwritable row (`kind='snapshot'`) in `hiring_index_published`, so a restart serves it at once instead of rebuilding. Requests only read memory: the finished HTML of `/index`, `/index/archive` and each issue is built once per snapshot (`_ix_html`), and all `/index*` responses carry `Cache-Control: public, max-age=3600`. A cold process with no saved row answers 503 with Retry-After while one background build runs. `/intel` shows the teaser only when a snapshot is already in memory.
 
 **Section pages.** `/index/skills`, `/index/sectors` and `/index/vendors` (`hiring_index.render_section`) are built from the same cached snapshot as `/index`, so they add no database work. They are listed in the sitemap (`issue_urls`) and linked from the main page.
+
+**Head-to-head pages.** `/index/vs/<a>-vs-<b>` (`hiring_index.render_vs`) compares two products in the same vendor category, for example `/index/vs/snowflake-vs-databricks`. Pairs come from `vs_pairs`: both products need at least `VS_MIN_MENTIONS` (50) mentions on the snapshot date, and the canonical slug leads with the larger share. The reversed slug answers 301 to the canonical one, so each pair has one URL. Slugs spell `c++` as `cpp` and `c#` as `csharp`. Each page carries two share cards, a one-sentence answer, the whole category table, links to the other pairs in the category, and BreadcrumbList and FAQPage JSON-LD. The URLs join the sitemap through `issue_urls`, and each vendor section on `/index/vendors` links its top four pairs. Rendered pages share the `_IX_HTML` cache (400 entries).
 
 **The market dashboard (2026-12-13).** `/index` is "the job market today": daily risers and fallers across every field we tag, for job seekers and as a shop window for `/intel`.
 
@@ -964,3 +1167,117 @@ numbers; wording is "advertised roles", never layoffs or forecasts. No snapshot 
 - **Older snapshots.** A snapshot saved before these keys existed still renders: `stacks_view` falls back to the legacy `vendors` key as the 30-day stack view, and every new key is read with `.get`.
 - **Dark mode trap.** The landing CSS has a global `table{min-width:660px;color:var(--ink)}`. That rule made rows invisible in dark mode and pushed tables off a phone screen. `.ix-t` and `.mk-t` override it with `min-width:0` and `color:var(--text)`. Do not drop those overrides.
 - **Header theme toggle.** The site header has a theme toggle (`#legalThemeBtn`) to the left of Sign in. Hub pages follow the system theme when nothing is saved in `guaq.theme`.
+
+### Being the page answer engines quote (2026-12-16)
+
+The goal: anyone asking a search engine or an AI assistant "is hiring slowing", "which skills are in
+demand", "which countries are hiring" or "which companies sponsor visas" gets `/index` quoted, whether or
+not they are job seekers. What does it:
+
+- **Quick answers** (`hiring_index.quick_answers`): one dated, sourced, self-contained sentence per
+  question, built from the snapshot only. A question with no data today is left out, never guessed. The
+  same sentences appear as a visible "Quick answers" section, the `FAQPage` schema (Google requires the
+  two to match; the test checks it), `/index.md`, `/llms-full.txt`, and the first four in `/llms.txt`.
+- **Schema**: `Dataset` with `temporalCoverage`, `spatialCoverage`, `variableMeasured`,
+  `measurementTechnique`, `isAccessibleForFree`, `citation` and four `DataDownload`s (for Google Dataset
+  Search), plus a `WebPage` with `speakable` pointing at the summary and the answers.
+- **Licence (owner decision 2026-12-16): CC BY 4.0** on the index data, not on job postings (those are
+  the employers' text). It is declared everywhere a machine reads: `Dataset.license`, `<link rel="license">`,
+  a visible "Licence" line (`#licence`), `license`/`attribution` keys in `/index.json`, a `license` column in
+  `/index.csv`, `<copyright>` in the RSS feed, the "Cite and reuse" section of `/index.md` and `/llms.txt`.
+  `hiring_index.LICENSE_URL`, `LICENSE_NAME` and `ATTRIBUTION` are the one source. Highwire
+  `citation_*` meta tags make the page read as a citable source for Google Scholar-style parsers.
+- **Citing**: a "How do I cite this data?" answer that asks for the date and a link.
+- **`/index.csv`**: the board as plain CSV (the licence in a column, never a `#` comment line, which
+  spreadsheets and pandas read as the header). A `text/csv` `DataDownload` in the Dataset schema.
+- **Alternates**: `<link rel="alternate">` to `/index.md`, `/index.json` and the RSS feed.
+- **IndexNow**: `hiring_index.submit_indexnow` sends `/index`, `/index.md`, `/index.json`, the archive,
+  sections and monthly issues once per build day, from production only (`job_hubs._indexnow_enabled`).
+  Before this the index pages were only in the sitemap and in the blog workflow's sitemap-wide ping.
+- **Google, and so Gemini**: Google ignores IndexNow. Its push channel for feeds is WebSub: `/index/feed.xml`
+  and `/blogs/feed.xml` name `https://pubsubhubbub.appspot.com/` as their hub (`<atom:link rel="hub">`),
+  `hiring_index.announce` pings the hub once per build day from production, and `blog-publish.yml` pings it
+  after each publish. Search Console sitemap submission is an owner step (the sitemap ping is retired).
+- **Claude**: Claude's web search reads Brave's index (no submission API) and fetches pages with ClaudeBot,
+  Claude-SearchBot and Claude-User, all allowed in `robots.txt`. What helps is what helps any crawler: the
+  answer near the top of the HTML, a clean Markdown copy, and `llms.txt`.
+- **robots.txt** also names `Googlebot`, `GoogleOther` and `Google-CloudVertexBot` (Vertex AI grounding) in the
+  AI group, next to `Google-Extended`.
+- **The site stylesheet is one cached file** (`/assets/site-<sha1[:12]>.css`, a year's cache, `SITE_CSS_TAG`).
+  Every marketing page, hub, blog post and `/index` used to inline the same ~210 KB of CSS before its `<h1>`,
+  so a crawler that reads the first bytes of a page saw only CSS. `tests/test_global_header.py` keeps it out.
+
+## Template sources (restructure slice 6)
+
+`scraper/dashboard_template.html` is a **generated** file. Its sources are in `scraper/src/`:
+
+| File | Holds |
+|---|---|
+| `src/shell.html` | the markup, with `/*@include app.css*/` and `/*@include app.js*/` where the big `<style>` and `<script>` content goes |
+| `src/app.css` | the shell stylesheet (home of the design tokens) |
+| `src/app.js` | the shell script |
+
+Edit those, then run `python scripts/build_template.py` from `scraper/` and commit both. `--check` fails
+if the committed template is stale; `tests/test_template_build.py` runs it, so CI catches a hand edit to
+the generated file. The server and the 100-odd tests that read the template are unchanged: they still
+read `dashboard_template.html`, and `dashboard.py` still serves the script as its own hashed file.
+
+This is what the tokens work needed: stylelint can run on a real `.css` file, `node --check` on a real
+`.js` file, and a diff of one no longer scrolls through a 1.4MB HTML file.
+
+### Design tokens
+
+`src/tokens.css` is built in front of `src/app.css`. It holds the theme variables, the `--c-*` colour constants
+(never redefined by a theme, so swapping a literal for one cannot change dark mode) and the type scale
+`--fs-11 ... --fs-24` plus four display sizes. `tests/test_design_tokens.py` is a ratchet: raw hex, raw
+`font-size: Npx` and inline `style=` counts may only fall. Raw font sizes are at 0, raw hex fell from 163
+to 33, inline `style=` attributes fell from 321 to 127: repeated and one-off styles became `u-*` utility classes at the end of
+`app.css`. `display` stays inline on purpose (the script toggles it and reads `style.display === "block"`), and utilities on
+properties the script writes through `el.style` are not `!important`, so those writes still win. The served HTML also drops
+CSS comments (`dashboard._strip_style_comments`, ~54KB), which keep living in `src/app.css`.
+
+## Asks breakdown on the card (D2, #444, 2026-12-16)
+
+The card's "Meets N of M asks" badge is a button with an info icon. Hover (on devices that hover), focus or tap
+opens a small column listing every ask the person set: a tick for met (`asks.hit`), a cross for a posting that
+says otherwise (`asks.missed`), and a dash for a posting that does not say (`asks.silent`, never counted as a
+miss). Escape or another tap closes it; tapping it never opens the role underneath. `asks_met` in
+`suitability_scorer.py` returns `hit` alongside the counts. `asks_breakdown_viewed` measures how often people
+look.
+
+## Today's list, why this role, odds proxy (BL-15, 2026-12-16)
+
+- **Today's list** (`renderToday`, `#todayList` above the feed in the cards, table and swipe views; over the swipe deck on a phone it starts folded to one line):
+  up to five exact matches first seen or posted in the last two days that the person has not
+  saved, tracked or skipped, best match first. It is drawn from `visible()`, so filters, a
+  search and the free plan's rows apply exactly as they do to the feed (no free-tier leak:
+  it can only show rows the feed already shows). Hidden for the day with "Hide";
+  `todays_list_viewed` fires once per local day with `days_seen`.
+- **Why this role** (`whyLine`): the asks the role meets, in the role's own words (level,
+  city, field, work mode, "sponsors visas", "your batch"), plus the strongest shared term: a
+  profile skill the title names, matched on word boundaries. Nothing is said that the asks
+  check or the title does not show. It shows on Today's list and in the detail pane.
+- **Odds proxy** (`oddsProxy`): from posting age and `opened`, the number of people on
+  Employed who pressed Apply on the role in the last 14 days (`apply_tracking.OPENS`,
+  recounted every ten minutes by the background flush loop, never on the request path;
+  `dev_admin` excluded). Early (3 days or less and 3 opens or fewer), Older or popular
+  (over 21 days or 15 or more opens), otherwise Some interest. Always labelled a proxy:
+  no ATS gives applicant counts.
+
+## Work evidence on the profile (`work_evidence.py`, 2026-12-24)
+
+The first slice of the claim-to-evidence passport. The profile's "Your evidence" card reads the person's own public
+GitHub work with the token of the account they signed in with or connected through Clerk (no typed usernames, so
+nobody can attach someone else's work): own repositories without forks, their languages and topics, and merged
+public pull requests. Profile skills that match are "corroborated" with the reason; the rest are "self-attested",
+which is not a mark against anyone. Stored in `work_evidence`, shown only to the person, removed with the account.
+Not yet: other sources, onboarding, sharing with employers.
+
+
+## Hub pages built ahead of crawlers (2026-12-24)
+
+A `/jobs` page with no saved copy is built on request, `HUB_COLD_RENDERS` at a time, and the rest answer 503.
+Search Console counted 43 server errors and Bing reported limited crawl capacity. `prewarm_hubs()` builds every
+listed page that has no saved copy, one every `HUB_PREWARM_PAUSE_S` seconds, never waiting for a render slot, at
+start-up plus ten minutes and every six hours after. `robots.txt` also keeps crawlers off the field and level
+slices of city maps (`/map/*/*/*`), which are never indexed and were most of the map's URLs.

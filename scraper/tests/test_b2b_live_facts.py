@@ -16,9 +16,9 @@ LIVE = {"as_of": "2026-12-09", "live_postings": 700_001, "employers": 22_001, "b
 
 class Cur:
     """Answers build_b2b's queries in order: jobs counts (with live boards), ATS families,
-    countries, boards, snapshot days."""
+    countries, boards, snapshot days, roles first seen in 24 hours."""
     def __init__(self):
-        self.rows = iter([(700_001, 22_001, 5, 13_901), (4,), (180,), (13_901,), (86,)])
+        self.rows = iter([(700_001, 22_001, 5, 13_901), (4,), (180,), (13_901,), (86,), (17_115,)])
 
     def execute(self, sql, *a):
         pass
@@ -43,6 +43,7 @@ class LiveFacts(unittest.TestCase):
     def test_build_b2b_reads_the_five_figures(self):
         out = public_numbers.build_b2b(Cur())
         self.assertEqual({k: out[k] for k in b2b_pages.LIVE_KEYS}, {k: LIVE[k] for k in b2b_pages.LIVE_KEYS})
+        self.assertEqual(out["new_24h"], 17_115)
 
     def test_live_figures_replace_the_dated_ones_and_the_date_follows(self):
         self.assertTrue(b2b_pages.apply_live(LIVE))

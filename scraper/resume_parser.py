@@ -17,7 +17,8 @@ import re
 import zipfile
 import csv
 from datetime import datetime
-from urllib.request import Request, urlopen
+from urllib.parse import urlparse, parse_qs, urlencode, urlunparse
+from urllib.request import HTTPRedirectHandler, Request, build_opener, urlopen
 
 import taxonomy
 from suitability_scorer import extract_resume_skills
@@ -202,6 +203,115 @@ def fetch_google_doc_text(url: str) -> str:
             '"Anyone with the link can view".')
 
 
+# Hosts a résumé link may be read from, and every host a redirect from them may land on.
+# Fixed on purpose: fetching whatever URL someone pastes is a server-side request forgery
+# hole (the server would fetch internal addresses on request).
+_LINK_HOSTS = ("docs.google.com", "drive.google.com", "dropbox.com", "www.dropbox.com")
+_REDIRECT_SUFFIXES = (".google.com", ".googleusercontent.com", ".dropbox.com",
+                      ".dropboxusercontent.com")
+
+
+class _AllowlistRedirects(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        host = (urlparse(newurl).hostname or "").lower()
+        if urlparse(newurl).scheme != "https" or not ("." + host).endswith(_REDIRECT_SUFFIXES):
+            raise ValueError("Could not read that link - download the file and upload it instead.")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+def _fetch_capped(url: str, limit: int) -> tuple:
+    """(bytes, content_type) from an allowlisted https URL, at most `limit` bytes."""
+    opener = build_opener(_AllowlistRedirects())
+    req = Request(url, headers={"User-Agent": "Mozilla/5.0"})
+    with opener.open(req, timeout=12) as resp:
+        if resp.status != 200:
+            raise ValueError("Could not read that link.")
+        data = resp.read(limit + 1)
+        if len(data) > limit:
+            raise ValueError("That file is too large - resumes should be under 15MB.")
+        return data, (resp.headers.get("Content-Type") or "").lower()
+
+
+def link_kind(url: str) -> str:
+    """Which kind of résumé link this is: gdoc, gdrive, dropbox, linkedin or other.
+    Also the category logged and tracked for a failed import (never the URL itself)."""
+    u = urlparse((url or "").strip())
+    host = (u.hostname or "").lower()
+    if host == "docs.google.com" and re.search(r"/document/(?:u/\d+/)?d/", u.path):
+        return "gdoc"
+    if host == "drive.google.com":
+        return "gdrive"
+    if host in ("dropbox.com", "www.dropbox.com"):
+        return "dropbox"
+    if host.endswith("linkedin.com"):
+        return "linkedin"
+    return "other"
+
+
+_NOT_SHARED = ('Could not read that file - make sure it is shared as '
+               '"Anyone with the link can view", or download it and upload it here.')
+
+
+def fetch_resume_link_text(url: str) -> str:
+    """Text of a résumé behind a pasted link (BL-06). Google Docs (any /document/.../d/
+    form), Google Drive file links to a PDF or DOCX, and Dropbox share links. A LinkedIn
+    profile URL and any other site get a message saying what to do instead. Raises
+    ValueError with a sentence safe to show the person.
+
+    Before this only `docs.google.com/document/d/` links worked; a Drive link to a PDF,
+    the `/document/u/0/d/` form Google shows signed-in users, a Dropbox link or a
+    LinkedIn URL all answered 400 "doesn't look like a Google Docs document link"
+    (71 of them in the two weeks to 15 Dec 2026)."""
+    url = (url or "").strip()
+    kind = link_kind(url)
+    if kind == "linkedin":
+        raise ValueError("LinkedIn profiles can't be read from a link. On LinkedIn, open your "
+                         "profile, choose More > Save to PDF, and upload that file here.")
+    if kind == "other" or urlparse(url).scheme not in ("https", "http"):
+        raise ValueError("We can read Google Docs, Google Drive and Dropbox links. For anything "
+                         "else, download your résumé and upload the file.")
+    if kind == "gdoc":
+        m = re.search(r"/document/(?:u/\d+/)?d/([a-zA-Z0-9_-]+)", url)
+        try:
+            data, _ = _fetch_capped(f"https://docs.google.com/document/d/{m.group(1)}/export?format=txt",
+                                    _MAX_UPLOAD_BYTES)
+        except ValueError:
+            raise
+        except Exception:
+            raise ValueError(_NOT_SHARED)
+        text = data.decode("utf-8", errors="replace")
+        if text.lstrip().lower().startswith(("<!doctype html", "<html")):
+            raise ValueError(_NOT_SHARED)
+        return text
+    if kind == "gdrive":
+        u = urlparse(url)
+        m = re.search(r"/file/(?:u/\d+/)?d/([a-zA-Z0-9_-]+)", u.path)
+        fid = m.group(1) if m else (parse_qs(u.query).get("id") or [""])[0]
+        if not re.fullmatch(r"[a-zA-Z0-9_-]{10,}", fid or ""):
+            raise ValueError("That Google Drive link doesn't point to a file. Open the file in "
+                             "Drive, choose Share > Copy link, and paste that.")
+        fetch_url = f"https://drive.google.com/uc?export=download&id={fid}"
+    else:   # dropbox
+        u = urlparse(url)
+        q = parse_qs(u.query)
+        q["dl"] = ["1"]
+        fetch_url = urlunparse(("https", "www.dropbox.com", u.path, "", urlencode(q, doseq=True), ""))
+    try:
+        data, ctype = _fetch_capped(fetch_url, _MAX_UPLOAD_BYTES)
+    except ValueError:
+        raise
+    except Exception:
+        raise ValueError(_NOT_SHARED)
+    if data[:4] == b"%PDF":
+        return extract_text(data, "resume.pdf")
+    if data[:2] == b"PK":
+        return extract_text(data, "resume.docx")
+    if "text/plain" in ctype:
+        return data.decode("utf-8", errors="replace")
+    # An HTML page: Drive's sign-in or "can't scan for viruses" page, or Dropbox's preview.
+    raise ValueError(_NOT_SHARED)
+
+
 _EXT_EXTRACTORS = {
     "pdf": extract_text_from_pdf,
     "docx": extract_text_from_docx,
@@ -286,7 +396,7 @@ _DEGREE_RE = [
     (_degree_re([
         r"\b master (?: ['’] s | s )? \s+ (?: of | in ) \b",
         r"\b master ['’] s \b",
-        r"\b masters \b",
+        r"\b masters (?= \s* (?: of\b | in\b | degree\b | [,(–—|-] | (?:19|20)\d\d | $ ))",
         r"\b m \.? tech \b", r"\b m \.? sc \b", r"\b m \.? eng \b",
         r"\b m \.? phil \b", r"\b m \.? com \b",
         r"\b mba \b", r"\b m \.? b \.? a \.", r"\b mca \b", r"\b msw \b",
@@ -386,6 +496,53 @@ _RANGE_STARTS_HERE_RE = re.compile(
     r"\s*(?:-|–|-|to)\s*(?:[A-Za-z]{3,9}\.?\s+)?(?:(?:19|20)\d{2}|present|current)\b", re.I)
 
 
+# A course is not a degree: "Full Stack Data Science Masters, PW Skills" and "Certified Scrum
+# Master" read as a master's, and pushed freshers into postgraduate roles.
+_COURSE_LINE_RE = re.compile(
+    r"certif|\bcourses?\b|boot\s?camp|udemy|coursera|\bupgrad\b|simplilearn|pw skills|physics wallah|"
+    r"ineuron|great learning|\bscaler\b|nanodegree|master\s?class|scrum master|toastmasters|"
+    r"\b(?:data science|full[- ]stack|analytics|artificial intelligence|ai) masters\b", re.I)
+_EDU_HEADING_RE = re.compile(r"^\W*(?:education(?:al qualifications?)?|academics?(?: background| details| qualifications?)?|"
+                             r"academic record|qualifications)\W*$", re.I)
+_OTHER_HEADING_RE = re.compile(r"^\W*(?:(?:work |professional )?experience|employment|internships?|projects?|"
+                               r"(?:technical )?skills|certifications?|courses?|achievements|awards|publications|"
+                               r"summary|objective|interests|positions? of responsibility|activities|languages)\b[\w &]{0,20}:?\s*$", re.I)
+_STUDYING_RE = re.compile(r"\b(?:pursuing|currently enrolled|ongoing|final[- ]year|pre[- ]final|semester)\b|"
+                          r"(?:19|20)\d{2}\s*(?:-|–|—|to)\s*(?:[A-Za-z]{3,9}\.?\s+)?(?:present|current|till date)", re.I)
+# A line that is only a date range: the degree's own dates, not the job that follows it.
+_DATES_ONLY_RE = re.compile(r"^\W*(?:(?:" + "jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec" + r")[a-z]*\.?\s*)?(?:19|20)\d{2}\s*"
+                            r"(?:-|–|—|to)\s*(?:present|current|till date)\W*$", re.I)
+
+
+def _says_still_studying(window: str) -> bool:
+    lines = window.split("\n")
+    own = lines[:1] + [ln for ln in lines[1:2] if _DATES_ONLY_RE.match(ln)]
+    return any(_STUDYING_RE.search(ln) for ln in own)
+
+
+def _education_section(text: str) -> str:
+    """The lines under an Education heading, or "" when the resume has none."""
+    out, inside = [], False
+    for line in text.split("\n"):
+        if _EDU_HEADING_RE.match(line):
+            inside = True
+        elif inside and _OTHER_HEADING_RE.match(line):
+            inside = False
+        elif inside:
+            out.append(line)
+    return "\n".join(out)
+
+
+def _degree_hit(pattern, text: str):
+    """The first match of `pattern` that is not on a course or certificate line."""
+    for m in pattern.finditer(text):
+        start = text.rfind("\n", 0, m.start()) + 1
+        end = text.find("\n", m.end())
+        if not _COURSE_LINE_RE.search(text[start:end if end > -1 else len(text)]):
+            return m
+    return None
+
+
 def _guess_education(text: str) -> tuple[str, int | None, bool, str]:
     """(level, grad_year, still_studying, window) from the highest degree mentioned.
 
@@ -394,16 +551,26 @@ def _guess_education(text: str) -> tuple[str, int | None, bool, str]:
     is returned so the caller can read field-of-study and graduation month off the same
     few lines rather than re-finding the degree.
     """
-    for pattern, level in _DEGREE_RE:
-        m = pattern.search(text)
-        if not m:
-            continue
-        window = _line_and_next(text, m.start())
-        years = [int(y.group()) for y in _YEAR_RE.finditer(window)]
-        still_studying = bool(_EXPECTED_RE.search(window)) or (
-            bool(years) and max(years) > CURRENT_YEAR)
-        grad_year = max(years) if years else None
-        return level, grad_year, still_studying, window
+    # The Education section first: a degree named anywhere else (a mentor's, a programme
+    # taught, a course) only counts when that section names none.
+    section = _education_section(text)
+    for source in ([section, text] if section else [text]):
+        for pattern, level in _DEGREE_RE:
+            m = _degree_hit(pattern, source)
+            if not m:
+                continue
+            window = _line_and_next(source, m.start(), 1 if source is section else 2)
+            years = [int(y.group()) for y in _YEAR_RE.finditer(window)]
+            grad_year = max(years) if years else None
+            still_studying = bool(_EXPECTED_RE.search(window)) or _says_still_studying(window) or (
+                grad_year is not None and grad_year > CURRENT_YEAR)
+            if not still_studying and grad_year == CURRENT_YEAR:
+                month = _guess_grad_month(window, grad_year)
+                still_studying = bool(month and month > datetime.now().month)
+            # "2023 - Present" says when it started, not when it ends.
+            if still_studying and grad_year is not None and grad_year < CURRENT_YEAR:
+                grad_year = None
+            return level, grad_year, still_studying, window
     return "", None, False, ""
 
 
@@ -595,7 +762,7 @@ def _month_of(name, num, default: int) -> int:
     return default
 
 
-def _dated_spans(text: str) -> tuple[list[tuple[int, int, bool]], bool]:
+def _dated_spans(text: str, internships: bool = True) -> tuple[list[tuple[int, int, bool]], bool]:
     """([(start_month_index, end_month_index, is_open_ended)], has_present) for every dated
     range that is not a degree's own date line. A month index is year*12 + month-1."""
     degree_lines = set()
@@ -607,6 +774,14 @@ def _dated_spans(text: str) -> tuple[list[tuple[int, int, bool]], bool]:
     for m in _SPAN_RE.finditer(text):
         if _line_and_next(text, m.start()) in degree_lines:
             continue
+        if not internships:
+            # The dated line and the one above it (a title often sits over its dates).
+            above = [ln for ln in text[:m.start()].split("\n") if ln.strip()][-2:]
+            line_end = text.find("\n", m.end())
+            here = text[text.rfind("\n", 0, m.start()) + 1:line_end if line_end > -1 else len(text)]
+            prev = above[-2] if len(above) > 1 and above[-1] in here else (above[-1] if above else "")
+            if _INTERN_RE.search(here) or (not _SPAN_RE.search(prev) and _INTERN_RE.search(prev)):
+                continue
         start = int(m.group("sy")) * 12 + _month_of(m.group("sm"), m.group("sn"), 6) - 1
         end_raw = m.group("ey").lower()
         open_ended = not end_raw[0].isdigit()
@@ -618,6 +793,9 @@ def _dated_spans(text: str) -> tuple[list[tuple[int, int, bool]], bool]:
         if 0 <= end - start <= 40 * 12:
             spans.append((start, end, open_ended))
     return spans, has_present
+
+
+_INTERN_RE = re.compile(r"\b(?:intern|interns|internship|trainee|apprentice|apprenticeship)\b", re.I)
 
 
 def _guess_experience_years(text: str) -> tuple[float, bool]:
@@ -633,7 +811,7 @@ def _guess_experience_years(text: str) -> tuple[float, bool]:
     master's after four years of work is four years of experience, not six). Months are
     used when the resume gives them, so "Nov 2019 - Feb 2021" is 15 months rather than the
     two years a bare year subtraction reports."""
-    spans, has_present = _dated_spans(text)
+    spans, has_present = _dated_spans(text, internships=False)
     total, cursor = 0, None
     for start, end, _open in sorted(spans):
         start = max(start, cursor) if cursor is not None else start

@@ -36,6 +36,11 @@ def collect(cur, user_id: int, clerk_id: str) -> dict:
     have = {r[0] for r in cur.fetchall()}
     data = {table: _rows(cur, table, "user_id", user_id)
             for table in account_deletion.BY_USER_ID if table in have}
+    # The export is emailed: show the payee the way the app does, never the full account number.
+    if data.get("referral_payout_details"):
+        import referral_payouts
+        data["referral_payout_details"] = [
+            referral_payouts.mask(referral_payouts.unseal_record(r)) for r in data["referral_payout_details"]]
     data.update({table: _rows(cur, table, "clerk_id", clerk_id)
                  for table in account_deletion.BY_CLERK_ID if table in have})
     if {"support_tickets", "support_ticket_replies"} <= have:
