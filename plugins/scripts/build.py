@@ -32,7 +32,7 @@ CRLF, LF = bytes([13, 10]), bytes([10])
 # --------------------------------------------------------------------------------------
 # META: the single source of truth
 # --------------------------------------------------------------------------------------
-VERSION = "1.5.1"
+VERSION = "1.5.2"
 NPM_PACKAGE = "employed-mcp"
 NPM_PIN = "1.4.0"                                   # employed-mcp on npm (1.2.0 first with mcpName; 1.2.1 nullable output schemas; 1.3.0 persona analytics; 1.4.0 current)
 SITE = "https://jobs.guaqai.me"
@@ -87,7 +87,7 @@ PROMPTS = [
 ]
 SKILLS = ["employed-jobs", "job-search-from-resume", "employer-research",
           "hiring-market-brief", "application-tracker", "hiring-intelligence",
-          "resume-tailor", "auto-apply"]
+          "resume-tailor"]
 # Skills also mirrored into the older install paths (skills/, scraper/skills/, .codex, .agents).
 LEGACY_SKILLS = ["employed-jobs", "hiring-intelligence"]
 AGENTS = ["job-search-agent", "employer-research-agent"]
@@ -349,7 +349,7 @@ REGISTRY_NAMESPACE = "me.guaqai.jobs/employed"
 # The registry never accepts the same version twice, even for a metadata-only change (1.2.0
 # went out remote-only; adding the npm package needed 1.2.1). Keep it >= VERSION and bump it
 # on every republish.
-REGISTRY_VERSION = "1.5.1"
+REGISTRY_VERSION = "1.5.2"
 
 
 def registry_server_json() -> dict:

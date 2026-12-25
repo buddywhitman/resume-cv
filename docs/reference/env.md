@@ -3,7 +3,7 @@
 
 # Environment variables
 
-Every variable the code reads (199; 74 explained nowhere else yet). Defaults are as written in code. Secrets have no default and are never logged.
+Every variable the code reads (200; 74 explained nowhere else yet). Defaults are as written in code. Secrets have no default and are never logged.
 
 | Variable | Default in code | Read in | Explained in |
 | --- | --- | --- | --- |
@@ -41,7 +41,7 @@ Every variable the code reads (199; 74 explained nowhere else yet). Defaults are
 | `DASHBOARD_ADMISSION_WAIT_S` | "5" | dashboard.py | - |
 | `DASHBOARD_HANDOFF` | (none) | handoff.py | docs/deployment/deploy-and-ci.md |
 | `DASHBOARD_MAX_CONCURRENT_REQUESTS` | "48" | dashboard.py | - |
-| `DATABASE_URL` | ""; "postgresql://localhost/job_alerts"; (none); (required) | activation_email.py, backfill_descriptions.py, briefs.py, campus_report.py +56 | CLAUDE.md, docs/dashboard.md, docs/database.md |
+| `DATABASE_URL` | ""; "postgresql://localhost/job_alerts"; (none); (required) | activation_email.py, backfill_descriptions.py, briefs.py, campus_report.py +57 | CLAUDE.md, docs/dashboard.md, docs/database.md |
 | `DATASETS_DIR` | (none) | datasets.py | docs/datasets.md |
 | `DB_MANY_QUERIES` | "25" | db_timing.py | docs/observability.md |
 | `DB_POOL_MAX` | "75" | dashboard.py | - |
@@ -136,6 +136,7 @@ Every variable the code reads (199; 74 explained nowhere else yet). Defaults are
 | `MAX_DESCRIPTION_FETCHES_PER_TARGET` | "400" | scraper.py | - |
 | `MAX_JOBS_PER_TARGET` | "5000" | scraper.py | docs/adr/011-ingest-time-classification-and-full-role-coverage.md, docs/ingestion.md |
 | `MAX_READ_INTERVAL_HOURS` | "24" | scraper.py | docs/deployment/read-cadence.md, docs/ingestion.md |
+| `MCP_ANALYTICS_ARGS` | "on" | mcp_transport.py | docs/mcp-connector.md, scraper/env.example |
 | `MCP_REGISTRY_AUTH` | "" | dashboard.py | docs/mcp-connector.md |
 | `MCP_WIDGET_DOMAIN` | "" | mcp_widget.py | - |
 | `MEM0_DATABASE_URL` | (required) | mem0_store.py | docs/dashboard.md |
