@@ -3,7 +3,7 @@
 
 # Environment variables
 
-Every variable the code reads (200; 74 explained nowhere else yet). Defaults are as written in code. Secrets have no default and are never logged.
+Every variable the code reads (203; 74 explained nowhere else yet). Defaults are as written in code. Secrets have no default and are never logged.
 
 | Variable | Default in code | Read in | Explained in |
 | --- | --- | --- | --- |
@@ -34,6 +34,7 @@ Every variable the code reads (200; 74 explained nowhere else yet). Defaults are
 | `CLERK_PUBLISHABLE_KEY` | "pk_live_Y2xlcmsuZ3VhcWFpLm1lJA" | dashboard.py | docs/dashboard.md, docs/deployment/beta.md, scraper/env.example |
 | `CLERK_SECRET_KEY` | "" | account_deletion.py, clerk_oauth.py, clerk_orgs.py, dashboard.py +2 | docs/deployment/beta.md, scraper/env.example |
 | `CLERK_WEBHOOK_SIGNING_SECRET` | "" | security_engine.py | docs/adr/009-billing-webhook-sync-and-responsive-header-fixes.md, docs/dashboard.md, docs/deployment/edge_node.md |
+| `CORPUS_DIR` | (none) | corpus_archive.py | docs/corpus.md, scraper/env.example |
 | `COVERAGE_PSQL_CMD` | (none) | scripts/audits/city_coverage.py | - |
 | `CUSTOM_SITE_MIN_GAP` | "2.0" | custom_site.py | docs/ingestion.md |
 | `CUSTOM_SITE_STATE_DIR` | str(Path(__file__ | custom_site.py | - |
@@ -41,7 +42,7 @@ Every variable the code reads (200; 74 explained nowhere else yet). Defaults are
 | `DASHBOARD_ADMISSION_WAIT_S` | "5" | dashboard.py | - |
 | `DASHBOARD_HANDOFF` | (none) | handoff.py | docs/deployment/deploy-and-ci.md |
 | `DASHBOARD_MAX_CONCURRENT_REQUESTS` | "48" | dashboard.py | - |
-| `DATABASE_URL` | ""; "postgresql://localhost/job_alerts"; (none); (required) | activation_email.py, backfill_descriptions.py, briefs.py, campus_report.py +57 | CLAUDE.md, docs/dashboard.md, docs/database.md |
+| `DATABASE_URL` | ""; "postgresql://localhost/job_alerts"; (none); (required) | activation_email.py, backfill_descriptions.py, briefs.py, campus_report.py +58 | CLAUDE.md, docs/dashboard.md, docs/database.md |
 | `DATASETS_DIR` | (none) | datasets.py | docs/datasets.md |
 | `DB_MANY_QUERIES` | "25" | db_timing.py | docs/observability.md |
 | `DB_POOL_MAX` | "75" | dashboard.py | - |
@@ -158,7 +159,9 @@ Every variable the code reads (200; 74 explained nowhere else yet). Defaults are
 | `POSTHOG_WEBHOOK_SECRET` | "" | webhook_handlers.py | - |
 | `PUBLIC_BASE_URL` | "https://jobs.guaqai.me" | briefs.py, campaign_email.py, campus_report.py, channel_poster.py +7 | scraper/env.example |
 | `QUERY_CAPTURE` | "" | db_timing.py | docs/deployment/deploy-and-ci.md, docs/observability.md |
+| `R2_BUCKET` | "" | corpus_archive.py | docs/datasets.md, scraper/env.example |
 | `R2_PREFIX` | "v1" | datasets.py | docs/datasets.md |
+| `R2_PRIVATE_BUCKET` | "" | corpus_archive.py | docs/corpus.md, scraper/env.example |
 | `RECONCILE_EXCLUDE_CLERK_IDS` | "" | reconcile_subscriptions.py | - |
 | `REDDIT_CLIENT_ID` | "" | scraper.py | - |
 | `REDDIT_CLIENT_SECRET` | "" | scraper.py | - |

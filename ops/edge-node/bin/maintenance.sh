@@ -126,6 +126,16 @@ case "$PROFILE" in
     # Bulk daily Parquet panels for /v1/datasets (and the R2 mirror when R2_* is set).
     # Rewrites the newest two panel days; read-only against both databases. See docs/datasets.md.
     run datasets            90 datasets.py
+    # Posting descriptions (and the nameless résumé copies) as compact parquet; R2 when
+    # R2_PRIVATE_BUCKET is set. docs/corpus.md.
+    run corpus              60 corpus_archive.py
+    # A second copy on the external disk, when it is mounted. The disk is extra: a failure
+    # here is logged, not paged.
+    if mountpoint -q /mnt/nas-ntfs 2>/dev/null || ls /mnt/nas-ntfs >/dev/null 2>&1; then
+      mkdir -p /mnt/nas-ntfs/employed-corpus \
+        && rsync -rt "$(dirname "$HOST_TARGETS")/corpus_store/" /mnt/nas-ntfs/employed-corpus/ >> "$LOG" 2>&1 \
+        || log "corpus copy to the external disk failed"
+    fi
     ;;
   weekly)
     # THE self-improvement loop: aggregator postings link straight at employers' own

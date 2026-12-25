@@ -66,14 +66,11 @@ Off until all four of `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY
 in the `docker-compose.yml` environment allowlist. Recreate `job-scraper-dashboard` after setting
 them. Uploads use `pyarrow.fs.S3FileSystem` (no new dependency).
 
-Status on 2026-11-13: R2 is not enabled on the Cloudflare account (API error 10042, "enable R2
-through the Cloudflare Dashboard"). Steps for the owner:
-1. Enable R2 in the dashboard.
-2. Create bucket `employed-datasets`.
-3. Create an R2 API token with Object Read & Write on that bucket and put its keys in `.env`.
-4. Create a read-only token per customer for `aws s3 sync`, Athena, Spark or a Snowflake stage.
-
-Then run `datasets.py --backfill` once to upload the history.
+Since 2026-12-25: bucket `employed-datasets`, with its keys in the edge `.env`. A second bucket,
+`employed-private`, holds the archive in [corpus.md](corpus.md) and is never shared. For
+`aws s3 sync`, Athena, Spark or a Snowflake stage, make a read-only token per customer, scoped to
+`employed-datasets` only. Containers read `.env` when they are created, so a running container picks
+the keys up at its next recreate.
 
 ## Gotchas
 

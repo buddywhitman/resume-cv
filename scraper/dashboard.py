@@ -71,6 +71,7 @@ import apply_tracking
 import position_swap
 import campus
 import gmail_tracker
+import resume_corpus
 import work_evidence
 import briefs
 import reel_pack
@@ -1899,7 +1900,7 @@ def _schema_fingerprint() -> str:
              orgs.SCHEMA_SQL, employer_pilot.SCHEMA_SQL, api_keys.SCHEMA_SQL, company_alerts.SCHEMA_SQL,
              company_alerts.NOTICES_SQL, coverage_requests.SCHEMA_SQL, campus.SCHEMA_SQL, campus_seats.SCHEMA_SQL, briefs.SCHEMA_SQL, SETTINGS_SCHEMA_SQL,
              apply_tracking.SCHEMA_SQL, ADMIN_EMAIL, ADMIN_PASSWORD_HASH, surveys.SCHEMA_SQL, ops_crm.SCHEMA_SQL,
-             gmail_tracker.SCHEMA_SQL, work_evidence.SCHEMA_SQL]
+             gmail_tracker.SCHEMA_SQL, work_evidence.SCHEMA_SQL, resume_corpus.SCHEMA_SQL]
     return hashlib.sha256("\x00".join(parts).encode("utf-8")).hexdigest()
 
 
@@ -1974,6 +1975,7 @@ def init_db_schema():
                 cur.execute(ops_crm.SCHEMA_SQL)
                 cur.execute(gmail_tracker.SCHEMA_SQL)
                 cur.execute(work_evidence.SCHEMA_SQL)
+                cur.execute(resume_corpus.SCHEMA_SQL)
             except Exception as e:
                 conn.rollback()
                 log.warning("apply tracking schema not applied (%s)", e)
@@ -7822,6 +7824,24 @@ class DashboardHandler(BaseHTTPRequestHandler):
         self.send_header("Cache-Control", "no-cache, no-store, must-revalidate, max-age=0")
         self.end_headers()
 
+    def _keep_resume_copy(self, clerk_id, text, fields, filename) -> bool:
+        """Store the nameless copy the privacy policy describes. Never fails the import."""
+        conn = db_pool.getconn() if db_pool else None
+        if not conn:
+            return False
+        try:
+            with conn.cursor() as cur:
+                kept = resume_corpus.keep(cur, clerk_id, text, fields, filename)
+            conn.commit()
+            analytics.capture("resume_copy", clerk_id, kept=kept)
+            return kept
+        except Exception as e:
+            conn.rollback()
+            log.warning("resume copy not stored: %s", type(e).__name__)   # never the text
+            return False
+        finally:
+            db_pool.putconn(conn)
+
     def _gmail(self, work):
         """Run one tracker or evidence call in a transaction and answer with what it returns."""
         conn = db_pool.getconn() if db_pool else None
@@ -10443,6 +10463,14 @@ class DashboardHandler(BaseHTTPRequestHandler):
             self._gmail(lambda cur: work_evidence.view(cur, clerk_id))
             return
 
+        elif path == "/api/resume-copy":
+            clerk_id = self.resolve_clerk_id(query.get("clerk_id", ["dev_admin"])[0])
+            if clerk_id == "dev_admin" and not ENABLE_DEV_BYPASS:
+                self.send_json({"kept": False, "since": None, "text": ""})
+                return
+            self._gmail(lambda cur: resume_corpus.view(cur, clerk_id))
+            return
+
         elif path == "/api/gmail/status":
             clerk_id = self.resolve_clerk_id(query.get("clerk_id", ["dev_admin"])[0])
             if not gmail_tracker.enabled() or (clerk_id == "dev_admin" and not ENABLE_DEV_BYPASS):
@@ -11692,8 +11720,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
         if path == "/api/onboarding/import-resume":
             # Parsing a PDF/DOCX is the most CPU-expensive thing a request can make this
             # server do; it was open to anyone. The wizard only ever calls it signed in.
-            if self.refuse_anonymous_write(
-                    self.resolve_clerk_id(body.get("clerk_id", "dev_admin"))):
+            clerk_id = self.resolve_clerk_id(body.get("clerk_id", "dev_admin"))
+            if self.refuse_anonymous_write(clerk_id):
                 return
             _link = body.get("resume_url") or body.get("google_doc_url") or ""
             try:
@@ -11708,7 +11736,13 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     data = base64.b64decode(data_b64)
                     text = resume_parser.extract_text(data, filename)
                 fields = resume_parser.parse_profile_fields(text)
-                self.send_json({"fields": fields})
+                out = {"fields": fields}
+                # The nameless copy (resume_corpus.py): only from a screen that showed the current
+                # notice, so an old cached page or a script stores nothing.
+                if body.get("notice") == PRIVACY_NOTICE_VERSION:
+                    out["copy_kept"] = self._keep_resume_copy(
+                        clerk_id, text, fields, "" if _link else filename)
+                self.send_json(out)
             except ValueError as e:
                 # Logged by category, never the link or the file name: these 400s were
                 # invisible until 15 Dec 2026, which is how 71 of them went unnoticed.
@@ -11988,7 +12022,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             "report_url": campus_report.report_url(PUBLIC_BASE_URL, {"officer_token": officer})}, 201)
             return
         if path == "/api/campus/pilot-request":
-            # "Start a 90-day pilot" on /campus (campus.py). Public: a placement officer has no
+            # "Start a 15-day pilot" on /campus (campus.py). Public: a placement officer has no
             # account yet. A lead for the founder, never a provisioned org.
             if (body or {}).get("_honey"):
                 self.send_json({"ok": True})
@@ -12866,6 +12900,13 @@ class DashboardHandler(BaseHTTPRequestHandler):
                                          **gmail_tracker.status(cur, clerk_id)})
             else:
                 self._gmail(lambda cur: gmail_tracker.disconnect(cur, clerk_id) or gmail_tracker.status(cur, clerk_id))
+            return
+
+        elif path == "/api/resume-copy/remove":
+            clerk_id = self.resolve_clerk_id(body.get("clerk_id", "dev_admin"))
+            if self.refuse_anonymous_write(clerk_id):
+                return
+            self._gmail(lambda cur: resume_corpus.remove(cur, clerk_id) or resume_corpus.view(cur, clerk_id))
             return
 
         elif path in ("/api/evidence/refresh", "/api/evidence/remove"):
@@ -13779,7 +13820,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                                   body.get("seats"))
                     self.send_json({"organizations": orgs.list_orgs(conn)})
                 elif action == "extend-trial":
-                    ok = orgs.extend_trial(conn, body.get("org_key", ""), int(body.get("days", 14)))
+                    ok = orgs.extend_trial(conn, body.get("org_key", ""), int(body.get("days", 15)))
                     if not ok:
                         self.send_json({"error": "only an active trial organisation has a trial "
                                                  "to extend"}, 400)
@@ -14924,7 +14965,7 @@ _LEGAL_LANG_JS = """
 # Applied before first paint, so a dark-mode visitor does not see a flash of the light page.
 # Analytics loader. A module constant, not f-string text: the script has braces.
 # Date of the privacy policy text a person accepts on finishing onboarding (legal/privacy-policy.html).
-PRIVACY_NOTICE_VERSION = "privacy-2026-11-16"
+PRIVACY_NOTICE_VERSION = "privacy-2026-12-25"
 with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "consent.js"), encoding="utf-8") as _f:
     _CONSENT_JS = _f.read().rstrip("\n")        # one banner for the app shell and every other page
 _GTM_HEAD = ("<!-- Analytics: Microsoft Clarity (project zy20d3rnq1) loads only after consent -->\n"
@@ -17140,7 +17181,7 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
                 return '<option value="'+esc(a.key)+'"'+(a.key===o.audience?" selected":"")+'>'+esc(a.label)+'</option>';
               }).join("") + '</select>' +
               '<button class="abtn audSet">Set audience</button>' +
-              (o.tier === 'trial' ? '<button class="abtn trialExtend">Extend trial 14 days</button>' : '') +
+              (o.tier === 'trial' ? '<button class="abtn trialExtend">Extend pilot 15 days</button>' : '') +
               '<button class="abtn orgSuspend" data-suspend="' + (o.suspended ? '0' : '1') + '">' +
                 (o.suspended ? 'Reinstate org' : 'Suspend org') + '</button>' +
               '<button class="abtn orgRemove">Remove org</button>' +
@@ -17335,7 +17376,7 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
       }
       if (t.classList && t.classList.contains("trialExtend")) {
         postOrg("/api/admin/orgs/extend-trial", {
-          org_key: t.closest(".orgbody").dataset.org, days: 14
+          org_key: t.closest(".orgbody").dataset.org, days: 15
         }, function(){ loadOrgs(); });
       }
       if (t.classList && t.classList.contains("openTicket")) {

@@ -46,6 +46,7 @@ INTEGRATION_MODULES = [
     "test_remote_mcp_and_oauth_e2e",
     "test_feed_integrity_e2e",
     "test_live_query_parity",
+    "test_corpus_archive",
     "test_report_roles_and_feedback",
 ]
 

@@ -46,7 +46,7 @@ class TestTrialClock(unittest.TestCase):
             api_keys._refuse_expired_trial({"trial_expired": True, "tier": "trial"})
         self.assertEqual(cm.exception.status, 403)
         self.assertTrue(cm.exception.extra.get("trial_ended"))
-        self.assertIn("trial has ended", str(cm.exception))
+        self.assertIn("pilot has ended", str(cm.exception))
         api_keys._refuse_expired_trial({"trial_expired": False, "tier": "trial"})
         api_keys._refuse_expired_trial(None)
 
@@ -110,6 +110,31 @@ class TestWorkspaceGateWiring(unittest.TestCase):
 
     def test_admin_can_extend_a_trial(self):
         self.assertIn('action == "extend-trial"', SRC)
+
+
+
+class NewPilotsAreFifteenDays(unittest.TestCase):
+    """Owner, 25 Dec 2026. An organisation promised 30 days before that keeps them."""
+
+    def test_a_new_trial_stores_its_own_end_date(self):
+        src = open(O.__file__, encoding="utf-8").read()
+        self.assertEqual(O.PILOT_DAYS, 15)
+        self.assertIn("CASE WHEN %s = 'trial' THEN NOW() + make_interval(days => %s) END", src)
+
+    def test_an_older_organisation_keeps_its_thirty_days(self):
+        made = datetime.datetime(2026, 12, 1, tzinfo=datetime.timezone.utc)
+        st = O.trial_state("trial", made, None, now=made + datetime.timedelta(days=20))
+        self.assertFalse(st["trial_expired"])
+
+    def test_no_public_page_promises_another_length(self):
+        import b2b_pages
+        import campus
+        import re
+        here = os.path.dirname(os.path.abspath(b2b_pages.__file__))
+        for name in ("b2b_pages.py", "campus.py", "demo_videos.py", "help_content.py"):
+            text = open(os.path.join(here, name), encoding="utf-8").read()
+            self.assertEqual(re.findall(r"(?:30|60|90)[- ]days? (?:free|trial|pilot)|day 60", text), [], name)
+        self.assertEqual(campus.PILOT_DAYS, 15)
 
 
 if __name__ == "__main__":

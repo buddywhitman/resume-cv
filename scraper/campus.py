@@ -1,7 +1,7 @@
 """Campus pilot kit (BL-22): the /campus demo page and pilot requests.
 
 A placement officer types a batch ("2027, B.Tech, CSE, 120 students") and sees the dashboard
-their team would get, filled with SAMPLE numbers. "Start a 90-day pilot" stores a request
+their team would get, filled with SAMPLE numbers. "Start a 15-day pilot" stores a request
 for the founder to follow up. Spec: docs/plan/bl-22-campus-pilot.md.
 
 THE RULES
@@ -24,7 +24,7 @@ import hashlib
 import random
 import re
 
-PILOT_DAYS = 90
+PILOT_DAYS = 15
 PILOT_MAX_STUDENTS = 300
 
 DEGREES = {
@@ -568,7 +568,7 @@ def page_body() -> str:
 <h1>Close the gap between what you teach and who is hiring.</h1>
 <p class="cp-lede">Live employer demand from {boards}, set against your syllabus and your students' resumes.
 A view each for the placement head, the HoD and leadership.</p>
-<div class="cp-cta"><a class="cp-btn" href="#pilot">Start a 90-day pilot</a><a class="cp-btn cp-ghost" href="#cpDash">See a sample</a></div>
+<div class="cp-cta"><a class="cp-btn" href="#pilot">Start a 15-day pilot</a><a class="cp-btn cp-ghost" href="#cpDash">See a sample</a></div>
 </div>
 <ul class="cp-proof">
 <li><b>Skill gap, three ways</b><span>Employers' ask, your syllabus, your students' resumes.</span></li>
@@ -642,12 +642,12 @@ A view each for the placement head, the HoD and leadership.</p>
 </section>
 
 <section class="cp-how">
-<div><h2>The 90-day pilot</h2>
+<div><h2>The 15-day pilot</h2>
 <ol>
 <li><b>One batch, up to {PILOT_MAX_STUDENTS} students.</b> One invite link to forward.</li>
 <li><b>Upload the syllabus once.</b> Students import their resumes when they join.</li>
-<li><b>Weekly:</b> the gap report, eligible roles per branch, and an email to the placement cell.</li>
-<li><b>By day 60</b> you decide on an annual licence. Students keep their free accounts either way.</li>
+<li><b>Every Monday:</b> the gap report, eligible roles per branch, and an email to the placement cell.</li>
+<li><b>On day 15</b> you decide on an annual licence. Students keep their free accounts either way.</li>
 </ol></div>
 <div><h2>Privacy</h2>
 <p>Leadership and faculty see batch-level numbers only. A student appears by name only on the placements page, and only if they opt in.
@@ -655,7 +655,7 @@ Students pay nothing during the pilot. We never sell student data.</p></div>
 </section>
 
 <section id="pilot" class="cp-pilot" aria-labelledby="cpPilotH">
-<h2 id="cpPilotH">Start a 90-day pilot</h2>
+<h2 id="cpPilotH">Start a 15-day pilot</h2>
 <p>We call within one working day. No payment on this page.</p>
 <form id="cpPilot" class="cp-form" novalidate>
 <label>Your name<input name="name" autocomplete="name" required maxlength="120"></label>
@@ -665,7 +665,7 @@ Students pay nothing during the pilot. We never sell student data.</p></div>
 <label>Your role (optional)<input name="role" maxlength="80" placeholder="Placement head, HoD, dean"></label>
 <label class="cp-wide">Anything we should know (optional)<textarea name="note" maxlength="600" rows="3"></textarea></label>
 <input type="text" name="_honey" tabindex="-1" autocomplete="off" class="cp-honey" aria-hidden="true">
-<button type="submit" class="cp-btn">Start a 90-day pilot</button>
+<button type="submit" class="cp-btn">Start a 15-day pilot</button>
 <p id="cpPilotStatus" class="cp-status" role="status"></p>
 </form>
 </section>

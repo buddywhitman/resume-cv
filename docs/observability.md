@@ -144,6 +144,7 @@ here no longer exists in the code.
 |---|---|---|
 | `organization_member_synced` | server | daily names sync (`sync_posthog_people.py`) ties a member to their organisation group |
 | `evidence_added` | server | a person added work evidence to their profile: `source` (`github`) |
+| `resume_copy` | server | a résumé was added under the current privacy notice: `kept` (true when the nameless copy was stored, false when the scrubber refused); never any text |
 | `gmail_connected` | server | a person connected Gmail to their tracker; no mail content is ever sent |
 | `signed_in` | browser | first profile load of a browser session |
 | `onboarding_step_viewed` | browser | an onboarding step is shown; carries the experiment variants for `resume-step` (BL-19) |
@@ -243,7 +244,7 @@ here no longer exists in the code.
 | `blog_view` | server | a /blogs request, cookieless, with agent type and referrer source |
 | `campus_demo_viewed` | server | a /campus request (the campus pilot demo, BL-22), cookieless like `blog_view`, with agent type, referrer source and `utm_source` |
 | `brief_viewed` | server | a /brief/<kind>/<slug> request (a shareable VC or placement brief, briefs.py), cookieless like `blog_view`, with agent type and referrer source |
-| `pilot_requested` | server | "Start a 90-day pilot" on /campus stored a new request (a repeat within a day is not counted): `request_id`, `students`, `batch`, `degree`, `branch`, `utm_source`. Never the name, college, phone or email, which stay in `campus_pilot_requests` |
+| `pilot_requested` | server | "Start a 15-day pilot" on /campus stored a new request (a repeat within a day is not counted): `request_id`, `students`, `batch`, `degree`, `branch`, `utm_source`. Never the name, college, phone or email, which stay in `campus_pilot_requests` |
 | `invite_link_created` | server | An admin created a campus pilot cohort and its invite link (`POST /api/admin/campus/cohorts`): `institution_id` (the cohort id). Never the institution's name |
 | `dashboard_viewed` | server | a campus pilot batch report was opened: `institution_id` |
 | `weekly_report_sent` | server | the weekly campus report email went out: `institution_id` |

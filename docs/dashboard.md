@@ -929,7 +929,7 @@ runs before any `/api/intel/*` read and in `intel_api` for `/v1/intel/*`, and `/
 
 **URL (2026-12-13):** the page is canonical at `/intel` (and `/intel/<audience>`). `/hiring-intelligence[/<audience>]` still answers 200 with the same page and a canonical tag pointing at `/intel`, so existing links keep working; `/b2b` and trailing-slash forms 301 to `/intel`. The market index will live at `/index`.
 - **`/hiring-intelligence`** (`scraper/b2b_pages.py`, rendered by `render_b2b_page` in `dashboard.py`): the public B2B page. Figures live in `b2b_pages.FACTS`/`DATASETS`/`VENDORS` and mirror the private `gtm/metrics-ledger-*.md`; each is dated on the page, refresh both together. `/b2b` redirects to it. It is in `robots.txt`, `sitemap.xml` and `llms.txt` (`b2b_pages.llms_section`). It deliberately makes no statement about robots.txt handling, user agent or an availability figure (see `docs/compliance/`). Checkout is manual: the sales contact is the same email and phone as the landing page's Hiring intelligence card, which links here. `tests/test_b2b_page.py` pins the plan table to `organizations.TIERS`.
-- **Org tiers** (`organizations.TIERS`): `trial`, `research` (same entitlements as `team`, lower price), `team`, `enterprise`. A `trial` organisation works for `TRIAL_DAYS` (30) from creation or `trial_ends_at` (admin `POST /api/admin/orgs/extend-trial`); after that API keys and workspace seats get a 403 "trial ended" (`api_keys._refuse_expired_trial`, `DashboardHandler.intel_gate`). Trial seats in the web workspace are held to the same 30-day history as `/v1/intel` (`organizations.clamp_days`); previously only the API clamped it. Datasets and bulk export stay off for trial.
+- **Org tiers** (`organizations.TIERS`): `trial`, `research` (same entitlements as `team`, lower price), `team`, `enterprise`. A `trial` organisation works for `PILOT_DAYS` (15; organisations older than 25 Dec 2026 keep 30) from creation or `trial_ends_at` (admin `POST /api/admin/orgs/extend-trial`); after that API keys and workspace seats get a 403 "trial ended" (`api_keys._refuse_expired_trial`, `DashboardHandler.intel_gate`). Trial seats in the web workspace are held to the same 30-day history as `/v1/intel` (`organizations.clamp_days`); previously only the API clamped it. Datasets and bulk export stay off for trial.
 
 ## Intel load protection and testing (2026-12-03)
 
@@ -1095,7 +1095,7 @@ up deterministically from the inputs, reads no database, and the page says so ab
 also shows the weekly email the placement officer would get. Eligibility is graduating year, degree and
 branch only, never CGPA or backlogs, and no institution is named in code or copy.
 
-"Start a 90-day pilot" posts to `POST /api/campus/pilot-request` (public, honeypot field, same phone and
+"Start a 15-day pilot" posts to `POST /api/campus/pilot-request` (public, honeypot field, same phone and
 college within a day bumps `times` instead of adding a row) and stores a lead in `campus_pilot_requests`.
 Nothing is provisioned from it: the founder reads `GET /api/admin/campus-pilots` (admin only) and replies.
 The page has no price; the pilot terms are sent after the call. Events: `campus_demo_viewed` and

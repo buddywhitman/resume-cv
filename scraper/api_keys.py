@@ -330,7 +330,7 @@ def verify(conn, raw_key: str) -> dict:
 
 
 def _refuse_expired_trial(ent) -> None:
-    """A trial organisation past its 30 days gets a clear 403, not the generic plan message."""
+    """A trial organisation past its end date gets a clear 403, not the generic plan message."""
     if ent and ent.get("trial_expired"):
         raise AuthError(orgs.TRIAL_ENDED_MESSAGE, 403, upgrade_required=True,
                         trial_ended=True, tier=ent.get("tier"))

@@ -80,9 +80,11 @@ TIERS = {
                    "intel_history_days": None, "datasets": True},
 }
 
-# A trial organisation works for TRIAL_DAYS from creation (or until `trial_ends_at` when an
-# operator extended it by hand), then every seat and key stops with a message that says the
-# trial ended. Paid tiers have no clock: a contract, not this code, ends them.
+# A trial organisation works until `trial_ends_at`, then every seat and key stops with a message
+# that says the trial ended. Paid tiers have no clock: a contract, not this code, ends them.
+# New trials are PILOT_DAYS long (owner, 25 Dec 2026) and store their end date when created. An
+# organisation created before that has no stored end and keeps the TRIAL_DAYS it was promised.
+PILOT_DAYS = 15
 TRIAL_DAYS = 30
 
 
@@ -100,7 +102,7 @@ def trial_state(tier: str, created_at, trial_ends_at=None, now=None) -> dict:
             "trial_expired": bool(end is not None and now >= end)}
 
 
-TRIAL_ENDED_MESSAGE = ("Your organisation's 30-day trial has ended. Contact hello@guaqai.me "
+TRIAL_ENDED_MESSAGE = ("Your organisation's pilot has ended. Contact hello@guaqai.me "
                        "to move to a Research or Team plan; your data and seats are kept.")
 
 
@@ -157,7 +159,8 @@ ALTER TABLE organizations ADD COLUMN IF NOT EXISTS clerk_org_id TEXT UNIQUE;
 ALTER TABLE organizations ADD COLUMN IF NOT EXISTS suspended BOOLEAN NOT NULL DEFAULT FALSE;
 ALTER TABLE organizations ADD COLUMN IF NOT EXISTS suspended_reason TEXT;
 ALTER TABLE organizations ADD COLUMN IF NOT EXISTS deal_ref TEXT;
--- Trial clock: NULL means created_at + TRIAL_DAYS. Set by extend_trial() for an agreed extension.
+-- Trial clock: set at creation (PILOT_DAYS) and by extend_trial(). NULL, on organisations older
+-- than that, means created_at + TRIAL_DAYS.
 ALTER TABLE organizations ADD COLUMN IF NOT EXISTS trial_ends_at TIMESTAMPTZ;
 -- Which workspace the org sees: university | government | private_markets | public_markets.
 -- Set by staff in the ops console; NULL until then (see AUDIENCES).
@@ -254,12 +257,14 @@ def create_org(conn, name: str, tier: str = "trial", billing_email: str = "",
         with conn.cursor() as cur:
             cur.execute("""
                 INSERT INTO organizations (org_key, name, tier, seats_limit, billing_email, created_by,
-                                           clerk_org_id, deal_ref, audience, workspaces)
-                VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
+                                           clerk_org_id, deal_ref, audience, workspaces, trial_ends_at)
+                VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,
+                        CASE WHEN %s = 'trial' THEN NOW() + make_interval(days => %s) END)
                 RETURNING id, org_key, name, tier, seats_limit, billing_email, is_active, created_at,
                           clerk_org_id, suspended, deal_ref, workspaces;
             """, (org_key, name, tier, seats, billing_email.strip()[:200], created_by,
-                  clerk_org_id, (deal_ref or "").strip()[:200] or None, audience, workspaces))
+                  clerk_org_id, (deal_ref or "").strip()[:200] or None, audience, workspaces,
+                  tier, PILOT_DAYS))
             org = _row(cur)
         conn.commit()
     except Exception:
