@@ -7,203 +7,203 @@ Every variable the code reads (200; 74 explained nowhere else yet). Defaults are
 
 | Variable | Default in code | Read in | Explained in |
 | --- | --- | --- | --- |
-| `ACTIVATION_DAILY_CAP` | "15" | activation_email.py | scraper\env.example |
-| `ACTIVATION_DIGEST_GAP_DAYS` | "3" | activation_email.py | scraper\env.example |
-| `ACTIVATION_IDLE_DAYS` | "3" | activation_email.py | scraper\env.example |
-| `ACTIVATION_SECOND_DAYS` | "10" | activation_email.py | scraper\env.example |
-| `ACTIVATION_WINDOW_DAYS` | "30" | activation_email.py | scraper\env.example |
+| `ACTIVATION_DAILY_CAP` | "15" | activation_email.py | scraper/env.example |
+| `ACTIVATION_DIGEST_GAP_DAYS` | "3" | activation_email.py | scraper/env.example |
+| `ACTIVATION_IDLE_DAYS` | "3" | activation_email.py | scraper/env.example |
+| `ACTIVATION_SECOND_DAYS` | "10" | activation_email.py | scraper/env.example |
+| `ACTIVATION_WINDOW_DAYS` | "30" | activation_email.py | scraper/env.example |
 | `ADAPTIVE_CADENCE` | "1" | scraper.py | - |
-| `ADMIN_EMAIL` | "admin@marketintel.local" | dashboard.py | docs\adr\008-real-auth-honest-data-and-consolidated-schema.md, docs\dashboard.md, docs\deployment\edge_node.md |
-| `ADMIN_PASSWORD` | (none) | apply_tracking.py, dashboard.py, oauth_flow.py | docs\adr\008-real-auth-honest-data-and-consolidated-schema.md, docs\dashboard.md, docs\mcp-connector.md |
-| `ADMIN_SESSION_SECRET` | "" | dashboard.py | scraper\env.example |
-| `ADMIN_SESSION_TTL_SECONDS` | str(12 * 3600 | dashboard.py | scraper\env.example |
+| `ADMIN_EMAIL` | "admin@marketintel.local" | dashboard.py | docs/adr/008-real-auth-honest-data-and-consolidated-schema.md, docs/dashboard.md, docs/deployment/edge_node.md |
+| `ADMIN_PASSWORD` | (none) | apply_tracking.py, dashboard.py, oauth_flow.py | docs/adr/008-real-auth-honest-data-and-consolidated-schema.md, docs/dashboard.md, docs/mcp-connector.md |
+| `ADMIN_SESSION_SECRET` | "" | dashboard.py | scraper/env.example |
+| `ADMIN_SESSION_TTL_SECONDS` | str(12 * 3600 | dashboard.py | scraper/env.example |
 | `ALERTS_FROM` | "Employed by Guaq AI <alerts@guaqai.me>" | email_alerts.py | - |
-| `ANALYTICS_AXIOM_ONLY` | "feed_served,filter_applied" | analytics.py | docs\observability.md |
+| `ANALYTICS_AXIOM_ONLY` | "feed_served,filter_applied" | analytics.py | docs/observability.md |
 | `APPLY_LINK_SECRET` | (none) | apply_tracking.py | - |
-| `APPLY_SIGNIN_GATE` | "1" | map_hubs.py | docs\dashboard.md, docs\observability.md |
+| `APPLY_SIGNIN_GATE` | "1" | map_hubs.py | docs/dashboard.md, docs/observability.md |
 | `APP_CHANNEL` | "production"; (none) | dashboard.py, employer_pilot.py | - |
 | `APP_ENV` | "production" | axiom_sink.py | - |
 | `APP_VERSION` | "unknown" | axiom_sink.py | - |
-| `AXIOM_DATASET` | ""; "employed-server" | axiom_sink.py, ops_integrations.py | scraper\env.example |
+| `AXIOM_DATASET` | ""; "employed-server" | axiom_sink.py, ops_integrations.py | scraper/env.example |
 | `AXIOM_SERVICE` | "employed-dashboard" | axiom_sink.py | - |
-| `AXIOM_TOKEN` | "" | axiom_sink.py, ops_integrations.py | docs\deployment\edge_node.md, scraper\env.example |
+| `AXIOM_TOKEN` | "" | axiom_sink.py, ops_integrations.py | docs/deployment/edge_node.md, scraper/env.example |
 | `BRASSRING_DAYFIRST` | "false" | scraper.py | - |
 | `BRASSRING_DELAY` | "0.25" | scraper.py | - |
-| `BREVO_API_KEY` | "" | email_alerts.py | docs\dashboard.md, scraper\env.example |
-| `CLERK_FRONTEND_API` | "clerk.guaqai.me" | dashboard.py, security_engine.py | docs\adr\008-real-auth-honest-data-and-consolidated-schema.md, docs\dashboard.md, docs\deployment\beta.md |
-| `CLERK_PUBLISHABLE_KEY` | "pk_live_Y2xlcmsuZ3VhcWFpLm1lJA" | dashboard.py | docs\dashboard.md, docs\deployment\beta.md, scraper\env.example |
-| `CLERK_SECRET_KEY` | "" | account_deletion.py, clerk_oauth.py, clerk_orgs.py, dashboard.py +2 | docs\deployment\beta.md, scraper\env.example |
-| `CLERK_WEBHOOK_SIGNING_SECRET` | "" | security_engine.py | docs\adr\009-billing-webhook-sync-and-responsive-header-fixes.md, docs\dashboard.md, docs\deployment\edge_node.md |
+| `BREVO_API_KEY` | "" | email_alerts.py | docs/dashboard.md, scraper/env.example |
+| `CLERK_FRONTEND_API` | "clerk.guaqai.me" | dashboard.py, security_engine.py | docs/adr/008-real-auth-honest-data-and-consolidated-schema.md, docs/dashboard.md, docs/deployment/beta.md |
+| `CLERK_PUBLISHABLE_KEY` | "pk_live_Y2xlcmsuZ3VhcWFpLm1lJA" | dashboard.py | docs/dashboard.md, docs/deployment/beta.md, scraper/env.example |
+| `CLERK_SECRET_KEY` | "" | account_deletion.py, clerk_oauth.py, clerk_orgs.py, dashboard.py +2 | docs/deployment/beta.md, scraper/env.example |
+| `CLERK_WEBHOOK_SIGNING_SECRET` | "" | security_engine.py | docs/adr/009-billing-webhook-sync-and-responsive-header-fixes.md, docs/dashboard.md, docs/deployment/edge_node.md |
 | `COVERAGE_PSQL_CMD` | (none) | scripts/audits/city_coverage.py | - |
-| `CUSTOM_SITE_MIN_GAP` | "2.0" | custom_site.py | docs\ingestion.md |
+| `CUSTOM_SITE_MIN_GAP` | "2.0" | custom_site.py | docs/ingestion.md |
 | `CUSTOM_SITE_STATE_DIR` | str(Path(__file__ | custom_site.py | - |
-| `CUSTOM_SITE_TIME_BUDGET` | "200" | custom_site.py | docs\ingestion.md |
+| `CUSTOM_SITE_TIME_BUDGET` | "200" | custom_site.py | docs/ingestion.md |
 | `DASHBOARD_ADMISSION_WAIT_S` | "5" | dashboard.py | - |
-| `DASHBOARD_HANDOFF` | (none) | handoff.py | docs\deployment\deploy-and-ci.md |
+| `DASHBOARD_HANDOFF` | (none) | handoff.py | docs/deployment/deploy-and-ci.md |
 | `DASHBOARD_MAX_CONCURRENT_REQUESTS` | "48" | dashboard.py | - |
-| `DATABASE_URL` | ""; "postgresql://localhost/job_alerts"; (none); (required) | activation_email.py, backfill_descriptions.py, briefs.py, campus_report.py +57 | CLAUDE.md, docs\dashboard.md, docs\database.md |
-| `DATASETS_DIR` | (none) | datasets.py | docs\datasets.md |
-| `DB_MANY_QUERIES` | "25" | db_timing.py | docs\observability.md |
+| `DATABASE_URL` | ""; "postgresql://localhost/job_alerts"; (none); (required) | activation_email.py, backfill_descriptions.py, briefs.py, campus_report.py +57 | CLAUDE.md, docs/dashboard.md, docs/database.md |
+| `DATASETS_DIR` | (none) | datasets.py | docs/datasets.md |
+| `DB_MANY_QUERIES` | "25" | db_timing.py | docs/observability.md |
 | `DB_POOL_MAX` | "75" | dashboard.py | - |
 | `DB_POOL_MIN` | "4" | dashboard.py | - |
 | `DB_POOL_RECOVERY_INTERVAL_S` | "15" | dashboard.py | - |
 | `DB_POOL_RETRIES` | "1" if os.getenv("TESTING" | dashboard.py | - |
-| `DB_SLOW_MS` | "500" | db_timing.py | docs\observability.md |
-| `DEMO_VIDEOS_DIR` | (none) | demo_videos.py | docs\demo-videos.md |
+| `DB_SLOW_MS` | "500" | db_timing.py | docs/observability.md |
+| `DEMO_VIDEOS_DIR` | (none) | demo_videos.py | docs/demo-videos.md |
 | `DESCRIPTION_FETCH_CONCURRENCY` | "6" | scraper.py | - |
 | `DESCRIPTION_FETCH_TIMEOUT` | "12" | scraper.py | - |
 | `DEVICE_IDLE_RELEASE_DAYS` | "45" | device_manager.py | - |
 | `DEVICE_LIMIT` | "2" | device_manager.py | - |
-| `DIGEST_DAILY_EMAIL_CAP` | "30" | digest.py | docs\ARCHITECTURE.md, docs\dashboard.md |
+| `DIGEST_DAILY_EMAIL_CAP` | "30" | digest.py | docs/ARCHITECTURE.md, docs/dashboard.md |
 | `DIGEST_PAID_ROWS` | "15" | digest.py | - |
-| `DODO_API_KEY` | "" | dodo_payments.py | docs\billing.md, scraper\env.example |
-| `DODO_ENVIRONMENT` | "live_mode" | dodo_payments.py | docs\ARCHITECTURE.md, docs\billing.md, docs\deployment\beta.md |
-| `DODO_PRODUCT_PRO` | "" | dodo_payments.py | scraper\env.example |
-| `DODO_PRODUCT_PRO_5Y` | "" | dodo_payments.py | scraper\env.example |
-| `DODO_PRODUCT_PRO_ANNUAL` | "" | dodo_payments.py | scraper\env.example |
-| `DODO_PRODUCT_ULTIMATE` | "" | dodo_payments.py | scraper\env.example |
-| `DODO_PRODUCT_ULTIMATE_5Y` | "" | dodo_payments.py | scraper\env.example |
-| `DODO_PRODUCT_ULTIMATE_ANNUAL` | "" | dodo_payments.py | scraper\env.example |
-| `DODO_WEBHOOK_KEY` | "" | dodo_payments.py | docs\billing.md, scraper\env.example |
+| `DODO_API_KEY` | "" | dodo_payments.py | docs/billing.md, scraper/env.example |
+| `DODO_ENVIRONMENT` | "live_mode" | dodo_payments.py | docs/ARCHITECTURE.md, docs/billing.md, docs/deployment/beta.md |
+| `DODO_PRODUCT_PRO` | "" | dodo_payments.py | scraper/env.example |
+| `DODO_PRODUCT_PRO_5Y` | "" | dodo_payments.py | scraper/env.example |
+| `DODO_PRODUCT_PRO_ANNUAL` | "" | dodo_payments.py | scraper/env.example |
+| `DODO_PRODUCT_ULTIMATE` | "" | dodo_payments.py | scraper/env.example |
+| `DODO_PRODUCT_ULTIMATE_5Y` | "" | dodo_payments.py | scraper/env.example |
+| `DODO_PRODUCT_ULTIMATE_ANNUAL` | "" | dodo_payments.py | scraper/env.example |
+| `DODO_WEBHOOK_KEY` | "" | dodo_payments.py | docs/billing.md, scraper/env.example |
 | `EMAIL_UNSUB_SECRET` | (none); os.getenv("ADMIN_PASSWORD", "" | apply_tracking.py, email_unsubscribe.py | - |
 | `EMPLOYED_GIT_SHA` | (none) | research_ledger.py | - |
 | `EMPLOYED_RUNNER` | (none); (required) | research_ledger.py | - |
-| `EMPLOYER_ASHBY_KEYS` | (none) | employer_pilot.py | scraper\env.example |
-| `EMPLOYER_FRAPPE_BETA_LOOPBACK` | (none) | employer_pilot.py | scraper\env.example |
-| `EMPLOYER_FRAPPE_CONNECTIONS` | (none) | employer_pilot.py | scraper\env.example |
-| `EMPLOYER_GITHUB_TOKEN` | (none) | employer_pilot.py | scraper\env.example |
-| `EMPLOYER_MODEL_NAME` | (none) | employer_pilot.py | scraper\env.example |
-| `EMPLOYER_MODEL_TOKEN` | (none) | employer_pilot.py | scraper\env.example |
-| `EMPLOYER_MODEL_URL` | (none) | employer_pilot.py | scraper\env.example |
-| `ENABLE_DEV_BYPASS` | "false" | dashboard.py | CLAUDE.md, docs\adr\006-location-filters-ui-overhaul-auth-and-payments.md, docs\adr\008-real-auth-honest-data-and-consolidated-schema.md |
+| `EMPLOYER_ASHBY_KEYS` | (none) | employer_pilot.py | scraper/env.example |
+| `EMPLOYER_FRAPPE_BETA_LOOPBACK` | (none) | employer_pilot.py | scraper/env.example |
+| `EMPLOYER_FRAPPE_CONNECTIONS` | (none) | employer_pilot.py | scraper/env.example |
+| `EMPLOYER_GITHUB_TOKEN` | (none) | employer_pilot.py | scraper/env.example |
+| `EMPLOYER_MODEL_NAME` | (none) | employer_pilot.py | scraper/env.example |
+| `EMPLOYER_MODEL_TOKEN` | (none) | employer_pilot.py | scraper/env.example |
+| `EMPLOYER_MODEL_URL` | (none) | employer_pilot.py | scraper/env.example |
+| `ENABLE_DEV_BYPASS` | "false" | dashboard.py | CLAUDE.md, docs/adr/006-location-filters-ui-overhaul-auth-and-payments.md, docs/adr/008-real-auth-honest-data-and-consolidated-schema.md |
 | `ENABLE_STALE_PURGE` | "true" | scraper.py | - |
-| `EVIDENCE_BOILERPLATE` | "shadow" | scraper.py | docs\evidencerank.md |
-| `FAKE_DOOR_DAYS` | "21" | surveys.py | docs\billing.md, docs\observability.md |
-| `FAKE_DOOR_START` | "2027-01-11" | surveys.py | docs\billing.md, docs\observability.md |
-| `FEED_BUILD_CONCURRENCY` | "3" | dashboard.py | docs\dashboard.md |
-| `FEED_BUILD_WAIT_S` | "45" | dashboard.py | docs\dashboard.md |
-| `FEED_INDEX` | "1" | dashboard.py | docs\b2b-personas.md |
+| `EVIDENCE_BOILERPLATE` | "shadow" | scraper.py | docs/evidencerank.md |
+| `FAKE_DOOR_DAYS` | "21" | surveys.py | docs/billing.md, docs/observability.md |
+| `FAKE_DOOR_START` | "2027-01-11" | surveys.py | docs/billing.md, docs/observability.md |
+| `FEED_BUILD_CONCURRENCY` | "3" | dashboard.py | docs/dashboard.md |
+| `FEED_BUILD_WAIT_S` | "45" | dashboard.py | docs/dashboard.md |
+| `FEED_INDEX` | "1" | dashboard.py | docs/b2b-personas.md |
 | `FEED_INDEX_CACHE_MB` | "32" | feed_index.py | - |
 | `FEED_INDEX_CONCURRENCY` | "3" | dashboard.py | - |
-| `FEED_INDEX_DELTA_S` | "60" | dashboard.py | docs\dashboard.md |
-| `FEED_INDEX_FULL_S` | "7200" | dashboard.py | docs\dashboard.md, docs\deployment\edge_node.md |
-| `FEED_INDEX_SNAPSHOT` | os.path.join(os.path.dirname(os.path.abspath(__file__ | dashboard.py | docs\dashboard.md |
-| `FEED_INDEX_SNAPSHOT_MAX_AGE_S` | str(6 * 3600 | dashboard.py | docs\dashboard.md |
+| `FEED_INDEX_DELTA_S` | "60" | dashboard.py | docs/dashboard.md |
+| `FEED_INDEX_FULL_S` | "7200" | dashboard.py | docs/dashboard.md, docs/deployment/edge_node.md |
+| `FEED_INDEX_SNAPSHOT` | os.path.join(os.path.dirname(os.path.abspath(__file__ | dashboard.py | docs/dashboard.md |
+| `FEED_INDEX_SNAPSHOT_MAX_AGE_S` | str(6 * 3600 | dashboard.py | docs/dashboard.md |
 | `FEED_INDEX_TABLE_MB` | "48" | feed_index.py | - |
 | `FEED_STALE_DAYS` | "6" | feed_index.py | - |
 | `FETCH_DESCRIPTIONS` | "true" | scraper.py | - |
-| `FORCE_SCHEMA_INIT` | (none) | dashboard.py | docs\observability.md |
-| `FREE_API_TRIAL_CALLS` | "0" | api_keys.py | docs\mcp-connector.md |
-| `FREE_API_TRIAL_ENDS` | "2026-11-12" | api_keys.py | docs\mcp-connector.md |
-| `FREE_APPLY_LIMIT` | "10" | free_reveals.py | docs\billing.md, docs\dashboard.md, scraper\env.example |
+| `FORCE_SCHEMA_INIT` | (none) | dashboard.py | docs/observability.md |
+| `FREE_API_TRIAL_CALLS` | "0" | api_keys.py | docs/mcp-connector.md |
+| `FREE_API_TRIAL_ENDS` | "2026-11-12" | api_keys.py | docs/mcp-connector.md |
+| `FREE_APPLY_LIMIT` | "10" | free_reveals.py | docs/billing.md, docs/dashboard.md, scraper/env.example |
 | `FREE_REVEAL_SALT` | "employed-free-reveals-v1" | free_reveals.py | - |
 | `FREE_REVEAL_WINDOW_DAYS` | "1" | free_reveals.py | - |
-| `FREE_TIER_ROWS` | "15" | digest.py, free_reveals.py | docs\billing.md, docs\dashboard.md, scraper\env.example |
+| `FREE_TIER_ROWS` | "15" | digest.py, free_reveals.py | docs/billing.md, docs/dashboard.md, scraper/env.example |
 | `GITHUB_ACTIONS` | (none) | research_ledger.py | - |
 | `GITHUB_SHA` | (none) | research_ledger.py | - |
-| `GITHUB_TOKEN` | "" | scraper.py | CLAUDE.md, docs\releasing.md, scraper\env.example |
-| `GMAIL_TRACKER` | "" | gmail_tracker.py | docs\plan\gmail-tracker-feasibility.md, scraper\env.example |
+| `GITHUB_TOKEN` | "" | scraper.py | CLAUDE.md, docs/releasing.md, scraper/env.example |
+| `GMAIL_TRACKER` | "" | gmail_tracker.py | docs/plan/gmail-tracker-feasibility.md, scraper/env.example |
 | `GROQ_API_KEY` | "" | mem0_store.py | - |
 | `GUAQ_API_BASE` | ""; "https://jobs.guaqai.me" | guaq_cli.py, guaq_client.py, guaq_mcp.py | - |
-| `GUAQ_API_KEY` | "" | guaq_cli.py, guaq_client.py, guaq_mcp.py | docs\adr\026-frictionless-mcp-and-cli-packaging.md |
+| `GUAQ_API_KEY` | "" | guaq_cli.py, guaq_client.py, guaq_mcp.py | docs/adr/026-frictionless-mcp-and-cli-packaging.md |
 | `HANDOFF_DRAIN_KILL_S` | "40" | handoff.py | - |
 | `HANDOFF_FD` | (none) | handoff.py | - |
 | `HANDOFF_GEN` | "0" | handoff.py | - |
 | `HANDOFF_READY_FILE` | (none) | handoff.py | - |
 | `HANDOFF_READY_TIMEOUT_S` | "420" | handoff.py | - |
 | `HANDOFF_STATUS_FILE` | "/tmp/handoff.status" | handoff.py | - |
-| `HIRINGTHING_CONCURRENCY` | str(SCRAPE_CONCURRENCY | scraper.py | docs\ARCHITECTURE.md |
-| `HIRINGTHING_DELAY` | "0.3" | scraper.py | docs\ARCHITECTURE.md |
-| `HIRING_INDEX_REFRESH_HOUR_UTC` | "3" | hiring_index.py | docs\dashboard.md |
-| `HOST_CONCURRENCY` | "4" | crawl_policy.py | scraper\env.example |
-| `HUB_COLD_RENDERS` | "2" | dashboard.py | docs\dashboard.md |
-| `HUB_COLD_WAIT_S` | "6" | dashboard.py | docs\dashboard.md |
-| `HUB_PREWARM_PAUSE_S` | "3" | dashboard.py | docs\dashboard.md, scraper\env.example |
-| `HUB_STATEMENT_TIMEOUT_MS` | "15000" | dashboard.py | docs\dashboard.md |
+| `HIRINGTHING_CONCURRENCY` | str(SCRAPE_CONCURRENCY | scraper.py | docs/ARCHITECTURE.md |
+| `HIRINGTHING_DELAY` | "0.3" | scraper.py | docs/ARCHITECTURE.md |
+| `HIRING_INDEX_REFRESH_HOUR_UTC` | "3" | hiring_index.py | docs/dashboard.md |
+| `HOST_CONCURRENCY` | "4" | crawl_policy.py | scraper/env.example |
+| `HUB_COLD_RENDERS` | "2" | dashboard.py | docs/dashboard.md |
+| `HUB_COLD_WAIT_S` | "6" | dashboard.py | docs/dashboard.md |
+| `HUB_PREWARM_PAUSE_S` | "3" | dashboard.py | docs/dashboard.md, scraper/env.example |
+| `HUB_STATEMENT_TIMEOUT_MS` | "15000" | dashboard.py | docs/dashboard.md |
 | `INDEXNOW_DISABLED` | "" | job_hubs.py | - |
-| `INDEXNOW_KEY` | "employed-indexnow-4a8b792c68f1418e9508bf0304d44549" | dashboard.py, scripts/maintenance/ping_indexnow.py | docs\adr\029-automated-seo-geo-blog-infrastructure.md |
-| `INTEL_CONCURRENCY` | "2" | dashboard.py | docs\dashboard.md |
+| `INDEXNOW_KEY` | "employed-indexnow-4a8b792c68f1418e9508bf0304d44549" | dashboard.py, scripts/maintenance/ping_indexnow.py | docs/adr/029-automated-seo-geo-blog-infrastructure.md |
+| `INTEL_CONCURRENCY` | "2" | dashboard.py | docs/dashboard.md |
 | `INTEL_REQUEST_DEADLINE` | "25" | dashboard.py | - |
-| `INTEL_SEAT_MAX` | "6" | dashboard.py | docs\dashboard.md |
-| `JAZZHR_CONCURRENCY` | str(SCRAPE_CONCURRENCY | scraper.py | docs\ARCHITECTURE.md, docs\ingestion.md |
-| `JAZZHR_DELAY` | "0.3" | scraper.py | docs\ARCHITECTURE.md, docs\ingestion.md |
-| `LAUNCH_WEEK_START` | "2026-08-21" | security_engine.py | docs\adr\008-real-auth-honest-data-and-consolidated-schema.md |
+| `INTEL_SEAT_MAX` | "6" | dashboard.py | docs/dashboard.md |
+| `JAZZHR_CONCURRENCY` | str(SCRAPE_CONCURRENCY | scraper.py | docs/ARCHITECTURE.md, docs/ingestion.md |
+| `JAZZHR_DELAY` | "0.3" | scraper.py | docs/ARCHITECTURE.md, docs/ingestion.md |
+| `LAUNCH_WEEK_START` | "2026-08-21" | security_engine.py | docs/adr/008-real-auth-honest-data-and-consolidated-schema.md |
 | `LINKEDIN_TARGET_BUDGET_SECONDS` | "2700" | scraper.py | - |
 | `LISTED_ISSUERS_FILE` | (none); (required) | entities.py, scripts/audits/nse_collision_audit.py, scripts/audits/nse_coverage.py | - |
-| `LIVE_CHECK_ON_APPLY` | "true" | dashboard.py | docs\liveness.md |
+| `LIVE_CHECK_ON_APPLY` | "true" | dashboard.py | docs/liveness.md |
 | `MARKETOS_DATABASE_URL` | (none) | dashboard.py, datasets.py, market_export.py, scripts/audits/hiring_backtest.py | - |
-| `MARKETOS_EXPORT` | "1" | market_export.py | docs\dashboard.md |
+| `MARKETOS_EXPORT` | "1" | market_export.py | docs/dashboard.md |
 | `MAX_DESCRIPTION_FETCHES_PER_TARGET` | "400" | scraper.py | - |
-| `MAX_JOBS_PER_TARGET` | "5000" | scraper.py | docs\adr\011-ingest-time-classification-and-full-role-coverage.md, docs\ingestion.md |
-| `MAX_READ_INTERVAL_HOURS` | "24" | scraper.py | docs\deployment\read-cadence.md, docs\ingestion.md |
-| `MCP_ANALYTICS_ARGS` | "on" | mcp_transport.py | docs\mcp-connector.md, scraper\env.example |
-| `MCP_REGISTRY_AUTH` | "" | dashboard.py | docs\mcp-connector.md |
+| `MAX_JOBS_PER_TARGET` | "5000" | scraper.py | docs/adr/011-ingest-time-classification-and-full-role-coverage.md, docs/ingestion.md |
+| `MAX_READ_INTERVAL_HOURS` | "24" | scraper.py | docs/deployment/read-cadence.md, docs/ingestion.md |
+| `MCP_ANALYTICS_ARGS` | "on" | mcp_transport.py | docs/mcp-connector.md, scraper/env.example |
+| `MCP_REGISTRY_AUTH` | "" | dashboard.py | docs/mcp-connector.md |
 | `MCP_WIDGET_DOMAIN` | "" | mcp_widget.py | - |
-| `MEM0_DATABASE_URL` | (required) | mem0_store.py | docs\dashboard.md |
+| `MEM0_DATABASE_URL` | (required) | mem0_store.py | docs/dashboard.md |
 | `MEM_GUARD_PCT` | "85" | ops_progress.py | - |
-| `NOW_REDIRECT` | "" | instant_feed.py | docs\dashboard.md, scraper\env.example |
+| `NOW_REDIRECT` | "" | instant_feed.py | docs/dashboard.md, scraper/env.example |
 | `NO_PROXY` | (required) | mem0_store.py | - |
-| `OAUTH_EXTRA_REDIRECT_HOSTS` | "" | oauth_flow.py | docs\mcp-connector.md |
-| `OAUTH_SIGNING_SECRET` | (none) | oauth_flow.py | docs\mcp-connector.md |
-| `OPENAI_APPS_CHALLENGE` | "" | dashboard.py | docs\mcp-connector.md |
-| `ORACLE_MIN_INTERVAL` | "0.5" | scraper.py | docs\ingestion.md |
+| `OAUTH_EXTRA_REDIRECT_HOSTS` | "" | oauth_flow.py | docs/mcp-connector.md |
+| `OAUTH_SIGNING_SECRET` | (none) | oauth_flow.py | docs/mcp-connector.md |
+| `OPENAI_APPS_CHALLENGE` | "" | dashboard.py | docs/mcp-connector.md |
+| `ORACLE_MIN_INTERVAL` | "0.5" | scraper.py | docs/ingestion.md |
 | `OVERPASS_URL` | ""; "https://overpass-api.de/api/interpreter" | scripts/maintenance/fetch_osm_city_offices.py, scripts/maintenance/fetch_osm_offices.py, scripts/maintenance/fetch_osm_techparks.py | - |
 | `PLAYWRIGHT_CONCURRENCY` | "4" | scraper.py | - |
-| `POSITION_SWAP_RATE` | "0" | position_swap.py | docs\evidencerank.md |
+| `POSITION_SWAP_RATE` | "0" | position_swap.py | docs/evidencerank.md |
 | `POSTHOG_APP_HOST` | "https://us.posthog.com" | account_deletion.py | - |
-| `POSTHOG_HOST` | "https://us.i.posthog.com" | analytics.py, dashboard.py, ops_integrations.py | scraper\env.example |
-| `POSTHOG_KEY` | "" | analytics.py, dashboard.py | docs\billing.md, docs\dashboard.md, docs\observability.md |
-| `POSTHOG_PERSONAL_API_KEY` | "" | account_deletion.py, ops_integrations.py | scraper\env.example |
-| `POSTHOG_PROJECT_ID` | "" | account_deletion.py, ops_integrations.py | scraper\env.example |
+| `POSTHOG_HOST` | "https://us.i.posthog.com" | analytics.py, dashboard.py, ops_integrations.py | scraper/env.example |
+| `POSTHOG_KEY` | "" | analytics.py, dashboard.py | docs/billing.md, docs/dashboard.md, docs/observability.md |
+| `POSTHOG_PERSONAL_API_KEY` | "" | account_deletion.py, ops_integrations.py | scraper/env.example |
+| `POSTHOG_PROJECT_ID` | "" | account_deletion.py, ops_integrations.py | scraper/env.example |
 | `POSTHOG_WEBHOOK_SECRET` | "" | webhook_handlers.py | - |
-| `PUBLIC_BASE_URL` | "https://jobs.guaqai.me" | briefs.py, campaign_email.py, campus_report.py, channel_poster.py +7 | scraper\env.example |
-| `QUERY_CAPTURE` | "" | db_timing.py | docs\deployment\deploy-and-ci.md, docs\observability.md |
-| `R2_PREFIX` | "v1" | datasets.py | docs\datasets.md |
+| `PUBLIC_BASE_URL` | "https://jobs.guaqai.me" | briefs.py, campaign_email.py, campus_report.py, channel_poster.py +7 | scraper/env.example |
+| `QUERY_CAPTURE` | "" | db_timing.py | docs/deployment/deploy-and-ci.md, docs/observability.md |
+| `R2_PREFIX` | "v1" | datasets.py | docs/datasets.md |
 | `RECONCILE_EXCLUDE_CLERK_IDS` | "" | reconcile_subscriptions.py | - |
 | `REDDIT_CLIENT_ID` | "" | scraper.py | - |
 | `REDDIT_CLIENT_SECRET` | "" | scraper.py | - |
 | `REMINDER_AFTER_DAYS` | "7" | reminder_email.py | - |
 | `REMINDER_BATCH` | "10" | reminder_email.py | - |
-| `REMINDER_DAILY_CAP` | "15" | reminder_email.py | docs\dashboard.md |
+| `REMINDER_DAILY_CAP` | "15" | reminder_email.py | docs/dashboard.md |
 | `REMINDER_FOLLOWUP_DAYS` | "10" | reminder_email.py | - |
 | `REMINDER_MIN_GAP_DAYS` | "7" | reminder_email.py | - |
-| `REMINDER_RESERVE` | "55" | reminder_email.py | docs\dashboard.md |
+| `REMINDER_RESERVE` | "55" | reminder_email.py | docs/dashboard.md |
 | `RESEARCH_LEDGER_FILE` | (none) | research_ledger.py | - |
-| `RESEND_API_KEY` | "" | email_alerts.py | docs\deployment\edge_node.md |
-| `RESEND_DAILY_TOTAL` | "100" | reminder_email.py | docs\dashboard.md |
+| `RESEND_API_KEY` | "" | email_alerts.py | docs/deployment/edge_node.md |
+| `RESEND_DAILY_TOTAL` | "100" | reminder_email.py | docs/dashboard.md |
 | `RESEND_WEBHOOK_SECRET` | "" | security_engine.py | - |
-| `RESPONSE_CACHE_INTEL_MAX` | "1200" | dashboard.py | docs\deployment\edge_node.md |
-| `RESPONSE_CACHE_MAX` | "256" | dashboard.py | docs\dashboard.md, docs\deployment\edge_node.md |
+| `RESPONSE_CACHE_INTEL_MAX` | "1200" | dashboard.py | docs/deployment/edge_node.md |
+| `RESPONSE_CACHE_MAX` | "256" | dashboard.py | docs/dashboard.md, docs/deployment/edge_node.md |
 | `RETENTION_AUDIT_DAYS` | "90" | retention.py | - |
 | `RETENTION_DEVICE_DAYS` | "180" | retention.py | - |
 | `RETENTION_IP_LOG_DAYS` | "90" | retention.py | - |
-| `RISK_HASH_SALT` | "" | risk_engine.py | docs\adr\023-composite-risk-scoring-replaces-the-two-device-rule.md, docs\dashboard.md, scraper\env.example |
-| `ROBOTS_ALLOWLIST_HOSTS` | "" | crawl_policy.py | scraper\env.example |
+| `RISK_HASH_SALT` | "" | risk_engine.py | docs/adr/023-composite-risk-scoring-replaces-the-two-device-rule.md, docs/dashboard.md, scraper/env.example |
+| `ROBOTS_ALLOWLIST_HOSTS` | "" | crawl_policy.py | scraper/env.example |
 | `RUNNER_ENVIRONMENT` | (none) | research_ledger.py | - |
-| `RUN_DEADLINE_HOURS` | "7.5" | scraper.py | docs\deployment\edge_node.md, docs\deployment\read-cadence.md, docs\ingestion.md |
+| `RUN_DEADLINE_HOURS` | "7.5" | scraper.py | docs/deployment/edge_node.md, docs/deployment/read-cadence.md, docs/ingestion.md |
 | `SCRAPER_LOCK_FILE` | "/tmp/job_scraper_run.lock" | scraper.py | - |
-| `SCRAPE_CONCURRENCY` | "12" | scraper.py | docs\ARCHITECTURE.md, docs\adr\014-concurrent-scraping-and-config-precedence.md, docs\ingestion.md |
-| `SCRAPE_ROLE_TYPE` | "all"; default | scraper.py | docs\adr\011-ingest-time-classification-and-full-role-coverage.md, docs\adr\012-new-grad-tier-and-classification-accuracy.md, docs\adr\014-concurrent-scraping-and-config-precedence.md |
-| `SCRAPE_SHARDS` | "1" | scraper.py | docs\ingestion.md |
-| `SECRETS_ENC_KEY` | "" | secret_box.py | docs\dashboard.md, scraper\env.example |
-| `SENTRY_DSN` | "" | telemetry.py | docs\dashboard.md, docs\handoff.md, docs\observability.md |
-| `SENTRY_ENVIRONMENT` | "production" | telemetry.py | scraper\env.example |
-| `SENTRY_PROFILE_SAMPLE_RATE` | "0.1" | telemetry.py | scraper\env.example |
-| `SENTRY_SEND_PII` | "false" | telemetry.py | scraper\env.example |
-| `SENTRY_TRACES_SAMPLE_RATE` | "0.1" | telemetry.py | scraper\env.example |
-| `SKIP_DB_POOL` | "" | dashboard.py | docs\adr\027-test-suite-consolidation-and-ci-simplification.md |
-| `SUPPORT_EMAIL` | "support@guaqai.me" | dashboard.py, security_engine.py, user_notify.py | scraper\env.example |
+| `SCRAPE_CONCURRENCY` | "12" | scraper.py | docs/ARCHITECTURE.md, docs/adr/014-concurrent-scraping-and-config-precedence.md, docs/ingestion.md |
+| `SCRAPE_ROLE_TYPE` | "all"; default | scraper.py | docs/adr/011-ingest-time-classification-and-full-role-coverage.md, docs/adr/012-new-grad-tier-and-classification-accuracy.md, docs/adr/014-concurrent-scraping-and-config-precedence.md |
+| `SCRAPE_SHARDS` | "1" | scraper.py | docs/ingestion.md |
+| `SECRETS_ENC_KEY` | "" | secret_box.py | docs/dashboard.md, scraper/env.example |
+| `SENTRY_DSN` | "" | telemetry.py | docs/dashboard.md, docs/handoff.md, docs/observability.md |
+| `SENTRY_ENVIRONMENT` | "production" | telemetry.py | scraper/env.example |
+| `SENTRY_PROFILE_SAMPLE_RATE` | "0.1" | telemetry.py | scraper/env.example |
+| `SENTRY_SEND_PII` | "false" | telemetry.py | scraper/env.example |
+| `SENTRY_TRACES_SAMPLE_RATE` | "0.1" | telemetry.py | scraper/env.example |
+| `SKIP_DB_POOL` | "" | dashboard.py | docs/adr/027-test-suite-consolidation-and-ci-simplification.md |
+| `SUPPORT_EMAIL` | "support@guaqai.me" | dashboard.py, security_engine.py, user_notify.py | scraper/env.example |
 | `TALEO_DELAY` | "0.25" | scraper.py | - |
-| `TARGET_TIMEOUT_SECONDS` | "300" | scraper.py | docs\ARCHITECTURE.md, docs\adr\012-new-grad-tier-and-classification-accuracy.md, docs\ingestion.md |
-| `TELEGRAM_BOT_TOKEN` | "" | channel_poster.py, role_alerts.py, telegram_bot.py, user_notify.py | docs\dashboard.md, scraper\env.example |
+| `TARGET_TIMEOUT_SECONDS` | "300" | scraper.py | docs/ARCHITECTURE.md, docs/adr/012-new-grad-tier-and-classification-accuracy.md, docs/ingestion.md |
+| `TELEGRAM_BOT_TOKEN` | "" | channel_poster.py, role_alerts.py, telegram_bot.py, user_notify.py | docs/dashboard.md, scraper/env.example |
 | `TELEGRAM_CHANNEL_ID` | "" | channel_poster.py | - |
 | `TELEGRAM_WEBHOOK_SECRET` | "" | telegram_bot.py | - |
-| `TESTING` | (none) | job_hubs.py | docs\adr\027-test-suite-consolidation-and-ci-simplification.md |
-| `USAJOBS_API_KEY` | "" | scraper.py | scraper\env.example |
-| `USAJOBS_USER_AGENT` | "" | scraper.py | scraper\env.example |
-| `UTM_REGISTRY` | "" | scripts/marketing/utm_link.py | scraper\env.example |
-| `WORKABLE_MIN_INTERVAL` | "0.5" | scraper.py | docs\ingestion.md |
-| `WORKDAY_GLOBAL_CONCURRENCY` | "4" | scraper.py | docs\ingestion.md |
-| `WORKDAY_MIN_INTERVAL` | "0.25" | scraper.py | docs\ingestion.md |
+| `TESTING` | (none) | job_hubs.py | docs/adr/027-test-suite-consolidation-and-ci-simplification.md |
+| `USAJOBS_API_KEY` | "" | scraper.py | scraper/env.example |
+| `USAJOBS_USER_AGENT` | "" | scraper.py | scraper/env.example |
+| `UTM_REGISTRY` | "" | scripts/marketing/utm_link.py | scraper/env.example |
+| `WORKABLE_MIN_INTERVAL` | "0.5" | scraper.py | docs/ingestion.md |
+| `WORKDAY_GLOBAL_CONCURRENCY` | "4" | scraper.py | docs/ingestion.md |
+| `WORKDAY_MIN_INTERVAL` | "0.25" | scraper.py | docs/ingestion.md |
 | `WORKDAY_PAGE_CONCURRENCY` | "8" | scraper.py | - |
-| `WORKDAY_PAGE_DELAY` | "0.4" | scraper.py | docs\adr\012-new-grad-tier-and-classification-accuracy.md, docs\ingestion.md |
+| `WORKDAY_PAGE_DELAY` | "0.4" | scraper.py | docs/adr/012-new-grad-tier-and-classification-accuracy.md, docs/ingestion.md |
