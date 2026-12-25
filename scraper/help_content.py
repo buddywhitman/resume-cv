@@ -41,7 +41,7 @@ CONCEPTS = [
     ("Panel history",
      ["Trends come from a daily panel: one record per employer per day, never rewritten.",
       "The panel starts on a fixed date. You cannot ask for a trend older than that.",
-      "A trial organisation sees the last 30 days. Research, Team and Enterprise plans see the whole panel."]),
+      "A pilot organisation sees the last 30 days of history. Research, Team and Enterprise plans see the whole panel."]),
     ("Same-store change",
      ["Change over time compares only employers we read on both ends of the window.",
       "Adding new employers to the index therefore never shows up as hiring.",

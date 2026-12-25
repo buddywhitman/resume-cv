@@ -13135,7 +13135,7 @@ function iaErr(el, e, retry){
   if (e && e.upgrade) {
     // A plan gate, not a failure: retrying cannot help, so say what unlocks it instead.
     el.innerHTML = "<div class='intel-note'>This view covers our whole hiring history, so it is part of the " +
-      "Research, Team and Enterprise plans. Your trial shows the last 30 days everywhere else. " +
+      "Research, Team and Enterprise plans. Your pilot shows the last 30 days of history everywhere else. " +
       "<a href='mailto:hello@guaqai.me?subject=Hiring%20intelligence%20plan'>Talk to us</a> to upgrade.</div>";
     return;
   }

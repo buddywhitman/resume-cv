@@ -11988,7 +11988,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             "report_url": campus_report.report_url(PUBLIC_BASE_URL, {"officer_token": officer})}, 201)
             return
         if path == "/api/campus/pilot-request":
-            # "Start a 90-day pilot" on /campus (campus.py). Public: a placement officer has no
+            # "Start a 15-day pilot" on /campus (campus.py). Public: a placement officer has no
             # account yet. A lead for the founder, never a provisioned org.
             if (body or {}).get("_honey"):
                 self.send_json({"ok": True})
@@ -13779,7 +13779,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                                   body.get("seats"))
                     self.send_json({"organizations": orgs.list_orgs(conn)})
                 elif action == "extend-trial":
-                    ok = orgs.extend_trial(conn, body.get("org_key", ""), int(body.get("days", 14)))
+                    ok = orgs.extend_trial(conn, body.get("org_key", ""), int(body.get("days", 15)))
                     if not ok:
                         self.send_json({"error": "only an active trial organisation has a trial "
                                                  "to extend"}, 400)
@@ -17140,7 +17140,7 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
                 return '<option value="'+esc(a.key)+'"'+(a.key===o.audience?" selected":"")+'>'+esc(a.label)+'</option>';
               }).join("") + '</select>' +
               '<button class="abtn audSet">Set audience</button>' +
-              (o.tier === 'trial' ? '<button class="abtn trialExtend">Extend trial 14 days</button>' : '') +
+              (o.tier === 'trial' ? '<button class="abtn trialExtend">Extend pilot 15 days</button>' : '') +
               '<button class="abtn orgSuspend" data-suspend="' + (o.suspended ? '0' : '1') + '">' +
                 (o.suspended ? 'Reinstate org' : 'Suspend org') + '</button>' +
               '<button class="abtn orgRemove">Remove org</button>' +
@@ -17335,7 +17335,7 @@ ADMIN_PORTAL_HTML = """<!DOCTYPE html>
       }
       if (t.classList && t.classList.contains("trialExtend")) {
         postOrg("/api/admin/orgs/extend-trial", {
-          org_key: t.closest(".orgbody").dataset.org, days: 14
+          org_key: t.closest(".orgbody").dataset.org, days: 15
         }, function(){ loadOrgs(); });
       }
       if (t.classList && t.classList.contains("openTicket")) {

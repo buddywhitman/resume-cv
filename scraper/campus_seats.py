@@ -54,7 +54,7 @@ ALTER TABLE campus_cohorts ADD COLUMN IF NOT EXISTS syllabus_skills TEXT[];
 CREATE UNIQUE INDEX IF NOT EXISTS idx_campus_cohorts_officer ON campus_cohorts (officer_token);
 """
 
-PILOT_DAYS = 90
+PILOT_DAYS = 15
 SEAT_LIMIT = 300
 TOKEN_RE = re.compile(r"^[A-Za-z0-9_-]{16,64}$")
 _COLS = "id, org_id, name, token, batch_year, degrees, branches, seat_limit, starts_on, ends_on, is_active"

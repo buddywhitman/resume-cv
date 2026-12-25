@@ -93,7 +93,7 @@ VENDOR_CATEGORIES = [
 ]
 
 TIERS = [
-    {"id": "trial", "name": "Trial", "price": "Free", "price_note": "30 days from the day we create it",
+    {"id": "trial", "name": "Trial", "price": "Free", "price_note": "15 days from the day we create it",
      "for": "Any organisation evaluating the data", "seats": "2", "calls": "500", "history": "30 days",
      "datasets": "No", "export": "No",
      "support": "Coverage report on your names"},
@@ -172,7 +172,7 @@ FAQ = [
     ("Where does the data come from?",
      "Public careers pages and applicant-tracking-system endpoints that employers publish, read directly from the employer's own board. We do not buy aggregator feeds. Source-by-source rights are documented in our due-diligence answers, available on request."),
     ("How do I buy?",
-     f"Email {SALES_EMAIL} or call {SALES_PHONE_DISPLAY}. We send a coverage report, open a 30-day trial organisation, and then issue an agreement and an invoice. There is no online checkout."),
+     f"Email {SALES_EMAIL} or call {SALES_PHONE_DISPLAY}. We send a coverage report, open a 15-day pilot organisation, and then issue an agreement and an invoice. There is no online checkout."),
     ("Does the data predict prices?",
      "We make no such claim. The panel is descriptive: it records what employers are hiring for, and you decide what to do with it."),
     ("Do you carry material non-public information?",
@@ -567,7 +567,7 @@ def _plans() -> str:
   <p>By conversation and invoice, not card checkout, so the licence, seats and delivery fit what you need.</p>
   <ol class="b-steps">
     <li><b>Coverage report</b><p>You send the names, sectors or region. We reply with what we cover, how well, and where the gaps are. Free.</p></li>
-    <li><b>30-day trial</b><p>We create a trial organisation with two seats and the API. You test the endpoints on your own questions.</p></li>
+    <li><b>15-day pilot</b><p>We create a pilot organisation with two seats and the API. You test the endpoints on your own questions.</p></li>
     <li><b>Agreement</b><p>A short licence: internal use, no redistribution, a no-MNPI covenant. Security and due-diligence answers on request.</p></li>
     <li><b>Invoice and seats</b><p>We invoice, add your analysts and issue organisation API keys. Paid plans include the daily Parquet files.</p></li>
   </ol>
@@ -707,7 +707,7 @@ def page(base: str, snap: dict | None = None) -> tuple[str, str, str, list]:
     f = FACTS
     title = "Live hiring data from employers' own boards"
     description = (f"Daily hiring panel from {_n(f['boards'])} employer boards, mapped to {_n(f['tickers'])} tickers, "
-                   "by API and Parquet, with same-store indices and stated limits. 30-day trial.")
+                   "by API and Parquet, with same-store indices and stated limits. 15-day pilot.")
     body = (f'<div class="b2b-wrap">{_hero(f, snap)}<!--film-->{_audience_chooser()}{_flywheel(f)}{_segments()}{_delivery(f)}{_vendors()}{_method()}{_plans()}'
             f'{_faq()}{_contact()}</div><button type="button" class="b-theme" id="b2bTheme">Dark mode</button><script>{TABS_JS}</script><script>{FORM_JS}</script><script>{DAYS_JS}</script>')
     body = _live(body)
@@ -749,7 +749,7 @@ def llms_section(base: str) -> str:
             f"{audience_llms_lines(base)}"
             f"- Persona endpoints (GET /v1/intel/<name>, per audience): {_persona_endpoints()}. "
             f"Also in the hosted MCP tool hiring_intel and the guaq CLI (guaq intel <endpoint> --param key=value); GET /v1/intel lists the ones your organisation may call\n"
-            f"- Access: free 30-day trial and coverage report, then sold by invoice; contact {SALES_EMAIL}\n"
+            f"- Access: free 15-day pilot and coverage report, then sold by invoice; contact {SALES_EMAIL}\n"
             "")
 
 
@@ -887,7 +887,7 @@ def audience_page(slug: str, base: str) -> tuple[str, str, str, list]:
     f = FACTS
     url = f"{base}/{SLUG}/{slug}"
     description = (f"{a['short']} Daily panel from {_n(f['boards'])} employer boards, "
-                   "first-seen dates and same-store series. 30-day trial.")
+                   "first-seen dates and same-store series. 15-day pilot.")
     faq = a["faq"] + [FAQ[2]]
     cases = "".join(f'<article><h3>{_e(t)}</h3><p>{_e(d)}</p><p class="b-feat">Workspace: {_e(w)}</p></article>'
                     for t, d, w in a["cases"])
@@ -902,10 +902,10 @@ def audience_page(slug: str, base: str) -> tuple[str, str, str, list]:
     if slug == "universities":
         # Owner, 2026-12-24: the campus demo is the main button; the trial button goes to the contact form.
         buttons = ('<a class="btn primary" href="/campus">View live demo</a><!--vh-cta-->'
-                   f'<a class="btn" href="/{SLUG}#contact">Start with a free trial</a>')
+                   f'<a class="btn" href="/{SLUG}#contact">Start a 15-day pilot</a>')
     else:
         buttons = (f'<a class="btn primary" href="{_e(cta)}">Get a free coverage report</a>\n'
-                   '      <a class="btn" href="#plan">Start with a free trial</a><!--vh-cta-->')
+                   '      <a class="btn" href="#plan">Start a 15-day pilot</a><!--vh-cta-->')
     body = f"""<div class="b2b-wrap">
 <p class="b-crumb"><a class="u" href="/{SLUG}">Hiring intelligence</a> / {_e(a['nav'])}</p>
 <!--vh-open--><div class="b-hero" style="padding-top:20px">
@@ -935,7 +935,7 @@ def audience_page(slug: str, base: str) -> tuple[str, str, str, list]:
 </section>
 <section id="plan" aria-labelledby="h-plan">
   <h2 id="h-plan">Free trial</h2>
-  <p>30 days free: {_e(trial['seats'])} seats and the API on your own questions. Then seats, history and Parquet delivery
+  <p>15 days free: {_e(trial['seats'])} seats and the API on your own questions. Then seats, history and Parquet delivery
   sized to your team, by invoice.</p>
   <p class="b-cta-row"><a class="btn primary" href="{_e(cta)}">Email {SALES_EMAIL}</a><a class="btn" href="tel:{SALES_PHONE_TEL}">{SALES_PHONE_DISPLAY}</a></p>
 </section>

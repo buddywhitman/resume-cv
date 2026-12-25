@@ -58,7 +58,7 @@ class PageTests(unittest.TestCase):
         body = campus.page_body()
         self.assertIn("Sample data.", body)
         self.assertIn("Close the gap between what you teach and who is hiring.", body)
-        self.assertIn("Start a 90-day pilot", body)
+        self.assertIn("Start a 15-day pilot", body)
         self.assertIn("/api/campus/pilot-request", body)
         self.assertIn("/api/campus/sample", body)
         self.assertIn('name="_honey"', body)

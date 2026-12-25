@@ -187,7 +187,7 @@ class Landing(Base):
         hero = page[page.index('class="b-cta-row"'):page.index('class="b-asof"')]
         self.assertIn(link, hero)
         self.assertIn('href="/intel/universities/demo">Walkthrough</a>', hero)
-        self.assertIn('href="/intel#contact">Start with a free trial</a>', hero)
+        self.assertIn('href="/intel#contact">Start a 15-day pilot</a>', hero)
         self.assertNotIn("mailto:", hero)
         self.assertIn('id="contact"', dashboard.render_b2b_page())
         self.assertIn(link, demo_videos.watch_page("universities", "Universities", "Short.", BASE)[2])
