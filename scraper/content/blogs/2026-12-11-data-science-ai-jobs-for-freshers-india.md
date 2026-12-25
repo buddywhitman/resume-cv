@@ -5,7 +5,7 @@ description: "262 entry-level data science, ML and AI roles were live on employe
 seo_title: "Data Science and AI Jobs for Freshers in India"
 seo_description: "262 entry-level data science and AI roles live in India: Python in 57.3%, LLM skills in 45.0%, RAG in 25.2%. Titles, cities, degrees asked and how to start."
 published_at: "2026-12-11T03:30:00Z"
-updated_at: "2026-12-11T03:30:00Z"
+updated_at: "2026-12-25T06:00:00Z"
 author:
   name: "Guaq AI Research Team"
   role: "Career and Hiring Research"
@@ -40,6 +40,8 @@ data_sources:
 
 Checked on 5 December 2026.
 
+*Corrected 25 December 2026: some employers list one job requisition on several career sites, which had inflated employer counts on this page. The named-employer counts now count each requisition once. Other totals may still include repeats.*
+
 ## 1. The skills, ranked
 
 | Skill named | Share of entry-level data science and AI postings |
@@ -69,7 +71,7 @@ In the Employed index, 76.0% of entry-level data science and AI postings stated 
 
 ## 4. Where and who
 
-Bengaluru had 96 of the entry-level roles in the Employed index, then Hyderabad (32), Mumbai (27) and Gurugram (16). Employers were spread out; Bosch India (9) and Hewlett Packard Enterprise (8) posted the most.
+Bengaluru had 96 of the entry-level roles in the Employed index, then Hyderabad (32), Mumbai (27) and Gurugram (16). Employers were spread out; Bosch India (9) and Futureacad (7) posted the most.
 
 ## 5. How to compete
 
