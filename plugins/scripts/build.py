@@ -32,7 +32,7 @@ CRLF, LF = bytes([13, 10]), bytes([10])
 # --------------------------------------------------------------------------------------
 # META: the single source of truth
 # --------------------------------------------------------------------------------------
-VERSION = "1.5.3"
+VERSION = "1.5.4"
 NPM_PACKAGE = "employed-mcp"
 NPM_PIN = "1.5.0"                                   # employed-mcp on npm (1.2.0 first with mcpName; 1.2.1 nullable output schemas; 1.3.0 persona analytics; 1.5.0 one tool per operation)
 SITE = "https://jobs.guaqai.me"
@@ -551,7 +551,9 @@ IMAGE_NAME = re.compile(r"[\w-]+\.(png|jpe?g|gif|webp|svg|ico|bmp|mp4|webm|mov|w
 # screenshots/ and mcp-registry/ are for store forms and `mcp-publisher`, both run from here.
 PUBLIC_EXCLUDE_TOP = {"scripts", "dist", ".git", "node_modules", "chatgpt", "dsh", "zcode",
                       "screenshots", "mcp-registry"}
-PUBLIC_EXCLUDE_FILES = {"docs/SUBMISSIONS.md", "docs/MARKETPLACES.md"}
+# llms-install.md tells an agent to edit a host's config and auto-approve tools, and smithery.yaml
+# runs an npm package: the Claude directory holds either for a person (2026-12-25).
+PUBLIC_EXCLUDE_FILES = {"docs/SUBMISSIONS.md", "docs/MARKETPLACES.md", "llms-install.md", "smithery.yaml"}
 # The demo video is served from the site (DEMO_VIDEO_URL); see the note there.
 PUBLIC_EXCLUDE_DIRS = ("assets/demo/",)
 
