@@ -291,7 +291,7 @@ class TestConnectorRoutes(unittest.TestCase):
     def test_connector_page_documents_every_hosted_tool_and_the_url(self):
         _s, _h, body = call("/connectors")
         text = body.decode()
-        for tool in ("search_jobs", "count_jobs", "get_job", "list_companies", "company_profile", "market_signal", "api_meta",
+        for tool in ("search_jobs", "count_jobs", "get_job", "list_companies", "company_profile", "market_overview", "intel_tickers", "api_meta",
                      "get_my_profile", "update_my_profile", "get_my_feed", "track_job", "untrack_job"):
             self.assertIn(f'id="tool-{tool}"', text)
         self.assertNotIn('id="tool-export_jobs"', text)

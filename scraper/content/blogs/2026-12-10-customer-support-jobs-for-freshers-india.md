@@ -5,7 +5,7 @@ description: "40.9% of live customer support roles on employer career sites in I
 seo_title: "Customer Support Jobs for Freshers in India"
 seo_description: "40.9% of live customer support roles in India are entry-level, the highest of any role family. Titles, employers, skills asked and where it leads."
 published_at: "2026-12-10T08:30:00Z"
-updated_at: "2026-12-10T08:30:00Z"
+updated_at: "2026-12-25T06:00:00Z"
 author:
   name: "Guaq AI Research Team"
   role: "Career and Hiring Research"
@@ -26,7 +26,7 @@ faqs:
   - question: "Do customer support jobs need a degree?"
     answer: "Often not stated. In the Employed index, 61.0% of entry-level customer support postings stated no degree level and 32.3% stated a bachelor's degree."
   - question: "Which companies hire freshers for customer support?"
-    answer: "In the Employed index snapshot, Accenture had the most entry-level customer support roles (43), followed by Hewlett Packard Enterprise (12) and DBS (10)."
+    answer: "In the Employed index snapshot, Accenture had the most entry-level customer support roles (43), followed by DBS (10) and BETSOL (7)."
 cross_links:
   - label: "Non-tech jobs for freshers in India"
     url: "/blogs/non-tech-jobs-for-freshers-india"
@@ -40,6 +40,8 @@ data_sources:
 
 Checked on 5 December 2026.
 
+*Corrected 25 December 2026: some employers list one job requisition on several career sites, which had inflated employer counts on this page. The named-employer counts now count each requisition once. Other totals may still include repeats.*
+
 ## 1. What the roles are
 
 The most common entry-level titles in the Employed index were IT customer service associate (32), customer success manager (16), customer service officer in consumer banking (10), customer service associate (9), customer support associate (8) and customer support executive (8). Nearly all were full-time: 151 of the 164.
@@ -52,7 +54,7 @@ Customer service itself was named in 60.4% of entry-level support postings in th
 
 ## 3. Where and who
 
-Bengaluru had the most entry-level support roles in the Employed index (41), then Mumbai (22), Gurugram (21) and Hyderabad (19). Accenture posted the most (43), followed by Hewlett Packard Enterprise (12), DBS (10), BETSOL (7) and Hexaware Technologies (7).
+Bengaluru had the most entry-level support roles in the Employed index (41), then Mumbai (22), Gurugram (21) and Hyderabad (19). Accenture posted the most (43), followed by DBS (10), BETSOL (7) and Hexaware Technologies (7).
 
 ## 4. Is it a dead end?
 

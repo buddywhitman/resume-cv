@@ -6,7 +6,7 @@
 
 ## 包含内容
 
-- **远程 MCP 连接器** `https://jobs.guaqai.me/mcp`，提供 8 个工具：`search_jobs`、`count_jobs`、`get_job`、`list_companies`、`company_profile`、`market_signal`、`export_jobs`、`api_meta`。
+- **远程 MCP 连接器** `https://jobs.guaqai.me/mcp`，提供以下工具：`search_jobs`、`count_jobs`、`get_job`、`list_companies`、`company_profile`、`market_*`、`export_jobs`、`api_meta`。
 - **5 个技能**：`employed-jobs`（筛选条件词表）、`job-search-from-resume`（根据简历生成职位清单）、`employer-research`（雇主招聘情况调研）、`hiring-market-brief`（招聘市场简报）、`application-tracker`（本地申请记录表）。
 - **2 个智能体**和 **3 个斜杠命令**：`/employed:find-jobs`、`/employed:company`、`/employed:market`。
 - 没有 hooks，不会在你的电脑上运行任何代码。

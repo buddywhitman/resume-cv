@@ -32,9 +32,9 @@ CRLF, LF = bytes([13, 10]), bytes([10])
 # --------------------------------------------------------------------------------------
 # META: the single source of truth
 # --------------------------------------------------------------------------------------
-VERSION = "1.5.2"
+VERSION = "1.5.3"
 NPM_PACKAGE = "employed-mcp"
-NPM_PIN = "1.4.0"                                   # employed-mcp on npm (1.2.0 first with mcpName; 1.2.1 nullable output schemas; 1.3.0 persona analytics; 1.4.0 current)
+NPM_PIN = "1.5.0"                                   # employed-mcp on npm (1.2.0 first with mcpName; 1.2.1 nullable output schemas; 1.3.0 persona analytics; 1.5.0 one tool per operation)
 SITE = "https://jobs.guaqai.me"
 MCP_URL = f"{SITE}/mcp"
 PUBLIC_REPO = "https://github.com/Guaq-AI/employed-plugins"
@@ -185,7 +185,7 @@ def openai_interface() -> dict:
 
 
 def openai_artwork() -> dict:
-    """Images for the ChatGPT ZIP only. The public tree names no image but the Claude icon."""
+    """Images for the ChatGPT ZIP only. The public tree carries no image."""
     return {
         "composerIcon": "./assets/icon-192.png",
         "logo": "./assets/logo-square-1024.png",
@@ -245,7 +245,6 @@ def claude_plugin() -> dict:
         "repository": PUBLIC_REPO,
         "license": "MIT",
         "keywords": KEYWORDS,
-        "icon": "./assets/logo-square-512.png",
         "documentationUrl": URLS["docs"],
         "supportUrl": URLS["support"],
         "privacyPolicyUrl": URLS["privacy"],
@@ -349,7 +348,7 @@ REGISTRY_NAMESPACE = "me.guaqai.jobs/employed"
 # The registry never accepts the same version twice, even for a metadata-only change (1.2.0
 # went out remote-only; adding the npm package needed 1.2.1). Keep it >= VERSION and bump it
 # on every republish.
-REGISTRY_VERSION = "1.5.2"
+REGISTRY_VERSION = "1.5.3"
 
 
 def registry_server_json() -> dict:
@@ -539,8 +538,9 @@ def add_tree(z: zipfile.ZipFile, src: Path, arc_prefix: str, skip=lambda p: Fals
 
 
 # The Claude directory holds a new plugin that ships any image, font or video it cannot read other
-# than the icon its manifest declares, or that names one anywhere else.
-CLAUDE_ICON = "assets/logo-square-512.png"
+# than a declared icon, or that names one anywhere else. An update must also keep every image of
+# the live listing or drop them all (AUTO_REFUSED, 2026-12-24, after 14 of 15 were removed), so
+# the public tree ships none.
 BINARY_SUFFIXES = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg", ".ico", ".bmp", ".pdf",
                    ".mp4", ".webm", ".mov", ".woff", ".woff2", ".ttf", ".otf"}
 IMAGE_NAME = re.compile(r"[\w-]+\.(png|jpe?g|gif|webp|svg|ico|bmp|mp4|webm|mov|woff2?|ttf|otf)\b", re.I)
@@ -564,7 +564,7 @@ def public_files() -> list[Path]:
         rel = p.relative_to(ROOT).as_posix()
         if (rel.split("/")[0] in PUBLIC_EXCLUDE_TOP or rel in PUBLIC_EXCLUDE_FILES
                 or rel.startswith(PUBLIC_EXCLUDE_DIRS)
-                or (p.suffix.lower() in BINARY_SUFFIXES and rel != CLAUDE_ICON)):
+                or p.suffix.lower() in BINARY_SUFFIXES):
             continue
         out.append(p)
     return out
@@ -589,15 +589,11 @@ def credential_readers() -> list[str]:
 
 
 def image_references() -> list[str]:
-    """Public text that names an image, font or video, apart from the Claude icon declaration."""
+    """Public text that names an image, font or video."""
     hits = []
     for p in public_files():
         rel = p.relative_to(ROOT).as_posix()
-        if rel == CLAUDE_ICON:
-            continue
         text = p.read_text(encoding="utf-8", errors="replace")
-        if rel == ".claude-plugin/plugin.json":
-            text = text.replace("./" + CLAUDE_ICON, "")
         hits += [f"{rel}: {m.group(0)}" for m in IMAGE_NAME.finditer(text)]
     return hits
 

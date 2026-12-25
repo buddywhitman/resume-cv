@@ -5,7 +5,7 @@ description: "Bengaluru had 2,553 entry-level roles live on employer career site
 seo_title: "Jobs for Freshers in Bangalore (December 2026)"
 seo_description: "2,553 entry-level roles live in Bengaluru from 677 employers: software leads, but sales, marketing and finance roles add up. Top employers and how to apply."
 published_at: "2026-12-14T03:30:00Z"
-updated_at: "2026-12-14T03:30:00Z"
+updated_at: "2026-12-25T06:00:00Z"
 author:
   name: "Guaq AI Research Team"
   role: "Career and Hiring Research"
@@ -24,7 +24,7 @@ faqs:
   - question: "How many fresher jobs are there in Bangalore?"
     answer: "The Employed index recorded 2,553 entry-level roles in Bengaluru live on employer career sites between 5 November and 5 December 2026, from 677 different employers. That is 14.8% of the 17,273 Bengaluru roles live in the same window."
   - question: "Which companies hire freshers in Bangalore?"
-    answer: "In the Employed index snapshot, the employers with the most entry-level Bengaluru roles were Hewlett Packard Enterprise (143), Accenture (130), Goldman Sachs (65), Eurofins (64), Cisco (58), Infosys (49) and Bosch India (39)."
+    answer: "In the Employed index snapshot, the employers with the most entry-level Bengaluru roles were Accenture (130), Goldman Sachs (65), Eurofins (64), Cisco (55), Hewlett Packard Enterprise (53), Infosys (49) and Bosch India (39)."
   - question: "Are there internships in Bangalore?"
     answer: "Yes, more than anywhere else in India on employer career sites: 319 of the 1,315 India internships in the Employed index snapshot (24.3%) were in Bengaluru."
 cross_links:
@@ -42,6 +42,8 @@ data_sources:
 "Bangalore jobs for freshers" is one of the most searched fresher queries in India: it was among the top related searches for "jobs for freshers" on [Google Trends](https://trends.google.com/trends/explore?date=today%201-m&geo=IN&q=jobs%20for%20freshers) over the past 30 days.
 
 Checked on 5 December 2026.
+
+*Corrected 25 December 2026: some employers list one job requisition on several career sites, which had inflated employer counts on this page. The named-employer counts now count each requisition once. Other totals may still include repeats.*
 
 ## 1. The size of the market
 
@@ -66,7 +68,7 @@ By the Employed index's domain tags, 21.4% of Bengaluru's entry-level roles were
 
 ## 3. Who posts the most
 
-Hewlett Packard Enterprise (143) and Accenture (130) posted the most entry-level Bengaluru roles in the Employed index, followed by Goldman Sachs (65), Eurofins (64), Cisco (58), Infosys (49), Bosch India (39) and HP (38). Most of these are large global firms with Bengaluru technology or operations centres.
+Accenture (130) and Goldman Sachs (65) posted the most entry-level Bengaluru roles in the Employed index, followed by Eurofins (64), Cisco (55), Hewlett Packard Enterprise (53), Infosys (49) and Bosch India (39). Most of these are large global firms with Bengaluru technology or operations centres.
 
 ## 4. Internships and remote work
 

@@ -142,4 +142,4 @@ For hosts that cannot reach a remote URL, the same tools run locally through the
 
 - **401 or "Authentication required"**: sign in again (`/mcp` in Claude Code).
 - **A search returns 0 rows**: a filter value is probably misspelled. Ask the agent to call `api_meta` and retry; see `skills/employed-jobs/references/filters.md`.
-- **"Plan does not include market signals"**: `market_signal` and `export_jobs` need a higher plan; everything else works on the free plan.
+- **"Plan does not include market signals"**: The `market_*` tools and `export_jobs` need a higher plan; everything else works on the free plan.

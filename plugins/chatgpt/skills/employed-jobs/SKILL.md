@@ -15,5 +15,5 @@ Use the Employed tools, in this order of preference:
 Rules:
 - Always give the user the posting `url` so they can apply on the employer's own site. You cannot apply for them.
 - Visa sponsorship `likely` is an inference; only `stated` is a fact. Say which.
-- `market_signal` needs an organisation account; if it is refused, say so and move on.
+- The `market_*` tools need an organisation account; if one is refused, say so and move on.
 - Filter values are exact ids with underscores (`full_time`, `new_grad`); `location_scope` is `india`, `uk`, `us` or a lowercase country code.

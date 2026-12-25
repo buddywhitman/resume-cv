@@ -12,10 +12,10 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REPO = os.path.dirname(ROOT)
 
-# Reached through another MCP tool rather than the hiring_intel enum.
+# Reached through another MCP tool rather than an intel_* tool.
 MCP_ELSEWHERE = {"roles": "search_jobs", "facets": "count_jobs", "company": "company_profile",
-                 "overview": "market_signal", "technologies": "market_signal",
-                 "vendors": "market_signal", "flow": "market_signal"}
+                 "overview": "market_overview", "technologies": "market_technologies",
+                 "vendors": "market_vendors", "flow": "market_posting_flow"}
 
 
 def _read(*parts):
@@ -30,13 +30,17 @@ class Sync(unittest.TestCase):
         cls.d = dashboard
         cls.names = set(dashboard.INTEL_API_DOCS)
 
-    def test_mcp_enum_or_named_alternative(self):
+    def test_every_endpoint_is_its_own_mcp_tool(self):
         import guaq_mcp
         tools = {t["name"]: t for t in guaq_mcp.TOOLS}
-        enum = set(tools["hiring_intel"]["inputSchema"]["properties"]["endpoint"]["enum"])
+        covered = set(guaq_mcp.INTEL_TOOLS.values())
         for n in self.names:
-            self.assertTrue(n in enum or MCP_ELSEWHERE.get(n) in tools, f"{n} is not reachable over MCP")
-        self.assertFalse(enum - self.names, "MCP enum names an endpoint the API does not have")
+            self.assertTrue(n in covered or MCP_ELSEWHERE.get(n) in tools, f"{n} is not reachable over MCP")
+        self.assertFalse(covered - self.names, "an MCP tool names an endpoint the API does not have")
+        for name in (*guaq_mcp.INTEL_TOOLS, *guaq_mcp.SIGNAL_TOOLS):
+            props = tools[name]["inputSchema"]["properties"]
+            self.assertFalse({"endpoint", "signal"} & set(props), f"{name} picks its operation from an argument")
+            self.assertTrue(set(tools[name]["inputSchema"].get("required", [])) <= set(props), name)
 
     def test_openapi_enum_and_audience_errors(self):
         spec = json.loads(_read(ROOT, "openapi.json"))

@@ -5,7 +5,7 @@ description: "The employers posting the most entry-level India roles on their ow
 seo_title: "Companies Hiring Freshers in India Right Now"
 seo_description: "The employers with the most entry-level India roles live on their own career sites in the month to 5 Dec 2026: HDB Financial, HDFC ERGO, Accenture, Accor, EY."
 published_at: "2026-12-08T08:30:00Z"
-updated_at: "2026-12-08T08:30:00Z"
+updated_at: "2026-12-25T06:00:00Z"
 author:
   name: "Guaq AI Research Team"
   role: "Career and Hiring Research"
@@ -22,7 +22,7 @@ featured: false
 og_image: "https://jobs.guaqai.me/assets/hero-product.jpg"
 faqs:
   - question: "Which companies are hiring freshers in India right now?"
-    answer: "In the Employed index (India roles live on employer career sites, 5 November to 5 December 2026), the employers with the most entry-level roles were HDB Financial Services (687), HDFC ERGO (391), Accenture (327), Accor hotels (315), EY (221), Hewlett Packard Enterprise (163) and PwC (143)."
+    answer: "In the Employed index (India roles live on employer career sites, 5 November to 5 December 2026), the employers with the most entry-level roles were HDB Financial Services (687), HDFC ERGO (391), Accenture (327), Accor hotels (315), EY (221), PwC (143) and Ebizon (87)."
   - question: "How many companies are hiring freshers in India?"
     answer: "2,552 different employers had at least one entry-level India role live in the Employed index in the month to 5 December 2026, 51.6% of the 4,945 employers with any India role live. The index covers more than 13,000 employer career sites."
   - question: "Are IT companies the biggest fresher recruiters?"
@@ -42,6 +42,8 @@ This list counts roles employers published on their own career sites, as read by
 
 Checked on 5 December 2026.
 
+*Corrected 25 December 2026: some employers list one job requisition on several career sites, which had inflated employer counts on this page. The named-employer counts now count each requisition once. Other totals may still include repeats.*
+
 ## 1. The top 20
 
 | Employer | Entry-level India roles live | All India roles live |
@@ -51,9 +53,7 @@ Checked on 5 December 2026.
 | Accenture | 327 | 1,957 |
 | Accor hotels | 315 | 660 |
 | EY | 221 | 545 |
-| Hewlett Packard Enterprise | 163 | 1,182 |
 | PwC | 143 | 567 |
-| GE Vernova | 93 | 804 |
 | Ebizon | 87 | 126 |
 | Eurofins | 86 | 400 |
 | DBS | 85 | 391 |
@@ -66,6 +66,8 @@ Checked on 5 December 2026.
 | Abbott | 65 | 150 |
 | Citi | 61 | 470 |
 | PhonePe | 60 | 175 |
+| Hewlett Packard Enterprise | 60 | 429 |
+| Bosch India | 59 | 684 |
 
 Source: Employed index, India roles live 5 November to 5 December 2026. Entry-level = internship, new grad or junior, as tagged by Employed.
 
@@ -77,7 +79,7 @@ Source: Employed index, India roles live 5 November to 5 December 2026. Entry-le
 
 **Banks and global firms hire freshers in their Indian centres.** Goldman Sachs (80 of its 167 India roles), DBS (85), Citi (61) and JPMorgan Chase (58) all had entry-level roles live in the Employed index. For Goldman Sachs, nearly half of its India postings were entry-level.
 
-**The top 10 account for about a quarter of all entry-level roles.** In the Employed index, the 10 largest entry-level posters accounted for 26.1% of the total, so a hiring push at one of them noticeably moves the national count.
+**The top 10 account for about a quarter of all entry-level roles.** In the Employed index, the 10 largest entry-level posters accounted for 25.7% of the total, so a hiring push at one of them noticeably moves the national count.
 
 ## 3. How to use a list like this
 
