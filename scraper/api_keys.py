@@ -368,8 +368,8 @@ def identify(conn, raw_key: str) -> str:
     """The person a key or OAuth token belongs to, for the /v1/me routes, or AuthError.
 
     Not verify(): reading and editing your own profile and tracker is not an API call
-    against the index, so it is neither plan-gated nor charged to the daily quota. A free
-    account that connects Claude or ChatGPT can still finish onboarding there. An
+    against the index, so it is not charged to the daily quota. It does need a plan with API
+    access (_require_paid): the feed here would otherwise get round the free tier's cap. An
     organisation key has no person behind it, so it is refused rather than guessed.
     """
     if raw_key and raw_key.startswith("guaq_oauth_"):

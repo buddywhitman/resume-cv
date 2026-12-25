@@ -575,8 +575,8 @@ TOOLS = [
     },
 ]
 
-# The signed-in person's own account (/v1/me): free on every plan, never charged to the
-# quota, and the only tools that write. Kept as a set so hosts and tests can tell them apart.
+# The signed-in person's own account (/v1/me): needs a plan with API access (api_keys._require_paid),
+# never charged to the quota, and the only tools that write. Kept as a set so hosts and tests can tell them apart.
 ACCOUNT_TOOLS = frozenset({"get_my_profile", "profile_options", "update_my_profile",
                            "get_my_feed", "list_my_applications", "track_job", "untrack_job",
                            "get_my_alerts", "follow_company", "unfollow_company",
