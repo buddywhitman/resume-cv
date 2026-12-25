@@ -145,6 +145,9 @@ Your own profile, feed, tracker and alerts are free on every plan and never coun
 <li>Search filters you ask for are sent to our server to run the search. We keep the usual request
 logs and per-day call counts for quota and abuse control. We do not store the text of your
 conversation with the assistant and we never receive it.</li>
+<li>For usage analytics we record which tool was called, how long it took, whether it failed, and an
+optional short reason the assistant may give for the call, with emails and phone numbers removed. Calls in one
+conversation are grouped by an id.</li>
 <li>Profile edits and tracker changes you ask the assistant for are saved to your Employed
 account, exactly as if you had made them on the web; each change is recorded with its time.</li>
 <li>The access token lets the assistant call the tools above and nothing else. Disconnect the connector in the
