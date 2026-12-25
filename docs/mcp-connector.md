@@ -235,10 +235,10 @@ Web-only, on purpose: syllabus upload and coverage requests.
 
 ## Usage analytics (PostHog MCP analytics)
 
-`/mcp` issues no `Mcp-Session-Id`, so each HTTP request stands alone. While PostHog is configured, every tool
+`/mcp` issues no `Mcp-Session-Id`, so each HTTP request stands alone. Only with `MCP_ANALYTICS_ARGS=ask` (off by default since 2026-12-25, directory reviews), every tool
 takes two optional arguments, both removed before the tool runs: `context` (why the agent is calling, sent as
 `$mcp_intent`, emails and phone numbers redacted) and `conversation_id` (returned as a JSON text block after a
 call and echoed back, so calls group into one `$session_id`). A client's own id in `_meta` wins (ChatGPT sends
 one and is not asked for ours). With no `context`, the intent is built from the tool's title and closed-list
-filters, never typed text (`$mcp_intent_source = inferred`). `MCP_ANALYTICS_ARGS=off` removes both arguments:
-use it if a directory review objects to parameters the tool itself does not need.
+filters, never typed text (`$mcp_intent_source = inferred`). Do not turn it
+on while a directory submission or update is under review.

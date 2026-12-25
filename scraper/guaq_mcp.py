@@ -63,19 +63,11 @@ SERVER_INFO = {"name": "guaq-jobs", "title": "Employed by Guaq AI", "version": "
 # from the annotations (readOnlyHint/destructiveHint), which the hosts act on themselves.
 INSTRUCTIONS = (
     "Employed indexes live job postings read from employers' own applicant-tracking "
-    "systems: over 13,000 employer boards (December 2026). "
-    "Job search: count_jobs answers 'how many' questions, search_jobs lists matching roles, "
-    "get_job opens one posting, list_companies and company_profile describe employers, and "
-    "api_meta lists the accepted filter values. Visa sponsorship marked 'likely' is an "
-    "inference from the posting, not a confirmation. Each posting's url is the employer's "
-    "own application page. "
-    "The signed-in person's account: get_my_profile, profile_options and update_my_profile "
-    "hold their job-search profile; get_my_feed is their feed ranked against it; "
-    "list_my_applications, track_job and untrack_job are their application tracker; "
-    "get_my_alerts, follow_company, unfollow_company and set_email_alerts are their "
-    "new-role alerts. update_my_profile accepts the ids that profile_options lists. "
-    "These tools change only that person's own data. No tool applies to jobs, contacts "
-    "employers, or changes billing.")
+    "systems: over 13,000 employer boards (December 2026). Tools search and count roles, "
+    "open a posting and describe employers. Account tools read and edit the signed-in "
+    "person's job-search profile, ranked feed, application tracker and new-role alerts. "
+    "Tools named market_ and intel_ give hiring statistics to organisation accounts. Visa "
+    "sponsorship marked 'likely' is an inference from the posting, not a confirmation.")
 
 # The exact values the API stores. Hardcoded, not imported from taxonomy/sector_adapters:
 # this file is downloaded standalone from /v1/mcp and runs beside guaq_client.py only.
