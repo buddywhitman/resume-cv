@@ -1,0 +1,5 @@
+[Unit]
+Description=Switch Wi-Fi when the current one has no internet
+[Service]
+Type=oneshot
+ExecStart=/etc/NetworkManager/dispatcher.d/90-wifi-failover any connectivity-change
