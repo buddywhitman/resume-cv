@@ -429,13 +429,13 @@ html.had-session #bootSkel{display:block}
 
 .proofwall{border-bottom:var(--bd);padding:52px 0 40px}
 .pw-h{font-family:'Bricolage Grotesque',sans-serif;font-size:clamp(24px,3vw,34px);font-weight:800;line-height:1.15;margin:8px 0 0}
-.pw-list{display:flex;flex-wrap:wrap;align-items:baseline;gap:16px 34px;list-style:none;margin:28px 0 0;padding:0}
-.pw-list li{color:var(--muted);line-height:1.2;white-space:nowrap;font-size:22px}
+.pw-list{display:flex;flex-wrap:wrap;align-items:baseline;gap:12px 34px;list-style:none;margin:28px 0 0;padding:0}
+.pw-list li{color:var(--muted);line-height:1.4;white-space:nowrap;font-size:22px}
 .pw-list li.pw-d{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;letter-spacing:-.02em;font-size:24px}
 .pw-list li.pw-s{font-family:Georgia,'Times New Roman',serif}
 .pw-list li.pw-c{font-weight:700;text-transform:uppercase;letter-spacing:.13em;font-size:17px}
 .pw-note{color:var(--muted);font-size:13px;margin:26px 0 0}
-@media (max-width:640px){.pw-list{gap:12px 20px}.pw-list li{font-size:18px}.pw-list li.pw-c{font-size:14px}.pw-list li.pw-d{font-size:19px}}
+@media (max-width:640px){.pw-list{gap:8px 20px}.pw-list li{font-size:18px}.pw-list li.pw-c{font-size:14px}.pw-list li.pw-d{font-size:19px}}
 section.q{border-bottom:var(--bd);padding:86px 0}
 .sec-turq{background:var(--turq);color:var(--ink)}
 .sec-lime{background:var(--lime);color:var(--ink)}

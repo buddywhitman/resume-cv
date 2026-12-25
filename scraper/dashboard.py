@@ -8168,8 +8168,9 @@ class DashboardHandler(BaseHTTPRequestHandler):
         # device fingerprint, UI events) which a cron job or an MCP server has none of,
         # so every legitimate machine caller looks maximally suspicious to it. The key's
         # own per-day quota is the limit that applies here.
-        if path.startswith("/demo/"):
-            self.open_demo(path[len("/demo/"):].strip("/"))
+        demo_token = demo_links.TOKEN_PATH.fullmatch(path)      # /demo/assistant is a page, not a token
+        if demo_token:
+            self.open_demo(demo_token.group(1))
             return
         if path in ("/api/workspaces", "/api/employers"):
             self._employer_request(path, {key: values[0] for key, values in query.items()})

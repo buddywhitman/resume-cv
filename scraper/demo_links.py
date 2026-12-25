@@ -17,6 +17,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import secrets
 
 import organizations as orgs
@@ -36,6 +37,7 @@ CREATE TABLE IF NOT EXISTS demo_links (
 """
 
 COOKIE = "demo_key"
+TOKEN_PATH = re.compile(r"/demo/([A-Za-z0-9_-]{20,80})/?")     # longer than any page under /demo
 MAX_DAYS = 90
 
 

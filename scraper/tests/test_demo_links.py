@@ -110,6 +110,10 @@ class Server(unittest.TestCase):
         self.assertEqual(req("GET", "/api/intel/lm_region?country=us", ck)[0], 200)
         self.assertEqual(req("GET", "/api/intel/lm_screener", ck)[0], 403)
 
+    def test_the_pages_under_demo_are_not_taken_for_links(self):
+        self.assertEqual(req("GET", "/demo/assistant")[0], 200)
+        self.assertEqual(req("GET", "/demo/" + "x" * 32)[0], 404)
+
     def test_a_visitor_cannot_change_anything(self):
         ck = self.cookie(self.all)
         for path, body in (("/api/intel/settings", {"settings": {}}), ("/api/intel/memo", {"action": "create"}),
