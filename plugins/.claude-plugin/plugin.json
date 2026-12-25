@@ -1,7 +1,7 @@
 {
   "name": "employed",
   "displayName": "Employed by Guaq AI",
-  "version": "1.5.2",
+  "version": "1.5.3",
   "description": "Search live jobs verified on real employer ATS boards, research employers' hiring, and brief hiring markets with Employed by Guaq AI.",
   "author": {
     "name": "Guaq AI",
@@ -24,7 +24,6 @@
     "employers",
     "resume"
   ],
-  "icon": "./assets/logo-square-512.png",
   "documentationUrl": "https://jobs.guaqai.me/connectors",
   "supportUrl": "https://jobs.guaqai.me/support",
   "privacyPolicyUrl": "https://jobs.guaqai.me/privacy-policy",

@@ -5,7 +5,7 @@ description: "Cloud and DevOps is one of the hardest fields to enter straight fr
 seo_title: "Cloud and DevOps Jobs for Freshers in India"
 seo_description: "Only 6.5% of live cloud and DevOps roles in India are entry-level. Skills asked (Python, Azure, AWS, Kubernetes) and the usual route in for freshers."
 published_at: "2026-12-11T08:30:00Z"
-updated_at: "2026-12-11T08:30:00Z"
+updated_at: "2026-12-25T06:00:00Z"
 author:
   name: "Guaq AI Research Team"
   role: "Career and Hiring Research"
@@ -40,6 +40,8 @@ data_sources:
 
 Checked on 5 December 2026.
 
+*Corrected 25 December 2026: some employers list one job requisition on several career sites, which had inflated employer counts on this page. The named-employer counts now count each requisition once. Other totals may still include repeats.*
+
 ## 1. What the few entry-level roles ask for
 
 | Skill named | Share of entry-level cloud and DevOps postings |
@@ -60,7 +62,7 @@ The list is heavy for a first job: two clouds, containers, orchestration and inf
 
 ## 2. Who hires freshers into it
 
-Common entry-level titles in the Employed index were site reliability engineer, cloud developer, DevOps engineer and cloud engineer. Hewlett Packard Enterprise posted the most (9), then Infosys (6) and Cisco (4). Bengaluru had half of the entry-level roles (35).
+Common entry-level titles in the Employed index were site reliability engineer, cloud developer, DevOps engineer and cloud engineer. Infosys posted the most (6), then Cisco, Futureacad and Hewlett Packard Enterprise (3 each). Bengaluru had half of the entry-level roles (35).
 
 ## 3. The usual route in
 

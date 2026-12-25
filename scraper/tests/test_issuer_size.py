@@ -87,7 +87,7 @@ if __name__ == "__main__":
 class TestHiringIntelInputs(unittest.TestCase):
     """hiring_intel is on the hosted connector: its endpoint becomes a URL path segment."""
 
-    def _run(self, args):
+    def _run(self, args, tool="intel_sectors"):
         import guaq_mcp
         seen = {}
 
@@ -96,17 +96,17 @@ class TestHiringIntelInputs(unittest.TestCase):
                 seen["name"], seen["params"] = name, params
                 return {}
         out = guaq_mcp.handle(G(), {"jsonrpc": "2.0", "id": 1, "method": "tools/call",
-                                    "params": {"name": "hiring_intel", "arguments": args}})
+                                    "params": {"name": tool, "arguments": args}})
         return seen, out
 
-    def test_unknown_endpoint_never_reaches_the_client(self):
-        for bad in ("../jobs", "series?x=1", "settings", "export"):
-            seen, out = self._run({"endpoint": bad})
+    def test_unknown_tool_never_reaches_the_client(self):
+        for bad in ("intel_../jobs", "intel_settings", "hiring_intel"):
+            seen, out = self._run({}, bad)
             self.assertEqual(seen, {}, bad)
             self.assertTrue(out["isError"], bad)
 
     def test_unknown_params_are_dropped(self):
-        seen, _ = self._run({"endpoint": "sectors", "level": "cap_band", "clerk_id": "x"})
+        seen, _ = self._run({"level": "cap_band", "clerk_id": "x", "endpoint": "../jobs"})
         self.assertEqual(seen, {"name": "sectors", "params": {"level": "cap_band"}})
 
     def test_client_encodes_the_path_segment(self):

@@ -5,7 +5,7 @@ description: "Hyderabad had 704 entry-level roles live on employer career sites 
 seo_title: "Jobs for Freshers in Hyderabad (December 2026)"
 seo_description: "704 entry-level roles live in Hyderabad from 289 employers, split between business (21.7%) and tech (19.6%). Top employers: Accenture, Genpact, Accor, DBS."
 published_at: "2026-12-14T08:30:00Z"
-updated_at: "2026-12-14T08:30:00Z"
+updated_at: "2026-12-25T06:00:00Z"
 author:
   name: "Guaq AI Research Team"
   role: "Career and Hiring Research"
@@ -24,7 +24,7 @@ faqs:
   - question: "How many fresher jobs are there in Hyderabad?"
     answer: "The Employed index recorded 704 entry-level roles in Hyderabad live on employer career sites between 5 November and 5 December 2026, from 289 employers. That is 15.0% of the 4,679 Hyderabad roles live in the same window."
   - question: "Which companies hire freshers in Hyderabad?"
-    answer: "In the Employed index snapshot, Accenture had the most entry-level Hyderabad roles (47), followed by Genpact (30), Accor hotels (25), HDB Financial Services (24), DBS (21) and GE Vernova (19)."
+    answer: "In the Employed index snapshot, Accenture had the most entry-level Hyderabad roles (47), followed by Genpact (30), Accor hotels (25), HDB Financial Services (24), DBS (21) and Goldman Sachs (13)."
   - question: "Is Hyderabad good for non-IT freshers?"
     answer: "Yes. In the Employed index, 21.7% of Hyderabad's entry-level roles were tagged business, slightly more than the 19.6% tagged tech."
 cross_links:
@@ -42,6 +42,8 @@ data_sources:
 "Hyderabad jobs for freshers" was among the top related searches for "jobs for freshers" in India on [Google Trends](https://trends.google.com/trends/explore?date=today%201-m&geo=IN&q=jobs%20for%20freshers) over the past 30 days.
 
 Checked on 5 December 2026.
+
+*Corrected 25 December 2026: some employers list one job requisition on several career sites, which had inflated employer counts on this page. The named-employer counts now count each requisition once. Other totals may still include repeats.*
 
 ## 1. The size of the market
 
@@ -63,7 +65,7 @@ Source: Employed index, entry-level Hyderabad roles live 5 November to 5 Decembe
 
 ## 3. Who posts the most
 
-Accenture (47) and Genpact (30) posted the most entry-level Hyderabad roles in the Employed index, followed by Accor hotels (25), HDB Financial Services (24), DBS (21), GE Vernova (19), Goldman Sachs (13) and JLL (12). It is a mix of services, banking, hospitality, energy and real estate employers rather than one dominant sector.
+Accenture (47) and Genpact (30) posted the most entry-level Hyderabad roles in the Employed index, followed by Accor hotels (25), HDB Financial Services (24), DBS (21), Goldman Sachs (13), JLL (12) and Regeneron (11). It is a mix of services, banking, hospitality, energy and real estate employers rather than one dominant sector.
 
 ## 4. Internships and remote work
 

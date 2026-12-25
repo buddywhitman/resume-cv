@@ -2,6 +2,11 @@
 
 All notable changes to this plugin bundle. Versions follow semantic versioning; the version in every manifest is generated from one place (`scripts/build.py` in the source repository).
 
+## 1.5.3 (2026-12-25)
+
+- MCP server: every operation is its own tool. `hiring_intel` is replaced by one `intel_*` tool per view and `market_signal` by one `market_*` tool per signal, each with its own title, description, input schema and annotations. employed-mcp 1.5.0 carries the same list.
+- The bundle carries no images or fonts, the plugin icon included.
+
 ## 1.5.2 (2026-12-24)
 
 - Removed the `auto-apply` skill, which drove the user's signed-in browser. No part of the bundle operates other websites or submits applications.
