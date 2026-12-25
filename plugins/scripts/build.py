@@ -34,7 +34,7 @@ CRLF, LF = bytes([13, 10]), bytes([10])
 # --------------------------------------------------------------------------------------
 VERSION = "1.5.3"
 NPM_PACKAGE = "employed-mcp"
-NPM_PIN = "1.4.0"                                   # employed-mcp on npm (1.2.0 first with mcpName; 1.2.1 nullable output schemas; 1.3.0 persona analytics; 1.4.0 current)
+NPM_PIN = "1.5.0"                                   # employed-mcp on npm (1.2.0 first with mcpName; 1.2.1 nullable output schemas; 1.3.0 persona analytics; 1.5.0 one tool per operation)
 SITE = "https://jobs.guaqai.me"
 MCP_URL = f"{SITE}/mcp"
 PUBLIC_REPO = "https://github.com/Guaq-AI/employed-plugins"
