@@ -670,7 +670,7 @@ def render_gov(brief: dict, d: dict) -> str:
         ([f"sector known for {_share(d['sector_known_share'])}"] if d["sector_known_share"] is not None and ok else []) + ([f"read since {_day(d['read_since'], True)}"] if d["read_since"] else [])
     return (f'<div class="brief gov-br" data-brief="gov"><div class="head"><div><div class="k">Regional brief</div><h1>{E(spec["title"])}</h1>'
             f'<p class="sub">{E(d["region"])}{" · " + E(flt) if flt else ""} · {on}</p></div><div class="acts"><button type="button" onclick="window.print()">Save as PDF</button></div></div>'
-            f'{top}{f"<p class=thin>{E(who)}</p>" if who else ""}{f"<p class=sub>{E(spec["note"])}</p>" if spec.get("note") else ""}<div class="grid">{grid}</div>{chart}'
+            f'{top}{f"<p class=thin>{E(who)}</p>" if who else ""}{"<p class=sub>" + E(spec["note"]) + "</p>" if spec.get("note") else ""}<div class="grid">{grid}</div>{chart}'
             f'<div class="cols"><div><h2>What changed in 30 days</h2>{ch_html}</div><div><h2>{E(side_h)}</h2><div class="scroll">{side_t}</div></div></div>{peers}'
             f'<p class="foot"><b>What this rests on:</b> {E(" · ".join(basis))}. Advertised roles we read on employers\' own careers pages; not vacancies, hires or jobs created, and '
             'not a count of the labour market. Changes compare the same employers on both days and leave out boards new to us; "no roles seen" means none on the boards we read. '
