@@ -2,6 +2,44 @@
  "schema": 1,
  "releases": [
   {
+   "version": "1.9.0",
+   "date": "2026-12-25",
+   "title": "Beta: demo links, free account tools, full pilot history, landing proo",
+   "summary": "Released 2026-12-25. 3 new feature(s), 1 bug fix(es).",
+   "features": [
+    {
+     "t": "Beta: demo links, free account tools, full pilot history, landing proof, NZ boards",
+     "d": ""
+    },
+    {
+     "t": "Rebuilt hiring workspaces for universities, government, public and private markets, and employers",
+     "d": ""
+    },
+    {
+     "t": "Archive posting texts, keep nameless résumé copies, 15-day pilots",
+     "d": ""
+    }
+   ],
+   "fixes": [
+    {
+     "t": "Analytics: ship the names sync with deploys and let its backfill finish",
+     "d": ""
+    }
+   ],
+   "improvements": [
+    {
+     "t": "Answer counts, /jobs pages and /v1 search from memory, and deploy hands-free",
+     "d": ""
+    }
+   ],
+   "internal": [
+    {
+     "t": "No release without the owner asking; no hand patches on the server",
+     "d": ""
+    }
+   ]
+  },
+  {
    "version": "1.8.9",
    "date": "2026-12-25",
    "title": "A full-screen map on phones, with many more filters",

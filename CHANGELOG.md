@@ -2,6 +2,30 @@
 
 Every production release, newest first. Generated from each promotion pull request (docs/releasing.md); edit the PR body, not this file.
 
+## [1.9.0] - 2026-12-25
+
+**Beta: demo links, free account tools, full pilot history, landing proo**
+
+Released 2026-12-25. 3 new feature(s), 1 bug fix(es).
+
+### Features
+
+- **Beta: demo links, free account tools, full pilot history, landing proof, NZ boards**
+- **Rebuilt hiring workspaces for universities, government, public and private markets, and employers**
+- **Archive posting texts, keep nameless résumé copies, 15-day pilots**
+
+### Bug fixes
+
+- **Analytics: ship the names sync with deploys and let its backfill finish**
+
+### Improvements
+
+- **Answer counts, /jobs pages and /v1 search from memory, and deploy hands-free**
+
+### Under the hood
+
+- **No release without the owner asking; no hand patches on the server**
+
 ## [1.8.9] - 2026-12-25
 
 **A full-screen map on phones, with many more filters**
