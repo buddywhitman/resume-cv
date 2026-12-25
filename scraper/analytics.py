@@ -216,8 +216,9 @@ def clerk_signup(data: dict) -> dict:
     return {k: v for k, v in out.items() if v}
 
 
-def flush() -> None:
-    """Send anything queued. Call before a short-lived process exits.
+def flush(timeout_seconds: float | None = 10) -> None:
+    """Send anything queued. Call before a short-lived process exits. A bulk job passes a
+    longer limit: the SDK gives up at 10 s and drops what is still queued.
 
     The scraper runs on a cron and exits, and an event still sitting in the batch queue
     at exit is simply lost - which would make the run-completed event, the one that only
@@ -226,7 +227,7 @@ def flush() -> None:
     if not _initialised or not _client:
         return
     try:
-        _client.flush()
+        _client.flush(timeout_seconds=timeout_seconds)
     except Exception as e:
         log.debug("PostHog flush failed: %s", e)
 

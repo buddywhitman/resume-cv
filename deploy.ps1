@@ -112,6 +112,7 @@ $Files = @(
     "role_alerts.py",
     "referral_payouts.py",
     "referral_coins.py",
+    "sync_posthog_people.py",
     "free_reveals.py",
     "user_notify.py",
     "dunning.py",
