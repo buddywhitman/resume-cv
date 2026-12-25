@@ -2,6 +2,20 @@
 
 Every production release, newest first. Generated from each promotion pull request (docs/releasing.md); edit the PR body, not this file.
 
+## [1.8.9] - 2026-12-25
+
+**MCP intent and sessions, PostHog names, plugin 1.5.2**
+
+Released 2026-12-25. 1 new feature(s), 1 bug fix(es).
+
+### Features
+
+- **MCP intent and sessions, PostHog names, plugin 1.5.2**
+
+### Bug fixes
+
+- **Plugins: state the analytics fields wherever data sent is described**
+
 ## [1.8.8] - 2026-12-24
 
 **A campus demo, full-screen maps and Back that remembers**

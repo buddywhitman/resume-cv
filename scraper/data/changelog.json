@@ -2,6 +2,24 @@
  "schema": 1,
  "releases": [
   {
+   "version": "1.8.9",
+   "date": "2026-12-25",
+   "title": "MCP intent and sessions, PostHog names, plugin 1.5.2",
+   "summary": "Released 2026-12-25. 1 new feature(s), 1 bug fix(es).",
+   "features": [
+    {
+     "t": "MCP intent and sessions, PostHog names, plugin 1.5.2",
+     "d": ""
+    }
+   ],
+   "fixes": [
+    {
+     "t": "Plugins: state the analytics fields wherever data sent is described",
+     "d": ""
+    }
+   ]
+  },
+  {
    "version": "1.8.8",
    "date": "2026-12-24",
    "title": "A campus demo, full-screen maps and Back that remembers",
