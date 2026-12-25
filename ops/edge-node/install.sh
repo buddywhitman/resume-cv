@@ -18,14 +18,16 @@ done
 [ "$missing" = 0 ] || { echo "nothing installed" >&2; exit 1; }
 
 mkdir -p "$OPS/bin" "$OPS/logs" "$OPS/state"
-install -m 0755 "$SRC"/bin/*.sh "$OPS/bin/"
-install -m 0644 "$SRC/README.md" "$OPS/README.md"
-install -m 0644 "$SRC/crontab" "$OPS/crontab"
 # A copy made from a Windows checkout can carry CRLF: cron rejects it ("bad minute") and bash
-# fails with "command not found" on every line. Strip it on the box, whatever the source was.
-for f in "$OPS"/bin/*.sh "$OPS/README.md" "$OPS/crontab"; do
-  tr -d '\015' < "$f" > "$f.tmp" && cat "$f.tmp" > "$f" && rm -f "$f.tmp"
-done
+# fails with "command not found" on every line, so it is stripped. Each file is replaced by a
+# rename: bash reads a script as it runs, and writing over maintenance.sh during its run would
+# make it continue in the middle of the new text.
+put() {   # put <source> <destination> <mode>
+  tr -d '\015' < "$1" > "$2.tmp" && chmod "$3" "$2.tmp" && mv -f "$2.tmp" "$2"
+}
+for f in "$SRC"/bin/*.sh; do put "$f" "$OPS/bin/$(basename "$f")" 0755; done
+put "$SRC/README.md" "$OPS/README.md" 0644
+put "$SRC/crontab" "$OPS/crontab" 0644
 
 stamp="$(date +%Y%m%d-%H%M%S)"
 crontab -l > "$OPS/state/crontab.bak-$stamp" 2>/dev/null || true

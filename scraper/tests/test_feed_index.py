@@ -28,12 +28,12 @@ DAY = 86400
 
 def _row(i, title, cat, loc, scope, rt="mid", emp="full_time", arr="", org="", yoe=0,
          inferred=(), visa=None, vlik=None, scopes=None, skills=(), posted_days=3, unpaid=False,
-         company=None, agg=False, url=None, edu="unspecified", hglob=None, rloc=None):
+         company=None, agg=False, url=None, edu="unspecified", hglob=None, rloc=None, pay=False):
     posted = datetime.datetime.fromtimestamp(NOW - posted_days * DAY, datetime.timezone.utc).isoformat()
     return (i, company or f"Co{i}", title.lower(), loc.lower(), (url or f"https://boards.greenhouse.io/c{i}/{i}").lower(),
             agg, int(NOW - DAY), int(NOW - posted_days * DAY), posted, rt, emp, edu, yoe, list(inferred),
             scope, scopes if scopes is not None else ([scope] if scope else None), arr, visa, vlik, rloc,
-            hglob, cat, org, unpaid, list(skills), "tech")
+            hglob, cat, org, unpaid, list(skills), "tech", pay)
 
 
 class _Cur:

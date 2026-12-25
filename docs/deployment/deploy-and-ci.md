@@ -222,3 +222,20 @@ with `DASHBOARD_HANDOFF=0/1`) that owns the listening socket and runs `dashboard
 - **Any machine or cloud session that opens a PR:** `bash scripts/ci_local.sh`. Runs secret scan, unit, integration and browser suites against a throwaway Postgres (Docker, or your own `DATABASE_URL`) and posts the `local-ci` commit status. Deploy without Actions: `scripts/deploy_manual.sh`.
 - **Laptop runner** (see "CI runner" above; `CI_RUNNER` also routes the integration and browser jobs): runner `laptop-wsl` in WSL Ubuntu, `~/actions-runner`, started by the Windows task "GitHub runner (WSL, resume-cv)". If the laptop is off, jobs wait; delete the variable to stop using it.
 - **The repository is public.** `~/actions-runner/guard.sh` (job-started hook) refuses pull requests from forks on the laptop runner. The edge-node runner has no such guard.
+
+## A release deploys itself (#826)
+
+A push to `main` needs no hand step. The deploy job, in order:
+
+1. `scripts/edge/ensure_image.sh` asks the image whether it has every pin in `requirements.txt` and compares the
+   Dockerfile's hash. If either differs it builds (niced, cached layers), tags the old image `:rollback`, and new
+   code never runs on an image that lacks what it imports. Beta keeps its own image, `employed-beta`.
+2. Folders a container once created as root (`scraper/scripts`) are handed back to the runner's user.
+3. Files are swapped. A code change is a zero-downtime worker handoff; a new image or a changed compose file gets
+   the dashboard a new container, since a restart keeps old settings. A failed smoke test restores files and image.
+4. `ops/edge-node/install.sh` runs when anything under `ops/edge-node` changed: cron, maintenance, watchdog.
+5. The scrape worker is never recreated during a run. The deploy leaves `~/ops/state/worker-refresh`, and
+   `worker_refresh.sh` acts on it when the worker is idle or just before the next scrape.
+
+Edge cache: public pages revalidate within an hour, `robots.txt` too, and a page cached before a deploy still
+finds a working map script. Decisions are covered by `tests/test_handsfree_deploy.py`.

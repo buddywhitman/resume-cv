@@ -81,7 +81,7 @@ class TestTheOneSource(unittest.TestCase):
     def test_stats_endpoint_carries_the_full_set(self):
         src = (HERE / "dashboard.py").read_text(encoding="utf-8")
         body = src[src.index("def _build_stats_live"):src.index("def _build_taxonomy_payload")]
-        self.assertIn("public_numbers.build(cur)", body)
+        self.assertIn("public_numbers.build(cur, ix)", body)
         self.assertIn('"numbers": numbers', body)
 
 
