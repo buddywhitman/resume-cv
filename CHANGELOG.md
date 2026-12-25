@@ -4,17 +4,24 @@ Every production release, newest first. Generated from each promotion pull reque
 
 ## [1.8.9] - 2026-12-25
 
-**MCP intent and sessions, PostHog names, plugin 1.5.2**
+**A full-screen map on phones, with many more filters**
 
-Released 2026-12-25. 1 new feature(s), 1 bug fix(es).
+The job map now fills a phone screen with floating controls, and signed-in people can narrow it far further. The assistant plugin no longer operates a browser.
 
 ### Features
 
-- **MCP intent and sessions, PostHog names, plugin 1.5.2**
+- **Map on phones** — the map fills the screen, with city search, filter chips and cards that float over it.
+- **More map filters** — signed in, filter by field, seniority, job type, stated visa sponsorship and when a role was first seen. Employer logos are hidden while filters are on.
 
-### Bug fixes
+### Improvements
 
-- **Plugins: state the analytics fields wherever data sent is described**
+- **Assistant plugin 1.5.2** — the browser auto-apply skill is removed. The plugin finds roles and drafts documents; you apply on the employer's page.
+- **Privacy wording** — the policy and cookie banner say what analytics records, including your name and email on your account's record and calls from AI assistants.
+
+### Under the hood
+
+- **Hosted MCP tools take optional intent and conversation fields; calls group into sessions.**
+- **Daily step names people and organisations in PostHog. PostHog SDK 8.20.1.**
 
 ## [1.8.8] - 2026-12-24
 
