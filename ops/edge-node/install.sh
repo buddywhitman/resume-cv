@@ -29,6 +29,19 @@ for f in "$SRC"/bin/*.sh; do put "$f" "$OPS/bin/$(basename "$f")" 0755; done
 put "$SRC/README.md" "$OPS/README.md" 0644
 put "$SRC/crontab" "$OPS/crontab" 0644
 
+# Wi-Fi failover (wifi/): root-owned files, so only where sudo needs no password.
+if command -v nmcli >/dev/null && sudo -n true 2>/dev/null; then
+  root_put() {   # root_put <source> <destination> <mode>
+    tr -d '\015' < "$1" | sudo -n tee "$2.tmp" >/dev/null && sudo -n chmod "$3" "$2.tmp" && sudo -n mv -f "$2.tmp" "$2"
+  }
+  root_put "$SRC/wifi/90-wifi-failover" /etc/NetworkManager/dispatcher.d/90-wifi-failover 0755
+  root_put "$SRC/wifi/wifi-failover.service" /etc/systemd/system/wifi-failover.service 0644
+  root_put "$SRC/wifi/wifi-failover.timer" /etc/systemd/system/wifi-failover.timer 0644
+  sudo -n systemctl daemon-reload && sudo -n systemctl enable --now wifi-failover.timer >/dev/null
+else
+  echo "wifi failover not installed (needs nmcli and passwordless sudo)"
+fi
+
 stamp="$(date +%Y%m%d-%H%M%S)"
 crontab -l > "$OPS/state/crontab.bak-$stamp" 2>/dev/null || true
 crontab "$OPS/crontab"

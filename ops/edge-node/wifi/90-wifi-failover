@@ -1,0 +1,23 @@
+#!/bin/sh
+# NetworkManager dispatcher (/etc/NetworkManager/dispatcher.d/90-wifi-failover): the link is up but the internet is not.
+# (A lost access point needs nothing: NetworkManager already joins the next saved network.)
+# wifi-failover.timer runs it too: going from one dead network to another is not a "change", so no event fires.
+# It switches among saved Wi-Fi profiles with an autoconnect priority above 0, highest first.
+[ "$2" = connectivity-change ] || exit 0
+[ "$CONNECTIVITY_STATE" = FULL ] && exit 0
+dev=$(nmcli -t -f DEVICE,TYPE device | awk -F: '$2=="wifi"{print $1; exit}')
+[ -n "$dev" ] || exit 0
+online() { ping -I "$dev" -c 3 -W 3 1.1.1.1 >/dev/null 2>&1 || ping -I "$dev" -c 3 -W 3 8.8.8.8 >/dev/null 2>&1; }
+online && exit 0                                   # confirm before switching: the check alone can misfire
+exec 9>"${WIFI_FAILOVER_LOCK:-/run/wifi-failover.lock}"; flock -n 9 || exit 0      # one switcher at a time
+current=$(nmcli -g GENERAL.CONNECTION device show "$dev")
+nmcli -t -f AUTOCONNECT-PRIORITY,TYPE,NAME connection show |
+  awk -F: '$2=="802-11-wireless" && $1>0' | sort -t: -k1,1nr | cut -d: -f3- |
+  {
+    while IFS= read -r c; do
+      [ "$c" = "$current" ] && continue
+      nmcli -w 25 connection up "$c" </dev/null >/dev/null 2>&1 || continue
+      online && { logger -t wifi-failover "switched from $current to $c"; exit 0; }
+    done
+    logger -t wifi-failover "no saved network has internet; staying on the last one tried"
+  }
