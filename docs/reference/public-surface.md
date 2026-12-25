@@ -46,9 +46,9 @@ What the product exposes and promises, read from the code. Each section names it
 - `/v1/meta`
 - `/v1/signals/{name}`
 
-## Hiring-intelligence endpoints (54), from `dashboard.INTEL_API_DOCS`
+## Hiring-intelligence endpoints (56), from `dashboard.INTEL_API_DOCS`
 
-`company`, `compare`, `earnings`, `entity`, `facets`, `flow`, `geography`, `lifecycle`, `lm_breakdown`, `lm_clusters`, `lm_concept_check`, `lm_concepts`, `lm_coverage`, `lm_curriculum`, `lm_employers`, `lm_fdi`, `lm_flow`, `lm_market_map`, `lm_match`, `lm_meta`, `lm_peers`, `lm_portfolio`, `lm_portfolio_skills`, `lm_programme`, `lm_programme_compare`, `lm_programmes`, `lm_radar`, `lm_region`, `lm_regions`, `lm_resolve`, `lm_roles`, `lm_screener`, `lm_search`, `lm_skill_groups`, `lm_skill_tree`, `lm_skills`, `lm_unit`, `lm_unit_compare`, `movers`, `news`, `overview`, `roles`, `screener`, `sectors`, `series`, `signals`, `skill_trends`, `skills`, `technologies`, `tickers`, `vendors`, `visa`, `visa_breaks`, `visa_series`
+`company`, `compare`, `earnings`, `entity`, `facets`, `flow`, `geography`, `lifecycle`, `lm_breakdown`, `lm_changes`, `lm_clusters`, `lm_company`, `lm_concept_check`, `lm_concepts`, `lm_coverage`, `lm_curriculum`, `lm_employers`, `lm_fdi`, `lm_flow`, `lm_market_map`, `lm_match`, `lm_meta`, `lm_peers`, `lm_portfolio`, `lm_portfolio_skills`, `lm_programme`, `lm_programme_compare`, `lm_programmes`, `lm_radar`, `lm_region`, `lm_regions`, `lm_resolve`, `lm_roles`, `lm_screener`, `lm_search`, `lm_skill_groups`, `lm_skill_tree`, `lm_skills`, `lm_unit`, `lm_unit_compare`, `movers`, `news`, `overview`, `roles`, `screener`, `sectors`, `series`, `signals`, `skill_trends`, `skills`, `technologies`, `tickers`, `vendors`, `visa`, `visa_breaks`, `visa_series`
 
 ## Plans, from `api_keys.CONSUMER_TIERS` and `dodo_payments`
 
@@ -67,7 +67,7 @@ Benefit lines on the pricing table (`dodo_payments.PLAN_FEATURES`):
 
 `company_breakdown`, `company_daily`, `earnings_events`, `entity_map`, `market_breakdown`, `ticker_features`, `ticker_signals`
 
-## Public pages (23), from `dashboard.py` routes
+## Public pages (24), from `dashboard.py` routes
 
 The static sitemap is `dashboard.SITEMAP_XML`; job, map and index hubs are added to it at request time from the database.
 
@@ -82,7 +82,8 @@ The static sitemap is `dashboard.SITEMAP_XML`; job, map and index hubs are added
 | `/demo/assistant` | yes |
 | `/docs` | yes |
 | `/docs/mcp` | no |
-| `/employers` | no |
+| `/employers` | yes |
+| `/evidence` | no |
 | `/healthz` | no |
 | `/hiring-intelligence` | no |
 | `/index` | no |

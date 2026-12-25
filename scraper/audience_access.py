@@ -39,7 +39,7 @@ BY_AUDIENCE = {
     "university": frozenset({"lm_curriculum", "lm_programmes", "lm_programme", "lm_programme_compare",
                              "lm_unit", "lm_unit_compare"}),
     "government": frozenset({"lm_region", "lm_regions", "lm_fdi", "lm_clusters", "lm_coverage"}),
-    "private_markets": frozenset({"lm_portfolio", "lm_peers", "lm_screener", "lm_market_map",
+    "private_markets": frozenset({"lm_changes", "lm_portfolio", "lm_company", "lm_peers", "lm_screener", "lm_market_map",
                                   "lm_radar", "lm_portfolio_skills"}),
     "public_markets": frozenset({"tickers", "series", "compare", "movers", "earnings", "lifecycle", "signals", "screener"}),
 }

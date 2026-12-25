@@ -21,6 +21,7 @@ import array
 import datetime as _dt
 import math
 import re
+import statistics
 import threading
 import time
 from typing import Optional
@@ -47,6 +48,7 @@ SKILL_FLOW_DIMS = ("country", "level", "category")  # category to two segments; 
 # listing; unknown: neither (most private employers, and listings we have not mapped).
 MAX_GROWTH_RATIO = 5      # growth_4w above x5 is reported as not measurable (tagging/coverage)
 FIXED_VALUES = {"level": LEVELS, "listed": ("listed", "private", "unknown")}
+UNKNOWN_DIMS = ("sector", "industry", "funding_stage")   # company facts we often lack: `unknown` picks those rows
 YOE_KEYS = ("unknown", "0-1", "2-4", "5-9", "10+")
 ENTRY_RT = ("internship", "new_grad", "junior")
 EXPERIENCED_RT = ("senior", "lead_exec")
@@ -200,7 +202,7 @@ PERSONA_TABS = {
     "edu": ["edu_home", "edu_skills", "edu_concepts", "edu_catalogue", "edu_curriculum", "edu_programmes", "edu_insights",
             "edu_compare", "edu_outreach", "edu_report"],
     "gov": ["gov_home", "gov_compare", "gov_fdi", "gov_clusters", "gov_skills", "gov_forecast", "gov_evidence"],
-    "vc": ["vc_home", "vc_peers", "vc_screener", "vc_map", "vc_radar"],
+    "vc": ["vc_home", "vc_companies", "vc_company", "vc_peers", "vc_screener", "vc_map", "vc_radar"],
 }
 LIMITS = {"flow_weeks": FLOW_WEEKS, "forecast_weeks": 12, "portfolio": 500, "regions": 8,
           "concepts": 30, "keywords_per_concept": 20}
@@ -736,9 +738,11 @@ def parse_filters(ctx, conn, query: dict, defaults: Optional[dict] = None, skip=
         leaves = [v for v in vals if v.count("/") >= 2] if dim == "category" else []
         idx = ctx.key_index(dim)
         hit = [idx[v] for v in vals if v in idx]
+        none = dim in UNKNOWN_DIMS and "unknown" in vals and "unknown" not in idx      # "no value on record"
         # A value of a fixed enum that no live row carries today is valid, not a typo: it
         # matches nothing rather than being reported as ignored.
-        miss = [v for v in vals if v not in idx and v not in FIXED_VALUES.get(dim, ()) and not (leaves and v in _category_paths())]
+        miss = [v for v in vals if v not in idx and v not in FIXED_VALUES.get(dim, ())
+                and not (leaves and v in _category_paths()) and not (none and v == "unknown")]
         applied[dim] = vals
         if miss:
             ignored[dim] = miss
@@ -746,6 +750,7 @@ def parse_filters(ctx, conn, query: dict, defaults: Optional[dict] = None, skip=
         ok = np.zeros(len(keys) + 1, dtype=bool)
         if hit:
             ok[hit] = True
+        ok[-1] = none                    # rows without a value carry code -1
         # The dimension stops at two segments; a leaf (three) is matched on the stored path.
         mask &= ok[codes] | ctx.cat_rows(leaves) if leaves else ok[codes]
     regs, miss = region_param(query)
@@ -862,11 +867,43 @@ def skill_stats(ctx, mask: np.ndarray) -> dict:
 # ---------------------------------------------------------------------------------------
 _GROWTH: dict = {}
 _GROWTH_LOCK = threading.Lock()
+_GROWTH_MAX = 24                       # whole-company windows plus the slices people opened lately
+SLICE_COLS = {"country": "by_country", "function": "by_function"}
+# Filters that keep whole employers: they change which companies are listed, not which of their roles count.
+COMPANY_DIMS = {"exclude_aggregators", "sector", "industry", "funding_stage", "listed", "hq", "cap_band",
+                "employee_band", "entity"}
 
 
-def growth_map(conn, days: int) -> dict:
+def growth_slice(applied: dict):
+    """(dim, key) when the role filters are exactly one country or one function (the panel can
+    measure that slice), False when they are anything else, None when there are none."""
+    role = {k: v for k, v in applied.items() if k not in COMPANY_DIMS}
+    if not role:
+        return None
+    if len(role) == 1:
+        (dim, vals), = role.items()
+        if dim in SLICE_COLS and len(vals) == 1:
+            return dim, vals[0]
+    return False
+
+
+def growth_basis(applied: dict, beside_theme: bool = False, g: Optional[dict] = None) -> dict:
+    """What the growth_* columns measure, for the header: `scope` is all_roles (no role filter),
+    slice (one country or one function) or whole_company (role counts are filtered, growth is not)."""
+    sl = growth_slice(applied)
+    win = {"since": (g or {}).get("since"), "as_of": (g or {}).get("as_of")}       # the 30-day window compared
+    if sl:
+        return {"scope": "slice", "dim": sl[0], "key": sl[1], "label": label_of(*sl), **win}
+    if sl is None and not beside_theme:
+        return {"scope": "all_roles", "label": None, **win}
+    return {"scope": "whole_company", "label": "whole company", **win}
+
+
+def growth_map(conn, days: int, part=None) -> dict:
+    """{company: (open roles then, now)} over `days`, for every role or for one (dim, key) slice."""
+    ck = (days,) + (tuple(part) if part else ())
     with _GROWTH_LOCK:
-        hit = _GROWTH.get(days)
+        hit = _GROWTH.get(ck)
         if hit and time.time() - hit["at"] < GROWTH_TTL:
             return hit
         import intel
@@ -883,18 +920,41 @@ def growth_map(conn, days: int) -> dict:
                                      (SELECT MAX(companies_observed) FROM panel_coverage WHERE snapshot_date > %s::date - 14);""",
                             (d1, days, d1))
                 d0 = cur.fetchone()[0]
-            rows = []
+            rows, retag = [], []
             if d0:
-                cur.execute("""SELECT a.company, b.open_roles, a.open_roles FROM company_daily a
+                val = "{t}.open_roles"
+                if part:
+                    val = "COALESCE(({t}.%s ->> %%(key)s)::int, 0)" % SLICE_COLS[part[0]]
+                args = {"d1": d1, "d0": d0, "key": part[1] if part else None}
+                cur.execute(f"""SELECT a.company, {val.format(t="b")}, {val.format(t="a")} FROM company_daily a
                                JOIN company_daily b USING (company)
-                               WHERE a.snapshot_date = %s AND b.snapshot_date = %s AND a.observed AND b.observed;""",
-                            (d1, d0))
+                               WHERE a.snapshot_date = %(d1)s AND b.snapshot_date = %(d0)s AND a.observed AND b.observed;""",
+                            args)
                 rows = cur.fetchall()
+                if part:
+                    rows = [r for r in rows if r[1] or r[2]]
+                    # A slice can also jump because our tags changed on roles we already had: the
+                    # same guard intel.series applies day by day (_TAG_STEP_SQL).
+                    moved = [c for c, b, a in rows if abs(int(a) - int(b)) >= intel.TAG_STEP_MIN]
+                    if moved:
+                        cur.execute(f"""
+                            WITH d AS (SELECT company, snapshot_date, open_roles AS tot, {val.format(t="c")} AS v,
+                                              LAG(open_roles) OVER w AS ptot, LAG({val.format(t="c")}) OVER w AS pv
+                                       FROM company_daily c
+                                       WHERE company = ANY(%(cos)s) AND observed AND snapshot_date BETWEEN %(d0)s AND %(d1)s
+                                       WINDOW w AS (PARTITION BY company ORDER BY snapshot_date))
+                            SELECT DISTINCT company FROM d WHERE tot * 20 BETWEEN ptot * 19 AND ptot * 21
+                               AND ABS(v - pv) >= {intel.TAG_STEP_MIN} AND ABS(v - pv) * 4 >= GREATEST(pv, 1);""",
+                                    dict(args, cos=moved))
+                        retag = [r[0] for r in cur.fetchall()]
         excl = set(intel._new_board_companies(conn, d0, d1)) if d0 else set()
         conn.commit()
-        hit = {"at": time.time(), "map": {c: (int(b or 0), int(a or 0)) for c, b, a in rows}, "excl": excl,
+        hit = {"at": time.time(), "map": {c: (int(b or 0), int(a or 0)) for c, b, a in rows}, "excl": excl | set(retag), "retag": set(retag),
                "as_of": d1.isoformat() if d1 else None, "since": d0.isoformat() if d0 else None, "days": days}
-        _GROWTH[days] = hit
+        _GROWTH.pop(ck, None)
+        _GROWTH[ck] = hit
+        while len(_GROWTH) > _GROWTH_MAX:
+            _GROWTH.pop(next(iter(_GROWTH)))
         return hit
 
 
@@ -921,18 +981,18 @@ def well_read_since(conn) -> Optional[_dt.date]:
 def growth_for(g: dict, names, min_base: int = 10):
     """(fraction | None, flag | None) for the employer names, same-store, exclusions honoured."""
     if not g.get("since"):
-        return None, "short_history"
+        return None, g.get("flag") or "short_history"
     b = a = 0
-    seen = flagged = False
+    seen, flagged = False, None
     for nm in names:
         if nm in g["excl"]:
-            flagged = True
+            flagged = "retagged" if nm in g.get("retag", ()) else "new_board"
             continue
         t = g["map"].get(nm)
         if t:
             b, a, seen = b + t[0], a + t[1], True
     if not seen:
-        return None, ("new_board" if flagged else "unobserved")
+        return None, flagged or "unobserved"
     if b < min_base:
         return None, "thin_base"
     return (a - b) / b, None
@@ -942,13 +1002,15 @@ def hist_cap(query: dict) -> int:
     return _int(_q1(query, "_hist", "0"), 0, 0, 100000)
 
 
-def growth_window(conn, query: dict, days: int = 30) -> Optional[dict]:
-    """The growth map for `days`, or None when a trial seat's history cap forbids that window."""
+def growth_window(conn, query: dict, days: int = 30, applied: Optional[dict] = None) -> Optional[dict]:
+    """The growth map for `days`: of the one country or function the filters name (`applied`,
+    see growth_slice), else of whole companies. When the plan's history window is shorter than
+    `days` the map is empty and flagged `plan_window`; None when the panel cannot be read."""
     cap = hist_cap(query)
     if cap and days > cap:
-        return None
+        return {"map": {}, "excl": set(), "as_of": None, "since": None, "days": days, "flag": "plan_window"}
     try:
-        return growth_map(conn, days)
+        return growth_map(conn, days, growth_slice(applied or {}) or None)
     except Exception:
         try:
             conn.rollback()
@@ -1463,6 +1525,21 @@ def co_roles(ctx) -> np.ndarray:
         return hit
 
 
+def employer_groups(ctx):
+    """(group index per company code or -1, group records): the picker's employer groups
+    (lm_search), so one employer with several spellings is one row and one portfolio entry."""
+    import lm_search
+    recs = lm_search.companies(ctx)["index"].recs
+    with ctx._lock:
+        hit = ctx._d.get("groups")
+        if hit is None or hit[1] is not recs:
+            gid = np.full(ctx.C + 1, -1, dtype=np.int64)
+            for i, r in enumerate(recs):
+                gid[r["codes"]] = i
+            hit = ctx._d["groups"] = (gid, recs)
+        return hit
+
+
 def new_board_codes(ctx, conn, days: int) -> set:
     """Company codes whose roles jumped because we started reading a new board for them in the
     window (intel's new_board / coverage_step rule). Their 'first' roles are our coverage, so an
@@ -1696,6 +1773,9 @@ def lm_meta(ctx, conn, query):
         cnt = np.bincount(c[c >= 0], minlength=len(keys))
         order = [i for i in np.argsort(-cnt, kind="stable") if cnt[i] > 0][:cap]
         dims[dim] = [{"key": keys[i], "label": label_of(dim, keys[i]), "roles": int(cnt[i])} for i in order]
+    # How much of the index has no sector on record: most unlisted employers. A sector filter drops them.
+    nosec = rows[ctx.dim("sector")[0][rows] < 0]
+    unknown = {"sector": {"roles": int(len(nosec)), "companies": int(len(np.unique(ctx.ix.company[nosec])))}}
     # the country each listed city mostly sits in
     cc, ck = ctx.dim("city")
     sc, sk = ctx.dim("country")
@@ -1719,7 +1799,7 @@ def lm_meta(ctx, conn, query):
     dims["skill"] = [{"key": sv[i], "label": label_of("skill", sv[i]), "roles": int(st["roles"][i])} for i in order]
     fl = _FLOW["flow"]
     return {"as_of": _iso(ctx.ix.loaded_at), "roles": int(len(rows)),
-            "roles_incl_aggregators": int(ctx.ix.alive.sum()), "dims": dims,
+            "roles_incl_aggregators": int(ctx.ix.alive.sum()), "dims": dims, "unknown": unknown,
             "concepts": [{"id": i, "name": n, "group": g, "keywords": k} for i, n, g, k in CONCEPTS],
             "programmes": [{"id": i, "name": n, "functions": f, "skills": s} for i, n, f, s in PROGRAMMES],
             "personas": PERSONA_TABS, "limits": LIMITS,
@@ -1888,6 +1968,84 @@ def live_weekly(ctx, rows: np.ndarray, weeks: int = FLOW_WEEKS, grace: bool = Tr
     return [d.isoformat() for d in starts], [int(v) for v in vals]
 
 
+def weekly_from_panel(rows, board_days: dict, since: _dt.date, today: _dt.date) -> dict:
+    """{weeks, values, closed} per complete week from company_daily rows (company, date,
+    open_roles, opened, closed, observed), oldest first.
+
+    `values` counts every role first seen that week, closed since or not. Left out: the day one of
+    the company's boards first produced postings (`board_days`: {company: {dates}}) and the seven
+    days after it, and an overnight step our reader caused (intel's STEP rule). A week in which
+    fewer than half of the company-days were read is None, a gap, never a zero; no week starts
+    before `since`, the first well-read day."""
+    import intel
+    first = since + _dt.timedelta(days=-since.weekday() % 7)
+    last = today - _dt.timedelta(days=today.weekday() + 7)            # Monday of the last complete week
+    n = max(0, (last - first).days // 7 + 1)
+    op, cl, seen = [0] * n, [0] * n, [0] * n
+    cos = set()
+    prev: dict = {}
+    for co, d, tot, opened, closed, observed in rows:
+        cos.add(co)
+        if not observed:
+            continue
+        tot, p = int(tot or 0), prev.get(co)
+        prev[co] = tot
+        i = (d - first).days // 7
+        if d < first or i >= n:
+            continue
+        seen[i] += 1
+        if any(0 <= (d - b).days <= GRACE_DAYS for b in board_days.get(co, ())):
+            continue
+        if p is not None:
+            hi, lo = max(tot, p), min(tot, p)
+            if (hi >= 2 * lo and hi - lo >= intel.STEP_MIN) or (hi * 2 >= 3 * lo and hi - lo >= intel.BIG_STEP_MIN):
+                continue
+        op[i] += int(opened or 0)
+        cl[i] += int(closed or 0)
+    need = 0.5 * 7 * len(cos)
+    ok = [bool(cos) and s >= need for s in seen]
+    return {"weeks": [(first + _dt.timedelta(days=7 * i)).isoformat() for i in range(n)],
+            "values": [v if k else None for v, k in zip(op, ok)], "closed": [v if k else None for v, k in zip(cl, ok)]}
+
+
+WEEKLY_BASIS = ("Postings first seen and postings that went, by week, over the whole of each company (filters do not "
+                "apply). From the daily read of each board, so a role that has closed still counts in the week it "
+                "opened. A board's first week with us and any jump our reader caused are left out; a week we did not "
+                "read well is a gap.")
+
+
+def panel_weekly(conn, query: dict, names: list, today: Optional[_dt.date] = None) -> dict:
+    """weekly_from_panel for these employers since the first well-read day (or the plan's window)."""
+    out = {"weeks": [], "values": [], "closed": [], "since": None, "basis": WEEKLY_BASIS}
+    since = well_read_since(conn)
+    if since is None or not names:
+        return dict(out, reason="unobserved")
+    today = today or _dt.datetime.now(_dt.timezone.utc).date()
+    cap = hist_cap(query)
+    if cap:
+        since = max(since, today - _dt.timedelta(days=cap))
+    try:
+        with conn.cursor() as cur:
+            cur.execute("""SELECT company, snapshot_date, open_roles, opened, closed, observed FROM company_daily
+                           WHERE company = ANY(%s) AND snapshot_date >= %s ORDER BY company, snapshot_date;""",
+                        (names, since - _dt.timedelta(days=7)))
+            rows = cur.fetchall()
+            cur.execute("""SELECT company, MIN(scraped_at)::date FROM jobs WHERE company = ANY(%s) AND target_id IS NOT NULL
+                           GROUP BY company, target_id HAVING MIN(scraped_at)::date >= %s;""",
+                        (names, since - _dt.timedelta(days=GRACE_DAYS)))
+            boards: dict = {}
+            for co, d in cur.fetchall():
+                boards.setdefault(co, set()).add(d)
+        conn.commit()
+    except Exception:
+        try:
+            conn.rollback()
+        except Exception:
+            pass
+        return dict(out, reason="unobserved")
+    return dict(out, since=since.isoformat(), **weekly_from_panel(rows, boards, since, today))
+
+
 def growth_from_series(vals: list):
     """Last 4 complete weeks against the 4 before, as a fraction; None on a thin base."""
     if len(vals) < 8:
@@ -2040,6 +2198,16 @@ def concept_row(ctx, conn, sel: Sel, cid, name, kws, preset, flow=None, mat=None
 def lm_portfolio(ctx, conn, query):
     import lm_pf
     return lm_pf.lm_portfolio(ctx, conn, query)
+
+
+def lm_changes(ctx, conn, query):
+    import company_events
+    return company_events.lm_changes(ctx, conn, query)
+
+
+def lm_company(ctx, conn, query):
+    import lm_company as C
+    return C.lm_company(ctx, conn, query)
 
 
 def lm_resolve(ctx, conn, query):
@@ -2708,8 +2876,8 @@ def portfolio_entry(ctx, conn, query, q, sel, gs, rows_s, b) -> Optional[dict]:
     return out
 
 
-def _windows(conn, query):
-    return {30: growth_window(conn, query, 30), 90: growth_window(conn, query, 90)}
+def _windows(conn, query, applied=None):
+    return {d: growth_window(conn, query, d, applied) for d in (30, 90)}
 
 
 def lm_portfolio_legacy(ctx, conn, query):
@@ -2718,7 +2886,7 @@ def lm_portfolio_legacy(ctx, conn, query):
         raise ValueError("companies= is required (names or entity keys, comma-separated).")
     sel = parse_filters(ctx, conn, query)
     rows_s, b = company_rows(ctx, sel)
-    gs = _windows(conn, query)
+    gs = _windows(conn, query, sel.applied)
     out, miss = [], []
     for q in names:
         e = portfolio_entry(ctx, conn, query, q, sel, gs, rows_s, b)
@@ -2813,12 +2981,13 @@ def lm_peers(ctx, conn, query):
     limit = _int(_q1(query, "limit"), 8, 1, 12)
     sel = parse_filters(ctx, conn, query)
     rows_s, b = company_rows(ctx, sel)
-    gs = _windows(conn, query)
+    gs = _windows(conn, query, sel.applied)
     me = portfolio_entry(ctx, conn, query, q, sel, gs, rows_s, b)
     if me is None:
         raise LookupError(f"No live roles found for {q!r}.")
     codes = entity_codes(ctx, conn, q)
-    given = _list(query, "peers")[:12]
+    # peers_nl: one per line, for names with commas
+    given = ([x.strip() for v in query.get("peers_nl") or [] for x in v.split("\n") if x.strip()] or _list(query, "peers"))[:12]
     peers, seen = [], set(codes)
     for p in given:
         e = portfolio_entry(ctx, conn, query, p, sel, gs, rows_s, b)
@@ -2859,15 +3028,15 @@ def lm_peers(ctx, conn, query):
         vals = [p[metric] for p in peers if p.get(metric) is not None]
         if mine_v is None or not vals:
             continue
-        sv_ = sorted(vals)
-        bench.append({"metric": metric, "company": mine_v, "peer_median": _r(sv_[len(sv_) // 2], 4),
+        bench.append({"metric": metric, "company": mine_v, "peer_median": _r(statistics.median(vals), 4),
                       "rank": 1 + sum(1 for v in vals if v > mine_v), "of": len(vals) + 1})
-    return sel.env(company=me, peers=peers, benchmarks=bench,
+    return sel.env(company=me, peers=peers, benchmarks=bench, growth_basis=growth_basis(sel.applied, g=gs[30]),
                    method=METHOD_ROLES + " peer_source: given, talent_overlap (same skills in the same cities, from the "
                    "live index, normalised for size: peers within 10x of the company's own live roles rank first) or same_sector (same sector and stage/size band, roles within 0.25x-4x).")
 
 
 def lm_screener(ctx, conn, query):
+    import lm_search
     listed = _list(query, "listed")
     q2 = dict(query)
     # Default: no listing on record (funded private employers plus those with no record either way).
@@ -2879,41 +3048,95 @@ def lm_screener(ctx, conn, query):
     if sort not in ("growth", "roles", "new_30d"):
         raise ValueError("sort must be growth, roles or new_30d.")
     limit = _int(_q1(query, "limit"), 50, 1, 200)
-    g30 = growth_window(conn, query, 30)
-    rows_s, b = company_rows(ctx, sel)
+    find = _q1(query, "q").strip()[:80]
+    g30 = growth_window(conn, query, 30, sel.applied)
+    gid, recs = employer_groups(ctx)
+    G = len(recs)
+
+    def grouped(rows):
+        rows = rows[ctx.noagg[rows]]
+        return by_group(rows, gid[ctx.ix.company[rows]], G)
+    rows_s, b = grouped(sel.rows)
     cnt = np.diff(b)
     names = ctx.ix.v_company.values
+
+    def change(i):
+        """(fraction, flag, then, now) over every spelling of employer group i."""
+        nms = [names[c] for c in recs[i]["codes"]]
+        gr, fl = growth_for(g30, nms, min_base) if g30 else (None, "unobserved")
+        pairs = [g30["map"][n] for n in nms if n in g30["map"] and n not in g30["excl"]] if g30 else []
+        return gr, fl, sum(p[0] for p in pairs) if pairs else None, sum(p[1] for p in pairs) if pairs else None
+
     excl = {"flagged_new_board": 0, "thin_base": 0, "unobserved": 0}
-    cand = []
-    for c in np.flatnonzero(cnt >= min_roles):
-        gr, fl = growth_for(g30, [names[c]], min_base) if g30 else (None, "unobserved")
-        if sort == "growth" and gr is None:
-            excl["flagged_new_board" if fl == "new_board" else fl] += 1
+
+    def why(fl):
+        return "flagged_new_board" if fl == "new_board" else fl
+    cand, left = [], {}
+    for i in np.flatnonzero(cnt >= min_roles):
+        ch = change(int(i))
+        if sort == "growth" and ch[0] is None:
+            excl[why(ch[1])] = excl.get(why(ch[1]), 0) + 1
+            left[int(i)] = ch
             continue
-        cand.append((int(c), gr, fl))
+        cand.append((int(i), ch))
+
     def key(t):
-        c, gr, _ = t
+        i, ch = t
         if sort == "growth":
-            return -gr
+            return -ch[0]
         if sort == "roles":
-            return -int(cnt[c])
-        return -int(ctx.newrow[rows_s[b[c]:b[c + 1]]].sum())
+            return -int(cnt[i])
+        return -int(ctx.newrow[rows_s[b[i]:b[i + 1]]].sum())
     cand.sort(key=key)
     fc, fk = ctx.dim("function")
-    rows = []
-    for c, gr, fl in cand[:limit]:
-        r = rows_s[b[c]:b[c + 1]]
+    cc, ck = ctx.dim("city")
+    rank = {i: n + 1 for n, (i, _ch) in enumerate(cand)}
+
+    def row(i, ch, reason=None):
+        r, rec = rows_s[b[i]:b[i + 1]], recs[i]
+        gr, fl, then, now = ch
+        c = rec["codes"][0] if rec["codes"] else None
+        at = (lambda k: _attr(ctx, k, c)) if c is not None else (lambda k: None)
         top = top_counts(fc[r], fk, 1)
-        cc, ck = ctx.dim("city")
-        rows.append({"company": names[c], "roles": int(cnt[c]), "new_30d": int(ctx.newrow[r].sum()),
-                     "growth_30d": _r(gr), "growth_flag": fl, "funding_stage": _attr(ctx, "funding_stage", c),
-                     "sector": _attr(ctx, "sector", c), "employee_band": _attr(ctx, "employee_band", c),
-                     "focus": {"function": top[0][0], "share": _r(top[0][1] / cnt[c])} if top else None,
-                     "cities": [{"key": k, "roles": n} for k, n in top_counts(cc[r], ck, 3)],
-                     "hq": hq_obj(ctx, c), "listed": _attr(ctx, "listed", c)})
-    return sel.env(rows=rows, excluded=excl,
-                   method=METHOD_ROLES + " Ranked by 30-day same-store growth; employers on a new board, with a thin "
-                   f"base (< {min_base} roles) or unobserved are not ranked. private = funding data and no ticker.")
+        return {"company": rec["label"], "value": rec["value"], "spellings": [names[c_] for c_ in rec["codes"]][:12],
+                "rank": rank.get(i), "not_ranked": reason, "roles": int(len(r)), "new_30d": int(ctx.newrow[r].sum()),
+                "growth_30d": _r(gr), "growth_flag": fl, "before": then, "after": now,
+                "funding_stage": at("funding_stage"), "sector": at("sector"), "employee_band": at("employee_band"),
+                "focus": {"function": top[0][0], "share": _r(top[0][1] / len(r))} if top else None,
+                "cities": [{"key": k, "roles": n} for k, n in top_counts(cc[r], ck, 3)],
+                "hq": hq_obj(ctx, c) if c is not None else {"value": None, "basis": "sourced"}, "listed": at("listed")}
+    out = {"ranked": len(cand), "min_roles": min_roles}
+    if find:
+        # Every employer we know by that name, ranked or not; one that is not says why.
+        rows = []
+        by_rec = {id(r): i for i, r in enumerate(recs)}
+        for rec, _score in lm_search.lookup(ctx, find, 25):
+            i = by_rec[id(rec)]
+            if i in rank:
+                rows.append(row(i, change(i)))
+                continue
+            if not rec["roles"]:
+                reason = "no_open_roles"
+            elif not cnt[i]:
+                reason = "filtered_out"
+            elif cnt[i] < min_roles:
+                reason = "below_min_roles"
+            else:
+                reason = why(left[i][1])
+            rows.append(row(i, change(i), reason))
+        out["q"] = find
+    else:
+        rows = [row(i, ch) for i, ch in cand[:limit]]
+    if _list(query, "sector") and "unknown" not in [v.lower() for v in _list(query, "sector")]:
+        # What the sector filter itself removed: employers that pass everything else and have no sector on record.
+        wide = parse_filters(ctx, conn, q2, skip=("sector",)).rows
+        wide = wide[ctx.dim("sector")[0][wide] < 0]
+        out["no_sector_removed"] = int((np.diff(grouped(wide)[1]) >= min_roles).sum())
+    return sel.env(rows=rows, excluded=excl, growth_basis=growth_basis(sel.applied, g=g30), **out,
+                   method=METHOD_ROLES + " One row per employer, its spellings together. Ranked by 30-day same-store growth; "
+                   f"employers on a new board, with a thin base (< {min_base} roles) or not read on both days are counted in "
+                   "`excluded`, not ranked. q= finds any employer we know and says in `not_ranked` why it is not. "
+                   "private = funding data and no ticker.")
 
 
 def lm_market_map(ctx, conn, query):
@@ -2929,7 +3152,7 @@ def lm_market_map(ctx, conn, query):
     limit = _int(_q1(query, "limit"), 50, 1, 200)
     m, info = theme_mask(ctx, kws)
     msel = np.flatnonzero(m & sel.mask & ctx.noagg)
-    g30 = growth_window(conn, query, 30)
+    g30 = growth_window(conn, query, 30, sel.applied)
     names = ctx.ix.v_company.values
     allr = co_roles(ctx)
     mc = ctx.ix.company[msel].astype(np.int64)
@@ -2943,12 +3166,13 @@ def lm_market_map(ctx, conn, query):
           "growth": lambda c: -(gr(c)[0] if gr(c)[0] is not None else -9),
           "new_30d": lambda c: -int(ctx.newrow[rows_s[b[c]:b[c + 1]]].sum())}[sort]
     cand.sort(key=sk)
+    gid, recs = employer_groups(ctx)
     out = []
     for c in cand[:limit]:
         r = rows_s[b[c]:b[c + 1]]
         lv = np.bincount(ctx.lvl[r], minlength=3)
         g, fl = gr(c)
-        out.append({"company": names[c], "matching_roles": int(cnt[c]), "roles": int(allr[c]),
+        out.append({"company": names[c], "value": recs[gid[c]]["value"] if gid[c] >= 0 else names[c], "matching_roles": int(cnt[c]), "roles": int(allr[c]),
                     "focus": _r(cnt[c] / max(1, allr[c])), "theme_new_30d": int(ctx.newrow[r].sum()),
                     "growth_30d": _r(g), "growth_flag": fl,
                     "countries": [{"key": k, "roles": n} for k, n in top_counts(cc[r], ck, 3)],
@@ -2957,8 +3181,64 @@ def lm_market_map(ctx, conn, query):
                     "funding_stage": _attr(ctx, "funding_stage", c), "sector": _attr(ctx, "sector", c),
                     "hq": hq_obj(ctx, c)})
     return sel.env(keywords=kw_info(info, sel.mask), matching_roles=int(len(msel)), companies_total=len(cand),
+                   growth_basis=growth_basis(sel.applied, beside_theme=True, g=g30),
                    rows=out, method=METHOD_ROLES + " focus = matching roles / all of the employer's live roles; "
-                   "growth_30d is the employer's total same-store change, not the theme's.")
+                   "growth_30d is the employer's same-store change (growth_basis says of which roles), not the theme's.")
+
+
+_ENTRANT_TITLE_SQL = """SELECT DISTINCT company FROM jobs WHERE company = ANY(%s) AND scraped_at < %s
+    AND last_seen_at >= %s AND lower(title) ~ %s"""
+
+
+def theme_entrants(ctx, conn, rows: np.ndarray, info: list, g: Optional[dict], skip: np.ndarray,
+                   min_matches: int = 2, limit: int = 25) -> tuple:
+    """([entrant], reason or None): employers that hire for the theme now and did not before.
+
+    `rows` are the live rows under the filters, `info` theme_mask's keyword routes, `g` the 30-day
+    growth map (an employer absent from it was not read at both ends), `skip` company codes to
+    leave out. A keyword the tagger already knew before the window is judged "by tag": in no role on
+    any day of the 60 days before the window (adopters.named_before). Any other keyword is judged
+    "by title": in no title, open or closed since, of a posting still up in those 60 days. An
+    employer that hired for the theme, closed the role and opened another is therefore not new.
+    Description-only matches are not used: older descriptions were not kept, so "never before"
+    cannot be checked."""
+    import adopters
+    if conn is None or not g:
+        return [], "unobserved"
+    if not g.get("since"):
+        return [], g.get("flag") or "short_history"
+    d0 = _dt.date.fromisoformat(g["since"])
+    vocab = ctx.ix.v_skill.codes
+    known = adopters.known_before(conn, [i["keyword"] for i in info if i["keyword"] in vocab], d0)
+    tag, title = np.zeros(ctx.n, dtype=bool), np.zeros(ctx.n, dtype=bool)
+    phrases = []
+    for i in info:
+        if i["keyword"] in known:
+            tag[i["_rs"]] = True
+        else:
+            title[i["_rt"]] = True
+            phrases.append(i["keyword"])
+    title &= ~tag
+    hit = rows[(tag | title)[rows]]
+    rs, b = by_group(hit, ctx.ix.company[hit].astype(np.int64), ctx.C + 1)
+    cnt, names = np.diff(b), ctx.ix.v_company.values
+    cand = [int(c) for c in np.flatnonzero(cnt >= min_matches)
+            if c < ctx.C and not skip[c] and names[c] in g["map"] and names[c] not in g["excl"]]
+    nms = [names[c] for c in cand]
+    old = adopters.named_before(conn, nms, sorted(known), d0)
+    if phrases and nms:
+        rx = "(^|[^a-z0-9])(" + "|".join(
+            "[^a-z0-9]+".join(re.escape(w) for w in feed_index._TOKEN_RE.findall(p)) for p in phrases) + ")([^a-z0-9]|$)"
+        with conn.cursor() as cur:
+            cur.execute(_ENTRANT_TITLE_SQL, (nms, d0, d0 - _dt.timedelta(days=adopters.LOOKBACK), rx))
+            old |= {r[0] for r in cur.fetchall()}
+    conn.commit()
+    out = []
+    for c in sorted((c for c in cand if names[c] not in old), key=lambda c: (-cnt[c], names[c]))[:limit]:
+        r = rs[b[c]:b[c + 1]]
+        out.append({"company": names[c], "matching_roles": int(len(r)), "basis": "tag" if tag[r].any() else "title",
+                    "first_seen": _day(int(ctx.ix.scraped[r].min())), "code": c})
+    return out, None
 
 
 def lm_radar(ctx, conn, query):
@@ -2970,8 +3250,10 @@ def lm_radar(ctx, conn, query):
     sel = parse_filters(ctx, conn, query)
     ix = ctx.ix
     port = set()
-    for q in names_q:
-        port.update(entity_codes(ctx, conn, q))
+    for r in lm_pf.resolve_all(ctx, conn, names_q):          # as the Portfolio page reads them
+        if r["status"] == "matched":
+            port.update(entity_codes(ctx, conn, r["value"]))
+    min_match = _int(_q1(query, "min_matches"), 2, 1, 1000)
     pmask = np.zeros(ctx.C + 1, dtype=bool)
     pmask[list(port)] = True
     rows = sel.rows[ctx.noagg[sel.rows]]
@@ -2988,17 +3270,20 @@ def lm_radar(ctx, conn, query):
         kws, source = pskills, "portfolio_top_skills"
     lm_jd.ensure(conn, kws)
     m, info = theme_mask(ctx, kws)
-    mrows = np.flatnonzero(m & sel.mask & ctx.noagg)
-    g30 = growth_window(conn, query, 30)
+    g30 = growth_window(conn, query, 30, sel.applied)
     names = ix.v_company.values
     allr = co_roles(ctx)
+    found, ent_why = theme_entrants(ctx, conn, rows, info, growth_window(conn, query, 30), pmask, min_match, limit)
+    gid, recs = employer_groups(ctx)
+
+    def val(c):
+        return recs[gid[c]]["value"] if gid[c] >= 0 else names[c]
     ent_rows = []
-    for c, n, f in entrants(ctx, mrows, 30, exclude=new_board_codes(ctx, conn, 30))[:limit]:
-        if pmask[c]:
-            continue
-        ent_rows.append({"company": names[c], "matching_roles": n, "first_seen": _day(f), "roles": int(allr[c]),
-                         "listed": _attr(ctx, "listed", c), "funding_stage": _attr(ctx, "funding_stage", c),
-                         "sector": _attr(ctx, "sector", c), "hq": hq_obj(ctx, c), "ticker": _attr(ctx, "ticker", c)})
+    for e in found:
+        c = e.pop("code")
+        ent_rows.append({**e, "value": val(c), "roles": int(allr[c]), "listed": _attr(ctx, "listed", c),
+                         "funding_stage": _attr(ctx, "funding_stage", c), "sector": _attr(ctx, "sector", c),
+                         "hq": hq_obj(ctx, c), "ticker": _attr(ctx, "ticker", c)})
     contracting = []
     if g30:
         t, tk = ctx.co_attr("sector")
@@ -3011,7 +3296,7 @@ def lm_radar(ctx, conn, query):
             cs = ix.v_company.codes.get(nm)
             if cs is None or not livec[cs]:
                 continue
-            contracting.append({"company": nm, "before": bb, "after": aa, "growth_30d": _r((aa - bb) / bb),
+            contracting.append({"company": nm, "value": val(cs), "before": bb, "after": aa, "growth_30d": _r((aa - bb) / bb),
                                 "in_portfolio": bool(pmask[cs]), "listed": _attr(ctx, "listed", cs),
                                 "funding_stage": _attr(ctx, "funding_stage", cs), "sector": _attr(ctx, "sector", cs)})
         contracting.sort(key=lambda r: r["growth_30d"])
@@ -3034,15 +3319,18 @@ def lm_radar(ctx, conn, query):
             sc, _ = csr_take(ctx, r)
             cn = np.bincount(sc, minlength=len(sv)) if len(sc) else np.zeros(len(sv), dtype=np.int64)
             gr, fl = growth_for(g30, [names[c]]) if g30 else (None, "unobserved")
-            overlap.append({"company": names[c], "overlap_roles": int(cnt[c]),
+            overlap.append({"company": names[c], "value": val(int(c)), "overlap_roles": int(cnt[c]),
                             "skills": [{"skill": sv[i], "roles": int(cn[i])} for i in
                                        sorted((ix.v_skill.codes[s] for s in pskills), key=lambda i: -cn[i])[:3] if cn[i]],
                             "roles": int(allr[c]), "growth_30d": _r(gr), "growth_flag": fl, "listed": _attr(ctx, "listed", int(c)),
                             "ticker": _attr(ctx, "ticker", int(c))})
     return sel.env(theme={"keywords": kws, "source": source}, keywords=kw_info(info, sel.mask), entrants=ent_rows,
+                   entrants_blank=ent_why, min_matches=min_match,
+                   growth_basis=growth_basis(sel.applied, beside_theme=True, g=g30),
                    contracting=contracting, overlap=overlap,
-                   method=METHOD_ROLES + " entrants: first live matching role seen in the last 30 days, none earlier, "
-                   "employer not itself new to us. contracting: same-store open roles down 30% or more over 30 days. "
+                   method=METHOD_ROLES + f" entrants: {min_match} or more matching roles open now and none in the 60 days before the "
+                   "30-day window, on a board we read at both ends. By tag: no role on any of those days carried the "
+                   "skill. By title: no title, closed since or not, had the phrase. contracting: same-store open roles down 30% or more over 30 days. "
                    "overlap: employers outside the portfolio hiring for its top skills.")
 
 
@@ -3051,7 +3339,7 @@ ENDPOINTS = {
     "lm_meta": lm_meta, "lm_breakdown": lm_breakdown, "lm_skills": lm_skills, "lm_concepts": lm_concepts,
     "lm_employers": lm_employers, "lm_flow": lm_flow, "lm_region": lm_region,
     "lm_regions": lm_regions, "lm_fdi": lm_fdi, "lm_clusters": lm_clusters, "lm_portfolio": lm_portfolio,
-    "lm_peers": lm_peers, "lm_screener": lm_screener, "lm_market_map": lm_market_map, "lm_radar": lm_radar,
+    "lm_peers": lm_peers, "lm_company": lm_company, "lm_changes": lm_changes, "lm_screener": lm_screener, "lm_market_map": lm_market_map, "lm_radar": lm_radar,
     "lm_search": lm_search, "lm_concept_check": lm_concept_check, "lm_skill_tree": lm_skill_tree, "lm_resolve": lm_resolve, "lm_portfolio_skills": lm_portfolio_skills,
 }
 TTL = {"lm_meta": 1800, "lm_flow": 1800}

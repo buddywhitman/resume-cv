@@ -121,5 +121,15 @@ class TheDeployJob(unittest.TestCase):
         self.assertLess(line.index("worker_refresh.sh"), line.index("python scraper.py"))
 
 
+class ContainersCanLookUpNames(unittest.TestCase):
+    """Docker's own list on the server starts with a router that is gone: 3 s on every lookup."""
+
+    def test_every_host_network_service_names_its_dns_servers(self):
+        for name in ("docker-compose.yml", "docker-compose.beta.yml"):
+            text = (ROOT / "scraper" / "deployment" / name).read_text()
+            self.assertGreater(text.count('network_mode: "host"'), 0, name)
+            self.assertEqual(text.count('network_mode: "host"'), text.count('dns: ["1.1.1.1", "8.8.8.8"]'), name)
+
+
 if __name__ == "__main__":
     unittest.main()

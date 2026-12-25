@@ -113,11 +113,13 @@ Comma lists, OR within a param, AND across params: `country`, `city`, `function`
 | `lm_fdi` | region + optional `sector`/`function` | `foreign` employers in region ranked, `entrants`, `prospects` (employers hiring >= N in peer regions/sector but 0 in this region, ranked by size and growth) |
 | `lm_clusters` | `candidates=country|state|city`, `within=<country>`, weights `w_demand,w_growth,w_experienced,w_competition,w_balance` | per-region metrics + composite score (min-max normalised, weights shown) |
 | `lm_portfolio` | `companies=` names or entity keys (<=50) | per company: roles, 30d/90d same-store change (company_daily), function mix, exec share, countries, new cities 30d, top skills, rank vs peers |
+| `lm_changes` | `companies=`, `days` | dated events at those companies from the `company_events` table (`company_events.py`, daily), movers, and how many were read |
+| `lm_company` | `company=`, `postings=` | one company's record, and the postings behind each of its numbers (`lm_company.py`) |
 | `lm_peers` | `company=`, optional `peers=` | benchmark table, auto peers from `signals.talent_competitors` + same sector/stage |
-| `lm_screener` | `listed=private` default, `min_roles`, `sort` | private/unlisted employers ranked by 30d same-store growth, with stage, sector, function focus |
+| `lm_screener` | `listed` (default no listing on record), `min_roles`, `sort`, `q` | unlisted employers ranked by 30d same-store growth, how many could not be ranked and why, and any employer by name |
 | `lm_market_map` | `kw=` skills/concept keywords | companies hiring for the theme: matching roles, focus (share of their roles), growth, listing/stage |
 | `lm_programmes` `lm_programme` `lm_programme_compare` `lm_unit` `lm_unit_compare` `lm_match` `lm_skill_groups` | see [b2b-personas-api.md](b2b-personas-api.md#universities-workspace-labour_market_edupy-programmespy-syllabus_parserpy) | the universities workspace: generic programme taxonomy, per-programme and per-unit demand, how custom skills are matched |
-| `lm_radar` | `kw=` + `companies=` (portfolio) | `entrants` (first matching role within 30d, none earlier), `contracting` (same-store down >= 30% over 30d on base >= 20), `overlap` (competitors hiring for the portfolio's top skills) |
+| `lm_radar` | `kw=` + `companies=` (portfolio) | `entrants` (matching roles now, none in the 60 days before the 30-day window, closed roles included), `contracting` (same-store down >= 30% over 30d on base >= 20), `overlap` (competitors hiring for the portfolio's top skills) |
 
 ## Frontend: persona workspaces inside `intelScreen`
 
@@ -195,7 +197,7 @@ A new tab or card needs an entry in `help_content.TABS`, `TAB_HELP` and `CARD_HE
 
 ## Endpoint index by audience (2026-12-09)
 
-Every name below is `GET /api/intel/<name>` on the web and `GET /v1/intel/<name>` over a key or the `hiring_intel` MCP tool. The groups are `audience_access.SHARED` and `audience_access.BY_AUDIENCE`; `tests/test_b2b_docs_sync.py` fails when an endpoint is missing from this page. Web-only (session, not on `/v1`): `POST /api/intel/syllabus/parse`, `POST /api/intel/coverage-request` (name, website or domain), `POST /api/intel/coverage-status` (request stage), and the POST form of `lm_portfolio`, `lm_resolve`, `lm_portfolio_skills` and `lm_radar` for long lists. Detail per `lm_*` endpoint: [b2b-personas-api.md](b2b-personas-api.md).
+Every name below is `GET /api/intel/<name>` on the web and `GET /v1/intel/<name>` over a key or the `hiring_intel` MCP tool. The groups are `audience_access.SHARED` and `audience_access.BY_AUDIENCE`; `tests/test_b2b_docs_sync.py` fails when an endpoint is missing from this page. Web-only (session, not on `/v1`): `POST /api/intel/syllabus/parse`, `POST /api/intel/coverage-request` (name, website or domain), `POST /api/intel/coverage-status` (request stage), and the POST form of `lm_portfolio`, `lm_resolve`, `lm_portfolio_skills`, `lm_radar` and `lm_changes` for long lists. Detail per `lm_*` endpoint: [b2b-personas-api.md](b2b-personas-api.md).
 
 **Shared (every audience)**
 
@@ -256,6 +258,8 @@ Every name below is `GET /api/intel/<name>` on the web and `GET /v1/intel/<name>
 
 | Endpoint | What it returns |
 |---|---|
+| `lm_changes` | What changed in a list of companies: dated events with before and after numbers and confidence, movers, companies read |
+| `lm_company` | One company's record: match, open roles, same-store change, daily line with gaps, dated events, stuck and reposted roles, peers, and the postings behind each number |
 | `lm_market_map` | Employers hiring for a theme |
 | `lm_peers` | One company against talent-overlap and same-sector peers |
 | `lm_portfolio` | Hiring profile of up to 500 companies, paged: roles, same-store 30/90 day change (null with growth_flag / ... |
@@ -422,6 +426,27 @@ opened, so a link sent on Monday shows Friday's numbers on Friday.
   `python briefs.py vc --title "Fund" --portfolio "A,B" --peers "C"` /
   `python briefs.py uni --title "College" --programme cse_it --country india,uk`. List them at
   `GET /api/admin/briefs`. "Save as PDF" prints one A4 page (landscape for vc and uni, portrait for gov).
+
+## Investment memos: `/brief/memo/<slug>` (2026-12-25)
+
+One A4 page from a company record or the portfolio, made by a private-markets analyst seat (`scraper/memos.py`,
+table `memos`). Unlike a brief it stores its answer: the snapshot taken when it was made never changes, and
+`?view=live` shows current figures. Each view is labelled "As of <day>" or "Live".
+
+- `POST /api/intel/memo` with `action`: `create` (`company` or `companies`, `peers`, `note` up to 400 characters, `days`
+  7, 30 or 90), `list`, `revoke`, `expire`. Web session only, not on `/v1`. Viewer seats get 403.
+- The maker, or an `org_admin` of the same organisation, can revoke a link or move its expiry. Revoked and expired
+  links answer 410. Every state is noindex, and the address holds no company name.
+- Suggested peers leave out companies in the maker's own portfolio; a peer the maker picks is kept.
+- The page holds counts, dates, titles and the maker's note, plus a fixed "What this cannot tell you". Nothing is
+  generated text. The snapshot is computed fresh, never taken from a stale cache.
+- `account_deletion.py` and `data_export.py` cover the table through `BY_CLERK_ID`.
+
+Tests: `tests/test_memos.py`, `Memos` in `tests/test_private_markets_db.py`, and the one-page print check in
+`tests/test_private_markets_e2e.py`.
+
+CSV downloads in every workspace carry `as_of`, `window_start`, `basis` and `blank_reason` on each row
+(`iaCsvText` in `src/app.js`); numbers are plain and text that starts like a formula is quoted.
 
 ## Weekly reel data pack: `GET /api/admin/reel-pack` (2026-12-20)
 

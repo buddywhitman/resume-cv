@@ -2190,7 +2190,7 @@ CREATE TABLE IF NOT EXISTS intel_user_settings (
 PERSONA_TAB_IDS = ("edu_home", "edu_skills", "edu_concepts", "edu_catalogue", "edu_curriculum", "edu_programmes", "edu_insights",
                    "edu_compare", "edu_outreach", "edu_report",
                    "gov_home", "gov_compare", "gov_fdi", "gov_clusters", "gov_skills", "gov_forecast", "gov_evidence",
-                   "vc_home", "vc_peers", "vc_screener", "vc_map", "vc_radar")   # = labour_market.PERSONA_TABS
+                   "vc_home", "vc_companies", "vc_company", "vc_peers", "vc_screener", "vc_map", "vc_radar")   # = labour_market.PERSONA_TABS
 TABS = ("overview", "watchlist", "screener", "compare", "movers", "sectors", "skills", "geography", "visa", "roles", "news", "data",
         "settings") + PERSONA_TAB_IDS
 PERSONAS = ("edu", "gov", "vc", "quant")

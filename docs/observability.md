@@ -137,6 +137,9 @@ those three events with the `revenue` and `currency` properties.
 
 ### Event catalogue
 
+Browsers reach PostHog through `POSTHOG_PROXY_HOST` when it is set (a PostHog managed reverse proxy on its own
+subdomain, with a DNS-only CNAME; never the apex, which is the tunnel). The server always uses `POSTHOG_HOST`.
+
 `tests/test_event_catalogue.py` fails when an event in the code is missing here, or an event
 here no longer exists in the code.
 

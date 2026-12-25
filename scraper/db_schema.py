@@ -487,6 +487,23 @@ CREATE TABLE IF NOT EXISTS market_series_daily (
 );
 """
 
+# Dated hiring events per employer (company_events.py): written once a day from company_daily, read by
+# the private-markets "This week" page and the weekly email. A row states what the detector saw that day.
+COMPANY_EVENTS_SQL = """
+CREATE TABLE IF NOT EXISTS company_events (
+    company          TEXT NOT NULL,
+    event_date       DATE NOT NULL,
+    type             TEXT NOT NULL,
+    magnitude        REAL NOT NULL,
+    confidence       TEXT NOT NULL,
+    basis            JSONB NOT NULL,
+    detector_version INTEGER NOT NULL,
+    created_at       TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    PRIMARY KEY (company, type, event_date)
+);
+CREATE INDEX IF NOT EXISTS idx_company_events_date ON company_events (event_date DESC);
+"""
+
 # Live progress for the ops console. One row per long-running job (a scrape run today),
 # updated by the job itself every few seconds, so the console can draw a progress bar
 # without parsing logs. `ops_resources` holds one row per source (a container, the host
@@ -588,6 +605,6 @@ CREATE TABLE IF NOT EXISTS hiring_index_published (
 # just want everything applied in one cursor.execute().
 JOBS_FULL_SCHEMA_SQL = (
     JOBS_TABLE_SQL + JOBS_TABLE_MIGRATIONS_SQL + JOBS_INDEXES_SQL + TARGET_HEALTH_TABLE_SQL
-    + MARKET_PANEL_SQL + OPS_PROGRESS_SQL + JOB_DESCRIPTIONS_SQL + JOB_LIVENESS_SQL + RESEARCH_LEDGER_SQL
+    + MARKET_PANEL_SQL + COMPANY_EVENTS_SQL + OPS_PROGRESS_SQL + JOB_DESCRIPTIONS_SQL + JOB_LIVENESS_SQL + RESEARCH_LEDGER_SQL
     + HIRING_INDEX_SQL
 )

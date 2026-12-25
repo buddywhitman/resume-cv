@@ -27,7 +27,7 @@ TABS = {
     "edu": ["edu_home", "edu_skills", "edu_concepts", "edu_catalogue", "edu_curriculum", "edu_programmes", "edu_insights",
             "edu_compare", "edu_outreach", "edu_report"],
     "gov": ["gov_home", "gov_compare", "gov_fdi", "gov_clusters", "gov_skills", "gov_forecast", "gov_evidence"],
-    "vc": ["vc_home", "vc_peers", "vc_screener", "vc_map", "vc_radar"],
+    "vc": ["vc_home", "vc_companies", "vc_company", "vc_peers", "vc_screener", "vc_map", "vc_radar"],
     "quant": ["overview", "watchlist", "screener", "compare", "movers", "sectors", "skills"],
 }
 EDU_DOC = """Sample Handbook
@@ -238,17 +238,19 @@ async def main():
             meta = await (await ctx.request.get(f"{BASE}/api/intel/lm_meta?clerk_id=dev_admin")).json()
             have_index = (meta.get("roles") or 0) > 0
             await page.goto(URL, wait_until="networkidle")
+            await page.wait_for_selector("section[data-itab='vc_home'] #vwAdd", timeout=15000)
+            await page.click("#vwAdd")                    # an empty portfolio leads to Manage companies, already open
             await page.wait_for_selector("#vhPick input", timeout=15000)
             # no separate Add button next to a picker on the investor tabs
-            for tab in ("vc_home", "vc_peers", "vc_map"):
+            for tab in ("vc_home", "vc_companies", "vc_peers", "vc_map"):
                 await page.click(f"#iaNav [data-itab='{tab}']")
                 await settle(page, tab)
                 adds = await page.evaluate(
                     "(t) => [...document.querySelectorAll(`#intelScreen > section[data-itab='${t}'] button`)]"
                     ".filter(b => b.textContent.trim() === 'Add' && b.offsetParent).length", tab)
                 assert adds == 0, f"{tab}: an Add button is still next to a picker"
-            await page.click("#iaNav [data-itab='vc_home']")
-            await settle(page, "vc_home")
+            await page.click("#iaNav [data-itab='vc_companies']")
+            await settle(page, "vc_companies")
             inp = page.locator("#vhPick input")
             await inp.click()
             await inp.fill("zz-no-such-employer")

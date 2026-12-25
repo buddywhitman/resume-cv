@@ -52,11 +52,17 @@ INTEGRATION_MODULES = [
     "test_user_notices",
     "test_remote_mcp_and_oauth_e2e",
     "test_feed_integrity_e2e",
+    "test_private_markets_db",
     "test_live_query_parity",
     "test_corpus_archive",
     "test_report_roles_and_feedback",
     "test_gov_briefs_db",
+    "test_employer_pilot",
+    "test_evidence_share",
 ]
+# These two make and drop their own schema, and are skipped without this variable.
+if os.environ.get("DATABASE_URL"):
+    os.environ.setdefault("EMPLOYER_PILOT_TEST_DSN", os.environ["DATABASE_URL"])
 
 
 def main():

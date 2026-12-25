@@ -249,7 +249,7 @@ TOOLS = [
                        "(taught= or programme=), lm_employers, lm_flow (weekly first-seen postings with a "
                        "labelled damped-trend forecast), lm_region, lm_regions, lm_fdi, lm_clusters, "
                        "lm_coverage (what a region's figures rest on; read base.grade before quoting a share), "
-                       "lm_portfolio (companies=), lm_peers (company=), lm_screener, lm_market_map (kw=), "
+                       "lm_changes (companies=, days=), lm_portfolio (companies=), lm_company (company=, postings=), lm_peers (company=), lm_screener, lm_market_map (kw=), "
                        "lm_radar, lm_search (typeahead: kind=company|location|skill|sector, q=), lm_resolve and "
                        "lm_portfolio_skills (companies= or companies_nl=, up to 500), lm_concept_check "
                        "(one concept, c=Name:kw1|kw2: count, how matched, per-keyword counts, samples), "
@@ -293,6 +293,8 @@ TOOLS = [
                                       "lm_clusters",
                                       "lm_coverage",
                                       "lm_portfolio",
+                                      "lm_changes",
+                                      "lm_company",
                                       "lm_peers",
                                       "lm_screener",
                                       "lm_market_map",

@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Choose what to share | Employed</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<script>(function(){var t=null;try{t=localStorage.getItem("guaq.theme");}catch(e){}
+if(!t)t=(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";
+document.documentElement.setAttribute("data-theme",t);})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700..800&family=Hanken+Grotesk:wght@500..800&display=swap">
+<style>
+:root { color-scheme: light; --ink: #14110F; --cream: #FFF9EC; --lime: #CCFF33; --lime-soft: #EDF7C8; --surface: #FFFFFF; --surface-2: #F4EEDF; --muted: #6E685E; --line: rgba(20,17,15,.2); --sh: 2px 2px 0 var(--ink); --display: "Bricolage Grotesque", sans-serif; font: 500 1rem/1.55 "Hanken Grotesk", system-ui, sans-serif; }
+:root[data-theme="dark"] { color-scheme: dark; --ink: #FFF9EC; --cream: #14110F; --lime: #B5D43F; --lime-soft: #2B3016; --surface: #211D19; --surface-2: #2C2721; --muted: #BDB4A6; --line: rgba(255,249,236,.28); --sh: 2px 2px 0 rgba(255,249,236,.12); }
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; color: var(--ink); background: var(--cream); }
+[hidden] { display: none !important; }
+a { color: inherit; text-underline-offset: .2em; }
+h1, h2 { font-family: var(--display); font-weight: 800; letter-spacing: -.03em; line-height: 1.1; margin: 0; }
+h1 { font-size: clamp(1.8rem, 6vw, 2.6rem); }
+h2 { font-size: 1.4rem; }
+h1:focus, h2:focus { outline: none; }
+p { margin: 0; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+header { border-bottom: 1px solid var(--line); }
+header > div, main { width: min(100% - 2rem, 44rem); margin-inline: auto; }
+header > div { display: flex; align-items: center; justify-content: space-between; min-height: 3.6rem; }
+.brand { display: inline-flex; align-items: center; gap: .55rem; font: 800 1.2rem/1 var(--display); letter-spacing: -.04em; text-decoration: none; }
+main { padding-block: 1.6rem 5rem; display: grid; gap: 1.4rem; }
+section { display: grid; gap: .8rem; }
+button { font: inherit; font-weight: 800; color: inherit; min-height: 2.75rem; padding: .5rem .95rem; border: 1px solid var(--ink); border-radius: .6rem; background: var(--surface); cursor: pointer; }
+button:hover:not(:disabled) { box-shadow: var(--sh); }
+button:disabled { opacity: .55; }
+.primary { background: var(--lime); color: #14110F; }
+.plain { border-color: transparent; background: none; text-decoration: underline; text-underline-offset: .2em; }
+.muted { color: var(--muted); }
+.card { border: 1px solid var(--line); border-radius: .9rem; background: var(--surface); padding: 1rem; }
+.facts { list-style: none; margin: 0; display: grid; gap: .55rem; }
+.row { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
+.lanes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
+.lanes button { min-height: 4.4rem; text-align: left; display: grid; align-content: center; }
+.lanes button span { font-weight: 500; font-size: .88rem; color: var(--muted); }
+label { display: grid; gap: .25rem; font-weight: 700; }
+input, textarea, select { font: inherit; color: inherit; width: 100%; min-height: 2.75rem; padding: .5rem .65rem; border: 1px solid var(--line); border-radius: .55rem; background: var(--cream); }
+.claim { display: grid; gap: .75rem; }
+.claim-head { display: flex; justify-content: space-between; align-items: center; gap: .6rem; }
+#message:not(:empty) { border: 1px solid var(--line); border-left: 4px solid var(--ink); border-radius: .4rem; background: var(--surface-2); padding: .6rem .8rem; font-weight: 700; }
+.frame { border: 1px solid var(--ink); border-radius: .9rem; padding: .9rem; background: var(--cream); box-shadow: var(--sh); }
+.wrongs { display: grid; gap: .5rem; }
+</style>
+<script defer src="/assets/evidence-view.js"></script>
+<script defer src="/assets/evidence-page.js"></script>
+</head>
+<body data-clerk-host="__CLERK_FRONTEND_API__" data-clerk-key="__CLERK_PUBLISHABLE_KEY__">
+<header><div><a class="brand" href="/"><img src="/favicon.svg" width="28" height="28" alt="">Employed</a><a href="/privacy-policy">Privacy</a></div></header>
+<main>
+  <div id="message" role="alert"></div>
+  <section id="intro">
+    <h1 id="title" tabindex="-1">Loading…</h1>
+    <p id="lead"></p>
+    <ul class="card facts" id="terms" hidden></ul>
+  </section>
+  <section id="editor" hidden aria-labelledby="editorTitle">
+    <h2 id="editorTitle">What do you want them to know?</h2>
+    <p class="muted">Up to five things you have done, in your own words. Work under NDA counts the same as public work.</p>
+    <div id="reuse"></div>
+    <div id="claims"></div>
+    <div class="lanes" id="lanes" role="group" aria-label="Add a claim about">
+      <button type="button" data-lane="code">Code<span>A repository or pull request</span></button>
+      <button type="button" data-lane="writing">Writing<span>An article, talk or design note</span></button>
+      <button type="button" data-lane="research">Research<span>A paper or patent</span></button>
+      <button type="button" data-lane="private">Private work<span>Describe it, no link needed</span></button>
+    </div>
+    <div id="github"></div>
+    <div class="row"><button type="button" class="primary" id="previewButton">See what they will see</button></div>
+  </section>
+  <section id="previewBox" hidden aria-labelledby="previewTitle">
+    <h2 id="previewTitle" tabindex="-1">This is exactly what they will see</h2>
+    <div class="frame" id="preview"></div>
+    <div class="wrongs" id="wrongs"></div>
+    <div class="row"><button type="button" class="primary" id="share">Share with them</button><button type="button" id="later">Not now</button></div>
+    <p class="muted" id="consent"></p>
+  </section>
+  <section id="sharedBox" hidden aria-labelledby="sharedTitle">
+    <h2 id="sharedTitle">What they see now</h2>
+    <div class="frame" id="sharedView"></div>
+    <div class="row"><button type="button" id="edit">Change it</button><button type="button" id="withdraw">Stop sharing</button></div>
+  </section>
+  <section id="choices" hidden>
+    <div class="row"><button type="button" id="start" class="primary">Choose what to share</button><button type="button" id="decline">Do not share</button></div>
+  </section>
+  <section id="own" hidden aria-labelledby="ownTitle">
+    <h2 id="ownTitle">Your copy</h2>
+    <div class="row"><button type="button" id="download">Download</button><button type="button" id="erase">Delete everything here</button></div>
+  </section>
+</main>
+</body>
+</html>

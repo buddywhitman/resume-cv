@@ -3,6 +3,7 @@ import datetime
 import os
 import sys
 import unittest
+from pathlib import Path
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 
@@ -58,6 +59,18 @@ class HubCallsToAction(unittest.TestCase):
         app = open(os.path.join(os.path.dirname(__file__), "..", "src", "app.js"), encoding="utf-8").read()
         self.assertIn("openWantedPlans(true);", app)
         self.assertIn("if (!state.user) openWantedPlans(false);", app)
+
+
+class ReverseProxy(unittest.TestCase):
+    """Browsers go through our subdomain when one is set; the server does not."""
+
+    def test_the_browser_host_is_the_proxy_when_set(self):
+        src = (Path(__file__).resolve().parents[1] / "dashboard.py").read_text(encoding="utf-8")
+        self.assertIn('POSTHOG_BROWSER_HOST = os.getenv("POSTHOG_PROXY_HOST") or POSTHOG_HOST', src)
+        self.assertIn('.replace("__POSTHOG_HOST__", POSTHOG_BROWSER_HOST)', src)
+        self.assertIn("analytics_tag(POSTHOG_KEY, POSTHOG_BROWSER_HOST)", src)
+        self.assertNotIn("PROXY", (Path(__file__).resolve().parents[1] / "analytics.py").read_text(encoding="utf-8"))
+        self.assertIn("ui_host:'https://us.posthog.com'", job_hubs.analytics_tag("phc_t", "https://t.example.com"))
 
 
 if __name__ == "__main__":

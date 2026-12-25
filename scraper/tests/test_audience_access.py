@@ -59,9 +59,9 @@ class SeatDecisions(unittest.TestCase):
 
     def test_another_audiences_persona_endpoints_are_403_by_name(self):
         cases = {"university": ["lm_fdi", "lm_portfolio", "tickers", "movers"],
-                 "government": ["lm_curriculum", "lm_radar", "series", "earnings"],
+                 "government": ["lm_curriculum", "lm_radar", "lm_company", "lm_changes", "series", "earnings"],
                  "private_markets": ["lm_curriculum", "lm_clusters", "tickers", "compare"],
-                 "public_markets": ["lm_curriculum", "lm_fdi", "lm_region", "lm_screener"]}
+                 "public_markets": ["lm_company", "lm_changes", "lm_curriculum", "lm_fdi", "lm_region", "lm_screener"]}
         for aud, eps in cases.items():
             for ep in eps:
                 self.assertEqual(A.decide({"audience": aud}, ep)[1], 403, f"{aud}/{ep}")

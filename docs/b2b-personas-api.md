@@ -28,8 +28,8 @@ lm_concepts, `edu_curriculum` lm_curriculum, `edu_programmes` lm_breakdown (by f
 + lm_curriculum, `edu_catalogue` lm_programmes + `POST /api/intel/syllabus/parse`, `edu_insights` lm_programme / lm_unit,
 `edu_compare` lm_programme_compare / lm_unit_compare, `edu_skills` lm_skill_groups + lm_match, `edu_report` lm_programme + lm_unit,
 `edu_outreach` lm_employers, `gov_home` lm_region, `gov_compare` lm_regions,
-`gov_fdi` lm_fdi, `gov_clusters` lm_clusters, `gov_forecast` lm_flow, `gov_evidence` lm_coverage, `gov_skills` lm_breakdown + lm_skills, `vc_home` lm_portfolio,
-`vc_peers` lm_peers, `vc_screener` lm_screener, `vc_map` lm_market_map, `vc_radar` lm_radar.
+`gov_fdi` lm_fdi, `gov_clusters` lm_clusters, `gov_forecast` lm_flow, `gov_evidence` lm_coverage, `gov_skills` lm_breakdown + lm_skills,
+`vc_home` lm_changes, `vc_companies` lm_portfolio, `vc_company` lm_company, `vc_peers` lm_peers, `vc_screener` lm_screener, `vc_map` lm_market_map, `vc_radar` lm_radar.
 
 ## Settings keys (`GET/PUT /api/intel/settings`, validated, unknown keys dropped)
 
@@ -617,11 +617,85 @@ every employer name mapped to it). Common filters narrow the roles counted.
 
 `growth_30d` / `growth_90d` are same-store changes from the daily panel (fractions) with the
 new-board and coverage-step exclusions; `null` plus `growth_flag` / `growth_90d_flag`
-(`new_board`, `thin_base`, `unobserved`) when not stateable. Every employer row that carries a
+(`new_board`, `thin_base`, `unobserved`, `short_history`, `plan_window`, `retagged`) when not stateable. `plan_window`
+means the seat's plan reads a shorter history than the change needs; it is never reported as `unobserved`. Every employer row that carries a
 growth figure (employers, FDI, screener, market map, radar overlap) carries its flag, and the UI
 shows the reason on screen and in a separate CSV column.
-Trial seats get `growth_90d: null` when it would exceed their history window.
+
+`growth_basis` (portfolio, peers, screener, market map, radar) says which roles the change covers:
+`{"scope": "all_roles"}`; `{"scope": "slice", "dim": "country", "key": "india", "label": "India"}` when the role
+filters are exactly one country or one function, which the daily panel can measure; else
+`{"scope": "whole_company"}`, because the counts beside it are filtered and the change is not. A slice leaves out
+an employer whose tags moved while its total did not (`intel.TAG_STEP_MIN`).
+
+`aggregate.weekly_new_roles` is `{weeks, values, closed, since, basis}` from the daily panel: roles first seen and
+roles gone per complete week over whole companies. `null` is a week we did not read well; no week starts before
+the first well-read day; a board's first week and any jump our reader caused are left out.
 `rank` places the company among employers of the same sector (`null` when sector unknown).
+
+## `lm_changes`
+
+Params: `companies=` or `companies_nl=` (up to 500; POST for long lists), `days` (1 to 90, default 7; a plan with a shorter
+history sees that much). Private markets only. Whole companies: filters do not apply.
+
+```json
+{
+  "as_of": "2026-12-25", "days": 7, "names": 12, "counts": {"matched": 11, "not_covered": 1},
+  "companies": {"matched": 11, "read": 11, "measured": 9, "up": 4, "down": 5, "flat": 0, "with_event_14d": 5},
+  "roles": 782, "growth_30d": 0.033, "growth_30d_flag": null,
+  "events": [{"company": "Acme", "value": "Acme", "date": "2026-12-22", "type": "freeze", "group": "question",
+              "confidence": "medium", "magnitude": -100.0, "basis": {"opened_7d": 0, "prior_weekly_opened": 9, "open_roles": 79},
+              "postings": {"set": "opened", "from": "2026-11-18", "to": "2026-12-22", "n": null},
+              "weekly": [{"d": "2026-11-06", "v": 99}]}],
+  "events_blank": null, "last_event": null,
+  "movers": {"up": [{"company": "Acme", "change": 0.31, "before": 60, "after": 79}], "down": []},
+  "unread": [{"company": "Beta", "last_read": "2026-12-10"}], "method": "..."
+}
+```
+
+* Events come from the `company_events` table, filled once a day by `company_events.py` (in
+  `ops/edge-node/bin/maintenance.sh`) by streaming `company_daily` through the detectors in that module. No request computes a
+  per-company series. Watched: employers with 20 or more open roles in the last 40 days, or in anyone's portfolio or watchlist.
+* `type`: `surge`, `freeze`, `mass_removal`, `new_geography`, `leadership_hiring`. `group`: `question`, `expansion`, or
+  `worth_knowing` (low confidence). `basis` holds the before and after numbers. `postings` is the `lm_company` query for
+  the roles behind it.
+* None is raised across a change on our side. `mass_removal` is postings that went, never a layoff. A day on which more
+  than 2% of watched employers lose postings at once is treated as our reader and dropped.
+* `events_blank: not_built`: the job has not run yet. `last_event` is given when the window is quiet.
+* The weekly email (`intel_alerts.py`) covers the portfolio from the same table: medium or high confidence, one company and
+  type at most once in 14 days, nothing in a quiet week, and no company name in the subject line.
+
+## `lm_company`
+
+Params: `company=` (a name or picker key), `days` (default 180), `peers=` (optional, max 12). Private markets only.
+Built in `lm_company.py` from `intel.series`, `intel.lifecycle`, `hiring_signals` and `lm_peers`, so this seat
+needs none of the public-markets endpoints.
+
+```json
+{
+  "company": "Acme", "value": "N:acme", "spellings": ["Acme", "Acme Inc"], "status": "matched", "roles": 86,
+  "reading_since": "2026-09-13", "last_read": "2026-12-25",
+  "change_30d": {"change": 0.076, "flag": null, "before": 54, "after": 58, "since": "2026-11-25", "as_of": "2026-12-25"},
+  "days_open": {"median": 41, "closed": 80, "withheld": null},
+  "line": [{"d": "2026-09-13", "level": 48, "index": 100.0}, {"d": "2026-09-14", "level": null, "index": null}],
+  "source_marks": [{"d": "2026-11-02", "kind": "new_board"}],
+  "events": [{"type": "mass_removal", "date": "2026-12-21", "confidence": "high", "magnitude": -43.4,
+              "basis": {"closed_7d": 33, "opened_7d": 4, "open_roles_start": 76},
+              "postings": {"set": "closed", "from": "2026-12-15", "to": "2026-12-21", "n": 33}}],
+  "mix_shift": {"shifts": [{"key": "sales", "share_now": 22.1, "share_before": 17.3, "shift_pp": 4.8}]},
+  "stuck": {"withheld": null, "over_60d": 11, "rows": [], "reposts": []},
+  "peers": [], "benchmarks": [], "product": null, "method": "..."
+}
+```
+
+* `line`: a day on which not every board was read is `null`, never 0. It starts at the first well-read panel day.
+* `withheld: rotates`: the employer's feed drops and re-adds postings between reads, so days open and reposts are not given.
+* `product` is set when the company sells a tool in `vendors.VENDOR_DEFS`: employers naming it, its share of the
+  category, and new adopters (`two_or_more` roles, and `total` counting one).
+* `postings=open|stuck|opened|closed|moved` returns instead `postings: {total, open, closed, rows}`: title, place, employer
+  link, first seen, last seen. `opened`, `closed` and `moved` need `from=` and take `to=`, `country`, `city`, `function`,
+  `role_type`, `offset`, `limit` (max 200). Each event carries the query for its own postings.
+* 404 names near spellings; a near match is never picked for you.
 
 ## `lm_peers`
 
@@ -651,24 +725,36 @@ cities, computed from the live index, same definition as `signals.talent_competi
 
 ## `lm_screener`
 
-Params: filters, `listed=private` (default; `private,unknown` allowed), `min_roles` (default
+Params: filters, `listed` (default `private,unknown`: no listing on record), `min_roles` (default
 20), `min_base` (default 10, growth needs this many roles 30 days ago), `sort=growth|roles|new_30d`
-(default growth), `limit` (default 50, max 200).
+(default growth), `limit` (default 50, max 200), `q=` (find an employer by name, ranked or not).
 
 ```json
 {
-  "as_of": "...", "filters": {"listed": ["private"]}, "total": 14000,
+  "as_of": "...", "filters": {"listed": ["private", "unknown"]}, "total": 14000,
+  "ranked": 1810, "min_roles": 20,
   "rows": [
-    {"company": "Acme AI", "roles": 120, "new_30d": 50, "growth_30d": 0.62, "growth_flag": null,
+    {"company": "Acme AI", "value": "N:acme ai", "spellings": ["Acme AI", "Acme AI Inc"],
+     "rank": 1, "not_ranked": null, "roles": 120, "new_30d": 50,
+     "growth_30d": 0.62, "growth_flag": null, "before": 71, "after": 115,
      "funding_stage": "Series B", "sector": "Information Technology", "employee_band": "201-500",
      "focus": {"function": "engineering", "share": 0.71},
      "cities": [{"key": "san francisco", "roles": 70}],
      "hq": {"value": "us", "basis": "sourced"}, "listed": "private"}
   ],
   "excluded": {"flagged_new_board": 41, "thin_base": 310, "unobserved": 90},
+  "growth_basis": {"scope": "all_roles", "label": null},
   "method": "..."
 }
 ```
+
+* One row per employer: its spellings are counted together. `value` is the key every picker and portfolio uses.
+* `ranked` + `excluded` = employers with `min_roles` or more under the filters. `before` and `after` are the
+  same-store counts the change comes from.
+* With `q`, `not_ranked` says why a found employer has no rank: a growth flag, `below_min_roles`, `filtered_out`
+  or `no_open_roles`.
+* `sector=unknown` picks employers with no sector on record (also `industry`, `funding_stage`; counts in
+  `lm_meta.unknown.sector`). With any other sector, `no_sector_removed` counts the employers it dropped.
 
 ## `lm_market_map`
 
@@ -698,18 +784,20 @@ same-store change (not the theme's).
 ## `lm_radar`
 
 Params: filters, `kw=` (skills/phrases/concept ids; defaults to the portfolio's top skills when
-`companies` is given), `companies=` portfolio (names or entity keys, max 50), `min_base` (default
-20), `limit` (default 25, max 100).
+`companies` is given), `companies=` portfolio (names or entity keys, up to 500; send a long list, or names
+with commas, by POST or in `companies_nl=`, one per line), `min_matches` (default 2, how many matching roles an entrant
+needs), `min_base` (default 20), `limit` (default 25, max 100).
 
 ```json
 {
   "as_of": "...", "filters": {},
   "theme": {"keywords": ["vllm", "rag"], "source": "kw"},
   "entrants": [
-    {"company": "Newco", "matching_roles": 6, "first_seen": "2026-11-20", "roles": 40,
+    {"company": "Newco", "value": "Newco", "matching_roles": 6, "basis": "tag", "first_seen": "2026-11-20", "roles": 40,
      "listed": "private", "funding_stage": "Seed", "sector": null, "hq": {"value": "us", "basis": "sourced"},
      "ticker": null}
   ],
+  "entrants_blank": null, "min_matches": 2,
   "contracting": [
     {"company": "Oldco", "before": 150, "after": 90, "growth_30d": -0.4, "in_portfolio": true,
      "listed": "private", "funding_stage": "Series C", "sector": "Information Technology"}
@@ -722,9 +810,10 @@ Params: filters, `kw=` (skills/phrases/concept ids; defaults to the portfolio's 
 }
 ```
 
-* `entrants`: employers whose first live role matching the theme was first seen in the last 30
-  days with none earlier among live roles (employers new to the index in that window are left
-  out: that is a new board, not new hiring).
+* `entrants`: employers with `min_matches` or more roles on the theme now and none in the 60 days before the 30-day
+  window, on a board read at both ends. `basis: tag`: a skill the tagger already knew was in no role on any of those days
+  (the `adopters.py` rule). `basis: title`: for any other keyword, no posting still up in those 60 days had it in the
+  title, whether or not that posting has closed since. `entrants_blank` gives the growth flag when nothing can be said.
 * `contracting`: same-store open roles down 30 % or more over 30 days from a base of at least
   `min_base` (default 20), market-wide, `in_portfolio` marks the user's companies. Employers
   whose move is a new board or a coverage step are excluded.

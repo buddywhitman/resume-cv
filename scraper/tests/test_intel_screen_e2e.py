@@ -138,7 +138,8 @@ async def main():
                     await page.wait_for_function("location.hash.startsWith('#intel/compare')")
                     assert "ZZ000" in await page.inner_text("#iaCmpChips")
                 assert not errors, errors
-                await ctx.unroute_all(behavior="ignoreErrors")
+                for pattern in ("**/api/intel/screener?**", "**/api/intel/batch?**"):   # CI's Playwright has no unroute_all
+                    await ctx.unroute(pattern)
                 await ctx.close()
                 print(f"[OK] Screen at {width}px, {theme}")
             await browser.close()

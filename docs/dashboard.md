@@ -1282,11 +1282,22 @@ look.
 
 The first slice of the claim-to-evidence passport. The profile's "Your evidence" card reads the person's own public
 GitHub work with the token of the account they signed in with or connected through Clerk (no typed usernames, so
-nobody can attach someone else's work): own repositories without forks, their languages and topics, and merged
-public pull requests. Profile skills that match are "corroborated" with the reason; the rest are "self-attested",
-which is not a mark against anyone. Stored in `work_evidence`, shown only to the person, removed with the account.
-Not yet: other sources, onboarding, sharing with employers.
+nobody can attach someone else's work). Ownership is the numeric account id, because logins can be renamed and reused.
 
+| Work | Backs a skill when |
+| --- | --- |
+| Pull request | merged, author id equal, and the repository is someone else's or another account merged it |
+| Own repository | commits dated in 4 or more weeks and over half of the last 300 non-merge commits |
+| Fork | it has commits of theirs on one of its first 20 branches |
+
+A skill is backed only by files the person changed in that work: the file type, plus imports and dependencies in the
+lines they added. Lockfiles, vendored, generated and minified files are left out. Topics, descriptions and a
+repository's main language no longer count. Unlinked commit emails and thin history are stored as `unknown`, shown as
+"could not tell", and never count against anyone. Each fact stores its page, the check version and when it was read.
+Merge dates are GitHub's. Commit dates are set by the author's machine, so the text says "dated in N weeks".
+
+One refresh makes at most 60 requests (`MAX_REQUESTS`). When GitHub fails, the last result stays with its date.
+Stored in `work_evidence`, shown only to the person, removed with the account.
 
 ## Hub pages built ahead of crawlers (2026-12-24)
 

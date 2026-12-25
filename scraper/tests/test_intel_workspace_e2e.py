@@ -43,6 +43,20 @@ async def main():
             await page.wait_for_selector("#intelScreen", timeout=15000)
             print("  [OK] intelligence workspace reachable without a Clerk organisation")
 
+            # A job seeker's script has no workspace in it: opening it reloads with the full script, once.
+            other = await browser.new_context()
+            plain = await other.new_page()
+            await plain.goto(f"{BASE}/?e2e_bypass=1", wait_until="domcontentloaded")
+            await plain.wait_for_function("typeof window.enterIntel === 'function'", timeout=15000)
+            assert await plain.evaluate("typeof window.iaShow") == "undefined", "the feed loaded the workspace code"
+            async with plain.expect_navigation():
+                await plain.evaluate("window.enterIntel()")
+            await plain.wait_for_function("typeof window.iaShow === 'function'", timeout=15000)
+            assert "bundle=intel" in plain.url, plain.url
+            assert any(c["name"] == "guaq_ws" for c in await other.cookies()), "a member would reload every visit"
+            await other.close()
+            print("  [OK] the workspace code loads only when the workspace is opened")
+
             # The panels that make it an intelligence product rather than a stats page.
             for sel, name in [("#intelCoverage", "coverage banner"),
                               ("#intelVendors", "vendor share of wallet"),

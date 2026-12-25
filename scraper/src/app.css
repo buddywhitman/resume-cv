@@ -1080,6 +1080,7 @@ body.detail-open{overflow:hidden}
 .gm-ok input{width:18px;height:18px;margin-top:2px;flex:none}
 .gm ul{list-style:none;margin:0;padding:0;width:100%}
 .gm li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--line-soft);font-size:var(--fs-14)}
+.gm details li{display:grid;gap:2px;justify-content:start}.gm details{width:100%}.gm summary{cursor:pointer;font-weight:600}
 .gm-note{display:block;color:var(--muted);font-size:var(--fs-13)}
 .gm details{width:100%}.gm summary{cursor:pointer;font-weight:700;font-size:var(--fs-14)}
 #obResumeGdoc{display:block;box-sizing:border-box;width:100%;max-width:420px;margin:6px auto 0;padding:10px 12px}
@@ -1976,9 +1977,9 @@ h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:
 #view-org{--ia-s1:#2a78d6;--ia-s2:#eb6834;--ia-s3:#1baf7a;--ia-s4:#eda100;--ia-s5:#e87ba4;--ia-s6:#008300;--ia-s7:#6250d6;--ia-s8:#e34948;
   --ia-warn:#8a5410;--ia-up:#1a7a4c;--ia-dn:#c2332f;--ia-seq:#2a78d6;--ia-grid:#e1e0d9;--ia-axis:#898781}
 :root[data-theme="dark"] #view-org{--ia-s1:#3987e5;--ia-s2:#d95926;--ia-s3:#199e70;--ia-s4:#c98500;--ia-s5:#d55181;--ia-s6:#008300;--ia-s7:#9085e9;--ia-s8:#e66767;
-  --ia-warn:#e0a85a;--ia-up:#5fd08c;--ia-dn:#ff8a80;--ia-seq:#3987e5;--ia-grid:#2c2c2a;--ia-axis:#898781}
+  --ok:#4FBF8F;--ia-warn:#e0a85a;--ia-up:#5fd08c;--ia-dn:#ff8a80;--ia-seq:#3987e5;--ia-grid:#2c2c2a;--ia-axis:#898781}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) #view-org{--ia-s1:#3987e5;--ia-s2:#d95926;--ia-s3:#199e70;--ia-s4:#c98500;--ia-s5:#d55181;--ia-s6:#008300;--ia-s7:#9085e9;--ia-s8:#e66767;
-  --ia-warn:#e0a85a;--ia-up:#5fd08c;--ia-dn:#ff8a80;--ia-seq:#3987e5;--ia-grid:#2c2c2a;--ia-axis:#898781}}
+  --ok:#4FBF8F;--ia-warn:#e0a85a;--ia-up:#5fd08c;--ia-dn:#ff8a80;--ia-seq:#3987e5;--ia-grid:#2c2c2a;--ia-axis:#898781}}
 .ia-nav{overflow-x:auto;flex-wrap:nowrap;scrollbar-width:thin;max-width:100%}
 .ia-nav .tab{white-space:nowrap}
 .ia-nav .tab[aria-current="true"]{background:var(--lime-soft,var(--c-lime-pale))}
@@ -2424,7 +2425,51 @@ button.gov-hb[aria-pressed=true] .l{font-weight:700}
 .ia-table th:first-child,.ia-table td:first-child{position:sticky;left:0;z-index:1;background:var(--surface);box-shadow:1px 0 0 var(--surface-2)}
 .ia-table th:first-child{z-index:2}
 .ia-table tr.ia-click:hover td:first-child{background:var(--surface-2)}
-.ia-table tbody tr.ia-more-row{display:none}
+/* !important: the phone layout below turns every row into a block with a more specific selector. */
+.ia-table tbody tr.ia-more-row{display:none !important}
+/* Company drawer (private markets): a right-hand panel over the page it was opened from. */
+.ia-colink,.ia-numlink{appearance:none;border:0;background:none;padding:0;margin:0;font:inherit;color:inherit;text-align:inherit;cursor:pointer;text-decoration:underline;text-decoration-color:var(--muted);text-decoration-thickness:1px;text-underline-offset:3px}
+.ia-colink{font-weight:600}
+.ia-colink:hover,.ia-numlink:hover{text-decoration-color:currentColor;text-decoration-thickness:2px}
+.ia-colink:focus-visible,.ia-numlink:focus-visible{outline:2px solid var(--ia-s1,var(--c-blue-2));outline-offset:3px;border-radius:2px}
+.ia-numlink .up,.ia-kpi .up,.ia-table .up{color:var(--ia-up)}.ia-numlink .dn,.ia-kpi .dn,.ia-table .dn{color:var(--ia-dn)}
+.ia-peek{position:fixed;inset:0;z-index:2110;visibility:hidden}
+.ia-peek.ia-on{visibility:visible}
+.ia-pk-scrim{position:absolute;inset:0;background:rgba(0,0,0,.45);opacity:0;transition:opacity .18s}
+.ia-peek.ia-on .ia-pk-scrim{opacity:1}
+.ia-pk{position:absolute;top:0;right:0;bottom:0;width:min(680px,100vw);display:flex;flex-direction:column;background:var(--bg);color:var(--text);border-left:2px solid var(--line);transform:translateX(100%);transition:transform .2s ease}
+.ia-peek.ia-on .ia-pk{transform:none}
+.ia-pk-head{display:flex;align-items:center;gap:8px;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--surface)}
+.ia-pk-t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ia-pk-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:16px}
+.ia-pk .ia-two{grid-template-columns:1fr}
+.ia-pk .ia-card{box-shadow:none}
+.ia-rec h4,.ia-pk-h{font-size:var(--fs-20);margin:0;outline:none}
+.ia-memo{margin:12px 0}
+.ia-memo .ia-ta{width:100%;box-sizing:border-box}
+.ia-rec-h{flex-wrap:wrap;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.ia-rec .ia-kpis{margin-top:12px}
+.ia-rec .ia-kpi b .ia-numlink{text-decoration-thickness:2px}
+.ia-chg{list-style:none;margin:0;padding:0}
+.ia-chgrow{display:grid;grid-template-columns:minmax(130px,1.1fr) minmax(0,3.2fr) 92px auto;gap:6px 18px;align-items:center;padding:12px 0;border-top:1px solid var(--surface-2);line-height:1.5}
+.ia-chgrow:first-child{border-top:0;padding-top:2px}
+.ia-cg-co time{display:block;color:var(--muted);font-size:var(--fs-13);font-variant-numeric:tabular-nums}
+.ia-wk-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 14px}
+.ia-wk-ctl{margin-left:auto;display:inline-flex;align-items:center;gap:10px}
+.ia-wk-ctl .ia-f{flex-direction:row;align-items:center;gap:8px;margin:0}
+#vhPg[hidden]{display:none}
+.ia-manage > summary{cursor:pointer;display:flex;align-items:center;gap:10px;min-height:32px}
+.ia-manage[open] > summary{margin-bottom:12px}
+@media (max-width:640px){.ia-chgrow{grid-template-columns:1fr auto;align-items:start}.ia-cg-what{grid-column:1/-1;order:2}.ia-cg-line{order:3}.ia-cg-go{order:4;text-align:right;align-self:center}.ia-wk-ctl{margin-left:0;width:100%;justify-content:space-between}}
+.ia-evs,.ia-posts{list-style:none;margin:0;padding:0}
+.ia-evs li{display:grid;grid-template-columns:64px 1fr;gap:10px;padding:10px 0;border-top:1px solid var(--surface-2);line-height:1.5}
+.ia-evs li:first-child{border-top:0;padding-top:0}
+.ia-evs time{color:var(--muted);font-variant-numeric:tabular-nums}
+.ia-posts li{display:flex;flex-direction:column;gap:2px;padding:10px 0;border-top:1px solid var(--surface-2)}
+.ia-posts a{font-weight:600;color:var(--text)}
+.ia-posts span,.ia-posts small{color:var(--muted);font-size:var(--fs-13)}
+@media (prefers-reduced-motion:reduce){.ia-pk,.ia-pk-scrim{transition:none}}
+@media (max-width:640px){.ia-colink,.ia-numlink{min-height:28px}}
 .ia-showall{display:flex;justify-content:center;margin:8px 0 0}
 .ia-icon-svg,.ia-burger svg{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .ia-burger svg{width:22px;height:22px}

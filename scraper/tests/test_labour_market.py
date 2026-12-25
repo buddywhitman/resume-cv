@@ -466,6 +466,41 @@ class TestVcViews(Base):
             self.assertEqual(self.call("lm_portfolio", companies="Acme")["companies"][0]["growth_90d_flag"],
                              "unobserved")
 
+    def test_a_plan_window_is_not_called_unobserved(self):
+        with mock.patch.object(lm, "growth_map", return_value={"map": {"Acme": (50, 60)}, "excl": set(), "since": "y"}):
+            a = self.call("lm_portfolio", companies="Acme", _hist="30")["companies"][0]
+        self.assertEqual((a["growth_30d"], a["growth_flag"]), (0.2, None))
+        self.assertEqual((a["growth_90d"], a["growth_90d_flag"]), (None, "plan_window"))
+
+    def test_growth_beside_a_filter_is_that_slice_or_says_whole_company(self):
+        asked = []
+        def fake(conn, days, part=None):
+            asked.append(part)
+            return {"map": {}, "excl": set(), "since": "y"}
+        with mock.patch.object(lm, "growth_map", side_effect=fake):
+            def basis(**kw):
+                del asked[:]
+                b = self.call("lm_screener", listed="listed,private,unknown", sort="roles", min_roles="1", **kw)["growth_basis"]
+                return b["scope"], b["label"], asked[0]
+            self.assertEqual(basis(), ("all_roles", None, None))
+            self.assertEqual(basis(country="india"), ("slice", "India", ("country", "india")))
+            self.assertEqual(basis(function="engineering"), ("slice", "Engineering", ("function", "engineering")))
+            self.assertEqual(basis(country="india,us"), ("whole_company", "whole company", None))
+            self.assertEqual(basis(country="india", function="engineering"), ("whole_company", "whole company", None))
+            self.assertEqual(basis(city="austin"), ("whole_company", "whole company", None))
+            self.assertEqual(basis(sector="information technology"), ("all_roles", None, None))   # whole employers
+            # a theme count is never beside its own growth, so the map always says what it shows
+            self.assertEqual(self.call("lm_market_map", kw="python")["growth_basis"]["scope"], "whole_company")
+
+    def test_peer_median_for_odd_and_even_counts(self):
+        def med(vals):
+            es = [{"roles": v} for v in vals]
+            with mock.patch.object(lm, "portfolio_entry", side_effect=[{"roles": 5}] + es):
+                r = self.call("lm_peers", company="Acme", peers=",".join("Beta" for _ in vals))
+            return r["benchmarks"][0]["peer_median"]
+        self.assertEqual(med([10, 30]), 20)
+        self.assertEqual(med([30, 10, 11]), 11)
+
     def test_template_growth_columns_carry_the_reason(self):
         with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
                                "dashboard_template.html"), encoding="utf-8") as fh:
@@ -497,6 +532,47 @@ class TestVcViews(Base):
         self.assertNotIn("Acme", names)
         self.assertEqual([x["company"] for x in
                           self.call("lm_screener", listed="private", sort="roles", min_roles="1")["rows"]], ["Beta"])
+
+    def test_screener_says_what_it_left_out(self):
+        g = {"map": {"Beta": (20, 30), "Newco": (1, 4)}, "excl": {"Clinic"}, "since": "y"}
+        with mock.patch.object(lm, "growth_window", return_value=g):
+            r = self.call("lm_screener", listed="listed,private,unknown", min_roles="1")
+        self.assertEqual(([x["company"] for x in r["rows"]], r["ranked"]), (["Beta"], 1))
+        self.assertEqual((r["rows"][0]["before"], r["rows"][0]["after"], r["rows"][0]["rank"]), (20, 30, 1))
+        self.assertEqual(r["excluded"], {"flagged_new_board": 1, "thin_base": 1, "unobserved": 1})
+        with mock.patch.object(lm, "growth_window", return_value={"map": {}, "excl": set(), "since": None}):
+            r = self.call("lm_screener", listed="listed,private,unknown", min_roles="1")     # was a KeyError
+        self.assertEqual(r["excluded"]["short_history"], 4)
+
+    def test_screener_search_finds_any_employer_or_says_why(self):
+        def one(q, **kw):
+            kw = {"listed": "listed,private,unknown", "min_roles": "1", **kw}
+            rows = self.call("lm_screener", q=q, **kw)["rows"]
+            return (rows[0]["company"], rows[0]["rank"], rows[0]["not_ranked"]) if rows else None
+        self.assertEqual(one("beta", sort="roles")[:1] + one("beta", sort="roles")[2:], ("Beta", None))
+        self.assertIsNotNone(one("beta", sort="roles")[1])
+        self.assertEqual(one("beta"), ("Beta", None, "unobserved"))
+        self.assertEqual(one("beta", sort="roles", min_roles="50"), ("Beta", None, "below_min_roles"))
+        self.assertEqual(one("acme", sort="roles", listed="private"), ("Acme", None, "filtered_out"))
+        self.assertIsNone(one("zzzz nobody"))
+
+    def test_an_employer_with_two_spellings_is_one_row(self):
+        i = iter(range(1, 99))
+        ctx = build([job(next(i), n, title=t) for n in ("Globex Inc", "Globex Inc.") for t in ("Welder", "Fitter")])
+        r = lm.lm_screener(ctx, None, q(min_roles="3", sort="roles"))["rows"]
+        self.assertEqual([(x["value"], x["roles"], sorted(x["spellings"])) for x in r],
+                         [("N:globex", 4, ["Globex Inc", "Globex Inc."])])
+        m = lm.lm_market_map(ctx, None, q(kw="welder", min_roles="1"))["rows"]
+        self.assertEqual({x["value"] for x in m}, {"N:globex"})
+
+    def test_sector_unknown_is_a_choice_and_the_loss_is_counted(self):
+        kw = {"listed": "listed,private,unknown", "min_roles": "1", "sort": "roles"}
+        r = self.call("lm_screener", sector="unknown", **kw)
+        self.assertEqual({x["company"] for x in r["rows"]}, {"Newco", "Clinic"})
+        self.assertNotIn("ignored", r)
+        r = self.call("lm_screener", sector="information technology", **kw)
+        self.assertEqual(({x["company"] for x in r["rows"]}, r["no_sector_removed"]), ({"Acme", "Beta"}, 2))
+        self.assertEqual(self.call("lm_meta")["unknown"]["sector"]["companies"], 2)
 
     def test_fixed_enum_values_are_never_ignored(self):
         r = self.call("lm_breakdown", by="country", listed="private,unknown,listed", level="entry")
@@ -798,6 +874,48 @@ class EntrantTests(unittest.TestCase):
         self.assertEqual([c for c, _, _ in lm.entrants(ctx, rows, 30)], [1, 2])
         self.assertEqual([c for c, _, _ in lm.entrants(ctx, rows, 30, exclude={1})], [2])
         self.assertEqual(lm.new_board_codes(ctx, None, 30), set())
+
+
+class WeeklyFromPanelTests(unittest.TestCase):
+    """The portfolio's opened/closed chart: from the daily panel, never from live roles alone."""
+    MON = dt.date(2026, 11, 2)
+
+    def rows(self, co="Acme", days=28, level=40, **over):
+        out = []
+        for i in range(days):
+            d = self.MON + dt.timedelta(days=i)
+            o = over.get("day", {}).get(i, {})
+            out.append((co, d, o.get("tot", level), o.get("opened", 1), o.get("closed", 0), o.get("observed", True)))
+        return out
+
+    def weekly(self, rows, boards=None, since=None, today=None):
+        return lm.weekly_from_panel(rows, boards or {}, since or self.MON, today or self.MON + dt.timedelta(days=28))
+
+    def test_a_closed_role_still_counts_in_the_week_it_opened(self):
+        r = self.weekly(self.rows(day={1: {"opened": 4}, 9: {"opened": 0, "closed": 4}}))
+        self.assertEqual(r["weeks"][0], "2026-11-02")
+        self.assertEqual(r["values"], [10, 6, 7, 7])
+        self.assertEqual(r["closed"], [0, 4, 0, 0])
+
+    def test_nothing_before_the_first_well_read_day(self):
+        r = self.weekly(self.rows(), since=self.MON + dt.timedelta(days=2))      # a Wednesday: first whole week after it
+        self.assertEqual(r["weeks"][0], "2026-11-09")
+
+    def test_the_week_in_progress_is_not_drawn(self):
+        r = self.weekly(self.rows(), today=self.MON + dt.timedelta(days=24))
+        self.assertEqual(r["weeks"][-1], "2026-11-16")
+
+    def test_an_unread_week_is_a_gap(self):
+        r = self.weekly(self.rows(day={i: {"observed": False, "opened": 0} for i in range(7, 12)}))
+        self.assertEqual(r["values"], [7, None, 7, 7])
+        self.assertIsNone(r["closed"][1])
+
+    def test_a_new_board_and_a_reader_step_are_left_out(self):
+        r = self.weekly(self.rows(day={8: {"opened": 300, "tot": 40}}), boards={"Acme": {self.MON + dt.timedelta(days=8)}})
+        self.assertEqual(r["values"], [7, 1, 5, 7])          # the board's first day and the week after it
+        step = {i: {"tot": 140} for i in range(15, 28)}
+        step[15]["opened"] = 100
+        self.assertEqual(self.weekly(self.rows(day=step))["values"], [7, 7, 6, 7])
 
 
 class GrowthBaselineTests(unittest.TestCase):

@@ -34,6 +34,7 @@ BROWSER_SUITES = [
     # The placement list saves and moves; the Board of Studies note is one page.
     "test_university_workspace_e2e.py",
     "test_gov_workspace_e2e.py",
+    "test_private_markets_e2e.py",
     "test_employer_workspace_e2e.py",
     "test_hero_video_fullscreen.py",
     "test_dark_mode_contrast.py",
@@ -75,6 +76,8 @@ SCOPED = {
     "test_university_workspace_e2e.py": {"paths": r"^scraper/(labour_market|lm_|edu_employers|intel\.py|programmes)",
                                          "diff": r"\bedu[A-Z]\w*\(|edu_\w+|api/edu/"},
     "test_gov_workspace_e2e.py": {"paths": r"^scraper/(intel|labour_market|state_regions|briefs)", "diff": r"gov_|iaRegion|IA_FKEYS|iaHash"},
+    "test_private_markets_e2e.py": {"paths": r"^scraper/(intel|labour_market|lm_|company_events|hiring_signals)",
+                                    "diff": r"\bia[A-Z]\w*\(|\blm\(|vc_|\.ia-"},
     "test_employer_workspace_e2e.py": {"paths": r"^scraper/(employer_|organizations|clerk_orgs)", "diff": r"employer"},
     "test_hero_video_fullscreen.py": {"paths": r"^scraper/assets/hero", "diff": r"hero|[Ff]ullscreen"},
     "test_lang_bar_e2e.py": {"paths": r"i18n|translat", "diff": r"langYes|langNo|maybeSuggestLang|lang-bar|langBar"},

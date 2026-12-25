@@ -357,6 +357,8 @@
                 "lm_clusters",
                 "lm_coverage",
                 "lm_portfolio",
+                "lm_changes",
+                "lm_company",
                 "lm_peers",
                 "lm_screener",
                 "lm_market_map",

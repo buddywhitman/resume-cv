@@ -50,7 +50,7 @@ class TestWorkspaceSwitcher(unittest.TestCase):
         out = json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout)
         self.assertEqual(out["edu"], ["edu_home", "edu_insights", "edu_curriculum", "edu_outreach", "edu_report"], "five tabs; the other pages open from them")
         self.assertEqual(out["gov"], ["gov_home", "gov_compare", "gov_fdi", "gov_skills", "gov_clusters", "gov_forecast", "gov_evidence"])
-        self.assertEqual(out["vc"][:2], ["vc_home", "vc_screener"])
+        self.assertEqual(out["vc"][:2], ["vc_home", "vc_companies"])
         self.assertEqual(out["quant"][0], "overview")
         self.assertNotIn("data", out["quant"], "a shared tool never joins an audience's own list")
         for p, tabs in out.items():

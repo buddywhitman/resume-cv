@@ -18,6 +18,11 @@ $Files = @(
     "freshness.py",
     "dashboard_template.html",
     "employer_pilot.py",
+    "employer_queue.py",
+    "evidence_share.py",
+    "evidence_view.js",
+    "evidence_page.js",
+    "evidence_page.html",
     "employer_workspace.html",
     "employer_workspace.js",
     "hierarchical_tagger.py",
@@ -91,7 +96,7 @@ $Files = @(
     "state_regions.py",
     "signals.py", "intel.py", "labour_market.py", "labour_market_edu.py",
     "labour_market_gov.py", "programmes.py", "syllabus_parser.py",
-    "lm_jd.py", "lm_roles.py", "edu_employers.py", "lm_search.py", "lm_pf.py", "coverage_requests.py", "campus.py", "briefs.py", "reel_pack.py", "adopters.py", "campus_seats.py", "links.py", "coverage_worker.py", "targets_edit.py", "discover_site_boards.py",
+    "lm_jd.py", "lm_roles.py", "edu_employers.py", "lm_search.py", "lm_pf.py", "memos.py", "lm_company.py", "company_events.py", "coverage_requests.py", "campus.py", "briefs.py", "reel_pack.py", "adopters.py", "campus_seats.py", "links.py", "coverage_worker.py", "targets_edit.py", "discover_site_boards.py",
     "device_manager.py",
     "entities.py",
     "organizations.py",
@@ -200,6 +205,7 @@ $Files = @(
     "b2b_pages.py", "demo_videos.py", "audience_access.py", "help_content.py", "help_pages.py", "openapi.json",
     "vendors.py",
     "resume_parser.py",
+    "resume_scan.py",
     # Real product media the landing page embeds (see dashboard.py's /assets/ route) -
     # not imports, but without them the hero slot 404s on every request for its video
     # and poster/fallback image.

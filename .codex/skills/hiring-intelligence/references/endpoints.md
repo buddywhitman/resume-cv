@@ -58,7 +58,9 @@ Parameters are exactly those accepted by the `hiring_intel` tool and `/v1/intel/
 | `lm_coverage` | G | any filters or `region=`: what a region's figures rest on. Employers and boards read, largest employers' share, share of roles with each field known, days read, days our own reading changed, and a grade (`good`, `usable`, `thin`, `too_few`) |
 | `lm_portfolio` | PM | `companies=` or `companies_nl=` (<=500), `offset`, `page_size` (<=100), `sort`, `accept=<input>=<value>`: per-company roles, same-store 30/90 day change, mix, new cities, resolution status, aggregate with competitors |
 | `lm_portfolio_skills` | PM | `companies=`, `kw=`, `limit`: skills with lift vs market, vendors, thesis keywords, new roles 30d vs prior 30 |
+| `lm_changes` | PM | `companies=` or `companies_nl=`, `days` (default 7, max 90): dated events at those companies (hiring stopped, postings removed, jump, new place, leadership) with basis numbers, confidence and a `postings` query; movers; how many were read. Removed postings are not layoffs |
+| `lm_company` | PM | `company=`, `days`, `peers=`: one company's record (open roles, same-store change, daily line, dated events, stuck and reposted roles, peers). `postings=open\|stuck\|opened\|closed\|moved` with `from=`, `to=` lists the postings behind a number, closed ones included |
 | `lm_peers` | PM | `company=`, `peers=`: talent-overlap and same-sector peers, size-normalised (peers within 10x of the company's own live roles first; `size_ratio` on each) |
-| `lm_screener` | PM | `listed`, `min_roles`, `min_base`, `sort`: private employers by same-store growth |
+| `lm_screener` | PM | `listed`, `min_roles`, `min_base`, `sort`, `q`: private employers by same-store growth; `excluded` counts those not ranked |
 | `lm_market_map` | PM | `kw=` skills, phrases or preset ids; `min_roles`, `sort` |
-| `lm_radar` | PM | `kw=`, `companies=`, `min_base`: theme entrants, contracting employers, competitors |
+| `lm_radar` | PM | `kw=`, `companies=`, `min_matches` (default 2), `min_base`: theme entrants (`basis` tag or title), contracting employers, competitors |
