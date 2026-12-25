@@ -4,37 +4,65 @@
   {
    "version": "1.9.0",
    "date": "2026-12-25",
-   "title": "Beta: demo links, free account tools, full pilot history, landing proo",
-   "summary": "Released 2026-12-25. 3 new feature(s), 1 bug fix(es).",
+   "title": "Your account in Claude and ChatGPT is free, and hiring workspaces rebuilt",
+   "summary": "Free accounts can use their profile, feed and tracker from Claude or ChatGPT, and organisations get rebuilt hiring workspaces for five kinds of team. Pages and search answers are faster, and more New Zealand employers are covered.",
    "features": [
     {
-     "t": "Beta: demo links, free account tools, full pilot history, landing proof, NZ boards",
-     "d": ""
+     "t": "Free account tools in Claude and ChatGPT",
+     "d": "your profile, feed, tracker and alerts work on the free plan, 5 requests a day. The reply says when the limit resets."
     },
     {
-     "t": "Rebuilt hiring workspaces for universities, government, public and private markets, and employers",
-     "d": ""
+     "t": "Rebuilt hiring workspaces",
+     "d": "separate workspaces for universities, government, public markets, private markets and employers."
     },
     {
-     "t": "Archive posting texts, keep nameless résumé copies, 15-day pilots",
-     "d": ""
+     "t": "Full history in pilots",
+     "d": "organisation pilots see the whole panel and run for 15 days."
+    },
+    {
+     "t": "Where our users have interviewed",
+     "d": "the front page names employers our users reached interviews at."
+    },
+    {
+     "t": "More employers",
+     "d": "14 more New Zealand employer boards and two in north-east England."
+    },
+    {
+     "t": "Résumé privacy",
+     "d": "when you add a résumé we keep a copy of its text with your name and contact details removed, to improve how résumés are read. The Privacy Policy explains it."
     }
    ],
    "fixes": [
     {
-     "t": "Analytics: ship the names sync with deploys and let its backfill finish",
-     "d": ""
+     "t": "Account names in analytics",
+     "d": "the names sync now ships with each release and finishes its backfill."
     }
    ],
    "improvements": [
     {
-     "t": "Answer counts, /jobs pages and /v1 search from memory, and deploy hands-free",
-     "d": ""
+     "t": "Faster counts, job pages and search",
+     "d": "answered from memory instead of the database, and the job seeker page loads a smaller script."
     }
    ],
    "internal": [
     {
-     "t": "No release without the owner asking; no hand patches on the server",
+     "t": "Posting texts are archived in compact form.",
+     "d": ""
+    },
+    {
+     "t": "Releases deploy with no manual server steps; a running scrape is no longer interrupted.",
+     "d": ""
+    },
+    {
+     "t": "The server uses working DNS resolvers, which removes a three-second delay on some requests.",
+     "d": ""
+    },
+    {
+     "t": "Browser tests run in four parallel parts.",
+     "d": ""
+    },
+    {
+     "t": "Read-only demo links for the hiring workspaces, on the beta site only.",
      "d": ""
     }
    ]

@@ -4,27 +4,34 @@ Every production release, newest first. Generated from each promotion pull reque
 
 ## [1.9.0] - 2026-12-25
 
-**Beta: demo links, free account tools, full pilot history, landing proo**
+**Your account in Claude and ChatGPT is free, and hiring workspaces rebuilt**
 
-Released 2026-12-25. 3 new feature(s), 1 bug fix(es).
+Free accounts can use their profile, feed and tracker from Claude or ChatGPT, and organisations get rebuilt hiring workspaces for five kinds of team. Pages and search answers are faster, and more New Zealand employers are covered.
 
 ### Features
 
-- **Beta: demo links, free account tools, full pilot history, landing proof, NZ boards**
-- **Rebuilt hiring workspaces for universities, government, public and private markets, and employers**
-- **Archive posting texts, keep nameless résumé copies, 15-day pilots**
+- **Free account tools in Claude and ChatGPT** — your profile, feed, tracker and alerts work on the free plan, 5 requests a day. The reply says when the limit resets.
+- **Rebuilt hiring workspaces** — separate workspaces for universities, government, public markets, private markets and employers.
+- **Full history in pilots** — organisation pilots see the whole panel and run for 15 days.
+- **Where our users have interviewed** — the front page names employers our users reached interviews at.
+- **More employers** — 14 more New Zealand employer boards and two in north-east England.
+- **Résumé privacy** — when you add a résumé we keep a copy of its text with your name and contact details removed, to improve how résumés are read. The Privacy Policy explains it.
 
 ### Bug fixes
 
-- **Analytics: ship the names sync with deploys and let its backfill finish**
+- **Account names in analytics** — the names sync now ships with each release and finishes its backfill.
 
 ### Improvements
 
-- **Answer counts, /jobs pages and /v1 search from memory, and deploy hands-free**
+- **Faster counts, job pages and search** — answered from memory instead of the database, and the job seeker page loads a smaller script.
 
 ### Under the hood
 
-- **No release without the owner asking; no hand patches on the server**
+- **Posting texts are archived in compact form.**
+- **Releases deploy with no manual server steps; a running scrape is no longer interrupted.**
+- **The server uses working DNS resolvers, which removes a three-second delay on some requests.**
+- **Browser tests run in four parallel parts.**
+- **Read-only demo links for the hiring workspaces, on the beta site only.**
 
 ## [1.8.9] - 2026-12-25
 
