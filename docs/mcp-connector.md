@@ -211,6 +211,10 @@ Web-only, on purpose: syllabus upload and coverage requests.
 | `intel_curriculum_coverage` | `/v1/intel/lm_curriculum` |
 | `intel_employers` | `/v1/intel/lm_employers` |
 | `intel_weekly_flow` | `/v1/intel/lm_flow` |
+| `intel_region_coverage` | `/v1/intel/lm_coverage` |
+| `intel_role_list` | `/v1/intel/lm_roles` |
+| `intel_company_changes` | `/v1/intel/lm_changes` |
+| `intel_company_record` | `/v1/intel/lm_company` |
 | `intel_region_scorecard` | `/v1/intel/lm_region` |
 | `intel_region_compare` | `/v1/intel/lm_regions` |
 | `intel_foreign_employers` | `/v1/intel/lm_fdi` |

@@ -715,6 +715,15 @@ Geography, Visa & labour, Skills & vendors, Role explorer, News, Data & API, Set
   base rate. The scan costs about a minute on prod, is memoised per snapshot date
   (`market_coverage_events`, 6 h) and is paid by the warm loop.
 - **Same-store index**: a day's change counts only companies observed on both days, then chains.
+- **The whole market is read once per day, not once per click** (`intel._market_rows`). `series` with no
+  entity keeps each day's sums in `market_series_daily` with a signature of what they came from: the
+  version of that day's `company_daily` rows, the version of the day before, the boards that first
+  appeared between the two, and the SQL itself. Triggers on `company_daily` move `panel_versions` on any
+  write, so a repair of a past day recomputes that day and the next one and nothing else. The scan of
+  `jobs` for new boards runs once per panel version; boards from today are read live. On a 1.3 million
+  row panel a 97-day read went from 5.8 s to 15 ms warm and 0.14 s after a new snapshot.
+  `series(..., direct=True)` reads the panel itself; `tests/test_market_series_store.py` compares the two
+  over random panels, five dimensions and every way the past can change.
   Two coverage events are left out of the chain and out of Movers by default, because they are
   our reading changing, not the employer hiring: the day a company's careers board first produced
   postings (`new_boards`), and any overnight change that doubles or halves a company's open roles
@@ -805,8 +814,9 @@ backtest never sees a number before it existed. Rules: no row below 10 open role
 whose chained index collapsed to 1 or below, the 28-day change is blank when a coverage step
 or new board falls inside the window. A `_employed` broadcast row carries market, US, India
 and engineering indices. The daily step runs after `panel_snapshot` in `ops/edge-node/bin/maintenance.sh`
-(the host copy is installed by hand). `scripts/audits/hiring_backtest.py` is the read-only
-sanity backtest; its price cleaner drops market-os's weekend carry-forward and spike rows.
+(the host copy is installed by hand). `scripts/audits/hiring_backtest.py` runs every price
+test (method and results in docs/signals.md); its price cleaner drops market-os's weekend
+carry-forward and spike rows.
 
 **`idx_same_store` is chain-linked across rows (since 2026-11-13).** Each daily run chains a
 fresh 35-day window that starts at 100, so before this fix every row sat on its own base (AMD
@@ -889,7 +899,7 @@ Universities, government, investors and markets share one backend module. Spec:
 [b2b-personas.md](b2b-personas.md); the response contract the frontend builds on:
 [b2b-personas-api.md](b2b-personas-api.md). Sixteen endpoints (`lm_meta`, `lm_breakdown`,
 `lm_skills`, `lm_concepts`, `lm_curriculum`, `lm_employers`, `lm_flow`, `lm_region`, `lm_regions`,
-`lm_fdi`, `lm_clusters`, `lm_portfolio`, `lm_peers`, `lm_screener`, `lm_market_map`, `lm_radar`)
+`lm_fdi`, `lm_clusters`, `lm_coverage`, `lm_portfolio`, `lm_peers`, `lm_screener`, `lm_market_map`, `lm_radar`)
 route through `dashboard._intel_compute` -> `labour_market.compute`, so they share `intel_cached`,
 `/v1/intel/lm_*`, `openapi.json` (enum checked against `INTEL_API_DOCS`), `guaq intel --param` and the MCP `intel_*` tools with everything else.
 `tests/test_b2b_docs_sync.py` fails when an endpoint is missing from the MCP enum (or its named alternative tool), `openapi.json`, `/docs`, `llms.txt`/`llms-full.txt` or `docs/b2b-personas.md`; `test_audience_access` fails when it is not classified; `test_help_pages` fails when no guide lists it (or it is on its skip list). `/v1/meta` also returns `freshness` (`freshness.get`, cached 2 min); `/docs` and `openapi.json` describe it and the `audience_forbidden` / `workspace_pending` 403 bodies.
@@ -1144,6 +1154,8 @@ numbers; wording is "advertised roles", never layoffs or forecasts. No snapshot 
 
 **The chart (`index_chart.py`, 2026-12-15).** The index series is drawn as one wide card at the top of `/index` (TradingView-style): wheel or pinch to zoom around the pointer, drag to pan, double-click or `0` to reset, arrow keys and `+`/`-` for keyboard users, and a crosshair readout with the date, index value, roles, day change and change since the first day in view. The y-axis re-fits to what is in view with a dashed base-100 line. The server renders a static SVG of the full series first, so the page is complete without JavaScript, and the script takes over in place. Each distinct gesture sends `index_chart_used` with its `action` to PostHog once per page view. The 7d, 30d, 90d and movers cards sit below it in a 4-up row (2-up under 900px).
 
+**Change windows (`hiring_index.change_over`).** The 7, 30 and 90 day changes run from the newest reading on or before that many days earlier. A missing day may push the base back by at most `BASE_SLACK_DAYS` (3); otherwise the change is null and the page says n/a. Every change is published with its base date and base value (`change_base` in `/index.json`, the `base_date` column in `/index.csv`, the text of the page and `/index.md`), and `series` always reaches the 90-day base, so any reader can recompute them. Until 2026-12-25 the rule was `gap >= days - 7`, which made them 1, 23 and 83 day changes; `CORRECTIONS` holds that dated note and prints it in the method text and the JSON. Published daily rows were not rewritten. A saved snapshot is recomputed on load, so a deploy corrects the page at once.
+
 **Track record (`hiring_index_published`).** Each refresh writes the day's headline and every completed month's issue (at least 20 panel days) with `ON CONFLICT DO NOTHING`, so a published value is never rewritten. `/index/archive` lists them and `/index/<YYYY-MM>` is one frozen issue; the issue is computed from the index series alone (open, close, change, high, low), never from a later re-read. Not covered by a live DB test here: publish() is tested against a fake cursor.
 
 **Static, refreshed once a day.** Nothing on the index is computed per request. The snapshot is rebuilt once a day by the cache warmer, the first pass after `HIRING_INDEX_REFRESH_HOUR_UTC` (default 3, our quietest hour), and saved as the one overwritable row (`kind='snapshot'`) in `hiring_index_published`, so a restart serves it at once instead of rebuilding. Requests only read memory: the finished HTML of `/index`, `/index/archive` and each issue is built once per snapshot (`_ix_html`), and all `/index*` responses carry `Cache-Control: public, max-age=3600`. A cold process with no saved row answers 503 with Retry-After while one background build runs. `/intel` shows the teaser only when a snapshot is already in memory.
@@ -1270,11 +1282,22 @@ look.
 
 The first slice of the claim-to-evidence passport. The profile's "Your evidence" card reads the person's own public
 GitHub work with the token of the account they signed in with or connected through Clerk (no typed usernames, so
-nobody can attach someone else's work): own repositories without forks, their languages and topics, and merged
-public pull requests. Profile skills that match are "corroborated" with the reason; the rest are "self-attested",
-which is not a mark against anyone. Stored in `work_evidence`, shown only to the person, removed with the account.
-Not yet: other sources, onboarding, sharing with employers.
+nobody can attach someone else's work). Ownership is the numeric account id, because logins can be renamed and reused.
 
+| Work | Backs a skill when |
+| --- | --- |
+| Pull request | merged, author id equal, and the repository is someone else's or another account merged it |
+| Own repository | commits dated in 4 or more weeks and over half of the last 300 non-merge commits |
+| Fork | it has commits of theirs on one of its first 20 branches |
+
+A skill is backed only by files the person changed in that work: the file type, plus imports and dependencies in the
+lines they added. Lockfiles, vendored, generated and minified files are left out. Topics, descriptions and a
+repository's main language no longer count. Unlinked commit emails and thin history are stored as `unknown`, shown as
+"could not tell", and never count against anyone. Each fact stores its page, the check version and when it was read.
+Merge dates are GitHub's. Commit dates are set by the author's machine, so the text says "dated in N weeks".
+
+One refresh makes at most 60 requests (`MAX_REQUESTS`). When GitHub fails, the last result stays with its date.
+Stored in `work_evidence`, shown only to the person, removed with the account.
 
 ## Hub pages built ahead of crawlers (2026-12-24)
 

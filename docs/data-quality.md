@@ -211,3 +211,58 @@ existing `target_tracks`).
 - `scraper._DIRECTORY_PAGE_RE`: wellfound `/role/`, remoterocketship `/jobs/`, `/support/contact-us`
   were ingested as one role each. Retro-apply with `purge_junk_listings.py`.
 - Remote strings that open with an ISO3 code or a US state name now classify to that country.
+
+## A read that failed is not a reading, and our clean-ups are not closes (panel, 2026-12)
+
+`company_daily.observed` used to be true whenever `target_health.last_run_at` was today, and that column
+is stamped on errors too: a board down for a week read as "opened 0, closed 0", a hiring freeze. And
+`closed` needed `last_seen_at` today, so a role that vanished since the previous run was missed while
+rows we de-duplicated were counted.
+
+- `read_state` (`market_panel.READ_STATES`): `complete`, `partial`, `failed`, `not_read`. An employer is
+  `complete` only when every board in use is; `degraded` is `partial`, and so is an `empty` read of a
+  board on which we still hold open roles. `observed` needs at least one complete board. NULL before
+  the column existed, exported as `unknown`.
+- The best read of a day stands: a later failed run cannot undo it.
+- `closed` counts `closed_at` on that day with the board's or the posting's own reason. Scripts that
+  hide rows for our reasons must set `closed_at` and a `cleanup:*` reason (`dedupe_by_url.py`,
+  `purge_junk_listings.py`, `verify_stale_listings.py`, `fix_cross_board_employers.py`).
+- `closed` therefore steps up on the first day with a `read_state`
+  (`market_panel.reads_recorded_since`). Past rows were not touched.
+- `panel_coverage.read_states` holds the day's count of employers per state.
+
+Tests: `tests/test_panel_reads.py` (Postgres).
+
+## Was that change the employer, or our reader? (`target_reads`, 2026-12)
+
+`target_health` holds one row per board and is overwritten, so nobody could say whether a past change was
+hiring or reading. Now every read adds a row to `target_reads` (`DB.record_read`): status, roles found and
+kept, postings fetched and the total the vendor reports (Workday, jobsyn, Workable), whether we stopped at
+a cap, how long it took, the source, and `reader_hash`: the board's config plus its reader class as code.
+A raised cap or a new pager shows in the hash without anybody writing it down; comments do not move it.
+About 33,000 rows a day; past 60 days one row per board and day is kept (`market_panel.roll_up_reads`).
+**It cannot be rebuilt for past days**, which stay `unknown`.
+
+What it feeds:
+
+- **`read_state`**: a read that stopped at a cap, or fetched under 98% of what the vendor says it has, is
+  `partial` whatever the reader reported. No change is measured from or to a partial day, in the chained
+  index or in `hiring_signals.change`. A board that fills in 3% more each run is therefore never a surge.
+- **`company_daily.reader_changed`**: the hash differs from the board's previous read. The day is left out
+  of the chain, and any window that holds it is withheld as `our_change`.
+- **Before the history**, `data/reader_changes.json` says from git when a target's config or a reader
+  class changed (`scripts/maintenance/build_reader_changes.py`). Movers and `/index` leave those
+  employers out of any window that holds such a day. `/index` prints how many and why.
+- **Overnight halvings and doublings** (`panel_steps`) are withheld as `checking`. For a fall,
+  `market_panel.py --adjudicate` (daily, in `maintenance.sh`) asks 40 of the closed pages: over 70% gone
+  at the 95% lower bound puts the change back, dated on the cut and `known` on the day it was
+  confirmed; under 30% at the upper bound makes it ours. A rise is judged by the vendor's own count.
+- **Shared moves** (`hiring_signals.shared_moves`): 20 or more employers on one feed or vendor whose
+  median differs from everybody else's by more than 4 robust standard errors are one mark
+  (`shared_move`), and each of them is shown net of that median.
+
+Not covered: a change in code a reader class calls outside itself (the page fetcher, title cleaning) does
+not move its hash, and the headline index keeps the days in which boards were still filling in before
+2026-12.
+
+Tests: `tests/test_read_ledger.py` (Postgres).

@@ -111,7 +111,8 @@ def main() -> int:
     with open(undo_path, "w", encoding="utf-8") as f:
         json.dump({"retired_ids": results["gone"], "at": ts}, f)
     for i in range(0, len(results["gone"]), 1000):
-        cur.execute("UPDATE jobs SET is_active = FALSE WHERE id = ANY(%s)", (results["gone"][i:i + 1000],))
+        cur.execute("UPDATE jobs SET is_active = FALSE, closed_at = NOW(), closed_reason = 'cleanup:stale' "
+                    "WHERE id = ANY(%s) AND is_active", (results["gone"][i:i + 1000],))
     for i in range(0, len(results["alive"]), 1000):
         cur.execute("UPDATE jobs SET last_seen_at = NOW() WHERE id = ANY(%s)", (results["alive"][i:i + 1000],))
     conn.commit()

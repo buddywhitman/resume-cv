@@ -72,6 +72,7 @@ def build_company_daily(src, day, mkt=None):
                e.funding_total_usd, e.funding_source, e.funding_as_of,
                cu.open_roles, cu.opened, cu.closed,
                cu.median_age_days::float AS median_age_days, cu.observed,
+               COALESCE(cu.read_state, 'unknown') AS read_state,
                p.open_roles AS prev_open_roles,
                COALESCE({_step_sql()}, false) AS coverage_step,
                NOT EXISTS (SELECT 1 FROM company_daily o
@@ -158,7 +159,8 @@ def build_ticker_features(src, day, mkt=None):
           AND (asof_ts AT TIME ZONE 'UTC')::date = %(d)s ORDER BY symbol""", {"d": day})
     keys = ("idx_same_store", "open_roles", "chg_7d_pct", "chg_28d_pct", "opened_7d", "closed_7d",
             "coverage_events_28d", "coverage_step_today", "first_seen_today", "n_companies",
-            "history_days", "backfilled")
+            "history_days", "backfilled", "change_rule", "before_7d", "after_7d", "mark_7d",
+            "before_28d", "after_28d", "mark_28d")
     out = []
     for sym, d, kts, f in rows:
         shares = {k[6:]: v for k, v in f.items() if k.startswith("share_")}
@@ -170,14 +172,13 @@ def build_ticker_features(src, day, mkt=None):
 
 
 def build_ticker_signals(src, day, mkt=None):
-    """Per ticker on `day`: 7d/28d change and the z-score of this week's change against the
-    ticker's own earlier weekly changes (hiring_signals.zscore), from market-os's stored rows.
+    """Per ticker on `day`: 7d/28d change and `z_7d`, this week's change against the ticker's own
+    earlier weeks (hiring_signals.own_z), from market-os's stored rows.
 
-    Baseline = the ticker's chg_7d_pct on earlier days with no coverage event in the prior 28 days
-    (a stored row carrying one is skipped), at most 120 days back, and the baseline stops a week
-    before `day` so a move never sits in its own baseline. A ticker with fewer than 8 baseline
-    days gets z_7d null and z_blank_reason set. Computed from stored features, so knowledge_ts
-    is the stored row's."""
+    The baseline is the stored change 7, 14, 21, ... days earlier: weeks that do not overlap, and
+    only rows written with today's change rule (`change_rule`). It needs 12 clean weeks; before
+    that z_7d is null, z_blank_reason says how many there are and z_possible_from is the first date
+    it can exist. Computed from stored features, so knowledge_ts is the stored row's."""
     if mkt is None:
         return [], []
     import hiring_signals
@@ -185,7 +186,7 @@ def build_ticker_signals(src, day, mkt=None):
         SELECT symbol, (asof_ts AT TIME ZONE 'UTC')::date AS d, knowledge_ts, features
         FROM marketos.features WHERE family = 'employed_hiring'
           AND (asof_ts AT TIME ZONE 'UTC')::date BETWEEN %(lo)s AND %(d)s
-        ORDER BY symbol, d""", {"d": day, "lo": day - _dt.timedelta(days=120)})
+        ORDER BY symbol, d""", {"d": day, "lo": day - _dt.timedelta(days=185)})
     by: dict = {}
     for sym, d, kts, f in rows:
         by.setdefault(sym, []).append((d, kts, f or {}))
@@ -194,15 +195,12 @@ def build_ticker_signals(src, day, mkt=None):
         d, kts, f = rs[-1]
         if d != day:
             continue
-        base = [x[2].get("chg_7d_pct") for x in rs
-                if x[0] <= day - _dt.timedelta(days=7) and x[2].get("chg_7d_pct") is not None
-                and not x[2].get("coverage_events_28d")]
-        z, why = hiring_signals.zscore(f.get("chg_7d_pct") if not f.get("coverage_events_28d") else None,
-                                       [float(v) for v in base])
+        at = {x[0]: x[2].get("chg_7d_pct") for x in rs if x[2].get("change_rule")}
+        z = hiring_signals.own_z(f.get("chg_7d_pct"), [at.get(day - _dt.timedelta(days=7 * k)) for k in range(1, 27)], day)
         out.append((sym, d, kts, f.get("open_roles"), f.get("chg_7d_pct"), f.get("chg_28d_pct"),
-                    f.get("coverage_events_28d"), z, len(base), why))
+                    f.get("coverage_events_28d"), z["z"], z["weeks"], z["reason"], z["possible_from"]))
     return ["symbol", "date", "knowledge_ts", "open_roles", "chg_7d_pct", "chg_28d_pct",
-            "coverage_events_28d", "z_7d", "z_samples", "z_blank_reason"], out
+            "coverage_events_28d", "z_7d", "z_samples", "z_blank_reason", "z_possible_from"], out
 
 
 def build_earnings_events(src, day, mkt=None):
@@ -215,11 +213,11 @@ def build_earnings_events(src, day, mkt=None):
         p = r.get("pre") or {}
         g = lambda k, f: (p.get(k) or {}).get(f)
         out.append((r["symbol"], r["report_date"], "past" if r in st["past"] else "upcoming",
-                    p.get("open_roles"), p.get("coverage_events_28d"),
+                    p.get("open_roles"), p.get("coverage_events_28d"), p.get("reconstructed"),
                     g("chg_7d_pct", "own"), g("chg_7d_pct", "panel_median"), g("chg_7d_pct", "abnormal"),
                     g("chg_28d_pct", "own"), g("chg_28d_pct", "panel_median"), g("chg_28d_pct", "abnormal"),
                     r.get("px_reaction_pct"), r.get("px_5d_pct")))
-    return ["symbol", "report_date", "status", "open_roles", "coverage_events_28d",
+    return ["symbol", "report_date", "status", "open_roles", "coverage_events_28d", "reconstructed",
             "chg_7d_pct", "chg_7d_panel_median", "chg_7d_abnormal",
             "chg_28d_pct", "chg_28d_panel_median", "chg_28d_abnormal",
             "px_reaction_pct", "px_5d_pct"], out
@@ -251,9 +249,9 @@ DATASETS: dict[str, tuple[str, Callable, str]] = {
                         "same-store index, 7d/28d change, coverage events); knowledge_ts is when "
                         "the row was computed."),
     "ticker_signals": ("daily", build_ticker_signals,
-                       "Per-ticker hiring momentum: 7d/28d change and a z-score of this week's change "
-                       "against the ticker's own earlier weekly changes (blank, with a reason, under 8 "
-                       "baseline days or when a coverage event sits in the window). Ordinal, not a p-value."),
+                       "Per-ticker hiring momentum: 7d/28d change and z_7d, this week's change against the "
+                       "ticker's own earlier weeks. Needs 12 weeks that do not overlap; until then it is "
+                       "blank with a reason and the first date it can exist. Ordinal, not a p-value."),
     "earnings_events": ("snapshot", build_earnings_events,
                         "Hiring before each earnings report next to the share move. Descriptive."),
 }

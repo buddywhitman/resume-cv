@@ -91,6 +91,26 @@ class TestDefaults(unittest.TestCase):
         self.assertIn("before_send_log=_scrub_log", src)
 
 
+class TestWatchlistsStayOut(unittest.TestCase):
+    """A workspace request names what a fund is watching; that must not reach Sentry or Axiom."""
+
+    def test_entities_leave_urls_and_harmless_parameters_stay(self):
+        out = telemetry.redact_watchlist("GET /api/intel/series?entity=T:NVDA&days=90 HTTP/1.1")
+        self.assertEqual(out, "GET /api/intel/series?days=90&[watchlist removed] HTTP/1.1")
+        out = telemetry.redact_watchlist("/api/intel/batch?r=series%3Fentity%3DT%253ANVDA&r=news%3Fentity%3DAMD")
+        self.assertNotIn("NVDA", out)
+        self.assertNotIn("AMD", out)
+        self.assertEqual(telemetry.redact_watchlist("https://x/#intel/compare?t.q=T:NVDA|T:AMD"), "https://x/#intel/compare")
+        self.assertEqual(telemetry.redact_watchlist("/api/jobs?company=NVIDIA"), "/api/jobs?company=NVIDIA")
+
+    def test_sentry_event_and_axiom_record(self):
+        import axiom_sink
+        ev = telemetry._scrub({"request": {"url": "https://x/api/intel/series", "query_string": "entity=T:NVDA&days=30"},
+                               "breadcrumbs": {"values": [{"message": "/v1/intel/compare?entities=T:NVDA"}]}}, None)
+        self.assertNotIn("NVDA", str(ev))
+        self.assertNotIn("NVDA", axiom_sink.redact_text("GET /v1/intel/signals?entity=NVDA 200"))
+
+
 class TestRouteNamesAndTransactions(unittest.TestCase):
     def test_ids_collapse_to_one_route(self):
         import telemetry

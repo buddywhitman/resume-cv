@@ -88,5 +88,21 @@ class TestAudiencePages(unittest.TestCase):
         self.assertNotIn("US$", dashboard.llms_txt())
 
 
+class TestInvestorPageMatchesTheProduct(unittest.TestCase):
+    def test_every_capability_names_a_tab_an_investor_seat_can_open(self):
+        import audience_access
+        import help_content
+        import labour_market
+        mine = {t for t in labour_market.PERSONA_TABS["vc"]} | {t for t, (aud, _l, _d) in help_content.TABS.items() if aud is None}
+        labels = {help_content.TABS[t][1] for t in mine}
+        for title, _text, where in b2b_pages.AUDIENCES["investors"]["cases"]:
+            self.assertIn(where, labels, title)
+        self.assertTrue(audience_access.allowed("private_markets", "lm_screener"))
+
+    def test_no_claim_about_funding_rounds_to_come(self):
+        import re
+        text = " ".join(str(v) for v in b2b_pages.AUDIENCES["investors"].values()).lower()
+        self.assertIsNone(re.search(r"before (a|the|its|their) (next )?(round|raise)", text))
+
 if __name__ == "__main__":
     unittest.main()

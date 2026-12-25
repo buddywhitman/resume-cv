@@ -660,7 +660,7 @@ try{ok=localStorage.getItem('guaq.consent')==='granted'}catch(e){}
 function ev(n,p){if(ready)window.posthog.capture(n,p);else q.push([n,p])}
 (function(h,o){var p=h.posthog=h.posthog||[];p._i=[];p.init=function(k,c,n){var s=o.createElement('script');s.type='text/javascript';s.async=true;s.src=c.api_host+'/static/array.js';o.head.appendChild(s);p._i.push([k,c,n]);};})(window,document);
 function start(){
-  window.posthog.init(K,{api_host:H,defaults:'2026-05-30',persistence:ok?'localStorage+cookie':'sessionStorage',
+  window.posthog.init(K,{api_host:H,ui_host:'https://us.posthog.com',defaults:'2026-05-30',persistence:ok?'localStorage+cookie':'sessionStorage',
     disable_session_recording:!ok,session_recording:{maskAllInputs:true},capture_pageview:true,capture_pageleave:true,
     capture_performance:true,autocapture:{dom_event_allowlist:['click']},
     loaded:function(ph){ready=true;q.forEach(function(e){ph.capture(e[0],e[1])});q=[];

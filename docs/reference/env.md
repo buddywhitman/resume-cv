@@ -3,7 +3,7 @@
 
 # Environment variables
 
-Every variable the code reads (203; 74 explained nowhere else yet). Defaults are as written in code. Secrets have no default and are never logged.
+Every variable the code reads (201; 74 explained nowhere else yet). Defaults are as written in code. Secrets have no default and are never logged.
 
 | Variable | Default in code | Read in | Explained in |
 | --- | --- | --- | --- |
@@ -42,7 +42,7 @@ Every variable the code reads (203; 74 explained nowhere else yet). Defaults are
 | `DASHBOARD_ADMISSION_WAIT_S` | "5" | dashboard.py | - |
 | `DASHBOARD_HANDOFF` | (none) | handoff.py | docs/deployment/deploy-and-ci.md |
 | `DASHBOARD_MAX_CONCURRENT_REQUESTS` | "48" | dashboard.py | - |
-| `DATABASE_URL` | ""; "postgresql://localhost/job_alerts"; (none); (required) | activation_email.py, backfill_descriptions.py, briefs.py, campus_report.py +58 | CLAUDE.md, docs/dashboard.md, docs/database.md |
+| `DATABASE_URL` | ""; "postgresql://localhost/job_alerts"; (none); (required) | activation_email.py, backfill_descriptions.py, briefs.py, campus_report.py +60 | CLAUDE.md, docs/dashboard.md, docs/database.md |
 | `DATASETS_DIR` | (none) | datasets.py | docs/datasets.md |
 | `DB_MANY_QUERIES` | "25" | db_timing.py | docs/observability.md |
 | `DB_POOL_MAX` | "75" | dashboard.py | - |
@@ -73,9 +73,6 @@ Every variable the code reads (203; 74 explained nowhere else yet). Defaults are
 | `EMPLOYER_FRAPPE_BETA_LOOPBACK` | (none) | employer_pilot.py | scraper/env.example |
 | `EMPLOYER_FRAPPE_CONNECTIONS` | (none) | employer_pilot.py | scraper/env.example |
 | `EMPLOYER_GITHUB_TOKEN` | (none) | employer_pilot.py | scraper/env.example |
-| `EMPLOYER_MODEL_NAME` | (none) | employer_pilot.py | scraper/env.example |
-| `EMPLOYER_MODEL_TOKEN` | (none) | employer_pilot.py | scraper/env.example |
-| `EMPLOYER_MODEL_URL` | (none) | employer_pilot.py | scraper/env.example |
 | `ENABLE_DEV_BYPASS` | "false" | dashboard.py | CLAUDE.md, docs/adr/006-location-filters-ui-overhaul-auth-and-payments.md, docs/adr/008-real-auth-honest-data-and-consolidated-schema.md |
 | `ENABLE_STALE_PURGE` | "true" | scraper.py | - |
 | `EVIDENCE_BOILERPLATE` | "shadow" | scraper.py | docs/evidencerank.md |
@@ -152,10 +149,11 @@ Every variable the code reads (203; 74 explained nowhere else yet). Defaults are
 | `PLAYWRIGHT_CONCURRENCY` | "4" | scraper.py | - |
 | `POSITION_SWAP_RATE` | "0" | position_swap.py | docs/evidencerank.md |
 | `POSTHOG_APP_HOST` | "https://us.posthog.com" | account_deletion.py | - |
-| `POSTHOG_HOST` | "https://us.i.posthog.com" | analytics.py, dashboard.py, ops_integrations.py | scraper/env.example |
+| `POSTHOG_HOST` | "https://us.i.posthog.com" | analytics.py, dashboard.py, ops_integrations.py | docs/observability.md, scraper/env.example |
 | `POSTHOG_KEY` | "" | analytics.py, dashboard.py | docs/billing.md, docs/dashboard.md, docs/observability.md |
 | `POSTHOG_PERSONAL_API_KEY` | "" | account_deletion.py, ops_integrations.py | scraper/env.example |
 | `POSTHOG_PROJECT_ID` | "" | account_deletion.py, ops_integrations.py | scraper/env.example |
+| `POSTHOG_PROXY_HOST` | (none) | dashboard.py | docs/observability.md, scraper/env.example |
 | `POSTHOG_WEBHOOK_SECRET` | "" | webhook_handlers.py | - |
 | `PUBLIC_BASE_URL` | "https://jobs.guaqai.me" | briefs.py, campaign_email.py, campus_report.py, channel_poster.py +7 | scraper/env.example |
 | `QUERY_CAPTURE` | "" | db_timing.py | docs/deployment/deploy-and-ci.md, docs/observability.md |

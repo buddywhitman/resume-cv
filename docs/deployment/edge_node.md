@@ -170,6 +170,9 @@ repair, verify, prune and campus steps in their no-write modes.
   longer answers, so every uncached lookup waited 2-3 s (outbound fetches, Clerk, Resend, the tunnel's
   own refresh, "Failed to refresh DNS local resolver" in the cloudflared log). Now `1.1.1.1 8.8.8.8`;
   lookups take 0.04 s. Backup: `~/ops/state/edge-dns.conf.bak-20261210`.
+  Containers did not get that fix until 2026-12-25: Docker's own list (`/etc/docker/daemon.json`) still had
+  the dead address first, so every lookup in the scraper, the web server and beta took 3 s. The compose
+  files now set `dns:` themselves (`tests/test_handsfree_deploy.py` keeps it there).
 - **The edge node is on 2.4 GHz Wi-Fi.** The ethernet port has no carrier (`/sys/class/net/enp0s31f6/carrier`
   is 0), the default route is `wlp2s0` on channel 11, with 5 million tx retries and 2-10% loss to the
   internet. Raw speed is fine (about 40 Mbit/s up and down). A cable would remove this.

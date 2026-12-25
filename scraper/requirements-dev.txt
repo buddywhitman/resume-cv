@@ -1,3 +1,5 @@
 # Test-only reference data (tests/test_world_places.py). Not needed to run the app.
 geonamescache>=2.0
 pycountry>=23.0
+# Makes the PDFs in tests/test_resume_scan.py.
+reportlab>=4.2

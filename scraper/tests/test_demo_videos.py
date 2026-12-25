@@ -182,7 +182,7 @@ class Landing(Base):
 
     def test_universities_pages_lead_with_the_campus_demo(self):
         self.upload_all()
-        link = '<a class="btn primary" href="/campus">View live demo</a>'
+        link = '<a class="btn primary" href="/campus">Open the demo</a>'
         page = dashboard.render_b2b_page("universities")
         hero = page[page.index('class="b-cta-row"'):page.index('class="b-asof"')]
         self.assertIn(link, hero)
@@ -191,7 +191,7 @@ class Landing(Base):
         self.assertNotIn("mailto:", hero)
         self.assertIn('id="contact"', dashboard.render_b2b_page())
         self.assertIn(link, demo_videos.watch_page("universities", "Universities", "Short.", BASE)[2])
-        self.assertNotIn("View live demo", dashboard.render_b2b_page("government"))
+        self.assertNotIn("Open the demo", dashboard.render_b2b_page("government"))
 
     def test_films_start_once_in_view_and_respect_the_visitor(self):
         for needle in ("IntersectionObserver", "prefers-reduced-motion", "saveData", "v.muted=true", "stopped"):

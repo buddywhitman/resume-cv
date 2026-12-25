@@ -121,7 +121,8 @@ def purge_stale(conn, apply):
 
     with conn.cursor() as cur:
         for i in range(0, len(ids), 5000):
-            cur.execute("UPDATE jobs SET is_active = FALSE WHERE id = ANY(%s);",
+            cur.execute("UPDATE jobs SET is_active = FALSE, closed_at = NOW(), "
+                        "closed_reason = 'cleanup:stale' WHERE id = ANY(%s) AND is_active;",
                         (ids[i:i + 5000],))
     conn.commit()
     print(f"applied: {len(ids)} listings retired")
@@ -144,7 +145,8 @@ def main():
     if args.restore:
         ids = json.loads(Path(args.restore).read_text())["deactivated_ids"]
         with conn.cursor() as cur:
-            cur.execute("UPDATE jobs SET is_active = TRUE WHERE id = ANY(%s);", (ids,))
+            cur.execute("UPDATE jobs SET is_active = TRUE, closed_at = NULL, closed_reason = NULL "
+                        "WHERE id = ANY(%s);", (ids,))
             print(f"restored {cur.rowcount} rows to is_active = TRUE")
         conn.commit()
         return
@@ -191,7 +193,9 @@ def main():
 
     with conn.cursor() as cur:
         for i in range(0, len(to_drop), 5000):
-            cur.execute("UPDATE jobs SET is_active = FALSE WHERE id = ANY(%s);", (to_drop[i:i + 5000],))
+            # The reason keeps our clean-up out of the employer's closes (market_panel.py).
+            cur.execute("UPDATE jobs SET is_active = FALSE, closed_at = NOW(), "
+                        "closed_reason = 'cleanup:junk' WHERE id = ANY(%s) AND is_active;", (to_drop[i:i + 5000],))
         for i in range(0, len(to_retitle), 5000):
             chunk = to_retitle[i:i + 5000]
             cur.execute(

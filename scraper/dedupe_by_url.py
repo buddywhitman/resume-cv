@@ -104,7 +104,9 @@ def main():
 
     with conn.cursor() as cur:
         for i in range(0, len(losers), 5000):
-            cur.execute("UPDATE jobs SET is_active = FALSE WHERE id = ANY(%s);",
+            # The reason keeps our clean-up out of the employer's closes (market_panel.py).
+            cur.execute("UPDATE jobs SET is_active = FALSE, closed_at = NOW(), "
+                        "closed_reason = 'cleanup:duplicate' WHERE id = ANY(%s) AND is_active;",
                         (losers[i:i + 5000],))
             conn.commit()
     print(f"\nundo file: {undo}")

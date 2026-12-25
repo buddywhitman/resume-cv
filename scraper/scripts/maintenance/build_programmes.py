@@ -112,7 +112,7 @@ def build():
                     tp.append(s.lower())
                 sk += [k for k in ks if k not in sk]
         funcs = extra.get("funcs") or list(legacy[preset][2] if preset else dfun)
-        cats = extra.get("cats") or list(dcat)
+        cats = spec.CATEGORIES.get(fid) or extra.get("cats") or list(dcat)
         for f in funcs:
             if f not in ROOTS:
                 problems.append(f"{fid}: bad function {f}")

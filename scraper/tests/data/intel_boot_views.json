@@ -46,7 +46,7 @@
 }
 },
 {
-"tab": "edu_skills",
+"tab": "edu_home",
 "sub": "lm_breakdown",
 "q": {
 "by": [
@@ -55,22 +55,7 @@
 }
 },
 {
-"tab": "edu_skills",
-"sub": "lm_breakdown",
-"q": {
-"by": [
-"function"
-],
-"level": [
-"entry"
-],
-"limit": [
-"12"
-]
-}
-},
-{
-"tab": "edu_skills",
+"tab": "edu_home",
 "sub": "lm_breakdown",
 "q": {
 "by": [
@@ -85,7 +70,46 @@
 }
 },
 {
-"tab": "edu_skills",
+"tab": "edu_home",
+"sub": "lm_flow",
+"q": {
+"level": [
+"entry"
+],
+"weeks": [
+"12"
+],
+"forecast": [
+"0"
+]
+}
+},
+{
+"tab": "edu_home",
+"sub": "lm_breakdown",
+"q": {
+"by": [
+"education"
+],
+"level": [
+"entry"
+]
+}
+},
+{
+"tab": "edu_home",
+"sub": "lm_skills",
+"q": {
+"level": [
+"entry"
+],
+"limit": [
+"80"
+]
+}
+},
+{
+"tab": "edu_home",
 "sub": "lm_employers",
 "q": {
 "level": [
@@ -100,31 +124,12 @@
 }
 },
 {
-"tab": "edu_skills",
-"sub": "lm_breakdown",
-"q": {
-"by": [
-"education"
-],
-"level": [
-"entry"
-]
-}
+"tab": "edu_home",
+"sub": "lm_programmes",
+"q": {}
 },
 {
 "tab": "edu_skills",
-"sub": "lm_skills",
-"q": {
-"level": [
-"entry"
-],
-"limit": [
-"80"
-]
-}
-},
-{
-"tab": "edu_concepts",
 "sub": "lm_skill_groups",
 "q": {
 "min_roles": [
@@ -139,17 +144,7 @@
 }
 },
 {
-"tab": "gov_forecast",
-"sub": "lm_meta",
-"q": {}
-},
-{
-"tab": "edu_outreach",
-"sub": "lm_programmes",
-"q": {}
-},
-{
-"tab": "edu_curriculum",
+"tab": "edu_catalogue",
 "sub": "lm_skill_groups",
 "q": {
 "min_roles": [
@@ -161,7 +156,7 @@
 }
 },
 {
-"tab": "edu_insights",
+"tab": "edu_programmes",
 "sub": "lm_breakdown",
 "q": {
 "by": [
@@ -173,7 +168,7 @@
 }
 },
 {
-"tab": "edu_insights",
+"tab": "edu_programmes",
 "sub": "lm_breakdown",
 "q": {
 "by": [
@@ -185,7 +180,7 @@
 }
 },
 {
-"tab": "edu_compare",
+"tab": "edu_report",
 "sub": "lm_programme",
 "q": {
 "programme": [
@@ -194,17 +189,79 @@
 }
 },
 {
-"tab": "edu_report",
-"sub": "lm_employers",
+"tab": "gov_forecast",
+"sub": "lm_meta",
+"q": {}
+},
+{
+"tab": "gov_home",
+"sub": "lm_region",
 "q": {
-"level": [
-"entry"
+"country": [
+"us"
 ],
 "limit": [
-"200"
+"50"
+]
+}
+},
+{
+"tab": "gov_home",
+"sub": "lm_flow",
+"q": {
+"country": [
+"us"
 ],
-"sort": [
-"entry"
+"forecast": [
+"0"
+],
+"weeks": [
+"26"
+]
+}
+},
+{
+"tab": "gov_home",
+"sub": "lm_flow",
+"q": {
+"country": [
+"india"
+],
+"forecast": [
+"0"
+],
+"weeks": [
+"26"
+]
+}
+},
+{
+"tab": "gov_home",
+"sub": "lm_flow",
+"q": {
+"country": [
+"uk"
+],
+"forecast": [
+"0"
+],
+"weeks": [
+"26"
+]
+}
+},
+{
+"tab": "gov_home",
+"sub": "lm_flow",
+"q": {
+"country": [
+"ca"
+],
+"forecast": [
+"0"
+],
+"weeks": [
+"26"
 ]
 }
 },
@@ -213,52 +270,121 @@
 "sub": "lm_region",
 "q": {
 "country": [
-"us"
+"india"
+],
+"limit": [
+"50"
+]
+}
+},
+{
+"tab": "gov_compare",
+"sub": "lm_region",
+"q": {
+"country": [
+"uk"
+],
+"limit": [
+"50"
+]
+}
+},
+{
+"tab": "gov_compare",
+"sub": "lm_region",
+"q": {
+"country": [
+"ca"
+],
+"limit": [
+"50"
 ]
 }
 },
 {
 "tab": "gov_fdi",
-"sub": "lm_regions",
-"q": {
-"regions": [
-"city:bengaluru,city:new york,city:london,city:singapore"
-]
-}
-},
-{
-"tab": "gov_fdi",
-"sub": "lm_flow",
-"q": {
-"by": [
-"city"
-],
-"forecast": [
-"0"
-],
-"keys": [
-"bengaluru,new york,london,singapore"
-],
-"weeks": [
-"26"
-]
-}
-},
-{
-"tab": "gov_clusters",
 "sub": "lm_fdi",
 "q": {
+"country": [
+"us"
+],
+"limit": [
+"100"
+],
+"peers": [
+"country:india,country:uk,country:ca"
+]
+}
+},
+{
+"tab": "gov_skills",
+"sub": "lm_breakdown",
+"q": {
+"by": [
+"category,state"
+],
+"limit": [
+"15"
+],
 "country": [
 "us"
 ]
 }
 },
 {
-"tab": "gov_forecast",
+"tab": "gov_skills",
+"sub": "lm_skills",
+"q": {
+"limit": [
+"60"
+],
+"min_roles": [
+"5"
+],
+"country": [
+"us"
+]
+}
+},
+{
+"tab": "gov_skills",
+"sub": "lm_breakdown",
+"q": {
+"by": [
+"education"
+],
+"country": [
+"us"
+]
+}
+},
+{
+"tab": "gov_skills",
+"sub": "lm_breakdown",
+"q": {
+"by": [
+"yoe"
+],
+"country": [
+"us"
+]
+}
+},
+{
+"tab": "gov_clusters",
 "sub": "lm_clusters",
 "q": {
 "candidates": [
-"country"
+"state"
+],
+"limit": [
+"60"
+],
+"min_roles": [
+"100"
+],
+"w_balance": [
+"0"
 ],
 "w_competition": [
 "2"
@@ -271,6 +397,33 @@
 ],
 "w_growth": [
 "3"
+],
+"within": [
+"us"
+]
+}
+},
+{
+"tab": "gov_forecast",
+"sub": "lm_flow",
+"q": {
+"country": [
+"us"
+],
+"forecast": [
+"8"
+],
+"weeks": [
+"26"
+]
+}
+},
+{
+"tab": "gov_evidence",
+"sub": "lm_coverage",
+"q": {
+"country": [
+"us"
 ]
 }
 },

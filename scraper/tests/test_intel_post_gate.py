@@ -23,10 +23,19 @@ class PostRouteIsGated(unittest.TestCase):
         self.src = DASH.read_text(encoding="utf-8").replace("\r\n", "\n")
 
     def test_post_portfolio_route_runs_the_shared_checks(self):
-        i = self.src.index('"lm_portfolio_skills", "lm_radar"):')
+        i = self.src.index('"lm_portfolio_skills", "lm_radar", "lm_changes"):')
         block = self.src[i:i + 2500]
         self.assertIn("self.intel_seat_checks(seat_ent, sub, q)", block)
         self.assertLess(block.index("intel_seat_checks"), block.index("intel_cached(conn, sub, q)"))
+
+    def test_memo_route_checks_audience_and_viewer_before_anything_is_made(self):
+        i = self.src.index('if path == "/api/intel/memo":')
+        block = self.src[i:self.src.index('if path == "/api/intel/coverage-request":', i)]
+        gate, seat, viewer, make = (block.index(x) for x in ("self.refuse_anonymous_write(", 'self.intel_seat_checks(seat_ent, "lm_company"',
+                                                             'seat.get("role") == "viewer"', "memos.create("))
+        self.assertTrue(gate < seat < viewer < make)
+        self.assertLess(viewer, block.index("memos.change("))
+        self.assertIn("}, 403)", block[viewer:viewer + 260])
 
     def test_get_route_uses_the_same_helper(self):
         self.assertIn("query, refused = self.intel_seat_checks(seat_ent, sub, query)", self.src)

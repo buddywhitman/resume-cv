@@ -111,6 +111,31 @@ def compute_all(conn) -> dict:
     return out
 
 
+def known_before(conn, tools: list, d0) -> set:
+    """Which of `tools` the tagger already produced in the LOOKBACK days up to `d0`, sampled weekly.
+    One it learned later has no "before", so its first mention proves nothing."""
+    days = [d0 - datetime.timedelta(days=i) for i in range(0, LOOKBACK + 1, 7)]
+    out: set = set()
+    with conn.cursor() as cur:
+        for t in tools:
+            cur.execute("SELECT EXISTS (SELECT 1 FROM company_daily WHERE snapshot_date = ANY(%s) AND by_skill ? %s)", (days, t))
+            if cur.fetchone()[0]:
+                out.add(t)
+    return out
+
+
+def named_before(conn, companies: list, tools: list, d0) -> set:
+    """Of `companies`, those with a role naming any of `tools` on any day of the LOOKBACK days up to
+    `d0`, whether or not that role is still open. The rule compute_all applies to every tool."""
+    if not companies or not tools:
+        return set()
+    with conn.cursor() as cur:
+        cur.execute("""SELECT DISTINCT company FROM company_daily WHERE company = ANY(%s)
+                       AND snapshot_date BETWEEN %s AND %s AND by_skill ?| %s""",
+                    (companies, d0 - datetime.timedelta(days=LOOKBACK), d0, tools))
+        return {r[0] for r in cur.fetchall()}
+
+
 class Unavailable(Exception):
     """No result for this tool yet: the route answers 503 with Retry-After, never 404."""
 

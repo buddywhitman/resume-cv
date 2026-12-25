@@ -56,6 +56,9 @@ def collect(cur, user_id: int, clerk_id: str) -> dict:
     cols = [d.name for d in cur.description]
     row = cur.fetchone()
     data["account"] = dict(zip(cols, row)) if row else {}
+    if "edu_employers" in have:
+        import edu_employers
+        data["edu_employers"] = edu_employers.export(cur, clerk_id, data["account"].get("email") or "")
     return data
 
 

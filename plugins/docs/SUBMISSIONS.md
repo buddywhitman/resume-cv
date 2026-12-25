@@ -151,8 +151,7 @@ Portal: https://claude.ai/directory/manage, **Submit new**, **MCP connector**. A
   save roles and record each status (applied, interviews, offer) by saying so; (3) researching
   whether and what an employer is hiring, and following it for new roles; (4) hiring-market
   questions such as how many open roles ask for a skill in a city. Prerequisites: an Employed
-  account (profile, feed and tracker free; search tools have a free trial, Pro or Ultimate for
-  regular use). Writes only to the signed-in person's own profile, tracker and alerts.
+  account on a Pro or Ultimate plan (give reviewers an account with one). Writes only to the signed-in person's own profile, tracker and alerts.
 - **Company**: Guaq AI, https://jobs.guaqai.me, primary contact support@guaqai.me.
 - **Authentication**: OAuth with dynamic client registration. Tools need auth from the start.
   **Additional request headers**: leave empty. Everything rides on the OAuth bearer token; there

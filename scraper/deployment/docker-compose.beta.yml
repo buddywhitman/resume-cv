@@ -23,6 +23,10 @@ services:
     # Host networking, same as production: the app binds its own port, and Postgres is reached the
     # same way. 8051 keeps it clear of production's 8050.
     network_mode: "host"
+    # Without this a container takes /etc/docker/daemon.json's list, whose first server
+    # (192.168.1.1) stopped answering: every name lookup waited 3 s (found 25 Dec 2026).
+    dns: ["1.1.1.1", "8.8.8.8"]
+    dns_opt: ["timeout:2", "attempts:2"]
     working_dir: /app
     entrypoint: ["tini", "--"]
     command: ["python", "dashboard.py", "--port", "8051"]

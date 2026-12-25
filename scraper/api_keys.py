@@ -169,6 +169,14 @@ def active_key_count(conn, clerk_id: str = "", org_key: str = "") -> int:
     return sum(1 for k in list_keys(conn, clerk_id, org_key) if not k.get("revoked_at"))
 
 
+def is_personal(conn, key_id: int, clerk_id: str) -> bool:
+    """Whether the key is this person's own and not an organisation's."""
+    with conn.cursor() as cur:
+        cur.execute("SELECT 1 FROM api_keys WHERE id = %s AND clerk_id = %s AND COALESCE(org_key, '') = '';",
+                    (key_id, clerk_id))
+        return cur.fetchone() is not None
+
+
 def revoke(conn, key_id: int, clerk_id: str = "", org_key: str = "") -> bool:
     """Revocation is scoped to the owner: knowing a key's row id is not authorisation."""
     with conn.cursor() as cur:
@@ -360,8 +368,8 @@ def identify(conn, raw_key: str) -> str:
     """The person a key or OAuth token belongs to, for the /v1/me routes, or AuthError.
 
     Not verify(): reading and editing your own profile and tracker is not an API call
-    against the index, so it is neither plan-gated nor charged to the daily quota. A free
-    account that connects Claude or ChatGPT can still finish onboarding there. An
+    against the index, so it is not charged to the daily quota. It does need a plan with API
+    access (_require_paid): the feed here would otherwise get round the free tier's cap. An
     organisation key has no person behind it, so it is refused rather than guessed.
     """
     if raw_key and raw_key.startswith("guaq_oauth_"):

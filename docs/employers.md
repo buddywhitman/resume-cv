@@ -1,0 +1,76 @@
+# Employer workspace (`/employers`)
+
+Applicant review beside an employer's ATS (Ashby or Frappe HR). Public page signed out, queue signed in.
+
+| File | What it holds |
+| --- | --- |
+| `scraper/employer_pilot.py` | ATS reads, sync, role policy, all employer tables, retention, referral settlement |
+| `scraper/employer_queue.py` | the queue, one applicant, decisions, access log, export; `read()` and `write()` are the whole API |
+| `scraper/evidence_share.py` | evidence an applicant chooses to share: asking, the draft, the frozen copy, withdrawal |
+| `scraper/evidence_page.html` / `.js` | the applicant's page, `/evidence#<token>` |
+| `scraper/evidence_view.js` | `renderEvidence()`, the one component both sides see |
+| `scraper/employer_workspace.html` / `.js` | the page |
+| `scraper/tests/test_employer_pilot.py`, `test_evidence_share.py`, `test_employer_workspace_e2e.py` | need Postgres: `EMPLOYER_PILOT_TEST_DSN` |
+
+## Rules the code keeps
+
+1. **Nothing fetched without consent.** A sync reads the ATS only. Links an applicant typed are stored as typed and
+   never opened. `fingerprint()` exists for a consent flow and is not called by a sync.
+2. **The order is the wait.** `employer_queue._rows` sorts by days waiting. Evidence and requirement results are
+   filters a person applies and can see. A test shuffles them and expects the same order.
+3. **A person decides, one applicant at a time.** No call takes a list, none writes to the ATS. "Do not advance" has
+   no shortcut key and needs a job-related reason from the role's own list.
+4. **Unknown is not absent.** A form that did not load is `unreadable`, never "unanswered" or "none".
+5. **Names and answers are not stored.** Read live, held in process memory for 15 minutes (`hold_live`).
+   Answers are served only after the applicant was opened, so reading them is always on record.
+6. **State about a person never uses red or green.** The address holds ids and filter values only.
+
+## Records
+
+`employer_decisions` and `employer_access_log` are insert only. A trigger refuses UPDATE, DELETE and TRUNCATE outside
+`employer_purge()`. An undo is a new row pointing at the one it undoes. Rows carry the actor's email as a label and no
+foreign key to the seat, so deleting an account leaves the record readable. The median decision time is per role, needs
+ten decisions made after opening the applicant, and is never per person.
+
+Removal: `retention.py` (daily) removes applicants, with the notes, decisions and log about them, once their role has
+been closed longer than the role keeps them (90 days unless set). A complete sync that no longer lists someone counts
+once; the second removes them. A failed or capped sync removes nobody. `employer_removals` keeps counts only.
+Commissions are billing records and stay.
+
+## Evidence an applicant shares
+
+Asking creates one link per applicant, which the employer sends from its own ATS, so we never hold a contact detail.
+Asking covers everyone waiting at a stage. Asking one person needs a reason, and both are on record (`ask` rows).
+
+- The link is `/evidence#<token>`: after the `#` it reaches no server log and no other site. Only its hash is stored.
+  It lasts 14 days. The first browser that saves something holds it (a cookie); another device needs the same account.
+- `evidence_requests.draft` is the applicant's. `snapshot` is what the employer may read, and a CHECK allows it only
+  while the status is `shared`. Withdrawing empties it. A decision keeps the snapshot's hash, not its content.
+- The employer API gives four words: not asked, asked, shared, chose not to share. Opening the page is not among them.
+- `view()` makes the exact shape that is previewed, frozen and shared, and `evidence_view.js` draws it on both sides.
+- State and facts are computed here, never taken from the browser. "Backed" needs an item from the person's own
+  `work_evidence`. A pull request link whose author is another account reads "Needs an explanation". A GitHub failure
+  reads "Could not be read". Everything else is self-attested or private work, with the same look.
+- Account deletion, the retention purge and "Delete everything here" remove it from the employer's screen.
+
+## Setup and sync
+
+An admin picks a role and form questions from lists read from the ATS (`ats_roles`, `ats_questions`), ticks accepted
+answers, and can preview the last 20 applications before saving (`preview_role` reads them the way a sync does). A choice
+matches on option values, and a multi-select matches when any chosen option is accepted. Free text is stored with
+`show` and is always "to read", never failing. A `FieldError` names the field, so the page puts the message beside it.
+
+`sync_forever` runs in the dashboard process, which holds the ATS connections. Open roles are read every 30 minutes,
+one after another. Ashby's `syncToken` limits a scheduled read to what changed. Everyone is read again once a day, after
+the rules change, when a referral source is verified, while a form is unreadable, and whenever a person presses "Sync now".
+Only such a full read counts someone as gone. Provider calls happen with no database transaction open. At start,
+`reset_syncs` releases a sync the last process did not finish.
+
+Ashby needs `candidatesRead` and `jobsRead`. Frappe HR needs read on Job Applicant, Job Opening and Custom Field.
+
+## API
+
+`GET /api/employers?org_key=&view=`: `queue` (default; `role, page, active, decision, stage, req, evidence, waiting,
+source`), `names`, `applicant`, `answers`, `ats`; admin only: `export`, `setup`, `form`. `POST /api/employers` with `action`: `decide`, `ask-evidence` (admin,
+analyst), `preview-role`, `save-role`, `sync`, `confirm-start` (admin). `POST /api/evidence-request` with `token` and
+`action` (`open, save, share, decline, withdraw, download, delete`) is the applicant's side. Provider failures answer 424, because 5xx bodies are replaced.

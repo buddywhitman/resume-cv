@@ -29,8 +29,10 @@ reloads in the workspace are cache reads.
 from __future__ import annotations
 
 import datetime as _dt
+import hashlib
 import json
 import math
+import os
 import random
 import re
 import threading
@@ -46,6 +48,9 @@ import public_api
 
 # Dimensions stored as JSONB maps on company_daily. Interpolated into SQL only through
 # this whitelist.
+# A day an employer was read to the end. Partial reads only add roles, so a change measured from or
+# to one is our reading; days before read_state existed count as read when they were observed.
+WHOLE_READ = "COALESCE(read_state, 'complete') = 'complete'"
 DIM_COLUMNS = {
     "function": "by_function",
     "seniority": "by_seniority",
@@ -237,34 +242,228 @@ def _coverage_excluded(conn, d1, d7, dn) -> tuple[list, list]:
     return x7, xn
 
 
-def tickers(conn, days: int = 30) -> dict:
-    """The ticker universe with today's open roles and same-store change over 7 and N days."""
-    days = _days(days)
+# ---- One definition of change (hiring_signals.change) ---------------------------------------
+_UNIVERSE_MEMO: dict = {}
+_UNIVERSE_LOCK = threading.Lock()
+UNIVERSE_TTL = 1800
+
+
+def load_panel(conn, companies: Optional[list], days: int, until=None):
+    """hiring_signals.Panel for these employers over the `days` (and two weeks of slack) ending
+    `until`: read days only, and the days their boards first appeared."""
+    import hiring_signals
+    with conn.cursor() as cur:
+        cur.execute("""
+            SELECT company, snapshot_date, open_roles, opened FROM company_daily
+            WHERE company = ANY(%(cos)s) AND observed AND """ + WHOLE_READ + """
+              AND snapshot_date > COALESCE(%(d)s::date, CURRENT_DATE) - %(n)s
+              AND snapshot_date <= COALESCE(%(d)s::date, CURRENT_DATE);
+        """, {"cos": companies, "d": until, "n": days + 14})
+        rows = cur.fetchall()
+        cur.execute("SELECT company, snapshot_date, decided_at::date FROM panel_steps WHERE status = 'employer' "
+                    "AND company = ANY(%s);", (companies,))
+        confirmed = {(co, d): known for co, d, known in cur.fetchall()}
+    return hiring_signals.Panel(rows, board_days(conn, companies), confirmed)
+
+
+def board_days(conn, companies: list) -> dict:
+    """{employer: [days our reading of it changed]} over the longest window: a board first produced
+    a posting, or a board's config or reader changed (company_daily.reader_changed; before that
+    was recorded, data/reader_changes.json from git)."""
+    out = _first_posting_days(conn, companies)
+    for co, days in _reader_change_days(conn, companies).items():
+        out.setdefault(co, []).extend(days)
+    return out
+
+
+_READER_CHANGES: dict = {}
+_SOURCES_MEMO: dict = {}
+
+
+def _past_reader_changes() -> dict:
+    if not _READER_CHANGES:
+        try:
+            with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "reader_changes.json"), encoding="utf-8") as f:
+                _READER_CHANGES.update(json.load(f))
+        except (OSError, ValueError):
+            _READER_CHANGES.update(methods={}, targets={})
+    return _READER_CHANGES
+
+
+def employer_sources(conn) -> dict:
+    """{employer: [(target, reader, source)]}: the boards behind each employer with an open role.
+    `source` is the feed when one target carries SHARED_MIN or more employers, else the vendor."""
+    from hiring_signals import SHARED_MIN
+    key, hit = panel_version(conn), _SOURCES_MEMO.get("v")
+    if hit and hit[0] == key and time.time() - hit[1] < UNIVERSE_TTL:
+        return hit[2]
+    with conn.cursor() as cur:
+        cur.execute("SELECT j.company, j.target_id, COALESCE(h.scrape_method, ''), COUNT(*) FROM jobs j "
+                    "LEFT JOIN target_health h USING (target_id) WHERE j.is_active AND j.target_id IS NOT NULL "
+                    "AND j.company IS NOT NULL GROUP BY 1, 2, 3 ORDER BY 1, 4 DESC, 2;")
+        rows = cur.fetchall()
+    size: dict = {}
+    for _co, t, _m, _n in rows:
+        size[t] = size.get(t, 0) + 1
+    out: dict = {}
+    for co, t, m, _n in rows:
+        out.setdefault(co, []).append((t, m, "feed:" + t if size[t] >= SHARED_MIN else m))
+    _SOURCES_MEMO["v"] = (key, time.time(), out)
+    return out
+
+
+def _reader_change_days(conn, companies: Optional[list] = None) -> dict:
+    """{employer: [days a board's config or reader changed]}, for these employers or for all."""
+    out: dict = {}
+    with conn.cursor() as cur:
+        cur.execute("SELECT MIN(snapshot_date) FROM panel_coverage WHERE read_states IS NOT NULL")
+        recorded = cur.fetchone()[0]
+        if recorded:
+            cur.execute("SELECT company, snapshot_date FROM company_daily WHERE reader_changed AND snapshot_date >= %s"
+                        + (" AND company = ANY(%s)" if companies is not None else ""),
+                        (recorded, companies) if companies is not None else (recorded,))
+            for co, d in cur.fetchall():
+                out.setdefault(co, []).append(d)
+    past = _past_reader_changes()
+    if past["methods"] or past["targets"]:
+        src = employer_sources(conn)
+        for co in (companies if companies is not None else src):
+            for t, m, _s in src.get(co, ()):
+                days = [_dt.date.fromisoformat(d) for d in past["targets"].get(t, []) + past["methods"].get(m, [])]
+                days = [d for d in days if not recorded or d < recorded]
+                if days:
+                    out.setdefault(co, []).extend(days)
+    return out
+
+
+def _first_posting_days(conn, companies: list) -> dict:
+    out: dict = {}
+    if len(companies) > 200 and (v := panel_version(conn)):
+        want = set(companies)
+        for d, cos in _new_boards(conn, v).items():
+            for co in cos & want:
+                out.setdefault(co, []).append(d)
+        return out
+    with conn.cursor() as cur:
+        cur.execute(_nb_sql("AND company = ANY(%(cos)s)"), {"days": MAX_DAYS, "cos": companies})
+        for co, d in cur.fetchall():
+            out.setdefault(co, []).append(d)
+    return out
+
+
+def panel_version(conn) -> Optional[int]:
+    """Moves on any write to company_daily. None on a database without the triggers."""
+    with conn.cursor() as cur:
+        cur.execute("SELECT to_regclass('panel_versions')")
+        if not cur.fetchone()[0]:
+            return None
+        cur.execute("SELECT MAX(version) FROM panel_versions")
+        return cur.fetchone()[0]
+
+
+def latest_day(conn):
+    """The newest day that was properly measured, as a date (LATEST_OBSERVED_SQL)."""
     with conn.cursor() as cur:
         cur.execute(LATEST_OBSERVED_SQL)
-        d1 = cur.fetchone()[0]
-        if not d1:
-            return {"as_of": None, "tickers": []}
-        d7, dn = _window_days(cur, d1, days)
-    x7, xn = _coverage_excluded(conn, d1, d7, dn)
+        return cur.fetchone()[0]
+
+
+def universe(conn) -> dict:
+    """Every listed name, week by week, tested against each other: what the Screener, Signals,
+    the watchlist mail and the export read. Computed once per panel version.
+
+    {"day", "panel", "groups": {ticker: [employers]}, "sectors", "weekly", "now": the tested week
+    ending on the newest measured day}"""
+    import hiring_signals as hs
+    day, version = latest_day(conn), panel_version(conn)
+    with conn.cursor() as cur:
+        cur.execute("SELECT upper(ticker), raw_company, sector FROM company_entities WHERE ticker IS NOT NULL ORDER BY 1, 2")
+        mapping = cur.fetchall()
+    key = (day, version, hash(tuple(tuple(m) for m in mapping)))
+    with _UNIVERSE_LOCK:
+        hit = _UNIVERSE_MEMO.get("u")
+        if hit and hit[0] == key and time.time() - hit[1] < UNIVERSE_TTL:
+            return hit[2]
+        groups, sectors = {}, {}
+        for t, co, sec in mapping:
+            groups.setdefault(t, []).append(co)
+            sectors[t] = min(filter(None, (sectors.get(t), sec)), default=None)
+        u = {"day": day, "groups": groups, "sectors": sectors, "panel": None, "weekly": None, "now": None}
+        if day and groups:
+            panel = u["panel"] = load_panel(conn, sorted({m[1] for m in mapping}), MAX_DAYS, day)
+            def shared(end, n):
+                return shared_moves(conn, end, n)["ratios"]
+            wk = u["weekly"] = hs.weekly(panel, groups, sectors, day, shared=shared)
+            rows = [{"name": t, "sector": sectors[t], **hs.change(panel, cos, day, 7, shared=shared(day, 7))}
+                    for t, cos in groups.items()]
+            # The current week is judged on the weeks that ended before it began.
+            start = (day - _dt.timedelta(days=7)).isoformat()
+            u["now"] = hs.test_week(rows, {t: [w for w in h if w["end"] <= start] for t, h in wk["history"].items()})
+        _UNIVERSE_MEMO["u"] = (key, time.time(), u)
+        return u
+
+
+_SHARED_MEMO: dict = {}
+
+
+def shared_moves(conn, end, days: int) -> dict:
+    """hiring_signals.shared_moves over every employer for the window ending `end`:
+    {"groups": {source: ...}, "ratios": {employer: ratio}}. Kept per pair of panel days."""
+    import hiring_signals as hs
+    base, version = end - _dt.timedelta(days=days), None
+    with conn.cursor() as cur:
+        cur.execute("SELECT to_regclass('panel_versions')")
+        if cur.fetchone()[0]:
+            cur.execute("SELECT MAX(version) FROM panel_versions WHERE snapshot_date BETWEEN %s AND %s OR snapshot_date BETWEEN %s AND %s",
+                        (base - _dt.timedelta(days=hs.TOL_DAYS), base, end - _dt.timedelta(days=hs.TOL_DAYS), end))
+            version = cur.fetchone()[0]
+        hit = _SHARED_MEMO.get((end, days))
+        if hit and hit[0] == version:
+            return hit[1]
+        cur.execute(f"""
+            WITH n AS (SELECT DISTINCT ON (company) company, open_roles FROM company_daily
+                       WHERE snapshot_date > %(e)s::date - 3 AND snapshot_date <= %(e)s AND observed AND {WHOLE_READ}
+                       ORDER BY company, snapshot_date DESC),
+                 t AS (SELECT DISTINCT ON (company) company, open_roles FROM company_daily
+                       WHERE snapshot_date > %(b)s::date - 3 AND snapshot_date <= %(b)s AND observed AND {WHOLE_READ}
+                       ORDER BY company, snapshot_date DESC)
+            SELECT company, t.open_roles, n.open_roles FROM n JOIN t USING (company) WHERE t.open_roles >= 10;
+        """, {"e": end, "b": base})
+        rows = cur.fetchall()
+    src = employer_sources(conn)
+    ours = {co for co, ds in _reader_change_days(conn).items() if any(base < d <= end for d in ds)}
+    groups = hs.shared_moves((co, src[co][0][2], b, a) for co, b, a in rows if co in src and co not in ours)
+    out = {"groups": groups, "ratios": {co: groups[bs[0][2]]["ratio"] for co, bs in src.items() if bs[0][2] in groups}}
+    if len(_SHARED_MEMO) > 200:
+        _SHARED_MEMO.clear()
+    _SHARED_MEMO[(end, days)] = (version, out)
+    return out
+
+
+def source_label(conn, source: str) -> str:
+    """A source in words: the feed's own name, or the vendor."""
+    if source.startswith("feed:"):
+        with conn.cursor() as cur:
+            cur.execute("SELECT name FROM target_health WHERE target_id = %s", (source[5:],))
+            r = cur.fetchone()
+        return (r[0] if r else None) or source[5:]
+    return re.sub(r"_(api|html|ats)$", "", source).replace("_", " ").title()
+
+
+def tickers(conn, days: int = 30) -> dict:
+    """The ticker universe with today's open roles and the same-store change over 7 and N days."""
+    import hiring_signals as hs
+    days = _days(days)
+    u = universe(conn)
+    d1 = u["day"]
+    if not d1:
+        return {"as_of": None, "tickers": []}
     with conn.cursor() as cur:
         cur.execute("""
             WITH m AS (SELECT raw_company, upper(ticker) AS ticker, canonical, exchange, country, parent,
                               sector, industry, sector_source, market_cap_usd, cap_band,
                               employees, employee_band, founded_year, size_as_of
-                       FROM company_entities WHERE ticker IS NOT NULL),
-            snap AS (
-                SELECT m.ticker, c.snapshot_date, c.company, c.open_roles, c.observed
-                FROM m JOIN company_daily c ON c.company = m.raw_company
-                WHERE c.snapshot_date IN (%(d1)s, %(d7)s, %(dn)s)
-            ),
-            now_ AS (SELECT ticker, company, open_roles FROM snap WHERE snapshot_date = %(d1)s),
-            nowo AS (SELECT ticker, company, open_roles FROM snap
-                     WHERE snapshot_date = %(d1)s AND observed),
-            w7 AS (SELECT ticker, company, open_roles FROM snap
-                   WHERE snapshot_date = %(d7)s AND observed AND company <> ALL(%(x7)s)),
-            wn AS (SELECT ticker, company, open_roles FROM snap
-                   WHERE snapshot_date = %(dn)s AND observed AND company <> ALL(%(xn)s))
+                       FROM company_entities WHERE ticker IS NOT NULL)
             SELECT m.ticker, MIN(m.canonical) AS name, MIN(m.exchange) AS exchange,
                    MIN(m.country) AS country, MIN(m.parent) AS parent,
                    MIN(m.sector) AS sector, MIN(m.industry) AS industry,
@@ -273,21 +472,25 @@ def tickers(conn, days: int = 30) -> dict:
                    MAX(m.employees) AS employees, MIN(m.employee_band) AS employee_band,
                    MIN(m.founded_year) AS founded_year, MAX(m.size_as_of) AS size_as_of,
                    COUNT(DISTINCT m.raw_company) AS companies,
-                   (SELECT COALESCE(SUM(open_roles), 0) FROM now_ WHERE now_.ticker = m.ticker) AS open_roles,
-                   (SELECT SUM(n.open_roles) FROM nowo n JOIN w7 USING (ticker, company) WHERE n.ticker = m.ticker) AS now_7,
-                   (SELECT SUM(w7.open_roles) FROM nowo n JOIN w7 USING (ticker, company) WHERE n.ticker = m.ticker) AS then_7,
-                   (SELECT SUM(n.open_roles) FROM nowo n JOIN wn USING (ticker, company) WHERE n.ticker = m.ticker) AS now_n,
-                   (SELECT SUM(wn.open_roles) FROM nowo n JOIN wn USING (ticker, company) WHERE n.ticker = m.ticker) AS then_n
-            FROM m GROUP BY m.ticker ORDER BY open_roles DESC;
-        """, {"d1": d1, "d7": d7, "dn": dn, "x7": x7, "xn": xn})
+                   COALESCE(SUM(c.open_roles), 0) AS open_roles
+            FROM m LEFT JOIN company_daily c ON c.company = m.raw_company AND c.snapshot_date = %(d1)s
+            GROUP BY m.ticker ORDER BY open_roles DESC;
+        """, {"d1": d1})
         rows = _rows(cur)
+    left_out = 0
     for r in rows:
-        r["chg_7_pct"] = _pct(r.pop("then_7"), r.pop("now_7"))
-        r[f"chg_{days}_pct"] = _pct(r.pop("then_n"), r.pop("now_n"))
+        r["open_roles"] = int(r["open_roles"])
+        cos = u["groups"].get(r["ticker"], [])
+        c7 = hs.change(u["panel"], cos, d1, 7, shared=shared_moves(conn, d1, 7)["ratios"])
+        cn = hs.change(u["panel"], cos, d1, days, shared=shared_moves(conn, d1, days)["ratios"])
+        r["chg_7_pct"], r[f"chg_{days}_pct"] = c7["chg_pct"], cn["chg_pct"]
+        r["change_7"], r[f"change_{days}"] = c7, cn
+        r["mark"] = c7["mark"]
+        left_out += c7["mark"] in ("our_change", "checking")
     return {"as_of": d1.isoformat(), "window_days": days, "tickers": rows,
-            "excluded_coverage_events": {"7d": len(x7), f"{days}d": len(xn)},
-            "note": "Changes are same-store: only companies observed on both dates count, and a "
-                    "board we added or repaired inside the window is left out of that window."}
+            "excluded_coverage_events": {"7d": left_out},
+            "note": "Changes compare the same employers at both dates. An employer whose number moved because "
+                    "of our own reading is left out; when too little is left the change is blank and `mark` says why."}
 
 
 # Grouping level -> entity-key prefix. Size bands come from a market-data source, so
@@ -313,7 +516,7 @@ def sectors(conn, days: int = 30, level: str = "sector") -> dict:
         cur.execute(f"""
             WITH m AS (SELECT raw_company, {col} AS g, sector, {inf} AS inf
                        FROM company_entities WHERE {col} IS NOT NULL),
-            c AS (SELECT c.snapshot_date, c.company, c.open_roles, c.observed, m.g
+            c AS (SELECT c.snapshot_date, c.company, c.open_roles, c.observed AND {WHOLE_READ} AS observed, m.g
                   FROM company_daily c JOIN m ON m.raw_company = c.company
                   WHERE c.snapshot_date IN (%(d1)s, %(d7)s, %(dn)s)),
             now_ AS (SELECT g, company, open_roles FROM c WHERE snapshot_date = %(d1)s),
@@ -372,6 +575,12 @@ _STEP_SQL = ("((cu.tot >= 2 * p.tot AND cu.tot - p.tot >= {m}) OR "
              "(cu.tot * 3 <= 2 * p.tot AND p.tot - cu.tot >= {b}))").format(m=STEP_MIN, b=BIG_STEP_MIN)
 
 
+# The same step, unless the pages behind it were checked and the change is the employer's own
+# (market_panel.adjudicate_steps moves the day's panel version when it decides).
+_UNCONFIRMED_STEP_SQL = ("(" + _STEP_SQL + " AND NOT EXISTS (SELECT 1 FROM panel_steps ps WHERE ps.company = cu.company "
+                         "AND ps.snapshot_date = cu.snapshot_date AND ps.status = 'employer'))")
+
+
 # A company whose TOTAL open roles barely moved (within 5%) while the count under this
 # dimension key jumped by 25% and at least TAG_STEP_MIN is a TAGGING change, not hiring: a
 # description re-read or re-tag changed what the tags say about roles we already had
@@ -401,77 +610,66 @@ def _chain_step(idx: float, before, after) -> float:
     return idx
 
 
-def series(conn, companies: Optional[list] = None, days: int = 30, dim: Optional[str] = None,
-           key: str = "") -> dict:
-    """Daily same-store index plus raw level for one entity (or the whole market).
-
-    `level` is the plain sum over companies observed that day; `index` is the chained
-    same-store index; `opened`/`closed` are gross flows (whole-entity only).
-    """
-    days = _days(days)
-    col = _dim(dim)
-    if col and not key:
-        raise ValueError(f"{dim} needs a key, for example key=engineering")
+def _series_sql(col: Optional[str], days_cte: str, nb_cte: str, rows_filter: str) -> str:
+    """One row per day: the level and flows of the observed employers, and the same-store sums
+    (`before`, `after`) over the pairs of days in `dates`. `days_cte` gives dates(snapshot_date,
+    prev), `nb_cte` gives nb(company, d); both callers share every rule in between."""
     val = _value_sql(col)
-    co_filter = "AND c.company = ANY(%(cos)s)" if companies else ""
-    jobs_filter = "AND company = ANY(%(cos)s)" if companies else ""
-    params = {"days": days, "key": key, "cos": companies or []}
     tag_filter = f"AND NOT {_TAG_STEP_SQL}" if col else ""
-    with conn.cursor() as cur:
-        cur.execute(f"""
+    return f"""
             WITH d AS (
                 SELECT c.snapshot_date, c.company, {val} AS v, c.open_roles AS tot,
-                       c.opened, c.closed, c.observed
+                       c.opened, c.closed, c.observed,
+                       c.observed AND COALESCE(c.read_state, 'complete') = 'complete' AS whole,
+                       COALESCE(c.reader_changed, FALSE) AS rc
                 FROM company_daily c
-                WHERE c.snapshot_date >= CURRENT_DATE - %(days)s {co_filter}
+                WHERE {rows_filter}
             ),
-            dates AS (
-                SELECT snapshot_date, LAG(snapshot_date) OVER (ORDER BY snapshot_date) AS prev
-                FROM (SELECT DISTINCT snapshot_date FROM d) x
-            ),
+            dates AS ({days_cte}),
             lvl AS (
                 SELECT snapshot_date, SUM(v) FILTER (WHERE observed) AS level,
                        SUM(opened) FILTER (WHERE observed) AS opened,
                        SUM(closed) FILTER (WHERE observed) AS closed,
                        COUNT(*) FILTER (WHERE observed) AS observed_companies,
                        COUNT(*) AS companies
-                FROM d GROUP BY 1
+                FROM d WHERE snapshot_date IN (SELECT snapshot_date FROM dates) GROUP BY 1
             ),
             -- The day each careers board first produced a posting, per company. On that day
             -- a company's count jumps because WE started reading a new source (or repaired
             -- a broken one), so its ratio for that day is left out of the chain.
-            nb AS (
-                SELECT company, (MIN(scraped_at))::date AS d
-                FROM jobs
-                WHERE target_id IS NOT NULL {jobs_filter}
-                GROUP BY company, target_id
-                HAVING MIN(scraped_at) >= CURRENT_DATE - (%(days)s + 1)
-            ),
+            nb AS ({nb_cte}),
             ss AS (
                 SELECT dt.snapshot_date, SUM(p.v) AS before, SUM(cu.v) AS after
                 FROM dates dt
-                JOIN d cu ON cu.snapshot_date = dt.snapshot_date AND cu.observed
-                JOIN d p  ON p.snapshot_date = dt.prev AND p.company = cu.company AND p.observed
+                JOIN d cu ON cu.snapshot_date = dt.snapshot_date AND cu.whole
+                JOIN d p  ON p.snapshot_date = dt.prev AND p.company = cu.company AND p.whole
                 WHERE NOT EXISTS (SELECT 1 FROM nb WHERE nb.company = cu.company
                                     AND nb.d > dt.prev AND nb.d <= dt.snapshot_date)
-                  AND NOT {_STEP_SQL}
+                  AND NOT cu.rc
+                  AND NOT {_UNCONFIRMED_STEP_SQL}
                   {tag_filter}
                 GROUP BY 1
             ),
             ts AS (
                 SELECT dt.snapshot_date, COUNT(*) AS tag_steps
                 FROM dates dt
-                JOIN d cu ON cu.snapshot_date = dt.snapshot_date AND cu.observed
-                JOIN d p  ON p.snapshot_date = dt.prev AND p.company = cu.company AND p.observed
+                JOIN d cu ON cu.snapshot_date = dt.snapshot_date AND cu.whole
+                JOIN d p  ON p.snapshot_date = dt.prev AND p.company = cu.company AND p.whole
                 WHERE {_TAG_STEP_SQL if col else "FALSE"}
                 GROUP BY 1
             ),
             st AS (
                 SELECT dt.snapshot_date, COUNT(*) AS steps
                 FROM dates dt
-                JOIN d cu ON cu.snapshot_date = dt.snapshot_date AND cu.observed
-                JOIN d p  ON p.snapshot_date = dt.prev AND p.company = cu.company AND p.observed
-                WHERE {_STEP_SQL}
+                JOIN d cu ON cu.snapshot_date = dt.snapshot_date AND cu.whole
+                JOIN d p  ON p.snapshot_date = dt.prev AND p.company = cu.company AND p.whole
+                WHERE {_UNCONFIRMED_STEP_SQL}
+                GROUP BY 1
+            ),
+            rc AS (
+                SELECT dt.snapshot_date, COUNT(*) AS reader_changes
+                FROM dates dt JOIN d cu ON cu.snapshot_date = dt.snapshot_date AND cu.rc
+                WHERE dt.prev IS NOT NULL
                 GROUP BY 1
             ),
             br AS (
@@ -482,12 +680,175 @@ def series(conn, companies: Optional[list] = None, days: int = 30, dim: Optional
             )
             SELECT l.snapshot_date AS d, l.level, l.opened, l.closed, l.observed_companies,
                    l.companies, ss.before, ss.after, COALESCE(br.new_board_companies, 0) AS breaks,
-                   COALESCE(st.steps, 0) AS steps, COALESCE(ts.tag_steps, 0) AS tag_steps
+                   COALESCE(st.steps, 0) AS steps, COALESCE(ts.tag_steps, 0) AS tag_steps,
+                   COALESCE(rc.reader_changes, 0) AS reader_changes
             FROM lvl l LEFT JOIN ss USING (snapshot_date) LEFT JOIN br USING (snapshot_date)
             LEFT JOIN st USING (snapshot_date) LEFT JOIN ts USING (snapshot_date)
+            LEFT JOIN rc USING (snapshot_date)
             ORDER BY 1;
-        """, params)
-        rows = _rows(cur)
+        """
+
+
+def _nb_sql(co_filter: str = "") -> str:
+    return f"""SELECT company, (MIN(scraped_at))::date AS d
+                FROM jobs
+                WHERE target_id IS NOT NULL {co_filter}
+                GROUP BY company, target_id
+                HAVING MIN(scraped_at) >= CURRENT_DATE - (%(days)s + 1)"""
+
+
+def _series_rows(conn, companies: Optional[list], days: int, col: Optional[str], key: str) -> list[dict]:
+    """The per-day rows straight from the panel, for one entity or (slowly) for the market."""
+    sql = _series_sql(
+        col, "SELECT snapshot_date, LAG(snapshot_date) OVER (ORDER BY snapshot_date) AS prev "
+             "FROM (SELECT DISTINCT snapshot_date FROM d) x",
+        _nb_sql("AND company = ANY(%(cos)s)" if companies else ""),
+        "c.snapshot_date >= CURRENT_DATE - %(days)s" + (" AND c.company = ANY(%(cos)s)" if companies else ""))
+    with conn.cursor() as cur:
+        cur.execute(sql, {"days": days, "key": key, "cos": companies or []})
+        return _rows(cur)
+
+
+# ---- The whole market, one day at a time --------------------------------------------------
+# The market series used to rescan the whole panel on every read (3.4 million rows; about 92 times
+# a day, up to 87 s each) although a past day changes only when somebody writes to it. Each day's
+# sums depend on that day's rows, the day before it, the boards that first appeared between the
+# two, and the rules in _series_sql. All four are in the signature stored with the result
+# (market_series_daily.source_sig), so a day is computed again exactly when one of them changed.
+_MARKET_LOCK = threading.Lock()
+_BOARDS_MEMO: dict = {}
+MARKET_FILL_DAYS = 30       # days computed in one statement, so a first fill stays under the timeout
+
+
+def _new_boards(conn, version: int) -> dict:
+    """{day: [companies whose board first produced a posting that day]} over the longest window.
+
+    The scan of `jobs` runs once per panel version. Boards that appeared since that scan's day
+    are read live, by index, because a scrape adds them before its snapshot is written."""
+    with conn.cursor() as cur:
+        cur.execute("SELECT CURRENT_DATE")
+        today = cur.fetchone()[0]
+        memo = _BOARDS_MEMO.get("v")
+        if not memo or memo[0] != version:
+            cur.execute(_nb_sql(), {"days": MAX_DAYS})
+            memo = _BOARDS_MEMO["v"] = (version, today, cur.fetchall())
+        cur.execute("""
+            SELECT company, MIN(scraped_at)::date FROM jobs j
+            WHERE target_id IS NOT NULL AND scraped_at >= %(d)s
+              AND NOT EXISTS (SELECT 1 FROM jobs o WHERE o.target_id = j.target_id
+                                AND o.company = j.company AND o.scraped_at < %(d)s)
+            GROUP BY company, target_id;""", {"d": memo[1]})
+        live = cur.fetchall()
+    out: dict = {}
+    for co, d in [r for r in memo[2] if r[1] < memo[1]] + live:
+        out.setdefault(d, set()).add(co)
+    return out
+
+
+def _market_rows(conn, days: int, dim: str, col: Optional[str], key: str) -> Optional[list[dict]]:
+    """The same rows as _series_rows(conn, None, ...), read from the stored days. None when the
+    panel has no versions (a database without the triggers), so the caller reads it directly."""
+    with conn.cursor() as cur:
+        cur.execute("SELECT to_regclass('panel_versions') IS NOT NULL AND to_regclass('market_series_daily') IS NOT NULL")
+        if not cur.fetchone()[0]:
+            return None
+        cur.execute("SELECT snapshot_date, version FROM panel_versions ORDER BY 1")
+        versions = cur.fetchall()
+        cur.execute("SELECT CURRENT_DATE - %s", (days,))
+        first = cur.fetchone()[0]
+    if not versions:
+        return None
+    boards = _new_boards(conn, max(v for _, v in versions))
+    sql = _series_sql(
+        col, "SELECT * FROM unnest(%(ds)s::date[], %(ps)s::date[]) AS t(snapshot_date, prev)",
+        "SELECT * FROM unnest(%(nbc)s::text[], %(nbd)s::date[]) AS t(company, d)",
+        "c.snapshot_date = ANY(%(need)s::date[])")
+    rule = hashlib.sha1(sql.encode()).hexdigest()[:12]
+    plan, prev, vprev = [], None, None
+    for d, v in versions:
+        if d >= first:
+            new = sorted((co, x) for x, cos in boards.items() if (prev is None or x > prev) and x <= d for co in cos)
+            sig = hashlib.sha1(repr((rule, v, prev, vprev, new)).encode()).hexdigest()
+            plan.append((d, prev, sig, new))
+        prev, vprev = d, v
+    with conn.cursor() as cur:
+        cur.execute("SELECT snapshot_date, source_sig, result FROM market_series_daily "
+                    "WHERE dim = %s AND key = %s AND snapshot_date >= %s", (dim, key, first))
+        have = {r[0]: (r[1], r[2]) for r in cur.fetchall()}
+    got = {d: have[d][1] for d, _p, sig, _n in plan if d in have and have[d][0] == sig}
+    todo = [p for p in plan if p[0] not in got]
+    wrote = False
+    for i in range(0, len(todo), MARKET_FILL_DAYS):
+        part = todo[i:i + MARKET_FILL_DAYS]
+        nb = [x for _d, _p, _s, new in part for x in new]
+        with conn.cursor() as cur:
+            cur.execute(sql, {"key": key, "ds": [p[0] for p in part], "ps": [p[1] for p in part],
+                              "need": sorted({x for p in part for x in p[:2] if x}),
+                              "nbc": [c for c, _ in nb], "nbd": [x for _, x in nb]})
+            fresh = {r["d"]: r for r in _rows(cur)}
+        sigs = {p[0]: (p[1], p[2]) for p in part}
+        store = []
+        for d, (pd, sig) in sigs.items():
+            r = got[d] = fresh.get(d.isoformat())
+            if r is not None:
+                store.append((dim, key, d, pd, sig, json.dumps(r)))
+        # Only keys that exist are kept: a mistyped key is all zeros and is not worth a row a day.
+        if len(key) <= 80 and any((json.loads(x[5]).get("level") or 0) for x in store):
+            wrote = _store_market_days(conn, store) or wrote
+    rows = [dict(got[d]) for d, *_ in plan if got.get(d) is not None]
+    if rows:        # the first day of a window has nothing before it, exactly as when it is read directly
+        rows[0].update(before=None, after=None, breaks=0, steps=0, tag_steps=0, reader_changes=0)
+    return rows
+
+
+def _store_market_days(conn, rows: list) -> bool:
+    """Keep computed days. A connection that may not write still gets its answer."""
+    try:
+        with conn.cursor() as cur:
+            cur.execute("SAVEPOINT market_days") if not conn.autocommit else None
+            try:
+                cur.executemany(
+                    "INSERT INTO market_series_daily (dim, key, snapshot_date, prev_date, source_sig, result) "
+                    "VALUES (%s, %s, %s, %s, %s, %s::jsonb) ON CONFLICT (dim, key, snapshot_date) DO UPDATE SET "
+                    "prev_date = EXCLUDED.prev_date, source_sig = EXCLUDED.source_sig, result = EXCLUDED.result, "
+                    "computed_at = NOW()", rows)
+            except Exception:       # noqa: BLE001 - read-only transaction or replica
+                if not conn.autocommit:
+                    cur.execute("ROLLBACK TO SAVEPOINT market_days")
+                return False
+        if not conn.autocommit:
+            conn.commit()
+        return True
+    except Exception:               # noqa: BLE001
+        return False
+
+
+def series(conn, companies: Optional[list] = None, days: int = 30, dim: Optional[str] = None,
+           key: str = "", direct: bool = False) -> dict:
+    """Daily same-store index plus raw level for one entity (or the whole market).
+
+    `level` is the plain sum over companies observed that day; `index` is the chained
+    same-store index; `opened`/`closed` are gross flows (whole-entity only). The whole market is
+    read from stored days (_market_rows); `direct=True` reads the panel itself, for checking them.
+    """
+    days = _days(days)
+    col = _dim(dim)
+    if col and not key:
+        raise ValueError(f"{dim} needs a key, for example key=engineering")
+    rows = None
+    if not companies and not direct:
+        with _MARKET_LOCK:              # two cold readers would compute the same days twice
+            rows = _market_rows(conn, days, dim or "total", col, key if col else "")
+    if rows is None:
+        rows = _series_rows(conn, companies, days, col, key)
+    changes = {}
+    if companies and not col:           # the same numbers the Screener and Signals show
+        import hiring_signals
+        day = latest_day(conn)
+        if day:
+            panel = load_panel(conn, companies, max(days, 7), day)
+            changes = {str(n): hiring_signals.change(panel, companies, day, n, shared=shared_moves(conn, day, n)["ratios"])
+                       for n in sorted({7, days})}
     idx = 100.0
     out = []
     for i, r in enumerate(rows):
@@ -498,15 +859,18 @@ def series(conn, companies: Optional[list] = None, days: int = 30, dim: Optional
                     "new_boards": int(r.get("breaks") or 0),
                     "coverage_steps": int(r.get("steps") or 0),
                     "tag_steps": int(r.get("tag_steps") or 0),
+                    "reader_changes": int(r.get("reader_changes") or 0),
                     "coverage": (round(r["observed_companies"] / r["companies"], 3)
                                  if r["companies"] else None)})
     return {"dim": dim or "total", "key": key, "days": days, "series": out,
+            **({"change": changes} if changes else {}),
             "method": ("Chained same-store index. Left out of the chain: a company's change on "
                        "the day one of its careers boards first produced postings (new_boards), "
                        "and any overnight change that doubles or halves a company's open roles "
                        f"with at least {STEP_MIN} moving, or moves it by half again with at least "
-                       f"{BIG_STEP_MIN} moving (coverage_steps). Both are our reading "
-                       "of a board changing, not the employer hiring.")}
+                       f"{BIG_STEP_MIN} moving (coverage_steps), unless the pages behind it were checked and are "
+                       "really gone; the day a board's config or reader changed (reader_changes); and any day a "
+                       "board was not read to the end. All are our reading of a board, not the employer hiring.")}
 
 
 def _total_mentions(conn, companies: Optional[list], days: int) -> dict:
@@ -760,45 +1124,139 @@ def skill_trends(conn, days: int = 30, limit: int = 30, min_mentions: int = 30,
                     "not counted as demand and do not dilute older skills."}
 
 
-def signals(conn, companies: list, days: int = 180) -> dict:
-    """Momentum, baseline z-score and dated events for one entity (hiring_signals.py).
+def _ours(conn, companies: list, panel) -> list:
+    """Days on which our reading or tagging of these employers changed: no mix event crosses one."""
+    days = [_dt.date.fromordinal(d) for co in companies for d in panel.steps(co)]
+    days += [_dt.date.fromordinal(d) for co in companies for d in panel.boards.get(co, [])]
+    return sorted(set(days) | {_dt.date.fromisoformat(d) for d in RETAG_DAYS})
 
-    Reads the same chained same-store series as `series`, plus the entity's own mix rows
-    (country, city, seniority summed over its observed companies) for geography and
-    leadership events. One entity per call; the answer is cached by the dashboard."""
-    import hiring_signals
+
+def _distinct_titles(conn, companies: list, ev: dict) -> int:
+    """How many different titles stand behind a new place: one title posted three times is one role."""
+    b, day = ev["basis"], _dt.date.fromisoformat(ev["date"])
+    with conn.cursor() as cur:
+        cur.execute("""
+            SELECT DISTINCT lower(trim(title)), LOWER(TRIM(split_part(COALESCE(location, ''), ',', 1))),
+                   COALESCE(NULLIF(location_scope, ''), 'unspecified'), company
+            FROM jobs WHERE company = ANY(%s) AND scraped_at < %s::date + 1
+              AND (is_active OR closed_at >= %s::date OR (closed_at IS NULL AND last_seen_at >= %s::date - 3));
+        """, (companies, day, day, day))
+        rows = cur.fetchall()
+    if b["scope"] == "country":
+        return len({t for t, _c, s, _co in rows if s == b["place"]})
+    return len({t for t, c, _s, co in rows if c and city_resolver.label(c, co) == b["place"]})
+
+
+def signals(conn, companies: list, days: int = 180, ticker: Optional[str] = None) -> dict:
+    """Changes, tested weekly events and mix for one entity (hiring_signals.py).
+
+    A listed name (`ticker`) carries the rises, falls and stopped openings that survived the test
+    against every other listed name that week. Places are resolved before they are compared, so an
+    office typed ten ways is one city."""
+    import hiring_signals as hs
     days = max(_days(days), 60)
-    ser = series(conn, companies, days)["series"]
+    u = universe(conn) if ticker else {"day": latest_day(conn)}
+    day = u["day"]
+    listed = bool(ticker and u.get("groups", {}).get(ticker))
+    panel = u["panel"] if listed else load_panel(conn, companies, MAX_DAYS, day)
     mix: dict = {}
     with conn.cursor() as cur:
-        cur.execute("""SELECT snapshot_date, by_country, by_city, by_seniority, by_function, by_skill FROM company_daily
+        cur.execute("""SELECT snapshot_date, company, by_country, by_city, by_seniority, by_function, by_skill FROM company_daily
                        WHERE company = ANY(%s) AND observed AND snapshot_date >= CURRENT_DATE - %s""",
                     (companies, days))
-        for d, *cols in cur.fetchall():
+        for d, co, *cols in cur.fetchall():
             row = mix.setdefault(d.isoformat(), {"d": d.isoformat(), "observed": True,
                                                  "by_country": {}, "by_city": {}, "by_seniority": {},
                                                  "by_function": {}, "by_skill": {}})
             for name, val in zip(("by_country", "by_city", "by_seniority", "by_function", "by_skill"), cols):
                 for k, n in (val or {}).items():
+                    if name == "by_city":
+                        k = city_resolver.label(k, co)
                     row[name][k] = row[name].get(k, 0) + int(n or 0)
-    out = hiring_signals.signals(ser, sorted(mix.values(), key=lambda r: r["d"]))
-    out.update({"days": days, "companies": len(companies)})
+    ev = u["weekly"]["events"].get(ticker, []) if listed else []
+    out = hs.signals(panel, companies, day, ev, sorted(mix.values(), key=lambda r: r["d"]),
+                     _ours(conn, companies, panel), tested=listed,
+                     shared=lambda end, n: shared_moves(conn, end, n)["ratios"])
+    kept = []
+    for e in out["events"]:
+        if e["type"] == "new_geography":
+            e["basis"]["distinct_titles"] = _distinct_titles(conn, companies, e)
+            if e["basis"]["distinct_titles"] < hs.NEW_GEO_MIN:
+                continue
+        kept.append(e)
+    out.update({"events": kept, "days": days, "companies": len(companies)})
     return out
 
 
+SPARK_WEEKS = 8
+# Constituents an index has by its own name or rules; None where the number is not fixed.
+INDEX_SIZE = {"S&P 500": 500, "S&P 400": 400, "S&P 600": 600, "STOXX 600": 600, "Euro Stoxx 50": 50, "FTSE 100": 100, "FTSE 250": 250,
+              "DAX": 40, "MDAX": 50, "CAC 40": 40, "ASX 200": 200, "TSX 60": 60, "BEL 20": 20, "OMXS30": 30, "SMI": 20, "AEX": 25,
+              "IBEX 35": 35, "OBX": 25, "KOSPI 200": 200, "Nifty 50": 50, "Nifty 100": 100, "Nifty 500": 500,
+              "Nifty Midcap 150": 150, "Nifty Smallcap 250": 250, "Nifty Microcap 250": 250, "Nifty Total Market": 750}
+
+
+def _spark(history: list) -> list:
+    """The last weeks as an index (100 at the start) from same-store weekly changes; None where a
+    week's change was withheld, so our own changes are gaps and not steps."""
+    out, idx = [100.0], 100.0
+    for w in history[-SPARK_WEEKS:]:
+        if w.get("mark") in (None, "shared_move", "small") and w.get("before"):
+            idx *= w["after"] / w["before"]
+            out.append(round(idx, 1))
+        else:
+            out.append(None)
+    return out
+
+
+def index_coverage(conn) -> list[dict]:
+    """How much of each index the screen can speak for: `size` by the index's own rules, `listed` in
+    our registry with that tag (and its date), `mapped` to an employer we read, `with_roles` today,
+    `read` completely at both ends of this week."""
+    u = universe(conn)
+    rows = {r["name"]: r for r in (u["now"] or {}).get("rows", [])}
+    day = u["day"].toordinal() if u["day"] else 0
+    out: dict = {}
+    for sym, tags in E.INDEX_TAGS.items():
+        cos = u["groups"].get(sym, [])
+        live = sum((u["panel"].reading(c, day, 14) or (0, 0))[1] for c in cos) if cos else 0
+        r = rows.get(sym) or {}
+        for t in tags:
+            e = out.setdefault(t["index"], {"index": t["index"], "as_of": t["as_of"], "size": INDEX_SIZE.get(t["index"]),
+                                            "listed": 0, "mapped": 0, "with_roles": 0, "read": 0})
+            e["as_of"] = min(e["as_of"], t["as_of"])
+            e["listed"] += 1
+            e["mapped"] += bool(cos)
+            e["with_roles"] += live > 0
+            e["read"] += r.get("mark") in (None, "small", "shared_move") and r.get("before") is not None
+    return sorted(out.values(), key=lambda e: (-e["with_roles"], e["index"]))
+
+
 def screener(conn, days: int = 30, min_roles: int = 10, sector: str = "", country: str = "",
-             index: str = "", sort: str = "chg_7_pct", limit: int = 50) -> dict:
-    """The ticker universe ranked by same-store hiring change, with universe and sector percentiles."""
-    import entities
+             index: str = "", sort: str = "evidence", limit: int = 50, view: str = "all", q: str = "", page: int = 1) -> dict:
+    """One page of the ticker universe, strongest evidence first: this week's change, its test against
+    every other name, eight weeks of history, and how each index is covered."""
     import hiring_signals
-    t = tickers(conn, days)
-    for r in t["tickers"]:
-        r["local_ticker"] = str(r.get("ticker") or "").split(".")[0].upper()
+    t, u = tickers(conn, days), universe(conn)
     out = hiring_signals.screen(t["tickers"], _days(days), int(min_roles), sector or None, country or None,
-                                index or None, sort, int(limit), entities.INDICES)
+                                index or None, sort, int(limit), E.INDICES, u["now"], view, q, int(page or 1))
     out["as_of"] = t.get("as_of")
+    src = employer_sources(conn) if out["rows"] else {}
     for r in out["rows"]:
-        r.pop("local_ticker", None)
+        cos = u["groups"].get(r["ticker"], [])
+        now = [(u["panel"].reading(c, u["day"].toordinal()) or (0, 0))[1] for c in cos]
+        r["spark"] = _spark(u["weekly"]["history"].get(r["ticker"], []))
+        r["boards"] = len({b[0] for c in cos for b in src.get(c, ())})
+        r["top_employer_share"] = round(max(now) / sum(now), 3) if sum(now) else None
+        r["index_tags"] = E.INDEX_TAGS.get(r["ticker"], [])
+    if t.get("as_of"):
+        out["coverage"] = index_coverage(conn)
+        out["sectors"] = sorted({r["sector"] for r in t["tickers"] if r.get("sector")})
+        # The scatter: every match, not only this page, as [ticker, change, z, open roles, sector, flagged, net of source].
+        pts = hiring_signals.screen(t["tickers"], _days(days), int(min_roles), sector or None, country or None, index or None,
+                                    "evidence", 200, E.INDICES, u["now"], view, q)["rows"]
+        out["points"] = [[r["ticker"], r["chg_7_pct"], r["z"], r["open_roles"], r.get("sector"), r["unusual"], r["mark"] == "shared_move"]
+                         for r in pts if r["chg_7_pct"] is not None]
     return out
 
 
@@ -918,8 +1376,9 @@ def mix(conn, companies: list) -> dict:
 # Movers: sudden surges and declines, by company, ticker or the whole market
 # --------------------------------------------------------------------------------------
 
-# Location strings that are not places ("2 Locations" from Workday, empty, "multiple").
-_JUNK_KEY_RE = re.compile(r"^(?:\d+\s+locations?|multiple(?: locations?)?|various|n/?a|unspecified|)$", re.I)
+# Location strings that are not places. "Remote" is a real row here; a new-place event is stricter
+# and drops it too (hiring_signals.JUNK_PLACE_RE).
+_JUNK_KEY_RE = city_resolver.NOT_A_PLACE
 
 
 def coverage_flags(conn, companies: list, since) -> dict:
@@ -960,6 +1419,8 @@ def coverage_flags(conn, companies: list, since) -> dict:
               ON p.company = cu.company AND p.snapshot_date = cu.snapshot_date - 1
             WHERE cu.company = ANY(%(cos)s) AND cu.snapshot_date > %(since)s
               AND cu.observed AND p.observed
+              AND NOT EXISTS (SELECT 1 FROM panel_steps ps WHERE ps.company = cu.company
+                              AND ps.snapshot_date = cu.snapshot_date AND ps.status = 'employer')
               AND ((cu.open_roles >= 2 * p.open_roles AND cu.open_roles - p.open_roles >= {STEP_MIN})
                 OR (cu.open_roles * 2 <= p.open_roles AND p.open_roles - cu.open_roles >= {STEP_MIN})
                 OR (cu.open_roles * 2 >= 3 * p.open_roles AND cu.open_roles - p.open_roles >= {BIG_STEP_MIN})
@@ -1024,7 +1485,11 @@ def _new_board_companies_uncached(conn, d0, d1) -> list:
         """, (d1, d0))
         cands += [r[0] for r in cur.fetchall()]
     flags = coverage_flags(conn, cands, d0)
-    return [c for c, why in flags.items() if why in ("new_board", "coverage_step")]
+    out = [c for c, why in flags.items() if why in ("new_board", "coverage_step")]
+    # Every employer we read differently inside the window, whatever its size: a board that
+    # completes a little more each run after its reader changed never doubles.
+    out += [co for co, ds in _reader_change_days(conn).items() if any(d0 < d <= d1 for d in ds)]
+    return list(dict.fromkeys(out))
 
 
 def movers(conn, kind: str = "total", days: int = 7, group: str = "company", min_base: int = 10,
@@ -1074,9 +1539,9 @@ def movers(conn, kind: str = "total", days: int = 7, group: str = "company", min
         if not col:
             sql = f"""
                 WITH a AS (SELECT company, open_roles n FROM company_daily
-                           WHERE snapshot_date = %(d1)s AND observed {co_filter}),
+                           WHERE snapshot_date = %(d1)s AND observed AND {WHOLE_READ} {co_filter}),
                      b AS (SELECT company, open_roles n FROM company_daily
-                           WHERE snapshot_date = %(d0)s AND observed {co_filter}),
+                           WHERE snapshot_date = %(d0)s AND observed AND {WHOLE_READ} {co_filter}),
                      m AS (SELECT a.company, b.n AS before, a.n AS after FROM a JOIN b USING (company))
                 SELECT {gsel}, 'total' AS k, SUM(m.before) AS before, SUM(m.after) AS after
                 FROM m {gjoin} GROUP BY 1, 2;
@@ -1085,9 +1550,9 @@ def movers(conn, kind: str = "total", days: int = 7, group: str = "company", min
             kf = "WHERE k = %(key)s" if key else ""
             sql = f"""
                 WITH a AS (SELECT company, {col} j FROM company_daily
-                           WHERE snapshot_date = %(d1)s AND observed {co_filter}),
+                           WHERE snapshot_date = %(d1)s AND observed AND {WHOLE_READ} {co_filter}),
                      b AS (SELECT company, {col} j FROM company_daily
-                           WHERE snapshot_date = %(d0)s AND observed {co_filter}),
+                           WHERE snapshot_date = %(d0)s AND observed AND {WHOLE_READ} {co_filter}),
                      bo AS (SELECT a.company, a.j AS ja, b.j AS jb FROM a JOIN b USING (company)),
                      ka AS (SELECT company, k, v::int AS n FROM bo, jsonb_each_text(COALESCE(ja, '{{}}'::jsonb)) e(k, v)),
                      kb AS (SELECT company, k, v::int AS n FROM bo, jsonb_each_text(COALESCE(jb, '{{}}'::jsonb)) e(k, v)),
@@ -1132,7 +1597,10 @@ def movers(conn, kind: str = "total", days: int = 7, group: str = "company", min
     ranked = [r for r in scored if not r["new"] and not r["gone"]]
     surges = sorted([r for r in ranked if r["delta"] > 0], key=lambda r: -r["score"])[:limit * 2]
     declines = sorted([r for r in ranked if r["delta"] < 0], key=lambda r: r["score"])[:limit * 2]
-    if group in ("company", "ticker") and (surges or declines):
+    held_back: dict = {}
+    if group in ("company", "ticker") and not col and (surges or declines):
+        held_back, (surges, declines) = _confirm_movers(conn, surges + declines, group, d1, days, companies, include_coverage)
+    elif group in ("company", "ticker") and (surges or declines):
         groups = {r["group"] for r in surges + declines}
         if group == "ticker":
             with conn.cursor() as cur:
@@ -1154,10 +1622,55 @@ def movers(conn, kind: str = "total", days: int = 7, group: str = "company", min
             "min_base": min_base, "surges": surges[:limit], "declines": declines[:limit],
             "appeared": appeared, "disappeared": disappeared,
             "excluded_new_boards": len(excl),
+            # Employers whose change is ours, not theirs, and sources that moved as one.
+            "held_back": {**held_back, "our_change": held_back.get("our_change", 0) + len(excl)},
+            "shared_moves": ([{"source": source_label(conn, k), **v} for k, v in shared_moves(conn, d1, days)["groups"].items()]
+                             if group in ("company", "ticker") else []),
             "note": ("Same-store: only employers observed on both dates. Moves that come from "
                      "a board we added or repaired inside the window are left out (flag "
                      "new_board); 'failing' marks an employer whose board failed its last "
                      "read. Ranked by delta / sqrt(before + 1).")}
+
+
+def _confirm_movers(conn, rows: list, group: str, day, days: int, only: Optional[list], show_held: bool) -> tuple:
+    """The ranked candidates restated with hiring_signals.change, so a mover shows the number the
+    Screener, Signals and the watchlist show for the same name and dates. A withheld change is
+    dropped, or kept with its reason as `flag` when the caller asked to see coverage events."""
+    import hiring_signals as hs
+    names = [r["group"] for r in rows]
+    if group == "ticker":
+        with conn.cursor() as cur:
+            cur.execute("SELECT upper(ticker), raw_company FROM company_entities WHERE upper(ticker) = ANY(%s) ORDER BY 1, 2",
+                        ([str(n).upper() for n in names],))
+            of: dict = {}
+            for t, co in cur.fetchall():
+                if not only or co in only:
+                    of.setdefault(t, []).append(co)
+        of = {n: of.get(str(n).upper(), []) for n in names}
+    else:
+        of = {n: [n] for n in names}
+    panel = load_panel(conn, sorted({c for cs in of.values() for c in cs}), days, day)
+    ratios = shared_moves(conn, day, days)["ratios"]
+    out, left = [], {}
+    for r in rows:
+        c = hs.change(panel, of[r["group"]], day, days, shared=ratios)
+        held = c["mark"] not in (None, "small", "shared_move")
+        if held:
+            left[c["mark"]] = left.get(c["mark"], 0) + 1
+            if not show_held:
+                continue
+        r = dict(r, flag=c["mark"] if held else None, mark=c["mark"], employers=c["employers"], cover=c["cover"])
+        if c["before"] is not None:
+            net = c["after"] - (c["expected"] if c["mark"] == "shared_move" else c["before"])
+            if c["mark"] == "shared_move" and abs(net) < hs.MIN_MOVE:
+                left["shared_move"] = left.get("shared_move", 0) + 1
+                continue                    # it moved with its source, which is reported once
+            r.update(before=c["before"], after=c["after"], delta=c["net"], pct=c["chg_pct"],
+                     score=round(net / math.sqrt(c["before"] + 1), 2))
+        if r["delta"]:
+            out.append(r)
+    return left, (sorted((r for r in out if r["delta"] > 0), key=lambda r: -r["score"]),
+            sorted((r for r in out if r["delta"] < 0), key=lambda r: r["score"]))
 
 
 def geography(conn, companies: Optional[list] = None, days: int = 30, level: str = "country") -> dict:
@@ -1676,9 +2189,9 @@ CREATE TABLE IF NOT EXISTS intel_user_settings (
 """
 PERSONA_TAB_IDS = ("edu_home", "edu_skills", "edu_concepts", "edu_catalogue", "edu_curriculum", "edu_programmes", "edu_insights",
                    "edu_compare", "edu_outreach", "edu_report",
-                   "gov_home", "gov_compare", "gov_fdi", "gov_clusters", "gov_forecast",
-                   "vc_home", "vc_peers", "vc_screener", "vc_map", "vc_radar")   # = labour_market.PERSONA_TABS
-TABS = ("overview", "watchlist", "compare", "movers", "sectors", "skills", "geography", "visa", "roles", "news", "data",
+                   "gov_home", "gov_compare", "gov_fdi", "gov_clusters", "gov_skills", "gov_forecast", "gov_evidence",
+                   "vc_home", "vc_companies", "vc_company", "vc_peers", "vc_screener", "vc_map", "vc_radar")   # = labour_market.PERSONA_TABS
+TABS = ("overview", "watchlist", "screener", "compare", "movers", "sectors", "skills", "geography", "visa", "roles", "news", "data",
         "settings") + PERSONA_TAB_IDS
 PERSONAS = ("edu", "gov", "vc", "quant")
 PREF_KEYS = ("regions", "programmes", "sectors", "functions", "portfolio", "competitors", "thesis", "outreach",
@@ -1686,7 +2199,9 @@ PREF_KEYS = ("regions", "programmes", "sectors", "functions", "portfolio", "comp
 # Filter choices kept with a persona: only values the lm_* filters understand are stored.
 PREF_CHOICES = {"level": ("entry", "mid", "experienced"),
                 "education": ("high_school", "diploma", "bachelors", "masters", "phd", "unspecified")}
-PREF_RADIOS = {"level_focus": ("entry", "all"), "talent_focus": ("experienced", "entry", "both")}
+PREF_RADIOS = {"level_focus": ("entry", "all"), "talent_focus": ("experienced", "entry", "both"),
+               # universities: which desk a person sits at decides the tab that opens first
+               "desk": ("leadership", "dean", "hod", "faculty", "placement")}
 DEFAULT_SETTINGS = {
     "default_tab": "overview",
     "window_days": 30,
@@ -1714,8 +2229,8 @@ EDU_MAX_PROGRAMMES = 30
 def clean_edu_programmes(items: list) -> list:
     """The programmes a university has confirmed (from an uploaded brochure/syllabus or picked
     from the catalogue). Only the structured result is kept; the document itself is never stored.
-    Every field is bounded; skills are lower-cased keys, courses keep a code, title, credits and
-    semester."""
+    Every field is bounded; skills are lower-cased keys, courses keep a code, title, credits,
+    semester and the tracked skills read in their title (at most 12)."""
     out, seen = [], set()
     for it in items[:EDU_MAX_PROGRAMMES * 2]:
         if not isinstance(it, dict):
@@ -1747,7 +2262,8 @@ def clean_edu_programmes(items: list) -> list:
                 except (TypeError, ValueError):
                     cr = None
                 sem = c.get("semester")
-                courses.append({"code": _s(c.get("code"), 20), "title": _s(c.get("title"), 120).strip(),
+                sk = c.get("skills") if isinstance(c.get("skills"), list) else []
+                courses.append({"skills": list(dict.fromkeys(x for x in (_s(a, 60).strip().lower() for a in sk[:24]) if x))[:12], "code": _s(c.get("code"), 20), "title": _s(c.get("title"), 120).strip(),
                                 "credits": cr if cr is not None and 0 < cr <= 40 else None,
                                 "semester": sem if isinstance(sem, int) and 0 < sem <= 20 else None})
         rec["courses"] = courses
@@ -1817,6 +2333,8 @@ def clean_settings(doc: Any) -> dict:
             for k, allowed in PREF_RADIOS.items():
                 if d.get(k) in allowed:
                     pd[k] = d[k]
+            if isinstance(d.get("home_country"), str) and re.fullmatch(r"[a-z]{2,12}", d["home_country"]):
+                pd["home_country"] = d["home_country"]      # an index country key, e.g. "india", "uk"
             prefs[p_] = pd
         out["persona_prefs"] = prefs
     if isinstance(doc.get("tours_done"), list):
@@ -1839,6 +2357,15 @@ def clean_settings(doc: Any) -> dict:
             ps = [x for x in (_s(c, 60).strip().lower() for c in (u.get("programmes") if isinstance(u.get("programmes"), list) else [])[:80]) if x]
             us.append({"label": _s(u["label"], 60).strip(), "cities": list(dict.fromkeys(cs))[:20], "programmes": list(dict.fromkeys(ps))[:60]})
         out["edu_units"] = us[:8]
+    if isinstance(doc.get("region_groups"), list):          # places a government seat takes together, by name
+        gs = []
+        for g in doc["region_groups"][:40]:
+            name = _s(g.get("name"), 60).strip() if isinstance(g, dict) else ""
+            places = [p.strip().lower() for p in (g.get("places") if isinstance(g, dict) and isinstance(g.get("places"), list) else [])[:60]
+                      if isinstance(p, str) and re.fullmatch(r"(?:country|state|city):[^|]{1,60}", p.strip(), re.I)]
+            if name and places and name not in {x["name"] for x in gs}:
+                gs.append({"name": name, "places": list(dict.fromkeys(places))[:30]})
+        out["region_groups"] = gs[:20]
     if isinstance(doc.get("concepts"), list):
         cs = []
         for c in doc["concepts"][:60]:

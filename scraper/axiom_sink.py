@@ -25,6 +25,8 @@ import threading
 import time
 import urllib.request
 
+import telemetry
+
 AXIOM_URL = "https://api.axiom.co/v1/datasets/{dataset}/ingest"
 BATCH_MAX = 200
 BUF_MAX = 5000
@@ -44,6 +46,7 @@ _REDACTIONS = [
 
 
 def redact_text(s: str) -> str:
+    s = telemetry.redact_watchlist(s)
     for pat, rep in _REDACTIONS:
         s = pat.sub(rep, s)
     return s

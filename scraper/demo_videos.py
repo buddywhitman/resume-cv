@@ -435,7 +435,7 @@ def watch_page(slug: str, nav: str, short: str, base: str):
     teaser = (f'<a class="btn" href="{e(media_url(slug, "teaser.mp4"))}">Watch the short film</a>'
               if path_for(slug, "teaser.mp4") else "")
     about = f'href="/intel/{slug}">About this workspace</a>'
-    row_start = (f'<a class="btn primary" href="/campus">View live demo</a><a class="btn" {about}'
+    row_start = (f'<a class="btn primary" href="/campus">Open the demo</a><a class="btn" {about}'
                  if slug == "universities" else f'<a class="btn primary" {about}')
     body = (f'<div class="b2b-wrap dv-wrap"><p class="b-crumb"><a class="u" href="/intel">Hiring intelligence</a> / '
             f'<a class="u" href="/intel/{slug}">{e(nav)}</a> / Demo</p>'

@@ -77,6 +77,7 @@ build (cached on `(id(ix), ix.loaded_at)`), joins employer attributes from
 |---|---|---|
 | `country` | `scope` | location_scope codes (`us`, `india`, `uk`, ...) |
 | `city` | `loc` -> `city_resolver.label` (memoised per loc code) | lowercase city |
+| `state` | (`loc`, `scope`) -> `state_regions.state_of` | `in-ka`, `us-tx`; India and the US only |
 | `function` | `cat_root` | top-level taxonomy root |
 | `category` | `cat` first two path segments | `engineering/software` |
 | `seniority` | `rt` | role_type ladder |
@@ -110,13 +111,15 @@ Comma lists, OR within a param, AND across params: `country`, `city`, `function`
 | `lm_region` | region via `country`/`city` | scorecard: roles, entry/experienced share, function + sector mix, top employers, top skills, foreign-employer share (sourced and inferred separately), new entrants (employers first appearing in the region in the panel within 90 days), salary medians where stated (by currency/period, with n) |
 | `lm_regions` | `regions=country:india,city:bengaluru,...` | scorecards side by side |
 | `lm_fdi` | region + optional `sector`/`function` | `foreign` employers in region ranked, `entrants`, `prospects` (employers hiring >= N in peer regions/sector but 0 in this region, ranked by size and growth) |
-| `lm_clusters` | `candidates=country|city`, `within=<country>`, weights `w_demand,w_growth,w_experienced,w_competition` | per-region metrics + composite score (min-max normalised, weights shown) |
+| `lm_clusters` | `candidates=country|state|city`, `within=<country>`, weights `w_demand,w_growth,w_experienced,w_competition,w_balance` | per-region metrics + composite score (min-max normalised, weights shown) |
 | `lm_portfolio` | `companies=` names or entity keys (<=50) | per company: roles, 30d/90d same-store change (company_daily), function mix, exec share, countries, new cities 30d, top skills, rank vs peers |
+| `lm_changes` | `companies=`, `days` | dated events at those companies from the `company_events` table (`company_events.py`, daily), movers, and how many were read |
+| `lm_company` | `company=`, `postings=` | one company's record, and the postings behind each of its numbers (`lm_company.py`) |
 | `lm_peers` | `company=`, optional `peers=` | benchmark table, auto peers from `signals.talent_competitors` + same sector/stage |
-| `lm_screener` | `listed=private` default, `min_roles`, `sort` | private/unlisted employers ranked by 30d same-store growth, with stage, sector, function focus |
+| `lm_screener` | `listed` (default no listing on record), `min_roles`, `sort`, `q` | unlisted employers ranked by 30d same-store growth, how many could not be ranked and why, and any employer by name |
 | `lm_market_map` | `kw=` skills/concept keywords | companies hiring for the theme: matching roles, focus (share of their roles), growth, listing/stage |
 | `lm_programmes` `lm_programme` `lm_programme_compare` `lm_unit` `lm_unit_compare` `lm_match` `lm_skill_groups` | see [b2b-personas-api.md](b2b-personas-api.md#universities-workspace-labour_market_edupy-programmespy-syllabus_parserpy) | the universities workspace: generic programme taxonomy, per-programme and per-unit demand, how custom skills are matched |
-| `lm_radar` | `kw=` + `companies=` (portfolio) | `entrants` (first matching role within 30d, none earlier), `contracting` (same-store down >= 30% over 30d on base >= 20), `overlap` (competitors hiring for the portfolio's top skills) |
+| `lm_radar` | `kw=` + `companies=` (portfolio) | `entrants` (matching roles now, none in the 60 days before the 30-day window, closed roles included), `contracting` (same-store down >= 30% over 30d on base >= 20), `overlap` (competitors hiring for the portfolio's top skills) |
 
 ## Frontend: persona workspaces inside `intelScreen`
 
@@ -194,7 +197,7 @@ A new tab or card needs an entry in `help_content.TABS`, `TAB_HELP` and `CARD_HE
 
 ## Endpoint index by audience (2026-12-09)
 
-Every name below is `GET /api/intel/<name>` on the web and `GET /v1/intel/<name>` over a key or its `intel_*` MCP tool. The groups are `audience_access.SHARED` and `audience_access.BY_AUDIENCE`; `tests/test_b2b_docs_sync.py` fails when an endpoint is missing from this page. Web-only (session, not on `/v1`): `POST /api/intel/syllabus/parse`, `POST /api/intel/coverage-request` (name, website or domain), `POST /api/intel/coverage-status` (request stage), and the POST form of `lm_portfolio`, `lm_resolve`, `lm_portfolio_skills` and `lm_radar` for long lists. Detail per `lm_*` endpoint: [b2b-personas-api.md](b2b-personas-api.md).
+Every name below is `GET /api/intel/<name>` on the web and `GET /v1/intel/<name>` over a key or its `intel_*` MCP tool. The groups are `audience_access.SHARED` and `audience_access.BY_AUDIENCE`; `tests/test_b2b_docs_sync.py` fails when an endpoint is missing from this page. Web-only (session, not on `/v1`): `POST /api/intel/syllabus/parse`, `POST /api/intel/coverage-request` (name, website or domain), `POST /api/intel/coverage-status` (request stage), and the POST form of `lm_portfolio`, `lm_resolve`, `lm_portfolio_skills`, `lm_radar` and `lm_changes` for long lists. Detail per `lm_*` endpoint: [b2b-personas-api.md](b2b-personas-api.md).
 
 **Shared (every audience)**
 
@@ -214,6 +217,7 @@ Every name below is `GET /api/intel/<name>` on the web and `GET /v1/intel/<name>
 | `lm_meta` | Vocabularies with live counts, concept and programme presets, limits |
 | `lm_resolve` | Resolve a pasted list of company names to our employers with a status per name (matched, suggested, ... |
 | `lm_search` | Typeahead over every employer, city, country, skill and sector in the live index, with aliases (Bangalore = ... |
+| `lm_roles` | The postings behind any number: the same query narrowed by pick=dim:value |
 | `lm_skill_groups` | Every tracked skill grouped by taxonomy area with live roles, entry share, growth and new roles |
 | `lm_skill_tree` | Skills grouped by taxonomy skill area with live counts, new_30d and share |
 | `lm_skills` | Ranked skills with share, new_30d, 4-week growth, top employers; focus=<skill> adds co-occurrence |
@@ -244,7 +248,8 @@ Every name below is `GET /api/intel/<name>` on the web and `GET /v1/intel/<name>
 
 | Endpoint | What it returns |
 |---|---|
-| `lm_clusters` | Rank countries or cities for a sector cluster |
+| `lm_clusters` | Rank countries, states or cities for a sector cluster |
+| `lm_coverage` | What a region's figures rest on, with a grade (`labour_market_gov.py`, which also measures the regional change, arrivals and employers gone quiet from `company_daily`) |
 | `lm_fdi` | Foreign employers in a region, entrants and prospects hiring in peer regions but not here |
 | `lm_region` | Scorecard for a region (country= and/or city=): mix, employers, skills, foreign share, new entrants, salary ... |
 | `lm_regions` | Scorecards side by side |
@@ -253,6 +258,8 @@ Every name below is `GET /api/intel/<name>` on the web and `GET /v1/intel/<name>
 
 | Endpoint | What it returns |
 |---|---|
+| `lm_changes` | What changed in a list of companies: dated events with before and after numbers and confidence, movers, companies read |
+| `lm_company` | One company's record: match, open roles, same-store change, daily line with gaps, dated events, stuck and reposted roles, peers, and the postings behind each number |
 | `lm_market_map` | Employers hiring for a theme |
 | `lm_peers` | One company against talent-overlap and same-sector peers |
 | `lm_portfolio` | Hiring profile of up to 500 companies, paged: roles, same-store 30/90 day change (null with growth_flag / ... |
@@ -267,10 +274,10 @@ Every name below is `GET /api/intel/<name>` on the web and `GET /v1/intel/<name>
 | `compare` | Up to eight entities on one axis, with their function mix |
 | `earnings` | Hiring before each earnings report, next to the price reaction |
 | `lifecycle` | Days open, same-day closes, repost rate |
-| `signals` | Hiring momentum (7/28/90-day change, z-score against the entity's own weekly history, net openings) and dated events (surge, freeze, mass_removal, new_geography, leadership_hiring) with magnitude, confidence and basis; `entity` required. Changes across a source change on our side are blank |
-| `screener` | Ticker screener: same-store hiring change over 7 days and N days, ranked, with universe and sector percentiles (groups under 8 names get none) and index tags; a watchlist and regime filter, since hiring moves over weeks. `days`, `min_roles`, `sector`, `country`, `index` (exact tag, e.g. `Nifty 50`), `sort`, `limit` |
+| `signals` | Change over 7, 28 and 90 days on the same employers, `z_7d` once 12 weeks that do not overlap exist, and dated events (surge, fall, mass_removal, freeze, new_geography, leadership_hiring) with q and basis; `entity` required. Changes across a change of ours are blank and say why |
+| `screener` | Every ticker's change over 7 days and N days with before and after counts, the reason a change is withheld, and z and q from a test over all listed names; percentiles need a group of 8. `days`, `min_roles`, `sector`, `country`, `index` (exact tag, e.g. `Nifty 50`), `sort`, `limit` |
 | `movers` | Largest same-store changes |
-| `signals` | Hiring signals per ticker: momentum, z-score against its own history, dated events (hiring signals, not price predictions) |
+| `signals` | Per ticker: change, dated events that survived the week's test, and how the mix moved (hiring signals, not price predictions) |
 | `series` | Daily same-store index for an entity, a dimension or the market |
 | `tickers` | Every ticker we map, with open roles and same-store change |
 
@@ -334,12 +341,15 @@ Audit of the shipped workspace (every tab, both viewports, axe-core) and the rec
 Product rule: nothing in the UI, code defaults, seeds or fixtures names an institution. A university uploads its brochures, course plans and syllabi (PDF, DOCX, TXT) or picks
 programmes from a generic taxonomy (level, discipline, programme, specialisation); its own campuses, schools and cities are defined by the user.
 
-Tabs (`edu_*`): Entry-level snapshot, Skill demand (every skill grouped by field; add a custom skill and see how it is matched first), Compare concepts (same preview for custom
-concepts), **My programmes** (document upload, review and confirm, catalogue picker, per-programme level / specialisation / skills), Curriculum check (any saved programme or all of them),
-Programme demand (pivots), **Programme insights** (roles, employers and outreach list, cities with the user's recruiting cities first, skills gap and emerging skills, degree level,
-internships and apprenticeships, stated entry pay, named graduating years, trend, roles abroad stating visa sponsorship, new employers), **Compare** (programme vs programme; campus,
-school or peer defined as name + cities + programmes), Placement outreach, **Report and evidence** (printable report; CSV of every figure with basis and date under suggested NAAC / NIRF evidence slots,
-market side only: the institution's own placement, salary and higher-study outcomes are never guessed).
+Five tabs: **Overview** (`edu_home`: every programme as a point and a row, two to four compared as weekly lines, from one `lm_unit` call),
+**Programmes** (`edu_insights`: the portfolio, or one programme opened), **Curriculum** (`edu_curriculum`: role-level coverage, what to add first and
+to which course, a draft list until saved, the Board of Studies note), **Employers** (`edu_outreach`: the shared placement list, `edu_employers.py`) and
+**Reports** (`edu_report`: printable market demand report; CSV of every figure with basis and date under suggested NAAC / NIRF evidence slots, not an official mapping).
+The programme is a filter (`f.prog=<saved id>@<catalogue id>`) kept in the address and across tabs; someone who has not saved it opens the
+catalogue's reading. Pages under a tab, opened from its More row or an old link: My programmes (`edu_catalogue`), Compare campuses and peers (`edu_compare`),
+Degree and place tables (`edu_programmes`) under Programmes; Skill demand (`edu_skills`) and Compare concepts (`edu_concepts`) under Curriculum
+(`IA_PERSONAS.edu.sub`). `persona_prefs.edu.desk` (leadership, dean, hod, faculty, placement) picks the tab that opens first. The left strip is the same for
+every audience, so scopes there wait for shared units.
 
 Rules specific to this workspace: thin programmes widen in labelled steps with the count at each step; stated and inferred stay apart (pay and visa are stated only; batches are a floor);
 peers are compared on market demand only; every list is dense or says exactly why it is empty and what to do; secondary controls sit behind a Filters button below 700 px; cards are native
@@ -385,7 +395,7 @@ Tests: `tests/test_adopters.py`. The SQL was exercised on Postgres with scratch 
 (long-time user, never-user, new adopter, new adopter in another country, new board): only the two
 new adopters come back, with the right first-seen days.
 
-## Shareable briefs: `/brief/vc/<slug>` and `/brief/uni/<slug>` (2026-12-20)
+## Shareable briefs: `/brief/vc/<slug>`, `/brief/uni/<slug>` and `/brief/gov/<slug>` (2026-12-20, gov 2026-12-25)
 
 One printable page to send a partner or a placement head before a call (`scraper/briefs.py`).
 A brief is a stored question, not a stored answer: the `briefs` row keeps the title and which
@@ -401,13 +411,42 @@ opened, so a link sent on Monday shows Friday's numbers on Friday.
   `level=entry`), the fastest-growing untaught skills (five open roles or more), taught skills
   with almost no demand, stated-sponsorship breaks at p <= 0.10 (`visa_breaks`), and each
   recruiter's entry-level openings.
+- **Gov** (`kind=gov`): one region (any `country:`/`state:`/`city:` ids taken together), up to three peers, optional
+  sector and level. One A4 page upright: four numbers, weekly line against peers, up to five changes with before and
+  after, employers hiring in the peers and not seen here, the base line and the method. Sentences are templates over
+  checked figures; below a usable base there is no share, change or line. **Freeze** writes a second row holding the
+  figures (`briefs.snapshot`) with their date: that page never reads the index again and links to the live one.
+  Analysts and admins of a government organisation make, freeze and revoke their own from the Region scorecard
+  (`POST /api/intel/brief`, `action=list|create|freeze|revoke`); a viewer can list and open; another organisation's
+  brief answers 404, as does a revoked link.
 - Unlisted, not secret: the slug ends in 8 random hex characters, the page sends
   `X-Robots-Tag: noindex` and a robots meta, and it shows only market data seat holders already
   see. Views are counted on the row.
 - Make one with `POST /api/admin/briefs` (admin session; body as `briefs.normalise`) or
   `python briefs.py vc --title "Fund" --portfolio "A,B" --peers "C"` /
   `python briefs.py uni --title "College" --programme cse_it --country india,uk`. List them at
-  `GET /api/admin/briefs`. "Save as PDF" prints one A4 landscape page.
+  `GET /api/admin/briefs`. "Save as PDF" prints one A4 page (landscape for vc and uni, portrait for gov).
+
+## Investment memos: `/brief/memo/<slug>` (2026-12-25)
+
+One A4 page from a company record or the portfolio, made by a private-markets analyst seat (`scraper/memos.py`,
+table `memos`). Unlike a brief it stores its answer: the snapshot taken when it was made never changes, and
+`?view=live` shows current figures. Each view is labelled "As of <day>" or "Live".
+
+- `POST /api/intel/memo` with `action`: `create` (`company` or `companies`, `peers`, `note` up to 400 characters, `days`
+  7, 30 or 90), `list`, `revoke`, `expire`. Web session only, not on `/v1`. Viewer seats get 403.
+- The maker, or an `org_admin` of the same organisation, can revoke a link or move its expiry. Revoked and expired
+  links answer 410. Every state is noindex, and the address holds no company name.
+- Suggested peers leave out companies in the maker's own portfolio; a peer the maker picks is kept.
+- The page holds counts, dates, titles and the maker's note, plus a fixed "What this cannot tell you". Nothing is
+  generated text. The snapshot is computed fresh, never taken from a stale cache.
+- `account_deletion.py` and `data_export.py` cover the table through `BY_CLERK_ID`.
+
+Tests: `tests/test_memos.py`, `Memos` in `tests/test_private_markets_db.py`, and the one-page print check in
+`tests/test_private_markets_e2e.py`.
+
+CSV downloads in every workspace carry `as_of`, `window_start`, `basis` and `blank_reason` on each row
+(`iaCsvText` in `src/app.js`); numbers are plain and text that starts like a formula is quoted.
 
 ## Weekly reel data pack: `GET /api/admin/reel-pack` (2026-12-20)
 
@@ -419,3 +458,19 @@ at p < 0.05 that are not near a coverage change (`visa_breaks`), and the largest
 rates over 90 days (`lifecycle`, 20+ closed roles, daily-rotating feeds left out). Admin only,
 kept six hours (`?fresh=1` rebuilds). `python reel_pack.py > reel-pack-YYYY-MM-DD.json` prints the
 same pack from the database for the Monday drop.
+
+## Seat roles
+
+`organizations.ROLE_ACTIONS` is the one place that says what a seat may do beyond reading; the web
+app hides what a role cannot use and the server decides.
+
+| Role | Read the workspace, keep own lists and views | Export CSV | Create and revoke organisation API keys |
+|---|---|---|---|
+| `viewer` | yes | no | no (403) |
+| `analyst` | yes | yes | no (403); can see the list of keys |
+| `org_admin` | yes | yes | yes |
+
+Keys that analysts or viewers made before this rule keep working until an admin revokes them, and a
+personal key (no organisation) can always be stopped by its owner. Our staff are not seats and are
+unchanged. CSV files are made in the browser from rows the seat can already read, so the export rule
+is a control on the product, not a barrier against copying what is on screen.

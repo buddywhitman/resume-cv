@@ -8,11 +8,11 @@ node by the daily maintenance step `run datasets` (`ops/edge-node/bin/maintenanc
 
 | Name | Grain | What |
 |---|---|---|
-| `company_daily` | employer x day | open roles, opened, closed, median age, issuer/ticker mapping, sector/industry/sector_source, market_cap_usd/cap_band/employees/employee_band/founded_year, funding_stage/funding_last_round/funding_last_round_on/funding_total_usd/funding_source/funding_as_of (private employers), `prev_open_roles`, `coverage_step`, `first_seen` |
+| `company_daily` | employer x day | open roles, opened, closed, median age, issuer/ticker mapping, sector/industry/sector_source, market_cap_usd/cap_band/employees/employee_band/founded_year, funding_stage/funding_last_round/funding_last_round_on/funding_total_usd/funding_source/funding_as_of (private employers), `read_state`, `prev_open_roles`, `coverage_step`, `first_seen` |
 | `company_breakdown` | employer x day x dimension x key | roles by function, seniority, country, city, skill (roles mentioning it), visa (stated), country_visa_stated_yes |
 | `market_breakdown` | day x dimension x key | market totals, raw and `roles_ex_coverage` (that day's coverage steps and first-seen boards removed), companies |
 | `entity_map` | raw employer x day | security master as of each day: canonical, ticker, exchange, country, parent, sector, industry, sector_source (GICS/ICB/NSE/index, parent:*, inferred:*), market_cap_usd, cap_band, employees, employee_band, founded_year, size_as_of, funding_stage, funding_last_round, funding_last_round_on, funding_total_usd, funding_source, funding_as_of, method, reviewed |
-| `ticker_signals` | ticker x day | 7d/28d change and `z_7d` against the ticker's own earlier weekly changes (null with `z_blank_reason` under 8 baseline days or with a coverage event in the window); from market-os stored rows |
+| `ticker_signals` | ticker x day | 7d/28d change and `z_7d` against the ticker's own earlier weeks: 12 weeks that do not overlap are needed, so it is null with `z_blank_reason` and `z_possible_from` until then. Only rows written under the current rule (`change_rule` in `ticker_features`) count towards it |
 | `ticker_features` | ticker x day | the market-os `employed_hiring` row: chained same-store index, 7d/28d change, coverage events, `knowledge_ts` |
 | `earnings_events` | report (snapshot) | hiring before each earnings report next to the share move |
 
@@ -77,5 +77,10 @@ the keys up at its next recreate.
 - Never repeat a partition column inside the file (see Layout).
 - `urllib` forwards `Authorization` on redirects. R2 rejects a request that carries both a
   presigned query and a header, and it would also leak the key, so the client follows the 302 by hand.
+- `read_state` says how completely the employer's boards were read that day: `complete`, `partial`,
+  `failed`, `not_read`, or `unknown` for every day before we recorded it. `observed` is true when at
+  least one board was read completely. **`closed` steps up on the first day with a `read_state`**:
+  before it, a role that vanished since the previous run was usually missed, and rows our own
+  de-duplication hid were counted. Do not compare `closed` across that day. Past rows were not changed.
 - The `first_seen` flag is the employer's first row in `company_daily`. It is not the
   `jobs.scraped_at` board-level test that `intel` uses, so it is slightly coarser.

@@ -12,6 +12,7 @@ import re
 import sys
 import unittest
 import zipfile
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -503,6 +504,268 @@ class TestEndpoints(unittest.TestCase):
             self.call("lm_curriculum", programme="nope")
 
 
+    def test_curriculum_scores_only_the_listed_skills(self):
+        d = self.call("lm_curriculum", programme="nursing_prog", taught="patient care")
+        self.assertEqual(d["taught"], ["patient care"])
+        self.assertEqual([s["skill"] for s in d["skills"]], ["patient care"])
+        self.assertGreater(len(self.call("lm_curriculum", programme="nursing_prog")["taught"]), 5)
+
+    def test_curriculum_and_programme_view_agree(self):
+        for kw in ({"taught": "patient care"}, {}, {"taught": "patient care", "country": "india"}, {"city": "mumbai"}):
+            a = self.call("lm_programme", programme="nursing_prog", **kw)
+            b = self.call("lm_curriculum", programme="nursing_prog", **kw)
+            self.assertEqual((a["total"], a["skills"]["coverage"], a["skills"]["demand_weighted_coverage"], a["widening"]),
+                             (b["total"], b["coverage"], b["demand_weighted_coverage"], b["widening"]), kw)
+        a = self.call("lm_unit", unit="All~~nursing_prog+cse", taught="python")
+        b = self.call("lm_curriculum", programmes="nursing_prog,cse", taught="python")
+        self.assertEqual((a["total"], a["skills"]["coverage"]), (b["total"], b["coverage"]))
+
+    def test_curriculum_tab_recalculates_without_a_button(self):
+        app = open(os.path.join(HERE, "..", "src", "app.js"), encoding="utf-8").read()
+        tab = app[app.index('iaTab("edu_curriculum"'):app.index('iaTab("edu_programmes"')]
+        self.assertNotIn("ccGo", tab)
+        self.assertNotIn("slice(0, 80)", tab)
+        self.assertIn('$("ccTxt").oninput = iaDebounce(run', tab)
+        self.assertEqual(int(re.search(r"EDU_MAX_SKILLS = (\d+)", app).group(1)), lm_edu.MAX_TAUGHT)
+
+
+    def test_roles_abroad_ignore_the_region_filter(self):
+        free = self.call("lm_programme", programme="nursing_prog")["visa"]
+        self.assertEqual((free["home_country"], free["roles_abroad"], free["roles_stating_sponsorship"]), ("india", 2, 1))
+        for region in ("india", "uk"):          # the filter neither hides roles abroad nor becomes the home country
+            v = self.call("lm_programme", programme="nursing_prog", country=region)["visa"]
+            self.assertEqual((v["home_country"], v["roles_abroad"]), ("india", 2), region)
+        v = self.call("lm_unit", unit="All~mumbai~nursing_prog", country="india")["visa"]
+        self.assertEqual(v["roles_abroad"], 2)
+        v = self.call("lm_programme", programme="nursing_prog", country="india", home="uk")["visa"]
+        self.assertEqual((v["home_country"], v["roles_abroad"]), ("uk", 6))
+        self.assertEqual(intel.clean_settings({"persona_prefs": {"edu": {"home_country": "uk"}}})["persona_prefs"]["edu"]["home_country"], "uk")
+        self.assertNotIn("home_country", intel.clean_settings({"persona_prefs": {"edu": {"home_country": "<b>"}}})["persona_prefs"]["edu"])
+
+    def test_skill_growth_on_a_programme_is_the_figure_lm_skills_gives(self):
+        import datetime as dt
+        weeks = [dt.date(2026, 9, 28) + dt.timedelta(days=7 * k) for k in range(13)]
+        flow = lm.Flow(weeks, [], [(w, "india", "entry", "patient care", 20 + 4 * k) for k, w in enumerate(weeks)] +
+                       [(w, "uk", "entry", "patient care", 100) for w in weeks])
+        with mock.patch.object(lm, "flow_or_none", lambda conn: flow):
+            want = next(s["growth_4w"] for s in self.call("lm_skills", country="india", level="entry")["skills"] if s["skill"] == "patient care")
+            self.assertGreater(want, 0)
+            p = self.call("lm_programme", programme="nursing_prog", country="india")
+            c = self.call("lm_curriculum", programme="nursing_prog", country="india", taught="bls")
+        self.assertEqual(next(s["growth_4w"] for s in p["skills"]["top"] if s["skill"] == "patient care"), want)
+        self.assertEqual(next(s["growth_4w"] for s in c["missing"] if s["skill"] == "patient care"), want)
+        self.assertEqual([(s["skill"], s["growth_4w"]) for s in p["skills"]["emerging"]], [])      # under 8 roles here
+        self.assertEqual({s["growth_scope"] for s in p["skills"]["top"] if s["growth_4w"] is not None}, {"all_fields"})
+
+    def test_skill_growth_uses_the_programmes_own_field_when_it_can(self):
+        import datetime as dt
+        weeks = [dt.date(2026, 9, 28) + dt.timedelta(days=7 * k) for k in range(13)]
+        flow = lm.Flow(weeks, [], [(w, "india", "entry", "patient care", 20 + 4 * k, "healthcare/nursing") for k, w in enumerate(weeks)] +
+                       [(w, "india", "entry", "patient care", 200 - 10 * k, "healthcare/allied_health") for k, w in enumerate(weeks)] +
+                       [(w, "india", "entry", "bls", 1, "healthcare/nursing") for w in weeks] + [(w, "india", "entry", "bls", 30, "public") for w in weeks])
+        with mock.patch.object(lm, "flow_or_none", lambda conn: flow):
+            p = self.call("lm_programme", programme="nursing_prog", country="india", widen="off")
+            own = self.call("lm_skills", country="india", level="entry", category="healthcare/nursing")
+            c = self.call("lm_curriculum", programme="nursing_prog", country="india", widen="off", taught="x")
+        by = {s["skill"]: (s["growth_4w"], s["growth_scope"]) for s in p["skills"]["top"]}
+        want = next(s["growth_4w"] for s in own["skills"] if s["skill"] == "patient care")
+        self.assertGreater(want, 0)
+        self.assertEqual(by["patient care"], (want, "field"))       # rising in nursing, though falling across all fields
+        self.assertEqual(by["bls"], (0.0, "all_fields"))            # four mentions in nursing: the wider figure, marked
+        self.assertEqual({s["skill"]: (s["growth_4w"], s["growth_scope"]) for s in c["missing"]}, {k: v for k, v in by.items()})
+
+    def test_trend_is_the_programmes_own_and_withheld_when_thin(self):
+        import datetime as dt
+        weeks = [dt.date(2026, 9, 28) + dt.timedelta(days=7 * k) for k in range(13)]
+        def line(path, f): return [(w, "india", path.split("/")[0], "junior", "bachelors", "entry", f(k), "pune", path) for k, w in enumerate(weeks)]
+        flow = lm.Flow(weeks, line("engineering/core_eng/mechanical", lambda k: 10 + k) + line("engineering/core_eng/civil", lambda k: 90 - k) +
+                       line("engineering/core_eng/chemical", lambda k: 1) + line("engineering/software/backend", lambda k: 1000), [])
+        with mock.patch.object(lm, "flow_or_none", lambda conn: flow):
+            t = {p: self.call("lm_programme", programme=p, widen="off")["trend"] for p in ("mech", "civil_eng", "chem_eng", "auto")}
+        self.assertEqual(t["mech"]["values"][:3], [10, 11, 12])
+        self.assertGreater(t["mech"]["growth_4w"], 0)
+        self.assertLess(t["civil_eng"]["growth_4w"], 0)
+        self.assertEqual((t["chem_eng"]["growth_4w"], t["chem_eng"]["growth_reason"]), (None, "under 10 roles in the four weeks before"))
+        self.assertIn("engineering/core_eng/mechanical", t["mech"]["categories"])
+        self.assertIn("Mechanical", t["mech"]["covers"])
+
+    def test_every_top_skill_taught_needs_thirty_roles(self):
+        self.assertFalse(self.call("lm_programme", programme="nursing_prog")["skills"]["enough"])
+        app = open(os.path.join(HERE, "..", "src", "app.js"), encoding="utf-8").read()
+        self.assertEqual(app.count("Every top skill is taught."), 1)
+        self.assertIn('return s.enough ? "Every top skill is taught."', app)
+        self.assertRegex(app, r'if \(frac == null \|\| isNaN\(frac\)\) return')     # the gauge draws a dash
+
+    def test_snapshot_new_in_30_days_is_the_whole_selection(self):
+        d = self.call("lm_breakdown", by="level")
+        entry = next(r for r in d["rows"] if r["key"] == "entry")
+        whole = self.call("lm_breakdown", by="country", level="entry")
+        self.assertEqual(entry["new_30d"], sum(r["new_30d"] for r in whole["rows"]))
+        app = open(os.path.join(HERE, "..", "src", "app.js"), encoding="utf-8").read()
+        self.assertIn('n30 = iaG(ent, ["new_30d"])', app)
+
+    def test_the_report_marks_every_widened_figure(self):
+        app = open(os.path.join(HERE, "..", "src", "app.js"), encoding="utf-8").read()
+        rep = app[app.index("function eduReportHtml"):app.index("var EDU_PRINT_CSS")]
+        for k in ("entry_roles", "employers_count"):
+            self.assertIn("eduMark(x.d, iaN(x.d.%s))" % k, rep)
+        self.assertIn("eduMark(x.d, iaPc(x.d.skills.half_covered.share))", rep)
+        self.assertIn('live = wideBasis(d, live0)', app)
+
+
+class TestLeaves(unittest.TestCase):
+    """Programmes read their own leaf of the taxonomy, and widen leaf, category, discipline, function."""
+    LEAF = {"mech": "mechanical", "chem_eng": "chemical", "auto": "automotive", "civil_eng": "civil"}
+
+    @classmethod
+    def setUpClass(cls):
+        r, i = [], 0
+        for n, leaf in ((40, "mechanical"), (34, "chemical"), (33, "automotive"), (5, "civil")):
+            for _ in range(n):
+                i += 1
+                r.append(job(i, leaf.title() + " Co", title="Graduate Engineer", cat="engineering/core_eng/" + leaf, rt="junior", yoe=0))
+        for _ in range(3):
+            i += 1
+            r.append(job(i, "Flat Co", title="Graduate Engineer", cat="engineering/core_eng", rt="junior", yoe=0))
+        cls.ctx = build(r)
+
+    def call(self, _ep, **kw):
+        return lm.ENDPOINTS[_ep](self.ctx, None, q(**kw))
+
+    def test_four_engineering_programmes_return_different_roles(self):
+        got = {p: self.call("lm_programme", programme=p, widen="off") for p in self.LEAF}
+        self.assertEqual({p: d["entry_roles"] for p, d in got.items()}, {"mech": 40, "chem_eng": 34, "auto": 33, "civil_eng": 5})
+        self.assertEqual({p: [e["company"] for e in d["employers"]] for p, d in got.items()},
+                         {p: [v.title() + " Co"] for p, v in self.LEAF.items()})
+        rows = {r["id"]: r["entry_roles"] for r in self.call("lm_unit", programmes="mech,chem_eng,auto,civil_eng", widen="off")["programmes_rows"]}
+        self.assertEqual(rows, {"mech": 40, "chem_eng": 34, "auto": 33, "civil_eng": 5})
+
+    def test_the_ladder_goes_one_step_at_a_time_with_the_count_at_each(self):
+        w = self.call("lm_programme", programme="civil_eng")["widening"]
+        self.assertEqual([(s["basis"], s["entry_roles"]) for s in w["steps"]], [("programme categories", 5), ("wider categories", 115)])
+        self.assertTrue(w["widened"])
+        total = self.call("lm_roles", programme="civil_eng", basis=w["used"])["total"]
+        self.assertEqual(total, 115)
+
+    def test_leaf_filter(self):
+        d = self.call("lm_breakdown", by="level", category="engineering/core_eng/mechanical")
+        self.assertEqual((d["total"], d.get("ignored")), (40, None))
+        self.assertEqual(self.call("lm_breakdown", by="level", category="engineering/core_eng/mechanical,engineering/core_eng/civil")["total"], 45)
+        self.assertEqual(self.call("lm_breakdown", by="level", category="engineering/core_eng")["total"], 115)
+        d = self.call("lm_breakdown", by="level", category="engineering/core_eng/marine_eng")     # a real leaf with no live role
+        self.assertEqual((d["total"], d.get("ignored")), (0, None))
+        self.assertEqual(self.call("lm_breakdown", by="level", category="engineering/core_eng/nope")["ignored"], {"category": ["engineering/core_eng/nope"]})
+
+    def test_programmes_that_still_share_a_market_say_so(self):
+        self.assertIn("Optometry & Vision Sciences", self.call("lm_programme", programme="physio")["same_market"])
+        self.assertEqual(self.call("lm_programme", programme="mech")["same_market"], [])
+        d = self.call("lm_programme_compare", programmes="physio,optometry")
+        self.assertIn("Physiotherapy", d["programmes"][1]["same_market"])
+        shared = {tuple(sorted(p["categories"])) for p in programmes.all_programmes() if programmes.same_market(p["id"])}
+        self.assertLessEqual(len(shared), 3)                 # was 15 groups
+
+
+class TestRoleCoverage(unittest.TestCase):
+    """How much of each role's own ask is taught, worked out by hand on a fixture."""
+
+    @staticmethod
+    def index(groups):
+        r, i = [], 0
+        for n, sk in groups:
+            for _ in range(n):
+                i += 1
+                r.append(job(i, "Co %d" % (i % 7), title="Graduate Engineer", cat="engineering/software/backend", rt="junior", yoe=0, skills=sk))
+        return build(r)
+
+    def ask(self, groups, taught, **kw):
+        return lm.ENDPOINTS["lm_programme"](self.index(groups), None, q(programme="cse", taught=taught, widen="off", **kw))["skills"]
+
+    def test_one_common_skill_no_longer_scores_full_marks(self):
+        d = self.ask([(40, ["python", "docker", "aws"]), (10, ["python", "sql"]), (6, ["python"])], "python")
+        self.assertEqual(d["coverage"], 1.0)                       # every role names python: the old headline
+        h = d["half_covered"]
+        self.assertEqual((h["roles"], h["n_scored"], h["n_not_scorable"], h["share"]), (10, 50, 6, 0.2))
+        self.assertAlmostEqual(h["low"], 0.112, 3)                 # Wilson, 10 of 50
+        self.assertAlmostEqual(h["high"], 0.330, 3)
+
+    def test_add_first_matches_the_hand_worked_order(self):
+        # Taught: python. 40 roles need one of docker/aws/linux; docker is in 30 of them, aws in 25, linux in 10.
+        groups = [(15, ["python", "docker", "aws"]), (15, ["python", "docker", "git"]), (10, ["python", "aws", "linux"]),
+                  (12, ["react", "css", "figma", "html"]), (8, ["python", "java"])]
+        d = self.ask(groups, "python")
+        # docker reaches 30; then aws the 10 left (linux ties on 10, aws has more demand). react.. needs two of four: no single skill.
+        self.assertEqual([(a["skill"], a["adds_roles"]) for a in d["add_first"]], [("docker", 30), ("aws", 10)])
+        self.assertEqual([a["reaches"] for a in d["add_first"]], [round(38 / 60, 4), round(48 / 60, 4)])
+        self.assertEqual(d["half_covered"]["share"], round(8 / 60, 4))
+        self.assertEqual(self.ask(groups, "python")["add_first"], d["add_first"])
+        extra = self.ask(groups + [(4, ["docker"])], "python")["add_first"][0]     # a role naming one skill is not scored, but it asks
+        self.assertEqual((extra["roles"], extra["share"], extra["adds_roles"]), (34, round(34 / 64, 4), 30))
+
+    def test_withheld_under_thirty_scored_roles_with_both_counts(self):
+        d = self.ask([(29, ["python", "docker"]), (50, ["python"])], "docker")
+        h = d["half_covered"]
+        self.assertEqual((h["share"], h["n_scored"], h["n_not_scorable"], d["add_first"]), (None, 29, 50, []))
+        self.assertIn("Only 29 roles", h["reason"])
+
+    def test_host_course_needs_two_skills_and_lift(self):
+        groups = [(30, ["react", "docker", "linux", "git"]), (60, ["react", "css"]), (10, ["react", "css", "docker"])]
+        ask = lambda c: self.ask(groups, "react", courses=c)["add_first"]
+        # docker (40 of 100): with linux (30, all together) lift 2.5, with git 2.5; with react/css 10*100/(40*70) = 0.36.
+        a = next(x for x in ask("1:react+css|2:linux+git|3:linux") if x["skill"] == "docker")
+        self.assertEqual((a["course"], a["course_lift"]), (2, 2.5))
+        a = next(x for x in ask("1:react+css|3:linux") if x["skill"] == "docker")
+        self.assertEqual((a["course"], a["course_lift"]), (None, None))           # one skill, or lift under 1.2: no clear course
+
+    def test_compare_uses_the_saved_skills(self):
+        ctx = self.index([(40, ["python", "docker"])])
+        call = lambda **kw: lm.ENDPOINTS["lm_programme_compare"](ctx, None, q(programmes="cse,it", widen="off", **kw))["programmes"][0]
+        self.assertEqual(call(**{"taught.cse": "cobol"})["half_covered"]["share"], 0.0)
+        self.assertEqual(call()["half_covered"]["share"], 1.0)
+
+    def test_course_links_survive_save_and_reload(self):
+        doc = {"edu_programmes": [{"name": "B.Tech CSE", "skills": ["sql"], "courses": [
+            {"code": "CS1", "title": "Databases", "skills": ["SQL", "sql", "x" * 90] + ["s%d" % i for i in range(30)]}, {"title": "Ethics", "skills": "no"}]}]}
+        once = intel.clean_settings(doc)
+        c = once["edu_programmes"][0]["courses"]
+        self.assertEqual((c[0]["skills"][:1], len(c[0]["skills"]), c[1]["skills"]), (["sql"], 12, []))
+        self.assertEqual(intel.clean_settings(json.loads(json.dumps(once)))["edu_programmes"], once["edu_programmes"])
+        parsed = sp.parse(HANDBOOK) if hasattr(sp, "parse") else None
+        if parsed:
+            self.assertTrue(any(x.get("skills") for p in parsed["programmes"] for x in p["courses"]))
+
+    def test_the_at_least_one_figure_is_gone_from_the_pages(self):
+        app = open(os.path.join(HERE, "..", "src", "app.js"), encoding="utf-8").read()
+        edu = app[app.index('iaTab("edu_home"'):app.index('iaTab("gov_home"')]
+        self.assertNotRegex(edu, r"skills\.coverage|at least one taught skill|at least one skill you teach|s\.coverage\b")
+
+
+class TestFiveTabs(unittest.TestCase):
+    def test_every_desk_opens_a_tab_and_is_saved(self):
+        app = open(os.path.join(HERE, "..", "src", "app.js"), encoding="utf-8").read()
+        desks = dict(re.findall(r'\["(\w+)", "[^"]+", "(edu_\w+)"\]', app[app.index("var EDU_DESKS = "):][:500]))
+        self.assertEqual(set(desks), set(intel.PREF_RADIOS["desk"]))
+        self.assertEqual((desks["leadership"], desks["dean"], desks["hod"], desks["faculty"], desks["placement"]),
+                         ("edu_home", "edu_insights", "edu_curriculum", "edu_curriculum", "edu_outreach"))
+        for d in desks:
+            self.assertEqual(intel.clean_settings({"persona_prefs": {"edu": {"desk": d}}})["persona_prefs"]["edu"]["desk"], d)
+        self.assertNotIn("desk", intel.clean_settings({"persona_prefs": {"edu": {"desk": "boss"}}})["persona_prefs"]["edu"])
+
+    def test_unit_rows_carry_what_the_overview_draws(self):
+        import datetime as dt
+        weeks = [dt.date(2026, 9, 28) + dt.timedelta(days=7 * k) for k in range(13)]
+        flow = lm.Flow(weeks, [(w, "india", "healthcare", "junior", "bachelors", "entry", 20 + k, "pune", "healthcare/nursing") for k, w in enumerate(weeks)], [])
+        ctx = build(rows())
+        with mock.patch.object(lm, "flow_or_none", lambda conn: flow):
+            q1 = q(programmes="nursing_prog,cse")
+            q1["taught.nursing_prog"] = ["wound care"]
+            r = {x["id"]: x for x in lm.ENDPOINTS["lm_unit"](ctx, None, q1)["programmes_rows"]}
+            self.assertEqual(r["nursing_prog"]["weekly"]["values"][:2], [20, 21])
+            self.assertGreater(r["nursing_prog"]["growth_4w"], 0)
+            self.assertEqual(r["nursing_prog"]["half_covered"]["n_scored"], 4)
+            for pid, row in r.items():              # the count in the row is the count its button opens
+                self.assertEqual(lm.ENDPOINTS["lm_roles"](ctx, None, q(programme=pid, basis="programme categories"))["total"], row["entry_roles"], pid)
+
+
 class TestUnits(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -518,6 +781,8 @@ class TestUnits(unittest.TestCase):
         # bengaluru 3 staff-nurse roles + pune 1; mumbai and london excluded by the unit's cities
         self.assertEqual(d["entry_roles"], 4)
         self.assertEqual(d["programmes_rows"][0]["id"], "nursing_prog")
+        # A unit with no places of its own keeps the page's city filter instead of dropping it.
+        self.assertEqual(self.call("lm_unit", unit="All~~nursing_prog", city="mumbai")["entry_roles"], 2)
         self.assertIn("market-side", d["method"].lower() + " market-side")
 
     def test_unit_without_cities_covers_everything(self):

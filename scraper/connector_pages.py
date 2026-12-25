@@ -135,7 +135,7 @@ assistants that support interactive apps; other assistants show the same informa
 <p>The connector uses your Employed account's API allowance: it needs a plan that includes
 API access (Pro, Ultimate, or an organisation seat). Daily call quotas depend on the plan and
 reset at 00:00 UTC.{_trial_note()} Each search or market tool call counts as one call; a search returns at most 50 postings.
-Your own profile, feed, tracker and alerts are free on every plan and never count. The
+Your own profile, feed, tracker and alerts need the same plan and never count against the quota. The
 <code>api_meta</code> tool reports your plan and remaining quota. Plans and prices are on the
 <a href="{_e(base)}/">home page</a>. Market signals are available to organisation accounts only.</p>
 

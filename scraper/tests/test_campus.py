@@ -27,16 +27,10 @@ class SampleTests(unittest.TestCase):
     def test_numbers_are_consistent(self):
         for field in campus.DISCIPLINES:
             for spec in campus.specialisations(field):
-                d = campus.sample(2027, field, spec, 300, "ug", "pune")
+                d = campus.sample(2027, field, spec, 300)
                 self.assertLessEqual(d["joined"], d["students"])
                 self.assertLessEqual(d["active"], d["joined"])
                 self.assertEqual(sum(c["applications"] for c in d["by_category"]), d["applications"])
-                self.assertEqual(sum(r["share"] for r in d["not_eligible"]), 100)
-                self.assertEqual(d["weekly_applications"][-1], d["applications"])
-                o = d["outcomes"]
-                self.assertGreaterEqual(o["replies"], o["interviews"])
-                self.assertGreaterEqual(o["interviews"], o["offers"])
-                self.assertGreater(d["open_roles"], 0)
 
     def test_bad_input_is_clamped_not_echoed(self):
         d = campus.sample("<script>", "nope", "x' OR 1=1", "abc")
@@ -48,7 +42,7 @@ class SampleTests(unittest.TestCase):
         self.assertEqual(campus.sample(2027, "btech", "cse", -5)["students"], 10)
 
     def test_never_cgpa_or_backlogs(self):
-        text = (str(campus._REASONS) + campus.page_body() + str(campus.sample())).lower()
+        text = (campus.page_body() + str(campus.sample())).lower()
         for banned in ("cgpa", "gpa", "backlog", "percentage"):
             self.assertNotIn(banned, text.replace("no cgpa or backlog filter", ""))
 
@@ -86,11 +80,6 @@ class GapTests(unittest.TestCase):
             if x["taught"] == "not taught" and x["demand"] >= 30:
                 self.assertEqual(x["owner"], "hod")
 
-    def test_prep_lists_only_missing_skills(self):
-        p = campus.sample(2027, "engineering", "ece", 80)["prep"]
-        self.assertEqual({s["skill"] for s in p["steps"]}, set(p["asks"]) - set(p["has"]))
-        self.assertTrue(all(s["do"] for s in p["steps"]))
-
     def test_every_specialisation_has_new_asks_nobody_teaches(self):
         for field in campus.DISCIPLINES:
             for spec in campus.specialisations(field):
@@ -105,26 +94,59 @@ class GapTests(unittest.TestCase):
                      "architecture", "physical_sci", "humanities", "media", "design"):
             self.assertIn(name, campus.DISCIPLINES)
 
-    def test_leadership_view_narrows_by_level_and_place(self):
-        def total(**kw):
-            return sum(m["open_roles"] for m in campus.sample(2027, "engineering", "cse", 120, **kw)["market"])
-        self.assertLess(total(level="pg"), total(level="all"))
-        self.assertLess(total(geo="pune"), total(geo="india"))
-        self.assertEqual(campus.sample()["trend"][-1],
-                         next(m["open_roles"] for m in campus.sample()["market"] if m["field"] == "engineering"))
-
-    def test_employers_and_placed_are_made_up(self):
-        d = campus.sample(2027, "management", "general", 60)
+    def test_the_sample_holds_no_market_figure(self):
+        # Open roles, skill demand and trend are live or absent, never made up.
+        d = campus.sample()
+        for k in ("open_roles", "market", "trend", "not_eligible", "outcomes", "placed", "prep"):
+            self.assertNotIn(k, d)
+        self.assertNotIn("asked", d["courses"][0])
+        self.assertNotIn("Open roles", d["email"]["body"])
         for e in d["employers"]:
             self.assertTrue(e["name"].startswith("Sample employer "), e["name"])
-        for x in d["placed"]:
-            self.assertRegex(x["initials"], r"^[A-Z]\.[A-Z]\.$")
-            self.assertNotIn("company", x)   # no employer is invented for a sample student
+            self.assertNotIn("contact", e)       # we never suggest a person
+
+    def test_live_block_is_real_or_hidden(self):
+        prog = {"as_of": "2026-12-25T04:00:00+00:00", "programme": {"name": "Civil"}, "entry_roles": 41, "employers_count": 12, "new_30d": 9,
+                "widening": {"widened": True, "used": "parent functions"}, "trend": {"weeks": ["2026-12-14"], "values": [3]},
+                "skills": {"top": [{"skill": "autocad", "share": .4}], "enough": False, "roles_with_skills": 11}}
+        calls = []
+
+        def fetch(sub, query):
+            calls.append((sub, query))
+            return (200, prog) if sub == "lm_programme" else (200, {"programmes_rows": [{"id": "cse", "entry_roles": 5, "employers": 2, "new_30d": 1}]})
+        d = campus.live(fetch, "engineering", "civil")
+        self.assertEqual((d["entry_roles"], d["employers"], d["new_30d"], d["as_of"], d["wider"]), (41, 12, 9, "2026-12-25", "parent functions"))
+        self.assertEqual((d["skills"], d["trend"]), ([], None))          # too few roles name a skill; too few weeks
+        self.assertEqual([m["field"] for m in d["market"]], ["engineering"])
+        self.assertEqual(calls[0][1]["programme"], ["civil_eng"])
+        campus.live(fetch, "<script>", "x")                               # free text never reaches the index
+        self.assertEqual(calls[2][1]["programme"], ["cse"])
+        self.assertIsNone(campus.live(lambda *a: (503, {})))
+        self.assertIsNone(campus.live(lambda *a: 1 / 0))
+        body = campus.page_body()
+        self.assertRegex(body, r'<section id="cpLive"[^>]* hidden>')
+        self.assertIn("$('cpLive').hidden=!L", body)
+
+    def test_every_specialisation_has_a_catalogue_programme(self):
+        import programmes
+        for f in campus.DISCIPLINES:
+            for k in campus.specialisations(f):
+                self.assertIsNotNone(programmes.get(campus.PROGRAMME_FOR[(f, k)]), (f, k))
+
+    def test_the_page_promises_only_what_the_workspace_does(self):
+        body = campus.page_body()
+        for gone in ("placements page", "Why a role was out of reach", "Outcomes students logged", "Your logo", "eligible roles per branch", "opt in"):
+            self.assertNotIn(gone, body)
+        import b2b_pages
+        cases = " ".join(" ".join(c) for c in b2b_pages.AUDIENCES["universities"]["cases"])
+        self.assertNotIn("scorecard", cases.lower())
+        self.assertNotIn("live demo", open(b2b_pages.__file__, encoding="utf-8").read())
+        self.assertIn(".cp-stack td[data-l]::before", campus.PAGE_CSS)    # a phone labels every column instead of cutting one off
 
     def test_choices_apply_without_a_button(self):
         body = campus.page_body()
         self.assertNotIn(">Update</button>", body)
-        for name in ("field", "spec", "batch", "students", "level", "geo"):
+        for name in ("field", "spec", "batch", "students"):
             self.assertIn(f'name="{name}"', body)
 
     def test_page_has_role_views_and_first_render(self):

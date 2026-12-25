@@ -427,7 +427,7 @@ _P = {
 }
 
 # The live-index filters most persona views accept.
-_FILTERS_LM = ("country", "city", "function", "category", "seniority", "education", "yoe",
+_FILTERS_LM = ("country", "state", "city", "region", "function", "category", "seniority", "education", "yoe",
                "career_level", "arrangement", "skill", "entity", "sector", "industry",
                "funding_stage", "listed", "hq", "cap_band", "employee_band")
 
@@ -465,6 +465,10 @@ _INTEL = [
     ("intel_region_compare", "lm_regions", "Compare regions", "Region scorecards side by side.", ("regions",) + _FILTERS_LM, ("regions",)),
     ("intel_foreign_employers", "lm_fdi", "Foreign employers and prospects", "Foreign employers in a region, entrants, and prospects hiring in peer regions but not there.", ("peers", "min_peer_roles") + _FILTERS_LM, ()),
     ("intel_cluster_ranking", "lm_clusters", "Rank cluster locations", "Ranks countries or cities for a sector cluster using adjustable weights.", ("candidates", "within", "w_demand", "w_growth", "w_experienced", "w_competition") + _FILTERS_LM, ()),
+    ("intel_region_coverage", "lm_coverage", "What a region's figures rest on", "Employers and days read, what is known, who is missing and a grade for the region; read the grade before quoting a share.", _FILTERS_LM, ()),
+    ("intel_role_list", "lm_roles", "Postings behind a number", "The live postings behind a count from another view: repeat its filters and narrow with pick.", ("pick", "basis", "sort", "limit", "offset", "programme", "programmes", "unit", "kw") + _FILTERS_LM, ()),
+    ("intel_company_changes", "lm_changes", "What changed at my companies", "Dated hiring events and the largest movers for a list of up to 500 companies.", ("companies", "companies_nl", "days"), ()),
+    ("intel_company_record", "lm_company", "One company's hiring record", "Hiring history, events and, on request, the postings behind each number for one company.", ("company", "postings", "from", "to"), ("company",)),
     ("intel_portfolio", "lm_portfolio", "Portfolio hiring profile", "Hiring profile of up to 500 companies, paged: roles, 30 and 90 day change, mix, new cities and competitors.", ("companies", "companies_nl", "offset", "page_size", "sort") + _FILTERS_LM, ()),
     ("intel_peers", "lm_peers", "Peer benchmark", "One company against talent-overlap and same-sector peers.", ("company", "peers") + _FILTERS_LM, ("company",)),
     ("intel_private_screener", "lm_screener", "Private employer screener", "Private employers ranked by same-store hiring growth.", ("min_base", "min_roles", "sort") + _FILTERS_LM, ()),
@@ -505,6 +509,11 @@ _PARAMS_EXTRA = {
     "w_experienced": _n("Score weight."), "w_competition": _n("Score weight."),
     "offset": _i("First company of the page."), "page_size": _i("Companies per page (100 at most)."),
     "company": _s("Employer or entity key."), "discipline": _s("Discipline."), "id": _s("Programme id."),
+    "state": _s("India or United States state, e.g. in-ka or us-tx."),
+    "region": _s("Places taken together, e.g. state:in-ka,city:hosur: a role in any of them counts once."),
+    "postings": _i("1 lists the postings behind the company's numbers."), "from": _s("First day (YYYY-MM-DD)."),
+    "to": _s("Last day (YYYY-MM-DD)."), "pick": _s("Narrow to the row or cell clicked, e.g. city:pune,skill:docker or new."),
+    "basis": _s("How the figure being opened was counted, e.g. programme categories."), "kw": _s("Theme keywords, comma-separated."),
     "pfunction": _s("Job function for the taught skills."), "pcategory": _s("Job category for the taught skills."),
     "specialisation": _s("Specialisation."), "widen": _s("off keeps the exact programme."),
     "unit": _s("Label~city1+city2~prog1+prog2."), "units": _s("Unit specs separated by |."),
@@ -553,8 +562,8 @@ _at = next(i for i, t in enumerate(TOOLS) if t["name"] == "export_jobs")
 TOOLS[_at:_at] = ([_operation_tool(r[0], r[2], r[3], r[4], r[5], _SIGNAL_PARAMS) for r in _SIGNALS]
                   + [_intel_tool(r) for r in _INTEL])
 
-# The signed-in person's own account (/v1/me): free on every plan, never charged to the
-# quota, and the only tools that write. Kept as a set so hosts and tests can tell them apart.
+# The signed-in person's own account (/v1/me): needs a plan with API access (api_keys._require_paid),
+# never charged to the quota, and the only tools that write. Kept as a set so hosts and tests can tell them apart.
 ACCOUNT_TOOLS = frozenset({"get_my_profile", "profile_options", "update_my_profile",
                            "get_my_feed", "list_my_applications", "track_job", "untrack_job",
                            "get_my_alerts", "follow_company", "unfollow_company",

@@ -105,7 +105,8 @@ class TestSectorEntities(unittest.TestCase):
         import datetime as dt
         from unittest import mock
         d1, d7, dn = dt.date(2026, 11, 12), dt.date(2026, 11, 5), dt.date(2026, 10, 13)
-        for fn in (intel.sectors, intel.tickers):
+        # Tickers go through hiring_signals.change, which has its own tests (test_one_change.py).
+        for fn in (intel.sectors,):
             c = _Conn([])
 
             class Cur:

@@ -106,10 +106,16 @@ case "$PROFILE" in
     # later looks like a market event. Idempotent: re-running ORs `observed`, never
     # downgrades it.
     run panel_snapshot      15 -c "import psycopg2,os;from market_panel import write_daily_snapshot;c=psycopg2.connect(os.getenv('DATABASE_URL'));c.autocommit=True;print(write_daily_snapshot(c,notes='maintenance backstop'))"
+    # Overnight halvings and doublings are held back until somebody looks: ask 40 of the pages
+    # behind each fall whether they are gone, and put the confirmed ones back (market_panel.py).
+    run panel_steps         10 market_panel.py --adjudicate
     # Entity resolution: raw company strings -> canonical issuers and tickers. Cheap,
     # and it is what makes the panel joinable to a portfolio at all. Curated corrections
     # (reviewed_by set) are never overwritten by this pass.
     run entity_refresh      15 -c "import psycopg2,os,entities as E;c=psycopg2.connect(os.getenv('DATABASE_URL'));c.autocommit=True;print(E.refresh(c))"
+    # Dated hiring events per employer for the private-markets "This week" page and the weekly email.
+    # Streams the panel once and prints its row count and time. Before intel_alerts, which reads the table.
+    run company_events      20 company_events.py
     # Per-ticker hiring features for market-os (family employed_hiring). Writes unless
     # MARKETOS_EXPORT=0 is set in the container's .env. See scraper/market_export.py.
     # Coverage requests from organisation seats: read each requested employer's own careers page for a

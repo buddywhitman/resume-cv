@@ -27,12 +27,19 @@ if SCRAPER_DIR not in sys.path:
 INTEGRATION_MODULES = [
     "test_e2e_all_personas",
     "test_auth_security",
+    "test_seat_roles",
+    "test_panel_reads",
+    "test_read_ledger",
+    "test_one_change",
+    "test_market_series_store",
     "test_risk_gate_e2e",
     "test_admin_issue_api_key",
     "test_admin_session_and_suspension",
     "test_application_tracking_e2e",
     "test_feedback_votes",
     "test_record_target_health_drift",
+    "test_campus_report_db",
+    "test_edu_employers_db",
     "test_phase0_storage_e2e",
     "test_source_windows",
     "test_remote_unreachable",
@@ -45,10 +52,17 @@ INTEGRATION_MODULES = [
     "test_user_notices",
     "test_remote_mcp_and_oauth_e2e",
     "test_feed_integrity_e2e",
+    "test_private_markets_db",
     "test_live_query_parity",
     "test_corpus_archive",
     "test_report_roles_and_feedback",
+    "test_gov_briefs_db",
+    "test_employer_pilot",
+    "test_evidence_share",
 ]
+# These two make and drop their own schema, and are skipped without this variable.
+if os.environ.get("DATABASE_URL"):
+    os.environ.setdefault("EMPLOYER_PILOT_TEST_DSN", os.environ["DATABASE_URL"])
 
 
 def main():

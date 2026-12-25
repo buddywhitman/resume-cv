@@ -181,24 +181,25 @@ class TestTickerSignals(unittest.TestCase):
             def cursor(s): return Cur()
         return Conn()
 
-    def test_z_from_own_history_and_blank_when_short(self):
+    def test_z_needs_twelve_weeks_that_do_not_overlap(self):
         import datetime as dt
-        day = dt.date(2026, 12, 1)
-        hist = [(sym, day - dt.timedelta(days=i), None, {"open_roles": 100, "chg_7d_pct": float(i % 3), "coverage_events_28d": 0})
-                for sym in ("LONG",) for i in range(40, 0, -1)]
-        hist.append(("LONG", day, None, {"open_roles": 100, "chg_7d_pct": 25.0, "chg_28d_pct": 30.0, "coverage_events_28d": 0}))
-        hist += [("NEW", day - dt.timedelta(days=i), None, {"open_roles": 50, "chg_7d_pct": 1.0, "coverage_events_28d": 0}) for i in (2, 1)]
-        hist.append(("NEW", day, None, {"open_roles": 50, "chg_7d_pct": 9.0, "coverage_events_28d": 0}))
+        day, rule = dt.date(2026, 12, 1), {"change_rule": "x"}
+        row = lambda sym, back, chg, **f: (sym, day - dt.timedelta(days=back), None, {"open_roles": 100, "chg_7d_pct": chg, **f})   # noqa: E731
+        hist = [row("LONG", i, float(i % 3), **rule) for i in range(90, 0, -1)] + [row("LONG", 0, 25.0, chg_28d_pct=30.0, **rule)]
+        # Forty daily rows are five weeks, not forty samples; rows from the old rule do not count.
+        hist += [row("NEW", i, float(i % 3), **rule) for i in range(40, 0, -1)] + [row("NEW", 0, 9.0, **rule)]
+        hist += [row("OLD", i, float(i % 3)) for i in range(90, 0, -1)] + [row("OLD", 0, 9.0, **rule)]
         cols, rows = D.build_ticker_signals(None, day, self._mkt(hist))
-        by = {r[0]: r for r in rows}
-        self.assertGreater(by["LONG"][cols.index("z_7d")], 3)
-        self.assertIsNone(by["NEW"][cols.index("z_7d")])
-        self.assertTrue(by["NEW"][cols.index("z_blank_reason")].startswith("history_short"))
+        by = {r[0]: dict(zip(cols, r)) for r in rows}
+        self.assertGreater(by["LONG"]["z_7d"], 3)
+        self.assertEqual((by["NEW"]["z_7d"], by["NEW"]["z_blank_reason"], by["NEW"]["z_possible_from"]),
+                         (None, "history_short:5_of_12", "2027-01-19"))
+        self.assertEqual(by["OLD"]["z_samples"], 0)
 
     def test_coverage_event_blanks_z(self):
         import datetime as dt
         day = dt.date(2026, 12, 1)
-        hist = [("X", day - dt.timedelta(days=i), None, {"open_roles": 100, "chg_7d_pct": float(i % 3), "coverage_events_28d": 0}) for i in range(40, 0, -1)]
-        hist.append(("X", day, None, {"open_roles": 100, "chg_7d_pct": 30.0, "coverage_events_28d": 1}))
+        hist = [("X", day - dt.timedelta(days=i), None, {"open_roles": 100, "chg_7d_pct": float(i % 3), "change_rule": "x"}) for i in range(90, 0, -1)]
+        hist.append(("X", day, None, {"open_roles": 100, "chg_7d_pct": None, "mark_7d": "our_change", "change_rule": "x"}))
         cols, rows = D.build_ticker_signals(None, day, self._mkt(hist))
         self.assertIsNone(rows[0][cols.index("z_7d")])
