@@ -142,7 +142,7 @@ portfolio, thesis keywords, outreach list), `tours_done` (list), `taught_skills`
 
 ## Delivery
 
-- `/v1/intel/lm_*` for API keys (trial history caps still apply to any `days`/`weeks`).
+- `/v1/intel/lm_*` for API keys (a tier's history cap, if it has one, applies to any `days`/`weeks`; no tier has one today).
 - Each `lm_*` view is its own MCP tool (`guaq_mcp._INTEL`).
 - Marketing: `/hiring-intelligence` gets a section per audience, plus
   `/hiring-intelligence/universities`, `/government`, `/investors`, `/markets` pages.

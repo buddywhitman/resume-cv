@@ -13264,7 +13264,7 @@ function iaErr(el, e, retry){
   if (e && e.upgrade) {
     // A plan gate, not a failure: retrying cannot help, so say what unlocks it instead.
     el.innerHTML = "<div class='intel-note'>This view covers our whole hiring history, so it is part of the " +
-      "Research, Team and Enterprise plans. Your pilot shows the last 30 days of history everywhere else. " +
+      "Research, Team and Enterprise plans. " +
       "<a href='mailto:hello@guaqai.me?subject=Hiring%20intelligence%20plan'>Talk to us</a> to upgrade.</div>";
     return;
   }
@@ -14279,7 +14279,7 @@ function iaDataKeys(){
         ["Intelligence API history", hist],
         ["Bulk datasets", e.datasets ? "Included" : "Not on this plan"]
       ].map(function(x){ return "<div class='kvrow'><span class='kvk'>" + esc(x[0]) + "</span><span class='kvv'>" + esc(String(x[1])) + "</span></div>"; }).join("") +
-        (e.datasets ? "" : "<p class='sub ia-small'>Trial organisations get the intelligence API with " + esc(e.intel_history_days || 30) + " days of history. Team and Enterprise add full history and the Parquet datasets. Ask your organisation admin to upgrade.</p>");
+        (e.datasets ? "" : "<p class='sub ia-small'>Pilot organisations see the full history. Team and Enterprise add the bulk Parquet datasets. Ask your organisation admin to upgrade.</p>");
       var keys = d.keys || [], manage = d.can_manage !== false;
       // Creating and revoking are the organisation admin's; the server refuses them for anyone else.
       if ($("iaDaMake")) $("iaDaMake").hidden = !manage;

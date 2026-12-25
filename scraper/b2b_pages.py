@@ -94,7 +94,7 @@ VENDOR_CATEGORIES = [
 
 TIERS = [
     {"id": "trial", "name": "Trial", "price": "Free", "price_note": "15 days from the day we create it",
-     "for": "Any organisation evaluating the data", "seats": "2", "calls": "500", "history": "30 days",
+     "for": "Any organisation evaluating the data", "seats": "2", "calls": "500", "history": "Full panel",
      "datasets": "No", "export": "No",
      "support": "Coverage report on your names"},
     {"id": "research", "name": "Research", "price": "from US$6,000", "price_note": "a year, up to US$12,000",

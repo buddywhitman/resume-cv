@@ -1,4 +1,4 @@
-"""B2B tier enforcement: the 30-day trial clock, the research tier, and the history cap
+"""B2B tier enforcement: the pilot clock, the research tier, and the history cap
 on the web workspace's trial seats (the /v1 API cap is covered in test_v1_intel_api)."""
 import datetime
 import os
@@ -58,7 +58,7 @@ class TestTierTable(unittest.TestCase):
     def test_approved_ladder_entitlements(self):
         t = O.TIERS
         self.assertEqual((t["trial"]["seats"], t["trial"]["api_calls_per_day"]), (2, 500))
-        self.assertEqual(t["trial"]["intel_history_days"], 30)
+        self.assertIsNone(t["trial"]["intel_history_days"])       # pilots see the whole panel
         self.assertFalse(t["trial"]["datasets"])
         self.assertFalse(t["trial"]["bulk_export"])
         for tier in ("research", "team"):
@@ -69,7 +69,7 @@ class TestTierTable(unittest.TestCase):
         self.assertIsNone(t["enterprise"]["api_calls_per_day"])
 
     def test_clamp_days(self):
-        trial, team = O.TIERS["trial"], O.TIERS["team"]
+        trial, team = {"intel_history_days": 30}, O.TIERS["team"]        # a tier that carries a cap
         self.assertEqual(O.clamp_days("180", trial), "30")
         self.assertEqual(O.clamp_days("", trial), "30")
         self.assertEqual(O.clamp_days("abc", trial), "30")
@@ -80,7 +80,7 @@ class TestTierTable(unittest.TestCase):
 class TestCapIntelQuery(unittest.TestCase):
     def setUp(self):
         import dashboard
-        self.d, self.trial, self.team = dashboard, O.TIERS["trial"], O.TIERS["team"]
+        self.d, self.trial, self.team = dashboard, {"intel_history_days": 30}, O.TIERS["team"]
 
     def test_trial_windows_are_all_clamped(self):
         q = self.d.cap_intel_query("flow", {"days": ["0"], "weeks": ["12"]}, self.trial)

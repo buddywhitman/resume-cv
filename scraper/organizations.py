@@ -75,12 +75,12 @@ def clean_audience(raw) -> Optional[str]:
 
 
 # Entitlements by org tier. `None` means unlimited.
-# intel_history_days: how far back /v1/intel/* may look (None = the whole panel). A trial
-# sees enough to judge the data, not enough to backtest on it. datasets: the bulk daily
-# Parquet panels under /v1/datasets (and the R2 mirror).
+# intel_history_days: how far back /v1/intel/* may look (None = the whole panel). A pilot sees
+# all of it (owner, 25 Dec 2026): what is limited is how long the pilot runs. datasets: the bulk
+# daily Parquet panels under /v1/datasets (and the R2 mirror).
 TIERS = {
     "trial":      {"seats": 2,  "api_calls_per_day": 500,    "bulk_export": False,
-                   "intel_history_days": 30, "datasets": False},
+                   "intel_history_days": None, "datasets": False},
     # research: the same entitlements as team, sold at a lower price to universities,
     # statistical agencies, government workforce bodies and non-profit research (see
     # docs/gtm/pricing-strategy.md). A separate tier so the price is on the record.
@@ -119,7 +119,7 @@ TRIAL_ENDED_MESSAGE = ("Your organisation's pilot has ended. Contact hello@guaqa
 
 
 def clamp_days(raw, ent: dict, default: int = 30) -> str:
-    """The `days` value a tier may ask for: a trial is held to `intel_history_days`."""
+    """The `days` value a tier may ask for, held to `intel_history_days` where a tier has one."""
     try:
         asked = int(raw if raw not in (None, "") else default)
     except (TypeError, ValueError):
