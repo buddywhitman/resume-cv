@@ -5,7 +5,7 @@ description: "850 entry-level sales and business development roles were live on 
 seo_title: "Sales and BD Jobs for Freshers in India (2026 Data)"
 seo_description: "850 entry-level sales and BD roles live on employer career sites in India: titles, cities, employers and the skills postings name. B2B sales and CRM lead."
 published_at: "2026-12-10T03:30:00Z"
-updated_at: "2026-12-10T03:30:00Z"
+updated_at: "2026-12-25T06:00:00Z"
 author:
   name: "Guaq AI Research Team"
   role: "Career and Hiring Research"
@@ -40,6 +40,8 @@ data_sources:
 
 Checked on 5 December 2026.
 
+*Corrected 25 December 2026: some employers list one job requisition on several career sites, which had inflated employer counts on this page. The named-employer counts now count each requisition once. Other totals may still include repeats.*
+
 ## 1. What the roles are called
 
 The most common entry-level titles in this family in the Employed index were business development internship (41), business development executive (37), sales executive (30), business development associate (23) and sales internship (21). Of the 850 roles, 140 were internships, 130 new-grad roles and 580 junior roles.
@@ -64,7 +66,7 @@ B2B selling dominates. Most of these roles sell to businesses, not consumers, wh
 
 ## 3. Where and who
 
-By city, Bengaluru led with 164 entry-level sales and BD roles in the Employed index, then Noida (104), Mumbai (81) and Hyderabad (44). The employers with the most were Ebizon (77), Asian Paints (40), DBS (25) and Hewlett Packard Enterprise (21), with Medtronic, TD SYNNEX, Accor and Swiggy close behind.
+By city, Bengaluru led with 164 entry-level sales and BD roles in the Employed index, then Noida (104), Mumbai (81) and Hyderabad (44). The employers with the most were Ebizon (77), Asian Paints (40), DBS (25) and TD SYNNEX (15), with Accor, Berger Paints, PhonePe and Swiggy close behind.
 
 Education asks are light: 56.2% of these postings in the Employed index stated a bachelor's degree, and 30.6% stated no degree level.
 

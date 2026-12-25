@@ -5,7 +5,7 @@ description: "1,315 India internships were live on employer career sites in the 
 seo_title: "Where Internships in India Are (December 2026 Data)"
 seo_description: "1,315 India internships live on employer career sites, by city, field and employer. Bengaluru has 319; only 3.0% are remote. How to apply directly."
 published_at: "2026-12-08T13:30:00Z"
-updated_at: "2026-12-08T13:30:00Z"
+updated_at: "2026-12-25T06:00:00Z"
 author:
   name: "Guaq AI Research Team"
   role: "Career and Hiring Research"
@@ -42,6 +42,8 @@ Internship marketplaces list far more "internships", but many of them are short,
 
 Checked on 5 December 2026.
 
+*Corrected 25 December 2026: some employers list one job requisition on several career sites, which had inflated employer counts on this page. The named-employer counts now count each requisition once. Other totals may still include repeats.*
+
 ## 1. Where they are
 
 | City | Internships live |
@@ -65,7 +67,7 @@ By Employed's domain tags, tech leads with 241 internships, followed by business
 
 ## 3. Which employers post the most
 
-Stryker posted the most internships in the Employed index (63), followed by Cushman & Wakefield (30), Paytm (12), Honeywell Technologies (11), Thales (11), and AtkinsRéalis, Hewlett Packard Enterprise and Futureacad with 10 each.
+Stryker posted the most internships in the Employed index (63), followed by Cushman & Wakefield (30), Paytm (12), Honeywell Technologies (11), Thales (11), and AtkinsRéalis and Futureacad with 10 each.
 
 No single employer dominates, so the useful habit is to check the careers pages of several employers in your field rather than waiting for one large intake.
 

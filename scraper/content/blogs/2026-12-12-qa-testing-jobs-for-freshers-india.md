@@ -5,7 +5,7 @@ description: "16.7% of live QA and testing roles on employer career sites in Ind
 seo_title: "QA and Testing Jobs for Freshers in India"
 seo_description: "QA roles are more open to freshers than development: 16.7% entry-level vs 12.8%. Skills asked (Agile, Python, Java), employers and where QA leads."
 published_at: "2026-12-12T03:30:00Z"
-updated_at: "2026-12-12T03:30:00Z"
+updated_at: "2026-12-25T06:00:00Z"
 author:
   name: "Guaq AI Research Team"
   role: "Career and Hiring Research"
@@ -40,6 +40,8 @@ data_sources:
 
 Checked on 5 December 2026.
 
+*Corrected 25 December 2026: some employers list one job requisition on several career sites, which had inflated employer counts on this page. The named-employer counts now count each requisition once. Other totals may still include repeats.*
+
 ## 1. What the postings ask for
 
 | Skill named | Share of entry-level QA postings |
@@ -60,7 +62,7 @@ The mix tells you what QA work looks like now: working inside Agile teams, writi
 
 ## 2. Where and who
 
-Bengaluru had 38 of the entry-level QA roles in the Employed index, then Hyderabad (11) and Pune (10). GE Vernova (7) and DBS (6) posted the most. Not all are software: some "quality assurance" roles in the Employed index sit in manufacturing and pharma, so read the posting before applying.
+Bengaluru had 38 of the entry-level QA roles in the Employed index, then Hyderabad (11) and Pune (10). DBS (6) and Eurofins (4) posted the most. Not all are software: some "quality assurance" roles in the Employed index sit in manufacturing and pharma, so read the posting before applying.
 
 ## 3. Does QA lead anywhere?
 
