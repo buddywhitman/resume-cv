@@ -657,7 +657,7 @@ def render_gov(brief: dict, d: dict) -> str:
                  '<th class="n">Same employers, 30 days</th><th class="n">Change</th></tr></thead><tbody>' + "".join(
                      f'<tr><td>{"<b>" if p.get("home") else ""}{E(p["region"])}{"</b>" if p.get("home") else ""}</td><td class="n">{_n(p["total"])}</td>'
                      f'<td class="n">{_n(p["employers"])}</td><td class="n">{_n(p["before"])} to {_n(p["after"])}</td>'
-                     f'<td class="n{_cls(p["change"])}">{"not given" if p["change"] is None else f"{100 * p["change"]:+.1f}%"}</td></tr>' for p in rows) +
+                     f'<td class="n{_cls(p["change"])}">{"not given" if p["change"] is None else f"{100 * p['change']:+.1f}%"}</td></tr>' for p in rows) +
                  '</tbody></table></div>')
     chart = ""
     if ok:
