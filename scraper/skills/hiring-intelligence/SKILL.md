@@ -15,7 +15,7 @@ Read-only labour-market analytics over the same live index as `employed-jobs`. N
 
 | Door | Call |
 |---|---|
-| MCP | tool `hiring_intel` with `endpoint` plus that endpoint's parameters |
+| MCP | one `intel_*` tool per view (and `market_*` for index-wide signals); tool names are in `references/endpoints.md` |
 | CLI | `guaq intel <endpoint> --param key=value` (the `employed intel` command of the open employed-mcp package) (no endpoint lists what the key may call; `--entity`, `--days`, `--limit`, `--dim`, `--key`, `--group`, `--level`, `--country` are also flags) |
 | HTTP | `GET https://jobs.guaqai.me/v1/intel/<endpoint>?key=value` with the API key |
 
@@ -33,7 +33,7 @@ An organisation is tagged with one audience; a seat sees only that workspace, on
 | Public-markets analysts | `tickers`, `series`, `compare`, `movers`, `earnings`, `lifecycle` |
 | Everyone | `settings`, `data`, `sectors`, `roles`, `facets`, `geography`, `visa`, `visa_series`, `visa_breaks`, `news`, `entity`, `company`, `overview`, `flow`, `technologies`, `vendors`, `skills`, `skill_trends`, and the `lm_*` blocks `lm_meta`, `lm_breakdown`, `lm_skills`, `lm_concepts`, `lm_concept_check`, `lm_employers`, `lm_flow`, `lm_match`, `lm_skill_groups`, `lm_skill_tree`, `lm_search`, `lm_resolve` |
 
-`POST /api/intel/syllabus/parse` (syllabus upload) is web-only: it is not on the MCP tool, CLI or `/v1/intel`. Ask the user to paste skill names instead and use `lm_match` or `lm_curriculum taught=`.
+`POST /api/intel/syllabus/parse` (syllabus upload) is web-only: it is not an MCP tool and not on the CLI or `/v1/intel`. Ask the user to paste skill names instead and use `lm_match` or `lm_curriculum taught=`.
 
 ## Refusals (HTTP 403)
 

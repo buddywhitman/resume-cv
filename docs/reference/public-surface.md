@@ -5,7 +5,7 @@
 
 What the product exposes and promises, read from the code. Each section names its source.
 
-## MCP tools (20), from `guaq_mcp.TOOLS`
+## MCP tools (79), from `guaq_mcp.TOOLS`
 
 | Tool | Arguments | Required | Needs | Read-only |
 | --- | --- | --- | --- | --- |
@@ -14,8 +14,67 @@ What the product exposes and promises, read from the code. Each section names it
 | `get_job` | id | id | any key | yes |
 | `list_companies` | q, company, domain, category, role_type, employment_type, location_scope, city, work_mode, tech, visa, yoe_min, yoe_max, grad_year, seen_after, seen_before, posted_after, posted_before, limit | none | any key | yes |
 | `company_profile` | name | name | any key | yes |
-| `market_signal` | signal, company, city, category, ticker, tickers, weeks | signal | any key | yes |
-| `hiring_intel` | endpoint, entity, days, dim, key, kind, group, level, category, min_mentions, country, at, skills, limit, career_level, function, seniority, education, yoe, arrangement, skill, city, state, region, sector, funding_stage, listed, hq, by, keys, weeks, forecast, focus, c, topic, pick, basis, area, per_group, taught, programme, programmes, unit, units, terms, plevel, company, companies, companies_nl, q, offset, page_size, peers, regions, kw, candidates, within, sort, min_roles, industry, cap_band, employee_band, min_base, min_peer_roles, w_demand, w_growth, w_experienced, w_competition, w_balance | endpoint | any key | yes |
+| `market_overview` | none | none | any key | yes |
+| `market_technologies` | none | none | any key | yes |
+| `market_vendors` | category | none | any key | yes |
+| `market_posting_flow` | company, weeks | none | any key | yes |
+| `market_india` | none | none | any key | yes |
+| `market_gcc` | none | none | any key | yes |
+| `market_quant` | city | none | any key | yes |
+| `market_it_services` | none | none | any key | yes |
+| `market_semiconductors` | none | none | any key | yes |
+| `market_baskets` | none | none | any key | yes |
+| `market_tickers` | tickers | tickers | any key | yes |
+| `market_function_mix` | ticker | ticker | any key | yes |
+| `intel_tickers` | days | none | any key | yes |
+| `intel_resolve_entity` | entity | entity | any key | yes |
+| `intel_sectors` | days, level | none | any key | yes |
+| `intel_series` | entity, days, dim, key | none | any key | yes |
+| `intel_compare` | entity, days, dim, key | entity | any key | yes |
+| `intel_movers` | kind, group, days, key, min_base, limit, entity, include_coverage | none | any key | yes |
+| `intel_geography` | entity, days, level | none | any key | yes |
+| `intel_visa` | group, country, min_roles, limit, entity | none | any key | yes |
+| `intel_visa_history` | entity, country, days | none | any key | yes |
+| `intel_visa_breaks` | country, entity, days, min_roles, at, limit | none | any key | yes |
+| `intel_skill_momentum` | skills, entity, days | skills | any key | yes |
+| `intel_skill_trends` | days, limit, min_mentions, entity, category | none | any key | yes |
+| `intel_lifecycle` | entity, days | entity | any key | yes |
+| `intel_ticker_screener` | days, min_roles, sector, country, index, sort, limit | none | any key | yes |
+| `intel_hiring_signals` | entity, days | entity | any key | yes |
+| `intel_earnings_study` | none | none | any key | yes |
+| `intel_workforce_news` | entity, name, topic | none | any key | yes |
+| `intel_vocabularies` | none | none | any key | yes |
+| `intel_breakdown` | by, limit, country, state, city, region, function, category, seniority, education, yoe, career_level, arrangement, skill, entity, sector, industry, funding_stage, listed, hq, cap_band, employee_band | by | any key | yes |
+| `intel_skill_ranking` | focus, limit, min_roles, country, state, city, region, function, category, seniority, education, yoe, career_level, arrangement, skill, entity, sector, industry, funding_stage, listed, hq, cap_band, employee_band | none | any key | yes |
+| `intel_concept_demand` | c, country, state, city, region, function, category, seniority, education, yoe, career_level, arrangement, skill, entity, sector, industry, funding_stage, listed, hq, cap_band, employee_band | c | any key | yes |
+| `intel_concept_preview` | c, country, state, city, region, function, category, seniority, education, yoe, career_level, arrangement, skill, entity, sector, industry, funding_stage, listed, hq, cap_band, employee_band | c | any key | yes |
+| `intel_skill_tree` | q, sort, country, state, city, region, function, category, seniority, education, yoe, career_level, arrangement, skill, entity, sector, industry, funding_stage, listed, hq, cap_band, employee_band | none | any key | yes |
+| `intel_skill_groups` | q, sort, per_group, area, min_roles, country, state, city, region, function, category, seniority, education, yoe, career_level, arrangement, skill, entity, sector, industry, funding_stage, listed, hq, cap_band, employee_band | none | any key | yes |
+| `intel_skill_match` | terms, country, state, city, region, function, category, seniority, education, yoe, career_level, arrangement, skill, entity, sector, industry, funding_stage, listed, hq, cap_band, employee_band | terms | any key | yes |
+| `intel_curriculum_coverage` | taught, programme, country, state, city, region, function, category, seniority, education, yoe, career_level, arrangement, skill, entity, sector, industry, funding_stage, listed, hq, cap_band, employee_band | none | any key | yes |
+| `intel_employers` | sort, limit, min_roles, country, state, city, region, function, category, seniority, education, yoe, career_level, arrangement, skill, entity, sector, industry, funding_stage, listed, hq, cap_band, employee_band | none | any key | yes |
+| `intel_weekly_flow` | by, keys, weeks, forecast, country, state, city, region, function, category, seniority, education, yoe, career_level, arrangement, skill, entity, sector, industry, funding_stage, listed, hq, cap_band, employee_band | none | any key | yes |
+| `intel_region_scorecard` | country, state, city, region, function, category, seniority, education, yoe, career_level, arrangement, skill, entity, sector, industry, funding_stage, listed, hq, cap_band, employee_band | none | any key | yes |
+| `intel_region_compare` | regions, country, state, city, region, function, category, seniority, education, yoe, career_level, arrangement, skill, entity, sector, industry, funding_stage, listed, hq, cap_band, employee_band | regions | any key | yes |
+| `intel_foreign_employers` | peers, min_peer_roles, country, state, city, region, function, category, seniority, education, yoe, career_level, arrangement, skill, entity, sector, industry, funding_stage, listed, hq, cap_band, employee_band | none | any key | yes |
+| `intel_cluster_ranking` | candidates, within, w_demand, w_growth, w_experienced, w_competition, country, state, city, region, function, category, seniority, education, yoe, career_level, arrangement, skill, entity, sector, industry, funding_stage, listed, hq, cap_band, employee_band | none | any key | yes |
+| `intel_region_coverage` | country, state, city, region, function, category, seniority, education, yoe, career_level, arrangement, skill, entity, sector, industry, funding_stage, listed, hq, cap_band, employee_band | none | any key | yes |
+| `intel_role_list` | pick, basis, sort, limit, offset, programme, programmes, unit, kw, country, state, city, region, function, category, seniority, education, yoe, career_level, arrangement, skill, entity, sector, industry, funding_stage, listed, hq, cap_band, employee_band | none | any key | yes |
+| `intel_company_changes` | companies, companies_nl, days | none | any key | yes |
+| `intel_company_record` | company, postings, from, to | company | any key | yes |
+| `intel_portfolio` | companies, companies_nl, offset, page_size, sort, country, state, city, region, function, category, seniority, education, yoe, career_level, arrangement, skill, entity, sector, industry, funding_stage, listed, hq, cap_band, employee_band | none | any key | yes |
+| `intel_peers` | company, peers, country, state, city, region, function, category, seniority, education, yoe, career_level, arrangement, skill, entity, sector, industry, funding_stage, listed, hq, cap_band, employee_band | company | any key | yes |
+| `intel_private_screener` | min_base, min_roles, sort, country, state, city, region, function, category, seniority, education, yoe, career_level, arrangement, skill, entity, sector, industry, funding_stage, listed, hq, cap_band, employee_band | none | any key | yes |
+| `intel_market_map` | kw, min_roles, sort, country, state, city, region, function, category, seniority, education, yoe, career_level, arrangement, skill, entity, sector, industry, funding_stage, listed, hq, cap_band, employee_band | kw | any key | yes |
+| `intel_theme_radar` | kw, companies, min_base, country, state, city, region, function, category, seniority, education, yoe, career_level, arrangement, skill, entity, sector, industry, funding_stage, listed, hq, cap_band, employee_band | none | any key | yes |
+| `intel_search_entities` | kind, q, limit | q | any key | yes |
+| `intel_resolve_companies` | companies, companies_nl | none | any key | yes |
+| `intel_portfolio_skills` | companies, companies_nl, kw, limit | none | any key | yes |
+| `intel_programmes` | plevel, discipline, q, limit, id | none | any key | yes |
+| `intel_programme_demand` | programme, taught, pfunction, pcategory, plevel, specialisation, widen, limit, country, state, city, region, function, category, seniority, education, yoe, career_level, arrangement, skill, entity, sector, industry, funding_stage, listed, hq, cap_band, employee_band | none | any key | yes |
+| `intel_programme_compare` | programmes, country, state, city, region, function, category, seniority, education, yoe, career_level, arrangement, skill, entity, sector, industry, funding_stage, listed, hq, cap_band, employee_band | programmes | any key | yes |
+| `intel_unit_demand` | unit, programmes, priority_cities, taught, country, state, city, region, function, category, seniority, education, yoe, career_level, arrangement, skill, entity, sector, industry, funding_stage, listed, hq, cap_band, employee_band | none | any key | yes |
+| `intel_unit_compare` | units, country, state, city, region, function, category, seniority, education, yoe, career_level, arrangement, skill, entity, sector, industry, funding_stage, listed, hq, cap_band, employee_band | units | any key | yes |
 | `export_jobs` | q, company, domain, category, role_type, employment_type, location_scope, city, work_mode, tech, visa, yoe_min, yoe_max, grad_year, seen_after, seen_before, posted_after, posted_before, path, format | path | any key | no |
 | `get_my_profile` | none | none | signed in | yes |
 | `profile_options` | none | none | signed in | yes |

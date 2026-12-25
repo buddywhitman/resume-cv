@@ -651,7 +651,7 @@ class TestMcp(unittest.TestCase):
         names = {t["name"] for t in guaq_mcp.TOOLS}
         src = (ROOT / "guaq_mcp.py").read_text(encoding="utf-8")
         body = src[src.index("def call_tool"):src.index("def _result")]
-        for n in names:
+        for n in names - set(guaq_mcp.INTEL_TOOLS) - set(guaq_mcp.SIGNAL_TOOLS):
             self.assertIn(f'"{n}"', body, f"{n} is advertised but call_tool cannot run it")
 
 

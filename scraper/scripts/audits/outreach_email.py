@@ -190,7 +190,7 @@ def main():
     --to redirects every message (test mode)."""
     ap = argparse.ArgumentParser()
     ap.add_argument("data"), ap.add_argument("reports"), ap.add_argument("leads", nargs="+")
-    ap.add_argument("--routes"), ap.add_argument("--to"), ap.add_argument("--send-real", action="store_true")
+    ap.add_argument("--routes"), ap.add_argument("--skip", help="file of addresses already contacted (one per line): never sent to again"), ap.add_argument("--to"), ap.add_argument("--send-real", action="store_true")
     ap.add_argument("--touch", type=int, choices=(1, 2, 3, 4), default=1)
     a = ap.parse_args()
     if bool(a.to) == a.send_real:
@@ -198,9 +198,17 @@ def main():
     data = json.load(open(a.data, encoding="utf-8"))
     found = {r["email"]: r for r in csv.DictReader(open(a.routes, encoding="utf-8")) if r["email"]} if a.routes else {}
     msgs = [message(found.get(x, x), data, a.reports, a.to, bool(a.to), a.touch) for x in a.leads]
-    print("import json, time, email_alerts as e")
-    print(f"for m in json.loads({json.dumps(json.dumps(msgs))}):\n    print(m['to'], e.send_campaign(**m), flush=True)\n    time.sleep(20)")
-
+    skip = {x.strip().lower() for x in open(a.skip, encoding="utf-8")} if a.skip else set()
+    # Each recipient is claimed with an exclusive file in /tmp/outreach_claims before sending, so a second copy of this
+    # script (or a relaunch after a stall) skips what the first already sent. Never kill and relaunch: re-run is safe.
+    print("import json, time, os, hashlib, email_alerts as e")
+    print(f"CLAIM = {a.send_real!r}\nSKIP = set({sorted(skip)!r})\nos.makedirs('/tmp/outreach_claims', exist_ok=True)")
+    print(f"for m in json.loads({json.dumps(json.dumps(msgs))}):\n"
+          "    k = m['to'].lower()\n"
+          "    if k in SKIP:\n        print('SKIP', k, flush=True); continue\n"
+          "    try:\n        if CLAIM: os.close(os.open('/tmp/outreach_claims/' + hashlib.md5(k.encode()).hexdigest(), os.O_CREAT | os.O_EXCL))\n"
+          "    except FileExistsError:\n        print('CLAIMED', k, flush=True); continue\n"
+          "    print(m['to'], e.send_campaign(**m), flush=True)\n    time.sleep(20)")
 
 if __name__ == "__main__":
     main()

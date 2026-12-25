@@ -2,6 +2,129 @@
 
 Every production release, newest first. Generated from each promotion pull request (docs/releasing.md); edit the PR body, not this file.
 
+## [1.8.9] - 2026-12-25
+
+**A full-screen map on phones, with many more filters**
+
+The job map now fills a phone screen with floating controls, and signed-in people can narrow it far further. The assistant plugin no longer operates a browser.
+
+### Features
+
+- **Map on phones** — the map fills the screen, with city search, filter chips and cards that float over it.
+- **More map filters** — signed in, filter by field, seniority, job type, stated visa sponsorship and when a role was first seen. Employer logos are hidden while filters are on.
+
+### Improvements
+
+- **Assistant plugin 1.5.2** — the browser auto-apply skill is removed. The plugin finds roles and drafts documents; you apply on the employer's page.
+- **Privacy wording** — the policy and cookie banner say what analytics records, including your name and email on your account's record and calls from AI assistants.
+
+### Under the hood
+
+- **Hosted MCP tools take optional intent and conversation fields; calls group into sessions.**
+- **Daily step names people and organisations in PostHog. PostHog SDK 8.20.1.**
+
+## [1.8.8] - 2026-12-24
+
+**A campus demo, full-screen maps and Back that remembers**
+
+Universities can try a campus demo, and job seekers get full-screen public maps, a Resources tab and better navigation.
+
+### Features
+
+- **Campus demo** — `/campus` covers 13 disciplines and their specialisations, with separate placement, HoD and leadership views. It opens on the HoD view and uses sample data.
+- **Universities page** — View live demo is now the main button, beside the walkthrough film and a trial button that opens the contact form.
+- **Full-screen maps** — country and city maps fill the screen when you are signed out, with See jobs for you and Share.
+- **Resources** — a new tab with guides picked from your profile.
+- **Evidence from your work** — back up skills with your own public GitHub work. Only you see it.
+- **For employers** — `/employers` introduces evidence-backed applicant review and a budgeted AI assessment, open to design partners.
+
+### Bug fixes
+
+- **Back** — going back now returns you to the same place, including with a job open or after leaving the site.
+- **Profile** — the cards line up in pairs and the weekly plan shows one row per role.
+- **Campus on phones** — the page no longer scrolls sideways.
+
+### Improvements
+
+- **Films** — organisation films start when fully in view.
+- **One section nav** — every organisation page carries the same links.
+- **Analytics** — Google Analytics and Google Tag Manager are removed.
+- **Search engines** — only map and job pages with enough roles are listed, and listed pages are prepared ahead of visits.
+
+### Under the hood
+
+- **Gmail application tracking through the Google sign-in is built and switched off until `GMAIL_TRACKER=1`.**
+- **The daily datasets export gets 90 minutes.**
+- **Edge node jobs run less often.**
+
+## [1.8.7] - 2026-12-24
+
+**The map answers a pin click quickly and shows progress**
+
+This release fixes slow and silent map pins, stale listings at the top of the feed and sign-up on getemployed.me.
+
+### Bug fixes
+
+- **Slow map pins** — opening a busy city took seconds with nothing on screen. Roles now come from an ordered index, a progress bar shows while they load, and a failed load offers Try again.
+- **Old listings first** — old postings no longer lead Best match.
+- **Sign-up on getemployed.me** — choosing Sign up did nothing. It now takes you to sign-in.
+- **An open tab after a release** — a tab left open kept running the old version. It now picks up the new one when you come back to it.
+- **Today's list** — Hide and Show work again.
+- **Your asks in dark mode** — the card that appears on hover was black on black. It is readable now.
+
+### Improvements
+
+- **Filters button** — it sits before the result count, where your eye starts.
+- **One word for freshness** — listings say when they were last checked on the employer's source.
+- **Privacy policy** — it now names Brevo, which sends some of our emails.
+
+### Under the hood
+
+- **A /now page is built for testing. Nobody is redirected to it.**
+- **Operations console: account sign-in and pipeline views.**
+- **Search and agent discovery changes, plugin bundle 1.5.1, blog posts for 25 to 27 December.**
+- **Database index for the feed's active roles, dependency updates, a steadier performance check.**
+
+## [1.8.6] - 2026-12-24
+
+**Free accounts see 15 matches and apply to 10 a day**
+
+This release is about the first session: free accounts get the roles they were promised, onboarding asks less, and applying takes one gesture. It also reaches people who drifted away.
+
+### Features
+
+- **Today's list and a weekly plan** — the feed opens with a short list and says why each role is there; the tracker suggests what to do this week.
+- **Swipe to apply** — swiping up, or Apply, opens the employer's own application page. A short hint shows the four swipes the first time.
+- **Search for skills** — during onboarding, type to find a skill instead of hunting through the tree.
+- **Full-window map** — the map fills the screen with the header and panels floating over it, and places more employers in their tech park.
+- **Email that brings you back** — reminders about roles you saved that are still open, and your new matches if you have been away.
+- **Sign up from any job page** — job and employer pages have a clear button to see which roles fit you, and visa sponsorship is listed by field.
+- **Prices side by side** — monthly and yearly are shown together on every paid plan; the five-year plan is no longer sold.
+- **For organisations** — campus batch reports and pilot invites, shareable briefs, and a view of who just started hiring for a tool.
+
+### Bug fixes
+
+- **Free matches** — some new free accounts saw one or two roles. Every list now shows your top 15, with 10 applications a day.
+- **Onboarding** — no referral screen, no work-permit question for places where it did not apply, and the landing page no longer flashes after sign-in.
+- **Matching** — short courses no longer read as degrees or internships as experience, and test engineering roles are no longer offered as data roles.
+- **Filters on phones** — a "Show jobs" button closes the panel; the confusing Refresh button is gone.
+- **Sign-in** — in-app browsers get a way through, an early tap now opens the form, and Sign out always leaves.
+- **Consent** — the banner is a thin, translated bar, and analytics sets no cookie before you accept.
+- **Account safety** — payout details are encrypted, deleting an account clears your verified email, and the device limit is checked first.
+- **Readability** — better contrast, a minimum 12px type size, and clearer keyboard focus.
+
+### Improvements
+
+- **Faster job pages** — they answer from the last render while a fresh one builds, so crawlers cannot slow your feed.
+- **Your language** — more of the app is translated, including cards, the map and every short message.
+- **Calmer screens** — profile, referrals, feedback and the organisation workspace are tidier, mainly on phones.
+
+### Under the hood
+
+- **Connector tool calls recorded in PostHog MCP Analytics; `auth_opened` on every sign-up tap.**
+- **Performance budgets, query-plan and docs-drift checks, a light and dark visual sweep, and browser suites that wait for their server.**
+- **Dashboard template split into source files; design tokens.**
+
 ## [1.8.5] - 2026-12-13
 
 **The job market today, on one public page**

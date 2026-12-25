@@ -143,7 +143,7 @@ portfolio, thesis keywords, outreach list), `tours_done` (list), `taught_skills`
 ## Delivery
 
 - `/v1/intel/lm_*` for API keys (trial history caps still apply to any `days`/`weeks`).
-- MCP `hiring_intel` endpoint enum gains the `lm_*` names.
+- Each `lm_*` view is its own MCP tool (`guaq_mcp._INTEL`).
 - Marketing: `/hiring-intelligence` gets a section per audience, plus
   `/hiring-intelligence/universities`, `/government`, `/investors`, `/markets` pages.
 - Test accounts: one org per persona on prod (`e2e-edu`, `e2e-gov`, `e2e-vc`,
@@ -197,7 +197,7 @@ A new tab or card needs an entry in `help_content.TABS`, `TAB_HELP` and `CARD_HE
 
 ## Endpoint index by audience (2026-12-09)
 
-Every name below is `GET /api/intel/<name>` on the web and `GET /v1/intel/<name>` over a key or the `hiring_intel` MCP tool. The groups are `audience_access.SHARED` and `audience_access.BY_AUDIENCE`; `tests/test_b2b_docs_sync.py` fails when an endpoint is missing from this page. Web-only (session, not on `/v1`): `POST /api/intel/syllabus/parse`, `POST /api/intel/coverage-request` (name, website or domain), `POST /api/intel/coverage-status` (request stage), and the POST form of `lm_portfolio`, `lm_resolve`, `lm_portfolio_skills`, `lm_radar` and `lm_changes` for long lists. Detail per `lm_*` endpoint: [b2b-personas-api.md](b2b-personas-api.md).
+Every name below is `GET /api/intel/<name>` on the web and `GET /v1/intel/<name>` over a key or its `intel_*` MCP tool. The groups are `audience_access.SHARED` and `audience_access.BY_AUDIENCE`; `tests/test_b2b_docs_sync.py` fails when an endpoint is missing from this page. Web-only (session, not on `/v1`): `POST /api/intel/syllabus/parse`, `POST /api/intel/coverage-request` (name, website or domain), `POST /api/intel/coverage-status` (request stage), and the POST form of `lm_portfolio`, `lm_resolve`, `lm_portfolio_skills`, `lm_radar` and `lm_changes` for long lists. Detail per `lm_*` endpoint: [b2b-personas-api.md](b2b-personas-api.md).
 
 **Shared (every audience)**
 

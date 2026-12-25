@@ -698,7 +698,7 @@ Geography, Visa & labour, Skills & vendors, Role explorer, News, Data & API, Set
   and taking plain `MAX(snapshot_date)` emptied movers, sectors and the screener every morning
   (2026-12-03). The coverage banner names the measured day and says when today's is still pending.
 - **Visa structural breaks (#78 item 6)**: `intel.visa_breaks` (`/api/intel/visa_breaks`,
-  `/v1/intel/visa_breaks`, MCP `hiring_intel endpoint=visa_breaks`, Visa tab "Shifts in stated
+  `/v1/intel/visa_breaks`, MCP `intel_visa_breaks`, Visa tab "Shifts in stated
   sponsorship"). Per country (or `country=*` for the market) it reads the stated-sponsorship share
   from `by_country_visa` / `by_country` over a same-store panel: employers observed on at least 90%
   of the window's days, minus boards added or repaired inside it. One mean shift per series: sup-F
@@ -879,7 +879,7 @@ A reviewer's sector (reviewed_by set) survives refresh. Rebuild sectors with the
 the `signals` entitlement (organisation seats): `dashboard.intel_api` -> `intel_cached`, so the
 API and the workspace share one cache and one answer. `organizations.TIERS[*].intel_history_days`
 clamps `days` (trial 30, paid unlimited); `datasets` gates the bulk panels. Clients:
-`Guaq.intel()`, `guaq intel <name>`, and the MCP tool `hiring_intel` (stdio and, since plugin
+`Guaq.intel()`, `guaq intel <name>`, and the MCP `intel_*` tools (stdio and, since plugin
 1.3.0 on 2026-11-16, the hosted connector: 19 tools).
 
 **Hiring before earnings (#78 item 3).** `market_export.earnings_study()` behind
@@ -901,7 +901,7 @@ Universities, government, investors and markets share one backend module. Spec:
 `lm_skills`, `lm_concepts`, `lm_curriculum`, `lm_employers`, `lm_flow`, `lm_region`, `lm_regions`,
 `lm_fdi`, `lm_clusters`, `lm_coverage`, `lm_portfolio`, `lm_peers`, `lm_screener`, `lm_market_map`, `lm_radar`)
 route through `dashboard._intel_compute` -> `labour_market.compute`, so they share `intel_cached`,
-`/v1/intel/lm_*`, `openapi.json` (enum checked against `INTEL_API_DOCS`), `guaq intel --param` and the MCP `hiring_intel` tool with everything else.
+`/v1/intel/lm_*`, `openapi.json` (enum checked against `INTEL_API_DOCS`), `guaq intel --param` and the MCP `intel_*` tools with everything else.
 `tests/test_b2b_docs_sync.py` fails when an endpoint is missing from the MCP enum (or its named alternative tool), `openapi.json`, `/docs`, `llms.txt`/`llms-full.txt` or `docs/b2b-personas.md`; `test_audience_access` fails when it is not classified; `test_help_pages` fails when no guide lists it (or it is on its skip list). `/v1/meta` also returns `freshness` (`freshness.get`, cached 2 min); `/docs` and `openapi.json` describe it and the `audience_forbidden` / `workspace_pending` 403 bodies.
 
 * **Live views never touch `jobs` per request.** `labour_market.Ctx` derives per-row dimensions

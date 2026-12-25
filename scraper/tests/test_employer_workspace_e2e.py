@@ -276,7 +276,9 @@ class TestEmployerBrowser(unittest.TestCase):
         tops = page.evaluate("""[...document.querySelectorAll('.brand, #headerSignIn')].map(el => {
             const box = el.getBoundingClientRect(); return box.top + box.height / 2; })""")
         self.assertLess(abs(tops[0] - tops[1]), 4, "brand and sign-in share one row at 390 px")
-        self.assertLess(page.locator(".site-header").bounding_box()["height"], 72)
+        tall = page.locator(".site-header").bounding_box()["height"]
+        self.assertLess(tall, 72, page.evaluate("""JSON.stringify([...document.querySelectorAll('.header-inner *')]
+            .map(e => [e.tagName, e.className, e.id, Math.round(e.getBoundingClientRect().height), e.textContent.trim().slice(0, 30)]).filter(x => x[3] > 20))"""))
         page.locator("#headerSignIn").click()
         expect(page.get_by_label("Fixture work email")).to_be_visible()
 

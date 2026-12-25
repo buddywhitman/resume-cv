@@ -5,11 +5,11 @@ Edit markdown source in scraper/content/blogs/*.md and run:
     python scraper/scripts/maintenance/build_blogs.py
 """
 
-BLOG_AS_OF = '2026-12-24T09:25:13Z'
+BLOG_AS_OF = '2026-12-25T05:20:47Z'
 
-BLOG_SCHEDULED = (('appointment-letter-vs-offer-letter-india-labour-codes', '2026-12-26T03:30:00Z'), ('apprentice-stipend-india-nats-naps-graduates', '2026-12-26T13:30:00Z'), ('bosch-india-graduate-apprentice-fresher-programs', '2026-12-25T03:30:00Z'), ('colorado-job-application-graduation-date-age-question', '2026-12-27T12:00:00Z'), ('colorado-job-postings-pay-rule-complaints', '2026-12-26T12:00:00Z'), ('eurostat-job-vacancy-rate-vs-job-postings', '2026-12-27T15:00:00Z'), ('final-salary-after-resignation-two-working-days-india', '2026-12-26T08:30:00Z'), ('fixed-term-job-offer-india-gratuity-benefits', '2026-12-27T03:30:00Z'), ('genpact-fresher-jobs-nextgen-campus-program', '2026-12-24T13:30:00Z'), ('illinois-job-posting-pay-benefits-rule', '2026-12-25T12:00:00Z'), ('internships-in-india-december-2026', '2026-12-25T03:30:00Z'), ('job-offer-asking-for-money-deposit-fraud-india', '2026-12-25T08:30:00Z'), ('jolts-job-openings-vs-job-postings', '2026-12-25T15:00:00Z'), ('lost-job-india-first-week-pf-final-pay', '2026-12-27T08:30:00Z'), ('pm-viksit-bharat-rozgar-yojana-first-job-15000', '2026-12-25T13:30:00Z'), ('uk-vacancy-statistics-vs-job-adverts-ons', '2026-12-26T15:00:00Z'))
+BLOG_SCHEDULED = (('appointment-letter-vs-offer-letter-india-labour-codes', '2026-12-26T03:30:00Z'), ('apprentice-stipend-india-nats-naps-graduates', '2026-12-26T13:30:00Z'), ('bls-oews-wage-data-vs-job-posting-salaries', '2026-12-30T15:00:00Z'), ('british-columbia-job-postings-pay-range-rule', '2026-12-28T12:00:00Z'), ('can-employer-hire-only-men-or-women-india', '2026-12-29T08:30:00Z'), ('canada-job-vacancy-wage-survey-vs-job-postings', '2026-12-29T15:00:00Z'), ('colorado-job-application-graduation-date-age-question', '2026-12-27T12:00:00Z'), ('colorado-job-postings-pay-rule-complaints', '2026-12-26T12:00:00Z'), ('eurostat-job-vacancy-rate-vs-job-postings', '2026-12-27T15:00:00Z'), ('final-salary-after-resignation-two-working-days-india', '2026-12-26T08:30:00Z'), ('fixed-term-job-offer-india-gratuity-benefits', '2026-12-27T03:30:00Z'), ('germany-iab-job-vacancy-survey-vs-job-postings', '2026-12-28T15:00:00Z'), ('hpe-india-fresher-jobs-internships', '2026-12-29T03:30:00Z'), ('illinois-job-posting-pay-benefits-rule', '2026-12-25T12:00:00Z'), ('job-offer-asking-for-money-deposit-fraud-india', '2026-12-25T08:30:00Z'), ('job-offer-text-message-scam-reply-yes', '2026-12-29T12:00:00Z'), ('jolts-job-openings-vs-job-postings', '2026-12-25T15:00:00Z'), ('lost-job-india-first-week-pf-final-pay', '2026-12-27T08:30:00Z'), ('national-career-service-portal-how-to-use-it', '2026-12-28T08:30:00Z'), ('pm-viksit-bharat-rozgar-yojana-first-job-15000', '2026-12-25T13:30:00Z'), ('singapore-employment-pass-salary-2027-indians', '2026-12-27T13:30:00Z'), ('task-based-job-scam-whatsapp-telegram-india', '2026-12-28T03:30:00Z'), ('uk-recruitment-agency-job-advert-rules', '2026-12-30T12:00:00Z'), ('uk-vacancy-statistics-vs-job-adverts-ons', '2026-12-26T15:00:00Z'), ('working-hours-overtime-labour-codes-check-your-offer', '2026-12-28T13:30:00Z'))
 
-BLOG_SLUGS = ('wipro-fresher-programs-elite-turbo-wilp', 'amd-india-jobs-freshers', 'hcl-techbee-after-class-12-fee-stipend-salary', 'hcltech-amp-fresher-program-ascend-momentum-polaris', 'kolkata-ahmedabad-jobs-for-freshers', 'nvidia-india-jobs-freshers', 'how-many-job-postings-state-visa-sponsorship', 'vlsi-chip-design-jobs-freshers-india', 'micron-india-jobs-sanand-hyderabad', 'qualcomm-india-fresher-jobs-2027-campus-hire', 'is-indian-job-market-bad-freshers-2026', 'cisco-india-fresher-jobs', 'swiggy-fresher-jobs-early-careers', 'massachusetts-pay-range-job-posting-rule', 'most-common-entry-level-job-titles-india', 'cover-letter-india-freshers', 'new-jersey-pay-transparency-job-postings', 'product-manager-jobs-for-freshers-india', 'minnesota-salary-range-job-posting-rule', 'capgemini-off-campus-hiring-freshers', 'accenture-fresher-hiring-india', 'pay-fields-in-job-posting-data-research-checks', 'summer-internships-2027-is-it-too-late', 'uk-job-postings-that-show-salary', 'cognizant-genc-off-campus-hiring', 'government-internships-india-niti-drdo', 'california-job-posting-pay-scale-rule', 'ctc-to-in-hand-salary-freshers-india', 'nine-country-job-posting-scorecard-what-it-can-show', 'trainee-apprentice-graduate-engineer-trainee-jobs-india', 'do-job-postings-specify-batch-year-india', 'cvs-health-us-entry-level-tag-spot-check', 'do-entry-level-jobs-need-a-degree-india', 'germany-entry-level-job-postings-apprenticeships-definition', 'chennai-jobs-for-freshers', 'pune-jobs-for-freshers', 'new-york-pay-transparency-job-postings-remote', 'mumbai-jobs-for-freshers', 'uk-graduate-jobs-largest-entry-level-employers', 'pm-internship-scheme-should-you-join', 'infosys-off-campus-hiring-2026', 'us-entry-level-job-postings-what-the-tag-includes', 'delhi-ncr-jobs-for-freshers', 'one-employer-dominates-job-posting-count', 'hyderabad-jobs-for-freshers', 'bangalore-jobs-for-freshers', 'how-the-employed-hiring-index-works', 'job-posting-dates-posted-first-seen-last-seen', 'sap-jobs-for-freshers-india', 'how-to-check-job-posting-still-open', 'banks-hiring-freshers-india-goldman-jpmorgan-citi-dbs', 'big-four-fresher-jobs-india-ey-pwc', 'questions-to-ask-labour-market-data-vendor', 'core-engineering-jobs-for-freshers-india', 'remote-hybrid-job-postings-nine-countries', 'design-jobs-for-freshers-india', 'qa-testing-jobs-for-freshers-india', 'job-posting-data-point-in-time-look-ahead-bias', 'cybersecurity-jobs-for-freshers-india', 'job-posting-duplicates-vacancy-counts', 'cloud-devops-jobs-for-freshers-india', 'data-science-ai-jobs-for-freshers-india', 'ontario-job-posting-rules-2026-pay-ai-canadian-experience', 'marketing-content-jobs-for-freshers-india', 'washington-job-posting-pay-range-rule', 'customer-support-jobs-for-freshers-india', 'sales-business-development-jobs-for-freshers-india', 'job-posting-data-curriculum-review', 'non-tech-jobs-for-freshers-india', 'eu-pay-transparency-directive-job-applicants', 'hr-jobs-for-freshers-india', 'how-old-are-live-job-postings-india', 'job-posting-data-same-store-index', 'internships-in-india-where-they-are', 'do-us-job-postings-show-salary', 'who-is-hiring-freshers-india-now', 'software-engineer-fresher-skills-india', 'data-analyst-jobs-for-freshers-india', 'work-from-home-jobs-for-freshers-india', 'entry-level-jobs-by-city-india', 'tcs-fresher-hiring-2027-batch-status', 'india-entry-level-hiring-snapshot-december-2026', 'why-entry-level-jobs-ask-for-experience-india', 'deloitte-usi-analyst-eligibility-freshers', 'amazon-india-sde-eligibility-freshers', 'ltimindtree-eligibility-branch-batch-degree-criteria', 'hcltech-eligibility-branch-batch-degree-criteria', 'capgemini-eligibility-branch-batch-degree-criteria', 'cognizant-eligibility-branch-batch-degree-criteria', 'accenture-eligibility-branch-batch-degree-criteria', 'wipro-eligibility-branch-batch-degree-criteria', 'infosys-eligibility-branch-batch-degree-criteria', 'tcs-eligibility-branch-batch-degree-criteria', 'cgpa-to-percentage-converter-indian-universities', 'bsc-it-mathematics-software-jobs-india', 'diploma-lateral-entry-btech-placement-eligibility', 'online-distance-degrees-validity-it-jobs-india', 'tech-jobs-without-coding-dsa-freshers-india', 'applying-for-full-time-jobs-before-graduation-india', 'foreign-students-nri-eligibility-indian-it-jobs', 'medical-fitness-requirements-indian-it-companies', 'aicte-ugc-degree-recognition-off-campus-jobs', 'mtech-freshers-off-campus-eligibility-rules', 'immediate-joiner-notice-period-freshers-explained', 'bca-bsc-cs-graduates-sde-eligibility-india', '10th-12th-percentage-criteria-it-companies-india', 'education-gap-rules-indian-it-companies', 'reapplication-cooldown-period-indian-it-companies', 'batch-year-eligibility-cutoffs-indian-tech-hiring', 'backlog-rules-off-campus-hiring-drives-india', 'tech-companies-all-branches-allowed-directory', 'tech-companies-no-cgpa-cutoff-freshers', 'non-cs-engineering-branches-software-jobs-eligibility', 'early-career-tech-hiring-trends-2026', 'best-job-portals-for-freshers-india', 'state-of-ats-ingestion-460k-jobs')
+BLOG_SLUGS = ('bosch-india-graduate-apprentice-fresher-programs', 'internships-in-india-december-2026', 'genpact-fresher-jobs-nextgen-campus-program', 'wipro-fresher-programs-elite-turbo-wilp', 'amd-india-jobs-freshers', 'hcl-techbee-after-class-12-fee-stipend-salary', 'hcltech-amp-fresher-program-ascend-momentum-polaris', 'kolkata-ahmedabad-jobs-for-freshers', 'nvidia-india-jobs-freshers', 'how-many-job-postings-state-visa-sponsorship', 'vlsi-chip-design-jobs-freshers-india', 'micron-india-jobs-sanand-hyderabad', 'qualcomm-india-fresher-jobs-2027-campus-hire', 'is-indian-job-market-bad-freshers-2026', 'cisco-india-fresher-jobs', 'swiggy-fresher-jobs-early-careers', 'massachusetts-pay-range-job-posting-rule', 'most-common-entry-level-job-titles-india', 'cover-letter-india-freshers', 'new-jersey-pay-transparency-job-postings', 'product-manager-jobs-for-freshers-india', 'minnesota-salary-range-job-posting-rule', 'capgemini-off-campus-hiring-freshers', 'accenture-fresher-hiring-india', 'pay-fields-in-job-posting-data-research-checks', 'summer-internships-2027-is-it-too-late', 'uk-job-postings-that-show-salary', 'cognizant-genc-off-campus-hiring', 'government-internships-india-niti-drdo', 'california-job-posting-pay-scale-rule', 'ctc-to-in-hand-salary-freshers-india', 'nine-country-job-posting-scorecard-what-it-can-show', 'trainee-apprentice-graduate-engineer-trainee-jobs-india', 'do-job-postings-specify-batch-year-india', 'cvs-health-us-entry-level-tag-spot-check', 'do-entry-level-jobs-need-a-degree-india', 'germany-entry-level-job-postings-apprenticeships-definition', 'chennai-jobs-for-freshers', 'pune-jobs-for-freshers', 'new-york-pay-transparency-job-postings-remote', 'mumbai-jobs-for-freshers', 'uk-graduate-jobs-largest-entry-level-employers', 'pm-internship-scheme-should-you-join', 'infosys-off-campus-hiring-2026', 'us-entry-level-job-postings-what-the-tag-includes', 'delhi-ncr-jobs-for-freshers', 'one-employer-dominates-job-posting-count', 'hyderabad-jobs-for-freshers', 'bangalore-jobs-for-freshers', 'how-the-employed-hiring-index-works', 'job-posting-dates-posted-first-seen-last-seen', 'sap-jobs-for-freshers-india', 'how-to-check-job-posting-still-open', 'banks-hiring-freshers-india-goldman-jpmorgan-citi-dbs', 'big-four-fresher-jobs-india-ey-pwc', 'questions-to-ask-labour-market-data-vendor', 'core-engineering-jobs-for-freshers-india', 'remote-hybrid-job-postings-nine-countries', 'design-jobs-for-freshers-india', 'qa-testing-jobs-for-freshers-india', 'job-posting-data-point-in-time-look-ahead-bias', 'cybersecurity-jobs-for-freshers-india', 'job-posting-duplicates-vacancy-counts', 'cloud-devops-jobs-for-freshers-india', 'data-science-ai-jobs-for-freshers-india', 'ontario-job-posting-rules-2026-pay-ai-canadian-experience', 'marketing-content-jobs-for-freshers-india', 'washington-job-posting-pay-range-rule', 'customer-support-jobs-for-freshers-india', 'sales-business-development-jobs-for-freshers-india', 'job-posting-data-curriculum-review', 'non-tech-jobs-for-freshers-india', 'eu-pay-transparency-directive-job-applicants', 'hr-jobs-for-freshers-india', 'how-old-are-live-job-postings-india', 'job-posting-data-same-store-index', 'internships-in-india-where-they-are', 'do-us-job-postings-show-salary', 'who-is-hiring-freshers-india-now', 'software-engineer-fresher-skills-india', 'data-analyst-jobs-for-freshers-india', 'work-from-home-jobs-for-freshers-india', 'entry-level-jobs-by-city-india', 'tcs-fresher-hiring-2027-batch-status', 'india-entry-level-hiring-snapshot-december-2026', 'why-entry-level-jobs-ask-for-experience-india', 'deloitte-usi-analyst-eligibility-freshers', 'amazon-india-sde-eligibility-freshers', 'ltimindtree-eligibility-branch-batch-degree-criteria', 'hcltech-eligibility-branch-batch-degree-criteria', 'capgemini-eligibility-branch-batch-degree-criteria', 'cognizant-eligibility-branch-batch-degree-criteria', 'accenture-eligibility-branch-batch-degree-criteria', 'wipro-eligibility-branch-batch-degree-criteria', 'infosys-eligibility-branch-batch-degree-criteria', 'tcs-eligibility-branch-batch-degree-criteria', 'cgpa-to-percentage-converter-indian-universities', 'bsc-it-mathematics-software-jobs-india', 'diploma-lateral-entry-btech-placement-eligibility', 'online-distance-degrees-validity-it-jobs-india', 'tech-jobs-without-coding-dsa-freshers-india', 'applying-for-full-time-jobs-before-graduation-india', 'foreign-students-nri-eligibility-indian-it-jobs', 'medical-fitness-requirements-indian-it-companies', 'aicte-ugc-degree-recognition-off-campus-jobs', 'mtech-freshers-off-campus-eligibility-rules', 'immediate-joiner-notice-period-freshers-explained', 'bca-bsc-cs-graduates-sde-eligibility-india', '10th-12th-percentage-criteria-it-companies-india', 'education-gap-rules-indian-it-companies', 'reapplication-cooldown-period-indian-it-companies', 'batch-year-eligibility-cutoffs-indian-tech-hiring', 'backlog-rules-off-campus-hiring-drives-india', 'tech-companies-all-branches-allowed-directory', 'tech-companies-no-cgpa-cutoff-freshers', 'non-cs-engineering-branches-software-jobs-eligibility', 'early-career-tech-hiring-trends-2026', 'best-job-portals-for-freshers-india', 'state-of-ats-ingestion-460k-jobs')
 
 BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portals-for-freshers-india',
                                            'title': 'Best Job Portals for '
@@ -21276,7 +21276,7 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                               'to apply '
                                                               'directly.',
                                            'published_at': '2026-12-08T13:30:00Z',
-                                           'updated_at': '2026-12-08T13:30:00Z',
+                                           'updated_at': '2026-12-25T06:00:00Z',
                                            'author': { 'name': 'Guaq AI '
                                                                'Research Team',
                                                        'role': 'Career and '
@@ -21290,7 +21290,7 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                      'freshers',
                                                      'cities'],
                                            'reading_time_minutes': 5,
-                                           'word_count': 486,
+                                           'word_count': 520,
                                            'featured': False,
                                            'og_image': 'https://jobs.guaqai.me/assets/hero-product.jpg',
                                            'faqs': [ { 'question': 'How many '
@@ -21454,6 +21454,18 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                    'offers.</p>\n'
                                                    '<p>Checked on 5 December '
                                                    '2026.</p>\n'
+                                                   '<p><em>Corrected 25 '
+                                                   'December 2026: some '
+                                                   'employers list one job '
+                                                   'requisition on several '
+                                                   'career sites, which had '
+                                                   'inflated employer counts '
+                                                   'on this page. The '
+                                                   'named-employer counts now '
+                                                   'count each requisition '
+                                                   'once. Other totals may '
+                                                   'still include '
+                                                   'repeats.</em></p>\n'
                                                    '<h2 id="1-where-they-are" '
                                                    'class="blog-heading"><a '
                                                    'href="#1-where-they-are" '
@@ -21513,9 +21525,8 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                    'Wakefield (30), Paytm '
                                                    '(12), Honeywell '
                                                    'Technologies (11), Thales '
-                                                   '(11), and AtkinsRéalis, '
-                                                   'Hewlett Packard Enterprise '
-                                                   'and Futureacad with 10 '
+                                                   '(11), and AtkinsRéalis and '
+                                                   'Futureacad with 10 '
                                                    'each.</p>\n'
                                                    '<p>No single employer '
                                                    'dominates, so the useful '
@@ -22346,7 +22357,7 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                            'ERGO, Accenture, '
                                                            'Accor, EY.',
                                         'published_at': '2026-12-08T08:30:00Z',
-                                        'updated_at': '2026-12-08T08:30:00Z',
+                                        'updated_at': '2026-12-25T06:00:00Z',
                                         'author': { 'name': 'Guaq AI Research '
                                                             'Team',
                                                     'role': 'Career and Hiring '
@@ -22359,7 +22370,7 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                   'hiring',
                                                   'entry-level'],
                                         'reading_time_minutes': 5,
-                                        'word_count': 610,
+                                        'word_count': 647,
                                         'featured': False,
                                         'og_image': 'https://jobs.guaqai.me/assets/hero-product.jpg',
                                         'faqs': [ { 'question': 'Which '
@@ -22386,11 +22397,9 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                               'Accenture '
                                                               '(327), Accor '
                                                               'hotels (315), '
-                                                              'EY (221), '
-                                                              'Hewlett Packard '
-                                                              'Enterprise '
-                                                              '(163) and PwC '
-                                                              '(143).'},
+                                                              'EY (221), PwC '
+                                                              '(143) and '
+                                                              'Ebizon (87).'},
                                                   { 'question': 'How many '
                                                                 'companies are '
                                                                 'hiring '
@@ -22510,6 +22519,16 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                 '4).</p>\n'
                                                 '<p>Checked on 5 December '
                                                 '2026.</p>\n'
+                                                '<p><em>Corrected 25 December '
+                                                '2026: some employers list one '
+                                                'job requisition on several '
+                                                'career sites, which had '
+                                                'inflated employer counts on '
+                                                'this page. The named-employer '
+                                                'counts now count each '
+                                                'requisition once. Other '
+                                                'totals may still include '
+                                                'repeats.</em></p>\n'
                                                 '<h2 id="1-the-top-20" '
                                                 'class="blog-heading"><a '
                                                 'href="#1-the-top-20" '
@@ -22525,12 +22544,12 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                 'Financial '
                                                 'Services</td><td>687</td><td>3,661</td></tr><tr><td>HDFC '
                                                 'ERGO</td><td>391</td><td>1,856</td></tr><tr><td>Accenture</td><td>327</td><td>1,957</td></tr><tr><td>Accor '
-                                                'hotels</td><td>315</td><td>660</td></tr><tr><td>EY</td><td>221</td><td>545</td></tr><tr><td>Hewlett '
-                                                'Packard '
-                                                'Enterprise</td><td>163</td><td>1,182</td></tr><tr><td>PwC</td><td>143</td><td>567</td></tr><tr><td>GE '
-                                                'Vernova</td><td>93</td><td>804</td></tr><tr><td>Ebizon</td><td>87</td><td>126</td></tr><tr><td>Eurofins</td><td>86</td><td>400</td></tr><tr><td>DBS</td><td>85</td><td>391</td></tr><tr><td>Goldman '
+                                                'hotels</td><td>315</td><td>660</td></tr><tr><td>EY</td><td>221</td><td>545</td></tr><tr><td>PwC</td><td>143</td><td>567</td></tr><tr><td>Ebizon</td><td>87</td><td>126</td></tr><tr><td>Eurofins</td><td>86</td><td>400</td></tr><tr><td>DBS</td><td>85</td><td>391</td></tr><tr><td>Goldman '
                                                 'Sachs</td><td>80</td><td>167</td></tr><tr><td>Stryker</td><td>75</td><td>169</td></tr><tr><td>JLL</td><td>74</td><td>581</td></tr><tr><td>Genpact</td><td>72</td><td>1,108</td></tr><tr><td>Asian '
-                                                'Paints</td><td>72</td><td>307</td></tr><tr><td>Infosys</td><td>70</td><td>814</td></tr><tr><td>Abbott</td><td>65</td><td>150</td></tr><tr><td>Citi</td><td>61</td><td>470</td></tr><tr><td>PhonePe</td><td>60</td><td>175</td></tr></tbody></table></div>\n'
+                                                'Paints</td><td>72</td><td>307</td></tr><tr><td>Infosys</td><td>70</td><td>814</td></tr><tr><td>Abbott</td><td>65</td><td>150</td></tr><tr><td>Citi</td><td>61</td><td>470</td></tr><tr><td>PhonePe</td><td>60</td><td>175</td></tr><tr><td>Hewlett '
+                                                'Packard '
+                                                'Enterprise</td><td>60</td><td>429</td></tr><tr><td>Bosch '
+                                                'India</td><td>59</td><td>684</td></tr></tbody></table></div>\n'
                                                 '<p>Source: Employed index, '
                                                 'India roles live 5 November '
                                                 'to 5 December 2026. '
@@ -22586,7 +22605,7 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                 'entry-level roles.</strong> '
                                                 'In the Employed index, the 10 '
                                                 'largest entry-level posters '
-                                                'accounted for 26.1% of the '
+                                                'accounted for 25.7% of the '
                                                 'total, so a hiring push at '
                                                 'one of them noticeably moves '
                                                 'the national count.</p>\n'
@@ -24424,7 +24443,7 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                                    'where it '
                                                                    'leads.',
                                                 'published_at': '2026-12-10T08:30:00Z',
-                                                'updated_at': '2026-12-10T08:30:00Z',
+                                                'updated_at': '2026-12-25T06:00:00Z',
                                                 'author': { 'name': 'Guaq AI '
                                                                     'Research '
                                                                     'Team',
@@ -24441,7 +24460,7 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                           'non-tech-jobs',
                                                           'entry-level'],
                                                 'reading_time_minutes': 4,
-                                                'word_count': 427,
+                                                'word_count': 460,
                                                 'featured': False,
                                                 'og_image': 'https://jobs.guaqai.me/assets/hero-product.jpg',
                                                 'faqs': [ { 'question': 'Is '
@@ -24539,13 +24558,11 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                                       'roles '
                                                                       '(43), '
                                                                       'followed '
-                                                                      'by '
-                                                                      'Hewlett '
-                                                                      'Packard '
-                                                                      'Enterprise '
-                                                                      '(12) '
-                                                                      'and DBS '
-                                                                      '(10).'}],
+                                                                      'by DBS '
+                                                                      '(10) '
+                                                                      'and '
+                                                                      'BETSOL '
+                                                                      '(7).'}],
                                                 'cross_links': [ { 'label': 'Non-tech '
                                                                             'jobs '
                                                                             'for '
@@ -24628,6 +24645,20 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                         'tracks.</p>\n'
                                                         '<p>Checked on 5 '
                                                         'December 2026.</p>\n'
+                                                        '<p><em>Corrected 25 '
+                                                        'December 2026: some '
+                                                        'employers list one '
+                                                        'job requisition on '
+                                                        'several career sites, '
+                                                        'which had inflated '
+                                                        'employer counts on '
+                                                        'this page. The '
+                                                        'named-employer counts '
+                                                        'now count each '
+                                                        'requisition once. '
+                                                        'Other totals may '
+                                                        'still include '
+                                                        'repeats.</em></p>\n'
                                                         '<h2 '
                                                         'id="1-what-the-roles-are" '
                                                         'class="blog-heading"><a '
@@ -24712,10 +24743,9 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                         'Hyderabad (19). '
                                                         'Accenture posted the '
                                                         'most (43), followed '
-                                                        'by Hewlett Packard '
-                                                        'Enterprise (12), DBS '
-                                                        '(10), BETSOL (7) and '
-                                                        'Hexaware Technologies '
+                                                        'by DBS (10), BETSOL '
+                                                        '(7) and Hexaware '
+                                                        'Technologies '
                                                         '(7).</p>\n'
                                                         '<h2 '
                                                         'id="4-is-it-a-dead-end" '
@@ -26369,7 +26399,7 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                                              'CRM '
                                                                              'lead.',
                                                           'published_at': '2026-12-10T03:30:00Z',
-                                                          'updated_at': '2026-12-10T03:30:00Z',
+                                                          'updated_at': '2026-12-25T06:00:00Z',
                                                           'author': { 'name': 'Guaq '
                                                                               'AI '
                                                                               'Research '
@@ -26387,7 +26417,7 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                                     'freshers',
                                                                     'non-tech-jobs'],
                                                           'reading_time_minutes': 5,
-                                                          'word_count': 451,
+                                                          'word_count': 487,
                                                           'featured': False,
                                                           'og_image': 'https://jobs.guaqai.me/assets/hero-product.jpg',
                                                           'faqs': [ { 'question': 'Are '
@@ -26626,6 +26656,31 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                                   'on 5 '
                                                                   'December '
                                                                   '2026.</p>\n'
+                                                                  '<p><em>Corrected '
+                                                                  '25 December '
+                                                                  '2026: some '
+                                                                  'employers '
+                                                                  'list one '
+                                                                  'job '
+                                                                  'requisition '
+                                                                  'on several '
+                                                                  'career '
+                                                                  'sites, '
+                                                                  'which had '
+                                                                  'inflated '
+                                                                  'employer '
+                                                                  'counts on '
+                                                                  'this page. '
+                                                                  'The '
+                                                                  'named-employer '
+                                                                  'counts now '
+                                                                  'count each '
+                                                                  'requisition '
+                                                                  'once. Other '
+                                                                  'totals may '
+                                                                  'still '
+                                                                  'include '
+                                                                  'repeats.</em></p>\n'
                                                                   '<h2 '
                                                                   'id="1-what-the-roles-are-called" '
                                                                   'class="blog-heading"><a '
@@ -26771,14 +26826,13 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                                   '(77), Asian '
                                                                   'Paints '
                                                                   '(40), DBS '
-                                                                  '(25) and '
-                                                                  'Hewlett '
-                                                                  'Packard '
-                                                                  'Enterprise '
-                                                                  '(21), with '
-                                                                  'Medtronic, '
-                                                                  'TD SYNNEX, '
-                                                                  'Accor and '
+                                                                  '(25) and TD '
+                                                                  'SYNNEX '
+                                                                  '(15), with '
+                                                                  'Accor, '
+                                                                  'Berger '
+                                                                  'Paints, '
+                                                                  'PhonePe and '
                                                                   'Swiggy '
                                                                   'close '
                                                                   'behind.</p>\n'
@@ -27445,7 +27499,7 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                                'route in for '
                                                                'freshers.',
                                             'published_at': '2026-12-11T08:30:00Z',
-                                            'updated_at': '2026-12-11T08:30:00Z',
+                                            'updated_at': '2026-12-25T06:00:00Z',
                                             'author': { 'name': 'Guaq AI '
                                                                 'Research Team',
                                                         'role': 'Career and '
@@ -27459,7 +27513,7 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                       'freshers',
                                                       'skills'],
                                             'reading_time_minutes': 4,
-                                            'word_count': 375,
+                                            'word_count': 413,
                                             'featured': False,
                                             'og_image': 'https://jobs.guaqai.me/assets/hero-product.jpg',
                                             'faqs': [ { 'question': 'Can a '
@@ -27614,6 +27668,18 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                     'in production.</p>\n'
                                                     '<p>Checked on 5 December '
                                                     '2026.</p>\n'
+                                                    '<p><em>Corrected 25 '
+                                                    'December 2026: some '
+                                                    'employers list one job '
+                                                    'requisition on several '
+                                                    'career sites, which had '
+                                                    'inflated employer counts '
+                                                    'on this page. The '
+                                                    'named-employer counts now '
+                                                    'count each requisition '
+                                                    'once. Other totals may '
+                                                    'still include '
+                                                    'repeats.</em></p>\n'
                                                     '<h2 '
                                                     'id="1-what-the-few-entry-level-roles-ask-for" '
                                                     'class="blog-heading"><a '
@@ -27656,12 +27722,12 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                     'reliability engineer, '
                                                     'cloud developer, DevOps '
                                                     'engineer and cloud '
-                                                    'engineer. Hewlett Packard '
-                                                    'Enterprise posted the '
-                                                    'most (9), then Infosys '
-                                                    '(6) and Cisco (4). '
-                                                    'Bengaluru had half of the '
-                                                    'entry-level roles '
+                                                    'engineer. Infosys posted '
+                                                    'the most (6), then Cisco, '
+                                                    'Futureacad and Hewlett '
+                                                    'Packard Enterprise (3 '
+                                                    'each). Bengaluru had half '
+                                                    'of the entry-level roles '
                                                     '(35).</p>\n'
                                                     '<h2 '
                                                     'id="3-the-usual-route-in" '
@@ -28126,7 +28192,7 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                                   'how to '
                                                                   'start.',
                                                'published_at': '2026-12-11T03:30:00Z',
-                                               'updated_at': '2026-12-11T03:30:00Z',
+                                               'updated_at': '2026-12-25T06:00:00Z',
                                                'author': { 'name': 'Guaq AI '
                                                                    'Research '
                                                                    'Team',
@@ -28142,7 +28208,7 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                          'machine-learning',
                                                          'freshers'],
                                                'reading_time_minutes': 5,
-                                               'word_count': 450,
+                                               'word_count': 485,
                                                'featured': False,
                                                'og_image': 'https://jobs.guaqai.me/assets/hero-product.jpg',
                                                'faqs': [ { 'question': 'Are '
@@ -28334,6 +28400,19 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                        '45.0%.</p>\n'
                                                        '<p>Checked on 5 '
                                                        'December 2026.</p>\n'
+                                                       '<p><em>Corrected 25 '
+                                                       'December 2026: some '
+                                                       'employers list one job '
+                                                       'requisition on several '
+                                                       'career sites, which '
+                                                       'had inflated employer '
+                                                       'counts on this page. '
+                                                       'The named-employer '
+                                                       'counts now count each '
+                                                       'requisition once. '
+                                                       'Other totals may still '
+                                                       'include '
+                                                       'repeats.</em></p>\n'
                                                        '<h2 '
                                                        'id="1-the-skills-ranked" '
                                                        'class="blog-heading"><a '
@@ -28434,9 +28513,8 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                        'Gurugram (16). '
                                                        'Employers were spread '
                                                        'out; Bosch India (9) '
-                                                       'and Hewlett Packard '
-                                                       'Enterprise (8) posted '
-                                                       'the most.</p>\n'
+                                                       'and Futureacad (7) '
+                                                       'posted the most.</p>\n'
                                                        '<h2 '
                                                        'id="5-how-to-compete" '
                                                        'class="blog-heading"><a '
@@ -29373,9 +29451,8 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                                    'roles live '
                                                                    'in India: '
                                                                    'employers '
-                                                                   '(GE '
+                                                                   '(WSP, GE '
                                                                    'Vernova, '
-                                                                   'WSP, '
                                                                    'Konecranes, '
                                                                    'BHEL), '
                                                                    'skills '
@@ -29384,7 +29461,7 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                                    'diploma '
                                                                    'routes.',
                                                 'published_at': '2026-12-12T13:30:00Z',
-                                                'updated_at': '2026-12-12T13:30:00Z',
+                                                'updated_at': '2026-12-25T06:00:00Z',
                                                 'author': { 'name': 'Guaq AI '
                                                                     'Research '
                                                                     'Team',
@@ -29402,7 +29479,7 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                           'electrical',
                                                           'freshers'],
                                                 'reading_time_minutes': 4,
-                                                'word_count': 427,
+                                                'word_count': 463,
                                                 'featured': False,
                                                 'og_image': 'https://jobs.guaqai.me/assets/hero-product.jpg',
                                                 'faqs': [ { 'question': 'Are '
@@ -29462,18 +29539,18 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                                       'Employed '
                                                                       'index '
                                                                       'snapshot, '
-                                                                      'GE '
-                                                                      'Vernova '
-                                                                      'had the '
+                                                                      'WSP had '
+                                                                      'the '
                                                                       'most '
                                                                       'entry-level '
                                                                       'core '
                                                                       'engineering '
                                                                       'roles '
-                                                                      '(14), '
-                                                                      'followed '
-                                                                      'by WSP '
                                                                       '(11), '
+                                                                      'followed '
+                                                                      'by GE '
+                                                                      'Vernova '
+                                                                      '(9), '
                                                                       'Konecranes '
                                                                       '(9) and '
                                                                       'Bharat '
@@ -29593,13 +29670,27 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                         '5 November and 5 '
                                                         'December 2026, out of '
                                                         '967 in that family '
-                                                        '(12.3%). GE Vernova, '
-                                                        'WSP, Konecranes and '
-                                                        'Bharat Heavy '
+                                                        '(12.3%). WSP, GE '
+                                                        'Vernova, Konecranes '
+                                                        'and Bharat Heavy '
                                                         'Electricals posted '
                                                         'the most.</p>\n'
                                                         '<p>Checked on 5 '
                                                         'December 2026.</p>\n'
+                                                        '<p><em>Corrected 25 '
+                                                        'December 2026: some '
+                                                        'employers list one '
+                                                        'job requisition on '
+                                                        'several career sites, '
+                                                        'which had inflated '
+                                                        'employer counts on '
+                                                        'this page. The '
+                                                        'named-employer counts '
+                                                        'now count each '
+                                                        'requisition once. '
+                                                        'Other totals may '
+                                                        'still include '
+                                                        'repeats.</em></p>\n'
                                                         '<h2 id="1-who-hires" '
                                                         'class="blog-heading"><a '
                                                         'href="#1-who-hires" '
@@ -29611,8 +29702,8 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                         'class="reftable"><thead><tr><th>Employer</th><th>Entry-level '
                                                         'core engineering '
                                                         'roles '
-                                                        'live</th></tr></thead><tbody><tr><td>GE '
-                                                        'Vernova</td><td>14</td></tr><tr><td>WSP</td><td>11</td></tr><tr><td>Konecranes</td><td>9</td></tr><tr><td>Bharat '
+                                                        'live</th></tr></thead><tbody><tr><td>WSP</td><td>11</td></tr><tr><td>GE '
+                                                        'Vernova</td><td>9</td></tr><tr><td>Konecranes</td><td>9</td></tr><tr><td>Bharat '
                                                         'Heavy '
                                                         'Electricals</td><td>5</td></tr></tbody></table></div>\n'
                                                         '<p>Source: Employed '
@@ -29621,9 +29712,9 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                         'engineering roles, '
                                                         'live 5 November to 5 '
                                                         'December 2026. Mott '
-                                                        'MacDonald, AECOM, '
-                                                        'Hitachi and Medtronic '
-                                                        'had four each.</p>\n'
+                                                        'MacDonald, AECOM and '
+                                                        'Hitachi had four '
+                                                        'each.</p>\n'
                                                         '<p>Energy equipment '
                                                         '(GE Vernova, BHEL), '
                                                         'infrastructure '
@@ -30063,7 +30154,7 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                              'employers and '
                                                              'where QA leads.',
                                           'published_at': '2026-12-12T03:30:00Z',
-                                          'updated_at': '2026-12-12T03:30:00Z',
+                                          'updated_at': '2026-12-25T06:00:00Z',
                                           'author': { 'name': 'Guaq AI '
                                                               'Research Team',
                                                       'role': 'Career and '
@@ -30076,7 +30167,7 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                     'freshers',
                                                     'skills'],
                                           'reading_time_minutes': 4,
-                                          'word_count': 405,
+                                          'word_count': 441,
                                           'featured': False,
                                           'og_image': 'https://jobs.guaqai.me/assets/hero-product.jpg',
                                           'faqs': [ { 'question': 'Is QA a '
@@ -30219,6 +30310,18 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                   'and Java in 25.3%.</p>\n'
                                                   '<p>Checked on 5 December '
                                                   '2026.</p>\n'
+                                                  '<p><em>Corrected 25 '
+                                                  'December 2026: some '
+                                                  'employers list one job '
+                                                  'requisition on several '
+                                                  'career sites, which had '
+                                                  'inflated employer counts on '
+                                                  'this page. The '
+                                                  'named-employer counts now '
+                                                  'count each requisition '
+                                                  'once. Other totals may '
+                                                  'still include '
+                                                  'repeats.</em></p>\n'
                                                   '<h2 '
                                                   'id="1-what-the-postings-ask-for" '
                                                   'class="blog-heading"><a '
@@ -30259,9 +30362,9 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                   'entry-level QA roles in the '
                                                   'Employed index, then '
                                                   'Hyderabad (11) and Pune '
-                                                  '(10). GE Vernova (7) and '
-                                                  'DBS (6) posted the most. '
-                                                  'Not all are software: some '
+                                                  '(10). DBS (6) and Eurofins '
+                                                  '(4) posted the most. Not '
+                                                  'all are software: some '
                                                   '&quot;quality '
                                                   'assurance&quot; roles in '
                                                   'the Employed index sit in '
@@ -33980,7 +34083,7 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                       'employers and how to '
                                                       'apply.',
                                    'published_at': '2026-12-14T03:30:00Z',
-                                   'updated_at': '2026-12-14T03:30:00Z',
+                                   'updated_at': '2026-12-25T06:00:00Z',
                                    'author': { 'name': 'Guaq AI Research Team',
                                                'role': 'Career and Hiring '
                                                        'Research',
@@ -33992,7 +34095,7 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                              'freshers',
                                              'cities'],
                                    'reading_time_minutes': 5,
-                                   'word_count': 448,
+                                   'word_count': 483,
                                    'featured': False,
                                    'og_image': 'https://jobs.guaqai.me/assets/hero-product.jpg',
                                    'faqs': [ { 'question': 'How many fresher '
@@ -34019,12 +34122,12 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                          'employers with the '
                                                          'most entry-level '
                                                          'Bengaluru roles were '
-                                                         'Hewlett Packard '
-                                                         'Enterprise (143), '
                                                          'Accenture (130), '
                                                          'Goldman Sachs (65), '
                                                          'Eurofins (64), Cisco '
-                                                         '(58), Infosys (49) '
+                                                         '(55), Hewlett '
+                                                         'Packard Enterprise '
+                                                         '(53), Infosys (49) '
                                                          'and Bosch India '
                                                          '(39).'},
                                              { 'question': 'Are there '
@@ -34117,6 +34220,15 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                            'days.</p>\n'
                                            '<p>Checked on 5 December '
                                            '2026.</p>\n'
+                                           '<p><em>Corrected 25 December 2026: '
+                                           'some employers list one job '
+                                           'requisition on several career '
+                                           'sites, which had inflated employer '
+                                           'counts on this page. The '
+                                           'named-employer counts now count '
+                                           'each requisition once. Other '
+                                           'totals may still include '
+                                           'repeats.</em></p>\n'
                                            '<h2 id="1-the-size-of-the-market" '
                                            'class="blog-heading"><a '
                                            'href="#1-the-size-of-the-market" '
@@ -34173,16 +34285,15 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                            'class="heading-anchor" '
                                            'aria-hidden="true">#</a> 3. Who '
                                            'posts the most</h2>\n'
-                                           '<p>Hewlett Packard Enterprise '
-                                           '(143) and Accenture (130) posted '
-                                           'the most entry-level Bengaluru '
-                                           'roles in the Employed index, '
-                                           'followed by Goldman Sachs (65), '
-                                           'Eurofins (64), Cisco (58), Infosys '
-                                           '(49), Bosch India (39) and HP '
-                                           '(38). Most of these are large '
-                                           'global firms with Bengaluru '
-                                           'technology or operations '
+                                           '<p>Accenture (130) and Goldman '
+                                           'Sachs (65) posted the most '
+                                           'entry-level Bengaluru roles in the '
+                                           'Employed index, followed by '
+                                           'Eurofins (64), Cisco (55), Hewlett '
+                                           'Packard Enterprise (53), Infosys '
+                                           '(49) and Bosch India (39). Most of '
+                                           'these are large global firms with '
+                                           'Bengaluru technology or operations '
                                            'centres.</p>\n'
                                            '<h2 '
                                            'id="4-internships-and-remote-work" '
@@ -34529,7 +34640,7 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                       'Accenture, Genpact, '
                                                       'Accor, DBS.',
                                    'published_at': '2026-12-14T08:30:00Z',
-                                   'updated_at': '2026-12-14T08:30:00Z',
+                                   'updated_at': '2026-12-25T06:00:00Z',
                                    'author': { 'name': 'Guaq AI Research Team',
                                                'role': 'Career and Hiring '
                                                        'Research',
@@ -34541,7 +34652,7 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                              'cities',
                                              'entry-level'],
                                    'reading_time_minutes': 4,
-                                   'word_count': 378,
+                                   'word_count': 414,
                                    'featured': False,
                                    'og_image': 'https://jobs.guaqai.me/assets/hero-product.jpg',
                                    'faqs': [ { 'question': 'How many fresher '
@@ -34573,7 +34684,7 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                          'hotels (25), HDB '
                                                          'Financial Services '
                                                          '(24), DBS (21) and '
-                                                         'GE Vernova (19).'},
+                                                         'Goldman Sachs (13).'},
                                              { 'question': 'Is Hyderabad good '
                                                            'for non-IT '
                                                            'freshers?',
@@ -34660,6 +34771,15 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                            'days.</p>\n'
                                            '<p>Checked on 5 December '
                                            '2026.</p>\n'
+                                           '<p><em>Corrected 25 December 2026: '
+                                           'some employers list one job '
+                                           'requisition on several career '
+                                           'sites, which had inflated employer '
+                                           'counts on this page. The '
+                                           'named-employer counts now count '
+                                           'each requisition once. Other '
+                                           'totals may still include '
+                                           'repeats.</em></p>\n'
                                            '<h2 id="1-the-size-of-the-market" '
                                            'class="blog-heading"><a '
                                            'href="#1-the-size-of-the-market" '
@@ -34713,8 +34833,8 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                            'Hyderabad roles in the Employed '
                                            'index, followed by Accor hotels '
                                            '(25), HDB Financial Services (24), '
-                                           'DBS (21), GE Vernova (19), Goldman '
-                                           'Sachs (13) and JLL (12). It is a '
+                                           'DBS (21), Goldman Sachs (13), JLL '
+                                           '(12) and Regeneron (11). It is a '
                                            'mix of services, banking, '
                                            'hospitality, energy and real '
                                            'estate employers rather than one '
@@ -38044,7 +38164,7 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                     'employers and how to '
                                                     'apply.',
                                  'published_at': '2026-12-16T08:30:00Z',
-                                 'updated_at': '2026-12-16T08:30:00Z',
+                                 'updated_at': '2026-12-25T06:00:00Z',
                                  'author': { 'name': 'Guaq AI Research Team',
                                              'role': 'Career and Hiring '
                                                      'Research',
@@ -38056,7 +38176,7 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                            'cities',
                                            'entry-level'],
                                  'reading_time_minutes': 4,
-                                 'word_count': 371,
+                                 'word_count': 399,
                                  'featured': False,
                                  'og_image': 'https://jobs.guaqai.me/assets/hero-product.jpg',
                                  'faqs': [ { 'question': 'How many fresher '
@@ -38082,9 +38202,9 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                        'roles (44), followed '
                                                        'by Accenture (24), HDB '
                                                        'Financial Services '
-                                                       '(24), Valeo (22), KLA '
-                                                       '(21) and Hitachi '
-                                                       '(19).'},
+                                                       '(24), Valeo (22), '
+                                                       'Hitachi (19) and KLA '
+                                                       '(18).'},
                                            { 'question': 'Are Chennai fresher '
                                                          'jobs mostly IT?',
                                              'answer': 'No. In the Employed '
@@ -38154,6 +38274,14 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                          'business (20.0%), operations (18.8%) '
                                          'and tech (18.8%).</p>\n'
                                          '<p>Checked on 5 December 2026.</p>\n'
+                                         '<p><em>Corrected 25 December 2026: '
+                                         'some employers list one job '
+                                         'requisition on several career sites, '
+                                         'which had inflated employer counts '
+                                         'on this page. The named-employer '
+                                         'counts now count each requisition '
+                                         'once. Other totals may still include '
+                                         'repeats.</em></p>\n'
                                          '<h2 id="1-the-size-of-the-market" '
                                          'class="blog-heading"><a '
                                          'href="#1-the-size-of-the-market" '
@@ -38209,12 +38337,10 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                          'entry-level Chennai roles in the '
                                          'Employed index (44), followed by '
                                          'Accenture (24), HDB Financial '
-                                         'Services (24), Valeo (22), KLA (21), '
-                                         'Hitachi (19), GE Vernova (12) and '
-                                         'Hewlett Packard Enterprise (12). '
-                                         'Auto components (Valeo), '
-                                         'semiconductor equipment (KLA) and '
-                                         'energy (GE Vernova, Hitachi) stand '
+                                         'Services (24), Valeo (22), Hitachi '
+                                         '(19) and KLA (18). Auto components '
+                                         '(Valeo), semiconductor equipment '
+                                         '(KLA) and energy (Hitachi) stand '
                                          'out.</p>\n'
                                          '<h2 id="4-office-based-by-default" '
                                          'class="blog-heading"><a '
@@ -52306,6 +52432,374 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                        'per team, so the number of distinct '
                                        'jobs can be lower than the number of '
                                        'postings.</p>'},
+  'genpact-fresher-jobs-nextgen-campus-program': { 'slug': 'genpact-fresher-jobs-nextgen-campus-program',
+                                                   'title': 'Genpact Fresher '
+                                                            'Jobs: NEXTGEN '
+                                                            'Programs and the '
+                                                            'Live Entry Roles',
+                                                   'description': 'Genpact '
+                                                                  'runs '
+                                                                  'NEXTGEN '
+                                                                  'graduate '
+                                                                  'and '
+                                                                  'internship '
+                                                                  'programs. '
+                                                                  'The '
+                                                                  'Employed '
+                                                                  'index held '
+                                                                  '72 '
+                                                                  'entry-level '
+                                                                  'Genpact '
+                                                                  'roles in '
+                                                                  'India, '
+                                                                  'mostly '
+                                                                  'associate '
+                                                                  'titles.',
+                                                   'seo_title': 'Genpact '
+                                                                'Fresher Jobs '
+                                                                'in India: '
+                                                                'NEXTGEN and '
+                                                                'Roles',
+                                                   'seo_description': "Genpact's "
+                                                                      'NEXTGEN '
+                                                                      'graduate '
+                                                                      'and '
+                                                                      'intern '
+                                                                      'programs, '
+                                                                      'the '
+                                                                      'entry-level '
+                                                                      'titles '
+                                                                      'and '
+                                                                      'cities '
+                                                                      'in the '
+                                                                      'Employed '
+                                                                      'index, '
+                                                                      'and its '
+                                                                      'no-fee '
+                                                                      'hiring '
+                                                                      'notice.',
+                                                   'published_at': '2026-12-24T13:30:00Z',
+                                                   'updated_at': '2026-12-24T13:30:00Z',
+                                                   'author': { 'name': 'Guaq '
+                                                                       'AI '
+                                                                       'Research '
+                                                                       'Team',
+                                                               'role': 'Career '
+                                                                       'and '
+                                                                       'Hiring '
+                                                                       'Research',
+                                                               'url': 'https://jobs.guaqai.me',
+                                                               'avatar_url': '/assets/brand/wordmark-light.png'},
+                                                   'category': 'Career & '
+                                                               'Hiring',
+                                                   'tags': [ 'genpact',
+                                                             'freshers',
+                                                             'campus-hiring',
+                                                             'internships'],
+                                                   'reading_time_minutes': 4,
+                                                   'word_count': 327,
+                                                   'featured': False,
+                                                   'og_image': 'https://jobs.guaqai.me/assets/hero-product.jpg',
+                                                   'faqs': [ { 'question': 'What '
+                                                                           'is '
+                                                                           'Genpact '
+                                                                           'NEXTGEN?',
+                                                               'answer': "Genpact's "
+                                                                         'campus '
+                                                                         'graduate '
+                                                                         'programme '
+                                                                         'for '
+                                                                         'people '
+                                                                         'starting '
+                                                                         'their '
+                                                                         'careers. '
+                                                                         'It '
+                                                                         'also '
+                                                                         'has '
+                                                                         'a '
+                                                                         'NEXTGEN '
+                                                                         'internship '
+                                                                         'programme.'},
+                                                             { 'question': 'How '
+                                                                           'many '
+                                                                           'entry-level '
+                                                                           'Genpact '
+                                                                           'jobs '
+                                                                           'are '
+                                                                           'in '
+                                                                           'India?',
+                                                               'answer': 'The '
+                                                                         'Employed '
+                                                                         'index '
+                                                                         'held '
+                                                                         '72 '
+                                                                         'entry-level '
+                                                                         'roles '
+                                                                         'out '
+                                                                         'of '
+                                                                         '1,108 '
+                                                                         'Genpact '
+                                                                         'India '
+                                                                         'roles '
+                                                                         'between '
+                                                                         '5 '
+                                                                         'November '
+                                                                         'and '
+                                                                         '5 '
+                                                                         'December '
+                                                                         '2026.'},
+                                                             { 'question': 'Does '
+                                                                           'Genpact '
+                                                                           'charge '
+                                                                           'applicants?',
+                                                               'answer': 'No. '
+                                                                         'Genpact '
+                                                                         'says '
+                                                                         'it '
+                                                                         'never '
+                                                                         'requires '
+                                                                         'applicants '
+                                                                         'to '
+                                                                         'pay '
+                                                                         'to '
+                                                                         'be '
+                                                                         'part '
+                                                                         'of '
+                                                                         'its '
+                                                                         'hiring '
+                                                                         'process.'}],
+                                                   'cross_links': [ { 'label': 'Who '
+                                                                               'is '
+                                                                               'hiring '
+                                                                               'freshers '
+                                                                               'in '
+                                                                               'India '
+                                                                               'now',
+                                                                      'url': '/blogs/who-is-hiring-freshers-india-now'}],
+                                                   'data_sources': [ 'Genpact '
+                                                                     'careers '
+                                                                     'and '
+                                                                     'campus '
+                                                                     'pages, '
+                                                                     'read on '
+                                                                     '15 '
+                                                                     'December '
+                                                                     '2026.',
+                                                                     { '"Employed index': 'Genpact '
+                                                                                          'India '
+                                                                                          'roles, '
+                                                                                          '5 '
+                                                                                          'November '
+                                                                                          'to '
+                                                                                          '5 '
+                                                                                          'December '
+                                                                                          '2026."'}],
+                                                   'toc': [ { 'id': '1-the-campus-programmes',
+                                                              'text': '1. The '
+                                                                      'campus '
+                                                                      'programmes',
+                                                              'level': 2},
+                                                            { 'id': '2-the-live-roles',
+                                                              'text': '2. The '
+                                                                      'live '
+                                                                      'roles',
+                                                              'level': 2},
+                                                            { 'id': '3-what-the-work-areas-are',
+                                                              'text': '3. What '
+                                                                      'the '
+                                                                      'work '
+                                                                      'areas '
+                                                                      'are',
+                                                              'level': 2},
+                                                            { 'id': '4-how-to-apply-safely',
+                                                              'text': '4. How '
+                                                                      'to '
+                                                                      'apply '
+                                                                      'safely',
+                                                              'level': 2},
+                                                            { 'id': '5-which-route-to-take',
+                                                              'text': '5. '
+                                                                      'Which '
+                                                                      'route '
+                                                                      'to take',
+                                                              'level': 2},
+                                                            { 'id': 'limits',
+                                                              'text': 'Limits',
+                                                              'level': 2}],
+                                                   'html': '<p><strong>Genpact '
+                                                           'offers two campus '
+                                                           'entry points, the '
+                                                           'NEXTGEN graduate '
+                                                           'programme and the '
+                                                           'NEXTGEN '
+                                                           'internship, '
+                                                           'alongside ordinary '
+                                                           'job '
+                                                           'postings.</strong> '
+                                                           'In the Employed '
+                                                           'index, its '
+                                                           'entry-level India '
+                                                           'roles were mostly '
+                                                           'titled associate, '
+                                                           'with Hyderabad the '
+                                                           'largest city.</p>\n'
+                                                           '<p>Checked on 15 '
+                                                           'December '
+                                                           '2026.</p>\n'
+                                                           '<h2 '
+                                                           'id="1-the-campus-programmes" '
+                                                           'class="blog-heading"><a '
+                                                           'href="#1-the-campus-programmes" '
+                                                           'class="heading-anchor" '
+                                                           'aria-hidden="true">#</a> '
+                                                           '1. The campus '
+                                                           'programmes</h2>\n'
+                                                           '<p>Genpact&#x27;s '
+                                                           '<a '
+                                                           'href="https://www.genpact.com/careers/campus">campus '
+                                                           'page</a> describes '
+                                                           'a NEXTGEN Campus '
+                                                           'Graduate Program '
+                                                           'for graduates '
+                                                           'starting their '
+                                                           'careers, and a '
+                                                           'NEXTGEN Internship '
+                                                           'Program with a '
+                                                           'possibility of a '
+                                                           'full-time role '
+                                                           'afterwards. It '
+                                                           'also names a '
+                                                           'SkyDive Global '
+                                                           'Campus '
+                                                           'Academy.</p>\n'
+                                                           '<h2 '
+                                                           'id="2-the-live-roles" '
+                                                           'class="blog-heading"><a '
+                                                           'href="#2-the-live-roles" '
+                                                           'class="heading-anchor" '
+                                                           'aria-hidden="true">#</a> '
+                                                           '2. The live '
+                                                           'roles</h2>\n'
+                                                           '<p>The <a '
+                                                           'href="https://jobs.guaqai.me/feed">Employed '
+                                                           'index</a> held '
+                                                           '1,108 Genpact '
+                                                           'India roles '
+                                                           'between 5 November '
+                                                           'and 5 December '
+                                                           '2026, of which 72 '
+                                                           'were entry-level '
+                                                           'as tagged by '
+                                                           'Employed. That is '
+                                                           '6.5% of its India '
+                                                           'roles.</p>\n'
+                                                           '<div '
+                                                           'class="table-wrap"><table '
+                                                           'class="reftable"><thead><tr><th>Entry-level '
+                                                           'measure (Employed '
+                                                           'index)</th><th>Count</th></tr></thead><tbody><tr><td>Hyderabad</td><td>30</td></tr><tr><td>Noida</td><td>19</td></tr><tr><td>Gurugram</td><td>13</td></tr><tr><td>Titled '
+                                                           '&quot;associate&quot;</td><td>52</td></tr></tbody></table></div>\n'
+                                                           '<p>Source: the '
+                                                           'Employed index, 5 '
+                                                           'November to 5 '
+                                                           'December '
+                                                           '2026.</p>\n'
+                                                           '<h2 '
+                                                           'id="3-what-the-work-areas-are" '
+                                                           'class="blog-heading"><a '
+                                                           'href="#3-what-the-work-areas-are" '
+                                                           'class="heading-anchor" '
+                                                           'aria-hidden="true">#</a> '
+                                                           '3. What the work '
+                                                           'areas are</h2>\n'
+                                                           '<p>In the same '
+                                                           'snapshot of the <a '
+                                                           'href="https://jobs.guaqai.me/feed">Employed '
+                                                           'index</a>, finance '
+                                                           'and accounting '
+                                                           'accounted for 22 '
+                                                           'of the entry-level '
+                                                           'roles and AI and '
+                                                           'machine learning '
+                                                           'for 16. A title '
+                                                           'such as associate '
+                                                           'does not say '
+                                                           'which, so read the '
+                                                           'description.</p>\n'
+                                                           '<h2 '
+                                                           'id="4-how-to-apply-safely" '
+                                                           'class="blog-heading"><a '
+                                                           'href="#4-how-to-apply-safely" '
+                                                           'class="heading-anchor" '
+                                                           'aria-hidden="true">#</a> '
+                                                           '4. How to apply '
+                                                           'safely</h2>\n'
+                                                           '<p><a '
+                                                           'href="https://www.genpact.com/careers">Genpact '
+                                                           'says</a> it never '
+                                                           'requires '
+                                                           'applicants to pay '
+                                                           'to be part of its '
+                                                           'hiring process. '
+                                                           'Apply on its '
+                                                           'careers site, and '
+                                                           'treat any request '
+                                                           'for money as '
+                                                           'fraud.</p>\n'
+                                                           '<p>Current '
+                                                           'entry-level '
+                                                           'openings are on <a '
+                                                           'href="https://jobs.guaqai.me/feed">the '
+                                                           'Employed '
+                                                           'feed</a>.</p>\n'
+                                                           '<h2 '
+                                                           'id="5-which-route-to-take" '
+                                                           'class="blog-heading"><a '
+                                                           'href="#5-which-route-to-take" '
+                                                           'class="heading-anchor" '
+                                                           'aria-hidden="true">#</a> '
+                                                           '5. Which route to '
+                                                           'take</h2>\n'
+                                                           '<p>If your college '
+                                                           'has a Genpact '
+                                                           'campus drive, ask '
+                                                           'the placement '
+                                                           'officer which '
+                                                           'programme it '
+                                                           'covers and what '
+                                                           'the role will be. '
+                                                           'If not, treat the '
+                                                           'live postings as '
+                                                           'the route: filter '
+                                                           'for entry-level, '
+                                                           'read the '
+                                                           'experience asked, '
+                                                           'and apply to the '
+                                                           'ones that match '
+                                                           'your degree. Note '
+                                                           'the city, because '
+                                                           'a posting names '
+                                                           'where the work is, '
+                                                           'and ask about '
+                                                           'shift timing '
+                                                           'before you '
+                                                           'accept.</p>\n'
+                                                           '<h2 id="limits" '
+                                                           'class="blog-heading"><a '
+                                                           'href="#limits" '
+                                                           'class="heading-anchor" '
+                                                           'aria-hidden="true">#</a> '
+                                                           'Limits</h2>\n'
+                                                           '<p>The programme '
+                                                           'pages give no '
+                                                           'dates, pay or '
+                                                           'eligibility. The '
+                                                           'counts are one '
+                                                           'snapshot of the '
+                                                           'postings Employed '
+                                                           'read and are not '
+                                                           'Genpact&#x27;s '
+                                                           'total hiring.</p>'},
   'hcl-techbee-after-class-12-fee-stipend-salary': { 'slug': 'hcl-techbee-after-class-12-fee-stipend-salary',
                                                      'title': 'HCL TechBee '
                                                               'After Class 12: '
@@ -53034,11 +53528,788 @@ BLOG_POSTS = { 'best-job-portals-for-freshers-india': { 'slug': 'best-job-portal
                                                        'or eligibility marks. '
                                                        'Check the current '
                                                        'notice for your '
-                                                       'batch.</p>'}}
+                                                       'batch.</p>'},
+  'bosch-india-graduate-apprentice-fresher-programs': { 'slug': 'bosch-india-graduate-apprentice-fresher-programs',
+                                                        'title': 'Bosch India '
+                                                                 'for '
+                                                                 'Freshers: '
+                                                                 'Graduate '
+                                                                 'Apprentice '
+                                                                 'and Trainee '
+                                                                 'Programs',
+                                                        'description': 'Bosch '
+                                                                       'India '
+                                                                       'lists '
+                                                                       'trainee, '
+                                                                       'apprentice '
+                                                                       'and '
+                                                                       'internship '
+                                                                       'routes. '
+                                                                       'The '
+                                                                       'Graduate '
+                                                                       'Apprentice '
+                                                                       'criteria '
+                                                                       'are '
+                                                                       'strict '
+                                                                       'on '
+                                                                       'marks '
+                                                                       'and '
+                                                                       'backlogs. '
+                                                                       'What '
+                                                                       'each '
+                                                                       'route '
+                                                                       'is.',
+                                                        'seo_title': 'Bosch '
+                                                                     'India '
+                                                                     'Fresher '
+                                                                     'Jobs: '
+                                                                     'Apprentice '
+                                                                     'and '
+                                                                     'Trainee',
+                                                        'seo_description': 'Bosch '
+                                                                           "India's "
+                                                                           'graduate '
+                                                                           'routes, '
+                                                                           'Graduate '
+                                                                           'Apprentice '
+                                                                           'eligibility '
+                                                                           'and '
+                                                                           'selection '
+                                                                           'steps, '
+                                                                           'and '
+                                                                           'entry-level '
+                                                                           'Bosch '
+                                                                           'roles '
+                                                                           'in '
+                                                                           'the '
+                                                                           'Employed '
+                                                                           'index.',
+                                                        'published_at': '2026-12-25T03:30:00Z',
+                                                        'updated_at': '2026-12-25T03:30:00Z',
+                                                        'author': { 'name': 'Guaq '
+                                                                            'AI '
+                                                                            'Research '
+                                                                            'Team',
+                                                                    'role': 'Career '
+                                                                            'and '
+                                                                            'Hiring '
+                                                                            'Research',
+                                                                    'url': 'https://jobs.guaqai.me',
+                                                                    'avatar_url': '/assets/brand/wordmark-light.png'},
+                                                        'category': 'Career & '
+                                                                    'Hiring',
+                                                        'tags': [ 'bosch',
+                                                                  'freshers',
+                                                                  'apprenticeship',
+                                                                  'core-engineering'],
+                                                        'reading_time_minutes': 4,
+                                                        'word_count': 312,
+                                                        'featured': False,
+                                                        'og_image': 'https://jobs.guaqai.me/assets/hero-product.jpg',
+                                                        'faqs': [ { 'question': 'How '
+                                                                                'long '
+                                                                                'is '
+                                                                                'the '
+                                                                                'Bosch '
+                                                                                'Graduate '
+                                                                                'Apprentice '
+                                                                                'programme?',
+                                                                    'answer': 'Bosch '
+                                                                              'says '
+                                                                              'it '
+                                                                              'is '
+                                                                              '12 '
+                                                                              'months '
+                                                                              'of '
+                                                                              'on-the-job '
+                                                                              'and '
+                                                                              'classroom '
+                                                                              'training.'},
+                                                                  { 'question': 'Can '
+                                                                                'I '
+                                                                                'apply '
+                                                                                'to '
+                                                                                'it '
+                                                                                'off '
+                                                                                'campus?',
+                                                                    'answer': 'The '
+                                                                              'page '
+                                                                              'describes '
+                                                                              'selection '
+                                                                              'through '
+                                                                              'colleges '
+                                                                              'that '
+                                                                              'Bosch '
+                                                                              'chooses '
+                                                                              'and '
+                                                                              'placement '
+                                                                              'officers '
+                                                                              'it '
+                                                                              'contacts.'},
+                                                                  { 'question': 'Are '
+                                                                                'backlogs '
+                                                                                'allowed '
+                                                                                'for '
+                                                                                'the '
+                                                                                'Graduate '
+                                                                                'Apprentice '
+                                                                                'programme?',
+                                                                    'answer': 'Bosch '
+                                                                              'says '
+                                                                              'candidates '
+                                                                              'should '
+                                                                              'have '
+                                                                              'passed '
+                                                                              'each '
+                                                                              'semester '
+                                                                              'or '
+                                                                              'year '
+                                                                              'in '
+                                                                              'the '
+                                                                              'first '
+                                                                              'attempt '
+                                                                              'with '
+                                                                              'no '
+                                                                              'backlogs.'}],
+                                                        'cross_links': [ { 'label': 'Core '
+                                                                                    'engineering '
+                                                                                    'jobs '
+                                                                                    'for '
+                                                                                    'freshers',
+                                                                           'url': '/blogs/core-engineering-jobs-for-freshers-india'}],
+                                                        'data_sources': [ 'Bosch '
+                                                                          'India '
+                                                                          'students '
+                                                                          'and '
+                                                                          'graduates '
+                                                                          'pages, '
+                                                                          'read '
+                                                                          'on '
+                                                                          '15 '
+                                                                          'December '
+                                                                          '2026.',
+                                                                          { '"Employed index': 'Bosch '
+                                                                                               'India '
+                                                                                               'roles, '
+                                                                                               '5 '
+                                                                                               'November '
+                                                                                               'to '
+                                                                                               '5 '
+                                                                                               'December '
+                                                                                               '2026."'}],
+                                                        'toc': [ { 'id': '1-the-routes-bosch-lists',
+                                                                   'text': '1. '
+                                                                           'The '
+                                                                           'routes '
+                                                                           'Bosch '
+                                                                           'lists',
+                                                                   'level': 2},
+                                                                 { 'id': '2-graduate-apprentice-who-can-apply',
+                                                                   'text': '2. '
+                                                                           'Graduate '
+                                                                           'Apprentice: '
+                                                                           'who '
+                                                                           'can '
+                                                                           'apply',
+                                                                   'level': 2},
+                                                                 { 'id': '3-how-selection-works',
+                                                                   'text': '3. '
+                                                                           'How '
+                                                                           'selection '
+                                                                           'works',
+                                                                   'level': 2},
+                                                                 { 'id': '4-live-entry-level-roles',
+                                                                   'text': '4. '
+                                                                           'Live '
+                                                                           'entry-level '
+                                                                           'roles',
+                                                                   'level': 2},
+                                                                 { 'id': '5-if-your-college-is-not-on-the-list',
+                                                                   'text': '5. '
+                                                                           'If '
+                                                                           'your '
+                                                                           'college '
+                                                                           'is '
+                                                                           'not '
+                                                                           'on '
+                                                                           'the '
+                                                                           'list',
+                                                                   'level': 2},
+                                                                 { 'id': '6-before-you-sign',
+                                                                   'text': '6. '
+                                                                           'Before '
+                                                                           'you '
+                                                                           'sign',
+                                                                   'level': 2},
+                                                                 { 'id': 'limits',
+                                                                   'text': 'Limits',
+                                                                   'level': 2}],
+                                                        'html': '<p><strong>Bosch '
+                                                                'India&#x27;s '
+                                                                'best '
+                                                                'documented '
+                                                                'fresher route '
+                                                                'is the '
+                                                                'Graduate '
+                                                                'Apprentice '
+                                                                'programme, a '
+                                                                '12-month '
+                                                                'training '
+                                                                'placement '
+                                                                'filled '
+                                                                'through '
+                                                                'chosen '
+                                                                'colleges.</strong> '
+                                                                'It has its '
+                                                                'own strict '
+                                                                'academic '
+                                                                'rules. Bosch '
+                                                                'also lists '
+                                                                'trainee '
+                                                                'programmes, '
+                                                                'direct '
+                                                                'employment '
+                                                                'and '
+                                                                'internships.</p>\n'
+                                                                '<p>Checked on '
+                                                                '15 December '
+                                                                '2026.</p>\n'
+                                                                '<h2 '
+                                                                'id="1-the-routes-bosch-lists" '
+                                                                'class="blog-heading"><a '
+                                                                'href="#1-the-routes-bosch-lists" '
+                                                                'class="heading-anchor" '
+                                                                'aria-hidden="true">#</a> '
+                                                                '1. The routes '
+                                                                'Bosch '
+                                                                'lists</h2>\n'
+                                                                '<p>Its <a '
+                                                                'href="https://www.bosch.in/careers/students-and-graduates/">students '
+                                                                'and graduates '
+                                                                'page</a> '
+                                                                'names a '
+                                                                'Technical '
+                                                                'Management '
+                                                                'Trainee '
+                                                                'Program, '
+                                                                'Graduate '
+                                                                'Apprentice, '
+                                                                'IIT '
+                                                                'recruitment, '
+                                                                'a Commercial '
+                                                                'Management '
+                                                                'Trainee '
+                                                                'Program, a '
+                                                                'Junior '
+                                                                'Managers '
+                                                                'Program, '
+                                                                'direct '
+                                                                'employment '
+                                                                'and '
+                                                                'internships.</p>\n'
+                                                                '<h2 '
+                                                                'id="2-graduate-apprentice-who-can-apply" '
+                                                                'class="blog-heading"><a '
+                                                                'href="#2-graduate-apprentice-who-can-apply" '
+                                                                'class="heading-anchor" '
+                                                                'aria-hidden="true">#</a> '
+                                                                '2. Graduate '
+                                                                'Apprentice: '
+                                                                'who can '
+                                                                'apply</h2>\n'
+                                                                '<p>According '
+                                                                'to the <a '
+                                                                'href="https://www.bosch.in/careers/students-and-graduates/graduate-apprentice/">programme '
+                                                                'page</a>:</p>\n'
+                                                                '<ul><li>Full-time '
+                                                                'engineering '
+                                                                'graduates '
+                                                                'with first '
+                                                                'class '
+                                                                'throughout, '
+                                                                'including '
+                                                                'graduation.</li><li>Mechanical '
+                                                                'related '
+                                                                'branches, or '
+                                                                'electrical '
+                                                                'and '
+                                                                'electronics '
+                                                                'or '
+                                                                'electronics '
+                                                                'and '
+                                                                'communication '
+                                                                'where '
+                                                                'required.</li><li>Every '
+                                                                'semester or '
+                                                                'year passed '
+                                                                'at the first '
+                                                                'attempt, with '
+                                                                'no '
+                                                                'backlogs.</li><li>Final '
+                                                                'examinations '
+                                                                'taken in the '
+                                                                'year of '
+                                                                'selection.</li></ul>\n'
+                                                                '<p>These are '
+                                                                'Bosch&#x27;s '
+                                                                'criteria. '
+                                                                'Employed '
+                                                                'filters on '
+                                                                'batch year, '
+                                                                'degree and '
+                                                                'branch '
+                                                                'only.</p>\n'
+                                                                '<h2 '
+                                                                'id="3-how-selection-works" '
+                                                                'class="blog-heading"><a '
+                                                                'href="#3-how-selection-works" '
+                                                                'class="heading-anchor" '
+                                                                'aria-hidden="true">#</a> '
+                                                                '3. How '
+                                                                'selection '
+                                                                'works</h2>\n'
+                                                                '<p><a '
+                                                                'href="https://www.bosch.in/careers/students-and-graduates/graduate-apprentice/">Bosch '
+                                                                'describes</a> '
+                                                                'choosing '
+                                                                'colleges, '
+                                                                'shortlisting '
+                                                                'for a pool '
+                                                                'campus, a '
+                                                                'written test, '
+                                                                'then '
+                                                                'technical and '
+                                                                'personal '
+                                                                'interviews.</p>\n'
+                                                                '<h2 '
+                                                                'id="4-live-entry-level-roles" '
+                                                                'class="blog-heading"><a '
+                                                                'href="#4-live-entry-level-roles" '
+                                                                'class="heading-anchor" '
+                                                                'aria-hidden="true">#</a> '
+                                                                '4. Live '
+                                                                'entry-level '
+                                                                'roles</h2>\n'
+                                                                '<p>The <a '
+                                                                'href="https://jobs.guaqai.me/feed">Employed '
+                                                                'index</a> '
+                                                                'held 707 '
+                                                                'Bosch India '
+                                                                'roles between '
+                                                                '5 November '
+                                                                'and 5 '
+                                                                'December '
+                                                                '2026, of '
+                                                                'which 60 were '
+                                                                'entry-level '
+                                                                'as tagged by '
+                                                                'Employed. '
+                                                                'Bengaluru had '
+                                                                '39 of those. '
+                                                                'Titles '
+                                                                'included '
+                                                                'process '
+                                                                'associate and '
+                                                                'generative AI '
+                                                                'specialist, '
+                                                                'so these are '
+                                                                'ordinary '
+                                                                'openings and '
+                                                                'not the '
+                                                                'apprentice '
+                                                                'intake.</p>\n'
+                                                                '<h2 '
+                                                                'id="5-if-your-college-is-not-on-the-list" '
+                                                                'class="blog-heading"><a '
+                                                                'href="#5-if-your-college-is-not-on-the-list" '
+                                                                'class="heading-anchor" '
+                                                                'aria-hidden="true">#</a> '
+                                                                '5. If your '
+                                                                'college is '
+                                                                'not on the '
+                                                                'list</h2>\n'
+                                                                '<p>Ask your '
+                                                                'placement '
+                                                                'officer, '
+                                                                'watch '
+                                                                'Bosch&#x27;s '
+                                                                'own job '
+                                                                'listings, and '
+                                                                'apply to '
+                                                                'direct entry '
+                                                                'roles you '
+                                                                'qualify for. '
+                                                                '<a '
+                                                                'href="https://jobs.guaqai.me/feed">The '
+                                                                'Employed '
+                                                                'feed</a> '
+                                                                'shows '
+                                                                'entry-level '
+                                                                'roles by '
+                                                                'branch.</p>\n'
+                                                                '<h2 '
+                                                                'id="6-before-you-sign" '
+                                                                'class="blog-heading"><a '
+                                                                'href="#6-before-you-sign" '
+                                                                'class="heading-anchor" '
+                                                                'aria-hidden="true">#</a> '
+                                                                '6. Before you '
+                                                                'sign</h2>\n'
+                                                                '<p>Ask what '
+                                                                'the role is '
+                                                                'once training '
+                                                                'ends, what '
+                                                                'the pay is '
+                                                                'during and '
+                                                                'after '
+                                                                'training, and '
+                                                                'whether any '
+                                                                'service '
+                                                                'agreement '
+                                                                'applies. The '
+                                                                'public '
+                                                                'programme '
+                                                                'page does not '
+                                                                'answer these, '
+                                                                'so get the '
+                                                                'answers from '
+                                                                'Bosch in '
+                                                                'writing.</p>\n'
+                                                                '<h2 '
+                                                                'id="limits" '
+                                                                'class="blog-heading"><a '
+                                                                'href="#limits" '
+                                                                'class="heading-anchor" '
+                                                                'aria-hidden="true">#</a> '
+                                                                'Limits</h2>\n'
+                                                                '<p>The pages '
+                                                                'give no '
+                                                                'stipend or '
+                                                                'application '
+                                                                'dates. We did '
+                                                                'not read the '
+                                                                'other '
+                                                                'programme '
+                                                                'pages in '
+                                                                'detail.</p>'},
+  'internships-in-india-december-2026': { 'slug': 'internships-in-india-december-2026',
+                                          'title': 'Internships in India Right '
+                                                   'Now: 1,541 Live, by City '
+                                                   'and Field',
+                                          'description': '1,541 internships in '
+                                                         'India were live on '
+                                                         '14 December 2026, '
+                                                         '830 of them posted '
+                                                         'in December. '
+                                                         'Bengaluru and Delhi '
+                                                         'NCR lead. Which '
+                                                         'fields, which '
+                                                         'cities, and what to '
+                                                         'watch for.',
+                                          'seo_title': 'Internships in India, '
+                                                       'December 2026: Cities '
+                                                       'and Fields',
+                                          'seo_description': 'On 14 December '
+                                                             '2026, 1,541 '
+                                                             'India '
+                                                             'internships were '
+                                                             'live: 316 in '
+                                                             'Bengaluru, 288 '
+                                                             'in Delhi NCR, '
+                                                             '131 in Mumbai. '
+                                                             'Business 382, '
+                                                             'engineering 293, '
+                                                             'data and AI 158.',
+                                          'published_at': '2026-12-25T03:30:00Z',
+                                          'updated_at': '2026-12-25T03:30:00Z',
+                                          'author': { 'name': 'Guaq AI '
+                                                              'Research Team',
+                                                      'role': 'Career and '
+                                                              'Hiring Research',
+                                                      'url': 'https://jobs.guaqai.me',
+                                                      'avatar_url': '/assets/brand/wordmark-light.png'},
+                                          'category': 'Career & Hiring',
+                                          'tags': [ 'internships',
+                                                    'freshers',
+                                                    'india',
+                                                    'bengaluru',
+                                                    'delhi-ncr'],
+                                          'reading_time_minutes': 4,
+                                          'word_count': 411,
+                                          'featured': False,
+                                          'og_image': 'https://jobs.guaqai.me/assets/hero-product.jpg',
+                                          'faqs': [ { 'question': 'How many '
+                                                                  'internships '
+                                                                  'are open in '
+                                                                  'India right '
+                                                                  'now?',
+                                                      'answer': '1,541 '
+                                                                'internships '
+                                                                'in India were '
+                                                                'live in the '
+                                                                'Employed '
+                                                                'index on 14 '
+                                                                'December '
+                                                                '2026, and 830 '
+                                                                'of them had '
+                                                                'been posted '
+                                                                'since 1 '
+                                                                'December.'},
+                                                    { 'question': 'Which '
+                                                                  'Indian city '
+                                                                  'has the '
+                                                                  'most '
+                                                                  'internships?',
+                                                      'answer': 'Bengaluru, '
+                                                                'with 316 live '
+                                                                'internships '
+                                                                'on 14 '
+                                                                'December '
+                                                                '2026, then '
+                                                                'Delhi NCR '
+                                                                '(Delhi, '
+                                                                'Gurugram and '
+                                                                'Noida '
+                                                                'together) '
+                                                                'with 288, '
+                                                                'Mumbai 131, '
+                                                                'Hyderabad 85, '
+                                                                'Chennai 81 '
+                                                                'and Pune 65. '
+                                                                'A role listed '
+                                                                'in several '
+                                                                'cities counts '
+                                                                'in each.'},
+                                                    { 'question': 'Which '
+                                                                  'fields have '
+                                                                  'the most '
+                                                                  'internships '
+                                                                  'in India?',
+                                                      'answer': 'Business '
+                                                                'roles (sales, '
+                                                                'marketing, '
+                                                                'business '
+                                                                'development) '
+                                                                'had 382, '
+                                                                'engineering '
+                                                                '293 and data '
+                                                                'and AI 158. '
+                                                                'Only 38 were '
+                                                                'tagged '
+                                                                'remote; most '
+                                                                'did not state '
+                                                                'a work '
+                                                                'mode.'}],
+                                          'cross_links': [ { 'label': 'Is the '
+                                                                      'Indian '
+                                                                      'job '
+                                                                      'market '
+                                                                      'bad for '
+                                                                      'freshers '
+                                                                      'in '
+                                                                      '2026?',
+                                                             'url': '/blogs/is-indian-job-market-bad-freshers-2026'},
+                                                           { 'label': 'AMD '
+                                                                      'India '
+                                                                      'jobs '
+                                                                      'for '
+                                                                      'freshers',
+                                                             'url': '/blogs/amd-india-jobs-freshers'},
+                                                           { 'label': 'Kolkata '
+                                                                      'and '
+                                                                      'Ahmedabad '
+                                                                      'jobs '
+                                                                      'for '
+                                                                      'freshers',
+                                                             'url': '/blogs/kolkata-ahmedabad-jobs-for-freshers'}],
+                                          'data_sources': [ { '"Employed index': 'internships '
+                                                                                 'with '
+                                                                                 'an '
+                                                                                 'India '
+                                                                                 'location, '
+                                                                                 'live '
+                                                                                 'on '
+                                                                                 '14 '
+                                                                                 'December '
+                                                                                 '2026 '
+                                                                                 '(count '
+                                                                                 'and '
+                                                                                 'search '
+                                                                                 'queries)."'}],
+                                          'toc': [ { 'id': '1-by-city',
+                                                     'text': '1. By city',
+                                                     'level': 2},
+                                                   { 'id': '2-by-field',
+                                                     'text': '2. By field',
+                                                     'level': 2},
+                                                   { 'id': '3-remote-is-rare',
+                                                     'text': '3. Remote is '
+                                                             'rare',
+                                                     'level': 2},
+                                                   { 'id': '4-where-they-come-from',
+                                                     'text': '4. Where they '
+                                                             'come from',
+                                                     'level': 2},
+                                                   { 'id': '5-how-to-pick',
+                                                     'text': '5. How to pick',
+                                                     'level': 2},
+                                                   { 'id': 'limits',
+                                                     'text': 'Limits',
+                                                     'level': 2}],
+                                          'html': '<p><strong>1,541 '
+                                                  'internships in India were '
+                                                  'live on 14 December 2026, '
+                                                  'and 830 of them had been '
+                                                  'posted since 1 '
+                                                  'December.</strong> '
+                                                  'Bengaluru and Delhi NCR '
+                                                  'hold the most. Business '
+                                                  'roles outnumber engineering '
+                                                  'ones, and very few say they '
+                                                  'are remote.</p>\n'
+                                                  '<p>Checked on 14 December '
+                                                  '2026.</p>\n'
+                                                  '<h2 id="1-by-city" '
+                                                  'class="blog-heading"><a '
+                                                  'href="#1-by-city" '
+                                                  'class="heading-anchor" '
+                                                  'aria-hidden="true">#</a> 1. '
+                                                  'By city</h2>\n'
+                                                  '<div '
+                                                  'class="table-wrap"><table '
+                                                  'class="reftable"><thead><tr><th>City</th><th>Live '
+                                                  'internships</th></tr></thead><tbody><tr><td>Bengaluru</td><td>316</td></tr><tr><td>Delhi '
+                                                  'NCR (Delhi, Gurugram, '
+                                                  'Noida)</td><td>288</td></tr><tr><td>of '
+                                                  'which '
+                                                  'Gurugram</td><td>155</td></tr><tr><td>Mumbai</td><td>131</td></tr><tr><td>Hyderabad</td><td>85</td></tr><tr><td>Chennai</td><td>81</td></tr><tr><td>Pune</td><td>65</td></tr><tr><td>All '
+                                                  'India</td><td>1,541</td></tr></tbody></table></div>\n'
+                                                  '<p>Source: Employed index, '
+                                                  '14 December 2026. A posting '
+                                                  'that lists several cities '
+                                                  'counts in each, so the rows '
+                                                  'add up to more than the '
+                                                  'total. Many postings say '
+                                                  'only &quot;India&quot; and '
+                                                  'sit in the total but in no '
+                                                  'city row.</p>\n'
+                                                  '<h2 id="2-by-field" '
+                                                  'class="blog-heading"><a '
+                                                  'href="#2-by-field" '
+                                                  'class="heading-anchor" '
+                                                  'aria-hidden="true">#</a> 2. '
+                                                  'By field</h2>\n'
+                                                  '<ul><li><strong>Business: '
+                                                  '382.</strong> Sales, '
+                                                  'marketing, social media and '
+                                                  'business development. '
+                                                  'Mostly small companies and '
+                                                  'startups.</li><li><strong>Engineering: '
+                                                  '293.</strong> Software '
+                                                  'development, web and '
+                                                  'backend, with a few core '
+                                                  'engineering roles (for '
+                                                  'example a CFD internship in '
+                                                  'Bengaluru).</li><li><strong>Data '
+                                                  'and AI: 158.</strong> '
+                                                  'Machine learning, AI agents '
+                                                  'and data science, including '
+                                                  'a data science internship '
+                                                  'at Marsh McLennan in '
+                                                  'Mumbai.</li></ul>\n'
+                                                  '<p>Design, HR, operations '
+                                                  'and events make up most of '
+                                                  'the rest.</p>\n'
+                                                  '<h2 id="3-remote-is-rare" '
+                                                  'class="blog-heading"><a '
+                                                  'href="#3-remote-is-rare" '
+                                                  'class="heading-anchor" '
+                                                  'aria-hidden="true">#</a> 3. '
+                                                  'Remote is rare</h2>\n'
+                                                  '<p>Only 38 internships were '
+                                                  'tagged remote. Most '
+                                                  'postings did not state a '
+                                                  'work mode at all, so ask '
+                                                  'before you accept: an '
+                                                  'internship that turns out '
+                                                  'to be on site in another '
+                                                  'city is a cost.</p>\n'
+                                                  '<h2 '
+                                                  'id="4-where-they-come-from" '
+                                                  'class="blog-heading"><a '
+                                                  'href="#4-where-they-come-from" '
+                                                  'class="heading-anchor" '
+                                                  'aria-hidden="true">#</a> 4. '
+                                                  'Where they come from</h2>\n'
+                                                  '<p>On this snapshot a large '
+                                                  'share of India internships, '
+                                                  'especially at small '
+                                                  'companies, came through '
+                                                  'Unstop listings. Larger '
+                                                  'employers post on their own '
+                                                  'careers sites, often as '
+                                                  '&quot;Intern&quot; or '
+                                                  '&quot;Apprentice&quot; (for '
+                                                  'example Fiserv&#x27;s '
+                                                  'Technology Analyst Trainee '
+                                                  'in Noida). Campus-only '
+                                                  'internships never reach a '
+                                                  'public board, so they '
+                                                  'cannot appear here; your '
+                                                  'placement cell is the only '
+                                                  'route to those.</p>\n'
+                                                  '<h2 id="5-how-to-pick" '
+                                                  'class="blog-heading"><a '
+                                                  'href="#5-how-to-pick" '
+                                                  'class="heading-anchor" '
+                                                  'aria-hidden="true">#</a> 5. '
+                                                  'How to pick</h2>\n'
+                                                  '<ol><li>Prefer postings '
+                                                  'that name the work and the '
+                                                  'stack. &quot;SDE '
+                                                  'internship&quot; with '
+                                                  'nothing else is weaker '
+                                                  'evidence than &quot;backend '
+                                                  'internship, Go and '
+                                                  'Postgres&quot;.</li><li>Check '
+                                                  'the stipend and duration '
+                                                  'before applying. Postings '
+                                                  'that state neither are '
+                                                  'common.</li><li>Apply early '
+                                                  'in the month: 830 of the '
+                                                  '1,541 live internships were '
+                                                  'posted in the first two '
+                                                  'weeks of December, and '
+                                                  'postings close '
+                                                  'fast.</li></ol>\n'
+                                                  '<p>Follow new internships '
+                                                  'on the <a '
+                                                  'href="https://jobs.guaqai.me/feed">Employed '
+                                                  'feed</a>.</p>\n'
+                                                  '<h2 id="limits" '
+                                                  'class="blog-heading"><a '
+                                                  'href="#limits" '
+                                                  'class="heading-anchor" '
+                                                  'aria-hidden="true">#</a> '
+                                                  'Limits</h2>\n'
+                                                  '<p>These are the '
+                                                  'internships live in the '
+                                                  'Employed index on 14 '
+                                                  'December 2026, not all '
+                                                  'internships in India. The '
+                                                  'field and city are read '
+                                                  'from the posting text. A '
+                                                  'company that posts the same '
+                                                  'internship for several '
+                                                  'cities appears once in the '
+                                                  'total and once in each city '
+                                                  'row.</p>'}}
 
-BLOG_TAGS = { 'wipro': [ 'wipro-fresher-programs-elite-turbo-wilp',
-             'wipro-eligibility-branch-batch-degree-criteria'],
-  'freshers': [ 'wipro-fresher-programs-elite-turbo-wilp',
+BLOG_TAGS = { 'bosch': ['bosch-india-graduate-apprentice-fresher-programs'],
+  'freshers': [ 'bosch-india-graduate-apprentice-fresher-programs',
+                'internships-in-india-december-2026',
+                'genpact-fresher-jobs-nextgen-campus-program',
+                'wipro-fresher-programs-elite-turbo-wilp',
                 'hcltech-amp-fresher-program-ascend-momentum-polaris',
                 'kolkata-ahmedabad-jobs-for-freshers',
                 'vlsi-chip-design-jobs-freshers-india',
@@ -53118,7 +54389,34 @@ BLOG_TAGS = { 'wipro': [ 'wipro-fresher-programs-elite-turbo-wilp',
                 'tech-companies-no-cgpa-cutoff-freshers',
                 'non-cs-engineering-branches-software-jobs-eligibility',
                 'best-job-portals-for-freshers-india'],
-  'campus-hiring': ['wipro-fresher-programs-elite-turbo-wilp'],
+  'apprenticeship': [ 'bosch-india-graduate-apprentice-fresher-programs',
+                      'trainee-apprentice-graduate-engineer-trainee-jobs-india'],
+  'core-engineering': [ 'bosch-india-graduate-apprentice-fresher-programs',
+                        'core-engineering-jobs-for-freshers-india'],
+  'internships': [ 'internships-in-india-december-2026',
+                   'genpact-fresher-jobs-nextgen-campus-program',
+                   'summer-internships-2027-is-it-too-late',
+                   'government-internships-india-niti-drdo',
+                   'pm-internship-scheme-should-you-join',
+                   'marketing-content-jobs-for-freshers-india',
+                   'internships-in-india-where-they-are',
+                   'early-career-tech-hiring-trends-2026'],
+  'india': [ 'internships-in-india-december-2026',
+             'kolkata-ahmedabad-jobs-for-freshers',
+             'vlsi-chip-design-jobs-freshers-india'],
+  'bengaluru': [ 'internships-in-india-december-2026',
+                 'amd-india-jobs-freshers',
+                 'nvidia-india-jobs-freshers',
+                 'bangalore-jobs-for-freshers',
+                 'entry-level-jobs-by-city-india'],
+  'delhi-ncr': [ 'internships-in-india-december-2026',
+                 'delhi-ncr-jobs-for-freshers',
+                 'entry-level-jobs-by-city-india'],
+  'genpact': ['genpact-fresher-jobs-nextgen-campus-program'],
+  'campus-hiring': [ 'genpact-fresher-jobs-nextgen-campus-program',
+                     'wipro-fresher-programs-elite-turbo-wilp'],
+  'wipro': [ 'wipro-fresher-programs-elite-turbo-wilp',
+             'wipro-eligibility-branch-batch-degree-criteria'],
   'bca-bsc': ['wipro-fresher-programs-elite-turbo-wilp'],
   'amd': ['amd-india-jobs-freshers'],
   'company-guide': [ 'amd-india-jobs-freshers',
@@ -53131,10 +54429,6 @@ BLOG_TAGS = { 'wipro': [ 'wipro-fresher-programs-elite-turbo-wilp',
                       'nvidia-india-jobs-freshers',
                       'vlsi-chip-design-jobs-freshers-india',
                       'micron-india-jobs-sanand-hyderabad'],
-  'bengaluru': [ 'amd-india-jobs-freshers',
-                 'nvidia-india-jobs-freshers',
-                 'bangalore-jobs-for-freshers',
-                 'entry-level-jobs-by-city-india'],
   'hyderabad': [ 'amd-india-jobs-freshers',
                  'micron-india-jobs-sanand-hyderabad',
                  'hyderabad-jobs-for-freshers'],
@@ -53171,8 +54465,6 @@ BLOG_TAGS = { 'wipro': [ 'wipro-fresher-programs-elite-turbo-wilp',
   'kolkata': ['kolkata-ahmedabad-jobs-for-freshers'],
   'ahmedabad': ['kolkata-ahmedabad-jobs-for-freshers'],
   'city-guide': ['kolkata-ahmedabad-jobs-for-freshers'],
-  'india': [ 'kolkata-ahmedabad-jobs-for-freshers',
-             'vlsi-chip-design-jobs-freshers-india'],
   'nvidia': ['nvidia-india-jobs-freshers'],
   'pune': ['nvidia-india-jobs-freshers', 'pune-jobs-for-freshers'],
   'visa-sponsorship': ['how-many-job-postings-state-visa-sponsorship'],
@@ -53300,12 +54592,6 @@ BLOG_TAGS = { 'wipro': [ 'wipro-fresher-programs-elite-turbo-wilp',
                           'job-posting-duplicates-vacancy-counts',
                           'job-posting-data-curriculum-review'],
   'research': ['pay-fields-in-job-posting-data-research-checks'],
-  'internships': [ 'summer-internships-2027-is-it-too-late',
-                   'government-internships-india-niti-drdo',
-                   'pm-internship-scheme-should-you-join',
-                   'marketing-content-jobs-for-freshers-india',
-                   'internships-in-india-where-they-are',
-                   'early-career-tech-hiring-trends-2026'],
   'summer-internship': ['summer-internships-2027-is-it-too-late'],
   'students': [ 'summer-internships-2027-is-it-too-late',
                 'government-internships-india-niti-drdo',
@@ -53341,7 +54627,6 @@ BLOG_TAGS = { 'wipro': [ 'wipro-fresher-programs-elite-turbo-wilp',
                    'germany-entry-level-job-postings-apprenticeships-definition',
                    'how-the-employed-hiring-index-works'],
   'trainee': ['trainee-apprentice-graduate-engineer-trainee-jobs-india'],
-  'apprenticeship': ['trainee-apprentice-graduate-engineer-trainee-jobs-india'],
   'graduate-engineer-trainee': [ 'trainee-apprentice-graduate-engineer-trainee-jobs-india'],
   'eligibility': [ 'do-job-postings-specify-batch-year-india',
                    'do-entry-level-jobs-need-a-degree-india',
@@ -53407,8 +54692,6 @@ BLOG_TAGS = { 'wipro': [ 'wipro-fresher-programs-elite-turbo-wilp',
                     'one-employer-dominates-job-posting-count',
                     'job-posting-dates-posted-first-seen-last-seen',
                     'job-posting-duplicates-vacancy-counts'],
-  'delhi-ncr': [ 'delhi-ncr-jobs-for-freshers',
-                 'entry-level-jobs-by-city-india'],
   'gurugram': ['delhi-ncr-jobs-for-freshers'],
   'noida': ['delhi-ncr-jobs-for-freshers'],
   'research-desks': [ 'one-employer-dominates-job-posting-count',
@@ -53436,7 +54719,6 @@ BLOG_TAGS = { 'wipro': [ 'wipro-fresher-programs-elite-turbo-wilp',
   'pwc': ['big-four-fresher-jobs-india-ey-pwc'],
   'data-vendors': ['questions-to-ask-labour-market-data-vendor'],
   'procurement': ['questions-to-ask-labour-market-data-vendor'],
-  'core-engineering': ['core-engineering-jobs-for-freshers-india'],
   'mechanical': ['core-engineering-jobs-for-freshers-india'],
   'civil': ['core-engineering-jobs-for-freshers-india'],
   'electrical': ['core-engineering-jobs-for-freshers-india'],
@@ -53540,7 +54822,10 @@ BLOG_TAGS = { 'wipro': [ 'wipro-fresher-programs-elite-turbo-wilp',
   'data-audit': ['state-of-ats-ingestion-460k-jobs'],
   'ingestion': ['state-of-ats-ingestion-460k-jobs']}
 
-BLOG_CATEGORIES = { 'Career & Hiring': [ 'wipro-fresher-programs-elite-turbo-wilp',
+BLOG_CATEGORIES = { 'Career & Hiring': [ 'bosch-india-graduate-apprentice-fresher-programs',
+                       'internships-in-india-december-2026',
+                       'genpact-fresher-jobs-nextgen-campus-program',
+                       'wipro-fresher-programs-elite-turbo-wilp',
                        'amd-india-jobs-freshers',
                        'hcl-techbee-after-class-12-fee-stipend-salary',
                        'hcltech-amp-fresher-program-ascend-momentum-polaris',
@@ -64292,7 +65577,7 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                          'remote. How to apply directly."\n'
                                          'published_at: '
                                          '"2026-12-08T13:30:00Z"\n'
-                                         'updated_at: "2026-12-08T13:30:00Z"\n'
+                                         'updated_at: "2026-12-25T06:00:00Z"\n'
                                          'author:\n'
                                          '  name: "Guaq AI Research Team"\n'
                                          '  role: "Career and Hiring '
@@ -64377,6 +65662,14 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                          '\n'
                                          'Checked on 5 December 2026.\n'
                                          '\n'
+                                         '*Corrected 25 December 2026: some '
+                                         'employers list one job requisition '
+                                         'on several career sites, which had '
+                                         'inflated employer counts on this '
+                                         'page. The named-employer counts now '
+                                         'count each requisition once. Other '
+                                         'totals may still include repeats.*\n'
+                                         '\n'
                                          '## 1. Where they are\n'
                                          '\n'
                                          '| City | Internships live |\n'
@@ -64421,8 +65714,7 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                          'in the Employed index (63), followed '
                                          'by Cushman & Wakefield (30), Paytm '
                                          '(12), Honeywell Technologies (11), '
-                                         'Thales (11), and AtkinsRéalis, '
-                                         'Hewlett Packard Enterprise and '
+                                         'Thales (11), and AtkinsRéalis and '
                                          'Futureacad with 10 each.\n'
                                          '\n'
                                          'No single employer dominates, so the '
@@ -64905,7 +66197,7 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                       'to 5 Dec 2026: HDB Financial, HDFC '
                                       'ERGO, Accenture, Accor, EY."\n'
                                       'published_at: "2026-12-08T08:30:00Z"\n'
-                                      'updated_at: "2026-12-08T08:30:00Z"\n'
+                                      'updated_at: "2026-12-25T06:00:00Z"\n'
                                       'author:\n'
                                       '  name: "Guaq AI Research Team"\n'
                                       '  role: "Career and Hiring Research"\n'
@@ -64932,8 +66224,7 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                       'roles were HDB Financial Services '
                                       '(687), HDFC ERGO (391), Accenture '
                                       '(327), Accor hotels (315), EY (221), '
-                                      'Hewlett Packard Enterprise (163) and '
-                                      'PwC (143)."\n'
+                                      'PwC (143) and Ebizon (87)."\n'
                                       '  - question: "How many companies are '
                                       'hiring freshers in India?"\n'
                                       '    answer: "2,552 different employers '
@@ -64990,6 +66281,14 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                       '\n'
                                       'Checked on 5 December 2026.\n'
                                       '\n'
+                                      '*Corrected 25 December 2026: some '
+                                      'employers list one job requisition on '
+                                      'several career sites, which had '
+                                      'inflated employer counts on this page. '
+                                      'The named-employer counts now count '
+                                      'each requisition once. Other totals may '
+                                      'still include repeats.*\n'
+                                      '\n'
                                       '## 1. The top 20\n'
                                       '\n'
                                       '| Employer | Entry-level India roles '
@@ -65001,10 +66300,7 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                       '| Accenture | 327 | 1,957 |\n'
                                       '| Accor hotels | 315 | 660 |\n'
                                       '| EY | 221 | 545 |\n'
-                                      '| Hewlett Packard Enterprise | 163 | '
-                                      '1,182 |\n'
                                       '| PwC | 143 | 567 |\n'
-                                      '| GE Vernova | 93 | 804 |\n'
                                       '| Ebizon | 87 | 126 |\n'
                                       '| Eurofins | 86 | 400 |\n'
                                       '| DBS | 85 | 391 |\n'
@@ -65017,6 +66313,9 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                       '| Abbott | 65 | 150 |\n'
                                       '| Citi | 61 | 470 |\n'
                                       '| PhonePe | 60 | 175 |\n'
+                                      '| Hewlett Packard Enterprise | 60 | 429 '
+                                      '|\n'
+                                      '| Bosch India | 59 | 684 |\n'
                                       '\n'
                                       'Source: Employed index, India roles '
                                       'live 5 November to 5 December 2026. '
@@ -65057,7 +66356,7 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                       '**The top 10 account for about a '
                                       'quarter of all entry-level roles.** In '
                                       'the Employed index, the 10 largest '
-                                      'entry-level posters accounted for 26.1% '
+                                      'entry-level posters accounted for 25.7% '
                                       'of the total, so a hiring push at one '
                                       'of them noticeably moves the national '
                                       'count.\n'
@@ -66083,7 +67382,7 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                               'published_at: '
                                               '"2026-12-10T08:30:00Z"\n'
                                               'updated_at: '
-                                              '"2026-12-10T08:30:00Z"\n'
+                                              '"2026-12-25T06:00:00Z"\n'
                                               'author:\n'
                                               '  name: "Guaq AI Research '
                                               'Team"\n'
@@ -66133,8 +67432,7 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                               'index snapshot, Accenture had '
                                               'the most entry-level customer '
                                               'support roles (43), followed by '
-                                              'Hewlett Packard Enterprise (12) '
-                                              'and DBS (10)."\n'
+                                              'DBS (10) and BETSOL (7)."\n'
                                               'cross_links:\n'
                                               '  - label: "Non-tech jobs for '
                                               'freshers in India"\n'
@@ -66167,6 +67465,16 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                               'role family it tracks.\n'
                                               '\n'
                                               'Checked on 5 December 2026.\n'
+                                              '\n'
+                                              '*Corrected 25 December 2026: '
+                                              'some employers list one job '
+                                              'requisition on several career '
+                                              'sites, which had inflated '
+                                              'employer counts on this page. '
+                                              'The named-employer counts now '
+                                              'count each requisition once. '
+                                              'Other totals may still include '
+                                              'repeats.*\n'
                                               '\n'
                                               '## 1. What the roles are\n'
                                               '\n'
@@ -66217,8 +67525,7 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                               'Mumbai (22), Gurugram (21) and '
                                               'Hyderabad (19). Accenture '
                                               'posted the most (43), followed '
-                                              'by Hewlett Packard Enterprise '
-                                              '(12), DBS (10), BETSOL (7) and '
+                                              'by DBS (10), BETSOL (7) and '
                                               'Hexaware Technologies (7).\n'
                                               '\n'
                                               '## 4. Is it a dead end?\n'
@@ -67103,7 +68410,7 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                                         'published_at: '
                                                         '"2026-12-10T03:30:00Z"\n'
                                                         'updated_at: '
-                                                        '"2026-12-10T03:30:00Z"\n'
+                                                        '"2026-12-25T06:00:00Z"\n'
                                                         'author:\n'
                                                         '  name: "Guaq AI '
                                                         'Research Team"\n'
@@ -67222,6 +68529,21 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                                         'Checked on 5 December '
                                                         '2026.\n'
                                                         '\n'
+                                                        '*Corrected 25 '
+                                                        'December 2026: some '
+                                                        'employers list one '
+                                                        'job requisition on '
+                                                        'several career sites, '
+                                                        'which had inflated '
+                                                        'employer counts on '
+                                                        'this page. The '
+                                                        'named-employer counts '
+                                                        'now count each '
+                                                        'requisition once. '
+                                                        'Other totals may '
+                                                        'still include '
+                                                        'repeats.*\n'
+                                                        '\n'
                                                         '## 1. What the roles '
                                                         'are called\n'
                                                         '\n'
@@ -67308,11 +68630,10 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                                         'with the most were '
                                                         'Ebizon (77), Asian '
                                                         'Paints (40), DBS (25) '
-                                                        'and Hewlett Packard '
-                                                        'Enterprise (21), with '
-                                                        'Medtronic, TD SYNNEX, '
-                                                        'Accor and Swiggy '
-                                                        'close behind.\n'
+                                                        'and TD SYNNEX (15), '
+                                                        'with Accor, Berger '
+                                                        'Paints, PhonePe and '
+                                                        'Swiggy close behind.\n'
                                                         '\n'
                                                         'Education asks are '
                                                         'light: 56.2% of these '
@@ -67668,7 +68989,7 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                           'usual route in for freshers."\n'
                                           'published_at: '
                                           '"2026-12-11T08:30:00Z"\n'
-                                          'updated_at: "2026-12-11T08:30:00Z"\n'
+                                          'updated_at: "2026-12-25T06:00:00Z"\n'
                                           'author:\n'
                                           '  name: "Guaq AI Research Team"\n'
                                           '  role: "Career and Hiring '
@@ -67746,6 +69067,14 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                           '\n'
                                           'Checked on 5 December 2026.\n'
                                           '\n'
+                                          '*Corrected 25 December 2026: some '
+                                          'employers list one job requisition '
+                                          'on several career sites, which had '
+                                          'inflated employer counts on this '
+                                          'page. The named-employer counts now '
+                                          'count each requisition once. Other '
+                                          'totals may still include repeats.*\n'
+                                          '\n'
                                           '## 1. What the few entry-level '
                                           'roles ask for\n'
                                           '\n'
@@ -67780,10 +69109,10 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                           'Employed index were site '
                                           'reliability engineer, cloud '
                                           'developer, DevOps engineer and '
-                                          'cloud engineer. Hewlett Packard '
-                                          'Enterprise posted the most (9), '
-                                          'then Infosys (6) and Cisco (4). '
-                                          'Bengaluru had half of the '
+                                          'cloud engineer. Infosys posted the '
+                                          'most (6), then Cisco, Futureacad '
+                                          'and Hewlett Packard Enterprise (3 '
+                                          'each). Bengaluru had half of the '
                                           'entry-level roles (35).\n'
                                           '\n'
                                           '## 3. The usual route in\n'
@@ -68048,7 +69377,7 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                              'published_at: '
                                              '"2026-12-11T03:30:00Z"\n'
                                              'updated_at: '
-                                             '"2026-12-11T03:30:00Z"\n'
+                                             '"2026-12-25T06:00:00Z"\n'
                                              'author:\n'
                                              '  name: "Guaq AI Research Team"\n'
                                              '  role: "Career and Hiring '
@@ -68131,6 +69460,16 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                              '\n'
                                              'Checked on 5 December 2026.\n'
                                              '\n'
+                                             '*Corrected 25 December 2026: '
+                                             'some employers list one job '
+                                             'requisition on several career '
+                                             'sites, which had inflated '
+                                             'employer counts on this page. '
+                                             'The named-employer counts now '
+                                             'count each requisition once. '
+                                             'Other totals may still include '
+                                             'repeats.*\n'
+                                             '\n'
                                              '## 1. The skills, ranked\n'
                                              '\n'
                                              '| Skill named | Share of '
@@ -68198,9 +69537,8 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                              'Employed index, then Hyderabad '
                                              '(32), Mumbai (27) and Gurugram '
                                              '(16). Employers were spread out; '
-                                             'Bosch India (9) and Hewlett '
-                                             'Packard Enterprise (8) posted '
-                                             'the most.\n'
+                                             'Bosch India (9) and Futureacad '
+                                             '(7) posted the most.\n'
                                              '\n'
                                              '## 5. How to compete\n'
                                              '\n'
@@ -68656,13 +69994,14 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                               'seo_description: "119 '
                                               'entry-level mechanical, civil '
                                               'and electrical roles live in '
-                                              'India: employers (GE Vernova, '
-                                              'WSP, Konecranes, BHEL), skills '
-                                              '(AutoCAD) and diploma routes."\n'
+                                              'India: employers (WSP, GE '
+                                              'Vernova, Konecranes, BHEL), '
+                                              'skills (AutoCAD) and diploma '
+                                              'routes."\n'
                                               'published_at: '
                                               '"2026-12-12T13:30:00Z"\n'
                                               'updated_at: '
-                                              '"2026-12-12T13:30:00Z"\n'
+                                              '"2026-12-25T06:00:00Z"\n'
                                               'author:\n'
                                               '  name: "Guaq AI Research '
                                               'Team"\n'
@@ -68702,10 +70041,10 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                               'hire mechanical and electrical '
                                               'freshers?"\n'
                                               '    answer: "In the Employed '
-                                              'index snapshot, GE Vernova had '
-                                              'the most entry-level core '
-                                              'engineering roles (14), '
-                                              'followed by WSP (11), '
+                                              'index snapshot, WSP had the '
+                                              'most entry-level core '
+                                              'engineering roles (11), '
+                                              'followed by GE Vernova (9), '
                                               'Konecranes (9) and Bharat Heavy '
                                               'Electricals (5)."\n'
                                               '  - question: "Can diploma '
@@ -68747,20 +70086,30 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                               'titles were live on employer '
                                               'career sites between 5 November '
                                               'and 5 December 2026, out of 967 '
-                                              'in that family (12.3%). GE '
-                                              'Vernova, WSP, Konecranes and '
-                                              'Bharat Heavy Electricals posted '
-                                              'the most.\n'
+                                              'in that family (12.3%). WSP, GE '
+                                              'Vernova, Konecranes and Bharat '
+                                              'Heavy Electricals posted the '
+                                              'most.\n'
                                               '\n'
                                               'Checked on 5 December 2026.\n'
+                                              '\n'
+                                              '*Corrected 25 December 2026: '
+                                              'some employers list one job '
+                                              'requisition on several career '
+                                              'sites, which had inflated '
+                                              'employer counts on this page. '
+                                              'The named-employer counts now '
+                                              'count each requisition once. '
+                                              'Other totals may still include '
+                                              'repeats.*\n'
                                               '\n'
                                               '## 1. Who hires\n'
                                               '\n'
                                               '| Employer | Entry-level core '
                                               'engineering roles live |\n'
                                               '|---|---|\n'
-                                              '| GE Vernova | 14 |\n'
                                               '| WSP | 11 |\n'
+                                              '| GE Vernova | 9 |\n'
                                               '| Konecranes | 9 |\n'
                                               '| Bharat Heavy Electricals | 5 '
                                               '|\n'
@@ -68769,8 +70118,8 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                               'entry-level India core '
                                               'engineering roles, live 5 '
                                               'November to 5 December 2026. '
-                                              'Mott MacDonald, AECOM, Hitachi '
-                                              'and Medtronic had four each.\n'
+                                              'Mott MacDonald, AECOM and '
+                                              'Hitachi had four each.\n'
                                               '\n'
                                               'Energy equipment (GE Vernova, '
                                               'BHEL), infrastructure '
@@ -69052,7 +70401,7 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                         'asked (Agile, Python, Java), '
                                         'employers and where QA leads."\n'
                                         'published_at: "2026-12-12T03:30:00Z"\n'
-                                        'updated_at: "2026-12-12T03:30:00Z"\n'
+                                        'updated_at: "2026-12-25T06:00:00Z"\n'
                                         'author:\n'
                                         '  name: "Guaq AI Research Team"\n'
                                         '  role: "Career and Hiring Research"\n'
@@ -69126,6 +70475,14 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                         '\n'
                                         'Checked on 5 December 2026.\n'
                                         '\n'
+                                        '*Corrected 25 December 2026: some '
+                                        'employers list one job requisition on '
+                                        'several career sites, which had '
+                                        'inflated employer counts on this '
+                                        'page. The named-employer counts now '
+                                        'count each requisition once. Other '
+                                        'totals may still include repeats.*\n'
+                                        '\n'
                                         '## 1. What the postings ask for\n'
                                         '\n'
                                         '| Skill named | Share of entry-level '
@@ -69157,13 +70514,13 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                         '\n'
                                         'Bengaluru had 38 of the entry-level '
                                         'QA roles in the Employed index, then '
-                                        'Hyderabad (11) and Pune (10). GE '
-                                        'Vernova (7) and DBS (6) posted the '
-                                        'most. Not all are software: some '
-                                        '"quality assurance" roles in the '
-                                        'Employed index sit in manufacturing '
-                                        'and pharma, so read the posting '
-                                        'before applying.\n'
+                                        'Hyderabad (11) and Pune (10). DBS (6) '
+                                        'and Eurofins (4) posted the most. Not '
+                                        'all are software: some "quality '
+                                        'assurance" roles in the Employed '
+                                        'index sit in manufacturing and '
+                                        'pharma, so read the posting before '
+                                        'applying.\n'
                                         '\n'
                                         '## 3. Does QA lead anywhere?\n'
                                         '\n'
@@ -71076,7 +72433,7 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                  'finance roles add up. Top employers and how '
                                  'to apply."\n'
                                  'published_at: "2026-12-14T03:30:00Z"\n'
-                                 'updated_at: "2026-12-14T03:30:00Z"\n'
+                                 'updated_at: "2026-12-25T06:00:00Z"\n'
                                  'author:\n'
                                  '  name: "Guaq AI Research Team"\n'
                                  '  role: "Career and Hiring Research"\n'
@@ -71106,9 +72463,9 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                  'in Bangalore?"\n'
                                  '    answer: "In the Employed index snapshot, '
                                  'the employers with the most entry-level '
-                                 'Bengaluru roles were Hewlett Packard '
-                                 'Enterprise (143), Accenture (130), Goldman '
-                                 'Sachs (65), Eurofins (64), Cisco (58), '
+                                 'Bengaluru roles were Accenture (130), '
+                                 'Goldman Sachs (65), Eurofins (64), Cisco '
+                                 '(55), Hewlett Packard Enterprise (53), '
                                  'Infosys (49) and Bosch India (39)."\n'
                                  '  - question: "Are there internships in '
                                  'Bangalore?"\n'
@@ -71153,6 +72510,13 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                  '\n'
                                  'Checked on 5 December 2026.\n'
                                  '\n'
+                                 '*Corrected 25 December 2026: some employers '
+                                 'list one job requisition on several career '
+                                 'sites, which had inflated employer counts on '
+                                 'this page. The named-employer counts now '
+                                 'count each requisition once. Other totals '
+                                 'may still include repeats.*\n'
+                                 '\n'
                                  '## 1. The size of the market\n'
                                  '\n'
                                  'Of 17,273 Bengaluru roles live in the '
@@ -71188,14 +72552,13 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                  '\n'
                                  '## 3. Who posts the most\n'
                                  '\n'
-                                 'Hewlett Packard Enterprise (143) and '
-                                 'Accenture (130) posted the most entry-level '
-                                 'Bengaluru roles in the Employed index, '
-                                 'followed by Goldman Sachs (65), Eurofins '
-                                 '(64), Cisco (58), Infosys (49), Bosch India '
-                                 '(39) and HP (38). Most of these are large '
-                                 'global firms with Bengaluru technology or '
-                                 'operations centres.\n'
+                                 'Accenture (130) and Goldman Sachs (65) '
+                                 'posted the most entry-level Bengaluru roles '
+                                 'in the Employed index, followed by Eurofins '
+                                 '(64), Cisco (55), Hewlett Packard Enterprise '
+                                 '(53), Infosys (49) and Bosch India (39). '
+                                 'Most of these are large global firms with '
+                                 'Bengaluru technology or operations centres.\n'
                                  '\n'
                                  '## 4. Internships and remote work\n'
                                  '\n'
@@ -71416,7 +72779,7 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                  'Top employers: Accenture, Genpact, Accor, '
                                  'DBS."\n'
                                  'published_at: "2026-12-14T08:30:00Z"\n'
-                                 'updated_at: "2026-12-14T08:30:00Z"\n'
+                                 'updated_at: "2026-12-25T06:00:00Z"\n'
                                  'author:\n'
                                  '  name: "Guaq AI Research Team"\n'
                                  '  role: "Career and Hiring Research"\n'
@@ -71448,7 +72811,7 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                  'Accenture had the most entry-level Hyderabad '
                                  'roles (47), followed by Genpact (30), Accor '
                                  'hotels (25), HDB Financial Services (24), '
-                                 'DBS (21) and GE Vernova (19)."\n'
+                                 'DBS (21) and Goldman Sachs (13)."\n'
                                  '  - question: "Is Hyderabad good for non-IT '
                                  'freshers?"\n'
                                  '    answer: "Yes. In the Employed index, '
@@ -71489,6 +72852,13 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                  '\n'
                                  'Checked on 5 December 2026.\n'
                                  '\n'
+                                 '*Corrected 25 December 2026: some employers '
+                                 'list one job requisition on several career '
+                                 'sites, which had inflated employer counts on '
+                                 'this page. The named-employer counts now '
+                                 'count each requisition once. Other totals '
+                                 'may still include repeats.*\n'
+                                 '\n'
                                  '## 1. The size of the market\n'
                                  '\n'
                                  'Of 4,679 Hyderabad roles live in the '
@@ -71522,8 +72892,8 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                  'most entry-level Hyderabad roles in the '
                                  'Employed index, followed by Accor hotels '
                                  '(25), HDB Financial Services (24), DBS (21), '
-                                 'GE Vernova (19), Goldman Sachs (13) and JLL '
-                                 '(12). It is a mix of services, banking, '
+                                 'Goldman Sachs (13), JLL (12) and Regeneron '
+                                 '(11). It is a mix of services, banking, '
                                  'hospitality, energy and real estate '
                                  'employers rather than one dominant sector.\n'
                                  '\n'
@@ -73254,7 +74624,7 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                'about a fifth. Top employers and how to '
                                'apply."\n'
                                'published_at: "2026-12-16T08:30:00Z"\n'
-                               'updated_at: "2026-12-16T08:30:00Z"\n'
+                               'updated_at: "2026-12-25T06:00:00Z"\n'
                                'author:\n'
                                '  name: "Guaq AI Research Team"\n'
                                '  role: "Career and Hiring Research"\n'
@@ -73284,8 +74654,8 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                '    answer: "In the Employed index snapshot, '
                                'Accor hotels had the most entry-level Chennai '
                                'roles (44), followed by Accenture (24), HDB '
-                               'Financial Services (24), Valeo (22), KLA (21) '
-                               'and Hitachi (19)."\n'
+                               'Financial Services (24), Valeo (22), Hitachi '
+                               '(19) and KLA (18)."\n'
                                '  - question: "Are Chennai fresher jobs mostly '
                                'IT?"\n'
                                '    answer: "No. In the Employed index, '
@@ -73317,6 +74687,13 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                '(18.8%) and tech (18.8%).\n'
                                '\n'
                                'Checked on 5 December 2026.\n'
+                               '\n'
+                               '*Corrected 25 December 2026: some employers '
+                               'list one job requisition on several career '
+                               'sites, which had inflated employer counts on '
+                               'this page. The named-employer counts now count '
+                               'each requisition once. Other totals may still '
+                               'include repeats.*\n'
                                '\n'
                                '## 1. The size of the market\n'
                                '\n'
@@ -73353,11 +74730,10 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                'Accor hotels posted the most entry-level '
                                'Chennai roles in the Employed index (44), '
                                'followed by Accenture (24), HDB Financial '
-                               'Services (24), Valeo (22), KLA (21), Hitachi '
-                               '(19), GE Vernova (12) and Hewlett Packard '
-                               'Enterprise (12). Auto components (Valeo), '
-                               'semiconductor equipment (KLA) and energy (GE '
-                               'Vernova, Hitachi) stand out.\n'
+                               'Services (24), Valeo (22), Hitachi (19) and '
+                               'KLA (18). Auto components (Valeo), '
+                               'semiconductor equipment (KLA) and energy '
+                               '(Hitachi) stand out.\n'
                                '\n'
                                '## 4. Office-based by default\n'
                                '\n'
@@ -81246,6 +82622,194 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                              'posts one opening per team, so the number of '
                              'distinct jobs can be lower than the number of '
                              'postings.\n',
+  'genpact-fresher-jobs-nextgen-campus-program': '---\n'
+                                                 'title: "Genpact Fresher '
+                                                 'Jobs: NEXTGEN Programs and '
+                                                 'the Live Entry Roles"\n'
+                                                 'slug: '
+                                                 '"genpact-fresher-jobs-nextgen-campus-program"\n'
+                                                 'description: "Genpact runs '
+                                                 'NEXTGEN graduate and '
+                                                 'internship programs. The '
+                                                 'Employed index held 72 '
+                                                 'entry-level Genpact roles in '
+                                                 'India, mostly associate '
+                                                 'titles."\n'
+                                                 'seo_title: "Genpact Fresher '
+                                                 'Jobs in India: NEXTGEN and '
+                                                 'Roles"\n'
+                                                 'seo_description: "Genpact\'s '
+                                                 'NEXTGEN graduate and intern '
+                                                 'programs, the entry-level '
+                                                 'titles and cities in the '
+                                                 'Employed index, and its '
+                                                 'no-fee hiring notice."\n'
+                                                 'published_at: '
+                                                 '"2026-12-24T13:30:00Z"\n'
+                                                 'updated_at: '
+                                                 '"2026-12-24T13:30:00Z"\n'
+                                                 'author:\n'
+                                                 '  name: "Guaq AI Research '
+                                                 'Team"\n'
+                                                 '  role: "Career and Hiring '
+                                                 'Research"\n'
+                                                 '  url: '
+                                                 '"https://jobs.guaqai.me"\n'
+                                                 '  avatar_url: '
+                                                 '"/assets/brand/wordmark-light.png"\n'
+                                                 'category: "Career & Hiring"\n'
+                                                 'tags:\n'
+                                                 '  - "genpact"\n'
+                                                 '  - "freshers"\n'
+                                                 '  - "campus-hiring"\n'
+                                                 '  - "internships"\n'
+                                                 'reading_time_minutes: 4\n'
+                                                 'featured: false\n'
+                                                 'og_image: '
+                                                 '"https://jobs.guaqai.me/assets/hero-product.jpg"\n'
+                                                 'faqs:\n'
+                                                 '  - question: "What is '
+                                                 'Genpact NEXTGEN?"\n'
+                                                 '    answer: "Genpact\'s '
+                                                 'campus graduate programme '
+                                                 'for people starting their '
+                                                 'careers. It also has a '
+                                                 'NEXTGEN internship '
+                                                 'programme."\n'
+                                                 '  - question: "How many '
+                                                 'entry-level Genpact jobs are '
+                                                 'in India?"\n'
+                                                 '    answer: "The Employed '
+                                                 'index held 72 entry-level '
+                                                 'roles out of 1,108 Genpact '
+                                                 'India roles between 5 '
+                                                 'November and 5 December '
+                                                 '2026."\n'
+                                                 '  - question: "Does Genpact '
+                                                 'charge applicants?"\n'
+                                                 '    answer: "No. Genpact '
+                                                 'says it never requires '
+                                                 'applicants to pay to be part '
+                                                 'of its hiring process."\n'
+                                                 'data_sources:\n'
+                                                 '  - "Genpact careers and '
+                                                 'campus pages, read on 15 '
+                                                 'December 2026."\n'
+                                                 '  - "Employed index: Genpact '
+                                                 'India roles, 5 November to 5 '
+                                                 'December 2026."\n'
+                                                 'cross_links:\n'
+                                                 '  - label: "Who is hiring '
+                                                 'freshers in India now"\n'
+                                                 '    url: '
+                                                 '"/blogs/who-is-hiring-freshers-india-now"\n'
+                                                 '---\n'
+                                                 '\n'
+                                                 '**Genpact offers two campus '
+                                                 'entry points, the NEXTGEN '
+                                                 'graduate programme and the '
+                                                 'NEXTGEN internship, '
+                                                 'alongside ordinary job '
+                                                 'postings.** In the Employed '
+                                                 'index, its entry-level India '
+                                                 'roles were mostly titled '
+                                                 'associate, with Hyderabad '
+                                                 'the largest city.\n'
+                                                 '\n'
+                                                 'Checked on 15 December '
+                                                 '2026.\n'
+                                                 '\n'
+                                                 '## 1. The campus programmes\n'
+                                                 '\n'
+                                                 "Genpact's [campus "
+                                                 'page](https://www.genpact.com/careers/campus) '
+                                                 'describes a NEXTGEN Campus '
+                                                 'Graduate Program for '
+                                                 'graduates starting their '
+                                                 'careers, and a NEXTGEN '
+                                                 'Internship Program with a '
+                                                 'possibility of a full-time '
+                                                 'role afterwards. It also '
+                                                 'names a SkyDive Global '
+                                                 'Campus Academy.\n'
+                                                 '\n'
+                                                 '## 2. The live roles\n'
+                                                 '\n'
+                                                 'The [Employed '
+                                                 'index](https://jobs.guaqai.me/feed) '
+                                                 'held 1,108 Genpact India '
+                                                 'roles between 5 November and '
+                                                 '5 December 2026, of which 72 '
+                                                 'were entry-level as tagged '
+                                                 'by Employed. That is 6.5% of '
+                                                 'its India roles.\n'
+                                                 '\n'
+                                                 '| Entry-level measure '
+                                                 '(Employed index) | Count |\n'
+                                                 '|---|---|\n'
+                                                 '| Hyderabad | 30 |\n'
+                                                 '| Noida | 19 |\n'
+                                                 '| Gurugram | 13 |\n'
+                                                 '| Titled "associate" | 52 |\n'
+                                                 '\n'
+                                                 'Source: the Employed index, '
+                                                 '5 November to 5 December '
+                                                 '2026.\n'
+                                                 '\n'
+                                                 '## 3. What the work areas '
+                                                 'are\n'
+                                                 '\n'
+                                                 'In the same snapshot of the '
+                                                 '[Employed '
+                                                 'index](https://jobs.guaqai.me/feed), '
+                                                 'finance and accounting '
+                                                 'accounted for 22 of the '
+                                                 'entry-level roles and AI and '
+                                                 'machine learning for 16. A '
+                                                 'title such as associate does '
+                                                 'not say which, so read the '
+                                                 'description.\n'
+                                                 '\n'
+                                                 '## 4. How to apply safely\n'
+                                                 '\n'
+                                                 '[Genpact '
+                                                 'says](https://www.genpact.com/careers) '
+                                                 'it never requires applicants '
+                                                 'to pay to be part of its '
+                                                 'hiring process. Apply on its '
+                                                 'careers site, and treat any '
+                                                 'request for money as fraud.\n'
+                                                 '\n'
+                                                 'Current entry-level openings '
+                                                 'are on [the Employed '
+                                                 'feed](https://jobs.guaqai.me/feed).\n'
+                                                 '\n'
+                                                 '## 5. Which route to take\n'
+                                                 '\n'
+                                                 'If your college has a '
+                                                 'Genpact campus drive, ask '
+                                                 'the placement officer which '
+                                                 'programme it covers and what '
+                                                 'the role will be. If not, '
+                                                 'treat the live postings as '
+                                                 'the route: filter for '
+                                                 'entry-level, read the '
+                                                 'experience asked, and apply '
+                                                 'to the ones that match your '
+                                                 'degree. Note the city, '
+                                                 'because a posting names '
+                                                 'where the work is, and ask '
+                                                 'about shift timing before '
+                                                 'you accept.\n'
+                                                 '\n'
+                                                 '## Limits\n'
+                                                 '\n'
+                                                 'The programme pages give no '
+                                                 'dates, pay or eligibility. '
+                                                 'The counts are one snapshot '
+                                                 'of the postings Employed '
+                                                 "read and are not Genpact's "
+                                                 'total hiring.\n',
   'hcl-techbee-after-class-12-fee-stipend-salary': '---\n'
                                                    'title: "HCL TechBee After '
                                                    'Class 12: Fee, Stipend, '
@@ -81619,13 +83183,495 @@ BLOG_RAW_MARKDOWN = { 'best-job-portals-for-freshers-india': '---\n'
                                              "Wipro's own and do not give "
                                              'dates, pay or eligibility marks. '
                                              'Check the current notice for '
-                                             'your batch.\n'}
+                                             'your batch.\n',
+  'bosch-india-graduate-apprentice-fresher-programs': '---\n'
+                                                      'title: "Bosch India for '
+                                                      'Freshers: Graduate '
+                                                      'Apprentice and Trainee '
+                                                      'Programs"\n'
+                                                      'slug: '
+                                                      '"bosch-india-graduate-apprentice-fresher-programs"\n'
+                                                      'description: "Bosch '
+                                                      'India lists trainee, '
+                                                      'apprentice and '
+                                                      'internship routes. The '
+                                                      'Graduate Apprentice '
+                                                      'criteria are strict on '
+                                                      'marks and backlogs. '
+                                                      'What each route is."\n'
+                                                      'seo_title: "Bosch India '
+                                                      'Fresher Jobs: '
+                                                      'Apprentice and '
+                                                      'Trainee"\n'
+                                                      'seo_description: "Bosch '
+                                                      "India's graduate "
+                                                      'routes, Graduate '
+                                                      'Apprentice eligibility '
+                                                      'and selection steps, '
+                                                      'and entry-level Bosch '
+                                                      'roles in the Employed '
+                                                      'index."\n'
+                                                      'published_at: '
+                                                      '"2026-12-25T03:30:00Z"\n'
+                                                      'updated_at: '
+                                                      '"2026-12-25T03:30:00Z"\n'
+                                                      'author:\n'
+                                                      '  name: "Guaq AI '
+                                                      'Research Team"\n'
+                                                      '  role: "Career and '
+                                                      'Hiring Research"\n'
+                                                      '  url: '
+                                                      '"https://jobs.guaqai.me"\n'
+                                                      '  avatar_url: '
+                                                      '"/assets/brand/wordmark-light.png"\n'
+                                                      'category: "Career & '
+                                                      'Hiring"\n'
+                                                      'tags:\n'
+                                                      '  - "bosch"\n'
+                                                      '  - "freshers"\n'
+                                                      '  - "apprenticeship"\n'
+                                                      '  - "core-engineering"\n'
+                                                      'reading_time_minutes: '
+                                                      '4\n'
+                                                      'featured: false\n'
+                                                      'og_image: '
+                                                      '"https://jobs.guaqai.me/assets/hero-product.jpg"\n'
+                                                      'faqs:\n'
+                                                      '  - question: "How long '
+                                                      'is the Bosch Graduate '
+                                                      'Apprentice programme?"\n'
+                                                      '    answer: "Bosch says '
+                                                      'it is 12 months of '
+                                                      'on-the-job and '
+                                                      'classroom training."\n'
+                                                      '  - question: "Can I '
+                                                      'apply to it off '
+                                                      'campus?"\n'
+                                                      '    answer: "The page '
+                                                      'describes selection '
+                                                      'through colleges that '
+                                                      'Bosch chooses and '
+                                                      'placement officers it '
+                                                      'contacts."\n'
+                                                      '  - question: "Are '
+                                                      'backlogs allowed for '
+                                                      'the Graduate Apprentice '
+                                                      'programme?"\n'
+                                                      '    answer: "Bosch says '
+                                                      'candidates should have '
+                                                      'passed each semester or '
+                                                      'year in the first '
+                                                      'attempt with no '
+                                                      'backlogs."\n'
+                                                      'data_sources:\n'
+                                                      '  - "Bosch India '
+                                                      'students and graduates '
+                                                      'pages, read on 15 '
+                                                      'December 2026."\n'
+                                                      '  - "Employed index: '
+                                                      'Bosch India roles, 5 '
+                                                      'November to 5 December '
+                                                      '2026."\n'
+                                                      'cross_links:\n'
+                                                      '  - label: "Core '
+                                                      'engineering jobs for '
+                                                      'freshers"\n'
+                                                      '    url: '
+                                                      '"/blogs/core-engineering-jobs-for-freshers-india"\n'
+                                                      '---\n'
+                                                      '\n'
+                                                      "**Bosch India's best "
+                                                      'documented fresher '
+                                                      'route is the Graduate '
+                                                      'Apprentice programme, a '
+                                                      '12-month training '
+                                                      'placement filled '
+                                                      'through chosen '
+                                                      'colleges.** It has its '
+                                                      'own strict academic '
+                                                      'rules. Bosch also lists '
+                                                      'trainee programmes, '
+                                                      'direct employment and '
+                                                      'internships.\n'
+                                                      '\n'
+                                                      'Checked on 15 December '
+                                                      '2026.\n'
+                                                      '\n'
+                                                      '## 1. The routes Bosch '
+                                                      'lists\n'
+                                                      '\n'
+                                                      'Its [students and '
+                                                      'graduates '
+                                                      'page](https://www.bosch.in/careers/students-and-graduates/) '
+                                                      'names a Technical '
+                                                      'Management Trainee '
+                                                      'Program, Graduate '
+                                                      'Apprentice, IIT '
+                                                      'recruitment, a '
+                                                      'Commercial Management '
+                                                      'Trainee Program, a '
+                                                      'Junior Managers '
+                                                      'Program, direct '
+                                                      'employment and '
+                                                      'internships.\n'
+                                                      '\n'
+                                                      '## 2. Graduate '
+                                                      'Apprentice: who can '
+                                                      'apply\n'
+                                                      '\n'
+                                                      'According to the '
+                                                      '[programme '
+                                                      'page](https://www.bosch.in/careers/students-and-graduates/graduate-apprentice/):\n'
+                                                      '\n'
+                                                      '- Full-time engineering '
+                                                      'graduates with first '
+                                                      'class throughout, '
+                                                      'including graduation.\n'
+                                                      '- Mechanical related '
+                                                      'branches, or electrical '
+                                                      'and electronics or '
+                                                      'electronics and '
+                                                      'communication where '
+                                                      'required.\n'
+                                                      '- Every semester or '
+                                                      'year passed at the '
+                                                      'first attempt, with no '
+                                                      'backlogs.\n'
+                                                      '- Final examinations '
+                                                      'taken in the year of '
+                                                      'selection.\n'
+                                                      '\n'
+                                                      "These are Bosch's "
+                                                      'criteria. Employed '
+                                                      'filters on batch year, '
+                                                      'degree and branch '
+                                                      'only.\n'
+                                                      '\n'
+                                                      '## 3. How selection '
+                                                      'works\n'
+                                                      '\n'
+                                                      '[Bosch '
+                                                      'describes](https://www.bosch.in/careers/students-and-graduates/graduate-apprentice/) '
+                                                      'choosing colleges, '
+                                                      'shortlisting for a pool '
+                                                      'campus, a written test, '
+                                                      'then technical and '
+                                                      'personal interviews.\n'
+                                                      '\n'
+                                                      '## 4. Live entry-level '
+                                                      'roles\n'
+                                                      '\n'
+                                                      'The [Employed '
+                                                      'index](https://jobs.guaqai.me/feed) '
+                                                      'held 707 Bosch India '
+                                                      'roles between 5 '
+                                                      'November and 5 December '
+                                                      '2026, of which 60 were '
+                                                      'entry-level as tagged '
+                                                      'by Employed. Bengaluru '
+                                                      'had 39 of those. Titles '
+                                                      'included process '
+                                                      'associate and '
+                                                      'generative AI '
+                                                      'specialist, so these '
+                                                      'are ordinary openings '
+                                                      'and not the apprentice '
+                                                      'intake.\n'
+                                                      '\n'
+                                                      '## 5. If your college '
+                                                      'is not on the list\n'
+                                                      '\n'
+                                                      'Ask your placement '
+                                                      "officer, watch Bosch's "
+                                                      'own job listings, and '
+                                                      'apply to direct entry '
+                                                      'roles you qualify for. '
+                                                      '[The Employed '
+                                                      'feed](https://jobs.guaqai.me/feed) '
+                                                      'shows entry-level roles '
+                                                      'by branch.\n'
+                                                      '\n'
+                                                      '## 6. Before you sign\n'
+                                                      '\n'
+                                                      'Ask what the role is '
+                                                      'once training ends, '
+                                                      'what the pay is during '
+                                                      'and after training, and '
+                                                      'whether any service '
+                                                      'agreement applies. The '
+                                                      'public programme page '
+                                                      'does not answer these, '
+                                                      'so get the answers from '
+                                                      'Bosch in writing.\n'
+                                                      '\n'
+                                                      '## Limits\n'
+                                                      '\n'
+                                                      'The pages give no '
+                                                      'stipend or application '
+                                                      'dates. We did not read '
+                                                      'the other programme '
+                                                      'pages in detail.\n',
+  'internships-in-india-december-2026': '---\n'
+                                        'title: "Internships in India Right '
+                                        'Now: 1,541 Live, by City and Field"\n'
+                                        'slug: '
+                                        '"internships-in-india-december-2026"\n'
+                                        'description: "1,541 internships in '
+                                        'India were live on 14 December 2026, '
+                                        '830 of them posted in December. '
+                                        'Bengaluru and Delhi NCR lead. Which '
+                                        'fields, which cities, and what to '
+                                        'watch for."\n'
+                                        'seo_title: "Internships in India, '
+                                        'December 2026: Cities and Fields"\n'
+                                        'seo_description: "On 14 December '
+                                        '2026, 1,541 India internships were '
+                                        'live: 316 in Bengaluru, 288 in Delhi '
+                                        'NCR, 131 in Mumbai. Business 382, '
+                                        'engineering 293, data and AI 158."\n'
+                                        'published_at: "2026-12-25T03:30:00Z"\n'
+                                        'updated_at: "2026-12-25T03:30:00Z"\n'
+                                        'author:\n'
+                                        '  name: "Guaq AI Research Team"\n'
+                                        '  role: "Career and Hiring Research"\n'
+                                        '  url: "https://jobs.guaqai.me"\n'
+                                        '  avatar_url: '
+                                        '"/assets/brand/wordmark-light.png"\n'
+                                        'category: "Career & Hiring"\n'
+                                        'tags:\n'
+                                        '  - "internships"\n'
+                                        '  - "freshers"\n'
+                                        '  - "india"\n'
+                                        '  - "bengaluru"\n'
+                                        '  - "delhi-ncr"\n'
+                                        'reading_time_minutes: 4\n'
+                                        'featured: false\n'
+                                        'og_image: '
+                                        '"https://jobs.guaqai.me/assets/hero-product.jpg"\n'
+                                        'faqs:\n'
+                                        '  - question: "How many internships '
+                                        'are open in India right now?"\n'
+                                        '    answer: "1,541 internships in '
+                                        'India were live in the Employed index '
+                                        'on 14 December 2026, and 830 of them '
+                                        'had been posted since 1 December."\n'
+                                        '  - question: "Which Indian city has '
+                                        'the most internships?"\n'
+                                        '    answer: "Bengaluru, with 316 live '
+                                        'internships on 14 December 2026, then '
+                                        'Delhi NCR (Delhi, Gurugram and Noida '
+                                        'together) with 288, Mumbai 131, '
+                                        'Hyderabad 85, Chennai 81 and Pune 65. '
+                                        'A role listed in several cities '
+                                        'counts in each."\n'
+                                        '  - question: "Which fields have the '
+                                        'most internships in India?"\n'
+                                        '    answer: "Business roles (sales, '
+                                        'marketing, business development) had '
+                                        '382, engineering 293 and data and AI '
+                                        '158. Only 38 were tagged remote; most '
+                                        'did not state a work mode."\n'
+                                        'data_sources:\n'
+                                        '  - "Employed index: internships with '
+                                        'an India location, live on 14 '
+                                        'December 2026 (count and search '
+                                        'queries)."\n'
+                                        'cross_links:\n'
+                                        '  - label: "Is the Indian job market '
+                                        'bad for freshers in 2026?"\n'
+                                        '    url: '
+                                        '"/blogs/is-indian-job-market-bad-freshers-2026"\n'
+                                        '  - label: "AMD India jobs for '
+                                        'freshers"\n'
+                                        '    url: '
+                                        '"/blogs/amd-india-jobs-freshers"\n'
+                                        '  - label: "Kolkata and Ahmedabad '
+                                        'jobs for freshers"\n'
+                                        '    url: '
+                                        '"/blogs/kolkata-ahmedabad-jobs-for-freshers"\n'
+                                        '---\n'
+                                        '\n'
+                                        '**1,541 internships in India were '
+                                        'live on 14 December 2026, and 830 of '
+                                        'them had been posted since 1 '
+                                        'December.** Bengaluru and Delhi NCR '
+                                        'hold the most. Business roles '
+                                        'outnumber engineering ones, and very '
+                                        'few say they are remote.\n'
+                                        '\n'
+                                        'Checked on 14 December 2026.\n'
+                                        '\n'
+                                        '## 1. By city\n'
+                                        '\n'
+                                        '| City | Live internships |\n'
+                                        '|---|---|\n'
+                                        '| Bengaluru | 316 |\n'
+                                        '| Delhi NCR (Delhi, Gurugram, Noida) '
+                                        '| 288 |\n'
+                                        '| of which Gurugram | 155 |\n'
+                                        '| Mumbai | 131 |\n'
+                                        '| Hyderabad | 85 |\n'
+                                        '| Chennai | 81 |\n'
+                                        '| Pune | 65 |\n'
+                                        '| All India | 1,541 |\n'
+                                        '\n'
+                                        'Source: Employed index, 14 December '
+                                        '2026. A posting that lists several '
+                                        'cities counts in each, so the rows '
+                                        'add up to more than the total. Many '
+                                        'postings say only "India" and sit in '
+                                        'the total but in no city row.\n'
+                                        '\n'
+                                        '## 2. By field\n'
+                                        '\n'
+                                        '- **Business: 382.** Sales, '
+                                        'marketing, social media and business '
+                                        'development. Mostly small companies '
+                                        'and startups.\n'
+                                        '- **Engineering: 293.** Software '
+                                        'development, web and backend, with a '
+                                        'few core engineering roles (for '
+                                        'example a CFD internship in '
+                                        'Bengaluru).\n'
+                                        '- **Data and AI: 158.** Machine '
+                                        'learning, AI agents and data science, '
+                                        'including a data science internship '
+                                        'at Marsh McLennan in Mumbai.\n'
+                                        '\n'
+                                        'Design, HR, operations and events '
+                                        'make up most of the rest.\n'
+                                        '\n'
+                                        '## 3. Remote is rare\n'
+                                        '\n'
+                                        'Only 38 internships were tagged '
+                                        'remote. Most postings did not state a '
+                                        'work mode at all, so ask before you '
+                                        'accept: an internship that turns out '
+                                        'to be on site in another city is a '
+                                        'cost.\n'
+                                        '\n'
+                                        '## 4. Where they come from\n'
+                                        '\n'
+                                        'On this snapshot a large share of '
+                                        'India internships, especially at '
+                                        'small companies, came through Unstop '
+                                        'listings. Larger employers post on '
+                                        'their own careers sites, often as '
+                                        '"Intern" or "Apprentice" (for example '
+                                        "Fiserv's Technology Analyst Trainee "
+                                        'in Noida). Campus-only internships '
+                                        'never reach a public board, so they '
+                                        'cannot appear here; your placement '
+                                        'cell is the only route to those.\n'
+                                        '\n'
+                                        '## 5. How to pick\n'
+                                        '\n'
+                                        '1. Prefer postings that name the work '
+                                        'and the stack. "SDE internship" with '
+                                        'nothing else is weaker evidence than '
+                                        '"backend internship, Go and '
+                                        'Postgres".\n'
+                                        '2. Check the stipend and duration '
+                                        'before applying. Postings that state '
+                                        'neither are common.\n'
+                                        '3. Apply early in the month: 830 of '
+                                        'the 1,541 live internships were '
+                                        'posted in the first two weeks of '
+                                        'December, and postings close fast.\n'
+                                        '\n'
+                                        'Follow new internships on the '
+                                        '[Employed '
+                                        'feed](https://jobs.guaqai.me/feed).\n'
+                                        '\n'
+                                        '## Limits\n'
+                                        '\n'
+                                        'These are the internships live in the '
+                                        'Employed index on 14 December 2026, '
+                                        'not all internships in India. The '
+                                        'field and city are read from the '
+                                        'posting text. A company that posts '
+                                        'the same internship for several '
+                                        'cities appears once in the total and '
+                                        'once in each city row.\n'}
 
 BLOG_INDEX_JSON = """{
   "version": "1.0",
-  "total_posts": 116,
-  "generated_at": "2026-12-24T08:30:00Z",
+  "total_posts": 119,
+  "generated_at": "2026-12-25T06:00:00Z",
   "posts": [
+    {
+      "slug": "bosch-india-graduate-apprentice-fresher-programs",
+      "title": "Bosch India for Freshers: Graduate Apprentice and Trainee Programs",
+      "description": "Bosch India lists trainee, apprentice and internship routes. The Graduate Apprentice criteria are strict on marks and backlogs. What each route is.",
+      "published_at": "2026-12-25T03:30:00Z",
+      "updated_at": "2026-12-25T03:30:00Z",
+      "url": "https://jobs.guaqai.me/blogs/bosch-india-graduate-apprentice-fresher-programs",
+      "markdown_url": "https://jobs.guaqai.me/blogs/bosch-india-graduate-apprentice-fresher-programs.md",
+      "author": {
+        "name": "Guaq AI Research Team",
+        "role": "Career and Hiring Research",
+        "url": "https://jobs.guaqai.me",
+        "avatar_url": "/assets/brand/wordmark-light.png"
+      },
+      "category": "Career & Hiring",
+      "tags": [
+        "bosch",
+        "freshers",
+        "apprenticeship",
+        "core-engineering"
+      ],
+      "word_count": 312,
+      "reading_time_minutes": 4
+    },
+    {
+      "slug": "internships-in-india-december-2026",
+      "title": "Internships in India Right Now: 1,541 Live, by City and Field",
+      "description": "1,541 internships in India were live on 14 December 2026, 830 of them posted in December. Bengaluru and Delhi NCR lead. Which fields, which cities, and what to watch for.",
+      "published_at": "2026-12-25T03:30:00Z",
+      "updated_at": "2026-12-25T03:30:00Z",
+      "url": "https://jobs.guaqai.me/blogs/internships-in-india-december-2026",
+      "markdown_url": "https://jobs.guaqai.me/blogs/internships-in-india-december-2026.md",
+      "author": {
+        "name": "Guaq AI Research Team",
+        "role": "Career and Hiring Research",
+        "url": "https://jobs.guaqai.me",
+        "avatar_url": "/assets/brand/wordmark-light.png"
+      },
+      "category": "Career & Hiring",
+      "tags": [
+        "internships",
+        "freshers",
+        "india",
+        "bengaluru",
+        "delhi-ncr"
+      ],
+      "word_count": 411,
+      "reading_time_minutes": 4
+    },
+    {
+      "slug": "genpact-fresher-jobs-nextgen-campus-program",
+      "title": "Genpact Fresher Jobs: NEXTGEN Programs and the Live Entry Roles",
+      "description": "Genpact runs NEXTGEN graduate and internship programs. The Employed index held 72 entry-level Genpact roles in India, mostly associate titles.",
+      "published_at": "2026-12-24T13:30:00Z",
+      "updated_at": "2026-12-24T13:30:00Z",
+      "url": "https://jobs.guaqai.me/blogs/genpact-fresher-jobs-nextgen-campus-program",
+      "markdown_url": "https://jobs.guaqai.me/blogs/genpact-fresher-jobs-nextgen-campus-program.md",
+      "author": {
+        "name": "Guaq AI Research Team",
+        "role": "Career and Hiring Research",
+        "url": "https://jobs.guaqai.me",
+        "avatar_url": "/assets/brand/wordmark-light.png"
+      },
+      "category": "Career & Hiring",
+      "tags": [
+        "genpact",
+        "freshers",
+        "campus-hiring",
+        "internships"
+      ],
+      "word_count": 327,
+      "reading_time_minutes": 4
+    },
     {
       "slug": "wipro-fresher-programs-elite-turbo-wilp",
       "title": "Wipro Fresher Programs: Elite, Turbo, STAR and WILP Explained",
@@ -82462,7 +84508,7 @@ BLOG_INDEX_JSON = """{
       "title": "Jobs for Freshers in Chennai: 569 Live Entry-Level Roles in Operations, Business, Tech",
       "description": "Chennai had 569 entry-level roles live on employer career sites in the month to 5 December 2026, 20.9% of its roles, split evenly across operations, business and tech.",
       "published_at": "2026-12-16T08:30:00Z",
-      "updated_at": "2026-12-16T08:30:00Z",
+      "updated_at": "2026-12-25T06:00:00Z",
       "url": "https://jobs.guaqai.me/blogs/chennai-jobs-for-freshers",
       "markdown_url": "https://jobs.guaqai.me/blogs/chennai-jobs-for-freshers.md",
       "author": {
@@ -82478,7 +84524,7 @@ BLOG_INDEX_JSON = """{
         "cities",
         "entry-level"
       ],
-      "word_count": 371,
+      "word_count": 399,
       "reading_time_minutes": 4
     },
     {
@@ -82706,7 +84752,7 @@ BLOG_INDEX_JSON = """{
       "title": "Jobs for Freshers in Hyderabad: 704 Live Entry-Level Roles and the Employers Behind Them",
       "description": "Hyderabad had 704 entry-level roles live on employer career sites in the month to 5 December 2026, split almost evenly between business and tech. Who is hiring and what for.",
       "published_at": "2026-12-14T08:30:00Z",
-      "updated_at": "2026-12-14T08:30:00Z",
+      "updated_at": "2026-12-25T06:00:00Z",
       "url": "https://jobs.guaqai.me/blogs/hyderabad-jobs-for-freshers",
       "markdown_url": "https://jobs.guaqai.me/blogs/hyderabad-jobs-for-freshers.md",
       "author": {
@@ -82722,7 +84768,7 @@ BLOG_INDEX_JSON = """{
         "cities",
         "entry-level"
       ],
-      "word_count": 378,
+      "word_count": 414,
       "reading_time_minutes": 4
     },
     {
@@ -82730,7 +84776,7 @@ BLOG_INDEX_JSON = """{
       "title": "Jobs for Freshers in Bangalore: 2,553 Live Entry-Level Roles, and Who Posts Them",
       "description": "Bengaluru had 2,553 entry-level roles live on employer career sites in the month to 5 December 2026, from 677 employers. The role mix, the biggest posters, and how to use it.",
       "published_at": "2026-12-14T03:30:00Z",
-      "updated_at": "2026-12-14T03:30:00Z",
+      "updated_at": "2026-12-25T06:00:00Z",
       "url": "https://jobs.guaqai.me/blogs/bangalore-jobs-for-freshers",
       "markdown_url": "https://jobs.guaqai.me/blogs/bangalore-jobs-for-freshers.md",
       "author": {
@@ -82746,7 +84792,7 @@ BLOG_INDEX_JSON = """{
         "freshers",
         "cities"
       ],
-      "word_count": 448,
+      "word_count": 483,
       "reading_time_minutes": 5
     },
     {
@@ -82926,7 +84972,7 @@ BLOG_INDEX_JSON = """{
       "title": "Mechanical, Civil and Electrical Jobs for Freshers in India: Where Core Engineering Hires",
       "description": "119 entry-level mechanical, civil and electrical engineering roles were live on employer career sites in India in the month to 5 December 2026. Who hires, what they ask, and diploma routes.",
       "published_at": "2026-12-12T13:30:00Z",
-      "updated_at": "2026-12-12T13:30:00Z",
+      "updated_at": "2026-12-25T06:00:00Z",
       "url": "https://jobs.guaqai.me/blogs/core-engineering-jobs-for-freshers-india",
       "markdown_url": "https://jobs.guaqai.me/blogs/core-engineering-jobs-for-freshers-india.md",
       "author": {
@@ -82943,7 +84989,7 @@ BLOG_INDEX_JSON = """{
         "electrical",
         "freshers"
       ],
-      "word_count": 427,
+      "word_count": 463,
       "reading_time_minutes": 4
     },
     {
@@ -83000,7 +85046,7 @@ BLOG_INDEX_JSON = """{
       "title": "QA and Testing Jobs for Freshers in India: Is It Still a Good Way In?",
       "description": "16.7% of live QA and testing roles on employer career sites in India are entry-level, more than software development's 12.8%. What they ask for, and where QA leads.",
       "published_at": "2026-12-12T03:30:00Z",
-      "updated_at": "2026-12-12T03:30:00Z",
+      "updated_at": "2026-12-25T06:00:00Z",
       "url": "https://jobs.guaqai.me/blogs/qa-testing-jobs-for-freshers-india",
       "markdown_url": "https://jobs.guaqai.me/blogs/qa-testing-jobs-for-freshers-india.md",
       "author": {
@@ -83016,7 +85062,7 @@ BLOG_INDEX_JSON = """{
         "freshers",
         "skills"
       ],
-      "word_count": 405,
+      "word_count": 441,
       "reading_time_minutes": 4
     },
     {
@@ -83098,7 +85144,7 @@ BLOG_INDEX_JSON = """{
       "title": "Cloud and DevOps Jobs for Freshers in India: Only 6.5% Are Entry-Level",
       "description": "Cloud and DevOps is one of the hardest fields to enter straight from college: 70 of 1,082 live roles on employer career sites in India are entry-level. What they ask, and the usual route in.",
       "published_at": "2026-12-11T08:30:00Z",
-      "updated_at": "2026-12-11T08:30:00Z",
+      "updated_at": "2026-12-25T06:00:00Z",
       "url": "https://jobs.guaqai.me/blogs/cloud-devops-jobs-for-freshers-india",
       "markdown_url": "https://jobs.guaqai.me/blogs/cloud-devops-jobs-for-freshers-india.md",
       "author": {
@@ -83114,7 +85160,7 @@ BLOG_INDEX_JSON = """{
         "freshers",
         "skills"
       ],
-      "word_count": 375,
+      "word_count": 413,
       "reading_time_minutes": 4
     },
     {
@@ -83122,7 +85168,7 @@ BLOG_INDEX_JSON = """{
       "title": "Data Science and AI Jobs for Freshers in India: LLM Skills Now Appear in 45% of Postings",
       "description": "262 entry-level data science, ML and AI roles were live on employer career sites in India in the month to 5 December 2026. LLM skills appear in 45.0% of them. What else they ask.",
       "published_at": "2026-12-11T03:30:00Z",
-      "updated_at": "2026-12-11T03:30:00Z",
+      "updated_at": "2026-12-25T06:00:00Z",
       "url": "https://jobs.guaqai.me/blogs/data-science-ai-jobs-for-freshers-india",
       "markdown_url": "https://jobs.guaqai.me/blogs/data-science-ai-jobs-for-freshers-india.md",
       "author": {
@@ -83138,7 +85184,7 @@ BLOG_INDEX_JSON = """{
         "machine-learning",
         "freshers"
       ],
-      "word_count": 450,
+      "word_count": 485,
       "reading_time_minutes": 5
     },
     {
@@ -83220,7 +85266,7 @@ BLOG_INDEX_JSON = """{
       "title": "Customer Support Jobs for Freshers in India: The Most Fresher-Friendly Role Family",
       "description": "40.9% of live customer support roles on employer career sites in India are entry-level, the highest share of any role family measured. Titles, employers and what they ask.",
       "published_at": "2026-12-10T08:30:00Z",
-      "updated_at": "2026-12-10T08:30:00Z",
+      "updated_at": "2026-12-25T06:00:00Z",
       "url": "https://jobs.guaqai.me/blogs/customer-support-jobs-for-freshers-india",
       "markdown_url": "https://jobs.guaqai.me/blogs/customer-support-jobs-for-freshers-india.md",
       "author": {
@@ -83236,7 +85282,7 @@ BLOG_INDEX_JSON = """{
         "non-tech-jobs",
         "entry-level"
       ],
-      "word_count": 427,
+      "word_count": 460,
       "reading_time_minutes": 4
     },
     {
@@ -83244,7 +85290,7 @@ BLOG_INDEX_JSON = """{
       "title": "Sales and Business Development Jobs for Freshers in India: The Largest Entry-Level Pool",
       "description": "850 entry-level sales and business development roles were live on employer career sites in the month to 5 December 2026, more than any other role family. What they ask and pay attention to.",
       "published_at": "2026-12-10T03:30:00Z",
-      "updated_at": "2026-12-10T03:30:00Z",
+      "updated_at": "2026-12-25T06:00:00Z",
       "url": "https://jobs.guaqai.me/blogs/sales-business-development-jobs-for-freshers-india",
       "markdown_url": "https://jobs.guaqai.me/blogs/sales-business-development-jobs-for-freshers-india.md",
       "author": {
@@ -83260,7 +85306,7 @@ BLOG_INDEX_JSON = """{
         "freshers",
         "non-tech-jobs"
       ],
-      "word_count": 451,
+      "word_count": 487,
       "reading_time_minutes": 5
     },
     {
@@ -83416,7 +85462,7 @@ BLOG_INDEX_JSON = """{
       "title": "Internships in India: 1,315 Live on Employer Career Sites, and Where to Find Them",
       "description": "1,315 India internships were live on employer career sites in the month to 5 December 2026. Which cities, fields and employers have them, and why Bengaluru leads.",
       "published_at": "2026-12-08T13:30:00Z",
-      "updated_at": "2026-12-08T13:30:00Z",
+      "updated_at": "2026-12-25T06:00:00Z",
       "url": "https://jobs.guaqai.me/blogs/internships-in-india-where-they-are",
       "markdown_url": "https://jobs.guaqai.me/blogs/internships-in-india-where-they-are.md",
       "author": {
@@ -83432,7 +85478,7 @@ BLOG_INDEX_JSON = """{
         "freshers",
         "cities"
       ],
-      "word_count": 486,
+      "word_count": 520,
       "reading_time_minutes": 5
     },
     {
@@ -83465,7 +85511,7 @@ BLOG_INDEX_JSON = """{
       "title": "Who Is Hiring Freshers in India Right Now? The Employers With the Most Entry-Level Roles",
       "description": "The employers posting the most entry-level India roles on their own career sites are banks, insurers, hotels and the Big Four, not only IT firms. The list, and how to use it.",
       "published_at": "2026-12-08T08:30:00Z",
-      "updated_at": "2026-12-08T08:30:00Z",
+      "updated_at": "2026-12-25T06:00:00Z",
       "url": "https://jobs.guaqai.me/blogs/who-is-hiring-freshers-india-now",
       "markdown_url": "https://jobs.guaqai.me/blogs/who-is-hiring-freshers-india-now.md",
       "author": {
@@ -83481,7 +85527,7 @@ BLOG_INDEX_JSON = """{
         "hiring",
         "entry-level"
       ],
-      "word_count": 610,
+      "word_count": 647,
       "reading_time_minutes": 5
     },
     {
@@ -84460,9 +86506,85 @@ BLOG_FEED_XML = """<?xml version="1.0" encoding="UTF-8"?>
     <link>https://jobs.guaqai.me/blogs</link>
     <description>Empirical analysis, ATS engineering audits, and tech hiring reports from Employed by Guaq AI.</description>
     <language>en</language>
-    <lastBuildDate>Thu, 24 Dec 2026 08:30:00 +0000</lastBuildDate>
+    <lastBuildDate>Fri, 25 Dec 2026 06:00:00 +0000</lastBuildDate>
     <atom:link href="https://jobs.guaqai.me/blogs/feed.xml" rel="self" type="application/rss+xml" />
     <atom:link href="https://pubsubhubbub.appspot.com/" rel="hub" />
+    <item>
+      <title>Bosch India for Freshers: Graduate Apprentice and Trainee Programs</title>
+      <link>https://jobs.guaqai.me/blogs/bosch-india-graduate-apprentice-fresher-programs</link>
+      <guid isPermaLink="true">https://jobs.guaqai.me/blogs/bosch-india-graduate-apprentice-fresher-programs</guid>
+      <pubDate>Fri, 25 Dec 2026 03:30:00 +0000</pubDate>
+      <category>Career &amp; Hiring</category>
+      <description>Bosch India lists trainee, apprentice and internship routes. The Graduate Apprentice criteria are strict on marks and backlogs. What each route is.</description>
+      <content:encoded><![CDATA[<p><strong>Bosch India&#x27;s best documented fresher route is the Graduate Apprentice programme, a 12-month training placement filled through chosen colleges.</strong> It has its own strict academic rules. Bosch also lists trainee programmes, direct employment and internships.</p>
+<p>Checked on 15 December 2026.</p>
+<h2 id="1-the-routes-bosch-lists" class="blog-heading"><a href="#1-the-routes-bosch-lists" class="heading-anchor" aria-hidden="true">#</a> 1. The routes Bosch lists</h2>
+<p>Its <a href="https://www.bosch.in/careers/students-and-graduates/">students and graduates page</a> names a Technical Management Trainee Program, Graduate Apprentice, IIT recruitment, a Commercial Management Trainee Program, a Junior Managers Program, direct employment and internships.</p>
+<h2 id="2-graduate-apprentice-who-can-apply" class="blog-heading"><a href="#2-graduate-apprentice-who-can-apply" class="heading-anchor" aria-hidden="true">#</a> 2. Graduate Apprentice: who can apply</h2>
+<p>According to the <a href="https://www.bosch.in/careers/students-and-graduates/graduate-apprentice/">programme page</a>:</p>
+<ul><li>Full-time engineering graduates with first class throughout, including graduation.</li><li>Mechanical related branches, or electrical and electronics or electronics and communication where required.</li><li>Every semester or year passed at the first attempt, with no backlogs.</li><li>Final examinations taken in the year of selection.</li></ul>
+<p>These are Bosch&#x27;s criteria. Employed filters on batch year, degree and branch only.</p>
+<h2 id="3-how-selection-works" class="blog-heading"><a href="#3-how-selection-works" class="heading-anchor" aria-hidden="true">#</a> 3. How selection works</h2>
+<p><a href="https://www.bosch.in/careers/students-and-graduates/graduate-apprentice/">Bosch describes</a> choosing colleges, shortlisting for a pool campus, a written test, then technical and personal interviews.</p>
+<h2 id="4-live-entry-level-roles" class="blog-heading"><a href="#4-live-entry-level-roles" class="heading-anchor" aria-hidden="true">#</a> 4. Live entry-level roles</h2>
+<p>The <a href="https://jobs.guaqai.me/feed">Employed index</a> held 707 Bosch India roles between 5 November and 5 December 2026, of which 60 were entry-level as tagged by Employed. Bengaluru had 39 of those. Titles included process associate and generative AI specialist, so these are ordinary openings and not the apprentice intake.</p>
+<h2 id="5-if-your-college-is-not-on-the-list" class="blog-heading"><a href="#5-if-your-college-is-not-on-the-list" class="heading-anchor" aria-hidden="true">#</a> 5. If your college is not on the list</h2>
+<p>Ask your placement officer, watch Bosch&#x27;s own job listings, and apply to direct entry roles you qualify for. <a href="https://jobs.guaqai.me/feed">The Employed feed</a> shows entry-level roles by branch.</p>
+<h2 id="6-before-you-sign" class="blog-heading"><a href="#6-before-you-sign" class="heading-anchor" aria-hidden="true">#</a> 6. Before you sign</h2>
+<p>Ask what the role is once training ends, what the pay is during and after training, and whether any service agreement applies. The public programme page does not answer these, so get the answers from Bosch in writing.</p>
+<h2 id="limits" class="blog-heading"><a href="#limits" class="heading-anchor" aria-hidden="true">#</a> Limits</h2>
+<p>The pages give no stipend or application dates. We did not read the other programme pages in detail.</p>]]></content:encoded>
+    </item>
+    <item>
+      <title>Internships in India Right Now: 1,541 Live, by City and Field</title>
+      <link>https://jobs.guaqai.me/blogs/internships-in-india-december-2026</link>
+      <guid isPermaLink="true">https://jobs.guaqai.me/blogs/internships-in-india-december-2026</guid>
+      <pubDate>Fri, 25 Dec 2026 03:30:00 +0000</pubDate>
+      <category>Career &amp; Hiring</category>
+      <description>1,541 internships in India were live on 14 December 2026, 830 of them posted in December. Bengaluru and Delhi NCR lead. Which fields, which cities, and what to watch for.</description>
+      <content:encoded><![CDATA[<p><strong>1,541 internships in India were live on 14 December 2026, and 830 of them had been posted since 1 December.</strong> Bengaluru and Delhi NCR hold the most. Business roles outnumber engineering ones, and very few say they are remote.</p>
+<p>Checked on 14 December 2026.</p>
+<h2 id="1-by-city" class="blog-heading"><a href="#1-by-city" class="heading-anchor" aria-hidden="true">#</a> 1. By city</h2>
+<div class="table-wrap"><table class="reftable"><thead><tr><th>City</th><th>Live internships</th></tr></thead><tbody><tr><td>Bengaluru</td><td>316</td></tr><tr><td>Delhi NCR (Delhi, Gurugram, Noida)</td><td>288</td></tr><tr><td>of which Gurugram</td><td>155</td></tr><tr><td>Mumbai</td><td>131</td></tr><tr><td>Hyderabad</td><td>85</td></tr><tr><td>Chennai</td><td>81</td></tr><tr><td>Pune</td><td>65</td></tr><tr><td>All India</td><td>1,541</td></tr></tbody></table></div>
+<p>Source: Employed index, 14 December 2026. A posting that lists several cities counts in each, so the rows add up to more than the total. Many postings say only &quot;India&quot; and sit in the total but in no city row.</p>
+<h2 id="2-by-field" class="blog-heading"><a href="#2-by-field" class="heading-anchor" aria-hidden="true">#</a> 2. By field</h2>
+<ul><li><strong>Business: 382.</strong> Sales, marketing, social media and business development. Mostly small companies and startups.</li><li><strong>Engineering: 293.</strong> Software development, web and backend, with a few core engineering roles (for example a CFD internship in Bengaluru).</li><li><strong>Data and AI: 158.</strong> Machine learning, AI agents and data science, including a data science internship at Marsh McLennan in Mumbai.</li></ul>
+<p>Design, HR, operations and events make up most of the rest.</p>
+<h2 id="3-remote-is-rare" class="blog-heading"><a href="#3-remote-is-rare" class="heading-anchor" aria-hidden="true">#</a> 3. Remote is rare</h2>
+<p>Only 38 internships were tagged remote. Most postings did not state a work mode at all, so ask before you accept: an internship that turns out to be on site in another city is a cost.</p>
+<h2 id="4-where-they-come-from" class="blog-heading"><a href="#4-where-they-come-from" class="heading-anchor" aria-hidden="true">#</a> 4. Where they come from</h2>
+<p>On this snapshot a large share of India internships, especially at small companies, came through Unstop listings. Larger employers post on their own careers sites, often as &quot;Intern&quot; or &quot;Apprentice&quot; (for example Fiserv&#x27;s Technology Analyst Trainee in Noida). Campus-only internships never reach a public board, so they cannot appear here; your placement cell is the only route to those.</p>
+<h2 id="5-how-to-pick" class="blog-heading"><a href="#5-how-to-pick" class="heading-anchor" aria-hidden="true">#</a> 5. How to pick</h2>
+<ol><li>Prefer postings that name the work and the stack. &quot;SDE internship&quot; with nothing else is weaker evidence than &quot;backend internship, Go and Postgres&quot;.</li><li>Check the stipend and duration before applying. Postings that state neither are common.</li><li>Apply early in the month: 830 of the 1,541 live internships were posted in the first two weeks of December, and postings close fast.</li></ol>
+<p>Follow new internships on the <a href="https://jobs.guaqai.me/feed">Employed feed</a>.</p>
+<h2 id="limits" class="blog-heading"><a href="#limits" class="heading-anchor" aria-hidden="true">#</a> Limits</h2>
+<p>These are the internships live in the Employed index on 14 December 2026, not all internships in India. The field and city are read from the posting text. A company that posts the same internship for several cities appears once in the total and once in each city row.</p>]]></content:encoded>
+    </item>
+    <item>
+      <title>Genpact Fresher Jobs: NEXTGEN Programs and the Live Entry Roles</title>
+      <link>https://jobs.guaqai.me/blogs/genpact-fresher-jobs-nextgen-campus-program</link>
+      <guid isPermaLink="true">https://jobs.guaqai.me/blogs/genpact-fresher-jobs-nextgen-campus-program</guid>
+      <pubDate>Thu, 24 Dec 2026 13:30:00 +0000</pubDate>
+      <category>Career &amp; Hiring</category>
+      <description>Genpact runs NEXTGEN graduate and internship programs. The Employed index held 72 entry-level Genpact roles in India, mostly associate titles.</description>
+      <content:encoded><![CDATA[<p><strong>Genpact offers two campus entry points, the NEXTGEN graduate programme and the NEXTGEN internship, alongside ordinary job postings.</strong> In the Employed index, its entry-level India roles were mostly titled associate, with Hyderabad the largest city.</p>
+<p>Checked on 15 December 2026.</p>
+<h2 id="1-the-campus-programmes" class="blog-heading"><a href="#1-the-campus-programmes" class="heading-anchor" aria-hidden="true">#</a> 1. The campus programmes</h2>
+<p>Genpact&#x27;s <a href="https://www.genpact.com/careers/campus">campus page</a> describes a NEXTGEN Campus Graduate Program for graduates starting their careers, and a NEXTGEN Internship Program with a possibility of a full-time role afterwards. It also names a SkyDive Global Campus Academy.</p>
+<h2 id="2-the-live-roles" class="blog-heading"><a href="#2-the-live-roles" class="heading-anchor" aria-hidden="true">#</a> 2. The live roles</h2>
+<p>The <a href="https://jobs.guaqai.me/feed">Employed index</a> held 1,108 Genpact India roles between 5 November and 5 December 2026, of which 72 were entry-level as tagged by Employed. That is 6.5% of its India roles.</p>
+<div class="table-wrap"><table class="reftable"><thead><tr><th>Entry-level measure (Employed index)</th><th>Count</th></tr></thead><tbody><tr><td>Hyderabad</td><td>30</td></tr><tr><td>Noida</td><td>19</td></tr><tr><td>Gurugram</td><td>13</td></tr><tr><td>Titled &quot;associate&quot;</td><td>52</td></tr></tbody></table></div>
+<p>Source: the Employed index, 5 November to 5 December 2026.</p>
+<h2 id="3-what-the-work-areas-are" class="blog-heading"><a href="#3-what-the-work-areas-are" class="heading-anchor" aria-hidden="true">#</a> 3. What the work areas are</h2>
+<p>In the same snapshot of the <a href="https://jobs.guaqai.me/feed">Employed index</a>, finance and accounting accounted for 22 of the entry-level roles and AI and machine learning for 16. A title such as associate does not say which, so read the description.</p>
+<h2 id="4-how-to-apply-safely" class="blog-heading"><a href="#4-how-to-apply-safely" class="heading-anchor" aria-hidden="true">#</a> 4. How to apply safely</h2>
+<p><a href="https://www.genpact.com/careers">Genpact says</a> it never requires applicants to pay to be part of its hiring process. Apply on its careers site, and treat any request for money as fraud.</p>
+<p>Current entry-level openings are on <a href="https://jobs.guaqai.me/feed">the Employed feed</a>.</p>
+<h2 id="5-which-route-to-take" class="blog-heading"><a href="#5-which-route-to-take" class="heading-anchor" aria-hidden="true">#</a> 5. Which route to take</h2>
+<p>If your college has a Genpact campus drive, ask the placement officer which programme it covers and what the role will be. If not, treat the live postings as the route: filter for entry-level, read the experience asked, and apply to the ones that match your degree. Note the city, because a posting names where the work is, and ask about shift timing before you accept.</p>
+<h2 id="limits" class="blog-heading"><a href="#limits" class="heading-anchor" aria-hidden="true">#</a> Limits</h2>
+<p>The programme pages give no dates, pay or eligibility. The counts are one snapshot of the postings Employed read and are not Genpact&#x27;s total hiring.</p>]]></content:encoded>
+    </item>
     <item>
       <title>Wipro Fresher Programs: Elite, Turbo, STAR and WILP Explained</title>
       <link>https://jobs.guaqai.me/blogs/wipro-fresher-programs-elite-turbo-wilp</link>
@@ -85354,6 +87476,7 @@ BLOG_FEED_XML = """<?xml version="1.0" encoding="UTF-8"?>
       <description>Chennai had 569 entry-level roles live on employer career sites in the month to 5 December 2026, 20.9% of its roles, split evenly across operations, business and tech.</description>
       <content:encoded><![CDATA[<p><strong>Chennai&#x27;s fresher market is the most evenly balanced of India&#x27;s big cities, and the most office-based.</strong> In the Employed index, 569 entry-level Chennai roles were live on employer career sites between 5 November and 5 December 2026, from 246 employers, 20.9% of the city&#x27;s live roles. They split almost equally between business (20.0%), operations (18.8%) and tech (18.8%).</p>
 <p>Checked on 5 December 2026.</p>
+<p><em>Corrected 25 December 2026: some employers list one job requisition on several career sites, which had inflated employer counts on this page. The named-employer counts now count each requisition once. Other totals may still include repeats.</em></p>
 <h2 id="1-the-size-of-the-market" class="blog-heading"><a href="#1-the-size-of-the-market" class="heading-anchor" aria-hidden="true">#</a> 1. The size of the market</h2>
 <p>Of 2,722 Chennai roles live in the Employed index, 569 (20.9%) were entry-level: 60 internships, 103 new-grad roles and 406 junior roles. Chennai&#x27;s entry-level share is close to Mumbai&#x27;s and well above Bengaluru&#x27;s.</p>
 <h2 id="2-what-the-roles-are" class="blog-heading"><a href="#2-what-the-roles-are" class="heading-anchor" aria-hidden="true">#</a> 2. What the roles are</h2>
@@ -85361,7 +87484,7 @@ BLOG_FEED_XML = """<?xml version="1.0" encoding="UTF-8"?>
 <p>Source: Employed index, entry-level Chennai roles live 5 November to 5 December 2026.</p>
 <p>Hardware engineering made up 9.0% of Chennai&#x27;s entry-level roles in the Employed index, reflecting its automotive and semiconductor-equipment employers.</p>
 <h2 id="3-who-posts-the-most" class="blog-heading"><a href="#3-who-posts-the-most" class="heading-anchor" aria-hidden="true">#</a> 3. Who posts the most</h2>
-<p>Accor hotels posted the most entry-level Chennai roles in the Employed index (44), followed by Accenture (24), HDB Financial Services (24), Valeo (22), KLA (21), Hitachi (19), GE Vernova (12) and Hewlett Packard Enterprise (12). Auto components (Valeo), semiconductor equipment (KLA) and energy (GE Vernova, Hitachi) stand out.</p>
+<p>Accor hotels posted the most entry-level Chennai roles in the Employed index (44), followed by Accenture (24), HDB Financial Services (24), Valeo (22), Hitachi (19) and KLA (18). Auto components (Valeo), semiconductor equipment (KLA) and energy (Hitachi) stand out.</p>
 <h2 id="4-office-based-by-default" class="blog-heading"><a href="#4-office-based-by-default" class="heading-anchor" aria-hidden="true">#</a> 4. Office-based by default</h2>
 <p>Chennai had the highest on-site share of entry-level roles among large cities in the Employed index: 107 (18.8%) were marked on-site, against 15 remote and 6 hybrid. Plan to be in the city for both interviews and work.</p>
 <h2 id="5-how-to-use-this" class="blog-heading"><a href="#5-how-to-use-this" class="heading-anchor" aria-hidden="true">#</a> 5. How to use this</h2>
@@ -85610,13 +87733,14 @@ BLOG_FEED_XML = """<?xml version="1.0" encoding="UTF-8"?>
       <content:encoded><![CDATA[<p><strong>Hyderabad&#x27;s fresher market is balanced between business and tech, and led by large services and banking centres.</strong> In the Employed index, 704 entry-level Hyderabad roles were live on employer career sites between 5 November and 5 December 2026, from 289 employers. Business roles (21.7%) slightly outnumbered tech roles (19.6%).</p>
 <p>&quot;Hyderabad jobs for freshers&quot; was among the top related searches for &quot;jobs for freshers&quot; in India on <a href="https://trends.google.com/trends/explore?date=today%201-m&amp;geo=IN&amp;q=jobs%20for%20freshers">Google Trends</a> over the past 30 days.</p>
 <p>Checked on 5 December 2026.</p>
+<p><em>Corrected 25 December 2026: some employers list one job requisition on several career sites, which had inflated employer counts on this page. The named-employer counts now count each requisition once. Other totals may still include repeats.</em></p>
 <h2 id="1-the-size-of-the-market" class="blog-heading"><a href="#1-the-size-of-the-market" class="heading-anchor" aria-hidden="true">#</a> 1. The size of the market</h2>
 <p>Of 4,679 Hyderabad roles live in the Employed index, 704 (15.0%) were entry-level: 72 internships, 86 new-grad roles and 546 junior roles. Hyderabad is the fourth-largest city for entry-level roles in the Employed index, after Bengaluru, Delhi NCR and Mumbai.</p>
 <h2 id="2-what-the-roles-are" class="blog-heading"><a href="#2-what-the-roles-are" class="heading-anchor" aria-hidden="true">#</a> 2. What the roles are</h2>
 <div class="table-wrap"><table class="reftable"><thead><tr><th>Role family (by title)</th><th>Entry-level roles in Hyderabad</th></tr></thead><tbody><tr><td>Software engineer or developer</td><td>77</td></tr><tr><td>Sales and business development</td><td>44</td></tr><tr><td>Data science, ML and AI</td><td>32</td></tr><tr><td>Customer support</td><td>19</td></tr><tr><td>Finance and accounts</td><td>19</td></tr><tr><td>Marketing and content</td><td>19</td></tr><tr><td>Data analyst</td><td>16</td></tr></tbody></table></div>
 <p>Source: Employed index, entry-level Hyderabad roles live 5 November to 5 December 2026.</p>
 <h2 id="3-who-posts-the-most" class="blog-heading"><a href="#3-who-posts-the-most" class="heading-anchor" aria-hidden="true">#</a> 3. Who posts the most</h2>
-<p>Accenture (47) and Genpact (30) posted the most entry-level Hyderabad roles in the Employed index, followed by Accor hotels (25), HDB Financial Services (24), DBS (21), GE Vernova (19), Goldman Sachs (13) and JLL (12). It is a mix of services, banking, hospitality, energy and real estate employers rather than one dominant sector.</p>
+<p>Accenture (47) and Genpact (30) posted the most entry-level Hyderabad roles in the Employed index, followed by Accor hotels (25), HDB Financial Services (24), DBS (21), Goldman Sachs (13), JLL (12) and Regeneron (11). It is a mix of services, banking, hospitality, energy and real estate employers rather than one dominant sector.</p>
 <h2 id="4-internships-and-remote-work" class="blog-heading"><a href="#4-internships-and-remote-work" class="heading-anchor" aria-hidden="true">#</a> 4. Internships and remote work</h2>
 <p>Hyderabad had 135 India internships in the Employed index, third after Bengaluru and Gurugram. Of entry-level roles, 27 (3.8%) were marked remote, 45 hybrid and 91 on-site.</p>
 <h2 id="5-how-to-use-this" class="blog-heading"><a href="#5-how-to-use-this" class="heading-anchor" aria-hidden="true">#</a> 5. How to use this</h2>
@@ -85635,6 +87759,7 @@ BLOG_FEED_XML = """<?xml version="1.0" encoding="UTF-8"?>
       <content:encoded><![CDATA[<p><strong>Bengaluru has more fresher jobs than any other Indian city, spread across far more than software.</strong> In the Employed index, 2,553 entry-level roles in Bengaluru were live on employer career sites between 5 November and 5 December 2026, posted by 677 different employers. Software development is the biggest single group, but sales, marketing, finance and data roles together outnumber it.</p>
 <p>&quot;Bangalore jobs for freshers&quot; is one of the most searched fresher queries in India: it was among the top related searches for &quot;jobs for freshers&quot; on <a href="https://trends.google.com/trends/explore?date=today%201-m&amp;geo=IN&amp;q=jobs%20for%20freshers">Google Trends</a> over the past 30 days.</p>
 <p>Checked on 5 December 2026.</p>
+<p><em>Corrected 25 December 2026: some employers list one job requisition on several career sites, which had inflated employer counts on this page. The named-employer counts now count each requisition once. Other totals may still include repeats.</em></p>
 <h2 id="1-the-size-of-the-market" class="blog-heading"><a href="#1-the-size-of-the-market" class="heading-anchor" aria-hidden="true">#</a> 1. The size of the market</h2>
 <p>Of 17,273 Bengaluru roles live in the Employed index, 2,553 (14.8%) were entry-level: 293 internships, 290 new-grad roles and 1,970 junior roles. The low entry-level share reflects how many mid and senior engineering roles Bengaluru has; the absolute number of fresher openings is still the highest in the country.</p>
 <h2 id="2-what-the-roles-are" class="blog-heading"><a href="#2-what-the-roles-are" class="heading-anchor" aria-hidden="true">#</a> 2. What the roles are</h2>
@@ -85642,7 +87767,7 @@ BLOG_FEED_XML = """<?xml version="1.0" encoding="UTF-8"?>
 <p>Source: Employed index, entry-level Bengaluru roles live 5 November to 5 December 2026.</p>
 <p>By the Employed index&#x27;s domain tags, 21.4% of Bengaluru&#x27;s entry-level roles were tech and 17.8% business.</p>
 <h2 id="3-who-posts-the-most" class="blog-heading"><a href="#3-who-posts-the-most" class="heading-anchor" aria-hidden="true">#</a> 3. Who posts the most</h2>
-<p>Hewlett Packard Enterprise (143) and Accenture (130) posted the most entry-level Bengaluru roles in the Employed index, followed by Goldman Sachs (65), Eurofins (64), Cisco (58), Infosys (49), Bosch India (39) and HP (38). Most of these are large global firms with Bengaluru technology or operations centres.</p>
+<p>Accenture (130) and Goldman Sachs (65) posted the most entry-level Bengaluru roles in the Employed index, followed by Eurofins (64), Cisco (55), Hewlett Packard Enterprise (53), Infosys (49) and Bosch India (39). Most of these are large global firms with Bengaluru technology or operations centres.</p>
 <h2 id="4-internships-and-remote-work" class="blog-heading"><a href="#4-internships-and-remote-work" class="heading-anchor" aria-hidden="true">#</a> 4. Internships and remote work</h2>
 <p>Bengaluru had 319 of the 1,315 India internships in the Employed index (24.3%), the most of any city. Remote entry-level roles were rare: 89 (3.5%) were marked remote, 140 hybrid and 269 on-site, with most not saying.</p>
 <h2 id="5-how-to-use-this" class="blog-heading"><a href="#5-how-to-use-this" class="heading-anchor" aria-hidden="true">#</a> 5. How to use this</h2>
@@ -85822,11 +87947,12 @@ BLOG_FEED_XML = """<?xml version="1.0" encoding="UTF-8"?>
       <pubDate>Sat, 12 Dec 2026 13:30:00 +0000</pubDate>
       <category>Market Intelligence</category>
       <description>119 entry-level mechanical, civil and electrical engineering roles were live on employer career sites in India in the month to 5 December 2026. Who hires, what they ask, and diploma routes.</description>
-      <content:encoded><![CDATA[<p><strong>Core engineering still hires freshers in India, mostly through energy, infrastructure and industrial firms.</strong> In the Employed index, 119 entry-level India roles with mechanical, civil, electrical, production or maintenance engineering titles were live on employer career sites between 5 November and 5 December 2026, out of 967 in that family (12.3%). GE Vernova, WSP, Konecranes and Bharat Heavy Electricals posted the most.</p>
+      <content:encoded><![CDATA[<p><strong>Core engineering still hires freshers in India, mostly through energy, infrastructure and industrial firms.</strong> In the Employed index, 119 entry-level India roles with mechanical, civil, electrical, production or maintenance engineering titles were live on employer career sites between 5 November and 5 December 2026, out of 967 in that family (12.3%). WSP, GE Vernova, Konecranes and Bharat Heavy Electricals posted the most.</p>
 <p>Checked on 5 December 2026.</p>
+<p><em>Corrected 25 December 2026: some employers list one job requisition on several career sites, which had inflated employer counts on this page. The named-employer counts now count each requisition once. Other totals may still include repeats.</em></p>
 <h2 id="1-who-hires" class="blog-heading"><a href="#1-who-hires" class="heading-anchor" aria-hidden="true">#</a> 1. Who hires</h2>
-<div class="table-wrap"><table class="reftable"><thead><tr><th>Employer</th><th>Entry-level core engineering roles live</th></tr></thead><tbody><tr><td>GE Vernova</td><td>14</td></tr><tr><td>WSP</td><td>11</td></tr><tr><td>Konecranes</td><td>9</td></tr><tr><td>Bharat Heavy Electricals</td><td>5</td></tr></tbody></table></div>
-<p>Source: Employed index, entry-level India core engineering roles, live 5 November to 5 December 2026. Mott MacDonald, AECOM, Hitachi and Medtronic had four each.</p>
+<div class="table-wrap"><table class="reftable"><thead><tr><th>Employer</th><th>Entry-level core engineering roles live</th></tr></thead><tbody><tr><td>WSP</td><td>11</td></tr><tr><td>GE Vernova</td><td>9</td></tr><tr><td>Konecranes</td><td>9</td></tr><tr><td>Bharat Heavy Electricals</td><td>5</td></tr></tbody></table></div>
+<p>Source: Employed index, entry-level India core engineering roles, live 5 November to 5 December 2026. Mott MacDonald, AECOM and Hitachi had four each.</p>
 <p>Energy equipment (GE Vernova, BHEL), infrastructure consultancies (WSP, Mott MacDonald, AECOM) and industrial machinery (Konecranes) make up most of the list. Infrastructure consultancies hire civil and electrical design engineers; equipment makers hire for design, production and service.</p>
 <h2 id="2-diploma-routes-are-real-here" class="blog-heading"><a href="#2-diploma-routes-are-real-here" class="heading-anchor" aria-hidden="true">#</a> 2. Diploma routes are real here</h2>
 <p>In the Employed index, 20.2% of entry-level core engineering postings stated a diploma, the highest diploma share of any role family it tracks, and 17 were trainee roles. For diploma holders, core engineering is one of the clearest entry points on employer career sites.</p>
@@ -85893,12 +88019,13 @@ BLOG_FEED_XML = """<?xml version="1.0" encoding="UTF-8"?>
       <description>16.7% of live QA and testing roles on employer career sites in India are entry-level, more than software development&#x27;s 12.8%. What they ask for, and where QA leads.</description>
       <content:encoded><![CDATA[<p><strong>QA and testing is a slightly easier way into tech than development, and automation is what keeps it from being a dead end.</strong> In the Employed index, 99 of the 593 QA and testing roles live on employer career sites in India between 5 November and 5 December 2026 were entry-level, a 16.7% share against 12.8% for software development roles. And entry-level QA postings now ask for code: Python appeared in 32.3% and Java in 25.3%.</p>
 <p>Checked on 5 December 2026.</p>
+<p><em>Corrected 25 December 2026: some employers list one job requisition on several career sites, which had inflated employer counts on this page. The named-employer counts now count each requisition once. Other totals may still include repeats.</em></p>
 <h2 id="1-what-the-postings-ask-for" class="blog-heading"><a href="#1-what-the-postings-ask-for" class="heading-anchor" aria-hidden="true">#</a> 1. What the postings ask for</h2>
 <div class="table-wrap"><table class="reftable"><thead><tr><th>Skill named</th><th>Share of entry-level QA postings</th></tr></thead><tbody><tr><td>Agile or Scrum</td><td>38.4%</td></tr><tr><td>Python</td><td>32.3%</td></tr><tr><td>Java</td><td>25.3%</td></tr><tr><td>Quality assurance</td><td>23.2%</td></tr><tr><td>Azure</td><td>22.2%</td></tr><tr><td>JavaScript</td><td>21.2%</td></tr><tr><td>Jira</td><td>18.2%</td></tr><tr><td>SQL</td><td>18.2%</td></tr><tr><td>CI/CD</td><td>17.2%</td></tr></tbody></table></div>
 <p>Source: Employed index, 99 entry-level India QA and testing roles, live 5 November to 5 December 2026.</p>
 <p>The mix tells you what QA work looks like now: working inside Agile teams, writing automated tests in Python, Java or JavaScript, tracking bugs in Jira and running tests in CI pipelines.</p>
 <h2 id="2-where-and-who" class="blog-heading"><a href="#2-where-and-who" class="heading-anchor" aria-hidden="true">#</a> 2. Where and who</h2>
-<p>Bengaluru had 38 of the entry-level QA roles in the Employed index, then Hyderabad (11) and Pune (10). GE Vernova (7) and DBS (6) posted the most. Not all are software: some &quot;quality assurance&quot; roles in the Employed index sit in manufacturing and pharma, so read the posting before applying.</p>
+<p>Bengaluru had 38 of the entry-level QA roles in the Employed index, then Hyderabad (11) and Pune (10). DBS (6) and Eurofins (4) posted the most. Not all are software: some &quot;quality assurance&quot; roles in the Employed index sit in manufacturing and pharma, so read the posting before applying.</p>
 <h2 id="3-does-qa-lead-anywhere" class="blog-heading"><a href="#3-does-qa-lead-anywhere" class="heading-anchor" aria-hidden="true">#</a> 3. Does QA lead anywhere?</h2>
 <p>The worry behind this question is real for manual-only testing. The postings suggest a way out (our inference): QA roles that include automation build the same coding, SQL and pipeline skills that development and DevOps roles ask for. QA automation engineers commonly move to SDET, development or DevOps roles.</p>
 <h2 id="4-how-to-get-a-qa-role-as-a-fresher" class="blog-heading"><a href="#4-how-to-get-a-qa-role-as-a-fresher" class="heading-anchor" aria-hidden="true">#</a> 4. How to get a QA role as a fresher</h2>
@@ -85983,12 +88110,13 @@ BLOG_FEED_XML = """<?xml version="1.0" encoding="UTF-8"?>
       <description>Cloud and DevOps is one of the hardest fields to enter straight from college: 70 of 1,082 live roles on employer career sites in India are entry-level. What they ask, and the usual route in.</description>
       <content:encoded><![CDATA[<p><strong>Cloud and DevOps is one of the hardest fields to enter straight from college in India.</strong> In the Employed index, only 70 of the 1,082 cloud, DevOps and site reliability roles live on employer career sites between 5 November and 5 December 2026 were entry-level, a 6.5% share against 18.7% across all India roles in the Employed index. Employers mostly hire people who have already run systems in production.</p>
 <p>Checked on 5 December 2026.</p>
+<p><em>Corrected 25 December 2026: some employers list one job requisition on several career sites, which had inflated employer counts on this page. The named-employer counts now count each requisition once. Other totals may still include repeats.</em></p>
 <h2 id="1-what-the-few-entry-level-roles-ask-for" class="blog-heading"><a href="#1-what-the-few-entry-level-roles-ask-for" class="heading-anchor" aria-hidden="true">#</a> 1. What the few entry-level roles ask for</h2>
 <div class="table-wrap"><table class="reftable"><thead><tr><th>Skill named</th><th>Share of entry-level cloud and DevOps postings</th></tr></thead><tbody><tr><td>Python</td><td>51.4%</td></tr><tr><td>Azure</td><td>44.3%</td></tr><tr><td>AWS</td><td>44.3%</td></tr><tr><td>Kubernetes</td><td>35.7%</td></tr><tr><td>CI/CD</td><td>32.9%</td></tr><tr><td>Terraform</td><td>30.0%</td></tr><tr><td>GCP</td><td>30.0%</td></tr><tr><td>SQL</td><td>28.6%</td></tr><tr><td>Docker</td><td>27.1%</td></tr></tbody></table></div>
 <p>Source: Employed index, 70 entry-level India cloud and DevOps roles, live 5 November to 5 December 2026.</p>
 <p>The list is heavy for a first job: two clouds, containers, orchestration and infrastructure as code. That is why so few roles are entry-level.</p>
 <h2 id="2-who-hires-freshers-into-it" class="blog-heading"><a href="#2-who-hires-freshers-into-it" class="heading-anchor" aria-hidden="true">#</a> 2. Who hires freshers into it</h2>
-<p>Common entry-level titles in the Employed index were site reliability engineer, cloud developer, DevOps engineer and cloud engineer. Hewlett Packard Enterprise posted the most (9), then Infosys (6) and Cisco (4). Bengaluru had half of the entry-level roles (35).</p>
+<p>Common entry-level titles in the Employed index were site reliability engineer, cloud developer, DevOps engineer and cloud engineer. Infosys posted the most (6), then Cisco, Futureacad and Hewlett Packard Enterprise (3 each). Bengaluru had half of the entry-level roles (35).</p>
 <h2 id="3-the-usual-route-in" class="blog-heading"><a href="#3-the-usual-route-in" class="heading-anchor" aria-hidden="true">#</a> 3. The usual route in</h2>
 <p>Most people reach DevOps from an adjacent first job (our inference from the low entry-level share): software development, QA automation, or IT and cloud support, where deployment and infrastructure work arrives gradually. If DevOps is your goal:</p>
 <ol><li><strong>Take the adjacent role</strong> and volunteer for the build pipeline and deployments.</li><li><strong>Run your own project in the cloud</strong>: a containerised app, deployed with a pipeline, described in your resume.</li><li><strong>Learn one cloud deeply</strong> rather than three shallowly; Azure and AWS each appear in 44.3% of entry-level postings in the Employed index.</li><li><strong>Pick up Terraform and Kubernetes basics</strong> once the above are solid.</li></ol>
@@ -86005,6 +88133,7 @@ BLOG_FEED_XML = """<?xml version="1.0" encoding="UTF-8"?>
       <description>262 entry-level data science, ML and AI roles were live on employer career sites in India in the month to 5 December 2026. LLM skills appear in 45.0% of them. What else they ask.</description>
       <content:encoded><![CDATA[<p><strong>Entry-level AI and data science jobs exist in India, and they have shifted towards applied LLM work.</strong> In the Employed index, 262 entry-level India roles with data science, machine learning or AI titles were live on employer career sites between 5 November and 5 December 2026, out of 1,974 in the family (13.3%). Python was named in 57.3% of the entry-level postings, and LLM skills in 45.0%.</p>
 <p>Checked on 5 December 2026.</p>
+<p><em>Corrected 25 December 2026: some employers list one job requisition on several career sites, which had inflated employer counts on this page. The named-employer counts now count each requisition once. Other totals may still include repeats.</em></p>
 <h2 id="1-the-skills-ranked" class="blog-heading"><a href="#1-the-skills-ranked" class="heading-anchor" aria-hidden="true">#</a> 1. The skills, ranked</h2>
 <div class="table-wrap"><table class="reftable"><thead><tr><th>Skill named</th><th>Share of entry-level data science and AI postings</th></tr></thead><tbody><tr><td>Python</td><td>57.3%</td></tr><tr><td>LLM skills</td><td>45.0%</td></tr><tr><td>Azure</td><td>26.0%</td></tr><tr><td>RAG (retrieval-augmented generation)</td><td>25.2%</td></tr><tr><td>AWS</td><td>23.3%</td></tr><tr><td>SQL</td><td>22.1%</td></tr><tr><td>LangChain</td><td>18.3%</td></tr><tr><td>PyTorch</td><td>17.9%</td></tr><tr><td>GCP</td><td>17.6%</td></tr><tr><td>TensorFlow</td><td>16.8%</td></tr></tbody></table></div>
 <p>Source: Employed index, 262 entry-level India data science, ML and AI roles, live 5 November to 5 December 2026.</p>
@@ -86014,7 +88143,7 @@ BLOG_FEED_XML = """<?xml version="1.0" encoding="UTF-8"?>
 <h2 id="3-degrees-asked" class="blog-heading"><a href="#3-degrees-asked" class="heading-anchor" aria-hidden="true">#</a> 3. Degrees asked</h2>
 <p>In the Employed index, 76.0% of entry-level data science and AI postings stated a bachelor&#x27;s degree, 15.6% a master&#x27;s and 3.8% a PhD. Research roles lean on advanced degrees; applied AI engineering roles mostly do not.</p>
 <h2 id="4-where-and-who" class="blog-heading"><a href="#4-where-and-who" class="heading-anchor" aria-hidden="true">#</a> 4. Where and who</h2>
-<p>Bengaluru had 96 of the entry-level roles in the Employed index, then Hyderabad (32), Mumbai (27) and Gurugram (16). Employers were spread out; Bosch India (9) and Hewlett Packard Enterprise (8) posted the most.</p>
+<p>Bengaluru had 96 of the entry-level roles in the Employed index, then Hyderabad (32), Mumbai (27) and Gurugram (16). Employers were spread out; Bosch India (9) and Futureacad (7) posted the most.</p>
 <h2 id="5-how-to-compete" class="blog-heading"><a href="#5-how-to-compete" class="heading-anchor" aria-hidden="true">#</a> 5. How to compete</h2>
 <ol><li><strong>Build one LLM application end to end</strong>: retrieval over your own documents, evaluation of answers, and a simple deployment.</li><li><strong>Keep Python and SQL strong</strong>, since they underpin almost everything on the list.</li><li><strong>Learn one cloud&#x27;s basics</strong> for deploying a model or an API.</li><li><strong>Consider the analyst route</strong> too: <a href="/blogs/data-analyst-jobs-for-freshers-india">data analyst roles</a> are a common entry into data science.</li></ol>
 <p>Find live entry-level AI and data science roles from employer career sites on <a href="https://jobs.guaqai.me/feed">Employed</a>.</p>
@@ -86109,13 +88238,14 @@ BLOG_FEED_XML = """<?xml version="1.0" encoding="UTF-8"?>
       <description>40.9% of live customer support roles on employer career sites in India are entry-level, the highest share of any role family measured. Titles, employers and what they ask.</description>
       <content:encoded><![CDATA[<p><strong>Customer support is the most fresher-friendly role family on employer career sites in India.</strong> In the Employed index, 164 of the 401 customer support roles live between 5 November and 5 December 2026 were entry-level, a 40.9% share. That is more than double the 18.7% entry-level share across all India roles in the Employed index, and the highest of any role family it tracks.</p>
 <p>Checked on 5 December 2026.</p>
+<p><em>Corrected 25 December 2026: some employers list one job requisition on several career sites, which had inflated employer counts on this page. The named-employer counts now count each requisition once. Other totals may still include repeats.</em></p>
 <h2 id="1-what-the-roles-are" class="blog-heading"><a href="#1-what-the-roles-are" class="heading-anchor" aria-hidden="true">#</a> 1. What the roles are</h2>
 <p>The most common entry-level titles in the Employed index were IT customer service associate (32), customer success manager (16), customer service officer in consumer banking (10), customer service associate (9), customer support associate (8) and customer support executive (8). Nearly all were full-time: 151 of the 164.</p>
 <p>Two kinds of role sit under this label. <strong>Service and support</strong> roles resolve tickets, calls and chats, often for IT or banking customers. <strong>Customer success</strong> roles look after a set of business accounts, closer to account management. The second usually pays more and asks for more product knowledge (our inference).</p>
 <h2 id="2-what-the-postings-ask-for" class="blog-heading"><a href="#2-what-the-postings-ask-for" class="heading-anchor" aria-hidden="true">#</a> 2. What the postings ask for</h2>
 <p>Customer service itself was named in 60.4% of entry-level support postings in the Employed index, then CRM tools (18.9%) and account management (9.1%). Degree requirements are the lightest of any family: 61.0% stated no degree level and 32.3% a bachelor&#x27;s.</p>
 <h2 id="3-where-and-who" class="blog-heading"><a href="#3-where-and-who" class="heading-anchor" aria-hidden="true">#</a> 3. Where and who</h2>
-<p>Bengaluru had the most entry-level support roles in the Employed index (41), then Mumbai (22), Gurugram (21) and Hyderabad (19). Accenture posted the most (43), followed by Hewlett Packard Enterprise (12), DBS (10), BETSOL (7) and Hexaware Technologies (7).</p>
+<p>Bengaluru had the most entry-level support roles in the Employed index (41), then Mumbai (22), Gurugram (21) and Hyderabad (19). Accenture posted the most (43), followed by DBS (10), BETSOL (7) and Hexaware Technologies (7).</p>
 <h2 id="4-is-it-a-dead-end" class="blog-heading"><a href="#4-is-it-a-dead-end" class="heading-anchor" aria-hidden="true">#</a> 4. Is it a dead end?</h2>
 <p>It need not be. Support roles teach a product and its customers in depth, which is the base for customer success, operations, quality, training and product roles later (our inference). The way to keep it moving: learn the product and the CRM thoroughly, track your resolution numbers, and ask to take on quality checks or onboarding new joiners within the first year.</p>
 <h2 id="5-watch-for" class="blog-heading"><a href="#5-watch-for" class="heading-anchor" aria-hidden="true">#</a> 5. Watch for</h2>
@@ -86133,6 +88263,7 @@ BLOG_FEED_XML = """<?xml version="1.0" encoding="UTF-8"?>
       <description>850 entry-level sales and business development roles were live on employer career sites in the month to 5 December 2026, more than any other role family. What they ask and pay attention to.</description>
       <content:encoded><![CDATA[<p><strong>Sales and business development is the single largest entry-level role family on employer career sites in India.</strong> The Employed index recorded 850 entry-level India roles with sales or business development titles live between 5 November and 5 December 2026, ahead of software engineering (670) and every other family it tracks. For graduates from any stream who can communicate well, it is the widest door into a first job.</p>
 <p>Checked on 5 December 2026.</p>
+<p><em>Corrected 25 December 2026: some employers list one job requisition on several career sites, which had inflated employer counts on this page. The named-employer counts now count each requisition once. Other totals may still include repeats.</em></p>
 <h2 id="1-what-the-roles-are-called" class="blog-heading"><a href="#1-what-the-roles-are-called" class="heading-anchor" aria-hidden="true">#</a> 1. What the roles are called</h2>
 <p>The most common entry-level titles in this family in the Employed index were business development internship (41), business development executive (37), sales executive (30), business development associate (23) and sales internship (21). Of the 850 roles, 140 were internships, 130 new-grad roles and 580 junior roles.</p>
 <h2 id="2-what-the-postings-ask-for" class="blog-heading"><a href="#2-what-the-postings-ask-for" class="heading-anchor" aria-hidden="true">#</a> 2. What the postings ask for</h2>
@@ -86140,7 +88271,7 @@ BLOG_FEED_XML = """<?xml version="1.0" encoding="UTF-8"?>
 <p>Source: Employed index, 850 entry-level India roles with sales or business development titles, live 5 November to 5 December 2026.</p>
 <p>B2B selling dominates. Most of these roles sell to businesses, not consumers, which means research, calls, follow-ups and a pipeline tracked in a CRM. Familiarity with any CRM, and evidence that you can run outreach in an organised way, matches the most common asks.</p>
 <h2 id="3-where-and-who" class="blog-heading"><a href="#3-where-and-who" class="heading-anchor" aria-hidden="true">#</a> 3. Where and who</h2>
-<p>By city, Bengaluru led with 164 entry-level sales and BD roles in the Employed index, then Noida (104), Mumbai (81) and Hyderabad (44). The employers with the most were Ebizon (77), Asian Paints (40), DBS (25) and Hewlett Packard Enterprise (21), with Medtronic, TD SYNNEX, Accor and Swiggy close behind.</p>
+<p>By city, Bengaluru led with 164 entry-level sales and BD roles in the Employed index, then Noida (104), Mumbai (81) and Hyderabad (44). The employers with the most were Ebizon (77), Asian Paints (40), DBS (25) and TD SYNNEX (15), with Accor, Berger Paints, PhonePe and Swiggy close behind.</p>
 <p>Education asks are light: 56.2% of these postings in the Employed index stated a bachelor&#x27;s degree, and 30.6% stated no degree level.</p>
 <h2 id="4-how-to-stand-out" class="blog-heading"><a href="#4-how-to-stand-out" class="heading-anchor" aria-hidden="true">#</a> 4. How to stand out</h2>
 <ol><li><strong>Show a number.</strong> Any target you hit (event registrations, a college fest sponsorship, an internship pipeline) beats a generic &quot;good communication skills&quot; line.</li><li><strong>Learn a CRM.</strong> Free trials and training from CRM vendors are enough to talk about pipelines and stages confidently.</li><li><strong>Prepare a mock call.</strong> Interviews for these roles often include a role-play.</li><li><strong>Read the pay structure.</strong> Many sales offers mix fixed pay and incentives; ask what share is fixed and how targets are set.</li></ol>
@@ -86305,6 +88436,7 @@ BLOG_FEED_XML = """<?xml version="1.0" encoding="UTF-8"?>
       <content:encoded><![CDATA[<p><strong>There are fewer internships on employer career sites than most students expect, and about a quarter of them are in Bengaluru.</strong> The Employed index recorded 1,315 India internships live on employers&#x27; own career sites between 5 November and 5 December 2026, and 319 of them (24.3%) were in Bengaluru. Only 40 (3.0%) were remote.</p>
 <p>Internship marketplaces list far more &quot;internships&quot;, but many of them are short, unpaid or not with the employer named. This count covers internships published by employers themselves, which are usually the ones that lead to pre-placement offers.</p>
 <p>Checked on 5 December 2026.</p>
+<p><em>Corrected 25 December 2026: some employers list one job requisition on several career sites, which had inflated employer counts on this page. The named-employer counts now count each requisition once. Other totals may still include repeats.</em></p>
 <h2 id="1-where-they-are" class="blog-heading"><a href="#1-where-they-are" class="heading-anchor" aria-hidden="true">#</a> 1. Where they are</h2>
 <div class="table-wrap"><table class="reftable"><thead><tr><th>City</th><th>Internships live</th></tr></thead><tbody><tr><td>Bengaluru</td><td>319</td></tr><tr><td>Gurugram</td><td>133</td></tr><tr><td>Mumbai</td><td>129</td></tr><tr><td>Hyderabad</td><td>76</td></tr><tr><td>Chennai</td><td>67</td></tr><tr><td>Delhi</td><td>59</td></tr><tr><td>Noida</td><td>54</td></tr><tr><td>Pune</td><td>51</td></tr></tbody></table></div>
 <p>Source: Employed index, India internships live 5 November to 5 December 2026.</p>
@@ -86312,7 +88444,7 @@ BLOG_FEED_XML = """<?xml version="1.0" encoding="UTF-8"?>
 <h2 id="2-which-fields" class="blog-heading"><a href="#2-which-fields" class="heading-anchor" aria-hidden="true">#</a> 2. Which fields</h2>
 <p>By Employed&#x27;s domain tags, tech leads with 241 internships, followed by business (185), marketing (141), HR (84), design and media (73), operations (69) and hardware engineering (50); 201 are not assigned a domain. That spread is wider than most students assume: in the Employed index, marketing and HR each have more employer-posted internships than hardware engineering.</p>
 <h2 id="3-which-employers-post-the-most" class="blog-heading"><a href="#3-which-employers-post-the-most" class="heading-anchor" aria-hidden="true">#</a> 3. Which employers post the most</h2>
-<p>Stryker posted the most internships in the Employed index (63), followed by Cushman &amp; Wakefield (30), Paytm (12), Honeywell Technologies (11), Thales (11), and AtkinsRéalis, Hewlett Packard Enterprise and Futureacad with 10 each.</p>
+<p>Stryker posted the most internships in the Employed index (63), followed by Cushman &amp; Wakefield (30), Paytm (12), Honeywell Technologies (11), Thales (11), and AtkinsRéalis and Futureacad with 10 each.</p>
 <p>No single employer dominates, so the useful habit is to check the careers pages of several employers in your field rather than waiting for one large intake.</p>
 <h2 id="4-how-to-get-one-of-these" class="blog-heading"><a href="#4-how-to-get-one-of-these" class="heading-anchor" aria-hidden="true">#</a> 4. How to get one of these</h2>
 <ol><li><strong>Apply on the employer&#x27;s site, early.</strong> Internships tied to pre-placement offers often close weeks before the start date.</li><li><strong>Use the same standard as a job application.</strong> A one-page resume, two projects with outcomes, and a short note on why this team.</li><li><strong>Do not pay for an internship.</strong> No genuine employer charges a fee to offer one.</li><li><strong>Look beyond tech titles.</strong> Marketing, HR and operations internships in the Employed index are a large share of the total and see less competition from engineering students (our inference).</li></ol>
@@ -86354,14 +88486,15 @@ BLOG_FEED_XML = """<?xml version="1.0" encoding="UTF-8"?>
       <content:encoded><![CDATA[<p><strong>The employers posting the most fresher roles in India right now are a lender, an insurer, a hotel group and the Big Four.</strong> In the Employed index, HDB Financial Services had 687 entry-level India roles live on its careers site between 5 November and 5 December 2026, followed by HDFC ERGO (391), Accenture (327), Accor hotels (315) and EY (221). In total, 2,552 employers had at least one entry-level India role live.</p>
 <p>This list counts roles employers published on their own career sites, as read by the Employed index. It does not include companies that hire freshers mainly through batch drives (see section 4).</p>
 <p>Checked on 5 December 2026.</p>
+<p><em>Corrected 25 December 2026: some employers list one job requisition on several career sites, which had inflated employer counts on this page. The named-employer counts now count each requisition once. Other totals may still include repeats.</em></p>
 <h2 id="1-the-top-20" class="blog-heading"><a href="#1-the-top-20" class="heading-anchor" aria-hidden="true">#</a> 1. The top 20</h2>
-<div class="table-wrap"><table class="reftable"><thead><tr><th>Employer</th><th>Entry-level India roles live</th><th>All India roles live</th></tr></thead><tbody><tr><td>HDB Financial Services</td><td>687</td><td>3,661</td></tr><tr><td>HDFC ERGO</td><td>391</td><td>1,856</td></tr><tr><td>Accenture</td><td>327</td><td>1,957</td></tr><tr><td>Accor hotels</td><td>315</td><td>660</td></tr><tr><td>EY</td><td>221</td><td>545</td></tr><tr><td>Hewlett Packard Enterprise</td><td>163</td><td>1,182</td></tr><tr><td>PwC</td><td>143</td><td>567</td></tr><tr><td>GE Vernova</td><td>93</td><td>804</td></tr><tr><td>Ebizon</td><td>87</td><td>126</td></tr><tr><td>Eurofins</td><td>86</td><td>400</td></tr><tr><td>DBS</td><td>85</td><td>391</td></tr><tr><td>Goldman Sachs</td><td>80</td><td>167</td></tr><tr><td>Stryker</td><td>75</td><td>169</td></tr><tr><td>JLL</td><td>74</td><td>581</td></tr><tr><td>Genpact</td><td>72</td><td>1,108</td></tr><tr><td>Asian Paints</td><td>72</td><td>307</td></tr><tr><td>Infosys</td><td>70</td><td>814</td></tr><tr><td>Abbott</td><td>65</td><td>150</td></tr><tr><td>Citi</td><td>61</td><td>470</td></tr><tr><td>PhonePe</td><td>60</td><td>175</td></tr></tbody></table></div>
+<div class="table-wrap"><table class="reftable"><thead><tr><th>Employer</th><th>Entry-level India roles live</th><th>All India roles live</th></tr></thead><tbody><tr><td>HDB Financial Services</td><td>687</td><td>3,661</td></tr><tr><td>HDFC ERGO</td><td>391</td><td>1,856</td></tr><tr><td>Accenture</td><td>327</td><td>1,957</td></tr><tr><td>Accor hotels</td><td>315</td><td>660</td></tr><tr><td>EY</td><td>221</td><td>545</td></tr><tr><td>PwC</td><td>143</td><td>567</td></tr><tr><td>Ebizon</td><td>87</td><td>126</td></tr><tr><td>Eurofins</td><td>86</td><td>400</td></tr><tr><td>DBS</td><td>85</td><td>391</td></tr><tr><td>Goldman Sachs</td><td>80</td><td>167</td></tr><tr><td>Stryker</td><td>75</td><td>169</td></tr><tr><td>JLL</td><td>74</td><td>581</td></tr><tr><td>Genpact</td><td>72</td><td>1,108</td></tr><tr><td>Asian Paints</td><td>72</td><td>307</td></tr><tr><td>Infosys</td><td>70</td><td>814</td></tr><tr><td>Abbott</td><td>65</td><td>150</td></tr><tr><td>Citi</td><td>61</td><td>470</td></tr><tr><td>PhonePe</td><td>60</td><td>175</td></tr><tr><td>Hewlett Packard Enterprise</td><td>60</td><td>429</td></tr><tr><td>Bosch India</td><td>59</td><td>684</td></tr></tbody></table></div>
 <p>Source: Employed index, India roles live 5 November to 5 December 2026. Entry-level = internship, new grad or junior, as tagged by Employed.</p>
 <h2 id="2-what-the-list-tells-you" class="blog-heading"><a href="#2-what-the-list-tells-you" class="heading-anchor" aria-hidden="true">#</a> 2. What the list tells you</h2>
 <p><strong>The largest fresher pools are outside software.</strong> HDB Financial Services&#x27; entry-level roles in the Employed index are mostly collection associate roles; HDFC ERGO&#x27;s are mostly assistant agency manager roles, which recruit and support insurance agents; Accor&#x27;s are guest service and front-office roles. If you are open to customer-facing or field roles, these employers post far more openings than any single tech firm.</p>
 <p><strong>The Big Four are steady entry-level hirers.</strong> EY (221) and PwC (143) both rank in the top 10 of the Employed index for entry-level India roles, mostly consulting, advisory and audit support roles.</p>
 <p><strong>Banks and global firms hire freshers in their Indian centres.</strong> Goldman Sachs (80 of its 167 India roles), DBS (85), Citi (61) and JPMorgan Chase (58) all had entry-level roles live in the Employed index. For Goldman Sachs, nearly half of its India postings were entry-level.</p>
-<p><strong>The top 10 account for about a quarter of all entry-level roles.</strong> In the Employed index, the 10 largest entry-level posters accounted for 26.1% of the total, so a hiring push at one of them noticeably moves the national count.</p>
+<p><strong>The top 10 account for about a quarter of all entry-level roles.</strong> In the Employed index, the 10 largest entry-level posters accounted for 25.7% of the total, so a hiring push at one of them noticeably moves the national count.</p>
 <h2 id="3-how-to-use-a-list-like-this" class="blog-heading"><a href="#3-how-to-use-a-list-like-this" class="heading-anchor" aria-hidden="true">#</a> 3. How to use a list like this</h2>
 <ol><li>Shortlist five employers whose entry-level roles match what you can do, not just famous names.</li><li>Go to each employer&#x27;s own careers page and set an alert there, or follow them on Employed.</li><li>Read what their recent entry-level postings ask for, and shape your resume to that.</li></ol>
 <h2 id="4-who-is-missing-and-why" class="blog-heading"><a href="#4-who-is-missing-and-why" class="heading-anchor" aria-hidden="true">#</a> 4. Who is missing, and why</h2>

@@ -195,201 +195,6 @@ TOOLS = [
                         "required": ["name"]},
     },
     {
-        "name": "market_signal",
-        "title": "Hiring market signals",
-        "annotations": {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False},
-        "description": "Aggregate hiring-market intelligence derived from the whole "
-                       "index, for analysts. Only available to organisation accounts; "
-                       "other accounts get an explanatory message. Signals and their "
-                       "arguments: overview (none); technologies (none); vendors (category); "
-                       "flow (company optional, weeks; counts roles by the employer's posting "
-                       "date and covers at most the last 45 days, because older weeks of "
-                       "postings that are no longer live are missing); india, gcc, semis, "
-                       "baskets, it_services (none); quant (city optional); sector (tickers, "
-                       "comma-separated); function_mix (ticker). The index holds live postings "
-                       "only, so year-over-year hiring trends and visa-sponsorship history are "
-                       "not available.",
-        "inputSchema": {
-            "type": "object",
-            "properties": {
-                "signal": {"type": "string", "description": "Which signal to fetch.",
-                           "enum": ["overview", "technologies", "vendors", "flow", "india", "gcc",
-                                    "quant", "it_services", "semis", "baskets", "sector",
-                                    "function_mix"]},
-                "company": {"type": "string"}, "city": {"type": "string"},
-                "category": {"type": "string"}, "ticker": {"type": "string"},
-                "tickers": {"type": "string", "description": "Comma-separated."},
-                "weeks": {"type": "integer"},
-            },
-            "required": ["signal"],
-        },
-    },
-    {
-        "name": "hiring_intel",
-        "title": "Hiring intelligence by ticker, employer, country or function",
-        "annotations": {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False},
-        "description": "Daily hiring panel for analysts: chained same-store indices (careers boards we "
-                       "added or repaired are excluded, so a coverage change never reads as hiring). "
-                       "Only available to organisation accounts. Endpoints: tickers (every mapped "
-                       "ticker with open roles and change); series (one entity, a dimension or the "
-                       "market over time); compare (up to eight entities); movers (largest surges and "
-                       "declines; group company, ticker, sector, industry, cap_band, employee_band "
-                       "or market); sectors (every sector, industry, market-cap band or employee "
-                       "band with change); geography; visa and visa_series (stated sponsorship "
-                       "only); visa_breaks (dated shifts in the stated sponsorship share per "
-                       "country, same-store, with a bootstrap p-value; at=YYYY-MM-DD tests a known "
-                       "date); skills (share-of-mentions momentum); skill_trends (emerging, "
-                       "declining and new skills, or vendor share within a category); lifecycle "
-                       "(days open, repost rate; needs entity); signals (change over 7/28/90 days on the same employers, and dated events that survived a test against every listed name, each with its q-value; needs entity); earnings (hiring before each "
-                       "earnings report, next to the share move; descriptive only). Persona analytics "
-                       "from the live index (filters: country, state, city, region, function, category, seniority, "
-                       "education, yoe, career_level entry|mid|experienced, arrangement, skill, entity, "
-                       "sector, funding_stage, listed, hq): lm_meta (vocabularies, presets), lm_breakdown "
-                       "(by=dim[,dim2]), lm_skills, lm_concepts (c=Name:kw1|kw2), lm_curriculum "
-                       "(taught= or programme=), lm_employers, lm_flow (weekly first-seen postings with a "
-                       "labelled damped-trend forecast), lm_region, lm_regions, lm_fdi, lm_clusters, "
-                       "lm_coverage (what a region's figures rest on; read base.grade before quoting a share), "
-                       "lm_changes (companies=, days=), lm_portfolio (companies=), lm_company (company=, postings=), lm_peers (company=), lm_screener, lm_market_map (kw=), "
-                       "lm_radar, lm_search (typeahead: kind=company|location|skill|sector, q=), lm_resolve and "
-                       "lm_portfolio_skills (companies= or companies_nl=, up to 500), lm_concept_check "
-                       "(one concept, c=Name:kw1|kw2: count, how matched, per-keyword counts, samples), "
-                       "lm_skill_tree (skills by area; q=, sort=roles|name|new_30d). news (entity=, topic=: "
-                       "workforce news for an entity). Universities: lm_programmes (tiered catalogue), lm_programme (demand for one programme's "
-                       "graduates), lm_programme_compare, lm_unit (market-side demand for a campus/school/department you define), "
-                       "lm_unit_compare, lm_match (how a custom skill is matched), lm_skill_groups (area=, per_group=, "
-                       "q=, sort=roles|growth|name|entry). Access follows the organisation's audience "
-                       "(university, government, private_markets, public_markets): an endpoint outside it "
-                       "returns 403 audience_forbidden, an organisation with no audience yet returns 403 "
-                       "workspace_pending; the shared blocks (sectors, geography, visa*, skills, skill_trends, "
-                       "lm_meta, lm_breakdown, lm_skills, lm_concepts, lm_employers, lm_flow, lm_match, "
-                       "lm_skill_groups, lm_roles (the postings behind a number: repeat its parameters, add pick=), lm_search, lm_resolve, lm_skill_tree, lm_concept_check, news, entity) "
-                       "work in every workspace. Postings behind a view, facet counts, the company profile and "
-                       "the overview/technologies/vendors/flow signals are the search_jobs, count_jobs, "
-                       "company_profile and market_signal tools. Employer growth is null with growth_flag (new_board, thin_base, unobserved) "
-                       "when it cannot be stated; say why. visa_breaks rows carry coverage: a break that "
-                       "coincides with our own board or re-tag events is not evidence of policy. "
-                       "Counts are live roles; new_30d is first seen by us, not posted-on; "
-                       "sourced HQ and inferred home are labelled apart. Entity keys: "
-                       "T:<ticker>, P:<parent>, S:<GICS sector>, I:<industry>, M:<market-cap band "
-                       "mega|large|mid|small|micro|nano>, E:<employee band>, C:<company> or an "
-                       "employer name; several are comma-separated.",
-        "inputSchema": {
-            "type": "object",
-            "properties": {
-                "endpoint": {"type": "string", "description": "Which view to fetch.",
-                             "enum": ["tickers", "series", "compare", "movers", "sectors", "geography",
-                                      "visa", "visa_series", "visa_breaks", "skills", "skill_trends", "lifecycle", "signals", "screener",
-                                      "earnings", "entity", "news",
-                                      "lm_meta",
-                                      "lm_breakdown",
-                                      "lm_skills",
-                                      "lm_concepts",
-                                      "lm_curriculum",
-                                      "lm_employers",
-                                      "lm_flow",
-                                      "lm_region",
-                                      "lm_regions",
-                                      "lm_fdi",
-                                      "lm_clusters",
-                                      "lm_coverage",
-                                      "lm_portfolio",
-                                      "lm_changes",
-                                      "lm_company",
-                                      "lm_peers",
-                                      "lm_screener",
-                                      "lm_market_map",
-                                      "lm_radar",
-                                      "lm_programmes",
-                                      "lm_programme",
-                                      "lm_programme_compare",
-                                      "lm_unit",
-                                      "lm_unit_compare",
-                                      "lm_match",
-                                      "lm_skill_groups", "lm_roles",
-
-                                      "lm_search",
-                                      "lm_resolve",
-                                      "lm_portfolio_skills",
-                                      "lm_concept_check",
-                                      "lm_skill_tree"]},
-                "entity": {"type": "string", "description": "T:NVDA, P:Alphabet, C:Stripe or an "
-                           "employer name; comma-separated for compare."},
-                "days": {"type": "integer", "description": "Window in days (trial orgs: 30 at most)."},
-                "dim": {"type": "string", "enum": ["total", "country", "city", "function", "seniority", "skill"]},
-                "key": {"type": "string", "description": "Value of dim, e.g. india or engineering."},
-                "kind": {"type": "string", "description": "movers: what moved (same values as dim); lm_search: company, location, city, country, skill or sector."},
-                "group": {"type": "string", "enum": ["company", "ticker", "sector", "industry",
-                                                     "cap_band", "employee_band", "funding_stage", "market"]},
-                "level": {"type": "string", "description": "geography: country or city. sectors: "
-                          "sector, industry, cap_band or employee_band.",
-                          "enum": ["country", "city", "sector", "industry", "cap_band", "employee_band",
-                                   "funding_stage"]},
-                "category": {"type": "string", "description": "skill_trends: vendor category, e.g. "
-                             "data_platform, cloud, bi, crm; returns vendor share within it."},
-                "min_mentions": {"type": "integer", "description": "skill_trends: ignore thinner skills."},
-                "country": {"type": "string"},
-                "at": {"type": "string", "description": "visa_breaks: a date (YYYY-MM-DD) to test "
-                       "instead of searching for the break."},
-                "skills": {"type": "string", "description": "Comma-separated, e.g. python,rust."},
-                "limit": {"type": "integer"},
-                "career_level": {"type": "string", "enum": ["entry", "mid", "experienced"],
-                                 "description": "lm_*: entry (intern, new grad, junior), mid or experienced."},
-                "function": {"type": "string", "description": "lm_*: taxonomy root, e.g. engineering."},
-                "seniority": {"type": "string", "description": "lm_*: role type, e.g. junior, senior."},
-                "education": {"type": "string"}, "yoe": {"type": "string", "description": "lm_*: 0-1, 2-4, 5-9, 10+."},
-                "arrangement": {"type": "string"}, "skill": {"type": "string", "description": "lm_*: any-of skills."},
-                "city": {"type": "string"},
-                "state": {"type": "string", "description": "lm_*: India or US state, e.g. in-ka, us-tx or its name."},
-                "region": {"type": "string", "description": "lm_*: any of these places together, "
-                           "e.g. state:in-ka,city:hosur or country:india."},
-                "sector": {"type": "string"},
-                "funding_stage": {"type": "string"}, "listed": {"type": "string", "description": "listed, private, unknown."},
-                "hq": {"type": "string", "description": "lm_*: sourced headquarters country."},
-                "by": {"type": "string", "description": "lm_breakdown: dimension(s), e.g. country,function. "
-                       "lm_flow: country, state, city, function, seniority, education, level or skill."},
-                "keys": {"type": "string", "description": "lm_flow: values of by."},
-                "weeks": {"type": "integer", "description": "lm_flow: history weeks (26 at most; trial orgs less)."},
-                "forecast": {"type": "integer", "description": "lm_flow: weeks to forecast (0-12; 0 = none)."},
-                "focus": {"type": "string", "description": "lm_skills: skill for co-occurrence."},
-                "c": {"type": "string", "description": "lm_concepts: Name:kw1|kw2;preset_id. lm_concept_check: exactly one."},
-                "topic": {"type": "string", "description": "news: topic filter."},
-                "pick": {"type": "string", "description": "lm_roles: what to narrow to, as dim:value (city:pune, skill:docker, company:Name) or new, abroad, visa_stated."},
-                "basis": {"type": "string", "description": "lm_roles, lm_programme: pin a widening step (widening.used of the answer being opened)."},
-                "area": {"type": "string", "description": "lm_skill_groups: one skill area."},
-                "per_group": {"type": "integer", "description": "lm_skill_groups: skills per area (400 at most)."},
-                "taught": {"type": "string", "description": "lm_curriculum: comma-separated skills taught."},
-                "programme": {"type": "string", "description": "lm_curriculum, lm_programme: preset id from lm_meta or catalogue id from lm_programmes."},
-                "programmes": {"type": "string", "description": "lm_programme_compare: comma-separated catalogue ids (2 to 6)."},
-                "unit": {"type": "string", "description": "lm_unit: Label~city1+city2~prog1+prog2."},
-                "units": {"type": "string", "description": "lm_unit_compare: unit specs separated by |."},
-                "terms": {"type": "string", "description": "lm_match: comma-separated skills or keywords."},
-                "plevel": {"type": "string", "enum": ["certificate", "diploma", "ug", "pg", "doctoral"], "description": "Programme level (not career_level)."},
-                "company": {"type": "string", "description": "lm_peers: employer or entity key."},
-                "companies": {"type": "string", "description": "lm_portfolio, lm_radar, lm_resolve, lm_portfolio_skills: comma-separated (up to 500)."},
-                "companies_nl": {"type": "string", "description": "Same, one name per line (names with commas)."},
-                "q": {"type": "string", "description": "lm_search: text to find. lm_skill_tree, lm_skill_groups: name filter."},
-                "offset": {"type": "integer", "description": "lm_portfolio: first company of the page."},
-                "page_size": {"type": "integer", "description": "lm_portfolio: companies per page (<=100)."},
-                "peers": {"type": "string", "description": "lm_peers: employers; lm_fdi: regions "
-                          "country:us,state:in-tn; lm_regions: auto."},
-                "regions": {"type": "string", "description": "lm_regions: country:india,state:in-ka,city:bengaluru."},
-                "kw": {"type": "string", "description": "lm_market_map, lm_radar: skills, phrases or preset ids."},
-                "candidates": {"type": "string", "enum": ["country", "state", "city"]},
-                "within": {"type": "string", "description": "lm_clusters: country for state or city candidates."},
-                "sort": {"type": "string", "description": "lm_skill_tree: roles|name|new_30d. lm_skill_groups: roles|growth|name|entry."}, "min_roles": {"type": "integer"},
-                "industry": {"type": "string"}, "cap_band": {"type": "string"}, "employee_band": {"type": "string"},
-                "min_base": {"type": "integer", "description": "movers, lm_screener, lm_radar: smallest base "
-                             "a change is stated on."},
-                "min_peer_roles": {"type": "integer", "description": "lm_fdi: prospect threshold."},
-                "w_demand": {"type": "number", "description": "lm_clusters: score weight."},
-                "w_growth": {"type": "number"}, "w_experienced": {"type": "number"},
-                "w_competition": {"type": "number", "description": "lm_clusters: more employers rank higher."},
-                "w_balance": {"type": "number", "description": "lm_clusters: not dominated by one employer."},
-            },
-            "required": ["endpoint"],
-        },
-    },
-    {
         "name": "export_jobs",
         "title": "Export jobs to a file",
         "annotations": {"readOnlyHint": False, "destructiveHint": True, "idempotentHint": True, "openWorldHint": False},
@@ -575,6 +380,188 @@ TOOLS = [
     },
 ]
 
+# -- hiring intelligence: one tool per operation --------------------------------------------
+# Directories reject a tool that picks its operation from an argument, so every /v1/intel
+# view and /v1/signals view is its own tool with only the arguments that view reads.
+def _s(description: str = "", **kw) -> dict:
+    return {"type": "string", **({"description": description} if description else {}), **kw}
+
+
+def _i(description: str = "") -> dict:
+    return {"type": "integer", **({"description": description} if description else {})}
+
+
+def _n(description: str) -> dict:
+    return {"type": "number", "description": description}
+
+
+_P = {
+    "entity": _s("T:<ticker>, P:<parent>, S:<sector>, I:<industry>, M:<market-cap band>, "
+                 "E:<employee band>, C:<company> or an employer name; several are comma-separated."),
+    "key": _s("Value of dim, e.g. india or engineering."),
+    "days": _i("Window in days (trial organisations: 30 at most)."),
+    "dim": _s("Breakdown dimension.", enum=["total", "country", "city", "function", "seniority", "skill"]),
+    "country": _s("Country, e.g. india."), "city": _s("City."),
+    "limit": _i("Rows to return."), "min_roles": _i("Smallest number of live roles to include."),
+    "min_base": _i("Smallest base a change is stated on."),
+    "sort": _s("Sort order."), "sector": _s("Sector."),
+    "category": _s("Vendor category, e.g. data_platform, cloud, bi, crm."),
+    "weeks": _i("Weeks of history."),
+    "kw": _s("Skills, phrases or preset ids, comma-separated."),
+    "companies": _s("Company names, comma-separated (up to 500)."),
+    "companies_nl": _s("Company names, one per line (for names with commas; up to 500)."),
+    "q": _s("Text to find."),
+    "c": _s("Concept as Name:kw1|kw2 or a preset id; several separated by ;."),
+    "function": _s("Taxonomy root, e.g. engineering."),
+    "seniority": _s("Role type, e.g. junior, senior."),
+    "education": _s("Education requirement."), "yoe": _s("Experience band: 0-1, 2-4, 5-9 or 10+."),
+    "arrangement": _s("Work arrangement: remote, hybrid or onsite."),
+    "skill": _s("Skills, comma-separated; a role matching any one counts."),
+    "career_level": _s("entry (intern, new grad, junior), mid or experienced.",
+                       enum=["entry", "mid", "experienced"]),
+    "industry": _s("Industry."), "funding_stage": _s("Funding stage."),
+    "listed": _s("listed, private or unknown."), "hq": _s("Headquarters country."),
+    "cap_band": _s("Market-cap band: mega, large, mid, small, micro or nano."),
+    "employee_band": _s("Employee band, e.g. 10,001+."),
+    "plevel": _s("Programme level.", enum=["certificate", "diploma", "ug", "pg", "doctoral"]),
+}
+
+# The live-index filters most persona views accept.
+_FILTERS_LM = ("country", "state", "city", "region", "function", "category", "seniority", "education", "yoe",
+               "career_level", "arrangement", "skill", "entity", "sector", "industry",
+               "funding_stage", "listed", "hq", "cap_band", "employee_band")
+
+# (tool name, endpoint, title, description, parameters, required)
+_INTEL = [
+    ("intel_tickers", "tickers", "Hiring by ticker", "Every mapped stock ticker with open roles and same-store change.", ("days",), ()),
+    ("intel_resolve_entity", "entity", "Resolve an entity key", "Lists the employers behind one entity key, such as a ticker, sector or industry.", ("entity",), ("entity",)),
+    ("intel_sectors", "sectors", "Hiring by sector or band", "Every sector, industry, market-cap band, employee band or funding stage with open roles and same-store change.", ("days", "level"), ()),
+    ("intel_series", "series", "Daily hiring index", "Daily same-store hiring index for one entity, a dimension or the whole market.", ("entity", "days", "dim", "key"), ()),
+    ("intel_compare", "compare", "Compare hiring across entities", "Same-store hiring of up to eight entities on one axis, with their function mix.", ("entity", "days", "dim", "key"), ("entity",)),
+    ("intel_movers", "movers", "Largest hiring surges and declines", "Largest same-store surges and declines by company, ticker, sector, industry, band or market.", ("kind", "group", "days", "key", "min_base", "limit", "entity", "include_coverage"), ()),
+    ("intel_geography", "geography", "Where an entity hires", "Countries or cities where an entity or the whole market is hiring.", ("entity", "days", "level"), ()),
+    ("intel_visa", "visa", "Stated visa sponsorship", "Share of live roles that state visa sponsorship or refuse it, by country, company, ticker or function. Inferred likelihood is reported separately.", ("group", "country", "min_roles", "limit", "entity"), ()),
+    ("intel_visa_history", "visa_series", "Visa sponsorship over time", "Stated visa sponsorship share over time.", ("entity", "country", "days"), ()),
+    ("intel_visa_breaks", "visa_breaks", "Shifts in visa sponsorship", "Dated shifts in the stated sponsorship share per country (country=* for the market), same-store, with a bootstrap p-value and coverage events on our side.", ("country", "entity", "days", "min_roles", "at", "limit"), ()),
+    ("intel_skill_momentum", "skills", "Momentum of named skills", "Share-of-mentions momentum for the skills given.", ("skills", "entity", "days"), ("skills",)),
+    ("intel_skill_trends", "skill_trends", "Emerging and declining skills", "Emerging, declining and new skills by share of all mentions; with a vendor category, vendor share within it.", ("days", "limit", "min_mentions", "entity", "category"), ()),
+    ("intel_lifecycle", "lifecycle", "Posting lifecycle", "Days open, same-day closes and repost rate for an entity.", ("entity", "days"), ("entity",)),
+    ("intel_ticker_screener", "screener", "Ticker hiring screener", "Tickers ranked by same-store hiring change, with universe and sector percentiles.", ("days", "min_roles", "sector", "country", "index", "sort", "limit"), ()),
+    ("intel_hiring_signals", "signals", "Hiring momentum and events", "Hiring momentum (7, 28 and 90 day change, z-score) and dated events such as surge, freeze or mass removal for an entity.", ("entity", "days"), ("entity",)),
+    ("intel_earnings_study", "earnings", "Hiring before earnings", "Hiring before each earnings report next to the share move. Descriptive only.", (), ()),
+    ("intel_workforce_news", "news", "Workforce news", "Recent workforce news headlines for an entity, from a public news feed.", ("entity", "name", "topic"), ()),
+    ("intel_vocabularies", "lm_meta", "Persona analytics vocabularies", "Vocabularies with live counts, concept and programme presets and limits.", (), ()),
+    ("intel_breakdown", "lm_breakdown", "Pivot of live roles", "Live roles grouped by one or two dimensions.", ("by", "limit") + _FILTERS_LM, ("by",)),
+    ("intel_skill_ranking", "lm_skills", "Ranked skills in demand", "Skills ranked with share, new in 30 days, 4-week growth and top employers; focus adds co-occurrence.", ("focus", "limit", "min_roles") + _FILTERS_LM, ()),
+    ("intel_concept_demand", "lm_concepts", "Demand for concepts", "Demand for concepts built from skills or title phrases: roles, level split, countries, employers, co-skills and weekly series.", ("c",) + _FILTERS_LM, ("c",)),
+    ("intel_concept_preview", "lm_concept_check", "Preview one concept", "For one concept: the count, how it is matched, per-keyword counts, sample postings and suggestions when thin.", ("c",) + _FILTERS_LM, ("c",)),
+    ("intel_skill_tree", "lm_skill_tree", "Skills by area", "Skills grouped by skill area with live counts.", ("q", "sort") + _FILTERS_LM, ()),
+    ("intel_skill_groups", "lm_skill_groups", "Skill groups with growth", "Every tracked skill grouped by area with live roles, entry share, growth and new roles.", ("q", "sort", "per_group", "area", "min_roles") + _FILTERS_LM, ()),
+    ("intel_skill_match", "lm_match", "How skill terms are matched", "Shows how custom skills or keywords are matched: pattern, counts, sample titles and suggestions.", ("terms",) + _FILTERS_LM, ("terms",)),
+    ("intel_curriculum_coverage", "lm_curriculum", "Syllabus coverage against demand", "Compares taught skills or a preset programme with demand: coverage, missing and low-demand skills.", ("taught", "programme") + _FILTERS_LM, ()),
+    ("intel_employers", "lm_employers", "Employers ranked by hiring", "Employers ranked by roles, new roles, entry roles or same-store growth.", ("sort", "limit", "min_roles") + _FILTERS_LM, ()),
+    ("intel_weekly_flow", "lm_flow", "Weekly postings and forecast", "Weekly first-seen postings with an optional labelled damped-trend forecast.", ("by", "keys", "weeks", "forecast") + _FILTERS_LM, ()),
+    ("intel_region_scorecard", "lm_region", "Region scorecard", "Scorecard for a country or city: mix, employers, skills, foreign share, new entrants, salary medians.", _FILTERS_LM, ()),
+    ("intel_region_compare", "lm_regions", "Compare regions", "Region scorecards side by side.", ("regions",) + _FILTERS_LM, ("regions",)),
+    ("intel_foreign_employers", "lm_fdi", "Foreign employers and prospects", "Foreign employers in a region, entrants, and prospects hiring in peer regions but not there.", ("peers", "min_peer_roles") + _FILTERS_LM, ()),
+    ("intel_cluster_ranking", "lm_clusters", "Rank cluster locations", "Ranks countries or cities for a sector cluster using adjustable weights.", ("candidates", "within", "w_demand", "w_growth", "w_experienced", "w_competition") + _FILTERS_LM, ()),
+    ("intel_region_coverage", "lm_coverage", "What a region's figures rest on", "Employers and days read, what is known, who is missing and a grade for the region; read the grade before quoting a share.", _FILTERS_LM, ()),
+    ("intel_role_list", "lm_roles", "Postings behind a number", "The live postings behind a count from another view: repeat its filters and narrow with pick.", ("pick", "basis", "sort", "limit", "offset", "programme", "programmes", "unit", "kw") + _FILTERS_LM, ()),
+    ("intel_company_changes", "lm_changes", "What changed at my companies", "Dated hiring events and the largest movers for a list of up to 500 companies.", ("companies", "companies_nl", "days"), ()),
+    ("intel_company_record", "lm_company", "One company's hiring record", "Hiring history, events and, on request, the postings behind each number for one company.", ("company", "postings", "from", "to"), ("company",)),
+    ("intel_portfolio", "lm_portfolio", "Portfolio hiring profile", "Hiring profile of up to 500 companies, paged: roles, 30 and 90 day change, mix, new cities and competitors.", ("companies", "companies_nl", "offset", "page_size", "sort") + _FILTERS_LM, ()),
+    ("intel_peers", "lm_peers", "Peer benchmark", "One company against talent-overlap and same-sector peers.", ("company", "peers") + _FILTERS_LM, ("company",)),
+    ("intel_private_screener", "lm_screener", "Private employer screener", "Private employers ranked by same-store hiring growth.", ("min_base", "min_roles", "sort") + _FILTERS_LM, ()),
+    ("intel_market_map", "lm_market_map", "Employers hiring for a theme", "Maps the employers hiring for a theme.", ("kw", "min_roles", "sort") + _FILTERS_LM, ("kw",)),
+    ("intel_theme_radar", "lm_radar", "Theme and competitor radar", "Theme entrants, contracting employers and competitors hiring for a portfolio's skills.", ("kw", "companies", "min_base") + _FILTERS_LM, ()),
+    ("intel_search_entities", "lm_search", "Typeahead for names and places", "Finds employers, cities, countries, skills and sectors by name, with aliases.", ("kind", "q", "limit"), ("q",)),
+    ("intel_resolve_companies", "lm_resolve", "Resolve company names", "Resolves a pasted list of company names to employers, with a status per name.", ("companies", "companies_nl"), ()),
+    ("intel_portfolio_skills", "lm_portfolio_skills", "Skills a portfolio asks for", "Skills with lift against the market, vendor mentions, thesis keyword mentions and new roles for a set of companies.", ("companies", "companies_nl", "kw", "limit"), ()),
+    ("intel_programmes", "lm_programmes", "Programme catalogue", "Tiered catalogue of degree programmes; with id, one programme's detail and taught skills.", ("plevel", "discipline", "q", "limit", "id"), ()),
+    ("intel_programme_demand", "lm_programme", "Demand for a programme", "Demand for one programme's graduates: entry roles, education, countries, cities, employers, skill gap and entry salary.", ("programme", "taught", "pfunction", "pcategory", "plevel", "specialisation", "widen", "limit") + _FILTERS_LM, ()),
+    ("intel_programme_compare", "lm_programme_compare", "Compare programmes", "Two to six programmes side by side under the same filters.", ("programmes",) + _FILTERS_LM, ("programmes",)),
+    ("intel_unit_demand", "lm_unit", "Demand for a campus or school", "Market demand for a campus, school or department that you define.", ("unit", "programmes", "priority_cities", "taught") + _FILTERS_LM, ()),
+    ("intel_unit_compare", "lm_unit_compare", "Compare campuses or units", "Two to six units side by side and programme by programme, from market data only.", ("units",) + _FILTERS_LM, ("units",)),
+]
+
+# Arguments whose meaning differs by view.
+_PARAM_OVERRIDES = {
+    "intel_sectors": {"level": _s("Grouping.", enum=["sector", "industry", "cap_band", "employee_band", "funding_stage"])},
+    "intel_geography": {"level": _s("Grouping.", enum=["country", "city"])},
+    "intel_movers": {"kind": _s("What moved: total, country, city, function, seniority or skill."),
+                     "group": _s("What to rank.", enum=["company", "ticker", "sector", "industry", "cap_band", "employee_band", "funding_stage", "market"]),
+                     "include_coverage": {"type": "boolean", "description": "Include changes that come from our own coverage."}},
+    "intel_visa": {"group": _s("Grouping.", enum=["country", "company", "ticker", "function"])},
+    "intel_search_entities": {"kind": _s("What to search.", enum=["company", "location", "city", "country", "skill", "sector"])},
+}
+_PARAMS_EXTRA = {
+    "min_mentions": _i("Ignore skills with fewer mentions."), "at": _s("A date (YYYY-MM-DD) to test."),
+    "skills": _s("Comma-separated, e.g. python,rust."), "index": _s("Index tag, e.g. Nifty 50."),
+    "name": _s("Employer name."), "topic": _s("News topic filter."), "by": _s("Dimension or dimensions, e.g. country,function."),
+    "keys": _s("Values of the by dimension."), "forecast": _i("Weeks to forecast (0-12)."),
+    "focus": _s("Skill to show co-occurrence for."), "per_group": _i("Skills per area (400 at most)."),
+    "area": _s("One skill area."), "terms": _s("Skills or keywords, comma-separated."),
+    "taught": _s("Skills taught, comma-separated."), "programme": _s("Preset or catalogue programme id."),
+    "programmes": _s("Catalogue programme ids, comma-separated."), "regions": _s("e.g. country:india,city:bengaluru."),
+    "peers": _s("Peer employers, or for regions e.g. country:us,country:uk."),
+    "min_peer_roles": _i("Prospect threshold."), "candidates": _s("Rank countries or cities.", enum=["country", "city"]),
+    "within": _s("Country for city candidates."), "w_demand": _n("Score weight."), "w_growth": _n("Score weight."),
+    "w_experienced": _n("Score weight."), "w_competition": _n("Score weight."),
+    "offset": _i("First company of the page."), "page_size": _i("Companies per page (100 at most)."),
+    "company": _s("Employer or entity key."), "discipline": _s("Discipline."), "id": _s("Programme id."),
+    "state": _s("India or United States state, e.g. in-ka or us-tx."),
+    "region": _s("Places taken together, e.g. state:in-ka,city:hosur: a role in any of them counts once."),
+    "postings": _i("1 lists the postings behind the company's numbers."), "from": _s("First day (YYYY-MM-DD)."),
+    "to": _s("Last day (YYYY-MM-DD)."), "pick": _s("Narrow to the row or cell clicked, e.g. city:pune,skill:docker or new."),
+    "basis": _s("How the figure being opened was counted, e.g. programme categories."), "kw": _s("Theme keywords, comma-separated."),
+    "pfunction": _s("Job function for the taught skills."), "pcategory": _s("Job category for the taught skills."),
+    "specialisation": _s("Specialisation."), "widen": _s("off keeps the exact programme."),
+    "unit": _s("Label~city1+city2~prog1+prog2."), "units": _s("Unit specs separated by |."),
+    "priority_cities": _s("Cities to list first, comma-separated."),
+}
+
+# /v1/signals: (tool name, signal, title, description, parameters, required)
+_SIGNALS = [
+    ("market_overview", "overview", "Market overview", "Whole-index hiring overview.", (), ()),
+    ("market_technologies", "technologies", "Technology adoption", "Technology adoption across employers.", (), ()),
+    ("market_vendors", "vendors", "Vendor share", "Vendor share within a technology category.", ("category",), ()),
+    ("market_posting_flow", "flow", "Recent posting flow", "Weekly opened and closed postings by the employer's posting date, covering at most the last 45 days.", ("company", "weeks"), ()),
+    ("market_india", "india", "India hiring signal", "India hiring signal.", (), ()),
+    ("market_gcc", "gcc", "GCC hiring signal", "Global capability centre hiring signal.", (), ()),
+    ("market_quant", "quant", "Quant hiring signal", "Quantitative finance hiring, optionally for one city.", ("city",), ()),
+    ("market_it_services", "it_services", "IT services hiring signal", "IT services hiring signal.", (), ()),
+    ("market_semiconductors", "semis", "Semiconductor hiring signal", "Semiconductor hiring signal.", (), ()),
+    ("market_baskets", "baskets", "Ticker baskets", "Hiring across ticker baskets.", (), ()),
+    ("market_tickers", "sector", "Hiring for chosen tickers", "Hiring for a set of tickers.", ("tickers",), ("tickers",)),
+    ("market_function_mix", "function_mix", "Function mix of a ticker", "Job function mix of one ticker.", ("ticker",), ("ticker",)),
+]
+_SIGNAL_PARAMS = {"category": _P["category"], "company": _s("Employer name."), "weeks": _P["weeks"],
+                  "city": _P["city"], "tickers": _s("Comma-separated tickers."), "ticker": _s("Ticker.")}
+
+
+def _operation_tool(name, title, description, params, required, schemas, open_world=False) -> dict:
+    schema = {"type": "object", "properties": {k: schemas[k] for k in params}}
+    if required:
+        schema["required"] = list(required)
+    return {"name": name, "title": title, "description": description + " Organisation accounts only.",
+            "annotations": {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True,
+                            "openWorldHint": open_world},
+            "inputSchema": schema}
+
+
+def _intel_tool(row) -> dict:
+    name, _, title, description, params, required = row
+    schemas = {**_PARAMS_EXTRA, **_P, **_PARAM_OVERRIDES.get(name, {})}
+    return _operation_tool(name, title, description, params, required, schemas,
+                           open_world=name == "intel_workforce_news")
+
+
+INTEL_TOOLS = {row[0]: row[1] for row in _INTEL}       # tool name -> /v1/intel endpoint
+SIGNAL_TOOLS = {row[0]: row[1] for row in _SIGNALS}    # tool name -> /v1/signals signal
+_at = next(i for i, t in enumerate(TOOLS) if t["name"] == "export_jobs")
+TOOLS[_at:_at] = ([_operation_tool(r[0], r[2], r[3], r[4], r[5], _SIGNAL_PARAMS) for r in _SIGNALS]
+                  + [_intel_tool(r) for r in _INTEL])
+
 # The signed-in person's own account (/v1/me): needs a plan with API access (api_keys._require_paid),
 # never charged to the quota, and the only tools that write. Kept as a set so hosts and tests can tell them apart.
 ACCOUNT_TOOLS = frozenset({"get_my_profile", "profile_options", "update_my_profile",
@@ -614,8 +601,7 @@ _OUTPUT_SCHEMAS = {
         "top_cities": {"type": "object"}, "tech_stack": {"type": "object"},
         "longest_open_roles": {"type": "array"}, "posting_flow": {"type": "object"}},
         "required": ["company"]},
-    "market_signal": {"type": "object"},
-    "hiring_intel": {"type": "object"},
+    **{n: {"type": "object"} for n in (*SIGNAL_TOOLS, *INTEL_TOOLS)},
     "api_meta": {"type": "object"},
     "export_jobs": {"type": "object", "properties": {"written": {"type": "string"},
                                                      "bytes": {"type": "integer"}}},
@@ -809,21 +795,18 @@ def call_tool(g: Guaq, name: str, args: dict):
         return {"companies": rows}
     if name == "company_profile":
         return g.company(args["name"])
-    if name == "market_signal":
-        params = {k: v for k, v in args.items()
-                  if k in ("company", "city", "category", "ticker", "tickers", "weeks")
-                  and v}
-        return g.signal(args["signal"], **params)
-    if name == "hiring_intel":
-        allowed = next(t for t in TOOLS if t["name"] == "hiring_intel")["inputSchema"]["properties"]
-        if args.get("endpoint") not in allowed["endpoint"]["enum"]:
-            raise ValueError(f"Unknown hiring_intel endpoint {args.get('endpoint')!r}.")
-        params = {k: v for k, v in args.items() if k in allowed and k != "endpoint" and v not in (None, "")}
-        if "career_level" in params:            # `level` already means geography/sectors grouping here
+    if name in SIGNAL_TOOLS or name in INTEL_TOOLS:
+        allowed = next(t for t in TOOLS if t["name"] == name)["inputSchema"]["properties"]
+        params = {k: v for k, v in args.items() if k in allowed and v not in (None, "")}
+        if name in SIGNAL_TOOLS:
+            return g.signal(SIGNAL_TOOLS[name], **params)
+        if "career_level" in params:            # the API calls it `level`
             params["level"] = params.pop("career_level")
-        if args["endpoint"] == "entity" and "entity" in params:
-            params["key"] = params.pop("entity")
-        return g.intel(args["endpoint"], **params)
+        if params.get("include_coverage") is True:
+            params["include_coverage"] = "true"
+        if name == "intel_resolve_entity":
+            params["key"] = params.pop("entity", "")
+        return g.intel(INTEL_TOOLS[name], **params)
     if name == "export_jobs":
         path = args["path"]
         n = g.export(path, fmt=args.get("format") or "jsonl", **_filters(args))
@@ -906,9 +889,6 @@ def handle(g: Guaq, msg: dict):
                 hint = " The daily quota resets at 00:00 UTC."
             elif e.status == 401:
                 hint = " Run 'npx -y employed-mcp login' (or click Authenticate in your agent) or set GUAQ_API_KEY from https://jobs.guaqai.me/profile."
-            valid = e.payload.get("signals")
-            if valid and "Valid signals" not in hint:
-                hint += " Valid signals: " + ", ".join(valid) + "."
             return _error(f"{e}{hint}")
         except Exception as e:
             return _error(f"{type(e).__name__}: {e}")

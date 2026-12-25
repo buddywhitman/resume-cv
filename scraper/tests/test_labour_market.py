@@ -783,8 +783,7 @@ class TestSettingsAndWiring(unittest.TestCase):
             self.assertIn(name, dashboard.INTEL_TTL)
             self.assertIn(name, dashboard.INTEL_API_DOCS)
         import guaq_mcp
-        enum = next(t for t in guaq_mcp.TOOLS if t["name"] == "hiring_intel")["inputSchema"]["properties"]["endpoint"]["enum"]
-        self.assertTrue(set(lm.ENDPOINTS) <= set(enum))
+        self.assertTrue(set(lm.ENDPOINTS) <= set(guaq_mcp.INTEL_TOOLS.values()))
 
     def test_persona_endpoints_reach_every_public_surface(self):
         import io
@@ -799,7 +798,7 @@ class TestSettingsAndWiring(unittest.TestCase):
         self.assertEqual(sorted(enum), sorted(dashboard.INTEL_API_DOCS))
         for name in lm.ENDPOINTS:
             self.assertIn(name, dashboard.DOCS_HTML)
-        props = next(t for t in guaq_mcp.TOOLS if t["name"] == "hiring_intel")["inputSchema"]["properties"]
+        props = {k for t in guaq_mcp.TOOLS if t["name"] in guaq_mcp.INTEL_TOOLS for k in t["inputSchema"]["properties"]}
         for p in ("city", "by", "min_base", "min_peer_roles", "w_growth", "industry", "cap_band"):
             self.assertIn(p, props)
         seen = {}

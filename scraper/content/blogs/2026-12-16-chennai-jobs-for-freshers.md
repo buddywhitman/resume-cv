@@ -5,7 +5,7 @@ description: "Chennai had 569 entry-level roles live on employer career sites in
 seo_title: "Jobs for Freshers in Chennai (December 2026)"
 seo_description: "569 entry-level roles live in Chennai from 246 employers, 20.9% of its roles. Operations, business and tech each about a fifth. Top employers and how to apply."
 published_at: "2026-12-16T08:30:00Z"
-updated_at: "2026-12-16T08:30:00Z"
+updated_at: "2026-12-25T06:00:00Z"
 author:
   name: "Guaq AI Research Team"
   role: "Career and Hiring Research"
@@ -24,7 +24,7 @@ faqs:
   - question: "How many fresher jobs are there in Chennai?"
     answer: "The Employed index recorded 569 entry-level roles in Chennai live on employer career sites between 5 November and 5 December 2026, from 246 employers: 20.9% of the 2,722 Chennai roles live in the same window."
   - question: "Which companies hire freshers in Chennai?"
-    answer: "In the Employed index snapshot, Accor hotels had the most entry-level Chennai roles (44), followed by Accenture (24), HDB Financial Services (24), Valeo (22), KLA (21) and Hitachi (19)."
+    answer: "In the Employed index snapshot, Accor hotels had the most entry-level Chennai roles (44), followed by Accenture (24), HDB Financial Services (24), Valeo (22), Hitachi (19) and KLA (18)."
   - question: "Are Chennai fresher jobs mostly IT?"
     answer: "No. In the Employed index, Chennai's entry-level roles split almost evenly: business 20.0%, operations 18.8% and tech 18.8%, with hardware engineering at 9.0%."
 cross_links:
@@ -39,6 +39,8 @@ data_sources:
 **Chennai's fresher market is the most evenly balanced of India's big cities, and the most office-based.** In the Employed index, 569 entry-level Chennai roles were live on employer career sites between 5 November and 5 December 2026, from 246 employers, 20.9% of the city's live roles. They split almost equally between business (20.0%), operations (18.8%) and tech (18.8%).
 
 Checked on 5 December 2026.
+
+*Corrected 25 December 2026: some employers list one job requisition on several career sites, which had inflated employer counts on this page. The named-employer counts now count each requisition once. Other totals may still include repeats.*
 
 ## 1. The size of the market
 
@@ -63,7 +65,7 @@ Hardware engineering made up 9.0% of Chennai's entry-level roles in the Employed
 
 ## 3. Who posts the most
 
-Accor hotels posted the most entry-level Chennai roles in the Employed index (44), followed by Accenture (24), HDB Financial Services (24), Valeo (22), KLA (21), Hitachi (19), GE Vernova (12) and Hewlett Packard Enterprise (12). Auto components (Valeo), semiconductor equipment (KLA) and energy (GE Vernova, Hitachi) stand out.
+Accor hotels posted the most entry-level Chennai roles in the Employed index (44), followed by Accenture (24), HDB Financial Services (24), Valeo (22), Hitachi (19) and KLA (18). Auto components (Valeo), semiconductor equipment (KLA) and energy (Hitachi) stand out.
 
 ## 4. Office-based by default
 

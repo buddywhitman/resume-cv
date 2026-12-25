@@ -3,9 +3,9 @@ title: "Mechanical, Civil and Electrical Jobs for Freshers in India: Where Core 
 slug: "core-engineering-jobs-for-freshers-india"
 description: "119 entry-level mechanical, civil and electrical engineering roles were live on employer career sites in India in the month to 5 December 2026. Who hires, what they ask, and diploma routes."
 seo_title: "Core Engineering Jobs for Freshers in India"
-seo_description: "119 entry-level mechanical, civil and electrical roles live in India: employers (GE Vernova, WSP, Konecranes, BHEL), skills (AutoCAD) and diploma routes."
+seo_description: "119 entry-level mechanical, civil and electrical roles live in India: employers (WSP, GE Vernova, Konecranes, BHEL), skills (AutoCAD) and diploma routes."
 published_at: "2026-12-12T13:30:00Z"
-updated_at: "2026-12-12T13:30:00Z"
+updated_at: "2026-12-25T06:00:00Z"
 author:
   name: "Guaq AI Research Team"
   role: "Career and Hiring Research"
@@ -25,7 +25,7 @@ faqs:
   - question: "Are there core engineering jobs for freshers in India?"
     answer: "Yes, but fewer than in software. In the Employed index, 119 entry-level India roles with mechanical, civil, electrical, production or maintenance engineer titles were live on employer career sites between 5 November and 5 December 2026, out of 967 in that family (12.3%)."
   - question: "Which companies hire mechanical and electrical freshers?"
-    answer: "In the Employed index snapshot, GE Vernova had the most entry-level core engineering roles (14), followed by WSP (11), Konecranes (9) and Bharat Heavy Electricals (5)."
+    answer: "In the Employed index snapshot, WSP had the most entry-level core engineering roles (11), followed by GE Vernova (9), Konecranes (9) and Bharat Heavy Electricals (5)."
   - question: "Can diploma holders get core engineering jobs?"
     answer: "Yes. In the Employed index, 20.2% of entry-level core engineering postings stated a diploma as the education requirement, the highest diploma share of any role family measured."
 cross_links:
@@ -37,20 +37,22 @@ data_sources:
   - "Employed index snapshot: India roles live on employer career sites 5 November to 5 December 2026 with mechanical, civil, electrical, production or maintenance engineer titles"
 ---
 
-**Core engineering still hires freshers in India, mostly through energy, infrastructure and industrial firms.** In the Employed index, 119 entry-level India roles with mechanical, civil, electrical, production or maintenance engineering titles were live on employer career sites between 5 November and 5 December 2026, out of 967 in that family (12.3%). GE Vernova, WSP, Konecranes and Bharat Heavy Electricals posted the most.
+**Core engineering still hires freshers in India, mostly through energy, infrastructure and industrial firms.** In the Employed index, 119 entry-level India roles with mechanical, civil, electrical, production or maintenance engineering titles were live on employer career sites between 5 November and 5 December 2026, out of 967 in that family (12.3%). WSP, GE Vernova, Konecranes and Bharat Heavy Electricals posted the most.
 
 Checked on 5 December 2026.
+
+*Corrected 25 December 2026: some employers list one job requisition on several career sites, which had inflated employer counts on this page. The named-employer counts now count each requisition once. Other totals may still include repeats.*
 
 ## 1. Who hires
 
 | Employer | Entry-level core engineering roles live |
 |---|---|
-| GE Vernova | 14 |
 | WSP | 11 |
+| GE Vernova | 9 |
 | Konecranes | 9 |
 | Bharat Heavy Electricals | 5 |
 
-Source: Employed index, entry-level India core engineering roles, live 5 November to 5 December 2026. Mott MacDonald, AECOM, Hitachi and Medtronic had four each.
+Source: Employed index, entry-level India core engineering roles, live 5 November to 5 December 2026. Mott MacDonald, AECOM and Hitachi had four each.
 
 Energy equipment (GE Vernova, BHEL), infrastructure consultancies (WSP, Mott MacDonald, AECOM) and industrial machinery (Konecranes) make up most of the list. Infrastructure consultancies hire civil and electrical design engineers; equipment makers hire for design, production and service.
 

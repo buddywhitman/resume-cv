@@ -254,8 +254,14 @@ summary { cursor: pointer; font-weight: 800; }
   .site-nav a { display: none; }
   .header-inner { flex-wrap: nowrap; min-height: 4rem; gap: .6rem; }
   .brand-name { font-size: 1.2rem; }
-  .brand, .brand-product { white-space: nowrap; }
+  .brand, .brand-product, .site-header button { white-space: nowrap; }
+  .brand { gap: .45rem; }
+  .brand-product { font-size: .76rem; padding-left: .45rem; }
+  .site-header button { padding-inline: .7rem; }
   .row > label { max-width: 100%; }
+}
+@media (max-width: 23rem) {
+  .brand-product { display: none; }          /* 360 px phones: the logo and Sign in come first */
 }
 @media (max-width: 62rem) {
   .board { grid-template-columns: minmax(0, 1fr); }

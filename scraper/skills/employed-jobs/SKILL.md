@@ -21,8 +21,8 @@ Every row comes from a real employer careers board that was verified live, so th
 | `get_job` | One posting in full by id. |
 | `list_companies` | Employers with live role counts, same filters as search. |
 | `company_profile` | One employer's role mix, seniority mix, locations, technologies and posting flow. |
-| `market_signal` | Aggregate hiring intelligence. Needs an organisation plan; say so plainly if refused. |
-| `hiring_intel` | Organisation accounts on the hosted connector: same-store trends, and persona analytics `lm_*` for universities, government, private-markets investors and public-markets analysts. Each audience sees only its own endpoints (403 `audience_forbidden` or `workspace_pending` otherwise). Use the `hiring-intelligence` skill for the vocabulary, per-audience workflows and fact-versus-deduction rules. |
+| `market_*` | Index-wide hiring signals, one tool each (overview, technologies, vendors, posting flow, India, GCC, quant and others). Needs an organisation plan; say so plainly if refused. |
+| `intel_*` | Organisation accounts: same-store trends and persona analytics, one tool per view. Each audience sees only its own views (403 `audience_forbidden` or `workspace_pending` otherwise). The `hiring-intelligence` skill lists every tool. |
 | `export_jobs` | Whole result set to a file. Needs a higher plan; only write to a path the user approved. |
 
 The person's own Employed account (never counted against the search quota):
