@@ -8,6 +8,7 @@ require unit-tests to succeed, and the hash must cover exactly the paths the wor
 (a watched path left out of the hash would let an untested change deploy).
 """
 import re
+import sys
 import unittest
 from pathlib import Path
 
@@ -44,10 +45,25 @@ class AlreadyTestedGate(unittest.TestCase):
             self.assertIn("steps.prior.outputs.tested != 'true'", step, step[:60])
 
     def test_suites_skip_only_on_the_output(self):
-        for name in ("integration-tests", "browser-e2e"):
+        for name in ("integration-tests", "browser-shard"):
             job = _job(self.wf, name)
             self.assertIn("needs: unit-tests", job)
             self.assertIn("needs.unit-tests.outputs.heavy != 'skip'", job)
+
+    def test_browser_e2e_is_green_only_when_every_shard_is(self):
+        job = _job(self.wf, "browser-e2e")
+        self.assertIn("needs: browser-shard", job)
+        self.assertIn('test "${{ needs.browser-shard.result }}" = success', job)
+        self.assertIn("needs.browser-shard.result != 'skipped'", job)
+
+    def test_the_shards_run_every_suite_exactly_once(self):
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import run_browser_e2e as r
+        wf_shards = int(re.search(r"--shard \$\{\{ matrix\.shard \}\}/(\d+)", self.wf).group(1))
+        self.assertIn("shard: [%s]" % ", ".join(str(i) for i in range(1, wf_shards + 1)), self.wf)
+        parts = [r.shard_of(r.BROWSER_SUITES, i, wf_shards) for i in range(1, wf_shards + 1)]
+        self.assertEqual(sorted(s for p in parts for s in p), sorted(r.BROWSER_SUITES))
+        self.assertTrue(all(parts))
 
     def test_deploy_still_requires_unit_tests_success(self):
         deploy = _job(self.wf, "deploy")

@@ -254,7 +254,9 @@ jobs:
         run: |
           if [ -s "$QUERY_CAPTURE" ]; then python tests/check_query_plans.py "$QUERY_CAPTURE"; else echo "nothing captured"; fi
 
-  browser-e2e:
+  # The browser suites in parallel parts, each with its own database (public repo: hosted minutes are
+  # free). `browser-e2e` below is the one name that deploys and the already-tested check read.
+  browser-shard:
     # Pinned to 22.04, not ubuntu-latest (now 24.04/"noble") - Playwright 1.40.0 (matching
     # the version pinned in deployment/Dockerfile and requirements.txt) tries to apt-get
     # install libasound2, which noble renamed to libasound2t64 and has no install
@@ -286,7 +288,11 @@ jobs:
           || contains(toJSON(github.event.commits.*.added), 'scraper/tests/')
           || contains(toJSON(github.event.commits.*.removed), 'scraper/'))
     runs-on: ${{ (vars.CI_HOSTED == 'true' || github.actor == 'dependabot[bot]') && 'ubuntu-22.04' || fromJSON(vars.CI_RUNNER || '"ubuntu-22.04"') }}
-    # Normally ~5 billed minutes; a hung Playwright page must not burn the default 360.
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    # A few minutes a shard; a hung Playwright page must not burn the default 360.
     timeout-minutes: 35
 
     services:
@@ -359,11 +365,11 @@ jobs:
           PERF_JSON: ${{ github.workspace }}/perf-budget.json
         run: |
           if [ "${{ github.event_name }}" = "pull_request" ]; then
-            python tests/run_browser_e2e.py --changed-from HEAD^1
+            python tests/run_browser_e2e.py --shard ${{ matrix.shard }}/4 --changed-from HEAD^1
           else
-            python tests/run_browser_e2e.py
+            python tests/run_browser_e2e.py --shard ${{ matrix.shard }}/4
           fi
-          python -m unittest tests.test_routing_e2e -v
+          if [ "${{ matrix.shard }}" = "1" ]; then python -m unittest tests.test_routing_e2e -v; fi
 
       - name: Query plans (every request-path query can use an index; no query-per-row)
         working-directory: scraper
@@ -374,7 +380,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: site-qa-screenshots
+          name: site-qa-screenshots-${{ matrix.shard }}
           path: qa-shots
           retention-days: 7
           if-no-files-found: ignore
@@ -383,10 +389,20 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: perf-budget
+          name: perf-budget-${{ matrix.shard }}
           path: perf-budget.json
           retention-days: 30
           if-no-files-found: ignore
+
+  browser-e2e:
+    needs: browser-shard
+    # Skipped with the shards (no full-ci label, nothing they cover); otherwise red unless all passed.
+    if: always() && needs.browser-shard.result != 'skipped'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Every browser shard passed
+        run: test "${{ needs.browser-shard.result }}" = success
 
   deploy:
     # Runs only for a real push to main, after the test jobs above are green. This job
