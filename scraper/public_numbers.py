@@ -23,6 +23,7 @@ Definitions (docs/dashboard.md, "Public numbers", repeats them):
 from __future__ import annotations
 
 import datetime
+import time
 
 SNAPSHOT = {
     "as_of": "2026-12-02",
@@ -43,8 +44,34 @@ def boards_phrase(snapshot: dict | None = None) -> str:
     return f"over {_round_down(s['boards']):,} employer boards ({s['as_of_label']})"
 
 
-def build(cur) -> dict:
-    """The live set. Raises on a failed read: the caller reports absent, never a number."""
+BOARDS_SQL = "SELECT COUNT(DISTINCT target_id) FROM jobs WHERE is_active = TRUE AND is_aggregator IS NOT TRUE"
+_BOARDS = {"n": None, "at": 0.0}
+BOARDS_TTL_S = 6 * 3600
+
+
+def boards_live(cur) -> int:
+    """Employer boards holding a live posting. The feed index does not carry target_id, so this
+    is one scan, kept for six hours: boards are added weekly, not by the minute."""
+    if _BOARDS["n"] is None or time.time() - _BOARDS["at"] > BOARDS_TTL_S:
+        cur.execute(BOARDS_SQL)
+        _BOARDS["n"], _BOARDS["at"] = cur.fetchone()[0], time.time()
+    return _BOARDS["n"]
+
+
+def build(cur, ix=None) -> dict:
+    """The live set. Raises on a failed read: the caller reports absent, never a number.
+    With the feed index (`ix`) the counts come from memory (live_query.py), not a table scan."""
+    if ix is not None:
+        import live_query
+        h = live_query.headline(ix, time.time())
+        cur.execute("SELECT COUNT(DISTINCT scrape_method) FROM target_health "
+                    "WHERE last_ok_at >= NOW() - INTERVAL '7 days'")
+        families = cur.fetchone()[0]
+        return {"as_of": datetime.datetime.now(datetime.timezone.utc).replace(microsecond=0).isoformat(),
+                "live_postings": h["live_postings"], "employers": h["employers"],
+                "checked_24h": h["checked_24h"], "boards_live": boards_live(cur),
+                "ats_families": families, "countries": h["countries"],
+                "fresh_24h": h["fresh_24h"], "new_direct_24h": h["new_direct_24h"]}
     out = {"as_of": datetime.datetime.now(datetime.timezone.utc).replace(microsecond=0).isoformat()}
     cur.execute(
         "SELECT COUNT(*), COUNT(DISTINCT company), "
@@ -65,17 +92,23 @@ def build(cur) -> dict:
     return out
 
 
-def build_b2b(cur) -> dict:
+def build_b2b(cur, ix=None) -> dict:
     """The live-countable figures of the B2B page (b2b_pages.LIVE_KEYS), same definitions as build()
     and the landing page: boards are distinct non-aggregator target_ids with a live posting,
     employers distinct names, location_scopes distinct country codes, panel_days distinct
     company_daily snapshot dates. Raises on a failed read; the caller keeps the dated figures."""
-    b = build(cur)
-    cur.execute("SELECT COUNT(DISTINCT target_id) FROM jobs WHERE is_active = TRUE AND is_aggregator IS NOT TRUE")
-    boards = cur.fetchone()[0]
+    b = build(cur, ix)
+    boards = b["boards_live"] if ix is not None else None
+    if boards is None:
+        cur.execute(BOARDS_SQL)
+        boards = cur.fetchone()[0]
     cur.execute("SELECT COUNT(DISTINCT snapshot_date) FROM company_daily")
     days = cur.fetchone()[0]
     # Roles first seen in the last 24 hours (scraped_at is first seen; docs/liveness.md).
+    if ix is not None:
+        return {"as_of": datetime.datetime.now(datetime.timezone.utc).date().isoformat(),
+                "live_postings": b["live_postings"], "employers": b["employers"], "boards": boards,
+                "location_scopes": b["countries"], "panel_days": days, "new_24h": b["new_direct_24h"]}
     cur.execute("SELECT COUNT(*) FROM jobs WHERE is_active = TRUE AND is_aggregator IS NOT TRUE "
                 "AND scraped_at >= NOW() - INTERVAL '24 hours'")
     new_24h = cur.fetchone()[0]

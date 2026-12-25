@@ -255,7 +255,15 @@ def _rows(cur) -> list[dict]:
     return [dict(zip(cols, r)) for r in cur.fetchall()]
 
 
-def search_jobs(conn, params: dict, max_page_size: int = 100) -> dict:
+def _mask(ix, params: dict):
+    """The feed index's answer to these filters, or None when only SQL can give it."""
+    if ix is None:
+        return None
+    import live_query
+    return live_query.api_mask(ix, params, _many, _one, _int, _date)
+
+
+def search_jobs(conn, params: dict, max_page_size: int = 100, ix=None) -> dict:
     """One page of matching jobs, plus the cursor for the next one."""
     limit = _int(params, "limit", 50) or 50
     if limit < 1:
@@ -266,6 +274,17 @@ def search_jobs(conn, params: dict, max_page_size: int = 100) -> dict:
 
     where, args = build_where(params)
     cursor = _int(params, "cursor")
+    mask = _mask(ix, params)
+    if mask is not None:
+        # Filtered in memory, then only this page's rows are read, by primary key.
+        import live_query
+        ids = live_query.page_ids(ix, mask, limit + 1, cursor)
+        with conn.cursor() as cur:
+            cur.execute(f"SELECT {_SELECT} FROM jobs j WHERE j.id = ANY(%s) AND j.is_active "
+                        "ORDER BY j.id DESC;", (ids[:limit],))
+            rows = _rows(cur)
+        return {"data": rows, "next_cursor": ids[limit - 1] if len(ids) > limit else None,
+                "has_more": len(ids) > limit}
     if cursor is not None:
         where += " AND j.id < %s"
         args.append(cursor)
@@ -284,10 +303,13 @@ def search_jobs(conn, params: dict, max_page_size: int = 100) -> dict:
     }
 
 
-def count_jobs(conn, params: dict) -> dict:
+def count_jobs(conn, params: dict, ix=None) -> dict:
     """The size of the match. Separate from search because it is the expensive half and
     most callers paging through do not want to pay for it on every page."""
     where, args = build_where(params)
+    mask = _mask(ix, params)
+    if mask is not None:
+        return {"count": int(mask.sum())}
     with conn.cursor() as cur:
         cur.execute(f"SELECT COUNT(*) FROM jobs j WHERE {where};", args)
         return {"count": cur.fetchone()[0]}
@@ -302,7 +324,7 @@ def get_job(conn, job_id: int) -> dict:
     return rows[0]
 
 
-def companies(conn, params: dict) -> dict:
+def companies(conn, params: dict, ix=None) -> dict:
     """Employers in the index, with their live role count - the list a consumer needs to
     know what `company=` accepts."""
     where, args = build_where(params)
@@ -311,6 +333,10 @@ def companies(conn, params: dict) -> dict:
         # A negative LIMIT is a Postgres error, i.e. a 500 for a caller's typo.
         raise ApiError("limit must be at least 1")
     limit = min(limit, 5000)
+    mask = _mask(ix, params)
+    if mask is not None:
+        import live_query
+        return {"data": live_query.company_counts(ix, mask, limit)}
     with conn.cursor() as cur:
         cur.execute(f"""
             SELECT j.company, COUNT(*) AS open_roles,

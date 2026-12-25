@@ -93,6 +93,7 @@ import ops_progress
 import feed_relax
 import feed_search
 import feed_index
+import live_query
 import numpy as np
 import user_notify
 import account_deletion
@@ -423,6 +424,11 @@ def _swr(key: str, max_age_s: float, build):
     return ent["data"]
 
 
+def _live_ix():
+    """The feed index snapshot now serving, or None before the first build (then SQL answers)."""
+    return FEED_INDEX.current if FEED_INDEX is not None else None
+
+
 def _build_stats_live():
     """(payload, ok). No fabricated fallback numbers: a failed read is zeros and not ok.
 
@@ -437,12 +443,16 @@ def _build_stats_live():
             conn = db_pool.getconn()
             try:
                 with conn.cursor() as cur:
-                    numbers = public_numbers.build(cur)
+                    ix = _live_ix()
+                    numbers = public_numbers.build(cur, ix)
                     total_jobs = numbers["live_postings"]
                     total_targets = numbers["employers"]
                     # Rows first seen in the last 24 hours ("fresh"), as before.
-                    cur.execute("SELECT COUNT(*) FROM jobs WHERE is_active = TRUE AND scraped_at >= NOW() - INTERVAL '24 hours';")
-                    scraped_24h = cur.fetchone()[0]
+                    if ix is not None:
+                        scraped_24h = numbers["fresh_24h"]
+                    else:
+                        cur.execute("SELECT COUNT(*) FROM jobs WHERE is_active = TRUE AND scraped_at >= NOW() - INTERVAL '24 hours';")
+                        scraped_24h = cur.fetchone()[0]
                 ok = True
             finally:
                 db_pool.putconn(conn)
@@ -2904,7 +2914,10 @@ def _live_location_options() -> list[dict]:
 def _build_location_options() -> list[dict]:
     opts = []
     try:
-        if db_pool:
+        ix, counted = _live_ix(), []
+        if ix is not None:
+            counted = live_query.scope_counts(ix)
+        elif db_pool:
             conn = db_pool.getconn()
             try:
                 with conn.cursor() as cur:
@@ -2912,14 +2925,13 @@ def _build_location_options() -> list[dict]:
                         "SELECT LOWER(COALESCE(location_scope,'unspecified')), COUNT(*) "
                         "FROM jobs WHERE is_active GROUP BY 1 HAVING COUNT(*) >= 25 "
                         "ORDER BY 2 DESC;")
-                    for scope, n in cur.fetchall():
-                        if scope == "unspecified":
-                            continue        # not a place; nothing to filter toward
-                        opts.append({"value": scope,
-                                     "label": LOCATION_SCOPE_LABEL.get(scope, scope.upper()),
-                                     "count": n})
+                    counted = cur.fetchall()
             finally:
                 db_pool.putconn(conn)
+        for scope, n in counted:
+            if scope == "unspecified":
+                continue        # not a place; nothing to filter toward
+            opts.append({"value": scope, "label": LOCATION_SCOPE_LABEL.get(scope, scope.upper()), "count": n})
     except Exception as e:
         log.warning(f"could not build location options: {e}")
         return []
@@ -4352,6 +4364,11 @@ def _live_city_options() -> dict[str, list[dict]]:
             threading.Thread(target=_refresh_city_options, daemon=True).start()
         return snap["data"]
     with _city_build_lock:                       # first build: one builder, others wait
+        # At start-up the feed index is seconds away (its snapshot is read from disk); counting
+        # from it beats a hundred table scans, so give it a moment before falling back to SQL.
+        deadline = time.time() + 45
+        while FEED_INDEX is not None and _live_ix() is None and time.time() < deadline:
+            time.sleep(0.5)
         if _CITY_OPTIONS["data"] is None:
             _CITY_OPTIONS["data"], _CITY_OPTIONS["at"] = _build_city_options(), time.time()
     return _CITY_OPTIONS["data"]
@@ -4557,8 +4574,40 @@ def _refresh_city_options():
         _city_refresh_lock.release()
 
 
-def _build_city_options() -> dict:
+def _city_option_rows(counts: dict) -> list:
+    return sorted(({"value": c.lower(), "label": c, "count": n} for c, n in counts.items() if n >= 10),
+                  key=lambda r: -r["count"])
+
+
+def _add_world_cities(out: dict, first_parts) -> dict:
+    """Every other city that actually has roles, anywhere: the first part of each live location,
+    read through the world city table (GeoNames), kept when it names a city in the same country
+    the row is in and has ten or more roles."""
+    found: dict = {}
+    for scope, seg, n in first_parts:
+        seg = re.sub(r"^[\W\d_]+|[\W\d_]+$", "", seg or "").strip()
+        hit = sector_adapters.world_city(seg) if seg else None
+        if hit and hit[0] == scope:
+            found.setdefault(scope, {}).setdefault(hit[1], 0)
+            found[scope][hit[1]] += n
+    for scope, cities in found.items():
+        have = {feed_search.fold(r["label"]) for r in out.get(scope, [])}
+        extra = [r for r in _city_option_rows(cities) if feed_search.fold(r["label"]) not in have]
+        if extra:
+            out[scope] = sorted(out.get(scope, []) + extra, key=lambda r: -r["count"])[:150]
+    return out
+
+
+def _build_city_options(ix=None) -> dict:
     out: dict[str, list[dict]] = {}
+    ix = ix or _live_ix()
+    if ix is not None:
+        try:
+            per_country, first_parts = live_query.city_counts(ix, taxonomy.CITIES_BY_COUNTRY)
+            return _add_world_cities({sc: rows for sc, c in per_country.items()
+                                      if (rows := _city_option_rows(c))}, first_parts)
+        except Exception as e:
+            log.warning(f"could not count cities from the feed index: {e}")
     if not db_pool:
         return out
     # Which cities to count, per country. The alias map is the vocabulary; a name with no
@@ -4583,30 +4632,14 @@ def _build_city_options() -> dict:
                         " WHERE j.is_active AND (LOWER(COALESCE(j.location_scope,'')) = %s"
                         "                        OR j.location_scopes && %s::text[])"
                         " GROUP BY p.city;", (names, pats, scope, [scope]))
-                    rows = [{"value": c.lower(), "label": c, "count": n}
-                            for c, n in cur.fetchall() if n >= 10]
+                    rows = _city_option_rows(dict(cur.fetchall()))
                     if rows:
-                        out[scope] = sorted(rows, key=lambda r: -r["count"])
-                # Every other city that actually has roles, anywhere: the first part of each
-                # live location, read through the world city table (GeoNames), kept when it
-                # names a city in the same country the row is in and has ten or more roles.
+                        out[scope] = rows
                 cur.execute(
                     "SELECT LOWER(COALESCE(location_scope,'')), LOWER(split_part(location, ',', 1)), COUNT(*)"
                     " FROM jobs WHERE is_active AND COALESCE(location,'') <> ''"
                     " GROUP BY 1, 2 HAVING COUNT(*) >= 3;")
-                found: dict = {}
-                for scope, seg, n in cur.fetchall():
-                    seg = re.sub(r"^[\W\d_]+|[\W\d_]+$", "", seg or "").strip()
-                    hit = sector_adapters.world_city(seg) if seg else None
-                    if hit and hit[0] == scope:
-                        found.setdefault(scope, {}).setdefault(hit[1], 0)
-                        found[scope][hit[1]] += n
-                for scope, cities in found.items():
-                    have = {feed_search.fold(r["label"]) for r in out.get(scope, [])}
-                    extra = [{"value": name.lower(), "label": name, "count": n}
-                             for name, n in cities.items() if n >= 10 and feed_search.fold(name) not in have]
-                    if extra:
-                        out[scope] = sorted(out.get(scope, []) + extra, key=lambda r: -r["count"])[:150]
+                _add_world_cities(out, cur.fetchall())
         finally:
             db_pool.putconn(conn)
     except Exception as e:
@@ -5810,14 +5843,15 @@ def _warm_feed_index(ix):
     snapshot goes live: the search columns as pyarrow arrays (the first search after a build
     took 1.8 s on prod), the per-city location tables (~2 ms a city) and the category tables.
 
-    The city list is built by its own thread at start-up; on the first build it is usually not
-    there yet (prod logged "warmed 0 cities" and a 2.9 s first feed), so wait for it, bounded."""
+    The city list is counted from this same snapshot when nothing has built it yet (prod once
+    logged "warmed 0 cities" and a 2.9 s first feed)."""
     t0 = time.time()
     for vocab in ("v_title", "v_company", "v_loc"):
         ix._pa_values(vocab)
-    deadline = time.time() + 90
-    while _CITY_OPTIONS.get("data") is None and time.time() < deadline:
-        time.sleep(1)
+    if _CITY_OPTIONS.get("data") is None:
+        fresh = _build_city_options(ix)
+        if fresh:
+            _CITY_OPTIONS["data"], _CITY_OPTIONS["at"] = fresh, time.time()
     cities = _CITY_OPTIONS.get("data") or {}
     n = 0
     for sc, rows in cities.items():
@@ -6065,14 +6099,48 @@ _request_slots = threading.BoundedSemaphore(DASHBOARD_MAX_CONCURRENT_REQUESTS)
 # the feed's Apply button asks /api/job/<id>/live, a row that no scan has re-confirmed lately
 # is checked against the employer's own page with a short timeout. Fresh rows skip the check,
 # so the common case adds one primary-key read, not a network call.
+#
+# "Fresh" follows the scrape: every board is read twice a day, and a role missing from its board
+# is closed by that read, so a row seen in the last 14 hours is as current as the board itself.
+# At 3 hours (until 25 Dec 2026) most clicks waited for a network check: 3.2 s at the median.
+# Those rows are still checked, after the person has been let through, so one that was taken
+# down in between is closed for the next person. A row whose check came back undecided in the
+# last 6 hours (a site that refuses automated reads) is not made to wait for the same answer.
 LIVE_FRESH_SQL = """
 SELECT j.url, j.company, j.title, j.is_active, j.closed_at,
-       (j.last_seen_at > NOW() - INTERVAL '3 hours') AS seen_recently,
-       (l.state = 'open' AND l.checked_at > NOW() - INTERVAL '6 hours') AS checked_recently
+       (j.last_seen_at > NOW() - INTERVAL '14 hours') AS seen_recently,
+       (l.state IN ('open', 'unknown') AND l.checked_at > NOW() - INTERVAL '6 hours') AS checked_recently,
+       (j.last_seen_at > NOW() - INTERVAL '3 hours') AS just_seen
 FROM jobs j LEFT JOIN job_liveness l ON l.job_id = j.id
 WHERE j.id = %s
 """
 LIVE_CHECK_ENABLED = os.getenv("LIVE_CHECK_ON_APPLY", "true").lower() in ("1", "true", "yes")
+
+
+_later_slots = threading.BoundedSemaphore(4)
+
+
+def _check_later(job_id: int, url: str) -> bool:
+    """Check a role after its Apply click has gone through. Bounded, and never raises."""
+    if not _later_slots.acquire(blocking=False):
+        return False
+
+    def run():
+        try:
+            res = liveness.check_now(url, liveness.TIMEOUT_S)
+            conn = db_pool.getconn()
+            try:
+                liveness.record_click_check(conn, job_id, res)
+                conn.commit()
+            finally:
+                db_pool.putconn(conn)
+        except Exception as e:
+            log.info("liveness check after the click failed for job %s: %s", job_id, e)
+        finally:
+            _later_slots.release()
+
+    threading.Thread(target=run, daemon=True, name="live-later").start()
+    return True
 
 
 def job_liveness_gate(conn, job_id: int) -> dict:
@@ -6084,12 +6152,15 @@ def job_liveness_gate(conn, job_id: int) -> dict:
             row = cur.fetchone()
         if not row:
             return {"state": "missing"}
-        url, company, title, active, closed_at, seen_recently, checked_recently = row
+        url, company, title, active, closed_at, seen_recently, checked_recently, just_seen = row
         out = {"url": url, "company": company, "title": title, "checked": False}
         if not active:
             return {**out, "state": "closed"}
         if seen_recently or checked_recently or not LIVE_CHECK_ENABLED:
+            if LIVE_CHECK_ENABLED and not (just_seen or checked_recently):
+                _check_later(job_id, url)
             return {**out, "state": "open"}
+        conn.commit()      # nothing is open while the employer's site is asked
         res = liveness.check_now(url)
         out["checked"] = True
         closed = liveness.record_click_check(conn, job_id, res)
@@ -6401,14 +6472,14 @@ class DashboardHandler(BaseHTTPRequestHandler):
             params = {k: v for k, v in (query or {}).items()}
 
             if sub == "jobs":
-                payload = public_api.search_jobs(conn, params,
+                payload = public_api.search_jobs(conn, params, ix=_live_ix(),
                                                  max_page_size=ent.get("max_page_size", 100))
             elif sub == "jobs/count":
-                payload = public_api.count_jobs(conn, params)
+                payload = public_api.count_jobs(conn, params, ix=_live_ix())
             elif sub.startswith("jobs/"):
                 payload = public_api.get_job(conn, int(sub.split("/", 1)[1]))
             elif sub == "companies":
-                payload = public_api.companies(conn, params)
+                payload = public_api.companies(conn, params, ix=_live_ix())
             elif sub.startswith("companies/"):
                 name = urllib.parse.unquote(sub.split("/", 1)[1])
                 payload = public_api.company_profile(conn, name)
@@ -6874,6 +6945,10 @@ class DashboardHandler(BaseHTTPRequestHandler):
         d = _jobmap_asset()
         name = path[len("/assets/"):]
         short = name == "jobmap.js"          # the app asks for the unhashed name: revalidate often
+        if not short and name not in d:
+            # A page cached at the edge before a deploy asks for the previous build's file. The
+            # current one works for it too; a 404 left that page with no map at all.
+            short = name.startswith("jobmap.") and name.endswith(".js")
         entry = d.get(d.get("current") if short else name)
         if not entry:
             self.send_error(404)
@@ -7599,7 +7674,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
             # Public pages that are the same for everyone (job hubs) may be cached outright.
             public = getattr(self, "_cache_public", 0)
             self.send_header("Cache-Control",
-                             f"public, max-age={public}, stale-while-revalidate=86400"
+                             f"public, max-age={public}, stale-while-revalidate=3600"
                              if public and status == 200 else "no-cache")
             self.send_header("ETag", etag)
             preload = getattr(self, "_preload", None)
@@ -8551,7 +8626,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
             return
         elif path == "/robots.txt":
             self.send_text("User-agent: *\nDisallow: /\n" if IS_BETA else ROBOTS_TXT,
-                           "text/plain; charset=utf-8", max_age=0 if IS_BETA else 86400)
+                           "text/plain; charset=utf-8", max_age=0 if IS_BETA else 3600)
             return
 
         elif path == "/sitemap.xml":
@@ -15042,7 +15117,7 @@ def refresh_b2b_facts(today=None):
         try:
             with conn.cursor() as cur:
                 cur.execute("SET LOCAL statement_timeout = '20s'")
-                live = public_numbers.build_b2b(cur)
+                live = public_numbers.build_b2b(cur, _live_ix())
             conn.rollback()
         finally:
             db_pool.putconn(conn)
@@ -15605,7 +15680,7 @@ def _render_job_hub_fresh(spec, index, key, wait_s=None):
                 with conn.cursor() as cur:
                     # One slow hub must not hold a connection for minutes (189 s seen).
                     cur.execute("SET LOCAL statement_timeout = %s", (f"{HUB_STATEMENT_TIMEOUT_MS}ms",))
-                    data = job_hubs.page_data(cur, spec)
+                    data = job_hubs.page_data(cur, spec, _live_ix())
                 conn.rollback()
             except psycopg2.errors.QueryCanceled:
                 conn.rollback()

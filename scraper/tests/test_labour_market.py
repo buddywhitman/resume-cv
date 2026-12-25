@@ -47,7 +47,7 @@ def job(i, company, title="Software Engineer", loc="bengaluru", scope="india", r
         skills=(), cat="engineering/software", edu="bachelors", visa=None, agg=False, arr="remote"):
     scraped = int(NOW - age_days * DAY)
     return (i, company, title.lower(), loc, "https://x/" + str(i), agg, scraped, scraped, None, rt, "full-time",
-            edu, yoe, [], scope, [scope], arr, visa, None, None, None, cat, "", False, list(skills), "tech")
+            edu, yoe, [], scope, [scope], arr, visa, None, None, None, cat, "", False, list(skills), "tech", False)
 
 
 def build(rows, entities=None):

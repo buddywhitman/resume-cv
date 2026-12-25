@@ -280,7 +280,7 @@ SELECT id, company, LOWER(title), LOWER(COALESCE(location, '')), LOWER(url),
        inferred_signals, LOWER(location_scope), location_scopes, LOWER(COALESCE(work_arrangement, '')),
        visa_supported, visa_likelihood, requires_local_residence, hires_globally, category_path,
        LOWER(COALESCE(org_type, '')), pay_kind IS NOT NULL, tech_stack,
-       LOWER(COALESCE(industry_domain, ''))
+       LOWER(COALESCE(industry_domain, '')), (salary_min IS NOT NULL OR salary_max IS NOT NULL)
 FROM jobs WHERE is_active AND id > %s ORDER BY id
 """
 
@@ -318,15 +318,16 @@ SELECT id, COALESCE(company, ''), LOWER(COALESCE(title, '')), LOWER(COALESCE(loc
        LOWER(COALESCE(array_to_string(tech_stack, '|'), '')), LOWER(COALESCE(industry_domain, '')),
        (COALESCE(title, '') ~* '\m(ii|iii|iv)\M')::int
          + 2 * (COALESCE(title, '') ~* '__SENIOR__')::int
-         + 4 * (COALESCE(title, '') ~* '__MANAGER__')::int
+         + 4 * (COALESCE(title, '') ~* '__MANAGER__')::int,
+       (salary_min IS NOT NULL OR salary_max IS NOT NULL)::int
 FROM jobs WHERE is_active
 """
 _FAST_COLS = ("id", "company", "title", "loc", "host", "agg", "seen", "scraped", "posted", "rt", "emp",
               "edu", "yoe", "inf", "scope", "scopes", "arr", "visa", "vlik", "rloc", "hglob", "cat",
-              "org", "unpaid", "skills", "dom", "grade")
+              "org", "unpaid", "skills", "dom", "grade", "paid")
 _FAST_NUM = {"id": np.int32, "host": np.int8, "agg": np.int8, "seen": np.int32, "scraped": np.int32,
              "yoe": np.int16, "inf": np.int8, "visa": np.int8, "vlik": np.float32, "rloc": np.int8,
-             "hglob": np.int8, "unpaid": np.int8, "grade": np.int8}
+             "hglob": np.int8, "unpaid": np.int8, "grade": np.int8, "paid": np.int8}
 _FAST_STR = {"company": "v_company", "title": "v_title", "loc": "v_loc", "rt": "v_rt", "emp": "v_emp",
              "edu": "v_edu", "scope": "v_scope", "arr": "v_arr", "cat": "v_cat", "org": "v_org",
              "dom": "v_dom"}
@@ -365,7 +366,7 @@ class FeedIndex:
             ("agg", "b"), ("seen", "i"), ("scraped", "i"), ("posted", "i"), ("rt", "h"),
             ("emp", "h"), ("edu", "h"), ("yoe", "h"), ("inf", "b"), ("scope", "h"),
             ("arr", "h"), ("visa", "b"), ("vlik", "f"), ("rloc", "b"), ("hglob", "b"),
-            ("cat", "h"), ("org", "h"), ("unpaid", "b"), ("dom", "h"), ("grade", "b"))}
+            ("cat", "h"), ("org", "h"), ("unpaid", "b"), ("dom", "h"), ("grade", "b"), ("paid", "b"))}
         scopes_ptr, scopes_codes = array.array("i", [0]), array.array("h")
         skills_ptr, skills_codes = array.array("i", [0]), array.array("i")
         tri = {None: -1, False: 0, True: 1}
@@ -376,7 +377,7 @@ class FeedIndex:
             n = 0
             for (jid, company, title, loc, url, agg, seen, scraped, posted_at, rt, emp, edu, yoe,
                  inferred, scope, scopes, arr, visa, vlik, rloc, hglob, cat, org, unpaid, skills,
-                 dom) in cur:
+                 dom, paid) in cur:
                 cols["id"].append(jid)
                 cols["company"].append(self.v_company.code(company or ""))
                 title = title or ""
@@ -417,6 +418,7 @@ class FeedIndex:
                 cols["org"].append(self.v_org.code(org or ""))
                 cols["unpaid"].append(1 if unpaid else 0)
                 cols["dom"].append(self.v_dom.code(dom or ""))
+                cols["paid"].append(1 if paid else 0)
                 cols["grade"].append((1 if _GRADE_RE.search(title) else 0)
                                      | (2 if SENIOR_TITLE_RE.search(title) else 0)
                                      | (4 if taxonomy.names_people_management(title) else 0))

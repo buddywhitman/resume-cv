@@ -27,6 +27,7 @@ import hashlib
 import hmac
 import json
 import os
+import time
 import re
 import urllib.parse
 from pathlib import Path
@@ -63,8 +64,7 @@ def build_company_daily(src, day, mkt=None):
         WITH prev AS (
             SELECT DISTINCT ON (company) company, open_roles
             FROM company_daily WHERE snapshot_date < %(d)s AND snapshot_date >= %(d)s - 7
-              AND observed ORDER BY company, snapshot_date DESC),
-        first AS (SELECT company, min(snapshot_date) d0 FROM company_daily GROUP BY company)
+              AND observed ORDER BY company, snapshot_date DESC)
         SELECT cu.snapshot_date AS date, cu.company, e.canonical, e.ticker, e.exchange,
                e.country AS hq_country, e.parent, e.sector, e.industry, e.sector_source,
                e.market_cap_usd, e.cap_band, e.employees, e.employee_band, e.founded_year,
@@ -74,10 +74,10 @@ def build_company_daily(src, day, mkt=None):
                cu.median_age_days::float AS median_age_days, cu.observed,
                p.open_roles AS prev_open_roles,
                COALESCE({_step_sql()}, false) AS coverage_step,
-               (f.d0 = cu.snapshot_date) AS first_seen
+               NOT EXISTS (SELECT 1 FROM company_daily o
+                           WHERE o.company = cu.company AND o.snapshot_date < %(d)s) AS first_seen
         FROM company_daily cu
         LEFT JOIN prev p USING (company)
-        LEFT JOIN first f USING (company)
         LEFT JOIN company_entities e ON e.raw_company = cu.company
         WHERE cu.snapshot_date = %(d)s ORDER BY cu.company""", {"d": day})
 
@@ -101,25 +101,41 @@ def build_company_breakdown(src, day, mkt=None):
     return _q(src, _breakdown_sql(True) + " ORDER BY 2, 3, 4", {"d": day})
 
 
+_FLAGS: dict = {}
+
+
+def coverage_companies(src, day) -> list:
+    """Employers whose number moved on `day` because of us: a coverage step, or the day their
+    board first appeared. Kept for the run, since a day's builders share it."""
+    if day not in _FLAGS:
+        _FLAGS.clear()
+        _FLAGS[day] = [r[0] for r in _q(src, f"""
+            WITH prev AS (
+                SELECT DISTINCT ON (company) company, open_roles
+                FROM company_daily WHERE snapshot_date < %(d)s AND snapshot_date >= %(d)s - 7
+                  AND observed ORDER BY company, snapshot_date DESC)
+            SELECT cu.company FROM company_daily cu LEFT JOIN prev p USING (company)
+            WHERE cu.snapshot_date = %(d)s
+              AND (COALESCE({_step_sql()}, false)
+                   OR NOT EXISTS (SELECT 1 FROM company_daily o
+                                  WHERE o.company = cu.company AND o.snapshot_date < %(d)s))""",
+            {"d": day})[1]]
+    return _FLAGS[day]
+
+
 def build_market_breakdown(src, day, mkt=None):
     """Market totals per dimension key, raw and excluding that day's coverage steps and
-    first-seen boards (`roles_ex_coverage`), so a new board cannot fake a country surge."""
+    first-seen boards (`roles_ex_coverage`), so a new board cannot fake a country surge.
+
+    The flagged employers are read first and passed in. Joining them inside the query made
+    Postgres re-expand every employer's breakdown per flag row: 12 minutes a day on the edge,
+    which is what timed the daily run out on 23 and 24 Dec 2026."""
     return _q(src, f"""
-        WITH b AS ({_breakdown_sql(True)}),
-        prev AS (
-            SELECT DISTINCT ON (company) company, open_roles
-            FROM company_daily WHERE snapshot_date < %(d)s AND snapshot_date >= %(d)s - 7
-              AND observed ORDER BY company, snapshot_date DESC),
-        first AS (SELECT company, min(snapshot_date) d0 FROM company_daily GROUP BY company),
-        flag AS (
-            SELECT cu.company, (COALESCE({_step_sql()}, false) OR f.d0 = cu.snapshot_date) AS ev
-            FROM company_daily cu LEFT JOIN prev p USING (company) LEFT JOIN first f USING (company)
-            WHERE cu.snapshot_date = %(d)s)
         SELECT b.date, b.dim, b.key, sum(b.roles)::bigint AS roles,
-               (sum(b.roles) FILTER (WHERE NOT fl.ev))::bigint AS roles_ex_coverage,
+               (sum(b.roles) FILTER (WHERE NOT b.company = ANY(%(ev)s)))::bigint AS roles_ex_coverage,
                count(*) AS companies
-        FROM b JOIN flag fl USING (company)
-        GROUP BY 1, 2, 3 ORDER BY 2, 4 DESC""", {"d": day})
+        FROM ({_breakdown_sql(True)}) b
+        GROUP BY 1, 2, 3 ORDER BY 2, 4 DESC""", {"d": day, "ev": coverage_companies(src, day)})
 
 
 def build_entity_map(src, day, mkt=None):
@@ -276,10 +292,12 @@ def build(src, day: _dt.date, mkt=None, names=None, root: Path = ROOT) -> list[P
     for name, (kind, fn, _) in DATASETS.items():
         if names and name not in names:
             continue
+        t0 = time.time()
         cols, rows = fn(src, day, mkt)
         if not cols or not rows:
             continue
         p = file_for(name, day, root)
+        print(f"{name} {day}: {len(rows)} rows in {time.time() - t0:.0f}s", flush=True)
         t = _table(cols, rows)
         if kind == "daily" and "date" in t.column_names:
             # The partition directory carries the date; a copy inside the file makes Hive

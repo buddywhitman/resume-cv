@@ -113,6 +113,7 @@ $Files = @(
     "referral_payouts.py",
     "referral_coins.py",
     "sync_posthog_people.py",
+    "live_query.py",
     "free_reveals.py",
     "user_notify.py",
     "dunning.py",
