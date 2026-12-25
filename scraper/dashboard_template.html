@@ -12691,8 +12691,8 @@ function renderApiKeys(d, justCreated){
   if (allowed) { box.onclick = null; box.style.cursor = ""; }
 
   if (!allowed) {
-    html += '<p class="sub u-m6-0-10"><span class="s">🔒 API keys, the CLI ' +
-      'and the Claude / ChatGPT connector are part of Pro and Ultimate.</span></p>' +
+    html += '<p class="sub u-m6-0-10"><span class="s">Your profile, feed and tracker work in Claude and ChatGPT on the free plan, ' +
+      'a few requests a day.</span> <span class="s">🔒 API keys, the CLI and job search there are part of Pro and Ultimate.</span></p>' +
       '<button class="btn premium" id="apiUpgrade">★ Upgrade to unlock</button>';
     box.innerHTML = html;
     // The whole card is the target: a free account has no key to manage here, so every
