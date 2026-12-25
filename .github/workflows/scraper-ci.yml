@@ -646,7 +646,8 @@ jobs:
       && !cancelled() && !contains(needs.*.result, 'failure') && needs.unit-tests.result == 'success'
       && vars.EDGE_RUNNER_ONLINE == 'true'
     runs-on: [self-hosted, edge-node]
-    timeout-minutes: 25
+    # A first or interrupted database copy takes about half an hour; an ordinary deploy a few minutes.
+    timeout-minutes: 60
     concurrency:
       group: beta-deploy
       cancel-in-progress: false
