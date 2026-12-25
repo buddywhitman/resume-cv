@@ -3,7 +3,7 @@
 
 # Environment variables
 
-Every variable the code reads (201; 73 explained nowhere else yet). Defaults are as written in code. Secrets have no default and are never logged.
+Every variable the code reads (202; 73 explained nowhere else yet). Defaults are as written in code. Secrets have no default and are never logged.
 
 | Variable | Default in code | Read in | Explained in |
 | --- | --- | --- | --- |
@@ -91,6 +91,7 @@ Every variable the code reads (201; 73 explained nowhere else yet). Defaults are
 | `FEED_STALE_DAYS` | "6" | feed_index.py | - |
 | `FETCH_DESCRIPTIONS` | "true" | scraper.py | - |
 | `FORCE_SCHEMA_INIT` | (none) | dashboard.py | docs/observability.md |
+| `FREE_ACCOUNT_CALLS_PER_DAY` | "5" | api_keys.py | docs/mcp-connector.md, scraper/env.example |
 | `FREE_API_TRIAL_CALLS` | "0" | api_keys.py | docs/mcp-connector.md |
 | `FREE_API_TRIAL_ENDS` | "2026-11-12" | api_keys.py | docs/mcp-connector.md |
 | `FREE_APPLY_LIMIT` | "10" | free_reveals.py | docs/billing.md, docs/dashboard.md, scraper/env.example |

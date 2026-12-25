@@ -42,8 +42,9 @@ The connector also does what the Profile, Feed and Saved tabs do: `get_my_profil
 maps onto the web app's own handlers (`V1_ME_ROUTES`) after `api_keys.identify` resolves the key or
 OAuth token to a person: `self._key_identity` makes `resolve_clerk_id` answer that person, the risk
 gate is skipped (a verified key, like `/v1`), and for the feed the stored profile is injected as
-`user_prefs` the way the browser sends its own. Not plan-gated and not charged to the quota: a
-free account can finish onboarding in Claude or ChatGPT. Org keys are refused (no person). Left
+`user_prefs` the way the browser sends its own. A paid plan is not charged for them; a free account gets
+`FREE_ACCOUNT_CALLS_PER_DAY` (5) of them a day, counted per person (`api_keys._account_gate`), and the reply past
+that says when it resets and links the plans. A free feed is the same first 15 roles the web shows. Org keys are refused (no person). Left
 out on purpose: delete account, API keys, payouts, billing, résumé upload.
 OAuth scope `account` (`oauth_flow.ACCOUNT_SCOPE`) is granted with every token since the consent
 screen lists it; a token from before (consent said "cannot change your account") gets 403

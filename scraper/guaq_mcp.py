@@ -554,8 +554,8 @@ _at = next(i for i, t in enumerate(TOOLS) if t["name"] == "export_jobs")
 TOOLS[_at:_at] = ([_operation_tool(r[0], r[2], r[3], r[4], r[5], _SIGNAL_PARAMS) for r in _SIGNALS]
                   + [_intel_tool(r) for r in _INTEL])
 
-# The signed-in person's own account (/v1/me): needs a plan with API access (api_keys._require_paid),
-# never charged to the quota, and the only tools that write. Kept as a set so hosts and tests can tell them apart.
+# The signed-in person's own account (/v1/me): not charged to a paid quota, a few requests a day on a free
+# account (api_keys._account_gate), and the only tools that write. Kept as a set so hosts and tests can tell them apart.
 ACCOUNT_TOOLS = frozenset({"get_my_profile", "profile_options", "update_my_profile",
                            "get_my_feed", "list_my_applications", "track_job", "untrack_job",
                            "get_my_alerts", "follow_company", "unfollow_company",
@@ -872,6 +872,8 @@ def handle(g: Guaq, msg: dict):
                 hint = (" The search and job tools still work on this connection. To use the profile, "
                         "feed, tracker and alert tools, disconnect Employed in your assistant's "
                         "settings and connect it again, approving account access.")
+            elif e.payload.get("limit_reached"):
+                hint = ""       # the message already says when it resets and where the plans are
             elif e.payload.get("upgrade_required") and name in ACCOUNT_TOOLS:
                 hint = " Account details: https://jobs.guaqai.me/profile"
             elif e.payload.get("upgrade_required"):
