@@ -202594,5 +202594,31 @@
     "scrape_url": "https://fa-exfs-saasfaprod1.fa.ocs.oraclecloud.com/hcmRestApi/resources/latest/recruitingCEJobRequisitions?onlyData=true&expand=requisitionList.workLocation,requisitionList.otherWorkLocations,requisitionList.secondaryLocations,flexFieldsFacet.values,requisitionList.requisitionFlexFields&finder=findReqs;siteNumber=CareersAtDowner,limit=100,sortBy=POSTING_DATES_DESC",
     "scrape_method": "oracle_api",
     "discovered_from": "nz_expansion"
+  },
+  {
+    "id": "sabic",
+    "name": "SABIC",
+    "tier": 2,
+    "track": [
+      "engineering"
+    ],
+    "ats": "successfactors",
+    "careers_url": "https://jobs.sabic.com/search/",
+    "scrape_url": "https://jobs.sabic.com/search/",
+    "scrape_method": "successfactors_api",
+    "discovered_from": "uk_regions"
+  },
+  {
+    "id": "fujifilm-biotechnologies",
+    "name": "FUJIFILM Biotechnologies",
+    "tier": 2,
+    "track": [
+      "life_sciences"
+    ],
+    "ats": "workday",
+    "careers_url": "https://fujifilm.wd3.myworkdayjobs.com/en-US/FLB_CS",
+    "scrape_url": "https://fujifilm.wd3.myworkdayjobs.com/wday/cxs/fujifilm/FLB_CS/jobs",
+    "scrape_method": "workday_api",
+    "discovered_from": "uk_regions"
   }
 ]
