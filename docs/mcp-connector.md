@@ -26,8 +26,8 @@ Tests: `tests/test_mcp_connector_compliance.py` (pure), `tests/test_mcp_connecto
 Defined once in `guaq_mcp.TOOLS`; the full list with arguments is generated into
 [reference/public-surface.md](reference/public-surface.md) and into the `#mcp-tools` table on
 `/docs`, so neither can fall behind the server. Job search, for any key: `search_jobs`,
-`count_jobs`, `get_job`, `list_companies`, `company_profile`, `market_signal`, `export_jobs`,
-`api_meta`. Organisation seats: `hiring_intel` (below). The signed-in person's own account
+`count_jobs`, `get_job`, `list_companies`, `company_profile`, `export_jobs`,
+`api_meta`. Organisation seats: one tool per `market_*` and `intel_*` operation (below). The signed-in person's own account
 (`guaq_mcp.ACCOUNT_TOOLS`): `get_my_profile`, `profile_options`, `update_my_profile`,
 `get_my_feed`, `list_my_applications`, `track_job`, `untrack_job`, `get_my_alerts`,
 `follow_company`, `unfollow_company`, `set_email_alerts`. `tests/test_surface_sync.py` fails when
@@ -160,8 +160,74 @@ Open Graph tags. Tests: `tests/test_legal_pages.py` `CrawlerFiles`.
 ## Test with the official Inspector
 `npx @modelcontextprotocol/inspector --cli http://localhost:8050/mcp --transport http --header "Authorization: Bearer <token>" --method tools/list`
 
-## `hiring_intel` and the audience gate (2026-12-09)
-`hiring_intel` (organisation seats only) fronts `/v1/intel/<name>`. Its `endpoint` enum is every name in `dashboard.INTEL_API_DOCS` except `roles`, `facets`, `company`, `overview`, `technologies`, `vendors` and `flow`, which other tools already serve (`search_jobs`, `count_jobs`, `company_profile`, `market_signal`); `tests/test_b2b_docs_sync.py` pins that split. A seat sees its organisation's audience endpoints plus the shared ones: another audience's endpoint answers `403 audience_forbidden`, an organisation with no audience yet `403 workspace_pending` (rules in [b2b-personas.md](b2b-personas.md), "Endpoint index by audience"). Not exposed as tools, on purpose: `POST /api/intel/syllabus/parse` (file upload) and `POST /api/intel/coverage-request` (a write on the organisation's behalf) and `POST /api/intel/coverage-status`; both stay web-only. The hiring-signals endpoint (#441) and the NSE mapping (#422) are not on `main` yet; add them when they are.
+## Organisation tools and the audience gate
+One tool per operation, each with only the arguments that operation reads. Directories reject a
+tool that picks its operation from an argument, so never add one (`test_b2b_docs_sync`). A new
+`/v1/intel` view gets a row in `guaq_mcp._INTEL`. `roles`, `facets` and `company` are served by
+`search_jobs`, `count_jobs` and `company_profile`. A seat sees its organisation's audience views
+plus the shared ones: another audience's view answers `403 audience_forbidden`, an organisation
+with no audience yet `403 workspace_pending` (rules in [b2b-personas.md](b2b-personas.md)).
+Web-only, on purpose: syllabus upload and coverage requests.
+
+| Tool | API |
+|---|---|
+| `market_overview` | `/v1/signals/overview` |
+| `market_technologies` | `/v1/signals/technologies` |
+| `market_vendors` | `/v1/signals/vendors` |
+| `market_posting_flow` | `/v1/signals/flow` |
+| `market_india` | `/v1/signals/india` |
+| `market_gcc` | `/v1/signals/gcc` |
+| `market_quant` | `/v1/signals/quant` |
+| `market_it_services` | `/v1/signals/it_services` |
+| `market_semiconductors` | `/v1/signals/semis` |
+| `market_baskets` | `/v1/signals/baskets` |
+| `market_tickers` | `/v1/signals/sector` |
+| `market_function_mix` | `/v1/signals/function_mix` |
+| `intel_tickers` | `/v1/intel/tickers` |
+| `intel_resolve_entity` | `/v1/intel/entity` |
+| `intel_sectors` | `/v1/intel/sectors` |
+| `intel_series` | `/v1/intel/series` |
+| `intel_compare` | `/v1/intel/compare` |
+| `intel_movers` | `/v1/intel/movers` |
+| `intel_geography` | `/v1/intel/geography` |
+| `intel_visa` | `/v1/intel/visa` |
+| `intel_visa_history` | `/v1/intel/visa_series` |
+| `intel_visa_breaks` | `/v1/intel/visa_breaks` |
+| `intel_skill_momentum` | `/v1/intel/skills` |
+| `intel_skill_trends` | `/v1/intel/skill_trends` |
+| `intel_lifecycle` | `/v1/intel/lifecycle` |
+| `intel_ticker_screener` | `/v1/intel/screener` |
+| `intel_hiring_signals` | `/v1/intel/signals` |
+| `intel_earnings_study` | `/v1/intel/earnings` |
+| `intel_workforce_news` | `/v1/intel/news` |
+| `intel_vocabularies` | `/v1/intel/lm_meta` |
+| `intel_breakdown` | `/v1/intel/lm_breakdown` |
+| `intel_skill_ranking` | `/v1/intel/lm_skills` |
+| `intel_concept_demand` | `/v1/intel/lm_concepts` |
+| `intel_concept_preview` | `/v1/intel/lm_concept_check` |
+| `intel_skill_tree` | `/v1/intel/lm_skill_tree` |
+| `intel_skill_groups` | `/v1/intel/lm_skill_groups` |
+| `intel_skill_match` | `/v1/intel/lm_match` |
+| `intel_curriculum_coverage` | `/v1/intel/lm_curriculum` |
+| `intel_employers` | `/v1/intel/lm_employers` |
+| `intel_weekly_flow` | `/v1/intel/lm_flow` |
+| `intel_region_scorecard` | `/v1/intel/lm_region` |
+| `intel_region_compare` | `/v1/intel/lm_regions` |
+| `intel_foreign_employers` | `/v1/intel/lm_fdi` |
+| `intel_cluster_ranking` | `/v1/intel/lm_clusters` |
+| `intel_portfolio` | `/v1/intel/lm_portfolio` |
+| `intel_peers` | `/v1/intel/lm_peers` |
+| `intel_private_screener` | `/v1/intel/lm_screener` |
+| `intel_market_map` | `/v1/intel/lm_market_map` |
+| `intel_theme_radar` | `/v1/intel/lm_radar` |
+| `intel_search_entities` | `/v1/intel/lm_search` |
+| `intel_resolve_companies` | `/v1/intel/lm_resolve` |
+| `intel_portfolio_skills` | `/v1/intel/lm_portfolio_skills` |
+| `intel_programmes` | `/v1/intel/lm_programmes` |
+| `intel_programme_demand` | `/v1/intel/lm_programme` |
+| `intel_programme_compare` | `/v1/intel/lm_programme_compare` |
+| `intel_unit_demand` | `/v1/intel/lm_unit` |
+| `intel_unit_compare` | `/v1/intel/lm_unit_compare` |
 
 ## Usage analytics (PostHog MCP analytics)
 

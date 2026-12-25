@@ -606,22 +606,9 @@ class TestLegacyScopeConnection(unittest.TestCase):
         self.assertIn("connect it again", text)
 
 
-class TestMarketSignalIsSelfCorrecting(unittest.TestCase):
-    def test_signal_names_are_an_enum_and_limits_are_stated(self):
+class TestMarketToolsStateLimits(unittest.TestCase):
+    def test_every_signal_has_its_own_tool_and_limits_are_stated(self):
         import guaq_mcp
-        spec = next(t for t in guaq_mcp.TOOLS if t["name"] == "market_signal")
-        enum = spec["inputSchema"]["properties"]["signal"]["enum"]
-        self.assertIn("function_mix", enum)
-        self.assertIn("45 days", spec["description"])
-        self.assertIn("visa-sponsorship history", spec["description"])
-
-    def test_unknown_signal_error_lists_the_valid_ones(self):
-        import guaq_mcp
-        class G:
-            api_key = "guaq_sk_x"
-            def signal(self, name, **kw):
-                raise guaq_mcp.GuaqError("Unknown signal 'hiring_rotation'", 404,
-                                         {"signals": ["overview", "flow"]})
-        out = guaq_mcp.handle(G(), {"method": "tools/call",
-                                    "params": {"name": "market_signal", "arguments": {"signal": "overview"}}})
-        self.assertIn("Valid signals: overview, flow", json.dumps(out))
+        tools = {t["name"]: t for t in guaq_mcp.TOOLS}
+        self.assertTrue(set(guaq_mcp.SIGNAL_TOOLS) <= set(tools))
+        self.assertIn("45 days", tools["market_posting_flow"]["description"])
