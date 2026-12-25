@@ -4,7 +4,7 @@ Every production release, newest first. Generated from each promotion pull reque
 
 ## [1.9.0] - 2026-12-25
 
-**Your account in Claude and ChatGPT is free, and hiring workspaces rebuilt**
+**Free account tools and rebuilt hiring workspaces**
 
 Free accounts can use their profile, feed and tracker from Claude or ChatGPT, and organisations get rebuilt hiring workspaces for five kinds of team. Pages and search answers are faster, and more New Zealand employers are covered.
 
