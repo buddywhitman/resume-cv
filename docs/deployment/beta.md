@@ -47,6 +47,21 @@ Beta does not use production's Clerk secret. Two ways in:
   `jobs-beta.guaqai.me` as an allowed origin, then re-run `scripts/beta/make_env.sh --force`.
   Test-mode Dodo keys go in the same file.
 
+## Demo links
+
+A demo link opens the B2B workspaces on beta without a sign-in (`scraper/demo_links.py`). It is read-only: nothing
+can be saved, exported, shared or created, and the seat behind it is a viewer. It works only where
+`APP_CHANNEL=beta`, expires (30 days by default, 90 at most), and only the token's hash is stored. A link opens
+every workspace, or one of `university`, `government`, `private_markets`, `public_markets` with its own start view and settings:
+
+```bash
+docker exec job-scraper-beta python scripts/maintenance/demo_link.py --label "Example University" \
+    --audience university --start "#intel/edu_home?f.region=country:my"
+```
+
+Links survive the nightly beta database rebuild (`scripts/beta/refresh_clone.sh` carries the table over). The
+employers workspace needs a connected hiring system, so no link opens it; `/employers` has its own preview.
+
 ## One-time setup (needs the owner)
 
 1. Cloudflare tunnel / DNS: route `jobs-beta.guaqai.me` to `http://localhost:8051` on the edge node.

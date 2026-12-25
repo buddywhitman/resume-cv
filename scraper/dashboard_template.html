@@ -1292,6 +1292,8 @@ body.detail-open{overflow:hidden}
 .gm details{width:100%}.gm summary{cursor:pointer;font-weight:700;font-size:var(--fs-14)}
 #obResumeGdoc{display:block;box-sizing:border-box;width:100%;max-width:420px;margin:6px auto 0;padding:10px 12px}
 .ob .hint a{text-decoration:underline}
+.ia-demo{margin:10px 16px 0;padding:8px 12px;border:var(--bd);border-radius:10px;background:var(--surface);font-size:var(--fs-14)}
+.ia-demo a{text-decoration:underline;font-weight:700}
 .rc-text{margin:8px 0 0;max-height:320px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:var(--fs-13);line-height:1.5;border-top:1px solid var(--line-soft);padding-top:8px}
 .plan-step{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;padding:12px 0;border-top:1px solid var(--line-soft)}
 .plan-step:last-child{padding-bottom:0}
@@ -5670,6 +5672,10 @@ function claimCampusSeat(){
 }
 async function authFetch(url, opts){
   opts = opts || {};
+  // A demo link is read-only: say that, not "sign in", when something would be saved or made.
+  if (window.GUAQ_DEMO && opts.method === "POST" && String(url).indexOf("/api/intel/") === 0) {
+    return new Response(JSON.stringify({ error: "read_only_demo", message: "This is a read-only demo. Your own workspace saves and shares this." }), { status: 403, headers: { "Content-Type": "application/json" } });
+  }
   var extra = {};
   if (DEVICE_ID) extra["X-Device-Id"] = DEVICE_ID;
   try { extra["X-Client-TZ"] = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) {}
@@ -21955,6 +21961,7 @@ function govBriefPost(o){
 }
 function govBriefs(el){
   if (!el) return;
+  if (IA.demo) { el.innerHTML = "<p class='sub'>In your own workspace, an analyst turns this view into a page with its own link.</p>"; return; }
   govBriefPost({ action: "list" }).then(function(d){
     var l = d.briefs || [], w = d.can_write;
     el.innerHTML = (w ? "<form class='ia-controls gov-bf'>" + iaField("Title", "<input type='text' maxlength='120' required value='" + esc(govName() + " hiring brief") + "'>") + "<button type='submit' class='ia-btn primary'>Make a brief of this view</button></form>" : "") + "<div class='gov-bl'></div>";
@@ -23222,6 +23229,15 @@ function iaAudienceApply(){
   ["iaPersonas", "iaTourBtn"].forEach(function(id){ if ($(id)) $(id).hidden = true; });
   return true;
 }
+// A demo link says who it was prepared for, and that nothing can be changed.
+function iaDemoBanner(demo){
+  var sc = $("intelScreen");
+  if (!demo || !sc || $("iaDemo")) return;
+  var el = document.createElement("p"); el.id = "iaDemo"; el.className = "ia-demo"; el.setAttribute("role", "note");
+  el.innerHTML = "<b>Prepared for " + esc(demo.label) + ".</b> Read-only demo on real postings. " +
+    "<a href='mailto:hello@guaqai.me?subject=" + encodeURIComponent("Demo: " + demo.label) + "'>Talk to us</a>";
+  sc.parentNode.insertBefore(el, sc);
+}
 // In-product help (tab tips, "?" on cards, Help menu): one small script, loaded once.
 function iaHelpLoad(){
   if (window._iaHelpLoaded) return; window._iaHelpLoaded = true;
@@ -23235,7 +23251,7 @@ function iaInit(){
   if ($("iaTourBtn")) $("iaTourBtn").onclick = function(){ iaTour(IA.persona); };
   var remembered = ""; try { remembered = sessionStorage.getItem("guaq.itab") || ""; } catch (e) {}
   Promise.all([
-    iaGet("settings", {}).then(function(d){ IA.settings = d.settings; IA.role = d.role; iaAudienceLoad(d); }).catch(function(){ IA.settings = { watchlists: [{ id: "default", name: "My watchlist", entities: [] }], saved_views: [], hidden_cards: [] }; }).then(function(){
+    iaGet("settings", {}).then(function(d){ IA.settings = d.settings; IA.role = d.role; iaAudienceLoad(d); IA.demo = !!d.demo; window.GUAQ_DEMO = IA.demo; iaDemoBanner(d.demo); }).catch(function(){ IA.settings = { watchlists: [{ id: "default", name: "My watchlist", entities: [] }], saved_views: [], hidden_cards: [] }; }).then(function(){
       // Ticker and sector pickers feed the public-markets views only; a university, government or private-markets seat
       // (403 on both) no longer pays for them, and the 14 s sector read is not run for a view that never shows it.
       if (IA.locked && IA.lockedPersona && IA.lockedPersona !== "quant") return null;
@@ -23261,7 +23277,8 @@ function iaInit(){
     var start = h && h.tab ? h.tab : ok(remembered) ? remembered : ok(iaS("default_tab")) ? iaS("default_tab") : iaHome(IA.persona);
     iaShow(start, { nopush: true, keepTp: true });
     if (h && h.d) { iaEvSync(h.d); iaHashWrite(false); }
-    var skipped = false; try { skipped = localStorage.getItem("guaq.ia.wizskip") === "1"; } catch (e) {}
+    var skipped = !!IA.demo;                      // a demo link was already prepared for its audience
+    try { skipped = skipped || localStorage.getItem("guaq.ia.wizskip") === "1"; } catch (e) {}
     if (!pers && !skipped) iaAudienceStrip();
   });
 }
@@ -24710,6 +24727,13 @@ async function bootApp(){
   // shell as the existing dev_admin identity (same fallback identity /api/jobs and
   // friends already use for any unauthenticated request). Doesn't widen what's
   // reachable: those endpoints never checked a real session token to begin with.
+  // A demo link (/demo/<token>, beta only): no sign-in; the server reads the read-only cookie it set.
+  if (new URLSearchParams(location.search).get("demo") === "1" && STAFF_INTEL) {
+    $("view-landing").style.display = "none";
+    enterIntel();
+    return;
+  }
+
   if (new URLSearchParams(location.search).get("e2e_bypass") === "1") {
     $("view-landing").style.display = "none";
     // ?e2e_bypass=1&view=intel reaches the hiring-intelligence workspace without a real

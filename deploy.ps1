@@ -44,7 +44,7 @@ $Files = @(
     "legal_pages.py",
     "ops_crm.py",
     "gmail_tracker.py",
-    "work_evidence.py", "resume_corpus.py", "corpus_archive.py",
+    "work_evidence.py", "resume_corpus.py", "demo_links.py", "corpus_archive.py",
     "job_hubs.py",
     "map_hubs.py",
     "instant_feed.py",
