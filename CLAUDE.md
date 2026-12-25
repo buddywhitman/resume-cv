@@ -1,5 +1,7 @@
 # CLAUDE.md
 
+**No release without the owner asking (standing order 2026-12-25):** do not open or merge a release to `main`, not even a patch, until the owner says so. **No hand patches on the edge node:** it deploys from `main`; if a deploy needs a manual step, fix the deploy (#826).
+
 **Patch releases only (owner standing order 2026-12-13):** every release is the next patch (v1.8.0, v1.8.1, v1.8.2, ...), infrequent, accumulating beta's work; never a minor and never a major without the owner's explicit approval (we are far from v2 = all open issues closed). A breaking title is flagged in the notes, not bumped.
 **Releases (owner standing order 2026-12-10):** `main` only takes a release from `beta`, versioned by SemVer from PR titles. PRs into `beta` use Conventional Commit titles (`feat(map): ...`, `fix: ...`); the release PR body is features first, then bug fixes, in the shape in `.claude/skills/release-notes/SKILL.md`. It becomes the in-app changelog and the GitHub Release. Process: [docs/releasing.md](docs/releasing.md).
 
