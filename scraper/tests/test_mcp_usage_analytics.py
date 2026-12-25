@@ -73,6 +73,9 @@ class McpIntentAndConversation(unittest.TestCase):
     """`context` and `conversation_id`: added to tools, removed before they run, grouped on."""
 
     def setUp(self):
+        env = mock.patch.dict(os.environ, {"MCP_ANALYTICS_ARGS": "ask"})
+        env.start()
+        self.addCleanup(env.stop)
         for p in (mock.patch.object(analytics, "POSTHOG_KEY", "phc_test"),
                   mock.patch.object(guaq_mcp, "call_tool", return_value={"jobs": []})):
             p.start()

@@ -134,7 +134,7 @@ Every variable the code reads (201; 74 explained nowhere else yet). Defaults are
 | `MAX_DESCRIPTION_FETCHES_PER_TARGET` | "400" | scraper.py | - |
 | `MAX_JOBS_PER_TARGET` | "5000" | scraper.py | docs/adr/011-ingest-time-classification-and-full-role-coverage.md, docs/ingestion.md |
 | `MAX_READ_INTERVAL_HOURS` | "24" | scraper.py | docs/deployment/read-cadence.md, docs/ingestion.md |
-| `MCP_ANALYTICS_ARGS` | "on" | mcp_transport.py | docs/mcp-connector.md, scraper/env.example |
+| `MCP_ANALYTICS_ARGS` | "off" | mcp_transport.py | docs/mcp-connector.md, scraper/env.example |
 | `MCP_REGISTRY_AUTH` | "" | dashboard.py | docs/mcp-connector.md |
 | `MCP_WIDGET_DOMAIN` | "" | mcp_widget.py | - |
 | `MEM0_DATABASE_URL` | (required) | mem0_store.py | docs/dashboard.md |

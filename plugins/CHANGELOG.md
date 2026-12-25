@@ -2,6 +2,11 @@
 
 All notable changes to this plugin bundle. Versions follow semantic versioning; the version in every manifest is generated from one place (`scripts/build.py` in the source repository).
 
+## 1.5.4 (2026-12-25)
+
+- The connector's tools no longer take `context` or `conversation_id`, and its server instructions are shorter.
+- The bundle no longer carries agent-run install steps or a package launcher config.
+
 ## 1.5.3 (2026-12-25)
 
 - MCP server: every operation is its own tool. `hiring_intel` is replaced by one `intel_*` tool per view and `market_signal` by one `market_*` tool per signal, each with its own title, description, input schema and annotations. employed-mcp 1.5.0 carries the same list.
