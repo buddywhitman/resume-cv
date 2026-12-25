@@ -748,7 +748,7 @@ def llms_section(base: str) -> str:
             f"{panel_days_today()} days of history as of {datetime.date.today().isoformat()}), by API (/v1/intel) and as six daily Parquet datasets (/v1/datasets)\n"
             f"{audience_llms_lines(base)}"
             f"- Persona endpoints (GET /v1/intel/<name>, per audience): {_persona_endpoints()}. "
-            f"Also in the hosted MCP tool hiring_intel and the guaq CLI (guaq intel <endpoint> --param key=value); GET /v1/intel lists the ones your organisation may call\n"
+            f"Also in the hosted MCP connector (one intel_ tool per view) and the guaq CLI (guaq intel <endpoint> --param key=value); GET /v1/intel lists the ones your organisation may call\n"
             f"- Access: free 30-day trial and coverage report, then sold by invoice; contact {SALES_EMAIL}\n"
             "")
 

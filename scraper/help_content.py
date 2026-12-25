@@ -117,7 +117,7 @@ API_BASICS = [
     "Base address: https://jobs.guaqai.me/v1/intel/<endpoint>. The index at /v1/intel lists the endpoints your audience can use.",
     "Asking for another audience's endpoint returns 403 with the reason.",
     "GET /v1/meta returns a freshness block: when boards were last read and how old the data is.",
-    "The same endpoints are available to AI assistants through the Employed connector (tool: hiring_intel).",
+    "The same endpoints are available to AI assistants through the Employed connector (one intel_ tool per view).",
 ]
 
 # --------------------------------------------------------------------------------------

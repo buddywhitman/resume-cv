@@ -21,7 +21,7 @@ Sign in at <https://jobs.guaqai.me/profile> and generate a key (`guaq_sk_...`).
 
 ## Hiring intelligence (organisation seats)
 
-The `hiring_intel` MCP tool and `employed intel [name]` read `/v1/intel`: same-store trends and
+The `intel_*` MCP tools and `employed intel [name]` read `/v1/intel`: same-store trends and
 the persona analytics `lm_*` for four audiences (universities, government, private-markets investors,
 public-markets analysts). A seat sees only its own audience's endpoints: another audience's endpoint
 returns 403 `audience_forbidden`, an organisation not yet assigned one returns 403 `workspace_pending`.

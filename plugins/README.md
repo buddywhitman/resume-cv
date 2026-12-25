@@ -5,7 +5,7 @@ Live job search for AI agents. [Employed by Guaq AI](https://jobs.guaqai.me) ind
 
 ## What you get
 
-- **A remote MCP connector** at `https://jobs.guaqai.me/mcp`. Search tools: `search_jobs`, `count_jobs`, `get_job`, `list_companies`, `company_profile`, `market_signal`, `api_meta` (plus `export_jobs` on the local `npx` server). Your own account: `get_my_profile`, `update_my_profile`, `profile_options`, `get_my_feed`, `list_my_applications`, `track_job`, `untrack_job`, `get_my_alerts`, `follow_company`, `unfollow_company`, `set_email_alerts`, so you can set up your profile from a CV, read your ranked feed and track applications without leaving the chat.
+- **A remote MCP connector** at `https://jobs.guaqai.me/mcp`. Search tools: `search_jobs`, `count_jobs`, `get_job`, `list_companies`, `company_profile`, `market_*`, `api_meta` (plus `export_jobs` on the local `npx` server). Your own account: `get_my_profile`, `update_my_profile`, `profile_options`, `get_my_feed`, `list_my_applications`, `track_job`, `untrack_job`, `get_my_alerts`, `follow_company`, `unfollow_company`, `set_email_alerts`, so you can set up your profile from a CV, read your ranked feed and track applications without leaving the chat.
 - **Five skills** that teach the agent how to use it well:
 
   | Skill | Use it to |
