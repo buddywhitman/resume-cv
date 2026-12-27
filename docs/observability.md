@@ -253,6 +253,7 @@ here no longer exists in the code.
 | `dashboard_viewed` | server | a campus pilot batch report was opened: `institution_id` |
 | `weekly_report_sent` | server | the weekly campus report email went out: `institution_id` |
 | `seat_joined` | server | A signed-in student claimed a seat from a campus invite link (`POST /api/campus/join`): `institution_id`. Repeats by the same student update the seat and are captured again |
+| `layout_shift` | browser | one layout jump of 0.1 or more without input, at most three a page: `value`, `at_ms`, `moved` (selectors with y/height before and after), `scrolled` |
 | `reel_hero_shown` | browser | a reel, story, DM or bio visitor (`utm_medium` reel/story/dm/bio or a reel `utm_source`) saw the map-first landing hero instead of the product video (D3, #445): `place`, `utm_source`, `utm_content` |
 | `landing_intent_applied` | browser | the first feed after sign-up opened on what the visitor's link asked for (D3): `applied` and `missed` (the intent keys the profile's feed could and could not honour), `keys`, `utm_source`, `utm_content` |
 | `landing_intent_cleared` | browser | "Show my whole feed" on the intent banner |
