@@ -71,13 +71,42 @@ def _unsuppress(conn, email: str) -> None:
     conn.commit()
 
 
+def forget_event(conn, provider: str, event_id: str) -> None:
+    """Undo record_event for a delivery that failed, so the provider's retry is not skipped as a
+    duplicate."""
+    conn.rollback()
+    with conn.cursor() as cur:
+        cur.execute("DELETE FROM webhook_events WHERE provider = %s AND event_id = %s;", (provider, event_id))
+    conn.commit()
+
+
+# How long a webhook may wait for a row someone else is writing. It holds one of the site's request
+# slots while it waits; past this it fails, and the provider delivers it again later.
+WEBHOOK_LOCK_TIMEOUT = "2s"
+
+
 def handle_resend(conn, event_id: str, evt: dict) -> dict:
-    """Applies one verified Resend event. Returns a short summary for the log."""
+    """Applies one verified Resend event. Returns a short summary for the log. On an error the event is
+    forgotten before the error is raised, so the retry is processed."""
     etype = evt.get("type", "")
-    data = evt.get("data") or {}
     if not record_event(conn, "resend", event_id, etype):
         return {"type": etype, "duplicate": True}
+    try:
+        with conn.cursor() as cur:
+            cur.execute("SET lock_timeout = %s;", (WEBHOOK_LOCK_TIMEOUT,))
+        conn.commit()
+        return _apply_resend(conn, event_id, etype, evt.get("data") or {})
+    except Exception:
+        forget_event(conn, "resend", event_id)
+        raise
+    finally:
+        conn.rollback()                 # the connection goes back to the pool without the short timeout
+        with conn.cursor() as cur:
+            cur.execute("RESET lock_timeout;")
+        conn.commit()
 
+
+def _apply_resend(conn, event_id: str, etype: str, data: dict) -> dict:
     if etype in RESEND_STATUS and data.get("email_id"):
         kind = "alert" if any(t.get("value") == "alert" for t in data.get("tags") or []
                               if isinstance(t, dict)) else "other"

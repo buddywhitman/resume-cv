@@ -245,6 +245,8 @@ def run_due(conn, accounts: list[dict], feed, now: datetime | None = None,
     emailed = 0
     with conn.cursor() as cur:
         cur.execute(SCHEMA_SQL)
+        if not dry_run:
+            conn.commit()
         seen = []
         for acct in accounts:
             cur.execute("SELECT MAX(sent_at) FROM digest_sends WHERE clerk_id = %s;", (acct["clerk_id"],))
@@ -309,6 +311,11 @@ def run_due(conn, accounts: list[dict], feed, now: datetime | None = None,
                         f"{len(roles)} role" + ("s" if len(roles) != 1 else "") + " ranked for you this period.", "digest")
             else:
                 report["failed"] += 1
+            # One account, one transaction. Held open for the whole run, the rows for emails already
+            # sent stayed locked, and every Resend webhook about one of them waited in a request
+            # slot until none was left: the site answered 503 for 2.5 minutes each morning (25 and
+            # 26 Dec 2026). A run that dies also keeps its records, so nobody is sent two.
+            conn.commit()
         if not dry_run:
             conn.commit()
     return report
