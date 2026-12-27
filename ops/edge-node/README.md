@@ -50,6 +50,13 @@
 | crontab lines | Sun 04:00 | Docker image and build-cache prune | `docker-prune.log` |
 | crontab line | hourly :05 | guaqai.me blog build | `guaqai-blog-build.log` |
 
+## Wi-Fi failover
+
+`wifi/` switches to another saved network when the current one stays connected but has no internet. It runs on
+NetworkManager's connectivity event and every 30 seconds. It tries saved profiles with an autoconnect priority above 0,
+highest first, so priorities are set with `nmcli connection modify <name> connection.autoconnect-priority <n>`, and each
+needs its password saved. Log: `journalctl -t wifi-failover`.
+
 ## Changing anything here
 
 1. Edit `ops/edge-node/` in the repo (scripts in `bin/`, schedule in `crontab`).
