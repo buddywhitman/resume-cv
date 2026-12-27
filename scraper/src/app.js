@@ -1232,6 +1232,7 @@ function initPostHog(){
     loaded: function(ph){
       PH_READY = true;
       workspaceAnalytics();
+      watchLayoutShifts();
       window.addEventListener("guaq:consent", function(){ try { var ws = workspaceOpen(); ph.set_config({ persistence: "localStorage+cookie", disable_session_recording: ws }); if (!ws) ph.startSessionRecording(); } catch (e) {} });
       // The router rewrites the URL before this idle-time init, and PostHog only reads
       // utm_* from the URL it loads on, so landing attribution (blog and hub CTAs carry
@@ -1252,6 +1253,31 @@ function initPostHog(){
       q.forEach(function(ev){ try { ph[ev[0]](ev[1], ev[2]); } catch (e) {} });
     }
   });
+}
+
+// Names the element behind a large layout jump. Web vitals say how much a page moved, not what
+// moved: on desktop half of the reel visitors saw a 0.35 jump on the landing page that no test
+// reproduced. At most three per page, and only selectors and positions, never text.
+function watchLayoutShifts(){
+  if (window._shiftWatch || !window.PerformanceObserver) return;
+  window._shiftWatch = 0;
+  function name(n){
+    if (n && n.nodeType !== 1) n = n.parentElement;
+    if (!n) return "gone";
+    var up = n.closest("[id]");
+    return (n.tagName.toLowerCase() + (typeof n.className === "string" && n.className ? "." + n.className.trim().split(/\s+/)[0] : "") +
+      (up ? (up === n ? "#" : " in #") + up.id : "")).slice(0, 80);
+  }
+  try {
+    new PerformanceObserver(function(list){
+      list.getEntries().forEach(function(e){
+        if (e.hadRecentInput || e.value < 0.1 || window._shiftWatch >= 3) return;
+        window._shiftWatch++;
+        var by = (e.sources || []).map(function(s){ return name(s.node) + " " + Math.round(s.previousRect.y) + "/" + Math.round(s.previousRect.height) + ">" + Math.round(s.currentRect.y) + "/" + Math.round(s.currentRect.height); });
+        track("layout_shift", { value: Math.round(e.value * 1000) / 1000, at_ms: Math.round(e.startTime), moved: by.slice(0, 4).join(" | "), viewport_h: window.innerHeight, scrolled: Math.round(window.scrollY) });
+      });
+    }).observe({ type: "layout-shift", buffered: true });
+  } catch (e) {}
 }
 
 // Attaches the real Clerk session token (when signed in) so the server can verify who's
@@ -12597,7 +12623,7 @@ function applyDailyCountText(){
     each(document.querySelectorAll(".live-dailycount"), function(el){ el.textContent = el.classList.contains("hl") ? dtxt + " " + t("jobs", "jobs") : dtxt; });
     var sc = $("stat-scraped");
     if (sc) { sc.textContent = dtxt; sc.parentNode.style.display = ""; if ($("landingCounts")) $("landingCounts").hidden = false; }
-    ["heroEyebrow", "whatCount"].forEach(function(id){ var el = $(id); if (el) el.style.display = ""; });
+    ["heroEyebrow", "whatCount"].forEach(function(id){ var el = $(id); if (el) el.style.display = el.style.visibility = ""; });
     // The visible count is the section heading now; drop the stand-in that kept the
     // outline h1 > h2 > h3 while the count was still hidden.
     var whatSr = $("whatSr"); if (whatSr) whatSr.remove();

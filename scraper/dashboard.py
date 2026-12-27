@@ -8088,6 +8088,14 @@ class DashboardHandler(BaseHTTPRequestHandler):
         self.wfile.write(body)
         return False
 
+    def send_header(self, keyword, value):
+        # Headers are Latin-1. An employer link in another script crashed the redirect, so Apply
+        # answered 500 (26 Dec 2026); a redirect is percent-encoded, as a browser would send it.
+        # What is already encoded, and a URL's own punctuation, stay as they are.
+        if keyword.lower() == "location":
+            value = urllib.parse.quote(str(value), safe="%/:?#[]@!$&'()*+,;=~-._")
+        super().send_header(keyword, value)
+
     def send_response(self, code, message=None):
         self._status_sent = True
         super().send_response(code, message)
