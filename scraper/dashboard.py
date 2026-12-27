@@ -9949,6 +9949,24 @@ class DashboardHandler(BaseHTTPRequestHandler):
             self.send_json(out, cache_control="no-store")
             return
 
+        elif path == "/api/edu/cohorts":
+            # The organisation's student cohorts, totals only (campus_report.for_org).
+            clerk_id = self.resolve_clerk_id((query.get("clerk_id") or ["dev_admin"])[0])
+            conn = db_pool.getconn()
+            try:
+                role, seat_ent, _ended = self.intel_gate(conn, clerk_id, query.get("org", [None])[0], query.get("workspace", [None])[0])
+                with conn.cursor() as cur:
+                    who = self.edu_seat(cur, seat_ent, clerk_id) if role else None
+                    out = campus_report.for_org(cur, who["org_id"]) if who else None
+                conn.commit()
+            finally:
+                db_pool.putconn(conn)
+            if out is None:
+                self.send_json(INTEL_FORBIDDEN, 403)
+            else:
+                self.send_json({"cohorts": out}, cache_control="no-store")
+            return
+
         elif path.startswith("/api/intel/"):
             clerk_id = self.resolve_clerk_id(query.get("clerk_id", ["dev_admin"])[0])
             conn = None
@@ -12213,6 +12231,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 db_pool.putconn(conn)
             if not cohort:
                 self.send_json({"ok": False, "error": "This report link is not valid."}, 404)
+            elif n is None:
+                self.send_json({"ok": False, "error": "This cohort has a syllabus already. It is changed in your organisation's workspace."}, 403)
             else:
                 self.send_json({"ok": True, "skills": n})
             return

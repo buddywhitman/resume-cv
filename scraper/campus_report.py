@@ -160,16 +160,36 @@ def build(cur, cohort: dict, now: datetime.datetime | None = None) -> dict:
     return {"name": cohort["name"], "joined": len(seats), "seat_limit": cohort["seat_limit"],
             "active": cell(active), "applications_week": this_week if cell(active) else None,
             "applications_by_type": by_type, "open_roles": open_roles, "by_branch": students is not None,
-            "skills": skills,
+            "skills": skills, "link_may_add": link_may_add_syllabus(cohort),
             "postings_read": postings, "resumes": cell(len(resumes)), "has_syllabus": bool(syllabus),
             "ends_on": cohort["ends_on"], "as_of": now}
 
 
-def store_syllabus(cur, cohort_id: int, text: str) -> int:
-    """Keep only the skills the text names; the text itself is not stored."""
+def link_may_add_syllabus(cohort: dict) -> bool:
+    """The open link may add the first syllabus of a cohort no organisation owns. It never replaces one:
+    whoever holds the link could otherwise change what the college is told it teaches."""
+    return not cohort.get("org_id") and not cohort.get("syllabus_skills")
+
+
+def store_syllabus(cur, cohort_id: int, text: str) -> int | None:
+    """From the open link. Keeps only the skills the text names, never the text. None: this cohort has one already."""
     found = sorted(set(hierarchical_tagger.extract_skills((text or "")[:SYLLABUS_MAX_CHARS].lower())))
-    cur.execute("UPDATE campus_cohorts SET syllabus_skills = %s WHERE id = %s", (found, cohort_id))
-    return len(found)
+    cur.execute("""UPDATE campus_cohorts SET syllabus_skills = %s
+                   WHERE id = %s AND org_id IS NULL AND COALESCE(cardinality(syllabus_skills), 0) = 0""", (found, cohort_id))
+    return len(found) if cur.rowcount else None
+
+
+def for_org(cur, org_id: int) -> list:
+    """The same totals for the organisation's own seats, in the workspace. No student is in here, for any role."""
+    out = []
+    for c in campus_seats.of_org(cur, org_id):
+        r = build(cur, c)
+        out.append({**{k: r[k] for k in ("name", "joined", "seat_limit", "active", "applications_week", "postings_read", "resumes",
+                                         "has_syllabus", "by_branch", "skills")},
+                    "id": c["id"], "link_on": not c["link_off"], "min_cell": MIN_CELL, "ends_on": r["ends_on"].isoformat(),
+                    "as_of": r["as_of"].isoformat(), "by_type": r["applications_by_type"],
+                    "branches": [{**b, "branch": _branch(b["branch"])} for b in r["open_roles"]]})
+    return out
 
 
 # ------------------------------------------------------------------------------------ page
@@ -253,8 +273,12 @@ def render(report: dict | None, token: str = "") -> dict:
                     f"<td>{taught}</td><td>{_e(s['action'])}</td></tr>")
     if not report["skills"]:
         body.append('<tr><td colspan="5">No live postings for these branches name skills yet.</td></tr>')
-    body.append("</tbody></table></div>"
-                f"<h2>{'Update' if report['has_syllabus'] else 'Add'} your syllabus</h2>"
+    body.append("</tbody></table></div>")
+    if not report.get("link_may_add", True):
+        body.append("<h2>Your syllabus</h2><p class=\"note\">Changed in your organisation's workspace. No workspace yet? "
+                    "Write to <a href=\"mailto:hello@guaqai.me\">hello@guaqai.me</a>.</p></div>")
+        return {"found": True, "title": f"{report['name']}: batch report", "body": "".join(body)}
+    body.append("<h2>Add your syllabus</h2>"
                 "<p class=\"note\">Paste the course list and topics. We keep only the skill names we "
                 "recognise in it, not the text.</p>"
                 f"<form id=\"syl\" data-token=\"{_e(token)}\"><textarea name=\"text\" required "
@@ -265,6 +289,8 @@ def render(report: dict | None, token: str = "") -> dict:
 
 
 def report_url(base: str, cohort: dict) -> str:
+    if cohort.get("link_off"):
+        return f"{base}/?view=intel#intel/edu_report"
     return f"{base}/campus/report/{cohort['officer_token']}"
 
 

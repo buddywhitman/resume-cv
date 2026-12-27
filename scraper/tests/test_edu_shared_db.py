@@ -54,12 +54,13 @@ class SharedProgrammes(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
+        import campus_seats
         import dashboard
         import intel
         import organizations as orgs
         cls.conn = psycopg2.connect(_DSN)
         with cls.conn.cursor() as cur:
-            for sql in (orgs.SCHEMA_SQL, edu_shared.SCHEMA_SQL, intel.SETTINGS_SCHEMA_SQL):
+            for sql in (orgs.SCHEMA_SQL, campus_seats.SCHEMA_SQL, edu_shared.SCHEMA_SQL, intel.SETTINGS_SCHEMA_SQL):
                 cur.execute(sql)
         cls.conn.commit()
         cls.patches = [mock.patch.object(dashboard.DashboardHandler, "resolve_clerk_id", lambda self, _c=None: self.headers.get("X-Test-User", "")),
@@ -100,6 +101,7 @@ class SharedProgrammes(unittest.TestCase):
     def tearDown(self):
         self.conn.rollback()
         with self.conn.cursor() as cur:
+            cur.execute("DELETE FROM campus_cohorts WHERE created_by = %s", (self.tag,))
             cur.execute("DELETE FROM organizations WHERE id = ANY(%s)", (list(self.org.values()),))
             cur.execute("DELETE FROM intel_user_settings WHERE clerk_id LIKE %s", (f"%{self.tag}",))
             cur.execute("DELETE FROM users WHERE clerk_id LIKE %s", (f"%{self.tag}",))
@@ -264,6 +266,77 @@ class SharedProgrammes(unittest.TestCase):
         self.save("hod", prog("mine", name="Mine"))
         self.assertIn("mine", self.progs("admin"))
         self.assertEqual([p["id"] for p in self.http("hod", "/api/intel/settings")[1]["settings"]["edu_programmes"]], ["mine"])
+
+    def cohort(self, org=None, students=0):
+        import campus_seats
+        with self.conn.cursor() as cur:
+            c = campus_seats.create_cohort(cur, "Batch of 2027", branches=["cse"], org_id=org and self.org[org], created_by=self.tag)
+            c["officer_token"] = campus_seats.set_report(cur, c["id"])
+            for i in range(students):
+                cur.execute("INSERT INTO campus_seats (cohort_id, clerk_id, branch) VALUES (%s, %s, 'cse')", (c["id"], f"student_{i}_{self.tag}"))
+        self.conn.commit()
+        return c
+
+    def report(self, c):
+        try:
+            with urllib.request.urlopen(f"http://127.0.0.1:{self.srv.server_port}/campus/report/{c['officer_token']}", timeout=20) as r:
+                return r.status, r.read().decode()
+        except urllib.error.HTTPError as e:
+            return e.code, ""
+
+    def test_a_cohort_is_totals_for_its_own_organisation_only(self):
+        self.assertEqual((self.state("dean")["cohorts"], self.http("dean", "/api/edu/cohorts")[1]), (0, {"cohorts": []}))
+        c = self.cohort("a", students=3)
+        for who in ("admin", "hod", "prof", "dean", "guest"):
+            st, d = self.http(who, "/api/edu/cohorts")
+            got, = d["cohorts"]
+            self.assertEqual((st, got["id"], got["joined"], got["active"], got["link_on"], self.state(who)["cohorts"]), (200, c["id"], 3, None, True, 1))
+            text = json.dumps(d)
+            for secret in ("student_", c["token"], c["officer_token"], "report_email"):
+                self.assertNotIn(secret, text)
+        self.assertEqual(self.http("rival", "/api/edu/cohorts")[1], {"cohorts": []})
+        self.assertEqual((self.http("gov", "/api/edu/cohorts")[0], self.http("nobody", "/api/edu/cohorts")[0]), (403, 403))
+        self.save("rival", prog())
+        for body in ({"link": False}, {"programmes": ["cse"]}):
+            self.assertEqual(self.post("rival", cohort={"id": c["id"], **body})[0], 400)
+
+    def test_the_report_link_can_be_closed_by_an_admin(self):
+        c = self.cohort("a")
+        self.assertEqual(self.report(c)[0], 200)
+        for who in ("hod", "prof", "dean", "guest"):
+            self.assertEqual(self.post(who, cohort={"id": c["id"], "link": False})[0], 403, who)
+        self.ok("admin", cohort={"id": c["id"], "link": False})
+        self.assertEqual(self.report(c)[0], 404)
+        self.assertEqual(self.http("x", "/api/campus/syllabus", {"token": c["officer_token"], "text": "python"})[0], 404)
+        self.assertFalse(self.http("dean", "/api/edu/cohorts")[1]["cohorts"][0]["link_on"])
+        import campus_report
+        self.assertNotIn(c["officer_token"], campus_report.report_url("https://x", {**c, "link_off": True}))
+        self.ok("admin", cohort={"id": c["id"], "link": True})
+        self.assertEqual(self.report(c)[0], 200)
+
+    def test_the_link_adds_a_first_syllabus_and_never_replaces_one(self):
+        def by_link(c, text):
+            return self.http("x", "/api/campus/syllabus", {"token": c["officer_token"], "text": text})[0]
+
+        def taught(c):
+            self.conn.commit()
+            with self.conn.cursor() as cur:
+                cur.execute("SELECT syllabus_skills FROM campus_cohorts WHERE id = %s", (c["id"],))
+                return cur.fetchone()[0]
+        free, owned = self.cohort(), self.cohort("a")
+        self.assertIn("Add your syllabus", self.report(free)[1])
+        self.assertEqual((by_link(free, "Python programming"), taught(free)), (200, ["python"]))
+        self.assertEqual((by_link(free, "Java"), taught(free)), (403, ["python"]))
+        self.assertEqual((by_link(owned, "Java"), taught(owned)), (403, None))
+        self.assertNotIn("<textarea", self.report(free)[1] + self.report(owned)[1])
+        # In the workspace it follows a published programme, set by someone who answers for the whole institution.
+        self.save("admin", prog("cse", "python", "go"))
+        want = {"id": owned["id"], "programmes": ["cse"]}
+        for who in ("hod", "prof", "dean", "guest"):
+            self.assertEqual(self.post(who, cohort=want)[0], 403, who)
+        self.ok("admin", cohort=want)
+        self.assertEqual(taught(owned), ["go", "python"])
+        self.assertEqual(self.post("admin", cohort={"id": owned["id"], "programmes": ["nope"]})[0], 400)
 
     def test_limits_and_bad_input(self):
         with mock.patch.object(edu_shared, "MAX_PROGRAMMES", 2):

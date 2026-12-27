@@ -18,10 +18,12 @@ from playwright.async_api import async_playwright
 sys.path.insert(0, str(Path(__file__).parent.parent))
 os.environ["ENABLE_DEV_BYPASS"] = "true"          # serves ?e2e_bypass=1; who is asking comes from the header below
 
+import campus_seats  # noqa: E402
 import dashboard  # noqa: E402
 import intel  # noqa: E402
 
 TAG = uuid.uuid4().hex[:8]
+PAGES = []
 SHOTS = os.environ.get("SHOTS_DIR")
 SEATS = {"admin": "org_admin", "head": "analyst", "prof": "analyst", "guest": "viewer"}
 OWN = [{"id": "ece-ug", "name": "B.Tech Electronics", "source": "document", "document": "ece.pdf", "level": "ug", "skills": ["verilog", "matlab"]}]
@@ -50,7 +52,21 @@ def seed(cur):
         cur.execute("INSERT INTO users (clerk_id, email, name) VALUES (%s, %s, 'T')", (clerk(who), f"{who}.{TAG}@x.test"))
 
 
+def add_cohort(cur):
+    cur.execute("SELECT id FROM organizations WHERE org_key = %s", (f"org_e_{TAG}",))
+    c = campus_seats.create_cohort(cur, "Batch of 2027", branches=["cse", "ece"], org_id=cur.fetchone()[0], created_by=TAG)
+    for i in range(7):
+        cur.execute("INSERT INTO campus_seats (cohort_id, clerk_id, branch) VALUES (%s, %s, %s)", (c["id"], f"student_{i}_{TAG}", "cse" if i else "ece"))
+    return c["id"]
+
+
+def link_off(cur):
+    cur.execute("SELECT link_off FROM campus_cohorts WHERE created_by = %s", (TAG,))
+    return cur.fetchone()[0]
+
+
 def clean(cur):
+    cur.execute("DELETE FROM campus_cohorts WHERE created_by = %s", (TAG,))
     cur.execute("DELETE FROM organizations WHERE org_key = %s", (f"org_e_{TAG}",))
     cur.execute("DELETE FROM intel_user_settings WHERE clerk_id LIKE %s", (f"%{TAG}",))
     cur.execute("DELETE FROM users WHERE clerk_id LIKE %s", (f"%{TAG}",))
@@ -65,10 +81,12 @@ def published(cur):
 async def person(browser, base, who, errors, width=1280, scheme="light"):
     ctx = await browser.new_context(viewport={"width": width, "height": 900}, color_scheme=scheme, service_workers="block", extra_http_headers={"X-Test-User": clerk(who)})
     page = await ctx.new_page()
+    PAGES.append(page)
+    page.set_default_timeout(15000)
     page.on("pageerror", lambda e: errors.append(f"{who}: {e}"))
     await page.add_init_script("localStorage.setItem('guaq.ia.wizskip','1');localStorage.setItem('guaq.theme','%s');" % scheme)
     await page.goto(f"{base}/?e2e_bypass=1&view=intel#intel/edu_catalogue", wait_until="domcontentloaded")
-    await page.wait_for_selector("#ecMine .ia-prow, #ecMine .ia-empty", timeout=60000)
+    await page.wait_for_selector("#ecMine .ia-prow, #ecMine .ia-empty", timeout=20000)
     return page
 
 
@@ -91,7 +109,7 @@ async def add_skill(page, name, skill):
 
 async def reopen(page):
     await page.reload(wait_until="domcontentloaded")
-    await page.wait_for_selector("#ecMine .ia-prow, #ecMine .ia-empty", timeout=60000)
+    await page.wait_for_selector("#ecMine .ia-prow, #ecMine .ia-empty", timeout=20000)
 
 
 async def main():
@@ -127,6 +145,17 @@ async def main():
                 text = await seen.inner_text()
                 assert "Last changed by head" in text and "verilog" in text and "reads this list" in text, text
                 assert await seen.locator("input,select,.mpRm,.mpSkRm").count() == 0, "a viewer is offered something to change"
+
+                # A click on a card is not a click on a job: it used to swap the address for "/".
+                await head.click("#ecMine .ia-prow h4")
+                assert head.url.count("#intel/edu_catalogue") == 1, head.url
+
+                # Nothing in it says which jobs it leads to: that can be put right after it was saved.
+                assert "no demand figures yet" in await (await card(head, "Electronics")).inner_text()
+                await head.fill("#ecMine .mpMatch input", "electronics")
+                await head.locator("#ecMine .mpMatch li[role=option]").first.click()
+                await head.wait_for_selector("#ecMine .mpSpec")
+                await head.wait_for_function("!document.querySelector('#ecMine .ia-note, #ecMine .mpMatch')")
 
                 # An admin makes a department and says who may change what.
                 admin = await person(browser, base, "admin", errors)
@@ -183,7 +212,7 @@ async def main():
                 await head.wait_for_selector("#iaFChips [data-k=prog] >> text=B.Tech Electronics")
                 await prof.evaluate("location.hash = '#intel/edu_curriculum?f.prog=ece-ug'")
                 await prof.reload(wait_until="domcontentloaded")
-                await prof.wait_for_selector("#ccSave >> text=Propose this change", state="attached", timeout=60000)
+                await prof.wait_for_selector("#ccSave >> text=Propose this change", state="attached", timeout=20000)
                 await prof.click("#ccEdit summary")
                 assert "zephyr" in await prof.input_value("#ccTxt")
                 await prof.fill("#ccTxt", "verilog, rust")
@@ -192,6 +221,29 @@ async def main():
                 assert "zephyr" in database(published)
                 r = await head.request.get(f"{base}/api/intel/settings")
                 assert [x["id"] for x in (await r.json())["settings"]["edu_programmes"]] == ["ece-ug"]
+
+                # The cohort is on Reports only once there is one; a viewer reads it, an admin closes the link.
+                await head.evaluate("location.hash = '#intel/edu_report'")
+                await head.reload(wait_until="domcontentloaded")
+                await head.wait_for_selector("#erNotes button[data-i]", timeout=20000)
+                assert await head.locator("#erCo").count() == 0
+                database(add_cohort)
+                for who, width in (("guest", 390), ("admin", 1280)):
+                    page = await person(browser, base, who, errors, width)
+                    await page.evaluate("location.hash = '#intel/edu_report'")
+                    await page.reload(wait_until="domcontentloaded")
+                    await page.wait_for_selector("#erCoB table", timeout=20000)
+                    text = await page.inner_text("#erCo")
+                    await page.wait_for_selector("#erBody .eduRep", timeout=30000)
+                    assert "of 300 seats" in text and "Fewer than 5" in text, text
+                    assert await page.locator("#erCoL, #erCoT").count() == (2 if who == "admin" else 0)
+                    assert await page.evaluate("document.documentElement.scrollWidth - innerWidth") <= 0
+                    await shot(page, f"6-cohort-{who}")
+                await page.select_option("#erCoT", label="B.Tech Electronics")
+                await page.wait_for_selector("#erCoT option >> text=Replace with", state="attached")
+                await page.uncheck("#erCoL")
+                await page.wait_for_selector("text=The report link is closed")
+                assert database(link_off) is True
 
                 for width, scheme in ((390, "dark"), (390, "light"), (1440, "dark")):
                     page = await person(browser, base, "admin", errors, width, scheme)
@@ -204,6 +256,11 @@ async def main():
                     assert a == b, f"{scheme}: the programme picker is {a}, the place picker {b}"
                     await shot(page, f"5-{width}-{scheme}")
                 await browser.close()
+        except Exception:
+            for n, page in enumerate(PAGES):          # what each person was looking at
+                print(n, page.url, await page.evaluate("""() => [...document.querySelectorAll('.ia-on,.toast.show,[role=dialog],[aria-modal=true]')]
+                    .filter(e => e.getClientRects().length).map(e => (e.id || e.className) + ': ' + e.innerText.slice(0, 160))"""))
+            raise
         finally:
             srv.shutdown()
             database(clean)

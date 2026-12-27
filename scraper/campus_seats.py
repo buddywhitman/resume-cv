@@ -53,6 +53,8 @@ ALTER TABLE campus_cohorts ADD COLUMN IF NOT EXISTS officer_token TEXT;
 ALTER TABLE campus_cohorts ADD COLUMN IF NOT EXISTS report_email TEXT;
 ALTER TABLE campus_cohorts ADD COLUMN IF NOT EXISTS last_report_at TIMESTAMPTZ;
 ALTER TABLE campus_cohorts ADD COLUMN IF NOT EXISTS syllabus_skills TEXT[];
+-- An organisation admin can close the open report link: its seats read the same page in their workspace.
+ALTER TABLE campus_cohorts ADD COLUMN IF NOT EXISTS link_off BOOLEAN NOT NULL DEFAULT FALSE;
 CREATE UNIQUE INDEX IF NOT EXISTS idx_campus_cohorts_officer ON campus_cohorts (officer_token);
 """
 
@@ -226,7 +228,7 @@ def set_active(cur, cohort_id: int, active: bool, rotate: bool = False) -> bool:
     return cur.rowcount == 1
 
 
-_REPORT_COLS = _COLS + ", officer_token, report_email, last_report_at, syllabus_skills"
+_REPORT_COLS = _COLS + ", officer_token, report_email, last_report_at, syllabus_skills, link_off"
 
 
 def _report_row(r) -> dict | None:
@@ -238,11 +240,11 @@ def _report_row(r) -> dict | None:
 
 
 def by_officer_token(cur, token: str) -> dict | None:
-    """The cohort behind a report link. A revoked cohort's report is closed too; an ended one is
-    still readable."""
+    """The cohort behind a report link. A revoked cohort's report is closed too, and so is one whose link its
+    organisation turned off; an ended one is still readable."""
     if not TOKEN_RE.match(token or ""):
         return None
-    cur.execute(f"SELECT {_REPORT_COLS} FROM campus_cohorts WHERE officer_token = %s AND is_active", (token,))
+    cur.execute(f"SELECT {_REPORT_COLS} FROM campus_cohorts WHERE officer_token = %s AND is_active AND NOT link_off", (token,))
     return _report_row(cur.fetchone())
 
 
@@ -250,6 +252,12 @@ def running(cur, today: datetime.date | None = None) -> list:
     today = today or datetime.date.today()
     cur.execute(f"""SELECT {_REPORT_COLS} FROM campus_cohorts
                     WHERE is_active AND starts_on <= %s AND ends_on >= %s ORDER BY id""", (today, today))
+    return [_report_row(r) for r in cur.fetchall()]
+
+
+def of_org(cur, org_id: int) -> list:
+    """An organisation's cohorts, newest first. Revoked ones are left out; ended ones stay readable."""
+    cur.execute(f"SELECT {_REPORT_COLS} FROM campus_cohorts WHERE org_id = %s AND is_active ORDER BY starts_on DESC, id DESC LIMIT 20", (org_id,))
     return [_report_row(r) for r in cur.fetchall()]
 
 

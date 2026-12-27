@@ -21280,6 +21280,9 @@ iaTab("edu_catalogue", function(sec){
       function add(v){ ai.value = "";      // Enter adds, then leaving the field would add again
         v = String(v || "").trim().toLowerCase(); if (v && p.skills.indexOf(v) < 0) upd({ skills: p.skills.concat([v]).slice(0, 200) }); }
       if (ai) { ai.onchange = function(){ add(this.value); }; ai.onkeydown = function(e){ if (e.key === "Enter") { e.preventDefault(); add(this.value); } }; }
+      var mh = box.querySelector(".mpMatch");
+      if (mh) eduCatalogue().then(function(c){ mh.appendChild(iaCombo({ label: "Closest catalogue programme for " + p.name, placeholder: "Search the catalogue", options: eduCatOptions(c, "", ""), limit: 200,
+        onPick: function(it){ eduDetail(it.v).then(function(d){ upd({ catalogue_id: it.v, functions: d.programme.functions || [], categories: d.programme.categories || [] }); }).catch(function(e){ toast(e.message || "Could not match it."); }); } })); }).catch(function(){});
       if (p.catalogue_id && ai) eduDetail(p.catalogue_id).then(function(d){
         var cp = d.programme, lvs = Object.keys(cp.levels), ls = box.querySelector(".mpLevel"), ss = box.querySelector(".mpSpec");
         if (ls) { ls.innerHTML = lvs.map(function(l){ return "<option value='" + l + "'" + (p.level === l ? " selected" : "") + ">" + esc(eduLevelName(l)) + "</option>"; }).join(""); ls.onchange = function(){
@@ -21299,6 +21302,7 @@ iaTab("edu_catalogue", function(sec){
       (p.source === "document" ? "Read from " + esc(p.document || "a document") : "Catalogue (generic skills)") + "</span>" + ((p.courses || []).length ? "<span class='ia-tag'>" + p.courses.length + " courses</span>" : "") + (p.years ? "<span class='ia-tag'>" + esc(String(p.years)) + " yr</span>" : "") + (o && p.only_me ? "<span class='ia-tag inf'>Only you</span>" : "") + (p.pending ? "<span class='ia-tag inf'>Your change is waiting for approval</span>" : "") + "</div>" +
       (ours ? "<p class='sub ia-small'>Last changed by " + esc(eduBy(p)) + ", " + esc(iaDayAfter(p.changed_at, 0)) + (own ? "" : edit ? ". What you change here goes to its department for approval" : ". Your seat reads this list") + ".</p>" : "") +
       (ours && own && o.units.length ? "<div class='ia-rrow'>" + iaField("Department", eduUnitSelect("mpUnit", p.unit_id)) + "</div>" : "") +
+      (!p.catalogue_id && edit ? (eduTokens(p).length ? "" : "<p class='ia-note'>We could not tell which jobs this leads to, so it has no demand figures yet. Choose the closest programme.</p>") + "<div class='sec-h'>Closest catalogue programme</div><div class='mpMatch'></div>" : "") +
       (p.catalogue_id && edit ? "<div class='ia-rrow'>" + iaField("Level", "<select class='mpLevel'><option>" + esc(eduLevelName(p.level)) + "</option></select>") + iaField("Specialisation (adds its skills)", "<select class='mpSpec'><option>Loading...</option></select>") + "</div>" : "") +
       "<div class='sec-h'>Skills taught (" + sk.length + ")</div><div class='ia-chips mpSkills'>" + (shown.map(function(s){ return "<span class='ia-chip'>" + esc(s) + (edit ? "<button type='button' class='mpSkRm' data-s='" + esc(s) + "' aria-label='Remove " + esc(s) + "'>\u00d7</button>" : "") + "</span>"; }).join("") || "<span class='sub ia-small'>No skills yet." + (edit ? " Add one below." : "") + "</span>") +
       (!all && sk.length > 14 ? "<button type='button' class='ia-btn mpMore'>Show all " + sk.length + "</button>" : "") + "</div>" +
@@ -21732,12 +21736,35 @@ iaTab("edu_report", function(sec){
     "<div class='card ia-card' data-tour='report'><div class='ia-controls'>" + iaField("Institution name on the report", "<input type='text' id='erOrg' maxlength='80' placeholder='Your institution'>") +
     "<button type='button' class='ia-btn primary' id='erPrint'>Print or save as PDF</button><button type='button' class='ia-btn' id='erCsv'>Download evidence CSV (NAAC / NIRF)</button><button type='button' class='ia-btn' id='erProg'>Download programme table CSV</button></div>" +
     "<p class='sub ia-small'>The CSV groups figures under suggested evidence slots (curricular aspects, industry linkages, internships, student progression on the market side). The slot names are suggestions for your own file, not an official mapping.</p></div>" +
-    iaCard("erNotes", "Board of Studies notes", { sub: "One page per programme: the gap, what to add first and to which course, with dated postings and room for the decision." }) +
+    "<div id='erCohort'></div>" + iaCard("erNotes", "Board of Studies notes", { sub: "One page per programme: the gap, what to add first and to which course, with dated postings and room for the decision." }) +
     "<div id='erBody'></div>" + iaHow(["live", "level"]);
   function drawNotes(){
     var one = eduProgById(eduScope()), ps = one ? [one] : eduProgs(), el = $("erNotes");
     el.innerHTML = ps.length ? "<div class='ia-chips'>" + ps.map(function(p, i){ return "<button type='button' class='ia-btn' data-i='" + i + "'>" + esc(p.name) + "</button>"; }).join("") + "</div>" : iaEmpty("No programmes yet", "Add one under My programmes.");
     el.querySelectorAll("button[data-i]").forEach(function(b){ b.onclick = function(){ eduBoardNote(ps[Number(b.getAttribute("data-i"))]); }; });
+  }
+  // The organisation's own students, as totals. Shown only when it runs a cohort with us.
+  function drawCohort(pick){
+    var host = $("erCohort"), o = IA.eduOrg; if (!o || !o.cohorts) { host.innerHTML = ""; return; }
+    if (!host.firstChild) host.innerHTML = iaCard("erCo", "Your student cohort", { sub: "Totals only. No student is shown, to any seat." });
+    iaLoad($("erCo"), function(){ return authFetch("/api/edu/cohorts?clerk_id=" + encodeURIComponent(iaClerk()) + iaScopeQS()).then(function(r){ return r.json().then(function(d){ if (!r.ok) throw iaFail(r, d); return d; }); }); }, function(d){
+      var all = d.cohorts, c = all.filter(function(x){ return x.id === pick; })[0] || all[0], el = $("erCo"); if (!c) { host.innerHTML = ""; return; }
+      var few = "Fewer than " + c.min_cell, n = function(v){ return v == null ? few : iaN(v); }, can = o.can;
+      el.innerHTML = (all.length > 1 ? iaField("Cohort", "<select id='erCoP'>" + all.map(function(x){ return "<option value='" + x.id + "'" + (x === c ? " selected" : "") + ">" + esc(x.name) + "</option>"; }).join("") + "</select>") : "") +
+        iaKpis([{ cite: false, k: "Students joined", v: iaN(c.joined), s: "of " + iaN(c.seat_limit) + " seats" }, { cite: false, k: "Active in 7 days", v: n(c.active), s: "opened the app" }, { cite: false, k: "Applications in 7 days", v: c.applications_week == null ? "Not shown" : iaN(c.applications_week), s: c.applications_week == null ? "needs " + c.min_cell + " active students" : "marked as applied" }, { cite: false, k: "Resumes added", v: n(c.resumes), s: "the base for the shares below" }]) +
+        "<div class='sec-h'>What employers ask, what resumes show, what is taught</div><div id='erCoS'></div><div class='sec-h'>Open entry-level roles by branch</div><div id='erCoB'></div>" +
+        (can.institution && o.programmes.length ? "<div class='ia-rrow'>" + iaField("Taught in this cohort", "<select id='erCoT'><option value=''>" + (c.has_syllabus ? "Replace with a programme's syllabus" : "Choose a programme") + "</option>" + o.programmes.map(function(p){ return "<option value='" + esc(p.id) + "'>" + esc(p.name) + "</option>"; }).join("") + "</select>") + "</div>" : "") +
+        (can.manage ? "<label class='ia-chk'><input type='checkbox' id='erCoL'" + (c.link_on ? " checked" : "") + "> Anyone with the report link can open this page without signing in</label>" : "") +
+        "<p class='sub ia-small'>Ends " + esc(govDate(c.ends_on)) + ". From " + iaN(c.postings_read) + " live entry-level postings that name skills. A count under " + c.min_cell + " students is never shown, nor one it could be worked out from.</p>";
+      iaTable($("erCoS"), [iaCol("skill", "Skill", "t"), { key: "demand", label: "Postings asking", num: true, fmt: function(r){ return r.demand + "%"; } }, { key: "resumes", label: "Resumes showing", num: true, fmt: function(r){ return r.resumes == null ? "<span class='sub'>" + (c.resumes == null ? "too few resumes" : esc(few.toLowerCase())) + "</span>" : r.resumes + "%"; } },
+        { key: "taught", label: "Taught", fmt: function(r){ return r.taught == null ? "<span class='sub'>no syllabus</span>" : r.taught ? "Yes" : "Not found"; }, csv: function(r){ return r.taught == null ? "no syllabus" : r.taught ? "yes" : "not found"; } }, iaCol("action", "Next step", "t")], c.skills, { all: true, csv: "cohort_skills", empty: "No live posting for these branches names a skill yet." });
+      iaTable($("erCoB"), [iaCol("branch", "Branch", "t"), iaCol("open", "Open now", "n")].concat(c.by_branch ? [{ key: "students", label: "Students joined", num: true, fmt: function(r){ return r.students == null ? "<span class='sub'>not shown</span>" : iaN(r.students); } }] : []), c.branches, { all: true, csv: "cohort_branches", empty: "No branch set." });
+      iaTableCards(el);
+      function send(b, said){ eduOrgPost({ cohort: Object.assign({ id: c.id }, b) }).then(function(){ toast(said); drawCohort(c.id); }, function(){ drawCohort(c.id); }); }
+      if ($("erCoP")) $("erCoP").onchange = function(){ drawCohort(Number(this.value)); };
+      if ($("erCoT")) $("erCoT").onchange = function(){ if (this.value) send({ programmes: [this.value] }, "Saved"); };
+      if ($("erCoL")) $("erCoL").onchange = function(){ send({ link: this.checked }, this.checked ? "The report link is open" : "The report link is closed"); };
+    });
   }
   var rep = null;
   $("erOrg").value = (function(){ try { return localStorage.getItem("guaq.ia.org") || ""; } catch (e) { return ""; } })();
@@ -21760,7 +21787,7 @@ iaTab("edu_report", function(sec){
       ["Half covered %", function(x){ return x.d && x.d.skills.half_covered.share != null ? Math.round(x.d.skills.half_covered.share * 1000) / 10 : ""; }], ["Roles scored", function(x){ return x.d ? x.d.skills.half_covered.n_scored : ""; }], ["Top city", function(x){ return x.d ? ((x.d.cities || [])[0] || {}).label || "" : ""; }], ["Stated entry pay", function(x){ return x.d ? eduPay(x.d) : ""; }]].map(function(c){ return { label: c[0], csv: c[1] }; }), rep.per);
   };
   return function(){
-    drawNotes();
+    drawNotes(); drawCohort();
     iaLoad($("erBody"), function(){ return eduReportData(); }, function(r){ rep = r; draw(); });
   };
 });
@@ -23864,7 +23891,7 @@ document.addEventListener("click", function(e){
   }
   var b = e.target.closest("button");
   if (!b) {
-    var c = e.target.closest(".card");
+    var c = e.target.closest(".card[data-job]");      // the workspace's cards are .card too, and are not jobs
     if (c && state.screen === "feed") openJob(+c.dataset.job);
     return;
   }

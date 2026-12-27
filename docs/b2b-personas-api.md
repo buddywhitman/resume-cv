@@ -307,6 +307,12 @@ and other audiences, who keep to their own settings): `programmes` (each with `v
 * `{remove: [{id, base_version}]}`, `{decide: {id, version, accept}}` (the author of a proposal may withdraw it with `accept: false`).
 * Admins: `{unit: {name}}`, `{unit: {id, remove: true}}` (refused while a seat belongs to it), `{seat: {email, desk, unit_id}}`.
 
+* `{cohort: {id, link: bool}}` (an admin) closes or opens a student cohort's report link; `{cohort: {id, programmes: [ids]}}` sets what the
+  cohort is taught, from published programmes. The open link itself may only add a first syllabus, and only to a cohort with no organisation.
+
+`GET /api/edu/cohorts`: the organisation's student cohorts as totals, under the small-count rules of `campus_report.py`. No role gets a row
+about a student.
+
 `edu_shared.may` decides every write: admins all; academic analysts their department, or everywhere with none set; other desks propose;
 viewers read. A seat with no desk counts as academic. Every version is kept. Account deletion takes the person's name off, not the programme.
 

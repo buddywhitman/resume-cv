@@ -154,9 +154,13 @@ def state(cur, who: Optional[dict]) -> Optional[dict]:
                           "by": by, "at": at.isoformat(), "mine": author == who["clerk_id"], "body": body,
                           "stale": base != (by_id.get(pid) or {}).get("version"), "can_decide": may(who, "publish", unit)})
     cur.execute("SELECT id, name FROM edu_units WHERE org_id = %s ORDER BY lower(name)", (who["org_id"],))
-    out = {"programmes": progs, "proposals": proposals, "units": [{"id": i, "name": n} for i, n in cur.fetchall()],
+    units = [{"id": i, "name": n} for i, n in cur.fetchall()]
+    cur.execute("SELECT COUNT(*) FROM campus_cohorts WHERE org_id = %s AND is_active", (who["org_id"],))
+    cohorts = cur.fetchone()[0]
+    out = {"cohorts": cohorts, "programmes": progs, "proposals": proposals, "units": units,
            "me": {"email": who["email"], "desk": who["desk"], "unit_id": who["unit_id"]}, "desks": list(DESKS),
-           "can": {"propose": may(who, "propose"), "publish": may(who, "publish", who["unit_id"]), "manage": may(who, "manage")}}
+           "can": {"propose": may(who, "propose"), "publish": may(who, "publish", who["unit_id"]),
+                   "institution": may(who, "publish"), "manage": may(who, "manage")}}
     if out["can"]["manage"]:
         cur.execute("""SELECT lower(email), role, COALESCE(desk, 'academic'), unit_id FROM organization_members
                        WHERE org_id = %s AND is_active ORDER BY 1""", (who["org_id"],))
@@ -294,6 +298,25 @@ def set_seat(cur, who: dict, body: dict) -> None:
         raise ValueError("That person has no seat in your organisation.")
 
 
+def set_cohort(cur, who: dict, body: dict) -> None:
+    """{id, link: bool} opens or closes the student cohort's report link (an admin). {id, programmes: [ids]} says which
+    of the organisation's programmes the cohort is taught (someone who may publish for the whole institution)."""
+    def change(col, value):
+        cur.execute(f"UPDATE campus_cohorts SET {col} = %s WHERE id = %s AND org_id = %s AND is_active",
+                    (value, body["id"] if isinstance(body.get("id"), int) else -1, who["org_id"]))
+        if cur.rowcount != 1:
+            raise ValueError("That cohort is not in your organisation.")
+    if isinstance(body.get("link"), bool):
+        _need(who, "manage")
+        change("link_off", not body["link"])
+    if isinstance(body.get("programmes"), list):
+        _need(who, "publish")
+        progs = _published(cur, who, [str(i) for i in body["programmes"][:MAX_PROGRAMMES]])
+        if not progs:
+            raise ValueError("Choose at least one of your organisation's programmes.")
+        change("syllabus_skills", sorted({s for p in progs for s in p["skills"]}))
+
+
 def apply(cur, who: Optional[dict], body: dict) -> dict:
     """One POST. Returns what was done; the caller adds the new state."""
     if not who:
@@ -309,6 +332,8 @@ def apply(cur, who: Optional[dict], body: dict) -> dict:
         set_unit(cur, who, body["unit"])
     if isinstance(body.get("seat"), dict):
         set_seat(cur, who, body["seat"])
+    if isinstance(body.get("cohort"), dict):
+        set_cohort(cur, who, body["cohort"])
     return out
 
 
