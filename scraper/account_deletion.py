@@ -74,6 +74,9 @@ def delete_data(cur, user_id: int, clerk_id: str) -> dict:
     if "edu_employers" in have:      # their own placement list goes; a shared one only loses their name
         import edu_employers
         counts["edu_employers"] = edu_employers.forget(cur, clerk_id, email)
+    if "edu_programme_versions" in have:      # an organisation's programmes stay; the person's name comes off
+        import edu_shared
+        counts["edu_programme_versions"] = edu_shared.forget(cur, clerk_id)
     cur.execute("UPDATE users SET resume_text = NULL WHERE id = %s;", (user_id,))
     if {"support_tickets", "support_ticket_replies"} <= have:
         cur.execute("UPDATE support_ticket_replies SET message = '[deleted]' "

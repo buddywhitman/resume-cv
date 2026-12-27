@@ -346,7 +346,7 @@ Five tabs: **Overview** (`edu_home`: every programme as a point and a row, two t
 to which course, a draft list until saved, the Board of Studies note), **Employers** (`edu_outreach`: the shared placement list, `edu_employers.py`) and
 **Reports** (`edu_report`: printable market demand report; CSV of every figure with basis and date under suggested NAAC / NIRF evidence slots, not an official mapping).
 The programme is a filter (`f.prog=<saved id>@<catalogue id>`) kept in the address and across tabs; someone who has not saved it opens the
-catalogue's reading. Pages under a tab, opened from its More row or an old link: My programmes (`edu_catalogue`), Compare campuses and peers (`edu_compare`),
+catalogue's reading. Pages under a tab, opened from its More row or an old link: My programmes (`edu_catalogue`; one list per organisation with versions, proposals and departments, `edu_shared.py`), Compare campuses and peers (`edu_compare`),
 Degree and place tables (`edu_programmes`) under Programmes; Skill demand (`edu_skills`) and Compare concepts (`edu_concepts`) under Curriculum
 (`IA_PERSONAS.edu.sub`). `persona_prefs.edu.desk` (leadership, dean, hod, faculty, placement) picks the tab that opens first. The left strip is the same for
 every audience, so scopes there wait for shared units.

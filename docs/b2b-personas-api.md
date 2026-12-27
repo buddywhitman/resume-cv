@@ -296,6 +296,20 @@ note, updated_at`), `stages`, `owners` (active seats), `can_write`, `shared` and
 found from the signed-in seat, never named in the request; viewer seats get 403 on write; someone with no seat has a list of their own.
 Data export and account deletion cover it: a shared list stays with the organisation and loses only the person's name.
 
+## `/api/edu/programmes` (web workspace only)
+
+An organisation's shared programmes (`edu_shared.py`). The state comes with `GET /api/intel/settings` as `edu` (null for staff, demo links
+and other audiences, who keep to their own settings): `programmes` (each with `version`, `changed_by`, `changed_at`, `unit_id`, `can_edit`),
+`proposals`, `units`, `me`, `can`, and `seats` for an admin. Every `POST` answers with the new `state`; an empty one only asks for it.
+
+* `{save: [{programme, base_version, unit_id?}]}`: published where the seat may publish, otherwise proposed. All or none. `base_version` is
+  the version that was edited (null for a new one); if someone published since, the answer is 409 with `current` and nothing is saved.
+* `{remove: [{id, base_version}]}`, `{decide: {id, version, accept}}` (the author of a proposal may withdraw it with `accept: false`).
+* Admins: `{unit: {name}}`, `{unit: {id, remove: true}}` (refused while a seat belongs to it), `{seat: {email, desk, unit_id}}`.
+
+`edu_shared.may` decides every write: admins all; academic analysts their department, or everywhere with none set; other desks propose;
+viewers read. A seat with no desk counts as academic. Every version is kept. Account deletion takes the person's name off, not the programme.
+
 ## `lm_roles`
 
 The postings behind any number (`lm_roles.py`, shared by every audience; the evidence drawer in the workspace).
