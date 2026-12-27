@@ -53,6 +53,8 @@ ALTER TABLE campus_cohorts ADD COLUMN IF NOT EXISTS officer_token TEXT;
 ALTER TABLE campus_cohorts ADD COLUMN IF NOT EXISTS report_email TEXT;
 ALTER TABLE campus_cohorts ADD COLUMN IF NOT EXISTS last_report_at TIMESTAMPTZ;
 ALTER TABLE campus_cohorts ADD COLUMN IF NOT EXISTS syllabus_skills TEXT[];
+-- Where its students look for work: a location_scope key as ingest stores it ("india", "my"), not an ISO code.
+ALTER TABLE campus_cohorts ADD COLUMN IF NOT EXISTS country TEXT NOT NULL DEFAULT 'india';
 -- An organisation admin can close the open report link: its seats read the same page in their workspace.
 ALTER TABLE campus_cohorts ADD COLUMN IF NOT EXISTS link_off BOOLEAN NOT NULL DEFAULT FALSE;
 CREATE UNIQUE INDEX IF NOT EXISTS idx_campus_cohorts_officer ON campus_cohorts (officer_token);
@@ -61,7 +63,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS idx_campus_cohorts_officer ON campus_cohorts (
 PILOT_DAYS = 15
 SEAT_LIMIT = 300
 TOKEN_RE = re.compile(r"^[A-Za-z0-9_-]{16,64}$")
-_COLS = "id, org_id, name, token, batch_year, degrees, branches, seat_limit, starts_on, ends_on, is_active"
+_COLS = "id, org_id, name, token, batch_year, degrees, branches, seat_limit, starts_on, ends_on, is_active, country"
 
 
 def _row(r) -> dict | None:
@@ -113,9 +115,15 @@ def label(value, allowed: dict) -> str:
     return allowed.get(canon(value, allowed) or "", value)
 
 
+def country_name(key) -> str | None:
+    """The name of a country the job index knows, or None."""
+    from labour_market import COUNTRY_NAMES
+    return COUNTRY_NAMES.get(key)
+
+
 def create_cohort(cur, name: str, ends_on: datetime.date | None = None, batch_year: int | None = None,
                   degrees=(), branches=(), seat_limit: int = SEAT_LIMIT, org_id: int | None = None,
-                  created_by: str | None = None, today: datetime.date | None = None) -> dict:
+                  created_by: str | None = None, today: datetime.date | None = None, country: str = "india") -> dict:
     name = (name or "").strip()[:120]
     if not name:
         raise ValueError("A cohort needs the institution's display name.")
@@ -127,11 +135,13 @@ def create_cohort(cur, name: str, ends_on: datetime.date | None = None, batch_ye
         raise ValueError("ends_on must be after today.")
     if not (1 <= int(seat_limit) <= 20000):
         raise ValueError("seat_limit must be between 1 and 20000.")
+    if not country_name(country):
+        raise ValueError("country must be a key the job index uses, such as india, my, nz, ca, uk or us.")
     cur.execute(f"""INSERT INTO campus_cohorts (org_id, name, token, batch_year, degrees, branches, seat_limit,
-                        starts_on, ends_on, created_by)
-                    VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s) RETURNING {_COLS}""",
+                        starts_on, ends_on, created_by, country)
+                    VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) RETURNING {_COLS}""",
                 (org_id, name, secrets.token_urlsafe(18), batch_year, degrees, branches,
-                 int(seat_limit), today, ends_on, created_by))
+                 int(seat_limit), today, ends_on, created_by, country))
     return _row(cur.fetchone())
 
 

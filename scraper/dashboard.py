@@ -12266,7 +12266,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         batch_year=int(b["batch_year"]) if b.get("batch_year") else None,
                         degrees=b.get("degrees") or (), branches=b.get("branches") or (),
                         seat_limit=int(b.get("seat_limit") or campus_seats.SEAT_LIMIT),
-                        org_id=int(b["org_id"]) if b.get("org_id") else None, created_by="admin")
+                        org_id=int(b["org_id"]) if b.get("org_id") else None, created_by="admin",
+                        country=str(b.get("country") or "india").strip().lower())
                     officer = campus_seats.set_report(cur, c["id"], str(b.get("report_email") or ""))
                 conn.commit()
             except ValueError as e:

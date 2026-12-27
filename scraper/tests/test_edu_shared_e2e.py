@@ -235,7 +235,7 @@ async def main():
                     await page.wait_for_selector("#erCoB table", timeout=20000)
                     text = await page.inner_text("#erCo")
                     await page.wait_for_selector("#erBody .eduRep", timeout=30000)
-                    assert "of 300 seats" in text and "Fewer than 5" in text, text
+                    assert "of 300 seats" in text and "Fewer than 5" in text and "roles in India by branch" in text, text
                     assert await page.locator("#erCoL, #erCoT").count() == (2 if who == "admin" else 0)
                     assert await page.evaluate("document.documentElement.scrollWidth - innerWidth") <= 0
                     await shot(page, f"6-cohort-{who}")
