@@ -38,9 +38,11 @@ class InAppBrowser(unittest.TestCase):
         fn = body_of(tpl(), "window.openClerkAuth = function(mode, _t0)")
         self.assertIn("IN_APP && !_inAppAck && !_t0 && showInAppAuth(mode)", fn)
 
-    def test_ios_hides_the_android_intent_button(self):
+    def test_old_ios_has_no_open_button_and_the_handover_lands_on_the_form(self):
         fn = body_of(tpl(), "function showInAppAuth(mode)")
-        self.assertIn('open.style.display = ios ? "none" : ""', fn)
+        self.assertIn('open.style.display = ios && !safari ? "none" : ""', fn)
+        self.assertIn('to.searchParams.set("auth"', fn)
+        self.assertIn('"x-safari-" + url', fn)
         self.assertIn("intent://", fn)
         self.assertIn("browser_fallback_url", fn)
 

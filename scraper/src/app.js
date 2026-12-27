@@ -5090,18 +5090,30 @@ var _inAppAck = false;
 function showInAppAuth(mode){
   var sh = $("shInApp");
   if (!sh) return false;
-  var ios = /iPhone|iPad|iPod/.test(navigator.userAgent || "");
-  var url = location.href.replace(/([?&])e2e_bypass=1&?/, "$1");
+  var ua = navigator.userAgent || "", ios = /iPhone|iPad|iPod/.test(ua);
+  // The browser opens on the sign-in form itself. It used to open this same page, so people had to
+  // find and press sign-in a second time, and 61% of those handed to Chrome never did (Dec 2026).
+  var to = new URL(location.href);
+  to.searchParams.delete("e2e_bypass");
+  to.searchParams.set("auth", mode === "sign-up" ? "sign-up" : "sign-in");
+  var url = to.toString();
+  // Safari takes a page over from another app's browser since iOS 17; before that only the app's menu can.
+  var ver = ua.match(/OS (\d+)_/), safari = ios && !!ver && Number(ver[1]) >= 17;
   var open = $("shInAppOpen");
-  $("shInAppMsg").textContent = ios
+  var byMenu = function(){ $("shInAppMsg").textContent = tl("Google sign-in does not work inside this app's built-in browser. Tap the ⋯ menu and choose Open in browser, or copy the link into Safari."); };
+  $("shInAppMsg").textContent = ios && !safari
     ? tl("Google sign-in does not work inside this app's built-in browser. Tap the ⋯ menu and choose Open in browser, or copy the link into Safari.")
     : tl("Google sign-in does not work inside this app's built-in browser. Open this page in your browser to sign in.");
   if (open) {
-    open.style.display = ios ? "none" : "";   // not `hidden`: .btn sets display and wins
+    open.style.display = ios && !safari ? "none" : "";   // not `hidden`: .btn sets display and wins
     // Android: an intent link hands the page to Chrome (or the default browser).
-    open.href = "intent://" + url.replace(/^https?:\/\//, "") + "#Intent;scheme=https;S.browser_fallback_url=" +
+    open.href = safari ? "x-safari-" + url : "intent://" + url.replace(/^https?:\/\//, "") + "#Intent;scheme=https;S.browser_fallback_url=" +
                 encodeURIComponent(url) + ";end";
-    open.onclick = function(){ track("inapp_auth_notice", { app: IN_APP, action: "open_browser" }); };
+    open.onclick = function(){
+      track("inapp_auth_notice", { app: IN_APP, action: "open_browser" });
+      // Still here a moment later: Safari did not take it, so say how to do it by hand.
+      if (safari) setTimeout(function(){ if (!document.hidden) { byMenu(); track("inapp_auth_notice", { app: IN_APP, action: "open_failed" }); } }, 1800);
+    };
   }
   $("shInAppCopy").onclick = function(){
     track("inapp_auth_notice", { app: IN_APP, action: "copy_link" });
