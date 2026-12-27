@@ -16622,10 +16622,65 @@ iaTab("edu_concepts", function(sec){
 // ============================== PROGRAMMES: documents, catalogue, my programmes ===================
 // The programmes a university confirms (from a document or the catalogue) live in settings as
 // edu_programmes; every insight, comparison and report on these pages is measured against them.
+// A seat's organisation shares one list instead (IA.eduOrg, from /api/edu/programmes and the settings answer):
+// what a person had saved before stays theirs, marked only_me, until they share it.
 var EDU_PLEVELS = [["certificate", "Certificate"], ["diploma", "Diploma / PG diploma"], ["ug", "Undergraduate"], ["pg", "Postgraduate"], ["doctoral", "Doctoral"]];
 function eduLevelName(l){ var x = EDU_PLEVELS.filter(function(a){ return a[0] === l; })[0]; return x ? x[1] : (l ? iaNice(l) : "Level not set"); }
-function eduProgs(){ return (iaX("edu_programmes") || []).slice(); }
-function eduSaveProgs(list){ return iaSaveX({ edu_programmes: list.slice(0, 30) }, true); }
+function eduProgs(){
+  var own = (iaX("edu_programmes") || []).slice(), o = IA.eduOrg; if (!o) return own;
+  return o.programmes.concat(own.filter(function(p){ return !eduShared(p.id); }).map(function(p){ return Object.assign({}, p, { only_me: true }); }));
+}
+function eduShared(id){ return IA.eduOrg ? IA.eduOrg.programmes.filter(function(p){ return p.id === id; })[0] || null : null; }
+function eduCore(p){ var c = Object.assign({}, p); ["unit_id", "version", "changed_by", "changed_at", "can_edit", "only_me", "pending"].forEach(function(k){ delete c[k]; }); return c; }
+// Save the list as it should now be. Resolves to what to tell the person; rejects, having told them, when nothing was saved.
+function eduSaveProgs(list){
+  var o = IA.eduOrg, own = iaX("edu_programmes") || [];
+  if (!o) return iaSaveX({ edu_programmes: list.slice(0, 30) }, true).then(function(){ return "Saved"; });
+  function mine(p){ return p.only_me || (!o.can.propose && !eduShared(p.id)); }
+  var personal = own.filter(function(p){ return eduShared(p.id); }).concat(list.filter(mine).map(eduCore)).slice(0, 30), body = {};
+  var save = list.filter(function(p){ var c = eduShared(p.id); return !mine(p) && !(c && JSON.stringify(eduCore(c)) === JSON.stringify(eduCore(p))); })
+    .map(function(p){ return { programme: eduCore(p), base_version: p.version || (eduShared(p.id) || {}).version || null }; });      // the version it was edited from, not the newest one we know
+  var gone = o.programmes.filter(function(p){ return !list.some(function(x){ return x.id === p.id; }); }).map(function(p){ return { id: p.id, base_version: p.version }; });
+  if (save.length) body.save = save;
+  if (gone.length) body.remove = gone;
+  return (save.length || gone.length ? eduOrgPost(body) : Promise.resolve("Saved")).then(function(said){
+    return JSON.stringify(personal) === JSON.stringify(own) ? said : iaSaveX({ edu_programmes: personal }, true).then(function(){ return said; });
+  });
+}
+function eduOrgPost(body){
+  return authFetch("/api/edu/programmes?clerk_id=" + encodeURIComponent(iaClerk()) + iaScopeQS(), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.assign({ clerk_id: iaClerk() }, body)) }).then(function(r){
+    return r.json().catch(function(){ return {}; }).then(function(d){
+      if (r.ok) { IA.eduOrg = d.state; return (d.proposed || []).length ? "Sent for approval" : "Saved"; }
+      var e = iaFail(r, d); if (r.status !== 409) { toast(e.message || "Could not save."); throw e; }
+      return eduClash(body, d.current || {}, e);
+    });
+  });
+}
+function eduBy(p){ var o = IA.eduOrg || {}, who = p.changed_by || p.by; return !who ? "a former colleague" : who === (o.me || {}).email ? "you" : who.split("@")[0]; }
+// Someone saved first. Show both, and let the person choose; nothing is lost either way, the server keeps every version.
+function eduClash(body, now, err){
+  var o = IA.eduOrg, ids = (body.save || []).map(function(x){ return x.programme.id; }).concat((body.remove || []).map(function(x){ return x.id; }), body.decide ? [body.decide.id] : []);
+  o.programmes = o.programmes.filter(function(p){ return ids.indexOf(p.id) < 0 || now[p.id]; }).map(function(p){ return now[p.id] || p; });
+  Object.keys(now).forEach(function(i){ if (!eduShared(i)) o.programmes.push(now[i]); });
+  if (!body.save) { toast("Someone changed this a moment ago. Check it and try again."); throw err; }
+  return new Promise(function(res, rej){
+    var el = $("eduClash");
+    if (!el) { el = document.createElement("aside"); el.id = "eduClash"; el.className = "ia-evd ia-ed"; el.setAttribute("aria-labelledby", "eduClashT"); $("view-org").appendChild(el); }
+    function diff(a, b){ return (a || []).filter(function(x){ return (b || []).indexOf(x) < 0; }).slice(0, 12).join(", "); }
+    el.innerHTML = "<div class='ia-ev-h'><h2 id='eduClashT'>Changed while you were editing</h2><button type='button' class='icon-btn' id='eduClashX' aria-label='Close'>" + IA_X_SVG + "</button></div><div class='ia-ev-b ia-edf'>" + body.save.map(function(x){
+      var m = x.programme, t = now[m.id], base = (eduShared(m.id) || {}).version || null; if (base === x.base_version) return "";
+      if (!t) return "<div class='ia-prow'><h4>" + esc(m.name) + "</h4><p class='ia-small'>A colleague took it off the list. Saving yours puts it back.</p></div>";
+      var a = diff(t.skills, m.skills), b = diff(m.skills, t.skills);
+      return "<div class='ia-prow'><h4>" + esc(m.name) + "</h4><p class='ia-small'>Saved by " + esc(eduBy(t)) + ", " + esc(iaDayAfter(t.changed_at, 0)) + ".</p><p class='ia-small'><b>Only in theirs:</b> " + esc(a || "nothing") + "</p><p class='ia-small'><b>Only in yours:</b> " + esc(b || "nothing") + "</p></div>"; }).join("") +
+      "<div class='ia-rrow'><button type='button' class='ia-btn primary' id='eduClashK'>Keep theirs</button><button type='button' class='ia-btn' id='eduClashM'>Save mine instead</button></div><p class='sub ia-small'>Every saved version is kept.</p></div>";
+    function close(){ document.body.classList.remove("ia-evon"); if (IA._layer && IA._layer.el === el) { IA._layer.onclose = null; iaLayer(el, false); } }
+    function keep(){ close(); if (EDU_REDRAW) EDU_REDRAW(); rej(err); }
+    iaLayer(el, true, null); document.body.classList.add("ia-evon"); IA._layer.onclose = keep;
+    $("eduClashX").onclick = $("eduClashK").onclick = keep;
+    $("eduClashM").onclick = function(){ close(); body.save.forEach(function(x){ x.base_version = (eduShared(x.programme.id) || {}).version || null; }); eduOrgPost(body).then(res, rej); };
+  });
+}
+var EDU_REDRAW = null;                          // My programmes, once built: draws the list again
 function eduCities(){ return iaX("edu_cities") || []; }
 function eduCatalogue(){
   if (!IA.eduCat) IA.eduCat = iaGet("lm_programmes", {}).catch(function(e){ IA.eduCat = null; throw e; });
@@ -16745,14 +16800,14 @@ iaTab("edu_catalogue", function(sec){
     iaCollapseCard("ecUp", "Read a document", { tour: "upload", sub: "PDF, DOCX or TXT up to 15 MB. A brochure with several programmes is fine. Reading is rule-based text matching: no AI model, no image reading." }) +
     "<div id='eduReview' aria-live='polite'></div>" +
     iaCollapseCard("ecPick", "Pick from the catalogue", { tour: "catalogue", sub: "Level, then field, then programme. Choosing a programme adds it at once; change its level or specialisation below." }) +
-    iaCollapseCard("ecMine", "My programmes", { tour: "mine" }) + iaCollapseCard("ecPl", "Where you recruit", { sub: "These cities are marked with a star and listed first wherever places appear." }) +
+    "<div id='ecTeam'></div>" + iaCollapseCard("ecMine", "My programmes", { tour: "mine" }) + iaCollapseCard("ecPl", "Where you recruit", { sub: "These cities are marked with a star and listed first wherever places appear." }) +
     iaCollapseCard("ecProv", "Where the catalogue comes from", { open: false, phoneClosed: true }) +
     "<datalist id='eduSkillList'></datalist>" + iaHow(["live"]);
   var rev = [], cat = null, busy = false;
   // ---- upload
   $("ecUp").innerHTML = "<div class='ia-drop' id='eduDrop' tabindex='0' role='button' aria-label='Choose documents to read, or drop them here'><b>Drop a file here, or press to choose</b><span>PDF, DOCX or TXT, up to 15 MB each</span></div>" +
     "<input type='file' id='eduFile' accept='.pdf,.docx,.txt' multiple hidden><div id='eduUpState' class='sub ia-small' role='status'></div>" +
-    "<p class='sub ia-small'>Nothing was stored: the file is read in memory and discarded. Only the programmes you confirm below are saved to your account. Re-uploading the same file is instant.</p>";
+    "<p class='sub ia-small'>Nothing was stored: the file is read in memory and discarded. Only the programmes you confirm below are saved. Re-uploading the same file is instant.</p>";
   var drop = $("eduDrop"), fin = $("eduFile");
   drop.onclick = function(){ fin.click(); };
   drop.onkeydown = function(e){ if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fin.click(); } };
@@ -16840,7 +16895,7 @@ iaTab("edu_catalogue", function(sec){
         });
       })).then(function(recs){
         var list = eduProgs().filter(function(p){ return !recs.some(function(r){ return r.id === p.id; }); }).concat(recs);
-        return eduSaveProgs(list).then(function(){ rev = []; drawReview(); drawMine(); toast("Saved " + recs.length + " programme" + (recs.length === 1 ? "" : "s")); });
+        return eduSaveProgs(list).then(function(said){ rev = []; drawReview(); drawMine(); toast(said + ": " + recs.length + " programme" + (recs.length === 1 ? "" : "s")); });
       }).catch(function(){ btn.disabled = false; });
     };
   }
@@ -16860,7 +16915,7 @@ iaTab("edu_catalogue", function(sec){
         $("ecPk").innerHTML = ""; var o = opts();
         pk = iaCombo({ label: "Programme", placeholder: "Choose a programme to add (" + o.length + ")", options: o, limit: 200,
           disabled: function(v){ return eduProgs().some(function(p){ return p.catalogue_id === v; }); },
-          onPick: function(it){ var v = it.v; eduFromCatalogue(v, $("ecLv").value).then(function(rec){ return eduAddRecord(rec).then(function(){ toast("Added " + rec.name); drawMine(); mk(); }); }).catch(function(e){ toast(e.message || "Could not add it."); }); } });
+          onPick: function(it){ var v = it.v; eduFromCatalogue(v, $("ecLv").value).then(function(rec){ return eduAddRecord(rec).then(function(said){ toast(said === "Saved" ? "Added " + rec.name : said + ": " + rec.name); drawMine(); mk(); }, function(){}); }).catch(function(e){ toast(e.message || "Could not add it."); }); } });
         $("ecPk").appendChild(pk);
         $("ecPkn").textContent = "A programme offered at several levels is added at the level selected, or at undergraduate level when none is. A programme already in your list is greyed out.";
       }
@@ -16869,21 +16924,28 @@ iaTab("edu_catalogue", function(sec){
   }
   // ---- my programmes
   function drawMine(){
-    var host = $("ecMine"), list = eduProgs();
-    if (!list.length) { host.innerHTML = iaEmpty("No programmes yet", "Read a document above or pick one from the catalogue. Your list is saved to your account and drives every insight, comparison and report."); return; }
+    var host = $("ecMine"), o = IA.eduOrg, list = eduProgs().map(function(p){      // someone who proposes keeps working on their own proposal
+      var w = o && !p.only_me ? o.proposals.filter(function(x){ return x.mine && x.id === p.id; })[0] : null; return w ? Object.assign({}, p, w.body, { pending: true }) : p; });
+    drawTeam();
+    if (!list.length) { host.innerHTML = iaEmpty("No programmes yet", "Read a document above or pick one from the catalogue. " + (o ? "Everyone in your organisation sees the list, and it" : "Your list is saved to your account and") + " drives every insight, comparison and report."); return; }
     host.innerHTML = list.map(function(p, i){ return mineHtml(p, i); }).join("") +
       "<div class='ia-rrow'><button type='button' class='ia-btn' id='ecCsv'>Download programmes as CSV</button></div>";
     list.forEach(function(p, i){
       var box = host.querySelector(".ia-prow[data-i='" + i + "']");
-      function upd(patch){ var l = eduProgs(); l[i] = Object.assign({}, l[i], patch); return eduSaveProgs(l).then(drawMine); }
-      box.querySelector(".mpRm").onclick = function(){ var l = eduProgs(); l.splice(i, 1); eduSaveProgs(l).then(function(){ toast(tl("Removed")); drawMine(); if (cat) drawPick(); }); };
+      function upd(patch){ var l = eduProgs(); l[i] = Object.assign({}, p, patch); return eduSaveProgs(l).then(function(said){ if (said !== "Saved") toast(said); drawMine(); }, drawMine); }
+      if (box.querySelector(".mpRm")) box.querySelector(".mpRm").onclick = function(){ var l = eduProgs(); l.splice(i, 1); eduSaveProgs(l).then(function(){ toast(tl("Removed")); drawMine(); if (cat) drawPick(); }, drawMine); };
+      if (box.querySelector(".mpUnit")) box.querySelector(".mpUnit").onchange = function(){ eduOrgPost({ save: [{ programme: eduCore(p), base_version: p.version, unit_id: this.value ? Number(this.value) : null }] }).then(drawMine, drawMine); };
       box.querySelector(".mpGo").onclick = function(){ eduPickProg(p.id, "edu_insights"); };
       box.querySelectorAll(".mpSkRm").forEach(function(b){ b.onclick = function(){ var k = b.getAttribute("data-s"); upd({ skills: p.skills.filter(function(s){ return s !== k; }) }); }; });
       var more = box.querySelector(".mpMore"); if (more) more.onclick = function(){ box.querySelector(".mpSkills").classList.add("all"); drawMine._all = drawMine._all || {}; drawMine._all[p.id] = true; drawMine(); };
       var ai = box.querySelector(".mpAdd");
-      function add(v){ v = String(v || "").trim().toLowerCase(); if (v && p.skills.indexOf(v) < 0) upd({ skills: p.skills.concat([v]).slice(0, 200) }); }
-      ai.onchange = function(){ add(this.value); }; ai.onkeydown = function(e){ if (e.key === "Enter") { e.preventDefault(); add(this.value); } };
-      if (p.catalogue_id) eduDetail(p.catalogue_id).then(function(d){
+      function add(v){ ai.value = "";      // Enter adds, then leaving the field would add again
+        v = String(v || "").trim().toLowerCase(); if (v && p.skills.indexOf(v) < 0) upd({ skills: p.skills.concat([v]).slice(0, 200) }); }
+      if (ai) { ai.onchange = function(){ add(this.value); }; ai.onkeydown = function(e){ if (e.key === "Enter") { e.preventDefault(); add(this.value); } }; }
+      var mh = box.querySelector(".mpMatch");
+      if (mh) eduCatalogue().then(function(c){ mh.appendChild(iaCombo({ label: "Closest catalogue programme for " + p.name, placeholder: "Search the catalogue", options: eduCatOptions(c, "", ""), limit: 200,
+        onPick: function(it){ eduDetail(it.v).then(function(d){ upd({ catalogue_id: it.v, functions: d.programme.functions || [], categories: d.programme.categories || [] }); }).catch(function(e){ toast(e.message || "Could not match it."); }); } })); }).catch(function(){});
+      if (p.catalogue_id && ai) eduDetail(p.catalogue_id).then(function(d){
         var cp = d.programme, lvs = Object.keys(cp.levels), ls = box.querySelector(".mpLevel"), ss = box.querySelector(".mpSpec");
         if (ls) { ls.innerHTML = lvs.map(function(l){ return "<option value='" + l + "'" + (p.level === l ? " selected" : "") + ">" + esc(eduLevelName(l)) + "</option>"; }).join(""); ls.onchange = function(){
           var deg = (cp.levels[this.value] || [])[0] || {}; upd({ level: this.value, degree: deg.degree || p.degree, years: deg.years != null ? deg.years : p.years }); }; }
@@ -16897,14 +16959,48 @@ iaTab("edu_catalogue", function(sec){
   }
   function mineHtml(p, i){
     var all = drawMine._all && drawMine._all[p.id], sk = (p.skills || []), shown = all ? sk : sk.slice(0, 14);
+    var o = IA.eduOrg, ours = o && !p.only_me, edit = !ours || o.can.propose, own = !ours || p.can_edit;
     return "<div class='ia-prow' data-i='" + i + "'><h4>" + esc(p.name) + "</h4><div class='ia-chips'><span class='ia-tag'>" + esc(eduLevelName(p.level)) + "</span><span class='ia-tag " + (p.source === "document" ? "src" : "inf") + "'>" +
-      (p.source === "document" ? "Read from " + esc(p.document || "a document") : "Catalogue (generic skills)") + "</span>" + ((p.courses || []).length ? "<span class='ia-tag'>" + p.courses.length + " courses</span>" : "") + (p.years ? "<span class='ia-tag'>" + esc(String(p.years)) + " yr</span>" : "") + "</div>" +
-      (p.catalogue_id ? "<div class='ia-rrow'>" + iaField("Level", "<select class='mpLevel'><option>" + esc(eduLevelName(p.level)) + "</option></select>") + iaField("Specialisation (adds its skills)", "<select class='mpSpec'><option>Loading...</option></select>") + "</div>" : "") +
-      "<div class='sec-h'>Skills taught (" + sk.length + ")</div><div class='ia-chips mpSkills'>" + (shown.map(function(s){ return "<span class='ia-chip'>" + esc(s) + "<button type='button' class='mpSkRm' data-s='" + esc(s) + "' aria-label='Remove " + esc(s) + "'>\u00d7</button></span>"; }).join("") || "<span class='sub ia-small'>No skills yet. Add one below.</span>") +
+      (p.source === "document" ? "Read from " + esc(p.document || "a document") : "Catalogue (generic skills)") + "</span>" + ((p.courses || []).length ? "<span class='ia-tag'>" + p.courses.length + " courses</span>" : "") + (p.years ? "<span class='ia-tag'>" + esc(String(p.years)) + " yr</span>" : "") + (o && p.only_me ? "<span class='ia-tag inf'>Only you</span>" : "") + (p.pending ? "<span class='ia-tag inf'>Your change is waiting for approval</span>" : "") + "</div>" +
+      (ours ? "<p class='sub ia-small'>Last changed by " + esc(eduBy(p)) + ", " + esc(iaDayAfter(p.changed_at, 0)) + (own ? "" : edit ? ". What you change here goes to its department for approval" : ". Your seat reads this list") + ".</p>" : "") +
+      (ours && own && o.units.length ? "<div class='ia-rrow'>" + iaField("Department", eduUnitSelect("mpUnit", p.unit_id)) + "</div>" : "") +
+      (!p.catalogue_id && edit ? (eduTokens(p).length ? "" : "<p class='ia-note'>We could not tell which jobs this leads to, so it has no demand figures yet. Choose the closest programme.</p>") + "<div class='sec-h'>Closest catalogue programme</div><div class='mpMatch'></div>" : "") +
+      (p.catalogue_id && edit ? "<div class='ia-rrow'>" + iaField("Level", "<select class='mpLevel'><option>" + esc(eduLevelName(p.level)) + "</option></select>") + iaField("Specialisation (adds its skills)", "<select class='mpSpec'><option>Loading...</option></select>") + "</div>" : "") +
+      "<div class='sec-h'>Skills taught (" + sk.length + ")</div><div class='ia-chips mpSkills'>" + (shown.map(function(s){ return "<span class='ia-chip'>" + esc(s) + (edit ? "<button type='button' class='mpSkRm' data-s='" + esc(s) + "' aria-label='Remove " + esc(s) + "'>\u00d7</button>" : "") + "</span>"; }).join("") || "<span class='sub ia-small'>No skills yet." + (edit ? " Add one below." : "") + "</span>") +
       (!all && sk.length > 14 ? "<button type='button' class='ia-btn mpMore'>Show all " + sk.length + "</button>" : "") + "</div>" +
-      "<div class='ia-rrow'><label class='ia-f'><span>Add a skill (adds as you pick it)</span><input type='text' class='mpAdd' list='eduSkillList' maxlength='60' placeholder='type or pick'></label>" +
-      "<button type='button' class='ia-btn primary mpGo'>See demand</button><button type='button' class='ia-btn mpRm'>Remove</button></div></div>";
+      "<div class='ia-rrow'>" + (edit ? "<label class='ia-f'><span>Add a skill (adds as you pick it)</span><input type='text' class='mpAdd' list='eduSkillList' maxlength='60' placeholder='type or pick'></label>" : "") +
+      "<button type='button' class='ia-btn primary mpGo'>See demand</button>" + (own ? "<button type='button' class='ia-btn mpRm'>Remove</button>" : "") + "</div></div>";
   }
+  function eduUnitSelect(cls, now, whole){
+    return "<select class='" + cls + "'><option value=''>" + (whole || "Whole institution") + "</option>" + IA.eduOrg.units.map(function(u){ return "<option value='" + u.id + "'" + (u.id === now ? " selected" : "") + ">" + esc(u.name) + "</option>"; }).join("") + "</select>";
+  }
+  // ---- the organisation's side: what is still personal, what waits for a decision, and an admin's departments and seats
+  function drawTeam(){
+    var o = IA.eduOrg, host = $("ecTeam"); if (!o) { host.innerHTML = ""; return; }
+    var mine = eduProgs().filter(function(p){ return p.only_me; }), h = "", keep = $("ecSeats") && $("ecSeats").open;
+    if (mine.length && o.can.propose) h += "<div class='ia-note' role='status'><b>" + mine.length + " programme" + (mine.length === 1 ? " is" : "s are") + " saved only for you.</b> Share " + (mine.length === 1 ? "it" : "them") + " and everyone in your organisation works from the same list. Your own copy stays. <button type='button' class='ia-btn' id='ecShare'>Share with your organisation</button></div>";
+    if (o.proposals.length) h += "<div class='card ia-card'><div class='ia-cardhead'><div class='sec-h'>Waiting for approval (" + o.proposals.length + ")</div></div>" + o.proposals.map(function(p, i){
+      var what = [p.added.length ? (p.new ? "Teaches: " : "Adds: ") + p.added.slice(0, 12).join(", ") + (p.added.length > 12 ? " and " + (p.added.length - 12) + " more" : "") : "", p.dropped.length ? "Drops: " + p.dropped.slice(0, 12).join(", ") + (p.dropped.length > 12 ? " and " + (p.dropped.length - 12) + " more" : "") : ""].filter(Boolean).join(". ") || "No skill changes; its name, level or courses differ";
+      return "<div class='ia-prow' data-p='" + i + "'><h4>" + esc(p.name) + (p.new ? " <span class='ia-tag'>New</span>" : "") + "</h4><p class='ia-small'>" + esc(what) + ".</p><p class='sub ia-small'>From " + esc(eduBy(p)) + ", " + esc(iaDayAfter(p.at, 0)) + (p.stale ? ". The programme has changed since, so this can only be declined" : "") + ".</p><div class='ia-rrow'>" +
+        (p.can_decide && !p.stale ? "<button type='button' class='ia-btn primary tmYes'>Accept</button>" : "") + (p.mine ? "<button type='button' class='ia-btn tmNo'>Withdraw</button>" : p.can_decide ? "<button type='button' class='ia-btn tmNo'>Decline</button>" : "") + "</div></div>"; }).join("") + "</div>";
+    if (o.can.manage) h += "<details class='card ia-card ia-collapse' id='ecSeats'" + (keep ? " open" : "") + "><summary><span class='sec-h'>Departments and who may change what</span></summary>" +
+      "<p class='sub ia-small'>Academic seats publish in their department, or everywhere when none is set. Other desks propose, and an academic seat or an admin accepts. Admins change everything; viewers read.</p>" +
+      "<div class='ia-chips'>" + (o.units.map(function(u){ return "<span class='ia-chip'>" + esc(u.name) + "<button type='button' class='tmUrm' data-u='" + u.id + "' aria-label='Delete " + esc(u.name) + "'>\u00d7</button></span>"; }).join("") || "<span class='sub ia-small'>No departments yet</span>") + "</div>" +
+      "<form class='ia-rrow' id='tmUf'>" + iaField("New department or school", "<input type='text' name='name' maxlength='80' required autocomplete='off'>") + "<button type='submit' class='ia-btn'>Add</button></form>" +
+      o.seats.map(function(s, i){ return "<div class='ia-rrow tmSeat' data-s='" + i + "'><div class='tmWho'><b>" + esc(s.email) + "</b><span class='sub ia-small'>" + esc({ org_admin: "Admin", analyst: "Analyst", viewer: "Viewer" }[s.role] || s.role) + "</span></div>" +
+        (s.role === "analyst" ? iaField("Desk", "<select class='tmDesk'>" + o.desks.map(function(d){ return "<option value='" + d + "'" + (d === s.desk ? " selected" : "") + ">" + esc(iaNice(d)) + "</option>"; }).join("") + "</select>") + iaField("Department", eduUnitSelect("tmUnit", s.unit_id)) : "") + "</div>"; }).join("") + "</details>";
+    host.innerHTML = h;
+    function send(body, said){ return eduOrgPost(body).then(function(r){ toast(said || r); drawMine(); }, drawMine); }
+    if ($("ecShare")) $("ecShare").onclick = function(){ this.disabled = true; send({ save: mine.map(function(p){ return { programme: eduCore(p), base_version: null }; }) }).then(function(){ if (cat) drawPick(); }); };
+    host.querySelectorAll("[data-p]").forEach(function(b){ var p = o.proposals[Number(b.getAttribute("data-p"))], y = b.querySelector(".tmYes"), n = b.querySelector(".tmNo");
+      if (y) y.onclick = function(){ send({ decide: { id: p.id, version: p.version, accept: true } }, "Accepted: " + p.name); };
+      if (n) n.onclick = function(){ send({ decide: { id: p.id, version: p.version, accept: false } }, (p.mine ? "Withdrawn: " : "Declined: ") + p.name); }; });
+    host.querySelectorAll(".tmUrm").forEach(function(b){ b.onclick = function(){ send({ unit: { id: Number(b.getAttribute("data-u")), remove: true } }, "Department deleted"); }; });
+    if ($("tmUf")) $("tmUf").onsubmit = function(e){ e.preventDefault(); send({ unit: { name: this.elements.name.value } }, "Department added"); };
+    host.querySelectorAll(".tmSeat").forEach(function(b){ var s = o.seats[Number(b.getAttribute("data-s"))], d = b.querySelector(".tmDesk"), u = b.querySelector(".tmUnit"); if (!d) return;
+      d.onchange = u.onchange = function(){ send({ seat: { email: s.email, desk: d.value, unit_id: u.value ? Number(u.value) : null } }); }; });
+  }
+  EDU_REDRAW = drawMine;
   function drawProv(){
     eduCatalogue().then(function(c){
       var m = c.meta || {};
@@ -16921,6 +17017,7 @@ iaTab("edu_catalogue", function(sec){
   $("ecPl").appendChild(places);
   return function(){
     iaCollapsible(sec); places.set(eduCities());
+    if (IA.eduOrg) eduOrgPost({}).then(drawMine, function(){});      // what colleagues did since this page was opened
     drawPick(); drawProv(); fillSkills();
     // programmes chosen in the setup wizard seed the list once
     var seed = (iaPrefs().programmes || []).filter(Boolean);
@@ -16999,7 +17096,7 @@ iaTab("edu_curriculum", function(sec){
   $("ccUndo").onclick = function(){ $("ccTxt").value = saved.join(", "); run(); };
   $("ccSave").onclick = function(){
     var t = taught(), p = own();
-    (p ? eduSaveProgs(eduProgs().map(function(x){ return x.id === p.id ? Object.assign({}, x, { skills: t }) : x; })) : iaSaveX({ taught_skills: t }, true)).then(function(){ saved = t; toast(p ? "Saved to " + p.name : "Saved " + t.length + " skills"); run(); });
+    (p ? eduSaveProgs(eduProgs().map(function(x){ return x.id === p.id ? Object.assign({}, x, { skills: t }, sec._ver ? { version: sec._ver } : {}) : x; })) : iaSaveX({ taught_skills: t }, true)).then(function(said){ if (p && said !== "Saved") { toast(said + ": " + p.name); return; } saved = t; sec._ver = p ? (own() || {}).version : null; toast(p ? "Saved to " + p.name : "Saved " + t.length + " skills"); run(); }, function(){});
   };
   return function(){
     eduNames();
@@ -17008,8 +17105,10 @@ iaTab("edu_curriculum", function(sec){
     else if (p) saved = (p.skills || []).slice();
     else if (scope) ready = eduDetail(scope.slice(2)).then(function(d){ saved = (d.programme.taught || d.programme.skills || []).slice(); }).catch(function(){ saved = []; });
     else saved = (iaX("taught_skills") || []).slice();
-    $("ccSave").hidden = scope === "all" || (!p && !!scope);
+    $("ccSave").hidden = scope === "all" || (!p && !!scope) || !!(p && IA.eduOrg && !p.only_me && !IA.eduOrg.can.propose);
+    $("ccSave").textContent = p && IA.eduOrg && !p.only_me && !p.can_edit ? "Propose this change" : "Save";
     var key = scope + "|" + IA.tab, keep = sec._key === key && dirty() && $("ccTxt").value; sec._key = key;
+    if (!keep) sec._ver = p ? p.version : null;           // a kept draft is still an edit of the version it began from
     ready.then(function(){ if (!keep) $("ccTxt").value = saved.join(", "); run(); });
   };
 });
@@ -17299,12 +17398,35 @@ iaTab("edu_report", function(sec){
     "<div class='card ia-card' data-tour='report'><div class='ia-controls'>" + iaField("Institution name on the report", "<input type='text' id='erOrg' maxlength='80' placeholder='Your institution'>") +
     "<button type='button' class='ia-btn primary' id='erPrint'>Print or save as PDF</button><button type='button' class='ia-btn' id='erCsv'>Download evidence CSV (NAAC / NIRF)</button><button type='button' class='ia-btn' id='erProg'>Download programme table CSV</button></div>" +
     "<p class='sub ia-small'>The CSV groups figures under suggested evidence slots (curricular aspects, industry linkages, internships, student progression on the market side). The slot names are suggestions for your own file, not an official mapping.</p></div>" +
-    iaCard("erNotes", "Board of Studies notes", { sub: "One page per programme: the gap, what to add first and to which course, with dated postings and room for the decision." }) +
+    "<div id='erCohort'></div>" + iaCard("erNotes", "Board of Studies notes", { sub: "One page per programme: the gap, what to add first and to which course, with dated postings and room for the decision." }) +
     "<div id='erBody'></div>" + iaHow(["live", "level"]);
   function drawNotes(){
     var one = eduProgById(eduScope()), ps = one ? [one] : eduProgs(), el = $("erNotes");
     el.innerHTML = ps.length ? "<div class='ia-chips'>" + ps.map(function(p, i){ return "<button type='button' class='ia-btn' data-i='" + i + "'>" + esc(p.name) + "</button>"; }).join("") + "</div>" : iaEmpty("No programmes yet", "Add one under My programmes.");
     el.querySelectorAll("button[data-i]").forEach(function(b){ b.onclick = function(){ eduBoardNote(ps[Number(b.getAttribute("data-i"))]); }; });
+  }
+  // The organisation's own students, as totals. Shown only when it runs a cohort with us.
+  function drawCohort(pick){
+    var host = $("erCohort"), o = IA.eduOrg; if (!o || !o.cohorts) { host.innerHTML = ""; return; }
+    if (!host.firstChild) host.innerHTML = iaCard("erCo", "Your student cohort", { sub: "Totals only. No student is shown, to any seat." });
+    iaLoad($("erCo"), function(){ return authFetch("/api/edu/cohorts?clerk_id=" + encodeURIComponent(iaClerk()) + iaScopeQS()).then(function(r){ return r.json().then(function(d){ if (!r.ok) throw iaFail(r, d); return d; }); }); }, function(d){
+      var all = d.cohorts, c = all.filter(function(x){ return x.id === pick; })[0] || all[0], el = $("erCo"); if (!c) { host.innerHTML = ""; return; }
+      var few = "Fewer than " + c.min_cell, n = function(v){ return v == null ? few : iaN(v); }, can = o.can;
+      el.innerHTML = (all.length > 1 ? iaField("Cohort", "<select id='erCoP'>" + all.map(function(x){ return "<option value='" + x.id + "'" + (x === c ? " selected" : "") + ">" + esc(x.name) + "</option>"; }).join("") + "</select>") : "") +
+        iaKpis([{ cite: false, k: "Students joined", v: iaN(c.joined), s: "of " + iaN(c.seat_limit) + " seats" }, { cite: false, k: "Active in 7 days", v: n(c.active), s: "opened the app" }, { cite: false, k: "Applications in 7 days", v: c.applications_week == null ? "Not shown" : iaN(c.applications_week), s: c.applications_week == null ? "needs " + c.min_cell + " active students" : "marked as applied" }, { cite: false, k: "Resumes added", v: n(c.resumes), s: "the base for the shares below" }]) +
+        "<div class='sec-h'>What employers ask, what resumes show, what is taught</div><div id='erCoS'></div><div class='sec-h'>Open entry-level roles in " + esc(c.country) + " by branch</div><div id='erCoB'></div>" +
+        (can.institution && o.programmes.length ? "<div class='ia-rrow'>" + iaField("Taught in this cohort", "<select id='erCoT'><option value=''>" + (c.has_syllabus ? "Replace with a programme's syllabus" : "Choose a programme") + "</option>" + o.programmes.map(function(p){ return "<option value='" + esc(p.id) + "'>" + esc(p.name) + "</option>"; }).join("") + "</select>") + "</div>" : "") +
+        (can.manage ? "<label class='ia-chk'><input type='checkbox' id='erCoL'" + (c.link_on ? " checked" : "") + "> Anyone with the report link can open this page without signing in</label>" : "") +
+        "<p class='sub ia-small'>Ends " + esc(govDate(c.ends_on)) + ". From " + iaN(c.postings_read) + " live entry-level postings that name skills. A count under " + c.min_cell + " students is never shown, nor one it could be worked out from.</p>";
+      iaTable($("erCoS"), [iaCol("skill", "Skill", "t"), { key: "demand", label: "Postings asking", num: true, fmt: function(r){ return r.demand + "%"; } }, { key: "resumes", label: "Resumes showing", num: true, fmt: function(r){ return r.resumes == null ? "<span class='sub'>" + (c.resumes == null ? "too few resumes" : esc(few.toLowerCase())) + "</span>" : r.resumes + "%"; } },
+        { key: "taught", label: "Taught", fmt: function(r){ return r.taught == null ? "<span class='sub'>no syllabus</span>" : r.taught ? "Yes" : "Not found"; }, csv: function(r){ return r.taught == null ? "no syllabus" : r.taught ? "yes" : "not found"; } }, iaCol("action", "Next step", "t")], c.skills, { all: true, csv: "cohort_skills", empty: "No live posting for these branches names a skill yet." });
+      iaTable($("erCoB"), [iaCol("branch", "Branch", "t"), iaCol("open", "Open now", "n")].concat(c.by_branch ? [{ key: "students", label: "Students joined", num: true, fmt: function(r){ return r.students == null ? "<span class='sub'>not shown</span>" : iaN(r.students); } }] : []), c.branches, { all: true, csv: "cohort_branches", empty: "No branch set." });
+      iaTableCards(el);
+      function send(b, said){ eduOrgPost({ cohort: Object.assign({ id: c.id }, b) }).then(function(){ toast(said); drawCohort(c.id); }, function(){ drawCohort(c.id); }); }
+      if ($("erCoP")) $("erCoP").onchange = function(){ drawCohort(Number(this.value)); };
+      if ($("erCoT")) $("erCoT").onchange = function(){ if (this.value) send({ programmes: [this.value] }, "Saved"); };
+      if ($("erCoL")) $("erCoL").onchange = function(){ send({ link: this.checked }, this.checked ? "The report link is open" : "The report link is closed"); };
+    });
   }
   var rep = null;
   $("erOrg").value = (function(){ try { return localStorage.getItem("guaq.ia.org") || ""; } catch (e) { return ""; } })();
@@ -17327,7 +17449,7 @@ iaTab("edu_report", function(sec){
       ["Half covered %", function(x){ return x.d && x.d.skills.half_covered.share != null ? Math.round(x.d.skills.half_covered.share * 1000) / 10 : ""; }], ["Roles scored", function(x){ return x.d ? x.d.skills.half_covered.n_scored : ""; }], ["Top city", function(x){ return x.d ? ((x.d.cities || [])[0] || {}).label || "" : ""; }], ["Stated entry pay", function(x){ return x.d ? eduPay(x.d) : ""; }]].map(function(c){ return { label: c[0], csv: c[1] }; }), rep.per);
   };
   return function(){
-    drawNotes();
+    drawNotes(); drawCohort();
     iaLoad($("erBody"), function(){ return eduReportData(); }, function(r){ rep = r; draw(); });
   };
 });
@@ -19019,7 +19141,7 @@ function iaInit(){
   if ($("iaTourBtn")) $("iaTourBtn").onclick = function(){ iaTour(IA.persona); };
   var remembered = ""; try { remembered = sessionStorage.getItem("guaq.itab") || ""; } catch (e) {}
   Promise.all([
-    iaGet("settings", {}).then(function(d){ IA.settings = d.settings; IA.role = d.role; iaAudienceLoad(d); IA.demo = !!d.demo; window.GUAQ_DEMO = IA.demo; iaDemoBanner(d.demo); }).catch(function(){ IA.settings = { watchlists: [{ id: "default", name: "My watchlist", entities: [] }], saved_views: [], hidden_cards: [] }; }).then(function(){
+    iaGet("settings", {}).then(function(d){ IA.settings = d.settings; IA.eduOrg = d.edu || null; IA.role = d.role; iaAudienceLoad(d); IA.demo = !!d.demo; window.GUAQ_DEMO = IA.demo; iaDemoBanner(d.demo); }).catch(function(){ IA.settings = { watchlists: [{ id: "default", name: "My watchlist", entities: [] }], saved_views: [], hidden_cards: [] }; }).then(function(){
       // Ticker and sector pickers feed the public-markets views only; a university, government or private-markets seat
       // (403 on both) no longer pays for them, and the 14 s sector read is not run for a view that never shows it.
       if (IA.locked && IA.lockedPersona && IA.lockedPersona !== "quant") return null;
@@ -19431,7 +19553,7 @@ document.addEventListener("click", function(e){
   }
   var b = e.target.closest("button");
   if (!b) {
-    var c = e.target.closest(".card");
+    var c = e.target.closest(".card[data-job]");      // the workspace's cards are .card too, and are not jobs
     if (c && state.screen === "feed") openJob(+c.dataset.job);
     return;
   }

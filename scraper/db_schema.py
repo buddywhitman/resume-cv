@@ -279,6 +279,8 @@ ALTER TABLE target_health ADD COLUMN IF NOT EXISTS prev_apply_host TEXT;
 ALTER TABLE target_health ADD COLUMN IF NOT EXISTS degraded_reason TEXT;
 CREATE INDEX IF NOT EXISTS idx_target_health_status ON target_health (status);
 CREATE INDEX IF NOT EXISTS idx_target_health_fails ON target_health (consecutive_failures DESC);
+-- "How many systems were read this week" is on public pages (public_numbers.py).
+CREATE INDEX IF NOT EXISTS idx_target_health_ok ON target_health (last_ok_at, scrape_method);
 
 -- Audit trail for automated repairs. Every unattended change to targets.json lands here
 -- with the config it replaced, which is what makes an automatic repair safe to run on a

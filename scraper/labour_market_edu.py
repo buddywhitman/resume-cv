@@ -802,7 +802,7 @@ def _parse_unit(raw):
     cities = [c.strip().lower() for c in parts[1].split("+") if c.strip()][:20]     # places: city:x, country:y or a bare city
     progs = [x.strip() for x in parts[2].split("+") if x.strip()][:MAX_FIELDS]
     if not progs:
-        raise ValueError(f"Unit {label!r} needs at least one programme: Label~city1+city2~prog1+prog2.")
+        raise ValueError(f"{label}: no programme here is matched to a job field yet. Choose the closest catalogue programme for one of them first.")
     return {"label": label, "cities": cities, "programmes": progs}
 
 
