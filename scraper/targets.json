@@ -16801,9 +16801,10 @@
     ],
     "ats": "custom",
     "careers_url": "https://www.nasdaq.com/careers",
-    "scrape_url": "https://www.nasdaq.com/careers",
-    "scrape_method": "playwright_html",
-    "region": "us_finance_pe_banking"
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/nasdaq/jobs?content=true",
+    "scrape_method": "greenhouse_api",
+    "region": "us_finance_pe_banking",
+    "repaired_from": "playwright_html"
   },
   {
     "id": "nasdaq-global-external-site",
@@ -202620,5 +202621,385 @@
     "scrape_url": "https://fujifilm.wd3.myworkdayjobs.com/wday/cxs/fujifilm/FLB_CS/jobs",
     "scrape_method": "workday_api",
     "discovered_from": "uk_regions"
+  },
+  {
+    "id": "lely1",
+    "name": "Lely",
+    "scrape_method": "smartrecruiters_api",
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/lely1/postings",
+    "careers_url": "https://api.smartrecruiters.com/v1/companies/lely1/postings",
+    "tier": 3,
+    "track": "general",
+    "discovered_from": "ingested_job_urls"
+  },
+  {
+    "id": "netatmo",
+    "name": "Netatmo",
+    "scrape_method": "smartrecruiters_api",
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/netatmo/postings",
+    "careers_url": "https://api.smartrecruiters.com/v1/companies/netatmo/postings",
+    "tier": 3,
+    "track": "general",
+    "discovered_from": "ingested_job_urls"
+  },
+  {
+    "id": "solidigm",
+    "name": "Solidigm",
+    "scrape_method": "smartrecruiters_api",
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/solidigm/postings",
+    "careers_url": "https://api.smartrecruiters.com/v1/companies/solidigm/postings",
+    "tier": 3,
+    "track": "general",
+    "discovered_from": "ingested_job_urls"
+  },
+  {
+    "id": "intactfc-intactfc",
+    "name": "Intact",
+    "scrape_method": "workday_api",
+    "scrape_url": "https://intactfc.wd3.myworkdayjobs.com/wday/cxs/intactfc/intactfc/jobs",
+    "careers_url": "https://intactfc.wd3.myworkdayjobs.com/en-US/intactfc",
+    "tier": 3,
+    "track": "general",
+    "discovered_from": "ingested_job_urls"
+  },
+  {
+    "id": "onetp-teleperformance",
+    "name": "Teleperformance",
+    "scrape_method": "workday_api",
+    "scrape_url": "https://onetp.wd1.myworkdayjobs.com/wday/cxs/onetp/teleperformance/jobs",
+    "careers_url": "https://onetp.wd1.myworkdayjobs.com/en-US/teleperformance",
+    "tier": 3,
+    "track": "general",
+    "discovered_from": "ingested_job_urls"
+  },
+  {
+    "id": "havas-mediaexternalcareersite",
+    "name": "Havas",
+    "scrape_method": "workday_api",
+    "scrape_url": "https://havas.wd3.myworkdayjobs.com/wday/cxs/havas/mediaexternalcareersite/jobs",
+    "careers_url": "https://havas.wd3.myworkdayjobs.com/en-US/mediaexternalcareersite",
+    "tier": 3,
+    "track": "general",
+    "discovered_from": "ingested_job_urls"
+  },
+  {
+    "id": "materialise-materialise-jobs",
+    "name": "Materialise",
+    "scrape_method": "workday_api",
+    "scrape_url": "https://materialise.wd103.myworkdayjobs.com/wday/cxs/materialise/materialise_jobs/jobs",
+    "careers_url": "https://materialise.wd103.myworkdayjobs.com/en-US/materialise_jobs",
+    "tier": 3,
+    "track": "general",
+    "discovered_from": "ingested_job_urls"
+  },
+  {
+    "id": "aboutyougmbh",
+    "name": "ABOUT YOU SE & Co. KG",
+    "scrape_method": "smartrecruiters_api",
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/aboutyougmbh/postings",
+    "careers_url": "https://api.smartrecruiters.com/v1/companies/aboutyougmbh/postings",
+    "tier": 3,
+    "track": "general",
+    "discovered_from": "ingested_job_urls"
+  },
+  {
+    "id": "relx-lexisnexislegal",
+    "name": "LexisNexis",
+    "scrape_method": "workday_api",
+    "scrape_url": "https://relx.wd3.myworkdayjobs.com/wday/cxs/relx/lexisnexislegal/jobs",
+    "careers_url": "https://relx.wd3.myworkdayjobs.com/en-US/lexisnexislegal",
+    "tier": 3,
+    "track": "general",
+    "discovered_from": "ingested_job_urls"
+  },
+  {
+    "id": "oregonstate-osu-careers-site",
+    "name": "Oregon State University",
+    "scrape_method": "workday_api",
+    "scrape_url": "https://oregonstate.wd501.myworkdayjobs.com/wday/cxs/oregonstate/osu_careers_site/jobs",
+    "careers_url": "https://oregonstate.wd501.myworkdayjobs.com/en-US/osu_careers_site",
+    "tier": 3,
+    "track": "general",
+    "discovered_from": "ingested_job_urls"
+  },
+  {
+    "id": "my7elevenhr-careers",
+    "name": "7-Eleven",
+    "scrape_method": "workday_api",
+    "scrape_url": "https://my7elevenhr.wd12.myworkdayjobs.com/wday/cxs/my7elevenhr/careers/jobs",
+    "careers_url": "https://my7elevenhr.wd12.myworkdayjobs.com/en-US/careers",
+    "tier": 3,
+    "track": "general",
+    "discovered_from": "ingested_job_urls"
+  },
+  {
+    "id": "linro",
+    "name": "Linro",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/linro",
+    "careers_url": "https://api.ashbyhq.com/posting-api/job-board/linro",
+    "tier": 3,
+    "track": "general",
+    "discovered_from": "ingested_job_urls"
+  },
+  {
+    "id": "electrolux-electroluxcareersite",
+    "name": "Electrolux Group",
+    "scrape_method": "workday_api",
+    "scrape_url": "https://electrolux.wd3.myworkdayjobs.com/wday/cxs/electrolux/electroluxcareersite/jobs",
+    "careers_url": "https://electrolux.wd3.myworkdayjobs.com/en-US/electroluxcareersite",
+    "tier": 3,
+    "track": "general",
+    "discovered_from": "ingested_job_urls"
+  },
+  {
+    "id": "cognitiv",
+    "name": "Cognitiv",
+    "scrape_method": "greenhouse_api",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/cognitiv/jobs?content=true",
+    "careers_url": "https://boards-api.greenhouse.io/v1/boards/cognitiv/jobs?content=true",
+    "tier": 3,
+    "track": "general",
+    "discovered_from": "ingested_job_urls"
+  },
+  {
+    "id": "cow-dao",
+    "name": "CoW DAO",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/cow-dao",
+    "careers_url": "https://api.ashbyhq.com/posting-api/job-board/cow-dao",
+    "tier": 3,
+    "track": "general",
+    "discovered_from": "ingested_job_urls"
+  },
+  {
+    "id": "ilia",
+    "name": "\u00edlia",
+    "scrape_method": "greenhouse_api",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/ilia/jobs?content=true",
+    "careers_url": "https://boards-api.greenhouse.io/v1/boards/ilia/jobs?content=true",
+    "tier": 3,
+    "track": "general",
+    "discovered_from": "ingested_job_urls"
+  },
+  {
+    "id": "radiuslimited",
+    "name": "Radius Limited",
+    "scrape_method": "smartrecruiters_api",
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/radiuslimited/postings",
+    "careers_url": "https://api.smartrecruiters.com/v1/companies/radiuslimited/postings",
+    "tier": 3,
+    "track": "general",
+    "discovered_from": "ingested_job_urls"
+  },
+  {
+    "id": "aggreko-aggreko-careers-1",
+    "name": "Aggreko",
+    "scrape_method": "workday_api",
+    "scrape_url": "https://aggreko.wd3.myworkdayjobs.com/wday/cxs/aggreko/aggreko_careers_1/jobs",
+    "careers_url": "https://aggreko.wd3.myworkdayjobs.com/en-US/aggreko_careers_1",
+    "tier": 3,
+    "track": "general",
+    "discovered_from": "ingested_job_urls"
+  },
+  {
+    "id": "trustbank",
+    "name": "Trust Bank",
+    "scrape_method": "greenhouse_api",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/trustbank/jobs?content=true",
+    "careers_url": "https://boards-api.greenhouse.io/v1/boards/trustbank/jobs?content=true",
+    "tier": 3,
+    "track": "general",
+    "discovered_from": "ingested_job_urls"
+  },
+  {
+    "id": "dnb",
+    "name": "Dun & Bradstreet",
+    "scrape_method": "lever_api",
+    "scrape_url": "https://api.lever.co/v0/postings/dnb?mode=json",
+    "careers_url": "https://api.lever.co/v0/postings/dnb?mode=json",
+    "tier": 3,
+    "track": "general",
+    "discovered_from": "ingested_job_urls"
+  },
+  {
+    "id": "leantechniques",
+    "name": "Lean TECHniques",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/leantechniques",
+    "careers_url": "https://api.ashbyhq.com/posting-api/job-board/leantechniques",
+    "tier": 3,
+    "track": "general",
+    "discovered_from": "ingested_job_urls"
+  },
+  {
+    "id": "ryanairgroupholdings",
+    "name": "Ryanair Group Holdings",
+    "scrape_method": "smartrecruiters_api",
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/ryanairgroupholdings/postings",
+    "careers_url": "https://api.smartrecruiters.com/v1/companies/ryanairgroupholdings/postings",
+    "tier": 3,
+    "track": "general",
+    "discovered_from": "ingested_job_urls"
+  },
+  {
+    "id": "hoganas-careers",
+    "name": "H\u00f6gan\u00e4s",
+    "scrape_method": "workday_api",
+    "scrape_url": "https://hoganas.wd3.myworkdayjobs.com/wday/cxs/hoganas/careers/jobs",
+    "careers_url": "https://hoganas.wd3.myworkdayjobs.com/en-US/careers",
+    "tier": 3,
+    "track": "general",
+    "discovered_from": "ingested_job_urls"
+  },
+  {
+    "id": "softwaremind",
+    "name": "Software Mind",
+    "scrape_method": "smartrecruiters_api",
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/softwaremind/postings",
+    "careers_url": "https://api.smartrecruiters.com/v1/companies/softwaremind/postings",
+    "tier": 3,
+    "track": "general",
+    "discovered_from": "ingested_job_urls"
+  },
+  {
+    "id": "coingecko",
+    "name": "CoinGecko",
+    "scrape_method": "lever_api",
+    "scrape_url": "https://api.lever.co/v0/postings/coingecko?mode=json",
+    "careers_url": "https://api.lever.co/v0/postings/coingecko?mode=json",
+    "tier": 3,
+    "track": "general",
+    "discovered_from": "ingested_job_urls"
+  },
+  {
+    "id": "crypto",
+    "name": "Crypto.com",
+    "scrape_method": "lever_api",
+    "scrape_url": "https://api.lever.co/v0/postings/crypto?mode=json",
+    "careers_url": "https://api.lever.co/v0/postings/crypto?mode=json",
+    "tier": 3,
+    "track": "general",
+    "discovered_from": "ingested_job_urls"
+  },
+  {
+    "id": "galvany",
+    "name": "GALVANY",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/galvany",
+    "careers_url": "https://api.ashbyhq.com/posting-api/job-board/galvany",
+    "tier": 3,
+    "track": "general",
+    "discovered_from": "ingested_job_urls"
+  },
+  {
+    "id": "kearney-external",
+    "name": "Kearney",
+    "scrape_method": "workday_api",
+    "scrape_url": "https://kearney.wd504.myworkdayjobs.com/wday/cxs/kearney/external/jobs",
+    "careers_url": "https://kearney.wd504.myworkdayjobs.com/en-US/external",
+    "tier": 3,
+    "track": "general",
+    "discovered_from": "ingested_job_urls"
+  },
+  {
+    "id": "sertis",
+    "name": "Sertis",
+    "scrape_method": "greenhouse_api",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/sertis/jobs?content=true",
+    "careers_url": "https://boards-api.greenhouse.io/v1/boards/sertis/jobs?content=true",
+    "tier": 3,
+    "track": "general",
+    "discovered_from": "ingested_job_urls"
+  },
+  {
+    "id": "imh-intermountaincareers",
+    "name": "Intermountain Health",
+    "scrape_method": "workday_api",
+    "scrape_url": "https://imh.wd108.myworkdayjobs.com/wday/cxs/imh/intermountaincareers/jobs",
+    "careers_url": "https://imh.wd108.myworkdayjobs.com/en-US/intermountaincareers",
+    "tier": 3,
+    "track": "general",
+    "discovered_from": "ingested_job_urls"
+  },
+  {
+    "id": "teamsystem-teamsystem",
+    "name": "TeamSystem",
+    "scrape_method": "workday_api",
+    "scrape_url": "https://teamsystem.wd103.myworkdayjobs.com/wday/cxs/teamsystem/teamsystem/jobs",
+    "careers_url": "https://teamsystem.wd103.myworkdayjobs.com/en-US/teamsystem",
+    "tier": 3,
+    "track": "general",
+    "discovered_from": "ingested_job_urls"
+  },
+  {
+    "id": "kandou-ai",
+    "name": "Kandou AI",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/kandou-ai",
+    "careers_url": "https://api.ashbyhq.com/posting-api/job-board/kandou-ai",
+    "tier": 3,
+    "track": "general",
+    "discovered_from": "ingested_job_urls"
+  },
+  {
+    "id": "kepora",
+    "name": "Kepora",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/kepora",
+    "careers_url": "https://api.ashbyhq.com/posting-api/job-board/kepora",
+    "tier": 3,
+    "track": "general",
+    "discovered_from": "ingested_job_urls"
+  },
+  {
+    "id": "thrivecart",
+    "name": "ThriveCart",
+    "scrape_method": "greenhouse_api",
+    "scrape_url": "https://boards-api.greenhouse.io/v1/boards/thrivecart/jobs?content=true",
+    "careers_url": "https://boards-api.greenhouse.io/v1/boards/thrivecart/jobs?content=true",
+    "tier": 3,
+    "track": "general",
+    "discovered_from": "ingested_job_urls"
+  },
+  {
+    "id": "wayve-ashby",
+    "name": "Wayve",
+    "scrape_method": "ashby_api",
+    "scrape_url": "https://api.ashbyhq.com/posting-api/job-board/wayve",
+    "careers_url": "https://api.ashbyhq.com/posting-api/job-board/wayve",
+    "tier": 3,
+    "track": "general",
+    "discovered_from": "ingested_job_urls"
+  },
+  {
+    "id": "sigmasoftware2",
+    "name": "Sigma Software",
+    "scrape_method": "smartrecruiters_api",
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/sigmasoftware2/postings",
+    "careers_url": "https://api.smartrecruiters.com/v1/companies/sigmasoftware2/postings",
+    "tier": 3,
+    "track": "general",
+    "discovered_from": "ingested_job_urls"
+  },
+  {
+    "id": "coatesgroup",
+    "name": "Coates Group",
+    "scrape_method": "lever_api",
+    "scrape_url": "https://api.lever.co/v0/postings/coatesgroup?mode=json",
+    "careers_url": "https://api.lever.co/v0/postings/coatesgroup?mode=json",
+    "tier": 3,
+    "track": "general",
+    "discovered_from": "ingested_job_urls"
+  },
+  {
+    "id": "t-systemsiberia",
+    "name": "T-Systems Iberia",
+    "scrape_method": "smartrecruiters_api",
+    "scrape_url": "https://api.smartrecruiters.com/v1/companies/t-systemsiberia/postings",
+    "careers_url": "https://api.smartrecruiters.com/v1/companies/t-systemsiberia/postings",
+    "tier": 3,
+    "track": "general",
+    "discovered_from": "ingested_job_urls"
   }
 ]
