@@ -13,6 +13,7 @@ It's an index, not the full context - each `## Architecture` entry below is a on
 **`scraper/`** is the codebase: **"Employed by Guaq AI"**, a commercial multi-tenant SaaS (jobs.guaqai.me) built around a 24/7 off-campus job-ingestion engine (see below), with Clerk-authenticated accounts, referral payouts, a paid tier and a B2B hiring-intelligence portal on the same pipeline.
 
 **This repository is public.** No personal career material, outreach contacts, lead lists, fundraising, pricing strategy or revenue figures go in it: career material belongs in `buddywhitman/career`, business material in `Guaq-AI/guaq`, both private.
+**Outreach email:** queue or hold campaigns only with `scraper/scripts/audits/brevo_outreach.py` (its docstring lists the rules; never set a Brevo campaign to `queued`, it sends at once). Full rules: `ventures/employed/business/gtm/outreach-rules.md` in `Guaq-AI/guaq`.
 
 - `docs/adr/` - architecture decision records for the scraper platform; check these for *why* before changing ingestion, tagging, or dashboard auth/payment logic.
    - `docs/ARCHITECTURE.md` - the whole pipeline end to end with mermaid diagrams: where targets come from, every decision gate in a scrape run, the exact regex the quality gate applies, the enrichment order, fact-vs-deduction, the feed query's filter chain, and a table of invariants. Start here before changing ingestion or the feed.
