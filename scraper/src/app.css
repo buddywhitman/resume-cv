@@ -2758,6 +2758,8 @@ button.gov-hb[aria-pressed=true] .l{font-weight:700}
 .auth-slow{margin-top:14px;font-size:var(--fs-14);color:var(--cream);opacity:.9}
 .auth-slow button{font:inherit;font-weight:700;text-decoration:underline;color:inherit;
   background:none;border:0;padding:0 2px;cursor:pointer}
+#toastOpen{display:block;margin:10px 0 0;padding:12px 16px;min-width:210px;text-align:center;font-weight:800;text-decoration:none;
+  background:var(--ink);color:var(--cream)}
 /* A toast that carries an action has to be clickable and stay long enough to use. */
 .toast.act{pointer-events:auto}
 .toast.act button{margin-left:10px;font:inherit;font-weight:800;text-decoration:underline;
