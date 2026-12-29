@@ -13,7 +13,8 @@ Hard rules, each one from a real mistake (2026-12):
 - Every campaign is scheduled at least MIN_LEAD_HOURS ahead and re-read after creation; a mismatch holds it.
 - At most DAY_CAP recipients a day, at most CAMPAIGN_CAP per campaign, Tuesday to Thursday only.
 - A segment whose earlier campaigns hard-bounced above BOUNCE_LIMIT is refused, as is everything when the account is.
-- Nobody already a Brevo contact or in history is added. One mailbox per organisation. Dead mailboxes are dropped.
+- fund and saas addresses need an outside verifier's verdict (--verified); over the limit they get a 20-person canary.
+- Nobody already a Brevo contact or in history is added. One mailbox per organisation.
 """
 import argparse
 import csv
@@ -21,9 +22,6 @@ import datetime as dt
 import html
 import json
 import os
-import random
-import smtplib
-import string
 import sys
 import urllib.error
 import urllib.request
@@ -33,6 +31,7 @@ from outreach_guard import check
 
 DAY_CAP, CAMPAIGN_CAP, MIN_LEAD_HOURS = 100, 100, 20
 BOUNCE_LIMIT, MIN_SAMPLE, SETTLE_HOURS = 0.05, 20, 24
+VERIFY_FIRST, CANARY = ("fund", "saas"), 20   # 10% and 16% hard bounces on unverified addresses, 2026-12-29
 IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
 PAGE = "https://jobs.guaqai.me/hiring-intelligence"
 ADDRESS = "Guaq AI Private Limited, 162, Ferns City, Doddanekundi, Mahadevapura, Bangalore 560048, India"
@@ -135,36 +134,39 @@ def campaigns():
     return out
 
 
-def mailbox_alive(emails):
-    """Drop mailboxes the server says do not exist (RCPT probe, nothing is sent). Weak: catch-all domains pass."""
-    by = {}
-    for e in emails:
-        by.setdefault(e.split("@")[1], []).append(e)
+def has_mx(emails):
+    """Keep addresses whose domain publishes a mail server. DNS only.
 
-    def probe(item):
-        dom, addrs = item
-        dead = set()
+    Never probe mailboxes over SMTP (RCPT TO) from our own machines: the edge node's address is on Spamhaus, so Microsoft
+    and Mimecast refuse every probe, and Google answers OK for most of the mailboxes that later bounced (measured
+    2026-12-29 on 31 real bounces: the probe caught 2). It also looks like address harvesting under our name.
+    """
+    def ok(dom):
         try:
             got = json.load(urllib.request.urlopen(f"https://dns.google/resolve?name={dom}&type=MX", timeout=15))
-            mx = sorted((a["data"].split() for a in got.get("Answer", []) if a["type"] == 15), key=lambda p: int(p[0]))
-            if not mx or mx[0][-1] == ".":
-                return set(addrs)
-            s = smtplib.SMTP(mx[0][-1].rstrip("."), 25, local_hostname="outreach.guaqai.me", timeout=20)
-            s.ehlo(); s.mail("verify@outreach.guaqai.me")
-            catchall = s.rcpt("zq" + "".join(random.choices(string.ascii_lowercase, k=14)) + "@" + dom)[0] in (250, 251)
-            for a in addrs:
-                code, msg = s.rcpt(a)
-                if not catchall and code in (550, 551, 553) and any(x in msg.lower() for x in
-                        (b"5.1.1", b"does not exist", b"user unknown", b"no such user", b"not found")):
-                    dead.add(a)
-            s.quit()
-        except Exception:
-            pass
-        return dead
+            return any(a["type"] == 15 and not a["data"].endswith(" .") for a in got.get("Answer", []))
+        except OSError:
+            return False
+    doms = sorted({e.split("@")[1] for e in emails})
+    with ThreadPoolExecutor(12) as ex:
+        good = {d for d, y in zip(doms, ex.map(ok, doms)) if y}
+    return [e for e in emails if e.split("@")[1] in good]
 
-    with ThreadPoolExecutor(6) as ex:
-        dead = set().union(*ex.map(probe, by.items())) if by else set()
-    return [e for e in emails if e not in dead]
+
+def allowance(key, blocked, verified, campaigns):
+    """How many recipients a segment may get in this run: None = no segment limit, 0 = refused.
+
+    fund and saas always need an outside verifier's verdict. While such a segment is over the bounce limit it only gets
+    a canary: CANARY verified recipients, and no further one if the last canary had more than one hard bounce."""
+    if key not in VERIFY_FIRST:
+        return 0 if key in blocked else None
+    if not verified:
+        return 0
+    if key not in blocked:
+        return None
+    last = max((c for c in campaigns if c["name"].startswith(f"outreach-{key}-canary") and c["sent"]),
+               key=lambda c: c["sent_at"], default=None)
+    return 0 if last and last["hard"] > 1 else CANARY
 
 
 def render(key):
@@ -187,16 +189,19 @@ def queue(args):
     contacts = [c["email"] for c in pages("/contacts", "contacts", 500) if c.get("email")]
     history = open(args.history, encoding="utf-8").read().split() + contacts
     rows = {r["email"].strip().lower(): r for r in csv.DictReader(open(args.targets, encoding="utf-8"))}
+    verified = {r["email"].strip().lower() for r in csv.DictReader(open(args.verified, encoding="utf-8"))
+                if r["status"] == "validated"} if args.verified else set()
     ok, refused = check(list(rows), history, cap=10**6)
     print(f"refused by guard: {len(refused)}")
     used = {e.split("@")[1] for e in history if "@" in e}
     one = {}
     for e in ok:
         dom = e.split("@")[1]
-        if dom not in used and rows[e]["segment"] in COPY and rows[e]["segment"] not in blocked:
+        key = rows[e]["segment"]
+        if dom not in used and key in COPY and (key not in VERIFY_FIRST or e in verified):
             one.setdefault(dom, e)
-    live = mailbox_alive(list(one.values()))
-    print(f"eligible {len(one)}, dead mailboxes dropped {len(one) - len(live)}")
+    live = has_mx(list(one.values()))
+    print(f"eligible {len(one)}, no mail server {len(one) - len(live)}")
     booked = {}
     for c in existing:
         if c["queued"]:
@@ -204,10 +209,14 @@ def queue(args):
             booked[d] = booked.get(d, 0) + c["queued"]
     batches = []
     for key in COPY:
-        mine = [e for e in live if rows[e]["segment"] == key]
+        limit = allowance(key, blocked, verified, existing)
+        mine = [e for e in live if rows[e]["segment"] == key][:limit]
+        tag = "-canary" if limit and key in blocked else ""
+        if limit == 0:
+            print(f"REFUSED segment {key}: over the bounce limit or no verified list (--verified)")
         for at, chunk in plan(mine, dt.date.fromisoformat(args.start), booked, now):
             booked[at.date()] = booked.get(at.date(), 0) + len(chunk)
-            batches.append((f"outreach-{key}-{at:%Y-%m-%d}", key, at, chunk))
+            batches.append((f"outreach-{key}{tag}-{at:%Y-%m-%d}", key, at, chunk))
     for name, _, at, chunk in batches:
         print(("CREATE " if args.execute else "DRY ") + f"{name} {len(chunk)} at {at.isoformat()}")
     if not args.execute:
@@ -244,6 +253,7 @@ def main():
     sub.add_parser("stats")
     q = sub.add_parser("queue")
     q.add_argument("targets"), q.add_argument("history"), q.add_argument("--start", required=True)
+    q.add_argument("--verified", help="CSV email,status from an outside verifier; required for fund and saas")
     q.add_argument("--execute", action="store_true", help="without it, nothing is written")
     sub.add_parser("hold").add_argument("id", type=int)
     a = ap.parse_args()

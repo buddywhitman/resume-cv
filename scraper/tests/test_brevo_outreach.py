@@ -35,6 +35,16 @@ class BrevoRules(unittest.TestCase):
                          [("2027-01-05", 40), ("2027-01-06", 100), ("2027-01-07", 100), ("2027-01-12", 10)])
         self.assertTrue(all(a - NOW >= dt.timedelta(hours=b.MIN_LEAD_HOURS) for a, _ in out))
 
+    def test_fund_needs_verified_list_then_only_a_canary(self):
+        self.assertEqual(b.allowance("fund", {"fund"}, set(), []), 0)
+        self.assertEqual(b.allowance("fund", {"fund"}, {"x"}, []), b.CANARY)
+        self.assertEqual(b.allowance("fund", {"fund"}, {"x"}, [camp("outreach-fund-canary-a", 48, 20, hard=2)]), 0)
+        self.assertIsNone(b.allowance("fund", set(), {"x"}, []))
+        self.assertIsNone(b.allowance("edu_abroad", {"fund"}, set(), []))
+
+    def test_no_smtp_probing(self):
+        self.assertNotIn("smtplib", inspect.getsource(b))
+
 
 if __name__ == "__main__":
     unittest.main()
