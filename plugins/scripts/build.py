@@ -22,6 +22,7 @@ import shutil
 import sys
 import uuid
 import zipfile
+import zlib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]          # plugins/
@@ -32,7 +33,7 @@ CRLF, LF = bytes([13, 10]), bytes([10])
 # --------------------------------------------------------------------------------------
 # META: the single source of truth
 # --------------------------------------------------------------------------------------
-VERSION = "1.5.5"
+VERSION = "1.5.6"
 NPM_PACKAGE = "employed-mcp"
 NPM_PIN = "1.5.0"                                   # employed-mcp on npm (1.2.0 first with mcpName; 1.2.1 nullable output schemas; 1.3.0 persona analytics; 1.5.0 one tool per operation)
 SITE = "https://jobs.guaqai.me"
@@ -215,11 +216,24 @@ def agent_plugin_mcp() -> dict:
 
 
 def openai_mcp() -> dict:
-    """ChatGPT/Codex variant: same server plus the OAuth declaration (not valid in strict clients)."""
+    """ChatGPT/Codex variant: same server plus the OAuth declaration (not valid in strict clients).
+    OpenAI's upload requires the endpoints even though the server publishes them in its metadata;
+    tests/test_openai_package.py keeps them equal to what oauth_flow serves. `account` is in
+    baseScopes because the server grants only read:jobs when none is asked for."""
+    auth = {"type": "oauth",
+            "authorizationUrl": f"{SITE}/oauth/authorize",
+            "tokenUrl": f"{SITE}/oauth/token",
+            "registrationUrl": f"{SITE}/oauth/register",
+            "client": {"mode": "dcr"},
+            "resource": MCP_URL,
+            "baseScopes": ["read:jobs", "account"],
+            "oidcEnabled": True,
+            "oidcConfigurationUrl": f"{SITE}/.well-known/openid-configuration",
+            "oidcUserinfoEndpoint": f"{SITE}/oauth/userinfo",
+            "oidcScopesSupported": ["openid", "email"]}
     return {"$schema": SCHEMA_AP_MCP,
             "mcpServers": {NAME: {"type": "streamable-http", "url": MCP_URL,
-                                  "extensions": {"com.openai": {"auth": {
-                                      "type": "oauth", "client": {"mode": "dcr"}}}}}}}
+                                  "extensions": {"com.openai": {"auth": auth}}}}}
 
 
 def openai_plugin_manifest() -> dict:
@@ -504,6 +518,12 @@ def cmd_check() -> int:
         for r in readers:
             print("  " + r)
         return 1
+    openai = openai_errors()
+    if openai:
+        print("the ChatGPT upload would refuse:")
+        for r in openai:
+            print("  " + r)
+        return 1
     words = claude_word_hits()
     if words:
         print("words the Claude directory refuses or holds on:")
@@ -620,6 +640,116 @@ def claude_word_hits() -> list[str]:
             found += [m.group(0) for m in CLAUDE_ADDRESS.finditer(text)]
         hits += [f"{rel}: {w}" for w in sorted(set(found))]
     return hits
+
+
+def png_problem(data: bytes) -> str | None:
+    """None for a PNG that decodes (signature, chunk CRCs, pixel stream), else what is wrong."""
+    if data[:8] != b"\x89PNG\r\n\x1a\n":
+        return "not a PNG signature (a line-ending rewrite strips its carriage return)"
+    i, idat = 8, b""
+    while i + 12 <= len(data):
+        n = int.from_bytes(data[i:i + 4], "big")
+        kind, body = data[i + 4:i + 8], data[i + 8:i + 8 + n]
+        if int.from_bytes(data[i + 8 + n:i + 12 + n], "big") != zlib.crc32(kind + body):
+            return "bad chunk checksum"
+        if kind == b"IDAT":
+            idat += body
+        if kind == b"IEND":
+            try:
+                zlib.decompress(idat)
+            except zlib.error:
+                return "pixel data does not decompress"
+            return None
+        i += 12 + n
+    return "truncated"
+
+
+def _contrast(a: str, b: str) -> float:
+    def lum(h: str) -> float:
+        c = [int(h[k:k + 2], 16) / 255 for k in (1, 3, 5)]
+        c = [v / 12.92 if v <= 0.03928 else ((v + 0.055) / 1.055) ** 2.4 for v in c]
+        return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+    hi, lo = sorted((lum(a), lum(b)), reverse=True)
+    return (hi + 0.05) / (lo + 0.05)
+
+
+def openai_errors(manifest: dict | None = None, mcp: dict | None = None) -> list[str]:
+    """OpenAI's documented upload and final-submission rules, checked before upload.
+    https://developers.openai.com/plugins/deploy/submission-errors"""
+    m, mc = manifest or openai_plugin_manifest(), mcp or openai_mcp()
+    bad: list[str] = []
+    need = lambda ok, what: None if ok else bad.append(what)
+
+    need(re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", m.get("name", "")) and len(m["name"]) <= 64, "name")
+    need(re.fullmatch(r"\d+\.\d+\.\d+([-+][\w.-]+)?", m.get("version", "")), "version is not semver")
+    need(0 < len(m.get("description", "")) <= 1024, "description over 1024")
+    need(m.get("author", {}).get("name"), "author.name")
+    need(len(m.get("keywords", [])) <= 25, "over 25 keywords")
+    ext = m["extensions"]["com.openai"]
+    ui = ext["interface"]
+    for key, limit in (("displayName", 30), ("shortDescription", 30), ("longDescription", 4000),
+                       ("developerName", 80)):
+        v = ui.get(key, "")
+        need(v.strip() and len(v) <= limit and (key == "longDescription" or "\n" not in v), f"interface.{key}")
+    need(ui.get("category") in ("Productivity", "Creativity", "Developer Tools", "Business & Operations",
+                                "Data & Analytics", "Communication", "Education & Research", "Security",
+                                "Finance", "Healthcare", "Travel", "Entertainment", "Other"), "category")
+    caps = ui.get("capabilities", [])
+    need(len(caps) <= 20 and all(0 < len(c) <= 120 for c in caps), "capabilities")
+    prompts = ui.get("defaultPrompt", [])
+    need(len(prompts) <= 3 and len({" ".join(p.split()) for p in prompts}) == len(prompts)
+         and all(0 < len(p) <= 128 and "\n" not in p and "@" not in p for p in prompts), "defaultPrompt")
+    for key in ("websiteURL", "supportURL", "privacyPolicyURL", "termsOfServiceURL"):
+        need(ui.get(key, "").startswith("https://") and len(ui[key]) <= 1024, f"interface.{key}")
+    for key, against in (("brandColor", "#FFFFFF"), ("brandColorDark", "#212121")):
+        c = ui.get(key, "")
+        need(re.fullmatch(r"#[0-9A-Fa-f]{6}", c) and _contrast(c, against) >= 2, f"{key} format or contrast")
+    need("screenshots" not in ui, "interface.screenshots is refused")
+    for key in ("composerIcon", "logo"):
+        rel = ui.get(key, "")
+        f = ROOT / rel[2:]
+        if not (rel.startswith("./") and ".." not in rel and f.is_file()):
+            bad.append(f"interface.{key}: file missing")
+            continue
+        data = f.read_bytes()
+        problem = png_problem(data)
+        w, h = int.from_bytes(data[16:20], "big"), int.from_bytes(data[20:24], "big")
+        need(not problem and w == h and 48 <= w <= 4096 and len(data) <= 5 * 1024 * 1024,
+             f"interface.{key}: {problem or 'must be square, 48-4096 px, 5 MiB'}")
+
+    review = ext.get("review", {})
+    pos, neg = (review.get("test_cases", {}).get(k, []) for k in ("positive", "negative"))
+    need(len(pos) == 5 and len(neg) == 3, "exactly 5 positive and 3 negative test cases")
+    need(all(c.get(k) for c in pos for k in ("description", "prompt", "tools_triggered", "expected_behavior")),
+         "positive test case field missing")
+    need(all(c.get("description") and c.get("prompt") for c in neg), "negative test case field missing")
+    need(review.get("demo_recording_url", "").startswith("https://"), "demo_recording_url")
+    need(ext.get("publication", {}).get("release_notes"), "release_notes")
+
+    skills = []
+    for f in sorted((ROOT / "skills").glob("*/SKILL.md")):
+        parts = f.read_text(encoding="utf-8").split("---\n", 2)
+        head = dict(re.findall(r"^(name|description): (.+)$", parts[1] if len(parts) == 3 else "", re.M))
+        name, desc = head.get("name", ""), head.get("description", "")
+        skills.append(name)
+        need(len(parts) == 3 and name and 0 < len(desc) <= 1024 and parts[2].strip(), f"{f.parent.name}: front matter")
+        need(len(f"{m['name']}:{name}") <= 64 and name == f.parent.name, f"{f.parent.name}: skill name")
+        need(": " not in desc or desc[0] in "\"'", f"{f.parent.name}: unquoted ': ' breaks the YAML")
+    need(len(set(skills)) == len(skills) and skills, "skills missing or duplicated")
+    on = ext.get("onboardingSkill", "")
+    need(on.startswith("./") and (ROOT / on[2:]).is_file(), "onboardingSkill")
+
+    for name, server in mc["mcpServers"].items():
+        need(server.get("url", "").startswith("https://") and not server.get("headers"), f"{name}: url/headers")
+        auth = server.get("extensions", {}).get("com.openai", {}).get("auth", {})
+        need(auth.get("type") in ("none", "oauth", "mixed"), f"{name}: auth.type")
+        if auth.get("type") in ("oauth", "mixed"):
+            mode = auth.get("client", {}).get("mode")
+            need(mode in ("dcr", "cimd", "provided"), f"{name}: client.mode")
+            for key in ("authorizationUrl", "tokenUrl") + (("registrationUrl",) if mode == "dcr" else ()):
+                need(auth.get(key, "").startswith("https://"), f"{name}: auth.{key}")
+            need(mode != "provided" or auth["client"].get("clientId"), f"{name}: client.clientId")
+    return bad
 
 
 def credential_readers() -> list[str]:
