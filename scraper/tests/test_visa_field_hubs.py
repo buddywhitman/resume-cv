@@ -30,13 +30,12 @@ class VisaFieldHubs(unittest.TestCase):
         spec = H.resolve(f"/jobs/visa-sponsorship/united-kingdom/{sw}", INDEX)
         self.assertEqual(spec, {"kind": "vfield", "scope": "uk", "field": SW})
         self.assertEqual(H.resolve(H.url_for(spec), INDEX), spec)
-        self.assertIsNone(H.resolve(f"/jobs/visa-sponsorship/germany/{H.FIELDS['healthcare'][0]}", INDEX))
+        self.assertEqual(H.resolve(f"/jobs/visa-sponsorship/germany/{H.FIELDS['healthcare'][0]}", INDEX)["to"], "/jobs/visa-sponsorship/germany")
         self.assertIsNone(H.resolve("/jobs/visa-sponsorship/united-kingdom/not-a-field", INDEX))
-        self.assertIsNone(H.resolve(f"/jobs/visa-sponsorship/united-kingdom/{sw}", {**INDEX, "vcell": {}}))
+        self.assertEqual(H.resolve(f"/jobs/visa-sponsorship/united-kingdom/{sw}", {**INDEX, "vcell": {}})["kind"], "redirect")
 
     def test_sitemap_lists_each_page_once(self):
-        with mock.patch.object(H, "HUB_INDEX_MIN_SPECIAL", 10):
-            urls = [u for u, _m in H.all_urls(INDEX)]
+        urls = [u for u, _m in H.all_urls(INDEX)]
         self.assertIn(f"/jobs/visa-sponsorship/united-kingdom/{H.FIELDS[SW][0]}", urls)
         self.assertEqual(len(urls), len(set(urls)))
 

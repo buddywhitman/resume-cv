@@ -16,7 +16,10 @@ render does no SQL.
 """
 import datetime
 import json
+import math
 import os
+import re
+import sys
 import threading
 import time
 from collections import Counter
@@ -24,16 +27,16 @@ from collections import Counter
 import geo
 import job_hubs
 import links
-from job_hubs import (FIELDS, LIVE_DIRECT, PLACES, PLACE_BY_SLUG, _e, fit_description,
+from job_hubs import (FIELDS, HUB_LIST_MIN, HUB_MIN, LIVE_DIRECT, PLACES, PLACE_BY_SLUG, _e, fit_description,
                       fit_title, slugify)
 
-MAP_MIN_COUNTRY = 30      # placed roles before a country gets a map
+# A map exists while its place has one live role (job_hubs.HUB_MIN) and is put forward in the sitemap from
+# HUB_LIST_MIN; see the note there.
 # D6 (#448): a signed-out visitor signs in before a map role's employer page opens. "0" turns
 # the gate off on the /map pages (the app reads the PostHog flag apply-signin-gate instead).
 APPLY_SIGNIN_GATE = os.getenv("APPLY_SIGNIN_GATE", "1") != "0"
-MAP_MIN_CITY = 15         # ... before a city does
-MAP_MIN_CELL = 10         # ... before a country x field or city x field does
-MAP_MIN_SPECIAL = 10      # stated-sponsorship / entry-level roles before those maps exist
+THIN = 10                 # below this many roles a city page also lists roles close by
+NEAR_KM = 120
 INDEX_TTL_S = 6 * 3600
 TOP_COMPANIES = 10
 LABELS = 8                # city names drawn on a map; the rest are dots with a title
@@ -59,11 +62,16 @@ def _bucket() -> dict:
     return {"n": 0, "visa": 0, "entry": 0, "seen": None, "co": Counter(), "fields": Counter()}
 
 
+def _small() -> dict:
+    """A city's field: there are a hundred thousand of these, and the page reads its details from the live index."""
+    return {"n": 0, "visa": 0, "entry": 0, "seen": None}
+
+
 def _add(b: dict, n, visa, entry, seen, company, root):
     b["n"] += n
     b["visa"] += visa
     b["entry"] += entry
-    if company:
+    if company and "co" in b:
         b["co"][company] += n
     if root:
         b["fields"][root] += n
@@ -83,6 +91,7 @@ def build_index(rows) -> dict:
     unplaced = Counter()
     point_of = {}                      # (scope, round pt) -> city key
     names = {}                         # city key -> Counter(label)
+    locs = {}                          # city key -> every location string its roles carry, as the feed index holds them
     cities, country, cell, ccell = {}, {}, {}, {}
     cache = {}
     for loc, sc, root, company, n, visa, entry, seen in rows:
@@ -101,21 +110,20 @@ def build_index(rows) -> dict:
         pkey = (csc, round(pt[0], 2), round(pt[1], 2))
         ck = point_of.setdefault(pkey, pkey)
         names.setdefault(ck, Counter())[_city_label(seg, state)] += n
+        locs.setdefault(ck, set()).add(sys.intern(loc.lower()))
         c = cities.setdefault(ck, _bucket())
         c["pt"] = pt
         _add(c, n, visa, entry, seen, company, root)
         _add(country.setdefault(csc, _bucket()), n, visa, entry, seen, company, root)
         if root in ROOTS:
             _add(cell.setdefault((csc, root), _bucket()), n, visa, entry, seen, company, None)
-            _add(ccell.setdefault((ck, root), _bucket()), n, visa, entry, seen, company, None)
+            _add(ccell.setdefault((ck, root), _small()), n, visa, entry, seen, None, None)
 
     # Name each city by what its postings most often call it ("Bengaluru" over "Bangalore"),
     # then give it a slug unique within its country. On a clash the bigger city keeps it.
     by_slug, city_of = {}, {}
     for ck in sorted(cities, key=lambda k: -cities[k]["n"]):
         c = cities[ck]
-        if c["n"] < MAP_MIN_CITY:
-            continue
         label = names[ck].most_common(1)[0][0]
         slug = slugify(label)
         if not slug or (ck[0], slug) in by_slug or slug in ROOT_BY_SLUG:
@@ -126,7 +134,7 @@ def build_index(rows) -> dict:
 
     def trim(b):
         out = {k: v for k, v in b.items() if k not in ("co", "fields")}
-        out["top"] = b["co"].most_common(TOP_COMPANIES)
+        out["top"] = b["co"].most_common(TOP_COMPANIES) if b["n"] >= THIN else []      # a small page reads the live index
         out["companies"] = len(b["co"])
         out["fields"] = [(f, k) for f, k in b["fields"].most_common() if f in ROOTS]
         return out
@@ -139,23 +147,23 @@ def build_index(rows) -> dict:
             a = slugify(label)
             if a and a != slug and (sc, a) not in by_slug and a not in ROOT_BY_SLUG:
                 aliases.setdefault((sc, a), slug)
-    countries = {sc: trim(b) for sc, b in country.items() if b["n"] >= MAP_MIN_COUNTRY}
+    countries = {sc: trim(b) for sc, b in country.items() if b["n"] >= HUB_MIN}
     city_out = {}
     for (sc, slug), ck in by_slug.items():
         if sc in countries:
-            city_out[(sc, slug)] = {**trim(cities[ck]), "name": cities[ck]["name"], "pt": cities[ck]["pt"]}
+            city_out[(sc, slug)] = {**trim(cities[ck]), "name": cities[ck]["name"], "pt": cities[ck]["pt"], "locs": tuple(locs[ck])}
     for sc, b in countries.items():
         b["cities"] = sorted((s for (c2, s) in city_out if c2 == sc), key=lambda s: -city_out[(sc, s)]["n"])
         b["unplaced"] = unplaced.get(sc, 0)
     return {
         "countries": countries,
         "cities": city_out,
-        "cell": {k: trim(b) for k, b in cell.items() if b["n"] >= MAP_MIN_CELL and k[0] in countries},
-        "ccell": {(ck[0], city_of[ck], f): trim(b) for (ck, f), b in ccell.items()
-                  if b["n"] >= MAP_MIN_CELL and ck in city_of and (ck[0], city_of[ck]) in city_out},
+        "cell": {k: trim(b) for k, b in cell.items() if k[0] in countries},
+        "ccell": {(ck[0], city_of[ck], f): b for (ck, f), b in ccell.items()
+                  if ck in city_of and (ck[0], city_of[ck]) in city_out},
         "aliases": {k: v for k, v in aliases.items() if (k[0], v) in city_out},
-        "visa": {sc: b["visa"] for sc, b in countries.items() if b["visa"] >= MAP_MIN_SPECIAL},
-        "entry": {sc: b["entry"] for sc, b in countries.items() if b["entry"] >= MAP_MIN_SPECIAL},
+        "visa": {sc: b["visa"] for sc, b in countries.items() if b["visa"] >= HUB_MIN},
+        "entry": {sc: b["entry"] for sc, b in countries.items() if b["entry"] >= HUB_MIN},
         "total": total,
         "placed": sum(b["n"] for b in countries.values()),
         "built_at": datetime.datetime.now(datetime.timezone.utc),
@@ -211,44 +219,61 @@ def get_index(pool) -> dict | None:
 
 
 # --- routing ------------------------------------------------------------------------------
+def _elsewhere(sc: str, slug: str, index: dict) -> bool:
+    """Whether a city slug that has no live role today is a real city of this country."""
+    name, _, tail = slug.rpartition("-")
+    spellings = [slug.replace("-", " ")] + ([f"{name.replace('-', ' ')}, {tail}"] if name and len(tail) == 2 else [])
+    return any(geo.job_place(x, sc) for x in spellings)
+
+
 def resolve(path: str, index: dict) -> dict | None:
-    """Spec for a /map path, or None (404) when it doesn't exist or is too thin today."""
+    """Spec for a /map path; {"kind": "redirect", "to": url} for another spelling of a city, and, with "for_now", for
+    a place or field we know that has no live role today; None (404) for an address that means nothing."""
     parts = [p for p in path.split("/") if p][1:]   # drop "map"
     if not parts:
         return {"kind": "root"}
-    if len(parts) == 2 and parts[0] in SPECIAL:
-        sc, kind = PLACE_BY_SLUG.get(parts[1]), SPECIAL[parts[0]]
-        return {"kind": kind, "scope": sc} if sc and sc in index[kind] else None
-    sc = PLACE_BY_SLUG.get(parts[0])
-    if not sc or sc not in index["countries"]:
+
+    def up(spec):
+        return {"kind": "redirect", "to": url_for(spec), "for_now": True}
+    special = SPECIAL.get(parts[0])
+    if special and len(parts) != 2:
         return None
+    sc = PLACE_BY_SLUG.get(parts[1] if special else parts[0])
+    if not sc or len(parts) > 3:
+        return None
+    if sc not in index["countries"]:
+        known = len(parts) == 1 or special or parts[1] in ROOT_BY_SLUG or _elsewhere(sc, parts[1], index)
+        return up({"kind": "root"}) if known else None
+    country = {"kind": "country", "scope": sc}
+    if special:
+        return {"kind": special, "scope": sc} if sc in index[special] else up(country)
     if len(parts) == 1:
-        return {"kind": "country", "scope": sc}
+        return country
     field = ROOT_BY_SLUG.get(parts[1])
-    if len(parts) == 2 and field:
-        return {"kind": "cell", "scope": sc, "field": field} if (sc, field) in index["cell"] else None
-    if len(parts) == 3 and parts[2] == "entry-level" and (sc, parts[1]) in index["cities"]:
-        if index["cities"][(sc, parts[1])]["entry"] >= MAP_MIN_SPECIAL:
-            return {"kind": "centry", "scope": sc, "city": parts[1]}
+    if field:
+        if len(parts) == 3:
+            return None
+        return {"kind": "cell", "scope": sc, "field": field} if (sc, field) in index["cell"] else up(country)
+    slug, last = parts[1], parts[2] if len(parts) == 3 else None
+    f = ROOT_BY_SLUG.get(last) if last else None
+    if last and not f and last != "entry-level":
         return None
-    if (sc, parts[1]) not in index["cities"]:
-        to = index.get("aliases", {}).get((sc, parts[1]))
-        if to and len(parts) <= 3:
-            target = {"kind": "city", "scope": sc, "city": to}
-            if len(parts) == 3:
-                f = ROOT_BY_SLUG.get(parts[2])
-                if not (f and (sc, to, f) in index["ccell"]):
-                    return None
-                target = {"kind": "ccell", "scope": sc, "city": to, "field": f}
-            return {"kind": "redirect", "to": url_for(target)}
-        return None
-    if len(parts) == 2:
-        return {"kind": "city", "scope": sc, "city": parts[1]}
-    if len(parts) == 3:
-        f = ROOT_BY_SLUG.get(parts[2])
-        if f and (sc, parts[1], f) in index["ccell"]:
-            return {"kind": "ccell", "scope": sc, "city": parts[1], "field": f}
-    return None
+    moved = None
+    if (sc, slug) not in index["cities"]:
+        moved = index.get("aliases", {}).get((sc, slug))
+        if not moved:
+            return up(country) if _elsewhere(sc, slug, index) else None
+        slug = moved
+    city = {"kind": "city", "scope": sc, "city": slug}
+    if f:
+        spec = {**city, "kind": "ccell", "field": f} if (sc, slug, f) in index["ccell"] else None
+    elif last:
+        spec = {**city, "kind": "centry"} if index["cities"][(sc, slug)]["entry"] >= HUB_MIN else None
+    else:
+        spec = city
+    if spec is None:
+        return up(city)
+    return {"kind": "redirect", "to": url_for(spec)} if moved else spec
 
 
 def url_for(spec: dict) -> str:
@@ -267,6 +292,12 @@ def url_for(spec: dict) -> str:
     return out
 
 
+def parent(spec: dict) -> dict:
+    if spec["kind"] in ("ccell", "centry"):
+        return {"kind": "city", "scope": spec["scope"], "city": spec["city"]}
+    return {"kind": "country", "scope": spec["scope"]} if spec["kind"] in ("city", "cell", "visa", "entry") else {"kind": "root"}
+
+
 def all_specs(index: dict) -> list:
     out = [{"kind": "root"}]
     out += [{"kind": "country", "scope": sc} for sc in index["countries"]]
@@ -275,34 +306,24 @@ def all_specs(index: dict) -> list:
     out += [{"kind": "ccell", "scope": sc, "city": c, "field": f} for (sc, c, f) in index["ccell"]]
     out += [{"kind": k, "scope": sc} for k in ("visa", "entry") for sc in index[k]]
     out += [{"kind": "centry", "scope": sc, "city": c} for (sc, c), v in index["cities"].items()
-            if v["entry"] >= MAP_MIN_SPECIAL]
+            if v["entry"] >= HUB_MIN]
     return out
 
 
-# Field and level slices of a place (cell, ccell, centry) list the same roles as a /jobs hub
-# and carry little text of their own, so search engines are asked not to index them. They stay
-# linked and usable; only the place-level and visa / entry-level maps compete in search.
-INDEXED_KINDS = frozenset({"root", "country", "city", "visa", "entry"})
-# And of those, only a city or a sponsorship / entry-level map with enough on it (2026-12-24).
-MAP_INDEX_MIN_CITY = 200
-MAP_INDEX_MIN_SPECIAL = 50
+def size(spec: dict, index: dict) -> int:
+    k, b = spec["kind"], _bucket_for(spec, index)
+    return b["visa"] if k == "visa" else b["entry"] if k in ("entry", "centry") else b["n"]
 
 
-def indexable(spec: dict, index: dict) -> bool:
-    k = spec["kind"]
-    if k not in INDEXED_KINDS:
-        return False
-    if k == "city":
-        return index["cities"][(spec["scope"], spec["city"])]["n"] >= MAP_INDEX_MIN_CITY
-    if k in ("visa", "entry"):
-        return index[k].get(spec["scope"], 0) >= MAP_INDEX_MIN_SPECIAL
-    return True
+def listed(spec: dict, index: dict) -> bool:
+    """Whether the sitemap, IndexNow and other pages' links put a map forward."""
+    return size(spec, index) >= HUB_LIST_MIN
 
 
 def all_urls(index: dict) -> list:
-    """(url, lastmod) for every indexable map page, for the sitemap and IndexNow."""
+    """(url, lastmod) for every listed map page, for the sitemap and IndexNow."""
     return [(url_for(s), _bucket_for(s, index).get("seen") or index["built_at"])
-            for s in all_specs(index) if indexable(s, index)]
+            for s in all_specs(index) if listed(s, index)]
 
 
 def _bucket_for(spec: dict, index: dict) -> dict:
@@ -485,6 +506,47 @@ def _dots(spec: dict, index: dict) -> list:
     return out
 
 
+def _km(a, b) -> float:
+    la, lb = math.radians(a[0]), math.radians(b[0])
+    h = math.sin((lb - la) / 2) ** 2 + math.cos(la) * math.cos(lb) * math.sin(math.radians(b[1] - a[1]) / 2) ** 2
+    return 12742 * math.asin(math.sqrt(h))
+
+
+def nearest(spec: dict, index: dict, k: int = 12) -> list:
+    """[(km, slug, roles)]: the closest cities with roles of this page's kind."""
+    sc, f = spec["scope"], spec.get("field")
+    here = index["cities"][(sc, spec["city"])]["pt"]
+    out = []
+    for slug in index["countries"][sc]["cities"]:
+        c = index["cities"][(sc, slug)]
+        n = c["entry"] if spec["kind"] == "centry" else dict(c["fields"]).get(f, 0) if f else c["n"]
+        if n and slug != spec["city"]:
+            out.append((_km(here, c["pt"]), slug, n))
+    return sorted(out)[:k]
+
+
+def locations(spec: dict, index: dict) -> tuple:
+    """The location strings behind a page: its city's, or all its country's."""
+    sc = spec["scope"]
+    slugs = [spec["city"]] if spec.get("city") else index["countries"][sc]["cities"]
+    return tuple(x for slug in slugs for x in index["cities"][(sc, slug)]["locs"])
+
+
+def page_data(cur, spec: dict, index: dict, ix) -> dict:
+    """What a map page says and lists, from the live roles (live_query), as job_hubs.page_data does for /jobs."""
+    import live_query
+    sc, f, k = spec["scope"], spec.get("field"), spec["kind"]
+    out = live_query.summary(ix, live_query.map_mask(ix, sc, locations(spec, index), f, k), job_hubs.LISTING_SIZE)
+    out["rows"] = job_hubs.read_rows(cur, out.pop("ids"))
+    if spec.get("city") and 0 < out["n"] < THIN:
+        close = [slug for km, slug, _n in nearest(spec, index) if km <= NEAR_KM]
+        if close:
+            locs = tuple(x for slug in close for x in index["cities"][(sc, slug)]["locs"])
+            ids = live_query.newest(ix, live_query.map_mask(ix, sc, locs, f, k), 12)
+            out["near"] = job_hubs.read_rows(cur, ids)
+    return out
+
+
 def _jobs_twin(spec: dict) -> str | None:
     """The /jobs hub that lists the roles behind this map, when one can exist."""
     k, sc = spec["kind"], spec.get("scope")
@@ -523,38 +585,45 @@ def _js(value: str) -> str:
     return json.dumps(value).replace("<", "\\u003c")
 
 
-def render(spec: dict, index: dict, base: str, jobs_index: dict | None = None, script_url: str = "") -> dict:
+def render(spec: dict, index: dict, base: str, jobs_index: dict | None = None, script_url: str = "",
+           data: dict | None = None) -> dict:
+    """`data` is page_data(); without it (the live index is still loading) the page has its map and links only."""
     what, where = subject(spec, index)
     b = _bucket_for(spec, index)
     k = spec["kind"]
     n = b["n"] if k not in ("visa", "entry", "centry") else (b["entry"] if k == "centry" else index[k][spec["scope"]])
-    ref = b.get("seen") or index["built_at"]
+    if data:
+        n = data["n"]
+    ref = (data or {}).get("seen") or b.get("seen") or index["built_at"]
     as_of, month = f"{ref.day} {ref:%B %Y}", f"{ref:%B %Y}"
     url = base + url_for(spec)
-    h1 = f"{what} map: {where}" if k != "root" else "Job map: where the live roles are"
-    title = fit_title(f"{what} in {where} on a map: {n:,} roles ({month})",
-                      f"{what} in {where} on a map: {n:,} roles", f"{what} in {where} map",
-                      ) if k != "root" else fit_title(f"Job map: {n:,} live roles worldwide ({month})",
+    at_city = bool(spec.get("city"))
+    h1 = (f"{what} in {where}" if at_city else f"{what} in {where}, on a map") if k != "root" else "Job map: where the live roles are"
+    # A city has no /jobs page, so its map answers "<field> jobs in <city>"; a country's /jobs page does that.
+    title = (fit_title(f"{what} in {where}: {n:,} open roles ({month})", f"{what} in {where}: {n:,} open roles", f"{what} in {where}")
+             if at_city else
+             fit_title(f"{what} in {where} on a map: {n:,} roles ({month})",
+                       f"{what} in {where} on a map: {n:,} roles", f"{what} in {where} map")) if k != "root" else fit_title(f"Job map: {n:,} live roles worldwide ({month})",
                                                       "Job map: live roles worldwide")
     dots = _dots(spec, index)
     focus = index["cities"][(spec["scope"], spec["city"])]["pt"] if spec.get("city") else None
     svg = map_svg(dots, f"{what} in {where}", focus=focus)
 
     unplaced = index["countries"][spec["scope"]]["unplaced"] if k == "country" else 0
-    lede = (f"{n:,} live {what.lower()} in {where}, placed on the map by the city each posting names. "
-            f"Every one links to the employer's own application page. Updated {as_of}.")
+    text = (job_hubs.facts(what, f"in {where}", data) if data else
+            f"{job_hubs.count(n, what)} in {where}, placed on the map by the city each posting names.")
+    lede = f"{text} Each links to the employer's own application page. Updated {as_of}."
     if k == "root":
         lede = (f"{index['placed']:,} live roles in {len(index['countries'])} countries, placed by the city each "
                 f"posting names, straight from employers' own career sites. Updated {as_of}.")
-    meta_desc = fit_description(
-        f"Map of {n:,} live {what.lower()} in {where} from employers' own career sites." if k != "root"
-        else f"Map of {index['placed']:,} live roles in {len(index['countries'])} countries.",
-        f"{b.get('visa', 0):,} state visa sponsorship; {b.get('entry', 0):,} are entry-level.",
-        f"Updated {as_of}.")
+    meta_desc = fit_description(*(re.split(r"(?<=\.) (?=[A-Z0-9])", text) if k != "root" else
+                                  [f"Map of {index['placed']:,} live roles in {len(index['countries'])} countries, "
+                                   "from employers' own career sites."]), f"Updated {as_of}.")
 
-    stats = [(f"{n:,}", "on this map")]
+    stats = [(f"{n:,}", "on this map" if k == "root" else "open roles")]
     if k != "root":   # three phrase tiles, as on the /jobs pages (design brief P3)
-        stats += [(f"{b.get('companies', 0):,}", "employers"), (f"{b.get('visa', 0):,}", "state visa sponsorship")]
+        stats += [(f"{(data or b).get('companies', 0):,}", "employers")]
+        stats += [(f"{data['paid']:,}", "show pay")] if data and data["paid"] else []
     stat_html = job_hubs.stat_tiles(stats)
 
     # City / country list: the crawlable twin of the dots.
@@ -564,6 +633,12 @@ def render(spec: dict, index: dict, base: str, jobs_index: dict | None = None, s
             f'<li><a href="{_e(url_for({"kind": "country", "scope": sc}))}">{_e(PLACES[sc][1])}</a> '
             f'<span>{c["n"]:,}</span></li>' for sc, c in rows)
         list_h2 = "Countries"
+    elif at_city:       # its own neighbours, not the country's list over again
+        near = nearest(spec, index)
+        places_html = "".join(
+            f'<li><a href="{_e(url_for({**spec, "city": slug}))}">{_e(index["cities"][(spec["scope"], slug)]["name"])}</a> '
+            f'<span>{c:,} · {round(km):,} km</span></li>' for km, slug, c in near)
+        list_h2 = f"{what} near {index['cities'][(spec['scope'], spec['city'])]['name']}" if near else ""
     else:
         rows = sorted(dots, key=lambda d: -d[2])[:60]
         places_html = "".join(
@@ -571,7 +646,7 @@ def render(spec: dict, index: dict, base: str, jobs_index: dict | None = None, s
             for _a, _b, c, lbl, h in rows)
         list_h2 = "Cities"
 
-    top = b.get("top") or []
+    top = [] if data else b.get("top") or []         # the questions below name them
     top_html = ("<h2>Hiring the most here</h2><ul class=\"hub-links\">" +
                 "".join(f"<li>{_e(co)} <span>{c:,}</span></li>" for co, c in top) + "</ul>") if top else ""
 
@@ -579,11 +654,23 @@ def render(spec: dict, index: dict, base: str, jobs_index: dict | None = None, s
     rel_html = ("<h2>More maps</h2><ul class=\"hub-links\">" +
                 "".join(f'<li><a href="{_e(u)}">{_e(lbl)}</a> <span>{c:,}</span></li>' for u, lbl, c in related)
                 + "</ul>") if related else ""
+    rows, faq, roles_html = [], [], ""
+    if data:
+        rows = job_hubs.distinct(data["rows"])
+        shown = f"Newest {len(rows)} of {n:,} roles" if n > len(rows) else "Open roles"
+        link = {"kind": "place", "scope": spec["scope"]}        # where the sign-up buttons in the list lead
+        roles_html = f"<h2>{shown}</h2>" + job_hubs._listing(job_hubs._job_items(rows, company=True), link)
+        close = job_hubs.distinct(data.get("near") or [])
+        if close:
+            roles_html += (f"<h2>More within {NEAR_KM} km</h2><ol class=\"hub-list\">"
+                           + "".join(x.replace(' id="r', ' id="n') for x in job_hubs._job_items(close, company=True)) + "</ol>")
+        faq = job_hubs.questions(what, f"in {where}", data, as_of, k)
+    faq_html = job_hubs.faq_html(faq) if faq else ""
     twin = _jobs_twin(spec)
     if twin and jobs_index is not None and twin != "/jobs":
         if job_hubs.resolve(twin, jobs_index) is None:
             twin = None
-    twin_html = f'<a class="mh-btn alt" href="{_e(twin)}">See the roles as a list</a>' if twin else ""
+    twin_html = f'<a class="mh-btn alt" href="{_e(twin)}">{"All of " + _e(PLACES[spec["scope"]][1]) if at_city else "See the roles as a list"}</a>' if twin else ""
     note = ("Roles that are remote, offered in several cities, or whose location names no city we can "
             "place unambiguously are not drawn on the map")
     note += f" ({unplaced:,} in {PLACES[spec['scope']][1]})." if unplaced else "."
@@ -593,7 +680,7 @@ def render(spec: dict, index: dict, base: str, jobs_index: dict | None = None, s
                "addEventListener('DOMContentLoaded',function(){var h=document.getElementById('jmhost');"
                "if(!h||!window.JobMap)return;var la=h.dataset.lat,ln=h.dataset.lng;"
                f"JobMap.mount(h,{{signinHref:{_js(_feed_link(spec))},"
-               "focus:la?{lat:+la,lng:+ln,z:+h.dataset.z}:null,geolocate:!la,auth:{state:'anon'},float:true,"
+               "page:true,focus:la?{lat:+la,lng:+ln,z:+h.dataset.z}:null,geolocate:!la,auth:{state:'anon'},float:true,"
                f"applyGate:{'true' if APPLY_SIGNIN_GATE else 'false'}}});}});"
                "</script>") if script_url else ""
     share_js = ("<script>document.addEventListener('click',function(e){var b=e.target.closest('[data-mapshare]');if(!b)return;"
@@ -606,19 +693,21 @@ def render(spec: dict, index: dict, base: str, jobs_index: dict | None = None, s
     host_html = (f'<div class="mh-skel" role="status"><span>Loading the street map…</span></div><noscript>{svg}</noscript>'
                  if script_url else svg)
     body = f"""
-<div class="mh-stage"><div class="mh-head">
+<div class="mh-stage"><div id="jmhost" class="mh-live" data-lat="{live[0]}" data-lng="{live[1]}" data-z="{live[2]}">{host_html}</div>
+<a class="mh-more" href="#jobs" aria-label="{_e(h1)}: the list"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>{live_js}{share_js}
+<div class="mh-head" id="jobs">
 <nav class="hub-crumbs">{' › '.join(f'<a href="{_e(u)}">{_e(lbl)}</a>' for u, lbl in _crumbs(spec, index))}</nav>
 <h1>{_e(h1)}</h1>
-<p class="hub-lede">{_e(lede)}</p>
-<div class="mh-acts"><a class="mh-btn" href="{_e(_feed_link(spec))}" data-carry>See jobs for you →</a><button type="button" class="mh-btn alt" data-mapshare="{_e(url)}?utm_source=share&amp;utm_medium=map">Share</button></div></div>
-<figure class="mh-fig"><div id="jmhost" class="mh-live" data-lat="{live[0]}" data-lng="{live[1]}" data-z="{live[2]}">{host_html}</div><figcaption>{_e(note)}</figcaption></figure></div>{live_js}{share_js}
+<p class="hub-lede">{_e(lede)}</p></div>
 <div class="hub-stats">{stat_html}</div>
-<div class="mh-cta"><a class="mh-btn" href="{_e(_feed_link(spec))}" data-carry>See jobs for you →</a>{twin_html}</div>
-<p class="mh-share">Share this map: <a href="{_e(url)}">{_e(url.split('://', 1)[-1])}</a></p>
-<h2>{list_h2}</h2>
-<ul class="hub-links">{places_html}</ul>
+<div class="mh-cta"><a class="mh-btn" href="{_e(_feed_link(spec))}" data-carry>See jobs for you →</a>{twin_html}<button type="button" class="mh-btn alt" data-mapshare="{_e(url)}?utm_source=share&amp;utm_medium=map">Share</button></div>
+{roles_html}
+{f'<h2>{_e(list_h2)}</h2><ul class="hub-links">{places_html}</ul>' if places_html else ''}
 {top_html}
+{faq_html}
 {rel_html}
+<p class="hub-meta">{_e(note)}</p>
+<p class="mh-share">Share this map: <a href="{_e(url)}">{_e(url.split('://', 1)[-1])}</a></p>
 <p class="hub-meta">Source: Employed's index of live roles on employers' own career sites and applicant-tracking systems. City coordinates: GeoNames (CC BY 4.0). Last checked {as_of}.</p>
 """
     jsonld = [
@@ -630,8 +719,8 @@ def render(spec: dict, index: dict, base: str, jobs_index: dict | None = None, s
     ]
     page = {"title": title, "description": meta_desc, "canonical": url, "body": body,
             "jsonld": jsonld, "modified": ref, "og_image": base + og_path(spec)}
-    if not indexable(spec, index):
-        page["head_extra"] = '<meta name="robots" content="noindex, follow">'
+    if data:
+        page["jsonld"] = job_hubs.list_jsonld(h1, url, rows, faq, _crumbs(spec, index), base)
     return page
 
 
@@ -648,12 +737,12 @@ def _related(spec: dict, index: dict) -> list:
         out.append((url_for({"kind": "entry", "scope": sc}), f"Entry-level · {PLACES[sc][1]}", index["entry"][sc]))
     if spec.get("city"):
         c = index["cities"][(sc, spec["city"])]
-        if k == "city" and c["entry"] >= MAP_MIN_SPECIAL:
+        if k == "city" and c["entry"] >= HUB_LIST_MIN:
             out.append((url_for({"kind": "centry", "scope": sc, "city": spec["city"]}),
                         f"Entry-level · {c['name']}", c["entry"]))
         out += [(url_for({"kind": "ccell", "scope": sc, "city": spec["city"], "field": f}),
                  f"{ROOTS[f][1]} · {c['name']}", index["ccell"][(sc, spec["city"], f)]["n"])
-                for f, _n in c["fields"] if f != spec.get("field") and (sc, spec["city"], f) in index["ccell"]][:12]
+                for f, _n in c["fields"] if f != spec.get("field") and _n >= HUB_LIST_MIN and (sc, spec["city"], f) in index["ccell"]][:12]
     else:
         out += [(url_for({"kind": "cell", "scope": sc, "field": f}), f"{ROOTS[f][1]} · {PLACES[sc][1]}",
                  index["cell"][(sc, f)]["n"])
@@ -667,52 +756,37 @@ def _related(spec: dict, index: dict) -> list:
 
 
 MAP_CSS = """
-.mh-fig{margin:18px 0 6px;border:2px solid var(--line,#14110F);background:var(--surface,#fff)}
 .mh-svg{display:block;width:100%;height:auto;max-height:70vh}
 .mh-land{fill:url(#mapdots)}.mh-svg pattern circle{fill:#D8D0BC}
 .mh-dots circle{fill:#14110F;fill-opacity:.72;stroke:#CCFF33;stroke-width:.15}
 .mh-dots a:hover circle,.mh-dots a:focus circle{fill:#4B3FFF;fill-opacity:1}
 .mh-labels text{fill:#14110F;font-family:inherit;font-weight:700;paint-order:stroke;stroke:#fff;stroke-width:.4px}
-.mh-fig figcaption{font-size:12px;opacity:.8;padding:6px 10px;border-top:1px solid var(--line-soft,#E0DACB)}
 .mh-share{font-size:14px;margin:6px 0 0;overflow-wrap:anywhere}
 .mh-cta{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 10px}
 .mh-btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 18px;border:2px solid var(--line,#14110F);background:var(--lime,#CCFF33);color:#14110F;font-weight:800;text-decoration:none;box-shadow:3px 3px 0 var(--line,#14110F)}
 .mh-btn.alt{background:var(--surface,#fff);color:var(--text,#14110F);font-weight:700}
 .mh-btn:hover,.mh-btn:focus-visible{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--line,#14110F)}
 @media (max-width:560px){.mh-cta{flex-direction:column}.mh-btn{width:100%}}
-/* The map is edge to edge and, on a wide screen, the height of the window, with the title as a
-   card over its lower left (the widget's own panels sit above that card). */
-html{overflow-x:clip}
-.mh-stage{position:relative;width:100vw;margin-left:calc(50% - 50vw)}
-.mh-head{padding:0 24px}
-.mh-stage .mh-fig{margin:10px 0 6px;border-width:2px 0}
-.mh-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.mh-acts .mh-btn{min-height:40px;padding:6px 14px;font:800 14px/1.2 inherit;font-family:inherit;cursor:pointer}
-/* Phones: the map takes the screen. The heading is a short strip above it, and the sign-up
-   button is the one docked over the map. */
-@media (max-width:900px){
-  .hub-doc:has(.mh-stage){padding-top:0}
-  .mh-stage{display:flex;flex-direction:column;height:calc(100dvh - 66px);min-height:520px}
-  .mh-head{padding:6px 16px 8px}
-  .mh-head .hub-crumbs{display:none}
-  .mh-head h1{font-size:18px;margin:4px 0}
-  .mh-head .hub-lede{font-size:13px;line-height:1.4;margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-  .mh-head .mh-acts{display:none}
-  .mh-stage .mh-fig{flex:1;min-height:0;display:flex;flex-direction:column;margin:0}
-  .mh-stage .mh-live{flex:1;height:auto;min-height:0}
-  .mh-stage figcaption{display:none}
-}
+/* The map is the whole window on every screen (owner, 29 Dec 2026). What the page says about the place comes
+   after it, for whoever scrolls and for crawlers; the arrow is the way there where a drag moves the map. */
+html{overflow-x:clip;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.hub-doc:has(.mh-stage){padding-top:0}
+.mh-stage{position:relative;width:100vw;margin-left:calc(50% - 50vw);height:100vh;height:100dvh;overflow:hidden}
+.mh-stage .mh-live{height:100%;min-height:0}
+.mh-stage .jm{min-height:0;border:0}
+.mh-stage .jm-dock,.mh-stage .gm-go{display:none!important}
+.mh-more{position:absolute;left:50%;bottom:env(safe-area-inset-bottom,0);transform:translateX(-50%);z-index:6;width:min(50vw,240px);height:44px;display:grid;place-items:center;color:#14110F;touch-action:pan-y}
+.mh-more svg{box-sizing:content-box;padding:3px 14px;background:#fff;border-radius:16px;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+body:has(#guaq-consent) .mh-more{bottom:84px}
+.mh-head{padding-top:28px;scroll-margin-top:76px}
 @media (min-width:901px){
-  .hub-doc:has(.mh-stage){padding-top:0}
-  .mh-stage .mh-fig{margin-top:0}
-  .mh-stage .mh-live{height:calc(100dvh - 66px);min-height:520px}
-  .mh-head{position:absolute;left:12px;top:calc(100dvh - 66px - 12px);transform:translateY(-100%);z-index:6;box-sizing:border-box;width:min(380px,32vw);padding:10px 14px 12px;background:var(--surface,#fff);border:2px solid var(--line,#14110F);box-shadow:4px 4px 0 var(--line,#14110F)}
-  .mh-head h1{font-size:22px;margin:6px 0}
-  .mh-head .hub-lede{font-size:13px;line-height:1.45;margin:0}
-  /* The card already has the sign-up button. */
-  .mh-stage .jm-dock{display:none}
+  body:has(.mh-stage) header.site-header{position:fixed;left:10px;right:10px;top:10px;border:var(--bd);box-shadow:3px 3px 0 var(--line,#14110F);background:var(--surface,#fff)}
+  .mh-stage .jm-sidetab{top:92px}
+  .mh-stage .jm-side{top:92px;left:10px;bottom:10px;border:2px solid #14110F}.mh-stage .jm-side.off{transform:translateX(calc(-100% - 20px))}
+  .mh-stage .jm-panel{top:92px;right:10px;bottom:10px;border:2px solid #14110F;transform:translateX(calc(100% + 20px))}.mh-stage .jm-panel.on{transform:none}
 }
-.mh-live{height:min(72vh,640px);min-height:420px;position:relative;--jm-bg:#dfe8ec;--jm-land:#faf7ee;--jm-coast:#b9b19a;--jm-line:var(--line,#14110F);--jm-ink:var(--text,#14110F);--jm-surface:var(--surface,#fff);--jm-muted:var(--muted,#5b554f)}
+.mh-live{position:relative;--jm-bg:#dfe8ec;--jm-land:#faf7ee;--jm-coast:#b9b19a;--jm-line:var(--line,#14110F);--jm-ink:var(--text,#14110F);--jm-surface:var(--surface,#fff);--jm-muted:var(--muted,#5b554f)}
 .mh-live>svg,.mh-live>noscript>svg{position:absolute;inset:0;width:100%;height:100%;max-height:none}
 .mh-skel{position:absolute;inset:0;display:grid;place-items:center;border:2px solid var(--line,#14110F);background:linear-gradient(100deg,var(--jm-bg) 30%,var(--jm-land) 50%,var(--jm-bg) 70%) 0 0/300% 100%;animation:mhsk 1.6s linear infinite}
 .mh-skel span{font:600 13px system-ui,sans-serif;color:var(--muted,#5b554f);background:var(--bg,#FFF9EC);padding:6px 10px;border:1.5px solid var(--line,#14110F)}
@@ -799,7 +873,7 @@ def render_png(path: str, index: dict) -> bytes | None:
     if not (path.startswith("/og/map") and path.endswith(".png")):
         return None
     spec = resolve(path[3:-4], index)
-    if spec is None:
+    if spec is None or spec["kind"] == "redirect":
         return None
     key = (url_for(spec), index["built_at"])
     if key in _PNG_CACHE:

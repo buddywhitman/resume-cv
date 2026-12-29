@@ -1,9 +1,6 @@
-"""Swiping a role up on a phone, in a real browser: the employer's page opens in front and is cut off from ours;
-a browser that refuses (an iPhone does, at the end of a swipe) gets a link to tap, the card stays, and nothing is
-counted or recorded until that link is pressed; a tab that opened behind is pointed out. Never says "applied".
-
-Before this, iPhone swipes opened nothing while the page said the application was open and used up one of the
-day's free applications.
+"""Swiping a role up on a phone, in a real browser: the swipe itself opens the employer's page. A new tab in front
+where the browser allows one, cut off from ours; and where it refuses (an iPhone does, at the end of a swipe) the same
+tab goes there, and Back returns to the next card. One swipe, no second button, recorded once, never called "applied".
 
 Run: python tests/test_apply_swipe_e2e.py          (spawns dashboard.py on a scratch port)
 """
@@ -23,13 +20,14 @@ PORT = 8109
 BASE = f"http://localhost:{PORT}"
 DASHBOARD = Path(__file__).parent.parent / "dashboard.py"
 # Headless Chromium keeps every page "visible", so a tab that comes to the front announces itself here.
-OPEN = {"front": "{const o = window.open; window.open = (...a) => { const w = o.apply(window, a); document.dispatchEvent(new Event('visibilitychange')); return w; };}", "blocked": "window.open = () => null;",
-        "behind": "window.open = () => ({opener: 1, focus(){}});"}
+OPEN = {"front": "{const o = window.open; window.open = (...a) => { const w = o.apply(window, a); document.dispatchEvent(new Event('visibilitychange')); return w; };}", "refused": "window.open = () => null;"}
 
 
 async def deck(browser, how):
     ctx = await browser.new_context(viewport={"width": 390, "height": 844}, has_touch=True, is_mobile=True, service_workers="block")
     await ctx.route(re.compile(r"^https?://(?!localhost)"), lambda r: r.fulfill(status=200, content_type="text/html", body="<p>employer</p>"))
+    # /go answers with a redirect to the employer, which a test must not follow: it stands in for their page here.
+    await ctx.route("**/go/*", lambda r: r.fulfill(status=200, content_type="text/html", body="<p>employer</p>"))
     page = await ctx.new_page()
     sent = []
 
@@ -77,30 +75,17 @@ async def run(browser):
     assert sent.count("user/applications") == 1, sent
     await ctx.close()
 
-    ctx, page, sent = await deck(browser, "blocked")
+    ctx, page, sent = await deck(browser, "refused")
     job = await card(page)
     await swipe_up(page)
-    await page.wait_for_selector("#toast.on #toastOpen")
-    await page.wait_for_timeout(900)
-    assert await card(page) == job, "the card left although nothing opened"
-    assert sent == [], f"counted or recorded without a page: {sent}"
-    link = page.locator("#toastOpen")
-    box = await link.bounding_box()
-    assert box["x"] >= 0 and box["x"] + box["width"] <= 390 and box["y"] + box["height"] <= 844 and box["height"] >= 32, box
-    if os.environ.get("SHOTS_DIR"):
-        await page.screenshot(path=os.environ["SHOTS_DIR"] + "/swipe-blocked.png")
-    async with page.expect_popup() as info:
-        await link.tap()
-    await info.value
-    await page.wait_for_function("j => document.querySelector('#swipeStage .swipe-card').dataset.job !== j", arg=job)
+    await page.wait_for_url(f"**/go/{job}?s=swipe", timeout=8000)        # straight to the employer, nothing to press
+    await page.wait_for_selector("text=employer", timeout=8000)
     assert sent.count("user/applications") == 1, sent
-    await ctx.close()
-
-    ctx, page, sent = await deck(browser, "behind")
-    await swipe_up(page)
-    await page.wait_for_selector("#toast.on #toastOpen", timeout=5000)
-    assert "another tab" in await page.inner_text("#toast")
-    assert sent.count("user/applications") == 1, sent
+    assert len(ctx.pages) == 1
+    await page.go_back(wait_until="domcontentloaded")
+    await page.wait_for_selector("#swipeStage .swipe-card", timeout=30000)
+    assert await card(page) != job, "Back should land on the next card"
+    assert await page.locator("#toastOpen").count() == 0
     await ctx.close()
 
 

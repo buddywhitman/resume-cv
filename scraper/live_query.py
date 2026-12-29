@@ -176,7 +176,26 @@ def hub_mask(ix, spec: dict, sets: dict) -> np.ndarray:
 
 def hub_data(ix, spec: dict, sets: dict, listing: int) -> dict:
     """Everything job_hubs.page_data reads with scans; `ids` are the roles to list."""
-    m = hub_mask(ix, spec, sets)
+    return summary(ix, hub_mask(ix, spec, sets), listing)
+
+
+# A posting with one of these scopes can still name a city; the map places it by that city.
+_ANYWHERE = ("all", "remote", "multiple", "unspecified", feed_index.NULL)
+
+
+def map_mask(ix, scope: str, locs, field=None, kind=None) -> np.ndarray:
+    """The roles of a /map page: those whose location is one of `locs` (map_hubs.build_index)."""
+    m = ix.alive & (ix.agg == 0) & _codes(ix.v_loc, locs)[ix.loc] & _codes(ix.v_scope, (scope,) + _ANYWHERE)[ix.scope]
+    if field:
+        m &= ix.cat_table([field])[ix.cat]
+    if kind == "visa":
+        m &= ix.visa == 1
+    if kind in ("entry", "centry"):
+        m &= _codes(ix.v_rt, ["internship", "new_grad"])[ix.rt]
+    return m
+
+
+def summary(ix, m: np.ndarray, listing: int) -> dict:
     n = int(m.sum())
     if not n:
         return {"n": 0, "ids": []}

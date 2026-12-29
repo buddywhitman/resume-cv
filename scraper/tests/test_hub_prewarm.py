@@ -26,8 +26,9 @@ class Prewarm(unittest.TestCase):
             built = dashboard.prewarm_hubs(index={"x": 1}, pause=0)
         self.assertEqual((built, calls), (1, [("hub:/jobs/united-kingdom", 0)]))
 
-    def test_city_map_slices_are_closed_to_crawlers(self):
-        self.assertIn("Disallow: /map/*/*/*", dashboard.ROBOTS_TXT)
+    def test_crawlers_may_read_every_map_and_job_page(self):
+        for line in dashboard.ROBOTS_TXT.splitlines():
+            self.assertFalse(line.startswith(("Disallow: /map", "Disallow: /jobs")), line)
 
 
 if __name__ == "__main__":
