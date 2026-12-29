@@ -2,6 +2,43 @@
 
 Every production release, newest first. Generated from each promotion pull request (docs/releasing.md); edit the PR body, not this file.
 
+## [1.9.1] - 2026-12-29
+
+**Swipe up and the employer's page opens**
+
+Swiping up on a role now takes you to the employer's application page, on every device. City, field and employer pages now list their own roles, and small ones are open to search engines again.
+
+### Features
+
+- **Swipe up to apply** — swiping up opens the employer's application page straight away. Where a phone refuses a new tab, it opens in the same one. You apply on that page.
+- **Place and field pages list their roles** — each city, field and employer page shows its newest roles, who is hiring and the nearest cities. A place with no open roles today sends you to its nearest wider page.
+- **A full-screen public map** — the map fills the window. Scroll down for the roles, counts and links.
+- **Shared programmes for universities** — everyone in a university workspace sees the same programmes, with who changed what. Two people editing at once see both versions side by side.
+- **Cohort totals and report links** — a university sees the totals of its own student cohort, and an admin can close an open report link.
+
+### Bug fixes
+
+- **Swipes counted without opening anything** — on iPhones, swiping up could open no page and still use one of the day's 10 free applications.
+- **Application pages opening behind** — the employer's page now opens in front.
+- **Short outages** — on two mornings the site was unavailable for a few minutes while emails were being sent.
+- **Apply links in non-Latin scripts** — some employer links showed an error.
+- **Sign-in from Instagram** — continuing in your own browser opens the sign-in form, not the front page.
+- **Hiring workspace address** — clicking a blank part of a card no longer loses your place when you refresh.
+
+### Improvements
+
+- **Steadier pages** — the feed no longer jumps when Today's list appears, and the hiring index uses larger text.
+
+### Under the hood
+
+- **The feed index returns memory after each build; the web worker was being killed for memory.**
+- **A failed webhook is processed again when it is redelivered.**
+- **The server leaves a Wi-Fi network that has no internet.**
+- **The beta database copy loads rows before triggers and keeps demo links.**
+- **The pull request gate waits for the whole test run.**
+- **Search: thin-page blocks removed, breadcrumbs on every page, a second sitemap.**
+- **Blog posts merge and go live by themselves, without a redeploy.**
+
 ## [1.9.0] - 2026-12-25
 
 **Free account tools and rebuilt hiring workspaces**
