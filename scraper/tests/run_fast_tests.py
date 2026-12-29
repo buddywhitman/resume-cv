@@ -76,6 +76,7 @@ EXCLUDED_FROM_FAST_UNIT = {
     "test_record_target_health_drift",
     "test_campus_report_db",
     "test_edu_employers_db",
+    "test_edu_shared_db",
     "test_source_windows",
     "test_remote_unreachable",
     "test_resume_import_e2e",

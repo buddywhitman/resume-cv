@@ -83,7 +83,7 @@ CSS = """
   padding:8px 10px;font-size:13px;line-height:1.35;box-shadow:0 6px 20px rgba(0,0,0,.18);white-space:nowrap;z-index:2}
 .ixh-tip b{font-size:16px;font-variant-numeric:tabular-nums}.ixh-tip small{display:block;color:var(--muted);font-size:12px}
 .ixh-tip .up{color:var(--up)}.ixh-tip .dn{color:var(--dn)}
-.ixh-help{margin:6px 0 0;font-size:12px;color:var(--muted)}
+.ixh-help{margin:6px 0 0;font-size:13px;color:var(--muted)}
 @media(hover:none){.ixh-help{display:none}}
 @media(max-width:640px){.ixh{padding:12px 12px 8px}.ixh-val{font-size:32px}.ixh-ranges{width:100%}.ixh-ranges button{flex:1}}
 """

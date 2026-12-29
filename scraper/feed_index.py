@@ -30,7 +30,9 @@ The feed model this implements (issue #129):
 from __future__ import annotations
 
 import array
+import ctypes
 import datetime
+import gc
 import os
 import hashlib
 import logging
@@ -2144,6 +2146,30 @@ def _release_writable(pool, conn):
         pass
 
 
+def _rss_mb() -> int:
+    """This process's resident memory in MB, or 0 where /proc is not there."""
+    try:
+        with open("/proc/self/statm") as f:
+            return int(f.read().split()[1]) * os.sysconf("SC_PAGE_SIZE") >> 20
+    except (OSError, ValueError, IndexError, AttributeError):
+        return 0
+
+
+def release_memory(collect: bool = False) -> None:
+    """Give memory freed by a build or a delta back to the system. glibc and pyarrow keep it, so each
+    full build started from a higher floor: at 810,000 rows the process sat at 1.3 GB instead of
+    0.7, with peaks of 1.6 GB before any traffic, and production's worker was killed for memory
+    during a build three times in the day after 1.9.0. Never raises."""
+    try:
+        if collect:
+            gc.collect()
+        import pyarrow as pa
+        pa.default_memory_pool().release_unused()
+        ctypes.CDLL("libc.so.6").malloc_trim(0)
+    except Exception as e:
+        log.debug("[feed_index] could not release memory: %s", e)
+
+
 class LiveIndex:
     """Owns the current FeedIndex: a full rebuild at start and every FULL_S, the rows added
     since every DELTA_S, and a deactivation sync with each delta. Readers take `.current`
@@ -2197,8 +2223,11 @@ class LiveIndex:
                 log.warning("[feed_index] warm-up failed: %s", e)
         self.current = ix
         self.stats.update(full_s=round(time.time() - t0, 1), rows=ix.n, at=time.time())
-        log.info("[feed_index] full build: %d rows in %.1fs", ix.n, time.time() - t0)
+        peak = _rss_mb()
         self.save_snapshot(ix)
+        release_memory(collect=True)
+        log.info("[feed_index] full build: %d rows in %.1fs, memory %d MB, %d MB after release",
+                 ix.n, time.time() - t0, peak, _rss_mb())
 
     # ---- the on-disk copy -------------------------------------------------------------------
     # Measured on 2026-12-10: every dashboard restart (each deploy; 15 that day) left the feed
@@ -2353,6 +2382,7 @@ class LiveIndex:
         self.current = ix
         self.stats.update(delta_s=round(time.time() - t0, 2), added=ix.n - base.n,
                           dropped=dropped, rows=ix.n, at=time.time())
+        release_memory()
 
     def _loop(self):
         last_full = 0.0

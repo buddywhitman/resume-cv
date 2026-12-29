@@ -42,6 +42,11 @@
 # Matched roles for new free accounts that went quiet; after the reminders, same Resend day total.
 50 11   *   *   *    docker exec job-scraper-dashboard nice -n 10 python /app/activation_email.py >> /home/buddywhitman/ops/logs/employed-activation.log 2>&1
 
+# --- Employed: blog -------------------------------------------------------------------
+# Puts a due post live. Every 10 minutes from here, because GitHub starts blog-publish.yml, set for
+# twice an hour, a median 4 hours apart (up to 11; 60 runs to 29 Dec 2026).
+*/10 *   *   *   *    /home/buddywhitman/ops/bin/blog_tick.sh >> /home/buddywhitman/ops/logs/blog-tick.log 2>&1
+
 # --- Employed: ops console sampling ----------------------------------------------------
 
 # --- Backups --------------------------------------------------------------------------

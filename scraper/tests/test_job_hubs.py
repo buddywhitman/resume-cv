@@ -5,7 +5,6 @@ import os
 import re
 import sys
 import unittest
-from unittest import mock
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import job_hubs as H  # noqa: E402
@@ -25,15 +24,25 @@ DATA = {"n": 200, "companies": 80, "visa_yes": 0, "visa_no": 3, "remote": 5, "hy
 
 
 class Routing(unittest.TestCase):
-    def test_paths_resolve_only_when_the_hub_has_enough_roles(self):
+    def test_every_known_address_leads_somewhere(self):
         sw = H.FIELDS["engineering/software"][0]
         self.assertEqual(H.resolve("/jobs", INDEX), {"kind": "root"})
         self.assertEqual(H.resolve("/jobs/india", INDEX)["kind"], "place")
         self.assertEqual(H.resolve(f"/jobs/india/{sw}", INDEX)["field"], "engineering/software")
         self.assertEqual(H.resolve("/jobs/visa-sponsorship/united-kingdom", INDEX)["kind"], "visa")
-        self.assertIsNone(H.resolve("/jobs/visa-sponsorship/india", INDEX))   # under threshold
-        self.assertIsNone(H.resolve("/jobs/germany", INDEX))                  # no hub
-        self.assertIsNone(H.resolve("/jobs/india/not-a-field", INDEX))
+        # A place or field with no live role today goes to its nearest page that has one; 444 of them were 404s.
+        for path, to in (("/jobs/visa-sponsorship/india", "/jobs/india"), ("/jobs/germany", "/jobs"),
+                         (f"/jobs/united-kingdom/{sw}", "/jobs/united-kingdom"), (f"/jobs/germany/{sw}", "/jobs"),
+                         ("/jobs/new-grad/india", "/jobs/india")):
+            self.assertEqual(H.resolve(path, INDEX), {"kind": "redirect", "to": to}, path)
+        for path in ("/jobs/india/not-a-field", "/jobs/atlantis", "/jobs/at/nobody", "/jobs/india/x/y", "/jobs/a/b/c/d"):
+            self.assertIsNone(H.resolve(path, INDEX), path)
+
+    def test_an_emptied_page_never_redirects_to_itself(self):
+        for spec in ({"kind": "place", "scope": "india"}, {"kind": "cell", "scope": "india", "field": "engineering/software"},
+                     {"kind": "topic", "field": GEO}, {"kind": "entry", "scope": "india"}):
+            url = H.url_for(spec)
+            self.assertNotEqual(H.parent(url, TOPIC_INDEX), url)
 
     def test_url_for_round_trips(self):
         for spec in ({"kind": "place", "scope": "india"},
@@ -45,9 +54,8 @@ class Routing(unittest.TestCase):
         self.assertFalse(set(H.FIELD_BY_SLUG) & set(H.PLACE_BY_SLUG))
         self.assertFalse(set(H.SPECIAL) & set(H.PLACE_BY_SLUG))
 
-    def test_sitemap_lists_every_substantial_hub(self):
-        with mock.patch.object(H, "HUB_INDEX_MIN_SPECIAL", 10):
-            urls = [u for u, _m in H.all_urls(INDEX)]
+    def test_sitemap_lists_hubs(self):
+        urls = [u for u, _m in H.all_urls(INDEX)]
         self.assertIn("/jobs/india", urls)
         self.assertIn("/jobs/visa-sponsorship/united-kingdom", urls)
         self.assertEqual(len(urls), len(set(urls)))
@@ -65,7 +73,7 @@ class Topics(unittest.TestCase):
         spec = {"kind": "topic", "field": GEO}
         self.assertEqual(H.url_for(spec), "/jobs/geospatial-gis-surveying")
         self.assertEqual(H.resolve("/jobs/geospatial-gis-surveying", TOPIC_INDEX), spec)
-        self.assertIsNone(H.resolve("/jobs/geospatial-gis-surveying", INDEX))   # too thin / absent
+        self.assertEqual(H.resolve("/jobs/geospatial-gis-surveying", INDEX)["to"], "/jobs")      # none today
 
     def test_country_cell_for_a_topic(self):
         spec = {"kind": "cell", "scope": "india", "field": GEO}
@@ -82,14 +90,29 @@ class Topics(unittest.TestCase):
 
 
 class Indexing(unittest.TestCase):
-    def test_thin_pages_stay_up_but_are_not_offered_to_search(self):
-        # 2026-12-20: Google stopped indexing the site, which listed thousands of thin pages.
-        thin = {"kind": "cell", "scope": "uk", "field": "healthcare"}      # 40 roles
-        self.assertNotIn(H.url_for(thin), [u for u, _m in H.all_urls(INDEX)])
-        self.assertIn("noindex, follow", H.render(thin, DATA, INDEX, "https://x.test")["head_extra"])
-        big = {"kind": "cell", "scope": "india", "field": "engineering/software"}   # 200 roles
-        self.assertIn(H.url_for(big), [u for u, _m in H.all_urls(INDEX)])
-        self.assertNotIn("head_extra", H.render(big, DATA, INDEX, "https://x.test"))
+    def test_every_page_may_be_indexed_and_only_the_smallest_are_left_out_of_the_sitemap(self):
+        # Owner, 29 Dec 2026: every page back in search, however small. (24 to 29 Dec they carried noindex.)
+        index = {**INDEX, "cell": {**INDEX["cell"], ("uk", "finance"): 4}}
+        listed = [u for u, _m in H.all_urls(index)]
+        for field, there in (("healthcare", True), ("finance", False)):
+            spec = {"kind": "cell", "scope": "uk", "field": field}
+            page = H.render(spec, DATA, index, "https://x.test")
+            self.assertNotIn("noindex", json.dumps(page, default=str))
+            self.assertEqual(page["jsonld"][0]["@type"], "BreadcrumbList")
+            self.assertEqual(H.url_for(spec) in listed, there)
+
+
+class Words(unittest.TestCase):
+    def test_sentences(self):
+        self.assertEqual(H.low("Communications & PR jobs"), "communications & PR jobs")
+        self.assertEqual(H.count(1, "Nursing jobs"), "1 live nursing job")
+        one = {"n": 1, "companies": 1, "top": [("Acme", 1)], "entry": 0, "remote": 0, "hybrid": 0, "visa_yes": 1, "visa_no": 0, "paid": 0}
+        self.assertEqual(H.facts("Nursing jobs", "in Malta", one),
+                         "1 live nursing job in Malta from 1 employer. 1 states visa sponsorship in the posting.")
+
+    def test_a_role_listed_twice_by_one_employer_is_shown_once(self):
+        rows = [("Media Manager", "ABB", "Zurich", 1), ("Media Manager", "Abb", "Zurich", 2), ("Media Manager", "ABB", "Baden", 3)]
+        self.assertEqual([r[3] for r in H.distinct(rows)], [1, 3])
 
 
 class Rendering(unittest.TestCase):
@@ -98,6 +121,8 @@ class Rendering(unittest.TestCase):
                         "https://jobs.guaqai.me")
         self.assertIn("200 open roles", page["title"])
         self.assertIn("80 employers", page["description"])
+        self.assertIn("Acme (12) and Globex (7) have the most open", page["body"])
+        self.assertNotRegex(page["body"], r"\b0 (state|are|fully)")         # a zero is left out, not announced
         self.assertIn('rel="nofollow noopener"', page["body"])
         self.assertIn("never presents an estimate as a stated fact", page["body"])
 
@@ -162,7 +187,7 @@ class NewGradHub(unittest.TestCase):
                          {"kind": "cell", "scope": "india", "field": "set:new-grad"})
         self.assertEqual(H.resolve("/jobs/new-grad/" + H.FIELDS["finance"][0], self.IDX),
                          {"kind": "gfield", "field": "finance"})
-        self.assertIsNone(H.resolve("/jobs/india/new-grad", self.IDX))   # one canonical URL
+        self.assertEqual(H.resolve("/jobs/india/new-grad", self.IDX)["to"], "/jobs/new-grad/india")   # one canonical URL
 
     def test_gfield_filters_new_grad_only(self):
         where, params = H._where({"kind": "gfield", "field": "finance"})

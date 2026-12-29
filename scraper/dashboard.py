@@ -67,6 +67,7 @@ from blog_data import (
     BLOG_INDEX_JSON,
     BLOG_FEED_XML,
 )
+from blog_data import __file__ as _BLOG_FILE
 from html import escape as _esc
 import api_keys
 import apply_tracking
@@ -82,6 +83,7 @@ import reel_pack
 import adopters
 import campus_report
 import edu_employers
+import edu_shared
 import campus_seats
 import instant_feed
 import links
@@ -1967,7 +1969,7 @@ def _schema_fingerprint() -> str:
     parts = [inspect.getsource(init_db_schema), JOBS_FULL_SCHEMA_SQL, JOBS_TRGM_SQL,
              risk_engine.RISK_TABLES_SQL, device_manager.SCHEMA_SQL, _entities.SCHEMA_SQL,
              orgs.SCHEMA_SQL, employer_pilot.SCHEMA_SQL, api_keys.SCHEMA_SQL, company_alerts.SCHEMA_SQL,
-             company_alerts.NOTICES_SQL, coverage_requests.SCHEMA_SQL, campus.SCHEMA_SQL, campus_seats.SCHEMA_SQL, edu_employers.SCHEMA_SQL, briefs.SCHEMA_SQL, memos.SCHEMA_SQL, SETTINGS_SCHEMA_SQL,
+             company_alerts.NOTICES_SQL, coverage_requests.SCHEMA_SQL, campus.SCHEMA_SQL, campus_seats.SCHEMA_SQL, edu_employers.SCHEMA_SQL, edu_shared.SCHEMA_SQL, briefs.SCHEMA_SQL, memos.SCHEMA_SQL, SETTINGS_SCHEMA_SQL,
              apply_tracking.SCHEMA_SQL, ADMIN_EMAIL, ADMIN_PASSWORD_HASH, surveys.SCHEMA_SQL, ops_crm.SCHEMA_SQL,
              gmail_tracker.SCHEMA_SQL, work_evidence.SCHEMA_SQL, resume_corpus.SCHEMA_SQL,
              demo_links.SCHEMA_SQL]
@@ -2041,6 +2043,7 @@ def init_db_schema():
                 cur.execute(campus.SCHEMA_SQL)
                 cur.execute(campus_seats.SCHEMA_SQL)
                 cur.execute(edu_employers.SCHEMA_SQL)
+                cur.execute(edu_shared.SCHEMA_SQL)
                 cur.execute(briefs.SCHEMA_SQL)
                 cur.execute(memos.SCHEMA_SQL)
                 cur.execute(surveys.SCHEMA_SQL)
@@ -7222,6 +7225,15 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 conn.rollback()
                 db_pool.putconn(conn)
 
+    def _hub_redirect(self, page: dict) -> None:
+        """Another spelling of a place moves for good; one with no live role today goes to its parent for now."""
+        for_now, qs = page.get("for_now"), urllib.parse.urlparse(self.path).query
+        self.send_response(302 if for_now else 301)
+        self.send_header("Location", page["redirect"] + ("?" + qs if qs else ""))
+        self.send_header("Cache-Control", "public, max-age=" + ("600" if for_now else "86400"))
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+
     def _handle_go(self, job_part: str, query) -> None:
         """Public redirect for role links in emails and Telegram. The link's signature
         (person + job + surface) decides whether the click is recorded against that person;
@@ -7364,7 +7376,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
         if seat_ent.get("demo"):                               # an empty, read-only list of its own
             return {**edu_employers.desk(None, "demo:" + seat_ent["demo"]["id"]), "can_write": False}, None
         if seat_ent.get("audience") != "university":
-            return None, (403, {"error": "audience_forbidden", "message": "The employer list is part of the universities workspace."})
+            return None, (403, {"error": "audience_forbidden", "message": "This list is part of the universities workspace."})
         seat = org_membership(conn, clerk_id, org_key)
         if not seat:
             return None, (403, INTEL_FORBIDDEN)
@@ -7372,6 +7384,14 @@ class DashboardHandler(BaseHTTPRequestHandler):
             cur.execute("SELECT org_id FROM organization_members WHERE id = %s", (seat["member_id"],))
             seat["org_id"] = cur.fetchone()[0]
         return edu_employers.desk(seat, clerk_id), None
+
+    @staticmethod
+    def edu_seat(cur, seat_ent, clerk_id: str):
+        """The rights of a university seat over its organisation's programmes (edu_shared.may), or None for
+        anyone else: staff, demo links and the other audiences have no shared programmes."""
+        if not seat_ent or seat_ent.get("audience") != "university" or not seat_ent.get("member_id"):
+            return None
+        return edu_shared.seat_of(cur, seat_ent["member_id"], clerk_id)
 
     def intel_seat_checks(self, seat_ent, sub: str, query: dict):
         """The checks every workspace route runs after intel_gate, in one place so the GET
@@ -7424,7 +7444,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 # A seat (never staff) carries its org's audience: the endpoint gate in
                 # audience_access reads it from here, and `seat_ent is None` means staff.
                 return ("analyst", dict(seat.get("entitlements") or {}, audience=audience,
-                                        seat=True, seat_role=seat["role"]), False)
+                                        seat=True, seat_role=seat["role"], member_id=seat["member_id"]), False)
         if not (org_key or workspace):
             link = self.demo_link(conn)
             if link:
@@ -8087,6 +8107,14 @@ class DashboardHandler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
         return False
+
+    def send_header(self, keyword, value):
+        # Headers are Latin-1. An employer link in another script crashed the redirect, so Apply
+        # answered 500 (26 Dec 2026); a redirect is percent-encoded, as a browser would send it.
+        # What is already encoded, and a URL's own punctuation, stay as they are.
+        if keyword.lower() == "location":
+            value = urllib.parse.quote(str(value), safe="%/:?#[]@!$&'()*+,;=~-._")
+        super().send_header(keyword, value)
 
     def send_response(self, code, message=None):
         self._status_sent = True
@@ -8828,6 +8856,10 @@ class DashboardHandler(BaseHTTPRequestHandler):
             self.send_text(sitemap_xml(), "application/xml; charset=utf-8", max_age=3600)
             return
 
+        elif path == "/sitemap-more.xml":
+            self.send_text(sitemap_xml(more=True), "application/xml; charset=utf-8", max_age=3600)
+            return
+
         elif path.startswith("/og/map") and path.endswith(".png"):
             index = map_hubs.get_index(db_pool) if db_pool else None
             png = map_hubs.render_png(path, index) if index else None
@@ -8919,12 +8951,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 self.send_html(render_hub_404(), status=404)
                 return
             if isinstance(page, dict):
-                self.send_response(301)
-                _qs = urllib.parse.urlparse(self.path).query
-                self.send_header("Location", page["redirect"] + ("?" + _qs if _qs else ""))
-                self.send_header("Cache-Control", "public, max-age=86400")
-                self.send_header("Content-Length", "0")
-                self.end_headers()
+                self._hub_redirect(page)
                 return
             self._cache_public = 600
             # D3 (#445): a reel or DM link's UTM and intent ride on to the page's app link.
@@ -8941,6 +8968,9 @@ class DashboardHandler(BaseHTTPRequestHandler):
             _track_blog_view(self, "hub", path, event="hub_view")
             if page is None:
                 self.send_html(render_hub_404(), status=404)
+                return
+            if isinstance(page, dict):
+                self._hub_redirect(page)
                 return
             self._cache_public = 600
             self.send_html(links.carry(page, urllib.parse.urlparse(self.path).query))
@@ -9931,6 +9961,24 @@ class DashboardHandler(BaseHTTPRequestHandler):
             self.send_json(out, cache_control="no-store")
             return
 
+        elif path == "/api/edu/cohorts":
+            # The organisation's student cohorts, totals only (campus_report.for_org).
+            clerk_id = self.resolve_clerk_id((query.get("clerk_id") or ["dev_admin"])[0])
+            conn = db_pool.getconn()
+            try:
+                role, seat_ent, _ended = self.intel_gate(conn, clerk_id, query.get("org", [None])[0], query.get("workspace", [None])[0])
+                with conn.cursor() as cur:
+                    who = self.edu_seat(cur, seat_ent, clerk_id) if role else None
+                    out = campus_report.for_org(cur, who["org_id"]) if who else None
+                conn.commit()
+            finally:
+                db_pool.putconn(conn)
+            if out is None:
+                self.send_json(INTEL_FORBIDDEN, 403)
+            else:
+                self.send_json({"cohorts": out}, cache_control="no-store")
+            return
+
         elif path.startswith("/api/intel/"):
             clerk_id = self.resolve_clerk_id(query.get("clerk_id", ["dev_admin"])[0])
             conn = None
@@ -9988,7 +10036,12 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     saved = _intel.get_settings(conn, "demo:" + demo["id"] if demo else clerk_id)
                     if demo:
                         saved = {**saved, **demo["settings"]}
+                    with conn.cursor() as cur:
+                        shared = edu_shared.state(cur, self.edu_seat(cur, seat_ent, clerk_id))
+                    conn.commit()
                     self.send_json({"settings": saved,
+                                    # A university's own programmes, shared by its seats; None for everyone else.
+                                    "edu": shared,
                                     "role": role,
                                     # What the workspace may show this caller. `locked` seats see
                                     # one audience; staff (locked False) keep every workspace.
@@ -12190,6 +12243,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 db_pool.putconn(conn)
             if not cohort:
                 self.send_json({"ok": False, "error": "This report link is not valid."}, 404)
+            elif n is None:
+                self.send_json({"ok": False, "error": "This cohort has a syllabus already. It is changed in your organisation's workspace."}, 403)
             else:
                 self.send_json({"ok": True, "skills": n})
             return
@@ -12223,7 +12278,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         batch_year=int(b["batch_year"]) if b.get("batch_year") else None,
                         degrees=b.get("degrees") or (), branches=b.get("branches") or (),
                         seat_limit=int(b.get("seat_limit") or campus_seats.SEAT_LIMIT),
-                        org_id=int(b["org_id"]) if b.get("org_id") else None, created_by="admin")
+                        org_id=int(b["org_id"]) if b.get("org_id") else None, created_by="admin",
+                        country=str(b.get("country") or "india").strip().lower())
                     officer = campus_seats.set_report(cur, c["id"], str(b.get("report_email") or ""))
                 conn.commit()
             except ValueError as e:
@@ -12476,6 +12532,36 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 except ValueError as e:
                     conn.rollback()
                     self.send_json({"error": str(e)}, 400)
+                    return
+            finally:
+                db_pool.putconn(conn)
+            self.send_json(out)
+            return
+        if path == "/api/edu/programmes":
+            # An organisation's shared programmes (edu_shared.py): save, remove, decide on a proposal, and an admin's
+            # departments and seats. Answers with the whole new state; 409 when someone published first.
+            clerk_id = self.resolve_clerk_id(body.get("clerk_id", "dev_admin"))
+            if self.refuse_anonymous_write(clerk_id):
+                return
+            query = _strip_nuls(urllib.parse.parse_qs(parsed_path.query))
+            conn = db_pool.getconn()
+            try:
+                role, seat_ent, _ended = self.intel_gate(conn, clerk_id, query.get("org", [None])[0], query.get("workspace", [None])[0])
+                if role is None:
+                    self.send_json(INTEL_FORBIDDEN, 403)
+                    return
+                try:
+                    with conn.cursor() as cur:
+                        who = self.edu_seat(cur, seat_ent, clerk_id)
+                        done = edu_shared.apply(cur, who, body)
+                        out = {**done, "state": edu_shared.state(cur, who)}
+                    conn.commit()
+                except (PermissionError, ValueError, edu_shared.Conflict) as e:
+                    conn.rollback()
+                    if isinstance(e, edu_shared.Conflict):
+                        self.send_json({"error": "conflict", "message": "Someone else changed this first.", "current": e.current}, 409)
+                    else:
+                        self.send_json({"error": str(e)}, 403 if isinstance(e, PermissionError) else 400)
                     return
             finally:
                 db_pool.putconn(conn)
@@ -15746,9 +15832,7 @@ _ROBOTS_ALLOW = ("/", "/bot", "/blogs/", "/jobs/", "/connectors", "/support", "/
                  "/llms.txt", "/llms-full.txt", "/.well-known/", "/assets/")
 _ROBOTS_DISALLOW = ("/api/", "/v1/", "/admin", "/onboarding/", "/feed", "/saved",
                     "/referrals", "/feedback", "/profile", "/settings", "/api-mcp", "/webhook/", "/api/webhooks/",
-                    "/go/", "/mcp", "/oauth/", "/cdn-cgi/",
-                    # Field and level slices of a city map: never indexed, and most of the map's URLs.
-                    "/map/*/*/*", "/*?*e2e_bypass")
+                    "/go/", "/mcp", "/oauth/", "/cdn-cgi/", "/*?*e2e_bypass")
 AI_CRAWLERS = ("GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-SearchBot",
                "Claude-User", "PerplexityBot", "Perplexity-User", "Google-Extended",
                "Applebot-Extended", "Bingbot", "DuckAssistBot", "Meta-ExternalAgent",
@@ -15768,7 +15852,7 @@ def _robots_txt() -> str:
     groups = ["User-agent: *\n" + rules]
     groups.append("# AI search and answer engines: welcome on every public page.\n"
                   + "".join(f"User-agent: {ua}\n" for ua in AI_CRAWLERS) + rules)
-    return "\n".join(groups) + f"\nSitemap: {PUBLIC_BASE_URL}/sitemap.xml\n"
+    return "\n".join(groups) + f"\nSitemap: {PUBLIC_BASE_URL}/sitemap.xml\nSitemap: {PUBLIC_BASE_URL}/sitemap-more.xml\n"
 
 
 ROBOTS_TXT = _robots_txt()
@@ -15872,6 +15956,47 @@ def llms_full_markdown() -> str:
     return "".join(parts)
 
 
+def _blog_stamp():
+    try:
+        st = os.stat(_BLOG_FILE)
+        return st.st_mtime_ns, st.st_size
+    except OSError:
+        return None
+
+
+_BLOG_LOADED = _blog_stamp()
+
+
+def reload_blog_if_changed() -> bool:
+    """Take up a blog_data.py that ops/edge-node/bin/blog_tick.sh put in place of the running one,
+    so a post goes live without a restart. A file that does not load leaves the posts as they are."""
+    global _BLOG_LOADED
+    now = _blog_stamp()
+    if now is None or now == _BLOG_LOADED:
+        return False
+    _BLOG_LOADED = now                       # a broken file is tried once, not every minute
+    import runpy
+    names = ("BLOG_POSTS", "BLOG_RAW_MARKDOWN", "BLOG_TAGS", "BLOG_CATEGORIES", "BLOG_INDEX_JSON", "BLOG_FEED_XML",
+             "BLOG_SLUGS")
+    try:
+        fresh = runpy.run_path(_BLOG_FILE)
+        fresh = {k: fresh[k] for k in names}
+        if not fresh["BLOG_SLUGS"]:
+            raise ValueError("no posts in it")
+    except Exception as e:
+        log.error("blog posts not reloaded: %s", e)
+        return False
+    globals().update(fresh)
+    log.info("blog posts reloaded: %d live", len(fresh["BLOG_SLUGS"]))
+    return True
+
+
+def _watch_blog_forever(interval: float = 60):
+    while True:
+        time.sleep(interval)
+        reload_blog_if_changed()
+
+
 def _newest_post_day() -> str:
     days = [(BLOG_POSTS.get(s, {}).get("updated_at") or BLOG_POSTS.get(s, {}).get("published_at") or "")[:10]
             for s in BLOG_SLUGS]
@@ -15937,7 +16062,10 @@ map_hubs.INDEXNOW_TARGET.update(base=PUBLIC_BASE_URL, key=INDEXNOW_KEY)
 hiring_index.INDEXNOW_TARGET.update(base=PUBLIC_BASE_URL, key=INDEXNOW_KEY)
 
 
-def sitemap_xml() -> str:
+SITEMAP_MAX = 40000          # the protocol allows 50,000 addresses in one file
+
+
+def sitemap_xml(more: bool = False) -> str:
     """The static sitemap plus every job hub that currently has enough live roles, with the
     hub's real last-checked date as lastmod. Falls back to the static one without a DB."""
     base_xml = SITEMAP_XML.replace("</urlset>", demo_videos.sitemap_entries(
@@ -15954,11 +16082,14 @@ def sitemap_xml() -> str:
     maps = map_hubs.get_index(db_pool)
     if maps:
         urls += map_hubs.all_urls(maps)
+    if more:                 # /sitemap-more.xml: what did not fit in the first file, usually nothing
+        base_xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n</urlset>\n'
+        urls = urls[SITEMAP_MAX:]
     extra = "".join(
         f"  <url><loc>{PUBLIC_BASE_URL}{u}</loc>"
         + (f"<lastmod>{m:%Y-%m-%d}</lastmod>" if m else "")
         + "<changefreq>daily</changefreq></url>\n"
-        for u, m in urls)
+        for u, m in urls[:SITEMAP_MAX])
     return base_xml.replace("</urlset>", extra + "</urlset>")
 
 
@@ -16145,8 +16276,8 @@ def _render_job_hub_fresh(spec, index, key, wait_s=None):
         finally:
             _HUB_COLD.release()
         if not data["n"]:
-            _hub_stale_put(key, None)
-            return None
+            _hub_stale_put(key, None)        # its last role closed since the index was built
+            return {"redirect": job_hubs.parent(job_hubs.url_for(spec), index), "for_now": True}
         page = job_hubs.render(spec, data, index, PUBLIC_BASE_URL)
     out = _hub_shell(page)
     set_cached_response(key, out, ttl_seconds=job_hubs.PAGE_TTL_S)
@@ -16164,8 +16295,8 @@ def render_job_hub(path: str):
     if not index:
         return None
     spec = job_hubs.resolve(path, index)
-    if spec is None:
-        return None
+    if spec is None or spec["kind"] == "redirect":
+        return spec and {"redirect": spec["to"], "for_now": True}
     key = "hub:" + job_hubs.url_for(spec)
     cached = get_cached_response(key, ttl_seconds=job_hubs.PAGE_TTL_S)
     if cached is not None:
@@ -16200,7 +16331,7 @@ def prewarm_hubs(index=None, pause=HUB_PREWARM_PAUSE_S) -> int:
         if _hub_disk_path(key).exists():
             continue
         try:
-            if _render_job_hub_fresh(spec, index, key, wait_s=0) not in (None, HUB_BUSY):
+            if _render_job_hub_fresh(spec, index, key, wait_s=0) is not HUB_BUSY:
                 built += 1
         except Exception:
             log.exception("hub prewarm failed for %s", key)
@@ -16230,18 +16361,34 @@ def render_map_hub(path: str):
         return None
     spec = map_hubs.resolve(path, index)
     if spec is None or spec["kind"] == "redirect":
-        return spec and {"redirect": spec["to"]}
+        return spec and {"redirect": spec["to"], "for_now": spec.get("for_now")}
     key = "maphub:" + map_hubs.url_for(spec)
     cached = get_cached_response(key, ttl_seconds=job_hubs.PAGE_TTL_S)
     if cached is not None:
         return cached
     # The /jobs index only decides whether the "see as a list" link is drawn; never wait on
     # its build (a cold start used to serialise both aggregations behind the first /map hit).
+    data, ix = None, _live_ix()
+    if ix is not None and spec["kind"] != "root":
+        conn = None
+        try:
+            conn = db_pool.getconn()
+            with conn.cursor() as cur:
+                data = map_hubs.page_data(cur, spec, index, ix)
+            conn.rollback()
+        except Exception as e:
+            log.warning("map page %s without its roles: %s", path, e)
+        finally:
+            if conn is not None:
+                db_pool.putconn(conn)
+        if data and not data["n"]:           # its last role closed since the map was built
+            return {"redirect": map_hubs.url_for(map_hubs.parent(spec)), "for_now": True}
     page = map_hubs.render(spec, index, PUBLIC_BASE_URL, jobs_index=job_hubs._INDEX["data"],
-                           script_url=jobmap_script_url())
+                           script_url=jobmap_script_url(), data=data)
     page["map"] = True
     out = _hub_shell(page)
-    set_cached_response(key, out, ttl_seconds=job_hubs.PAGE_TTL_S)
+    if data or spec["kind"] == "root":       # a page without its roles is for this visitor only
+        set_cached_response(key, out, ttl_seconds=job_hubs.PAGE_TTL_S)
     return out
 
 
@@ -18710,6 +18857,7 @@ def run_server(port=8050):
         threading.Thread(target=_recover_db_pool_forever, daemon=True,
                          name="db-pool-recovery").start()
     threading.Thread(target=_flush_feed_daily_forever, daemon=True).start()
+    threading.Thread(target=_watch_blog_forever, name="blog-watch", daemon=True).start()
     # Open roles in employer workspaces are read from their ATS every 30 minutes (employer_pilot.py).
     threading.Thread(target=employer_pilot.sync_forever, args=(lambda: db_pool,), name="employer-sync",
                      daemon=True).start()

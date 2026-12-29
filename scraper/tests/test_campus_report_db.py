@@ -34,8 +34,8 @@ class BatchReportFromRows(unittest.TestCase):
                             VALUES (%s, %s, 'Test Co', 'Graduate Engineer', %s, %s, %s, %s, %s, %s, TRUE, FALSE)""",
                          (f"{TAG}{n}", TAG, f"https://example.com/{TAG}/{n}", role, category, scope, scopes, ["autocad"]))
 
-    def _open(self, branches):
-        c = campus_seats.create_cohort(self.cur, "Test College", branches=branches)
+    def _open(self, branches, country="india"):
+        c = campus_seats.create_cohort(self.cur, "Test College", branches=branches, country=country)
         self.cur.execute("SELECT syllabus_skills FROM campus_cohorts WHERE id = %s", (c["id"],))
         c["syllabus_skills"] = self.cur.fetchone()[0]
         return campus_report.build(self.cur, c, datetime.datetime.now(datetime.timezone.utc))
@@ -53,6 +53,19 @@ class BatchReportFromRows(unittest.TestCase):
         self._job(4, "india", ["india"], category="engineering/software/backend")   # another branch
         self._job(5, "india", ["india"], role="senior")                             # not entry level
         self.assertEqual(civil() - base, 2)
+
+    def test_a_cohort_abroad_reads_its_own_country(self):
+        def civil(country):
+            return self._open(["civil"], country)
+        base = {c: civil(c)["open_roles"][0]["open"] for c in ("my", "nz")}
+        self._job(1, "my", ["my"])
+        self._job(2, "india", ["india"])
+        r = civil("my")
+        self.assertEqual((r["open_roles"][0]["open"] - base["my"], r["country"]), (1, "Malaysia"))
+        self.assertEqual(civil("nz")["open_roles"][0]["open"], base["nz"])
+        self.assertIn("roles in Malaysia, by branch", campus_report.render(r)["body"])
+        with self.assertRaises(ValueError):
+            civil("IN")
 
     def test_skills_come_from_the_same_roles(self):
         self._job(1, "india", ["india"])

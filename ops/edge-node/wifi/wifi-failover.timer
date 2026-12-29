@@ -1,0 +1,8 @@
+[Unit]
+Description=Check the Wi-Fi internet link every 30 seconds
+[Timer]
+OnBootSec=90
+OnUnitInactiveSec=30
+AccuracySec=5
+[Install]
+WantedBy=timers.target

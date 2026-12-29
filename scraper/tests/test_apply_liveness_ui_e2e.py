@@ -92,6 +92,11 @@ async def run():
                 popup = await info.value
                 # The tab is pointed at the real job at once: not about:blank while a check runs.
                 # Asserted immediately, with the check still in flight (it is delayed above).
+                # A tab starts with an empty address; it has a second to leave it, and the check takes longer.
+                for _ in range(20):
+                    if popup.url.startswith("http"):
+                        break
+                    await page.wait_for_timeout(50)
                 assert popup.url.startswith("http"), f"[{state}] Apply opened {popup.url!r}"
                 print(f"  [OK] [{state}] Apply opens the real URL immediately: {popup.url[:60]}")
 

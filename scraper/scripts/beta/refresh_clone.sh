@@ -16,7 +16,7 @@ set -euo pipefail
 IF_MISSING=0
 [ "${1:-}" = "--if-missing" ] && IF_MISSING=1
 
-DATA_TABLES="jobs job_descriptions job_liveness target_health target_repairs source_windows company_daily company_entities panel_coverage intel_news_cache skill_candidates schema_meta"
+DATA_TABLES="jobs job_descriptions job_liveness target_health target_repairs source_windows company_daily company_entities panel_versions panel_coverage intel_news_cache skill_candidates schema_meta"
 
 BETA_HOME="${BETA_HOME:-$HOME/guaq-ai/beta}"
 PROD_ENV="${PROD_ENV:-$HOME/guaq-ai/employed/scraper/.env}"
@@ -82,10 +82,15 @@ for t in $DATA_TABLES; do TARGS="$TARGS -t public.$t"; done
 # shellcheck disable=SC2086
 pgtool pg_dump -Fc --data-only --no-owner --no-privileges $TARGS -d "$SRC_URL" -f "$WORK/data.dump"
 
-# Demo links made on beta (demo_links.py) live only there: keep them across a rebuild.
-rm -f "$WORK/demo_links.dump"
-if pgtool psql -tAc "SELECT to_regclass('public.demo_links')" -d "$DST_URL" 2>/dev/null | grep -q demo_links; then
-  pgtool pg_dump -Fc --no-owner --no-privileges -t public.demo_links -d "$DST_URL" -f "$WORK/demo_links.dump"
+# Demo links made on beta (demo_links.py) live only there: keep them across a rebuild. The copy
+# stays in $BETA_HOME, because a run that failed after dropping the database lost every link.
+KEPT="$BETA_HOME/demo_links.dump"
+HAVE=$(pgtool psql -tAc "SELECT COUNT(*) FROM public.demo_links" -d "$DST_URL" 2>/dev/null | tr -d '[:space:]' || true)
+if [ "${HAVE:-0}" -gt 0 ] 2>/dev/null; then
+  pgtool pg_dump -Fc --data-only --no-owner --no-privileges -t public.demo_links -d "$DST_URL" -f "$WORK/demo_links.dump"
+  mkdir -p "$BETA_HOME" && cp "$WORK/demo_links.dump" "$KEPT"
+elif [ -f "$KEPT" ]; then
+  cp "$KEPT" "$WORK/demo_links.dump" && chmod 644 "$WORK/demo_links.dump"
 fi
 
 echo "recreating $DST_DB"
@@ -105,12 +110,29 @@ done
 # The schema now exists, so its own CREATE SCHEMA entry is left out of the restore list.
 pgtool pg_restore -l "$WORK/schema.dump" | grep -vE '^[0-9]+; [0-9]+ [0-9]+ SCHEMA - public ' > "$WORK/schema.list"
 
-echo "restoring schema, then the public rows"
-pgtool pg_restore --exit-on-error --no-owner --no-privileges -L "$WORK/schema.list" -d "$DST_URL" "$WORK/schema.dump"
+# Tables, then rows, then indexes, constraints and triggers. With the triggers already there, a
+# copied row fired one that looks its table up by a bare name, and a restore has an empty
+# search_path: company_daily failed and beta kept half a database (27 Dec 2026). Building the
+# indexes once at the end is also quicker than keeping them up to date for every row.
+echo "restoring tables, then the public rows, then indexes and triggers"
+pgtool pg_restore --exit-on-error --no-owner --no-privileges --section=pre-data -L "$WORK/schema.list" -d "$DST_URL" "$WORK/schema.dump"
+# The running beta app can reconnect to the new database and write its own schema_meta rows before
+# the copy gets there (25 Dec 2026: duplicate key, and every table after it stayed empty).
+pgtool psql -v ON_ERROR_STOP=1 -d "$DST_URL" -c "TRUNCATE public.schema_meta;"
 pgtool pg_restore --exit-on-error --no-owner --no-privileges -d "$DST_URL" "$WORK/data.dump"
+pgtool pg_restore --exit-on-error --no-owner --no-privileges --section=post-data -L "$WORK/schema.list" -d "$DST_URL" "$WORK/schema.dump"
 
+# The copied days carry production's version numbers: a day changed on beta must get a higher one.
+pgtool psql -d "$DST_URL" -c "SELECT setval('public.panel_version_seq', (SELECT COALESCE(MAX(version), 0) + 1 FROM public.panel_versions));" >/dev/null \
+  || echo "panel version counter not moved"
 if [ -f "$WORK/demo_links.dump" ]; then
-  pgtool pg_restore --no-owner --no-privileges -d "$DST_URL" "$WORK/demo_links.dump" || echo "demo links not restored"
+  # The table is there only when production's schema has it.
+  (cd "$(dirname "$0")/../.." && python3 - <<'PY'
+import re
+print(re.search(r'SCHEMA_SQL = """(.*?)"""', open("demo_links.py", encoding="utf-8").read(), re.S).group(1))
+PY
+  ) > "$WORK/demo_links.sql" && chmod 644 "$WORK/demo_links.sql" && pgtool psql -q -d "$DST_URL" -f "$WORK/demo_links.sql"
+  pgtool pg_restore --data-only --no-owner --no-privileges -d "$DST_URL" "$WORK/demo_links.dump" || echo "demo links not restored"
 fi
 
 pgtool psql -v ON_ERROR_STOP=1 -d "$ADMIN_URL" \

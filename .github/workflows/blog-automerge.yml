@@ -1,0 +1,86 @@
+name: Merge blog posts
+
+# A pull request that only adds or edits blog posts merges by itself once its checks pass
+# (owner, 29 Dec 2026). Before, each one waited for a person, and posts missed their slots.
+# Publishing stays with blog-publish.yml: it puts each post live at its published_at.
+#
+# Runs when the PR gate ends, so it starts after the tests. The workflow and every script come from
+# main: nothing from the branch is executed, its files are only read. Anything other than posts
+# and the exact file the builder makes from them is left for a person (scripts/blog_pr_check.py).
+on:
+  workflow_run:
+    workflows: ["PR gate"]
+    types: [completed]
+
+permissions:
+  contents: write
+  pull-requests: write
+  checks: read
+
+concurrency:
+  group: blog-automerge-${{ github.event.workflow_run.head_branch }}
+  cancel-in-progress: false
+
+jobs:
+  merge:
+    # Branches in this repository only: a fork can use any branch name.
+    if: >-
+      github.event.workflow_run.conclusion == 'success'
+      && github.event.workflow_run.head_repository.full_name == github.repository
+      && startsWith(github.event.workflow_run.head_branch, 'content/')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      SHA: ${{ github.event.workflow_run.head_sha }}
+      BRANCH: ${{ github.event.workflow_run.head_branch }}
+    steps:
+      - name: Find the pull request and wait for nothing unfinished
+        id: pr
+        run: |
+          set -euo pipefail
+          pr=$(gh api "repos/$REPO/commits/$SHA/pulls" \
+            --jq "[.[] | select(.state==\"open\" and .head.sha==\"$SHA\" and .head.repo.full_name==\"$REPO\" and (.base.ref==\"main\" or .base.ref==\"beta\"))][0].number // empty")
+          if [ -z "$pr" ]; then echo "no open pull request has $SHA as its head"; exit 0; fi
+          if [ "$(gh api "repos/$REPO/pulls/$pr" --jq .draft)" = "true" ]; then echo "#$pr is a draft"; exit 0; fi
+          # The gate also ends early when a newer run takes over; that newer run starts this again.
+          # A job counts by its latest run on this commit.
+          open=$(gh api "repos/$REPO/commits/$SHA/check-runs?per_page=100" \
+            --jq '[.check_runs[] | select(.app.slug=="github-actions" and (.name|IN("ci-gate","unit-tests","integration-tests","browser-e2e")))]
+                  | group_by(.name) | map(max_by(.id))
+                  | map(select(.status!="completed" or (.conclusion|IN("success","skipped","neutral")|not)) | .name) | join(" ")')
+          if [ -n "$open" ]; then echo "#$pr: not passed yet: $open"; exit 0; fi
+          gh api --paginate "repos/$REPO/pulls/$pr/files?per_page=100" --jq '.[] | [.status, .filename] | @tsv' > "$RUNNER_TEMP/files.tsv"
+          echo "number=$pr" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v5
+        if: steps.pr.outputs.number
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          path: trusted
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        if: steps.pr.outputs.number
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          path: posts
+          sparse-checkout: scraper/content/blogs
+          persist-credentials: false
+      - name: Fetch the branch's generated file, as data
+        if: steps.pr.outputs.number
+        run: |
+          gh api -H "Accept: application/vnd.github.raw" "repos/$REPO/contents/scraper/blog_data.py?ref=$SHA" > "$RUNNER_TEMP/blog_data.txt"
+      - name: Check that it holds blog posts and nothing else
+        id: check
+        if: steps.pr.outputs.number
+        run: >-
+          python3 trusted/scripts/blog_pr_check.py --files "$RUNNER_TEMP/files.tsv"
+          --posts posts/scraper/content/blogs --generated "$RUNNER_TEMP/blog_data.txt"
+      - name: Merge the commit that was checked
+        if: steps.check.outputs.ok == 'true'
+        env:
+          PR: ${{ steps.pr.outputs.number }}
+        # `sha` makes GitHub refuse if anything was pushed after the check.
+        run: |
+          gh api -X PUT "repos/$REPO/pulls/$PR/merge" -f merge_method=squash -f sha="$SHA" --jq .message
+          gh api -X DELETE "repos/$REPO/git/refs/heads/$BRANCH" 2>/dev/null || true

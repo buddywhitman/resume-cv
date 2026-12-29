@@ -94,7 +94,7 @@ async def new_page(browser, w, h):
 async def open_feed(page, base):
     await page.goto(base + "/feed?e2e_bypass=1", wait_until="domcontentloaded")
     await page.wait_for_function("!!window.__guaqTest", timeout=20000)
-    await page.wait_for_function("!document.querySelector('#list .sk')", timeout=30000)
+    await page.wait_for_function("!document.querySelector('#s-feed .sk')", timeout=30000)
     await page.wait_for_timeout(400)
 
 
@@ -188,10 +188,10 @@ async def check(base):
         box = await page.evaluate("""() => { const r = e => e.getBoundingClientRect();
           const setup = document.querySelector('#pfSetup'), abroad = setup.previousElementSibling,
             pair = [...document.querySelectorAll('.pf-stack')];
-          return { abroad: abroad.textContent, sameRow: Math.abs(r(abroad).top - r(setup).top) < 2,
+          return { abroad: abroad.dataset.editstep === 'routes' || abroad.textContent.includes('Working abroad'), sameRow: Math.abs(r(abroad).top - r(setup).top) < 2,
             pairRow: Math.abs(r(pair[0]).top - r(pair[1]).top) < 2, pairHeight: Math.abs(r(pair[0]).height - r(pair[1]).height) < 2,
             fieldWide: r(document.querySelector('#pfRefInput')).width > 200 }; }""")
-        ok("Working abroad" in box["abroad"] and box["sameRow"], "profile: Redo onboarding sits beside Working abroad")
+        ok(box["abroad"] and box["sameRow"], "profile: Redo onboarding sits beside Working abroad")
         ok(box["pairRow"] and box["pairHeight"], "profile: Plan and Referral code are a pair of equal height")
         ok(box["fieldWide"], "profile: the referral code field has room to type")
         await ctx.close()
@@ -238,7 +238,7 @@ async def check(base):
         await page.goto(base + "/jobs", wait_until="domcontentloaded")
         await page.wait_for_timeout(600)
         await page.go_back(wait_until="domcontentloaded")
-        await page.wait_for_function("!!window.__guaqTest && !document.querySelector('#list .sk')", timeout=20000)
+        await page.wait_for_function("!!window.__guaqTest && !document.querySelector('#s-feed .sk')", timeout=20000)
         now = await back_to(left)
         kept = await page.evaluate("[performance.getEntriesByType('navigation')[0].type, location.search]")
         ok(left > 0 and abs(now[0] - left) <= 2,

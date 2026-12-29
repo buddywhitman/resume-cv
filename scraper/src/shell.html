@@ -181,7 +181,7 @@
       </div>
       <!-- Hidden until /api/stats/live reports a real, non-zero figure. It used to ship
            "40,000+" in the markup and keep it whenever the live number was 0 or missing. -->
-      <span class="eyebrow" id="heroEyebrow" style="display:none"><span class="live-dailycount"></span> <span data-i18n="hero_eyebrow_suffix">listings checked in the last 24 hours</span></span>
+      <span class="eyebrow" id="heroEyebrow" style="visibility:hidden"><span class="live-dailycount">&#8199;&#8199;&#8199;&#8199;&#8199;&#8199;</span> <span data-i18n="hero_eyebrow_suffix">listings checked in the last 24 hours</span></span>
       <p class="hero-name" data-i18n="hero_sentence">Employed by Guaq AI is a job search service. It shows you only the roles you are eligible for, straight from company career pages.</p>
       <h1 class="dsp lh"><span data-i18n="hero_h1_prefix">Jobs you're</span> <span class="hl" data-i18n="hero_h1_highlight">actually eligible</span> <span data-i18n="hero_h1_suffix">for.</span></h1>
       <p class="sub">
@@ -861,6 +861,7 @@
         <!-- BL-15: Today's list, up to five new exact matches (renderToday). -->
         <div id="todayList" hidden></div>
         <div id="list"></div>
+        <div id="listWait" hidden></div>
         <!-- Cards appended by scrolling are announced here. Without it, a screen-reader
              user gets no signal that anything happened - new content below the reading
              position is silent. -->

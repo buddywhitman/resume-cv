@@ -38,9 +38,11 @@ class InAppBrowser(unittest.TestCase):
         fn = body_of(tpl(), "window.openClerkAuth = function(mode, _t0)")
         self.assertIn("IN_APP && !_inAppAck && !_t0 && showInAppAuth(mode)", fn)
 
-    def test_ios_hides_the_android_intent_button(self):
+    def test_old_ios_has_no_open_button_and_the_handover_lands_on_the_form(self):
         fn = body_of(tpl(), "function showInAppAuth(mode)")
-        self.assertIn('open.style.display = ios ? "none" : ""', fn)
+        self.assertIn('open.style.display = ios && !safari ? "none" : ""', fn)
+        self.assertIn('to.searchParams.set("auth"', fn)
+        self.assertIn('"x-safari-" + url', fn)
         self.assertIn("intent://", fn)
         self.assertIn("browser_fallback_url", fn)
 
@@ -83,11 +85,19 @@ class PaywallOnlyAtTheApplyLimit(unittest.TestCase):
 
     def test_the_limit_opens_it_and_stops_the_tab(self):
         src = tpl()
-        claim = body_of(src, "function claimApply(id, surface)")
-        self.assertIn('openPaywall("apply_limit")', claim)
-        self.assertIn("return false", claim)
+        allowed = body_of(src, "function applyAllowed(id, surface)")
+        self.assertIn('openPaywall("apply_limit")', allowed)
+        self.assertIn("return false", allowed)
         apply = body_of(src, "function doApply(id, opts)")
-        self.assertLess(apply.index("claimApply(id, surface)"), apply.index("window.open("))
+        self.assertLess(apply.index("applyAllowed(id, surface)"), apply.index("openApplication("))
+
+    def test_the_click_itself_opens_the_page_with_no_second_button(self):
+        src = tpl()
+        body = body_of(src, "function openApplication(id, surface, record)")
+        self.assertIn('window.open(url, "_blank")', body)
+        self.assertIn("location.assign(url)", body)         # the browser refused a tab: this one goes there
+        self.assertNotIn('"noopener")', src)                # Safari: a pop-up window, and no way to know it was blocked
+        self.assertNotIn("toastOpen", src)
 
 
 if __name__ == "__main__":
