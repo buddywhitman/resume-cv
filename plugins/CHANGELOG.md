@@ -2,6 +2,11 @@
 
 All notable changes to this plugin bundle. Versions follow semantic versioning; the version in every manifest is generated from one place (`scripts/build.py` in the source repository).
 
+## 1.5.6 (2026-12-29)
+
+- The ChatGPT package declares its OAuth endpoints and asks for the account scope, and its images are restored.
+- The build checks ChatGPT's upload rules.
+
 ## 1.5.5 (2026-12-29)
 
 - The `main` branch holds only the Claude plugin: manifests, skills, readme and license. Other hosts' manifests and guides are on the `hosts` branch.
