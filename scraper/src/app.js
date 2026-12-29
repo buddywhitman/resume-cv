@@ -6571,13 +6571,14 @@ function swipeBurst(kind){
 }
 // Fly the card off in the direction of the verdict, then step: the next role is already
 // rendered by the time the 190ms ends. dir: save (right), skip (left), super (up), drop (down, = skip).
-function swipeFly(dir){
+function swipeFly(dir, opened){
   var el = document.querySelector("#swipeStage .swipe-card");
   var verdict = dir === "drop" ? "skip" : dir;
   if (!el || el._gone) return swipeStep(verdict);
   // Apply opens the employer's page inside the gesture (later would be blocked as a pop-up).
-  // At the free limit the card stays and the plans sheet opens.
-  if (dir === "super" && !doApply(+el.getAttribute("data-job"), { surface: "swipe" })) {
+  // At the free limit the card stays and the plans sheet opens. An iPhone blocks it even inside the
+  // gesture: the card stays too, and leaves when the link it is given has been pressed.
+  if (dir === "super" && !opened && doApply(+el.getAttribute("data-job"), { surface: "swipe", onOpen: function(){ if (el.isConnected) swipeFly("super", true); } }) !== true) {
     el.classList.add("snap"); el.style.transform = "";
     [].forEach.call(el.querySelectorAll(".sw-tag"), function(x){ x.style.opacity = 0; });
     return;
@@ -9440,7 +9441,7 @@ function resumePendingApply(){
     el.classList.remove("on", "act");
     var known = (typeof RAW_JOBS !== "undefined") && RAW_JOBS.some(function(d){ return d.id === p.id; });
     if (known) doApply(p.id, {});
-    else if (claimApply(p.id, p.surface || "feed")) window.open("/go/" + p.id + "?s=" + (p.surface === "swipe" ? "swipe" : "feed"), "_blank", "noopener");
+    else if (applyAllowed(p.id, p.surface || "feed")) openApplication(p.id, p.surface === "swipe" ? "swipe" : "feed", p.co, function(){ claimApply(p.id, p.surface || "feed"); });
   };
   clearTimeout(toast._t);
   toast._t = setTimeout(function(){ el.classList.remove("on", "act"); }, 20000);
@@ -9456,17 +9457,19 @@ function setApplyQuota(d){
 }
 // Decided inside the click from that count (a tab opened after a network wait is blocked as a
 // pop-up); the server records it and sends back the truth. Opening a counted role again is free.
+function applyAllowed(id, surface){
+  var q = state.applyQuota;
+  if (!q || isPaidPlan() || q.ids[id] || q.left > 0) return true;
+  track("apply_blocked", { surface: surface, job_id: id, limit: q.limit });
+  openPaywall("apply_limit");
+  return false;
+}
+// Counts the role against today's limit. Called only once its page has opened.
 function claimApply(id, surface){
+  if (!applyAllowed(id, surface)) return false;
   var q = state.applyQuota;
   if (!q || isPaidPlan()) return true;
-  if (!q.ids[id]) {
-    if (q.left <= 0) {
-      track("apply_blocked", { surface: surface, job_id: id, limit: q.limit });
-      openPaywall("apply_limit");
-      return false;
-    }
-    q.ids[id] = 1; q.left--;
-  }
+  if (!q.ids[id]) { q.ids[id] = 1; q.left--; }
   authFetch("/api/apply/claim", { method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ job_id: id, clerk_id: state.user ? state.user.id : "dev_admin" }) })
     .then(function(r){ return r.ok ? r.json() : null; })
@@ -9474,17 +9477,56 @@ function claimApply(id, surface){
     .catch(function(){});
   return true;
 }
-// The role's employer page in a new tab, in front. False when the free limit stopped it.
+// The employer's page in a new tab, in front. Two arguments only: given window features too, Safari opens a
+// pop-up window instead of a tab, and the call returns null whether or not anything opened. /go is ours, so the
+// opener link is cut here, before the employer's page loads. An iPhone refuses a tab at the end of a swipe
+// (only a tap may open one); then `onOpen` waits for the person to press a real link. Returns whether it opened.
+function openApplication(id, surface, co, onOpen){
+  var url = "/go/" + id + "?s=" + surface, w = null, at = Date.now(), left = false;
+  function gone(){ left = true; }
+  document.addEventListener("visibilitychange", gone); window.addEventListener("blur", gone);
+  try { w = window.open(url, "_blank"); } catch (e) {}
+  if (w) { try { w.opener = null; } catch (e) {} try { w.focus(); } catch (e) {} }
+  else { track("apply_tab", { outcome: "blocked", surface: surface }); applyLink(tl("One more tap opens the application."), url, co, onOpen); }
+  setTimeout(function(){
+    document.removeEventListener("visibilitychange", gone); window.removeEventListener("blur", gone);
+    if (!w) return;
+    // A tab in front hides this page or takes its focus; a phone may also stop this timer until the person is back.
+    var front = left || document.visibilityState === "hidden" || Date.now() - at > 4000;
+    track("apply_tab", { outcome: front ? "front" : "behind", surface: surface });
+    if (!front) applyLink(tl("The application page opened in another tab."), url, co);
+  }, 1200);
+  if (w && onOpen) onOpen();
+  return !!w;
+}
+function applyLink(say, url, co, onPress){
+  var el = $("toast"); if (!el) return;
+  el.innerHTML = esc(say) + '<a id="toastOpen" href="' + esc(url) + '" target="_blank" rel="noopener">' +
+    esc(co ? tl("Open {company}").replace("{company}", co) : tl("Open application")) + " \u2197</a>";
+  el.classList.add("on", "act");
+  function shut(){ el.classList.remove("on", "act"); }
+  el.onclick = shut;
+  $("toastOpen").onclick = function(){ if (onPress) setTimeout(onPress, 0); };
+  clearTimeout(toast._t); toast._t = setTimeout(shut, 20000);
+}
+// Opens the role's employer page and records it. True: it opened. "blocked": the browser wants a tap, a link is
+// on screen, and nothing is counted or recorded until it is pressed (then opts.onOpen runs). False: free limit.
 function doApply(id, opts){
   opts = opts || {};
   var j = RAW_JOBS.filter(function(d){ return d.id === id; })[0];
   if (!j) return false;
   var surface = opts.surface || "feed";
-  if (!claimApply(id, surface)) return false;
-  // Opened at once, exactly as before: the click never waits on a network call. Whether the role
-  // is still up is verified in the background (docs/liveness.md); if the employer has taken it down,
-  // the card goes and a message says why. noopener stays: the page we open is third-party content.
-  window.open("/go/" + id + "?s=" + surface, "_blank", "noopener");
+  if (!applyAllowed(id, surface)) return false;
+  // Opened at once: the click never waits on a network call.
+  var now = true, opened = openApplication(id, surface, j.co, function(){ applyOpened(j, surface); if (!now && opts.onOpen) opts.onOpen(); });
+  now = false;
+  return opened || "blocked";
+}
+function applyOpened(j, surface){
+  var id = j.id;
+  claimApply(id, surface);
+  // Whether the role is still up is checked in the background (docs/liveness.md); if the employer has taken
+  // it down, the card goes and a message says why.
   fetch("/api/job/" + encodeURIComponent(id) + "/live", {cache: "no-store"})
     .then(function(r){ return r.ok ? r.json() : {state: "unknown"}; })
     .then(function(res){
@@ -9496,7 +9538,8 @@ function doApply(id, opts){
     .catch(function(){});
   var n = state.applyQuota ? state.applyQuota.left : null;
   var left = n == null ? "" : " " + n + (n === 1 ? " free application" : " free applications") + " left today.";
-  toast("Applying to " + j.co + ": their application page is open." + left);
+  // Opening is not applying: that is finished on the employer's page, and the Saved tab asks which it was.
+  toast("Opening " + j.co + "'s application page. You apply there." + left);
   var ctx = applyContext(j);
   recordApply(id, ctx);
   // The event this whole product exists to produce. Company and role are the two
@@ -9517,7 +9560,6 @@ function doApply(id, opts){
   state.seen++;
   // No paywall on an Apply that is allowed: interrupting someone on their way to an
   // employer's page is the worst moment to sell. The plans sheet opens only at the free limit.
-  return true;
 }
 
 

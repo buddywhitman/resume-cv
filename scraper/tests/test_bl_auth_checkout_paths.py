@@ -85,11 +85,17 @@ class PaywallOnlyAtTheApplyLimit(unittest.TestCase):
 
     def test_the_limit_opens_it_and_stops_the_tab(self):
         src = tpl()
-        claim = body_of(src, "function claimApply(id, surface)")
-        self.assertIn('openPaywall("apply_limit")', claim)
-        self.assertIn("return false", claim)
+        allowed = body_of(src, "function applyAllowed(id, surface)")
+        self.assertIn('openPaywall("apply_limit")', allowed)
+        self.assertIn("return false", allowed)
         apply = body_of(src, "function doApply(id, opts)")
-        self.assertLess(apply.index("claimApply(id, surface)"), apply.index("window.open("))
+        self.assertLess(apply.index("applyAllowed(id, surface)"), apply.index("openApplication("))
+
+    def test_a_role_is_counted_only_once_its_page_opened(self):
+        src = tpl()
+        self.assertNotIn("claimApply(", body_of(src, "function doApply(id, opts)"))
+        self.assertIn("claimApply(id, surface)", body_of(src, "function applyOpened(j, surface)"))
+        self.assertNotIn('"noopener")', src)        # Safari: a pop-up window, and no way to know it was blocked
 
 
 if __name__ == "__main__":

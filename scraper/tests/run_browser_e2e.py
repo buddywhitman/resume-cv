@@ -43,6 +43,8 @@ BROWSER_SUITES = [
     "test_tier_cta_responsive.py",
     "test_tier_cta_click.py",
     "test_source_filter_ui.py",
+    # A swipe up opens the employer page, or says so and charges nothing.
+    "test_apply_swipe_e2e.py",
     "test_a11y_keyboard_e2e.py",
     "test_detail_pane_e2e.py",
     "test_resume_reimport_confirmation_e2e.py",
