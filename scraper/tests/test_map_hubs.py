@@ -6,7 +6,6 @@ import re
 import struct
 import sys
 import unittest
-from unittest import mock
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import map_hubs as M  # noqa: E402
@@ -43,13 +42,13 @@ class Index(unittest.TestCase):
         self.assertEqual(self.ix["countries"]["india"]["unplaced"], 7)
         self.assertEqual(self.ix["total"], sum(r[4] for r in rows()))
         self.assertNotIn("france", self.ix["countries"])   # Paris, TX is not France
-        self.assertNotIn("us", self.ix["countries"])       # 20 roles: under the country threshold
+        self.assertEqual(self.ix["countries"]["us"]["n"], 20)
 
     def test_thresholds(self):
         self.assertIn(("india", "engineering"), self.ix["cell"])
-        self.assertNotIn(("india", "finance"), self.ix["cell"])           # 4 roles
+        self.assertEqual(self.ix["cell"][("india", "finance")]["n"], 4)
         self.assertIn(("india", "hyderabad", "engineering"), self.ix["ccell"])
-        self.assertNotIn("india", self.ix["visa"])                        # 2 stated
+        self.assertEqual(self.ix["visa"]["india"], 2)
         self.assertEqual(self.ix["countries"]["india"]["companies"], 2)
         self.assertEqual(self.ix["countries"]["india"]["top"][0], ("Acme", 50))
 
@@ -70,23 +69,23 @@ class Routing(unittest.TestCase):
             self.assertIsNotNone(spec, u)
             self.assertEqual(M.url_for(spec), u)
 
-    def test_field_slices_are_served_but_kept_out_of_the_sitemap(self):
-        with mock.patch.object(M, "MAP_INDEX_MIN_CITY", 1):
-            urls = [u for u, _m in M.all_urls(self.ix)]
-        self.assertIn("/map/india", urls)
-        self.assertIn("/map/india/bangalore", urls)
-        self.assertNotIn(f"/map/india/{ENG}", urls)
-        self.assertNotIn(f"/map/india/hyderabad/{ENG}", urls)
+    def test_the_sitemap_lists_pages_from_five_roles(self):
+        # Owner, 29 Dec 2026: every page back in search. From 24 to 29 December field pages and small cities
+        # carried noindex, which kept Google from taking back what it had dropped on the 20th.
+        urls = [u for u, _m in M.all_urls(self.ix)]
+        for u in ("/map/india", "/map/india/bangalore", f"/map/india/{ENG}", f"/map/india/hyderabad/{ENG}"):
+            self.assertIn(u, urls)
+        self.assertNotIn(f"/map/india/{M.ROOTS['finance'][0]}", urls)          # 4 roles: served, not put forward
 
-    def test_a_small_city_map_is_served_but_not_offered_to_search(self):
-        # 2026-12-20: Google dropped the site; thin templated pages stay up but unindexed.
-        self.assertNotIn("/map/india/bangalore", [u for u, _m in M.all_urls(self.ix)])
-        page = M.render(M.resolve("/map/india/bangalore", self.ix), self.ix, "https://jobs.example")
-        self.assertIn("noindex, follow", page["head_extra"])
-
-    def test_thin_or_unknown_paths_are_404(self):
-        for u in ("/map/france", "/map/united-states", "/map/india/atlantis", "/map/visa-sponsorship/india",
-                  "/map/india/hyderabad/finance", "/map/india/bangalore/x/y"):
+    def test_a_place_with_no_role_today_goes_to_its_parent_and_nonsense_is_a_404(self):
+        health = M.ROOTS["healthcare"][0]
+        for u, to in (("/map/france", "/map"), ("/map/india/pune", "/map/india"), (f"/map/india/pune/{ENG}", "/map/india"),
+                      (f"/map/india/hyderabad/{health}", "/map/india/hyderabad"), (f"/map/india/{health}", "/map/india"),
+                      ("/map/united-states/tamarac-fl", "/map/united-states"), (f"/map/france/{ENG}", "/map"),
+                      ("/map/visa-sponsorship/france", "/map"), ("/map/france/lyon", "/map")):
+            self.assertEqual(M.resolve(u, self.ix), {"kind": "redirect", "to": to, "for_now": True}, u)
+        for u in ("/map/atlantis", "/map/india/atlantis", "/map/india/bangalore/x", "/map/india/bangalore/x/y",
+                  f"/map/india/{ENG}/bangalore", "/map/visa-sponsorship", "/map/visa-sponsorship/india/pune"):
             self.assertIsNone(M.resolve(u, self.ix), u)
 
     def test_other_spellings_redirect(self):
@@ -109,8 +108,8 @@ class Render(unittest.TestCase):
             self.assertTrue(page["og_image"].endswith(".png"))
             for block in page["jsonld"]:
                 json.loads(json.dumps(block))
-            indexed = u in [x for x, _m in M.all_urls(self.ix)]
-            self.assertEqual("noindex, follow" in page.get("head_extra", ""), not indexed, u)
+            self.assertNotIn("head_extra", page, u)            # every page may be indexed
+            self.assertEqual(page["jsonld"][0]["@type"], "BreadcrumbList")
 
     def test_the_dotted_sketch_is_only_for_visitors_without_javascript(self):
         # With the street map coming, the box holds a loading placeholder; the dotted SVG would
@@ -177,9 +176,6 @@ class IndexNow(unittest.TestCase):
         ix = M.build_index(rows())
         sent = []
         M._indexnow["at"] = 0.0
-        patch = mock.patch.object(M, "MAP_INDEX_MIN_CITY", 1)
-        patch.start()
-        self.addCleanup(patch.stop)
         n = M.submit_indexnow(ix, "https://jobs.example", "k", post=lambda req, timeout: sent.append(req))
         self.assertEqual(n, len(M.all_urls(ix)))
         body = json.loads(sent[0].data)
@@ -212,11 +208,10 @@ class CityEntryLevel(unittest.TestCase):
         spec = M.resolve("/map/india/bangalore/entry-level", self.ix)
         self.assertEqual(spec["kind"], "centry")
         self.assertEqual(M.url_for(spec), "/map/india/bangalore/entry-level")
-        self.assertNotIn("/map/india/bangalore/entry-level", [u for u, _m in M.all_urls(self.ix)])
+        self.assertIn("/map/india/bangalore/entry-level", [u for u, _m in M.all_urls(self.ix)])
         page = M.render(spec, self.ix, "https://jobs.example")
-        self.assertIn("noindex", page["head_extra"])
         self.assertIn("Entry-level jobs and internships", page["title"])
         self.assertIn("18 live entry-level", page["body"])
 
-    def test_a_city_below_the_threshold_has_no_such_page(self):
-        self.assertIsNone(M.resolve("/map/india/hyderabad/entry-level", self.ix))
+    def test_a_city_with_no_entry_level_role_sends_you_to_the_city(self):
+        self.assertEqual(M.resolve("/map/india/hyderabad/entry-level", self.ix)["to"], "/map/india/hyderabad")

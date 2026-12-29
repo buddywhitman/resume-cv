@@ -36,11 +36,13 @@ class EmployerHubTests(unittest.TestCase):
         self.assertIsNone(H.resolve("/jobs/at/acme-corp", old))
         self.assertNotIn("/jobs/at/acme-corp", [u for u, _ in H.all_urls(old)])
 
-    def test_only_employers_with_enough_roles_are_in_the_sitemap(self):
-        urls = [u for u, _ in H.all_urls(INDEX)]
+    def test_every_employer_page_is_served_and_the_smallest_are_left_out_of_the_sitemap(self):
+        index = {**INDEX, "company": {**INDEX["company"], "tiny": {"name": "Tiny", "n": 2, "seen": None}}}
+        urls = [u for u, _ in H.all_urls(index)]
         self.assertIn("/jobs/at/acme-corp", urls)          # 42 roles
-        self.assertNotIn("/jobs/at/globex", urls)          # 15: served, not offered to search
-        self.assertIsNotNone(H.resolve("/jobs/at/globex", INDEX))
+        self.assertIn("/jobs/at/globex", urls)             # 15
+        self.assertNotIn("/jobs/at/tiny", urls)
+        self.assertEqual(H.resolve("/jobs/at/tiny", index)["kind"], "company")
 
     def test_query_is_scoped_to_the_employer_and_live_direct_roles(self):
         where, params = H._where({"kind": "company", "slug": "acme-corp", "company": "Acme Corp"})

@@ -102,7 +102,7 @@ class CarryTests(unittest.TestCase):
 class WiringTests(unittest.TestCase):
     def test_server_applies_carry_to_hubs(self):
         self.assertEqual(DASH.count("links.carry(page, urllib.parse.urlparse(self.path).query)"), 2)
-        self.assertIn('page["redirect"] + ("?" + _qs if _qs else "")', DASH)
+        self.assertIn('page["redirect"] + ("?" + qs if qs else "")', DASH)
 
     def test_client_reads_intent_before_router(self):
         i = APP.index("var LANDING_QS = location.search;")

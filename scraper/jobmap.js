@@ -53,6 +53,12 @@ var GM_CSS = "body:has(.mh-stage .jm.gm){margin:0;padding:0!important}body:has(.
 ".mh-stage:has(.jm.gm){width:100%;margin:0;height:100dvh;min-height:420px}" +
 ".mh-stage:has(.jm.gm) .mh-head{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);padding:0}" +
 ".mh-stage:has(.jm.gm) .mh-fig{margin:0;border:0}.mh-stage .mh-live:has(.jm.gm){height:100dvh;min-height:420px}" +
+// A place's page has roles under its map: the title shows below the map's edge, as a place card does.
+"body:has(.mh-place .jm.gm) .hub-doc{padding:0 16px 48px!important}" +
+".mh-place.mh-stage:has(.jm.gm){width:auto;margin:0 -16px;height:auto;display:flex;flex-direction:column}" +
+".mh-place .mh-live:has(.jm.gm){height:calc(100dvh - 118px)}" +
+".mh-place.mh-stage:has(.jm.gm) .mh-head{order:2;position:static;width:auto;height:auto;clip-path:none;overflow:visible;padding:14px 16px 0;background:var(--bg,#FFF9EC);border-top:2px solid var(--line,#14110F)}" +
+".mh-place:has(.jm.gm) .mh-head h1{font-size:22px;line-height:1.2;margin:0 0 8px}.mh-place:has(.jm.gm) .mh-head .hub-lede{font-size:15px;line-height:1.5;display:block;overflow:visible}" +
 // In the app the header and the view switch give way to the same floating controls; the menu
 // they held opens from the round button in the search pill.
 "body.map-view:has(.jm.gm){--map-head:66px}body.map-view:has(.jm.gm) #view-app header.site-header{visibility:hidden}" +

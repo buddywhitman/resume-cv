@@ -418,8 +418,8 @@ it exits 1 on any finding.
 ## Employer pages: `/jobs/at/<employer>` (job_hubs.py, 2026-12-20)
 
 "<Employer> jobs" is the commonest job search there is, and the answer is the employer's own
-board, which is what the index holds. Every employer with `HUB_MIN_COMPANY` (10) live direct
-roles gets a page in the `/jobs` family: open roles, roles opened and closed on its board in
+board, which is what the index holds. Every employer with a live direct
+role gets a page in the `/jobs` family: open roles, roles opened and closed on its board in
 the last 7 days (`company_flow`: first seen / `closed_at`, docs/liveness.md), where and in what
 it hires (place chips link to the `/jobs/<place>` hub), stated visa sponsorship, the newest 50
 roles linked to the employer's own application page, an FAQ built from those numbers, and
@@ -433,7 +433,7 @@ feed opens on that employer. `/jobs` lists the 60 biggest employers. Tests:
 
 A person who needs a visa searches by field and country ("data science jobs with visa
 sponsorship in Germany"), not for every sponsored role in a country. Each place x field with
-`HUB_MIN_SPECIAL` (10) live direct roles that state sponsorship in the posting
+one live direct role that states sponsorship in the posting
 (`visa_supported IS TRUE`, never the inferred prior) gets a page, kind `vfield`. The counts come
 from the same `INDEX_SQL` pass as the other hubs (`index["vcell"]`), so the index costs no extra
 query. Links run both ways: the country visa page and the field page (`/jobs/<place>/<field>`)
@@ -476,18 +476,18 @@ plus a crawlable city/country list, the top employers, related maps, a link to i
 twin (the listing layer, so the two sets never duplicate each other's content) and a CTA to
 `/feed?view=map` (the feed honours `?view=` and remembers it).
 
-**What search engines index (2026-12-24):** only the root, country, city and visa / entry-level
-maps (`map_hubs.INDEXED_KINDS`) are in the sitemap and IndexNow. Field and level slices
-(`/map/<country>/<field>`, `/map/<country>/<city>/<field>`, `.../entry-level`) repeat the roles
-on a `/jobs` hub with little text of their own, so they serve `noindex, follow`. They were more
-than half the sitemap when organic impressions on jobs.guaqai.me fell about 95% on 2026-12-20,
-just after the December core update.
+**What search engines index (owner, 2026-12-29): every page, however small.** A page is served while its place, field
+or employer has one live role (`job_hubs.HUB_MIN`), and is put in the sitemap and IndexNow from five
+(`HUB_LIST_MIN`). With none today it sends the visitor to its parent with a 302 (`resolve` returns a `redirect`), so an
+address Google knows never becomes a 404 because a few postings closed; an address that means nothing is still a 404.
+The second sitemap file, `/sitemap-more.xml`, takes what does not fit in the first (`SITEMAP_MAX`).
 
-Size is a second gate on both trees. A city map is indexed from `MAP_INDEX_MIN_CITY` (200) roles,
-a country × field `/jobs` hub from `job_hubs.HUB_INDEX_MIN_CELL` (100), visa and entry-level
-pages from 50, employer pages from 25. Smaller pages are still served and linked, with
-`noindex, follow`. By 2026-12-24 Search Console reported most of the site, the home page
-included, as "Crawled - currently not indexed" while fetching and canonicals were fine.
+What happened: impressions fell about 95% on 2026-12-20 and indexed pages from about 13,000 to 3,800 by the 22nd, with no
+release in between, no manual action and the pages answering normally. The map pages said how many roles a place had,
+listed none of them, and repeated one country's city list on every page. From 24 to 29 December the small pages also carried
+`noindex` and `robots.txt` closed `/map/*/*/*`, which kept them out; both are gone. A map page now lists its own roles
+(`page_data`, from the live feed index), says who is hiring, answers questions from its own numbers, names its nearest
+cities, and with fewer than `THIN` roles adds roles within `NEAR_KM`. Zeros are left out of sentences, never announced.
 
 - **Placement is `geo.job_place`, the feed map's own rule:** a role is on the map only when
   its location names a city resolving to one country that agrees with its stored scope.
@@ -497,7 +497,7 @@ included, as "Crawled - currently not indexed" while fetching and canonicals wer
   path (stale-while-refresh, like `job_hubs`). Pages and images are cached per build.
 - **Cities** are merged by point and named by what postings most often call them; every
   other spelling 301s to that name (`/map/india/bengaluru` -> `/map/india/bangalore`).
-  Thresholds: country 30 placed roles, city 15, country/city x field 10, visa/entry 10.
+  A map exists from one role (above).
   Fields are depth-1 only.
 - **Share image:** `/og/map/<path>.png`, 1200x630, drawn with the standard library (zlib +
   struct, no Pillow: the image needs no rebuild), set as `og:image` with
@@ -1304,5 +1304,4 @@ Stored in `work_evidence`, shown only to the person, removed with the account.
 A `/jobs` page with no saved copy is built on request, `HUB_COLD_RENDERS` at a time, and the rest answer 503.
 Search Console counted 43 server errors and Bing reported limited crawl capacity. `prewarm_hubs()` builds every
 listed page that has no saved copy, one every `HUB_PREWARM_PAUSE_S` seconds, never waiting for a render slot, at
-start-up plus ten minutes and every six hours after. `robots.txt` also keeps crawlers off the field and level
-slices of city maps (`/map/*/*/*`), which are never indexed and were most of the map's URLs.
+start-up plus ten minutes and every six hours after.

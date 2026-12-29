@@ -7224,6 +7224,15 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 conn.rollback()
                 db_pool.putconn(conn)
 
+    def _hub_redirect(self, page: dict) -> None:
+        """Another spelling of a place moves for good; one with no live role today goes to its parent for now."""
+        for_now, qs = page.get("for_now"), urllib.parse.urlparse(self.path).query
+        self.send_response(302 if for_now else 301)
+        self.send_header("Location", page["redirect"] + ("?" + qs if qs else ""))
+        self.send_header("Cache-Control", "public, max-age=" + ("600" if for_now else "86400"))
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+
     def _handle_go(self, job_part: str, query) -> None:
         """Public redirect for role links in emails and Telegram. The link's signature
         (person + job + surface) decides whether the click is recorded against that person;
@@ -8846,6 +8855,10 @@ class DashboardHandler(BaseHTTPRequestHandler):
             self.send_text(sitemap_xml(), "application/xml; charset=utf-8", max_age=3600)
             return
 
+        elif path == "/sitemap-more.xml":
+            self.send_text(sitemap_xml(more=True), "application/xml; charset=utf-8", max_age=3600)
+            return
+
         elif path.startswith("/og/map") and path.endswith(".png"):
             index = map_hubs.get_index(db_pool) if db_pool else None
             png = map_hubs.render_png(path, index) if index else None
@@ -8937,12 +8950,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 self.send_html(render_hub_404(), status=404)
                 return
             if isinstance(page, dict):
-                self.send_response(301)
-                _qs = urllib.parse.urlparse(self.path).query
-                self.send_header("Location", page["redirect"] + ("?" + _qs if _qs else ""))
-                self.send_header("Cache-Control", "public, max-age=86400")
-                self.send_header("Content-Length", "0")
-                self.end_headers()
+                self._hub_redirect(page)
                 return
             self._cache_public = 600
             # D3 (#445): a reel or DM link's UTM and intent ride on to the page's app link.
@@ -8959,6 +8967,9 @@ class DashboardHandler(BaseHTTPRequestHandler):
             _track_blog_view(self, "hub", path, event="hub_view")
             if page is None:
                 self.send_html(render_hub_404(), status=404)
+                return
+            if isinstance(page, dict):
+                self._hub_redirect(page)
                 return
             self._cache_public = 600
             self.send_html(links.carry(page, urllib.parse.urlparse(self.path).query))
@@ -15820,9 +15831,7 @@ _ROBOTS_ALLOW = ("/", "/bot", "/blogs/", "/jobs/", "/connectors", "/support", "/
                  "/llms.txt", "/llms-full.txt", "/.well-known/", "/assets/")
 _ROBOTS_DISALLOW = ("/api/", "/v1/", "/admin", "/onboarding/", "/feed", "/saved",
                     "/referrals", "/feedback", "/profile", "/settings", "/api-mcp", "/webhook/", "/api/webhooks/",
-                    "/go/", "/mcp", "/oauth/", "/cdn-cgi/",
-                    # Field and level slices of a city map: never indexed, and most of the map's URLs.
-                    "/map/*/*/*", "/*?*e2e_bypass")
+                    "/go/", "/mcp", "/oauth/", "/cdn-cgi/", "/*?*e2e_bypass")
 AI_CRAWLERS = ("GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-SearchBot",
                "Claude-User", "PerplexityBot", "Perplexity-User", "Google-Extended",
                "Applebot-Extended", "Bingbot", "DuckAssistBot", "Meta-ExternalAgent",
@@ -15842,7 +15851,7 @@ def _robots_txt() -> str:
     groups = ["User-agent: *\n" + rules]
     groups.append("# AI search and answer engines: welcome on every public page.\n"
                   + "".join(f"User-agent: {ua}\n" for ua in AI_CRAWLERS) + rules)
-    return "\n".join(groups) + f"\nSitemap: {PUBLIC_BASE_URL}/sitemap.xml\n"
+    return "\n".join(groups) + f"\nSitemap: {PUBLIC_BASE_URL}/sitemap.xml\nSitemap: {PUBLIC_BASE_URL}/sitemap-more.xml\n"
 
 
 ROBOTS_TXT = _robots_txt()
@@ -16011,7 +16020,10 @@ map_hubs.INDEXNOW_TARGET.update(base=PUBLIC_BASE_URL, key=INDEXNOW_KEY)
 hiring_index.INDEXNOW_TARGET.update(base=PUBLIC_BASE_URL, key=INDEXNOW_KEY)
 
 
-def sitemap_xml() -> str:
+SITEMAP_MAX = 40000          # the protocol allows 50,000 addresses in one file
+
+
+def sitemap_xml(more: bool = False) -> str:
     """The static sitemap plus every job hub that currently has enough live roles, with the
     hub's real last-checked date as lastmod. Falls back to the static one without a DB."""
     base_xml = SITEMAP_XML.replace("</urlset>", demo_videos.sitemap_entries(
@@ -16028,11 +16040,14 @@ def sitemap_xml() -> str:
     maps = map_hubs.get_index(db_pool)
     if maps:
         urls += map_hubs.all_urls(maps)
+    if more:                 # /sitemap-more.xml: what did not fit in the first file, usually nothing
+        base_xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n</urlset>\n'
+        urls = urls[SITEMAP_MAX:]
     extra = "".join(
         f"  <url><loc>{PUBLIC_BASE_URL}{u}</loc>"
         + (f"<lastmod>{m:%Y-%m-%d}</lastmod>" if m else "")
         + "<changefreq>daily</changefreq></url>\n"
-        for u, m in urls)
+        for u, m in urls[:SITEMAP_MAX])
     return base_xml.replace("</urlset>", extra + "</urlset>")
 
 
@@ -16219,8 +16234,8 @@ def _render_job_hub_fresh(spec, index, key, wait_s=None):
         finally:
             _HUB_COLD.release()
         if not data["n"]:
-            _hub_stale_put(key, None)
-            return None
+            _hub_stale_put(key, None)        # its last role closed since the index was built
+            return {"redirect": job_hubs.parent(job_hubs.url_for(spec), index), "for_now": True}
         page = job_hubs.render(spec, data, index, PUBLIC_BASE_URL)
     out = _hub_shell(page)
     set_cached_response(key, out, ttl_seconds=job_hubs.PAGE_TTL_S)
@@ -16238,8 +16253,8 @@ def render_job_hub(path: str):
     if not index:
         return None
     spec = job_hubs.resolve(path, index)
-    if spec is None:
-        return None
+    if spec is None or spec["kind"] == "redirect":
+        return spec and {"redirect": spec["to"], "for_now": True}
     key = "hub:" + job_hubs.url_for(spec)
     cached = get_cached_response(key, ttl_seconds=job_hubs.PAGE_TTL_S)
     if cached is not None:
@@ -16274,7 +16289,7 @@ def prewarm_hubs(index=None, pause=HUB_PREWARM_PAUSE_S) -> int:
         if _hub_disk_path(key).exists():
             continue
         try:
-            if _render_job_hub_fresh(spec, index, key, wait_s=0) not in (None, HUB_BUSY):
+            if _render_job_hub_fresh(spec, index, key, wait_s=0) is not HUB_BUSY:
                 built += 1
         except Exception:
             log.exception("hub prewarm failed for %s", key)
@@ -16304,18 +16319,34 @@ def render_map_hub(path: str):
         return None
     spec = map_hubs.resolve(path, index)
     if spec is None or spec["kind"] == "redirect":
-        return spec and {"redirect": spec["to"]}
+        return spec and {"redirect": spec["to"], "for_now": spec.get("for_now")}
     key = "maphub:" + map_hubs.url_for(spec)
     cached = get_cached_response(key, ttl_seconds=job_hubs.PAGE_TTL_S)
     if cached is not None:
         return cached
     # The /jobs index only decides whether the "see as a list" link is drawn; never wait on
     # its build (a cold start used to serialise both aggregations behind the first /map hit).
+    data, ix = None, _live_ix()
+    if ix is not None and spec["kind"] != "root":
+        conn = None
+        try:
+            conn = db_pool.getconn()
+            with conn.cursor() as cur:
+                data = map_hubs.page_data(cur, spec, index, ix)
+            conn.rollback()
+        except Exception as e:
+            log.warning("map page %s without its roles: %s", path, e)
+        finally:
+            if conn is not None:
+                db_pool.putconn(conn)
+        if data and not data["n"]:           # its last role closed since the map was built
+            return {"redirect": map_hubs.url_for(map_hubs.parent(spec)), "for_now": True}
     page = map_hubs.render(spec, index, PUBLIC_BASE_URL, jobs_index=job_hubs._INDEX["data"],
-                           script_url=jobmap_script_url())
+                           script_url=jobmap_script_url(), data=data)
     page["map"] = True
     out = _hub_shell(page)
-    set_cached_response(key, out, ttl_seconds=job_hubs.PAGE_TTL_S)
+    if data or spec["kind"] == "root":       # a page without its roles is for this visitor only
+        set_cached_response(key, out, ttl_seconds=job_hubs.PAGE_TTL_S)
     return out
 
 
