@@ -91,11 +91,13 @@ class PaywallOnlyAtTheApplyLimit(unittest.TestCase):
         apply = body_of(src, "function doApply(id, opts)")
         self.assertLess(apply.index("applyAllowed(id, surface)"), apply.index("openApplication("))
 
-    def test_a_role_is_counted_only_once_its_page_opened(self):
+    def test_the_click_itself_opens_the_page_with_no_second_button(self):
         src = tpl()
-        self.assertNotIn("claimApply(", body_of(src, "function doApply(id, opts)"))
-        self.assertIn("claimApply(id, surface)", body_of(src, "function applyOpened(j, surface)"))
-        self.assertNotIn('"noopener")', src)        # Safari: a pop-up window, and no way to know it was blocked
+        body = body_of(src, "function openApplication(id, surface, record)")
+        self.assertIn('window.open(url, "_blank")', body)
+        self.assertIn("location.assign(url)", body)         # the browser refused a tab: this one goes there
+        self.assertNotIn('"noopener")', src)                # Safari: a pop-up window, and no way to know it was blocked
+        self.assertNotIn("toastOpen", src)
 
 
 if __name__ == "__main__":

@@ -680,7 +680,7 @@ def render(spec: dict, index: dict, base: str, jobs_index: dict | None = None, s
                "addEventListener('DOMContentLoaded',function(){var h=document.getElementById('jmhost');"
                "if(!h||!window.JobMap)return;var la=h.dataset.lat,ln=h.dataset.lng;"
                f"JobMap.mount(h,{{signinHref:{_js(_feed_link(spec))},"
-               "focus:la?{lat:+la,lng:+ln,z:+h.dataset.z}:null,geolocate:!la,auth:{state:'anon'},float:true,"
+               "page:true,focus:la?{lat:+la,lng:+ln,z:+h.dataset.z}:null,geolocate:!la,auth:{state:'anon'},float:true,"
                f"applyGate:{'true' if APPLY_SIGNIN_GATE else 'false'}}});}});"
                "</script>") if script_url else ""
     share_js = ("<script>document.addEventListener('click',function(e){var b=e.target.closest('[data-mapshare]');if(!b)return;"
@@ -693,19 +693,20 @@ def render(spec: dict, index: dict, base: str, jobs_index: dict | None = None, s
     host_html = (f'<div class="mh-skel" role="status"><span>Loading the street map…</span></div><noscript>{svg}</noscript>'
                  if script_url else svg)
     body = f"""
-<div class="mh-stage{'' if k == 'root' else ' mh-place'}"><div class="mh-head">
+<div class="mh-stage"><div id="jmhost" class="mh-live" data-lat="{live[0]}" data-lng="{live[1]}" data-z="{live[2]}">{host_html}</div>
+<a class="mh-more" href="#jobs" aria-label="{_e(h1)}: the list"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>{live_js}{share_js}
+<div class="mh-head" id="jobs">
 <nav class="hub-crumbs">{' › '.join(f'<a href="{_e(u)}">{_e(lbl)}</a>' for u, lbl in _crumbs(spec, index))}</nav>
 <h1>{_e(h1)}</h1>
-<p class="hub-lede">{_e(lede)}</p>
-<div class="mh-acts"><a class="mh-btn" href="{_e(_feed_link(spec))}" data-carry>See jobs for you →</a><button type="button" class="mh-btn alt" data-mapshare="{_e(url)}?utm_source=share&amp;utm_medium=map">Share</button></div></div>
-<figure class="mh-fig"><div id="jmhost" class="mh-live" data-lat="{live[0]}" data-lng="{live[1]}" data-z="{live[2]}">{host_html}</div><figcaption>{_e(note)}</figcaption></figure></div>{live_js}{share_js}
+<p class="hub-lede">{_e(lede)}</p></div>
 <div class="hub-stats">{stat_html}</div>
-<div class="mh-cta"><a class="mh-btn" href="{_e(_feed_link(spec))}" data-carry>See jobs for you →</a>{twin_html}</div>
+<div class="mh-cta"><a class="mh-btn" href="{_e(_feed_link(spec))}" data-carry>See jobs for you →</a>{twin_html}<button type="button" class="mh-btn alt" data-mapshare="{_e(url)}?utm_source=share&amp;utm_medium=map">Share</button></div>
 {roles_html}
 {f'<h2>{_e(list_h2)}</h2><ul class="hub-links">{places_html}</ul>' if places_html else ''}
 {top_html}
 {faq_html}
 {rel_html}
+<p class="hub-meta">{_e(note)}</p>
 <p class="mh-share">Share this map: <a href="{_e(url)}">{_e(url.split('://', 1)[-1])}</a></p>
 <p class="hub-meta">Source: Employed's index of live roles on employers' own career sites and applicant-tracking systems. City coordinates: GeoNames (CC BY 4.0). Last checked {as_of}.</p>
 """
@@ -755,52 +756,37 @@ def _related(spec: dict, index: dict) -> list:
 
 
 MAP_CSS = """
-.mh-fig{margin:18px 0 6px;border:2px solid var(--line,#14110F);background:var(--surface,#fff)}
 .mh-svg{display:block;width:100%;height:auto;max-height:70vh}
 .mh-land{fill:url(#mapdots)}.mh-svg pattern circle{fill:#D8D0BC}
 .mh-dots circle{fill:#14110F;fill-opacity:.72;stroke:#CCFF33;stroke-width:.15}
 .mh-dots a:hover circle,.mh-dots a:focus circle{fill:#4B3FFF;fill-opacity:1}
 .mh-labels text{fill:#14110F;font-family:inherit;font-weight:700;paint-order:stroke;stroke:#fff;stroke-width:.4px}
-.mh-fig figcaption{font-size:12px;opacity:.8;padding:6px 10px;border-top:1px solid var(--line-soft,#E0DACB)}
 .mh-share{font-size:14px;margin:6px 0 0;overflow-wrap:anywhere}
 .mh-cta{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 10px}
 .mh-btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 18px;border:2px solid var(--line,#14110F);background:var(--lime,#CCFF33);color:#14110F;font-weight:800;text-decoration:none;box-shadow:3px 3px 0 var(--line,#14110F)}
 .mh-btn.alt{background:var(--surface,#fff);color:var(--text,#14110F);font-weight:700}
 .mh-btn:hover,.mh-btn:focus-visible{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--line,#14110F)}
 @media (max-width:560px){.mh-cta{flex-direction:column}.mh-btn{width:100%}}
-/* The map is edge to edge and, on a wide screen, the height of the window, with the title as a
-   card over its lower left (the widget's own panels sit above that card). */
-html{overflow-x:clip}
-.mh-stage{position:relative;width:100vw;margin-left:calc(50% - 50vw)}
-.mh-head{padding:0 24px}
-.mh-stage .mh-fig{margin:10px 0 6px;border-width:2px 0}
-.mh-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.mh-acts .mh-btn{min-height:40px;padding:6px 14px;font:800 14px/1.2 inherit;font-family:inherit;cursor:pointer}
-/* Phones: the map takes the screen. The heading is a short strip above it, and the sign-up
-   button is the one docked over the map. */
-@media (max-width:900px){
-  .hub-doc:has(.mh-stage){padding-top:0}
-  .mh-stage{display:flex;flex-direction:column;height:calc(100dvh - 66px);min-height:520px}
-  .mh-head{padding:6px 16px 8px}
-  .mh-head .hub-crumbs{display:none}
-  .mh-head h1{font-size:18px;margin:4px 0}
-  .mh-head .hub-lede{font-size:13px;line-height:1.4;margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-  .mh-head .mh-acts{display:none}
-  .mh-stage .mh-fig{flex:1;min-height:0;display:flex;flex-direction:column;margin:0}
-  .mh-stage .mh-live{flex:1;height:auto;min-height:0}
-  .mh-stage figcaption{display:none}
-}
+/* The map is the whole window on every screen (owner, 29 Dec 2026). What the page says about the place comes
+   after it, for whoever scrolls and for crawlers; the arrow is the way there where a drag moves the map. */
+html{overflow-x:clip;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.hub-doc:has(.mh-stage){padding-top:0}
+.mh-stage{position:relative;width:100vw;margin-left:calc(50% - 50vw);height:100vh;height:100dvh;overflow:hidden}
+.mh-stage .mh-live{height:100%;min-height:0}
+.mh-stage .jm{min-height:0;border:0}
+.mh-stage .jm-dock,.mh-stage .gm-go{display:none!important}
+.mh-more{position:absolute;left:50%;bottom:env(safe-area-inset-bottom,0);transform:translateX(-50%);z-index:6;width:min(50vw,240px);height:44px;display:grid;place-items:center;color:#14110F;touch-action:pan-y}
+.mh-more svg{box-sizing:content-box;padding:3px 14px;background:#fff;border-radius:16px;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+body:has(#guaq-consent) .mh-more{bottom:84px}
+.mh-head{padding-top:28px;scroll-margin-top:76px}
 @media (min-width:901px){
-  .hub-doc:has(.mh-stage){padding-top:0}
-  .mh-stage .mh-fig{margin-top:0}
-  .mh-stage .mh-live{height:calc(100dvh - 66px);min-height:520px}
-  .mh-head{position:absolute;left:12px;top:calc(100dvh - 66px - 12px);transform:translateY(-100%);z-index:6;box-sizing:border-box;width:min(380px,32vw);padding:10px 14px 12px;background:var(--surface,#fff);border:2px solid var(--line,#14110F);box-shadow:4px 4px 0 var(--line,#14110F)}
-  .mh-head h1{font-size:22px;margin:6px 0}
-  .mh-head .hub-lede{font-size:13px;line-height:1.45;margin:0}
-  /* The card already has the sign-up button. */
-  .mh-stage .jm-dock{display:none}
+  body:has(.mh-stage) header.site-header{position:fixed;left:10px;right:10px;top:10px;border:var(--bd);box-shadow:3px 3px 0 var(--line,#14110F);background:var(--surface,#fff)}
+  .mh-stage .jm-sidetab{top:92px}
+  .mh-stage .jm-side{top:92px;left:10px;bottom:10px;border:2px solid #14110F}.mh-stage .jm-side.off{transform:translateX(calc(-100% - 20px))}
+  .mh-stage .jm-panel{top:92px;right:10px;bottom:10px;border:2px solid #14110F;transform:translateX(calc(100% + 20px))}.mh-stage .jm-panel.on{transform:none}
 }
-.mh-live{height:min(72vh,640px);min-height:420px;position:relative;--jm-bg:#dfe8ec;--jm-land:#faf7ee;--jm-coast:#b9b19a;--jm-line:var(--line,#14110F);--jm-ink:var(--text,#14110F);--jm-surface:var(--surface,#fff);--jm-muted:var(--muted,#5b554f)}
+.mh-live{position:relative;--jm-bg:#dfe8ec;--jm-land:#faf7ee;--jm-coast:#b9b19a;--jm-line:var(--line,#14110F);--jm-ink:var(--text,#14110F);--jm-surface:var(--surface,#fff);--jm-muted:var(--muted,#5b554f)}
 .mh-live>svg,.mh-live>noscript>svg{position:absolute;inset:0;width:100%;height:100%;max-height:none}
 .mh-skel{position:absolute;inset:0;display:grid;place-items:center;border:2px solid var(--line,#14110F);background:linear-gradient(100deg,var(--jm-bg) 30%,var(--jm-land) 50%,var(--jm-bg) 70%) 0 0/300% 100%;animation:mhsk 1.6s linear infinite}
 .mh-skel span{font:600 13px system-ui,sans-serif;color:var(--muted,#5b554f);background:var(--bg,#FFF9EC);padding:6px 10px;border:1.5px solid var(--line,#14110F)}

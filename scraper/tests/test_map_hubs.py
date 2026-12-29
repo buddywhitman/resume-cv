@@ -131,7 +131,7 @@ class Render(unittest.TestCase):
         self.assertIn('data-carry>See jobs for you', body)
         self.assertIn('data-mapshare="https://jobs.example/map/india?utm_source=share', body)
         self.assertIn('signinHref:"/feed?view=map&place=india"', body)
-        self.assertIn(".mh-stage{display:flex;flex-direction:column;height:calc(100dvh - 66px)", M.MAP_CSS)
+        self.assertLess(body.index('id="jmhost"'), body.index("<h1>"))        # the map alone first, the words after it
         js = open(os.path.join(os.path.dirname(__file__), "..", "jobmap.js"), encoding="utf-8").read()
         self.assertIn('auth.state === "anon" ? \'<div class="jm-lock">', js)
 

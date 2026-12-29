@@ -49,16 +49,7 @@ var CSS = ".jm{position:relative;width:100%;height:100%;min-height:380px;overflo
 // The public map on a phone (opts.float): laid out the way a phone map app is. The map is the whole
 // screen; everything over it floats with a margin, and nothing is a full-width bar.
 var GM_CSS = "body:has(.mh-stage .jm.gm){margin:0;padding:0!important}body:has(.mh-stage .jm.gm) header{display:none!important}" +
-"body:has(.mh-stage .jm.gm) .hub-doc{padding:0!important;max-width:none!important}" +
-".mh-stage:has(.jm.gm){width:100%;margin:0;height:100dvh;min-height:420px}" +
-".mh-stage:has(.jm.gm) .mh-head{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);padding:0}" +
-".mh-stage:has(.jm.gm) .mh-fig{margin:0;border:0}.mh-stage .mh-live:has(.jm.gm){height:100dvh;min-height:420px}" +
-// A place's page has roles under its map: the title shows below the map's edge, as a place card does.
-"body:has(.mh-place .jm.gm) .hub-doc{padding:0 16px 48px!important}" +
-".mh-place.mh-stage:has(.jm.gm){width:auto;margin:0 -16px;height:auto;display:flex;flex-direction:column}" +
-".mh-place .mh-live:has(.jm.gm){height:calc(100dvh - 118px)}" +
-".mh-place.mh-stage:has(.jm.gm) .mh-head{order:2;position:static;width:auto;height:auto;clip-path:none;overflow:visible;padding:14px 16px 0;background:var(--bg,#FFF9EC);border-top:2px solid var(--line,#14110F)}" +
-".mh-place:has(.jm.gm) .mh-head h1{font-size:22px;line-height:1.2;margin:0 0 8px}.mh-place:has(.jm.gm) .mh-head .hub-lede{font-size:15px;line-height:1.5;display:block;overflow:visible}" +
+"body:has(.mh-stage .jm.gm) .hub-doc{padding:0 16px 48px!important}" +
 // In the app the header and the view switch give way to the same floating controls; the menu
 // they held opens from the round button in the search pill.
 "body.map-view:has(.jm.gm){--map-head:66px}body.map-view:has(.jm.gm) #view-app header.site-header{visibility:hidden}" +
@@ -230,6 +221,10 @@ function mount(host, opts){
       '<div style="background:var(--jm-surface,#fff);color:var(--jm-ink,#14110F);border:2px solid var(--jm-line,#14110F);padding:16px 18px;max-width:340px"><b style="display:block;font-size:15px;margin-bottom:6px">The street map could not load in this browser.</b>' +
       '<a href="' + esc(opts.listHref || "/jobs") + '" style="font-weight:700;color:inherit">See the roles as a list \u2192</a></div></div>';
   }
+
+  // On its own page the map fills the window, so a plain scroll belongs to the page: it is how people reach what is
+  // below. Pinch, ctrl/cmd + scroll, double click and the buttons zoom. In the app the map keeps the wheel.
+  if (opts.page) root.addEventListener("wheel", function(e){ if (!e.ctrlKey && !e.metaKey) e.stopPropagation(); }, { capture: true, passive: true });
 
   function init(){
     if (typeof maplibregl.supported === "function" && !maplibregl.supported()) { failed(); return; }

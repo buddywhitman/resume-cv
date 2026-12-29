@@ -45,6 +45,8 @@ BROWSER_SUITES = [
     "test_source_filter_ui.py",
     # A swipe up opens the employer page, or says so and charges nothing.
     "test_apply_swipe_e2e.py",
+    # The public map is the whole window on every screen; the words come after a scroll.
+    "test_public_map_e2e.py",
     "test_a11y_keyboard_e2e.py",
     "test_detail_pane_e2e.py",
     "test_resume_reimport_confirmation_e2e.py",
