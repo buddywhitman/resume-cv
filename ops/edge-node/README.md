@@ -45,6 +45,7 @@
 | `bin/watchdog.sh` | every 30 min | `/healthz`, fresh jobs in 26h, backup age, disk; emails on a change of state | `watchdog.log`, state `state/watchdog.state` |
 | `bin/housekeeping.sh` | 03:17 daily and boot | catch-up backup if the newest is over 26h old, prunes `.env` backups and old audit rows, rotates `~/ops/logs`, writes `state/backup-status.txt` | `housekeeping.log` |
 | `bin/runner_watchdog.sh` | 09:20 daily and boot | restarts the Actions runner if it died or stopped polling | `~/actions-runner/watchdog.log` |
+| `bin/blog_tick.sh` | every 10 min | puts blog posts that are due on jobs.guaqai.me (docs/blogging.md) | `blog-tick.log` |
 | `bin/notify.sh` | sourced by the above | email via Resend to `ADMIN_EMAIL` (ntfy best-effort) | `notify.log` |
 | crontab lines | 04:30 + 20:30 IST / 03:30 / 09:30 | scrape + role alerts, subscription reconcile, digest emails | `employed-scraper.log`, `employed-role-alerts.log`, `employed-reconcile.log`, `employed-digest.log` |
 | crontab lines | Sun 04:00 | Docker image and build-cache prune | `docker-prune.log` |

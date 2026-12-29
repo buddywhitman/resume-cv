@@ -67,6 +67,7 @@ from blog_data import (
     BLOG_INDEX_JSON,
     BLOG_FEED_XML,
 )
+from blog_data import __file__ as _BLOG_FILE
 from html import escape as _esc
 import api_keys
 import apply_tracking
@@ -15955,6 +15956,47 @@ def llms_full_markdown() -> str:
     return "".join(parts)
 
 
+def _blog_stamp():
+    try:
+        st = os.stat(_BLOG_FILE)
+        return st.st_mtime_ns, st.st_size
+    except OSError:
+        return None
+
+
+_BLOG_LOADED = _blog_stamp()
+
+
+def reload_blog_if_changed() -> bool:
+    """Take up a blog_data.py that ops/edge-node/bin/blog_tick.sh put in place of the running one,
+    so a post goes live without a restart. A file that does not load leaves the posts as they are."""
+    global _BLOG_LOADED
+    now = _blog_stamp()
+    if now is None or now == _BLOG_LOADED:
+        return False
+    _BLOG_LOADED = now                       # a broken file is tried once, not every minute
+    import runpy
+    names = ("BLOG_POSTS", "BLOG_RAW_MARKDOWN", "BLOG_TAGS", "BLOG_CATEGORIES", "BLOG_INDEX_JSON", "BLOG_FEED_XML",
+             "BLOG_SLUGS")
+    try:
+        fresh = runpy.run_path(_BLOG_FILE)
+        fresh = {k: fresh[k] for k in names}
+        if not fresh["BLOG_SLUGS"]:
+            raise ValueError("no posts in it")
+    except Exception as e:
+        log.error("blog posts not reloaded: %s", e)
+        return False
+    globals().update(fresh)
+    log.info("blog posts reloaded: %d live", len(fresh["BLOG_SLUGS"]))
+    return True
+
+
+def _watch_blog_forever(interval: float = 60):
+    while True:
+        time.sleep(interval)
+        reload_blog_if_changed()
+
+
 def _newest_post_day() -> str:
     days = [(BLOG_POSTS.get(s, {}).get("updated_at") or BLOG_POSTS.get(s, {}).get("published_at") or "")[:10]
             for s in BLOG_SLUGS]
@@ -18815,6 +18857,7 @@ def run_server(port=8050):
         threading.Thread(target=_recover_db_pool_forever, daemon=True,
                          name="db-pool-recovery").start()
     threading.Thread(target=_flush_feed_daily_forever, daemon=True).start()
+    threading.Thread(target=_watch_blog_forever, name="blog-watch", daemon=True).start()
     # Open roles in employer workspaces are read from their ATS every 30 minutes (employer_pilot.py).
     threading.Thread(target=employer_pilot.sync_forever, args=(lambda: db_pool,), name="employer-sync",
                      daemon=True).start()

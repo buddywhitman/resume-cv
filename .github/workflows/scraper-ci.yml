@@ -513,7 +513,7 @@ jobs:
           #    restart costs a feed-index load and an intel warm-up; on 2026-12-10 there
           #    were about 15. A commit that changes no deployed file (docs, tests, blog
           #    markdown) or only targets.json (read by the scrape, which opens it fresh
-          #    every run) needs no restart. See docs/deployment/edge_node.md, "CPU budget".
+          #    every run) or blog_data.py (the server reloads it within a minute) needs no restart. See docs/deployment/edge_node.md, "CPU budget".
           RESTART=0
           HANDOFF_CHANGED=0
           cmp -s "$NEW/handoff.py" "$DEST/handoff.py" || HANDOFF_CHANGED=1
@@ -523,7 +523,7 @@ jobs:
           [ "$IMAGE_STATE" = rebuilt ] && RECREATE=1
           cmp -s "$NEW/deployment/docker-compose.yml" "$DEST/deployment/docker-compose.yml" || RECREATE=1
           for f in $FILES; do
-            if ! cmp -s "$NEW/$f" "$DEST/$f" && [ "$f" != targets.json ]; then
+            if ! cmp -s "$NEW/$f" "$DEST/$f" && [ "$f" != targets.json ] && [ "$f" != blog_data.py ]; then
               RESTART=1; echo "changed: $f"
             fi
           done

@@ -63,7 +63,7 @@ for f in $FILES; do
 done
 CHANGED=0; HANDOFF_CHANGED=0
 for f in $FILES; do
-  if ! cmp -s "$NEW/$f" "$DEST/$f" && [ "$f" != targets.json ]; then CHANGED=1; fi
+  if ! cmp -s "$NEW/$f" "$DEST/$f" && [ "$f" != targets.json ] && [ "$f" != blog_data.py ]; then CHANGED=1; fi
 done
 [ -e "$NEW/handoff.py" ] && ! cmp -s "$NEW/handoff.py" "$DEST/handoff.py" && HANDOFF_CHANGED=1
 for f in $FILES; do mkdir -p "$DEST/$(dirname "$f")"; mv -f "$NEW/$f" "$DEST/$f"; done
