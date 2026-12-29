@@ -1300,6 +1300,7 @@ body.detail-open{overflow:hidden}
    shrink below its content, so the overflow surfaced three ancestors up on <html>. */
 .actions{display:flex;gap:9px;margin-top:14px;flex-wrap:wrap}
 .actions .btn{min-width:0}
+#list:empty{display:none}
 .sk{background:var(--surface);border:var(--bd);box-shadow:var(--sh);padding:16px;margin-bottom:16px}
 .sk .bar{height:13px;background:var(--surface-2);border:2px solid var(--line);margin-bottom:10px;animation:sh 1.1s infinite}
 .sk .w1{width:58%}.sk .w2{width:36%}.sk .w3{width:86%}

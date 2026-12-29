@@ -1093,7 +1093,7 @@ body{padding-bottom:76px}
 .hub-links{columns:2;padding-left:18px}.hub-links span{opacity:.7;font-size:12px}
 .hub-place h2{font-size:19px}.hub-place h2 span{font-size:13px;opacity:.7}
 .hub-place p a{display:inline-block;margin:0 12px 6px 0;font-size:14px}
-.hub-meta{font-size:12px;opacity:.75;margin-top:28px}
+.hub-meta{font-size:13px;opacity:.75;margin-top:28px}
 .hub-chips a,.hub-chips span{display:inline-block;margin:0 12px 6px 0;font-size:14px}
 .hub-cos{columns:4;padding-left:18px}.hub-cos span{opacity:.7;font-size:12px}
 @media (max-width:900px){.hub-cos{columns:2}}

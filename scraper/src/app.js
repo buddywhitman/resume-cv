@@ -6822,9 +6822,14 @@ function renderList(){
     $("count").textContent = t("loading");
     // The placeholders are short. Keep the list's height so a redraw cannot throw the reader to the top.
     if (window.scrollY > 0 && box.offsetHeight) box.style.minHeight = box.offsetHeight + "px";
-    box.innerHTML = '<div class="sk"><div class="bar w1"></div><div class="bar w2"></div><div class="bar w3"></div></div>'.repeat(4);
+    var wait = '<div class="sk"><div class="bar w1"></div><div class="bar w2"></div><div class="bar w3"></div></div>'.repeat(4);
+    // The first load waits in its own element: Today's list opens above #list, and placeholders
+    // inside #list were pushed 215px down by it (layout shift 0.13).
+    if (!box.children.length) { $("listWait").innerHTML = wait; $("listWait").hidden = false; }
+    else box.innerHTML = wait;
     return;
   }
+  $("listWait").hidden = true; $("listWait").innerHTML = "";
   // A failed load with nothing to fall back on. Never rendered as an empty result - a
   // 500 used to read "0 jobs · Nothing matches that yet".
   if (state.loadError && !RAW_JOBS.length) {

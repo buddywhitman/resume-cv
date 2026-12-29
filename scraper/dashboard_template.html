@@ -1507,6 +1507,7 @@ body.detail-open{overflow:hidden}
    shrink below its content, so the overflow surfaced three ancestors up on <html>. */
 .actions{display:flex;gap:9px;margin-top:14px;flex-wrap:wrap}
 .actions .btn{min-width:0}
+#list:empty{display:none}
 .sk{background:var(--surface);border:var(--bd);box-shadow:var(--sh);padding:16px;margin-bottom:16px}
 .sk .bar{height:13px;background:var(--surface-2);border:2px solid var(--line);margin-bottom:10px;animation:sh 1.1s infinite}
 .sk .w1{width:58%}.sk .w2{width:36%}.sk .w3{width:86%}
@@ -3903,6 +3904,7 @@ button.gov-hb[aria-pressed=true] .l{font-weight:700}
         <!-- BL-15: Today's list, up to five new exact matches (renderToday). -->
         <div id="todayList" hidden></div>
         <div id="list"></div>
+        <div id="listWait" hidden></div>
         <!-- Cards appended by scrolling are announced here. Without it, a screen-reader
              user gets no signal that anything happened - new content below the reading
              position is silent. -->
@@ -11160,9 +11162,14 @@ function renderList(){
     $("count").textContent = t("loading");
     // The placeholders are short. Keep the list's height so a redraw cannot throw the reader to the top.
     if (window.scrollY > 0 && box.offsetHeight) box.style.minHeight = box.offsetHeight + "px";
-    box.innerHTML = '<div class="sk"><div class="bar w1"></div><div class="bar w2"></div><div class="bar w3"></div></div>'.repeat(4);
+    var wait = '<div class="sk"><div class="bar w1"></div><div class="bar w2"></div><div class="bar w3"></div></div>'.repeat(4);
+    // The first load waits in its own element: Today's list opens above #list, and placeholders
+    // inside #list were pushed 215px down by it (layout shift 0.13).
+    if (!box.children.length) { $("listWait").innerHTML = wait; $("listWait").hidden = false; }
+    else box.innerHTML = wait;
     return;
   }
+  $("listWait").hidden = true; $("listWait").innerHTML = "";
   // A failed load with nothing to fall back on. Never rendered as an empty result - a
   // 500 used to read "0 jobs · Nothing matches that yet".
   if (state.loadError && !RAW_JOBS.length) {

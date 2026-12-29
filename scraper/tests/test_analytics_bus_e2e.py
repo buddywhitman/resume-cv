@@ -54,7 +54,7 @@ async def new_page(browser, consent):
 async def open_feed(page, base):
     await page.goto(base + "/feed?e2e_bypass=1", wait_until="domcontentloaded")
     await page.wait_for_function("!!window.__guaqTest", timeout=20000)
-    await page.wait_for_function("!document.querySelector('#list .sk')", timeout=30000)
+    await page.wait_for_function("!document.querySelector('#s-feed .sk')", timeout=30000)
     # A fresh query, so feed_viewed is not the one fired during load.
     await page.evaluate(f"() => {{ {T}.requery('zz-analytics-probe'); {T}.requery(''); }}")
 

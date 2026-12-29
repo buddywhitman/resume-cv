@@ -835,12 +835,12 @@ MK_CSS = """
 .mk{--up:#0a7a35;--dn:#c0281f;--up-bg:rgba(10,122,53,.14);--dn-bg:rgba(192,40,31,.14);--chip:var(--surface-2,#F3EFE3)}
 :root[data-theme=dark] .mk{--up:#5fe08c;--dn:#ff8078;--up-bg:rgba(95,224,140,.16);--dn-bg:rgba(255,128,120,.16)}
 .mk h1{font-size:clamp(28px,4.4vw,46px);line-height:1.05;margin:6px 0 8px}
-.mk-eyebrow{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin:14px 0 0;color:var(--muted)}
+.mk-eyebrow{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin:14px 0 0;color:var(--muted)}
 .mk-sub{font-size:17px;margin:0 0 14px;color:var(--muted)}
 .mk-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .mk-kpi{border:var(--bd);background:var(--surface);border-radius:12px;padding:12px 14px;min-width:0}
 .mk-kpi b{display:block;font-family:'Bricolage Grotesque',sans-serif;font-size:28px;line-height:1.1}
-.mk-kpi span{font-size:12px;color:var(--muted)}
+.mk-kpi span{font-size:13px;color:var(--muted)}
 .mk-kpi .ix-chart{height:56px;margin-top:4px}
 .mk-kpi b.up{color:var(--up)}.mk-kpi b.dn{color:var(--dn)}
 .mk-tldr{font-size:16px;margin:14px 0 0}
@@ -866,7 +866,7 @@ MK_CSS = """
 .mk-tile h3{margin:0;font-size:16px}
 .mk-tile h4{margin:10px 0 4px;font-size:11px;letter-spacing:.06em;text-transform:uppercase}
 .mk-tile h4.up{color:var(--up)}.mk-tile h4.dn{color:var(--dn)}
-.mk-note{font-size:12px;color:var(--muted);margin:2px 0 0}
+.mk-note{font-size:13px;color:var(--muted);margin:2px 0 0}
 .mk-more{white-space:nowrap;flex:none;font:inherit;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;border:var(--bd);background:transparent;color:var(--text);cursor:pointer}
 .mk-tile ol{list-style:none;margin:0;padding:0}
 .mk-tile li{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"n v" "b b";gap:2px 10px;padding:5px 0}
