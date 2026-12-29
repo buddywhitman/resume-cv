@@ -32,7 +32,7 @@ CRLF, LF = bytes([13, 10]), bytes([10])
 # --------------------------------------------------------------------------------------
 # META: the single source of truth
 # --------------------------------------------------------------------------------------
-VERSION = "1.5.4"
+VERSION = "1.5.5"
 NPM_PACKAGE = "employed-mcp"
 NPM_PIN = "1.5.0"                                   # employed-mcp on npm (1.2.0 first with mcpName; 1.2.1 nullable output schemas; 1.3.0 persona analytics; 1.5.0 one tool per operation)
 SITE = "https://jobs.guaqai.me"
@@ -189,7 +189,6 @@ def openai_artwork() -> dict:
     return {
         "composerIcon": "./assets/icon-192.png",
         "logo": "./assets/logo-square-1024.png",
-        "screenshots": [f"./assets/screenshots/{s}" for s in SCREENSHOTS],
     }
 
 
@@ -451,7 +450,7 @@ def read_norm(path: Path) -> str | None:
 
 # The legacy copies are installed with `npx skills add` next to the CLI, so they keep the
 # pointer to their own references/cli.md (which the plugin copy no longer ships).
-MCP_ONLY_LINE = b"Use the `employed` MCP server tools (hosted at https://jobs.guaqai.me/mcp, signed in with the user's Employed account)."
+MCP_ONLY_LINE = b"Use the `employed` MCP server tools (the hosted connector, signed in with the user's Employed account)."
 LEGACY_LINE = (b"Use the `employed` MCP server tools; if they are not connected, see "
                b"`references/cli.md` for the `npx` command-line fallback.")
 
@@ -505,6 +504,12 @@ def cmd_check() -> int:
         for r in readers:
             print("  " + r)
         return 1
+    words = claude_word_hits()
+    if words:
+        print("words the Claude directory refuses or holds on:")
+        for r in words:
+            print("  " + r)
+        return 1
     images = image_references()
     if images:
         print("public files that name an image (the Claude directory holds the submission):")
@@ -549,7 +554,7 @@ IMAGE_NAME = re.compile(r"[\w-]+\.(png|jpe?g|gif|webp|svg|ico|bmp|mp4|webm|mov|w
 # SUBMISSION.md): the OpenAI ZIP is built from META in cmd_zip, and a second manifest in
 # the public tree would confuse directory validators.
 # screenshots/ and mcp-registry/ are for store forms and `mcp-publisher`, both run from here.
-PUBLIC_EXCLUDE_TOP = {"scripts", "dist", ".git", "node_modules", "chatgpt", "dsh", "zcode",
+PUBLIC_EXCLUDE_TOP = {"claude", "scripts", "dist", ".git", "node_modules", "chatgpt", "dsh", "zcode",
                       "screenshots", "mcp-registry"}
 # llms-install.md tells an agent to edit a host's config and auto-approve tools, and smithery.yaml
 # runs an npm package: the Claude directory holds either for a person (2026-12-25).
@@ -576,6 +581,45 @@ def public_files() -> list[Path]:
 # user types into that host's own config form, never one read from their machine.
 CREDENTIAL_NAMING_OK = {"smithery.yaml", "mcp-registry/server.json"}
 CREDENTIAL_PATTERN = re.compile(rb"GUAQ_API_KEY|API_KEY|\$\{?[A-Z_]*(KEY|TOKEN|SECRET)")
+
+
+def claude_files() -> dict[str, Path]:
+    """What employed-plugins `main` holds: the Claude directory reads every file of the repository
+    and refuses or holds on words, so nothing but the plugin itself goes there. Every other host's
+    manifest and doc is on the `hosts` branch (public_files)."""
+    out = {rel: ROOT / rel for rel in (".claude-plugin/plugin.json", ".claude-plugin/marketplace.json",
+                                       ".mcp.json", "LICENSE")}
+    out["README.md"] = ROOT / "claude" / "README.md"
+    out[".gitattributes"] = ROOT / "claude" / "gitattributes"
+    for p in sorted((ROOT / "skills").rglob("*")):
+        if p.is_file():
+            out[p.relative_to(ROOT).as_posix()] = p
+    return out
+
+
+# The portal's findings of 2026-12-25 and its pre-submission checklist: install steps, shell
+# commands, package manager names, $VARIABLES, settings, credential and agent file names, hook
+# names, CLI options, character codes.
+CLAUDE_BANNED = re.compile(
+    r"\b(npm|npx|pnpm|yarn|bunx|pip|pipx|uvx|brew|curl|wget|winget|scoop|sudo|git|CLI)\b"
+    r"|\b[Ii]nstall\w*|\$[A-Za-z_{(]|(mcp|settings|plugin|hooks)\.json|\.env\b"
+    r"|\b(CLAUDE|AGENTS)\.md\b|SessionStart|PreToolUse|PostToolUse|(?<![\w-])--[A-Za-z]|&#|```"
+    r"|\bAPI[ _-]?[Kk]ey")
+# Web addresses only stay in the README and in the manifests' link fields.
+CLAUDE_ADDRESS = re.compile(r"https?://|/v1/|\b[\w-]+\.(com|me|io|ai|org|top)\b")
+ADDRESS_OK = {"README.md", "LICENSE", ".mcp.json", ".claude-plugin/plugin.json",
+              ".claude-plugin/marketplace.json"}
+
+
+def claude_word_hits() -> list[str]:
+    hits = []
+    for rel, p in claude_files().items():
+        text = p.read_text(encoding="utf-8")
+        found = [m.group(0) for m in CLAUDE_BANNED.finditer(text)]
+        if rel not in ADDRESS_OK:
+            found += [m.group(0) for m in CLAUDE_ADDRESS.finditer(text)]
+        hits += [f"{rel}: {w}" for w in sorted(set(found))]
+    return hits
 
 
 def credential_readers() -> list[str]:
@@ -651,8 +695,6 @@ def cmd_zip() -> int:
         add_file(z, "LICENSE", license_)
         for a in ("logo.png", "logo-square-1024.png", "icon-192.png", "icon-512.png"):
             add_file(z, f"assets/{a}", (ROOT / "assets" / a).read_bytes())
-        for s in SCREENSHOTS:
-            add_file(z, f"assets/screenshots/{s}", (ROOT / "assets" / "screenshots" / s).read_bytes())
         # The skills carry no npx/API-key fallback any more (it lives with the CLI in
         # scraper/skills): OpenAI's scan flagged a skill telling the model to run a downloaded
         # package, and the Claude lint a skill reading a key from the user's machine.

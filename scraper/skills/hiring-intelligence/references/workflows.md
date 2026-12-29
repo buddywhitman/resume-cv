@@ -1,6 +1,6 @@
 # Workflows per audience
 
-Run `GET /v1/intel` or `lm_meta` first: it shows what this seat may call and the presets and limits. Filters from `endpoints.md` narrow every step; keep them identical across steps so numbers reconcile.
+Call `intel_vocabularies` (`lm_meta`) first: it shows the presets and limits. Filters from [the endpoint reference](endpoints.md) narrow every step; keep them identical across steps so numbers reconcile.
 
 ## Universities
 
@@ -30,6 +30,6 @@ Run `GET /v1/intel` or `lm_meta` first: it shows what this seat may call and the
 
 1. `tickers` to see mapped tickers, then `series entity=T:NVDA dim=total` (or `dim=country|function|skill`).
 2. `compare entity=T:NVDA,T:AMD` (up to 8) and `movers group=ticker|sector|cap_band` for who is surging; keep `min_base` so thin bases are not ranked.
-3. `earnings entity=...` for hiring before reports next to the price reaction (descriptive only). `lifecycle entity=...` for days open and repost rate.
+3. `earnings entity=...` for hiring before reports next to the share move (descriptive only). `lifecycle entity=...` for days open and repost rate.
 4. `visa_breaks country=*` or `at=YYYY-MM-DD`: report shift, p-value and the `coverage` field; a break coinciding with our own board or re-tag events is not policy.
 5. Same-store caveat every time: indices exclude boards we added or repaired. Point in time: figures are as of the call (`as_of`) over the `days` window you asked for; do not extend them beyond that window or back-fill a period the series does not cover.

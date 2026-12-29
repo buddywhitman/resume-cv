@@ -24,9 +24,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build  # noqa: E402
 
 TARGETS = {
-    "plugins": (build.PUBLIC_REPO + ".git",
-                lambda: {p.relative_to(build.ROOT).as_posix(): p for p in build.public_files()}),
-    "dsh": (build.DSH_REPO + ".git", build.dsh_files),
+    # name: (repository, branch, files). `main` is what the Claude directory reads.
+    "plugins": (build.PUBLIC_REPO + ".git", "main", build.claude_files),
+    "hosts": (build.PUBLIC_REPO + ".git", "hosts",
+              lambda: {p.relative_to(build.ROOT).as_posix(): p for p in build.public_files()}),
+    "dsh": (build.DSH_REPO + ".git", "main", build.dsh_files),
 }
 
 
@@ -47,19 +49,21 @@ def main() -> int:
     names = list(TARGETS) if args.repo == "all" else [args.repo]
     for name in names:
         print(f"== {name}")
-        remote, files = TARGETS[name]
-        if sync(remote, files(), args.push, args.message) != 0:
+        remote, branch, files = TARGETS[name]
+        if sync(remote, branch, files(), args.push, args.message) != 0:
             return 1
     return 0
 
 
-def sync(remote: str, files: dict, push: bool, message: str | None) -> int:
+def sync(remote: str, branch: str, files: dict, push: bool, message: str | None) -> int:
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp) / "repo"
         r = git("clone", "--quiet", remote, str(work), cwd=tmp, check=False)
         if r.returncode != 0:
             print("clone failed (does the repository exist and do you have access?):", r.stderr.strip())
             return 1
+        if git("checkout", "--quiet", branch, cwd=work, check=False).returncode != 0:
+            git("checkout", "--quiet", "-b", branch, cwd=work)      # first push of the branch
         for p in work.iterdir():
             if p.name == ".git":
                 continue
@@ -79,7 +83,7 @@ def sync(remote: str, files: dict, push: bool, message: str | None) -> int:
             return 0
         msg = message or f"Sync plugin bundle v{build.VERSION} from buddywhitman/resume-cv"
         git("commit", "--quiet", "-m", msg, cwd=work)
-        out = git("push", "--quiet", "origin", "HEAD:main", cwd=work, check=False)
+        out = git("push", "--quiet", "origin", f"HEAD:{branch}", cwd=work, check=False)
         if out.returncode != 0:
             print("push failed:", out.stderr.strip())
             return 1
