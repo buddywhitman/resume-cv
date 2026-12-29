@@ -8,10 +8,11 @@ These posts live in **this repo** (`buddywhitman/resume-cv`). The separate guaqa
 
 1. A post is a Markdown file `scraper/content/blogs/YYYY-MM-DD-<slug>.md` with YAML frontmatter.
 2. `python scraper/scripts/maintenance/build_blogs.py` validates every post against `scraper/schemas/blog_post.schema.json` and compiles them into `scraper/blog_data.py`. A post whose `published_at` is in the future is withheld from that build.
-3. `.github/workflows/blog-publish.yml` runs twice an hour (minutes 7 and 37; GitHub skips scheduled runs under load, so one slot is not enough) on the edge-node self-hosted runner. It checks out `main` fresh (no `git pull` needed on the edge node) and rebuilds `blog_data.py`. When the newest due post is not live yet, it deploys the rebuilt file with `EDGE_LOCAL=1 scripts/deploy_manual.sh` and pings IndexNow and WebSub. It pushes nothing: `main` is protected and only takes releases from `beta`, so the rebuild is committed in the runner's throwaway checkout only (the deploy script ships HEAD). CI's deploy job runs the same rebuild before shipping a release, so a release never takes a published post down.
-4. When nothing is due the run ends with "Nothing due". When no scheduled posts remain it also raises the warning "Blog queue empty".
+3. **Merging needs nobody.** A pull request from a `content/...` branch of this repository merges by itself when its checks pass (`.github/workflows/blog-automerge.yml`), if it only adds or edits files in `scraper/content/blogs/` and its `blog_data.py` is exactly what the builder makes from them (`scripts/blog_pr_check.py`). Anything else in it, a deleted post, a draft or a fork is left for a person.
+4. **Publishing needs nobody.** The edge node's cron runs `ops/edge-node/bin/blog_tick.sh` every 10 minutes. It reads the posts on `main`, builds the ones that are due, and replaces `blog_data.py` on the live site. The server reloads the file within a minute (`reload_blog_if_changed` in `dashboard.py`), so a post costs no deploy and no restart. Then it pings IndexNow and WebSub. An edited post goes out the same way.
+5. `.github/workflows/blog-publish.yml` runs the same script when GitHub starts it (set for twice an hour, in practice hours apart) and after every deploy of `main`. It opens a `blog-alert` issue if publishing fails.
 
-A post is therefore live within about 30 minutes of its `published_at`.
+A post is therefore live within about 11 minutes of its `published_at`. A deploy runs the same build before shipping a release, so a release never takes a published post down.
 
 ## Adding a post (anyone with push access to resume-cv)
 
@@ -19,12 +20,12 @@ A post is therefore live within about 30 minutes of its `published_at`.
 2. SEO limits (the build refuses violations): a `title` over 60 characters needs `seo_title` (max 60); a `description` outside 25-160 characters needs `seo_description`.
 3. Do not invent metrics. State only what the data supports.
 4. Validate locally: `python scraper/scripts/maintenance/build_blogs.py`.
-5. Commit the `.md` and the regenerated `scraper/blog_data.py` and open a PR into `beta` (`content(blog): ...`). A future-dated post can merge any time: the publish job puts it live at its `published_at` without waiting for a release, as long as the release carrying its `.md` and `blog_data.py` has reached `main`.
-6. Check the next hourly run: `gh run list --repo buddywhitman/resume-cv --workflow blog-publish.yml`.
+5. Commit the `.md` and the regenerated `scraper/blog_data.py` on a branch named `content/<something>` and open a PR into `main` (`content(blog): ...`). It merges when its checks pass; a future-dated post waits for its time.
+6. If it does not merge, the `Merge blog posts` run on the Actions page says why.
 
 ## Troubleshooting
 
-- **Post not live after its date:** check the latest `Publish scheduled blog posts` run. If `EDGE_RUNNER_ONLINE` is not `true` the job is skipped; if the build failed, the log names the frontmatter error.
+- **Post not live after its date:** check `~/ops/logs/blog-tick.log` on the edge node, then the latest `Publish scheduled blog posts` run, which runs the same script (skipped when `EDGE_RUNNER_ONLINE` is not `true`). If the build failed, the log names the frontmatter error. "Live but not on main" means the site has a post that `main` lacks: merge it, or deploy `main`.
 - **Push rejected or repo not found:** confirm the right repo. Access to `buddywhitman/guaq-ai` is separate from resume-cv.
 - **IndexNow 422:** the key may contain only letters, digits and dashes (fixed in #255).
 
