@@ -20650,8 +20650,8 @@ async function bootApp(){
   // shell as the existing dev_admin identity (same fallback identity /api/jobs and
   // friends already use for any unauthenticated request). Doesn't widen what's
   // reachable: those endpoints never checked a real session token to begin with.
-  // A demo link (/demo/<token>, beta only): no sign-in; the server reads the read-only cookie it set.
-  if (new URLSearchParams(location.search).get("demo") === "1" && STAFF_INTEL) {
+  // A demo link (/demo/<token>) lands here: no sign-in, its own read-only data route (demo_links.py).
+  if (location.pathname === "/demo/workspace") {
     $("view-landing").style.display = "none";
     enterIntel();
     return;

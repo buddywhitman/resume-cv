@@ -21,7 +21,7 @@ Every variable the code reads (202; 73 explained nowhere else yet). Defaults are
 | `ANALYTICS_AXIOM_ONLY` | "feed_served,filter_applied" | analytics.py | docs/observability.md |
 | `APPLY_LINK_SECRET` | (none) | apply_tracking.py | - |
 | `APPLY_SIGNIN_GATE` | "1" | map_hubs.py | docs/dashboard.md, docs/observability.md |
-| `APP_CHANNEL` | ""; "production"; (none) | dashboard.py, demo_links.py, employer_pilot.py | docs/deployment/beta.md |
+| `APP_CHANNEL` | "production"; (none) | dashboard.py, employer_pilot.py | docs/deployment/beta.md |
 | `APP_ENV` | "production" | axiom_sink.py | - |
 | `APP_VERSION` | "unknown" | axiom_sink.py | - |
 | `AXIOM_DATASET` | ""; "employed-server" | axiom_sink.py, ops_integrations.py | scraper/env.example |
@@ -121,7 +121,7 @@ Every variable the code reads (202; 73 explained nowhere else yet). Defaults are
 | `HUB_STATEMENT_TIMEOUT_MS` | "15000" | dashboard.py | docs/dashboard.md |
 | `INDEXNOW_DISABLED` | "" | job_hubs.py | - |
 | `INDEXNOW_KEY` | "employed-indexnow-4a8b792c68f1418e9508bf0304d44549" | dashboard.py, scripts/maintenance/ping_indexnow.py | docs/adr/029-automated-seo-geo-blog-infrastructure.md |
-| `INTEL_CONCURRENCY` | "2" | dashboard.py | docs/dashboard.md |
+| `INTEL_CONCURRENCY` | "2" | dashboard.py | docs/dashboard.md, docs/demo-links.md |
 | `INTEL_REQUEST_DEADLINE` | "25" | dashboard.py | - |
 | `INTEL_SEAT_MAX` | "6" | dashboard.py | docs/dashboard.md |
 | `JAZZHR_CONCURRENCY` | str(SCRAPE_CONCURRENCY | scraper.py | docs/ARCHITECTURE.md, docs/ingestion.md |

@@ -830,6 +830,32 @@ _INTEL_BUSY = {"error": "busy", "retry_after": 10,
                "message": "Many analyses are running right now. Retry in a few seconds."}
 
 
+class _Lane:
+    """Whose resources an answer is computed with. Customers and staff share LIVE; demo links have
+    their own connections (a database role that can read public tables only), one slot and their own
+    stored answers, so a demo can neither read an account, hold up a customer nor leave an answer the
+    live side would serve (demo_links.py)."""
+
+    def __init__(self, name: str, slots, prefix: str = ""):
+        self.name, self._slots, self.prefix = name, slots, prefix
+
+    @property
+    def slots(self):
+        return self._slots if self.prefix else INTEL_SLOTS
+
+    @property
+    def pool(self):
+        return demo_links.pool() if self.prefix else db_pool
+
+    def ttl(self, sub: str) -> int:
+        """How long an answer is fresh. A demo's stay a day: the panel moves once a day."""
+        return 24 * 3600 if self.prefix else INTEL_TTL[sub]
+
+
+LIVE = _Lane("live", None)
+DEMO = _Lane("demo", threading.BoundedSemaphore(1), "demo:")
+
+
 def _intel_store(key: str, payload, ttl: int):
     set_cached_response(key, payload, ttl_seconds=ttl)
     with _intel_stale_lock:
@@ -847,13 +873,14 @@ def _intel_stale_get(key: str):
     return None
 
 
-def _intel_timed(conn, sub: str, query: dict):
+def _intel_timed(conn, sub: str, query: dict, lane: _Lane = LIVE):
     """_intel_compute under a per-statement time limit."""
     def limit(ms):
         if conn is not None:
             with conn.cursor() as cur:
                 cur.execute("SET statement_timeout = %s", (ms,))
-    limit(INTEL_STATEMENT_TIMEOUT_MS)
+    if lane is LIVE:                            # a demo connection carries its own, lower limit
+        limit(INTEL_STATEMENT_TIMEOUT_MS)
     try:
         return _intel_compute(conn, sub, query)
     except Exception:
@@ -861,29 +888,31 @@ def _intel_timed(conn, sub: str, query: dict):
             conn.rollback()
         raise
     finally:
-        limit(0)
+        if lane is LIVE:
+            limit(0)
 
 
-def _intel_refresh(sub: str, query: dict, key: str):
+def _intel_refresh(sub: str, query: dict, key: str, lane: _Lane = LIVE):
     """Rebuild one expired answer off the request path. Skips when someone else is already
     on it or every slot is taken: the stale answer stays good until a later request."""
+    key = lane.prefix + key
     flight = _single_flight(key)
-    if not db_pool or not flight.acquire(blocking=False):
+    if not lane.pool or not flight.acquire(blocking=False):
         return
     try:
-        if get_cached_response(key) is not None or not INTEL_SLOTS.acquire(blocking=False):
+        if get_cached_response(key) is not None or not lane.slots.acquire(blocking=False):
             return
         try:
-            conn = db_pool.getconn()
+            conn = lane.pool.getconn()
             try:
-                payload = _intel_timed(conn, sub, query)
+                payload = _intel_timed(conn, sub, query, lane)
                 if payload is not None:
-                    _intel_store(key, payload, INTEL_TTL[sub])
+                    _intel_store(key, payload, lane.ttl(sub))
                 conn.commit()
             finally:
-                db_pool.putconn(conn)
+                lane.pool.putconn(conn)
         finally:
-            INTEL_SLOTS.release()
+            lane.slots.release()
     except Exception as e:
         log.warning(f"intel refresh {sub}: {e}")
     finally:
@@ -897,7 +926,7 @@ def _note(state: str):
     _intel_tls.state = state
 
 
-def intel_peek(sub: str, query: dict):
+def intel_peek(sub: str, query: dict, lane: _Lane = LIVE):
     """(state, payload) when the answer is already in memory ("hit": fresh, "stale": expired
     but served while one background thread rebuilds it), else None. Never touches the database,
     so a bootstrap can answer every cached card without checking out a connection."""
@@ -905,17 +934,21 @@ def intel_peek(sub: str, query: dict):
         return None
     query = _canon_query(query)
     key = intel_cache_key(sub, query)
-    hit = get_cached_response(key, ttl_seconds=INTEL_TTL[sub])
-    if hit is not None:
-        return "hit", hit
-    stale = _intel_stale_get(key)
-    if stale is not None:
-        threading.Thread(target=_intel_refresh, args=(sub, query, key), daemon=True).start()
-        return "stale", stale
+    # A demo reads the live side's answers first (the same public statistics), then its own.
+    keys = (key, lane.prefix + key) if lane.prefix else (key,)
+    for k in keys:
+        hit = get_cached_response(k)
+        if hit is not None:
+            return "hit", hit
+    for k in keys:
+        stale = _intel_stale_get(k)
+        if stale is not None:
+            threading.Thread(target=_intel_refresh, args=(sub, query, key, lane), daemon=True).start()
+            return "stale", stale
     return None
 
 
-def intel_cached(conn, sub: str, query: dict):
+def intel_cached(conn, sub: str, query: dict, lane: _Lane = LIVE):
     """(status, payload) for one /api/intel/<sub> read, from the cache when it can be.
 
     Single-flight per key, so five tabs opening the same view cost one query."""
@@ -933,22 +966,23 @@ def intel_cached(conn, sub: str, query: dict):
                              "message": "The live index is still building; retry in a minute."}
             raise
     query = _canon_query(query)
-    peek = intel_peek(sub, query)
+    peek = intel_peek(sub, query, lane)
     if peek is not None:
         _note(peek[0])
-        _intel_remember(sub, query)
+        if lane is LIVE:
+            _intel_remember(sub, query)
         return 200, peek[1]
-    key = intel_cache_key(sub, query)
+    key = lane.prefix + intel_cache_key(sub, query)
     _note("miss")
     with _single_flight(key):
-        hit = get_cached_response(key, ttl_seconds=INTEL_TTL[sub])
+        hit = get_cached_response(key, ttl_seconds=lane.ttl(sub))
         if hit is not None:
             _note("hit")
             return 200, hit
-        if not INTEL_SLOTS.acquire(timeout=INTEL_QUEUE_WAIT):
+        if not lane.slots.acquire(timeout=INTEL_QUEUE_WAIT):
             return 503, dict(_INTEL_BUSY)
         if db_pool:
-            return _intel_build_with_deadline(sub, query, key)      # owns (and releases) the slot
+            return _intel_build_with_deadline(sub, query, key, lane)      # owns (and releases) the slot
         try:
             payload = _intel_timed(conn, sub, query)
         except LookupError as e:
@@ -963,7 +997,7 @@ def intel_cached(conn, sub: str, query: dict):
                              "message": "The live index is still building; retry in a minute."}
             raise
         finally:
-            INTEL_SLOTS.release()
+            lane.slots.release()
         if payload is None:
             return 404, {"error": f"Unknown intel endpoint {sub!r}."}
         _intel_store(key, payload, INTEL_TTL[sub])
@@ -991,18 +1025,19 @@ _intel_building: dict = {}          # key -> (done Event, box)
 _intel_building_lock = threading.Lock()
 
 
-def _intel_build_thread(sub: str, query: dict, key: str, box: dict, done):
+def _intel_build_thread(sub: str, query: dict, key: str, box: dict, done, lane: _Lane = LIVE):
     """Compute one answer on a pooled connection; always releases the slot it was handed."""
     conn = None
     try:
-        conn = db_pool.getconn()
-        payload = _intel_timed(conn, sub, query)
+        conn = lane.pool.getconn()
+        payload = _intel_timed(conn, sub, query, lane)
         box["payload"] = payload
         if payload is not None:
-            _intel_store(key, payload, INTEL_TTL[sub])
-            _intel_remember(sub, query)
+            _intel_store(key, payload, lane.ttl(sub))
+            if lane is LIVE:
+                _intel_remember(sub, query)
             try:
-                _snapshot_save(conn, key, payload)
+                _snapshot_save(conn if lane is LIVE else None, key, payload)
             except Exception as e:
                 log.warning("intel snapshot %s: %s", sub, e)
         conn.commit()
@@ -1018,17 +1053,17 @@ def _intel_build_thread(sub: str, query: dict, key: str, box: dict, done):
     finally:
         if conn is not None:
             try:
-                db_pool.putconn(conn)
+                lane.pool.putconn(conn)
             except Exception:
                 pass
-        INTEL_SLOTS.release()
+        lane.slots.release()
         with _intel_building_lock:
             _intel_building.pop(key, None)
         done.set()
 
 
-def _intel_build_with_deadline(sub: str, query: dict, key: str):
-    """(status, payload) for a cold answer. The caller holds an INTEL_SLOTS seat, which the build
+def _intel_build_with_deadline(sub: str, query: dict, key: str, lane: _Lane = LIVE):
+    """(status, payload) for a cold answer. The caller holds one of the lane's slots, which the build
     thread gives back; a build already running for this key is joined instead of repeated."""
     import threading as _t
     with _intel_building_lock:
@@ -1037,10 +1072,10 @@ def _intel_build_with_deadline(sub: str, query: dict, key: str):
             done, box = _t.Event(), {}
             _intel_building[key] = (done, box)
     if running is not None:
-        INTEL_SLOTS.release()           # joined someone else's build: no seat needed
+        lane.slots.release()           # joined someone else's build: no seat needed
         done, box = running
     else:
-        _t.Thread(target=_intel_build_thread, args=(sub, query, key, box, done), daemon=True).start()
+        _t.Thread(target=_intel_build_thread, args=(sub, query, key, box, done, lane), daemon=True).start()
     if not done.wait(INTEL_REQUEST_DEADLINE):
         return 503, dict(_INTEL_BUSY)
     err = box.get("error")
@@ -1088,10 +1123,12 @@ def seat_leave(identity: str):
 
 INTEL_BATCH_MAX = 24
 INTEL_BATCH_DEADLINE = 8.0      # a card still computing after this is told "pending" and re-asked alone
-_batch_pool = None
+_batch_pools: dict = {}         # lane name -> its worker threads
 
 
-def _batch_compute(sub: str, q: dict):
+def _batch_compute(sub: str, q: dict, lane: _Lane = LIVE):
+    if lane is not LIVE:                    # the build takes the lane's own connection
+        return intel_cached(None, sub, q, lane)
     conn = db_pool.getconn()
     try:
         return intel_cached(conn, sub, q)
@@ -1103,29 +1140,51 @@ def _batch_compute(sub: str, q: dict):
         db_pool.putconn(conn)
 
 
-def intel_batch(requests: list):
+def workspace_state(saved: dict, shared, role: str, seat_ent, demo=None) -> dict:
+    """What GET settings answers: the caller's settings, and what this seat may see and do.
+    `locked` seats see one audience; staff (locked False) keep every workspace."""
+    seat, aud = seat_ent or {}, (seat_ent or {}).get("audience")
+    pending = seat_ent is not None and not aud and not demo
+    return {"settings": saved,
+            # A university's own programmes, shared by its seats; None for everyone else.
+            "edu": shared,
+            "role": role,
+            "audience": aud,
+            "persona": orgs.AUDIENCE_PERSONA.get(aud),
+            "audience_label": orgs.AUDIENCE_LABELS.get(aud),
+            "locked": seat_ent is not None and not (demo and not aud),
+            "demo": {"label": demo["label"]} if demo else None,
+            # What this seat may do beyond reading. Staff may do both.
+            "seat_role": seat.get("seat_role"),
+            "can": {a: seat_ent is None or orgs.role_can(seat.get("seat_role"), a) for a in ("export", "manage_keys")},
+            # How far back this seat's plan reads (None: all of it).
+            "history_days": seat.get("intel_history_days"),
+            "pending": pending,
+            "pending_message": audience_access.PENDING_MESSAGE if pending else None}
+
+
+def intel_batch(requests: list, lane: _Lane = LIVE):
     """{request string: {status, cache, data}} for up to INTEL_BATCH_MAX already-gated
     (sub, query) pairs. Cached cards are answered from memory without a connection; the cold
     ones run in parallel (bounded by INTEL_SLOTS) and anything still running at the deadline
     comes back as 202/pending so the first paint is never held by the slowest card."""
     import concurrent.futures as cf
-    global _batch_pool
     out, cold = {}, {}
     for raw, sub, q in requests:
-        peek = intel_peek(sub, q)
+        peek = intel_peek(sub, q, lane)
         if peek is not None:
             out[raw] = {"status": 200, "cache": peek[0], "data": peek[1]}
         elif sub in INTEL_FAST:
-            st, payload = intel_cached(None, sub, q)
+            st, payload = intel_cached(None, sub, q, lane)
             out[raw] = {"status": st, "cache": "fast", "data": payload}
         else:
             cold[raw] = (sub, q)
     if cold:
-        if _batch_pool is None:
-            _batch_pool = cf.ThreadPoolExecutor(max_workers=8, thread_name_prefix="intel-batch")
+        pool_ = _batch_pools.get(lane.name) or _batch_pools.setdefault(lane.name, cf.ThreadPoolExecutor(
+            max_workers=8 if lane is LIVE else 3, thread_name_prefix=f"intel-batch-{lane.name}"))
         # At most INTEL_SEAT_MAX cold cards per batch; the rest are told "pending" and re-asked one by one,
         # where the per-seat in-flight cap applies.
-        futs = {raw: _batch_pool.submit(_batch_compute, sub, q) for raw, (sub, q) in list(cold.items())[:INTEL_SEAT_MAX]}
+        futs = {raw: pool_.submit(_batch_compute, sub, q, lane) for raw, (sub, q) in list(cold.items())[:INTEL_SEAT_MAX]}
         for raw in list(cold)[INTEL_SEAT_MAX:]:
             out[raw] = {"status": 202, "cache": "pending", "data": {"pending": True, "retry_after": 3}}
         cf.wait(list(futs.values()), timeout=INTEL_BATCH_DEADLINE)
@@ -1449,8 +1508,10 @@ INTEL_BOOT_VIEWS = [
 INTEL_WARM_QUERIES = list(INTEL_WARM_QUERIES) + [v for v in INTEL_BOOT_VIEWS if v not in INTEL_WARM_QUERIES]
 # A warmed answer must outlive the gap to the next warm pass (the sleep plus the pass
 # itself), or views with a short INTEL_TTL are cold again for most of every cycle.
-INTEL_WARM_INTERVAL = 900
-INTEL_WARM_MIN_TTL = 3 * 3600        # the panel moves once a scrape; a pass only fills what is missing or expired
+# At startup, then once a day (owner, 29 Dec 2026: nothing that is not critical runs more often). The
+# panel gets one new day a day, and a view older than its TTL is still served while it is rebuilt.
+INTEL_WARM_INTERVAL = 24 * 3600
+INTEL_WARM_MIN_TTL = 24 * 3600       # a pass only fills what is missing or expired
 
 
 # Computed answers outlive a restart: the warm loop writes each one here, and a fresh process loads
@@ -1462,6 +1523,14 @@ _SNAPSHOT_DDL = """CREATE TABLE IF NOT EXISTS intel_snapshots (
 
 
 def _snapshot_save(conn, key: str, payload):
+    if conn is None:                        # a demo's own connection cannot write: use a live one, for this only
+        if not db_pool:
+            return
+        conn = db_pool.getconn()
+        try:
+            return _snapshot_save(conn, key, payload)
+        finally:
+            db_pool.putconn(conn)
     try:
         with conn.cursor() as cur:
             cur.execute(_SNAPSHOT_DDL)
@@ -1530,6 +1599,31 @@ def _warm_intel_once():
         db_pool.putconn(conn)
 
 
+def _warm_demo_once():
+    """Have the answers of the live demo links ready: a prospect opens one days after it was made.
+    With the demo's own connection and slot, one at a time, and only what is older than a day."""
+    if not (db_pool and demo_links.enabled()):
+        return
+    conn = db_pool.getconn()
+    try:
+        views = demo_links.views(conn)
+    finally:
+        db_pool.putconn(conn)
+    for raw in views:
+        sub, _, qs = raw.partition("?")
+        q = _canon_query(urllib.parse.parse_qs(qs))
+        if sub not in INTEL_TTL or sub in INTEL_FAST:
+            continue
+        key = intel_cache_key(sub, q)
+        with _intel_stale_lock:
+            ages = [time.time() - _intel_stale[k][1] for k in (key, DEMO.prefix + key) if k in _intel_stale]
+        if ages and min(ages) < 20 * 3600:
+            continue
+        status, _payload = intel_cached(None, sub, q, DEMO)
+        if status != 200:
+            log.info("demo view %s: %s", raw[:80], status)
+
+
 def _warm_intel_forever(interval=INTEL_WARM_INTERVAL, first_delay=60):
     try:
         log.info("intel snapshots loaded: %d", load_intel_snapshots())
@@ -1539,6 +1633,7 @@ def _warm_intel_forever(interval=INTEL_WARM_INTERVAL, first_delay=60):
     while True:
         try:
             _warm_intel_once()
+            _warm_demo_once()
         except Exception as e:  # never let the warmer die
             log.warning(f"intel warmer: {e}")
         time.sleep(interval)
@@ -7373,8 +7468,6 @@ class DashboardHandler(BaseHTTPRequestHandler):
             return None, (403, INTEL_FORBIDDEN)
         if seat_ent is None:                                   # staff and local development: a list of their own
             return edu_employers.desk(None, clerk_id), None
-        if seat_ent.get("demo"):                               # an empty, read-only list of its own
-            return {**edu_employers.desk(None, "demo:" + seat_ent["demo"]["id"]), "can_write": False}, None
         if seat_ent.get("audience") != "university":
             return None, (403, {"error": "audience_forbidden", "message": "This list is part of the universities workspace."})
         seat = org_membership(conn, clerk_id, org_key)
@@ -7388,7 +7481,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
     @staticmethod
     def edu_seat(cur, seat_ent, clerk_id: str):
         """The rights of a university seat over its organisation's programmes (edu_shared.may), or None for
-        anyone else: staff, demo links and the other audiences have no shared programmes."""
+        anyone else: staff and the other audiences have no shared programmes."""
         if not seat_ent or seat_ent.get("audience") != "university" or not seat_ent.get("member_id"):
             return None
         return edu_shared.seat_of(cur, seat_ent["member_id"], clerk_id)
@@ -7445,41 +7538,132 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 # audience_access reads it from here, and `seat_ent is None` means staff.
                 return ("analyst", dict(seat.get("entitlements") or {}, audience=audience,
                                         seat=True, seat_role=seat["role"], member_id=seat["member_id"]), False)
-        if not (org_key or workspace):
-            link = self.demo_link(conn)
-            if link:
-                return "analyst", demo_links.entitlements(link), False
         return ("analyst" if ENABLE_DEV_BYPASS and not (org_key or workspace) else None), None, False
 
-    def demo_link(self, conn):
-        """The demo link this visitor's cookie names, if it is still live (demo_links.py)."""
-        if not demo_links.enabled():
+    def intel_batch_reply(self, seat_ent, role: str, query: dict, lane: _Lane = LIVE) -> list:
+        """Every card of one tab in a single request (iaGet coalesces them): the audience gate and
+        the trial cap run per card, exactly as for a single read. Returns the cards let through."""
+        reqs = []
+        for raw in query.get("r", [])[:INTEL_BATCH_MAX]:
+            sub_i, _, qs_i = raw.partition("?")
+            sub_i = sub_i.strip("/")
+            if sub_i in ("batch", "settings") or sub_i not in INTEL_TTL:
+                continue
+            q_i = {k: v for k, v in urllib.parse.parse_qs(qs_i).items() if k != "clerk_id"}
+            q_i, refused_i = self.intel_seat_checks(seat_ent, sub_i, q_i)
+            reqs.append((raw, sub_i, q_i) if not refused_i else (raw, None, refused_i))
+        done = intel_batch([r for r in reqs if r[1]], lane)
+        for raw, sub_i, refused_i in reqs:
+            if sub_i is None:
+                done[raw] = {"status": refused_i[0], "cache": "none", "data": refused_i[1]}
+        states = {v["cache"] for v in done.values()}
+        ok_all = all(v["status"] == 200 for v in done.values())
+        _note("hit" if states <= {"hit", "stale", "fast"} else "miss")
+        self.send_json({"items": done, "_role": role},
+                       cache_control="private, max-age=60, stale-while-revalidate=600" if ok_all else None)
+        return [raw for raw, sub_i, _q in reqs if sub_i]
+
+    # ---- Demo links (demo_links.py): their own address, cookie, routes, database role and capacity ----
+
+    def demo_token(self) -> str:
+        m = re.search(r"(?:^|;\s*)%s=([A-Za-z0-9_-]{20,80})(?:;|$)" % demo_links.COOKIE, self.headers.get("Cookie", ""))
+        return m.group(1) if m else ""
+
+    def _demo_db(self, fn, *args, **kw):
+        """`fn(conn, ...)` on a live connection: the link's own row is the one thing a demo's role cannot read."""
+        if not db_pool:
             return None
-        m = re.search(r"(?:^|;\s*)%s=([A-Za-z0-9_-]{20,80})" % demo_links.COOKIE, self.headers.get("Cookie", ""))
-        return demo_links.lookup(conn, m.group(1)) if m else None
+        conn = db_pool.getconn()
+        try:
+            return fn(conn, *args, **kw)
+        finally:
+            db_pool.putconn(conn)
+
+    def demo_expired(self) -> None:
+        self.send_html("<!doctype html><meta charset=utf-8><meta name=robots content=noindex><title>Link expired</title>"
+                       "<p style='font:18px/1.6 system-ui;margin:3rem auto;max-width:32rem;padding:0 1rem'>This demo link has expired. "
+                       "Write to <a href='mailto:hello@guaqai.me'>hello@guaqai.me</a> for a new one.</p>", status=404)
 
     def open_demo(self, token: str) -> None:
-        """/demo/<token>: set the read-only cookie and go to the link's view."""
-        conn = db_pool.getconn() if db_pool else None
-        try:
-            link = demo_links.lookup(conn, token, opening=True) if conn else None
-        finally:
-            if conn is not None:
-                db_pool.putconn(conn)
+        """/demo/<token>: set the read-only cookie, for /demo only, and go to the link's view."""
+        link = self._demo_db(demo_links.lookup, token, opening=True)
         if not link:
-            self.send_html("<!doctype html><meta charset=utf-8><meta name=robots content=noindex><title>Link expired</title>"
-                           "<p style='font:18px/1.6 system-ui;margin:3rem auto;max-width:32rem;padding:0 1rem'>This demo link has expired. "
-                           "Write to <a href='mailto:hello@guaqai.me'>hello@guaqai.me</a> for a new one.</p>", status=404)
+            self.demo_expired()
             return
-        start = link["start_hash"] or ""
         self.send_response(302)
-        self.send_header("Set-Cookie", f"{demo_links.COOKIE}={token}; Path=/; Max-Age=7776000; HttpOnly; SameSite=Lax"
-                                       + ("; Secure" if PUBLIC_BASE_URL.startswith("https") else ""))
-        self.send_header("Location", "/?view=intel&demo=1" + start)
+        self.send_header("Set-Cookie", f"{demo_links.COOKIE}={token}; Path={demo_links.COOKIE_PATH}; Max-Age=7776000; "
+                                       "HttpOnly; SameSite=Lax" + ("; Secure" if PUBLIC_BASE_URL.startswith("https") else ""))
+        self.send_header("Location", f"{demo_links.PAGE}?view=intel&demo=1" + (link["start_hash"] or ""))
         self.send_header("Cache-Control", "no-store")
         self.send_header("Referrer-Policy", "no-referrer")
         self.send_header("Content-Length", "0")
         self.end_headers()
+
+    def serve_demo(self, path: str, query: dict) -> None:
+        """Everything a demo page may load. No sign-in is read here, and nothing outside this list exists."""
+        token = self.demo_token()
+        link = self._demo_db(demo_links.lookup, token) if token else None
+        if path == demo_links.PAGE:
+            if not link:
+                self.demo_expired()
+                return
+            self._preload = _APP_JS.get("intel")
+            self.send_html(demo_links.page(get_dashboard_html(True)))
+            return
+        if not link:
+            self.send_json({"error": "demo_expired", "message": "This demo link has expired. Write to hello@guaqai.me."}, 403)
+            return
+        what = path[len(demo_links.API):].strip("/")
+        seat, who = demo_links.entitlements(link), "demo:" + link["id"]
+        if what == "help":
+            aud = link["audience"] or {v: k for k, v in orgs.AUDIENCE_PERSONA.items()}.get(query.get("persona", ["edu"])[0])
+            if aud in help_pages.C.GUIDES:
+                self.send_json(help_pages.payload(aud))
+            else:
+                self.send_json({"error": "unknown audience"}, 400)
+            return
+        if what == "edu/employers" and audience_access.decide(None if seat["all_audiences"] else seat, "lm_programmes")[0]:
+            self.send_json({"rows": [], "owners": [], "stages": list(edu_employers.STAGES), "can_write": False,
+                            "shared": False, "me": ""})
+            return
+        if not what.startswith("intel/"):
+            self.send_json({"error": "not_in_demo", "message": "This part needs a workspace of your own."}, 404)
+            return
+        sub = what[len("intel/"):]
+        if sub == "settings":
+            import intel as _intel
+            self.send_json(workspace_state({**_intel.clean_settings({}), **link["settings"]}, None, "analyst", seat, link))
+            return
+        if sub != "batch" and sub not in INTEL_TTL:
+            self.send_json({"error": "Not found"}, 404)
+            return
+        if not demo_links.spend(link["id"]):
+            self.send_json({"error": "busy", "message": "This demo has had a long day. Try again tomorrow, or write to "
+                                                        "hello@guaqai.me."}, 429)
+            return
+        if not seat_enter(who):
+            self.send_json({"error": "busy", "retry_after": 2, "message": "Too many requests at once. Retry in a moment."}, 429)
+            return
+        try:
+            query = {k: v for k, v in query.items() if k not in ("clerk_id", "org", "workspace")}
+            if sub == "batch":
+                asked = self.intel_batch_reply(seat, "analyst", query, DEMO)
+            else:
+                query, refused = self.intel_seat_checks(seat, sub, query)
+                if refused:
+                    self.send_json(refused[1], refused[0])
+                    return
+                status, payload = intel_cached(None, sub, query, DEMO)
+                asked = [sub + "?" + urllib.parse.urlencode(query, doseq=True)] if status == 200 else []
+                self.send_json(dict(payload, _role="analyst") if status == 200 else payload, status,
+                               cache_control="private, max-age=300, stale-while-revalidate=1800" if status == 200 else None)
+            for raw in asked:
+                if raw not in link["views"] and raw.split("?")[0] not in INTEL_FAST:
+                    self._demo_db(demo_links.remember, link, raw)
+        except TimeoutError:
+            self.send_json(dict(_INTEL_BUSY), 503)
+        finally:
+            seat_leave(who)
 
     def may_manage_org_keys(self, conn, clerk_id: str, membership) -> bool:
         """Creating and revoking an organisation's API keys is for its admins (organizations.
@@ -8177,6 +8361,9 @@ class DashboardHandler(BaseHTTPRequestHandler):
         path = parsed_path.path
         query = _strip_nuls(urllib.parse.parse_qs(parsed_path.query))
 
+        if path.startswith("/blogs") or path in ("/sitemap.xml", "/llms.txt", "/llms-full.txt"):
+            reload_blog_if_changed()
+
         # A keep-alive connection reuses this handler object, so the identity is per request.
         self._key_identity = None
         if path == "/v1/me" or path.startswith("/v1/me/"):
@@ -8199,6 +8386,9 @@ class DashboardHandler(BaseHTTPRequestHandler):
         demo_token = demo_links.TOKEN_PATH.fullmatch(path)      # /demo/assistant is a page, not a token
         if demo_token:
             self.open_demo(demo_token.group(1))
+            return
+        if path == demo_links.PAGE or path.startswith(demo_links.API):
+            self.serve_demo(path, query)
             return
         if path in ("/api/workspaces", "/api/employers"):
             self._employer_request(path, {key: values[0] for key, values in query.items()})
@@ -9926,8 +10116,6 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 if role is None and seat_ent is None:
                     self.send_json(INTEL_FORBIDDEN, status=403)
                     return
-                if seat_ent and seat_ent.get("all_audiences"):     # an all-workspace demo link picks like staff
-                    seat_ent = None
                 if seat_ent is None:
                     persona = (query.get("persona", [""])[0] or "edu")
                     aud = {v: k for k, v in orgs.AUDIENCE_PERSONA.items()}.get(persona)
@@ -10003,26 +10191,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     return
                 sub = path[len("/api/intel/"):].strip("/")
                 if sub == "batch":
-                    # Every card of one tab in a single request (iaGet coalesces them): the
-                    # gate and the trial cap run per card, exactly as for a single read.
-                    reqs = []
-                    for raw in query.get("r", [])[:INTEL_BATCH_MAX]:
-                        sub_i, _, qs_i = raw.partition("?")
-                        sub_i = sub_i.strip("/")
-                        if sub_i in ("batch", "settings") or sub_i not in INTEL_TTL:
-                            continue
-                        q_i = {k: v for k, v in urllib.parse.parse_qs(qs_i).items() if k != "clerk_id"}
-                        q_i, refused_i = self.intel_seat_checks(seat_ent, sub_i, q_i)
-                        reqs.append((raw, sub_i, q_i) if not refused_i else (raw, None, refused_i))
-                    done = intel_batch([r for r in reqs if r[1]])
-                    for raw, sub_i, refused_i in reqs:
-                        if sub_i is None:
-                            done[raw] = {"status": refused_i[0], "cache": "none", "data": refused_i[1]}
-                    states = {v["cache"] for v in done.values()}
-                    ok_all = all(v["status"] == 200 for v in done.values())
-                    _note("hit" if states <= {"hit", "stale", "fast"} else "miss")
-                    self.send_json({"items": done, "_role": role},
-                                   cache_control="private, max-age=60, stale-while-revalidate=600" if ok_all else None)
+                    self.intel_batch_reply(seat_ent, role, query)
                     return
                 # Audience gate and trial cap, before anything is read (intel_seat_checks).
                 query, refused = self.intel_seat_checks(seat_ent, sub, query)
@@ -10031,34 +10200,11 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     return
                 if sub == "settings":
                     import intel as _intel
-                    aud = (seat_ent or {}).get("audience")
-                    demo = (seat_ent or {}).get("demo")
-                    saved = _intel.get_settings(conn, "demo:" + demo["id"] if demo else clerk_id)
-                    if demo:
-                        saved = {**saved, **demo["settings"]}
+                    saved = _intel.get_settings(conn, clerk_id)
                     with conn.cursor() as cur:
                         shared = edu_shared.state(cur, self.edu_seat(cur, seat_ent, clerk_id))
                     conn.commit()
-                    self.send_json({"settings": saved,
-                                    # A university's own programmes, shared by its seats; None for everyone else.
-                                    "edu": shared,
-                                    "role": role,
-                                    # What the workspace may show this caller. `locked` seats see
-                                    # one audience; staff (locked False) keep every workspace.
-                                    "audience": aud,
-                                    "persona": orgs.AUDIENCE_PERSONA.get(aud),
-                                    "audience_label": orgs.AUDIENCE_LABELS.get(aud),
-                                    "locked": seat_ent is not None and not (demo and not aud),
-                                    "demo": {"label": demo["label"]} if demo else None,
-                                    # What this seat may do beyond reading. Staff may do both.
-                                    "seat_role": (seat_ent or {}).get("seat_role"),
-                                    "can": {a: seat_ent is None or orgs.role_can(seat_ent.get("seat_role"), a)
-                                            for a in ("export", "manage_keys")},
-                                    # How far back this seat's plan reads (None: all of it).
-                                    "history_days": (seat_ent or {}).get("intel_history_days"),
-                                    "pending": seat_ent is not None and not aud and not demo,
-                                    "pending_message": (audience_access.PENDING_MESSAGE
-                                                        if seat_ent is not None and not aud and not demo else None)})
+                    self.send_json(workspace_state(saved, shared, role, seat_ent))
                     return
                 status, payload = intel_cached(conn, sub, query)
                 if status != 200:
@@ -11673,6 +11819,10 @@ class DashboardHandler(BaseHTTPRequestHandler):
         client_ip = self.get_client_ip()
         parsed_path = urllib.parse.urlparse(self.path)
         path = parsed_path.path
+        if path.startswith("/demo/"):            # demo links read; they never write (demo_links.py)
+            self.send_json({"error": "read_only_demo", "message": "This is a read-only demo. Your own workspace "
+                                                                  "saves and shares this."}, 403)
+            return
 
         self._key_identity = None
         self._me_body_patch = None
@@ -15969,12 +16119,13 @@ _BLOG_LOADED = _blog_stamp()
 
 def reload_blog_if_changed() -> bool:
     """Take up a blog_data.py that ops/edge-node/bin/blog_tick.sh put in place of the running one,
-    so a post goes live without a restart. A file that does not load leaves the posts as they are."""
+    so a post goes live without a restart. Called by the pages that show posts: one stat(), no timer.
+    A file that does not load leaves the posts as they are."""
     global _BLOG_LOADED
     now = _blog_stamp()
     if now is None or now == _BLOG_LOADED:
         return False
-    _BLOG_LOADED = now                       # a broken file is tried once, not every minute
+    _BLOG_LOADED = now                       # a broken file is tried once, not on every page
     import runpy
     names = ("BLOG_POSTS", "BLOG_RAW_MARKDOWN", "BLOG_TAGS", "BLOG_CATEGORIES", "BLOG_INDEX_JSON", "BLOG_FEED_XML",
              "BLOG_SLUGS")
@@ -15989,12 +16140,6 @@ def reload_blog_if_changed() -> bool:
     globals().update(fresh)
     log.info("blog posts reloaded: %d live", len(fresh["BLOG_SLUGS"]))
     return True
-
-
-def _watch_blog_forever(interval: float = 60):
-    while True:
-        time.sleep(interval)
-        reload_blog_if_changed()
 
 
 def _newest_post_day() -> str:
@@ -18789,6 +18934,20 @@ def _flush_feed_daily_forever():
 DB_POOL_RECOVERY_INTERVAL_S = int(os.getenv("DB_POOL_RECOVERY_INTERVAL_S", "15"))
 
 
+def start_demo_links():
+    """Demo links' own database role and connections (demo_links.start). Off when that cannot be made."""
+    if not db_pool:
+        return
+    try:
+        conn = db_pool.getconn()
+        try:
+            demo_links.start(conn, DB_DSN, connection_factory=db_timing.TimedConnection)
+        finally:
+            db_pool.putconn(conn)
+    except Exception as e:                  # a demo is never worth a failed start
+        log.error("demo links are off: %s", e)
+
+
 def recover_db_pool(retries: int = 1) -> bool:
     """One recovery attempt: build the pool, then everything boot skipped without it.
 
@@ -18799,6 +18958,7 @@ def recover_db_pool(retries: int = 1) -> bool:
         return False
     log.warning("DB pool recovered after a failed boot; applying schema and starting the feed index")
     init_db_schema()
+    start_demo_links()
     try:
         start_feed_index()
     except Exception as e:
@@ -18857,7 +19017,6 @@ def run_server(port=8050):
         threading.Thread(target=_recover_db_pool_forever, daemon=True,
                          name="db-pool-recovery").start()
     threading.Thread(target=_flush_feed_daily_forever, daemon=True).start()
-    threading.Thread(target=_watch_blog_forever, name="blog-watch", daemon=True).start()
     # Open roles in employer workspaces are read from their ATS every 30 minutes (employer_pilot.py).
     threading.Thread(target=employer_pilot.sync_forever, args=(lambda: db_pool,), name="employer-sync",
                      daemon=True).start()
@@ -18883,6 +19042,7 @@ def run_server(port=8050):
     if not IS_BETA:
         threading.Thread(target=_warm_intel_forever, kwargs={"first_delay": 300}, daemon=True).start()
     threading.Thread(target=dodo_payments.startup_check, daemon=True).start()
+    start_demo_links()
     start_feed_index()
     if db_pool:
         adopters.refresh_async(db_pool)     # so the first visitor after a deploy has a result
