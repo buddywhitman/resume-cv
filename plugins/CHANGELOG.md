@@ -2,6 +2,12 @@
 
 All notable changes to this plugin bundle. Versions follow semantic versioning; the version in every manifest is generated from one place (`scripts/build.py` in the source repository).
 
+## 1.5.5 (2026-12-29)
+
+- The `main` branch holds only the Claude plugin: manifests, skills, readme and license. Other hosts' manifests and guides are on the `hosts` branch.
+- Skills name no web addresses or command-line tools. The endpoint reference no longer repeats its table.
+- The ChatGPT package declares no screenshots.
+
 ## 1.5.4 (2026-12-25)
 
 - The connector's tools no longer take `context` or `conversation_id`, and its server instructions are shorter.

@@ -29,8 +29,8 @@ Live job search for AI agents. [Employed by Guaq AI](https://jobs.guaqai.me) ind
 | ChatGPT, Codex | Add the MCP URL as a custom connector, or install the plugin from the directory once listed |
 | GitHub Copilot CLI | `copilot plugin marketplace add Guaq-AI/employed-plugins` then `copilot plugin install employed@employed-marketplace` |
 | Qwen Code | `qwen extensions install https://github.com/Guaq-AI/employed-plugins:employed` |
-| Gemini CLI | `gemini extensions install https://github.com/Guaq-AI/employed-plugins` |
-| Antigravity | `agy plugin install https://github.com/Guaq-AI/employed-plugins` |
+| Gemini CLI | `gemini extensions install https://github.com/Guaq-AI/employed-plugins --ref hosts` |
+| Antigravity | `git clone --branch hosts https://github.com/Guaq-AI/employed-plugins` then `agy plugin install ./employed-plugins` |
 | Cursor, Kiro, Kimi Code, OpenCode, Warp, Traycer, Devin, Qoder, ZCode, MiniMax, Hermes, OpenClaw, Cline, Mistral Vibe, OpenHands, Microsoft 365 Copilot | See [docs/INSTALL.md](docs/INSTALL.md) |
 | DeepSeek Harness | See [Guaq-AI/employed-dsh](https://github.com/Guaq-AI/employed-dsh) |
 

@@ -24,9 +24,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build  # noqa: E402
 
 TARGETS = {
-    "plugins": (build.PUBLIC_REPO + ".git",
-                lambda: {p.relative_to(build.ROOT).as_posix(): p for p in build.public_files()}),
-    "dsh": (build.DSH_REPO + ".git", build.dsh_files),
+    # name: (repository, branch, files). `main` is what the Claude directory reads.
+    "plugins": (build.PUBLIC_REPO + ".git", "main", build.claude_files),
+    "hosts": (build.PUBLIC_REPO + ".git", "hosts",
+              lambda: {p.relative_to(build.ROOT).as_posix(): p for p in build.public_files()}),
+    "dsh": (build.DSH_REPO + ".git", "main", build.dsh_files),
 }
 
 
