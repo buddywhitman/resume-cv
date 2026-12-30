@@ -157,6 +157,8 @@ case "$PROFILE" in
     run repair_outcomes     15 repair_targets.py --update-outcomes
     # Collapses duplicate rows that share an apply URL.
     run dedupe_urls         20 dedupe_by_url.py --apply
+    # One role, one row: re-posts and second copies of a live role (role_identity.py).
+    run dedupe_roles        20 dedupe_roles.py --apply
     ;;
   monthly)
     # Destructive, and both refuse to run against a database with < 500 proven targets.

@@ -42,3 +42,42 @@ whole script, and the site answered 503 for five minutes.
   (`schema_meta.jobs_schema`), commits on its own, waits 2 s for a lock and lets the queue through for 3 s, up to 40 times.
 - Never run DDL on `jobs` another way. `tests/test_schema_locks.py` holds a read open and checks that others are still served.
 - `FORCE_SCHEMA_INIT=1` runs it again, for a column dropped by hand.
+
+## Migrations
+
+`python migrate.py` applies what is missing, once, and the deploy runs it: the new files are on disk, the old server still answers, then the
+new server starts and finds the database ready. If it fails, the old files go back and the server was never touched. Beta runs it too.
+
+- **The shape** is the `CREATE ... IF NOT EXISTS` scripts the modules own. It runs when their text changed.
+- **The steps** (`migrate.STEPS`) are numbered and run once ever, recorded in `schema_migrations`. A step only adds, asks for its locks two
+  seconds at a time, and is never edited after a release.
+- `python migrate.py --check` says what is missing.
+
+## A read writes one row
+
+A complete read of a board confirms all of its open roles at once, so `scraper.DB.confirm_board` closes what the board dropped, reopens what
+it lists again, and writes **one** row to `board_seen`. It used to set `last_seen_at` on each of 800,000 wide rows and their 19 indexes, twice
+a day. For 40 unchanged boards with 2,771 roles: 39.9 MB of write-ahead log before, 0.01 MB now.
+
+- **Ask `jobs_now` when a role was last seen, never `jobs`.** It is `jobs` with `last_seen_at` = the later of the row's own stamp and its
+  board's read. A query that does not use the column pays nothing for the join. `tests/test_board_seen.py` fails on a query that asks `jobs`.
+- A role that closes keeps its last sighting: the trigger `jobs_keep_seen` copies it, whoever closes the row.
+- A partial read (capped board, failed page) stamps the rows it saw, at most once in ten hours, and closes nothing.
+- An upsert of a known row writes only when something differs.
+
+## One role, one row
+
+`role_identity.py` decides whether a posting is a role we already hold: a job board's re-post of the employer's own live role, or the same
+requisition number, title and place on the employer's second board. Ingest (`DB.drop_known_roles`) then writes a line to `job_sources` and
+no row. Two openings with the same title stay two roles.
+
+- `job_roles` holds the key of each posting (a side table: a new column would have rewritten every row of `jobs`).
+- `dedupe_roles.py --apply` runs nightly: it fills keys, closes copies stored before (`cleanup:duplicate`), and drops lines whose role is gone.
+  A copy somebody saved, clicked or reported is left alone. It writes an undo file.
+- When the role closes, the next read of the other source stores its own row.
+
+## History by month
+
+`company_daily` is partitioned by month. The rows written before the split are its first partition, `company_daily_first`.
+`migrate.ensure_months` adds the coming months before each daily snapshot. Dumping it needs `-t 'company_daily_*'`: the parent holds no rows.
+

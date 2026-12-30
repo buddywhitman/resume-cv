@@ -483,7 +483,7 @@ def _build_stats_live():
 def _landing_sample_sql() -> str:
     return (
     "SELECT " + ", ".join(CARD_COLUMNS) + " FROM ("
-    "  SELECT * FROM jobs WHERE is_active AND scraped_at >= NOW() - INTERVAL '7 days'"
+    "  SELECT * FROM jobs_now WHERE is_active AND scraped_at >= NOW() - INTERVAL '7 days'"
     "  ORDER BY scraped_at DESC LIMIT 4000) j "
     "WHERE closed_at IS NULL AND NOT COALESCE(is_aggregator, FALSE) AND visa_supported IS TRUE"
     " AND last_seen_at >= NOW() - INTERVAL '24 hours'"
@@ -2111,6 +2111,22 @@ def _schema_fingerprint() -> str:
              gmail_tracker.SCHEMA_SQL, work_evidence.SCHEMA_SQL, resume_corpus.SCHEMA_SQL,
              demo_links.SCHEMA_SQL]
     return hashlib.sha256("\x00".join(parts).encode("utf-8")).hexdigest()
+
+
+def schema_is_current() -> bool:
+    """Whether the last applied schema is this code's (migrate.py)."""
+    conn = db_pool.getconn()
+    try:
+        with conn.cursor() as cur:
+            cur.execute("SELECT to_regclass('public.schema_meta') IS NOT NULL")
+            if not cur.fetchone()[0]:
+                return False
+            cur.execute("SELECT value FROM schema_meta WHERE key = 'dashboard_schema'")
+            row = cur.fetchone()
+        return bool(row and row[0] == _schema_fingerprint())
+    finally:
+        conn.rollback()
+        db_pool.putconn(conn)
 
 
 def init_db_schema():
@@ -5647,7 +5663,7 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
     # page 1's (the caller caches it), so scrolling costs only the ranked page itself.
     if match_total is None or diag_stages is not None:
         cur.execute(f"SELECT COUNT(*), COUNT(*) FILTER (WHERE {exact_sql} AND {tier_sql} = 0)"
-                    f" FROM jobs {where_clause}", exact_params + tier_params + params)
+                    f" FROM jobs_now {where_clause}", exact_params + tier_params + params)
         match_total, exact_total = cur.fetchone()
 
     # The funnel, from the exact conditions this call built.
@@ -5655,7 +5671,7 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
         funnel = []
         for label, n_cond, n_param in diag_stages:
             stage_where = " WHERE " + " AND ".join(conditions[:n_cond])
-            cur.execute(f"SELECT COUNT(*) FROM jobs {stage_where}", params[:n_param])
+            cur.execute(f"SELECT COUNT(*) FROM jobs_now {stage_where}", params[:n_param])
             funnel.append({"stage": label, "remaining": cur.fetchone()[0]})
         funnel.append({"stage": "final (all filters)", "remaining": match_total})
         diag_stages.clear()
@@ -5692,7 +5708,7 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
             SELECT id, scraped_at,
                    {rank_sql} AS rank, {tier_sql} AS tier, ({exact_sql} AND {tier_sql} = 0) AS is_exact,
                    {offbeat_sql} AS offbeat, {fd_sql} AS fd, {pd_sql} AS pd
-            FROM jobs
+            FROM jobs_now
             {where_clause}
         ), t AS (
             SELECT * FROM (SELECT u.*, {LOOSEN_BAND_SQL} AS loose FROM u) w
@@ -5701,7 +5717,7 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
         )
         SELECT {', '.join('j.' + c for c in CARD_COLUMNS)},
                t.rank, t.tier, t.is_exact, t.offbeat, t.fd, t.pd
-        FROM t JOIN jobs j ON j.id = t.id
+        FROM t JOIN jobs_now j ON j.id = t.id
         ORDER BY {order_outer}
         """,
         rank_params + tier_params + exact_params + tier_params + offbeat_params
@@ -6242,7 +6258,7 @@ def feed_from_index(cur, *, prefs_str: str, resume_text: str, req: dict, page_no
     ids = [int(x) for x in ix.id[positions]]
     by_id = {}
     if ids:
-        cur.execute(f"SELECT {', '.join(CARD_COLUMNS)} FROM jobs WHERE id = ANY(%s) AND is_active",
+        cur.execute(f"SELECT {', '.join(CARD_COLUMNS)} FROM jobs_now WHERE id = ANY(%s) AND is_active",
                     (ids,))
         by_id = {row[0]: row for row in cur.fetchall()}
     user_prefs = scoring_prefs(prefs_str, req.get("categories"), req.get("org_types"),
@@ -6332,7 +6348,7 @@ SELECT j.url, j.company, j.title, j.is_active, j.closed_at,
        (j.last_seen_at > NOW() - INTERVAL '14 hours') AS seen_recently,
        (l.state IN ('open', 'unknown') AND l.checked_at > NOW() - INTERVAL '6 hours') AS checked_recently,
        (j.last_seen_at > NOW() - INTERVAL '3 hours') AS just_seen
-FROM jobs j LEFT JOIN job_liveness l ON l.job_id = j.id
+FROM jobs_now j LEFT JOIN job_liveness l ON l.job_id = j.id
 WHERE j.id = %s
 """
 LIVE_CHECK_ENABLED = os.getenv("LIVE_CHECK_ON_APPLY", "true").lower() in ("1", "true", "yes")
@@ -10788,7 +10804,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         # have enough closed postings yet to say anything meaningful.
                         cur.execute("""
                         SELECT AVG(EXTRACT(EPOCH FROM (last_seen_at - scraped_at)) / 86400.0)
-                        FROM jobs
+                        FROM jobs_now
                         WHERE is_active = FALSE AND last_seen_at > NOW() - INTERVAL '90 days'
                           AND last_seen_at > scraped_at;
                         """)
@@ -11282,7 +11298,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                                 rep_info = {"id": r[0], "job_id": r[1], "role_title": r[2], "company": r[3], "url": r[4], "reason": r[5], "suggested_tags": r[6], "notes": r[7], "reporter_clerk_id": r[8], "reporter_email": r[9], "status": r[10], "created_at": r[11].isoformat() if hasattr(r[11], "isoformat") else (str(r[11]) if r[11] else None)}
                                 if not j_id: j_id = str(r[1])
                         if j_id and j_id.isdigit():
-                            cur.execute("SELECT id, fingerprint, target_id, company, title, url, location, posted_at, scraped_at, last_seen_at, is_active, role_type, industry_domain, yoe_min, grad_year, tech_stack FROM jobs WHERE id = %s;", (int(j_id),))
+                            cur.execute("SELECT id, fingerprint, target_id, company, title, url, location, posted_at, scraped_at, last_seen_at, is_active, role_type, industry_domain, yoe_min, grad_year, tech_stack FROM jobs_now WHERE id = %s;", (int(j_id),))
                             j = cur.fetchone()
                             if j:
                                 job_info = {"id": j[0], "fingerprint": j[1], "target_id": j[2], "company": j[3], "title": j[4], "url": j[5], "location": j[6], "posted_at": j[7].isoformat() if hasattr(j[7], "isoformat") else (str(j[7]) if j[7] else None), "scraped_at": j[8].isoformat() if hasattr(j[8], "isoformat") else (str(j[8]) if j[8] else None), "last_seen_at": j[9].isoformat() if hasattr(j[9], "isoformat") else (str(j[9]) if j[9] else None), "is_active": j[10], "role_type": j[11], "industry_domain": j[12], "yoe_min": j[13], "grad_year": j[14], "tech_stack": j[15]}
@@ -11646,7 +11662,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         "   WHEN seen > NOW() - INTERVAL '7 days'  THEN '3-7 days'"
                         "   WHEN seen > NOW() - INTERVAL '30 days' THEN '7-30 days'"
                         "   ELSE 'over 30 days' END, COUNT(*)"
-                        " FROM (SELECT COALESCE(last_seen_at, scraped_at) AS seen FROM jobs WHERE is_active) t"
+                        " FROM (SELECT COALESCE(last_seen_at, scraped_at) AS seen FROM jobs_now WHERE is_active) t"
                         " GROUP BY 1 ORDER BY 2 DESC")]
                     # Rows nothing is confirming, by why: the board diff only retires a row when its
                     # own target scraped cleanly, so these sit active until something else acts.
@@ -11654,7 +11670,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         "SELECT CASE WHEN h.target_id IS NULL THEN 'target not scanned (orphaned)'"
                         "            WHEN h.status = 'ok' THEN 'target healthy (diff will retire)'"
                         "            ELSE 'target failing (' || COALESCE(h.status, '?') || ')' END, COUNT(*)"
-                        " FROM jobs j LEFT JOIN target_health h ON h.target_id = j.target_id"
+                        " FROM jobs_now j LEFT JOIN target_health h ON h.target_id = j.target_id"
                         " WHERE j.is_active AND COALESCE(j.last_seen_at, j.scraped_at) < NOW() - INTERVAL '7 days'"
                         " GROUP BY 1 ORDER BY 2 DESC")]
                     out["read_freshness"] = freshness.get(cur)

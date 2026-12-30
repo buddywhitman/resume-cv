@@ -86,7 +86,7 @@ def cities(q, only: str | None) -> list[dict]:
         r = q("SELECT COUNT(*) live, COUNT(DISTINCT company) employers,"
               " COUNT(*) FILTER (WHERE scraped_at > now()-interval '7 days') new7d,"
               " COUNT(*) FILTER (WHERE last_seen_at > now()-interval '24 hours') seen24"
-              f" FROM jobs WHERE is_active AND location ~* '{rx}'")[0]
+              f" FROM jobs_now WHERE is_active AND location ~* '{rx}'")[0]
         r["city"] = name
         out.append(r)
     return out

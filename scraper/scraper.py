@@ -1964,6 +1964,7 @@ class JobPosting:
 # ---------------------------------------------------------------------------
 
 import ops_progress
+import role_identity
 from db_schema import apply_jobs_schema
 
 def normalize_company(name: str) -> str:
@@ -2018,6 +2019,13 @@ def title_country_scope(title: str) -> str:
     if len(found) == 1:
         return found.pop()
     return ""
+
+
+# A row closed because another one stands for the same role stays closed while that one is live, although its own
+# board goes on listing it (role_identity.py). `jobs` is the row in question.
+STANDS_FOR_ITSELF = """NOT (jobs.closed_reason = 'cleanup:duplicate' AND EXISTS (
+                              SELECT 1 FROM job_sources s JOIN jobs k ON k.id = s.job_id AND k.is_active
+                              WHERE s.fingerprint = jobs.fingerprint AND k.id <> jobs.id))"""
 
 
 class DB:
@@ -2097,6 +2105,41 @@ class DB:
             log.error(f"Error fetching titles for {company}: {e}")
             return set()
 
+    def drop_known_roles(self, jobs: list[JobPosting]) -> list[JobPosting]:
+        """`jobs` without the ones a live row already stands for (role_identity.py). Those are noted in
+        job_sources. On any error every job is kept: a role shown twice is better than one missing."""
+        keys = {id(j): role_identity.role_key(j.company, j.title) for j in jobs}
+        wanted = sorted({k for k in keys.values() if k is not None})
+        if not wanted:
+            return jobs
+        try:
+            with self.conn.cursor() as cur:
+                cur.execute("SELECT r.role_key, j.id, COALESCE(j.is_aggregator, FALSE), j.location_scope, j.location, j.job_id, "
+                            "j.target_id FROM job_roles r JOIN jobs j ON j.id = r.job_id "
+                            "WHERE r.role_key = ANY(%s) AND j.is_active", (wanted,))
+                kept: dict = {}
+                for k, jid, agg, scope, loc, ref, tid in cur.fetchall():
+                    kept.setdefault(k, []).append({"id": jid, "is_aggregator": agg, "location_scope": scope, "location": loc,
+                                                   "job_id": ref, "target_id": tid})
+                out, known = [], []
+                for j in jobs:
+                    jid, kind = role_identity.match(
+                        {"is_aggregator": bool(j.is_aggregator), "location_scope": j.location_scope, "location": j.location,
+                         "job_id": j.job_id, "target_id": j.target_id}, kept.get(keys[id(j)], []))
+                    if jid is None:
+                        out.append(j)
+                    else:
+                        known.append((j.fingerprint, jid, kind, j.target_id, j.url))
+                if known:
+                    psycopg2.extras.execute_values(
+                        cur, "INSERT INTO job_sources (fingerprint, job_id, kind, target_id, url) VALUES %s ON CONFLICT (fingerprint) "
+                             "DO UPDATE SET job_id = EXCLUDED.job_id, kind = EXCLUDED.kind WHERE job_sources.job_id <> EXCLUDED.job_id",
+                        known)
+            return out
+        except Exception as e:
+            log.warning(f"could not look for known roles: {e}")
+            return jobs
+
     def insert_many(self, jobs: list[JobPosting]) -> int:
         """Batch insert jobs using execute_values."""
         if not jobs:
@@ -2164,6 +2207,15 @@ class DB:
                         salary_currency = EXCLUDED.salary_currency,
                         salary_period = EXCLUDED.salary_period,
                         pay_kind = EXCLUDED.pay_kind
+                    -- Write only what changed: a row already open, stamped lately and tagged the same is left alone.
+                    WHERE NOT jobs.is_active OR jobs.last_seen_at IS NULL OR jobs.last_seen_at < NOW() - INTERVAL '10 hours'
+                       OR (EXCLUDED.location, EXCLUDED.location_scope, EXCLUDED.location_scopes, EXCLUDED.work_arrangement, EXCLUDED.visa_supported, EXCLUDED.hires_globally, EXCLUDED.requires_local_residence, EXCLUDED.is_aggregator, EXCLUDED.relocation_supported,
+                           EXCLUDED.category_path, EXCLUDED.seniority_label, EXCLUDED.leadership, EXCLUDED.org_type, EXCLUDED.is_campus, EXCLUDED.grad_years, EXCLUDED.visa_likelihood,
+                           EXCLUDED.visa_basis, EXCLUDED.inferred_signals, EXCLUDED.posted_at, EXCLUDED.salary_min, EXCLUDED.salary_max, EXCLUDED.salary_currency, EXCLUDED.salary_period, EXCLUDED.pay_kind)
+                          IS DISTINCT FROM
+                          (jobs.location, jobs.location_scope, jobs.location_scopes, jobs.work_arrangement, jobs.visa_supported, jobs.hires_globally, jobs.requires_local_residence, jobs.is_aggregator, jobs.relocation_supported,
+                           jobs.category_path, jobs.seniority_label, jobs.leadership, jobs.org_type, jobs.is_campus, jobs.grad_years, jobs.visa_likelihood,
+                           jobs.visa_basis, jobs.inferred_signals, jobs.posted_at, jobs.salary_min, jobs.salary_max, jobs.salary_currency, jobs.salary_period, jobs.pay_kind)
                 """
                 values = [
                     (
@@ -2228,6 +2280,11 @@ class DB:
                 # so we just return the total processed.
                 psycopg2.extras.execute_values(cur, query, values)
                 inserted_count = len(jobs)
+                keys = [(j.fingerprint, k) for j in jobs if (k := role_identity.role_key(j.company, j.title)) is not None]
+                if keys:
+                    psycopg2.extras.execute_values(
+                        cur, "INSERT INTO job_roles (job_id, role_key) SELECT j.id, v.k FROM (VALUES %s) AS v(fp, k) "
+                             "JOIN jobs j ON j.fingerprint = v.fp ON CONFLICT (job_id) DO NOTHING", keys)
         except Exception as e:
             log.error(f"DB batch insert error: {e}")
             return inserted_count
@@ -2260,6 +2317,11 @@ class DB:
         moment its board lists it again. That is the same self-healing property
         `record_target_health` has for a recovering target, and it is what makes the
         purge safe to run at all: it can be wrong without being permanent.
+
+        For a read that stopped early, or whose board may not be purged. A complete read goes
+        through confirm_board, which writes one row for the whole board. Rows stamped in the last
+        ten hours are left alone: nothing asks for a finer answer, and each write touches a wide
+        row and its indexes.
         """
         self.refresh_failed = False
         fps = [f for f in (fingerprints or []) if f]
@@ -2276,8 +2338,9 @@ class DB:
                         UPDATE jobs
                         SET last_seen_at = NOW(), is_active = TRUE,
                             closed_at = NULL, closed_reason = NULL
-                        WHERE target_id = %s AND fingerprint = ANY(%s);
-                        """,
+                        WHERE target_id = %s AND fingerprint = ANY(%s)
+                          AND (NOT is_active OR last_seen_at IS NULL OR last_seen_at < NOW() - INTERVAL '10 hours')
+                          AND (is_active OR """ + STANDS_FOR_ITSELF + ");",
                         (target_id, fps[i:i + 2000]),
                     )
                     touched += cur.rowcount
@@ -2287,22 +2350,64 @@ class DB:
             return 0
         return touched
 
-    def purge_stale_target_listings(self, target_id: str, scan_start_time) -> int:
-        """Marks any listings for target_id as is_active = FALSE if not updated during latest scan."""
+    def confirm_board(self, target_id: str, fingerprints, scan_start_time) -> int:
+        """The board was read to the end: close what it no longer lists, reopen what it lists again,
+        and record that everything else was seen. Returns how many rows closed.
+
+        One transaction, in this order: a closing row takes the previous read as its last sighting
+        (the jobs_keep_seen trigger), so board_seen moves last. An unchanged board writes one narrow
+        row. If any step fails nothing is written, and refresh_failed tells the caller.
+
+        Rows first seen after `scan_start_time` are never closed: another shard, or this read, has
+        just inserted them.
+        """
+        self.refresh_failed = False
+        fps = sorted({f for f in (fingerprints or []) if f})
+        if not fps:
+            return 0
+        conn = self.conn
+        was = getattr(conn, "autocommit", False)
         try:
-            with self.conn.cursor() as cur:
+            if was:
+                conn.autocommit = False
+            with conn.cursor() as cur:
+                cur.execute(
+                    """
+                    UPDATE jobs j
+                    SET is_active = FALSE, closed_at = NOW(), closed_reason = 'board_diff'
+                    WHERE j.target_id = %s AND j.is_active AND j.last_seen_at < %s
+                      AND NOT EXISTS (SELECT 1 FROM unnest(%s::text[]) AS f WHERE f = j.fingerprint);
+                    """,
+                    (target_id, scan_start_time, fps),
+                )
+                closed = cur.rowcount
                 cur.execute(
                     """
                     UPDATE jobs
-                    SET is_active = FALSE, closed_at = NOW(), closed_reason = 'board_diff'
-                    WHERE target_id = %s AND last_seen_at < %s AND is_active;
-                    """,
-                    (target_id, scan_start_time)
+                    SET last_seen_at = NOW(), is_active = TRUE, closed_at = NULL, closed_reason = NULL
+                    WHERE target_id = %s AND NOT is_active AND fingerprint = ANY(%s)
+                      AND """ + STANDS_FOR_ITSELF + ";",
+                    (target_id, fps),
                 )
-                return cur.rowcount
+                cur.execute(
+                    "INSERT INTO board_seen (target_id, seen_at, listed) VALUES (%s, NOW(), %s) ON CONFLICT (target_id) "
+                    "DO UPDATE SET seen_at = EXCLUDED.seen_at, listed = EXCLUDED.listed", (target_id, len(fps)))
+            conn.commit()
+            return closed
         except Exception as e:
-            log.error(f"Error purging stale listings for {target_id}: {e}")
+            log.error(f"Error confirming the board of {target_id}: {e}")
+            self.refresh_failed = True
+            try:
+                conn.rollback()
+            except Exception:
+                pass
             return 0
+        finally:
+            if was:
+                try:
+                    conn.autocommit = True
+                except Exception:
+                    pass
 
     def load_target_backoff(self) -> dict:
         """{target_id: (consecutive_failures, hours_since_last_run)} for every tracked
@@ -9514,27 +9619,24 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
 
                     inserted_count = 0
                     if not dry_run and jobs_to_insert:
+                        found = len(jobs_to_insert)
+                        jobs_to_insert = db.drop_known_roles(jobs_to_insert)
+                        if len(jobs_to_insert) < found:
+                            log.info(f"  = {found - len(jobs_to_insert)} already held from another source ({target['id']})")
+                    if not dry_run and jobs_to_insert:
                         inserted_count = db.insert_many(jobs_to_insert)
                         if tracker:
                             tracker.add_inserted(inserted_count)
                         all_new.extend(jobs_to_insert)
                         log.info(f"  + BATCH INSERTED {inserted_count} NEW JOBS for target {target['id']}")
 
-                    # Re-confirm what is still listed BEFORE retiring what is not.
-                    # Order is load-bearing: the purge retires rows whose
-                    # last_seen_at predates this scan, so if the refresh ran after
-                    # it, every re-confirmed row would be retired and immediately
-                    # revived - churning is_active on the whole catalogue twice a day.
-                    if not dry_run and seen_fps:
-                        db.touch_seen(target["id"], seen_fps)
-                        # If the re-confirm failed (database restarted mid-write), every
-                        # listing looks stale and the purge below would retire the board.
-                        if db.refresh_failed is True and target_status == "ok":
-                            target_status, target_error = "degraded", "last_seen refresh failed"
-
+                    # A read of the whole board confirms, closes and reopens in one step
+                    # (confirm_board). Any other read only stamps the rows it saw.
+                    # If either fails (database restarted mid-write) nothing is retired, and
+                    # the board is recorded as degraded.
                     # Retire rows this board has stopped listing.
                     #
-                    # `purge_stale_target_listings` has existed for a long time and had
+                    # The purge existed for a long time and had
                     # NO CALLER - the same shape of bug as skill_syncer and the device
                     # limiter before it. Nothing had ever deactivated a posting that
                     # disappeared from its board, so closed roles stayed in the feed
@@ -9578,15 +9680,20 @@ async def main(dry_run: bool = False, only_target: Optional[str] = None,
                     # URL, ANY per-row liveness measurement has to deduplicate first or it
                     # measures the wrong row. Run `dedupe_by_url.py`.
                     #
-                    # Errors here are self-correcting: `touch_seen` sets is_active = TRUE,
-                    # so a row retired in error revives on the next scrape whose board
-                    # lists it - at most one cron cycle of exposure, never permanent.
-                    if (STALE_PURGE_ENABLED and not dry_run
-                            and target_status == "ok" and jobs_kept_count > 0):
-                        retired = db.purge_stale_target_listings(target["id"], scan_start_time)
-                        if retired:
-                            log.info(f"  - RETIRED {retired} listing(s) no longer on "
-                                     f"{target['id']}'s board")
+                    # Errors here are self-correcting: a row retired in error revives on
+                    # the next scrape whose board lists it - at most one cron cycle of
+                    # exposure, never permanent.
+                    if not dry_run and seen_fps:
+                        if (STALE_PURGE_ENABLED and not dry_run
+                                and target_status == "ok" and jobs_kept_count > 0):
+                            retired = db.confirm_board(target["id"], seen_fps, scan_start_time)
+                            if retired:
+                                log.info(f"  - RETIRED {retired} listing(s) no longer on "
+                                         f"{target['id']}'s board")
+                        else:
+                            db.touch_seen(target["id"], seen_fps)
+                        if db.refresh_failed is True and target_status == "ok":
+                            target_status, target_error = "degraded", "last_seen refresh failed"
 
                     if not dry_run:
                         db.record_target_health(target, target_status, len(jobs),

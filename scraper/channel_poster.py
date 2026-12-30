@@ -77,7 +77,7 @@ def pick(conn, limit: int) -> list[dict]:
         cur.execute(SCHEMA)
         cur.execute(f"""
             SELECT DISTINCT ON (company) {', '.join(cols)}
-            FROM jobs j
+            FROM jobs_now j
             WHERE is_active AND COALESCE(is_aggregator, FALSE) = FALSE
               AND scraped_at > now() - interval '36 hours'
               AND last_seen_at > now() - interval '36 hours'

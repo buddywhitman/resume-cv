@@ -8,10 +8,13 @@ import time
 import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import db_schema
 
-DSN = os.environ.get("DATABASE_URL", "")
+from db_ready import dsn  # noqa: E402
+
+DSN = dsn()
 LOG = logging.getLogger("test")
 
 

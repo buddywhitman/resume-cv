@@ -65,7 +65,7 @@ catalog = one("SELECT count(*) FROM target_health")
 healthy = one("SELECT count(*) FROM target_health WHERE status = 'ok'")
 countries = one("SELECT count(DISTINCT location_scope) FROM jobs WHERE is_active AND location_scope <> ''")
 total_rows = one("SELECT count(*) FROM jobs")
-fresh24 = one("SELECT count(*) FROM jobs WHERE is_active AND last_seen_at >= NOW() - INTERVAL '24 hours'")
+fresh24 = one("SELECT count(*) FROM jobs_now WHERE is_active AND last_seen_at >= NOW() - INTERVAL '24 hours'")
 section("Data", [
     ("Live postings", live, "is_active rows"),
     ("Employers with a live posting", employers, "distinct company strings, not entities"),

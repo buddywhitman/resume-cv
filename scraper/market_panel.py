@@ -28,6 +28,7 @@ a zero.
 from __future__ import annotations
 
 import json
+import migrate
 import logging
 from datetime import date, timedelta
 from typing import Optional
@@ -71,7 +72,7 @@ WITH live AS (
         j.closed_at,
         j.closed_reason,
         j.visa_supported
-    FROM jobs j
+    FROM jobs_now j
     WHERE j.company IS NOT NULL AND j.company <> ''
 ),
 agg AS (
@@ -262,6 +263,7 @@ def write_daily_snapshot(conn, as_of: Optional[date] = None,
     day_start = as_of  # DATE compares against timestamptz at midnight, which is what we want
 
     with conn.cursor() as cur:
+        migrate.ensure_months(cur, as_of)
         cur.execute(_SNAPSHOT_SQL, {"as_of": as_of, "day_start": day_start, "memory": BOARD_MEMORY_DAYS,
                                     "ours": list(OUR_CLOSE_REASONS), "states": list(READ_STATES), "whole": WHOLE_BOARD})
         rows = cur.rowcount
