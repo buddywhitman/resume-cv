@@ -13,7 +13,7 @@ Hard rules, each one from a real mistake (2026-12):
 - Every campaign is scheduled at least MIN_LEAD_HOURS ahead and re-read after creation; a mismatch holds it.
 - At most DAY_CAP recipients a day, at most CAMPAIGN_CAP per campaign, Tuesday to Thursday only.
 - A segment whose earlier campaigns hard-bounced above BOUNCE_LIMIT is refused, as is everything when the account is.
-- fund and saas addresses need an outside verifier's verdict (--verified); over the limit they get a 20-person canary.
+- fund and saas are held: never queued. Other segments ramp 20, 50, 100, one campaign at a time, only after a clean one.
 - Nobody already a Brevo contact or in history is added. One mailbox per organisation.
 """
 import argparse
@@ -31,7 +31,8 @@ from outreach_guard import check
 
 DAY_CAP, CAMPAIGN_CAP, MIN_LEAD_HOURS = 100, 100, 20
 BOUNCE_LIMIT, MIN_SAMPLE, SETTLE_HOURS = 0.05, 20, 24
-VERIFY_FIRST, CANARY = ("fund", "saas"), 20   # 10% and 16% hard bounces on unverified addresses, 2026-12-29
+HELD = ("fund", "saas")   # 9% and 14% hard bounces, and no verifier we tested catches them (2026-12-29): never queued
+RAMP = (20, 50, DAY_CAP)   # one campaign per segment per run; the next step needs a clean one before it
 IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
 PAGE = "https://jobs.guaqai.me/hiring-intelligence"
 ADDRESS = "Guaq AI Private Limited, 162, Ferns City, Doddanekundi, Mahadevapura, Bangalore 560048, India"
@@ -153,20 +154,18 @@ def has_mx(emails):
     return [e for e in emails if e.split("@")[1] in good]
 
 
-def allowance(key, blocked, verified, campaigns):
-    """How many recipients a segment may get in this run: None = no segment limit, 0 = refused.
+def allowance(key, blocked, campaigns):
+    """Recipients a segment may get in this run. 0 = refused.
 
-    fund and saas always need an outside verifier's verdict. While such a segment is over the bounce limit it only gets
-    a canary: CANARY verified recipients, and no further one if the last canary had more than one hard bounce."""
-    if key not in VERIFY_FIRST:
-        return 0 if key in blocked else None
-    if not verified:
+    A running campaign cannot be stopped, so size is the only brake: 20 first, then 50, then 100, moving up only when
+    the previous campaign of the segment had at most one hard bounce in fifty, and never while one is still waiting."""
+    mine = [c for c in campaigns if segment_of(c["name"]) == key]
+    if key in HELD or key in blocked or any(c["queued"] for c in mine):
         return 0
-    if key not in blocked:
-        return None
-    last = max((c for c in campaigns if c["name"].startswith(f"outreach-{key}-canary") and c["sent"]),
-               key=lambda c: c["sent_at"], default=None)
-    return 0 if last and last["hard"] > 1 else CANARY
+    step = 0
+    for c in sorted((c for c in mine if c["sent"] >= RAMP[0]), key=lambda c: c["sent_at"]):
+        step = min(step + 1, len(RAMP) - 1) if c["hard"] <= max(1, c["sent"] // 50) else 0
+    return RAMP[step]
 
 
 def render(key):
@@ -189,8 +188,6 @@ def queue(args):
     contacts = [c["email"] for c in pages("/contacts", "contacts", 500) if c.get("email")]
     history = open(args.history, encoding="utf-8").read().split() + contacts
     rows = {r["email"].strip().lower(): r for r in csv.DictReader(open(args.targets, encoding="utf-8"))}
-    verified = {r["email"].strip().lower() for r in csv.DictReader(open(args.verified, encoding="utf-8"))
-                if r["status"] == "validated"} if args.verified else set()
     ok, refused = check(list(rows), history, cap=10**6)
     print(f"refused by guard: {len(refused)}")
     used = {e.split("@")[1] for e in history if "@" in e}
@@ -198,7 +195,7 @@ def queue(args):
     for e in ok:
         dom = e.split("@")[1]
         key = rows[e]["segment"]
-        if dom not in used and key in COPY and (key not in VERIFY_FIRST or e in verified):
+        if dom not in used and key in COPY and key not in HELD:
             one.setdefault(dom, e)
     live = has_mx(list(one.values()))
     print(f"eligible {len(one)}, no mail server {len(one) - len(live)}")
@@ -209,14 +206,13 @@ def queue(args):
             booked[d] = booked.get(d, 0) + c["queued"]
     batches = []
     for key in COPY:
-        limit = allowance(key, blocked, verified, existing)
+        limit = allowance(key, blocked, existing)
+        if not limit:
+            print(f"REFUSED segment {key}: held, over the bounce limit, or a campaign is still waiting")
         mine = [e for e in live if rows[e]["segment"] == key][:limit]
-        tag = "-canary" if limit and key in blocked else ""
-        if limit == 0:
-            print(f"REFUSED segment {key}: over the bounce limit or no verified list (--verified)")
         for at, chunk in plan(mine, dt.date.fromisoformat(args.start), booked, now):
             booked[at.date()] = booked.get(at.date(), 0) + len(chunk)
-            batches.append((f"outreach-{key}{tag}-{at:%Y-%m-%d}", key, at, chunk))
+            batches.append((f"outreach-{key}-{at:%Y-%m-%d}", key, at, chunk))
     for name, _, at, chunk in batches:
         print(("CREATE " if args.execute else "DRY ") + f"{name} {len(chunk)} at {at.isoformat()}")
     if not args.execute:
@@ -253,7 +249,6 @@ def main():
     sub.add_parser("stats")
     q = sub.add_parser("queue")
     q.add_argument("targets"), q.add_argument("history"), q.add_argument("--start", required=True)
-    q.add_argument("--verified", help="CSV email,status from an outside verifier; required for fund and saas")
     q.add_argument("--execute", action="store_true", help="without it, nothing is written")
     sub.add_parser("hold").add_argument("id", type=int)
     a = ap.parse_args()
