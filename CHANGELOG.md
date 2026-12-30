@@ -4,19 +4,32 @@ Every production release, newest first. Generated from each promotion pull reque
 
 ## [1.9.3] - 2026-12-30
 
-**Db: reads can go to a replica, the feed index is built once, caches dr**
+**No more frozen pages, and each role once**
 
-Released 2026-12-30. 2 new feature(s), 2 bug fix(es).
+Pages froze for minutes at a time four times on 29 and 30 December, because the database made every reader wait during updates. We took that waiting out, and the server now does far less work to stay current.
 
 ### Features
 
-- **Db: reads can go to a replica, the feed index is built once, caches drop what changed**
-- **Db: a board read writes one row, a role is stored once, migrations run once per deploy**
+- **Each role once** — the same role found on a job board and on the employer's own site is one role, kept from the employer's site. Your applications and saved roles stay as they were.
 
 ### Bug fixes
 
-- **Ops: no profile in the logs, no jobs beside the web server, no scans at start**
-- **Db: a release no longer stops the site while it waits for a table lock**
+- **Pages that froze for minutes** — releases and background jobs no longer hold up everyone who is reading.
+- **A gap at each release** — the database is made ready while the site still answers. The last release failed requests for about five minutes.
+- **Restarts from lack of memory** — the job index is built outside the web server.
+
+### Improvements
+
+- **Employer and city pages change when their roles do** — a role that opens or closes refreshes the pages it is on within minutes. Pages where nothing happened load at once.
+
+### Under the hood
+
+- **Reading an unchanged board writes one row instead of rewriting every role on it: 40 MB of database log became 0.01 MB in a test of 40 boards.**
+- **Migrations run once per deploy, and a failed one puts the old files back.**
+- **Heavy reads can go to a database replica, and return to the main database when it falls behind. None is set up yet.**
+- **The site can be served through Cloudflare or Vercel in front of the server.**
+- **Two months after a role closes, its text moves from the database to the archive.**
+- **Mail jobs run beside the scraper, not in the web server, and logs no longer hold personal settings.**
 
 ## [1.9.2] - 2026-12-30
 
