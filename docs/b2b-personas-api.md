@@ -923,3 +923,16 @@ per-seat in-memory cache (24 entries, 1 h) keyed by the SHA-256 of the bytes, so
 course rows (code, title, credits, semester) and skills read with `hierarchical_tagger.extract_skills`, concepts from `labour_market.CONCEPTS`, catalogue `match`
 candidates with a score, `suggested_skills` kept apart from found skills, `warnings`. No AI model, no image reading (a scanned PDF gets a clear refusal). The caller reviews and
 saves the confirmed result as `edu_programmes` through `/api/intel/settings`.
+
+## Which place a posting counts for (`city`)
+
+`labour_market._city_key` decides, from the posting's own location text:
+
+1. The 788 city cards (`city_resolver`), which also file suburbs under their metro ("Cambridge, MA" is Boston).
+2. The towns the map uses (`geo.town`, 150,000), when no card fits and the text names the country. So Middlesbrough and Hartlepool are places.
+3. Nothing, when the text does not say enough. It is never guessed.
+
+Two places never share a key. A US town that is not the card's own carries its state (`portland (me)`), and a name another country has too carries
+its country in full (`london (canada)`). A filter with the plain name (`city:portland`) means all of them, so older saved views keep working.
+In an address the places of one filter are separated by `|`; in the API by commas.
+

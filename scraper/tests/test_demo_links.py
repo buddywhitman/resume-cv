@@ -52,7 +52,9 @@ class Rules(unittest.TestCase):
     def test_a_link_opens_on_its_first_tab_and_a_place_it_can_read(self):
         f = demo_links.start_for
         self.assertEqual(f("university", "my"), "#intel/edu_home?f.region=country%3Amy")
-        self.assertEqual(f("government", "state:in-ka, city:bengaluru"), "#intel/gov_home?f.region=state%3Ain-ka%2Ccity%3Abengaluru")
+        self.assertEqual(f("government", "state:in-ka, city:bengaluru"), "#intel/gov_home?f.region=state%3Ain-ka%7Ccity%3Abengaluru")
+        # The page splits a filter on "|". Joined with commas, five towns were one place nobody knows (30 Dec 2026).
+        self.assertIn('v.split("|")', (HERE.parent / "src" / "app.js").read_text(encoding="utf-8"))
         self.assertEqual((f("public_markets"), f(None)), ("#intel/overview", ""))
         for aud, region in (("university", "planet:mars"), ("private_markets", "my"), ("", "my")):
             with self.assertRaises(ValueError):
