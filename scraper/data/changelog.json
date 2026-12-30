@@ -2,6 +2,28 @@
  "schema": 1,
  "releases": [
   {
+   "version": "1.9.4",
+   "date": "2026-12-30",
+   "title": "Db: a spare database steps in only while the main one is slow or locke",
+   "summary": "Released 2026-12-30. 1 new feature(s), 2 bug fix(es).",
+   "features": [
+    {
+     "t": "Db: a spare database steps in only while the main one is slow or locked",
+     "d": ""
+    }
+   ],
+   "fixes": [
+    {
+     "t": "Intel: towns without a city card are places, and same-named cities are told apart",
+     "d": ""
+    },
+    {
+     "t": "Privacy: a person's work permission stays out of the server logs",
+     "d": ""
+    }
+   ]
+  },
+  {
    "version": "1.9.3",
    "date": "2026-12-30",
    "title": "No more frozen pages, and each role once",

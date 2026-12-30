@@ -2,6 +2,21 @@
 
 Every production release, newest first. Generated from each promotion pull request (docs/releasing.md); edit the PR body, not this file.
 
+## [1.9.4] - 2026-12-30
+
+**Db: a spare database steps in only while the main one is slow or locke**
+
+Released 2026-12-30. 1 new feature(s), 2 bug fix(es).
+
+### Features
+
+- **Db: a spare database steps in only while the main one is slow or locked**
+
+### Bug fixes
+
+- **Intel: towns without a city card are places, and same-named cities are told apart**
+- **Privacy: a person's work permission stays out of the server logs**
+
 ## [1.9.3] - 2026-12-30
 
 **No more frozen pages, and each role once**
