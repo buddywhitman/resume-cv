@@ -170,7 +170,7 @@ def _track_blog_view(handler, kind: str, slug: str = "", event: str = "blog_view
         pass
 
 
-from db_schema import JOBS_FULL_SCHEMA_SQL, JOBS_TRGM_SQL
+from db_schema import JOBS_FULL_SCHEMA_SQL, JOBS_TRGM_SQL, apply_jobs_schema
 
 SCRAPER_DIR = Path(__file__).parent
 TARGETS_FILE = SCRAPER_DIR / "targets.json"
@@ -2140,15 +2140,10 @@ def init_db_schema():
         except Exception as e:
             conn.rollback()
             log.warning("schema fingerprint check failed (%s); applying schema", e)
+        # The jobs tables first, committed on their own and only when their script changed: holding that
+        # lock through the rest, or waiting for it without a limit, stops every page (apply_jobs_schema).
+        apply_jobs_schema(conn, log)
         with conn.cursor() as cur:
-            # jobs table shape is shared with scraper.py via db_schema.py - see that
-            # file's docstring for why (this and scraper.py's copy had already drifted:
-            # different types/defaults for the same columns, whichever ran first won).
-            cur.execute(JOBS_FULL_SCHEMA_SQL)
-            # Separate statement, separate failure domain: CREATE EXTENSION is
-            # superuser-only on many managed instances, and folding it into the block
-            # above would abort the whole schema - jobs table included - on a permission
-            # error. Losing it costs search speed, nothing else.
             # Risk/device tables, then the device-authorisation columns on top. Their
             # own execute() and their own except: device_profiles belongs to
             # risk_engine, so on a fresh database it does not exist when this block
@@ -2193,12 +2188,6 @@ def init_db_schema():
                 conn.rollback()
                 log.warning("apply tracking schema not applied (%s)", e)
 
-            try:
-                cur.execute(JOBS_TRGM_SQL)
-            except Exception as e:
-                conn.rollback()
-                log.warning("pg_trgm search indexes unavailable (%s) - text search will "
-                            "fall back to sequential scans", e)
             # Create settings before the browser can issue concurrent reads and writes.
             from intel import SETTINGS_SCHEMA_SQL
             cur.execute(SETTINGS_SCHEMA_SQL)

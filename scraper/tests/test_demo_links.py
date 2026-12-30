@@ -173,7 +173,12 @@ class Server(unittest.TestCase):
         body = json.loads(req("GET", "/demo/api/intel/settings", ck)[2])
         self.assertEqual((body["locked"], body["persona"]), (True, "gov"))
         self.assertEqual(body["settings"]["persona_prefs"]["gov"], {"note": 1})
-        self.assertEqual(req("GET", "/demo/api/intel/lm_region?country=us", ck)[0], 200)
+        for _ in range(8):          # demos share one slot: a busy answer is asked for again, as the page does
+            status = req("GET", "/demo/api/intel/lm_region?country=us", ck)[0]
+            if status != 503:
+                break
+            time.sleep(1)
+        self.assertEqual(status, 200)
         self.assertEqual(req("GET", "/demo/api/intel/lm_screener", ck)[0], 403)
         self.assertEqual(req("GET", "/demo/api/edu/employers", ck)[0], 404)
 
