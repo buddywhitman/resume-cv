@@ -104,6 +104,7 @@ Its tables were warm 2.5 s after loading, where making them took 41.
 - **Between builds** it adds and drops roles, and only when there are any: the triggers `jobs_changed_*` move the sequence `jobs_change_seq` when
   a role opens, closes or goes, and the server reads that one number. The number moves before its transaction commits, so after a move the server
   looks once more when it stands still, and every sixth time whatever it says.
+- **A deploy** writes the file before it starts the new server, when the code that reads it changed and no scrape is running.
 - **On more than one machine** the snapshot goes through the private R2 bucket (`blobs.py`), when `INDEX_SIGNING_KEY` is set. It is a pickle, and
   opening one runs what is in it, so a file whose HMAC does not match that key is never opened.
 

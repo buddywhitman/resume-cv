@@ -569,6 +569,12 @@ jobs:
             timeout 900 docker exec job-scraper-dashboard python migrate.py || MIGRATED=0
           fi
           if [ "$MIGRATED" = 1 ] && { [ "$RESTART" = 1 ] || [ "$RECREATE" = 1 ]; }; then
+            # The new server loads the feed index from a file its own code wrote. Without one it builds an index in
+            # memory next to the old server's. So write it first, in the worker, unless a scrape needs that memory.
+            if ! docker exec job-scraper-worker sh -c 'ps -eo args | grep -q "[s]craper.py"'; then
+              timeout 600 docker exec -e DASHBOARD_SCHEMA_INIT=0 job-scraper-worker python build_index.py --if-needed \
+                || echo "no index file: the server builds its own"
+            fi
             reload_dashboard || true
           else
             echo "No file the server runs changed: files swapped, no restart."

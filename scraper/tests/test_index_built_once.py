@@ -285,6 +285,17 @@ class RealDatabase(unittest.TestCase):
         with mock.patch.object(pickle, "load", side_effect=AssertionError("opened")):
             self.assertFalse(server.adopt())
 
+    def test_a_deploy_builds_only_what_its_code_cannot_read(self):
+        import build_index
+        self.add("a")
+        self.assertFalse(build_index.current(self.path, 3600))
+        self.live().rebuild()
+        self.assertTrue(build_index.current(self.path, 3600))
+        self.assertFalse(build_index.current(self.path, 0))
+        info = json.load(open(self.path + ".json"))
+        json.dump({**info, "key": "older code"}, open(self.path + ".json", "w"))
+        self.assertFalse(build_index.current(self.path, 3600))
+
     def test_an_empty_machine_starts_from_the_stored_copy(self):
         from pyarrow import fs
         self.add("a", "b")
