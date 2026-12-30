@@ -34,10 +34,11 @@ class TestGeo(unittest.TestCase):
         self.assertTrue(near(geo.job_geo("Pasadena, CA", "us"), 34.15, -118.14))
         self.assertTrue(near(geo.job_geo("Portland, OR", "us"), 45.52, -122.68))
         self.assertTrue(near(geo.job_geo("Portland, ME", "us"), 43.66, -70.26))
+        self.assertTrue(near(geo.job_geo("Paris, TX", "us"), 33.66, -95.56))
 
     def test_ambiguous_or_placeless_locations_stay_off_the_map(self):
         for loc, scope in [("Pasadena", "us"), ("Portland", "us"), ("Springfield", "us"),
-                           ("Paris, TX", "us"), ("Remote", "remote"), ("3 Locations", "multiple"),
+                           ("Paris", "us"), ("Remote", "remote"), ("3 Locations", "multiple"),
                            ("", "us"), (None, "us"), ("Telangana, South, India", "india")]:
             self.assertIsNone(geo.job_geo(loc, scope), loc)
 

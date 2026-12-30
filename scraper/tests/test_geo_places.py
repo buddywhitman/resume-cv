@@ -20,6 +20,29 @@ class StateFirst(unittest.TestCase):
             self.assertIsNone(geo.job_place(text, scope), text)
 
 
+class Towns(unittest.TestCase):
+    def test_a_small_town_is_found_in_its_own_country_or_state(self):
+        for text, scope, at in (("Foix, Occitanie, France", "fr", [42.97, 1.61]), ("Selah, WA, United States", "us", [46.65, -120.53]),
+                                ("FL - Mount Dora", "us", [28.8, -81.64]), ("Tewkesbury, UK", "uk", [51.99, -2.16])):
+            self.assertEqual((geo.job_place(text, scope) or [None])[-1], at, text)
+
+    def test_what_could_be_two_places_or_a_region_is_left_off(self):
+        for text, scope in (("Selah, United States", "us"), ("Newport, UK", "uk"), ("Bretagne, France", "fr"), ("Kent, UK", "uk"),
+                            ("Poitou, Vienne, France", "fr"), ("Field, UK", "uk"), ("Remote, OR", "us"), ("Foix", "remote"), ("Foix", "")):
+            self.assertIsNone(geo.job_place(text, scope), text)
+
+    def test_every_line_can_be_found(self):
+        import gzip
+        with gzip.open(os.path.join(os.path.dirname(geo.__file__), "data", "town_coords.txt.gz"), "rt", encoding="utf-8") as f:
+            lines = f.read().splitlines()
+        self.assertGreater(len(lines), 100_000)
+        for line in lines[:50] + lines[::500] + lines[-50:]:
+            group, name, lat, lng = line.split("|")
+            self.assertEqual(geo.town(group, name), [float(lat), float(lng)], line)
+        self.assertIsNone(geo.town("fr", "aaaa"))
+        self.assertIsNone(geo.town("nowhere", "foix"))
+
+
 class WholeCountry(unittest.TestCase):
     def test_a_country_and_nothing_else(self):
         for text in ("France", "India - Remote", "Remote (US)", "Pan India", "United States of America", "U.S.", "Republic of India",
