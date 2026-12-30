@@ -175,10 +175,12 @@ class ScopeTests(unittest.TestCase):
         self.assertTrue(all(p["n"] == 4 and p["of"] == 3 for p in pins.values()))
         self.assertAlmostEqual(sum(p["w"] for p in pins.values()), 4, delta=0.05)
 
-    def test_an_unreadable_location_in_a_known_country_is_country_wide_too(self):
-        pins = self._pins(self._idx([("Acme", "Building 7, Somewhere Unrecognised", "india", 2, "")]))
-        self.assertEqual(len(pins), 3)
-        self.assertNotIn("Acme London", pins)
+    def test_a_town_we_cannot_place_is_on_no_pin(self):
+        """It counted as country-wide once: 3,400 roles in other towns stood on each of a chain's shops."""
+        idx = self._idx([("Acme", "Foix, Somewhere Unrecognised, India", "india", 2, ""), ("Acme", "India - Remote", "india", 1, "")])
+        self.assertEqual({p["n"] for p in self._pins(idx).values()}, {1})
+        self.assertEqual(map_pins.row_targets(idx, "Acme", "Foix, Somewhere Unrecognised, India", "india"), set())
+        self.assertEqual(idx["wide_locs"], {"india": ["India - Remote"]})
 
     def test_an_unknown_scope_is_not_guessed(self):
         self.assertEqual(self._pins(self._idx([("Acme", "Remote", "remote", 5, "")])), {})

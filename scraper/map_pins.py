@@ -206,7 +206,7 @@ def _skill_cities(index: dict, filters: dict, ix) -> dict:
                 if at:
                     placed = True
                     seen.update((_key(at[0], at[3]), _pt4(t[1])) for t in _targets(index["by_company"], company, part, loc, at[3]))
-            if not placed:
+            if not placed and geo.names_only_a_country(loc):
                 seen.update((homes[tuple(t[1])][1], _pt4(t[1])) for t in _country_targets(index["by_company"], homes, company, scope)
                             if tuple(t[1]) in homes)
             for city in {c for c, _ in seen}:
@@ -523,8 +523,7 @@ def _office_homes(by_company, cities):
 
 
 def _country_targets(by_company, homes, company, scope):
-    """A posting that names only a country (or a place we cannot read) is a posting for the whole
-    country: every office the employer has there."""
+    """A posting that names only a country is for the whole of it: every office the employer has there."""
     scope = (scope or "").lower()
     if scope in _ANY_SCOPE:
         return []
@@ -541,6 +540,7 @@ def build(rows, offices=(), logo_for=None) -> dict:
         if label:
             by_company[employer_key(company)].append((label.lower(), (float(lat), float(lng)), label))
     cities, name_votes, cache, pending = {}, defaultdict(Counter), {}, []
+    wide_locs = defaultdict(set)
     facet_no = {}                           # distinct facet -> its number; cities count by number
     for row in rows:
         company, loc, sc, n, domain = row[:5]
@@ -583,10 +583,13 @@ def build(rows, offices=(), logo_for=None) -> dict:
                 c["pf"].extend((co["i"], facet, n))
                 co["w"] += n / len(targets)     # clusters add weights, so a role counts once
                 co["of"] = max(co["of"], len(targets))
-        if not placed:
+        if not placed and geo.names_only_a_country(loc):
             pending.append((company, sc, n, sg, facet))
-    # Country-wide postings (location text we could not place, scope known): the employer's every
-    # office in that country, after all the specific placements above.
+            wide_locs[(sc or "").lower()].add(loc)
+    # Country-wide postings (the text names a country and no place in it): the employer's every office in
+    # that country, after all the specific placements above. A town we have no point for is not that: it is
+    # left off. Until Dec 2026 it was counted here, and one shop chain put 3,400 far-away roles on each of
+    # its shops: Saint-Malo stood ahead of London.
     homes = _office_homes(by_company, cities)
     wide = {}
     for company, sc, n, sg, facet in pending:
@@ -648,7 +651,7 @@ def build(rows, offices=(), logo_for=None) -> dict:
     return {"pins": payload, "pins_gz": gzip.compress(payload, compresslevel=9),
             "by_city": by_city, "facet_list": list(facet_no),
             "facets": {k: (array("I", c["facets"].keys()), array("I", c["facets"].values())) for k, c in cities.items()},
-            "top_cc": top_cc, "by_company": by_company, "homes": homes, "cities": out_cities, "built": time.time()}
+            "top_cc": top_cc, "by_company": by_company, "homes": homes, "wide_locs": {k: sorted(v) for k, v in wide_locs.items()}, "cities": out_cities, "built": time.time()}
 
 
 def _build_from_db(pool, logo_for=None) -> dict:
@@ -787,7 +790,7 @@ SELECT id, title, company, location, role_type, COALESCE(posted_at, ''),
        EXTRACT(EPOCH FROM (NOW() - scraped_at))::int / 60, location_scope, work_arrangement
 FROM jobs
 WHERE {job_hubs.LIVE_DIRECT} AND company = %s AND location IS NOT NULL AND location <> ''
-  AND (location = ANY(%s) OR location_scope = %s){{extra}}
+  AND location = ANY(%s){{extra}}
 ORDER BY scraped_at DESC, id DESC
 LIMIT 3000
 """
@@ -816,7 +819,7 @@ def row_targets(index: dict, company: str, location: str, scope: str) -> set:
         placed = True
         for t in _targets(bc, company, part, location, hit[3]):
             out.add(_pt4(t[1]))
-    if not placed:
+    if not placed and geo.names_only_a_country(location):
         out.update(_pt4(t[1]) for t in _country_targets(bc, homes, company, scope))
     return out
 
@@ -871,7 +874,7 @@ def _jobs_uncached(pool, index: dict, key: str, company: str = "", limit: int = 
     try:
         with conn.cursor() as cur:
             if company and at is not None:
-                cur.execute(OFFICE_JOBS_SQL.format(extra=extra), [company, p["locs"], p["cc"], *args])
+                cur.execute(OFFICE_JOBS_SQL.format(extra=extra), [company, p["locs"] + index.get("wide_locs", {}).get(p["cc"], []), *args])
             elif company:
                 cur.execute(JOBS_SQL.format(extra=extra), [p["locs"], company, *args, limit, offset])
             else:
