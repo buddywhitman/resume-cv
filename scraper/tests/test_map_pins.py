@@ -87,6 +87,19 @@ class SegmentCounts(unittest.TestCase):
             self.assertEqual(sum(v for _, _, v in c.get("s", [])), c["n"], c["name"])
 
 
+class ClickedPoint(unittest.TestCase):
+    def test_a_click_beside_the_point_still_finds_the_pin(self):
+        r = map_pins.build([("Beta", "Pune", "india", 4, ""), ("Acme", "Bengaluru", "india", 6, "")],
+                           [("Acme", "North Tower", 13.04, 77.6), ("Acme", "South Tower", 12.9, 77.6)])
+        by = {c["name"]: map_pins.place(r, c["k"]) for c in r["cities"]}
+        true = by["Pune"]["pins"][0]
+        got = map_pins.nearest_pin(by["Pune"], "Beta", (true["lat"] + 0.0035, true["lng"] - 0.004))
+        self.assertEqual(got, true)
+        self.assertEqual(map_pins.nearest_pin(by["Bengaluru"], "Acme", (13.0399, 77.6002))["office"], "North Tower")
+        self.assertEqual(map_pins.nearest_pin(by["Bengaluru"], "Acme", (12.9001, 77.5999))["office"], "South Tower")
+        self.assertIsNone(map_pins.nearest_pin(by["Pune"], "Nobody", (18.5, 73.8)))
+
+
 if __name__ == "__main__":
     unittest.main()
 

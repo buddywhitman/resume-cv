@@ -76,12 +76,14 @@ FIELDS = ("tech", "data", "ai_ml", "devops_cloud", "security", "embedded", "hard
 ROLES = ("internship", "new_grad", "junior", "mid", "senior", "lead_exec", "founding_engineer")
 JOB_TYPES = ("full_time", "part_time", "contract", "internship", "apprenticeship", "trainee", "fellowship", "freelance")
 AGES = (1, 7, 30)
-EXTRA = ("field", "role", "type", "visa", "age")             # offered to signed-in people only
+EXTRA = ("field", "role", "type", "visa", "age", "skill")    # offered to signed-in people only
+MAX_SKILLS = 12
+_SKILL = re.compile(r"[a-z0-9][a-z0-9 .+#/&()-]{0,39}")
 
 
 def parse_filters(query: dict) -> dict:
     """{} when nothing is asked. query is parse_qs output: w=0..2, l=0..2, field/role/type=a,b,
-    visa=1, age=1|7|30."""
+    visa=1, age=1|7|30, skill=python,sql (any of them)."""
     out = {}
     for k in ("w", "l"):
         v = (query.get(k) or [""])[0]
@@ -96,6 +98,10 @@ def parse_filters(query: dict) -> dict:
     age = (query.get("age") or [""])[0]
     if age in ("1", "7", "30"):
         out["age"] = int(age)
+    skills = {x.strip().lower() for x in (query.get("skill") or [""])[0].split(",")}
+    skills = tuple(sorted(x for x in skills if _SKILL.fullmatch(x)))[:MAX_SKILLS]
+    if skills:
+        out["skill"] = skills
     return out
 
 
@@ -117,6 +123,8 @@ def where(filters: dict) -> tuple:
         sql.append("visa_supported IS TRUE")
     if "age" in filters:
         sql.append("scraped_at > NOW() - make_interval(days => %s)"); args.append(filters["age"])
+    if "skill" in filters:      # stored as written ("Python"), so each value is compared in lower case
+        sql.append("EXISTS (SELECT 1 FROM unnest(tech_stack) AS sk WHERE LOWER(sk) = ANY(%s))"); args.append(list(filters["skill"]))
     return "".join(f" AND {c}" for c in sql), args
 
 
@@ -131,15 +139,98 @@ def _matches(facet: tuple, filters: dict) -> bool:
 
 
 _COUNTS = {}
+_WANTED = {}
 
 
-def counts(index: dict, filters: dict) -> dict:
-    """{city key: matching roles}, cities with none left out. Cached per index build."""
+def _wanted(index: dict, filters: dict) -> list:
+    """For each facet number: does it match? Remembered, because every city in view asks again."""
+    key = (index.get("built"), tuple(sorted(filters.items())))
+    hit = _WANTED.get(key)
+    if hit is None:
+        hit = [_matches(f, filters) for f in index.get("facet_list", ())]
+        if len(_WANTED) >= 40:
+            _WANTED.clear()
+        _WANTED[key] = hit
+    return hit
+
+
+def _skill_groups(ix, filters: dict) -> list:
+    """[(company, location, scope, roles)] asking for one of the skills and passing the other filters,
+    read from the feed's in-memory index: a skill is on no facet, and asking the database would read
+    every role."""
+    import numpy as np
+    import feed_index
+    keep = ix.alive & (ix.agg == 0) & feed_index._csr_any(ix.skills_ptr, ix.skills_codes, ix.v_skill.mask(filters["skill"]))
+    if "w" in filters:
+        keep &= ix.v_arr.mask([WORK[filters["w"]]])[ix.arr]
+    if "l" in filters:
+        if filters["l"] < 2:
+            keep &= ix.v_rt.mask(LEVEL_ROLES[filters["l"]])[ix.rt]
+        else:
+            keep &= ~ix.v_rt.mask([feed_index.NULL, "", *(r for g in LEVEL_ROLES for r in g)])[ix.rt]
+    if "role" in filters:
+        keep &= ix.v_rt.mask(filters["role"])[ix.rt]
+    if "field" in filters:
+        keep &= ix.v_dom.mask(filters["field"])[ix.dom]
+    if "type" in filters:
+        keep &= ix.v_emp.mask([v for t in filters["type"] for v in (t, t.replace("_", "-"))])[ix.emp]
+    if filters.get("visa"):
+        keep &= ix.visa == 1
+    if "age" in filters:
+        keep &= ix.scraped > time.time() - filters["age"] * 86400
+    rows = np.flatnonzero(keep)
+    if not len(rows):
+        return []
+    trio = np.stack((ix.company[rows].astype(np.int64), ix.loc[rows].astype(np.int64), ix.scope[rows].astype(np.int64)), axis=1)
+    uniq, n = np.unique(trio, axis=0, return_counts=True)
+    co, loc, scope = ix.v_company.values, ix.v_loc.values, ix.v_scope.values
+    return [(co[a], loc[b], "" if scope[c] == feed_index.NULL else scope[c], int(k))
+            for (a, b, c), k in zip(uniq.tolist(), n.tolist()) if loc[b]]
+
+
+_SKILL_CITIES = {}
+
+
+def _skill_cities(index: dict, filters: dict, ix) -> dict:
+    """{city key: {(company, point): roles}} for a skill filter. Points are the pins of build()."""
+    key = (index.get("built"), ix.loaded_at, tuple(sorted(filters.items())))
+    hit = _SKILL_CITIES.get(key)
+    if hit is None:
+        hit, places, homes = {}, {}, index.get("homes", {})
+        for company, loc, scope, n in _skill_groups(ix, filters):
+            seen, placed = set(), False
+            for part in [x for x in _SPLIT.split(loc) if x] or [loc]:
+                if (part, scope) not in places:
+                    places[(part, scope)] = geo.job_place(part, scope)
+                at = places[(part, scope)]
+                if at:
+                    placed = True
+                    seen.update((_key(at[0], at[3]), _pt4(t[1])) for t in _targets(index["by_company"], company, part, loc, at[3]))
+            if not placed:
+                seen.update((homes[tuple(t[1])][1], _pt4(t[1])) for t in _country_targets(index["by_company"], homes, company, scope)
+                            if tuple(t[1]) in homes)
+            for city in {c for c, _ in seen}:
+                pins = hit.setdefault(city, {"n": 0, "pins": Counter()})
+                pins["n"] += n
+                for c, pt in seen:
+                    if c == city:
+                        pins["pins"][(company, pt)] += n
+        if len(_SKILL_CITIES) >= 20:
+            _SKILL_CITIES.clear()
+        _SKILL_CITIES[key] = hit
+    return hit
+
+
+def counts(index: dict, filters: dict, ix=None) -> dict:
+    """{city key: matching roles}, cities with none left out. Cached per index build. A skill filter
+    needs `ix`, the feed's index; without one it matches nothing rather than everything."""
+    if "skill" in filters:
+        return {k: v["n"] for k, v in _skill_cities(index, filters, ix).items()} if ix is not None else {}
     key = (index.get("built"), tuple(sorted(filters.items())))
     hit = _COUNTS.get(key)
     if hit is None:
         hit = {}
-        wanted = [_matches(f, filters) for f in index.get("facet_list", ())]
+        wanted = _wanted(index, filters)
         for k, (which, how_many) in index.get("facets", {}).items():
             n = sum(v for f, v in zip(which, how_many) if wanted[f])
             if n:
@@ -476,7 +567,9 @@ def build(rows, offices=(), logo_for=None) -> dict:
             seen.update(idents)
             c = cities.setdefault(city_key, {"k": city_key, "pt": pt, "scope": csc, "n": 0,
                                              "cos": {}, "locs": Counter(), "seg": Counter(),
-                                             "facets": Counter()})
+                                             "facets": Counter(),
+                                             # [pin, facet, roles, ...] flat: an array per pin was 95 MB
+                                             "pf": array("I")})
             c["seg"][sg] += n
             c["facets"][facet] += n
             name_votes[city_key][seg.title()] += n
@@ -485,8 +578,9 @@ def build(rows, offices=(), logo_for=None) -> dict:
             for pin_name, pin_pt, area in targets:
                 co_key = (company, pin_name or area, tuple(pin_pt))
                 co = c["cos"].setdefault(co_key, {"co": company, "n": 0, "w": 0.0, "pt": pin_pt,
-                                                  "office": pin_name, "area": area, "of": len(targets)})
+                                                  "office": pin_name, "area": area, "of": len(targets), "i": len(c["cos"])})
                 co["n"] += n
+                c["pf"].extend((co["i"], facet, n))
                 co["w"] += n / len(targets)     # clusters add weights, so a role counts once
                 co["of"] = max(co["of"], len(targets))
         if not placed:
@@ -509,8 +603,10 @@ def build(rows, offices=(), logo_for=None) -> dict:
             ck = homes[tuple(pin_pt)][1]
             c = cities[ck]
             co = c["cos"].setdefault((company, pin_name, tuple(pin_pt)), {"co": company, "n": 0, "w": 0.0, "pt": pin_pt,
-                                                                        "office": pin_name, "area": None, "of": len(targets)})
+                                                                        "office": pin_name, "area": None, "of": len(targets), "i": len(c["cos"])})
             co["n"] += n
+            for facet, v in facets.items():
+                c["pf"].extend((co["i"], facet, v))
             co["w"] += n / len(targets)
             co["of"] = max(co["of"], len(targets))
             c["n"] += n
@@ -520,6 +616,10 @@ def build(rows, offices=(), logo_for=None) -> dict:
     out_cities, by_city = [], {}
     for ck, c in cities.items():
         top = sorted(c["cos"].values(), key=lambda x: -x["n"])
+        split = [[] for _ in top]
+        pf = c["pf"]
+        for i, facet, v in zip(pf[::3], pf[1::3], pf[2::3]):
+            split[i] += (facet, v)
         name = name_votes[ck].most_common(1)[0][0]
         out_cities.append({
             "k": ck, "lat": round(c["pt"][0], 3), "lng": round(c["pt"][1], 3), "name": name,
@@ -534,10 +634,11 @@ def build(rows, offices=(), logo_for=None) -> dict:
                       "lat": round(x["pt"][0], 4), "lng": round(x["pt"][1], 4),
                       **({"office": x["office"]} if x["office"] else {}),
                       **({"w": round(x["w"], 2), "of": x["of"]} if x.get("of", 1) > 1 else {}),
-                      **({"area": x["area"]} if x.get("area") else {})} for x in top[:600]],
+                      **({"area": x["area"]} if x.get("area") else {}),
+                      "f": split[x["i"]]} for x in top],      # [facet number, roles, ...], for place()'s filters
             "locs": [l for l, _ in c["locs"].most_common(MAX_LOCS_PER_CITY)],
         })
-        c["cos"] = c["locs"] = None         # packed above: let go of it before the next city is built
+        c["cos"] = c["locs"] = c["pf"] = None         # packed above: let go of it before the next city is built
     out_cities.sort(key=lambda x: -x["n"])
     payload = json.dumps({"cities": out_cities, "total": sum(c["n"] for c in out_cities)},
                          ensure_ascii=False, separators=(",", ":")).encode("utf-8")
@@ -625,9 +726,36 @@ def _pack(entry: dict) -> bytes:
     return zlib.compress(json.dumps(entry, ensure_ascii=False, separators=(",", ":")).encode("utf-8"), 1)
 
 
-def place(index: dict, key: str):
+PINS_PER_CITY = 600
+
+
+def place(index: dict, key: str, filters: dict = None, ix=None):
+    """One city and its employers' pins, busiest first. With filters, every count is of the roles that
+    match and an employer with none has no pin."""
     packed = (index or {}).get("by_city", {}).get(key)
-    return json.loads(zlib.decompress(packed)) if packed else None
+    if not packed:
+        return None
+    p = json.loads(zlib.decompress(packed))
+    pins = p["pins"]
+    if filters:
+        by_skill = None
+        if "skill" in filters:
+            by_skill = (_skill_cities(index, filters, ix).get(key) or {}).get("pins", {}) if ix is not None else {}
+        else:
+            wanted = _wanted(index, filters)
+        for x in pins:
+            f = x["f"]
+            n = (by_skill.get((x["co"], (x["lat"], x["lng"])), 0) if by_skill is not None
+                 else sum(v for i, v in zip(f[::2], f[1::2]) if wanted[i]))
+            if "w" in x:
+                x["w"] = round(x["w"] * n / x["n"], 2)
+            x["n"] = n
+        pins = sorted((x for x in pins if x["n"]), key=lambda x: -x["n"])
+        p["n"] = counts(index, filters, ix).get(key, 0)
+    p["pins"] = pins[:PINS_PER_CITY]
+    for x in p["pins"]:
+        del x["f"]
+    return p
 
 
 # A whole city, newest listed first. Each location string gives at most offset+limit rows straight
@@ -663,6 +791,14 @@ WHERE {job_hubs.LIVE_DIRECT} AND company = %s AND location IS NOT NULL AND locat
 ORDER BY scraped_at DESC, id DESC
 LIMIT 3000
 """
+
+
+def nearest_pin(p: dict, company: str, at):
+    """The employer's pin in this city closest to the point someone clicked. A pin without a street
+    address is drawn a little beside its city's point, and a map reports points rounded, so a point
+    compared as it came matched no pin and the list opened empty."""
+    own = [x for x in p["pins"] if x["co"] == company]
+    return min(own, key=lambda x: _km((x["lat"], x["lng"]), at), default=None)
 
 
 def _pt4(pt):

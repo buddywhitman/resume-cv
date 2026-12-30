@@ -7106,7 +7106,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
             filters = {k: v for k, v in filters.items() if k not in map_pins.EXTRA}
         if path == "/api/map/pins":
             if filters:
-                self.send_json({"n": map_pins.counts(idx, filters)}, cache_control="private, max-age=300")
+                self.send_json({"n": map_pins.counts(idx, filters, _live_ix())}, cache_control="private, max-age=300")
                 return
             # The same bytes for everyone, so the edge and the browser keep them: a viral link
             # sends thousands of visitors here and none of them reaches Postgres.
@@ -7127,13 +7127,13 @@ class DashboardHandler(BaseHTTPRequestHandler):
             return
         key = query.get("k", [""])[0]
         co = query.get("co", [""])[0]
-        p = map_pins.place(idx, key)
+        p = map_pins.place(idx, key, filters, _live_ix())
         if not p:
             self.send_json({"error": "unknown place"}, 404)
             return
         if path == "/api/map/place":
             self.send_json({k: v for k, v in p.items() if k != "locs"},
-                           cache_control="public, max-age=900, s-maxage=3600")
+                           cache_control="private, max-age=300" if filters else "public, max-age=900, s-maxage=3600")
             return
         # /api/map/jobs: the roles behind a pin. Per-visitor (the free limit), so never cached.
         tier = self._map_tier()
@@ -7145,14 +7145,10 @@ class DashboardHandler(BaseHTTPRequestHandler):
             at = (float(query["lat"][0]), float(query["lng"][0])) if "lat" in query and "lng" in query else None
         except ValueError:
             at = None
+        pin = map_pins.nearest_pin(p, co, at) if co and at is not None else None
+        at = (pin["lat"], pin["lng"]) if pin else None      # one building's pin: its own roles and count
         rows = map_pins.jobs(db_pool, idx, key, co, 20, offset, at, filters) or []
-        pin = None
-        if co and at is not None:       # one building's pin: its own count, not the employer's whole city
-            pin = next((x for x in p["pins"] if x["co"] == co and map_pins._pt4((x["lat"], x["lng"])) == map_pins._pt4(at)), None)
         total = (pin["n"] if pin else next((x["n"] for x in p["pins"] if x["co"] == co), p["n"])) if co else p["n"]
-        if filters:
-            # A city's filtered total is counted; one employer's is not, so page until a short page.
-            total = map_pins.counts(idx, filters).get(key, 0) if not co else offset + len(rows) + (len(rows) == 20)
         gate, left = None, None
         if tier != "paid":
             # The map has its own ten a day, counted per visitor across every pin - not per
