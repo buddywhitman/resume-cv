@@ -10,6 +10,7 @@ import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 
+import numpy as np
 import psycopg2
 
 import dashboard
@@ -123,6 +124,24 @@ class Parity(unittest.TestCase):
             a, b = public_numbers.build(cur, self.ix), public_numbers.build(cur)
         for k in ("live_postings", "employers", "boards_live", "countries", "ats_families"):
             self.assertEqual(a[k], b[k], k)
+
+    def test_a_map_page_reads_its_own_rows_and_finds_the_same_ones_as_a_scan(self):
+        ix = self.ix
+        scopes = [s for s in ix.v_scope.values if s]
+        locs = [l for l in ix.v_loc.values if l]
+        for scope in scopes:
+            for field, kind in ((None, None), ("engineering", None), (None, "visa"), (None, "entry")):
+                r = live_query.map_rows(ix, scope, locs, field, kind)
+                m = ix.alive & (ix.agg == 0) & live_query._codes(ix.v_loc, locs)[ix.loc]
+                m &= live_query._codes(ix.v_scope, (scope,) + live_query._ANYWHERE)[ix.scope]
+                if field:
+                    m &= ix.cat_table([field])[ix.cat]
+                if kind == "visa":
+                    m &= ix.visa == 1
+                if kind == "entry":
+                    m &= live_query._codes(ix.v_rt, ["internship", "new_grad"])[ix.rt]
+                self.assertEqual(sorted(r.tolist()), np.flatnonzero(m).tolist(), (scope, field, kind))
+        self.assertEqual(len(live_query.map_rows(ix, scopes[0], [], None)), 0)
 
     def test_places(self):
         with self.conn.cursor() as cur:

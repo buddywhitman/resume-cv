@@ -24,6 +24,8 @@ import os
 import re
 import threading
 import time
+import zlib
+from array import array
 from collections import Counter, defaultdict
 
 import geo
@@ -137,8 +139,9 @@ def counts(index: dict, filters: dict) -> dict:
     hit = _COUNTS.get(key)
     if hit is None:
         hit = {}
-        for k, facets in index.get("facets", {}).items():
-            n = sum(v for f, v in facets.items() if _matches(f, filters))
+        wanted = [_matches(f, filters) for f in index.get("facet_list", ())]
+        for k, (which, how_many) in index.get("facets", {}).items():
+            n = sum(v for f, v in zip(which, how_many) if wanted[f])
             if n:
                 hit[k] = n
         if len(_COUNTS) >= 200:
@@ -447,11 +450,13 @@ def build(rows, offices=(), logo_for=None) -> dict:
         if label:
             by_company[employer_key(company)].append((label.lower(), (float(lat), float(lng)), label))
     cities, name_votes, cache, pending = {}, defaultdict(Counter), {}, []
+    facet_no = {}                           # distinct facet -> its number; cities count by number
     for row in rows:
         company, loc, sc, n, domain = row[:5]
         sg = segment(row[5], row[6]) if len(row) > 6 else (3, 3)
         facet = sg + ((domain or "", row[6] or "", row[7] or "", bool(row[8]), row[9]) if len(row) > 9
                       else (domain or "", (row[6] or "") if len(row) > 6 else "", "", False, 0))
+        facet = facet_no.setdefault(facet, len(facet_no))
         parts = [p for p in _SPLIT.split(loc) if p] or [loc]
         seen, placed = set(), False
         for part in parts:
@@ -523,7 +528,7 @@ def build(rows, offices=(), logo_for=None) -> dict:
             # [work, level, roles] for each non-empty combination (see segment())
             **({"s": [[w, l, v] for (w, l), v in sorted(c["seg"].items())]} if c["seg"] and c["n"] >= SEG_MIN_CITY else {}),
         })
-        by_city[ck] = {
+        by_city[ck] = _pack({
             "k": ck, "name": name, "cc": c["scope"], "n": c["n"],
             "pins": [{"co": x["co"], "logo": logo_for(x["co"]), "n": x["n"],
                       "lat": round(x["pt"][0], 4), "lng": round(x["pt"][1], 4),
@@ -531,7 +536,8 @@ def build(rows, offices=(), logo_for=None) -> dict:
                       **({"w": round(x["w"], 2), "of": x["of"]} if x.get("of", 1) > 1 else {}),
                       **({"area": x["area"]} if x.get("area") else {})} for x in top[:600]],
             "locs": [l for l, _ in c["locs"].most_common(MAX_LOCS_PER_CITY)],
-        }
+        })
+        c["cos"] = c["locs"] = None         # packed above: let go of it before the next city is built
     out_cities.sort(key=lambda x: -x["n"])
     payload = json.dumps({"cities": out_cities, "total": sum(c["n"] for c in out_cities)},
                          ensure_ascii=False, separators=(",", ":")).encode("utf-8")
@@ -539,15 +545,14 @@ def build(rows, offices=(), logo_for=None) -> dict:
     for c in out_cities:            # out_cities is sorted by roles, so the first per country is its densest
         top_cc.setdefault(c["cc"], c)
     return {"pins": payload, "pins_gz": gzip.compress(payload, compresslevel=9),
-            "by_city": by_city, "facets": {k: c["facets"] for k, c in cities.items()}, "top_cc": top_cc, "by_company": by_company, "homes": homes, "cities": out_cities, "built": time.time()}
+            "by_city": by_city, "facet_list": list(facet_no),
+            "facets": {k: (array("I", c["facets"].keys()), array("I", c["facets"].values())) for k, c in cities.items()},
+            "top_cc": top_cc, "by_company": by_company, "homes": homes, "cities": out_cities, "built": time.time()}
 
 
 def _build_from_db(pool, logo_for=None) -> dict:
     conn = pool.getconn()
     try:
-        with conn.cursor() as cur:
-            cur.execute(INDEX_SQL)
-            rows = cur.fetchall()
         offices = []
         try:
             with conn.cursor() as cur:
@@ -555,11 +560,18 @@ def _build_from_db(pool, logo_for=None) -> dict:
                 offices = cur.fetchall()
         except Exception:
             conn.rollback()          # the table is optional
+        offices = list(offices) + osm_offices()
+        # A server-side cursor: half a million rows at once were memory the process never gave back.
+        with conn.cursor(name="map_pins_index") as cur:
+            cur.itersize = 20_000
+            cur.execute(INDEX_SQL)
+            index = build(cur, offices + tenant_offices(offices), logo_for)
         conn.rollback()
     finally:
         pool.putconn(conn)
-    offices = list(offices) + osm_offices()
-    return build(rows, offices + tenant_offices(offices), logo_for)
+    import feed_index
+    feed_index.release_memory(collect=True)
+    return index
 
 
 def get_index(pool, logo_for=None):
@@ -607,8 +619,15 @@ def home(index: dict, country: str = "", lat=None, lng=None):
     return None
 
 
+def _pack(entry: dict) -> bytes:
+    """One city's pins, kept compressed: as Python objects the 24,000 cities were 1.2 GB of a server
+    with 3, and a visitor opens one of them."""
+    return zlib.compress(json.dumps(entry, ensure_ascii=False, separators=(",", ":")).encode("utf-8"), 1)
+
+
 def place(index: dict, key: str):
-    return (index or {}).get("by_city", {}).get(key)
+    packed = (index or {}).get("by_city", {}).get(key)
+    return json.loads(zlib.decompress(packed)) if packed else None
 
 
 # A whole city, newest listed first. Each location string gives at most offset+limit rows straight

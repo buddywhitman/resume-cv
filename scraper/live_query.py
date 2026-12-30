@@ -57,12 +57,7 @@ def in_scopes(ix, scopes) -> np.ndarray:
 
 def newest(ix, mask: np.ndarray, k: int) -> list:
     """The ids of the k rows first seen most recently, newest first (id breaks ties)."""
-    idx = np.flatnonzero(mask)
-    if len(idx) > k:
-        cut = np.partition(ix.scraped[idx], len(idx) - k)[len(idx) - k]
-        idx = idx[ix.scraped[idx] >= cut]
-    order = np.lexsort((-ix.id[idx].astype(np.int64), -ix.scraped[idx].astype(np.int64)))
-    return [int(i) for i in ix.id[idx[order[:k]]]]
+    return newest_of(ix, np.flatnonzero(mask), k)
 
 
 def _top_companies(ix, mask, k: int) -> list:
@@ -176,39 +171,67 @@ def hub_mask(ix, spec: dict, sets: dict) -> np.ndarray:
 
 def hub_data(ix, spec: dict, sets: dict, listing: int) -> dict:
     """Everything job_hubs.page_data reads with scans; `ids` are the roles to list."""
-    return summary(ix, hub_mask(ix, spec, sets), listing)
+    return summary(ix, np.flatnonzero(hub_mask(ix, spec, sets)), listing)
 
 
 # A posting with one of these scopes can still name a city; the map places it by that city.
 _ANYWHERE = ("all", "remote", "multiple", "unspecified", feed_index.NULL)
 
 
-def map_mask(ix, scope: str, locs, field=None, kind=None) -> np.ndarray:
-    """The roles of a /map page: those whose location is one of `locs` (map_hubs.build_index)."""
-    m = ix.alive & (ix.agg == 0) & _codes(ix.v_loc, locs)[ix.loc] & _codes(ix.v_scope, (scope,) + _ANYWHERE)[ix.scope]
+def _rows_at(ix, codes: np.ndarray) -> np.ndarray:
+    """The rows whose location is one of `codes`, from a list of rows per location made once per
+    index. A page about one town reads its own few rows, not all 800,000: crawlers walked 15,000 map
+    pages an hour, and a scan of every column for each kept the server busy enough that its health
+    check timed out and it was restarted four times (29 Dec 2026)."""
+    at = ix.__dict__.get("_rows_by_loc")
+    if at is None:
+        order = np.argsort(ix.loc, kind="stable").astype(np.int32)
+        ends = np.cumsum(np.bincount(ix.loc, minlength=len(ix.v_loc.values)))
+        at = ix.__dict__["_rows_by_loc"] = (order, np.concatenate(([0], ends)))
+    order, start = at
+    parts = [order[start[c]:start[c + 1]] for c in codes]
+    return np.concatenate(parts) if parts else np.empty(0, np.int32)
+
+
+def map_rows(ix, scope: str, locs, field=None, kind=None) -> np.ndarray:
+    """The rows of a /map page: roles whose location is one of `locs` (map_hubs.build_index)."""
+    r = _rows_at(ix, np.flatnonzero(_codes(ix.v_loc, locs)))
+    r = r[ix.alive[r] & (ix.agg[r] == 0) & _codes(ix.v_scope, (scope,) + _ANYWHERE)[ix.scope[r]]]
     if field:
-        m &= ix.cat_table([field])[ix.cat]
+        r = r[ix.cat_table([field])[ix.cat[r]]]
     if kind == "visa":
-        m &= ix.visa == 1
+        r = r[ix.visa[r] == 1]
     if kind in ("entry", "centry"):
-        m &= _codes(ix.v_rt, ["internship", "new_grad"])[ix.rt]
-    return m
+        r = r[_codes(ix.v_rt, ["internship", "new_grad"])[ix.rt[r]]]
+    return r
 
 
-def summary(ix, m: np.ndarray, listing: int) -> dict:
-    n = int(m.sum())
+def newest_of(ix, idx: np.ndarray, k: int) -> list:
+    """The ids of the k newest of the rows `idx`, newest first (id breaks ties)."""
+    if len(idx) > k:
+        cut = np.partition(ix.scraped[idx], len(idx) - k)[len(idx) - k]
+        idx = idx[ix.scraped[idx] >= cut]
+    order = np.lexsort((-ix.id[idx].astype(np.int64), -ix.scraped[idx].astype(np.int64)))
+    return [int(i) for i in ix.id[idx[order[:k]]]]
+
+
+def summary(ix, r: np.ndarray, listing: int) -> dict:
+    """What a page says about the rows `r`, and the ids it lists."""
+    n = len(r)
     if not n:
         return {"n": 0, "ids": []}
-    remote = _codes(ix.v_arr, ["remote"])[ix.arr]
-    stated = (ix.inf & feed_index.INF_BITS["work_arrangement"]) == 0
-    entry = _codes(ix.v_rt, ["internship", "new_grad"])[ix.rt]
-    return {"n": n, "companies": int(len(np.unique(ix.company[m]))),
-            "visa_yes": int((m & (ix.visa == 1)).sum()), "visa_no": int((m & (ix.visa == 0)).sum()),
-            "remote": int((m & remote & stated).sum()),
-            "hybrid": int((m & _codes(ix.v_arr, ["hybrid"])[ix.arr]).sum()),
-            "entry": int((m & entry).sum()), "paid": int((m & (ix.paid == 1)).sum()),
-            "seen": _epoch(ix.seen[m].max()), "top": _top_companies(ix, m, 8),
-            "ids": newest(ix, m, listing)}
+    arr = ix.arr[r]
+    stated = (ix.inf[r] & feed_index.INF_BITS["work_arrangement"]) == 0
+    visa = ix.visa[r]
+    company, count = np.unique(ix.company[r], return_counts=True)
+    best = np.argsort(-count, kind="stable")[:8]
+    return {"n": n, "companies": len(company),
+            "visa_yes": int((visa == 1).sum()), "visa_no": int((visa == 0).sum()),
+            "remote": int((_codes(ix.v_arr, ["remote"])[arr] & stated).sum()),
+            "hybrid": int(_codes(ix.v_arr, ["hybrid"])[arr].sum()),
+            "entry": int(_codes(ix.v_rt, ["internship", "new_grad"])[ix.rt[r]].sum()), "paid": int((ix.paid[r] == 1).sum()),
+            "seen": _epoch(ix.seen[r].max()), "top": [(ix.v_company.values[int(company[b])], int(count[b])) for b in best],
+            "ids": newest_of(ix, r, listing)}
 
 
 # --- the public API (public_api.build_where) ------------------------------------------------

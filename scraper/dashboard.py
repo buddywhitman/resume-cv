@@ -2007,6 +2007,48 @@ class _LeakProofPool:
         return getattr(self._pool, name)
 
 
+class _Health:
+    """`SELECT 1` on a connection of its own, one at a time. A check that arrives while another runs
+    gets the last answer, if that is under a minute old."""
+
+    def __init__(self):
+        self._lock, self._conn, self._last = threading.Lock(), None, (0.0, False, "not checked")
+
+    def check(self):
+        if not self._lock.acquire(timeout=3):
+            at, ok, detail = self._last
+            return (ok, detail) if time.time() - at < 60 else (False, "check stuck")
+        try:
+            for fresh in (False, True):             # an idle connection may have died: try once more on a new one
+                try:
+                    if self._conn is None or self._conn.closed or fresh:
+                        self._drop()
+                        self._conn = psycopg2.connect(DB_DSN, connect_timeout=4, options="-c statement_timeout=4000")
+                        self._conn.autocommit = True
+                    with self._conn.cursor() as cur:
+                        cur.execute("SELECT 1")
+                        cur.fetchone()
+                    ok, detail = (True, "ok") if db_pool is not None else (False, "no database pool")
+                    break
+                except Exception as e:
+                    ok, detail = False, type(e).__name__
+            self._last = (time.time(), ok, detail)
+            return ok, detail
+        finally:
+            self._lock.release()
+
+    def _drop(self):
+        try:
+            if self._conn is not None:
+                self._conn.close()
+        except Exception:
+            pass
+        self._conn = None
+
+
+_health = _Health()
+
+
 # Retried, because failing here is permanent: db_pool stays None for the life of the
 # process and every route guards on `if not db_pool`, so the site comes up serving
 # nothing from the database and never recovers without a restart nobody knows to do -
@@ -5983,14 +6025,18 @@ FEED_INDEX_ON = os.getenv("FEED_INDEX", "1").strip().lower() not in ("0", "false
 # reach the index every FEED_INDEX_DELTA_S anyway; a full build only picks up edits to existing
 # rows (a retag, the refresh pass). Every 30 minutes kept the edge busy ~25% of the time for
 # that, so since 2026-12-10 it is every 2 hours (docs/deployment/edge_node.md, "CPU budget").
-FEED_INDEX_FULL_S = float(os.getenv("FEED_INDEX_FULL_S", "7200"))
+# Twice a day since 2026-12-30, as often as the scrape: a build holds the old and the new index at
+# once, and at every 2 hours the web worker ran out of memory twice in one night.
+FEED_INDEX_FULL_S = float(os.getenv("FEED_INDEX_FULL_S", str(12 * 3600)))
 # The last full build on disk, read back at start so a deploy does not leave the feed without
 # its index for minutes (feed_index.LiveIndex.save_snapshot). Empty disables it.
 FEED_INDEX_SNAPSHOT = os.getenv("FEED_INDEX_SNAPSHOT",
                                 os.path.join(os.path.dirname(os.path.abspath(__file__)), ".cache",
                                              "feed_index.pkl"))
-FEED_INDEX_SNAPSHOT_MAX_AGE_S = float(os.getenv("FEED_INDEX_SNAPSHOT_MAX_AGE_S", str(6 * 3600)))
-FEED_INDEX_DELTA_S = float(os.getenv("FEED_INDEX_DELTA_S", "60"))
+FEED_INDEX_SNAPSHOT_MAX_AGE_S = float(os.getenv("FEED_INDEX_SNAPSHOT_MAX_AGE_S", str(24 * 3600)))
+# New and closed roles. Each pass reads every live id and copies the index: every minute was a tenth
+# of the server for a scrape that takes 8 hours.
+FEED_INDEX_DELTA_S = float(os.getenv("FEED_INDEX_DELTA_S", "600"))
 FEED_INDEX = None
 FEED_ENGINE = None
 # A run allocates a few dozen arrays the size of the person's eligible set (tens of MB at the
@@ -6268,6 +6314,13 @@ def _is_trusted_proxy(peer: str) -> bool:
 DASHBOARD_MAX_CONCURRENT_REQUESTS = int(os.getenv("DASHBOARD_MAX_CONCURRENT_REQUESTS", "48"))
 DASHBOARD_ADMISSION_WAIT_S = float(os.getenv("DASHBOARD_ADMISSION_WAIT_S", "5"))
 _request_slots = threading.BoundedSemaphore(DASHBOARD_MAX_CONCURRENT_REQUESTS)
+# Crawlers that are not a search engine share these, out of the slots above. Over them they are told to
+# come back later (429), which they honour; search engines and assistants fetching a page for a person
+# are never counted. Three of them together took the whole server on 29 Dec 2026.
+CRAWLER_SLOTS = int(os.getenv("CRAWLER_SLOTS", "4"))
+_crawler_slots = threading.BoundedSemaphore(CRAWLER_SLOTS)
+_CRAWLERS = ("ai_crawler", "ai_search", "other_bot")
+_OWN_CLIENTS = ("/healthz", "/mcp", "/v1", "/api/webhook", "/oauth/", "/.well-known/", "/robots.txt")
 
 
 # --- liveness at the moment of applying (liveness.py, docs/liveness.md) -------------------
@@ -8272,6 +8325,19 @@ class DashboardHandler(BaseHTTPRequestHandler):
             except Exception:
                 pass
 
+    def _release_crawler(self):
+        if getattr(self, "_crawler_slot", False):
+            self._crawler_slot = False
+            _crawler_slots.release()
+
+    def _answer_health(self):
+        """200 while the server can reach its database. Its own connection, so a full pool or a crowd
+        does not read as an outage: autoheal restarts the container after five failures."""
+        ok, detail = _health.check()
+        self.send_json({"ok": ok, "db": detail, "billing": dodo_payments.is_configured(),
+                        "gen": handoff.worker_env()["gen"], "supervised": handoff.worker_env()["fd"] is not None},
+                       200 if ok else 503)
+
     def _admit_request(self):
         """Admission control. Every request takes one of DASHBOARD_MAX_CONCURRENT_REQUESTS
         slots before doing any work. A request that cannot get one within
@@ -8280,8 +8346,26 @@ class DashboardHandler(BaseHTTPRequestHandler):
         is what keeps the server answering at all."""
         self._req_start_time = time.perf_counter()
         db_timing.begin(getattr(self, "path", ""))
+        self._crawler_slot = False
+        path = (getattr(self, "path", "") or "").split("?")[0]
+        if path == "/healthz":                  # answered whatever the load: a busy server is not a broken one
+            try:
+                self._answer_health()
+            except OSError:
+                self.close_connection = True
+            return False
+        # Only what came through Cloudflare: the deploy's own smoke test is curl on this machine.
+        if self.headers.get("CF-Connecting-IP") and not path.startswith(_OWN_CLIENTS) and analytics.classify_user_agent(self.headers.get("User-Agent", ""))[1] in _CRAWLERS:
+            if not _crawler_slots.acquire(timeout=2):
+                self.send_response(429)
+                self.send_header("Retry-After", "60")
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return False
+            self._crawler_slot = True
         if _request_slots.acquire(timeout=DASHBOARD_ADMISSION_WAIT_S):
             return True
+        self._release_crawler()
         body = json.dumps({"error": "Busy",
                            "message": "The service is busy. Please retry in a few seconds."}).encode("utf-8")
         self.send_response(503)
@@ -8334,6 +8418,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
             self._answer_crash()
         finally:
             self._release_pool()
+            self._release_crawler()
             _request_slots.release()
 
     def do_POST(self):
@@ -8349,6 +8434,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
             self._answer_crash()
         finally:
             self._release_pool()
+            self._release_crawler()
             _request_slots.release()
 
     def _do_GET(self):
@@ -9003,28 +9089,6 @@ class DashboardHandler(BaseHTTPRequestHandler):
             get_dashboard_html(True)
             self.send_json({"app": _APP_JS.get("current"), "intel": _APP_JS.get("intel")}, cache_control="no-store")
             return
-        elif path == "/healthz":
-            ok, detail = False, "no database pool"
-            if db_pool:
-                conn = None
-                try:
-                    conn = db_pool.getconn()
-                    with conn.cursor() as cur:
-                        cur.execute("SELECT 1;")
-                        ok = cur.fetchone()[0] == 1
-                        detail = "ok"
-                except Exception as e:
-                    detail = type(e).__name__
-                finally:
-                    if conn:
-                        db_pool.putconn(conn)
-            self.send_json({"ok": ok, "db": detail,
-                            "billing": dodo_payments.is_configured(),
-                            "gen": handoff.worker_env()["gen"],
-                            "supervised": handoff.worker_env()["fd"] is not None},
-                           200 if ok else 503)
-            return
-
         elif path == "/unsubscribe":
             # Public, no sign-in: the token in the link is what proves the click is genuine (see
             # email_unsubscribe.py). GET is a normal click; a mail client's one-click button also
@@ -9052,13 +9116,22 @@ class DashboardHandler(BaseHTTPRequestHandler):
 
         elif path.startswith("/og/map") and path.endswith(".png"):
             index = map_hubs.get_index(db_pool) if db_pool else None
+            parts = path[len("/og/map"):-len(".png")].strip("/").split("/")
+            if len(parts) > 1:              # an address shared or crawled before images were per country
+                self.send_response(301)
+                country = parts[1] if parts[0] in ("visa-sponsorship", "entry-level") else parts[0]
+                self.send_header("Location", f"/og/map/{country}.png")
+                self.send_header("Cache-Control", "public, max-age=604800")
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return
             png = map_hubs.render_png(path, index) if index else None
             if png is None:
                 self.send_json({"error": "Not found"}, status=404)
                 return
             self.send_response(200)
             self.send_header("Content-Type", "image/png")
-            self.send_header("Cache-Control", "public, max-age=86400")
+            self.send_header("Cache-Control", "public, max-age=604800")
             self.send_header("X-Content-Type-Options", "nosniff")
             self.send_header("Content-Length", str(len(png)))
             self.send_header("Connection", "close")
