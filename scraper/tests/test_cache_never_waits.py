@@ -6,6 +6,7 @@ import sys
 import threading
 import time
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 os.environ.setdefault("ADMIN_PASSWORD", "test-admin-password")
@@ -45,6 +46,21 @@ class IntelStaleWindowTest(unittest.TestCase):
         dashboard._intel_remember("lifecycle", {"entity": ["T:CVS"], "days": ["90"], "clerk_id": ["x"]})
         views = dashboard._intel_hot_views()
         self.assertIn(("lifecycle", {"entity": ["T:CVS"], "days": ["90"]}), views)
+
+    def test_a_restart_keeps_answers_younger_than_a_day(self):
+        young, old = ("lm_meta", {}), ("lm_coverage", {"country": ["us"]})
+        keys = [dashboard.intel_cache_key(*v) for v in (young, old)]
+        asked = []
+        with dashboard._intel_stale_lock:
+            dashboard._intel_stale.update({keys[0]: ({"n": 1}, time.time() - 3600), keys[1]: ({"n": 1}, time.time() - 21 * 3600)})
+        with mock.patch.object(dashboard, "db_pool", mock.MagicMock()), \
+                mock.patch.object(dashboard, "INTEL_WARM_QUERIES", [young, old]), \
+                mock.patch.object(dashboard, "_intel_hot_views", return_value=[]), \
+                mock.patch.object(dashboard, "get_cached_response", return_value=None), \
+                mock.patch.object(dashboard, "_snapshot_save"), \
+                mock.patch.object(dashboard, "_intel_timed", side_effect=lambda c, sub, q: asked.append(sub) or {"n": 2}):
+            dashboard._warm_intel_once()
+        self.assertEqual(asked, ["lm_coverage"])
 
 
 if __name__ == "__main__":

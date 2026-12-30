@@ -17690,6 +17690,7 @@ iaTab("edu_outreach", function(sec){
 // Both live in the filter bar and in the URL, so every tab, a reload, Back and a copied link agree.
 var GOV_MAX_PEERS = 5, GOV_ANYWHERE = { country: null, state: null, city: null, region: null };
 var GOV_GRADE = { good: "Good base", usable: "Usable base", thin: "Thin base", too_few: "Too few roles" };
+var GOV_MIN_KNOWN = 0.2;     // a share read from fewer of the roles than this says who we know, not who is there
 var GOV_WITHHELD = { thin_base: "too few roles or employers to give a change", place_unreadable: "our daily record cannot place enough of these roles",
   short_history: "needs 30 days of history", none: "no daily record for this view" };
 function govIs(tab){ return String(tab || "").indexOf("gov_") === 0; }
@@ -17883,7 +17884,7 @@ function govChange(d){
   var c = d.change, ok = (d.base || {}).shares_ok;
   if (!c) return { v: "–", s: GOV_WITHHELD.none };
   var why = c.withheld || (ok ? "" : "thin_base");
-  if (why) return { v: "–", s: GOV_WITHHELD[why] + (c.before != null ? ": " + govNum(c.before) + " then, " + govNum(c.after) + " now" : "") };
+  if (why) return { v: "–", s: GOV_WITHHELD[why] + (c.before != null && why === "thin_base" ? ": " + govNum(c.before) + " then, " + govNum(c.after) + " now" : "") };
   return { v: iaChg(c.change), s: govNum(c.before) + " to " + govNum(c.after) + " at the same employers, " + iaDayAfter(c.since, 0) + " to " + iaDayAfter(c.as_of, 0) + ((c.filters_not_applied || []).length ? "; all " + c.filters_not_applied.map(function(k){ return k === "level" ? "levels" : k === "function" ? "functions" : k === "education" ? "degrees" : k; }).join(" and ") : "") };
 }
 // "None since 25 Nov on 80 days read": silence that can be told from missing data.
@@ -17896,9 +17897,9 @@ iaTab("gov_home", function(sec){
     govBase(sec, d);
     if (!d.total) { govNothing(out, d); return; }
     var known = d.total ? (f.known_roles || 0) / d.total : 0;
-    out.innerHTML = govFilterNote(d) + iaKpis([{ k: "Advertised roles", v: govNum(d.total), s: d.share_of_market != null && ok ? iaPc(d.share_of_market, 1) + " of the roles we read" : "on employers' own careers pages" },
+    out.innerHTML = govFilterNote(d) + iaKpis([{ k: "Advertised roles", v: govNum(d.total), s: d.share_of_market != null && ok ? (d.share_of_market < 0.0005 ? "under 0.1%" : iaPc(d.share_of_market, 1)) + " of the roles we read" : "on employers' own careers pages" },
       { k: "30-day change", v: ch.v, s: ch.s, scope: (c.filters_not_applied || []).length ? govFilterText(c.filters_not_applied) : null }, { k: "Employers hiring", v: govNum(b.employers), s: b.top_employer && ok ? "the largest has " + iaPc(b.top_employer.share) + " of the roles" : "" },
-      { k: "Roles at foreign employers", v: ok ? iaPc(f.foreign_share) : "–", s: ok ? "of the " + iaPc(known) + " of roles whose employer's headquarters is on record" : "too few roles to give a share" }], govCtx(d)) +
+      { k: "Roles at foreign employers", v: ok && known >= GOV_MIN_KNOWN ? iaPc(f.foreign_share) : "–", s: !ok ? "too few roles to give a share" : known >= GOV_MIN_KNOWN ? "of the " + iaPc(known) + " of roles whose employer's headquarters is on record" : "the employer's headquarters is on record for only " + iaPc(known) + " of these roles" }], govCtx(d)) +
       (b.grade === "too_few" ? "" : "<div class='gov-wide'>" + iaCard("ghLn", "New roles seen each week") + iaCard("ghCh", "What changed", { sub: c.since ? "Employers, since " + govDate(c.since) + "." : "" }) + "</div><div class='ia-two'>" + iaCard("ghFn", "Function") + iaCard("ghSc", "Sector of the employer") + "</div>") +
       "<div class='ia-two'>" + iaCard("ghEm", "Largest employers") + (b.grade === "too_few" ? "" : iaCard("ghLv", "Experience asked")) + "</div>" + iaCard("ghBr", "One-page briefs", { sub: "A page to hand to a minister or a committee: this region, its peers, what changed. Freeze one to keep its figures as they are on a date." });
     govBriefs($("ghBr"));
@@ -17912,7 +17913,8 @@ iaTab("gov_home", function(sec){
     $("ghLv").insertAdjacentHTML("beforeend", "<p class='sub ia-small'>Entry is intern, graduate or junior, or 0 to 1 years asked. Experienced is a senior title, or 5 years or more." + ((IA.f.level || []).length ? " All levels are shown here, whatever the Level filter says." : "") + "</p>");
     var li = (c.arrived || []).slice(0, 3).map(function(r){ return "<li><b>" + esc(r.company) + "</b> arrived: " + esc(govNum(r.roles)) + (r.roles === 1 ? " role" : " roles") + " now, none on any of the " + esc(r.days_read_before) + " days we read it before " + esc(iaDayAfter(r.first_seen, 0)) + ".</li>"; })
       .concat((c.quiet || []).slice(0, 2).map(function(r){ return "<li><b>" + esc(r.company) + "</b> has gone quiet: " + esc(govNum(r.roles_before)) + " roles before, no roles seen since " + esc(iaDayAfter(r.last_seen, 0)) + ".</li>"; }));
-    $("ghCh").innerHTML = (li.length ? "<ul class='gov-list'>" + li.join("") + "</ul>" : iaEmpty("No employer arrived or went quiet.", govNone(c, "it"))) +
+    $("ghCh").innerHTML = (li.length ? "<ul class='gov-list'>" + li.join("") + "</ul>" : c && c.arrived_total == null ? iaEmpty("Not known here yet", "Our daily record does not name places this small, so it cannot say who arrived or went quiet.")
+      : iaEmpty("No employer arrived or went quiet.", govNone(c, "it"))) +
       (li.length ? "<div class='ia-row'><button type='button' class='ia-btn' data-v='arrived'>All arrivals (" + esc(govNum(c.arrived_total)) + ")</button><button type='button' class='ia-btn' data-v='quiet'>All gone quiet (" + esc(govNum(c.quiet_total)) + ")</button></div>" : "");
     $("ghCh").querySelectorAll("[data-v]").forEach(function(x){ x.onclick = function(){ iaShow("gov_fdi"); iaTPset({ v: x.getAttribute("data-v") }); IA_EXT.gov_fdi(); }; });
     if (ok) govLines($("ghLn"), [IA.f.region].concat(govPeers().slice(0, 3).map(function(p){ return [p]; })));

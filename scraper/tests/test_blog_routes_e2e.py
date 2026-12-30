@@ -81,6 +81,12 @@ class TestBlogRoutesE2E(unittest.TestCase):
         self.assertIn("Engineering &amp; Labor Market Intelligence", body)
         self.assertIn("/blogs/feed.xml", body)
         self.assertIn("/blogs/index.json", body)
+        # Every post is linked in the page; those after the first 24 open with the button.
+        cards, more = body.count('class="blog-card'), body.count('class="blog-card more"')
+        cards -= body.count('class="blog-card-')
+        self.assertGreater(cards, 100)
+        self.assertEqual(cards - more, 24)
+        self.assertIn(f"Show all {cards} posts", body)
 
         status_slash, _, body_slash = http_get("/blogs/")
         self.assertEqual(status_slash, 200)

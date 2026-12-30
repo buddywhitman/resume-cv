@@ -113,15 +113,11 @@ class ReadPool:
         if not self.dsn:
             return False
         was, trouble = self._use, self._main_trouble()
-        if trouble:
-            self._good = 0
-            self._use = self._spare_ready()
-        else:
-            self._good += 1
-            if self._use and (self._good >= OK_AGAIN or not self._spare_ready()):
-                self._use = False
-            if not self._use:
-                self._drop()                    # leave a laptop alone while it is not needed
+        self._good = 0 if trouble else self._good + 1
+        wanted = bool(trouble) or (was and self._good < OK_AGAIN)
+        self._use = wanted and self._spare_ready()
+        if not trouble and not self._use:
+            self._drop()                        # leave a laptop alone while it is not needed
         self.state.update(used=self._use, main=trouble or "ok")
         if self._use != was:
             log.warning("reads go to the %s (main database: %s; spare: %s, %s s behind)", "spare" if self._use else "main database",

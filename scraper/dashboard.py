@@ -911,6 +911,13 @@ def _intel_stale_get(key: str):
     return None
 
 
+def _intel_age(key: str) -> float:
+    """Seconds since the kept answer was computed; infinite when there is none."""
+    with _intel_stale_lock:
+        item = _intel_stale.get(key)
+    return time.time() - item[1] if item else float("inf")
+
+
 def _intel_timed(conn, sub: str, query: dict, lane: _Lane = LIVE):
     """_intel_compute under a per-statement time limit."""
     def limit(ms):
@@ -1550,6 +1557,7 @@ INTEL_WARM_QUERIES = list(INTEL_WARM_QUERIES) + [v for v in INTEL_BOOT_VIEWS if 
 # panel gets one new day a day, and a view older than its TTL is still served while it is rebuilt.
 INTEL_WARM_INTERVAL = 24 * 3600
 INTEL_WARM_MIN_TTL = 24 * 3600       # a pass only fills what is missing or expired
+INTEL_WARM_MIN_AGE = 20 * 3600       # and leaves answers younger than this, so tomorrow's pass still renews today's
 
 
 # Computed answers outlive a restart: the warm loop writes each one here, and a fresh process loads
@@ -1618,8 +1626,10 @@ def _warm_intel_once():
         for sub, q in views:
             try:
                 key = intel_cache_key(sub, q)
-                if get_cached_response(key) is not None:
-                    continue                      # still fresh: recomputing it every pass was constant background load
+                # Still fresh, or kept from before a restart: a visit rebuilds the one view it opens. Making all of
+                # them again after every deploy was 5 minutes of queries (up to 52 s each) that slowed the feed down.
+                if get_cached_response(key) is not None or _intel_age(key) < INTEL_WARM_MIN_AGE:
+                    continue
                 # one slot, so a warm pass leaves the other for whoever is waiting
                 with _single_flight(key), INTEL_SLOTS:
                     payload = _intel_timed(conn, sub, q)
@@ -16847,6 +16857,10 @@ _BLOG_CSS = """
 .blog-posts-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:24px;min-width:0;width:100%}
 .blog-card{display:flex;flex-direction:column;background:var(--surface,#FFF);border:1px solid var(--border,#E0DACB);border-radius:12px;padding:24px;text-decoration:none;color:inherit;transition:transform 0.15s ease,box-shadow 0.15s ease;min-width:0;width:100%;max-width:100%;box-sizing:border-box}
 .blog-card:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,0.06)}
+.blog-posts-grid:not(.all) .blog-card.more{display:none}
+@media (scripting:none){.blog-posts-grid:not(.all) .blog-card.more{display:flex}.blog-more{display:none}}
+.blog-more{display:block;margin:32px auto 0;min-height:44px;padding:10px 20px;border:1px solid var(--text,#14110F);border-radius:999px;background:var(--surface,#FFF);color:var(--text,#14110F);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.blog-more:hover{background:var(--surface-2,#F3EFE3)}
 .blog-card-meta{display:flex;align-items:center;gap:12px;font-size:12px;color:var(--muted,#544F47);margin-bottom:12px}
 .blog-card-category{font-weight:700;text-transform:uppercase;color:var(--link,#4A2FB8);letter-spacing:0.5px}
 .blog-card h2{font-family:'Bricolage Grotesque',sans-serif;font-size:20px;font-weight:700;line-height:1.3;margin:0 0 10px}
@@ -16964,6 +16978,7 @@ _BLOG_JS = """
 
 
 BLOG_TAGS_TOP = 7      # topic pills shown before "All N topics" on /blogs
+BLOG_CARDS_TOP = 24    # posts shown before "Show all N posts": laying out all 150 kept a phone busy for 0.3 s
 
 
 def render_blog_hub(active_tag=None) -> str:
@@ -17001,7 +17016,8 @@ def render_blog_hub(active_tag=None) -> str:
 
     # Cards
     cards = []
-    for slug in matching_slugs:
+    for i, slug in enumerate(matching_slugs):
+        more = " more" if i >= BLOG_CARDS_TOP else ""
         p = BLOG_POSTS.get(slug, {})
         cat = _esc(p.get("category", "General"))
         p_title = _esc(p.get("title", ""))
@@ -17011,7 +17027,7 @@ def render_blog_hub(active_tag=None) -> str:
         p_author = _esc(p.get("author", {}).get("name", "Guaq AI"))
         card_tags = "".join(f'<span class="blog-card-tag">{_esc(t)}</span>' for t in p.get("tags", [])[:3])
 
-        cards.append(f"""<a href="/blogs/{slug}" class="blog-card">
+        cards.append(f"""<a href="/blogs/{slug}" class="blog-card{more}">
   <div class="blog-card-meta">
     <span class="blog-card-category">{cat}</span>
     <span>•</span>
@@ -17027,6 +17043,8 @@ def render_blog_hub(active_tag=None) -> str:
   </div>
 </a>""")
     cards_html = "\n".join(cards) if cards else "<p style='text-align:center;grid-column:1/-1;'>No posts found for this tag.</p>"
+    more_btn = (f'<button type="button" class="blog-more" id="blogMore">Show all {len(cards)} posts</button>'
+                if len(cards) > BLOG_CARDS_TOP else "")
 
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -17067,9 +17085,10 @@ def render_blog_hub(active_tag=None) -> str:
   <nav class="blog-tags-nav" id="blogTags" aria-label="Topic filter">
     {tags_html}
   </nav>
-  <section class="blog-posts-grid">
+  <section class="blog-posts-grid" id="blogPosts">
     {cards_html}
   </section>
+  {more_btn}
   <div class="blog-hub-syndication">
     <a href="/blogs/feed.xml" target="_blank" rel="noopener">RSS Feed</a> •
     <a href="/blogs/index.json" target="_blank" rel="noopener">JSON Manifest</a> •
@@ -17077,7 +17096,8 @@ def render_blog_hub(active_tag=None) -> str:
   </div>
 </main>
 {_SITE_FOOTER}
-<script>(function(){{var b=document.querySelector(".blog-tags-more");if(!b)return;var t=b.textContent;b.addEventListener("click",function(){{var on=document.getElementById("blogTags").classList.toggle("all");b.setAttribute("aria-expanded",on?"true":"false");b.textContent=on?"Fewer topics":t;}});}})();</script>
+<script>(function(){{var b=document.querySelector(".blog-tags-more");if(!b)return;var t=b.textContent;b.addEventListener("click",function(){{var on=document.getElementById("blogTags").classList.toggle("all");b.setAttribute("aria-expanded",on?"true":"false");b.textContent=on?"Fewer topics":t;}});}})();
+(function(){{var b=document.getElementById("blogMore");if(!b)return;b.addEventListener("click",function(){{var g=document.getElementById("blogPosts"),n=g.querySelector(".blog-card.more");g.classList.add("all");b.remove();if(n)n.focus({{preventScroll:true}});}});}})();</script>
 <script>{_LEGAL_THEME_JS}</script>
 </body>
 </html>"""
@@ -19324,8 +19344,10 @@ def run_server(port=8050):
     _first = threading.Thread(target=lambda: _safe_warm(), daemon=True)
     _first.start()
     # A worker that waits to be promoted (a deploy handoff) is not serving yet, so it can take
-    # the time to be fully warm; one that serves at once keeps the short bound.
-    _first.join(timeout=90 if hw["ready_file"] else 12)
+    # the time to be fully warm; one that serves at once keeps the short bound. The lists of /jobs and /map pages
+    # took 160 s on 30 Dec 2026; at 90 s it took over without them and crawlers waited up to 48 s for a page.
+    # With the feed index's 150 s below this stays under handoff.READY_TIMEOUT_S (420 s).
+    _first.join(timeout=240 if hw["ready_file"] else 12)
     threading.Thread(target=_warm_public_caches_forever, kwargs={"first_delay": 240}, daemon=True).start()
     if not IS_BETA:
         threading.Thread(target=_prewarm_hubs_forever, name="hub-prewarm", daemon=True).start()
