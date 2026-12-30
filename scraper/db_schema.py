@@ -610,3 +610,65 @@ JOBS_FULL_SCHEMA_SQL = (
     + MARKET_PANEL_SQL + COMPANY_EVENTS_SQL + OPS_PROGRESS_SQL + JOB_DESCRIPTIONS_SQL + JOB_LIVENESS_SQL + RESEARCH_LEDGER_SQL
     + HIRING_INDEX_SQL
 )
+
+
+def apply_jobs_schema(conn, log, tries: int = 40, wait: str = "2s", pause: float = 3.0) -> bool:
+    """Apply the two scripts above when they changed since the last time; True when they ran.
+
+    An ALTER TABLE takes an exclusive lock before it looks whether the column is there. Behind any long
+    read of `jobs` it waits, and every query that comes after waits behind it: on 30 Dec 2026 a release that
+    added one small table elsewhere stopped the site for five minutes. So a script that is already in is not
+    run, and one that is not asks for its lock for `wait` at a time and lets the others through in between.
+    """
+    import hashlib
+    import os
+    import time
+
+    import psycopg2
+    want = hashlib.sha256((JOBS_FULL_SCHEMA_SQL + JOBS_TRGM_SQL).encode("utf-8")).hexdigest()
+    was = conn.autocommit
+    if not was:
+        conn.rollback()
+    conn.autocommit = False
+    try:
+        for attempt in range(1, tries + 1):
+            try:
+                with conn.cursor() as cur:
+                    cur.execute("SELECT set_config('lock_timeout', %s, true)", (wait,))
+                    cur.execute("SELECT to_regclass('public.schema_meta') IS NOT NULL")
+                    if not cur.fetchone()[0]:
+                        cur.execute("CREATE TABLE IF NOT EXISTS schema_meta (key TEXT PRIMARY KEY, value TEXT,"
+                                    " updated_at TIMESTAMPTZ DEFAULT NOW())")
+                    cur.execute("SELECT value FROM schema_meta WHERE key = 'jobs_schema'")
+                    row = cur.fetchone()
+                    if row and row[0] == want and not os.getenv("FORCE_SCHEMA_INIT"):
+                        conn.rollback()
+                        return False
+                    # Two shards and the dashboard take these locks in different orders: one at a time.
+                    cur.execute("SELECT pg_advisory_xact_lock(727401)")
+                    cur.execute(JOBS_FULL_SCHEMA_SQL)
+                    cur.execute("INSERT INTO schema_meta (key, value) VALUES ('jobs_schema', %s)"
+                                " ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = NOW()", (want,))
+                conn.commit()
+                break
+            except (psycopg2.errors.LockNotAvailable, psycopg2.errors.DeadlockDetected) as e:
+                conn.rollback()
+                if attempt == tries:
+                    raise
+                log.info("jobs schema waits for a free moment (%d of %d): %s", attempt, tries, str(e).splitlines()[0])
+                time.sleep(pause)
+        # Its own failure domain: CREATE EXTENSION is for superusers on many servers. Without it search is slower.
+        try:
+            with conn.cursor() as cur:
+                cur.execute("SELECT set_config('lock_timeout', '30s', true)")
+                cur.execute(JOBS_TRGM_SQL)
+            conn.commit()
+        except psycopg2.Error as e:
+            conn.rollback()
+            log.warning("pg_trgm search indexes unavailable (%s) - text search will fall back to sequential scans", e)
+        return True
+    except BaseException:
+        conn.rollback()
+        raise
+    finally:
+        conn.autocommit = was

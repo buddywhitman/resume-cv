@@ -31,3 +31,14 @@ UNIQUE `(name_norm, clerk_id)`. Created by the schema init and included in the s
 
 `coverage_requests` also carries (2026-12): `domain`, `stage` (queued|searching|found_board|reading|live|no_board),
 `stage_detail`, `target_id`, `roles`, `attempts`, `checked_at`, all `ADD COLUMN IF NOT EXISTS`.
+
+## Applying a schema change to a busy server
+
+`ALTER TABLE ... ADD COLUMN IF NOT EXISTS` takes an exclusive lock before it looks whether the column exists. Behind one long read of
+`jobs` it waits, and every query that comes later waits behind it. On 30 Dec 2026 release 1.9.2 added a table elsewhere, which re-ran the
+whole script, and the site answered 503 for five minutes.
+
+- The jobs tables go through `db_schema.apply_jobs_schema`, from the dashboard and the scraper alike. It runs only when its script changed
+  (`schema_meta.jobs_schema`), commits on its own, waits 2 s for a lock and lets the queue through for 3 s, up to 40 times.
+- Never run DDL on `jobs` another way. `tests/test_schema_locks.py` holds a read open and checks that others are still served.
+- `FORCE_SCHEMA_INIT=1` runs it again, for a column dropped by hand.

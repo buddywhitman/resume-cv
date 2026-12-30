@@ -57,6 +57,7 @@ INTEGRATION_MODULES = [
     "test_live_query_parity",
     "test_corpus_archive",
     "test_demo_links",
+    "test_schema_locks",
     "test_digest_webhook_locks",
     "test_report_roles_and_feedback",
     "test_gov_briefs_db",

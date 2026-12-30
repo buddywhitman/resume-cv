@@ -1964,7 +1964,7 @@ class JobPosting:
 # ---------------------------------------------------------------------------
 
 import ops_progress
-from db_schema import JOBS_FULL_SCHEMA_SQL as SCHEMA_SQL, JOBS_TRGM_SQL
+from db_schema import apply_jobs_schema
 
 def normalize_company(name: str) -> str:
     name = name.lower()
@@ -2030,36 +2030,9 @@ class DB:
         self.conn = psycopg2.connect(dsn)
         self.conn.autocommit = True
         self.dsn = dsn
-        with self.conn.cursor() as cur:
-            # SCHEMA_SQL (db_schema.JOBS_FULL_SCHEMA_SQL) already includes every column
-            # migration below - this used to hand-roll a second, independently-drifted
-            # copy of them (different types/defaults than dashboard.py's, e.g.
-            # education_req TEXT DEFAULT 'high_school' here vs VARCHAR(50) DEFAULT
-            # 'bachelors' there), where whichever process happened to run first silently
-            # won the actual column shape.
-            # Two shards (--shard 0/2, 1/2) start together and both run this DDL; each takes
-            # AccessExclusiveLocks in an order the other contradicts -> "deadlock detected"
-            # (Sentry PYTHON-2Q, an unhandled crash that skipped that shard's whole run).
-            # One advisory lock serialises them; a deadlock against another process that does
-            # not take it (the dashboard's own schema init) is retried, as the DDL is idempotent.
-            for attempt in range(4):
-                try:
-                    cur.execute("SELECT pg_advisory_lock(727401)")
-                    try:
-                        cur.execute(SCHEMA_SQL)
-                    finally:
-                        cur.execute("SELECT pg_advisory_unlock(727401)")
-                    break
-                except psycopg2.errors.DeadlockDetected:
-                    if attempt == 3:
-                        raise
-                    time.sleep(2 + attempt * 3)
-            # Own failure domain - see dashboard.py's copy and db_schema.JOBS_TRGM_SQL.
-            try:
-                cur.execute(JOBS_TRGM_SQL)
-            except Exception as e:
-                log.warning(f"pg_trgm search indexes unavailable ({e}) - text search "
-                            "will fall back to sequential scans")
+        # The same script the dashboard applies (db_schema.py): a second copy here had drifted, and whichever
+        # process ran first decided the column types.
+        apply_jobs_schema(self.conn, log)
 
     @property
     def conn(self):
