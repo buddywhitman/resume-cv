@@ -9,7 +9,12 @@ import map_pins  # noqa: E402
 
 
 def idx(rows, offices=()):
-    return map_pins.build(rows, offices, lambda c: c.lower() + ".com")
+    return opened(map_pins.build(rows, offices, lambda c: c.lower() + ".com"))
+
+
+def opened(d):
+    """The index with every city unpacked, as a visitor gets one."""
+    return {**d, "by_city": {k: map_pins.place(d, k) for k in d["by_city"]}}
 
 
 class TestBuild(unittest.TestCase):
@@ -40,7 +45,7 @@ class TestBuild(unittest.TestCase):
         # gives both the one canonical name, so the role sits on the building.
         r = map_pins.build([("Qualcomm India (QNN/ADAS)", "Bengaluru, Karnataka", "india", 4, "")],
                            [("Qualcomm", "Qualcomm Bengaluru", 12.93, 77.69)])
-        pins = r["by_city"][next(iter(r["by_city"]))]["pins"]
+        pins = map_pins.place(r, next(iter(r["by_city"])))["pins"]
         self.assertEqual([p.get("office") for p in pins], ["Qualcomm Bengaluru"])
         self.assertEqual(map_pins.employer_key("Jpmc"), map_pins.employer_key("JPMorgan Chase"))
         self.assertNotEqual(map_pins.employer_key("Tata Motors"), map_pins.employer_key("Tata Consultancy Services"))
@@ -82,6 +87,19 @@ class SegmentCounts(unittest.TestCase):
             self.assertEqual(sum(v for _, _, v in c.get("s", [])), c["n"], c["name"])
 
 
+class ClickedPoint(unittest.TestCase):
+    def test_a_click_beside_the_point_still_finds_the_pin(self):
+        r = map_pins.build([("Beta", "Pune", "india", 4, ""), ("Acme", "Bengaluru", "india", 6, "")],
+                           [("Acme", "North Tower", 13.04, 77.6), ("Acme", "South Tower", 12.9, 77.6)])
+        by = {c["name"]: map_pins.place(r, c["k"]) for c in r["cities"]}
+        true = by["Pune"]["pins"][0]
+        got = map_pins.nearest_pin(by["Pune"], "Beta", (true["lat"] + 0.0035, true["lng"] - 0.004))
+        self.assertEqual(got, true)
+        self.assertEqual(map_pins.nearest_pin(by["Bengaluru"], "Acme", (13.0399, 77.6002))["office"], "North Tower")
+        self.assertEqual(map_pins.nearest_pin(by["Bengaluru"], "Acme", (12.9001, 77.5999))["office"], "South Tower")
+        self.assertIsNone(map_pins.nearest_pin(by["Pune"], "Nobody", (18.5, 73.8)))
+
+
 if __name__ == "__main__":
     unittest.main()
 
@@ -92,7 +110,7 @@ class LocalityPlacementTests(unittest.TestCase):
         r = map_pins.build([("Bosch", "Electronic City, Bengaluru, Karnataka", "india", 5, ""),
                             ("Infosys", "Bengaluru, Karnataka", "india", 3, ""),
                             ("Wipro", "Jigani, Bengaluru", "india", 2, "")])
-        pins = {p["co"]: p for c in r["by_city"].values() for p in c["pins"]}
+        pins = {p["co"]: p for c in opened(r)["by_city"].values() for p in c["pins"]}
         self.assertEqual(pins["Bosch"]["area"], "electronic city")
         self.assertEqual(pins["Wipro"]["area"], "jigani")
         self.assertNotIn("area", pins["Infosys"])
@@ -109,7 +127,7 @@ class MultiOfficeTests(unittest.TestCase):
            ("Acme", "Acme Hyderabad", 17.44, 78.38)]
 
     def _pins(self, rows):
-        r = map_pins.build(rows, self.OFF)
+        r = opened(map_pins.build(rows, self.OFF))
         return [p for c in r["by_city"].values() for p in c["pins"] if p["co"] == "Acme"], r
 
     def test_unplaced_roles_show_at_every_office_in_the_city(self):
@@ -123,7 +141,7 @@ class MultiOfficeTests(unittest.TestCase):
         # OSM often labels several of a company's buildings with just its name; production showed
         # Accenture at 13,200 roles in Bengaluru (10 x 1,320) before offices were keyed by point too.
         off = [("Beta", "Beta", 12.92, 77.68), ("Beta", "Beta", 12.93, 77.69), ("Beta", "Beta Tower", 12.95, 77.70)]
-        r = map_pins.build([("Beta", "Bengaluru", "india", 9, "")], off)
+        r = opened(map_pins.build([("Beta", "Bengaluru", "india", 9, "")], off))
         pins = [p for c in r["by_city"].values() for p in c["pins"] if p["co"] == "Beta"]
         self.assertEqual(len(pins), 3)
         self.assertTrue(all(p["n"] == 9 for p in pins))
@@ -146,7 +164,7 @@ class ScopeTests(unittest.TestCase):
 
     def _idx(self, rows):
         # an office needs a city on the map to belong to, so the other offices' cities have a role each
-        return map_pins.build(rows + [("Other", "Hyderabad", "india", 1, ""), ("Other", "Bengaluru", "india", 1, ""), ("Other", "London", "uk", 1, "")], self.OFF)
+        return opened(map_pins.build(rows + [("Other", "Hyderabad", "india", 1, ""), ("Other", "Bengaluru", "india", 1, ""), ("Other", "London", "uk", 1, "")], self.OFF))
 
     def _pins(self, idx):
         return {p["office"]: p for c in idx["by_city"].values() for p in c["pins"] if p["co"] == "Acme"}
@@ -157,10 +175,12 @@ class ScopeTests(unittest.TestCase):
         self.assertTrue(all(p["n"] == 4 and p["of"] == 3 for p in pins.values()))
         self.assertAlmostEqual(sum(p["w"] for p in pins.values()), 4, delta=0.05)
 
-    def test_an_unreadable_location_in_a_known_country_is_country_wide_too(self):
-        pins = self._pins(self._idx([("Acme", "Building 7, Somewhere Unrecognised", "india", 2, "")]))
-        self.assertEqual(len(pins), 3)
-        self.assertNotIn("Acme London", pins)
+    def test_a_town_we_cannot_place_is_on_no_pin(self):
+        """It counted as country-wide once: 3,400 roles in other towns stood on each of a chain's shops."""
+        idx = self._idx([("Acme", "Foix, Somewhere Unrecognised, India", "india", 2, ""), ("Acme", "India - Remote", "india", 1, "")])
+        self.assertEqual({p["n"] for p in self._pins(idx).values()}, {1})
+        self.assertEqual(map_pins.row_targets(idx, "Acme", "Foix, Somewhere Unrecognised, India", "india"), set())
+        self.assertEqual(idx["wide_locs"], {"india": ["India - Remote"]})
 
     def test_an_unknown_scope_is_not_guessed(self):
         self.assertEqual(self._pins(self._idx([("Acme", "Remote", "remote", 5, "")])), {})
@@ -306,14 +326,14 @@ class DistrictGazetteerTests(unittest.TestCase):
 class SpreadCapTests(unittest.TestCase):
     def test_an_employer_with_many_campuses_is_not_pinned_on_every_one_without_evidence(self):
         off = [("Mega", f"Mega Block {i}", 12.80 + i * 0.03, 77.50 + i * 0.03) for i in range(map_pins.SPREAD_MAX + 2)]
-        r = map_pins.build([("Mega", "Bengaluru", "india", 5, "")], off)
+        r = opened(map_pins.build([("Mega", "Bengaluru", "india", 5, "")], off))
         pins = [p for c in r["by_city"].values() for p in c["pins"] if p["co"] == "Mega"]
         self.assertEqual(len(pins), 1)
         self.assertNotIn("office", pins[0])
 
     def test_a_named_campus_is_still_used(self):
         off = [("Mega", f"Mega Block {i}", 12.80 + i * 0.03, 77.50 + i * 0.03) for i in range(map_pins.SPREAD_MAX + 2)]
-        r = map_pins.build([("Mega", "Mega Block 3, Bengaluru", "india", 5, "")], off)
+        r = opened(map_pins.build([("Mega", "Mega Block 3, Bengaluru", "india", 5, "")], off))
         pins = [p for c in r["by_city"].values() for p in c["pins"] if p["co"] == "Mega"]
         self.assertEqual([p["office"] for p in pins], ["Mega Block 3"])
 

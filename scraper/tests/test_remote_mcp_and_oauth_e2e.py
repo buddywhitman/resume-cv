@@ -11,9 +11,9 @@ import urllib.parse
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-mock.patch("psycopg2.pool.ThreadedConnectionPool").start()
-
-import dashboard
+# Only while dashboard is imported: left in place, every later test in the process got a fake pool.
+with mock.patch("psycopg2.pool.ThreadedConnectionPool"):
+    import dashboard
 import mcp_transport
 import oauth_flow
 

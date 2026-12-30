@@ -48,6 +48,23 @@ async def check(browser, path, w, h):
     await ctx.close()
 
 
+async def filters(browser):
+    """Signed in, on a wide screen: each filter button in the side panel turns on and asks the server for its
+    counts (for a month they had no handler, and nothing noticed)."""
+    page = await (await browser.new_context(viewport={"width": 1280, "height": 800}, service_workers="block")).new_page()
+    await page.goto(BASE + "/map", wait_until="domcontentloaded")
+    await page.wait_for_selector(".mh-stage .jm", timeout=30000)
+    await page.evaluate("""() => { document.body.innerHTML = '<div id="t" style="position:fixed;inset:0"></div>';
+        JobMap.mount(document.getElementById('t'), {auth: {state: 'free'}, skills: ['C++', 'SQL', 'sql']}); }""")
+    await page.click("[data-side-toggle]:visible")
+    groups = await page.evaluate("[...document.querySelectorAll('[data-more] [data-f]')].map(b => b.dataset.f)")
+    assert groups[:2] == ["skill:c++", "skill:sql"] and len(groups) > 30, groups
+    for pick, asked in (("skill:c++", "skill=c%2B%2B"), ("visa:1", "visa=1"), ("field:data", "field=data")):
+        async with page.expect_request(lambda r: "/api/map/pins?" in r.url and asked in r.url, timeout=5000):
+            await page.click(f"[data-f='{pick}']")
+        assert await page.get_attribute(f"[data-f='{pick}']", "aria-pressed") == "true", pick
+
+
 async def main():
     env = {**os.environ, "ENABLE_DEV_BYPASS": "true"}
     proc = subprocess.Popen([sys.executable, str(DASHBOARD), "--port", str(PORT)], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -55,6 +72,7 @@ async def main():
         wait_listening(PORT, proc)
         async with async_playwright() as p:
             browser = await p.chromium.launch()
+            await filters(browser)
             for path in ("/map", "/map/india"):
                 for i in range(0, len(SCREENS), 4):
                     await asyncio.gather(*(check(browser, path, *s) for s in SCREENS[i:i + 4]))

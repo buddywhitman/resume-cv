@@ -268,7 +268,7 @@ def run_due(conn, accounts: list[dict], feed, now: datetime | None = None,
                 continue
             roles = feed(acct["clerk_id"], rows_for(plan))[:rows_for(plan)]
             email = acct.get("email")
-            if email and not notification_prefs.is_enabled(cur, acct["clerk_id"], "email", "digest", email=email):
+            if email and not notification_prefs.may_email(cur, acct["clerk_id"], "digest", email):
                 email = None
             if email and emailed >= DAILY_EMAIL_CAP:
                 email = None            # over today's cap: Telegram still goes

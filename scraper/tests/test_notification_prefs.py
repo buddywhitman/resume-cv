@@ -42,6 +42,36 @@ class NotificationPrefs(unittest.TestCase):
               "reminders": True}
         self.assertEqual(prefs, {"email": on, "telegram": on, "in_app": on})
 
+    def test_a_bounced_address_gets_no_mail_and_keeps_its_settings(self):
+        import company_alerts
+        import webhook_handlers as wh
+        with self.conn.cursor() as cur:
+            cur.execute(company_alerts.SCHEMA_SQL)
+            self.assertTrue(np.may_email(cur, self.clerk, "digest", self.email))
+        wh._suppress(self.conn, self.email.upper(), "email.bounced")
+        try:
+            with self.conn.cursor() as cur:
+                for cat in np.CATEGORIES:
+                    self.assertFalse(np.may_email(cur, self.clerk, cat, self.email), cat)
+                self.assertTrue(np.is_enabled(cur, self.clerk, "email", "digest", email=self.email))
+            wh._unsuppress(self.conn, self.email)
+            with self.conn.cursor() as cur:
+                self.assertTrue(np.may_email(cur, self.clerk, "digest", self.email))
+                np.set_enabled(cur, self.clerk, "email", "digest", False, email=self.email)
+                self.assertFalse(np.may_email(cur, self.clerk, "digest", self.email))
+                self.assertFalse(np.may_email(cur, self.clerk, "campaign", ""))
+        finally:
+            with self.conn.cursor() as cur:
+                cur.execute("DELETE FROM email_suppressions WHERE address_hash = %s;",
+                            (wh.email_alerts.address_hash(self.email),))
+            self.conn.commit()
+
+    def test_every_bulk_sender_asks_before_it_sends(self):
+        here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        for f in ("digest", "reminder_email", "activation_email", "campaign_email", "role_alerts", "intel_alerts"):
+            with open(os.path.join(here, f + ".py"), encoding="utf-8") as fh:
+                self.assertIn("notification_prefs.may_email(", fh.read(), f)
+
     def test_all_prefs_matches_is_enabled_cell_by_cell(self):
         """all_prefs reads in two statements what is_enabled reads one cell at a time; the
         answers must not differ for any channel/category."""

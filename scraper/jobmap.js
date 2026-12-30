@@ -15,7 +15,7 @@ var CSS = ".jm{position:relative;width:100%;height:100%;min-height:380px;overflo
 ".jm-side{position:absolute;left:0;top:0;bottom:0;width:min(300px,86%);background:var(--jm-surface,#fff);border-right:2px solid #14110F;z-index:8;display:flex;flex-direction:column;transition:transform .18s;font:13px/1.4 system-ui,sans-serif;color:var(--jm-ink,#14110F)}" +
 ".jm-side.off{transform:translateX(-102%)}.jm-sh{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:2px solid #14110F}.jm-sh b{flex:1;font-size:15px}" +
 ".jm-sh button,.jm-sidetab{border:2px solid #14110F;background:#fff;color:#14110F;font:700 12px system-ui;cursor:pointer;padding:4px 9px}" +
-".jm-sb{padding:12px 14px;overflow:auto;flex:1}.jm-sb h4{margin:14px 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--jm-muted,#5b554f)}.jm-sb h4:first-child{margin-top:0}" +
+".jm-sb{padding:12px 14px;overflow:auto;flex:1}.jm-sb h4{margin:14px 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--jm-muted,#5b554f)}.jm-sb h4:first-child{margin-top:0}.jm-sb [data-more]{margin-top:14px}" +
 ".jm-sb .r{display:flex;flex-wrap:wrap;gap:6px}.jm-sb .r button,.jm-sb .near{border:1.5px solid #14110F;background:#fff;color:#14110F;font:600 12.5px system-ui;padding:6px 10px;cursor:pointer}" +
 ".jm-sb .r button[aria-pressed=true]{background:#14110F;color:#fff}.jm-sb .near{width:100%;text-align:left;font-weight:700}.jm-sb p{margin:12px 0 0;font-size:12px;color:var(--jm-muted,#5b554f);line-height:1.45}" +
 ".jm-sidetab{position:absolute;left:10px;top:10px;z-index:6;box-shadow:2px 2px 0 #14110F;padding:8px 12px;font-size:13px}.jm-sidetab[hidden]{display:none}" +
@@ -115,7 +115,7 @@ function mount(host, opts){
   ev("map_view", { surface: "map" });
   var auth = opts.auth || { state: "anon" }, T = opts.tl || function(x){ return x; };
   host.innerHTML = '<div class="jm"><div class="jm-gl"></div>' +
-    '<button class="jm-sidetab" data-side-toggle aria-expanded="false" hidden>\u2630 Filters</button>' +
+    '<button class="jm-sidetab" data-side-toggle aria-expanded="false" hidden>\u2630 ' + esc(T("Filters")) + '</button>' +
     '<aside class="jm-side" aria-label="' + esc(T("Map filters")) + '"><div class="jm-sh"><b>' + esc(T("Explore")) + '</b><button data-side-toggle aria-label="' + esc(T("Hide the filters panel")) + '" title="' + esc(T("Hide the filters panel")) + '">\u2039</button></div>' +
     '<div class="jm-sb"><h4>' + esc(T("Where")) + '</h4><button class="near" data-near>\u25ce ' + esc(T("Near me")) + '</button>' +
     '<h4>' + esc(T("What can I apply for?")) + '</h4><div class="r" data-g="w"></div><h4>' + esc(T("How experienced are you?")) + '</h4><div class="r" data-g="l"></div><p data-segn></p>' +
@@ -194,13 +194,13 @@ function mount(host, opts){
   var dock = root.querySelector(".jm-dock");
   function showDock(kind){
     if (auth.state === "paid") return;
-    if (kind === "signin") dock.innerHTML = '<a href="' + esc(opts.signinHref || "/feed?view=map") + '">See jobs for you \u2192</a>';
+    if (kind === "signin") dock.innerHTML = '<a href="' + esc(opts.signinHref || "/feed?view=map") + '">' + esc(T("See jobs for you")) + ' \u2192</a>';
     else return;
     requestAnimationFrame(function(){ requestAnimationFrame(function(){ dock.classList.remove("off"); }); });
   }
   function noteLeft(){}   // the upgrade prompt lives in the roles panel, never over the map
   if (auth.state === "anon") showDock("signin");
-  var panelSeq = 0, cities = [], places = {}, loadingPlace = {}, markers = {}, map = null, ready = false, focus = opts.focus;
+  var panelSeq = 0, cities = [], places = {}, placeSets = { "": places }, loadingPlace = {}, markers = {}, map = null, ready = false, focus = opts.focus;
   var api = { flyTo: function(lat, lng, z){ if (map) map.flyTo({ center: [lng, lat], zoom: z }); },
     // Fly to the busiest pin with this city name (a search suggestion picked while the map is showing).
     flyToName: function(name){
@@ -218,8 +218,8 @@ function mount(host, opts){
   function failed(){
     // No WebGL or the map library was blocked: say so plainly and offer the list instead.
     root.querySelector(".jm-gl").innerHTML = '<div style="position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px">' +
-      '<div style="background:var(--jm-surface,#fff);color:var(--jm-ink,#14110F);border:2px solid var(--jm-line,#14110F);padding:16px 18px;max-width:340px"><b style="display:block;font-size:15px;margin-bottom:6px">The street map could not load in this browser.</b>' +
-      '<a href="' + esc(opts.listHref || "/jobs") + '" style="font-weight:700;color:inherit">See the roles as a list \u2192</a></div></div>';
+      '<div style="background:var(--jm-surface,#fff);color:var(--jm-ink,#14110F);border:2px solid var(--jm-line,#14110F);padding:16px 18px;max-width:340px"><b style="display:block;font-size:15px;margin-bottom:6px">' + esc(T("The street map could not load in this browser.")) + '</b>' +
+      '<a href="' + esc(opts.listHref || "/jobs") + '" style="font-weight:700;color:inherit">' + esc(T("See the roles as a list")) + ' \u2192</a></div></div>';
   }
 
   // On its own page the map fills the window, so a plain scroll belongs to the page: it is how people reach what is
@@ -286,13 +286,17 @@ function mount(host, opts){
     ["role", "Seniority", [["internship", "Internship"], ["new_grad", "New grad"], ["junior", "Junior"], ["mid", "Mid level"], ["senior", "Senior"], ["lead_exec", "Lead or exec"], ["founding_engineer", "Founding engineer"]], true],
     ["type", "Job type", [["full_time", "Full time"], ["part_time", "Part time"], ["contract", "Contract"], ["internship", "Internship"], ["apprenticeship", "Apprenticeship"], ["trainee", "Trainee"], ["fellowship", "Fellowship"], ["freelance", "Freelance"]], true],
     ["field", "Field", [["tech", "Software"], ["data", "Data"], ["ai_ml", "AI and ML"], ["devops_cloud", "DevOps and cloud"], ["security", "Security"], ["embedded", "Embedded"], ["hardware_engineering", "Hardware"], ["product", "Product"], ["design_media", "Design and media"], ["business", "Business and sales"], ["marketing", "Marketing"], ["finance", "Finance"], ["consulting", "Consulting"], ["operations", "Operations"], ["hr_people", "HR and people"], ["law_policy", "Law and policy"], ["life_sciences", "Life sciences"], ["research", "Research"]], true]];
+  // The person's own skills (the host passes them from the profile). A role asking for any of the picked ones matches.
+  var mine = (opts.skills || []).map(function(x){ return [String(x).trim().toLowerCase(), String(x).trim()]; })
+    .filter(function(o, i, all){ return /^[a-z0-9][a-z0-9 .+#\/&()-]{0,39}$/.test(o[0]) && all.findIndex(function(b){ return b[0] === o[0]; }) === i; }).slice(0, 12);
+  if (mine.length) MORE.unshift(["skill", "Your skills", mine, true]);
   var picked = {}, serverN = null, filterSeq = 0;
   function extraOn(){ return Object.keys(picked).length > 0; }
   function segOn(){ return seg.w >= 0 || seg.l >= 0 || extraOn(); }
   function filterQuery(){
     var q = [];
     if (seg.w >= 0) q.push("w=" + seg.w); if (seg.l >= 0) q.push("l=" + seg.l);
-    MORE.forEach(function(g){ if (picked[g[0]]) q.push(g[0] + "=" + picked[g[0]].join(",")); });
+    MORE.forEach(function(g){ if (picked[g[0]]) q.push(g[0] + "=" + encodeURIComponent(picked[g[0]].join(","))); });
     return q.join("&");
   }
   function toggle(key, value){
@@ -303,7 +307,7 @@ function mount(host, opts){
   }
   function moreHtml(){
     return MORE.map(function(g){ return '<h4>' + esc(T(g[1])) + '</h4><div class="r">' + g[2].map(function(o){
-      return '<button type="button" data-f="' + g[0] + ':' + o[0] + '" aria-pressed="' + ((picked[g[0]] || []).indexOf(o[0]) >= 0) + '">' + esc(T(o[1])) + '</button>'; }).join("") + '</div>'; }).join("");
+      return '<button type="button" data-f="' + g[0] + ':' + o[0] + '" aria-pressed="' + ((picked[g[0]] || []).indexOf(o[0]) >= 0) + '">' + esc(g[0] === "skill" ? o[1] : T(o[1])) + '</button>'; }).join("") + '</div>'; }).join("");
   }
   function matchTotal(){ var tot = 0; cities.forEach(function(c){ tot += cn(c); }); return tot; }
   function cn(c){
@@ -335,36 +339,39 @@ function mount(host, opts){
     });
     var more = root.querySelector("[data-more]"); if (more) more.innerHTML = moreHtml();
     var tot = matchTotal();
-    root.querySelector("[data-segn]").textContent = segOn()
+    root.querySelector("[data-segn]").textContent = segOn() && seg.w < 0 && seg.l < 0 ? tot.toLocaleString() + " " + T("roles") : segOn()
       ? tot.toLocaleString() + " " + T("roles match. Postings that do not say their work type or level are left out. Zoom in for the full list in each city.")
       : T("Pick what suits you and the map shows only the places with matching roles.");
   }
   function redraw(){
     segDraw(); if (typeof sheetDraw === "function") sheetDraw();
-    if (map && ready) { setCities(); Object.keys(markers).forEach(function(id){ markers[id].remove(); delete markers[id]; }); refresh(); }
+    if (map && ready) { setCities(); setCos(); Object.keys(markers).forEach(function(id){ markers[id].remove(); delete markers[id]; }); refresh(); }
   }
   function segApply(){
     if (segOn()) ev("map_filter", { work: seg.w, level: seg.l, more: Object.keys(picked).join(",") });
     // Work and level alone are counted here from the shared pins; anything more asks the server.
-    var seq = ++filterSeq; serverN = null;
+    var seq = ++filterSeq; serverN = null; places = placesFor();
     panel.classList.remove("on"); root.classList.remove("pan");
     if (extraOn()) (opts.fetch || fetch)("/api/map/pins?" + filterQuery(), { credentials: "same-origin" })
-      .then(function(r){ return r.ok ? r.json() : null; }).then(function(d){ if (d && seq === filterSeq) { serverN = d.n; redraw(); } });
-    redraw();
-    sideTab.textContent = segOn() ? "\u2630 " + T("Filters") + " \u00b7 on" : "\u2630 " + T("Filters");
+      .then(function(r){ return r.ok ? r.json() : null; }).then(function(d){ if (d && seq === filterSeq) { serverN = d.n; redraw(); moved(); } });
+    redraw(); moved();
+    sideTab.textContent = segOn() ? "\u2630 " + T("Filters") + " \u00b7 " + (Object.keys(picked).length + (seg.w >= 0) + (seg.l >= 0)) : "\u2630 " + T("Filters");
   }
+  // Employer pins count what the filters ask for, so each set of filters keeps its own.
+  function placesFor(){ var q = segOn() ? filterQuery() : ""; return placeSets[q] || (placeSets[q] = {}); }
   var byKey = function(){ var o = {}; cities.forEach(function(c){ o[c.k] = c; }); return o; };
   var cityMap = null;
   function setCos(){
     // Employers that share their city's point are spread on a small spiral (a few hundred metres) so
     // they separate as you zoom in; a named office keeps its own point.
     var f = [];
+    if (!cityMap) cityMap = byKey();
     Object.keys(places).forEach(function(k){
-      var c = cityMap[k], i = 0;
+      var c = cityMap[k], i = 0; if (!c) return;
       places[k].pins.forEach(function(p){
         var lat = p.lat, lng = p.lng;
         if (!p.office) { var a = i * 2.39996, area = !!p.area, r = (area ? 0.0012 : 0.0035) * Math.sqrt(i + 1), cy = area ? p.lat : c.lat, cx = area ? p.lng : c.lng; lat = cy + Math.sin(a) * r; lng = cx + Math.cos(a) * r / Math.max(0.2, Math.cos(cy * Math.PI / 180)); i++; }
-        f.push({ type: "Feature", geometry: { type: "Point", coordinates: [lng, lat] }, properties: { k: k, co: p.co, logo: p.logo || "", n: p.n, w: p.w != null ? p.w : p.n, office: p.office || "" } });
+        f.push({ type: "Feature", geometry: { type: "Point", coordinates: [lng, lat] }, properties: { k: k, co: p.co, logo: p.logo || "", n: p.n, w: p.w != null ? p.w : p.n, office: p.office || "", lat: p.lat, lng: p.lng } });
       });
     });
     map.getSource("cos").setData(fc(f));
@@ -379,12 +386,12 @@ function mount(host, opts){
   function refreshNow(){
     if (!ready || !cities.length) return;
     if (!cityMap) cityMap = byKey();
-    var deep = map.getZoom() >= 9 && !segOn(), keep = {};
+    var deep = map.getZoom() >= 9, keep = {};
     var feats = map.queryRenderedFeatures({ layers: ["cities-q"] }).concat(deep ? map.queryRenderedFeatures({ layers: ["cos-q"] }) : []);
     feats.forEach(function(f){
       var p = f.properties, cl = p.cluster, layer = f.layer.id === "cos-q" ? "o" : "c";
       var id = layer + (cl ? "k" + p.cluster_id : ":" + (layer === "o" ? p.k + "|" + p.co + "|" + p.office : p.k));
-      if (layer === "c" && !cl && deep && places[p.k]) return;       // replaced by its employers
+      if (layer === "c" && !cl && deep && places[p.k] && places[p.k].pins.length) return;       // replaced by its employers
       if (keep[id]) return; keep[id] = 1;
       var coords = f.geometry.coordinates.slice();
       if (markers[id]) { markers[id].setLngLat(coords); return; }
@@ -395,7 +402,7 @@ function mount(host, opts){
         el.innerHTML = logo(top[0], top[1]) + (map.getZoom() >= 4 ? '<span class="nm">' + esc(c.name) + '</span>' : '') + fmt(cn(c));
         el.onclick = function(){ openPanel(c, ""); ensurePlace(c); map.easeTo({ center: coords, zoom: Math.max(map.getZoom(), 10) }); }; }
       else { el.title = p.co + (p.office ? " · " + p.office : "") + " · " + p.n; el.innerHTML = logo(p.co, p.logo) + (p.n > 1 ? '<span class="bd">' + fmt(p.n) + '</span>' : "");
-        el.onclick = function(){ var c = cityMap[p.k]; openPanel(c, p.co, p.office, coords); }; }
+        el.onclick = function(){ var c = cityMap[p.k]; openPanel(c, p.co, p.office, [p.lng, p.lat]); }; }     // its true point, not where the pin was spread to
       markers[id] = new maplibregl.Marker({ element: el }).setLngLat(coords).addTo(map);
     });
     Object.keys(markers).forEach(function(id){ if (!keep[id]) { markers[id].remove(); delete markers[id]; } });
@@ -418,12 +425,15 @@ function mount(host, opts){
   function movedNow(){
     if (!ready || map.getZoom() < 8) return;
     var b = map.getBounds();
-    cities.forEach(function(c){ if (c.lng >= b.getWest() - 0.3 && c.lng <= b.getEast() + 0.3 && c.lat >= b.getSouth() - 0.3 && c.lat <= b.getNorth() + 0.3) ensurePlace(c); });
+    if (extraOn() && !serverN) return;      // the city counts come first: they say which cities to ask about
+    cities.forEach(function(c){ if (cn(c) > 0 && c.lng >= b.getWest() - 0.3 && c.lng <= b.getEast() + 0.3 && c.lat >= b.getSouth() - 0.3 && c.lat <= b.getNorth() + 0.3) ensurePlace(c); });
   }
   function ensurePlace(c){
-    if (places[c.k] || loadingPlace[c.k]) return; loadingPlace[c.k] = 1;
-    cachedJSON("/api/map/place?k=" + encodeURIComponent(c.k), 15 * 60e3).then(function(d){
-      loadingPlace[c.k] = 0; if (d && d.pins) { places[c.k] = d; setCos(); } }).catch(function(){ loadingPlace[c.k] = 0; });
+    var into = places, q = segOn() ? filterQuery() : "", id = q + "|" + c.k, url = "/api/map/place?k=" + encodeURIComponent(c.k);
+    if (into[c.k] || loadingPlace[id]) return; loadingPlace[id] = 1;
+    // Filtered pins are asked for as the person (some filters need an account) and kept for this visit only.
+    (q ? (opts.fetch || fetch)(url + "&" + q, { credentials: "same-origin" }).then(function(r){ return r.ok ? r.json() : null; }) : cachedJSON(url, 15 * 60e3)).then(function(d){
+      loadingPlace[id] = 0; if (d && d.pins) { into[c.k] = d; if (into === places) setCos(); } }).catch(function(){ loadingPlace[id] = 0; });
   }
 
   // --- roles panel
@@ -492,7 +502,7 @@ function mount(host, opts){
   var LVL = {internship: "Internship", intern: "Internship", new_grad: "New grad", junior: "Junior", mid: "Mid level", senior: "Senior", lead: "Lead", staff: "Staff", principal: "Principal", manager: "Manager", director: "Director", executive: "Executive"};
   function lockRows(){
     var h = "";
-    for (var i = 0; i < 5; i++) h += '<div class="jm-it" aria-hidden="true"><div class="lg"></div><div class="t">' + esc(T("Role title held back")) + '</div><div class="a"><a>Apply</a></div><div class="s">Employer \u00b7 City \u00b7 today</div></div>';
+    for (var i = 0; i < 5; i++) h += '<div class="jm-it" aria-hidden="true"><div class="lg"></div><div class="t">' + esc(T("Role title held back")) + '</div><div class="a"><a>' + esc(T("Apply")) + '</a></div><div class="s">Employer \u00b7 City \u00b7 today</div></div>';
     return '<div class="jm-blur" aria-hidden="true">' + h + '</div>';
   }
   function cta(d, empty){
@@ -511,6 +521,8 @@ function mount(host, opts){
     if (e.target.closest("[data-side-toggle]")) { sideSet(side.classList.contains("off"), true); return; }
     var sv = e.target.closest("[data-sv]");
     if (sv) { var q = sv.getAttribute("data-sv").split(":"); seg[q[0]] = +q[1]; segApply(); return; }
+    var mf = e.target.closest("[data-more] [data-f]");
+    if (mf) { var fv = mf.getAttribute("data-f").split(":"); toggle(fv[0], fv[1]); segApply(); return; }
     var rp = e.target.closest("[data-jmreport]"); if (rp) { var rid = +rp.dataset.jmreport; if (opts.report) opts.report(rid); return; }
     var sh = e.target.closest("[data-jmshare]"); if (sh) { shareRole(+sh.dataset.jmshare); return; }
     var s = e.target.closest("[data-jmsave]"); if (s && auth.save) { auth.save(+s.dataset.jmsave); s.textContent = T("Saved"); }
@@ -542,14 +554,14 @@ function mount(host, opts){
   function locate(force){
     var btn = root.querySelector("[data-near]");
     if (!map) return;
-    if (!navigator.geolocation) { if (force) nearNote("This browser cannot share your location."); return; }
+    if (!navigator.geolocation) { if (force) nearNote(T("This browser cannot share your location.")); return; }
     var denied = false; try { denied = localStorage.getItem("jm_geo") === "no"; } catch (x) {}
     if (denied && !force) return;
-    if (force && btn) { btn.disabled = true; btn.textContent = "Locating…"; }
+    if (force && btn) { btn.disabled = true; btn.textContent = T("Locating…"); }
     if (force && navigator.permissions && navigator.permissions.query) {
       navigator.permissions.query({ name: "geolocation" }).then(function(p){
-        if (p.state === "prompt") nearNote("Your browser will ask to share your location. Choose Allow to centre the map on you.");
-        else if (p.state === "denied") nearNote("Location is turned off for this site. Turn it on in your browser's site settings, then tap Near me again.");
+        if (p.state === "prompt") nearNote(T("Your browser will ask to share your location. Choose Allow to centre the map on you."));
+        else if (p.state === "denied") nearNote(T("Location is turned off for this site. Turn it on in your browser's site settings, then tap Near me again."));
       }).catch(function(){});
     }
     var done = function(){ if (btn) { btn.disabled = false; btn.textContent = T("Near me"); } };
@@ -559,8 +571,8 @@ function mount(host, opts){
     }, function(err){
       done();
       if (err && err.code === 1) { try { localStorage.setItem("jm_geo", "no"); } catch (x) {}
-        if (force) nearNote("Location is blocked. Allow it for this site in your browser settings, then tap Near me again."); }
-      else if (force) nearNote("Could not get your location. Check GPS or try again.");
+        if (force) nearNote(T("Location is blocked. Allow it for this site in your browser settings, then tap Near me again.")); }
+      else if (force) nearNote(T("Could not get your location. Check GPS or try again."));
     }, { maximumAge: 600000, timeout: 15000, enableHighAccuracy: false });
   }
   return api;

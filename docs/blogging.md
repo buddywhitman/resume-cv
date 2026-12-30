@@ -9,10 +9,10 @@ These posts live in **this repo** (`buddywhitman/resume-cv`). The separate guaqa
 1. A post is a Markdown file `scraper/content/blogs/YYYY-MM-DD-<slug>.md` with YAML frontmatter.
 2. `python scraper/scripts/maintenance/build_blogs.py` validates every post against `scraper/schemas/blog_post.schema.json` and compiles them into `scraper/blog_data.py`. A post whose `published_at` is in the future is withheld from that build.
 3. **Merging needs nobody.** A pull request from a `content/...` branch of this repository merges by itself when its checks pass (`.github/workflows/blog-automerge.yml`), if it only adds or edits files in `scraper/content/blogs/` and its `blog_data.py` is exactly what the builder makes from them (`scripts/blog_pr_check.py`). Anything else in it, a deleted post, a draft or a fork is left for a person.
-4. **Publishing needs nobody.** The edge node's cron runs `ops/edge-node/bin/blog_tick.sh` every 10 minutes. It reads the posts on `main`, builds the ones that are due, and replaces `blog_data.py` on the live site. The server reloads the file within a minute (`reload_blog_if_changed` in `dashboard.py`), so a post costs no deploy and no restart. Then it pings IndexNow and WebSub. An edited post goes out the same way.
-5. `.github/workflows/blog-publish.yml` runs the same script when GitHub starts it (set for twice an hour, in practice hours apart) and after every deploy of `main`. It opens a `blog-alert` issue if publishing fails.
+4. **Publishing needs nobody.** The edge node's cron runs `ops/edge-node/bin/blog_tick.sh` once a day at 15:10 UTC, after the day's last slot, and after a boot. It reads the posts on `main`, builds the ones that are due, and replaces `blog_data.py` on the live site. The server takes the file up on the next blog page view (`reload_blog_if_changed` in `dashboard.py`), so a post costs no deploy and no restart. Then it pings IndexNow and WebSub. An edited post goes out the same way.
+5. `.github/workflows/blog-publish.yml` runs the same script once a day as a second chance, and opens a `blog-alert` issue if publishing fails.
 
-A post is therefore live within about 11 minutes of its `published_at`. A deploy runs the same build before shipping a release, so a release never takes a published post down.
+A post is therefore live on its own date, by about 15:15 UTC. `published_at` sets the date and the order, not the minute. To publish at once, run the `Publish scheduled blog posts` workflow by hand. A deploy runs the same build before shipping a release, so a release never takes a published post down.
 
 ## Adding a post (anyone with push access to resume-cv)
 

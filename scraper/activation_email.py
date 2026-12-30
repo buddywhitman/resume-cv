@@ -187,7 +187,7 @@ def run(conn, feed, now: datetime | None = None, dry_run: bool = False, fetch=No
                           last_dormant, last_digest, bool(kept))
             if not kind:
                 continue
-            if not notification_prefs.is_enabled(cur, clerk, "email", "digest", email=email):
+            if not notification_prefs.may_email(cur, clerk, "digest", email):
                 continue
             report["candidates"] += 1
             if left <= 0:

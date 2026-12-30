@@ -64,7 +64,7 @@ class Render(unittest.TestCase):
         accts = [{"clerk_id": f"u{i}", "plan_tier": "ultimate" if i == 3 else "free", "email": f"u{i}@x.test",
                   "telegram_chat": None} for i in range(4)]
         sent = []
-        with mock.patch.object(digest, "DAILY_EMAIL_CAP", 2),                 mock.patch("notification_prefs.is_enabled", return_value=True), mock.patch("company_alerts.add_notice"):
+        with mock.patch.object(digest, "DAILY_EMAIL_CAP", 2),                 mock.patch("notification_prefs.is_enabled", return_value=True), mock.patch("notification_prefs.may_email", return_value=True), mock.patch("company_alerts.add_notice"):
             report = digest.run_due(conn, accts, lambda c, n: [], now=NOW,
                                     send_email=lambda to, *a: sent.append(to))
         self.assertEqual(sent, ["u3@x.test", "u0@x.test"])

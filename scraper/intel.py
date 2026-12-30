@@ -2154,7 +2154,10 @@ def news(conn, name: str, topic: str = "workforce", fetch=_fetch_google_news) ->
     topic = topic if topic in NEWS_TOPICS else "workforce"
     key = f"{topic}:{q.lower()}"
     with conn.cursor() as cur:
-        cur.execute(NEWS_SCHEMA_SQL)
+        cur.execute("SELECT current_setting('transaction_read_only') = 'on'")
+        read_only = cur.fetchone()[0]           # a demo link's connection: it reads the cache and keeps nothing
+        if not read_only:
+            cur.execute(NEWS_SCHEMA_SQL)
         cur.execute("SELECT fetched_at, items FROM intel_news_cache WHERE cache_key = %s "
                     "AND fetched_at > NOW() - make_interval(hours => %s);", (key, NEWS_TTL_HOURS))
         row = cur.fetchone()
@@ -2166,12 +2169,13 @@ def news(conn, name: str, topic: str = "workforce", fetch=_fetch_google_news) ->
         items = fetch(f'"{q}"' + NEWS_TOPICS[topic])
     except Exception as e:
         return {"query": q, "topic": topic, "items": [], "error": f"News source unavailable: {e}"}
-    with conn.cursor() as cur:
-        cur.execute("""
-            INSERT INTO intel_news_cache (cache_key, fetched_at, items) VALUES (%s, NOW(), %s)
-            ON CONFLICT (cache_key) DO UPDATE SET fetched_at = NOW(), items = EXCLUDED.items;
-        """, (key, json.dumps(items)))
-    conn.commit()
+    if not read_only:
+        with conn.cursor() as cur:
+            cur.execute("""
+                INSERT INTO intel_news_cache (cache_key, fetched_at, items) VALUES (%s, NOW(), %s)
+                ON CONFLICT (cache_key) DO UPDATE SET fetched_at = NOW(), items = EXCLUDED.items;
+            """, (key, json.dumps(items)))
+        conn.commit()
     return {"query": q, "topic": topic, "fetched_at": _dt.datetime.now(_dt.timezone.utc).isoformat(),
             "items": items, "cached": False}
 

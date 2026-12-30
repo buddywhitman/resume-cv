@@ -128,10 +128,9 @@ below are in IST, the host's time zone.
   `peak_hours.sh off` at 20:30 IST restores 1.5 and 0.5. A run that reaches into the peak slows
   down; it is not stopped.
 - The refresh pass (`rb3.sh`) sleeps through 10:00-15:00 UTC.
-- The feed index's full rebuild runs every 2 h, not every 30 min (`FEED_INDEX_FULL_S`, see
-  docs/dashboard.md). Beta's runs every 6 h. Each full rebuild is a COPY of about 770k rows.
-
-**Why the dashboard restarted so often (2026-12-10).** About 17 starts in 6 hours, from two causes:
+- The feed index is rebuilt in full twice a day (`FEED_INDEX_FULL_S`, was every 2 h) and takes up new and closed
+  roles every 10 minutes (`FEED_INDEX_DELTA_S`, was every minute). A rebuild holds two indexes at once: with the night's
+  crawlers on top, the web worker was killed for memory twice on 29 Dec 2026.
 - **Out of memory.** The kernel OOM-killed `python dashboard.py` 11 times that day at its
   1.25 GB cgroup limit (`dmesg -T | grep "Killed process"`, cgroup = the dashboard's container
   id). `restart: always` brought it back (`RestartCount` 8 by 15:00 IST). Each start then
@@ -452,3 +451,17 @@ killed it in a restart loop. Fix, on the node only (the unit holds the tunnel to
 
 The scraper no longer records `ERR_NAME_NOT_RESOLVED` as a target failure while the node's own resolver is down
 (`scraper.local_dns_down`).
+
+## Crawlers (30 Dec 2026)
+
+Release 1.9.1 opened 27,000 map pages to crawlers. Within hours ClaudeBot, PerplexityBot and GPTBot fetched 15,000 an
+hour, each with a preview image drawn on request (0.85 s). The health check timed out behind them and autoheal restarted
+the site four times in 20 minutes. Since then:
+
+- Crawlers that are not search engines share `CRAWLER_SLOTS` (4) of the 48 request slots, and get a 429 with
+  `Retry-After` beyond them. Search engines, assistants fetching a page for a person, `/v1`, `/mcp` and anything that did
+  not come through Cloudflare are never counted.
+- `/healthz` needs no slot and has its own database connection: busy is not broken.
+- A map page reads its place's rows from a list per location (`live_query.map_rows`), not every row. Preview images are
+  one per country.
+- The map's pin index is kept compressed per city (`map_pins._pack`).

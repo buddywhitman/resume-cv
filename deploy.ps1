@@ -167,6 +167,7 @@ $Files = @(
     "data/programmes.json",
     "data/reader_changes.json",
     "data/city_coords.json",
+    "data/town_coords.txt.gz",
     "data/states.json",
     "data/land_mask.json",
     "data/localities.json",

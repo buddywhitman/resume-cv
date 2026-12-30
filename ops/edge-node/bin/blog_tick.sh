@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Put blog posts whose time has come on the live site (docs/blogging.md). Cron, every 10 minutes;
-# .github/workflows/blog-publish.yml runs the same script as a second chance.
+# Put blog posts whose time has come on the live site (docs/blogging.md). Cron, once a day
+# and after a boot; .github/workflows/blog-publish.yml runs the same script as a second chance.
 #
 # Reads the posts on `main`, builds blog_data.py from those that are due, and replaces that one file
-# in the live folder. The server reloads it within a minute: no deploy, no restart, and never any
+# in the live folder. The server reloads it on the next page view: no deploy, no restart, and never any
 # other code from main (a release that is still being tested must not go out with a post).
 set -euo pipefail
 REPO_URL="${BLOG_REPO_URL:-https://github.com/buddywhitman/resume-cv.git}"

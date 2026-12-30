@@ -3,7 +3,7 @@
 
 # Environment variables
 
-Every variable the code reads (202; 73 explained nowhere else yet). Defaults are as written in code. Secrets have no default and are never logged.
+Every variable the code reads (203; 73 explained nowhere else yet). Defaults are as written in code. Secrets have no default and are never logged.
 
 | Variable | Default in code | Read in | Explained in |
 | --- | --- | --- | --- |
@@ -21,7 +21,7 @@ Every variable the code reads (202; 73 explained nowhere else yet). Defaults are
 | `ANALYTICS_AXIOM_ONLY` | "feed_served,filter_applied" | analytics.py | docs/observability.md |
 | `APPLY_LINK_SECRET` | (none) | apply_tracking.py | - |
 | `APPLY_SIGNIN_GATE` | "1" | map_hubs.py | docs/dashboard.md, docs/observability.md |
-| `APP_CHANNEL` | ""; "production"; (none) | dashboard.py, demo_links.py, employer_pilot.py | docs/deployment/beta.md |
+| `APP_CHANNEL` | "production"; (none) | dashboard.py, employer_pilot.py | docs/deployment/beta.md |
 | `APP_ENV` | "production" | axiom_sink.py | - |
 | `APP_VERSION` | "unknown" | axiom_sink.py | - |
 | `AXIOM_DATASET` | ""; "employed-server" | axiom_sink.py, ops_integrations.py | scraper/env.example |
@@ -36,6 +36,7 @@ Every variable the code reads (202; 73 explained nowhere else yet). Defaults are
 | `CLERK_WEBHOOK_SIGNING_SECRET` | "" | security_engine.py | docs/adr/009-billing-webhook-sync-and-responsive-header-fixes.md, docs/dashboard.md, docs/deployment/edge_node.md |
 | `CORPUS_DIR` | (none) | corpus_archive.py | docs/corpus.md, scraper/env.example |
 | `COVERAGE_PSQL_CMD` | (none) | scripts/audits/city_coverage.py | - |
+| `CRAWLER_SLOTS` | "4" | dashboard.py | docs/deployment/edge_node.md |
 | `CUSTOM_SITE_MIN_GAP` | "2.0" | custom_site.py | docs/ingestion.md |
 | `CUSTOM_SITE_STATE_DIR` | str(Path(__file__ | custom_site.py | - |
 | `CUSTOM_SITE_TIME_BUDGET` | "200" | custom_site.py | docs/ingestion.md |
@@ -83,10 +84,10 @@ Every variable the code reads (202; 73 explained nowhere else yet). Defaults are
 | `FEED_INDEX` | "1" | dashboard.py | docs/b2b-personas.md |
 | `FEED_INDEX_CACHE_MB` | "32" | feed_index.py | - |
 | `FEED_INDEX_CONCURRENCY` | "3" | dashboard.py | - |
-| `FEED_INDEX_DELTA_S` | "60" | dashboard.py | docs/dashboard.md |
-| `FEED_INDEX_FULL_S` | "7200" | dashboard.py | docs/dashboard.md, docs/deployment/edge_node.md |
+| `FEED_INDEX_DELTA_S` | "600" | dashboard.py | docs/dashboard.md, docs/deployment/edge_node.md |
+| `FEED_INDEX_FULL_S` | str(12 * 3600 | dashboard.py | docs/dashboard.md, docs/deployment/edge_node.md |
 | `FEED_INDEX_SNAPSHOT` | os.path.join(os.path.dirname(os.path.abspath(__file__ | dashboard.py | docs/dashboard.md |
-| `FEED_INDEX_SNAPSHOT_MAX_AGE_S` | str(6 * 3600 | dashboard.py | docs/dashboard.md |
+| `FEED_INDEX_SNAPSHOT_MAX_AGE_S` | str(24 * 3600 | dashboard.py | docs/dashboard.md |
 | `FEED_INDEX_TABLE_MB` | "48" | feed_index.py | - |
 | `FEED_STALE_DAYS` | "6" | feed_index.py | - |
 | `FETCH_DESCRIPTIONS` | "true" | scraper.py | - |
@@ -121,7 +122,7 @@ Every variable the code reads (202; 73 explained nowhere else yet). Defaults are
 | `HUB_STATEMENT_TIMEOUT_MS` | "15000" | dashboard.py | docs/dashboard.md |
 | `INDEXNOW_DISABLED` | "" | job_hubs.py | - |
 | `INDEXNOW_KEY` | "employed-indexnow-4a8b792c68f1418e9508bf0304d44549" | dashboard.py, scripts/maintenance/ping_indexnow.py | docs/adr/029-automated-seo-geo-blog-infrastructure.md |
-| `INTEL_CONCURRENCY` | "2" | dashboard.py | docs/dashboard.md |
+| `INTEL_CONCURRENCY` | "2" | dashboard.py | docs/dashboard.md, docs/demo-links.md |
 | `INTEL_REQUEST_DEADLINE` | "25" | dashboard.py | - |
 | `INTEL_SEAT_MAX` | "6" | dashboard.py | docs/dashboard.md |
 | `JAZZHR_CONCURRENCY` | str(SCRAPE_CONCURRENCY | scraper.py | docs/ARCHITECTURE.md, docs/ingestion.md |

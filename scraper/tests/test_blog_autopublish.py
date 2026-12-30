@@ -193,7 +193,7 @@ class TheEdgeNodePublishes(unittest.TestCase):
         self.assertIn("live but not on main: old", r.stderr)
 
     def test_cron_and_the_workflow_run_it(self):
-        self.assertRegex((ROOT / "ops/edge-node/crontab").read_text(), r"(?m)^\*/10 .*/ops/bin/blog_tick\.sh")
+        self.assertRegex((ROOT / "ops/edge-node/crontab").read_text(), r"(?m)^40 20 +\* +\* +\* .*/ops/bin/blog_tick\.sh")
         self.assertIn("run: bash ops/edge-node/bin/blog_tick.sh",
                       (ROOT / ".github/workflows/blog-publish.yml").read_text(encoding="utf-8"))
 

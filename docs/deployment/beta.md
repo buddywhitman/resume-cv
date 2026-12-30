@@ -49,18 +49,16 @@ Beta does not use production's Clerk secret. Two ways in:
 
 ## Demo links
 
-A demo link opens the B2B workspaces on beta without a sign-in (`scraper/demo_links.py`). It is read-only: nothing
-can be saved, exported, shared or created, and the seat behind it is a viewer. It works only where
-`APP_CHANNEL=beta`, expires (30 days by default, 90 at most), and only the token's hash is stored. A link opens
-every workspace, or one of `university`, `government`, `private_markets`, `public_markets` with its own start view and settings:
+Demos for prospects run on production: [demo-links.md](../demo-links.md).
 
-```bash
-docker exec job-scraper-beta python scripts/maintenance/demo_link.py --label "Example University" \
-    --audience university --start "#intel/edu_home?f.region=country:my"
-```
+## What beta holds
 
-Links survive the nightly beta database rebuild (`scripts/beta/refresh_clone.sh` carries the table over). The
-employers workspace needs a connected hiring system, so no link opens it; `/employers` has its own preview.
+`APP_CHANNEL=beta` marks the container: a BETA badge, `noindex` on every page, no warm-up passes.
+
+One employer in ten, each with all its roles (`BETA_SAMPLE` in `scraper/scripts/beta/refresh_clone.sh`), and the whole
+daily hiring panel. The container has 384 MB (`~/ops/bin/prod_limits.sh` on the edge node gives production the rest), and all
+806,000 roles put it in swap: the index took 15 minutes to build and most workspace analyses timed out. Figures on beta
+are therefore smaller than production's. Measure speed on a full-size copy, not here.
 
 ## One-time setup (needs the owner)
 
