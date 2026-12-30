@@ -2701,7 +2701,10 @@ def init_db_schema():
         if conn and db_pool:
             db_pool.putconn(conn)
 
-init_db_schema()
+# A scheduled job that imports this file for the feed's scorer (digest_runner.py, activation_email.py) sets this to 0:
+# the server applies the schema, and a job in another container, with other settings, would undo it and start again.
+if os.getenv("DASHBOARD_SCHEMA_INIT", "1") != "0":
+    init_db_schema()
 
 # Rate limiting settings
 RATE_LIMIT_WINDOW_SECONDS = 60
@@ -6410,7 +6413,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
         # The access log is written with the full request line, and the public API
         # accepts `?api_key=` - so keys landed in the container's log files verbatim.
         msg = format % args
-        msg = telemetry.redact_watchlist(re.sub(r"(api_key|token|key)=[^&\s\"]+", r"\1=[redacted]", msg))
+        msg = telemetry.redact_watchlist(telemetry.redact_params(msg))
         sys.stderr.write("%s - - [%s] %s\n" % (self.address_string(),
                                                 self.log_date_time_string(), msg))
         # Each request is also one structured http event (Axiom), so the access log can be
@@ -6424,8 +6427,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 tx.set_status(status)
             axiom_sink.send_event("http", {
                 "method": self.command or "",
-                "path": re.sub(r"(api_key|token|key|clerk_id|email)=[^&\s]+", r"\1=[redacted]",
-                               self.path or ""),
+                "path": telemetry.redact_params(self.path or ""),
                 # Route groups /x/42 with /x/43; duration is admission to the response
                 # status line (send_response), i.e. server time. Unsampled, so Axiom has
                 # exact p50/p95/p99 per route; Sentry only sees a sampled fraction.
@@ -8129,6 +8131,18 @@ class DashboardHandler(BaseHTTPRequestHandler):
             self.send_header("X-Robots-Tag", "noindex, nofollow, noarchive")
             self.send_header("X-App-Channel", "beta")
 
+    def _send_sitemap(self, xml: str):
+        """The sitemap, or "try again" while the list of pages could not be read: a crawler keeps the copy it has,
+        where a short one, cached for an hour, would tell it that 40,000 pages are gone."""
+        if db_pool and not (job_hubs._INDEX["data"] and map_hubs._INDEX["data"]):
+            self.send_response(503)
+            self.send_header("Retry-After", "120")
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
+        self.send_text(xml, "application/xml; charset=utf-8", max_age=3600)
+
     def send_text(self, text: str, content_type: str, max_age: int = 0, allow_cors: bool = False):
         """Small public text resources (robots.txt, sitemap.xml, favicon, blog feeds). Cacheable,
         unlike send_html's deliberately uncached app shell - none of these change
@@ -9092,11 +9106,11 @@ class DashboardHandler(BaseHTTPRequestHandler):
             return
 
         elif path == "/sitemap.xml":
-            self.send_text(sitemap_xml(), "application/xml; charset=utf-8", max_age=3600)
+            self._send_sitemap(sitemap_xml())
             return
 
         elif path == "/sitemap-more.xml":
-            self.send_text(sitemap_xml(more=True), "application/xml; charset=utf-8", max_age=3600)
+            self._send_sitemap(sitemap_xml(more=True))
             return
 
         elif path.startswith("/og/map") and path.endswith(".png"):
@@ -15794,13 +15808,19 @@ _b2b_retry_at = 0.0
 _b2b_lock = threading.Lock()
 
 
+# The sitemap below is written once while this file is imported, with the dated figures. Reading the live ones there
+# scanned the jobs table four times, 45 s on a busy server, before the server could start, and again for every
+# scheduled job that imports this file.
+_importing = True
+
+
 def refresh_b2b_facts(today=None):
     """Read the B2B page's live-countable figures from the database once a day (b2b_pages.apply_live).
     One reader at a time (others keep serving the current FACTS); a failed read is not retried for
     60 s and is capped at 20 s by statement_timeout."""
     global _b2b_live_day, _b2b_retry_at
     today = today or datetime.date.today()
-    if _b2b_live_day == today or not db_pool or time.time() < _b2b_retry_at:
+    if _importing or _b2b_live_day == today or not db_pool or time.time() < _b2b_retry_at:
         return
     if not _b2b_lock.acquire(blocking=False):
         return
@@ -19109,7 +19129,19 @@ def _drain_and_exit(httpd, grace_s: float = 8.0):
         os._exit(0)
 
 
+def cap_allocator_pools():
+    """glibc gives each thread its own pool of memory and rarely hands freed memory back. With a thread per request
+    the process crept towards its limit and was killed every couple of hours (29 and 30 Dec 2026). With two pools it
+    ended about 200 MB lower after the same load. It has to be set before the threads start."""
+    try:
+        import ctypes
+        ctypes.CDLL("libc.so.6").mallopt(-8, 2)          # M_ARENA_MAX
+    except (OSError, AttributeError):
+        pass
+
+
 def run_server(port=8050):
+    cap_allocator_pools()
     server_address = ("", port)
     hw = handoff.worker_env()
     if hw["fd"] is not None:
@@ -19173,6 +19205,8 @@ def run_server(port=8050):
         httpd.serve_forever()
     except KeyboardInterrupt:
         log.info("Server stopped.")
+
+_importing = False
 
 if __name__ == "__main__":
     import sys

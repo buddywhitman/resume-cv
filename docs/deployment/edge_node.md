@@ -465,3 +465,14 @@ the site four times in 20 minutes. Since then:
 - A map page reads its place's rows from a list per location (`live_query.map_rows`), not every row. Preview images are
   one per country.
 - The map's pin index is kept compressed per city (`map_pins._pack`).
+
+## Memory of the web container (30 Dec 2026)
+
+The web worker rests at 1.7 to 2.3 GB of its 3 GB and reaches 2.9 GB while it builds the job index, so anything else in that container
+gets it killed. It was, nine times in 30 hours.
+
+- **Mail jobs run in `job-scraper-worker`**, which has the keys they read. Only jobs that need a Dodo or Telegram key still run beside
+  the server. `tests/test_quiet_logs_and_starts.py` holds the list.
+- A job that imports `dashboard.py` for its scorer passes `DASHBOARD_SCHEMA_INIT=0`: the server applies the schema, never a job.
+- **Two allocator pools** (`dashboard.cap_allocator_pools`). glibc keeps a pool per thread, and a thread per request grew them without end.
+- Importing `dashboard.py` reads no table. The sitemap built at import used to scan `jobs` four times, 45 s before each start.

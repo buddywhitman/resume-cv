@@ -45,7 +45,19 @@ _SECRET_KEYS = {
 # Credentials that turn up inside free TEXT rather than under a named key: a URL or
 # query string carrying `?api_key=`, a raw API key, and a log line like "generated a
 # one-time admin password for this run: <pw>".
+# A person's profile travels in the feed's address (user_prefs), down to the file name of their résumé. None of these
+# belongs in a log: the name of the setting stays, its value goes.
+_PRIVATE_PARAM_RE = re.compile(r"(?i)((?:^|[?&])(?:user_prefs|prefs|profile|resume(?:_text)?|clerk_id|email|phone|name|"
+                               r"api_?key|key|token|access_token|secret|password)=)[^&\s\"']*")
+
+
+def redact_params(text: str) -> str:
+    """An address, or an access-log line, without what it says about the person who asked."""
+    return _PRIVATE_PARAM_RE.sub(r"\1[redacted]", text or "")
+
+
 _SECRET_TEXT_RES = (
+    (_PRIVATE_PARAM_RE, r"\1[redacted]"),
     (re.compile(r"(?i)((?:^|[?&;])(?:api_?key|key|token|access_token|secret|password)=)[^&#\s]*"),
      r"\1[redacted]"),
     (re.compile(r"guaq_sk_[A-Za-z0-9_\-]+"), "guaq_sk_[redacted]"),

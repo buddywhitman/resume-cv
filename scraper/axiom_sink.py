@@ -46,7 +46,7 @@ _REDACTIONS = [
 
 
 def redact_text(s: str) -> str:
-    s = telemetry.redact_watchlist(s)
+    s = telemetry.redact_params(telemetry.redact_watchlist(s))
     for pat, rep in _REDACTIONS:
         s = pat.sub(rep, s)
     return s

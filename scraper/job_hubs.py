@@ -21,6 +21,7 @@ from __future__ import annotations
 import datetime
 import html
 import json
+import logging
 import re
 import threading
 import time
@@ -310,8 +311,8 @@ def get_index(pool) -> dict | None:
                     pool.putconn(conn)
                 if INDEXNOW_TARGET and _indexnow_enabled():
                     submit_indexnow(_INDEX["data"], INDEXNOW_TARGET["base"], INDEXNOW_TARGET["key"])
-            except Exception:
-                pass
+            except Exception as e:
+                logging.getLogger("job_scraper.dashboard").warning("the list of /jobs pages was not rebuilt: %s", e)
             finally:
                 _index_lock.release()
         if data is None:
