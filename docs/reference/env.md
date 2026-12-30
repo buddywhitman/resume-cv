@@ -91,7 +91,7 @@ Every variable the code reads (203; 73 explained nowhere else yet). Defaults are
 | `FEED_INDEX_TABLE_MB` | "48" | feed_index.py | - |
 | `FEED_STALE_DAYS` | "6" | feed_index.py | - |
 | `FETCH_DESCRIPTIONS` | "true" | scraper.py | - |
-| `FORCE_SCHEMA_INIT` | (none) | dashboard.py, db_schema.py | docs/observability.md |
+| `FORCE_SCHEMA_INIT` | (none) | dashboard.py, db_schema.py | docs/database.md, docs/observability.md |
 | `FREE_ACCOUNT_CALLS_PER_DAY` | "5" | api_keys.py | docs/mcp-connector.md, scraper/env.example |
 | `FREE_API_TRIAL_CALLS` | "0" | api_keys.py | docs/mcp-connector.md |
 | `FREE_API_TRIAL_ENDS` | "2026-11-12" | api_keys.py | docs/mcp-connector.md |
