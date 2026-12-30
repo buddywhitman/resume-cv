@@ -185,8 +185,13 @@ button:disabled { opacity: .55; cursor: wait; }
 kbd { font: 700 .74rem/1.4 "Hanken Grotesk", sans-serif; border: 1px solid var(--line); border-radius: .3rem; padding: 0 .35rem; background: var(--surface-2); color: var(--ink); }
 .primary kbd { background: transparent; border-color: currentColor; color: inherit; }
 dialog { color: var(--ink); background: var(--cream); border: 0; padding: 0; }
-#drawer { margin: 0 0 0 auto; height: 100dvh; max-height: none; width: min(40rem, 100vw); max-width: none; border-left: 1px solid var(--ink); }
-#drawer::backdrop { background: rgba(20,17,15,.45); }
+#drawer { margin: 0 0 0 auto; height: 100dvh; max-height: none; width: min(82rem, 100vw); max-width: none; border-left: 1px solid var(--ink); }
+#team { width: min(36rem, 94vw); border: 1px solid var(--line); border-radius: 1rem; }
+#team form { display: grid; gap: 1rem; padding: 1.25rem; overflow-wrap: anywhere; }
+#team label, #assignments { display: grid; gap: .45rem; min-width: 0; }
+#team select { width: 100%; min-width: 0; }
+#team header { display: flex; justify-content: space-between; align-items: center; }
+#team::backdrop, #drawer::backdrop { background: rgba(20,17,15,.45); }
 #drawer[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
 .d-head { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .6rem; padding: 1rem 1.1rem .8rem; border-bottom: 1px solid var(--line); }
 .d-head h2 { flex: 1; min-width: 0; font-size: 1.5rem; overflow-wrap: anywhere; }
@@ -195,6 +200,23 @@ dialog { color: var(--ink); background: var(--cream); border: 0; padding: 0; }
 .d-body { overflow-y: auto; padding: .4rem 1.1rem 1.4rem; overflow-wrap: anywhere; }
 .d-body h3 { font: 800 .78rem/1.3 "Hanken Grotesk", sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 1.15rem 0 .4rem; }
 .d-body ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .45rem; }
+.packet { display: grid; gap: 0 1.4rem; }
+.packet > section { min-width: 0; }
+.packet ol { padding-left: 1.4rem; margin: 0; }
+.packet ol li { padding: .6rem .2rem; border-top: 1px solid var(--line); }
+.packet ol li::marker { color: var(--muted); font-weight: bold; }
+.packet textarea { width: 100%; min-height: 6rem; margin: .5rem 0; }
+#drawer .ev-claim { padding: .5rem .7rem; }
+#drawer .ev-top b { font-size: 1rem; }
+#drawer .ev-claim p { margin-top: .18rem; }
+#drawer .ev-facts { margin-top: .22rem; }
+#drawer .fact-row .top { flex-wrap: wrap; gap: .35rem; }
+#drawer .d-foot:empty { display: none; }
+#drawer .d-foot { max-height: 42dvh; overflow: auto; }
+@media (min-width: 65rem) {
+  .packet { grid-template-columns: 1fr 1.48fr 1.1fr; }
+  .packet section + section { border-left: 1px solid var(--line); padding-left: 1.4rem; }
+}
 .fact-row { border: 1px solid var(--line); border-radius: .6rem; background: var(--surface); padding: .55rem .75rem; }
 .fact-row .top { display: flex; justify-content: space-between; gap: .8rem; font-weight: 700; }
 .fact-row .state { white-space: nowrap; font-size: .88rem; }
@@ -364,6 +386,7 @@ summary { cursor: pointer; font-weight: 800; }
       <div class="guard">
         <h3 class="assess-sub">How it treats people</h3>
         <ul>
+          <li>Give each interviewer their own questions. They save observations before reading the team’s notes.</li>
           <li>No automatic rejections. A person makes every decision, one applicant at a time.</li>
           <li>No score and no ranking. The order is the time someone has waited.</li>
           <li>An answer that could not be read says so. It never counts as a missing answer.</li>
@@ -406,6 +429,7 @@ summary { cursor: pointer; font-weight: 800; }
   <div class="workspace" id="workspace" hidden>
     <div class="ws-head">
       <h1 id="title">Employer workspace</h1>
+      <button type="button" id="teamOpen" hidden>Team access</button>
       <button type="button" id="setupOpen" hidden>Setup</button>
       <details class="menu" id="workspaces" hidden><summary>Workspaces</summary><nav class="menu-list" aria-label="Switch workspace"></nav></details>
     </div>
@@ -478,6 +502,18 @@ summary { cursor: pointer; font-weight: 800; }
         </form>
       </section>
     </div>
+    <dialog id="team" aria-labelledby="teamTitle">
+      <form id="teamForm">
+        <header><h2 id="teamTitle">Team access</h2><button type="button" id="teamClose">Close</button></header>
+        <p class="muted">Manage registered seats here. Changes apply only to Employers. Guaq Ops manages membership and admins.</p>
+        <label>Team member<select id="member"></select></label>
+        <label>Access<select id="scope"></select></label>
+        <div id="assignments"></div>
+        <p id="accessHint" class="muted"></p>
+        <p id="accessStatus" role="status"></p>
+        <button id="accessSave" type="submit" class="primary">Save access</button>
+      </form>
+    </dialog>
     <dialog id="drawer" aria-labelledby="drawerName">
       <header class="d-head">
         <h2 id="drawerName" tabindex="-1"></h2>
