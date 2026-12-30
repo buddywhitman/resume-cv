@@ -189,7 +189,8 @@ def _rows_at(ix, codes: np.ndarray) -> np.ndarray:
         ends = np.cumsum(np.bincount(ix.loc, minlength=len(ix.v_loc.values)))
         at = ix.__dict__["_rows_by_loc"] = (order, np.concatenate(([0], ends)))
     order, start = at
-    parts = [order[start[c]:start[c + 1]] for c in codes]
+    # The list of locations is shared with newer snapshots and grows: a code past this one has no rows here.
+    parts = [order[start[c]:start[c + 1]] for c in codes if c + 1 < len(start)]
     return np.concatenate(parts) if parts else np.empty(0, np.int32)
 
 
