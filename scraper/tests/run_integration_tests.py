@@ -61,6 +61,8 @@ INTEGRATION_MODULES = [
     "test_board_seen",
     "test_one_role_one_row",
     "test_migrate",
+    "test_index_built_once",
+    "test_retention_closed_roles",
     "test_digest_webhook_locks",
     "test_report_roles_and_feedback",
     "test_gov_briefs_db",

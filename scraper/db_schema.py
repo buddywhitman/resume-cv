@@ -630,6 +630,21 @@ CREATE OR REPLACE TRIGGER jobs_keep_seen BEFORE UPDATE OF is_active ON jobs
     FOR EACH ROW WHEN (OLD.is_active AND NOT NEW.is_active) EXECUTE FUNCTION jobs_keep_seen();
 """
 
+# A counter that moves when a role opens, closes or goes: whoever keeps a copy of the live roles (feed_index.LiveIndex) reads one
+# number to know whether there is anything new, where it used to read all the ids every time.
+JOBS_CHANGED_SQL = """
+CREATE SEQUENCE IF NOT EXISTS jobs_change_seq;
+CREATE OR REPLACE FUNCTION jobs_changed() RETURNS trigger LANGUAGE plpgsql AS $fn$
+BEGIN
+    PERFORM nextval('jobs_change_seq');
+    RETURN NULL;
+END $fn$;
+CREATE OR REPLACE TRIGGER jobs_changed_ins AFTER INSERT ON jobs FOR EACH ROW EXECUTE FUNCTION jobs_changed();
+CREATE OR REPLACE TRIGGER jobs_changed_del AFTER DELETE ON jobs FOR EACH ROW EXECUTE FUNCTION jobs_changed();
+CREATE OR REPLACE TRIGGER jobs_changed_upd AFTER UPDATE OF is_active ON jobs
+    FOR EACH ROW WHEN (OLD.is_active IS DISTINCT FROM NEW.is_active) EXECUTE FUNCTION jobs_changed();
+"""
+
 # Append-only log of every benchmark and sweep that could end up in a publication
 # (research_ledger.py, research/README.md). `payload` holds the whole entry as written to JSONL.
 RESEARCH_LEDGER_SQL = """
@@ -662,7 +677,7 @@ CREATE TABLE IF NOT EXISTS hiring_index_published (
 JOBS_FULL_SCHEMA_SQL = (
     JOBS_TABLE_SQL + JOBS_TABLE_MIGRATIONS_SQL + ROLE_SOURCES_SQL + JOBS_INDEXES_SQL + TARGET_HEALTH_TABLE_SQL
     + MARKET_PANEL_SQL + COMPANY_EVENTS_SQL + OPS_PROGRESS_SQL + JOB_DESCRIPTIONS_SQL + JOB_LIVENESS_SQL + RESEARCH_LEDGER_SQL
-    + HIRING_INDEX_SQL + BOARD_SEEN_SQL
+    + HIRING_INDEX_SQL + BOARD_SEEN_SQL + JOBS_CHANGED_SQL
 )
 
 

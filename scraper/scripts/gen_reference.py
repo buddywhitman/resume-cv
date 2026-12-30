@@ -41,8 +41,9 @@ NOT_PAGES = re.compile(r"^/(api|v1|admin|oauth|\.well-known|static|assets|webhoo
 
 
 def tracked_py():
-    out = subprocess.run(["git", "ls-files", "*.py"], cwd=SCRAPER, capture_output=True, text=True).stdout.split()
-    return [p for p in out if not p.startswith(("tests/", "npm/"))]
+    # With files not added yet, so that what is written before `git add` is still right after it.
+    out = subprocess.run(["git", "ls-files", "--cached", "--others", "--exclude-standard", "*.py"], cwd=SCRAPER, capture_output=True, text=True).stdout.split()
+    return [p for p in sorted(out) if not p.startswith(("tests/", "npm/"))]
 
 
 def surface() -> dict:

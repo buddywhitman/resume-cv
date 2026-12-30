@@ -116,6 +116,8 @@ import public_api
 import resume_parser
 import resume_scan
 import public_numbers
+import read_pool
+import blobs
 import taxonomy
 import inference
 import dodo_payments
@@ -366,8 +368,44 @@ def get_cached_response(key: str, ttl_seconds: int = 30):
         return val
 
 
-def set_cached_response(key: str, val, ttl_seconds: int = 30):
+# What an answer is about ("co:acme", "city:us/austin-tx") -> the keys of the answers about it, so that a change
+# drops those and nothing else (drop_changed_pages). A page can then live for hours instead of being rebuilt every
+# hour in case something had changed.
+_CACHE_TAGS: dict = {}
+_TAG_DROPPED: "_OrderedDict[str, float]" = _OrderedDict()     # tag -> when, for an answer that was being made meanwhile
+
+
+def drop_cached(tags) -> int:
+    """Forget every answer about one of these. Returns how many were held. A page's last copy (_HUB_STALE) stays: the next
+    visitor gets it while the new one renders, instead of waiting or a 503."""
+    n, now = 0, time.time()
+    with _cache_lock:
+        for t in tags:
+            _TAG_DROPPED[t] = now
+            _TAG_DROPPED.move_to_end(t)
+            for key in _CACHE_TAGS.pop(t, ()):
+                n += key in RESPONSE_CACHE
+                _cache_drop(key)
+        while len(_TAG_DROPPED) > 20000:
+            _TAG_DROPPED.popitem(last=False)
+    return n
+
+
+def set_cached_response(key: str, val, ttl_seconds: int = 30, tags=(), since: float = 0):
+    """`since` is when the answer was read. One of its tags dropped after that: it is old already, so it is not kept."""
     now = time.time()
+    if tags and since and any(_TAG_DROPPED.get(t, 0) >= since for t in tags):
+        return
+    if tags:
+        with _cache_lock:
+            if len(_CACHE_TAGS) > 4000:                 # answers long gone: start the list again
+                live = set(RESPONSE_CACHE)
+                for t in list(_CACHE_TAGS):
+                    _CACHE_TAGS[t] &= live
+                    if not _CACHE_TAGS[t]:
+                        del _CACHE_TAGS[t]
+            for t in tags:
+                _CACHE_TAGS.setdefault(t, set()).add(key)
     kind = _cache_kind(key)
     cap = RESPONSE_CACHE_INTEL_MAX if kind == "intel" else RESPONSE_CACHE_MAX
     with _cache_lock:
@@ -845,7 +883,7 @@ class _Lane:
 
     @property
     def pool(self):
-        return demo_links.pool() if self.prefix else db_pool
+        return demo_links.pool() if self.prefix else read_db()
 
     def ttl(self, sub: str) -> int:
         """How long an answer is fresh. A demo's stay a day: the panel moves once a day."""
@@ -1653,14 +1691,14 @@ def _warm_public_caches_once():
     # The public hub indexes (/jobs, /map): built here after a restart, so the first crawler
     # or reel visitor never waits on a cold aggregation. Fresh ones return at once.
     if db_pool:
-        job_hubs.get_index(db_pool)
-        map_hubs.get_index(db_pool)
+        job_hubs.get_index(read_db())
+        map_hubs.get_index(read_db())
         import oauth_flow
         if not getattr(oauth_flow, "_STORE", None):
             oauth_flow.attach_store(db_pool)     # revoked tokens stay revoked across a deploy
         hiring_index.get_snapshot(db_pool)
         hiring_index.refresh_if_due(db_pool)   # once a day, after the low-traffic hour
-        map_pins.get_index(db_pool, lambda c: guess_logo_domain(c, ""))
+        map_pins.get_index(read_db(), lambda c: guess_logo_domain(c, ""))
 
 
 def _safe_warm():
@@ -2095,6 +2133,20 @@ def init_pool(retries: Optional[int] = None, min_conn: Optional[int] = None, max
 
 if not SKIP_DB_POOL:
     init_pool()
+
+_read_pool = None
+
+
+def read_db():
+    """The pool for reads that may be a few seconds old: the replica when there is one and it keeps up (read_pool.py), else
+    the primary. Never for what a person has just changed."""
+    global _read_pool
+    if not read_pool.DSN or db_pool is None:
+        return db_pool
+    if _read_pool is None or _read_pool.primary is not db_pool:
+        _read_pool = read_pool.ReadPool(db_pool, read_pool.DSN, db_timing.TimedConnection)
+    return _read_pool
+
 
 # Initialize DB Schema & High-Scale Indexes
 def _schema_fingerprint() -> str:
@@ -6035,7 +6087,7 @@ FEED_INDEX_ON = os.getenv("FEED_INDEX", "1").strip().lower() not in ("0", "false
 # that, so since 2026-12-10 it is every 2 hours (docs/deployment/edge_node.md, "CPU budget").
 # Twice a day since 2026-12-30, as often as the scrape: a build holds the old and the new index at
 # once, and at every 2 hours the web worker ran out of memory twice in one night.
-FEED_INDEX_FULL_S = float(os.getenv("FEED_INDEX_FULL_S", str(12 * 3600)))
+FEED_INDEX_FULL_S = float(os.getenv("FEED_INDEX_FULL_S", str(26 * 3600)))
 # The last full build on disk, read back at start so a deploy does not leave the feed without
 # its index for minutes (feed_index.LiveIndex.save_snapshot). Empty disables it.
 FEED_INDEX_SNAPSHOT = os.getenv("FEED_INDEX_SNAPSHOT",
@@ -6063,7 +6115,11 @@ def _index_company_index(ix=None):
     # next full build (FEED_INDEX_FULL_S) and by plain text matching before that.
     key = (id(ix.v_company), ix.built_at) if ix else None
     if _index_companies["key"] != key:
-        _index_companies["index"] = feed_search.CompanyIndex(ix.v_company.values[:] if ix else [])
+        # Kept on the index too, so it travels in the snapshot and a server does not have to make it (LiveIndex.save_snapshot).
+        made = ix.__dict__.get("_companies") if ix else None
+        _index_companies["index"] = made or feed_search.CompanyIndex(ix.v_company.values[:] if ix else [])
+        if ix:
+            ix.__dict__["_companies"] = _index_companies["index"]
         _index_companies["key"] = key
     return _index_companies["index"]
 
@@ -6079,9 +6135,11 @@ def _warm_feed_index(ix):
     for vocab in ("v_title", "v_company", "v_loc"):
         ix._pa_values(vocab)
     if _CITY_OPTIONS.get("data") is None:
-        fresh = _build_city_options(ix)
+        # From the snapshot when the worker made it: counting fills the table cache and pushes the search tables out.
+        fresh = ix.__dict__.get("_city_options") or _build_city_options(ix)
         if fresh:
             _CITY_OPTIONS["data"], _CITY_OPTIONS["at"] = fresh, time.time()
+            ix.__dict__["_city_options"] = fresh
     cities = _CITY_OPTIONS.get("data") or {}
     n = 0
     for sc, rows in cities.items():
@@ -6129,15 +6187,61 @@ def _warm_rows(ix):
     feed_index.search_vocab(ix)            # carried over by a delta, so only a full build pays
 
 
+_loc_pages = {"index": None, "of": {}}      # location text -> the city pages it is on, per map index
+
+
+def _page_tags(spec: dict) -> tuple:
+    """What a /jobs or /map page is about, when that is one employer or one city. A country's page is not tagged: something
+    opens or closes there at every read, and its hour in the cache is short enough."""
+    if spec.get("company"):
+        return ("co:" + spec["company"].lower(),)
+    if spec.get("city"):
+        return (f"city:{spec['scope']}/{spec['city']}",)
+    return ()
+
+
+def drop_changed_pages(ix, rows):
+    """These rows opened or closed: forget the pages of their employers and cities (LiveIndex.on_change)."""
+    rows = rows[ix.agg[rows] == 0]
+    tags = {"co:" + (ix.v_company.values[int(c)] or "").lower() for c in np.unique(ix.company[rows])}
+    maps = map_hubs._INDEX["data"]
+    if maps:
+        if _loc_pages["index"] is not maps:
+            of = {}
+            for (scope, slug), c in maps["cities"].items():
+                for loc in c["locs"]:
+                    of.setdefault(loc, []).append(f"city:{scope}/{slug}")
+            _loc_pages.update(index=maps, of=of)
+        for c in np.unique(ix.loc[rows]):
+            tags.update(_loc_pages["of"].get(ix.v_loc.values[int(c)], ()))
+    n = drop_cached(tags)
+    if n:
+        log.info("%d roles opened or closed: %d cached pages forgotten", len(rows), n)
+
+
+def _jobs_version():
+    """jobs_change_seq, from the primary: a replica sees a sequence move in jumps of 32."""
+    conn = db_pool.getconn()
+    try:
+        with conn.cursor() as cur:
+            cur.execute("SELECT last_value, is_called FROM jobs_change_seq")
+            out = cur.fetchone()
+        conn.rollback()
+        return tuple(out)
+    finally:
+        db_pool.putconn(conn)
+
+
 def start_feed_index():
     """Start the background build (idempotent). No pool, no index: the SQL feed serves."""
     global FEED_INDEX, FEED_ENGINE
     if not FEED_INDEX_ON or not db_pool or FEED_INDEX is not None:
         return
-    FEED_INDEX = feed_index.LiveIndex(db_pool, parse_posted_at, full_s=FEED_INDEX_FULL_S,
+    FEED_INDEX = feed_index.LiveIndex(read_db(), parse_posted_at, full_s=FEED_INDEX_FULL_S,
                                       delta_s=FEED_INDEX_DELTA_S, on_build=_warm_feed_index,
                                       on_delta=_warm_rows, snapshot_path=FEED_INDEX_SNAPSHOT or None,
-                                      snapshot_max_age_s=FEED_INDEX_SNAPSHOT_MAX_AGE_S)
+                                      snapshot_max_age_s=FEED_INDEX_SNAPSHOT_MAX_AGE_S,
+                                      version=_jobs_version, on_change=drop_changed_pages, fetch=blobs.fetch_snapshot)
     FEED_ENGINE = feed_index.Engine(_CITY_VARIANTS, _index_company_index, field_domains=_field_domains)
     FEED_INDEX.start()
 
@@ -6319,6 +6423,7 @@ def _is_trusted_proxy(peer: str) -> bool:
     return any(ip in n for n in _CLOUDFLARE_NETS)
 
 
+EDGE_PROXY_KEY = os.getenv("EDGE_PROXY_KEY", "").strip()      # shared with the front (DashboardHandler.parse_request)
 DASHBOARD_MAX_CONCURRENT_REQUESTS = int(os.getenv("DASHBOARD_MAX_CONCURRENT_REQUESTS", "48"))
 DASHBOARD_ADMISSION_WAIT_S = float(os.getenv("DASHBOARD_ADMISSION_WAIT_S", "5"))
 _request_slots = threading.BoundedSemaphore(DASHBOARD_MAX_CONCURRENT_REQUESTS)
@@ -6468,6 +6573,22 @@ class DashboardHandler(BaseHTTPRequestHandler):
             return clerk_id
         ua = self.headers.get("User-Agent", "") if self.headers else ""
         return "anon:" + hashlib.sha1(f"{self.get_client_ip()}|{ua}".encode("utf-8")).hexdigest()[:20]
+
+    def parse_request(self):
+        """A front that is not our own Cloudflare zone (Vercel, a preview address) cannot send Cloudflare's headers, so all its
+        visitors would look like one. With EDGE_PROXY_KEY set, a request that carries the same key says who the visitor is.
+        Without the key the X-Edge-* headers are dropped: they are only strings then. The front: Guaq-AI/employed, web/."""
+        if not super().parse_request():
+            return False
+        given = {k: self.headers.get(k) or "" for k in ("X-Edge-Key", "X-Edge-Client-IP", "X-Edge-Country")}
+        for k in given:
+            del self.headers[k]
+        if EDGE_PROXY_KEY and hmac.compare_digest(given["X-Edge-Key"].encode("utf-8", "replace"), EDGE_PROXY_KEY.encode("utf-8")):
+            for name, value in (("CF-Connecting-IP", given["X-Edge-Client-IP"]), ("CF-IPCountry", given["X-Edge-Country"])):
+                del self.headers[name]          # what it says now is the front's own address
+                if value:
+                    self.headers[name] = value
+        return True
 
     def get_client_ip(self):
         peer = self.client_address[0]
@@ -7018,7 +7139,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
 
     # --- the interactive map (map_pins.py, jobmap.js) ----------------------------------------
     def _map_index(self):
-        return map_pins.get_index(db_pool, lambda c: guess_logo_domain(c, "")) if db_pool else None
+        return map_pins.get_index(read_db(), lambda c: guess_logo_domain(c, "")) if db_pool else None
 
     def _map_tier(self) -> str:
         """anon | free | paid, from the verified identity only (never a claimed id)."""
@@ -7154,7 +7275,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
             at = None
         pin = map_pins.nearest_pin(p, co, at) if co and at is not None else None
         at = (pin["lat"], pin["lng"]) if pin else None      # one building's pin: its own roles and count
-        rows = map_pins.jobs(db_pool, idx, key, co, 20, offset, at, filters) or []
+        rows = map_pins.jobs(read_db(), idx, key, co, 20, offset, at, filters) or []
         total = (pin["n"] if pin else next((x["n"] for x in p["pins"] if x["co"] == co), p["n"])) if co else p["n"]
         gate, left = None, None
         if tier != "paid":
@@ -8349,7 +8470,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
         """200 while the server can reach its database. Its own connection, so a full pool or a crowd
         does not read as an outage: autoheal restarts the container after five failures."""
         ok, detail = _health.check()
-        self.send_json({"ok": ok, "db": detail, "billing": dodo_payments.is_configured(),
+        reads = {"reads": {k: _read_pool.state[k] for k in ("used", "lag_s")}} if _read_pool is not None else {}
+        self.send_json({"ok": ok, "db": detail, **reads, "billing": dodo_payments.is_configured(),
                         "gen": handoff.worker_env()["gen"], "supervised": handoff.worker_env()["fd"] is not None},
                        200 if ok else 503)
 
@@ -9130,7 +9252,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
             return
 
         elif path.startswith("/og/map") and path.endswith(".png"):
-            index = map_hubs.get_index(db_pool) if db_pool else None
+            index = map_hubs.get_index(read_db()) if db_pool else None
             parts = path[len("/og/map"):-len(".png")].strip("/").split("/")
             if len(parts) > 1:              # an address shared or crawled before images were per country
                 self.send_response(301)
@@ -16336,7 +16458,7 @@ def sitemap_xml(more: bool = False) -> str:
     base_xml = SITEMAP_XML.replace("</urlset>", demo_videos.sitemap_entries(
         PUBLIC_BASE_URL, b2b_pages.AUDIENCE_SLUGS) + "</urlset>")
     base_xml = demo_videos.film_sitemap(base_xml, PUBLIC_BASE_URL)
-    index = job_hubs.get_index(db_pool) if db_pool else None
+    index = job_hubs.get_index(read_db()) if db_pool else None
     if not index:
         return base_xml
     urls = list(job_hubs.all_urls(index))
@@ -16344,7 +16466,7 @@ def sitemap_xml(more: bool = False) -> str:
     if _snap:
         _d = datetime.date.fromisoformat(_snap["as_of"])
         urls += [("/index", _d)] + [(u, _d) for u in hiring_index.issue_urls(_snap)]
-    maps = map_hubs.get_index(db_pool)
+    maps = map_hubs.get_index(read_db())
     if maps:
         urls += map_hubs.all_urls(maps)
     if more:                 # /sitemap-more.xml: what did not fit in the first file, usually nothing
@@ -16516,16 +16638,27 @@ def _hub_refresh_async(key, render):
     return True
 
 
+PAGE_KEPT_S = 12 * 3600        # a page that is forgotten when its employer or city changes (drop_changed_pages)
+
+
+def _keep_page(key, out, spec, since):
+    """Hours for a page that something will drop, the usual hour for the others and while no feed index is there to drop it."""
+    tags = _page_tags(spec) if FEED_INDEX is not None and FEED_INDEX.ready() else ()
+    set_cached_response(key, out, ttl_seconds=PAGE_KEPT_S if tags else job_hubs.PAGE_TTL_S, tags=tags, since=since)
+
+
 def _render_job_hub_fresh(spec, index, key, wait_s=None):
     """Render one hub from the database. Holds one of HUB_COLD_RENDERS slots while it reads;
     returns HUB_BUSY when no slot frees up within `wait_s` (default HUB_COLD_WAIT_S)."""
+    t0 = time.time()
     if spec["kind"] == "root":
         page = job_hubs.render_root(index, PUBLIC_BASE_URL)
     else:
         if not _HUB_COLD.acquire(timeout=HUB_COLD_WAIT_S if wait_s is None else wait_s):
             return HUB_BUSY
         try:
-            conn = db_pool.getconn()
+            pool = read_db()
+            conn = pool.getconn()
             try:
                 with conn.cursor() as cur:
                     # One slow hub must not hold a connection for minutes (189 s seen).
@@ -16537,7 +16670,7 @@ def _render_job_hub_fresh(spec, index, key, wait_s=None):
                 log.warning("hub render hit the %d ms ceiling: %s", HUB_STATEMENT_TIMEOUT_MS, key)
                 return HUB_BUSY
             finally:
-                db_pool.putconn(conn)
+                pool.putconn(conn)
         finally:
             _HUB_COLD.release()
         if not data["n"]:
@@ -16545,7 +16678,7 @@ def _render_job_hub_fresh(spec, index, key, wait_s=None):
             return {"redirect": job_hubs.parent(job_hubs.url_for(spec), index), "for_now": True}
         page = job_hubs.render(spec, data, index, PUBLIC_BASE_URL)
     out = _hub_shell(page)
-    set_cached_response(key, out, ttl_seconds=job_hubs.PAGE_TTL_S)
+    _keep_page(key, out, spec, t0)
     _hub_stale_put(key, out)
     return out
 
@@ -16556,7 +16689,7 @@ def render_job_hub(path: str):
     visit is served the last page while a fresh one renders (see _HUB_STALE)."""
     if not db_pool:
         return None
-    index = job_hubs.get_index(db_pool)
+    index = job_hubs.get_index(read_db())
     if not index:
         return None
     spec = job_hubs.resolve(path, index)
@@ -16584,7 +16717,7 @@ def prewarm_hubs(index=None, pause=HUB_PREWARM_PAUSE_S) -> int:
     A page nobody has opened is built on request, only HUB_COLD_RENDERS at once; the rest get a
     503, which search crawlers walking the sitemap recorded as server errors (2026-12-24). This
     never waits for a slot, so a visitor always comes first."""
-    index = index or (job_hubs.get_index(db_pool) if db_pool else None)
+    index = index or (job_hubs.get_index(read_db()) if db_pool else None)
     if not index:
         return 0
     built = 0
@@ -16621,7 +16754,7 @@ def render_map_hub(path: str):
     when it doesn't exist (or is too thin today)."""
     if not db_pool:
         return None
-    index = map_hubs.get_index(db_pool)
+    index = map_hubs.get_index(read_db())
     if not index:
         return None
     spec = map_hubs.resolve(path, index)
@@ -16633,11 +16766,12 @@ def render_map_hub(path: str):
         return cached
     # The /jobs index only decides whether the "see as a list" link is drawn; never wait on
     # its build (a cold start used to serialise both aggregations behind the first /map hit).
-    data, ix = None, _live_ix()
+    data, ix, t0 = None, _live_ix(), time.time()
     if ix is not None and spec["kind"] != "root":
         conn = None
         try:
-            conn = db_pool.getconn()
+            pool = read_db()
+            conn = pool.getconn()
             with conn.cursor() as cur:
                 data = map_hubs.page_data(cur, spec, index, ix)
             conn.rollback()
@@ -16645,7 +16779,7 @@ def render_map_hub(path: str):
             log.warning("map page %s without its roles: %s", path, e)
         finally:
             if conn is not None:
-                db_pool.putconn(conn)
+                pool.putconn(conn)
         if data and not data["n"]:           # its last role closed since the map was built
             return {"redirect": map_hubs.url_for(map_hubs.parent(spec)), "for_now": True}
     page = map_hubs.render(spec, index, PUBLIC_BASE_URL, jobs_index=job_hubs._INDEX["data"],
@@ -16653,7 +16787,7 @@ def render_map_hub(path: str):
     page["map"] = True
     out = _hub_shell(page)
     if data or spec["kind"] == "root":       # a page without its roles is for this visitor only
-        set_cached_response(key, out, ttl_seconds=job_hubs.PAGE_TTL_S)
+        _keep_page(key, out, spec, t0)
     return out
 
 

@@ -1,7 +1,20 @@
 # ADR 031 - The database and the app, ready for more than one machine
 
-Status: proposed
+Status: accepted
 Date: 2026-12-30
+
+## Where the steps stand (30 December)
+
+| Step | State |
+|---|---|
+| 1. Migrations leave the app's start | Done: `migrate.py`, run once by the deploy |
+| 2. Split `jobs` | Done another way: a complete board read writes one row in `board_seen`, and the view `jobs_now` gives the true last-seen time. The wide table did not have to be cut in two |
+| 3. One row per role | Done: `job_roles`, `job_sources`, checked when a role is saved and again each night (`dedupe_roles.py`). `agg_twin_mask` stays until a month of production shows it finds nothing |
+| 4. A replica | The app is ready and the kit is in `ops/replica/`. It needs a second machine, which is the owner's decision. No PgBouncer yet: one web process with its own pool gains nothing from it. Add it with the second web copy |
+| 5. The web app keeps nothing | The index is built once and can be shared through the bucket. The front end can be served from Cloudflare or Vercel (`Guaq-AI/employed`, `web/`). Still on the machine's disk: demo videos, generated page copies (a cache) |
+| 6. Partition history | `company_daily` is done. The other logs are small |
+
+Details: [docs/database.md](../database.md).
 
 ## Context
 

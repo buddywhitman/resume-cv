@@ -128,9 +128,9 @@ below are in IST, the host's time zone.
   `peak_hours.sh off` at 20:30 IST restores 1.5 and 0.5. A run that reaches into the peak slows
   down; it is not stopped.
 - The refresh pass (`rb3.sh`) sleeps through 10:00-15:00 UTC.
-- The feed index is rebuilt in full twice a day (`FEED_INDEX_FULL_S`, was every 2 h) and takes up new and closed
-  roles every 10 minutes (`FEED_INDEX_DELTA_S`, was every minute). A rebuild holds two indexes at once: with the night's
-  crawlers on top, the web worker was killed for memory twice on 29 Dec 2026.
+- The full feed index is built after each scrape, in the worker (`build_index.py`); the web server loads the file, and takes up new and
+  closed roles every 10 minutes (`FEED_INDEX_DELTA_S`). When it built the index itself, holding two at once, it was killed for memory twice
+  on 29 Dec 2026.
 - **Out of memory.** The kernel OOM-killed `python dashboard.py` 11 times that day at its
   1.25 GB cgroup limit (`dmesg -T | grep "Killed process"`, cgroup = the dashboard's container
   id). `restart: always` brought it back (`RestartCount` 8 by 15:00 IST). Each start then
