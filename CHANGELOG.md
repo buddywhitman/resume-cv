@@ -2,6 +2,32 @@
 
 Every production release, newest first. Generated from each promotion pull request (docs/releasing.md); edit the PR body, not this file.
 
+## [1.9.4] - 2026-12-30
+
+**Smaller towns count in the hiring workspaces**
+
+The workspaces for organisations knew 788 cities, so a region of smaller towns could look empty. They now know the same 150,000 towns as the map.
+
+### Features
+
+- **Towns in the hiring workspaces** — roles in places like Middlesbrough or Hartlepool now count for their town, in every city list and region.
+
+### Bug fixes
+
+- **Cities with the same name** — Portland in Maine counted as Portland in Oregon, and London in Ontario as London in England. Each is its own place now. A filter on the plain name still covers all of them.
+- **Links that open on several places** — a demo link for more than one city showed nothing, or only the first. It now opens on all of them.
+- **Your work permission stays out of our server logs** — a copy of it was written there. It is still in your account, where you can change it.
+
+### Improvements
+
+- **Coming back is quicker** — a repeat visit downloaded the whole app page again. Now it only checks whether something changed.
+
+### Under the hood
+
+- **A spare database can take over public pages while the main one is slow or locked. None is connected yet.**
+- **The price test gives no confidence interval on fewer than eight dates.**
+- **Cloudflare's rules check visitors that pretend to be a known crawler or a browser.**
+
 ## [1.9.3] - 2026-12-30
 
 **No more frozen pages, and each role once**

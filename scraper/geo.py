@@ -173,6 +173,20 @@ def town(group: str, name: str):
     return None
 
 
+@lru_cache(maxsize=1)
+def shared_town_names() -> frozenset:
+    """Town names that more than one country has, outside the US (a US town is always told with its state)."""
+    town("fr", "paris")                     # loads the blocks
+    seen, twice = {}, set()
+    for group, block in _TOWNS.items():
+        if not group.startswith("us:"):
+            for line in block.split(b"\n"):
+                name = line.split(b"|", 2)[1:2]
+                if name and seen.setdefault(name[0], group) != group:
+                    twice.add(name[0].decode("utf-8"))
+    return frozenset(twice)
+
+
 # What people write around a country's name when a role is for all of it.
 _ANYWHERE_WORDS = frozenset("remote anywhere any all location locations nationwide national various multiple several pan across in "
                             "within the of hybrid onsite on site virtual home based work from office offices field country wide "

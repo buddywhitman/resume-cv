@@ -203,7 +203,8 @@ def start_for(audience: str | None, region: str = "") -> str:
 
     import labour_market
     places = labour_market._region_list([r if ":" in r else "country:" + r for r in (x.strip() for x in region.split(",")) if r])
-    return f"#intel/{tab}?f.region=" + urllib.parse.quote(",".join(f"{k}:{v}" for k, v in places), safe="")
+    # "|" between places, as the page writes them itself (iaHashWrite): with commas it read several towns as one.
+    return f"#intel/{tab}?f.region=" + urllib.parse.quote("|".join(f"{k}:{v}" for k, v in places), safe="")
 
 
 def listing(conn) -> list:

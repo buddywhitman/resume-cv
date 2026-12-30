@@ -164,6 +164,11 @@ def _send(event: str, distinct_id, properties: dict, insert_id=None, timestamp=N
 _WARNED: set = set()
 
 
+# A person's work permission is for the analytics record the privacy policy describes. The server logs (Axiom) have the account id
+# and the address, and that is all the policy says they have.
+_NOT_FOR_LOGS = frozenset({"us_work_status", "permission_end", "permission_months_left"})
+
+
 def identify(distinct_id: str, /, *, set_once: dict | None = None, **properties) -> None:
     """Attach durable properties to a person (plan, role, onboarding state).
 
@@ -174,7 +179,7 @@ def identify(distinct_id: str, /, *, set_once: dict | None = None, **properties)
     try:
         import axiom_sink
         axiom_sink.send_event("identify", {"distinct_id": str(distinct_id or ""),
-                                           "set": _scrub(properties),
+                                           "set": {k: v for k, v in _scrub(properties).items() if k not in _NOT_FOR_LOGS},
                                            "set_once": _scrub(set_once or {})})
     except Exception:
         pass

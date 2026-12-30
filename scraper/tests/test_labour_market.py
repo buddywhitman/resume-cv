@@ -139,6 +139,40 @@ class TestCityKeys(unittest.TestCase):
         for c in ("na", "n/a", "N/A", "various", "multiple", "multiple locations", "3 locations", "12 Locations"):
             self.assertIsNone(lm._city_key(c), c)
 
+    def test_a_town_without_a_city_card_is_a_place_when_its_country_is_known(self):
+        for loc, key, label in (("Middlesbrough, United Kingdom", "middlesbrough", "Middlesbrough"),
+                                ("Stockton-On-Tees, England, United Kingdom", "stockton on tees", "Stockton On Tees"),
+                                ("Darlington, SC", "darlington (sc)", "Darlington (SC)"),
+                                ("Darlington, Wisconsin, United States", "darlington (wi)", "Darlington (WI)")):
+            self.assertEqual((lm._city_key(loc), lm.label_of("city", key)), (key, label), loc)
+        for loc in ("Middlesbrough", "Remote, United Kingdom", "United Kingdom", "Nowhereville, United Kingdom", "2 Locations"):
+            self.assertIsNone(lm._city_key(loc), loc)
+
+    def test_two_towns_never_share_a_key(self):
+        import geo
+        shared = sorted(geo.shared_town_names())
+        self.assertGreater(len(shared), 100)
+        self.assertNotIn("middlesbrough", shared)
+        keys = {loc: lm._city_key(loc) for loc in ("London, Ontario, Canada", "London, United Kingdom", "London, KY", "Portland, OR",
+                                                   "Portland, ME", "Cambridge, Ontario, Canada", "Newcastle, NSW, Australia", "Newcastle upon Tyne, UK")}
+        self.assertEqual(len(set(keys.values())), len(keys), keys)
+        self.assertEqual(keys["London, Ontario, Canada"], "london (canada)")
+
+    def test_one_city_never_has_two_keys(self):
+        for a, b in (("St. Louis, MO", "St. Louis, United States"), ("Portland, OR", "Portland, Oregon, United States"), ("Austin, TX", "Austin")):
+            self.assertEqual(lm._city_key(a), lm._city_key(b), (a, b))
+
+    def test_a_plain_name_means_every_place_of_that_name(self):
+        ctx = build([job(1, "A", loc="Portland, OR", scope="us"), job(2, "B", loc="Portland, ME", scope="us"),
+                     job(3, "C", loc="Stockton-on-Tees, United Kingdom", scope="uk"), job(4, "D", loc="Arlington, TX", scope="us")])
+        n = lambda **kw: lm.parse_filters(ctx, None, q(**kw))
+        self.assertEqual([n(city=c).total for c in ("portland", "portland (me)", "stockton-on-tees", "arlington (tx)")], [2, 1, 1, 1])
+        self.assertEqual([n(region="city:" + c).total for c in ("portland", "portland (or)", "stockton-on-tees")], [2, 1, 1])
+        self.assertIn("region", n(region="city:atlantis").ignored)
+
+    def test_a_region_filter_takes_a_town_key(self):
+        self.assertEqual(lm._region_list(["city:darlington (sc)"]), [("city", "darlington (sc)")])
+
     def test_no_taxonomy_city_is_dropped(self):
         import taxonomy
         lost = [(k, c) for k, cards in taxonomy.CITIES_BY_COUNTRY.items() for c in cards if lm._JUNK_CITY.match(c.lower())]

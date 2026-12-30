@@ -1,4 +1,4 @@
-"""Reads go to the replica while it keeps up and to the primary otherwise (read_pool.py). The unit tests use a stand-in; with
+"""Reads leave the main database only while it is in trouble and the spare is there (read_pool.py). The unit tests use a stand-in; with
 REPLICA_TEST_URL set to a streaming copy of DATABASE_URL the last one uses a real pair."""
 import os
 import sys
@@ -55,37 +55,63 @@ class Pool:
 
 
 class Routing(unittest.TestCase):
-    def pools(self, lag):
-        primary, replica = Pool(), Pool(lag)
-        rp = read_pool.ReadPool(primary, "postgresql://replica")
-        rp._open = lambda: replica
-        return rp, primary, replica
+    def pools(self, lag=0.0):
+        """A pool whose main database says what `self.trouble` holds, and a spare that is `lag` seconds behind."""
+        self.trouble, self.opened = "", 0
+        main, spare = Pool(), Pool(lag)
+        rp = read_pool.ReadPool(main, "postgresql://spare", watch=False)
+        rp._main_trouble = lambda: self.trouble
 
-    def test_a_replica_that_keeps_up_answers_and_gets_its_connection_back(self):
-        rp, primary, replica = self.pools(2.0)
+        def opened():
+            self.opened += 1
+            if isinstance(spare.lag, Exception):
+                raise spare.lag
+            return spare
+        rp._open = opened
+        return rp, main, spare
+
+    def asked(self, rp):
+        conn = rp.getconn()
+        out = rp.is_replica(conn)
+        rp.putconn(conn)
+        return "spare" if out else "main"
+
+    def test_while_the_main_database_answers_nobody_touches_the_spare(self):
+        rp, main, spare = self.pools()
+        for _ in range(5):
+            rp.check()
+        self.assertEqual((self.asked(rp), self.opened, rp.state["main"]), ("main", 0, "ok"))
+
+    def test_trouble_moves_reads_and_three_good_answers_bring_them_back(self):
+        rp, main, spare = self.pools(30)
+        self.trouble = "locked or overloaded"
+        rp.check()
+        self.assertEqual((self.asked(rp), rp.state["used"], rp.state["lag_s"]), ("spare", True, 30))
+        self.trouble, where = "", []
+        for _ in range(3):
+            rp.check()
+            where.append(self.asked(rp))
+        self.assertEqual((where, main.out, spare.out, spare.shut), (["spare", "spare", "main"], 0, 0, True))
+
+    def test_a_laptop_that_is_off_or_far_behind_changes_nothing(self):
+        for lag, says in ((OSError("connection refused"), "connection refused"), (read_pool.MAX_LAG_S + 1, "too far behind")):
+            rp, main, spare = self.pools(lag)
+            self.trouble = "slow"
+            rp.check()
+            self.assertEqual((self.asked(rp), rp.state["used"], rp.state["spare"]), ("main", False, says))
+
+    def test_a_laptop_switched_off_while_in_use_is_left_at_once(self):
+        rp, main, spare = self.pools()
+        self.trouble = "slow"
+        rp.check()
         conn = rp.getconn()
         self.assertTrue(rp.is_replica(conn))
-        self.assertEqual((primary.out, replica.out), (0, 1))
-        rp.putconn(conn)
-        self.assertEqual((primary.out, replica.out), (0, 0))
+        spare.lag = OSError("gone")
+        rp.check()
+        self.assertEqual(self.asked(rp), "main")
+        rp.putconn(conn)                                    # borrowed before it went: no error for whoever holds it
 
-    def test_one_that_is_behind_is_left_alone_until_it_catches_up(self):
-        rp, primary, replica = self.pools(read_pool.MAX_LAG_S + 1)
-        rp.putconn(rp.getconn())
-        self.assertFalse(rp.state["used"])
-        replica.lag = 0.0
-        self.assertFalse(rp.is_replica(rp.getconn()))              # asked again only after CHECK_S
-        rp._until = 0
-        self.assertTrue(rp.is_replica(rp.getconn()))
-
-    def test_one_that_fails_is_dropped_and_nobody_notices(self):
-        rp, primary, replica = self.pools(OSError("gone"))
-        conn = rp.getconn()
-        self.assertEqual((primary.out, replica.shut, rp.state["error"]), (1, True, "gone"))
-        rp.putconn(conn)
-        self.assertEqual(primary.out, 0)
-
-    def test_without_one_everything_is_the_primary(self):
+    def test_without_a_spare_everything_is_the_main_pool(self):
         import dashboard
         with mock.patch.object(read_pool, "DSN", ""):
             self.assertIs(dashboard.read_db(), dashboard.db_pool)
@@ -106,34 +132,39 @@ class Routing(unittest.TestCase):
 
 @unittest.skipUnless(dsn() and os.getenv("REPLICA_TEST_URL"), "needs a primary and a streaming replica")
 class RealPair(unittest.TestCase):
-    def test_a_real_replica(self):
+    def setUp(self):
         import psycopg2.pool
-        primary = psycopg2.pool.ThreadedConnectionPool(1, 3, dsn())
-        rp = read_pool.ReadPool(primary, os.environ["REPLICA_TEST_URL"])
-        conn = rp.getconn()
-        self.assertTrue(rp.is_replica(conn), rp.state)
+        self.main = psycopg2.pool.ThreadedConnectionPool(1, 3, dsn())
+        self.rp = read_pool.ReadPool(self.main, os.environ["REPLICA_TEST_URL"], primary_dsn=dsn(), watch=False)
+
+    def test_a_locked_table_moves_reads_and_its_release_brings_them_back(self):
+        import psycopg2
+        import feed_index
+        self.assertFalse(self.rp.check(), self.rp.state)
+        locker = psycopg2.connect(dsn())
+        locker.cursor().execute("LOCK TABLE jobs IN ACCESS EXCLUSIVE MODE")
+        t0 = time.time()
+        self.assertTrue(self.rp.check(), self.rp.state)
+        self.assertLess(time.time() - t0, 4)
+        conn = self.rp.getconn()
         with conn.cursor() as cur:
-            cur.execute("SELECT pg_is_in_recovery()")
-            self.assertTrue(cur.fetchone()[0])
+            cur.execute("SELECT pg_is_in_recovery(), (SELECT COUNT(*) >= 0 FROM jobs)")      # the table the lock is on
+            self.assertEqual(cur.fetchone(), (True, True))
             with self.assertRaises(psycopg2.errors.ReadOnlySqlTransaction):
                 cur.execute("CREATE TABLE nope (a int)")
-        rp.putconn(conn)
-        import feed_index
-        conn = rp.getconn()                     # as the feed index leaves it after a build
-        conn.set_session(readonly=True)
-        feed_index._release_writable(rp, conn)
-        again = rp.getconn()
+        conn.rollback()
+        conn.set_session(readonly=True)                     # as the feed index leaves it after a build
+        feed_index._release_writable(self.rp, conn)
+        again = self.rp.getconn()
         with again.cursor() as cur:
             cur.execute("SELECT 1")
-        rp.putconn(again)
-        w = primary.getconn()
-        with w.cursor() as cur:
-            cur.execute("SELECT pg_switch_wal()")
-        w.commit()
-        primary.putconn(w)
-        time.sleep(0.5)
-        rp._until = 0
-        self.assertTrue(rp._check(), rp.state)
+        self.rp.putconn(again)
+        locker.rollback()
+        self.assertEqual([self.rp.check() for _ in range(3)], [True, True, False])
+
+    def test_a_main_database_that_is_gone(self):
+        self.rp.primary_dsn = "postgresql://postgres@localhost:1/none"
+        self.assertTrue(self.rp.check(), self.rp.state)
 
 
 if __name__ == "__main__":
