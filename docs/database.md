@@ -81,16 +81,19 @@ no row. Two openings with the same title stay two roles.
 `company_daily` is partitioned by month. The rows written before the split are its first partition, `company_daily_first`.
 `migrate.ensure_months` adds the coming months before each daily snapshot. Dumping it needs `-t 'company_daily_*'`: the parent holds no rows.
 
-## The replica
+## The spare
 
-`DATABASE_REPLICA_URL` names a streaming copy of the database (set one up with `ops/replica/`). `read_pool.ReadPool` then sends it the reads
-that may be a few seconds old: the feed index, the lists of `/jobs` and `/map` pages, the pages themselves, the map and the hiring-intelligence
-answers. Accounts, applications, billing and anything a person has just changed stay on the primary, and so do demos, behind their own role.
+The main database answers everything. `DATABASE_REPLICA_URL` may name a streaming copy on another machine (set one up with `ops/replica/`), and
+`read_pool.ReadPool` turns to it only in trouble. The machine may be a laptop that is often off.
 
-- **It is used only while it is worth using.** Every 10 seconds one connection asks how far behind it is. Past `REPLICA_MAX_LAG_S` (60), or
-  without an answer, reads go to the primary until it recovers. Tested by killing one under load: no request failed.
-- **A new place that reads from it** calls `dashboard.read_db()` and goes on the list in `tests/test_read_pool.py`, on purpose.
-- `/healthz` shows `"reads": {"used": ..., "lag_s": ...}` when one is set. Unset, nothing changes.
+- **When.** Every 5 seconds a thread asks the main database for one row of `jobs`. No answer in 2 seconds means it is overloaded, gone, or
+  somebody holds a lock on the table. Only then does it look at the copy, and uses it if that machine is on and at most `REPLICA_MAX_LAG_S` (an
+  hour) behind. Three good answers in a row and reads go back.
+- **What.** The feed index, the lists of `/jobs` and `/map` pages, the pages themselves, the map and the hiring-intelligence answers. Accounts,
+  applications, billing and anything a person has just changed never read from it, and neither do demos.
+- **While all is well** nobody connects to it. When it is needed and off, everything stays as if there were none.
+- **A new place that may read from it** calls `dashboard.read_db()` and goes on the list in `tests/test_read_pool.py`, on purpose.
+- `/healthz` shows `"spare_db": {"used": ..., "main": ..., "lag_s": ..., "spare": ...}` when one is set.
 - A connection goes back with `readonly="DEFAULT"`. `False` means "read write", which a replica refuses.
 
 ## The index is built once

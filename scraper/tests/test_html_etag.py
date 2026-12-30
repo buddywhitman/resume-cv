@@ -35,7 +35,7 @@ class HtmlRevalidation(unittest.TestCase):
     def test_unchanged_page_answers_304_to_its_etag(self):
         status, headers = serve()
         self.assertEqual(status, 200)
-        self.assertEqual(headers["cache-control"], "no-cache")
+        self.assertEqual(headers["cache-control"], "no-cache, no-transform")       # else Cloudflare drops the tag
         tag = headers["etag"]
         # Weak, or Cloudflare strips it from the compressed response.
         self.assertTrue(tag.startswith('W/"'), tag)
