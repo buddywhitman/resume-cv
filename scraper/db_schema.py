@@ -164,6 +164,26 @@ ALTER TABLE jobs ADD COLUMN IF NOT EXISTS location_scopes TEXT[];
 ALTER TABLE jobs ADD COLUMN IF NOT EXISTS refreshed_at TIMESTAMPTZ;
 """
 
+# One role, one row (role_identity.py). job_roles holds the key "this employer, this title" of each posting, beside `jobs`
+# and not in it: filling a column would have rewritten 800,000 wide rows. job_sources lists the other places a role was
+# found, which used to be rows of their own.
+ROLE_SOURCES_SQL = """
+CREATE TABLE IF NOT EXISTS job_roles (
+    job_id   BIGINT PRIMARY KEY,
+    role_key BIGINT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_job_roles_key ON job_roles (role_key);
+CREATE TABLE IF NOT EXISTS job_sources (
+    fingerprint TEXT PRIMARY KEY,             -- of the copy's own address
+    job_id      BIGINT NOT NULL,              -- the row that stands for the role
+    kind        TEXT NOT NULL,                -- repost | copy
+    target_id   TEXT NOT NULL,
+    url         TEXT NOT NULL,
+    first_seen  TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_job_sources_job ON job_sources (job_id);
+"""
+
 JOBS_INDEXES_SQL = """
 -- The aggregator filter is a chip on a feed that already filters on is_active;
 -- a partial index keeps it cheap without carrying the 98% of rows it never selects.
@@ -576,6 +596,55 @@ CREATE TABLE IF NOT EXISTS job_liveness (
 CREATE INDEX IF NOT EXISTS idx_job_liveness_next ON job_liveness (next_check_at);
 """
 
+# When each board was last read to the end (docs/database.md, "A read writes one row"). Such a read confirms every
+# open role of the board at once, so it is one small row here, where it used to rewrite `last_seen_at` on each of
+# 800,000 wide `jobs` rows twice a day, and all their indexes with it. `jobs.last_seen_at` is the row's own stamp
+# (first seen, reopened, closed, or confirmed by a partial read). Read the true value from the view `jobs_now`: the
+# same columns, with last_seen_at = the later of the two. A query that does not use the column pays nothing for the
+# join, because Postgres drops it.
+BOARD_SEEN_SQL = """
+CREATE TABLE IF NOT EXISTS board_seen (
+    target_id TEXT PRIMARY KEY,
+    seen_at   TIMESTAMPTZ NOT NULL,
+    listed    INTEGER NOT NULL DEFAULT 0      -- roles the board listed
+) WITH (fillfactor = 70);
+
+DO $do$
+DECLARE cols TEXT;
+BEGIN
+    SELECT string_agg(CASE WHEN column_name = 'last_seen_at'
+               THEN 'CASE WHEN j.is_active THEN GREATEST(j.last_seen_at, b.seen_at) ELSE j.last_seen_at END AS last_seen_at'
+               ELSE 'j.' || quote_ident(column_name) END, ', ' ORDER BY ordinal_position)
+      INTO cols FROM information_schema.columns WHERE table_schema = current_schema() AND table_name = 'jobs';
+    EXECUTE 'CREATE OR REPLACE VIEW jobs_now AS SELECT ' || cols ||
+            ' FROM jobs j LEFT JOIN board_seen b ON b.target_id = j.target_id';
+END $do$;
+
+-- A role that closes keeps the last time it was really seen, whichever of the many closers closes it.
+CREATE OR REPLACE FUNCTION jobs_keep_seen() RETURNS trigger LANGUAGE plpgsql AS $fn$
+BEGIN
+    NEW.last_seen_at := GREATEST(NEW.last_seen_at, (SELECT seen_at FROM board_seen WHERE target_id = OLD.target_id));
+    RETURN NEW;
+END $fn$;
+CREATE OR REPLACE TRIGGER jobs_keep_seen BEFORE UPDATE OF is_active ON jobs
+    FOR EACH ROW WHEN (OLD.is_active AND NOT NEW.is_active) EXECUTE FUNCTION jobs_keep_seen();
+"""
+
+# A counter that moves when a role opens, closes or goes: whoever keeps a copy of the live roles (feed_index.LiveIndex) reads one
+# number to know whether there is anything new, where it used to read all the ids every time.
+JOBS_CHANGED_SQL = """
+CREATE SEQUENCE IF NOT EXISTS jobs_change_seq;
+CREATE OR REPLACE FUNCTION jobs_changed() RETURNS trigger LANGUAGE plpgsql AS $fn$
+BEGIN
+    PERFORM nextval('jobs_change_seq');
+    RETURN NULL;
+END $fn$;
+CREATE OR REPLACE TRIGGER jobs_changed_ins AFTER INSERT ON jobs FOR EACH ROW EXECUTE FUNCTION jobs_changed();
+CREATE OR REPLACE TRIGGER jobs_changed_del AFTER DELETE ON jobs FOR EACH ROW EXECUTE FUNCTION jobs_changed();
+CREATE OR REPLACE TRIGGER jobs_changed_upd AFTER UPDATE OF is_active ON jobs
+    FOR EACH ROW WHEN (OLD.is_active IS DISTINCT FROM NEW.is_active) EXECUTE FUNCTION jobs_changed();
+"""
+
 # Append-only log of every benchmark and sweep that could end up in a publication
 # (research_ledger.py, research/README.md). `payload` holds the whole entry as written to JSONL.
 RESEARCH_LEDGER_SQL = """
@@ -606,7 +675,69 @@ CREATE TABLE IF NOT EXISTS hiring_index_published (
 # Full jobs-table setup in one shot (CREATE + migrations + indexes) for callers that
 # just want everything applied in one cursor.execute().
 JOBS_FULL_SCHEMA_SQL = (
-    JOBS_TABLE_SQL + JOBS_TABLE_MIGRATIONS_SQL + JOBS_INDEXES_SQL + TARGET_HEALTH_TABLE_SQL
+    JOBS_TABLE_SQL + JOBS_TABLE_MIGRATIONS_SQL + ROLE_SOURCES_SQL + JOBS_INDEXES_SQL + TARGET_HEALTH_TABLE_SQL
     + MARKET_PANEL_SQL + COMPANY_EVENTS_SQL + OPS_PROGRESS_SQL + JOB_DESCRIPTIONS_SQL + JOB_LIVENESS_SQL + RESEARCH_LEDGER_SQL
-    + HIRING_INDEX_SQL
+    + HIRING_INDEX_SQL + BOARD_SEEN_SQL + JOBS_CHANGED_SQL
 )
+
+
+def apply_jobs_schema(conn, log, tries: int = 40, wait: str = "2s", pause: float = 3.0) -> bool:
+    """Apply the two scripts above when they changed since the last time; True when they ran.
+
+    An ALTER TABLE takes an exclusive lock before it looks whether the column is there. Behind any long
+    read of `jobs` it waits, and every query that comes after waits behind it: on 30 Dec 2026 a release that
+    added one small table elsewhere stopped the site for five minutes. So a script that is already in is not
+    run, and one that is not asks for its lock for `wait` at a time and lets the others through in between.
+    """
+    import hashlib
+    import os
+    import time
+
+    import psycopg2
+    want = hashlib.sha256((JOBS_FULL_SCHEMA_SQL + JOBS_TRGM_SQL).encode("utf-8")).hexdigest()
+    was = conn.autocommit
+    if not was:
+        conn.rollback()
+    conn.autocommit = False
+    try:
+        for attempt in range(1, tries + 1):
+            try:
+                with conn.cursor() as cur:
+                    cur.execute("SELECT set_config('lock_timeout', %s, true)", (wait,))
+                    cur.execute("SELECT to_regclass('public.schema_meta') IS NOT NULL")
+                    if not cur.fetchone()[0]:
+                        cur.execute("CREATE TABLE IF NOT EXISTS schema_meta (key TEXT PRIMARY KEY, value TEXT,"
+                                    " updated_at TIMESTAMPTZ DEFAULT NOW())")
+                    cur.execute("SELECT value FROM schema_meta WHERE key = 'jobs_schema'")
+                    row = cur.fetchone()
+                    if row and row[0] == want and not os.getenv("FORCE_SCHEMA_INIT"):
+                        conn.rollback()
+                        return False
+                    # Two shards and the dashboard take these locks in different orders: one at a time.
+                    cur.execute("SELECT pg_advisory_xact_lock(727401)")
+                    cur.execute(JOBS_FULL_SCHEMA_SQL)
+                    cur.execute("INSERT INTO schema_meta (key, value) VALUES ('jobs_schema', %s)"
+                                " ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = NOW()", (want,))
+                conn.commit()
+                break
+            except (psycopg2.errors.LockNotAvailable, psycopg2.errors.DeadlockDetected) as e:
+                conn.rollback()
+                if attempt == tries:
+                    raise
+                log.info("jobs schema waits for a free moment (%d of %d): %s", attempt, tries, str(e).splitlines()[0])
+                time.sleep(pause)
+        # Its own failure domain: CREATE EXTENSION is for superusers on many servers. Without it search is slower.
+        try:
+            with conn.cursor() as cur:
+                cur.execute("SELECT set_config('lock_timeout', '30s', true)")
+                cur.execute(JOBS_TRGM_SQL)
+            conn.commit()
+        except psycopg2.Error as e:
+            conn.rollback()
+            log.warning("pg_trgm search indexes unavailable (%s) - text search will fall back to sequential scans", e)
+        return True
+    except BaseException:
+        conn.rollback()
+        raise
+    finally:
+        conn.autocommit = was

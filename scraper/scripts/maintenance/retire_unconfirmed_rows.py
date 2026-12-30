@@ -73,7 +73,7 @@ SELECT j.id, j.target_id, j.url, j.company, j.title, j.location,
        EXTRACT(EPOCH FROM (NOW() - j.last_seen_at)) / 86400.0,
        h.status, l.state,
        EXTRACT(EPOCH FROM (NOW() - l.checked_at)) / 86400.0
-FROM jobs j
+FROM jobs_now j
 LEFT JOIN target_health h ON h.target_id = j.target_id
 LEFT JOIN job_liveness l ON l.job_id = j.id
 WHERE j.is_active AND j.last_seen_at < NOW() - make_interval(days => %s)
@@ -162,7 +162,7 @@ def confirmed_lately(conn, known_targets: set):
     covered, twins = set(), Counter()
     with conn.cursor(name="retire_confirmed") as cur:
         cur.itersize = 20000
-        cur.execute("SELECT target_id, company, title, location FROM jobs WHERE is_active "
+        cur.execute("SELECT target_id, company, title, location FROM jobs_now WHERE is_active "
                     "AND last_seen_at > NOW() - make_interval(days => %s)", (COVERED_DAYS,))
         for t, c, ti, lo in cur:
             if t in known_targets and company_key(c):

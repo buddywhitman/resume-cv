@@ -72,8 +72,8 @@ class TestThePurgeIsActuallyWired(unittest.TestCase):
     was switched on it was measured retiring live jobs (see TestThePurgeIsOffByDefault)."""
 
     def test_it_has_a_caller(self):
-        calls = re.findall(r"db\.purge_stale_target_listings\(", SRC)
-        self.assertTrue(calls, "purge_stale_target_listings is dead code again")
+        calls = re.findall(r"db\.confirm_board\(", SRC)
+        self.assertTrue(calls, "confirm_board is dead code again")
 
     def test_the_caller_passes_a_scan_start_stamped_before_the_scrape(self):
         i = SRC.index("async def _scrape_one(target):")
@@ -85,7 +85,7 @@ class TestThePurgeIsActuallyWired(unittest.TestCase):
 
 class TestTheGuardThatStopsItWipingAnEmployer(unittest.TestCase):
     def _call_site(self):
-        i = SRC.index("db.purge_stale_target_listings(")
+        i = SRC.index("db.confirm_board(")
         return SRC[max(0, i - 700):i + 200]
 
     def test_it_only_runs_on_a_mechanically_successful_scrape(self):
@@ -171,27 +171,71 @@ class TestThePurgeIsEnabledAndWasValidatedCarefully(unittest.TestCase):
         self.assertNotIn("STALE_PURGE_ENABLED", window)
 
 
+class _Recorder(_Conn):
+    autocommit = True
+
+    def __init__(self, boom=None):
+        self.sql, self.done, self.boom, self.rowcount = [], [], boom, 7
+        super().__init__(self)
+
+    def execute(self, sql, params=None):
+        if self.boom:
+            raise self.boom
+        self.sql.append((" ".join(sql.split()), params))
+
+    def commit(self):
+        self.done.append("commit")
+
+    def rollback(self):
+        self.done.append("rollback")
+
+    __enter__, __exit__ = _Cur.__enter__, _Cur.__exit__
+
+
+def _db_on(conn):
+    import scraper as S
+    db = S.DB.__new__(S.DB)
+    db._conn = conn
+    return db
+
+
 class TestThePurgeSqlItself(unittest.TestCase):
+    """What confirm_board sends. tests/test_board_seen.py runs it on a real database."""
+    SCAN = datetime(2026, 9, 10, 8, 0, 0)
+
     def test_it_scopes_to_one_target_and_to_rows_older_than_the_scan(self):
-        cur = _Cur(rowcount=7)
-        n = _db(cur).purge_stale_target_listings("acme", datetime(2026, 9, 10, 8, 0, 0))
-        self.assertEqual(n, 7)
-        sql = " ".join(cur.sql.split())
-        self.assertIn("UPDATE jobs SET is_active = FALSE", sql)
-        self.assertIn("WHERE target_id = %s AND last_seen_at < %s", sql)
-        self.assertEqual(cur.params, ("acme", datetime(2026, 9, 10, 8, 0, 0)))
+        conn = _Recorder()
+        self.assertEqual(_db_on(conn).confirm_board("acme", ["b", "a", "a"], self.SCAN), 7)
+        sql, params = conn.sql[0]
+        self.assertIn("SET is_active = FALSE, closed_at = NOW(), closed_reason = 'board_diff'", sql)
+        self.assertIn("WHERE j.target_id = %s AND j.is_active AND j.last_seen_at < %s", sql)
+        self.assertEqual(params, ("acme", self.SCAN, ["a", "b"]))
+
+    def test_it_closes_then_reopens_then_records_the_read_in_one_transaction(self):
+        """The order is load-bearing: a closing row takes the previous read as its last sighting."""
+        conn = _Recorder()
+        _db_on(conn).confirm_board("acme", ["a"], self.SCAN)
+        self.assertEqual([re.search(r"is_active = (FALSE|TRUE)|INSERT INTO board_seen", q).group(0) for q, _ in conn.sql],
+                         ["is_active = FALSE", "is_active = TRUE", "INSERT INTO board_seen"])
+        self.assertEqual((conn.done, conn.autocommit), (["commit"], True))
 
     def test_it_soft_deletes_rather_than_deleting(self):
         """Same mechanism as every other retirement here: the row stays, so a board that
         re-lists the posting revives it and nothing is unrecoverable."""
-        cur = _Cur(rowcount=1)
-        _db(cur).purge_stale_target_listings("acme", datetime(2026, 9, 10))
-        self.assertNotIn("DELETE", cur.sql.upper())
+        conn = _Recorder()
+        _db_on(conn).confirm_board("acme", ["a"], self.SCAN)
+        self.assertNotIn("DELETE", " ".join(q for q, _ in conn.sql).upper())
 
     def test_a_database_error_returns_zero_rather_than_failing_the_scrape(self):
-        cur = _Cur(boom=RuntimeError("connection reset"))
-        self.assertEqual(_db(cur).purge_stale_target_listings("acme", datetime(2026, 9, 10)), 0)
+        conn = _Recorder(boom=RuntimeError("connection reset"))
+        db = _db_on(conn)
+        self.assertEqual(db.confirm_board("acme", ["a"], self.SCAN), 0)
+        self.assertEqual((db.refresh_failed, conn.done, conn.autocommit), (True, ["rollback"], True))
 
+    def test_an_empty_list_never_closes_a_board(self):
+        conn = _Recorder()
+        self.assertEqual(_db_on(conn).confirm_board("acme", [None, ""], self.SCAN), 0)
+        self.assertEqual(conn.sql, [])
 
 
 class TestLastSeenAtMustActuallyMeanLastSeen(unittest.TestCase):
@@ -212,12 +256,11 @@ class TestLastSeenAtMustActuallyMeanLastSeen(unittest.TestCase):
         self.assertIn("def touch_seen(", SRC)
         self.assertIn('db.touch_seen(target["id"], seen_fps)', SRC)
 
-    def test_it_runs_before_the_purge_not_after(self):
-        """Order is load-bearing. The purge retires rows whose last_seen_at predates this
-        scan; refreshing afterwards would retire every re-confirmed row and then revive
-        it, churning is_active across the whole catalogue on every run."""
-        self.assertLess(SRC.index('db.touch_seen(target["id"], seen_fps)'),
-                        SRC.index("db.purge_stale_target_listings("))
+    def test_a_read_either_confirms_the_board_or_stamps_the_rows_it_saw(self):
+        """One or the other: a complete read that also stamped each row would write 800,000 of them twice a day."""
+        i, j = SRC.index("db.confirm_board("), SRC.index('db.touch_seen(target["id"], seen_fps)')
+        self.assertLess(i, j)
+        self.assertRegex(SRC[i:j], r"\n\s+else:\n\s+$")
 
     def test_every_kept_row_is_recorded_as_seen(self):
         """Including ones already in Postgres - those are the entire point, since they

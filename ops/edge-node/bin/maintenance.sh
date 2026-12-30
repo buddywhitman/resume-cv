@@ -135,6 +135,8 @@ case "$PROFILE" in
     # Posting descriptions (and the nameless résumé copies) as compact parquet; R2 when
     # R2_PRIVATE_BUCKET is set. docs/corpus.md.
     run corpus              60 corpus_archive.py
+    # Texts and page checks of roles closed two months ago, once the text is safe in the bucket. docs/database.md, "What leaves".
+    run closed_roles        15 retention.py --closed-roles --apply
     # A second copy on the external disk, when it is mounted. The disk is extra: a failure
     # here is logged, not paged.
     if mountpoint -q /mnt/nas-ntfs 2>/dev/null || ls /mnt/nas-ntfs >/dev/null 2>&1; then
@@ -157,6 +159,8 @@ case "$PROFILE" in
     run repair_outcomes     15 repair_targets.py --update-outcomes
     # Collapses duplicate rows that share an apply URL.
     run dedupe_urls         20 dedupe_by_url.py --apply
+    # One role, one row: re-posts and second copies of a live role (role_identity.py).
+    run dedupe_roles        20 dedupe_roles.py --apply
     ;;
   monthly)
     # Destructive, and both refuse to run against a database with < 500 proven targets.

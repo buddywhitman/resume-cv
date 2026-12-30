@@ -39,7 +39,7 @@ _captured = set()
 
 def begin(path: str = "") -> None:
     """Start counting for the request this thread is about to serve."""
-    _local.n, _local.ms, _local.path = 0, 0.0, path
+    _local.n, _local.ms, _local.path = 0, 0.0, (path or "").split("?", 1)[0]      # a query can name the person
 
 
 def end() -> None:

@@ -22,9 +22,9 @@ class TestEmailAlertsScheduled(unittest.TestCase):
         fields = hit[0].split()
         self.assertEqual(fields[2:5], ["*", "*", "*"], "daily: due-ness is decided inside run_due")
 
-    def test_it_runs_inside_the_dashboard_container_that_has_the_resend_key(self):
+    def test_it_runs_in_the_worker_which_has_the_resend_key_and_not_beside_the_web_server(self):
         hit = [l for l in self.lines if "/app/email_alerts.py" in l][0]
-        self.assertIn("job-scraper-dashboard", hit)
+        self.assertIn("job-scraper-worker", hit)
 
     def test_every_user_facing_sender_has_a_schedule(self):
         for script in ("role_alerts.py", "digest_runner.py", "reminder_email.py", "email_alerts.py"):

@@ -35,6 +35,7 @@ import datetime
 import gc
 import os
 import hashlib
+import json
 import logging
 import pickle
 import re
@@ -177,23 +178,7 @@ class _Vocab:
 _TABLE_BUDGET = int(os.environ.get("FEED_INDEX_TABLE_MB", "48")) << 20
 
 
-_CO_SUFFIX = re.compile(r"\b(inc|incorporated|ltd|limited|pvt|private|llc|llp|plc|corp|corporation|co|"
-                        r"company|gmbh|ag|sa|bv|nv|pte|pty|srl|sas|oy|ab|as)\b")
-_NON_ALNUM = re.compile(r"[^a-z0-9]+")
-_TITLE_NOISE = re.compile(r"\([^)]*\)|\[[^\]]*\]|\b(?:req(?:uisition)?|job|ref)\s*(?:id|no|number)?\s*[#:.]?\s*"
-                          r"[a-z0-9-]*\d[a-z0-9-]*|\b(?:id)\s*[#:]?\s*\d+|\b[a-z]?-?\d{4,}\b")
-
-
-def _norm_company(name: str) -> str:
-    """'Acme Technologies Pvt. Ltd.' and 'ACME TECHNOLOGIES' read as one employer."""
-    s = _NON_ALNUM.sub(" ", (name or "").lower())
-    return " ".join(_CO_SUFFIX.sub(" ", s).split())
-
-
-def _norm_title(title: str) -> str:
-    """'Data Engineer (Remote) - R12345' and 'data engineer' read as one title."""
-    s = _TITLE_NOISE.sub(" ", (title or "").lower())
-    return " ".join(_NON_ALNUM.sub(" ", s).split())
+from role_identity import norm_company as _norm_company, norm_title as _norm_title  # noqa: E402  (one rule, shared with ingest)
 
 
 def _nbytes(v) -> int:
@@ -283,7 +268,7 @@ SELECT id, company, LOWER(title), LOWER(COALESCE(location, '')), LOWER(url),
        visa_supported, visa_likelihood, requires_local_residence, hires_globally, category_path,
        LOWER(COALESCE(org_type, '')), pay_kind IS NOT NULL, tech_stack,
        LOWER(COALESCE(industry_domain, '')), (salary_min IS NOT NULL OR salary_max IS NOT NULL)
-FROM jobs WHERE is_active AND id > %s ORDER BY id
+FROM jobs_now WHERE is_active AND id > %s ORDER BY id
 """
 
 
@@ -322,7 +307,7 @@ SELECT id, COALESCE(company, ''), LOWER(COALESCE(title, '')), LOWER(COALESCE(loc
          + 2 * (COALESCE(title, '') ~* '__SENIOR__')::int
          + 4 * (COALESCE(title, '') ~* '__MANAGER__')::int,
        (salary_min IS NOT NULL OR salary_max IS NOT NULL)::int
-FROM jobs WHERE is_active
+FROM jobs_now WHERE is_active
 """
 _FAST_COLS = ("id", "company", "title", "loc", "host", "agg", "seen", "scraped", "posted", "rt", "emp",
               "edu", "yoe", "inf", "scope", "scopes", "arr", "visa", "vlik", "rloc", "hglob", "cat",
@@ -2137,7 +2122,7 @@ def _release_writable(pool, conn):
     bad = False
     try:
         conn.rollback()
-        conn.set_session(readonly=False)
+        conn.set_session(readonly="DEFAULT")       # not False: a replica refuses "read write"
     except Exception:
         bad = True
     try:
@@ -2176,7 +2161,8 @@ class LiveIndex:
     (an immutable snapshot) and never wait on a refresh."""
 
     def __init__(self, pool, parse_posted, full_s: float = 1800, delta_s: float = 60, on_build=None,
-                 on_delta=None, snapshot_path: str = None, snapshot_max_age_s: float = 6 * 3600):
+                 on_delta=None, snapshot_path: str = None, snapshot_max_age_s: float = 6 * 3600,
+                 version=None, on_change=None, fetch=None):
         self.pool, self.parse_posted = pool, parse_posted
         # A copy of the last full build on disk, so a restart (every deploy) serves the feed
         # in seconds instead of rebuilding for 5-10 minutes. See save_snapshot.
@@ -2186,6 +2172,11 @@ class LiveIndex:
         # goes live (cache warming).
         self.on_build = on_build
         self.on_delta = on_delta
+        # version(): a number that moves when a role opens or closes (jobs_change_seq). While it stands still a
+        # refresh is one tiny query. on_change(ix, rows) hears which rows a refresh added or closed. fetch(path)
+        # brings a newer snapshot from storage when the build runs on another machine (blobs.py).
+        self.version, self.on_change, self.fetch = version, on_change, fetch
+        self._version, self._settled, self._skipped = None, False, 0
         self.full_s, self.delta_s = full_s, delta_s
         self.current: FeedIndex | None = None
         self.last_error = ""
@@ -2238,15 +2229,19 @@ class LiveIndex:
     # start. Its code-version key is the hash of this file, so a change to how the index is
     # built never loads an old layout. The file is written by this process into the app's own
     # directory, so loading it trusts nothing the code does not already trust.
-    _SNAP_SKIP = ("_cache", "_cache_bytes", "_lock", "_pa", "_sv", "_cities")
+    # The warm tables travel with it (since 2026-12-30): city lists, categories, search columns. Making them takes 40 s of small
+    # searches, and in a web server busy with crawlers each one queues for the interpreter: it had not finished after 3 minutes.
+    _SNAP_SKIP = ("_cache", "_cache_bytes", "_lock")
 
     @staticmethod
     def _code_key() -> str:
-        try:
-            with open(__file__, "rb") as f:
-                src = f.read()
-        except OSError:
-            src = b""
+        src = b""
+        for path in (__file__, feed_search.__file__):       # both define what a snapshot holds
+            try:
+                with open(path, "rb") as f:
+                    src += f.read()
+            except OSError:
+                pass
         return hashlib.sha1(src + np.__version__.encode()).hexdigest()
 
     def save_snapshot(self, ix: "FeedIndex"):
@@ -2256,11 +2251,16 @@ class LiveIndex:
         tmp = f"{self.snapshot_path}.{os.getpid()}.tmp"
         try:
             os.makedirs(os.path.dirname(self.snapshot_path) or ".", exist_ok=True)
-            state = {k: v for k, v in ix.__dict__.items() if k not in self._SNAP_SKIP}
+            state = {k: dict(v) if isinstance(v, dict) else v for k, v in list(ix.__dict__.items()) if k not in self._SNAP_SKIP}
+            with ix._lock:                      # requests may be adding to it
+                tables = list(ix._cache.items())
             with open(tmp, "wb") as f:
-                pickle.dump({"key": self._code_key(), "built_at": ix.built_at, "state": state}, f,
+                pickle.dump({"key": self._code_key(), "built_at": ix.built_at, "state": state, "tables": tables}, f,
                             protocol=pickle.HIGHEST_PROTOCOL)
             os.replace(tmp, self.snapshot_path)
+            with open(tmp, "w") as f:           # what it is, to be read without loading it
+                json.dump({"key": self._code_key(), "built_at": ix.built_at, "rows": ix.n}, f)
+            os.replace(tmp, self.snapshot_path + ".json")
             log.info("[feed_index] snapshot saved: %d rows in %.1fs", ix.n, time.time() - t0)
         except Exception as e:
             log.warning("[feed_index] snapshot save failed: %s", e)
@@ -2287,7 +2287,8 @@ class LiveIndex:
                 return None
             ix = FeedIndex.__new__(FeedIndex)
             ix.__dict__.update(payload["state"])
-            ix._cache, ix._cache_bytes, ix._lock = OrderedDict(), 0, threading.Lock()
+            ix._cache, ix._lock = OrderedDict(payload.get("tables") or ()), threading.Lock()
+            ix._cache_bytes = sum(map(_nbytes, ix._cache.values()))
             log.info("[feed_index] snapshot loaded: %d rows, %.0f s old, in %.1fs", ix.n, age,
                      time.time() - t0)
             return ix
@@ -2295,10 +2296,60 @@ class LiveIndex:
             log.warning("[feed_index] snapshot load failed: %s", e)
             return None
 
+    def adopt(self) -> bool:
+        """Take over a snapshot newer than ours, built outside this process (build_index.py), so the server never holds
+        a build: that needed 0.7 GB more at its peak and got the web worker killed. The old index serves until the new
+        one is warm."""
+        if not self.snapshot_path or self.current is None:
+            return False
+        try:
+            if self.fetch:
+                self.fetch(self.snapshot_path, self._code_key())
+            with open(self.snapshot_path + ".json") as f:
+                info = json.load(f)
+        except (OSError, ValueError):
+            return False
+        if info.get("key") != self._code_key() or float(info.get("built_at") or 0) <= self.current.built_at:
+            return False
+        self.refresh()          # so on_change hears of what the new snapshot already holds
+        t0, ix = time.time(), self.load_snapshot()
+        if ix is None or ix.built_at <= self.current.built_at:
+            return False
+        if self.on_build:
+            try:
+                self.on_build(ix)
+            except Exception as e:
+                log.warning("[feed_index] warm-up failed: %s", e)
+        self.current, self._version = ix, None      # None: whatever happened since it was built comes with the next delta
+        self.delta()
+        release_memory(collect=True)
+        log.info("[feed_index] took over a snapshot of %d rows in %.1fs, memory %d MB", ix.n, time.time() - t0, _rss_mb())
+        return True
+
+    def refresh(self) -> bool:
+        """A delta, unless nothing opened or closed since the last one. The counter moves before its transaction commits, and
+        a replica is a moment behind, so after a move it looks once more when the counter stands still; and every sixth time
+        whatever the counter says."""
+        now = None
+        if self.version:
+            try:
+                now = self.version()
+            except Exception as e:
+                log.info("[feed_index] could not read the change counter: %s", e)
+        same = now is not None and now == self._version
+        if same and self._settled and self._skipped < 5:
+            self._skipped += 1
+            return False
+        self.delta()
+        self._version, self._settled, self._skipped = now, same, 0
+        return True
+
     def restore(self) -> bool:
         """Serve the on-disk snapshot at once, then bring it up to date with a delta (rows added
         since, deactivations) and warm it. Requests in the meantime get correct answers that
         are a little slower until the caches fill."""
+        if self.fetch and self.snapshot_path:       # a machine with an empty disk starts from the stored one
+            self.fetch(self.snapshot_path, self._code_key())
         ix = self.load_snapshot()
         if ix is None:
             return False
@@ -2329,11 +2380,13 @@ class LiveIndex:
         finally:
             _release_writable(self.pool, conn)
         dropped = ix.sync_alive(active)
+        gone = np.flatnonzero(base.alive & ~ix.alive[:base.n])
         # The suggestion vocabulary holds strings and counts, not codes, so the base's stays
         # valid; rebuilding it every minute held the GIL for a second or more on the edge and
         # stalled requests. It is rebuilt with each full build.
-        if "_sv" in base.__dict__:
-            ix.__dict__["_sv"] = base.__dict__["_sv"]
+        for k in ("_sv", "_companies", "_city_options"):      # the last two are dashboard._warm_feed_index's
+            if k in base.__dict__:
+                ix.__dict__[k] = base.__dict__[k]
         # Carry over only what stays valid when the vocabularies grow: the city entries (code
         # lists, bounds-checked when expanded). Every other cached table is a lookup sized to
         # the vocabulary it was built against, and this delta may have appended codes past it
@@ -2380,6 +2433,11 @@ class LiveIndex:
             except Exception as e:
                 log.warning("[feed_index] delta warm-up failed: %s", e)
         self.current = ix
+        if self.on_change and (len(gone) or ix.n > base.n):
+            try:
+                self.on_change(ix, np.concatenate((gone, np.arange(base.n, ix.n))))
+            except Exception as e:
+                log.warning("[feed_index] could not tell the caches what changed: %s", e)
         self.stats.update(delta_s=round(time.time() - t0, 2), added=ix.n - base.n,
                           dropped=dropped, rows=ix.n, at=time.time())
         release_memory()
@@ -2393,11 +2451,13 @@ class LiveIndex:
             log.warning("[feed_index] restore failed: %s", e)
         while not self._stop.is_set():
             try:
-                if self.current is None or time.time() - last_full > self.full_s:
+                if self.current is not None and self.adopt():
+                    last_full = self.current.built_at
+                elif self.current is None or time.time() - last_full > self.full_s:
                     self.rebuild()
                     last_full = time.time()
                 else:
-                    self.delta()
+                    self.refresh()
                 self.last_error = ""
             except Exception as e:      # never take the dashboard down; the SQL path remains
                 self.last_error = f"{type(e).__name__}: {e}"

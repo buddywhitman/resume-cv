@@ -36,7 +36,7 @@ with c.cursor() as cur:
         SELECT m.t, min(m.canonical), count(*) roles, count(DISTINCT j.target_id) boards,
                count(*) FILTER (WHERE h.scrape_method = ANY(%s)) restricted,
                max(j.last_seen_at)
-        FROM jobs j JOIN m ON m.raw_company = j.company
+        FROM jobs_now j JOIN m ON m.raw_company = j.company
         LEFT JOIN target_health h ON h.target_id = j.target_id
         WHERE j.is_active GROUP BY 1 HAVING count(*) >= 25 ORDER BY 3 DESC""", (list(UNDER_REVIEW),))
     base = cur.fetchall()

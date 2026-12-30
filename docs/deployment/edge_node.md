@@ -128,9 +128,9 @@ below are in IST, the host's time zone.
   `peak_hours.sh off` at 20:30 IST restores 1.5 and 0.5. A run that reaches into the peak slows
   down; it is not stopped.
 - The refresh pass (`rb3.sh`) sleeps through 10:00-15:00 UTC.
-- The feed index is rebuilt in full twice a day (`FEED_INDEX_FULL_S`, was every 2 h) and takes up new and closed
-  roles every 10 minutes (`FEED_INDEX_DELTA_S`, was every minute). A rebuild holds two indexes at once: with the night's
-  crawlers on top, the web worker was killed for memory twice on 29 Dec 2026.
+- The full feed index is built after each scrape, in the worker (`build_index.py`); the web server loads the file, and takes up new and
+  closed roles every 10 minutes (`FEED_INDEX_DELTA_S`). When it built the index itself, holding two at once, it was killed for memory twice
+  on 29 Dec 2026.
 - **Out of memory.** The kernel OOM-killed `python dashboard.py` 11 times that day at its
   1.25 GB cgroup limit (`dmesg -T | grep "Killed process"`, cgroup = the dashboard's container
   id). `restart: always` brought it back (`RestartCount` 8 by 15:00 IST). Each start then
@@ -465,3 +465,14 @@ the site four times in 20 minutes. Since then:
 - A map page reads its place's rows from a list per location (`live_query.map_rows`), not every row. Preview images are
   one per country.
 - The map's pin index is kept compressed per city (`map_pins._pack`).
+
+## Memory of the web container (30 Dec 2026)
+
+The web worker rests at 1.7 to 2.3 GB of its 3 GB and reaches 2.9 GB while it builds the job index, so anything else in that container
+gets it killed. It was, nine times in 30 hours.
+
+- **Mail jobs run in `job-scraper-worker`**, which has the keys they read. Only jobs that need a Dodo or Telegram key still run beside
+  the server. `tests/test_quiet_logs_and_starts.py` holds the list.
+- A job that imports `dashboard.py` for its scorer passes `DASHBOARD_SCHEMA_INIT=0`: the server applies the schema, never a job.
+- **Two allocator pools** (`dashboard.cap_allocator_pools`). glibc keeps a pool per thread, and a thread per request grew them without end.
+- Importing `dashboard.py` reads no table. The sitemap built at import used to scan `jobs` four times, 45 s before each start.

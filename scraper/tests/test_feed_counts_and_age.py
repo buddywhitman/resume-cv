@@ -182,7 +182,7 @@ class TestMatchCount(unittest.TestCase):
         self.src = dashboard_src()
 
     def test_a_count_query_runs_against_the_same_predicate(self):
-        self.assertIn('f" FROM jobs {where_clause}", exact_params + tier_params + params)', self.src)
+        self.assertIn('f" FROM jobs_now {where_clause}", exact_params + tier_params + params)', self.src)
 
     def test_the_count_travels_with_the_rows(self):
         """A plain list cannot carry it, and changing the return type would touch every

@@ -280,7 +280,7 @@ def search_jobs(conn, params: dict, max_page_size: int = 100, ix=None) -> dict:
         import live_query
         ids = live_query.page_ids(ix, mask, limit + 1, cursor)
         with conn.cursor() as cur:
-            cur.execute(f"SELECT {_SELECT} FROM jobs j WHERE j.id = ANY(%s) AND j.is_active "
+            cur.execute(f"SELECT {_SELECT} FROM jobs_now j WHERE j.id = ANY(%s) AND j.is_active "
                         "ORDER BY j.id DESC;", (ids[:limit],))
             rows = _rows(cur)
         return {"data": rows, "next_cursor": ids[limit - 1] if len(ids) > limit else None,
@@ -290,7 +290,7 @@ def search_jobs(conn, params: dict, max_page_size: int = 100, ix=None) -> dict:
         args.append(cursor)
 
     with conn.cursor() as cur:
-        cur.execute(f"SELECT {_SELECT} FROM jobs j WHERE {where} "
+        cur.execute(f"SELECT {_SELECT} FROM jobs_now j WHERE {where} "
                     f"ORDER BY j.id DESC LIMIT %s;", args + [limit + 1])
         rows = _rows(cur)
 
@@ -311,13 +311,13 @@ def count_jobs(conn, params: dict, ix=None) -> dict:
     if mask is not None:
         return {"count": int(mask.sum())}
     with conn.cursor() as cur:
-        cur.execute(f"SELECT COUNT(*) FROM jobs j WHERE {where};", args)
+        cur.execute(f"SELECT COUNT(*) FROM jobs_now j WHERE {where};", args)
         return {"count": cur.fetchone()[0]}
 
 
 def get_job(conn, job_id: int) -> dict:
     with conn.cursor() as cur:
-        cur.execute(f"SELECT {_SELECT} FROM jobs j WHERE j.id = %s;", (job_id,))
+        cur.execute(f"SELECT {_SELECT} FROM jobs_now j WHERE j.id = %s;", (job_id,))
         rows = _rows(cur)
     if not rows:
         raise ApiError(f"No job with id {job_id}", 404)
@@ -342,7 +342,7 @@ def companies(conn, params: dict, ix=None) -> dict:
             SELECT j.company, COUNT(*) AS open_roles,
                    MAX(j.scraped_at) AS last_seen,
                    COUNT(DISTINCT j.location_scope) AS geographies
-            FROM jobs j WHERE {where}
+            FROM jobs_now j WHERE {where}
             GROUP BY j.company ORDER BY COUNT(*) DESC LIMIT %s;
         """, args + [limit])
         return {"data": _rows(cur)}
@@ -391,7 +391,7 @@ def _server_cursor(conn, where: str, args: list, cap: Optional[int]):
     name = f"export_{id(args):x}"
     cur = conn.cursor(name=name)
     cur.itersize = 5_000
-    sql = f"SELECT {_SELECT} FROM jobs j WHERE {where} ORDER BY j.id DESC"
+    sql = f"SELECT {_SELECT} FROM jobs_now j WHERE {where} ORDER BY j.id DESC"
     if cap:
         sql += f" LIMIT {int(cap)}"
     cur.execute(sql + ";", args)

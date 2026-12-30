@@ -75,7 +75,7 @@ md.append(f"# Staleness audit\n\nActive rows: **{active:,}**")
 
 # 1. what the console shows vs what is true
 scraped = q(f"SELECT {bucket_sql('scraped_at')} b, COUNT(*) FROM jobs WHERE is_active GROUP BY 1 ORDER BY 1")
-seen = q(f"SELECT {bucket_sql('last_seen_at')} b, COUNT(*) FROM jobs WHERE is_active GROUP BY 1 ORDER BY 1")
+seen = q(f"SELECT {bucket_sql('last_seen_at')} b, COUNT(*) FROM jobs_now WHERE is_active GROUP BY 1 ORDER BY 1")
 out["by_scraped_at"] = dict(scraped)
 out["by_last_seen_at"] = dict(seen)
 sd, ld = dict(scraped), dict(seen)
@@ -86,20 +86,20 @@ table("Age of active rows: console (scraped_at) vs confirmed (last_seen_at)",
 # 2. unconfirmed rows: aggregator or ATS, and what the sweep decided
 split = q(
     f"SELECT COALESCE(is_aggregator,false), {bucket_sql('last_seen_at')} b, COUNT(*)"
-    " FROM jobs WHERE is_active GROUP BY 1,2 ORDER BY 1,2")
+    " FROM jobs_now WHERE is_active GROUP BY 1,2 ORDER BY 1,2")
 out["by_aggregator_and_seen"] = [[a, b, n] for a, b, n in split]
 table("Confirmed age, aggregator rows vs employer-board rows",
       ["aggregator", "last confirmed", "rows"], [(a, b[2:], f"{n:,}") for a, b, n in split])
 
 unconf = q(
-    "SELECT COUNT(*) FROM jobs j WHERE j.is_active AND j.last_seen_at < NOW() - INTERVAL '7 days'")[0][0]
+    "SELECT COUNT(*) FROM jobs_now j WHERE j.is_active AND j.last_seen_at < NOW() - INTERVAL '7 days'")[0][0]
 out["unconfirmed_7d"] = unconf
 md.append(f"\nActive and not confirmed for 7+ days: **{unconf:,}** ({unconf / max(active, 1):.1%})")
 
 try:
     lv = q(
         "SELECT COALESCE(l.state,'never checked'), COALESCE(l.reason,''), COUNT(*)"
-        " FROM jobs j LEFT JOIN job_liveness l ON l.job_id = j.id"
+        " FROM jobs_now j LEFT JOIN job_liveness l ON l.job_id = j.id"
         " WHERE j.is_active AND j.last_seen_at < NOW() - INTERVAL '7 days'"
         " GROUP BY 1,2 ORDER BY 3 DESC LIMIT 25")
     out["liveness_of_unconfirmed"] = [[s, r, n] for s, r, n in lv]
@@ -112,7 +112,7 @@ by_target = q(
     "SELECT j.target_id, COALESCE(t.scrape_method,'?'), COALESCE(t.status,'never run'),"
     " COALESCE(t.consecutive_failures,0), to_char(t.last_run_at,'MM-DD HH24:MI'),"
     " COUNT(*) AS n, COALESCE(t.jobs_found,0)"
-    " FROM jobs j LEFT JOIN target_health t ON t.target_id = j.target_id"
+    " FROM jobs_now j LEFT JOIN target_health t ON t.target_id = j.target_id"
     " WHERE j.is_active AND j.last_seen_at < NOW() - INTERVAL '7 days'"
     " GROUP BY 1,2,3,4,5,7 ORDER BY n DESC LIMIT 30")
 out["top_unconfirmed_targets"] = [list(map(str, r)) for r in by_target]
@@ -122,7 +122,7 @@ table("Top targets holding unconfirmed 7d+ rows",
 
 by_status = q(
     "SELECT COALESCE(t.status,'never run'), COALESCE(t.scrape_method,'?'), COUNT(*)"
-    " FROM jobs j LEFT JOIN target_health t ON t.target_id = j.target_id"
+    " FROM jobs_now j LEFT JOIN target_health t ON t.target_id = j.target_id"
     " WHERE j.is_active AND j.last_seen_at < NOW() - INTERVAL '7 days'"
     " GROUP BY 1,2 ORDER BY 3 DESC LIMIT 25")
 out["unconfirmed_by_health_and_method"] = [[a, b, n] for a, b, n in by_status]
@@ -144,7 +144,7 @@ twin_sql = f"""
 WITH k AS (
   SELECT id, target_id, COALESCE(is_aggregator,false) AS agg, {COMPANY} AS c, {TITLE} AS t,
          {LOCATION} AS l, last_seen_at
-  FROM jobs WHERE is_active AND title IS NOT NULL AND company IS NOT NULL
+  FROM jobs_now WHERE is_active AND title IS NOT NULL AND company IS NOT NULL
 ), g AS (
   SELECT c, t{{sel}},
          COUNT(*) FILTER (WHERE agg) AS agg_rows,
@@ -169,7 +169,7 @@ samples = q(f"""
 WITH k AS (
   SELECT id, company, title, url, location, target_id, COALESCE(is_aggregator,false) AS agg,
          last_seen_at, {COMPANY} AS c, {TITLE} AS t, {LOCATION} AS l
-  FROM jobs WHERE is_active AND title IS NOT NULL AND company IS NOT NULL
+  FROM jobs_now WHERE is_active AND title IS NOT NULL AND company IS NOT NULL
 ), pairs AS (
   SELECT a.company, a.title, a.location, a.url AS aggregator_url, a.target_id AS agg_target,
          o.url AS employer_url, o.target_id AS own_target, a.last_seen_at AS agg_seen, o.last_seen_at AS own_seen
@@ -187,7 +187,7 @@ table("Sample aggregator rows with an employer-board twin (probe these by hand)"
 samp2 = q(
     "SELECT j.company, j.title, j.url, j.target_id, to_char(j.last_seen_at,'YYYY-MM-DD'),"
     " COALESCE(l.state,'never checked')"
-    " FROM jobs j LEFT JOIN job_liveness l ON l.job_id = j.id"
+    " FROM jobs_now j LEFT JOIN job_liveness l ON l.job_id = j.id"
     " WHERE j.is_active AND NOT COALESCE(j.is_aggregator,false)"
     " AND j.last_seen_at < NOW() - INTERVAL '14 days' ORDER BY random() LIMIT 15")
 out["unconfirmed_samples"] = [[str(v) for v in r] for r in samp2]

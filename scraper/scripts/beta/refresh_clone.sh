@@ -16,7 +16,7 @@ set -euo pipefail
 IF_MISSING=0
 [ "${1:-}" = "--if-missing" ] && IF_MISSING=1
 
-DATA_TABLES="target_health target_repairs source_windows company_daily company_entities panel_versions panel_coverage intel_news_cache skill_candidates schema_meta"
+DATA_TABLES="target_health board_seen schema_migrations target_repairs source_windows company_daily company_entities panel_versions panel_coverage intel_news_cache skill_candidates schema_meta"
 # One employer in ten, each with all its roles (1 = everyone). Beta's container has 384 MB, and with
 # all 806,000 rows its feed index lived in swap: a build took 15 minutes and most analyses timed out
 # (29 Dec 2026). Speed at full size is measured on a full-size copy, not here.
@@ -84,6 +84,8 @@ pgtool pg_dump -Fc --schema-only --no-owner --no-privileges -n public -d "$SRC_U
 echo "dumping rows of: $DATA_TABLES"
 TARGS=""
 for t in $DATA_TABLES; do TARGS="$TARGS -t public.$t"; done
+# One table per month (migrate.py): naming the parent alone dumps no rows.
+TARGS="$TARGS -t public.company_daily_*"
 # shellcheck disable=SC2086
 pgtool pg_dump -Fc --data-only --no-owner --no-privileges $TARGS -d "$SRC_URL" -f "$WORK/data.dump"
 

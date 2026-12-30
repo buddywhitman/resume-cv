@@ -9,12 +9,12 @@
 # m   h    dom mon dow  command
 
 # --- Employed: ingestion ------------------------------------------------------------
-# Scrape in the worker container, then role alerts for what it found. Twice a day since
+# Scrape in the worker container, then the feed index (build_index.py: the web server only loads it), then role alerts. Twice a day since
 # 2026-12-10 (was every 8 h): at 20:30 and 04:30 IST (15:00 and 23:00 UTC). A run takes 7-9 h,
 # so the two runs fill 15:00-07:00 UTC and leave 07:00-15:00 UTC free, which holds the
 # visitor peak (10:00-15:00 UTC; PostHog, 28 days). With runs every 8 h a scrape was always
 # in progress, including at peak. See docs/deployment/edge_node.md, "CPU budget".
-30  4,20 *   *   *    /home/buddywhitman/ops/bin/worker_refresh.sh >> /home/buddywhitman/ops/logs/employed-scraper.log 2>&1; flock -n /tmp/job_scraper.lock docker exec -e SCRAPE_ROLE_TYPE=all -e SCRAPE_SHARDS=2 -e SCRAPE_CONCURRENCY=6 -e PLAYWRIGHT_CONCURRENCY=2 -e DESCRIPTION_FETCH_CONCURRENCY=3 -e JAZZHR_CONCURRENCY=6 -e HIRINGTHING_CONCURRENCY=6 job-scraper-worker nice -n 15 ionice -c3 python scraper.py >> /home/buddywhitman/ops/logs/employed-scraper.log 2>&1; docker exec job-scraper-dashboard nice -n 10 python /app/role_alerts.py >> /home/buddywhitman/ops/logs/employed-role-alerts.log 2>&1
+30  4,20 *   *   *    /home/buddywhitman/ops/bin/worker_refresh.sh >> /home/buddywhitman/ops/logs/employed-scraper.log 2>&1; flock -n /tmp/job_scraper.lock docker exec -e SCRAPE_ROLE_TYPE=all -e SCRAPE_SHARDS=2 -e SCRAPE_CONCURRENCY=6 -e PLAYWRIGHT_CONCURRENCY=2 -e DESCRIPTION_FETCH_CONCURRENCY=3 -e JAZZHR_CONCURRENCY=6 -e HIRINGTHING_CONCURRENCY=6 job-scraper-worker nice -n 15 ionice -c3 python scraper.py >> /home/buddywhitman/ops/logs/employed-scraper.log 2>&1; docker exec -e DASHBOARD_SCHEMA_INIT=0 job-scraper-worker nice -n 15 ionice -c3 python build_index.py >> /home/buddywhitman/ops/logs/employed-scraper.log 2>&1; docker exec job-scraper-dashboard nice -n 10 python /app/role_alerts.py >> /home/buddywhitman/ops/logs/employed-role-alerts.log 2>&1
 # Description backfill supervisor (restarts the in-container refresh loop if it died).
 40 9 * * *    /home/buddywhitman/ops/bin/backfill_tick.sh >/dev/null 2>&1
 @reboot               sleep 240 && /home/buddywhitman/ops/bin/backfill_tick.sh >/dev/null 2>&1
@@ -31,16 +31,19 @@
 # Visitor peak, 10:00-15:00 UTC (15:30-20:30 IST): smaller CPU caps for the worker and beta.
 
 # --- Employed: users and billing -------------------------------------------------------
-30  3    *   *   *    docker exec -e RECONCILE_EXCLUDE_CLERK_IDS=user_3Id2EHDnaxRl0j2GbVkH7uuy3il,user_3IdEYMd1oB1TbJOrovHYnIXGnUa,user_3I8z06d8YGWqYWyYJF2f8s6CHFj job-scraper-dashboard nice -n 10 python /app/reconcile_subscriptions.py --apply >> /home/buddywhitman/ops/logs/employed-reconcile.log 2>&1
-30  9    *   *   *    docker exec job-scraper-dashboard nice -n 10 python /app/digest_runner.py >> /home/buddywhitman/ops/logs/employed-digest.log 2>&1
+# The mail jobs run in the worker container. In the web server's they shared its 3 GB: the web worker was killed 15 minutes
+# after the digest started (29 Dec 2026) and 28 minutes after the activation mail did (30 Dec). What still runs beside the
+# server needs a key the worker does not have (Dodo, Telegram).
+30  3    *   *   *    docker exec -e DASHBOARD_SCHEMA_INIT=0 -e RECONCILE_EXCLUDE_CLERK_IDS=user_3Id2EHDnaxRl0j2GbVkH7uuy3il,user_3IdEYMd1oB1TbJOrovHYnIXGnUa,user_3I8z06d8YGWqYWyYJF2f8s6CHFj job-scraper-dashboard nice -n 10 python /app/reconcile_subscriptions.py --apply >> /home/buddywhitman/ops/logs/employed-reconcile.log 2>&1
+30  9    *   *   *    docker exec -e DASHBOARD_SCHEMA_INIT=0 job-scraper-worker nice -n 10 python /app/digest_runner.py >> /home/buddywhitman/ops/logs/employed-digest.log 2>&1
 # Company-alert emails for people who switched them on (email_alert_state.enabled): Ultimate weekly,
 # Pro monthly, decided inside run_due(). Nothing scheduled this, so the toggle did nothing until now.
-40  9    *   *   *    docker exec job-scraper-dashboard nice -n 10 python /app/email_alerts.py >> /home/buddywhitman/ops/logs/employed-email-alerts.log 2>&1
+40  9    *   *   *    docker exec job-scraper-worker nice -n 10 python /app/email_alerts.py >> /home/buddywhitman/ops/logs/employed-email-alerts.log 2>&1
 5 10 * * *    docker exec job-scraper-dashboard nice -n 10 python /app/channel_poster.py --max 12 >> /home/buddywhitman/ops/logs/employed-channel.log 2>&1
 # Reminders after the digest so the Resend day total already counts it (reminder_email.py reads it).
-30 11   *   *   *    docker exec job-scraper-dashboard nice -n 10 python /app/reminder_email.py >> /home/buddywhitman/ops/logs/employed-reminders.log 2>&1
+30 11   *   *   *    docker exec job-scraper-worker nice -n 10 python /app/reminder_email.py >> /home/buddywhitman/ops/logs/employed-reminders.log 2>&1
 # Matched roles for new free accounts that went quiet; after the reminders, same Resend day total.
-50 11   *   *   *    docker exec job-scraper-dashboard nice -n 10 python /app/activation_email.py >> /home/buddywhitman/ops/logs/employed-activation.log 2>&1
+50 11   *   *   *    docker exec -e DASHBOARD_SCHEMA_INIT=0 job-scraper-worker nice -n 10 python /app/activation_email.py >> /home/buddywhitman/ops/logs/employed-activation.log 2>&1
 
 # --- Employed: blog -------------------------------------------------------------------
 # Puts the day's posts live: once a day, ten minutes after the last slot (15:00 UTC), so each post is
@@ -69,4 +72,4 @@
 # --- guaqai.me website -----------------------------------------------------------------
 5 9 * * *    cd /home/buddywhitman/guaq-ai/main && git pull --ff-only -q && /home/buddywhitman/.nvm/versions/node/v24.15.0/bin/node scripts/build-blog.mjs >> /home/buddywhitman/ops/logs/guaqai-blog-build.log 2>&1
 # Campus pilot batch reports, Monday mornings (campus_report.py).
-40 9    *   *   1    docker exec job-scraper-dashboard nice -n 10 python /app/campus_report.py >> /home/buddywhitman/ops/logs/employed-campus.log 2>&1
+40 9    *   *   1    docker exec job-scraper-worker nice -n 10 python /app/campus_report.py >> /home/buddywhitman/ops/logs/employed-campus.log 2>&1

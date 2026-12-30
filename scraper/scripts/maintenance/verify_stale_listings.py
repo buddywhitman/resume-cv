@@ -78,11 +78,11 @@ def main() -> int:
     cur = conn.cursor()
     cur.execute(
         """
-        SELECT j.id, j.url FROM jobs j
+        SELECT j.id, j.url FROM jobs_now j
         WHERE j.is_active
           AND j.last_seen_at < NOW() - make_interval(days => %s)
           AND j.url IS NOT NULL AND j.url LIKE 'http%%'
-          AND NOT EXISTS (SELECT 1 FROM jobs t WHERE t.url = j.url AND t.is_active AND t.id <> j.id)
+          AND NOT EXISTS (SELECT 1 FROM jobs_now t WHERE t.url = j.url AND t.is_active AND t.id <> j.id)
         ORDER BY j.last_seen_at ASC
         LIMIT %s
         """,

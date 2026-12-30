@@ -16,6 +16,7 @@ render does no SQL.
 """
 import datetime
 import json
+import logging
 import math
 import os
 import re
@@ -52,7 +53,7 @@ SELECT location, location_scope, split_part(category_path, '/', 1), company,
        COUNT(*) FILTER (WHERE visa_supported IS TRUE),
        COUNT(*) FILTER (WHERE role_type IN ('internship', 'new_grad')),
        MAX(COALESCE(last_seen_at, scraped_at))
-FROM jobs
+FROM jobs_now
 WHERE {LIVE_DIRECT} AND location IS NOT NULL AND location <> ''
 GROUP BY 1, 2, 3, 4
 """
@@ -207,8 +208,8 @@ def get_index(pool) -> dict | None:
                 _INDEX["data"], _INDEX["at"] = _build_from_db(pool), time.time()
                 if INDEXNOW_TARGET and job_hubs._indexnow_enabled():
                     submit_indexnow(_INDEX["data"], INDEXNOW_TARGET["base"], INDEXNOW_TARGET["key"])
-            except Exception:
-                pass
+            except Exception as e:
+                logging.getLogger("job_scraper.dashboard").warning("the list of /map pages was not rebuilt: %s", e)
             finally:
                 _index_lock.release()
         if data is None:

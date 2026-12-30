@@ -116,6 +116,8 @@ import public_api
 import resume_parser
 import resume_scan
 import public_numbers
+import read_pool
+import blobs
 import taxonomy
 import inference
 import dodo_payments
@@ -170,7 +172,7 @@ def _track_blog_view(handler, kind: str, slug: str = "", event: str = "blog_view
         pass
 
 
-from db_schema import JOBS_FULL_SCHEMA_SQL, JOBS_TRGM_SQL
+from db_schema import JOBS_FULL_SCHEMA_SQL, JOBS_TRGM_SQL, apply_jobs_schema
 
 SCRAPER_DIR = Path(__file__).parent
 TARGETS_FILE = SCRAPER_DIR / "targets.json"
@@ -366,8 +368,44 @@ def get_cached_response(key: str, ttl_seconds: int = 30):
         return val
 
 
-def set_cached_response(key: str, val, ttl_seconds: int = 30):
+# What an answer is about ("co:acme", "city:us/austin-tx") -> the keys of the answers about it, so that a change
+# drops those and nothing else (drop_changed_pages). A page can then live for hours instead of being rebuilt every
+# hour in case something had changed.
+_CACHE_TAGS: dict = {}
+_TAG_DROPPED: "_OrderedDict[str, float]" = _OrderedDict()     # tag -> when, for an answer that was being made meanwhile
+
+
+def drop_cached(tags) -> int:
+    """Forget every answer about one of these. Returns how many were held. A page's last copy (_HUB_STALE) stays: the next
+    visitor gets it while the new one renders, instead of waiting or a 503."""
+    n, now = 0, time.time()
+    with _cache_lock:
+        for t in tags:
+            _TAG_DROPPED[t] = now
+            _TAG_DROPPED.move_to_end(t)
+            for key in _CACHE_TAGS.pop(t, ()):
+                n += key in RESPONSE_CACHE
+                _cache_drop(key)
+        while len(_TAG_DROPPED) > 20000:
+            _TAG_DROPPED.popitem(last=False)
+    return n
+
+
+def set_cached_response(key: str, val, ttl_seconds: int = 30, tags=(), since: float = 0):
+    """`since` is when the answer was read. One of its tags dropped after that: it is old already, so it is not kept."""
     now = time.time()
+    if tags and since and any(_TAG_DROPPED.get(t, 0) >= since for t in tags):
+        return
+    if tags:
+        with _cache_lock:
+            if len(_CACHE_TAGS) > 4000:                 # answers long gone: start the list again
+                live = set(RESPONSE_CACHE)
+                for t in list(_CACHE_TAGS):
+                    _CACHE_TAGS[t] &= live
+                    if not _CACHE_TAGS[t]:
+                        del _CACHE_TAGS[t]
+            for t in tags:
+                _CACHE_TAGS.setdefault(t, set()).add(key)
     kind = _cache_kind(key)
     cap = RESPONSE_CACHE_INTEL_MAX if kind == "intel" else RESPONSE_CACHE_MAX
     with _cache_lock:
@@ -483,7 +521,7 @@ def _build_stats_live():
 def _landing_sample_sql() -> str:
     return (
     "SELECT " + ", ".join(CARD_COLUMNS) + " FROM ("
-    "  SELECT * FROM jobs WHERE is_active AND scraped_at >= NOW() - INTERVAL '7 days'"
+    "  SELECT * FROM jobs_now WHERE is_active AND scraped_at >= NOW() - INTERVAL '7 days'"
     "  ORDER BY scraped_at DESC LIMIT 4000) j "
     "WHERE closed_at IS NULL AND NOT COALESCE(is_aggregator, FALSE) AND visa_supported IS TRUE"
     " AND last_seen_at >= NOW() - INTERVAL '24 hours'"
@@ -845,7 +883,7 @@ class _Lane:
 
     @property
     def pool(self):
-        return demo_links.pool() if self.prefix else db_pool
+        return demo_links.pool() if self.prefix else read_db()
 
     def ttl(self, sub: str) -> int:
         """How long an answer is fresh. A demo's stay a day: the panel moves once a day."""
@@ -1653,14 +1691,14 @@ def _warm_public_caches_once():
     # The public hub indexes (/jobs, /map): built here after a restart, so the first crawler
     # or reel visitor never waits on a cold aggregation. Fresh ones return at once.
     if db_pool:
-        job_hubs.get_index(db_pool)
-        map_hubs.get_index(db_pool)
+        job_hubs.get_index(read_db())
+        map_hubs.get_index(read_db())
         import oauth_flow
         if not getattr(oauth_flow, "_STORE", None):
             oauth_flow.attach_store(db_pool)     # revoked tokens stay revoked across a deploy
         hiring_index.get_snapshot(db_pool)
         hiring_index.refresh_if_due(db_pool)   # once a day, after the low-traffic hour
-        map_pins.get_index(db_pool, lambda c: guess_logo_domain(c, ""))
+        map_pins.get_index(read_db(), lambda c: guess_logo_domain(c, ""))
 
 
 def _safe_warm():
@@ -2096,6 +2134,20 @@ def init_pool(retries: Optional[int] = None, min_conn: Optional[int] = None, max
 if not SKIP_DB_POOL:
     init_pool()
 
+_read_pool = None
+
+
+def read_db():
+    """The pool for reads that may be a few seconds old: the replica when there is one and it keeps up (read_pool.py), else
+    the primary. Never for what a person has just changed."""
+    global _read_pool
+    if not read_pool.DSN or db_pool is None:
+        return db_pool
+    if _read_pool is None or _read_pool.primary is not db_pool:
+        _read_pool = read_pool.ReadPool(db_pool, read_pool.DSN, db_timing.TimedConnection)
+    return _read_pool
+
+
 # Initialize DB Schema & High-Scale Indexes
 def _schema_fingerprint() -> str:
     """Hash of everything init_db_schema() would apply. Unchanged since the last
@@ -2111,6 +2163,22 @@ def _schema_fingerprint() -> str:
              gmail_tracker.SCHEMA_SQL, work_evidence.SCHEMA_SQL, resume_corpus.SCHEMA_SQL,
              demo_links.SCHEMA_SQL]
     return hashlib.sha256("\x00".join(parts).encode("utf-8")).hexdigest()
+
+
+def schema_is_current() -> bool:
+    """Whether the last applied schema is this code's (migrate.py)."""
+    conn = db_pool.getconn()
+    try:
+        with conn.cursor() as cur:
+            cur.execute("SELECT to_regclass('public.schema_meta') IS NOT NULL")
+            if not cur.fetchone()[0]:
+                return False
+            cur.execute("SELECT value FROM schema_meta WHERE key = 'dashboard_schema'")
+            row = cur.fetchone()
+        return bool(row and row[0] == _schema_fingerprint())
+    finally:
+        conn.rollback()
+        db_pool.putconn(conn)
 
 
 def init_db_schema():
@@ -2140,15 +2208,10 @@ def init_db_schema():
         except Exception as e:
             conn.rollback()
             log.warning("schema fingerprint check failed (%s); applying schema", e)
+        # The jobs tables first, committed on their own and only when their script changed: holding that
+        # lock through the rest, or waiting for it without a limit, stops every page (apply_jobs_schema).
+        apply_jobs_schema(conn, log)
         with conn.cursor() as cur:
-            # jobs table shape is shared with scraper.py via db_schema.py - see that
-            # file's docstring for why (this and scraper.py's copy had already drifted:
-            # different types/defaults for the same columns, whichever ran first won).
-            cur.execute(JOBS_FULL_SCHEMA_SQL)
-            # Separate statement, separate failure domain: CREATE EXTENSION is
-            # superuser-only on many managed instances, and folding it into the block
-            # above would abort the whole schema - jobs table included - on a permission
-            # error. Losing it costs search speed, nothing else.
             # Risk/device tables, then the device-authorisation columns on top. Their
             # own execute() and their own except: device_profiles belongs to
             # risk_engine, so on a fresh database it does not exist when this block
@@ -2193,12 +2256,6 @@ def init_db_schema():
                 conn.rollback()
                 log.warning("apply tracking schema not applied (%s)", e)
 
-            try:
-                cur.execute(JOBS_TRGM_SQL)
-            except Exception as e:
-                conn.rollback()
-                log.warning("pg_trgm search indexes unavailable (%s) - text search will "
-                            "fall back to sequential scans", e)
             # Create settings before the browser can issue concurrent reads and writes.
             from intel import SETTINGS_SCHEMA_SQL
             cur.execute(SETTINGS_SCHEMA_SQL)
@@ -2712,7 +2769,10 @@ def init_db_schema():
         if conn and db_pool:
             db_pool.putconn(conn)
 
-init_db_schema()
+# A scheduled job that imports this file for the feed's scorer (digest_runner.py, activation_email.py) sets this to 0:
+# the server applies the schema, and a job in another container, with other settings, would undo it and start again.
+if os.getenv("DASHBOARD_SCHEMA_INIT", "1") != "0":
+    init_db_schema()
 
 # Rate limiting settings
 RATE_LIMIT_WINDOW_SECONDS = 60
@@ -5655,7 +5715,7 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
     # page 1's (the caller caches it), so scrolling costs only the ranked page itself.
     if match_total is None or diag_stages is not None:
         cur.execute(f"SELECT COUNT(*), COUNT(*) FILTER (WHERE {exact_sql} AND {tier_sql} = 0)"
-                    f" FROM jobs {where_clause}", exact_params + tier_params + params)
+                    f" FROM jobs_now {where_clause}", exact_params + tier_params + params)
         match_total, exact_total = cur.fetchone()
 
     # The funnel, from the exact conditions this call built.
@@ -5663,7 +5723,7 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
         funnel = []
         for label, n_cond, n_param in diag_stages:
             stage_where = " WHERE " + " AND ".join(conditions[:n_cond])
-            cur.execute(f"SELECT COUNT(*) FROM jobs {stage_where}", params[:n_param])
+            cur.execute(f"SELECT COUNT(*) FROM jobs_now {stage_where}", params[:n_param])
             funnel.append({"stage": label, "remaining": cur.fetchone()[0]})
         funnel.append({"stage": "final (all filters)", "remaining": match_total})
         diag_stages.clear()
@@ -5700,7 +5760,7 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
             SELECT id, scraped_at,
                    {rank_sql} AS rank, {tier_sql} AS tier, ({exact_sql} AND {tier_sql} = 0) AS is_exact,
                    {offbeat_sql} AS offbeat, {fd_sql} AS fd, {pd_sql} AS pd
-            FROM jobs
+            FROM jobs_now
             {where_clause}
         ), t AS (
             SELECT * FROM (SELECT u.*, {LOOSEN_BAND_SQL} AS loose FROM u) w
@@ -5709,7 +5769,7 @@ def build_scored_jobs(cur, search_query: str, resume_text: str, user_prefs_str: 
         )
         SELECT {', '.join('j.' + c for c in CARD_COLUMNS)},
                t.rank, t.tier, t.is_exact, t.offbeat, t.fd, t.pd
-        FROM t JOIN jobs j ON j.id = t.id
+        FROM t JOIN jobs_now j ON j.id = t.id
         ORDER BY {order_outer}
         """,
         rank_params + tier_params + exact_params + tier_params + offbeat_params
@@ -6027,7 +6087,7 @@ FEED_INDEX_ON = os.getenv("FEED_INDEX", "1").strip().lower() not in ("0", "false
 # that, so since 2026-12-10 it is every 2 hours (docs/deployment/edge_node.md, "CPU budget").
 # Twice a day since 2026-12-30, as often as the scrape: a build holds the old and the new index at
 # once, and at every 2 hours the web worker ran out of memory twice in one night.
-FEED_INDEX_FULL_S = float(os.getenv("FEED_INDEX_FULL_S", str(12 * 3600)))
+FEED_INDEX_FULL_S = float(os.getenv("FEED_INDEX_FULL_S", str(26 * 3600)))
 # The last full build on disk, read back at start so a deploy does not leave the feed without
 # its index for minutes (feed_index.LiveIndex.save_snapshot). Empty disables it.
 FEED_INDEX_SNAPSHOT = os.getenv("FEED_INDEX_SNAPSHOT",
@@ -6055,7 +6115,11 @@ def _index_company_index(ix=None):
     # next full build (FEED_INDEX_FULL_S) and by plain text matching before that.
     key = (id(ix.v_company), ix.built_at) if ix else None
     if _index_companies["key"] != key:
-        _index_companies["index"] = feed_search.CompanyIndex(ix.v_company.values[:] if ix else [])
+        # Kept on the index too, so it travels in the snapshot and a server does not have to make it (LiveIndex.save_snapshot).
+        made = ix.__dict__.get("_companies") if ix else None
+        _index_companies["index"] = made or feed_search.CompanyIndex(ix.v_company.values[:] if ix else [])
+        if ix:
+            ix.__dict__["_companies"] = _index_companies["index"]
         _index_companies["key"] = key
     return _index_companies["index"]
 
@@ -6071,9 +6135,11 @@ def _warm_feed_index(ix):
     for vocab in ("v_title", "v_company", "v_loc"):
         ix._pa_values(vocab)
     if _CITY_OPTIONS.get("data") is None:
-        fresh = _build_city_options(ix)
+        # From the snapshot when the worker made it: counting fills the table cache and pushes the search tables out.
+        fresh = ix.__dict__.get("_city_options") or _build_city_options(ix)
         if fresh:
             _CITY_OPTIONS["data"], _CITY_OPTIONS["at"] = fresh, time.time()
+            ix.__dict__["_city_options"] = fresh
     cities = _CITY_OPTIONS.get("data") or {}
     n = 0
     for sc, rows in cities.items():
@@ -6121,15 +6187,61 @@ def _warm_rows(ix):
     feed_index.search_vocab(ix)            # carried over by a delta, so only a full build pays
 
 
+_loc_pages = {"index": None, "of": {}}      # location text -> the city pages it is on, per map index
+
+
+def _page_tags(spec: dict) -> tuple:
+    """What a /jobs or /map page is about, when that is one employer or one city. A country's page is not tagged: something
+    opens or closes there at every read, and its hour in the cache is short enough."""
+    if spec.get("company"):
+        return ("co:" + spec["company"].lower(),)
+    if spec.get("city"):
+        return (f"city:{spec['scope']}/{spec['city']}",)
+    return ()
+
+
+def drop_changed_pages(ix, rows):
+    """These rows opened or closed: forget the pages of their employers and cities (LiveIndex.on_change)."""
+    rows = rows[ix.agg[rows] == 0]
+    tags = {"co:" + (ix.v_company.values[int(c)] or "").lower() for c in np.unique(ix.company[rows])}
+    maps = map_hubs._INDEX["data"]
+    if maps:
+        if _loc_pages["index"] is not maps:
+            of = {}
+            for (scope, slug), c in maps["cities"].items():
+                for loc in c["locs"]:
+                    of.setdefault(loc, []).append(f"city:{scope}/{slug}")
+            _loc_pages.update(index=maps, of=of)
+        for c in np.unique(ix.loc[rows]):
+            tags.update(_loc_pages["of"].get(ix.v_loc.values[int(c)], ()))
+    n = drop_cached(tags)
+    if n:
+        log.info("%d roles opened or closed: %d cached pages forgotten", len(rows), n)
+
+
+def _jobs_version():
+    """jobs_change_seq, from the primary: a replica sees a sequence move in jumps of 32."""
+    conn = db_pool.getconn()
+    try:
+        with conn.cursor() as cur:
+            cur.execute("SELECT last_value, is_called FROM jobs_change_seq")
+            out = cur.fetchone()
+        conn.rollback()
+        return tuple(out)
+    finally:
+        db_pool.putconn(conn)
+
+
 def start_feed_index():
     """Start the background build (idempotent). No pool, no index: the SQL feed serves."""
     global FEED_INDEX, FEED_ENGINE
     if not FEED_INDEX_ON or not db_pool or FEED_INDEX is not None:
         return
-    FEED_INDEX = feed_index.LiveIndex(db_pool, parse_posted_at, full_s=FEED_INDEX_FULL_S,
+    FEED_INDEX = feed_index.LiveIndex(read_db(), parse_posted_at, full_s=FEED_INDEX_FULL_S,
                                       delta_s=FEED_INDEX_DELTA_S, on_build=_warm_feed_index,
                                       on_delta=_warm_rows, snapshot_path=FEED_INDEX_SNAPSHOT or None,
-                                      snapshot_max_age_s=FEED_INDEX_SNAPSHOT_MAX_AGE_S)
+                                      snapshot_max_age_s=FEED_INDEX_SNAPSHOT_MAX_AGE_S,
+                                      version=_jobs_version, on_change=drop_changed_pages, fetch=blobs.fetch_snapshot)
     FEED_ENGINE = feed_index.Engine(_CITY_VARIANTS, _index_company_index, field_domains=_field_domains)
     FEED_INDEX.start()
 
@@ -6250,7 +6362,7 @@ def feed_from_index(cur, *, prefs_str: str, resume_text: str, req: dict, page_no
     ids = [int(x) for x in ix.id[positions]]
     by_id = {}
     if ids:
-        cur.execute(f"SELECT {', '.join(CARD_COLUMNS)} FROM jobs WHERE id = ANY(%s) AND is_active",
+        cur.execute(f"SELECT {', '.join(CARD_COLUMNS)} FROM jobs_now WHERE id = ANY(%s) AND is_active",
                     (ids,))
         by_id = {row[0]: row for row in cur.fetchall()}
     user_prefs = scoring_prefs(prefs_str, req.get("categories"), req.get("org_types"),
@@ -6311,6 +6423,7 @@ def _is_trusted_proxy(peer: str) -> bool:
     return any(ip in n for n in _CLOUDFLARE_NETS)
 
 
+EDGE_PROXY_KEY = os.getenv("EDGE_PROXY_KEY", "").strip()      # shared with the front (DashboardHandler.parse_request)
 DASHBOARD_MAX_CONCURRENT_REQUESTS = int(os.getenv("DASHBOARD_MAX_CONCURRENT_REQUESTS", "48"))
 DASHBOARD_ADMISSION_WAIT_S = float(os.getenv("DASHBOARD_ADMISSION_WAIT_S", "5"))
 _request_slots = threading.BoundedSemaphore(DASHBOARD_MAX_CONCURRENT_REQUESTS)
@@ -6340,7 +6453,7 @@ SELECT j.url, j.company, j.title, j.is_active, j.closed_at,
        (j.last_seen_at > NOW() - INTERVAL '14 hours') AS seen_recently,
        (l.state IN ('open', 'unknown') AND l.checked_at > NOW() - INTERVAL '6 hours') AS checked_recently,
        (j.last_seen_at > NOW() - INTERVAL '3 hours') AS just_seen
-FROM jobs j LEFT JOIN job_liveness l ON l.job_id = j.id
+FROM jobs_now j LEFT JOIN job_liveness l ON l.job_id = j.id
 WHERE j.id = %s
 """
 LIVE_CHECK_ENABLED = os.getenv("LIVE_CHECK_ON_APPLY", "true").lower() in ("1", "true", "yes")
@@ -6421,7 +6534,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
         # The access log is written with the full request line, and the public API
         # accepts `?api_key=` - so keys landed in the container's log files verbatim.
         msg = format % args
-        msg = telemetry.redact_watchlist(re.sub(r"(api_key|token|key)=[^&\s\"]+", r"\1=[redacted]", msg))
+        msg = telemetry.redact_watchlist(telemetry.redact_params(msg))
         sys.stderr.write("%s - - [%s] %s\n" % (self.address_string(),
                                                 self.log_date_time_string(), msg))
         # Each request is also one structured http event (Axiom), so the access log can be
@@ -6435,8 +6548,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 tx.set_status(status)
             axiom_sink.send_event("http", {
                 "method": self.command or "",
-                "path": re.sub(r"(api_key|token|key|clerk_id|email)=[^&\s]+", r"\1=[redacted]",
-                               self.path or ""),
+                "path": telemetry.redact_params(self.path or ""),
                 # Route groups /x/42 with /x/43; duration is admission to the response
                 # status line (send_response), i.e. server time. Unsampled, so Axiom has
                 # exact p50/p95/p99 per route; Sentry only sees a sampled fraction.
@@ -6461,6 +6573,22 @@ class DashboardHandler(BaseHTTPRequestHandler):
             return clerk_id
         ua = self.headers.get("User-Agent", "") if self.headers else ""
         return "anon:" + hashlib.sha1(f"{self.get_client_ip()}|{ua}".encode("utf-8")).hexdigest()[:20]
+
+    def parse_request(self):
+        """A front that is not our own Cloudflare zone (Vercel, a preview address) cannot send Cloudflare's headers, so all its
+        visitors would look like one. With EDGE_PROXY_KEY set, a request that carries the same key says who the visitor is.
+        Without the key the X-Edge-* headers are dropped: they are only strings then. The front: Guaq-AI/employed, web/."""
+        if not super().parse_request():
+            return False
+        given = {k: self.headers.get(k) or "" for k in ("X-Edge-Key", "X-Edge-Client-IP", "X-Edge-Country")}
+        for k in given:
+            del self.headers[k]
+        if EDGE_PROXY_KEY and hmac.compare_digest(given["X-Edge-Key"].encode("utf-8", "replace"), EDGE_PROXY_KEY.encode("utf-8")):
+            for name, value in (("CF-Connecting-IP", given["X-Edge-Client-IP"]), ("CF-IPCountry", given["X-Edge-Country"])):
+                del self.headers[name]          # what it says now is the front's own address
+                if value:
+                    self.headers[name] = value
+        return True
 
     def get_client_ip(self):
         peer = self.client_address[0]
@@ -7011,7 +7139,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
 
     # --- the interactive map (map_pins.py, jobmap.js) ----------------------------------------
     def _map_index(self):
-        return map_pins.get_index(db_pool, lambda c: guess_logo_domain(c, "")) if db_pool else None
+        return map_pins.get_index(read_db(), lambda c: guess_logo_domain(c, "")) if db_pool else None
 
     def _map_tier(self) -> str:
         """anon | free | paid, from the verified identity only (never a claimed id)."""
@@ -7147,7 +7275,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
             at = None
         pin = map_pins.nearest_pin(p, co, at) if co and at is not None else None
         at = (pin["lat"], pin["lng"]) if pin else None      # one building's pin: its own roles and count
-        rows = map_pins.jobs(db_pool, idx, key, co, 20, offset, at, filters) or []
+        rows = map_pins.jobs(read_db(), idx, key, co, 20, offset, at, filters) or []
         total = (pin["n"] if pin else next((x["n"] for x in p["pins"] if x["co"] == co), p["n"])) if co else p["n"]
         gate, left = None, None
         if tier != "paid":
@@ -8140,6 +8268,18 @@ class DashboardHandler(BaseHTTPRequestHandler):
             self.send_header("X-Robots-Tag", "noindex, nofollow, noarchive")
             self.send_header("X-App-Channel", "beta")
 
+    def _send_sitemap(self, xml: str):
+        """The sitemap, or "try again" while the list of pages could not be read: a crawler keeps the copy it has,
+        where a short one, cached for an hour, would tell it that 40,000 pages are gone."""
+        if db_pool and not (job_hubs._INDEX["data"] and map_hubs._INDEX["data"]):
+            self.send_response(503)
+            self.send_header("Retry-After", "120")
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
+        self.send_text(xml, "application/xml; charset=utf-8", max_age=3600)
+
     def send_text(self, text: str, content_type: str, max_age: int = 0, allow_cors: bool = False):
         """Small public text resources (robots.txt, sitemap.xml, favicon, blog feeds). Cacheable,
         unlike send_html's deliberately uncached app shell - none of these change
@@ -8330,7 +8470,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
         """200 while the server can reach its database. Its own connection, so a full pool or a crowd
         does not read as an outage: autoheal restarts the container after five failures."""
         ok, detail = _health.check()
-        self.send_json({"ok": ok, "db": detail, "billing": dodo_payments.is_configured(),
+        reads = {"reads": {k: _read_pool.state[k] for k in ("used", "lag_s")}} if _read_pool is not None else {}
+        self.send_json({"ok": ok, "db": detail, **reads, "billing": dodo_payments.is_configured(),
                         "gen": handoff.worker_env()["gen"], "supervised": handoff.worker_env()["fd"] is not None},
                        200 if ok else 503)
 
@@ -9103,15 +9244,15 @@ class DashboardHandler(BaseHTTPRequestHandler):
             return
 
         elif path == "/sitemap.xml":
-            self.send_text(sitemap_xml(), "application/xml; charset=utf-8", max_age=3600)
+            self._send_sitemap(sitemap_xml())
             return
 
         elif path == "/sitemap-more.xml":
-            self.send_text(sitemap_xml(more=True), "application/xml; charset=utf-8", max_age=3600)
+            self._send_sitemap(sitemap_xml(more=True))
             return
 
         elif path.startswith("/og/map") and path.endswith(".png"):
-            index = map_hubs.get_index(db_pool) if db_pool else None
+            index = map_hubs.get_index(read_db()) if db_pool else None
             parts = path[len("/og/map"):-len(".png")].strip("/").split("/")
             if len(parts) > 1:              # an address shared or crawled before images were per country
                 self.send_response(301)
@@ -10785,7 +10926,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         # have enough closed postings yet to say anything meaningful.
                         cur.execute("""
                         SELECT AVG(EXTRACT(EPOCH FROM (last_seen_at - scraped_at)) / 86400.0)
-                        FROM jobs
+                        FROM jobs_now
                         WHERE is_active = FALSE AND last_seen_at > NOW() - INTERVAL '90 days'
                           AND last_seen_at > scraped_at;
                         """)
@@ -11279,7 +11420,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                                 rep_info = {"id": r[0], "job_id": r[1], "role_title": r[2], "company": r[3], "url": r[4], "reason": r[5], "suggested_tags": r[6], "notes": r[7], "reporter_clerk_id": r[8], "reporter_email": r[9], "status": r[10], "created_at": r[11].isoformat() if hasattr(r[11], "isoformat") else (str(r[11]) if r[11] else None)}
                                 if not j_id: j_id = str(r[1])
                         if j_id and j_id.isdigit():
-                            cur.execute("SELECT id, fingerprint, target_id, company, title, url, location, posted_at, scraped_at, last_seen_at, is_active, role_type, industry_domain, yoe_min, grad_year, tech_stack FROM jobs WHERE id = %s;", (int(j_id),))
+                            cur.execute("SELECT id, fingerprint, target_id, company, title, url, location, posted_at, scraped_at, last_seen_at, is_active, role_type, industry_domain, yoe_min, grad_year, tech_stack FROM jobs_now WHERE id = %s;", (int(j_id),))
                             j = cur.fetchone()
                             if j:
                                 job_info = {"id": j[0], "fingerprint": j[1], "target_id": j[2], "company": j[3], "title": j[4], "url": j[5], "location": j[6], "posted_at": j[7].isoformat() if hasattr(j[7], "isoformat") else (str(j[7]) if j[7] else None), "scraped_at": j[8].isoformat() if hasattr(j[8], "isoformat") else (str(j[8]) if j[8] else None), "last_seen_at": j[9].isoformat() if hasattr(j[9], "isoformat") else (str(j[9]) if j[9] else None), "is_active": j[10], "role_type": j[11], "industry_domain": j[12], "yoe_min": j[13], "grad_year": j[14], "tech_stack": j[15]}
@@ -11643,7 +11784,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         "   WHEN seen > NOW() - INTERVAL '7 days'  THEN '3-7 days'"
                         "   WHEN seen > NOW() - INTERVAL '30 days' THEN '7-30 days'"
                         "   ELSE 'over 30 days' END, COUNT(*)"
-                        " FROM (SELECT COALESCE(last_seen_at, scraped_at) AS seen FROM jobs WHERE is_active) t"
+                        " FROM (SELECT COALESCE(last_seen_at, scraped_at) AS seen FROM jobs_now WHERE is_active) t"
                         " GROUP BY 1 ORDER BY 2 DESC")]
                     # Rows nothing is confirming, by why: the board diff only retires a row when its
                     # own target scraped cleanly, so these sit active until something else acts.
@@ -11651,7 +11792,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         "SELECT CASE WHEN h.target_id IS NULL THEN 'target not scanned (orphaned)'"
                         "            WHEN h.status = 'ok' THEN 'target healthy (diff will retire)'"
                         "            ELSE 'target failing (' || COALESCE(h.status, '?') || ')' END, COUNT(*)"
-                        " FROM jobs j LEFT JOIN target_health h ON h.target_id = j.target_id"
+                        " FROM jobs_now j LEFT JOIN target_health h ON h.target_id = j.target_id"
                         " WHERE j.is_active AND COALESCE(j.last_seen_at, j.scraped_at) < NOW() - INTERVAL '7 days'"
                         " GROUP BY 1 ORDER BY 2 DESC")]
                     out["read_freshness"] = freshness.get(cur)
@@ -15805,13 +15946,19 @@ _b2b_retry_at = 0.0
 _b2b_lock = threading.Lock()
 
 
+# The sitemap below is written once while this file is imported, with the dated figures. Reading the live ones there
+# scanned the jobs table four times, 45 s on a busy server, before the server could start, and again for every
+# scheduled job that imports this file.
+_importing = True
+
+
 def refresh_b2b_facts(today=None):
     """Read the B2B page's live-countable figures from the database once a day (b2b_pages.apply_live).
     One reader at a time (others keep serving the current FACTS); a failed read is not retried for
     60 s and is capped at 20 s by statement_timeout."""
     global _b2b_live_day, _b2b_retry_at
     today = today or datetime.date.today()
-    if _b2b_live_day == today or not db_pool or time.time() < _b2b_retry_at:
+    if _importing or _b2b_live_day == today or not db_pool or time.time() < _b2b_retry_at:
         return
     if not _b2b_lock.acquire(blocking=False):
         return
@@ -16311,7 +16458,7 @@ def sitemap_xml(more: bool = False) -> str:
     base_xml = SITEMAP_XML.replace("</urlset>", demo_videos.sitemap_entries(
         PUBLIC_BASE_URL, b2b_pages.AUDIENCE_SLUGS) + "</urlset>")
     base_xml = demo_videos.film_sitemap(base_xml, PUBLIC_BASE_URL)
-    index = job_hubs.get_index(db_pool) if db_pool else None
+    index = job_hubs.get_index(read_db()) if db_pool else None
     if not index:
         return base_xml
     urls = list(job_hubs.all_urls(index))
@@ -16319,7 +16466,7 @@ def sitemap_xml(more: bool = False) -> str:
     if _snap:
         _d = datetime.date.fromisoformat(_snap["as_of"])
         urls += [("/index", _d)] + [(u, _d) for u in hiring_index.issue_urls(_snap)]
-    maps = map_hubs.get_index(db_pool)
+    maps = map_hubs.get_index(read_db())
     if maps:
         urls += map_hubs.all_urls(maps)
     if more:                 # /sitemap-more.xml: what did not fit in the first file, usually nothing
@@ -16491,16 +16638,27 @@ def _hub_refresh_async(key, render):
     return True
 
 
+PAGE_KEPT_S = 12 * 3600        # a page that is forgotten when its employer or city changes (drop_changed_pages)
+
+
+def _keep_page(key, out, spec, since):
+    """Hours for a page that something will drop, the usual hour for the others and while no feed index is there to drop it."""
+    tags = _page_tags(spec) if FEED_INDEX is not None and FEED_INDEX.ready() else ()
+    set_cached_response(key, out, ttl_seconds=PAGE_KEPT_S if tags else job_hubs.PAGE_TTL_S, tags=tags, since=since)
+
+
 def _render_job_hub_fresh(spec, index, key, wait_s=None):
     """Render one hub from the database. Holds one of HUB_COLD_RENDERS slots while it reads;
     returns HUB_BUSY when no slot frees up within `wait_s` (default HUB_COLD_WAIT_S)."""
+    t0 = time.time()
     if spec["kind"] == "root":
         page = job_hubs.render_root(index, PUBLIC_BASE_URL)
     else:
         if not _HUB_COLD.acquire(timeout=HUB_COLD_WAIT_S if wait_s is None else wait_s):
             return HUB_BUSY
         try:
-            conn = db_pool.getconn()
+            pool = read_db()
+            conn = pool.getconn()
             try:
                 with conn.cursor() as cur:
                     # One slow hub must not hold a connection for minutes (189 s seen).
@@ -16512,7 +16670,7 @@ def _render_job_hub_fresh(spec, index, key, wait_s=None):
                 log.warning("hub render hit the %d ms ceiling: %s", HUB_STATEMENT_TIMEOUT_MS, key)
                 return HUB_BUSY
             finally:
-                db_pool.putconn(conn)
+                pool.putconn(conn)
         finally:
             _HUB_COLD.release()
         if not data["n"]:
@@ -16520,7 +16678,7 @@ def _render_job_hub_fresh(spec, index, key, wait_s=None):
             return {"redirect": job_hubs.parent(job_hubs.url_for(spec), index), "for_now": True}
         page = job_hubs.render(spec, data, index, PUBLIC_BASE_URL)
     out = _hub_shell(page)
-    set_cached_response(key, out, ttl_seconds=job_hubs.PAGE_TTL_S)
+    _keep_page(key, out, spec, t0)
     _hub_stale_put(key, out)
     return out
 
@@ -16531,7 +16689,7 @@ def render_job_hub(path: str):
     visit is served the last page while a fresh one renders (see _HUB_STALE)."""
     if not db_pool:
         return None
-    index = job_hubs.get_index(db_pool)
+    index = job_hubs.get_index(read_db())
     if not index:
         return None
     spec = job_hubs.resolve(path, index)
@@ -16559,7 +16717,7 @@ def prewarm_hubs(index=None, pause=HUB_PREWARM_PAUSE_S) -> int:
     A page nobody has opened is built on request, only HUB_COLD_RENDERS at once; the rest get a
     503, which search crawlers walking the sitemap recorded as server errors (2026-12-24). This
     never waits for a slot, so a visitor always comes first."""
-    index = index or (job_hubs.get_index(db_pool) if db_pool else None)
+    index = index or (job_hubs.get_index(read_db()) if db_pool else None)
     if not index:
         return 0
     built = 0
@@ -16596,7 +16754,7 @@ def render_map_hub(path: str):
     when it doesn't exist (or is too thin today)."""
     if not db_pool:
         return None
-    index = map_hubs.get_index(db_pool)
+    index = map_hubs.get_index(read_db())
     if not index:
         return None
     spec = map_hubs.resolve(path, index)
@@ -16608,11 +16766,12 @@ def render_map_hub(path: str):
         return cached
     # The /jobs index only decides whether the "see as a list" link is drawn; never wait on
     # its build (a cold start used to serialise both aggregations behind the first /map hit).
-    data, ix = None, _live_ix()
+    data, ix, t0 = None, _live_ix(), time.time()
     if ix is not None and spec["kind"] != "root":
         conn = None
         try:
-            conn = db_pool.getconn()
+            pool = read_db()
+            conn = pool.getconn()
             with conn.cursor() as cur:
                 data = map_hubs.page_data(cur, spec, index, ix)
             conn.rollback()
@@ -16620,7 +16779,7 @@ def render_map_hub(path: str):
             log.warning("map page %s without its roles: %s", path, e)
         finally:
             if conn is not None:
-                db_pool.putconn(conn)
+                pool.putconn(conn)
         if data and not data["n"]:           # its last role closed since the map was built
             return {"redirect": map_hubs.url_for(map_hubs.parent(spec)), "for_now": True}
     page = map_hubs.render(spec, index, PUBLIC_BASE_URL, jobs_index=job_hubs._INDEX["data"],
@@ -16628,7 +16787,7 @@ def render_map_hub(path: str):
     page["map"] = True
     out = _hub_shell(page)
     if data or spec["kind"] == "root":       # a page without its roles is for this visitor only
-        set_cached_response(key, out, ttl_seconds=job_hubs.PAGE_TTL_S)
+        _keep_page(key, out, spec, t0)
     return out
 
 
@@ -19120,7 +19279,19 @@ def _drain_and_exit(httpd, grace_s: float = 8.0):
         os._exit(0)
 
 
+def cap_allocator_pools():
+    """glibc gives each thread its own pool of memory and rarely hands freed memory back. With a thread per request
+    the process crept towards its limit and was killed every couple of hours (29 and 30 Dec 2026). With two pools it
+    ended about 200 MB lower after the same load. It has to be set before the threads start."""
+    try:
+        import ctypes
+        ctypes.CDLL("libc.so.6").mallopt(-8, 2)          # M_ARENA_MAX
+    except (OSError, AttributeError):
+        pass
+
+
 def run_server(port=8050):
+    cap_allocator_pools()
     server_address = ("", port)
     hw = handoff.worker_env()
     if hw["fd"] is not None:
@@ -19184,6 +19355,8 @@ def run_server(port=8050):
         httpd.serve_forever()
     except KeyboardInterrupt:
         log.info("Server stopped.")
+
+_importing = False
 
 if __name__ == "__main__":
     import sys

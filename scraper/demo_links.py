@@ -66,7 +66,7 @@ DAILY_REQUESTS = 3000      # per link: a long day of clicking, not a copy of the
 ROLE = "employed_demo"
 # What the role may read: the public index and what is derived from it, by name. A table added later
 # is not here, so a demo cannot read it. Never add one that holds a person, an account or an organisation.
-READABLE = ("jobs", "job_descriptions", "job_liveness", "target_health", "source_windows", "company_daily",
+READABLE = ("jobs", "jobs_now", "board_seen", "job_descriptions", "job_liveness", "target_health", "source_windows", "company_daily",
             "company_entities", "company_events", "company_offices", "panel_versions", "panel_coverage",
             "panel_steps", "market_series_daily", "adopters_cache", "intel_news_cache", "skill_candidates")
 # Checked before demos are switched on: the role must not be able to read any of these.

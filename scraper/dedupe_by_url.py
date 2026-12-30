@@ -24,6 +24,7 @@ from pathlib import Path
 from urllib.parse import parse_qsl, urlencode, urlsplit
 
 import psycopg2
+import psycopg2.extras
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -69,9 +70,10 @@ def main():
     # expressible as one safe SQL expression) and 700k rows must not sit in memory as tuples.
     best = {}                       # key -> (last_seen_ts, id, target_id)
     losers, cross_target = [], 0
+    key_of = {}                     # loser's id -> key, to say which row stands for it
     with conn.cursor(name="dedupe_scan") as cur:
         cur.itersize = 20000
-        cur.execute("SELECT id, url, target_id, EXTRACT(EPOCH FROM last_seen_at) FROM jobs "
+        cur.execute("SELECT id, url, target_id, EXTRACT(EPOCH FROM last_seen_at) FROM jobs_now "
                     "WHERE is_active AND url IS NOT NULL AND url <> ''")
         for jid, url, tid, ts in cur:
             k = canonical_url(url)
@@ -80,10 +82,10 @@ def main():
             if cur_best is None:
                 best[k] = (rank, jid, tid)
             elif rank > cur_best[0]:
-                losers.append(cur_best[1]); cross_target += cur_best[2] != tid
+                losers.append(cur_best[1]); cross_target += cur_best[2] != tid; key_of[cur_best[1]] = k
                 best[k] = (rank, jid, tid)
             else:
-                losers.append(jid); cross_target += cur_best[2] != tid
+                losers.append(jid); cross_target += cur_best[2] != tid; key_of[jid] = k
     with conn.cursor() as cur:
         cur.execute("SELECT count(*) FROM jobs WHERE is_active;")
         active = cur.fetchone()[0]
@@ -104,6 +106,12 @@ def main():
 
     with conn.cursor() as cur:
         for i in range(0, len(losers), 5000):
+            # Without this the copy's own board reopened it at its next read, every day.
+            psycopg2.extras.execute_values(
+                cur, "INSERT INTO job_sources (fingerprint, job_id, kind, target_id, url) "
+                     "SELECT j.fingerprint, v.keep, 'copy', j.target_id, j.url FROM (VALUES %s) AS v(id, keep) JOIN jobs j ON j.id = v.id "
+                     "ON CONFLICT (fingerprint) DO UPDATE SET job_id = EXCLUDED.job_id",
+                [(x, best[key_of[x]][1]) for x in losers[i:i + 5000]])
             # The reason keeps our clean-up out of the employer's closes (market_panel.py).
             cur.execute("UPDATE jobs SET is_active = FALSE, closed_at = NOW(), "
                         "closed_reason = 'cleanup:duplicate' WHERE id = ANY(%s) AND is_active;",
