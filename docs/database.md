@@ -124,3 +124,12 @@ Country pages change with every board read and keep their hour.
 | Page checks (`job_liveness`) | the same 60 days, or the role is gone | none |
 
 The `jobs` row stays, because the hiring history is made of it. Without `R2_PRIVATE_BUCKET` no text leaves. Without `--apply` it only counts.
+
+## The front
+
+The site can be served from Cloudflare (a Worker or a Pages project) or Vercel, with this server behind it: `web/` in `Guaq-AI/employed`. The
+front keeps copies of what is the same for everyone (the public pages, the app's document and scripts), passes the rest on, and goes on
+answering from its copies while this server restarts. It can be deleted and deployed again at any time.
+
+A front outside our Cloudflare zone cannot send Cloudflare's headers. It proves itself with `EDGE_PROXY_KEY`, the same on both sides, and then says
+who the visitor is; without it all its visitors would share one rate limit and one price band.

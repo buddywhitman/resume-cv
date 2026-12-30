@@ -6423,6 +6423,7 @@ def _is_trusted_proxy(peer: str) -> bool:
     return any(ip in n for n in _CLOUDFLARE_NETS)
 
 
+EDGE_PROXY_KEY = os.getenv("EDGE_PROXY_KEY", "").strip()      # shared with the front (DashboardHandler.parse_request)
 DASHBOARD_MAX_CONCURRENT_REQUESTS = int(os.getenv("DASHBOARD_MAX_CONCURRENT_REQUESTS", "48"))
 DASHBOARD_ADMISSION_WAIT_S = float(os.getenv("DASHBOARD_ADMISSION_WAIT_S", "5"))
 _request_slots = threading.BoundedSemaphore(DASHBOARD_MAX_CONCURRENT_REQUESTS)
@@ -6572,6 +6573,22 @@ class DashboardHandler(BaseHTTPRequestHandler):
             return clerk_id
         ua = self.headers.get("User-Agent", "") if self.headers else ""
         return "anon:" + hashlib.sha1(f"{self.get_client_ip()}|{ua}".encode("utf-8")).hexdigest()[:20]
+
+    def parse_request(self):
+        """A front that is not our own Cloudflare zone (Vercel, a preview address) cannot send Cloudflare's headers, so all its
+        visitors would look like one. With EDGE_PROXY_KEY set, a request that carries the same key says who the visitor is.
+        Without the key the X-Edge-* headers are dropped: they are only strings then. The front: Guaq-AI/employed, web/."""
+        if not super().parse_request():
+            return False
+        given = {k: self.headers.get(k) or "" for k in ("X-Edge-Key", "X-Edge-Client-IP", "X-Edge-Country")}
+        for k in given:
+            del self.headers[k]
+        if EDGE_PROXY_KEY and hmac.compare_digest(given["X-Edge-Key"].encode("utf-8", "replace"), EDGE_PROXY_KEY.encode("utf-8")):
+            for name, value in (("CF-Connecting-IP", given["X-Edge-Client-IP"]), ("CF-IPCountry", given["X-Edge-Country"])):
+                del self.headers[name]          # what it says now is the front's own address
+                if value:
+                    self.headers[name] = value
+        return True
 
     def get_client_ip(self):
         peer = self.client_address[0]

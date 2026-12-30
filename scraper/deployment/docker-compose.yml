@@ -38,6 +38,7 @@ services:
       - DATABASE_URL=${DATABASE_URL:-postgresql://admin:admin@localhost/job_alerts}
       - DATABASE_REPLICA_URL=${DATABASE_REPLICA_URL:-}
       - INDEX_SIGNING_KEY=${INDEX_SIGNING_KEY:-}
+      - EDGE_PROXY_KEY=${EDGE_PROXY_KEY:-}
       - SCRAPE_ROLE_TYPE=${SCRAPE_ROLE_TYPE:-all}
       # Secure-by-default - do not set this to true here. Only for local dev/CI.
       - ENABLE_DEV_BYPASS=${ENABLE_DEV_BYPASS:-false}

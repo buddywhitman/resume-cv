@@ -3,7 +3,7 @@
 
 # Environment variables
 
-Every variable the code reads (205; 73 explained nowhere else yet). Defaults are as written in code. Secrets have no default and are never logged.
+Every variable the code reads (210; 73 explained nowhere else yet). Defaults are as written in code. Secrets have no default and are never logged.
 
 | Variable | Default in code | Read in | Explained in |
 | --- | --- | --- | --- |
@@ -43,7 +43,8 @@ Every variable the code reads (205; 73 explained nowhere else yet). Defaults are
 | `DASHBOARD_ADMISSION_WAIT_S` | "5" | dashboard.py | - |
 | `DASHBOARD_HANDOFF` | (none) | handoff.py | docs/deployment/deploy-and-ci.md |
 | `DASHBOARD_MAX_CONCURRENT_REQUESTS` | "48" | dashboard.py | - |
-| `DASHBOARD_SCHEMA_INIT` | "1"; (required) | dashboard.py, migrate.py | docs/deployment/edge_node.md |
+| `DASHBOARD_SCHEMA_INIT` | "1"; (required) | build_index.py, dashboard.py, migrate.py | docs/deployment/edge_node.md |
+| `DATABASE_REPLICA_URL` | "" | read_pool.py | docs/database.md, scraper/env.example |
 | `DATABASE_URL` | ""; "postgresql://localhost/job_alerts"; (none); (required) | activation_email.py, backfill_descriptions.py, briefs.py, campus_report.py +63 | CLAUDE.md, docs/dashboard.md, docs/database.md |
 | `DATASETS_DIR` | (none) | datasets.py | docs/datasets.md |
 | `DB_MANY_QUERIES` | "25" | db_timing.py | docs/observability.md |
@@ -68,6 +69,7 @@ Every variable the code reads (205; 73 explained nowhere else yet). Defaults are
 | `DODO_PRODUCT_ULTIMATE_5Y` | "" | dodo_payments.py | scraper/env.example |
 | `DODO_PRODUCT_ULTIMATE_ANNUAL` | "" | dodo_payments.py | scraper/env.example |
 | `DODO_WEBHOOK_KEY` | "" | dodo_payments.py | docs/billing.md, scraper/env.example |
+| `EDGE_PROXY_KEY` | "" | dashboard.py | docs/database.md, scraper/env.example |
 | `EMAIL_UNSUB_SECRET` | (none); os.getenv("ADMIN_PASSWORD", "" | apply_tracking.py, email_unsubscribe.py | - |
 | `EMPLOYED_GIT_SHA` | (none) | research_ledger.py | - |
 | `EMPLOYED_RUNNER` | (none); (required) | research_ledger.py | - |
@@ -123,6 +125,7 @@ Every variable the code reads (205; 73 explained nowhere else yet). Defaults are
 | `HUB_STATEMENT_TIMEOUT_MS` | "15000" | dashboard.py | docs/dashboard.md |
 | `INDEXNOW_DISABLED` | "" | job_hubs.py | - |
 | `INDEXNOW_KEY` | "employed-indexnow-4a8b792c68f1418e9508bf0304d44549" | dashboard.py, scripts/maintenance/ping_indexnow.py | docs/adr/029-automated-seo-geo-blog-infrastructure.md |
+| `INDEX_SIGNING_KEY` | "" | blobs.py | docs/database.md, scraper/env.example |
 | `INTEL_CONCURRENCY` | "2" | dashboard.py | docs/dashboard.md, docs/demo-links.md |
 | `INTEL_REQUEST_DEADLINE` | "25" | dashboard.py | - |
 | `INTEL_SEAT_MAX` | "6" | dashboard.py | docs/dashboard.md |
@@ -172,6 +175,8 @@ Every variable the code reads (205; 73 explained nowhere else yet). Defaults are
 | `REMINDER_FOLLOWUP_DAYS` | "10" | reminder_email.py | - |
 | `REMINDER_MIN_GAP_DAYS` | "7" | reminder_email.py | - |
 | `REMINDER_RESERVE` | "55" | reminder_email.py | docs/dashboard.md |
+| `REPLICA_MAX_LAG_S` | "60" | read_pool.py | docs/database.md, scraper/env.example |
+| `REPLICA_POOL_MAX` | "20" | read_pool.py | scraper/env.example |
 | `RESEARCH_LEDGER_FILE` | (none) | research_ledger.py | - |
 | `RESEND_API_KEY` | "" | email_alerts.py | docs/deployment/edge_node.md |
 | `RESEND_DAILY_TOTAL` | "100" | reminder_email.py | docs/dashboard.md |
