@@ -4,19 +4,36 @@ Every production release, newest first. Generated from each promotion pull reque
 
 ## [1.9.2] - 2026-12-30
 
-**Map: roles in 150,000 smaller towns are on the map**
+**The map tells the truth, and the site stays up when crawlers come**
 
-Released 2026-12-30. 3 new feature(s), 1 bug fix(es).
+Bots reading our new city pages slowed the site and restarted it several times on 29 December. They now get a fixed share of the server, and people keep the rest. The map counts each role where it really is.
 
 ### Features
 
-- **Map: roles in 150,000 smaller towns are on the map**
-- **Ops: make and end demo links from the ops console**
-- **Demo: demo links on production, walled off from customer workspaces**
+- **150,000 more towns on the map** — roles in smaller towns now have a pin and a place page. Before, nearly half of the US roles had neither.
+- **Filter the map by your skills** — pick from the skills in your profile. Employer pins stay on the map while filters are on, each with its own count.
+- **The map in 15 languages** — search, filters and messages are translated.
+- **Demo workspaces for organisations** — a private link opens a read-only hiring workspace on live data, with no account. Demos run apart from customers' workspaces and cannot see any account.
 
 ### Bug fixes
 
-- **Map: employer pins open their roles, and every filter works on a computer**
+- **Employers that opened an empty list** — clicking an employer without a street address showed a title and no roles. It now shows its roles.
+- **Map filters that did nothing on a computer** — date, visa, seniority, job type and field work there too, not only on phones.
+- **Roles counted where they are not** — a chain's roles in other towns stood on each of its shops, so small towns showed twenty thousand roles.
+- **Slow pages and short outages** — crawlers can no longer take the server from people. City and field pages are built seven times faster.
+- **Emails to addresses that bounced** — digests, reminders and alerts stop going to them.
+
+### Improvements
+
+- **Less memory and fewer background jobs** — the job index is rebuilt twice a day instead of twelve times.
+
+### Under the hood
+
+- **The health check answers under full load, so a busy server is no longer restarted.**
+- **Preview images for map pages are one per country.**
+- **New blog posts go live once a day, after the last slot.**
+- **Staff make and end demo links in the ops console.**
+- **Beta holds one employer in ten.**
 
 ## [1.9.1] - 2026-12-29
 
