@@ -1,7 +1,9 @@
 """A role is stored once (role_identity.py): which postings count as the same, what ingest does with a copy, and the nightly pass."""
 import os
 import sys
+import tempfile
 import unittest
+from pathlib import Path
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -94,10 +96,9 @@ class Stored(unittest.TestCase):
     def _nightly(self):
         import psycopg2
         import dedupe_roles
-        os.environ["DEDUPE_UNDO_DIR"] = "/tmp"
         conn = psycopg2.connect(DSN)
         try:
-            return dedupe_roles.run(conn, True)
+            return dedupe_roles.run(conn, True, Path(tempfile.gettempdir()))
         finally:
             conn.close()
 

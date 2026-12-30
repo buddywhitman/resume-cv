@@ -75,7 +75,7 @@ def copies(cur) -> list:
     return out
 
 
-def run(conn, apply: bool) -> dict:
+def run(conn, apply: bool, undo_dir: Path = Path(__file__).parent) -> dict:
     report = {"keys": fill_keys(conn, apply)}
     with conn.cursor() as cur:
         found = copies(cur)
@@ -89,7 +89,7 @@ def run(conn, apply: bool) -> dict:
     if not apply:
         return report
     if close:
-        undo = Path(os.getenv("DEDUPE_UNDO_DIR") or Path(__file__).parent) / f"dedupe_undo_{dt.datetime.now(dt.timezone.utc):%Y%m%dT%H%M%SZ}.json"
+        undo = undo_dir / f"dedupe_undo_{dt.datetime.now(dt.timezone.utc):%Y%m%dT%H%M%SZ}.json"
         undo.write_text(json.dumps({"deactivated_ids": [r["id"] for r, _, _ in close]}))
         report["undo"] = str(undo)
     for i in range(0, len(close), BATCH):
