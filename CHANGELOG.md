@@ -2,6 +2,68 @@
 
 Every production release, newest first. Generated from each promotion pull request (docs/releasing.md); edit the PR body, not this file.
 
+## [1.9.3] - 2026-12-30
+
+**No more frozen pages, and each role once**
+
+Pages froze for minutes at a time four times on 29 and 30 December, because the database made every reader wait during updates. We took that waiting out, and the server now does far less work to stay current.
+
+### Features
+
+- **Each role once** — the same role found on a job board and on the employer's own site is one role, kept from the employer's site. Your applications and saved roles stay as they were.
+
+### Bug fixes
+
+- **Pages that froze for minutes** — releases and background jobs no longer hold up everyone who is reading.
+- **A gap at each release** — the database is made ready while the site still answers. The last release failed requests for about five minutes.
+- **Restarts from lack of memory** — the job index is built outside the web server.
+
+### Improvements
+
+- **Employer and city pages change when their roles do** — a role that opens or closes refreshes the pages it is on within minutes. Pages where nothing happened load at once.
+
+### Under the hood
+
+- **Reading an unchanged board writes one row instead of rewriting every role on it: 40 MB of database log became 0.01 MB in a test of 40 boards.**
+- **Migrations run once per deploy, and a failed one puts the old files back.**
+- **Heavy reads can go to a database replica, and return to the main database when it falls behind. None is set up yet.**
+- **The site can be served through Cloudflare or Vercel in front of the server.**
+- **Two months after a role closes, its text moves from the database to the archive.**
+- **Mail jobs run beside the scraper, not in the web server, and logs no longer hold personal settings.**
+
+## [1.9.2] - 2026-12-30
+
+**The map tells the truth, and the site stays up when crawlers come**
+
+Bots reading our new city pages slowed the site and restarted it several times on 29 December. They now get a fixed share of the server, and people keep the rest. The map counts each role where it really is.
+
+### Features
+
+- **150,000 more towns on the map** — roles in smaller towns now have a pin and a place page. Before, nearly half of the US roles had neither.
+- **Filter the map by your skills** — pick from the skills in your profile. Employer pins stay on the map while filters are on, each with its own count.
+- **The map in 15 languages** — search, filters and messages are translated.
+- **Demo workspaces for organisations** — a private link opens a read-only hiring workspace on live data, with no account. Demos run apart from customers' workspaces and cannot see any account.
+
+### Bug fixes
+
+- **Employers that opened an empty list** — clicking an employer without a street address showed a title and no roles. It now shows its roles.
+- **Map filters that did nothing on a computer** — date, visa, seniority, job type and field work there too, not only on phones.
+- **Roles counted where they are not** — a chain's roles in other towns stood on each of its shops, so small towns showed twenty thousand roles.
+- **Slow pages and short outages** — crawlers can no longer take the server from people. City and field pages are built seven times faster.
+- **Emails to addresses that bounced** — digests, reminders and alerts stop going to them.
+
+### Improvements
+
+- **Less memory and fewer background jobs** — the job index is rebuilt twice a day instead of twelve times.
+
+### Under the hood
+
+- **The health check answers under full load, so a busy server is no longer restarted.**
+- **Preview images for map pages are one per country.**
+- **New blog posts go live once a day, after the last slot.**
+- **Staff make and end demo links in the ops console.**
+- **Beta holds one employer in ten.**
+
 ## [1.9.1] - 2026-12-29
 
 **Swipe up and the employer's page opens**
