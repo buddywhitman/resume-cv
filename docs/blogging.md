@@ -47,3 +47,8 @@ Human readers: `agent_type = 'browser'`. GEO signal: `agent_type` in the `ai_*` 
 Any public source, quoted or cited, without asking: statutes and government text (indiacode.gov.in, official gazettes), court decisions, statistics
 offices, company career pages and filings, news, research, and our own data. Three things still hold for every post: the quotation is exact and the
 source is linked; a figure is one the writer has read, not one it remembers; and a post about law says it is information, not advice.
+
+## The list page
+
+`/blogs` shows the newest 24 posts (`BLOG_CARDS_TOP`) and a "Show all N posts" button. Every post is still linked in the HTML, for crawlers and for
+readers without JavaScript. Laying out all of them kept a phone busy for a third of a second, and the time grew with each post.

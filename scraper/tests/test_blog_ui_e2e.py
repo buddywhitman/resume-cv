@@ -90,6 +90,13 @@ async def main():
                     )
                     print(f"  OK: {path} @ {vp['width']}px (no horizontal overflow, width={client_width}px)")
 
+                await page.goto(base + "/blogs", wait_until="load")
+                shown = "() => [...document.querySelectorAll('.blog-card')].filter(c => c.offsetParent).length"
+                assert await page.evaluate(shown) == 24, "the list opens with 24 posts"
+                await page.click("#blogMore")
+                assert await page.evaluate(shown) == await page.locator(".blog-card").count() > 100, "the button shows the rest"
+                assert await page.evaluate("() => document.activeElement.classList.contains('more')"), "focus moves to the first new post"
+
                 # Verify action links on post page
                 page_post = await context.new_page()
                 await page_post.goto(f"{base}/blogs/{slug}", wait_until="networkidle")

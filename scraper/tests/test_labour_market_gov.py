@@ -167,6 +167,12 @@ class RegionChange(unittest.TestCase):
         c = self.block(days)["change"]
         self.assertEqual((c["change"], c["withheld"]), (0.5, None))
 
+    def test_a_place_the_daily_record_cannot_name_is_unknown_and_not_quiet(self):
+        days = {f"E{i}": {d: {"somewhere unnamed": 6} for d in ALL} for i in range(9)}
+        c = self.block(days)["change"]
+        self.assertEqual((c["withheld"], c["before"], c["after"]), ("place_unreadable", 0, 0))
+        self.assertEqual((c["arrived_total"], c["quiet_total"]), (None, None))
+
     def test_lists_are_cut_but_counted(self):
         days = {f"N{i}": {d: ({"pune": 2} if d >= day(9) else {"delhi": 3}) for d in ALL} for i in range(30)}
         r = self.block(days, limit="5")

@@ -196,10 +196,11 @@ def region_change(ctx, conn, query: dict, regions: list, live_total: int, limit:
         return c not in agg and bool(ok[c])
     m = measure(conn, panel, regions, allowed)
     why = None
-    if m["before"] < MIN_CHANGE_ROLES or m["employers_start"] < MIN_CHANGE_EMPLOYERS:
-        why = "thin_base"
-    elif not dims and live_total and m["placed"] < MIN_PLACED * live_total:
+    if not dims and live_total and m["placed"] < MIN_PLACED * live_total:
         why = "place_unreadable"
+    elif m["before"] < MIN_CHANGE_ROLES or m["employers_start"] < MIN_CHANGE_EMPLOYERS:
+        why = "thin_base"
+    blind = why == "place_unreadable" and not m["placed"]       # a small town: nobody could be seen to arrive or leave
     for r in m["arrived"] + m["quiet"]:
         c = codes.get(r["company"])
         r["hq"] = lm.hq_obj(ctx, c) if c is not None else {"value": None, "basis": "sourced"}
@@ -211,8 +212,8 @@ def region_change(ctx, conn, query: dict, regions: list, live_total: int, limit:
             "change": None if why else lm._r((m["after"] - m["before"]) / m["before"]),
             "employers_start": m["employers_start"], "employers_compared": m["employers_compared"],
             "baseline": {"from": panel["start"].isoformat(), "to": panel["d0"].isoformat(), "days": panel["baseline_days"]},
-            "arrived": m["arrived"][:limit], "arrived_total": len(m["arrived"]),
-            "quiet": m["quiet"][:limit], "quiet_total": len(m["quiet"]),
+            "arrived": m["arrived"][:limit], "arrived_total": None if blind else len(m["arrived"]),
+            "quiet": m["quiet"][:limit], "quiet_total": None if blind else len(m["quiet"]),
             "filters_not_applied": sorted(k for k in sel.applied if k not in EMPLOYER_DIMS + ("exclude_aggregators",)),
             "method": "Same employers on both days, boards new to us left out. arrived: no role here on every day we read "
                       f"the employer before the window (at least {MIN_BASELINE_DAYS}), and roles here on its last two readings. "

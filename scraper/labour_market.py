@@ -314,6 +314,23 @@ _CITY_MEMO: dict = {}
 _JUNK_CITY = city_resolver.NOT_A_PLACE
 
 
+def _card_is_right(loc: str, scope: str, card: dict, p) -> bool:
+    """Whether the city card names the posting's place. Not when the text says another country ("London, Ontario, Canada") or
+    another state ("Portland, ME"). A suburb filed under its metro ("Cambridge, MA" under Boston) stays there."""
+    if card["kind"] != "city" or card.get("multi") or not card.get("country"):
+        return True
+    if scope in COUNTRY_NAMES and scope != card["country"]:
+        return False
+    if scope != "us" or not p or not p[2]:
+        return True
+    lab = city_resolver.label(loc) or ""
+    if geo.town_key(lab) == geo.town_key(p[1]):
+        return False
+    at = geo.job_place(lab, "us")
+    far = at and p[3] and max(abs(at[3][0] - p[3][0]), abs(at[3][1] - p[3][1])) > 2      # "Arlington, TX" is not DC's
+    return not far
+
+
 def _town_key(loc: str) -> Optional[str]:
     """A place the 788 city cards do not have, from the towns the map uses: "middlesbrough", "darlington (sc)". Only where the
     posting's own text says which country it is in. A US town always carries its state, and a name that another country or a
@@ -323,18 +340,8 @@ def _town_key(loc: str) -> Optional[str]:
             return None                 # a bare name says no country
         card, scope = city_resolver.resolve(loc), sector_adapters.classify_market_location_scope(loc)
         p = geo.job_place(loc, scope)
-        if card["kind"] != "unresolved":
-            # The card is right, unless the text says another country ("London, Ontario, Canada") or another state ("Portland, ME").
-            # A suburb filed under its metro ("Cambridge, MA" under Boston) stays there.
-            elsewhere = scope in COUNTRY_NAMES and scope != card.get("country")
-            state = False
-            if scope == "us" and p and p[2]:
-                lab = city_resolver.label(loc) or ""
-                at = geo.job_place(lab, "us")
-                state = geo.town_key(lab) == geo.town_key(p[1]) or bool(
-                    at and p[3] and max(abs(at[3][0] - p[3][0]), abs(at[3][1] - p[3][1])) > 2)      # "Arlington, TX" is not DC's
-            if card["kind"] != "city" or card.get("multi") or not card.get("country") or not (elsewhere or state):
-                return None
+        if card["kind"] != "unresolved" and _card_is_right(loc, scope, card, p):
+            return None
         if not p and card["kind"] == "city" and scope != "us":      # the map leaves "London" alone when the country is Canada
             first = loc.split(",")[0].strip()
             p = (scope, first, None, None) if geo.town(scope, first) else None
@@ -625,21 +632,27 @@ class Ctx:
         name typed without its state, keeps working; "portland (me)" is one of them."""
         idx = self.key_index(name)
         out = [idx[value]] if value in idx else []
-        if name == "city" and not value.endswith(")"):
-            k = "same:city"
+        if name != "city" or value.endswith(")"):
+            return out
+        same = self._cities_by_name(idx)
+        out += same.get(value, [])
+        if out:
+            return out
+        plain = geo.town_key(value)             # "stockton-on-tees"
+        return list(same.get(plain, ())) or ([idx[plain]] if plain in idx else [])
+
+    def _cities_by_name(self, idx: dict) -> dict:
+        """{"portland": the codes of "portland (me)", "portland (or)", ...}, kept with this index."""
+        with self._lock:
+            same = self._d.get("same:city")
+        if same is None:
+            same = {}
+            for key, i in idx.items():
+                if key.endswith(")") and " (" in key:
+                    same.setdefault(key.rsplit(" (", 1)[0], []).append(i)
             with self._lock:
-                same = self._d.get(k)
-            if same is None:
-                same = {}
-                for key, i in idx.items():
-                    if key.endswith(")") and " (" in key:
-                        same.setdefault(key.rsplit(" (", 1)[0], []).append(i)
-                with self._lock:
-                    self._d[k] = same
-            out += same.get(value, []) or (same.get(geo.town_key(value), []) if not out else [])
-            if not out and geo.town_key(value) in idx:          # "stockton-on-tees"
-                out = [idx[geo.town_key(value)]]
-        return out
+                self._d["same:city"] = same
+        return same
 
     def skills(self):
         """(sk_rows, bounds): rows naming each skill, concatenated in skill-code order."""

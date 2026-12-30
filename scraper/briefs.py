@@ -332,6 +332,7 @@ def uni_data(fetch: Fetch, spec: dict) -> dict:
 
 
 MAX_PEERS = 3
+MIN_HQ_KNOWN = 0.2      # as GOV_MIN_KNOWN in app.js: under this, a foreign share says who we know, not who is there
 GOV_WITHHELD = {"thin_base": "too few roles or employers to give a change",
                 "place_unreadable": "our daily record cannot place enough of these roles",
                 "short_history": "needs 30 days of history"}
@@ -627,19 +628,23 @@ def render_gov(brief: dict, d: dict) -> str:
     else:
         c_big, c_sub = "–", GOV_WITHHELD.get(ch.get("withheld") or "", "no daily record yet")
     what = "advertised roles we read"
+    known = (d["foreign_known"] or 0) >= MIN_HQ_KNOWN
+    unseen = ch.get("withheld") == "place_unreadable" and not ch.get("before") and not ch.get("after")      # a small town
     tiles = [("Advertised roles", _n(d["total"]), f"{what}, {on}"), ("30-day change", c_big, f"{c_sub}. {what.capitalize()}."),
              ("Employers hiring", _n(d["employers"]), f"with {what}, {on}"),
-             ("At foreign employers", _share(d["foreign_share"]) if ok else "–",
-              f"of {what}, {on}, where headquarters is on record ({_share(d['foreign_known'])})" if ok else "too few roles to give a share")]
+             ("At foreign employers", _share(d["foreign_share"]) if ok and known else "–",
+              f"of {what}, {on}, where headquarters is on record ({_share(d['foreign_known'])})" if ok and known else
+              f"headquarters is on record for only {_share(d['foreign_known'])} of these roles" if ok else "too few roles to give a share")]
     grid = "".join(f'<div class="tile"><span class="h">{E(a)}</span><b>{E(b)}</b><span>{E(c)}</span></div>' for a, b, c in tiles)
     who = {"thin": "Few independent employers stand behind this region, so the page gives counts and names, no shares and no trend.",
            "too_few": f"Only {_n(d['total'])} roles. Too few to sum up: read the postings themselves."}.get(d["grade"], "")
     changes = []
-    if ch.get("before") is not None and ok:
+    if ch.get("before") is not None and ok and not unseen:
         changes.append(_then_now(d["region"], ch["before"], ch["after"], ch.get("change")))
     changes += [f"<b>{E(e['company'])}</b> arrived: 0 to {_n(e['roles'])} roles here, first seen {_day(e['first_seen'])}." for e in d["arrived"][:2]]
     changes += [f"<b>{E(e['company'])}</b> went quiet: {_n(e['before'])} to 0 roles here, none seen since {_day(e['last_seen'])}." for e in d["quiet"][:2]]
     ch_html = f'<ul class="bk-ch">{"".join(f"<li>{c}</li>" for c in changes[:5])}</ul>' if changes else \
+        '<p class="empty">Our daily record does not name places this small, so it cannot say who arrived or went quiet.</p>' if unseen else \
         f'<p class="empty">No employer arrived or went quiet{" between " + span.replace(" to ", " and ") if span else ""}.</p>'
     if d["absent"]:
         side_h = f"Hiring in the peer regions, no roles seen here ({_n(d['absent_total'])} in all)"

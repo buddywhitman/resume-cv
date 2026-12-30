@@ -177,14 +177,10 @@ def town(group: str, name: str):
 def shared_town_names() -> frozenset:
     """Town names that more than one country has, outside the US (a US town is always told with its state)."""
     town("fr", "paris")                     # loads the blocks
-    seen, twice = {}, set()
-    for group, block in _TOWNS.items():
-        if not group.startswith("us:"):
-            for line in block.split(b"\n"):
-                name = line.split(b"|", 2)[1:2]
-                if name and seen.setdefault(name[0], group) != group:
-                    twice.add(name[0].decode("utf-8"))
-    return frozenset(twice)
+    abroad = ((group, line.split(b"|", 2)[1:2]) for group, block in _TOWNS.items() if not group.startswith("us:")
+              for line in block.split(b"\n"))
+    seen = {}
+    return frozenset(name[0].decode("utf-8") for group, name in abroad if name and seen.setdefault(name[0], group) != group)
 
 
 # What people write around a country's name when a role is for all of it.
