@@ -4,21 +4,45 @@
   {
    "version": "1.9.4",
    "date": "2026-12-30",
-   "title": "Db: a spare database steps in only while the main one is slow or locke",
-   "summary": "Released 2026-12-30. 1 new feature(s), 2 bug fix(es).",
+   "title": "Smaller towns count in the hiring workspaces",
+   "summary": "The workspaces for organisations knew 788 cities, so a region of smaller towns could look empty. They now know the same 150,000 towns as the map.",
    "features": [
     {
-     "t": "Db: a spare database steps in only while the main one is slow or locked",
-     "d": ""
+     "t": "Towns in the hiring workspaces",
+     "d": "roles in places like Middlesbrough or Hartlepool now count for their town, in every city list and region."
     }
    ],
    "fixes": [
     {
-     "t": "Intel: towns without a city card are places, and same-named cities are told apart",
+     "t": "Cities with the same name",
+     "d": "Portland in Maine counted as Portland in Oregon, and London in Ontario as London in England. Each is its own place now. A filter on the plain name still covers all of them."
+    },
+    {
+     "t": "Links that open on several places",
+     "d": "a demo link for more than one city showed nothing, or only the first. It now opens on all of them."
+    },
+    {
+     "t": "Your work permission stays out of our server logs",
+     "d": "a copy of it was written there. It is still in your account, where you can change it."
+    }
+   ],
+   "improvements": [
+    {
+     "t": "Coming back is quicker",
+     "d": "a repeat visit downloaded the whole app page again. Now it only checks whether something changed."
+    }
+   ],
+   "internal": [
+    {
+     "t": "A spare database can take over public pages while the main one is slow or locked. None is connected yet.",
      "d": ""
     },
     {
-     "t": "Privacy: a person's work permission stays out of the server logs",
+     "t": "The price test gives no confidence interval on fewer than eight dates.",
+     "d": ""
+    },
+    {
+     "t": "Cloudflare's rules check visitors that pretend to be a known crawler or a browser.",
      "d": ""
     }
    ]
