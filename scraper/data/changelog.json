@@ -2,6 +2,80 @@
  "schema": 1,
  "releases": [
   {
+   "version": "1.9.2",
+   "date": "2026-12-30",
+   "title": "The map tells the truth, and the site stays up when crawlers come",
+   "summary": "Bots reading our new city pages slowed the site and restarted it several times on 29 December. They now get a fixed share of the server, and people keep the rest. The map counts each role where it really is.",
+   "features": [
+    {
+     "t": "150,000 more towns on the map",
+     "d": "roles in smaller towns now have a pin and a place page. Before, nearly half of the US roles had neither."
+    },
+    {
+     "t": "Filter the map by your skills",
+     "d": "pick from the skills in your profile. Employer pins stay on the map while filters are on, each with its own count."
+    },
+    {
+     "t": "The map in 15 languages",
+     "d": "search, filters and messages are translated."
+    },
+    {
+     "t": "Demo workspaces for organisations",
+     "d": "a private link opens a read-only hiring workspace on live data, with no account. Demos run apart from customers' workspaces and cannot see any account."
+    }
+   ],
+   "fixes": [
+    {
+     "t": "Employers that opened an empty list",
+     "d": "clicking an employer without a street address showed a title and no roles. It now shows its roles."
+    },
+    {
+     "t": "Map filters that did nothing on a computer",
+     "d": "date, visa, seniority, job type and field work there too, not only on phones."
+    },
+    {
+     "t": "Roles counted where they are not",
+     "d": "a chain's roles in other towns stood on each of its shops, so small towns showed twenty thousand roles."
+    },
+    {
+     "t": "Slow pages and short outages",
+     "d": "crawlers can no longer take the server from people. City and field pages are built seven times faster."
+    },
+    {
+     "t": "Emails to addresses that bounced",
+     "d": "digests, reminders and alerts stop going to them."
+    }
+   ],
+   "improvements": [
+    {
+     "t": "Less memory and fewer background jobs",
+     "d": "the job index is rebuilt twice a day instead of twelve times."
+    }
+   ],
+   "internal": [
+    {
+     "t": "The health check answers under full load, so a busy server is no longer restarted.",
+     "d": ""
+    },
+    {
+     "t": "Preview images for map pages are one per country.",
+     "d": ""
+    },
+    {
+     "t": "New blog posts go live once a day, after the last slot.",
+     "d": ""
+    },
+    {
+     "t": "Staff make and end demo links in the ops console.",
+     "d": ""
+    },
+    {
+     "t": "Beta holds one employer in ten.",
+     "d": ""
+    }
+   ]
+  },
+  {
    "version": "1.9.1",
    "date": "2026-12-29",
    "title": "Swipe up and the employer's page opens",
