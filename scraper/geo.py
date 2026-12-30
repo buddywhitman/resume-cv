@@ -20,6 +20,7 @@ import sector_adapters
 _DATA = None
 _LAND = None
 _SEG_SPLIT = re.compile(r"[,/|;•·\n()]+")
+_STATE_FIRST = re.compile(r"^(?:u\.?s\.?a?\.?\s*[-\u2013:]\s*)?([a-z]{2})\s*[-\u2013:]\s*(.+)$")
 _TRIM = re.compile(r"^[\W\d_]+|[\W\d_]+$")
 
 
@@ -98,7 +99,39 @@ def job_place(location, scope):
         pt = places.get(f"{city_scope}|{seg}")
         if pt:
             return (city_scope, seg, None, pt)
+    # "FL - Jacksonville", "US-TX-Austin": the state comes first. Both have to agree, so nothing is guessed.
+    for seg in segs if scope == "us" else ():
+        m = _STATE_FIRST.match(seg)
+        if m and m.group(1) in _US_CODES:
+            for city in (m.group(2), re.split(r"\s*[-\u2013]\s*", m.group(2))[0]):
+                pt = places.get(f"us|{city}|{m.group(1)}")
+                if pt:
+                    return ("us", city, m.group(1), pt)
     return None
+
+
+# What people write around a country's name when a role is for all of it.
+_ANYWHERE_WORDS = frozenset("remote anywhere any all location locations nationwide national various multiple several pan across in "
+                            "within the of hybrid onsite on site virtual home based work from office offices field country wide "
+                            "countrywide flexible cities sites and or republic".split())
+
+_ISO3 = frozenset("ind gbr deu fra can aus sgp nld esp ita pol bra mex jpn irl che swe".split()) | {"united states america"}
+
+
+@lru_cache(maxsize=65536)
+def names_only_a_country(location) -> bool:
+    """Whether a posting is for a whole country: its text holds a country's name and nothing that could be
+    a place in it. "Foix, Occitanie, France" names a town we have no point for, which is not that."""
+    found = False
+    known = sector_adapters.COUNTRY_ALIASES.keys() | sector_adapters._OFFICIAL_COUNTRY_NAMES.keys() | _ISO3
+    for seg in re.split(r"[,/|;•·\n()]+|\s[-\u2013:]\s", sector_adapters._fold(location or "").lower().replace(".", "")):
+        words = [w for w in re.findall(r"[^\s\-\u2013]+", _TRIM.sub("", seg)) if w not in _ANYWHERE_WORDS]
+        if not words:
+            continue
+        if " ".join(words) not in known and _TRIM.sub("", seg).strip() not in known:
+            return False
+        found = True
+    return found
 
 
 def job_geo(location, scope):
