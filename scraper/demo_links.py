@@ -68,7 +68,7 @@ ROLE = "employed_demo"
 # is not here, so a demo cannot read it. Never add one that holds a person, an account or an organisation.
 READABLE = ("jobs", "job_descriptions", "job_liveness", "target_health", "source_windows", "company_daily",
             "company_entities", "company_events", "company_offices", "panel_versions", "panel_coverage",
-            "market_series_daily", "intel_news_cache", "skill_candidates")
+            "panel_steps", "market_series_daily", "adopters_cache", "intel_news_cache", "skill_candidates")
 # Checked before demos are switched on: the role must not be able to read any of these.
 NEVER = ("users", "user_preferences", "user_job_applications", "organizations", "organization_members",
          "intel_user_settings", "edu_programmes", "edu_employers", "campus_cohorts", "campus_seats", "memos",

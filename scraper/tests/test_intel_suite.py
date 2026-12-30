@@ -93,17 +93,23 @@ class _FakeConn:
 class TestNews(unittest.TestCase):
     def test_served_from_cache_without_fetching(self):
         import datetime
-        conn = _FakeConn([(datetime.datetime(2026, 10, 14), [{"title": "x", "url": "https://a"}])])
+        conn = _FakeConn([(False,), (datetime.datetime(2026, 10, 14), [{"title": "x", "url": "https://a"}])])
         out = intel.news(conn, "NVIDIA", fetch=lambda q: self.fail("must not fetch"))
         self.assertTrue(out["cached"])
 
     def test_fetch_and_store_on_miss(self):
-        conn = _FakeConn([None])
+        conn = _FakeConn([(False,), None])
         seen = []
         out = intel.news(conn, "NVIDIA <script>", fetch=lambda q: seen.append(q) or [{"title": "t", "url": "https://n"}])
         self.assertFalse(out["cached"])
         self.assertNotIn("<", seen[0])
         self.assertTrue(any("INSERT INTO intel_news_cache" in s for s in conn.sql))
+
+    def test_a_read_only_connection_gets_the_news_and_keeps_nothing(self):
+        conn = _FakeConn([(True,), None])
+        out = intel.news(conn, "NVIDIA", fetch=lambda q: [{"title": "t", "url": "https://n"}])
+        self.assertEqual((len(out["items"]), out["cached"]), (1, False))
+        self.assertFalse([s for s in conn.sql if "INSERT" in s or "CREATE" in s])
 
     def test_feed_with_a_dtd_is_refused(self):
         body = (b'<?xml version="1.0"?><!DOCTYPE r [<!ENTITY a "aaaa">]>'

@@ -52,6 +52,19 @@ class Rules(unittest.TestCase):
     def test_no_readable_table_is_private(self):
         self.assertEqual(set(demo_links.READABLE) & set(demo_links.NEVER), set())
 
+    def test_every_table_the_workspaces_read_is_on_the_list_or_left_out_on_purpose(self):
+        # A missing one breaks a card in demos only, or quietly shows less (29 Dec 2026: panel_steps).
+        private = {"coverage_requests", "edu_employers", "intel_user_settings", "organization_members"}
+        not_asked = {"target_reads"}            # market_panel's daily job, not an answer
+        src = {f.name: f.read_text(encoding="utf-8") for f in HERE.parent.glob("*.py")}
+        made = set(re.findall(r"CREATE (?:UNLOGGED )?TABLE IF NOT EXISTS (?:public\.)?([a-z_]+)", "\n".join(src.values())))
+        read = {t for name, s in src.items()
+                if re.match(r"(intel|entities|hiring_signals|market_panel|lm_\w+|vendors|signals|company_events|programmes|"
+                            r"public_numbers|state_regions|edu_employers|coverage_requests|live_query|labour_market\w*)\.py$", name)
+                for t in re.findall(r"\b(?:FROM|JOIN)\s+(?:public\.)?([a-z_]{4,})\b", s)} & made
+        self.assertGreater(len(read), 10)
+        self.assertEqual(read - set(demo_links.READABLE) - private - not_asked, set())
+
     def test_a_link_has_a_daily_limit(self):
         got = [demo_links.spend("limit-test") for _ in range(demo_links.DAILY_REQUESTS + 1)]
         self.assertEqual((got[0], got[-2], got[-1]), (True, True, False))
@@ -231,27 +244,64 @@ class DatabaseRole(unittest.TestCase):
             self.admin.commit()
             demo_links._pool = kept
 
+    def same_answers(self, live, demo, asked, fresh=lambda: None):
+        import dashboard as d
+        for sub, q in asked:
+            out = []
+            for conn in (live, demo):
+                fresh()
+                try:
+                    out.append(json.dumps(d._intel_compute(conn, sub, d._canon_query(q)), sort_keys=True, default=str))
+                except Exception as e:
+                    out.append(f"{type(e).__name__}: {e}")
+                conn.rollback()
+            clean = [re.sub(r'"(generated_at|as_of|computed_at|fetched_at|took_ms|ms)": [^,}]+', "", x) for x in out]
+            self.assertEqual(clean[0], clean[1], f"{sub} {q}")
+
     def test_the_answers_are_the_ones_customers_get(self):
         import dashboard as d
         if not d.db_pool:
             self.skipTest("the module has no pool here")
         demo, live = self.pool.getconn(), d.db_pool.getconn()
-        asked = [("lm_meta", {}), ("lm_region", {"country": ["us"]}), ("lm_programmes", {}), ("lm_employers", {"country": ["us"]}),
-                 ("lm_skills", {"country": ["us"]}), ("lm_flow", {"country": ["us"]}), ("lm_screener", {})] + d.INTEL_WARM_QUERIES
         try:
-            for sub, q in asked:
-                out = []
-                for conn in (live, demo):
-                    try:
-                        out.append(json.dumps(d._intel_compute(conn, sub, d._canon_query(q)), sort_keys=True, default=str))
-                    except Exception as e:
-                        conn.rollback()
-                        out.append(type(e).__name__)
-                clean = [re.sub(r'"(generated_at|as_of|computed_at|took_ms|ms)": [^,}]+', "", x) for x in out]
-                self.assertEqual(clean[0], clean[1], f"{sub} {q}")
+            self.same_answers(live, demo, [("lm_meta", {}), ("lm_region", {"country": ["us"]}), ("lm_programmes", {}),
+                                           ("lm_employers", {"country": ["us"]}), ("lm_skills", {"country": ["us"]}),
+                                           ("lm_flow", {"country": ["us"]}), ("lm_screener", {})] + d.INTEL_WARM_QUERIES)
         finally:
             d.db_pool.putconn(live)
             self.pool.putconn(demo)
+
+    def test_the_answers_are_the_same_on_a_panel_with_history(self):
+        """120 days of an invented market, with only READABLE granted: a table the list lacks shows here."""
+        import dashboard as d
+        import panel_fixture
+        import psycopg2
+        live = psycopg2.connect(DB)
+        market = panel_fixture.Market(live)
+        demo = self.pool.getconn()
+        try:
+            with live.cursor() as cur:
+                cur.execute(f"GRANT USAGE ON SCHEMA {panel_fixture.SCHEMA} TO {demo_links.ROLE}")
+                for t in demo_links.READABLE:
+                    cur.execute("SELECT to_regclass(%s) IS NOT NULL", (f"{panel_fixture.SCHEMA}.{t}",))
+                    if cur.fetchone()[0]:
+                        cur.execute(f"GRANT SELECT ON {panel_fixture.SCHEMA}.{t} TO {demo_links.ROLE}")
+            live.commit()
+            with demo.cursor() as cur:
+                cur.execute(f"SET search_path TO {panel_fixture.SCHEMA}, public")
+            demo.commit()
+            one = {"entity": ["T:DEMO00"]}
+            self.same_answers(live, demo, d.INTEL_WARM_QUERIES + [
+                ("series", {"days": ["90"], "dim": ["total"]}), ("series", one), ("lifecycle", one), ("signals", one), ("geography", one),
+                ("visa_series", one), ("company", {"company": ["Demo 00 Holdings"]}), ("entity", one), ("screener", {}),
+                ("compare", {"entity": ["T:DEMO00", "T:DEMO03"]}), ("movers", {"days": ["30"]})], market.clear)
+        finally:
+            with demo.cursor() as cur:
+                cur.execute("SET search_path TO public")
+            demo.commit()
+            self.pool.putconn(demo)
+            market.drop()
+            live.close()
 
 
 if __name__ == "__main__":
